@@ -8,13 +8,14 @@ from __future__ import annotations
 import os
 import re
 
-from .media_files import media_file
+from .media_text import TEXT_FILES, read_media_text
 
 _WORD = re.compile(r"[a-z0-9]{3,}")
 STOP = {"what", "when", "where", "which", "does", "have", "with", "about", "from",
         "this", "that", "need", "tell", "please", "there", "could", "would"}
 MAX_FILES = 40
 MAX_BYTES = 131072
+MAX_FORMATTED_SCAN_BYTES = 1_048_576
 
 
 def _terms(text: str) -> set[str]:
@@ -22,23 +23,15 @@ def _terms(text: str) -> set[str]:
 
 
 def best_passage(folder: str, filename: str, question: str, limit: int = 500) -> str | None:
-    """The paragraph of a local .txt/.md document that shares the most words with the question, or None.
+    """The paragraph of a local text document that shares the most words with the question, or None.
 
     Used only when the AI can't be reached, so a question still gets the document's own words rather than nothing.
     The same path rules as the search apply; nothing outside the folder or behind a symlink is read.
     """
     query = _terms(question)
-    if not query or not isinstance(filename, str) or os.path.splitext(filename)[1].lower() not in (".md", ".txt"):
+    if not query or not isinstance(filename, str) or os.path.splitext(filename)[1].lower() not in TEXT_FILES:
         return None
-    path = media_file(folder, filename)
-    if path is None:
-        return None
-    try:
-        with open(path, "rb") as handle:
-            text = handle.read(MAX_BYTES).decode("utf-8", errors="replace")
-    except OSError:
-        return None
-    return best_in(text, question, limit)
+    return best_in(read_media_text(folder, filename, MAX_BYTES) or "", question, limit)
 
 
 def best_in(text: str, question: str, limit: int = 500) -> str | None:
@@ -72,16 +65,10 @@ def search_local_text(folder: str, filenames: list[str], question: str) -> str |
         return None
     matches: list[tuple[int, str]] = []
     for filename in sorted(filenames)[:MAX_FILES]:
-        if not isinstance(filename, str) or os.path.splitext(filename)[1].lower() not in (".md", ".txt"):
+        if not isinstance(filename, str) or os.path.splitext(filename)[1].lower() not in TEXT_FILES:
             continue
-        path = media_file(folder, filename)
-        if path is None:
-            continue
-        try:
-            with open(path, "rb") as handle:
-                sample = handle.read(MAX_BYTES)
-            content = sample.decode("utf-8", errors="replace").casefold()
-        except OSError:
+        content = read_media_text(folder, filename, MAX_BYTES, MAX_FORMATTED_SCAN_BYTES)
+        if content is None:
             continue
         terms = _terms(content)
         filename_terms = _terms(os.path.splitext(filename)[0])

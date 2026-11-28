@@ -1,7 +1,7 @@
 """Books: audiobooks played and ebooks read aloud, each picking up where it was left off.
 
 Put books in a folder of Home Assistant's media (books by default):
-* an ebook — a DRM-free .epub, .mobi or .txt file — is read aloud by the house voice, a short passage at a time;
+* a DRM-free .epub or .mobi ebook, .txt file, Word .doc or .rtf file is read aloud a short passage at a time;
 * an audiobook — an .mp3/.m4b/.m4a/.ogg file, or a folder of them for one book — is played on a speaker.
 
 Every book keeps a bookmark per speaker, so a bedtime book in one room doesn't move another room's
@@ -32,9 +32,10 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_BOOKS, CONF_BOOKS_FOLDER, DEFAULT_BOOKS_FOLDER, DOMAIN
 from .media_files import media_file, walk_media
+from .media_text import FORMATTED_TEXT, extract_text
 
 STORAGE_VERSION = 1
-EBOOK = {".epub", ".mobi", ".txt"}
+EBOOK = FORMATTED_TEXT | {".epub", ".mobi", ".txt"}
 AUDIO = {".mp3": "audio/mpeg", ".m4b": "audio/mp4", ".m4a": "audio/mp4", ".ogg": "audio/ogg", ".opus": "audio/ogg"}
 _LOGGER = logging.getLogger(__name__)
 
@@ -129,9 +130,8 @@ def _read_chapters(path: str) -> list[dict[str, Any]]:
     suffix = os.path.splitext(path)[1].lower()
     if suffix == ".mobi":
         return _read_mobi(path)
-    if suffix == ".txt":
-        with open(path, encoding="utf-8", errors="replace") as f:
-            chapters = _plain_chapters(f.read())
+    if suffix == ".txt" or suffix in FORMATTED_TEXT:
+        chapters = _plain_chapters(extract_text(path, MAX_BOOK_BYTES))
     else:
         with zipfile.ZipFile(path) as z:
             container = z.read("META-INF/container.xml").decode("utf-8", "replace")
@@ -351,7 +351,8 @@ class Books:
         if generation != getattr(speech, "_privacy_generation", 0):
             return {"error": "The reading request is no longer current. Please ask again."}
         if not books:
-            return {"error": f"no books yet — put .epub, .mobi, .txt or audiobook files in the media folder '{self.options.get(CONF_BOOKS_FOLDER) or DEFAULT_BOOKS_FOLDER}'"}
+            folder = self.options.get(CONF_BOOKS_FOLDER) or DEFAULT_BOOKS_FOLDER
+            return {"error": f"no books yet — put .epub, .mobi, .txt, .doc, .rtf or audiobook files in the media folder '{folder}'"}
         name = title or self.last.get(speaker)
         book = match(books, name) if name else None
         if book is None:

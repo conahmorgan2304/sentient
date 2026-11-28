@@ -85,6 +85,47 @@ def test_unreadable_mobi_is_skipped(tmp_path) -> None:
     assert read_chapters(str(damaged)) == []
 
 
+async def test_word_and_rtf_work_through_the_book_and_recipe_tools(hass: HomeAssistant, tmp_path, formatted_document) -> None:
+    from custom_components.sentient.focus import via_alexa
+
+    for catalog, category in (("books", "Study"), ("recipes", "Desserts")):
+        folder = tmp_path / catalog / category
+        folder.mkdir(parents=True)
+        (folder / formatted_document.name).write_bytes(formatted_document.read_bytes())
+
+    entry, device = await _setup(hass, tmp_path, books=True, recipes=True)
+    api = await _api(hass, device)
+    ai = AsyncMock(return_value={"data": {"name": "Café pie", "steps": ["Bake for 25 minutes."]}})
+    with patch.object(entry.runtime_data.ai, "async_call", ai):
+        token = via_alexa.set(True)
+        try:
+            first = await api.async_call_tool(llm.ToolInput(tool_name="sentient_book", tool_args={"action": "read", "title": "Household"}))
+            second = await api.async_call_tool(llm.ToolInput(tool_name="sentient_book", tool_args={"action": "resume"}))
+        finally:
+            via_alexa.reset(token)
+        assert "Café pie" in first["read_aloud"] and "chapter 1 of 2" in first["where"]
+        assert "AP-450" in second["read_aloud"] and "chapter 2 of 2" in second["where"]
+        ai.assert_not_called()
+
+        cooked = await api.async_call_tool(llm.ToolInput(tool_name="sentient_recipe", tool_args={"action": "cook", "query": "Household"}))
+        assert cooked["recipe"] == "Café pie" and cooked["steps"] == 1
+        request = ai.call_args.args[0]
+        assert "200 g of flour" in request["instructions"] and "quoted document text" in request["instructions"]
+        assert "attachments" not in request
+        await api.async_call_tool(llm.ToolInput(tool_name="sentient_recipe", tool_args={"action": "cook", "query": "Household"}))
+        ai.assert_called_once()
+
+
+def test_formatted_books_handle_invalid_content_and_rtf_unicode(tmp_path) -> None:
+    for suffix in ("doc", "rtf"):
+        target = tmp_path / f"Broken.{suffix}"
+        target.write_bytes(b"invalid formatted text")
+        assert read_chapters(str(target)) == []
+    target = tmp_path / "Unicode.rtf"
+    target.write_bytes(rb"{\rtf1\ansi\uc1 \u-10179?\u-8704? Caf\u233?\par}")
+    assert read_chapters(str(target))[0]["passages"] == ["😀 Café"]
+
+
 async def test_nested_ebooks_are_listed_and_keep_distinct_bookmarks(hass: HomeAssistant, tmp_path) -> None:
     from custom_components.sentient.focus import via_alexa
 

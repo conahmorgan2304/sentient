@@ -73,6 +73,29 @@ async def test_a_document_is_found_by_what_it_says_when_its_name_doesnt_match(ha
     assert result["document"] == "Air purifier" and result["pages"] == ["page 4"]
 
 
+async def test_word_and_rtf_manuals_are_searchable_with_or_without_indexing(hass: HomeAssistant, tmp_path, formatted_document) -> None:
+    folder = tmp_path / "manuals" / "Appliances"
+    folder.mkdir(parents=True)
+    (folder / formatted_document.name).write_bytes(formatted_document.read_bytes())
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt = _rt(hass, tmp_path, reply="The model is AP-450.")
+    question = "what is the replacement filter model?"
+
+    indexed = await async_answer(hass, rt, question)
+    assert indexed["document"] == "Appliances/Household" and indexed["pages"] == ["section 1"]
+    assert "AP-450" in rt.ai.async_call.call_args.args[0]["instructions"]
+
+    rt.options["manuals_pages"] = False
+    unindexed = await async_answer(hass, rt, question)
+    request = rt.ai.async_call.call_args.args[0]
+    assert unindexed["document"] == "Appliances/Household" and unindexed["answer"] == "The model is AP-450."
+    assert "AP-450" in request["instructions"] and "attachments" not in request
+
+    rt.ai.async_call.side_effect = AIUnavailable("down")
+    local = await async_answer(hass, rt, question)
+    assert local["ai_unavailable"] and "AP-450" in local["passage"]
+
+
 async def test_nested_manuals_are_found_by_contents_and_attached_by_relative_path(hass: HomeAssistant, tmp_path) -> None:
     root = tmp_path / "manuals"
     kitchen = root / "Appliances" / "Kitchen"
