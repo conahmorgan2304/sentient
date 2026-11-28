@@ -1,7 +1,9 @@
 """The voice's calendar: days worked out in code, so an all-day event is never said a day early."""
 
+import json
 from datetime import date, timedelta
 
+import pytest
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import HomeAssistant, ServiceResponse, SupportsResponse
 from homeassistant.helpers import llm
@@ -11,10 +13,29 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.focus import Focus
+from custom_components.sentient.llm_api import CalendarClashesTool
 from custom_components.sentient.skills import describe_when
 
 OPTIONS = {"persona": "Nova", "quiet_start": "00:00:00", "quiet_end": "00:00:00"}
 MONDAY = date(2026, 11, 16)
+
+
+def test_calendar_clashes_tool_schema_is_strict_json() -> None:
+    to_openapi = getattr(llm, "to_openapi", None) or getattr(llm, "convert", None)
+    if to_openapi is None:
+        from probatio import to_openapi
+
+    schema = to_openapi(CalendarClashesTool.parameters)
+    json.dumps(schema, allow_nan=False)
+    assert schema["properties"]["hours"]["default"] == 24
+
+
+@pytest.mark.parametrize(
+    ("arguments", "hours"),
+    [({}, 24), ({"hours": 0}, 1), ({"hours": "2.5"}, 2.5), ({"hours": 200}, 168)],
+)
+def test_calendar_clashes_tool_validates_hours(arguments: dict[str, float | str], hours: float) -> None:
+    assert CalendarClashesTool.parameters(arguments)["hours"] == hours
 
 
 def test_when_is_worked_out_in_words() -> None:
