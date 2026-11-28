@@ -71,6 +71,22 @@ async def test_every_structure_field_is_asked_for_as_required(hass):
     assert seen[1]['structure'] == 'not a structure'
 
 
+async def test_structured_calls_ask_for_json_only(hass):
+    """MiniMax ignores response_format unless the prompt asks for JSON too."""
+    gate = ai(hass)
+    seen = []
+    async def generate(call):
+        seen.append(call.data)
+        return {'data': 'ready'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    await gate.async_call({'task_name': 'remark', 'instructions': 'Say hello.', 'structure': {
+        'message': {'description': 'd', 'selector': {'text': {}}}}})
+    assert seen[0]['instructions'].startswith('Say hello.')
+    assert 'only a JSON object' in seen[0]['instructions']
+    await gate.async_call({'task_name': 'plain', 'instructions': 'Say hello.'})
+    assert seen[1]['instructions'] == 'Say hello.'
+
+
 async def test_async_generate_without_a_gate_asks_for_required_fields(hass):
     """The fallback path before the gate is ready must send required fields too."""
     seen = []

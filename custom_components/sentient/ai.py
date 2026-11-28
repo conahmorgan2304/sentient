@@ -280,7 +280,7 @@ class AIGate:
         synthetic = ACTIVE.get()
         generation, options = self._generation, self.options
         started_at = monotonic()
-        data = _all_required(dict(data))
+        data = _structured(dict(data))
         if (self.options.get('automatic_language') and self.options.get('speak_house_language')
                 and isinstance(data.get('instructions'), str)
                 and not str(data.get('task_name', '')).startswith(('Sentient: speech language', 'Sentient: prepare speech language'))):
@@ -445,17 +445,24 @@ def busy(err: BaseException) -> bool:
     return any(b in text for b in _BUSY)
 
 
-def _all_required(data: dict[str, Any]) -> dict[str, Any]:
-    """Ask for every structure field as required.
+JSON_ONLY = ("Answer with only a JSON object that matches the requested structure. "
+             "Do not use code fences and do not write anything outside the JSON.")
+
+
+def _structured(data: dict[str, Any]) -> dict[str, Any]:
+    """Ask for every structure field as required and for a JSON-only answer.
 
     A provider that speaks the OpenAI dialect turns an optional field into a nullable type
     ("string" plus null), which the MiniMax endpoint rejects with HTTP 400. Every caller reads
     the answer with .get() and treats an empty answer as "nothing", so the fields stay optional
-    in practice.
+    in practice. MiniMax also ignores response_format unless the prompt asks for JSON too.
     """
     structure = data.get("structure")
     if not isinstance(structure, dict):
         return data
+    instructions = str(data.get("instructions") or "")
+    if JSON_ONLY not in instructions:
+        data = {**data, "instructions": f"{instructions}\n\n{JSON_ONLY}"}
     return {**data, "structure": {name: ({**field, "required": True} if isinstance(field, dict) else field)
                                  for name, field in structure.items()}}
 
@@ -479,7 +486,7 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
     try:
         async with asyncio.timeout(timeout):
             return await hass.services.async_call(
-                "ai_task", "generate_data", _all_required(data), blocking=True, return_response=True
+                "ai_task", "generate_data", _structured(data), blocking=True, return_response=True
             ) or {}
     except Exception as err:  # noqa: BLE001
         raise AIUnavailable(f"The AI didn't answer: {err or type(err).__name__}") from err
