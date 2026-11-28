@@ -1,7 +1,7 @@
 """Recipes and a hands-free cooking mode that remembers which step you're on.
 
 Recipes come from any of:
-* a folder of Home Assistant's media (recipes by default) — PDFs, photos of pages, text or Markdown;
+* a folder of Home Assistant's media (recipes by default) — PDFs, photos, plain text, Markdown, Word .doc or RTF;
   each is turned into tidy ingredients and steps by one AI call the first time it's opened, then kept;
 * Mealie, through Home Assistant's Mealie integration (no AI);
 * Tandoor, with its address and an API token (no AI).
@@ -29,9 +29,11 @@ from .const import (
     CONF_RECIPES, CONF_RECIPES_FOLDER, CONF_RECIPES_LIST, CONF_TANDOOR_TOKEN, CONF_TANDOOR_URL, DEFAULT_RECIPES_FOLDER, DOMAIN,
 )
 from .media_files import walk_media
+from .media_text import FORMATTED_TEXT, MAX_PROMPT_CHARS, quoted_text, read_media_text
 
 STORAGE_VERSION = 1
-FILES = {".pdf": "application/pdf", ".txt": "text/plain", ".md": "text/plain", ".jpg": "image/jpeg",
+FILES = {".pdf": "application/pdf", ".txt": "text/plain", ".md": "text/plain", ".doc": "application/msword",
+         ".rtf": "application/rtf", ".jpg": "image/jpeg",
          ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp"}
 _WORD = re.compile(r"[a-z0-9]+")
 _TIME = re.compile(r"(\d+)(?:\s*(?:-|to)\s*(\d+))?\s*(minutes?|mins?|hours?|hrs?)\b", re.I)
@@ -187,13 +189,26 @@ class Recipes:
             return {"name": r.get("name") or item["name"], "servings": r.get("recipe_yield") or r.get("servings"),
                     "ingredients": [i for i in ingredients if i], "steps": steps}
         # a file: tidied by the AI once, then kept
-        _, prefix = self._folder()
+        folder, prefix = self._folder()
         files = dict(await self.hass.async_add_executor_job(self._files))
         if item["ref"] not in files:
             return None
         key = f"{item['ref']}|{files[item['ref']]}"
         if key in self.parsed:
             return self.parsed[key]
+        suffix = os.path.splitext(item["ref"])[1].lower()
+        instructions = ("Read this recipe. Give its name, how many it serves (a number, or empty), every ingredient "
+                        "as one line with its amount, and the method as short separate steps in order, each one "
+                        "thing to do. Keep times and temperatures. British English. Don't add anything that isn't there.")
+        source = {}
+        if suffix in FORMATTED_TEXT:
+            text = await self.hass.async_add_executor_job(read_media_text, folder, item["ref"], MAX_PROMPT_CHARS + 1)
+            if not text or not text.strip() or len(text) > MAX_PROMPT_CHARS:
+                return None
+            instructions += quoted_text(text)
+        else:
+            source["attachments"] = [{"media_content_id": f"{prefix}/{item['ref']}", "media_content_type": FILES[suffix]}]
+
         rt = self._rt()
         rt.ai.spend("recipe", force=True)
         from .ai import AIUnavailable
@@ -203,16 +218,14 @@ class Recipes:
         try:
             resp = await rt.ai.async_call({
                 "task_name": "sentient recipe",
-                "instructions": ("Read this recipe. Give its name, how many it serves (a number, or empty), every ingredient "
-                                 "as one line with its amount, and the method as short separate steps in order, each one "
-                                 "thing to do. Keep times and temperatures. British English. Don't add anything that isn't there."),
+                "instructions": instructions,
                 "structure": vol.Schema({
                     vol.Required("name"): selector.TextSelector(),
                     vol.Optional("servings"): selector.NumberSelector(selector.NumberSelectorConfig(min=0, max=50)),
                     vol.Required("ingredients"): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
                     vol.Required("steps"): selector.TextSelector(selector.TextSelectorConfig(multiple=True)),
                 }),
-                "attachments": [{"media_content_id": f"{prefix}/{item['ref']}", "media_content_type": FILES[os.path.splitext(item['ref'])[1].lower()]}],
+                **source,
             })
         except AIUnavailable:
             return None

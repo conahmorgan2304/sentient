@@ -2,7 +2,7 @@
 
 Each PDF in the manuals folder is read once (and again only when the file changes) with pypdf, a small
 pure-Python reader. The text of every page goes into Sentient's own database with full-text search, the same
-FTS5/BM25 search as the memories. Text documents (.txt, .md) are split into sections the same way.
+FTS5/BM25 search as the memories. Text documents (.txt, .md, .doc, .rtf) are split into sections the same way.
 
 Asked a question, Sentient searches the pages and gives the AI only the best few, numbered, instead of the
 whole PDF: a much smaller AI call, and the answer can say "page 14". If those pages don't answer it, the whole
@@ -21,11 +21,12 @@ import sqlite3
 from typing import Any
 
 from .media_files import media_file
+from .media_text import MAX_INDEX_TEXT, TEXT_FILES, extract_text
 
 _LOGGER = logging.getLogger(__name__)
 
 CONF_MANUALS_PAGES = "manuals_pages"
-READ = (".pdf", ".txt", ".md")
+READ = TEXT_FILES | {".pdf"}
 MAX_PAGES = 600
 MAX_PAGE_CHARS = 8000
 MAX_FILE_BYTES = 80 * 1_048_576
@@ -94,8 +95,7 @@ def quality_report(pages: list[tuple[int, str, str]]) -> dict[str, Any]:
 
 def read_text(path: str) -> tuple[list[tuple[int, str, str]], int]:
     """A text document as sections of a few paragraphs, each labelled by its heading if it has one."""
-    with open(path, "rb") as handle:
-        text = handle.read(4 * 1_048_576).decode("utf-8", errors="replace")
+    text = extract_text(path, MAX_INDEX_TEXT)
     sections: list[tuple[str, str]] = []
     heading, buf, size = "", [], 0
 

@@ -8,3 +8,5 @@ pypdf>=5.1.0
 num2words==0.5.14
 langdetect==1.0.9
 mobi==0.4.1
+legacy-doc==0.2.1
+striprtf==0.0.35
