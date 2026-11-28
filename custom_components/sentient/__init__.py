@@ -54,6 +54,8 @@ from .const import (
     STATIC_URL,
     FRONTEND_URL,
     PANEL_URL_PATH,
+    CONF_DASHBOARD,
+    CONF_DASHBOARD_ALARM,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     DEFAULT_SIDEBAR,
@@ -825,6 +827,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     entry.async_on_unload(async_at_started(hass, _read_manuals))
     await _async_register_panel(hass, entry)
+    from .dashboard import async_register_dashboard, unregister_dashboard
+
+    await async_register_dashboard(hass, entry)
+    entry.async_on_unload(lambda: unregister_dashboard(hass, entry))
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
     entry.runtime_data.startup = {
         "seconds": round(time.monotonic() - started_at, 2),
@@ -893,6 +899,17 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     changed = {k for k in old.keys() | options.keys() if old.get(k) != options.get(k)}
     if not changed:
         return  # a no-op save must not interrupt active work
+    from .dashboard import CHANGE_EVENT, async_register_dashboard
+
+    if changed & {CONF_DASHBOARD, CONF_PAGE_ADMIN_ONLY}:
+        await async_register_dashboard(hass, entry)
+    if options.get(CONF_DASHBOARD) or old.get(CONF_DASHBOARD):
+        hass.bus.async_fire(CHANGE_EVENT)
+    if changed <= {CONF_DASHBOARD, CONF_DASHBOARD_ALARM}:
+        old.update({k: options[k] for k in changed if k in options})
+        for k in changed - options.keys():
+            old.pop(k, None)
+        return
     # Sidebar visibility changes do not affect voice permissions, camera analysis or AI tasks.
     if changed <= {CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY}:
         old.update({k: options[k] for k in changed if k in options})

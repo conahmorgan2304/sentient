@@ -296,6 +296,8 @@ from .const import (
     CONF_QUIET_END,
     CONF_BUSY_ENTITIES,
     CONF_QUIET_START,
+    CONF_DASHBOARD,
+    CONF_DASHBOARD_ALARM,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_UNLOCK,
@@ -446,7 +448,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1326,6 +1328,7 @@ def ws_usage(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
+    websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
     websocket_api.async_register_command(hass, ws_security_zone_hide)
@@ -1437,6 +1440,22 @@ async def _labels(hass: HomeAssistant, lang: str) -> tuple[dict[str, str], dict[
     # "chattiness.options.quiet" -> "Quiet", for the form's dropdowns
     texts = {k.removeprefix(f"component.{DOMAIN}.selector."): v for k, v in selectors.items()}
     return labels, helpers, texts
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})
+@page_access
+@callback
+def ws_dashboard(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .dashboard import dashboard_settings
+
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    connection.send_result(msg["id"], dashboard_settings(
+        _current(entry), lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ)
+    ))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/settings", vol.Optional("language"): str})
