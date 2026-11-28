@@ -280,7 +280,7 @@ class AIGate:
         synthetic = ACTIVE.get()
         generation, options = self._generation, self.options
         started_at = monotonic()
-        data = dict(data)
+        data = _all_required(dict(data))
         if (self.options.get('automatic_language') and self.options.get('speak_house_language')
                 and isinstance(data.get('instructions'), str)
                 and not str(data.get('task_name', '')).startswith(('Sentient: speech language', 'Sentient: prepare speech language'))):
@@ -445,6 +445,21 @@ def busy(err: BaseException) -> bool:
     return any(b in text for b in _BUSY)
 
 
+def _all_required(data: dict[str, Any]) -> dict[str, Any]:
+    """Ask for every structure field as required.
+
+    A provider that speaks the OpenAI dialect turns an optional field into a nullable type
+    ("string" plus null), which the MiniMax endpoint rejects with HTTP 400. Every caller reads
+    the answer with .get() and treats an empty answer as "nothing", so the fields stay optional
+    in practice.
+    """
+    structure = data.get("structure")
+    if not isinstance(structure, dict):
+        return data
+    return {**data, "structure": {name: ({**field, "required": True} if isinstance(field, dict) else field)
+                                 for name, field in structure.items()}}
+
+
 def gate(hass: HomeAssistant) -> AIGate | None:
     entries = hass.config_entries.async_loaded_entries(DOMAIN)
     rt = getattr(entries[0], "runtime_data", None) if entries else None
@@ -464,7 +479,7 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
     try:
         async with asyncio.timeout(timeout):
             return await hass.services.async_call(
-                "ai_task", "generate_data", data, blocking=True, return_response=True
+                "ai_task", "generate_data", _all_required(data), blocking=True, return_response=True
             ) or {}
     except Exception as err:  # noqa: BLE001
         raise AIUnavailable(f"The AI didn't answer: {err or type(err).__name__}") from err
