@@ -61,7 +61,7 @@ Switch on **Enable Sentient Dashboard** in Sentient's sidebar under Settings →
 
 The dashboard uses the cameras, speakers, security sensors, heating and weather chosen in Sentient settings. Home Assistant's entity and area registries supply lights, room temperatures and kitchen devices when available. Pick **Alarm panel for the dashboard** if you have several alarm panels. Opening a device's details uses Home Assistant's own controls and permissions. A household with missing devices can still use the rest of the dashboard.
 
-The first four eligible cameras start loading when the dashboard opens. Opening Vision reveals the same players. The centre orb opens Home Assistant Assist and uses the current voice state and house events for its animation. The dashboard makes no AI calls of its own.
+The dashboard opens to Core, with the perimeter, attention, recent activity, house status, vitals and voice nodes around the orb. The top bar switches between Core, Thermal, Vision, Weather and Mind. The first four eligible cameras start loading when the dashboard opens. Opening Vision reveals the same players. The centre orb opens Home Assistant Assist and uses the current voice state and house events for its animation. The dashboard makes no AI calls of its own.
 
 ## 5. Camera spots
 

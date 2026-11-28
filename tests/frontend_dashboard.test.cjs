@@ -14,6 +14,7 @@ window.players = [];
 window.nativeTalk = 0;
 window.moreInfo = [];
 window.mockSubscriptions = [];
+window.forecasts = [];
 document.addEventListener("hass-more-info", (e) => moreInfo.push(e.detail.entityId));
 window.loadCardHelpers = async () => ({createCardElement(config) {
   const node = document.createElement("div");
@@ -34,7 +35,12 @@ window.connectHome = (home, mode) => {
     subscribeEvents:async (fn) => {
       mockSubscriptions.push(fn);
       return () => mockSubscriptions.splice(mockSubscriptions.indexOf(fn), 1);
-    }
+    },
+    subscribeMessage:async (fn, message) => {
+      forecasts.push(message);
+      fn({forecast:[{datetime:"2026-11-29", temperature:11, condition:"cloudy"}]});
+      return () => forecasts.splice(forecasts.indexOf(message), 1);
+    },
   };
   const state = {states:home.states, entities:home.entities, areas:home.areas, devices:home.devices, connection,
     callWS:async msg => {
@@ -138,6 +144,9 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await text("weather"), "9.4°");
     assert.equal(await text("security","small"), "1 open");
     assert.equal(await text("cameras"), "Person");
+    assert.equal((await page.locator(".brand").textContent()).trim(), "");
+    assert.deepEqual(await page.locator(".rail h2").allTextContents(),
+      ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
     assert.deepEqual(await page.evaluate(() => card._held), ["security","cameras","climate","kitchen"]);
     assert.equal(await page.evaluate(() => card._holo.r.getContext().getError()), 0);
     assert.equal(await page.evaluate(() => card._holo.r.info.render.calls), 36);
@@ -148,7 +157,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await page.getByRole("button",{name:"Close"}).click();
     assert.equal(await page.evaluate(() => players.length), 2);
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
-    await page.locator("[data-talk]").click();
+    await page.locator(".core[data-talk]").click();
     await page.waitForFunction(() => nativeTalk === 1);
     await page.evaluate(() => {
       change("binary_sensor.entry","off");
@@ -158,6 +167,23 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     });
     await page.waitForFunction(() => card._mode === "think" && !card._held.includes("security"));
     assert.equal(await text("weather"), "10.2°");
+    await page.locator('[data-page="cameras"]').click();
+    await page.waitForFunction(() => card._page === "cameras" && card._cameraDeck.classList.contains("page-feeds"));
+    assert.equal(await page.evaluate(() => players.length), 2);
+    assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Vision Intel")));
+    await page.locator('[data-page="climate"]').click();
+    await page.waitForFunction(() => card._page === "climate");
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Thermal Core")));
+    await page.locator('[data-page="weather"]').click();
+    await page.waitForFunction(() => card._page === "weather" && forecasts.length === 1);
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("11° · cloudy")));
+    await page.locator('[data-page="mind"]').click();
+    await page.waitForFunction(() => card._page === "mind" && forecasts.length === 0);
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Reasoning Quality")));
+    await page.locator('[data-page="home"]').click();
+    await page.waitForFunction(() => card._page === "home");
+    assert.equal(await page.evaluate(() => players.length), 2);
     await page.evaluate(() => disable());
     await page.waitForFunction(() => !card._holo && !card._raf && players.every((node) => !node.isConnected));
 

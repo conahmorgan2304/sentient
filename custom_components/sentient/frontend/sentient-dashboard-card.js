@@ -14,7 +14,19 @@
     ["lights", "Lights", "mdi:lightbulb-group-outline", 180, 4],
     ["ai", "Sentient", "mdi:head-snowflake-outline", 225, 6],
   ];
-  const SENSOR_KEYS = ["mind", "health", "house", "likely_room", "last_spoken", "screen", "visitors"];
+  const SENSOR_KEYS = ["mind", "health", "house", "likely_room", "last_spoken", "screen", "visitors", "hush", "guest_mode"];
+  const PAGES = [
+    ["home", "Core", "mdi:hexagon-multiple-outline"],
+    ["climate", "Thermal", "mdi:thermometer-lines"],
+    ["cameras", "Vision", "mdi:cctv"],
+    ["weather", "Weather", "mdi:weather-partly-cloudy"],
+    ["mind", "Mind", "mdi:head-snowflake-outline"],
+  ];
+  const RAILS = [
+    [["perimeter","Perimeter"],["attention","Attention"],["stream","Sentient Stream"]],
+    [["situation","Situation"],["vitals","Core Vitals"],["voices","Voice Nodes"]],
+  ];
+  const panel = (title, contents) => `<section class="pane"><h2>${esc(title)}</h2><div class="pane-body">${contents}</div></section>`;
   const dash = "—";
   const unavailable = new Set(["unknown", "unavailable"]);
   const unique = (values) => [...new Set(values)];
@@ -111,7 +123,13 @@
     .brand ha-icon{color:var(--cyan);filter:drop-shadow(0 0 7px #0ff9);--mdc-icon-size:28px}
     :host(:not([panel])) ha-menu-button{display:none}
     .top time{font-size:24px;letter-spacing:.09em;font-variant-numeric:tabular-nums}
-    .tile,.rail,.drawer{background:linear-gradient(145deg,#0d1724f7,#080e18fa);border:1px solid #00fff750;border-radius:19px;text-align:left}
+    .navs{display:flex;gap:6px;margin-right:auto;margin-left:12px}
+    .navs button,.dock button{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#081521;border:1px solid #1a4451;border-radius:9px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;font-size:10px}
+    .navs button[aria-current=page],.dock button:hover{border-color:var(--cyan);color:var(--cyan)}
+    .navs ha-icon,.dock ha-icon{color:var(--cyan);--mdc-icon-size:16px}
+    .top .chips{display:flex;gap:6px;margin-right:14px}
+    .top .chips span{border:1px solid #305462;color:var(--muted);padding:5px 9px;border-radius:16px;font-size:9px;text-transform:uppercase}
+    .tile,.pane,.drawer{background:linear-gradient(145deg,#0d1724f7,#080e18fa);border:1px solid #00fff750;border-radius:19px;text-align:left}
     .tile{position:absolute;width:152px;height:106px;padding:11px;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;align-items:stretch}
     .tile:hover,.tile[aria-expanded=true]{background-color:#0e2633;border-color:#26faffc0}
     .tile.held{border-color:#ffbe558f;box-shadow:0 0 17px #ffbe551f}
@@ -129,10 +147,29 @@
     .status b{display:block;color:var(--cyan);font-size:16px;font-weight:800;letter-spacing:.36em;text-shadow:0 0 10px #00fff799}
     .status small{display:block;margin-top:5px;color:var(--muted);font-size:9px;font-weight:750;letter-spacing:.26em}
     .status small.countdown{color:var(--amber);transform:translateY(7px)}
-    .rail{position:absolute;width:183px;padding:13px 14px;border-color:#00fff728;top:123px}
-    .left{left:23px}.right{right:23px}
-    .rail h2,.drawer h2{margin:0;color:#d7fcff;letter-spacing:.18em;font-size:11px;text-transform:uppercase}
-    .rail p{line-height:1.65;color:var(--muted);margin:10px 0 2px}
+    .rail{position:absolute;width:290px;top:68px;bottom:72px;display:flex;flex-direction:column;gap:10px}
+    .left{left:20px}.right{right:20px}
+    .pane{padding:14px;min-height:0;overflow:auto;scrollbar-width:thin;border-color:#00fff735}
+    .rail .pane{flex:1}
+    .pane h2,.drawer h2{margin:0 0 10px;color:#d7fcff;letter-spacing:.18em;font-size:11px;text-transform:uppercase;display:flex;align-items:center;gap:8px}
+    .pane h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#00fff74f,transparent)}
+    .pane p{line-height:1.55;color:var(--muted);margin:5px 0 8px;overflow-wrap:anywhere}
+    .rows{display:grid;gap:4px}
+    .reading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #23404e;font-size:11px;min-width:0}
+    button.reading{width:100%;background:none;border:0;border-bottom:1px solid #23404e;text-align:left}
+    .reading span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+    .reading b{color:var(--cyan);font-size:10px;white-space:nowrap}
+    .reading.alert b{color:var(--amber)}
+    .dock{position:absolute;z-index:2;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:7px;padding:7px;border:1px solid #255462;border-radius:22px;background:#08141ff7;white-space:nowrap}
+    .dock button[hidden]{display:none}
+    .deep-page{position:absolute;inset:68px 20px 74px;overflow:auto;scrollbar-width:thin}
+    .deep-page .page-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-height:100%}
+    .deep-page .full{grid-column:1/-1}
+    .deep-page .big-reading{font-size:56px;font-variant-numeric:tabular-nums;line-height:1;margin:20px 0 10px;color:var(--cyan)}
+    .deep-page .forecast{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+    .deep-page .forecast .reading{display:grid;gap:8px}
+    .stage.deeper :is(.rail,.tiles,.core,.status,.holo,.wires,.fallback){visibility:hidden;pointer-events:none}
+    .stage.vision-page .deep-page{left:654px}
     .drawer{z-index:3;position:absolute;left:50%;top:76px;bottom:74px;transform:translateX(-50%);width:610px;padding:20px;box-shadow:0 0 0 100vmax #02060b9c;overflow:hidden}
     [hidden]{display:none!important}
     .drawer header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -149,8 +186,9 @@
     .camera-deck.parked,.native-actions{position:absolute;left:0;top:0;width:560px;opacity:0;pointer-events:none;z-index:-1}
     .camera-deck.parked{transform:translateX(-150%)}
     .camera-deck.visible{position:absolute;z-index:4;left:354px;right:354px;top:151px;max-height:509px;padding-bottom:10px}
+    .camera-deck.page-feeds{left:20px;right:auto;top:68px;width:612px;max-height:605px}
     .config-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#b6d7e5;text-align:center}
-    .stage.inactive canvas,.stage.inactive .fallback,.stage.inactive .rail{visibility:hidden}
+    .stage.inactive :is(canvas,.fallback,.rail,.dock,.navs,.chips,.deep-page){visibility:hidden}
   `;
 
   class SentientDashboard extends HTMLElement {
@@ -200,6 +238,8 @@
       this._resize.observe(this);
       document.addEventListener("visibilitychange", this._visibility);
       window.addEventListener("sentient-dashboard-holo-ready", this._holoReady);
+      window.addEventListener("hashchange", this._readPage);
+      this._readPage();
       this._fit();
       if (this._hass) this._loadSettings();
     }
@@ -207,6 +247,7 @@
       this._resize?.disconnect();
       document.removeEventListener("visibilitychange", this._visibility);
       window.removeEventListener("sentient-dashboard-holo-ready", this._holoReady);
+      window.removeEventListener("hashchange", this._readPage);
       this._loadCycle++;
       this._settingsLoading = false;
       this._cameraCycle++;
@@ -231,6 +272,7 @@
       this._cameraDeck?.replaceChildren();
       this._native?.replaceChildren();
       this._conversation = null;
+      this._stopForecast();
       this._setDrawer("");
       this._stage?.classList.remove("has-holo");
     }
@@ -250,12 +292,22 @@
       root.innerHTML = `<style>${css}</style><div class="stage inactive">
         <div class="stars"></div><div class="fallback" aria-hidden="true"></div>
         <canvas class="holo" aria-hidden="true"></canvas><canvas class="wires" width="1280" height="768" aria-hidden="true"></canvas>
-        <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline"></ha-icon><span>Sentient Dashboard</span></div><time></time></div>
-        <aside class="rail left"><h2>Perimeter</h2><p></p></aside>
-        <aside class="rail right"><h2>House status</h2><p></p></aside>
+        <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
+          <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}</nav>
+          <div class="chips"></div><time></time></div>
+        ${RAILS.map((items,i) => `<aside class="rail ${i===0?"left":"right"}">${items.map(([id,label]) => panel(label,`<div data-rail="${id}"></div>`)).join("")}</aside>`).join("")}
         <div class="tiles"></div>
         <button class="core" type="button" data-talk aria-label="Tap to talk to Sentient"></button>
         <div class="status"><b>Standby</b><small>Tap to talk</small></div>
+        <section class="deep-page" hidden></section>
+        <footer class="dock" aria-label="Quick controls">
+          <button type="button" data-action="lights"><ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon>Lights off</button>
+          <button type="button" data-action="devices"><ha-icon icon="mdi:power-plug-outline"></ha-icon>Devices</button>
+          <button type="button" data-action="hush" hidden><ha-icon icon="mdi:volume-off"></ha-icon>Hush</button>
+          <button type="button" data-action="guest_mode" hidden><ha-icon icon="mdi:account-group-outline"></ha-icon>Guest</button>
+          <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Alarm</button>
+          <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
+        </footer>
         <section class="drawer" hidden aria-label="Device details"><header><h2></h2><button data-close type="button">Close</button></header><div class="details"></div></section>
         <div class="camera-deck parked" aria-hidden="true" inert></div><div class="native-actions" aria-hidden="true"></div>
         <div class="config-status" role="status">Connecting to Sentient…</div>
@@ -269,9 +321,10 @@
       this._summary = root.querySelector(".status");
       this._time = root.querySelector("time");
       this._status = root.querySelector(".config-status");
-      this._left = root.querySelector(".left p");
-      this._right = root.querySelector(".right p");
-      this._brand = root.querySelector(".brand span");
+      this._rails = new Map([...root.querySelectorAll("[data-rail]")].map(el => [el.dataset.rail,el]));
+      this._pageElement = root.querySelector(".deep-page");
+      this._nav = root.querySelector(".navs");
+      this._chips = root.querySelector(".chips");
       this._menu = root.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._coreButton = root.querySelector(".core");
@@ -346,10 +399,10 @@
     }
     _bind() {
       this._profile = bindings(this._hass, this._settings.settings || {}, this._config.entities || {});
-      const name = this._profile.persona;
-      this._brand.textContent = name === "Sentient" ? "Sentient Dashboard" : `${name} · Sentient Dashboard`;
       this._updateState(false);
       this._syncCameras();
+      this._setDrawer(this._open || "");
+      this._syncForecast();
     }
     async _loadHolo() {
       if (!this._profile || this._holo || this._holoLoading || !this.isConnected) return;
@@ -396,7 +449,7 @@
       }
       if (!this._holo && !this._holoLoading && this._retries < 3 && time >= this._retryAt
           && (window.SentientDashboardHolo || !this._config.preview_settings)) this._loadHolo();
-      if (this._holo) {
+      if (this._holo && this._page === "home") {
         try {
           if (!this._lightsInitialised) this._showRingStates();
           this._holo.render({mode:this._mode, boot:1, activity:this._timerActive, heldSynapses:this._held});
@@ -408,11 +461,174 @@
           this._rays = null;
         }
       }
-      this._drawWires(time);
+      if (this._page === "home") this._drawWires(time);
     };
     _state(id) { return this._hass.states?.[id]; }
     _name(id) { return this._state(id)?.attributes?.friendly_name || id.split(".").at(-1).replaceAll("_", " "); }
     _first(ids) { return ids.map((id) => this._state(id)).find(available); }
+    _sensor(key) { return this._state(this._profile?.sensors[key]); }
+
+    _readPage = () => {
+      const page = location.hash.slice(1);
+      this._page = PAGES.some(([key]) => key === page) ? page : "home";
+      this._stage.classList.toggle("deeper", this._page !== "home");
+      this._stage.classList.toggle("vision-page", this._page === "cameras");
+      for (const button of this._nav.querySelectorAll("button")) {
+        if (button.dataset.page === this._page) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
+      }
+      this._setDrawer("");
+      this._renderPage();
+      this._syncForecast();
+    };
+    _replace(element, html) {
+      if (element._sentientContent === html) return;
+      element._sentientContent = html;
+      element.innerHTML = html;
+    }
+    _row(label, value, id, alert = false) {
+      const content = `<span>${esc(label)}</span><b>${esc(value)}</b>`;
+      const classes = "reading" + (alert ? " alert" : "");
+      return id ? `<button type="button" class="${classes}" data-entity="${esc(id)}">${content}</button>`
+        : `<div class="${classes}">${content}</div>`;
+    }
+    _entityRows(ids, format) {
+      return ids.map((id) => {
+        const state = this._state(id);
+        const stateLabel = available(state)
+          ? state.state.replaceAll("_", " ") + (state.attributes?.unit_of_measurement ? " " + state.attributes.unit_of_measurement : "")
+          : "Offline";
+        return this._row(this._name(id), format?.(state) ?? stateLabel, id);
+      }).join("");
+    }
+    _renderRails() {
+      const p = this._profile;
+      const issues = this._sensor("health")?.attributes?.issues || [];
+      const ai = this._sensor("mind")?.attributes?.ai || {};
+      const house = this._sensor("house");
+      const room = this._sensor("likely_room");
+      const spoken = this._sensor("last_spoken")?.attributes || {};
+      const visitors = this._sensor("visitors")?.attributes?.recent || [];
+      const alarms = p.alarm.filter((id) => ["triggered","pending"].includes(this._state(id)?.state));
+      const open = p.contacts.filter((id) => this._state(id)?.state === "on");
+      const recent = [
+        ...list(spoken.log).filter((item) => item?.said).map((item) => ({...item, label:"Spoke", text:item.said})),
+        ...list(spoken.noticed).filter((item) => item?.message).map((item) => ({...item, label:"Noticed", text:item.message})),
+        ...list(visitors).filter((item) => item?.description).map((item) => ({...item, label:"Vision", text:item.description})),
+      ].sort((a,b) => Date.parse(b.time) - Date.parse(a.time)).slice(0,5);
+      const issueText = (item) => typeof item === "string" ? item : item?.text || item?.name || item?.issue || "Check house health";
+      const rails = {
+        perimeter:p.contacts.map((id) => {
+          const state = this._state(id);
+          return this._row(this._name(id), !available(state) ? "Offline" : state.state === "on" ? "Open" : "Closed", id, state?.state === "on");
+        }).join(""),
+        attention:[
+          ...alarms.map((id) => this._row(this._name(id), "Alarm", id, true)),
+          ...open.map((id) => this._row(this._name(id), "Open", id, true)),
+          ...list(issues).slice(0,4).map((item) => this._row(issueText(item), "Check", undefined, true)),
+        ].join(""),
+        stream:recent.map((item) => this._row(item.text, item.label)).join(""),
+        situation:[
+          ...(available(house) ? [this._row("House",house.state)] : []),
+          ...(available(room) ? [this._row("Likely room",room.state)] : []),
+          ...p.alarm.map((id) => this._row(this._name(id),this._state(id)?.state || dash,id)),
+        ].join(""),
+        vitals:[
+          this._row("AI jobs today",ai.today ?? dash),
+          this._row("House health",issues.length ? `${issues.length} to check` : "Clear"),
+          this._row("Cameras online",p.cameras.filter((id)=>available(this._state(id))).length),
+        ].join(""),
+        voices:this._entityRows(p.speakers),
+      };
+      const empty = {
+        perimeter:"No contact sensors selected.", attention:"Nothing needs attention.",
+        stream:"No recent Sentient activity.", situation:"No house status yet.", voices:"No Assist satellites selected.",
+      };
+      for (const [key, html] of Object.entries(rails)) this._replace(this._rails.get(key), html || `<p>${empty[key] || ""}</p>`);
+      this._replace(this._chips, [
+        open.length ? `${open.length} open` : "Perimeter clear",
+        available(house) ? house.state : "House",
+        ai.failing ? "AI degraded" : "Sentient online",
+      ].map((value) => `<span>${esc(value)}</span>`).join(""));
+      for (const action of ["hush","guest_mode"]) {
+        const button = this.shadowRoot.querySelector(`[data-action="${action}"]`);
+        const state = this._sensor(action);
+        button.hidden = !state?.entity_id?.startsWith("switch.");
+        button.setAttribute("aria-pressed", String(state?.state === "on"));
+      }
+      this.shadowRoot.querySelector('[data-action="lights"]').disabled = !p.lights.length;
+    }
+    _renderPage() {
+      const p = this._profile, page = this._page;
+      this._pageElement.hidden = !p || page === "home";
+      if (!p || page === "home") return;
+      const rows = (ids, empty) => this._entityRows(ids) || `<p>${empty}</p>`;
+      let html;
+      if (page === "climate") {
+        const thermostat = p.climate.length === 1 ? this._first(p.climate) : null;
+        html = panel("Thermal Core", thermostat
+          ? `<div class="big-reading">${esc(fmt(thermostat.attributes?.current_temperature))}°</div><p>${esc(this._name(thermostat.entity_id))}</p>`
+          : `<p>${p.climate.length ? "Select a thermostat below." : "No thermostats selected."}</p>`) +
+          panel("Thermostats", rows(p.climate,"No thermostats selected.")) +
+          panel("Room Readings", rows(p.roomSensors,"No room temperature sensors selected."));
+      } else if (page === "cameras") {
+        const visitors = list(this._sensor("visitors")?.attributes?.recent).slice(0,8);
+        html = panel("Vision Intel", rows(p.cameras,"No cameras available.")) +
+          panel("Person Detection", rows(p.visionSensors,"No detector entities selected.")) +
+          panel("Recent Visits", visitors.map((item) => this._row(item.description || item.kind || "Visit",item.parcel ? "Parcel" : "Visitor")).join("") || "<p>No recent visits.</p>");
+      } else if (page === "weather") {
+        const weather = this._first(p.weather);
+        const forecast = (this._forecast || []).slice(0,7).map((day) => {
+          const date = new Date(day.datetime);
+          return this._row(Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined,{weekday:"short"}) : dash,
+            `${fmt(day.temperature,0)}° · ${day.condition || dash}`);
+        }).join("");
+        html = panel("Current Conditions", weather
+          ? `<div class="big-reading">${esc(fmt(weather.attributes?.temperature))}°</div><p>${esc(weather.state.replaceAll("_"," "))}</p>`
+          : "<p>No weather entity selected.</p>") +
+          panel("7-day Outlook", forecast ? `<div class="forecast">${forecast}</div>` : "<p>Daily forecast unavailable.</p>");
+      } else {
+        const mind = this._sensor("mind")?.attributes || {};
+        const ai = mind.ai || {}, reliability = mind.reliability || {}, test = mind.self_test || {};
+        const thoughts = list(mind.thoughts).slice(0,10).map((item) => `<p>${esc(item)}</p>`).join("");
+        const lessons = list(mind.lessons).slice(0,10).map((item) => `<p>${esc(item?.text || item)}</p>`).join("");
+        html = panel("System Self-check", [
+          this._row("AI jobs today",ai.today ?? dash),this._row("AI status", ai.failing ? "Needs attention" : "Available"),
+          this._row("Self-test",Number.isFinite(test.total) ? `${test.right}/${test.total}` : dash),
+        ].join("")) + panel("Reasoning Quality", this._row("Reliability",Number.isFinite(reliability.clean_rate) ? Math.round(reliability.clean_rate*100)+"%" : dash)) +
+          panel("Current Thoughts", thoughts || "<p>No recent thoughts.</p>") +
+          panel("Lessons Learned", lessons || "<p>No recent lessons.</p>");
+      }
+      this._replace(this._pageElement, `<div class="page-layout">${html}</div>`);
+    }
+    _stopForecast() {
+      this._forecastCycle = (this._forecastCycle || 0) + 1;
+      this._forecastUnsubscribe?.();
+      this._forecastUnsubscribe = null;
+      this._forecastFor = null;
+      this._forecast = null;
+    }
+    _syncForecast() {
+      const entity = this._page === "weather" && this._profile?.weather[0];
+      const connection = this._hass?.connection;
+      if (!entity || !connection?.subscribeMessage) {
+        if (this._forecastFor) this._stopForecast();
+        return;
+      }
+      if (entity === this._forecastFor) return;
+      this._stopForecast();
+      this._forecastFor = entity;
+      const cycle = this._forecastCycle;
+      connection.subscribeMessage((message) => {
+        if (cycle !== this._forecastCycle || !this.isConnected) return;
+        this._forecast = list(message.forecast).slice(0,7);
+        this._renderPage();
+      }, {type:"weather/subscribe_forecast", entity_id:entity, forecast_type:"daily"})
+        .then((unsubscribe) => {
+          if (cycle === this._forecastCycle && this.isConnected) this._forecastUnsubscribe = unsubscribe;
+          else unsubscribe();
+        }).catch(() => {});
+    }
 
     _updateClock() {
       const now = Date.now();
@@ -488,10 +704,8 @@
       }
       this._signatures = signatures;
       this._held = nextHeld;
-      this._left.textContent = p.contacts.length ? (activeContacts ? p.contacts.filter((id) => this._state(id)?.state === "on").map((id) => this._name(id)).join(" · ") : "All monitored contacts closed") : "No contacts selected";
-      const room = this._state(p.sensors.likely_room);
-      const home = this._state(p.sensors.house);
-      this._right.textContent = [available(home) ? home.state : "", available(room) ? room.state : "", p.speakers.length ? `${p.speakers.length} voice node${p.speakers.length === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · ") || "No house status available";
+      this._renderRails();
+      this._renderPage();
       if (this._open) this._renderDrawer();
       this._updateClock();
     }
@@ -586,10 +800,13 @@
       this._open = key;
       if (!this._drawer) return;
       this._drawer.hidden = !key;
-      this._cameraDeck.classList.toggle("parked", key !== "cameras");
-      this._cameraDeck.classList.toggle("visible", key === "cameras");
-      this._cameraDeck.inert = key !== "cameras";
-      this._cameraDeck.setAttribute("aria-hidden", String(key !== "cameras"));
+      const pageFeeds = Boolean(this._profile && !key && this._page === "cameras");
+      const showFeeds = key === "cameras" || pageFeeds;
+      this._cameraDeck.classList.toggle("parked", !showFeeds);
+      this._cameraDeck.classList.toggle("visible", showFeeds);
+      this._cameraDeck.classList.toggle("page-feeds", pageFeeds);
+      this._cameraDeck.inert = !showFeeds;
+      this._cameraDeck.setAttribute("aria-hidden", String(!showFeeds));
       for (const [tile, {button}] of this._tileElements) button.setAttribute("aria-expanded", String(tile === key));
       if (key) this._renderDrawer();
     }
@@ -619,8 +836,24 @@
       if (!button) return;
       if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
+      else if (button.dataset.page) location.hash = button.dataset.page === "home" ? "" : button.dataset.page;
+      else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);
       else if (button.dataset.entity && this._state(button.dataset.entity)) this._moreInfo(button.dataset.entity);
+    }
+    _quickAction(action) {
+      const p = this._profile;
+      if (!p) return;
+      if (action === "lights" && p.lights.length) {
+        this._hass.callService("light","turn_off",{entity_id:p.lights});
+      } else if (action === "hush" || action === "guest_mode") {
+        const id = p.sensors[action];
+        if (id?.startsWith("switch.")) this._hass.callService("switch","toggle",{entity_id:id});
+      } else if (action === "security" && p.alarm.length === 1) {
+        this._moreInfo(p.alarm[0]);
+      } else {
+        this._setDrawer(action);
+      }
     }
     _moreInfo(entityId) {
       this.dispatchEvent(new CustomEvent("hass-more-info", {bubbles:true, composed:true, detail:{entityId}}));
