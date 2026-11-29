@@ -21,6 +21,7 @@ class GroundControlMatch:
     speaker_id: str
     display_name: str
     share_name: bool
+    identity_only: bool = False
 
 
 @dataclass
@@ -36,6 +37,8 @@ class GroundControl:
         self.devices: set[str] = set()
         self.turns: dict[str, KioskTurn] = {}
         self.share_name = False
+        self.min_score = MIN_SCORE
+        self.allow_wake_word = False
         self._unsubs = []
 
     @callback
@@ -44,6 +47,10 @@ class GroundControl:
         if options.get("ground_control"):
             self.devices = set(options.get("ground_control_devices") or ())
             self.share_name = bool(options.get("ground_control_share_name"))
+            raw_score = options.get("ground_control_min_score")
+            score = None if isinstance(raw_score, bool) else finite_float(raw_score)
+            self.min_score = score if score is not None and 0 <= score <= 1 else MIN_SCORE
+            self.allow_wake_word = bool(options.get("ground_control_allow_wake_word"))
             if self.devices:
                 self._unsubs = [
                     self.hass.bus.async_listen(VOICE_EVENT, self.voice_event),
@@ -86,18 +93,21 @@ class GroundControl:
         raw_score = event.data.get("score")
         score = finite_float(raw_score) if type(raw_score) in (str, int, float) else None
         person_id = event.data.get("person")
-        if (event.data.get("event_type") != "recognized" or event.data.get("by") != "voice"
-                or score is None or not MIN_SCORE <= score <= 1
+        method = event.data.get("by")
+        if (event.data.get("event_type") != "recognized"
+                or not (method == "voice" or (method == "wake_word" and self.allow_wake_word))
+                or score is None or not self.min_score <= score <= 1
                 or not isinstance(person_id, str) or not person_id.startswith("person.")):
             return
         person = self.hass.states.get(person_id)
         if person is not None and sum(
             other.name.casefold() == person.name.casefold() for other in self.hass.states.async_all("person")
         ) == 1:
-            turn.match = GroundControlMatch(person_id, person.name, self.share_name)
+            identity_only = method == "wake_word" or score < MIN_SCORE
+            turn.match = GroundControlMatch(person_id, person.name, self.share_name, identity_only=identity_only)
 
     @callback
-    def take(self, request) -> GroundControlMatch | None:
+    def take(self, request, *, identity_check: bool = False) -> GroundControlMatch | None:
         satellite = getattr(request, "satellite_id", None)
         if not satellite:
             return None
@@ -112,5 +122,7 @@ class GroundControl:
         turn = self.turns.pop(device, None)
         if (turn is None or turn.observed is None or monotonic() - turn.observed > MAX_MATCH_AGE
                 or monotonic() - turn.started > MAX_TURN_AGE):
+            return None
+        if turn.match is not None and turn.match.identity_only and not identity_check:
             return None
         return turn.match

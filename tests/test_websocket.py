@@ -61,6 +61,31 @@ async def test_memories_list_and_edit(hass: HomeAssistant, hass_ws_client) -> No
     assert (await ws.receive_json())["error"]["code"] == "not_found"
 
 
+async def test_ground_control_settings_roundtrip(hass, hass_ws_client) -> None:
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    settings = (await ws.receive_json())["result"]
+    assert settings["data"]["ground_control_min_score"] == 0.70
+    assert settings["data"]["ground_control_allow_wake_word"] is False
+    assert settings["depends"]["ground_control_min_score"] == "ground_control"
+    assert settings["depends"]["ground_control_allow_wake_word"] == "ground_control"
+
+    await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "personal", "data": {
+        "ground_control": True, "ground_control_min_score": 0.55, "ground_control_allow_wake_word": True,
+    }})
+    result = await ws.receive_json()
+    assert result["success"], result
+    await hass.async_block_till_done()
+    assert entry.runtime_data.ground_control.min_score == 0.55
+    assert entry.runtime_data.ground_control.allow_wake_word is True
+
+    await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "personal",
+                        "data": {"ground_control_min_score": 1.01}})
+    assert not (await ws.receive_json())["success"]
+    assert entry.options["ground_control_min_score"] == 0.55
+
+
 async def test_spots_over_websocket(hass: HomeAssistant, hass_ws_client) -> None:
     entry = await _setup(hass)
     ws = await hass_ws_client(hass)

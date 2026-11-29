@@ -18,6 +18,7 @@ from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
 from .incidents import CONF_COVERAGE
 from .frigate_health import CONF_FRIGATE_HEALTH
+from .ground_control import MIN_SCORE as GROUND_CONTROL_MIN_SCORE
 from .topics import CONF_ROOM_HANDOFF
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
@@ -1023,6 +1024,10 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional("ground_control_devices", **d("ground_control_devices", [])): selector.DeviceSelector(
                 selector.DeviceSelectorConfig(integration="esphome", multiple=True)
             ),
+            vol.Required("ground_control_min_score", **d("ground_control_min_score", GROUND_CONTROL_MIN_SCORE)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=1, step=0.01, mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required("ground_control_allow_wake_word", **d("ground_control_allow_wake_word", False)): selector.BooleanSelector(),
             vol.Required("ground_control_share_name", **d("ground_control_share_name", False)): selector.BooleanSelector(),
             vol.Required("ground_control_personal_memories", **d("ground_control_personal_memories", False)): selector.BooleanSelector(),
             vol.Required("personal_find_phone", **d("personal_find_phone", False)): selector.BooleanSelector(),

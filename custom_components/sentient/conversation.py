@@ -685,11 +685,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             elif not recovery_requested(user_input.text) and not explanation_requested(self._options(), user_input.text):
                 recovery_control.invalidate_recovery(owner)
         options = self._options()
-        matched_speaker = None if self._guest() else voice_id.lookup(self.hass, options, user_input)
+        identity_check = bool(options.get("ground_control") and not identity_reply and identity_question(user_input))
+        matched_speaker = None if self._guest() else voice_id.lookup(
+            self.hass, options, user_input, identity_check=identity_check,
+        )
         from .ground_control import GroundControlMatch
 
-        if not identity_reply and isinstance(matched_speaker, GroundControlMatch) and identity_question(user_input):
-            identity_reply = f"Your voice matches {matched_speaker.display_name}'s profile."
+        if identity_check and isinstance(matched_speaker, GroundControlMatch):
+            if matched_speaker.identity_only:
+                identity_reply = f"The kiosk detected a possible match for {matched_speaker.display_name}."
+                matched_speaker = None
+            else:
+                identity_reply = f"Your voice matches {matched_speaker.display_name}'s profile."
         cautious = voice_id.cautious(options, matched_speaker)
         explicit = household_task(options, user_input.text) or (
             options.get(CONF_SESSIONS) and handoff_match(options, normalise(user_input.text))
