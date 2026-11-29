@@ -1030,15 +1030,9 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required("personal_departure", **d("personal_departure", False)): selector.BooleanSelector(),
             vol.Required("personal_memory_api", **d("personal_memory_api", False)): selector.BooleanSelector(),
             vol.Required("shared_memory_api", **d("shared_memory_api", False)): selector.BooleanSelector(),
-            vol.Required("whatsapp_enabled", **d("whatsapp_enabled", False)): selector.BooleanSelector(),
-            vol.Optional("whatsapp_contacts", **d("whatsapp_contacts", "")): selector.TextSelector(
-                selector.TextSelectorConfig(multiline=True)
-            ),
-            vol.Optional("whatsapp_message_script", **d("whatsapp_message_script")): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="script")
-            ),
-            vol.Optional("whatsapp_call_script", **d("whatsapp_call_script")): selector.EntitySelector(
-                selector.EntitySelectorConfig(domain="script")
+            vol.Required("telegram_enabled", **d("telegram_enabled", False)): selector.BooleanSelector(),
+            vol.Optional("telegram_contacts", **d("telegram_contacts", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="notify", integration="telegram_bot", multiple=True)
             ),
             vol.Optional("personal_memory_limit", **d("personal_memory_limit", ACCOUNT_MEMORY_DEFAULT_LIMIT)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=ACCOUNT_MEMORY_MAX_LIMIT, step=1, mode=selector.NumberSelectorMode.BOX)
@@ -1129,6 +1123,7 @@ class SentientConfigFlow(ConfigFlow, domain=DOMAIN):
     """First-time setup: a name, then how the house should speak."""
 
     VERSION = 1
+    MINOR_VERSION = 2
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}

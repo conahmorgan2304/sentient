@@ -2,7 +2,7 @@
 
 Sentient's personal features are off by default. Open **Settings → Speaking → Personal assistance** on the Sentient sidebar. You can turn each feature on separately.
 
-To use a WhatsApp Business provider with signed-in Assist, see the [WhatsApp setup](WHATSAPP.md).
+For messages, voice notes and selected notifications, see the [Telegram setup](TELEGRAM.md).
 
 ## Find and ring your phone
 

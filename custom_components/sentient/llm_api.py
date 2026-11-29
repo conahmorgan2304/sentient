@@ -3114,10 +3114,10 @@ class SentientAPI(llm.API):
                 tools.append(PersonalMemoryTool())
             if rt.options.get("shared_memory_api") and await _signed_in_admin(self.hass, llm_context):
                 tools.append(SharedMemoryTool())
-            if conversation_id and rt.options.get("whatsapp_enabled") and not _household_private(self.hass, llm_context):
-                from .whatsapp import WhatsAppTool
+            if conversation_id and rt.options.get("telegram_enabled") and not _household_private(self.hass, llm_context):
+                from .telegram import TelegramTool
 
-                tools.append(WhatsAppTool())
+                tools.append(TelegramTool())
             if rt.options.get("automation_review") and await _signed_in_admin(self.hass, llm_context):
                 tools.extend((ReviewAutomationTool(), EditAutomationTool()))
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
@@ -3343,10 +3343,8 @@ class SentientAPI(llm.API):
                     "ask it naturally as your follow-up question, unless the person is dealing with something urgent "
                     "or upsetting — then leave it."
                 )
-        from .focus import whatsapp_requested
-
         personal_phone = (opts.get("personal_find_phone") and re.search(r"\b(?:my|the)\s+(?:mobile |cell )?phone\b", asked, re.I)
-                          and not (opts.get("whatsapp_enabled") and whatsapp_requested(asked)))
+                          and not re.search(r"\btelegram\b", asked, re.I))
         if personal_phone:
             lines.append("Use sentient_find_phone for a personal phone request. If the tool is unavailable, "
                          "ask the person to sign in to their Home Assistant account.")
@@ -3497,10 +3495,9 @@ class SentientAPI(llm.API):
                 "sentient_zone_reminder. It sends a private notification and stays active until triggered or cancelled. "
                 "If that tool is unavailable, ask the caller to sign in to their Home Assistant account."
             )
-        if opts.get("whatsapp_enabled"):
-            lines.append("For explicit WhatsApp messages and calls, use sentient_whatsapp and read back its proposal "
-                         "before asking for a clear yes. A request to ring a phone without naming WhatsApp uses "
-                         "sentient_find_phone. A provider accepting a WhatsApp request does not confirm delivery or answer.")
+        if opts.get("telegram_enabled"):
+            lines.append("For explicit Telegram messages and voice notes, use sentient_telegram and read back its proposal "
+                         "before asking for a clear yes. To audibly ring a phone, use sentient_find_phone through Companion.")
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
