@@ -34,14 +34,14 @@ class FindPhoneTool(_Tool):
                              vol.Optional("phone"): cv.string})
 
     async def async_call(self, hass, tool_input, llm_context):
-        from .focus import current_request, whatsapp_requested
+        from .focus import current_request
 
         rt, ctx = await _account(hass, llm_context)
         args = tool_input.tool_args
         ring = args["action"] == "ring"
         requested = current_request.get() or SentientAPI._asked()
-        if ring and rt.options.get("whatsapp_enabled") and whatsapp_requested(requested):
-            return {"error": "Use sentient_whatsapp for an explicit WhatsApp call."}
+        if ring and re.search(r"\btelegram\b", requested, re.I):
+            return {"error": "Say 'ring my phone' to ring it through the Companion app, or ask to send a Telegram message."}
         if ring and not re.search(r"\b(?:ring|ping|sound|make .{1,30} beep)\b", requested, re.I):
             return {"error": "Ask the person to explicitly request a ring."}
         return await rt.personal.async_phone(ctx.user_id, args.get("phone"), ring, context=ctx)

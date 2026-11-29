@@ -245,14 +245,15 @@ class Notifier:
         tap = {"url": link, "clickAction": link, "group": "sentient"}  # iOS opens url, Android clickAction
         if event.data.get("kind") == "security":
             tap["tag"] = alert_tag(event.data)  # so the picture check can update this notification in place
-        rich = self._with_buttons(kind, event.data) if kind else None
-        if rich is not None:
-            apps, data = rich
-            self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text, apps, [], {**tap, **data}), eager_start=True)
-            return
-        # phones go through the app's own action (title, tap link); anything else through send_message
+        # Phones use the Companion action for interactive buttons. Other targets still receive the text.
         apps = {t: app for t in targets if (app := app_service_for(self.hass, t)) is not None}
         others = [t for t in targets if t not in apps]
+        rich = self._with_buttons(kind, event.data) if kind else None
+        if rich is not None:
+            rich_apps, data = rich
+            self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text,
+                                        rich_apps, others, {**tap, **data}), eager_start=True)
+            return
         self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text,
                                     sorted(set(apps.values())), others, tap), eager_start=True)
 

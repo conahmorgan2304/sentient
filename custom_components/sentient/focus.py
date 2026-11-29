@@ -42,15 +42,10 @@ PERSONAL_ZONE_REQUEST = (
     r"\b(?:arriv(?:e|es|ing)|gets? (?:back )?(?:home|to|into|out of)|reach(?:es)?|enters?|"
     r"leav(?:e|es|ing)|departs?|exits?)\b"
 )
-WHATSAPP_WORD = r"\b(?:whats|wats)\s*app\b"
 
 
 def personal_zone_request(text: str | None) -> bool:
     return bool(re.search(PERSONAL_ZONE_REQUEST, text or "", re.I))
-
-
-def whatsapp_requested(text: str | None) -> bool:
-    return bool(re.search(WHATSAPP_WORD, text or "", re.I))
 
 
 TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
@@ -69,7 +64,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                      r"\bremind\b[^.!?]*\b(?:arrive|get to|reach|enter)\b|"
                      r"\b(?:personal|imported|private|shared|household) memor|" + PERSONAL_ZONE_REQUEST,
          ["sentient_find_phone", "sentient_zone_reminder", "sentient_personal_memory", "sentient_shared_memory"]),
-        ("whatsapp", WHATSAPP_WORD, ["sentient_whatsapp"]),
+        ("telegram", r"\btelegram\b", ["sentient_telegram"]),
         ("security", r"\block|secure|\bopen|\bshut|closed|window|\bdoor|alarm|night watch|\bsafe\b",
          ["sentient_security", "sentient_night_watch", "sentient_house_check", "sentient_security_audit"]),
         ("batteries", r"batter(?:y|ies)|charge\b|running (?:low|out)",

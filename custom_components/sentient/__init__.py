@@ -201,7 +201,7 @@ class SentientRuntime:
     account_memory: Any = None
     ground_control: Any = None
     automation_pending: dict = field(default_factory=dict)  # automations read back, waiting for a yes in a later turn
-    whatsapp_pending: dict = field(default_factory=dict)
+    telegram_pending: dict = field(default_factory=dict)
     outside_read: dict = field(default_factory=dict)  # conversation -> the turn outside text was last read in
     dormant: set = field(default_factory=set)  # optional parts not started because they're switched off
     startup: dict = field(default_factory=dict)  # how long start-up took (for diagnostics)
@@ -285,6 +285,19 @@ PARTY_SCHEMA = vol.Schema(
 
 def _entry_options(entry: ConfigEntry) -> dict[str, Any]:
     return {**entry.data, **entry.options}
+
+
+async def async_migrate_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
+    """Remove retired WhatsApp settings, including stored phone numbers."""
+    if entry.version != 1:
+        return False
+    if entry.minor_version < 2:
+        removed = {"whatsapp_enabled", "whatsapp_contacts", "whatsapp_message_script", "whatsapp_call_script"}
+        hass.config_entries.async_update_entry(
+            entry, minor_version=2, data={key: value for key, value in entry.data.items() if key not in removed},
+            options={key: value for key, value in entry.options.items() if key not in removed},
+        )
+    return True
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -981,7 +994,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._privacy_generation += 1
     entry.runtime_data.options = options
     entry.runtime_data.automation_pending.clear()
-    entry.runtime_data.whatsapp_pending.clear()
+    entry.runtime_data.telegram_pending.clear()
     entry.runtime_data.personal.configure()
     entry.runtime_data.ground_control.configure(options)
     entry.runtime_data.memory.use_tags = bool(options.get("memory_tags"))

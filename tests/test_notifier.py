@@ -1,6 +1,7 @@
 """Phone notifications driven by the timeline."""
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.const import DOMAIN, EVENT_HELD, EVENT_SPOKE, EVENT_WATCH_FIRED
@@ -29,6 +30,28 @@ async def test_chosen_kinds_go_to_phones(hass: HomeAssistant) -> None:
         ("Nova · Nobody heard this", "Gate left open."),
     ]
     assert sent[0].data["entity_id"] == ["notify.phone"]
+
+
+async def test_reminders_keep_companion_buttons_and_reach_telegram(hass: HomeAssistant) -> None:
+    registry = er.async_get(hass)
+    phone = registry.async_get_or_create("notify", "mobile_app", "test-phone", suggested_object_id="test_phone")
+    chat = registry.async_get_or_create("notify", "telegram_bot", "contact", suggested_object_id="telegram_chat")
+    for target in (phone, chat):
+        hass.states.async_set(target.entity_id, "unknown")
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={"persona": "Nova", "speakers": []},
+                            options={"notify_targets": [phone.entity_id, chat.entity_id], "notify_when": ["watches"],
+                                     "phone_buttons": ["reminders"], "phone_apps": ["notify.mobile_app_test_phone"]})
+    entry.add_to_hass(hass)
+    phone_calls = async_mock_service(hass, "notify", "mobile_app_test_phone")
+    other_calls = async_mock_service(hass, "notify", "send_message")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    entry.runtime_data.timeline.add("watch", "Collect the parcel", "reminder", reminder=True)
+    await hass.async_block_till_done()
+    assert phone_calls[0].data["data"]["actions"]
+    assert len(other_calls) == 1
+    assert other_calls[0].data["entity_id"] == [chat.entity_id]
+    assert other_calls[0].data["message"] == "Collect the parcel"
 
 
 def test_nobody_at_the_door_is_not_sent_to_phones() -> None:
