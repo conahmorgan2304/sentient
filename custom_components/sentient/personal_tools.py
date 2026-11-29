@@ -48,12 +48,17 @@ class ZoneReminderTool(_Tool):
     name = "sentient_zone_reminder"
     acts = True
     description = (
-        "Set, list or cancel the signed-in person's one-off location reminders. For 'remind me when I arrive at work', "
-        "action=add, zone='work', message=the requested reminder, optional phone=their selected phone. "
-        "For action=cancel send the exact ID from action=list. A saved reminder goes privately to that person's phone."
+        "Set, list or cancel private one-off Home Assistant zone reminders with no expiry. Use action=add with a zone "
+        "and trigger: enter for arrival, leave for departure. For 'remind me when I leave work', use zone='work', "
+        "trigger='leave' and the requested message. Omit person for the caller's own movements. For 'notify me when "
+        "Sam arrives at work', use person='Sam', zone='work', trigger='enter'; the message can be omitted for a simple "
+        "arrival or departure alert. A saved reminder goes to the signed-in caller's phone, even when tracking someone "
+        "else. For action=cancel use the exact ID returned by action=list."
     )
     parameters = vol.Schema({vol.Required("action"): vol.In(("add", "list", "cancel")),
                              vol.Optional("zone"): cv.string, vol.Optional("message"): cv.string,
+                             vol.Optional("trigger", default="enter"): vol.In(("enter", "leave")),
+                             vol.Optional("person"): vol.All(cv.string, vol.Length(min=1, max=255)),
                              vol.Optional("phone"): cv.string, vol.Optional("id"): cv.string})
 
     async def async_call(self, hass, tool_input, llm_context):
@@ -63,9 +68,12 @@ class ZoneReminderTool(_Tool):
             return await rt.personal.async_list(context.user_id)
         if args["action"] == "cancel" and args.get("id"):
             return await rt.personal.async_cancel(context.user_id, args["id"])
-        if args["action"] == "add" and args.get("zone") and args.get("message"):
-            return await rt.personal.async_add(context.user_id, args["zone"], args["message"], args.get("phone"))
-        return {"error": "An add needs a zone and message. A cancellation needs the exact reminder ID."}
+        if args["action"] == "add" and args.get("zone"):
+            return await rt.personal.async_add(
+                context.user_id, args["zone"], args.get("message"), args.get("phone"),
+                trigger=args["trigger"], subject=args.get("person"),
+            )
+        return {"error": "An add needs a zone. A cancellation needs the exact reminder ID."}
 
 
 class PersonalMemoryTool(_Tool):
@@ -81,6 +89,22 @@ class PersonalMemoryTool(_Tool):
         if not user or not user.is_active or user.system_generated:
             return {"error": "Sign in with a personal Home Assistant account."}
         return await rt.account_memory.async_read(user.id, tool_input.tool_args["query"])
+
+
+class SharedMemoryTool(_Tool):
+    name = "sentient_shared_memory"
+    annotations = _read_only()
+    reads_outside = True
+    description = "Search the Sentient household's shared memories when a signed-in administrator asks."
+    parameters = vol.Schema({vol.Required("query"): vol.All(cv.string, vol.Length(min=1, max=250))})
+
+    async def async_call(self, hass, tool_input, llm_context):
+        from .account_memory import shared_snapshot
+
+        rt, _ = await _account(hass, llm_context)
+        if not await _signed_in_admin(hass, llm_context):
+            return {"error": "Shared memory access requires a signed-in administrator."}
+        return shared_snapshot(rt, tool_input.tool_args["query"])
 
 
 async def _automation_account(hass, llm_context):

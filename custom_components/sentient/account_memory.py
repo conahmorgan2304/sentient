@@ -11,13 +11,30 @@ import voluptuous as vol
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
-from .const import DOMAIN, MEMORY_CATEGORIES
+from .const import ACCOUNT_MEMORY_DEFAULT_LIMIT, ACCOUNT_MEMORY_MAX_LIMIT, DOMAIN, MEMORY_CATEGORIES
 from .memory import _identity, _words
+from .numeric import finite_float
 from .storage import RecoveryStore
 
-MAX_MEMORIES = 500
 MAX_BATCH = 100
 MAX_TEXT = 1000
+
+
+def _snapshot(items: list[dict], query: str | None) -> dict:
+    if query:
+        terms = _words(query[:MAX_TEXT])
+        matches = [(len(terms & _words(m["text"])), m) for m in items]
+        matches.sort(key=lambda hit: (hit[0], hit[1]["created"]), reverse=True)
+        items = [memory for score, memory in matches if score][:25]
+    return {"version": 1, "memories": items}
+
+
+def shared_snapshot(runtime, query: str | None) -> dict:
+    if not runtime.options.get("shared_memory_api"):
+        raise HomeAssistantError("The shared memory API is switched off.")
+    items = [{"id": item.id, "text": item.text, "category": item.category, "created": item.created}
+             for item in runtime.memory.items if item.owner is None]
+    return _snapshot(items, query)
 
 
 class AccountMemory:
@@ -55,12 +72,7 @@ class AccountMemory:
         async with self._lock:
             all_items = await self._load()
             items = list(all_items.get(user_id) or [])
-        if query:
-            terms = _words(query[:MAX_TEXT])
-            matches = [(len(terms & _words(m["text"])), m) for m in items]
-            matches.sort(key=lambda hit: (hit[0], hit[1]["created"]), reverse=True)
-            items = [memory for score, memory in matches if score][:25]
-        return {"version": 1, "memories": items}
+        return _snapshot(items, query)
 
     async def async_import(self, user_id: str, payload: dict) -> dict:
         if not isinstance(payload, dict) or type(payload.get("version")) is not int or payload["version"] != 1:
@@ -100,9 +112,12 @@ class AccountMemory:
                     items.append(memory)
                     known.add(key)
                     added.append(memory)
-            if len(items) > MAX_MEMORIES:
-                raise ValueError("The personal memory store is full.")
             if added:
+                limit = finite_float(self.runtime.options.get("personal_memory_limit"))
+                if limit is None or not 1 <= limit <= ACCOUNT_MEMORY_MAX_LIMIT:
+                    limit = ACCOUNT_MEMORY_DEFAULT_LIMIT
+                if len(items) > int(limit):
+                    raise ValueError(f"The personal memory store is full (limit: {int(limit)} per account).")
                 await self._save(all_items, user_id, items)
         return {"added": len(added), "memories": added}
 
@@ -158,3 +173,26 @@ async def ws_account_memory(hass, connection, msg) -> None:
         connection.send_error(msg["id"], "unavailable", str(err))
         return
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/shared_memory",
+    vol.Required("action"): vol.In(("export", "search")),
+    vol.Optional("query"): vol.All(cv.string, vol.Length(min=1, max=MAX_TEXT)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_shared_memory(hass, connection, msg) -> None:
+    """Read shared memories through the authenticated Home Assistant API."""
+    if not connection.user.is_active or connection.user.system_generated:
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Sign in with a personal administrator account.")
+        return
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries or not entries[0].runtime_data.options.get("shared_memory_api"):
+        connection.send_error(msg["id"], "disabled", "The shared memory API is switched off.")
+        return
+    query = msg.get("query") if msg["action"] == "search" else None
+    if msg["action"] == "search" and not query:
+        connection.send_error(msg["id"], "invalid_format", "Supply a query for memory search.")
+        return
+    connection.send_result(msg["id"], shared_snapshot(entries[0].runtime_data, query))

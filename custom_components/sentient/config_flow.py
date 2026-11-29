@@ -27,6 +27,8 @@ from .clip_analysis import CONF_SHARED_CLIPS
 from .security_offers import CONF_NO_SECURITY_OFFERS
 from .room_trackers import CONF_ROOM_TRACKERS, CONF_ROOM_TRACKING
 from .const import (
+    ACCOUNT_MEMORY_DEFAULT_LIMIT,
+    ACCOUNT_MEMORY_MAX_LIMIT,
     CONF_COMFORT_TEMP,
     CONF_CAMSEC,
     CONF_CAMSEC_DESCRIBE,
@@ -1027,8 +1029,21 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required("personal_zones", **d("personal_zones", False)): selector.BooleanSelector(),
             vol.Required("personal_departure", **d("personal_departure", False)): selector.BooleanSelector(),
             vol.Required("personal_memory_api", **d("personal_memory_api", False)): selector.BooleanSelector(),
+            vol.Required("shared_memory_api", **d("shared_memory_api", False)): selector.BooleanSelector(),
+            vol.Optional("personal_memory_limit", **d("personal_memory_limit", ACCOUNT_MEMORY_DEFAULT_LIMIT)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=ACCOUNT_MEMORY_MAX_LIMIT, step=1, mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Optional("personal_phones", **d("personal_phones", [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="notify", integration="mobile_app", multiple=True)
+            ),
+            vol.Optional("personal_android_timer_phones", **d("personal_android_timer_phones", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="notify", integration="mobile_app", multiple=True)
+            ),
+            vol.Optional("personal_android_alarm_volume", **d("personal_android_alarm_volume")): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=100, step=1, unit_of_measurement="%", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Optional("personal_zone_people", **d("personal_zone_people", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="person", multiple=True)
             ),
             vol.Optional("personal_phone_rooms", **d("personal_phone_rooms", "")): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)
