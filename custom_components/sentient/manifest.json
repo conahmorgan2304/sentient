@@ -13,7 +13,9 @@
     "mqtt",
     "panel_custom",
     "recorder",
-    "websocket_api"
+    "trace",
+    "websocket_api",
+    "zone"
   ],
   "codeowners": [
     "@conahmorgan2304"

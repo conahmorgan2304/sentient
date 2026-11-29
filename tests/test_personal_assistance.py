@@ -191,31 +191,36 @@ async def test_ground_control_matches_only_the_same_live_kiosk_and_consumes_it(h
     assert lookup(hass, opts, request) is None
 
 
-async def test_memory_endpoint_is_account_scoped_and_uses_portable_format(
-    hass, hass_client, hass_read_only_access_token,
+async def test_memory_api_is_private_and_available_when_installed_after_ws_starts(
+    hass, hass_ws_client, hass_read_only_access_token,
 ):
-    assert await async_setup_component(hass, "http", {"http": {}})
+    client = await hass_ws_client(hass)
+    other = await hass_ws_client(hass, access_token=hass_read_only_access_token)
     entry = await setup_entry(hass, personal_memory_api=True)
-    client = await hass_client()
-    other_headers = {"Authorization": f"Bearer {hass_read_only_access_token}"}
-    route = "/api/sentient/memories"
+    number = 0
+
+    async def request(socket, action, **data):
+        nonlocal number
+        number += 1
+        await socket.send_json({"id": number, "type": "sentient/personal_memory", "action": action, **data})
+        return await socket.receive_json()
+
     item = {"text": "Drink decaf tea", "category": "preference", "created": "2026-11-25T10:30:00+00:00"}
     data = {"version": 1, "memories": [item]}
-    response = await client.post(route, json=data)
-    assert response.status == 201, await response.text()
-    assert response.headers["Cache-Control"] == "no-store"
-    stored = (await response.json())["memories"][0]
+    response = await request(client, "import", **data)
+    assert response["success"], response
+    stored = response["result"]["memories"][0]
     assert stored["created"] == item["created"]
-    assert (await (await client.get(route + "?q=decaf")).json())["memories"] == [stored]
-    assert (await (await client.get(route, headers=other_headers)).json())["memories"] == []
-    assert (await client.delete(f"{route}/{stored['id']}", headers=other_headers)).status == 404
-    assert (await (await client.post(route, json=data)).json())["added"] == 0
-    assert (await client.post(route, json={"version": 1, "memories": [item, 0]})).status == 400
-    assert (await client.delete(f"{route}/{stored['id']}")).status == 200
+    assert (await request(client, "search", query="decaf"))["result"]["memories"] == [stored]
+    assert (await request(other, "export"))["result"]["memories"] == []
+    assert (await request(other, "delete", memory_id=stored["id"]))["error"]["code"] == "not_found"
+    assert (await request(client, "import", **data))["result"]["added"] == 0
+    assert not (await request(client, "import", version=1, memories=[item, 0]))["success"]
+    assert (await request(client, "delete", memory_id=stored["id"]))["result"]["deleted"]
 
     hass.config_entries.async_update_entry(entry, options={"personal_memory_api": False})
     await hass.async_block_till_done()
-    assert (await client.get(route)).status == 404
+    assert (await request(client, "export"))["error"]["code"] == "disabled"
 
 
 async def test_automation_review_reports_false_conditions_without_trace_variables(hass, hass_admin_user):

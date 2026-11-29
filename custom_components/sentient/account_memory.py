@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import asyncio
-from http import HTTPStatus
 from uuid import uuid4
 
-from aiohttp import web
-from homeassistant.components.http import HomeAssistantView, KEY_HASS, KEY_HASS_USER
+from homeassistant.components import websocket_api
+from homeassistant.helpers import config_validation as cv
+import voluptuous as vol
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 
@@ -117,49 +117,44 @@ class AccountMemory:
         return True
 
 
-class AccountMemoryView(HomeAssistantView):
-    url = "/api/sentient/memories"
-    name = "api:sentient:account_memory"
-    extra_urls = ["/api/sentient/memories/{memory_id}"]
-    requires_auth = True
-
-    @staticmethod
-    def _access(request):
-        user = request[KEY_HASS_USER]
-        if not user.is_active or user.system_generated:
-            raise web.HTTPForbidden()
-        hass = request.app[KEY_HASS]
-        entries = hass.config_entries.async_loaded_entries(DOMAIN)
-        if not entries or not entries[0].runtime_data.options.get("personal_memory_api"):
-            raise web.HTTPNotFound()
-        return entries[0].runtime_data.account_memory, user.id
-
-    def _private(self, data, status=HTTPStatus.OK):
-        response = self.json(data, status_code=status)
-        response.headers["Cache-Control"] = "no-store"
-        return response
-
-    async def get(self, request, memory_id=None):
-        memory, user_id = self._access(request)
-        if memory_id is not None:
-            raise web.HTTPMethodNotAllowed("GET", ["DELETE"])
-        return self._private(await memory.async_read(user_id, request.query.get("q")))
-
-    async def post(self, request, memory_id=None):
-        memory, user_id = self._access(request)
-        if memory_id is not None:
-            raise web.HTTPMethodNotAllowed("POST", ["DELETE"])
-        try:
-            data = await request.json()
-            result = await memory.async_import(user_id, data)
-        except ValueError as err:
-            return self._private({"error": str(err)}, HTTPStatus.BAD_REQUEST)
-        return self._private(result, HTTPStatus.CREATED)
-
-    async def delete(self, request, memory_id=None):
-        memory, user_id = self._access(request)
-        if memory_id is None:
-            raise web.HTTPMethodNotAllowed("DELETE", ["GET", "POST"])
-        if not await memory.async_delete(user_id, memory_id):
-            raise web.HTTPNotFound()
-        return self._private({"deleted": True})
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/personal_memory",
+    vol.Required("action"): vol.In(("export", "search", "import", "delete")),
+    vol.Optional("query"): vol.All(cv.string, vol.Length(min=1, max=MAX_TEXT)),
+    vol.Optional("version"): int,
+    vol.Optional("memories"): [dict],
+    vol.Optional("memory_id"): vol.All(cv.string, vol.Length(min=1, max=32)),
+})
+@websocket_api.async_response
+async def ws_account_memory(hass, connection, msg) -> None:
+    """Exchange the signed-in caller's own memories over Home Assistant's API."""
+    user = connection.user
+    if not user.is_active or user.system_generated:
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Sign in with a personal account.")
+        return
+    entries = hass.config_entries.async_loaded_entries(DOMAIN)
+    if not entries or not entries[0].runtime_data.options.get("personal_memory_api"):
+        connection.send_error(msg["id"], "disabled", "The Sentient memory API is switched off.")
+        return
+    memory = entries[0].runtime_data.account_memory
+    action = msg["action"]
+    try:
+        if action == "import":
+            result = await memory.async_import(user.id, msg)
+        elif action == "delete":
+            if not msg.get("memory_id") or not await memory.async_delete(user.id, msg["memory_id"]):
+                connection.send_error(msg["id"], "not_found", "No matching personal memory.")
+                return
+            result = {"deleted": True}
+        else:
+            query = msg.get("query") if action == "search" else None
+            if action == "search" and not query:
+                raise ValueError("Supply a query for memory search.")
+            result = await memory.async_read(user.id, query)
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid_format", str(err))
+        return
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "unavailable", str(err))
+        return
+    connection.send_result(msg["id"], result)

@@ -69,19 +69,24 @@ Turn on **Review and edit automations** in **Settings → Brain → Extra skills
 
 ## Exchange personal memories with another app
 
-Turn on **Personal memory API**. Use a Home Assistant access token belonging to the person whose memories the client manages. Keep the token in the client's secret storage and connect over a trusted network or HTTPS. Every call uses the token's account. Account memories stay private to that account and can be retrieved from signed-in Assist by asking it to search imported personal memories. Use the sidebar's **Backup** page for the existing household memory and settings exports.
+Turn on **Personal memory API**. Connect to Home Assistant's authenticated WebSocket API at `/api/websocket` using an access token for the person whose memories the client manages. Use a trusted network or a TLS connection and keep the token in the client's secret storage. Account memories stay private to that account and can be retrieved from signed-in Assist by asking it to search imported personal memories. Use the sidebar's **Backup** page for the existing household memory and settings exports. [Home Assistant WebSocket API](https://developers.home-assistant.io/docs/api/websocket/)
 
-| Request | Result |
+After authenticating, send commands of type `sentient/personal_memory` with an `id` and one of these actions.
+
+| Action | Result |
 | --- | --- |
-| `GET /api/sentient/memories` | Export all the current account's personal memories. |
-| `GET /api/sentient/memories?q=tea` | Find matching entries in that account. |
-| `POST /api/sentient/memories` | Import up to 100 entries per request. Each account holds up to 500. Repeating an import with the same wording and category skips duplicates. |
-| `DELETE /api/sentient/memories/{id}` | Delete one entry in the current account. |
+| `export` | Export the current account's personal memories. |
+| `search` | Find entries in the current account using the supplied `query`. |
+| `import` | Import up to 100 entries per request. Each account holds up to 500. Repeating an import with the same wording and category skips duplicates. |
+| `delete` | Delete one entry in the current account by `memory_id`. |
 
-To import memories, send JSON in this format.
+An import command looks like this.
 
 ```json
 {
+  "id": 1,
+  "type": "sentient/personal_memory",
+  "action": "import",
   "version": 1,
   "memories": [
     {"text": "I prefer decaf tea in the evening.", "category": "preference"}

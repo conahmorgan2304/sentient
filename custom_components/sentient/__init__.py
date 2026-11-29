@@ -294,10 +294,6 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         from homeassistant.components.http import StaticPathConfig
 
-        from .account_memory import AccountMemoryView
-
-        hass.http.register_view(AccountMemoryView)
-
         try:
             await hass.http.async_register_static_paths(
                 [

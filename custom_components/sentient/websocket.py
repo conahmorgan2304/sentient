@@ -1336,6 +1336,9 @@ def ws_usage(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
+    from .account_memory import ws_account_memory
+
+    websocket_api.async_register_command(hass, ws_account_memory)
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_incident_review)
