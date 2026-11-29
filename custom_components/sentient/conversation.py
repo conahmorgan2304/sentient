@@ -25,7 +25,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
-from .speaker_identity import VOICE_RECOGNITION_DOMAIN, speaker_identity_reply
+from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
 from .const import CONF_RECOVERY
 
@@ -686,6 +686,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                 recovery_control.invalidate_recovery(owner)
         options = self._options()
         matched_speaker = None if self._guest() else voice_id.lookup(self.hass, options, user_input)
+        from .ground_control import GroundControlMatch
+
+        if not identity_reply and isinstance(matched_speaker, GroundControlMatch) and identity_question(user_input):
+            identity_reply = f"Your voice matches {matched_speaker.display_name}'s profile."
         cautious = voice_id.cautious(options, matched_speaker)
         explicit = household_task(options, user_input.text) or (
             options.get(CONF_SESSIONS) and handoff_match(options, normalise(user_input.text))
@@ -702,7 +706,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         previous_key = (user_input.conversation_id, *owner)
         last = self._carry.get(owner)
         changed_speaker = False
-        track_speaker = bool(options.get("voice_id") and (user_input.satellite_id or matched_speaker is not None))
+        track_speaker = bool((options.get("voice_id") or options.get("ground_control"))
+                             and (user_input.satellite_id or matched_speaker is not None))
         if track_speaker:
             if previous_key in self._ours:
                 changed_speaker = self._ours[previous_key] != speaker_id

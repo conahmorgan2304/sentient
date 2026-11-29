@@ -49,6 +49,9 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                   r"\bin (?:a|an|\d+)\b|minutes?|hours?|cancel|o'?clock|\bat (?:\d{1,2}(?:[:.]\d{2})?|midnight|noon)\b|"
                   r"\bstill (?:open|on|running)\b|\bwhen (?:the|it|my)\b[^?]*\b(?:finish|finishes|done|stops|opens|closes)\b",
          ["sentient_watch", "sentient_remind", "sentient_watches", "sentient_cancel_watch", "sentient_alarm"]),
+        ("personal", r"\bphones?\b|\bzone\b|\blocation reminders?\b|"
+                     r"\bremind\b[^.!?]*\b(?:arrive|get to|reach|enter)\b|\b(?:personal|imported|private) memor",
+         ["sentient_find_phone", "sentient_zone_reminder", "sentient_personal_memory"]),
         ("security", r"\block|secure|\bopen|\bshut|closed|window|\bdoor|alarm|night watch|\bsafe\b",
          ["sentient_security", "sentient_night_watch", "sentient_house_check", "sentient_security_audit"]),
         ("batteries", r"batter(?:y|ies)|charge\b|running (?:low|out)",
@@ -64,7 +67,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                      r"motion light|\brule\b|every time|whenever|automat",
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
           "sentient_briefing", "sentient_party", "sentient_scenes", "sentient_motion_lights", "sentient_make_rule",
-          "sentient_create_automation"]),
+          "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",
          ["sentient_quiet", "sentient_shush"]),
         ("maintenance", r"\bmaintenance\b|\b(?:changed|replaced|cleaned|descaled|serviced)\b"

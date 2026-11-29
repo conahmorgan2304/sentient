@@ -1016,6 +1016,45 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required("calendar_clashes", **d("calendar_clashes", False)): selector.BooleanSelector(),
             vol.Required("security_audit", **d("security_audit", True)): selector.BooleanSelector(),
             vol.Required("automation_builder", **d("automation_builder", False)): selector.BooleanSelector(),
+            vol.Required("automation_review", **d("automation_review", False)): selector.BooleanSelector(),
+            vol.Required("ground_control", **d("ground_control", False)): selector.BooleanSelector(),
+            vol.Optional("ground_control_devices", **d("ground_control_devices", [])): selector.DeviceSelector(
+                selector.DeviceSelectorConfig(integration="esphome", multiple=True)
+            ),
+            vol.Required("ground_control_share_name", **d("ground_control_share_name", False)): selector.BooleanSelector(),
+            vol.Required("ground_control_personal_memories", **d("ground_control_personal_memories", False)): selector.BooleanSelector(),
+            vol.Required("personal_find_phone", **d("personal_find_phone", False)): selector.BooleanSelector(),
+            vol.Required("personal_zones", **d("personal_zones", False)): selector.BooleanSelector(),
+            vol.Required("personal_departure", **d("personal_departure", False)): selector.BooleanSelector(),
+            vol.Required("personal_memory_api", **d("personal_memory_api", False)): selector.BooleanSelector(),
+            vol.Optional("personal_phones", **d("personal_phones", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="notify", integration="mobile_app", multiple=True)
+            ),
+            vol.Optional("personal_phone_rooms", **d("personal_phone_rooms", "")): selector.TextSelector(
+                selector.TextSelectorConfig(multiline=True)
+            ),
+            vol.Optional("departure_person", **d("departure_person")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="person")
+            ),
+            vol.Optional("departure_calendar", **d("departure_calendar")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="calendar")
+            ),
+            vol.Optional("departure_travel", **d("departure_travel")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor")
+            ),
+            vol.Optional("departure_destination", **d("departure_destination", "")): selector.TextSelector(),
+            vol.Optional("departure_phone", **d("departure_phone")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="notify", integration="mobile_app")
+            ),
+            vol.Optional("departure_weather", **d("departure_weather")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="weather")
+            ),
+            vol.Optional("departure_routine", **d("departure_routine")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["binary_sensor", "input_boolean"])
+            ),
+            vol.Optional("departure_buffer", **d("departure_buffer", 10)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=60, step=1, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
+            ),
         }
     )
 
