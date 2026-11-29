@@ -296,6 +296,9 @@ from .const import (
     CONF_QUIET_END,
     CONF_BUSY_ENTITIES,
     CONF_QUIET_START,
+    CONF_DASHBOARD,
+    CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_GROUPS,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_UNLOCK,
@@ -446,7 +449,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1326,6 +1329,8 @@ def ws_usage(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
+    websocket_api.async_register_command(hass, ws_dashboard)
+    websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
     websocket_api.async_register_command(hass, ws_security_zone_hide)
@@ -1437,6 +1442,60 @@ async def _labels(hass: HomeAssistant, lang: str) -> tuple[dict[str, str], dict[
     # "chattiness.options.quiet" -> "Quiet", for the form's dropdowns
     texts = {k.removeprefix(f"component.{DOMAIN}.selector."): v for k, v in selectors.items()}
     return labels, helpers, texts
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})
+@page_access
+@callback
+def ws_dashboard(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .dashboard import dashboard_settings
+
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    connection.send_result(msg["id"], dashboard_settings(
+        _current(entry), lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ),
+        can_edit=connection.user.is_admin,
+    ))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/dashboard/save_groups",
+    vol.Required("section"): vol.In(("lights", "devices")),
+    vol.Required("revision"): str,
+    vol.Required("groups"): vol.Any(None, [{
+        vol.Required("title"): vol.All(str, str.strip, vol.Length(min=1, max=80)),
+        vol.Required("entities"): [cv.entity_id],
+    }]),
+})
+@websocket_api.require_admin
+@callback
+def ws_dashboard_save_groups(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .dashboard import group_revision, validate_groups
+
+    if (entry := _entry(hass)) is None or not (options := _current(entry)).get(CONF_DASHBOARD):
+        connection.send_error(msg["id"], "not_enabled", "Enable Sentient Dashboard first.")
+        return
+    section = msg["section"]
+    saved = dict(options.get(CONF_DASHBOARD_GROUPS) or {})
+    if msg["revision"] != group_revision(saved.get(section)):
+        connection.send_error(msg["id"], "layout_changed", "Someone changed these groups. Reopen the editor and try again.")
+        return
+    groups = msg["groups"]
+    if groups is None:
+        saved.pop(section, None)
+    else:
+        try:
+            validate_groups(section, groups)
+        except ValueError as err:
+            connection.send_error(msg["id"], "invalid_group", str(err))
+            return
+        saved[section] = groups
+    if saved != (options.get(CONF_DASHBOARD_GROUPS) or {}):
+        hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_DASHBOARD_GROUPS: saved})
+    connection.send_result(msg["id"], {"revision": group_revision(groups)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/settings", vol.Optional("language"): str})
