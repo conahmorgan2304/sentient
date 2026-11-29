@@ -28,6 +28,7 @@ from .const import CONF_UPDATE_CHECKER
 from .const import CONF_ALEXA_TTS_ONLY
 from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY
 from .config_flow import _briefing_schema, _speech_schema
+from .ground_control import CONF_MEMORY_MIN_SCORE, default_memory_min_score
 from .followups import CONF_CONTEXTUAL_FOLLOWUPS
 from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
@@ -448,7 +449,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("personal", "Personal assistance", "mdi:account-clock-outline",
      "Use Ground Control speaker matches, find your phone, get zone and departure reminders, or connect another app to your private memories.", [
         "ground_control", "ground_control_devices", "ground_control_min_score", "ground_control_allow_wake_word",
-        "ground_control_share_name", "ground_control_personal_memories",
+        "ground_control_share_name", "ground_control_personal_memories", CONF_MEMORY_MIN_SCORE,
         "personal_phones", "personal_find_phone", "personal_phone_rooms", "personal_android_timer_phones",
         "personal_android_alarm_volume", "personal_zones", "personal_zone_people", "personal_departure",
         "departure_person", "departure_calendar", "departure_destination", "departure_travel", "departure_buffer",
@@ -1149,6 +1150,8 @@ def _with_defaults(current: dict[str, Any]) -> dict[str, Any]:
             data[key] = current[key]
         elif marker.default is not vol.UNDEFINED:
             data[key] = marker.default()
+    if current.get(CONF_MEMORY_MIN_SCORE) is None:
+        data[CONF_MEMORY_MIN_SCORE] = default_memory_min_score(current)
     return data
 
 
@@ -1637,6 +1640,7 @@ SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new"
 DEPENDS: dict[str, str] = {
     **{k: "ground_control" for k in ("ground_control_devices", "ground_control_min_score", "ground_control_allow_wake_word",
                                     "ground_control_share_name", "ground_control_personal_memories")},
+    CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "personal_phone_rooms": "personal_find_phone",
     "personal_android_timer_phones": "personal_find_phone",
     "personal_android_alarm_volume": "personal_find_phone",

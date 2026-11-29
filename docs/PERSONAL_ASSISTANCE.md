@@ -32,7 +32,9 @@ Enable **Use Ground Control Voice Match** and select the ESPHome devices for the
 
 Sentient uses a recent confident speech match for the same kiosk's active voice interaction. For an unsupported or ambiguous turn, it skips the match. **Share the matched name with the conversation agent** allows personalised replies and first-person memory attribution. **Use speaker-aware memories with Ground Control** limits personal memories to the matched speaker. A voice match never authorises ringing phones, changing automations or accessing an account. [Kiosk Satellite events](https://kiosksatellite.com/docs/events/#speaker)
 
-**Ground Control minimum match score** defaults to 0.70. Lower it if Ground Control regularly recognises the right person below that score. When asked “Who is speaking?”, Sentient can report a possible match for scores that meet the new minimum. Enable **Allow wake-word matches for speaker checks** to include matches based on who said the wake word. A possible match is used for that answer only. Personal memories and name sharing with the conversation agent still require a speech match of at least 0.70.
+**Ground Control minimum match score** defaults to 0.70. Lower it if Ground Control regularly recognises the right person below that score. When asked “Who is speaking?”, Sentient can report a possible match for scores that meet the new minimum. Enable **Allow wake-word matches for speaker checks** to include matches based on who said the wake word. Wake-word matches are used for that answer only.
+
+With **Use speaker-aware memories with Ground Control** on, **Ground Control personal memory minimum score** sets the score for a command-speech match independently of the speaker check. The recommended default is 0.70. If you already set a higher minimum, Sentient keeps that protection until you set the personal memory score. Lowering the score increases the chance of showing the wrong person's memories or saving a memory under their name. First-person attribution and name sharing with the agent also need **Share the matched name with the conversation agent** enabled.
 
 ## Connect external tools
 
