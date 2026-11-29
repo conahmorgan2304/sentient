@@ -453,6 +453,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "departure_person", "departure_calendar", "departure_destination", "departure_travel", "departure_buffer",
         "departure_phone", "departure_weather", "departure_routine", "personal_memory_api", "personal_memory_limit",
         "shared_memory_api",
+        "whatsapp_enabled", "whatsapp_contacts", "whatsapp_message_script", "whatsapp_call_script",
     ]),
     ("skills", "Extra skills", "mdi:puzzle-outline", "Reading email through Home Assistant's IMAP integration, calendar clashes, a security check of your setup, making automations from plain English, and shopping and to-do lists by voice.", [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
@@ -1639,6 +1640,7 @@ DEPENDS: dict[str, str] = {
     "personal_android_alarm_volume": "personal_find_phone",
     "personal_zone_people": "personal_zones",
     "personal_memory_limit": "personal_memory_api",
+    **{k: "whatsapp_enabled" for k in ("whatsapp_contacts", "whatsapp_message_script", "whatsapp_call_script")},
     **{k: "personal_departure" for k in ("departure_person", "departure_calendar", "departure_destination",
                                         "departure_travel", "departure_buffer", "departure_phone",
                                         "departure_weather", "departure_routine")},

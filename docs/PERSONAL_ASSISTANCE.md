@@ -2,6 +2,8 @@
 
 Sentient's personal features are off by default. Open **Settings → Speaking → Personal assistance** on the Sentient sidebar. You can turn each feature on separately.
 
+To use a WhatsApp Business provider with signed-in Assist, see the [WhatsApp setup](WHATSAPP.md).
+
 ## Find and ring your phone
 
 Install the Home Assistant Companion app on the phone and sign in with your own Home Assistant account. Under **Companion phones**, select its Mobile App notify entity and turn on **Find and ring a phone**. From Assist while signed in, ask “Which room is my phone in?” or “Ring my phone.” If your account has several selected phones, say the phone's name.

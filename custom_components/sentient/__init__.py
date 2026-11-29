@@ -201,6 +201,7 @@ class SentientRuntime:
     account_memory: Any = None
     ground_control: Any = None
     automation_pending: dict = field(default_factory=dict)  # automations read back, waiting for a yes in a later turn
+    whatsapp_pending: dict = field(default_factory=dict)
     outside_read: dict = field(default_factory=dict)  # conversation -> the turn outside text was last read in
     dormant: set = field(default_factory=set)  # optional parts not started because they're switched off
     startup: dict = field(default_factory=dict)  # how long start-up took (for diagnostics)
@@ -980,6 +981,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._privacy_generation += 1
     entry.runtime_data.options = options
     entry.runtime_data.automation_pending.clear()
+    entry.runtime_data.whatsapp_pending.clear()
     entry.runtime_data.personal.configure()
     entry.runtime_data.ground_control.configure(options)
     entry.runtime_data.memory.use_tags = bool(options.get("memory_tags"))
