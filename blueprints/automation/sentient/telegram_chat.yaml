@@ -1,0 +1,80 @@
+blueprint:
+  name: Sentient Telegram chat
+  description: Send messages from one private Telegram chat to Sentient and receive replies in that chat.
+  domain: automation
+  source_url: https://github.com/conahmorgan2304/sentient/blob/main/blueprints/automation/sentient/telegram_chat.yaml
+  homeassistant:
+    min_version: "2026.7.0"
+  input:
+    telegram_event:
+      name: Telegram bot update event
+      description: Select the Update event entity for your Telegram bot in Polling mode.
+      selector:
+        entity:
+          filter:
+            - domain: event
+              integration: telegram_bot
+    private_chat_id:
+      name: Private Telegram chat ID
+      description: Enter the positive chat ID you added to this bot's allowed chats.
+      selector:
+        number:
+          min: 1
+          max: 4503599627370495
+          step: 1
+          mode: box
+    conversation_agent:
+      name: Sentient conversation agent
+      description: Select the conversation agent from your Sentient Assist pipeline.
+      selector:
+        conversation_agent: {}
+
+variables:
+  private_chat_id: !input private_chat_id
+
+triggers:
+  - trigger: event.received
+    target:
+      entity_id: !input telegram_event
+    options:
+      event_type:
+        - telegram_text
+
+conditions:
+  - alias: Accept text from the configured private chat
+    condition: template
+    value_template: >-
+      {% set chat_id = private_chat_id | int(0) %}
+      {% set update = trigger.to_state.attributes if trigger is defined and trigger.to_state is defined
+          and trigger.to_state is not none else {} %}
+      {% set bot_entry = (update.get('bot') or {}).get('config_entry_id') %}
+      {{ chat_id > 0 and chat_id == private_chat_id | float(0)
+         and update.get('chat_id') == chat_id and update.get('user_id') == chat_id
+         and bot_entry is string and bot_entry | length > 0
+         and (update.get('text') or '') | trim | length > 0 }}
+
+actions:
+  - alias: Ask Sentient
+    action: conversation.process
+    data:
+      agent_id: !input conversation_agent
+      conversation_id: "sentient-telegram-{{ this.entity_id }}-{{ private_chat_id | int }}"
+      text: "{{ trigger.to_state.attributes.text | trim }}"
+    response_variable: sentient_reply
+    continue_on_error: true
+  - alias: Reply in the originating chat
+    action: telegram_bot.send_message
+    data:
+      config_entry_id: "{{ trigger.to_state.attributes.bot.config_entry_id }}"
+      chat_id: "{{ private_chat_id | int }}"
+      parse_mode: plain_text
+      message: >-
+        {% set speech = ((sentient_reply | default({})).get('response', {}).get('speech', {})
+            .get('plain', {}).get('speech') or '') | trim %}
+        {{ speech[:3999] ~ '…' if speech | length > 4000 else
+           (speech or "I couldn't get a reply from Sentient. Try again in a moment.") }}
+
+mode: queued
+max: 5
+trace:
+  stored_traces: 1

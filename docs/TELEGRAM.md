@@ -10,3 +10,12 @@ Sentient uses Home Assistant's Telegram bot integration. For a sending-only setu
 For a voice note, use “Send Emma a Telegram voice note saying I'll be home at six.” Sentient uses its configured text-to-speech engine and Home Assistant's local media directory, then removes the temporary audio file after the send. The engine can be local. “Ring my phone” still uses the Companion app and the Android timer if configured.
 
 To mirror watches, timed reminders or alerts to Telegram, select the Telegram chat's notify entity under Sentient's **Phone notifications** and choose the kinds you want to receive. Companion notifications can keep their interactive buttons while Telegram receives the text. Personal zone and departure reminders use the Companion phone selected for each account.
+
+## Chat with Sentient in Telegram
+
+The optional two-way text chat blueprint requires **Home Assistant 2026.7 or later** and a working Sentient Assist pipeline. Use a private chat with your bot. Messages are handled by the conversation agent you select, using the same tools configured for that agent.
+
+1. In Home Assistant, add the Telegram bot in **Polling** mode or use **Reconfigure** to switch your existing bot to Polling. Open the bot in Telegram, tap **Start**, and add your private chat ID as an allowed chat in Home Assistant. [Telegram bot setup](https://www.home-assistant.io/integrations/telegram_bot/)
+2. Open **Settings → Automations & scenes → Blueprints → Import blueprint** and paste the blueprint link. Select **Create automation** on the imported blueprint. [Sentient Telegram chat blueprint](../blueprints/automation/sentient/telegram_chat.yaml)
+3. Select your bot's **Update event**, enter the same private chat ID you allowed, and choose the conversation agent from your Sentient Assist pipeline. Save one automation per bot and private chat.
+4. Send `What is 8 times 7?` as a text message to your bot. Sentient replies in the same chat. You can disable the automation from **Automations & scenes**.
