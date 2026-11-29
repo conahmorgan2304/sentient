@@ -14,6 +14,17 @@ SPEAKER_EVENT = "esphome.kiosk_satellite_speaker"
 MAX_TURN_AGE = 45
 MAX_MATCH_AGE = 20
 MIN_SCORE = 0.70
+CONF_MEMORY_MIN_SCORE = "ground_control_memory_min_score"
+
+
+def _minimum_score(value: object, default: float = MIN_SCORE) -> float:
+    score = finite_float(value) if type(value) in (str, int, float) else None
+    return score if score is not None and 0 <= score <= 1 else default
+
+
+def default_memory_min_score(options: dict) -> float:
+    """Keep a previously configured stricter minimum until a memory score is set."""
+    return max(MIN_SCORE, _minimum_score(options.get("ground_control_min_score")))
 
 
 @dataclass(frozen=True)
@@ -29,6 +40,7 @@ class KioskTurn:
     started: float
     observed: float | None = None
     match: GroundControlMatch | None = None
+    identity_match: GroundControlMatch | None = None
 
 
 class GroundControl:
@@ -38,6 +50,7 @@ class GroundControl:
         self.turns: dict[str, KioskTurn] = {}
         self.share_name = False
         self.min_score = MIN_SCORE
+        self.memory_min_score = MIN_SCORE
         self.allow_wake_word = False
         self._unsubs = []
 
@@ -47,9 +60,10 @@ class GroundControl:
         if options.get("ground_control"):
             self.devices = set(options.get("ground_control_devices") or ())
             self.share_name = bool(options.get("ground_control_share_name"))
-            raw_score = options.get("ground_control_min_score")
-            score = None if isinstance(raw_score, bool) else finite_float(raw_score)
-            self.min_score = score if score is not None and 0 <= score <= 1 else MIN_SCORE
+            self.min_score = _minimum_score(options.get("ground_control_min_score"))
+            self.memory_min_score = default_memory_min_score(options)
+            if options.get("ground_control_personal_memories"):
+                self.memory_min_score = _minimum_score(options.get(CONF_MEMORY_MIN_SCORE), self.memory_min_score)
             self.allow_wake_word = bool(options.get("ground_control_allow_wake_word"))
             if self.devices:
                 self._unsubs = [
@@ -88,6 +102,7 @@ class GroundControl:
         # Multiple reports in one kiosk interaction cannot be correlated with individual follow-ups.
         if turn.observed is not None:
             turn.match = None
+            turn.identity_match = None
             return
         turn.observed = now
         raw_score = event.data.get("score")
@@ -96,15 +111,24 @@ class GroundControl:
         method = event.data.get("by")
         if (event.data.get("event_type") != "recognized"
                 or not (method == "voice" or (method == "wake_word" and self.allow_wake_word))
-                or score is None or not self.min_score <= score <= 1
+                or score is None or not 0 <= score <= 1
                 or not isinstance(person_id, str) or not person_id.startswith("person.")):
+            return
+        use_speaker = method == "voice" and score >= self.memory_min_score
+        answer_identity = score >= self.min_score
+        if not (use_speaker or answer_identity):
             return
         person = self.hass.states.get(person_id)
         if person is not None and sum(
             other.name.casefold() == person.name.casefold() for other in self.hass.states.async_all("person")
         ) == 1:
-            identity_only = method == "wake_word" or score < MIN_SCORE
-            turn.match = GroundControlMatch(person_id, person.name, self.share_name, identity_only=identity_only)
+            if use_speaker:
+                turn.match = GroundControlMatch(person_id, person.name, self.share_name)
+            if answer_identity:
+                turn.identity_match = (
+                    turn.match if use_speaker and score >= MIN_SCORE
+                    else GroundControlMatch(person_id, person.name, False, identity_only=True)
+                )
 
     @callback
     def take(self, request, *, identity_check: bool = False) -> GroundControlMatch | None:
@@ -123,6 +147,4 @@ class GroundControl:
         if (turn is None or turn.observed is None or monotonic() - turn.observed > MAX_MATCH_AGE
                 or monotonic() - turn.started > MAX_TURN_AGE):
             return None
-        if turn.match is not None and turn.match.identity_only and not identity_check:
-            return None
-        return turn.match
+        return turn.identity_match if identity_check else turn.match

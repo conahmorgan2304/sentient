@@ -20,11 +20,11 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry, async_
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.focus import current_request
 from custom_components.sentient.ground_control import SPEAKER_EVENT, VOICE_EVENT
-from custom_components.sentient.llm_api import SentientAPI, WatchTool
+from custom_components.sentient.llm_api import RecallTool, RememberTool, SentientAPI, WatchTool
 from custom_components.sentient.personal_tools import (
     EditAutomationTool, FindPhoneTool, ReviewAutomationTool, SharedMemoryTool, ZoneReminderTool,
 )
-from custom_components.sentient.voice_id import lookup, speaker_scope
+from custom_components.sentient.voice_id import current_speaker, lookup, speaker_scope
 
 
 async def setup_entry(hass, **options):
@@ -305,6 +305,56 @@ async def test_ground_control_matches_only_the_same_live_kiosk_and_consumes_it(h
     hass.bus.async_fire(SPEAKER_EVENT, match)
     hass.bus.async_fire(VOICE_EVENT, {**voice_turn, "event_type": "ended"})
     assert lookup(hass, opts, request) is None
+
+
+@pytest.mark.parametrize(
+    ("method", "score", "settings", "memory_match", "identity_match"),
+    [
+        ("voice", 0.634, {}, False, False),
+        ("voice", 0.634, {"ground_control_memory_min_score": 0.60}, True, False),
+        ("wake_word", 0.95, {"ground_control_memory_min_score": 0.60}, False, True),
+        ("voice", 0.75, {"ground_control_memory_min_score": 0.80}, False, True),
+        ("voice", 0.75, {"ground_control_min_score": 0.80}, False, False),
+        ("voice", 0.634, {"ground_control_memory_min_score": "nan"}, False, False),
+    ],
+)
+async def test_ground_control_memory_score_applies_only_to_command_speech(
+    hass, method, score, settings, memory_match, identity_match,
+):
+    entry = await setup_entry(hass, ground_control=True, ground_control_devices=["kiosk"],
+                              ground_control_share_name=True, ground_control_personal_memories=True,
+                              ground_control_allow_wake_word=True, **settings)
+    set_person(hass, None, -0.2)
+    rt = entry.runtime_data
+    request = SimpleNamespace(device_id="kiosk", satellite_id="assist_satellite.kiosk")
+    rt.memory.add("Likes plain tea", owner="alex")
+    rt.memory.add("Likes sweet tea", owner="sam")
+
+    async def report():
+        hass.bus.async_fire(VOICE_EVENT, {"device_id": "kiosk", "event_type": "started", "reason": "voice"})
+        hass.bus.async_fire(SPEAKER_EVENT, {"device_id": "kiosk", "event_type": "recognized", "by": method,
+                                          "score": score, "person": "person.alex"})
+        await hass.async_block_till_done()
+
+    await report()
+    identity = lookup(hass, rt.options, request, identity_check=True)
+    assert bool(identity) == identity_match
+    if identity is not None:
+        assert identity.identity_only and not identity.share_name
+
+    await report()
+    speaker = lookup(hass, rt.options, request)
+    assert bool(speaker) == memory_match
+    speaker_token = current_speaker.set(speaker)
+    request_token = current_request.set("Remember that I like black tea")
+    try:
+        result = await call(hass, RecallTool(), Context(), query="tea")
+        assert [m["text"] for m in result["memories"]] == (["Likes plain tea"] if memory_match else [])
+        saved = await call(hass, RememberTool(), Context(), text="Likes black tea")
+        assert rt.memory.get(saved["id"]).owner == ("alex" if memory_match else None)
+    finally:
+        current_request.reset(request_token)
+        current_speaker.reset(speaker_token)
 
 
 async def test_memory_api_is_private_and_available_when_installed_after_ws_starts(
