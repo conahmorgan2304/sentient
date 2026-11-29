@@ -1,4 +1,4 @@
-"""Private Companion notifications for zone arrivals, phone finding and departures."""
+"""Private Companion notifications for zone transitions, phone finding and departures."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from homeassistant.core import Context, Event, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.components.zone import condition
 from homeassistant.helpers import entity_registry as er
-from homeassistant.helpers.event import async_track_state_change_event, async_track_time_interval
+from homeassistant.helpers.event import async_call_later, async_track_state_change_event, async_track_time_interval
 from homeassistant.util import dt as dt_util, slugify
 
 from .calendar_window import event_start
@@ -44,6 +44,7 @@ class Phone:
     device_id: str | None
     name: str
     android: bool
+    config_entry_id: str
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,9 @@ class ZoneReminder:
     zone: str
     phone: str
     message: str
+    trigger: str = "enter"
+    shared: bool = False
+    subject_user_id: str | None = None
 
 
 class PersonalAssistance:
@@ -109,7 +113,7 @@ class PersonalAssistance:
             self._unsub_zone = None
         people = {r.person for r in self.reminders.values()}
         if people and not self._stopped and self.options.get("personal_zones"):
-            self._unsub_zone = async_track_state_change_event(self.hass, people, self._arrived)
+            self._unsub_zone = async_track_state_change_event(self.hass, people, self._zone_changed)
 
     async def _save(self, reminders, departures) -> None:
         try:
@@ -138,7 +142,7 @@ class PersonalAssistance:
             name = registration.data.get("device_name") or ""
             system = str(registration.data.get("os_name") or "").casefold()
             if system in {"ios", "android"}:
-                result.append(Phone(entity_id, state.name, entry.device_id, name, system == "android"))
+                result.append(Phone(entity_id, state.name, entry.device_id, name, system == "android", registration.entry_id))
         return result
 
     def _phone(self, user, phone_name: str | None) -> Phone:
@@ -154,7 +158,7 @@ class PersonalAssistance:
 
     async def _user(self, user_id: str | None, enabled: str):
         user = await self.hass.auth.async_get_user(user_id) if user_id else None
-        if not user or not user.is_active:
+        if not user or not user.is_active or user.system_generated:
             raise HomeAssistantError("Use Assist while signed in to your Home Assistant account.")
         if self._stopped or not self.options.get(enabled) or self.runtime.speech.guest_mode:
             raise HomeAssistantError("This personal assistance feature is unavailable.")
@@ -169,30 +173,60 @@ class PersonalAssistance:
             raise HomeAssistantError("Name one Home Assistant zone you can access.")
         return matches[0]
 
-    async def async_add(self, user_id: str | None, zone: str, message: str, phone: str | None) -> dict:
+    def _subject(self, user, name: str | None) -> State:
+        own = person_for_account(self.hass, user.id)
+        if not name:
+            if own is None or not user.permissions.check_entity(own.entity_id, POLICY_READ):
+                raise HomeAssistantError("Link this account to a Home Assistant Person with a GPS tracker.")
+            return own
+        wanted = name.strip().casefold()
+        matches = [state for state in self.hass.states.async_all("person")
+                   if wanted in {state.entity_id, state.object_id.replace("_", " "), state.name.casefold()}
+                   and (state == own or state.entity_id in (self.options.get("personal_zone_people") or []))
+                   and user.permissions.check_entity(state.entity_id, POLICY_READ)]
+        if len(matches) != 1:
+            raise HomeAssistantError("Name one Home Assistant Person enabled for shared location reminders.")
+        return matches[0]
+
+    @staticmethod
+    def _reminder_details(reminder: ZoneReminder) -> dict:
+        return {"id": reminder.id, "zone": reminder.zone, "person": reminder.person, "trigger": reminder.trigger,
+                "delivery": "private_phone", "expires": None}
+
+    async def async_add(self, user_id: str | None, zone: str, message: str | None, phone: str | None,
+                        *, trigger: str = "enter", subject: str | None = None) -> dict:
         user = await self._user(user_id, "personal_zones")
-        person = person_for_account(self.hass, user.id)
-        if person is None or not user.permissions.check_entity(person.entity_id, POLICY_READ):
-            raise HomeAssistantError("Link this account to a Home Assistant Person with a GPS tracker.")
-        text = message.strip()
-        if not text or len(text) > 300:
-            raise HomeAssistantError("Use a reminder between 1 and 300 characters.")
-        target = self._phone(user, phone)
-        location = self._zone(user, zone)
-        reminder = ZoneReminder(uuid4().hex[:12], user.id, person.entity_id, location.entity_id, target.entity_id, text)
+        if trigger not in {"enter", "leave"}:
+            raise HomeAssistantError("Choose arrival or departure for this location reminder.")
         async with self._lock:
             await self._user(user.id, "personal_zones")
+            person = self._subject(user, subject)
+            target = self._phone(user, phone)
+            location = self._zone(user, zone)
+            text = (message or "").strip()
+            if not text and subject:
+                transition = "arrived at" if trigger == "enter" else "left"
+                text = f"{person.name} {transition} {location.name}."
+            if not text or len(text) > 300:
+                raise HomeAssistantError("Use a reminder between 1 and 300 characters.")
+            subject_user_id = person.attributes.get("user_id")
+            shared = subject_user_id != user.id
+            reminder = ZoneReminder(
+                uuid4().hex[:12], user.id, person.entity_id, location.entity_id, target.entity_id, text,
+                trigger, shared, subject_user_id if shared else None,
+            )
+            details = {**self._reminder_details(reminder), "zone": location.name, "phone": target.name}
             for old in self.reminders.values():
                 if replace(old, id=reminder.id) == reminder:
-                    return {"id": old.id, "zone": location.name, "phone": target.name, "already_saved": True}
+                    return {**details, "id": old.id, "already_saved": True}
             if sum(r.user_id == user.id for r in self.reminders.values()) >= MAX_REMINDERS:
                 raise HomeAssistantError("Cancel an existing zone reminder before adding another.")
             await self._save({**self.reminders, reminder.id: reminder}, self.departures)
-        return {"id": reminder.id, "zone": location.name, "phone": target.name, "saved": True}
+        return {**details, "saved": True}
 
     async def async_list(self, user_id: str | None) -> dict:
         user = await self._user(user_id, "personal_zones")
-        return {"reminders": [{"id": r.id, "zone": r.zone, "message": r.message, "phone": r.phone}
+        return {"reminders": [{**self._reminder_details(r), "message": r.message, "phone": r.phone}
                               for r in self.reminders.values() if r.user_id == user.id]}
 
     async def async_cancel(self, user_id: str | None, reminder_id: str) -> dict:
@@ -204,7 +238,17 @@ class PersonalAssistance:
             await self._save({k: r for k, r in self.reminders.items() if k != reminder_id}, self.departures)
         return {"cancelled": True}
 
-    async def _arrived(self, event: Event) -> None:
+    def _can_deliver(self, user, reminder: ZoneReminder) -> bool:
+        person = self.hass.states.get(reminder.person)
+        if person is None or not all(user.permissions.check_entity(entity, POLICY_READ)
+                                     for entity in (reminder.person, reminder.zone)):
+            return False
+        if not reminder.shared:
+            return person_for_account(self.hass, user.id) == person
+        return (reminder.person in (self.options.get("personal_zone_people") or [])
+                and person.attributes.get("user_id") == reminder.subject_user_id)
+
+    async def _zone_changed(self, event: Event) -> None:
         before, after = event.data.get("old_state"), event.data.get("new_state")
         if (not before or not after or before.state in _INVALID or after.state in _INVALID
                 or not all(isinstance(s.attributes.get(key), (float, int))
@@ -214,17 +258,21 @@ class PersonalAssistance:
             if reminder.person != after.entity_id or not (zone := self.hass.states.get(reminder.zone)):
                 continue
             # Home Assistant checks the actual zone radius and GPS accuracy, including overlapping zones.
-            if condition.zone(self.hass, zone, before) or not condition.zone(self.hass, zone, after):
+            old_inside = condition.zone(self.hass, zone, before)
+            new_inside = condition.zone(self.hass, zone, after)
+            if old_inside == new_inside or reminder.trigger != ("enter" if new_inside else "leave"):
                 continue
             async with self._lock:
                 if reminder.id not in self.reminders:
                     continue
                 try:
                     user = await self._user(reminder.user_id, "personal_zones")
-                    if (after.attributes.get("user_id") != user.id or not user.permissions.check_entity(reminder.zone, POLICY_READ)
-                            or not user.permissions.check_entity(reminder.person, POLICY_READ)):
+                    subject_user_id = reminder.subject_user_id if reminder.shared else user.id
+                    if (before.attributes.get("user_id") != subject_user_id
+                            or after.attributes.get("user_id") != subject_user_id
+                            or not self._can_deliver(user, reminder)):
                         continue
-                    target = self._phone(user, reminder.phone)
+                    self._phone(user, reminder.phone)
                     if self._stopped or not self.options.get("personal_zones"):
                         return
                     await self._save({k: r for k, r in self.reminders.items() if k != reminder.id}, self.departures)
@@ -232,16 +280,79 @@ class PersonalAssistance:
                     continue
                 # Consume before dispatch so a restart or an ambiguous push failure cannot send it twice.
                 try:
-                    await self._user(user.id, "personal_zones")
-                    await self._notify(self._phone(user, target.entity_id), "Sentient reminder", reminder.message, user.id)
+                    user = await self._user(user.id, "personal_zones")
+                    if self._can_deliver(user, reminder):
+                        await self._notify(self._phone(user, reminder.phone), "Sentient reminder", reminder.message, user.id)
                 except HomeAssistantError:
-                    _LOGGER.warning("Could not dispatch a Sentient arrival notification")
+                    _LOGGER.warning("Could not dispatch a Sentient location notification")
 
     async def _notify(self, phone: Phone, title: str, message: str, user_id: str) -> None:
         await self.hass.services.async_call(
             "notify", "send_message", {"title": title, "message": message},
             target={"entity_id": phone.entity_id}, context=Context(user_id=user_id), blocking=True,
         )
+
+    def _ring_service(self, phone: Phone) -> str:
+        name = slugify(phone.name)
+        service = "mobile_app_" + name
+        matches = [entry for entry in self.hass.config_entries.async_loaded_entries("mobile_app")
+                   if slugify(entry.data.get("device_name") or "") == name]
+        if (len(matches) != 1 or matches[0].entry_id != phone.config_entry_id
+                or not self.hass.services.has_service("notify", service)):
+            raise HomeAssistantError("A unique Companion notification action is required to ring this phone.")
+        return service
+
+    def _alarm_volume(self, phone: Phone, user) -> State | None:
+        entry = self.hass.config_entries.async_get_entry(phone.config_entry_id)
+        if entry is None or not (webhook_id := entry.data.get("webhook_id")):
+            return None
+        registry = er.async_get(self.hass)
+        entity_id = registry.async_get_entity_id("sensor", "mobile_app", f"{webhook_id}_volume_level_alarm")
+        if entity_id and user.permissions.check_entity(entity_id, POLICY_READ):
+            return self.hass.states.get(entity_id)
+        return None
+
+    async def _ring_android_timer(self, phone: Phone, user, service: str, context: Context) -> None:
+        async def send(message: str, **data) -> None:
+            await self.hass.services.async_call(
+                "notify", service, {"message": message, "data": {"ttl": 0, "priority": "high", **data}},
+                context=context, blocking=True,
+            )
+
+        percent = finite_float(self.options.get("personal_android_alarm_volume"))
+        volume = self._alarm_volume(phone, user) if percent is not None else None
+        previous = finite_float(volume.state) if volume else None
+        minimum = finite_float(volume.attributes.get("min")) if volume else None
+        maximum = finite_float(volume.attributes.get("max")) if volume else None
+        raised = False
+        try:
+            if (percent is not None and 1 <= percent <= 100 and volume and previous is not None
+                    and minimum is not None and maximum is not None and 0 <= minimum <= previous <= maximum
+                    and maximum >= 1):
+                level = max(1, int(minimum), round(maximum * percent / 100))
+                if level > previous:
+                    raised = True
+                    await send("command_volume_level", media_stream="alarm_stream", command=level)
+            await send(
+                "command_activity", intent_action="android.intent.action.SET_TIMER",
+                intent_extras="android.intent.extra.alarm.LENGTH:1,android.intent.extra.alarm.SKIP_UI:true,"
+                              "android.intent.extra.alarm.MESSAGE:Sentient Find My Phone",
+            )
+        finally:
+            if raised:
+                async def restore(_now) -> None:
+                    try:
+                        entry = self.hass.config_entries.async_get_entry(phone.config_entry_id)
+                        if (entry is None or entry.data.get("user_id") != user.id
+                                or self._ring_service(phone) != service):
+                            return
+                        current = self.hass.states.get(volume.entity_id)
+                        if current is not None and finite_float(current.state) in {previous, level}:
+                            await send("command_volume_level", media_stream="alarm_stream", command=int(previous))
+                    except HomeAssistantError:
+                        _LOGGER.warning("Could not restore the Companion phone's alarm volume")
+
+                async_call_later(self.hass, 6, restore)
 
     async def async_phone(self, user_id: str | None, name: str | None, ring: bool, *, context: Context) -> dict:
         user = await self._user(user_id, "personal_find_phone")
@@ -269,15 +380,14 @@ class PersonalAssistance:
         result = {"phone": phone.name, "room": room}
         if not ring:
             return result
-        service = "mobile_app_" + slugify(phone.name)
-        matches = [entry for entry in self.hass.config_entries.async_loaded_entries("mobile_app")
-                   if slugify(entry.data.get("device_name") or "") == slugify(phone.name)]
-        if len(matches) != 1 or not self.hass.services.has_service("notify", service):
-            raise HomeAssistantError("A unique Companion notification action is required to ring this phone.")
+        service = self._ring_service(phone)
         now = monotonic()
         if now - self._ring_times.get(phone.entity_id, float("-inf")) < 30:
             raise HomeAssistantError("A ring was already requested for this phone in the last 30 seconds.")
         self._ring_times[phone.entity_id] = now
+        if phone.android and phone.entity_id in (self.options.get("personal_android_timer_phones") or []):
+            await self._ring_android_timer(phone, user, service, context)
+            return {**result, "ring_requested": True, "method": "android_timer"}
         data = ({"ttl": 0, "priority": "high", "channel": "alarm_stream"} if phone.android else
                 {"push": {"sound": {"name": "default", "critical": 1, "volume": 1.0}}})
         await self.hass.services.async_call(

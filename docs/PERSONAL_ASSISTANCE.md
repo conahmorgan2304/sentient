@@ -8,11 +8,15 @@ Install the Home Assistant Companion app on the phone and sign in with your own 
 
 For room lookup, turn on **Room tracking** and choose a room sensor that tracks that phone. Sentient matches sensors on the same device automatically. If your Bluetooth integration registers a separate device, add a link under **Phone and room sensor links**, such as `notify.my_phone=sensor.my_phone_area`. The ring works without room tracking. On iOS allow critical notifications in the Companion app and phone settings. On Android use the alarm notification channel. Assist reports that it sent the request, since the app cannot verify that you heard the sound. [Companion notification settings](https://companion.home-assistant.io/docs/notifications/critical-notifications/)
 
-## Remind on arrival
+If the Android notification arrives silently, select that phone under **Android phones using the clock timer**. Enable Companion notification commands and grant **Display over other apps** when prompted. The test ring uses your clock app's one-second timer. Check its behaviour with your phone's silent and Do Not Disturb settings. To raise the alarm volume temporarily, set **Temporary Android alarm volume** and enable the **Volume level alarm** sensor in Companion. Sentient uses the sensor's reported volume to restore it after sending the timer request. The phone must receive both volume commands for the restore to take effect. [Companion notification commands](https://companion.home-assistant.io/docs/notifications/commands/#activity)
 
-Assign the user account and Companion GPS tracker to a Home Assistant **Person**. Create a zone such as **Work**, select the user's Companion notify entity, and turn on **Remind on arrival**. Say “Remind me to submit my expenses when I arrive at work.” Sentient uses Home Assistant's zone radius and delivers once on the next detected entry. It also supports “List my location reminders” and “Cancel my location reminder about expenses.”
+## Location reminders
 
-Turning the feature off pauses pending reminders. Home Assistant needs to observe an entry while the feature is running. Unavailable location data and a restart inside the zone do not count as new entries. Sentient records the reminder as consumed before dispatch so one request cannot send twice after a restart.
+Assign the user account and Companion GPS tracker to a Home Assistant **Person**. Create a zone such as **Work**, select the user's Companion notify entity, and turn on **Location reminders**. Try “Remind me to submit my expenses when I arrive at work” or “Remind me to pick up milk when I leave work.” The reminder waits for the next detected entry or exit and has no expiry. Use “List my location reminders” and “Cancel my location reminder about expenses” to manage them.
+
+For “Notify me when Sam leaves work,” add Sam's GPS-tracked Person under **People sharing location reminders** with their agreement. This allows signed-in users who can read that Person and zone to request one-off alerts. Sentient sends the alert privately to the requester’s configured Companion phone.
+
+Turning the feature off pauses pending reminders. Home Assistant needs to observe the boundary crossing while the feature is running, with GPS data on both sides. Sentient records the reminder as consumed before dispatch so one request cannot send twice after a restart. Existing general watches retain their original trigger and expiry. Recreate those requests as location reminders to use the private delivery and persistent trigger.
 
 ## Departure reminders
 
@@ -77,7 +81,7 @@ After authenticating, send commands of type `sentient/personal_memory` with an `
 | --- | --- |
 | `export` | Export the current account's personal memories. |
 | `search` | Find entries in the current account using the supplied `query`. |
-| `import` | Import up to 100 entries per request. Each account holds up to 500. Repeating an import with the same wording and category skips duplicates. |
+| `import` | Import up to 100 entries per request. Each account holds up to 500 by default. Repeating an import with the same wording and category skips duplicates. |
 | `delete` | Delete one entry in the current account by `memory_id`. |
 
 An import command looks like this.
@@ -95,3 +99,11 @@ An import command looks like this.
 ```
 
 Exports include each entry's timestamp and ID. Import retains a provided timestamp and assigns its own ID. Turning the API off retains the notes and blocks both app and Assist access.
+
+Set **Personal memories per account** to a value from 1 to 5,000 to change the import limit. Lowering it keeps existing notes available for search, export and deletion.
+
+## Read shared memories from external apps
+
+Turn on **Shared memory API**, authenticate to `/api/websocket` as a Home Assistant administrator, and send `export` or `search` with the type `sentient/shared_memory`. Search also takes `query`. The response has the same memory fields as the personal API. This command includes only shared household entries. It excludes account notes and entries attributed to individual voice profiles.
+
+On Home Assistant versions where the **Model Context Protocol** server can expose an integration's AI tools, select **Sentient** as the tool set. The authenticated administrator can call `sentient_shared_memory` for shared search when **Shared memory API** is on, and `sentient_personal_memory` for their own imported notes when **Personal memory API** is on. Use the WebSocket commands for bulk export and personal imports. The MCP server's **Read-only** option limits the tools exposed through its main URL. [Home Assistant MCP server](https://www.home-assistant.io/integrations/mcp_server/)

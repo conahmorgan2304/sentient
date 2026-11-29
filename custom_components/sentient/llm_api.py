@@ -755,6 +755,13 @@ class WatchTool(_Tool):
         args.pop("entity", None)
         if not entity:
             return {"error": "Say what to watch: a device, or a camera (entity)"}
+        if rt.options.get("personal_zones"):
+            from .focus import current_request, personal_zone_request
+            from .watches import resolve_entity
+
+            if (personal_zone_request(current_request.get() or SentientAPI._asked())
+                    and (target := resolve_entity(hass, entity)) and target.startswith("person.")):
+                return {"error": "Use sentient_zone_reminder for a private arrival or departure reminder."}
         extra, why = _acting_args(hass, rt, args)
         if why:
             return {"error": why}
@@ -3095,7 +3102,8 @@ class SentientAPI(llm.API):
         rt = _runtime(self.hass)
         if rt is not None and llm_context.context and llm_context.context.user_id:
             from .personal_tools import (
-                EditAutomationTool, FindPhoneTool, PersonalMemoryTool, ReviewAutomationTool, ZoneReminderTool,
+                EditAutomationTool, FindPhoneTool, PersonalMemoryTool, ReviewAutomationTool, SharedMemoryTool,
+                ZoneReminderTool,
             )
 
             if rt.options.get("personal_find_phone"):
@@ -3104,6 +3112,8 @@ class SentientAPI(llm.API):
                 tools.append(ZoneReminderTool())
             if rt.options.get("personal_memory_api"):
                 tools.append(PersonalMemoryTool())
+            if rt.options.get("shared_memory_api") and await _signed_in_admin(self.hass, llm_context):
+                tools.append(SharedMemoryTool())
             if rt.options.get("automation_review") and await _signed_in_admin(self.hass, llm_context):
                 tools.extend((ReviewAutomationTool(), EditAutomationTool()))
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
@@ -3474,9 +3484,15 @@ class SentientAPI(llm.API):
                 f"({'at' if w.kind == 'reminder' else 'until'} {w.summary()['until']})"
                 for w in watches[:5]
             )
+        if opts.get("personal_zones"):
+            lines.append(
+                "For a reminder or notification about someone arriving at or leaving a Home Assistant zone, call "
+                "sentient_zone_reminder. It sends a private notification and stays active until triggered or cancelled. "
+                "If that tool is unavailable, ask the caller to sign in to their Home Assistant account."
+            )
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
-            "happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
+            "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
             "promise to remember."
         )
         lines.append("When someone asks why something happened or who did it, use sentient_why rather than guessing.")

@@ -78,6 +78,14 @@ def test_plain_command_gets_only_the_essentials() -> None:
     assert tools is not None and "sentient_remember" in tools and "sentient_look" not in tools
 
 
+def test_focus_keeps_location_and_schedule_edit_tools_available() -> None:
+    focus = Focus()
+    assert "sentient_zone_reminder" in focus.tools_for("Notify me when Emma gets home")
+    assert "sentient_zone_reminder" in focus.tools_for("Let me know when Emma leaves the house")
+    assert "sentient_zone_reminder" not in focus.tools_for("Remind me at 3 pm to leave for work")
+    assert "sentient_edit_automation" in focus.tools_for("Change the trigger time to 2 pm")
+
+
 async def test_the_voice_knows_it_cant_do_physical_things(hass: HomeAssistant) -> None:
     """14 Nov 13:09: "Shall I pop out and feed them now?" about the rabbits."""
     await _setup(hass)

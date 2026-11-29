@@ -15,14 +15,14 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from homeassistant.util.yaml import dump, load_yaml
 import pytest
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.focus import current_request
 from custom_components.sentient.ground_control import SPEAKER_EVENT, VOICE_EVENT
-from custom_components.sentient.llm_api import SentientAPI
+from custom_components.sentient.llm_api import SentientAPI, WatchTool
 from custom_components.sentient.personal_tools import (
-    EditAutomationTool, FindPhoneTool, ReviewAutomationTool, ZoneReminderTool,
+    EditAutomationTool, FindPhoneTool, ReviewAutomationTool, SharedMemoryTool, ZoneReminderTool,
 )
 from custom_components.sentient.voice_id import lookup, speaker_scope
 
@@ -40,15 +40,22 @@ async def setup_entry(hass, **options):
 async def mobile_phone(hass):
     entries = []
 
-    def register(user_id, name="My Pixel", system="Android"):
+    def register(user_id, name="My Pixel", system="Android", alarm_volume=None):
+        webhook_id = name.lower().replace(" ", "_")
         entry = MockConfigEntry(domain="mobile_app", state=ConfigEntryState.LOADED,
-                                data={"user_id": user_id, "device_name": name, "os_name": system})
+                                data={"user_id": user_id, "device_name": name, "os_name": system, "webhook_id": webhook_id})
         entry.add_to_hass(hass)
         entries.append(entry)
-        notify = er.async_get(hass).async_get_or_create(
+        registry = er.async_get(hass)
+        notify = registry.async_get_or_create(
             "notify", "mobile_app", entry.entry_id, config_entry=entry, suggested_object_id=name.lower().replace(" ", "_"),
         )
         hass.states.async_set(notify.entity_id, "unknown", {"friendly_name": name})
+        if alarm_volume is not None:
+            volume = registry.async_get_or_create(
+                "sensor", "mobile_app", f"{webhook_id}_volume_level_alarm", config_entry=entry,
+            )
+            hass.states.async_set(volume.entity_id, str(alarm_volume), {"min": 0, "max": 15})
         return notify.entity_id
 
     yield register
@@ -85,6 +92,11 @@ async def test_zone_reminders_are_owned_and_consumed_once_after_reload(hass, has
     with pytest.raises(HomeAssistantError, match="signed in"):
         await call(hass, tool, Context(), action="list")
 
+    # Stored arrivals from earlier versions have no trigger or shared-person fields.
+    await entry.runtime_data.personal.store.async_save({"reminders": [{
+        "id": result["id"], "user_id": owner.user_id, "person": "person.alex", "zone": "zone.work",
+        "phone": phone, "message": "Submit expenses",
+    }]})
     assert await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     notifications = async_mock_service(hass, "notify", "send_message")
@@ -102,6 +114,80 @@ async def test_zone_reminders_are_owned_and_consumed_once_after_reload(hass, has
     set_person(hass, hass_admin_user.id, -0.1, state="Work")
     await hass.async_block_till_done()
     assert len(notifications) == 1
+
+
+async def test_zone_departures_are_private_and_do_not_expire(hass, hass_admin_user, mobile_phone, freezer):
+    phone = mobile_phone(hass_admin_user.id)
+    await setup_entry(hass, personal_zones=True, personal_phones=[phone], focused_tools=True)
+    context = Context(user_id=hass_admin_user.id)
+    request = "Remind me to check Ground Control when I leave my dad's house"
+    hass.states.async_set("zone.dads", "1", {"friendly_name": "Dad's house", "latitude": 51.5,
+                                            "longitude": -0.1, "radius": 120})
+    set_person(hass, context.user_id, -0.1, state="Dad's house")
+    token = current_request.set(request)
+    try:
+        llm_context = llm.LLMContext(platform="test", context=context, language="en", assistant="conversation", device_id=None)
+        api = await llm.async_get_api(hass, DOMAIN, llm_context)
+        assert "sentient_zone_reminder" in {item.name for item in api.tools}
+        assert "It sends a private notification" in api.api_prompt
+        refused = await call(hass, WatchTool(), context, what=request, entity="person.alex", to_state="not_home")
+        assert "Use sentient_zone_reminder" in refused["error"]
+        tool = ZoneReminderTool()
+        saved = await call(hass, tool, context, action="add", zone="Dad's house", trigger="leave",
+                           message="Check Ground Control")
+        assert saved["trigger"] == "leave" and saved["expires"] is None
+    finally:
+        current_request.reset(token)
+
+    freezer.tick(timedelta(hours=13))
+    assert (await call(hass, tool, context, action="list"))["reminders"][0]["id"] == saved["id"]
+    notifications = async_mock_service(hass, "notify", "send_message")
+    set_person(hass, context.user_id, -0.1, state="unknown")
+    set_person(hass, context.user_id, -0.2, state="not_home")
+    await hass.async_block_till_done()
+    assert not notifications
+    set_person(hass, context.user_id, -0.1, state="Dad's house")
+    await hass.async_block_till_done()
+    assert not notifications
+    set_person(hass, context.user_id, -0.2, state="not_home")
+    await hass.async_block_till_done()
+    assert [call.data["message"] for call in notifications] == ["Check Ground Control"]
+    assert notifications[0].data["entity_id"] == phone
+    assert await call(hass, tool, context, action="list") == {"reminders": []}
+
+
+async def test_shared_zone_reminders_require_permission_and_notify_the_requester(
+    hass, hass_admin_user, hass_read_only_user, mobile_phone,
+):
+    phone = mobile_phone(hass_admin_user.id)
+    other_phone = mobile_phone(hass_read_only_user.id, "Alex's Phone")
+    opts = {"personal_zones": True, "personal_phones": [phone, other_phone]}
+    entry = await setup_entry(hass, **opts)
+    asker = Context(user_id=hass_admin_user.id)
+    hass.states.async_set("zone.work", "0", {"friendly_name": "Work", "latitude": 51.5, "longitude": -0.1, "radius": 120})
+    set_person(hass, hass_read_only_user.id, -0.2, state="not_home")
+    tool = ZoneReminderTool()
+    args = {"action": "add", "zone": "Work", "person": "Alex"}
+    with pytest.raises(HomeAssistantError, match="enabled for shared"):
+        await call(hass, tool, asker, **args)
+    hass.config_entries.async_update_entry(entry, options={**opts, "personal_zone_people": ["person.alex"]})
+    await hass.async_block_till_done()
+    arrival = await call(hass, tool, asker, **args)
+    departure = await call(hass, tool, asker, **args, trigger="leave")
+    assert arrival["id"] != departure["id"]
+    notifications = async_mock_service(hass, "notify", "send_message")
+    set_person(hass, hass_read_only_user.id, -0.1, state="Work")
+    await hass.async_block_till_done()
+    set_person(hass, hass_read_only_user.id, -0.2, state="not_home")
+    await hass.async_block_till_done()
+    assert [event.data["message"] for event in notifications] == ["Alex arrived at Work.", "Alex left Work."]
+    assert all(event.data["entity_id"] == phone and event.context.user_id == asker.user_id for event in notifications)
+    await call(hass, tool, asker, **args)
+    hass.config_entries.async_update_entry(entry, options=opts)
+    await hass.async_block_till_done()
+    set_person(hass, hass_read_only_user.id, -0.1, state="Work")
+    await hass.async_block_till_done()
+    assert len(notifications) == 2
 
 
 async def test_find_phone_requires_owner_and_explicit_ring(hass, hass_admin_user, hass_read_only_user, mobile_phone):
@@ -126,6 +212,36 @@ async def test_find_phone_requires_owner_and_explicit_ring(hass, hass_admin_user
             await call(hass, tool, context, action="ring")
     finally:
         current_request.reset(token)
+
+
+@pytest.mark.parametrize("initial_volume", [None, 2])
+async def test_find_phone_android_timer_and_volume_restore(hass, hass_admin_user, mobile_phone, freezer, initial_volume):
+    phone = mobile_phone(hass_admin_user.id, alarm_volume=initial_volume)
+    await setup_entry(hass, personal_find_phone=True, personal_phones=[phone], personal_android_timer_phones=[phone],
+                      personal_android_alarm_volume=80)
+    rings = async_mock_service(hass, "notify", "mobile_app_my_pixel")
+    context = Context(user_id=hass_admin_user.id)
+    token = current_request.set("Ring my phone")
+    try:
+        result = await call(hass, FindPhoneTool(), context, action="ring")
+    finally:
+        current_request.reset(token)
+    assert result["ring_requested"] and result["method"] == "android_timer"
+    assert rings[-1].data["message"] == "command_activity"
+    assert rings[-1].data["data"]["intent_action"] == "android.intent.action.SET_TIMER"
+    assert "LENGTH:1" in rings[-1].data["data"]["intent_extras"]
+    freezer.tick(timedelta(seconds=7))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    if initial_volume is None:
+        assert len(rings) == 1
+    else:
+        assert [event.data["message"] for event in rings] == [
+            "command_volume_level", "command_activity", "command_volume_level",
+        ]
+        assert rings[0].data["data"]["command"] == 12
+        assert rings[2].data["data"]["command"] == initial_volume
+        assert all(event.context.user_id == context.user_id for event in rings)
 
 
 async def test_departure_uses_route_buffer_weather_and_routine_once(hass, hass_admin_user, mobile_phone):
@@ -223,6 +339,52 @@ async def test_memory_api_is_private_and_available_when_installed_after_ws_start
     assert (await request(client, "export"))["error"]["code"] == "disabled"
 
 
+async def test_memory_limit_can_be_adjusted_without_deleting_existing_notes(hass, hass_admin_user):
+    entry = await setup_entry(hass, personal_memory_api=True, personal_memory_limit=2)
+    store = entry.runtime_data.account_memory
+    items = [{"text": "Drink decaf tea"}, {"text": "Pack the swimming kit"}]
+    assert (await store.async_import(hass_admin_user.id, {"version": 1, "memories": items}))["added"] == 2
+    hass.config_entries.async_update_entry(entry, options={"personal_memory_api": True, "personal_memory_limit": 1})
+    await hass.async_block_till_done()
+    assert len((await store.async_read(hass_admin_user.id))["memories"]) == 2
+    assert (await store.async_import(hass_admin_user.id, {"version": 1, "memories": items}))["added"] == 0
+    with pytest.raises(ValueError, match="limit: 1 per account"):
+        await store.async_import(hass_admin_user.id, {"version": 1, "memories": [{"text": "Buy fresh milk"}]})
+
+
+async def test_shared_memory_api_and_llm_tool_only_expose_shared_memories(
+    hass, hass_ws_client, hass_admin_user, hass_read_only_user, hass_read_only_access_token,
+):
+    client = await hass_ws_client(hass)
+    other = await hass_ws_client(hass, access_token=hass_read_only_access_token)
+    entry = await setup_entry(hass, personal_memory_api=True)
+
+    async def request(socket, action, **data):
+        await socket.send_json_auto_id({"type": "sentient/shared_memory", "action": action, **data})
+        return await socket.receive_json()
+
+    assert (await request(client, "export"))["error"]["code"] == "disabled"
+    hass.config_entries.async_update_entry(entry, options={"shared_memory_api": True, "personal_memory_api": True})
+    await hass.async_block_till_done()
+    runtime = entry.runtime_data
+    shared = runtime.memory.add("Put the tea on the top shelf")
+    runtime.memory.add("Alex prefers Assam tea", owner="alex")
+    await runtime.account_memory.async_import(hass_admin_user.id, {"version": 1, "memories": [{"text": "Buy more tea"}]})
+    result = (await request(client, "export"))["result"]
+    assert result == {"version": 1, "memories": [{"text": shared.text, "id": shared.id,
+                                                  "category": shared.category, "created": shared.created}]}
+    assert (await request(client, "search", query="tea"))["result"] == result
+    assert not (await request(other, "export"))["success"]
+
+    owner = Context(user_id=hass_admin_user.id)
+    assert (await call(hass, SharedMemoryTool(), owner, query="tea"))["memories"] == result["memories"]
+    assert "administrator" in (await call(hass, SharedMemoryTool(), Context(user_id=hass_read_only_user.id),
+                                          query="tea"))["error"]
+    mcp = llm.LLMContext(platform="mcp_server", context=owner, language="*", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, mcp)
+    assert {"sentient_shared_memory", "sentient_personal_memory"} <= {tool.name for tool in api.tools}
+
+
 async def test_automation_review_reports_false_conditions_without_trace_variables(hass, hass_admin_user):
     from homeassistant.components.automation.trace import AutomationTrace
     from homeassistant.components.trace.util import async_store_trace
@@ -275,9 +437,10 @@ async def test_automation_edit_requires_new_yes_and_preserves_siblings(hass, has
 
 
 async def test_assist_exposes_personal_tools_only_to_signed_in_accounts(hass, hass_admin_user):
-    await setup_entry(hass, personal_zones=True, personal_find_phone=True, personal_memory_api=True, automation_review=True)
+    await setup_entry(hass, personal_zones=True, personal_find_phone=True, personal_memory_api=True,
+                      shared_memory_api=True, automation_review=True)
     expected = {"sentient_zone_reminder", "sentient_find_phone", "sentient_personal_memory",
-                "sentient_edit_automation", "sentient_review_automation"}
+                "sentient_shared_memory", "sentient_edit_automation", "sentient_review_automation"}
     for context, wanted in ((Context(), set()), (Context(user_id=hass_admin_user.id), expected)):
         api = await SentientAPI(hass).async_get_api_instance(
             llm.LLMContext(platform="test", context=context, language="en", assistant="conversation", device_id=None),

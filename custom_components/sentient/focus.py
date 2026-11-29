@@ -37,6 +37,17 @@ ALWAYS = {
     "sentient_history", "sentient_root_cause", "sentient_evidence", "sentient_alarm", "sentient_lists",
 }
 
+PERSONAL_ZONE_REQUEST = (
+    r"\b(?:remind|notify|alert|tell|let) me\b[^.!?]*\b(?:when|once|next time)\b[^.!?]*"
+    r"\b(?:arriv(?:e|es|ing)|gets? (?:back )?(?:home|to|into|out of)|reach(?:es)?|enters?|"
+    r"leav(?:e|es|ing)|departs?|exits?)\b"
+)
+
+
+def personal_zone_request(text: str | None) -> bool:
+    return bool(re.search(PERSONAL_ZONE_REQUEST, text or "", re.I))
+
+
 TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
     name: (re.compile(words, re.I), set(tools)) for name, words, tools in [
         ("cameras", r"camera|\bdoor|gate|garden|shed|drive|parcel|deliver|post\b|visitor|someone|anyone|\bwho\b|\bsee\b|"
@@ -49,9 +60,10 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                   r"\bin (?:a|an|\d+)\b|minutes?|hours?|cancel|o'?clock|\bat (?:\d{1,2}(?:[:.]\d{2})?|midnight|noon)\b|"
                   r"\bstill (?:open|on|running)\b|\bwhen (?:the|it|my)\b[^?]*\b(?:finish|finishes|done|stops|opens|closes)\b",
          ["sentient_watch", "sentient_remind", "sentient_watches", "sentient_cancel_watch", "sentient_alarm"]),
-        ("personal", r"\bphones?\b|\bzone\b|\blocation reminders?\b|"
-                     r"\bremind\b[^.!?]*\b(?:arrive|get to|reach|enter)\b|\b(?:personal|imported|private) memor",
-         ["sentient_find_phone", "sentient_zone_reminder", "sentient_personal_memory"]),
+        ("personal", r"\bphones?\b|\bzones?\b|\blocation reminders?\b|"
+                     r"\bremind\b[^.!?]*\b(?:arrive|get to|reach|enter)\b|"
+                     r"\b(?:personal|imported|private|shared|household) memor|" + PERSONAL_ZONE_REQUEST,
+         ["sentient_find_phone", "sentient_zone_reminder", "sentient_personal_memory", "sentient_shared_memory"]),
         ("security", r"\block|secure|\bopen|\bshut|closed|window|\bdoor|alarm|night watch|\bsafe\b",
          ["sentient_security", "sentient_night_watch", "sentient_house_check", "sentient_security_audit"]),
         ("batteries", r"batter(?:y|ies)|charge\b|running (?:low|out)",
@@ -64,7 +76,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                      r"(?:this|next) week|weekend|any plans|my plans|scheduled|\bwhen\b.*\bdeliver|\bdate\b",
          ["sentient_calendar", "sentient_calendar_clashes"]),
         ("routines", r"good ?night|morning|\bbed\b|routine|hoover|vacuum|party|disco|light show|scene|briefing|"
-                     r"motion light|\brule\b|every time|whenever|automat",
+                     r"motion light|\brule\b|every time|whenever|automat|\btrigger (?:time|schedule)\b",
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
           "sentient_briefing", "sentient_party", "sentient_scenes", "sentient_motion_lights", "sentient_make_rule",
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
