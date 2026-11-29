@@ -450,7 +450,10 @@ class RecallTool(_Tool):
             from .voice_id import CONF_SPEAKER_MEMORIES
 
             # with speaker-aware memories on, past conversations can't be tied safely to one person: leave them out
-            kinds = ["timeline"] if rt.options.get(CONF_SPEAKER_MEMORIES) else ["conversation", "timeline"]
+            private_memories = rt.options.get(CONF_SPEAKER_MEMORIES) or (
+                rt.options.get("ground_control") and rt.options.get("ground_control_personal_memories")
+            )
+            kinds = ["timeline"] if private_memories else ["conversation", "timeline"]
             try:
                 earlier = await brain.async_search([tool_input.tool_args["query"], *tool_input.tool_args.get("also", [])[:4]],
                                                    kinds, 6)
@@ -1165,7 +1168,7 @@ def _confirmed_automation(rt: Any, llm_context: llm.LLMContext, config: dict[str
         return "The yes has to come from the person, in their next turn, after the read-back."
     from .focus import current_request
 
-    said = (current_request.get() or "").strip()  # the person's own words this turn, set before the model runs
+    said = (current_request.get() or SentientAPI._asked()).strip()  # the person's own words this turn
     if not AUTOMATION_YES.match(said):
         return "The person hasn't plainly said yes to the read-back: ask them, and save only after a clear yes."
     return None
@@ -3090,6 +3093,19 @@ class SentientAPI(llm.API):
             if rt0.security_events.on("security_event_feedback"):
                 tools.append(SecurityFeedbackTool())
         rt = _runtime(self.hass)
+        if rt is not None and llm_context.context and llm_context.context.user_id:
+            from .personal_tools import (
+                EditAutomationTool, FindPhoneTool, PersonalMemoryTool, ReviewAutomationTool, ZoneReminderTool,
+            )
+
+            if rt.options.get("personal_find_phone"):
+                tools.append(FindPhoneTool())
+            if rt.options.get("personal_zones"):
+                tools.append(ZoneReminderTool())
+            if rt.options.get("personal_memory_api"):
+                tools.append(PersonalMemoryTool())
+            if rt.options.get("automation_review") and await _signed_in_admin(self.hass, llm_context):
+                tools.extend((ReviewAutomationTool(), EditAutomationTool()))
         if rt is not None and rt.options.get("focused_tools") and getattr(rt, "focus", None) is not None:
             from .focus import current_request
 
@@ -3313,7 +3329,11 @@ class SentientAPI(llm.API):
                     "ask it naturally as your follow-up question, unless the person is dealing with something urgent "
                     "or upsetting — then leave it."
                 )
-        if not private and not rt.speech.guest_mode:
+        personal_phone = opts.get("personal_find_phone") and re.search(r"\b(?:my|the)\s+(?:mobile |cell )?phone\b", asked, re.I)
+        if personal_phone:
+            lines.append("Use sentient_find_phone for a personal phone request. If the tool is unavailable, "
+                         "ask the person to sign in to their Home Assistant account.")
+        if not private and not rt.speech.guest_mode and not personal_phone:
             from .room_trackers import prompt_line
             from .whereabouts import prompt_line as who_where_line
 
@@ -3504,7 +3524,8 @@ class SentientAPI(llm.API):
         if rt.speech.guest_mode:
             return None
         speaker = voice_id.current_speaker.get()
-        if opts.get("speaker_memories") and speaker is not None and speaker is not voice_id.UNKNOWN_SPEAKER:
+        scoped = opts.get("speaker_memories") or (opts.get("ground_control") and opts.get("ground_control_personal_memories"))
+        if scoped and speaker is not None and speaker is not voice_id.UNKNOWN_SPEAKER:
             return (voice_id.name_of(speaker) or "").casefold() or None
         # not matched by voice: signed in, or their phone in the room (only puts their things first)
         return GUESS.get() if opts.get(CONF_KNOW_PEOPLE) else None

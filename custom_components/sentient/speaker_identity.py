@@ -16,16 +16,18 @@ _IDENTITY_QUESTION = re.compile(
 )
 
 
+def identity_question(request: ConversationInput) -> bool:
+    """Is the current request an English question about speaker identity?"""
+    text = " ".join(request.text.casefold().replace("’", "'").split())
+    return request.language.partition("-")[0].lower() == "en" and bool(_IDENTITY_QUESTION.fullmatch(text))
+
+
 def speaker_identity_reply(
     hass: HomeAssistant, request: ConversationInput, *, guest: bool
 ) -> str | None:
     """Use the local result for an English identity check on this Assist turn."""
     lookup = hass.data.get(SPEAKER_FOR_TURN)
-    if lookup is None or request.language.partition("-")[0].lower() != "en":
-        return None
-
-    text = " ".join(request.text.casefold().replace("’", "'").split())
-    if not _IDENTITY_QUESTION.fullmatch(text) or (speaker := lookup(request)) is None:
+    if lookup is None or not identity_question(request) or (speaker := lookup(request)) is None:
         return None
     if guest:
         return "Voice identification is unavailable in guest mode."

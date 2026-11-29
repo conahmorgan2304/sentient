@@ -924,7 +924,7 @@
     _menus(pages) {
       const menus = [
         ["essentials", "voice", "mdi:account-voice", "Voice", ["voice", "voicebackup", "voiceid", "alexa", "search"]],
-        ["essentials", "speaking", "mdi:bullhorn-outline", "Speaking", ["quiet", "rooms", "announce", "offers", "briefing", "phone", "screen"]],
+        ["essentials", "speaking", "mdi:bullhorn-outline", "Speaking", ["quiet", "rooms", "announce", "offers", "briefing", "phone", "personal", "screen"]],
         ["essentials", "system", "mdi:cog-outline", "System", ["doctor", "health", "never", "page", "updates", "backup", "autobackup"]],
         ["extras", "safety", "mdi:shield-home-outline", "Safety", ["safety", "nightwatch"]],
         ["extras", "cameras", "mdi:cctv", "Cameras", ["camsec", "door", "clips", "drive", "camwake"]],

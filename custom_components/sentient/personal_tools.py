@@ -1,0 +1,147 @@
+"""Conversation tools for personal assistance and automation review."""
+
+import re
+
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import config_validation as cv
+import voluptuous as vol
+
+from .llm_api import (
+    SentientAPI, _Tool, _confirmed_automation, _household_private, _owner, _propose_automation, _read_only,
+    _runtime, _signed_in_admin,
+)
+
+
+async def _account(hass, llm_context):
+    runtime = _runtime(hass)
+    context = llm_context.context
+    if runtime is None or _household_private(hass, llm_context):
+        raise HomeAssistantError("Personal assistance is unavailable in this conversation.")
+    if not context or not context.user_id:
+        raise HomeAssistantError("Use Assist while signed in to your Home Assistant account.")
+    return runtime, context
+
+
+class FindPhoneTool(_Tool):
+    name = "sentient_find_phone"
+    acts = True
+    description = (
+        "Find the room of the signed-in person's configured Companion phone. "
+        "Choose action=ring only if they explicitly ask to ring or sound the phone. "
+        "Report a ring request as sent. When the room is unknown, say so and offer to ring the phone."
+    )
+    parameters = vol.Schema({vol.Optional("action", default="find"): vol.In(("find", "ring")),
+                             vol.Optional("phone"): cv.string})
+
+    async def async_call(self, hass, tool_input, llm_context):
+        from .focus import current_request
+
+        rt, ctx = await _account(hass, llm_context)
+        args = tool_input.tool_args
+        ring = args["action"] == "ring"
+        if ring and not re.search(r"\b(?:ring|ping|sound|make .{1,30} beep)\b", current_request.get() or SentientAPI._asked(), re.I):
+            return {"error": "Ask the person to explicitly request a ring."}
+        return await rt.personal.async_phone(ctx.user_id, args.get("phone"), ring, context=ctx)
+
+
+class ZoneReminderTool(_Tool):
+    name = "sentient_zone_reminder"
+    acts = True
+    description = (
+        "Set, list or cancel the signed-in person's one-off location reminders. For 'remind me when I arrive at work', "
+        "action=add, zone='work', message=the requested reminder, optional phone=their selected phone. "
+        "For action=cancel send the exact ID from action=list. A saved reminder goes privately to that person's phone."
+    )
+    parameters = vol.Schema({vol.Required("action"): vol.In(("add", "list", "cancel")),
+                             vol.Optional("zone"): cv.string, vol.Optional("message"): cv.string,
+                             vol.Optional("phone"): cv.string, vol.Optional("id"): cv.string})
+
+    async def async_call(self, hass, tool_input, llm_context):
+        rt, context = await _account(hass, llm_context)
+        args = tool_input.tool_args
+        if args["action"] == "list":
+            return await rt.personal.async_list(context.user_id)
+        if args["action"] == "cancel" and args.get("id"):
+            return await rt.personal.async_cancel(context.user_id, args["id"])
+        if args["action"] == "add" and args.get("zone") and args.get("message"):
+            return await rt.personal.async_add(context.user_id, args["zone"], args["message"], args.get("phone"))
+        return {"error": "An add needs a zone and message. A cancellation needs the exact reminder ID."}
+
+
+class PersonalMemoryTool(_Tool):
+    name = "sentient_personal_memory"
+    annotations = _read_only()
+    reads_outside = True
+    description = "Search the signed-in person's private notes imported from their other AI apps, when they ask."
+    parameters = vol.Schema({vol.Required("query"): vol.All(cv.string, vol.Length(min=1, max=250))})
+
+    async def async_call(self, hass, tool_input, llm_context):
+        rt, context = await _account(hass, llm_context)
+        user = await hass.auth.async_get_user(context.user_id)
+        if not user or not user.is_active or user.system_generated:
+            return {"error": "Sign in with a personal Home Assistant account."}
+        return await rt.account_memory.async_read(user.id, tool_input.tool_args["query"])
+
+
+async def _automation_account(hass, llm_context):
+    rt = _runtime(hass)
+    if (rt is None or not rt.options.get("automation_review") or _household_private(hass, llm_context)
+            or not await _signed_in_admin(hass, llm_context)):
+        raise HomeAssistantError("Automation review requires a signed-in administrator and the setting enabled.")
+    return rt
+
+
+class ReviewAutomationTool(_Tool):
+    name = "sentient_review_automation"
+    annotations = _read_only()
+    reads_outside = True
+    description = "Review one Home Assistant automation by name or entity ID, including the latest retained trace."
+    parameters = vol.Schema({vol.Required("automation"): cv.string})
+
+    async def async_call(self, hass, tool_input, llm_context):
+        from .automation_review import async_review, resolve
+
+        await _automation_account(hass, llm_context)
+        return await async_review(hass, resolve(hass, tool_input.tool_args["automation"]))
+
+
+class EditAutomationTool(_Tool):
+    name = "sentient_edit_automation"
+    acts = True
+    description = (
+        "Propose a change to one existing automation in Home Assistant's automation editor. "
+        "Provide replacement values only for the fields that change. Ask for confirmation in a separate turn. "
+        "After an explicit yes call again with the same automation, same changes and confirm=true."
+    )
+    parameters = vol.Schema({
+        vol.Required("automation"): cv.string,
+        vol.Required("changes"): dict,
+        vol.Optional("confirm", default=False): cv.boolean,
+    })
+
+    async def async_call(self, hass, tool_input, llm_context):
+        from .automation_review import async_read, async_replace, candidate, resolve
+        from .skills import async_activate, async_check_automation, automation_fingerprint, describe_automation
+
+        rt = await _automation_account(hass, llm_context)
+        args = tool_input.tool_args
+        state = resolve(hass, args["automation"])
+        item_id = state.attributes.get("id")
+        if not item_id or (old := await async_read(hass, item_id)) is None:
+            return {"error": "Only automations managed in Home Assistant's automation editor can be edited."}
+        config = candidate(old, args["changes"])
+        checked = await async_check_automation(hass, config)
+        if not checked["ok"]:
+            return {"error": "Couldn't validate the edit.", "problems": checked["problems"]}
+        await _automation_account(hass, llm_context)
+        before = automation_fingerprint(old)
+        request = {"edit": item_id, "original": before, "changes": args["changes"]}
+        if not args["confirm"]:
+            _propose_automation(rt, llm_context, request)
+            return {"automation": state.name, "changes": args["changes"],
+                    "read_back": describe_automation(config), "next": "Ask for a clear yes in the next turn."}
+        if why := _confirmed_automation(rt, llm_context, request):
+            return {"error": why}
+        rt.automation_pending.pop(_owner(llm_context), None)
+        await async_replace(hass, item_id, before, config)
+        return {"saved": True, "id": item_id, **await async_activate(hass, item_id)}

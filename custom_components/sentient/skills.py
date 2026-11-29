@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from collections import deque
 from datetime import timedelta
+import asyncio
 import os
 import re
 import uuid
@@ -317,6 +318,13 @@ async def async_check_automation(hass: HomeAssistant, config: dict[str, Any]) ->
     return {"ok": True}
 
 
+def automation_editor_lock(hass: HomeAssistant) -> asyncio.Lock:
+    """Serialise Sentient writes to Home Assistant's automation editor file."""
+    if (lock := hass.data.get("sentient_automation_editor_lock")) is None:
+        lock = hass.data["sentient_automation_editor_lock"] = asyncio.Lock()
+    return lock
+
+
 async def async_save_automation(hass: HomeAssistant, config: dict[str, Any]) -> dict[str, Any]:
     """Add it to automations.yaml (as the automation editor does) and reload automations."""
     from homeassistant.util.file import write_utf8_file_atomic
@@ -336,7 +344,8 @@ async def async_save_automation(hass: HomeAssistant, config: dict[str, Any]) -> 
         write_utf8_file_atomic(path, dump(current))
 
     try:
-        await hass.async_add_executor_job(_write)
+        async with automation_editor_lock(hass):
+            await hass.async_add_executor_job(_write)
     except Exception as err:  # noqa: BLE001
         return {"error": f"Couldn't save it: {err}"}
     return {"saved": True, "id": new_id, "alias": item.get("alias"), **await async_activate(hass, new_id)}

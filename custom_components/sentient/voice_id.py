@@ -59,7 +59,7 @@ def enabled(hass: HomeAssistant, options: dict[str, Any]) -> bool:
 
 def lookup(hass: HomeAssistant, options: dict[str, Any], request: Any) -> Any:
     """The add-on's result for this exact request, or None; never raises."""
-    if not options.get(CONF_VOICE_ID):
+    if not (options.get(CONF_VOICE_ID) or options.get("ground_control")):
         return None
     speaker = None
     if enabled(hass, options) and (find := hass.data.get(SPEAKER_FOR_TURN)) is not None:
@@ -67,6 +67,11 @@ def lookup(hass: HomeAssistant, options: dict[str, Any], request: Any) -> Any:
             speaker = find(request)
         except Exception:  # a recognition fault must not stop an answer
             pass
+    if speaker is None and options.get("ground_control"):
+        from .ground_control import KEY
+
+        if (provider := hass.data.get(KEY)) is not None:
+            speaker = provider.take(request)
     if speaker is None and options.get(CONF_VOICE_ID_UNKNOWN) and getattr(request, "satellite_id", None):
         return UNKNOWN_SPEAKER
     if speaker is not None:
@@ -125,11 +130,13 @@ def speaker_scope(hass: HomeAssistant, options: dict[str, Any], memories: list[A
     missing recognition also limits access to shared memories. Household facts are never touched.
     """
     speaker = current_speaker.get() if speaker is None else speaker
-    if not options.get(CONF_SPEAKER_MEMORIES):
+    ground = bool(options.get("ground_control") and options.get("ground_control_personal_memories"))
+    if not (options.get(CONF_SPEAKER_MEMORIES) or ground):
         return memories
-    if (not enabled(hass, options) or speaker is None) and not options.get(CONF_VOICE_ID_UNKNOWN):
+    native = enabled(hass, options)
+    if not ground and (not native or speaker is None) and not options.get(CONF_VOICE_ID_UNKNOWN):
         return memories
-    if not enabled(hass, options):
+    if not native and not ground:
         speaker = UNKNOWN_SPEAKER
     people = known_people(hass)
     me = (name_of(speaker) or "").casefold() if speaker is not UNKNOWN_SPEAKER else ""
@@ -151,9 +158,9 @@ def speaker_scope(hass: HomeAssistant, options: dict[str, Any], memories: list[A
 
 def standing_lines(hass: HomeAssistant, options: dict[str, Any]) -> list[str]:
     """Said every turn while voice recognition is running, so the assistant never denies it exists."""
-    if not enabled(hass, options):
+    if not enabled(hass, options) and not options.get("ground_control"):
         return []
-    return ["This house has speaker recognition (Sentient Voice Recognition): it matches a voice against saved household voice "
+    return ["This house has speaker recognition: it matches a voice against saved household voice "
             "profiles. If asked whether you can recognise voices or know who is speaking, say yes plainly \u2014 never say you don't "
             "identify or track voices. You only know a name when one is given to you for this turn, and a match is a good guess, "
             "not proof; when none is given, say you couldn't tell this time."]
@@ -165,7 +172,7 @@ def prompt_lines(options: dict[str, Any], speaker: Any) -> list[str]:
     if (name := name_of(speaker)) is not None:
         if not getattr(speaker, "share_name", False):
             return []
-        return [f"Sentient Voice Recognition matched their voice to the saved profile for {name}, so the person speaking is probably "
+        return [f"Speaker recognition matched their voice to the saved profile for {name}, so the person speaking is probably "
                 f"{name} (a good guess, not proof); if asked how you know, say that. Use the name where it "
                 "is natural \u2014 unless the house rules say not to address people by name, in which case never say it \u2014 and treat what "
                 f"they say about themselves (likes, plans, \"remember that I...\") as being about {name}. This never allows anything "
@@ -217,7 +224,7 @@ def attribute(options: dict[str, Any], speaker: Any, request: str, text: str) ->
 
     Only applies to something the speaker said about themselves; household facts are left alone."""
     name = name_of(speaker)
-    if not name or not getattr(speaker, "share_name", False) or not options.get(CONF_VOICE_ID) or not _FIRST_PERSON.search(request or ""):
+    if not name or not getattr(speaker, "share_name", False) or not (options.get(CONF_VOICE_ID) or options.get("ground_control")) or not _FIRST_PERSON.search(request or ""):
         return text
     if name.casefold() in text.casefold():
         return text

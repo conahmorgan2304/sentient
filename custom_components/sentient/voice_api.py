@@ -18,7 +18,7 @@ SAFE_TOOLS = {'sentient_remember', 'sentient_correction', 'sentient_recall', 'se
               'sentient_routines', 'sentient_heating', 'sentient_night_watch', 'sentient_weekly_report',
               'sentient_remind', 'sentient_watch', 'sentient_cancel_watch', 'sentient_follow_up',
               'sentient_look', 'sentient_what_happened', 'sentient_briefing', 'sentient_announce',
-              'sentient_quiet', 'sentient_shush'}
+              'sentient_quiet', 'sentient_shush', 'sentient_find_phone', 'sentient_zone_reminder'}
 
 
 _TASK_STATES = {'in_progress': 'in_progress', 'waiting': 'waiting', 'completed': 'completed', 'done': 'completed',
@@ -216,6 +216,7 @@ GUARDED_READ_ONLY = {
     # Each of these has explicit entity-visibility and household-privacy checks.
     'sentient_history', 'sentient_root_cause', 'sentient_camera_activity',
     'sentient_evidence', 'sentient_calendar', 'sentient_calendar_clashes',
+    'sentient_review_automation', 'sentient_personal_memory',
 }
 
 

@@ -113,6 +113,9 @@ The [setup guide](docs/SETUP.md) walks through the rest: an AI Task entity for c
 - **Music (optional).** With Music Assistant, "play something calm in the kitchen" plays from your own library.
 - **Trust, rooms and holiday mode.** Choose per kind of device whether the house just does it, says so first or asks. Rooms can be private (no personal memories), gentler, or have their own volume and quiet time. Holiday mode keeps the house quiet, sends things to phones, runs away lights and turns chosen heating down.
 
+### Personal assistance
+- **Optional personal tools.** Use Ground Control speaker matches, ring a linked Companion phone, set private reminders on entering a zone, get a departure nudge for a calendar event, or connect other apps to account-scoped memories. Signed-in administrators can also review and edit eligible Home Assistant automations. [Setup and API](docs/PERSONAL_ASSISTANCE.md)
+
 ### Every day
 - **Extra skills (each off until switched on).** Official weather and flood warnings for your own country; "any new email?" through Home Assistant's IMAP integration (read-only); calendar clashes; "is my setup secure?"; and automations from plain English, checked against your house, read back, and saved only after your yes in the next turn (signed-in admins; never locks, alarms, garages or gates).
 - **Briefings.** "What's my briefing?" with the sections you choose, an optional daily time, spoken only when someone's home and outside quiet hours, plus an optional first-up morning briefing and a daily digest.

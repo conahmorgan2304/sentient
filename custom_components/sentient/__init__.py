@@ -197,6 +197,9 @@ class SentientRuntime:
     own: Any = None  # what the house itself switched (so nothing mistakes it for a person)
     alarm_confirmations: dict = field(default_factory=dict)
     pronouncer: Any = None  # names said as they're pronounced, on their way to the voice
+    personal: Any = None
+    account_memory: Any = None
+    ground_control: Any = None
     automation_pending: dict = field(default_factory=dict)  # automations read back, waiting for a yes in a later turn
     outside_read: dict = field(default_factory=dict)  # conversation -> the turn outside text was last read in
     dormant: set = field(default_factory=set)  # optional parts not started because they're switched off
@@ -731,6 +734,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
         reliability=reliability,
     )
     entry.runtime_data.intents = intents
+    from .account_memory import AccountMemory
+    from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
+    from .personal import PersonalAssistance
+
+    runtime = entry.runtime_data
+    runtime.account_memory = AccountMemory(hass, entry.entry_id, runtime)
+    entry.async_on_unload(runtime.account_memory.stop)
+    runtime.personal = PersonalAssistance(hass, entry.entry_id, runtime)
+    await runtime.personal.async_load()
+    entry.async_on_unload(runtime.personal.stop)
+    runtime.ground_control = hass.data[GROUND_CONTROL_KEY] = GroundControl(hass)
+    runtime.ground_control.configure(options)
+
+    @callback
+    def stop_ground_control() -> None:
+        runtime.ground_control.stop()
+        hass.data.pop(GROUND_CONTROL_KEY, None)
+
+    entry.async_on_unload(stop_ground_control)
     house_context.configure()
     await security_events.async_start()
     entry.async_on_unload(security_events.async_stop)
@@ -957,6 +979,9 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._questions.clear()
     entry.runtime_data.speech._privacy_generation += 1
     entry.runtime_data.options = options
+    entry.runtime_data.automation_pending.clear()
+    entry.runtime_data.personal.configure()
+    entry.runtime_data.ground_control.configure(options)
     entry.runtime_data.memory.use_tags = bool(options.get("memory_tags"))
     entry.runtime_data.memory.time_aware = bool(options.get("memory_time"))
     if not options.get("memory_time") and entry.runtime_data.reflection.days:

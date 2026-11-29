@@ -445,8 +445,15 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("warnings", "Weather warnings", "mdi:weather-lightning-rainy", "Official weather and flood warnings for your country, from its own weather service. Severe ones are said once; the rest go on the timeline.", [
         "weather_warnings", "warnings_country", "warnings_region", "warnings_speak",
     ]),
+    ("personal", "Personal assistance", "mdi:account-clock-outline",
+     "Use Ground Control speaker matches, find your phone, get zone and departure reminders, or connect another app to your private memories.", [
+        "ground_control", "ground_control_devices", "ground_control_share_name", "ground_control_personal_memories",
+        "personal_find_phone", "personal_phone_rooms", "personal_zones", "personal_phones", "personal_departure",
+        "departure_person", "departure_calendar", "departure_destination", "departure_travel", "departure_buffer",
+        "departure_phone", "departure_weather", "departure_routine", "personal_memory_api",
+    ]),
     ("skills", "Extra skills", "mdi:puzzle-outline", "Reading email through Home Assistant's IMAP integration, calendar clashes, a security check of your setup, making automations from plain English, and shopping and to-do lists by voice.", [
-        "email_read", "calendar_clashes", "security_audit", "automation_builder", "voice_lists",
+        "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
         CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
@@ -1329,6 +1336,9 @@ def ws_usage(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 
 @callback
 def async_register(hass: HomeAssistant) -> None:
+    from .account_memory import ws_account_memory
+
+    websocket_api.async_register_command(hass, ws_account_memory)
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_incident_review)
@@ -1620,6 +1630,11 @@ SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new"
 
 
 DEPENDS: dict[str, str] = {
+    **{k: "ground_control" for k in ("ground_control_devices", "ground_control_share_name", "ground_control_personal_memories")},
+    "personal_phone_rooms": "personal_find_phone",
+    **{k: "personal_departure" for k in ("departure_person", "departure_calendar", "departure_destination",
+                                        "departure_travel", "departure_buffer", "departure_phone",
+                                        "departure_weather", "departure_routine")},
     CONF_STRICT_SPEECH_LANGUAGE: CONF_SPEAK_HOUSE_LANGUAGE,
     **{k: CONF_CAMSEC for k in ("camera_security_describe", "security_event_evidence", "security_conversation_context",
                                 "security_event_feedback", "security_coverage")},

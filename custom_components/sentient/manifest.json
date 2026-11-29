@@ -13,7 +13,9 @@
     "mqtt",
     "panel_custom",
     "recorder",
-    "websocket_api"
+    "trace",
+    "websocket_api",
+    "zone"
   ],
   "codeowners": [
     "@conahmorgan2304"
@@ -32,5 +34,5 @@
     "legacy-doc==0.2.1",
     "striprtf==0.0.35"
   ],
-  "version": "1.27.1"
+  "version": "1.28.0"
 }
