@@ -14,6 +14,7 @@ import uuid
 from typing import Any
 
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
@@ -78,7 +79,7 @@ def alert_tag(item: dict[str, Any]) -> str:
 def app_service_for(hass: HomeAssistant, entity_id: str) -> str | None:
     """The companion app's own notify action behind a phone's notify entity (it can carry a tap link and
     buttons; notify.send_message can't), or None for anything that isn't the app."""
-    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from homeassistant.helpers import device_registry as dr
     from homeassistant.util import slugify
 
     entry = er.async_get(hass).async_get(entity_id)
@@ -245,15 +246,20 @@ class Notifier:
         tap = {"url": link, "clickAction": link, "group": "sentient"}  # iOS opens url, Android clickAction
         if event.data.get("kind") == "security":
             tap["tag"] = alert_tag(event.data)  # so the picture check can update this notification in place
-        # Phones use the Companion action for interactive buttons. Other targets still receive the text.
-        apps = {t: app for t in targets if (app := app_service_for(self.hass, t)) is not None}
-        others = [t for t in targets if t not in apps]
         rich = self._with_buttons(kind, event.data) if kind else None
         if rich is not None:
-            rich_apps, data = rich
+            apps, data = rich
+            registry = er.async_get(self.hass)
+            telegram_targets = [
+                target for target in targets
+                if (entry := registry.async_get(target)) is not None and entry.platform == "telegram_bot"
+            ]
             self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text,
-                                        rich_apps, others, {**tap, **data}), eager_start=True)
+                                        apps, telegram_targets, {**tap, **data}), eager_start=True)
             return
+        # Phones use the Companion action for tap links; other targets receive the text.
+        apps = {t: app for t in targets if (app := app_service_for(self.hass, t)) is not None}
+        others = [t for t in targets if t not in apps]
         self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text,
                                     sorted(set(apps.values())), others, tap), eager_start=True)
 
