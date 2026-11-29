@@ -1179,7 +1179,17 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if session.follow_up_context:
                     prompt += "\n" + INSTRUCTION
                 if clarification_enabled(opts):
-                    prompt += "\nUse sentient_clarify for ambiguous device choices or a missing temperature. Do not guess. When clarification_resolution is present, combine its original request with the selected detail and current readings. Selection is not permission: use the normal control and fresh confirmation path. If an earlier action happened, acknowledge it; never silently replay or undo it. For an English correction such as 'no, the bedroom', retain the action but resolve the new target."
+                    prompt += (
+                        "\nUse sentient_clarify for a missing temperature or a choice between two to five distinct, "
+                        "accessible candidate devices grounded in the request or conversation. If the device "
+                        "reference is unclear and you do not have those candidates, ask directly which device the "
+                        "user means without calling the tool. Do not guess or act on an unresolved target. "
+                        "When clarification_resolution is present, combine its original request with the selected "
+                        "detail and current readings. Selection is not permission: use the normal control and fresh "
+                        "confirmation path. If an earlier action happened, acknowledge it; never silently replay or "
+                        "undo it. For an English correction such as 'no, the bedroom', retain the action but resolve "
+                        "the new target."
+                    )
 
                 # Guarded control supplies authoritative action results; do not rely on
                 # the model's claim of success. Guarded replies never stream.

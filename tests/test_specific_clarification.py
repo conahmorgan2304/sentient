@@ -1,4 +1,5 @@
 """Selections keep meaning and ownership, never authorisation or an executable plan."""
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -6,6 +7,7 @@ from homeassistant.core import Context
 
 from custom_components.sentient.clarification import offer, consume, selection, CONF
 from custom_components.sentient.sessions import current_session
+from custom_components.sentient.voice_api import ClarifyTool
 from tests.test_voice_sessions_control import agent, request, response
 
 OPTIONS = {'conversation_sessions': True, 'contextual_followups': True, CONF: True}
@@ -87,6 +89,29 @@ async def test_new_request_discards_old_choices(hass):
     _, _, session, _ = await asking(hass)
     assert await consume(hass, session, 'What is the weather?', Context()) is None
     assert session.clarification is None and not session.question
+
+
+async def test_ungrounded_device_question_recovers_from_empty_clarification_call(hass):
+    obj, rt = agent(hass, OPTIONS)
+
+    async def model(turn):
+        clarification = await ClarifyTool().async_call(
+            hass, SimpleNamespace(tool_args={}), SimpleNamespace(context=turn.context),
+        )
+        assert 'error' not in clarification
+        assert clarification['choices'] == []
+        assert 'ask directly which device the user means' in turn.extra_system_prompt
+        assert 'two to five distinct, accessible candidate devices' in turn.extra_system_prompt
+        return response(clarification['question'])
+
+    with patch.object(obj, '_async_process_legacy', side_effect=model), \
+            patch('custom_components.sentient.voice_api._runtime', return_value=rt):
+        result = await obj.async_process(request('Is it on?'))
+
+    assert result.continue_conversation
+    assert result.response.speech['plain']['speech'] == 'Which device do you mean?'
+    session = rt.sessions.get(request(''))
+    assert session.clarification is None and session.pending is None and not session.entities
 
 
 async def test_real_agent_short_answer_reaches_model_with_original_request(hass):
