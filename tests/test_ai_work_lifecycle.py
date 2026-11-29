@@ -7,7 +7,7 @@ import pytest
 from homeassistant.core import State, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
-from custom_components.sentient.ai import AIGate, AIUnavailable
+from custom_components.sentient.ai import AIGate, AIUnavailable, async_generate
 from custom_components.sentient.checks import CameraChecks, triggered
 from custom_components.sentient.items import Items
 from custom_components.sentient.offers import Offers
@@ -53,6 +53,50 @@ async def test_changed_policy_cancels_retry_without_new_health_failure(hass, cha
         with pytest.raises(AIUnavailable): await gate.async_call({'task_name': 'remark'})
     assert calls == 1 and gate.retry_attempts == 0 and gate.fails_in_row == 0
     if change == 'privacy': assert not gate.sent
+
+
+async def test_every_structure_field_is_asked_for_as_required(hass):
+    """Providers turn optional fields into nullable types; MiniMax rejects those with HTTP 400."""
+    gate = ai(hass)
+    seen = []
+    async def generate(call):
+        seen.append(call.data)
+        return {'data': 'ready'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    await gate.async_call({'task_name': 'remark', 'structure': {
+        'speak': {'description': 'd', 'required': True, 'selector': {'boolean': {}}},
+        'message': {'description': 'd', 'required': False, 'selector': {'text': {}}}}})
+    assert [field['required'] for field in seen[0]['structure'].values()] == [True, True]
+    await gate.async_call({'task_name': 'remark', 'structure': 'not a structure'})
+    assert seen[1]['structure'] == 'not a structure'
+
+
+async def test_structured_calls_ask_for_json_only(hass):
+    """MiniMax ignores response_format unless the prompt asks for JSON too."""
+    gate = ai(hass)
+    seen = []
+    async def generate(call):
+        seen.append(call.data)
+        return {'data': 'ready'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    await gate.async_call({'task_name': 'remark', 'instructions': 'Say hello.', 'structure': {
+        'message': {'description': 'd', 'selector': {'text': {}}}}})
+    assert seen[0]['instructions'].startswith('Say hello.')
+    assert 'only a JSON object' in seen[0]['instructions']
+    await gate.async_call({'task_name': 'plain', 'instructions': 'Say hello.'})
+    assert seen[1]['instructions'] == 'Say hello.'
+
+
+async def test_async_generate_without_a_gate_asks_for_required_fields(hass):
+    """The fallback path before the gate is ready must send required fields too."""
+    seen = []
+    async def generate(call):
+        seen.append(call.data)
+        return {'data': 'ready'}
+    hass.services.async_register('ai_task', 'generate_data', generate, supports_response=SupportsResponse.ONLY)
+    await async_generate(hass, {'task_name': 'remark', 'structure': {
+        'message': {'description': 'd', 'required': False, 'selector': {'text': {}}}}})
+    assert seen[0]['structure']['message']['required'] is True
 
 
 @pytest.mark.parametrize('old_error', [True, False])
