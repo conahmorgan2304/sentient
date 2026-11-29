@@ -2,17 +2,30 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections.abc import Callable
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 
-from .const import CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_PAGE_ADMIN_ONLY, DOMAIN, FRONTEND_URL
+from .const import (
+    CONF_DASHBOARD,
+    CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_GROUPS,
+    CONF_PAGE_ADMIN_ONLY,
+    DOMAIN,
+    FRONTEND_URL,
+)
 
 URL_PATH = "sentient-dashboard"
 PANEL_OWNER = "dashboard_panel_owner"
 CHANGE_EVENT = "sentient_dashboard_settings_changed"
+GROUP_DOMAINS = {
+    "lights": {"light"},
+    "devices": {"switch", "fan", "vacuum", "water_heater", "cover"},
+}
 
 _ENTITY_SETTINGS = {
     "speakers": {"assist_satellite", "media_player"},
@@ -33,7 +46,28 @@ _ENTITY_SETTINGS = {
 }
 
 
-def dashboard_settings(options: dict[str, Any], can_read: Callable[[str], bool]) -> dict[str, Any]:
+def group_revision(groups: list | None) -> str:
+    """Distinguish auto-discovery from an intentionally empty set of groups."""
+    payload = json.dumps(groups, sort_keys=True, separators=(",", ":")).encode()
+    return hashlib.sha256(payload).hexdigest()
+
+
+def validate_groups(section: str, groups: list[dict[str, Any]]) -> None:
+    """Check that each entity belongs in the section and occurs only once."""
+    domains = GROUP_DOMAINS[section]
+    seen: set[str] = set()
+    for group in groups:
+        for entity_id in group["entities"]:
+            if entity_id.partition(".")[0] not in domains:
+                raise ValueError("Choose entities that belong in this section.")
+            if entity_id in seen:
+                raise ValueError("A device can only appear once in this section.")
+            seen.add(entity_id)
+
+
+def dashboard_settings(
+    options: dict[str, Any], can_read: Callable[[str], bool], *, can_edit: bool = False
+) -> dict[str, Any]:
     """Send the display name and permitted entity selections, without other options."""
     if not options.get(CONF_DASHBOARD):
         return {"enabled": False}
@@ -51,7 +85,25 @@ def dashboard_settings(options: dict[str, Any], can_read: Callable[[str], bool])
             and "." in entity
             and can_read(entity)
         ))
-    return {"enabled": True, "settings": settings}
+    saved = options.get(CONF_DASHBOARD_GROUPS) or {}
+    result: dict[str, Any] = {"enabled": True, "settings": settings}
+    filtered: dict[str, list] = {}
+    for section in GROUP_DOMAINS:
+        groups = saved.get(section)
+        if groups is None:
+            continue
+        filtered[section] = []
+        for group in groups:
+            visible = [entity for entity in group["entities"] if can_read(entity)]
+            if visible or can_edit:
+                filtered[section].append({"title": group["title"], "entities": visible})
+    if filtered:
+        settings["dashboard_groups"] = filtered
+    if can_edit:
+        result["group_revisions"] = {
+            section: group_revision(saved.get(section)) for section in GROUP_DOMAINS
+        }
+    return result
 
 
 @callback

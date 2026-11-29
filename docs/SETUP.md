@@ -63,6 +63,10 @@ The dashboard uses the cameras, speakers, security sensors, heating and weather 
 
 The dashboard opens to Core, with the perimeter, attention, recent activity, house status, vitals and voice nodes around the orb. The top bar switches between Core, Thermal, Vision, Weather and Mind. The first four eligible cameras start loading when the dashboard opens. Opening Vision reveals the same players. The centre orb opens Home Assistant Assist and uses the current voice state and house events for its animation. The dashboard makes no AI calls of its own.
 
+The **Lights** and **Devices** drawers group entities by Home Assistant area. An administrator can open either drawer and choose **Edit groups** to add headings, move groups and choose which entities appear. Save the groups to apply the selection, or choose **Use automatic grouping** and save to return to the area-based list. The Lights tile and **Lights off** control both use the displayed selection.
+
+Switching on a displayed light or device sends a short orange pulse. Active contacts, alarms, person detections, heating or cooling, kitchen heating and Assist voice stages keep their own pulses going while their sensor state stays active. Several events can fire together, with separate strands in the orb.
+
 ## 5. Camera spots
 
 On the sidebar page, *Settings → Cameras & video → Spots*: pick a camera and either let the AI

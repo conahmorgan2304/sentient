@@ -32,6 +32,14 @@
   const unique = (values) => [...new Set(values)];
   const list = (value) => Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
   const available = (state) => Boolean(state && !unavailable.has(state.state));
+  const isPowered = (state, id) => {
+    if (!available(state)) return false;
+    const domain = id.split(".", 1)[0];
+    if (domain === "vacuum") return state.state === "cleaning";
+    if (domain === "cover") return state.state === "opening" || state.state === "open";
+    if (domain === "water_heater") return state.state !== "off";
+    return state.state === "on";
+  };
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;",
   })[ch]);
@@ -81,11 +89,30 @@
     const climate = pick("climate", settings.heating_entities, allClimate);
     const roomSensors = pick("roomSensors", settings.inside_sensors, byDomain("sensor").filter((id) => area(id) && species(id) === "temperature")).slice(0, 12);
     const weather = pick("weather", settings.briefing_weather, byDomain("weather").slice(0, 1));
-    const lights = pick("lights", [], byDomain("light"));
+    const defaultLights = pick("lights", [], byDomain("light"));
     const appliances = list(settings.appliances);
-    const kitchen = pick("kitchen", [], [...byDomain("water_heater"), ...appliances, ...lights].filter((id) => /^kitchen$/i.test(area(id))));
+    const kitchen = pick("kitchen", [], [...byDomain("water_heater"), ...appliances, ...defaultLights].filter((id) => /^kitchen$/i.test(area(id))));
     const deviceCandidates = [...byDomain("switch"), ...byDomain("fan"), ...byDomain("vacuum"), ...byDomain("water_heater")];
-    const devices = pick("devices", [], [...appliances, ...deviceCandidates].filter((id) => !kitchen.includes(id)));
+    const defaultDevices = pick("devices", [], [...appliances, ...deviceCandidates].filter((id) => !kitchen.includes(id)));
+    const byArea = (values) => {
+      const sections = new Map();
+      for (const id of values) {
+        const title = area(id) || "Unassigned";
+        if (!sections.has(title)) sections.set(title, []);
+        sections.get(title).push(id);
+      }
+      return [...sections].map(([title, entities]) => ({title, entities}));
+    };
+    const automaticGroups = {lights:byArea(defaultLights), devices:byArea(defaultDevices)};
+    const drawerGroups = {...automaticGroups};
+    for (const key of ["lights","devices"]) {
+      const saved = settings.dashboard_groups?.[key];
+      if (!Object.hasOwn(overrides, key) && Array.isArray(saved)) {
+        drawerGroups[key] = saved.map((group) => ({title:group.title, entities:ids(groupDomain[key], group.entities)}));
+      }
+    }
+    const lights = unique(drawerGroups.lights.flatMap((group) => group.entities));
+    const devices = unique(drawerGroups.devices.flatMap((group) => group.entities));
     const contacts = pick("contacts", [], [...list(settings.camera_security_entries), ...contactSensors]);
     const speakers = pick("speakers", [...list(settings.default_speaker), ...list(settings.speakers)], byDomain("assist_satellite"));
     const media = pick("media", [...list(settings.media_speakers), ...list(settings.speakers)], []);
@@ -99,7 +126,7 @@
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
     const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers};
     return {
-      ...groups, sensors, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      ...groups, sensors, automaticGroups, drawerGroups, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
       watched:unique([...Object.values(groups).flat(), ...Object.values(sensors)]),
     };
   }
@@ -174,7 +201,12 @@
     [hidden]{display:none!important}
     .drawer header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
     .drawer h2{font-size:14px}
+    .drawer-actions{display:flex;gap:7px}
     .drawer button,.native-action{padding:7px 10px;border:1px solid #255462;border-radius:8px;background:#0d202b}
+    .drawer :is(.details,sentient-dashboard-groups){max-height:calc(100% - 64px);overflow:auto}
+    sentient-dashboard-groups{display:block}
+    .entity-group + .entity-group{margin-top:15px}
+    .entity-group h3{color:var(--cyan);font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 7px}
     .details,.camera-deck{max-height:calc(100% - 64px);overflow:auto}
     .detail-row{width:100%;display:flex;justify-content:space-between;gap:15px;align-items:center;text-align:left;margin:4px 0;min-height:42px}
     .detail-row span:last-child{color:#9edbe1}
@@ -196,7 +228,9 @@
     _settings = null;
     _streams = new Map();
     _tileElements = new Map();
+    _activationBursts = [];
     _held = [];
+    _heldCategories = [];
     _raf = 0;
     _loadCycle = 0;
     _cameraCycle = 0;
@@ -225,6 +259,7 @@
         else if (previous?.states[id] !== hass.states[id]) this._setCameraPicture(id, stream);
       }
       if (!this._profile) return;
+      if (previous && previous.states !== hass.states) this._captureActivations(previous.states, hass.states);
       if (!previous || previous.entities !== hass.entities || previous.devices !== hass.devices || previous.areas !== hass.areas) {
         this._bind();
       } else if (this._profile.watched.some((id) => previous.states[id] !== hass.states[id])) {
@@ -268,6 +303,8 @@
       this._rays = null;
       this._signatures = null;
       this._held = [];
+      this._heldCategories = [];
+      this._activationBursts.length = 0;
       this._streams.clear();
       this._cameraDeck?.replaceChildren();
       this._native?.replaceChildren();
@@ -308,7 +345,9 @@
           <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Alarm</button>
           <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
         </footer>
-        <section class="drawer" hidden aria-label="Device details"><header><h2></h2><button data-close type="button">Close</button></header><div class="details"></div></section>
+        <section class="drawer" hidden aria-label="Device details"><header><h2></h2><div class="drawer-actions">
+          <button data-edit-groups type="button" hidden>Edit groups</button><button data-close type="button">Close</button>
+        </div></header><div class="details"></div></section>
         <div class="camera-deck parked" aria-hidden="true" inert></div><div class="native-actions" aria-hidden="true"></div>
         <div class="config-status" role="status">Connecting to Sentient…</div>
       </div>`;
@@ -335,7 +374,11 @@
         `radial-gradient(circle at ${(random()*100).toFixed(2)}% ${(random()*100).toFixed(2)}%, rgba(0,255,247,${(.10+random()*.26).toFixed(2)}) 0, transparent 2px)`
       ).join(",");
       root.addEventListener("click", (event) => this._click(event));
-      root.addEventListener("keydown", (event) => { if (event.key === "Escape") this._setDrawer(""); });
+      root.addEventListener("keydown", (event) => {
+        if (event.key !== "Escape") return;
+        if (this._groupEditor) this._closeGroupEditor();
+        else this._setDrawer("");
+      });
     }
     _mountTiles(holder) {
       for (const [key, label, icon, degree, ring] of TILES) {
@@ -451,6 +494,8 @@
           && (window.SentientDashboardHolo || !this._config.preview_settings)) this._loadHolo();
       if (this._holo && this._page === "home") {
         try {
+          for (const category of this._activationBursts) this._holo.fireSynapses(category);
+          this._activationBursts.length = 0;
           if (!this._lightsInitialised) this._showRingStates();
           this._holo.render({mode:this._mode, boot:1, activity:this._timerActive, heldSynapses:this._held});
         } catch {
@@ -467,6 +512,16 @@
     _name(id) { return this._state(id)?.attributes?.friendly_name || id.split(".").at(-1).replaceAll("_", " "); }
     _first(ids) { return ids.map((id) => this._state(id)).find(available); }
     _sensor(key) { return this._state(this._profile?.sensors[key]); }
+    _captureActivations(previous, current) {
+      for (const category of ["lights","devices"]) {
+        for (const id of this._profile[category]) {
+          if (previous[id]?.state === current[id]?.state || !available(previous[id])) continue;
+          if (isPowered(previous[id],id) || !isPowered(current[id],id)) continue;
+          if (this._activationBursts.length === 64) this._activationBursts.shift();
+          this._activationBursts.push(category);
+        }
+      }
+    }
 
     _readPage = () => {
       const page = location.hash.slice(1);
@@ -654,34 +709,43 @@
       const activeContacts = on(p.contacts);
       const detected = on(p.visionSensors);
       const alarm = p.alarm.length === 1 ? this._first(p.alarm) : undefined;
-      const alert = states(p.alarm).some((state) => ["triggered", "pending"].includes(state?.state));
+      const activeAlarms = p.alarm.filter((id) => ["triggered", "pending"].includes(this._state(id)?.state));
+      const alert = activeAlarms.length > 0;
       const climate = p.climate.length === 1 ? this._first(p.climate) : undefined;
-      const heating = states(p.climate).some((state) => state?.attributes?.hvac_action === "heating");
+      const thermal = p.climate.filter((id) => ["heating","cooling"].includes(this._state(id)?.attributes?.hvac_action));
+      const thermalAction = thermal.length ? this._state(thermal[0]).attributes.hvac_action : null;
       const weather = this._first(p.weather);
       const mind = this._state(p.sensors.mind);
       const health = this._state(p.sensors.health);
       const issues = health?.attributes?.issues?.length || 0;
       const ai = mind?.attributes?.ai;
-      const speaker = states(p.speakers).find((state) => ["listening","processing","responding"].includes(state?.state));
+      const activeSpeakers = states(p.speakers).filter((state) => ["listening","processing","responding"].includes(state?.state));
+      const speaker = activeSpeakers[0];
       this._speaker = speaker?.entity_id;
       this._mode = ({listening:"listen", processing:"think", responding:"speak"})[speaker?.state] || (ai?.failing ? "warn" : "");
       this._summary.querySelector("b").textContent = ({listen:"Listening",think:"Thinking",speak:"Replying",warn:"Attention"})[this._mode] || "Standby";
       const kitchen = this._first(p.kitchen);
-      const boiling = states(p.kitchen).some((state) => ["heating","boiling"].includes(state?.state)
-        || state?.attributes?.hvac_action === "heating" || state?.attributes?.current_operation === "heating");
+      const kitchenHeating = p.kitchen.filter((id) => {
+        const state = this._state(id);
+        return ["heating","boiling"].includes(state?.state)
+          || state?.attributes?.hvac_action === "heating" || state?.attributes?.current_operation === "heating";
+      });
+      const boiling = kitchenHeating.length > 0;
+      const heatLabel = thermalAction ? thermalAction[0].toUpperCase()+thermalAction.slice(1) : "";
+      const activeDevices = p.devices.filter((id) => isPowered(this._state(id), id)).length;
       const cameraCount = states(p.cameras).filter(available).length;
       const info = {
         security:[alert ? "Alert" : alarm?.state?.replaceAll("_"," ") || (p.contacts.length ? "Perimeter" : dash), p.contacts.length ? (activeContacts ? `${activeContacts} open` : "All closed") : "No contacts", activeContacts > 0 || alert, p.contacts, true],
         cameras:[detected ? "Person" : (p.cameras.length ? `${cameraCount}/${p.cameras.length} live` : dash), detected ? `${detected} active detector${detected === 1 ? "" : "s"}` : "Camera feeds", detected > 0, p.cameras],
-        climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? `${p.climate.length} thermostats` : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heating ? "Heating" : climate.state}` : (heating ? "Heating" : p.climate.length ? "Thermostats" : "No thermostat"), heating, p.climate],
+        climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? `${p.climate.length} thermostats` : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heatLabel || climate.state}` : (heatLabel || (p.climate.length ? "Thermostats" : "No thermostat")), thermal.length > 0, p.climate],
         kitchen:[boiling ? "Heating" : kitchen ? (on(p.kitchen) || 0) + " on" : dash, kitchen ? this._name(kitchen.entity_id) : "No devices", boiling, p.kitchen],
         weather:[weather ? fmt(weather.attributes?.temperature) + "°" : dash, weather?.state?.replaceAll("_"," ") || "No weather source", false, []],
-        devices:[p.devices.length ? `${on(p.devices)}/${p.devices.length}` : dash, "Devices on", false, p.devices],
+        devices:[p.devices.length ? `${activeDevices}/${p.devices.length}` : dash, "Devices on", false, p.devices],
         lights:[p.lights.length ? `${on(p.lights)}/${p.lights.length}` : dash, "Lights on", false, p.lights],
-        ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issues` : health ? "All healthy" : "Sentient status", false, p.speakers],
+        ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issues` : health ? "All healthy" : "Sentient status", activeSpeakers.length > 0, p.speakers],
       };
-      const oldHeld = this._held;
-      const nextHeld = [];
+      const previousCategories = this._heldCategories || [];
+      const categories = [];
       const previous = this._signatures || {};
       const signatures = {};
       for (const [key, [value, caption, held, ids, warnOn]] of Object.entries(info)) {
@@ -697,20 +761,29 @@
           tile.caption.textContent = caption;
           tile.button.classList.toggle("held", held);
           tile.bars.innerHTML = bars.map((bar) => `<i class="${bar}"></i>`).join("");
-          if (animate && previous[key] && !held && !oldHeld.includes(key)) this._holo?.fireSynapses(key);
+          if (animate && previous[key] && !held && !previousCategories.includes(key) && !["lights","devices","kitchen"].includes(key)) {
+            this._holo?.fireSynapses(key);
+          }
           this._lightsInitialised = false;
         }
-        if (held) nextHeld.push(key);
+        if (held) categories.push(key);
       }
       this._signatures = signatures;
-      this._held = nextHeld;
+      this._heldCategories = categories;
+      this._held = [
+        ...[...activeAlarms,...p.contacts.filter((id) => this._state(id)?.state === "on")].map((id) => "security:"+id),
+        ...p.visionSensors.filter((id) => this._state(id)?.state === "on").map((id) => "cameras:"+id),
+        ...thermal.map((id) => "climate:"+id),
+        ...kitchenHeating.map((id) => "kitchen:"+id),
+        ...activeSpeakers.map((state) => "ai:"+state.entity_id),
+      ];
       this._renderRails();
       this._renderPage();
       if (this._open) this._renderDrawer();
       this._updateClock();
     }
     _showRingStates() {
-      for (const [key, tile] of this._tileElements) this._holo.ringLight(tile.ring, this._held.includes(key) ? 0xffbe55 : null, true);
+      for (const [key, tile] of this._tileElements) this._holo.ringLight(tile.ring, this._heldCategories.includes(key) ? 0xffbe55 : null, true);
       this._lightsInitialised = true;
     }
     _drawWires(time) {
@@ -734,7 +807,7 @@
       }
       ctx.lineCap = "round";
       for (const [i, [key, x1, y1, cx, cy, x2, y2]] of this._rays.entries()) {
-        const held = this._held.includes(key);
+        const held = this._heldCategories.includes(key);
         ctx.strokeStyle = held ? "rgba(255,190,85,.64)" : "rgba(0,255,247,.37)";
         ctx.lineWidth = held ? 1.8 : 1.3;
         ctx.beginPath();
@@ -797,6 +870,7 @@
       stream.holder.replaceChildren(img);
     }
     _setDrawer(key) {
+      if (this._open !== key) this._closeGroupEditor();
       this._open = key;
       if (!this._drawer) return;
       this._drawer.hidden = !key;
@@ -814,28 +888,84 @@
       const key = this._open;
       const p = this._profile;
       if (!key || !p) return;
+      const grouped = key === "lights" || key === "devices";
+      this._drawer.querySelector("[data-edit-groups]").hidden = !grouped || !this._mayEditGroups(key) || Boolean(this._groupEditor);
       this._drawer.querySelector("h2").textContent = TILES.find(([id]) => id === key)?.[1] || "";
       const ids = {
         security:[...p.alarm, ...p.contacts], climate:[...p.climate, ...p.roomSensors],
         weather:p.weather, lights:p.lights, kitchen:p.kitchen, devices:p.devices,
         ai:[...Object.values(p.sensors), ...p.speakers, ...p.media],
       }[key] || [];
-      const html = ids.map((id) => {
-        const state = this._state(id);
-        const unit = state?.attributes?.unit_of_measurement || "";
-        return `<button type="button" class="detail-row" data-entity="${esc(id)}"><span>${esc(this._name(id))}</span><span>${esc(available(state) ? state.state.replaceAll("_"," ") + (unit ? " " + unit : "") : dash)}</span></button>`;
-      }).join("") || (key === "cameras" && p.cameras.length ? "" : "<p>No devices selected for this view.</p>");
       const details = this._drawer.querySelector(".details");
+      if (this._groupEditor) return;
+      const rows = grouped
+        ? p.drawerGroups[key].filter((group) => group.entities.length).map((group) =>
+          `<section class="entity-group"><h3>${esc(group.title)}</h3>${this._entityRows(group.entities)}</section>`).join("")
+        : ids.map((id) => {
+          const state = this._state(id);
+          const unit = state?.attributes?.unit_of_measurement || "";
+          return `<button type="button" class="detail-row" data-entity="${esc(id)}"><span>${esc(this._name(id))}</span><span>${esc(available(state) ? state.state.replaceAll("_"," ") + (unit ? " " + unit : "") : dash)}</span></button>`;
+        }).join("");
+      const html = rows || (key === "cameras" && p.cameras.length ? "" : "<p>No devices selected for this view.</p>");
       if (this._drawerHTML !== html) {
         details.innerHTML = html;
         this._drawerHTML = html;
       }
+    }
+    _mayEditGroups(section) {
+      return Boolean(this._hass.user?.is_admin && this._settings?.group_revisions?.[section])
+        && !Object.hasOwn(this._config.entities || {}, section);
+    }
+    async _editGroups() {
+      const section = this._open;
+      if (!this._mayEditGroups(section) || this._groupEditor) return;
+      const button = this._drawer.querySelector("[data-edit-groups]");
+      button.disabled = true;
+      try {
+        await import("/sentient_frontend/sentient-dashboard-groups.js");
+        if (!this.isConnected || this._open !== section || !this._mayEditGroups(section)) return;
+        const selected = this._settings.settings?.dashboard_groups?.[section];
+        const revision = this._settings.group_revisions[section];
+        const candidates = Object.values(this._hass.states)
+          .filter((state) => groupDomain[section].includes(state.entity_id.split(".")[0]))
+          .map((state) => ({id:state.entity_id, name:this._name(state.entity_id)}))
+          .sort((a,b) => a.name.localeCompare(b.name));
+        const editor = document.createElement("sentient-dashboard-groups");
+        editor.config = {
+          groups:selected ?? this._profile.automaticGroups[section],
+          restoreAvailable:Array.isArray(selected),
+          candidates,
+          save:(groups) => this._hass.callWS({type:"sentient/dashboard/save_groups",section,revision,groups}),
+          cancel:() => this._closeGroupEditor(true),
+          saved:() => {
+            this._closeGroupEditor(true);
+            this._loadSettings();
+          },
+        };
+        this._groupEditor = editor;
+        this._drawer.querySelector(".details").hidden = true;
+        this._drawer.append(editor);
+        button.hidden = true;
+      } catch {
+        if (this.isConnected && this._open === section) button.textContent = "Retry group editor";
+      } finally {
+        button.disabled = false;
+      }
+    }
+    _closeGroupEditor(focus = false) {
+      if (!this._groupEditor) return;
+      this._groupEditor.remove();
+      this._groupEditor = null;
+      this._drawer.querySelector(".details").hidden = false;
+      this._renderDrawer();
+      if (focus) this._drawer.querySelector("[data-edit-groups]").focus();
     }
     _click(event) {
       const button = event.target.closest("button");
       if (!button) return;
       if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
+      else if (button.hasAttribute("data-edit-groups")) this._editGroups();
       else if (button.dataset.page) location.hash = button.dataset.page === "home" ? "" : button.dataset.page;
       else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);

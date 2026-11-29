@@ -15,6 +15,7 @@ window.nativeTalk = 0;
 window.moreInfo = [];
 window.mockSubscriptions = [];
 window.forecasts = [];
+window.services = [];
 document.addEventListener("hass-more-info", (e) => moreInfo.push(e.detail.entityId));
 window.loadCardHelpers = async () => ({createCardElement(config) {
   const node = document.createElement("div");
@@ -42,12 +43,25 @@ window.connectHome = (home, mode) => {
       return () => forecasts.splice(forecasts.indexOf(message), 1);
     },
   };
+  const groupRevisions = {lights:"auto",devices:"auto"};
   const state = {states:home.states, entities:home.entities, areas:home.areas, devices:home.devices, connection,
+    user:{is_admin:mode !== "viewer"},
+    callService:(...args) => services.push(args),
     callWS:async msg => {
+      if (msg.type === "sentient/dashboard/save_groups") {
+        if (mode === "viewer" || msg.revision !== groupRevisions[msg.section]) throw Error("Could not save layout");
+        const groups = home.options.dashboard_groups ||= {};
+        if (msg.groups === null) delete groups[msg.section];
+        else groups[msg.section] = msg.groups;
+        groupRevisions[msg.section] += "-saved";
+        for (const notify of mockSubscriptions) notify();
+        return {revision:groupRevisions[msg.section]};
+      }
       if (msg.type !== "sentient/dashboard") throw Error("Unexpected command");
       if (mode === "preview") throw {code:"unknown_command"};
       if (mode === "unauthorized") throw {code:"unauthorized"};
-      return {enabled:home.enabled !== false, settings:home.options};
+      return {enabled:home.enabled !== false, settings:home.options,
+        ...(mode !== "viewer" && {group_revisions:{...groupRevisions}})};
     }
   };
   deck.hass = state;
@@ -72,9 +86,9 @@ const house = {
     state("alarm_control_panel.perimeter", "disarmed"),
     state("binary_sensor.entry", "on", {device_class:"door", friendly_name:"Side door"}),
     state("binary_sensor.drive_person", "on"),
-    state("light.island", "on"),
-    state("light.office", "off"),
-    state("light.hidden", "on"),
+    state("light.island", "on", {friendly_name:"Island"}),
+    state("light.office", "off", {friendly_name:"Office light"}),
+    state("light.hidden", "on", {friendly_name:"Accent strip"}),
     state("switch.pump", "off"),
     state("water_heater.boiler", "heating"),
     state("weather.roof", "rainy", {temperature:9.4}),
@@ -91,10 +105,12 @@ const house = {
   entities:{
     "sensor.renamed_house":{entity_id:"sensor.renamed_house", platform:"sentient",translation_key:"house"},
     "sensor.renamed_ai":{entity_id:"sensor.renamed_ai", platform:"sentient",translation_key:"mind"},
+    "light.island":{area_id:"kitchen"},
+    "light.office":{area_id:"study"},
     "light.hidden":{hidden_by:"user"},
     "water_heater.boiler":{device_id:"boiler"},
   },
-  areas:{kitchen:{name:"Kitchen"}}, devices:{boiler:{area_id:"kitchen"}},
+  areas:{kitchen:{name:"Kitchen"},study:{name:"Study"}}, devices:{boiler:{area_id:"kitchen"}},
 };
 const flat = {
   states:Object.fromEntries([
@@ -112,7 +128,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
-    const file = path.match(/^\/sentient_frontend\/(sentient-dashboard-(?:card|holo)\.js|vendor\/three-r170\.js)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-dashboard-(?:card|holo|groups)\.js|vendor\/three-r170\.js)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     try {res.writeHead(200, {"content-type":"text/javascript"}).end(await fs.readFile(join(root, file)));}
     catch {res.end();}
@@ -147,13 +163,44 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal((await page.locator(".brand").textContent()).trim(), "");
     assert.deepEqual(await page.locator(".rail h2").allTextContents(),
       ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
-    assert.deepEqual(await page.evaluate(() => card._held), ["security","cameras","climate","kitchen"]);
+    assert.deepEqual(await page.evaluate(() => card._held), [
+      "security:binary_sensor.entry","cameras:binary_sensor.drive_person","climate:climate.downstairs","kitchen:water_heater.boiler",
+    ]);
+    await page.waitForFunction(() => new Set(card._holo.synapseBursts.map((burst) => burst.source)).size === 4);
     assert.equal(await page.evaluate(() => card._holo.r.getContext().getError()), 0);
     assert.equal(await page.evaluate(() => card._holo.r.info.render.calls), 36);
     if (process.env.SENTIENT_DASHBOARD_SCREEN) await page.screenshot({path:process.env.SENTIENT_DASHBOARD_SCREEN});
     await page.locator('[data-group="cameras"]').click();
     assert.equal(await page.locator(".camera-deck").getAttribute("aria-hidden"), "false");
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
+    await page.getByRole("button",{name:"Close"}).click();
+    await page.locator('[data-group="lights"]').click();
+    assert.deepEqual(await page.locator(".entity-group h3").allTextContents(), ["Kitchen","Study"]);
+    await page.getByRole("button",{name:"Edit groups"}).click();
+    const editor = page.locator("sentient-dashboard-groups");
+    await editor.getByRole("button",{name:"Remove Island", exact:true}).click();
+    await editor.getByRole("button",{name:"Remove group 1", exact:true}).click();
+    await editor.getByLabel("Group name").fill("Work lights");
+    await editor.getByRole("button",{name:"Add group", exact:true}).click();
+    await editor.getByLabel("Group name").nth(1).fill("Evening lights");
+    await editor.getByLabel("Add an entity").nth(1).selectOption("light.hidden");
+    await editor.getByRole("button",{name:"Move group 2 up", exact:true}).click();
+    await editor.getByRole("button",{name:"Save groups"}).click();
+    await page.waitForFunction(() => card._profile.lights.includes("light.hidden") && !card._profile.lights.includes("light.island"));
+    assert.deepEqual(await page.locator(".entity-group h3").allTextContents(), ["Evening lights","Work lights"]);
+    await page.getByRole("button",{name:"Close"}).click();
+    await page.getByRole("button",{name:"Lights off"}).click();
+    assert.deepEqual(await page.evaluate(() => services.at(-1)), ["light","turn_off",{entity_id:["light.hidden","light.office"]}]);
+
+    await page.locator('[data-group="devices"]').click();
+    await page.getByRole("button",{name:"Edit groups"}).click();
+    await editor.getByRole("button",{name:"Remove group 1",exact:true}).click();
+    await editor.getByRole("button",{name:"Save groups"}).click();
+    await page.waitForFunction(() => card._profile.devices.length === 0 && !card._groupEditor);
+    await page.getByRole("button",{name:"Edit groups"}).click();
+    await editor.getByRole("button",{name:"Use automatic grouping"}).click();
+    await editor.getByRole("button",{name:"Save groups"}).click();
+    await page.waitForFunction(() => card._profile.devices.includes("switch.pump") && !card._groupEditor);
     await page.getByRole("button",{name:"Close"}).click();
     assert.equal(await page.evaluate(() => players.length), 2);
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
@@ -164,8 +211,11 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
       change("binary_sensor.drive_person","off");
       change("weather.roof","rainy",{temperature:10.2});
       change("assist_satellite.front","processing");
+      change("light.office","on");
+      change("switch.pump","on");
     });
-    await page.waitForFunction(() => card._mode === "think" && !card._held.includes("security"));
+    await page.waitForFunction(() => card._mode === "think" && !card._held.some((source) => source.startsWith("security:")));
+    await page.waitForFunction(() => card._holo.synapseBursts.filter((burst) => !burst.repeating).length >= 2);
     assert.equal(await text("weather"), "10.2°");
     await page.locator('[data-page="cameras"]').click();
     await page.waitForFunction(() => card._page === "cameras" && card._cameraDeck.classList.contains("page-feeds"));

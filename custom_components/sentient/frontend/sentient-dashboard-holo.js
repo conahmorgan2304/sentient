@@ -13,10 +13,8 @@ const eventKnots = {
   ai: [2, 7, 1],
 };
 const repeatingKnots = [[1, 5], [3, 6], [2, 4]];
-const repeatingSources = ["security", "cameras", "climate", "kitchen", "ambient"];
-function synapseSourceActive(source, held, ambient) {
-  return source === "ambient" ? Boolean(ambient) : Boolean(held?.includes(source));
-}
+const repeatingSources = new Set(["security", "cameras", "climate", "kitchen", "ai", "ambient"]);
+const synapseCategory = (source) => source.split(":", 1)[0];
 const knotCount = 14; // Slot zero is reserved for strands without a knot.
 const flashStep = .22;
 const firstLegTime = .36;
@@ -302,8 +300,13 @@ class i{constructor(t,e,o,i){const{T:s}=t;this.T=s,this.w=o,this.h=i,this.c=e,th
     this.u.amberAges = {value:new Float32Array(knotCount).fill(idleFlashAge)};
     this.synapseQueue = [];
     this.synapseBurst = null;
-    this.synapseCooldowns = new Float32Array(repeatingSources.length);
-    this.synapseNextSource = 0;
+    this.synapseBursts = [];
+    this.synapseSources = new Map();
+    this.synapseReady = [];
+    this.synapseSlots = new Uint8Array(knotCount);
+    this.synapsePreferRecurring = false;
+    this.synapseNextKnot = 1;
+    this.synapseMotionReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     this.synapsePattern = 0;
     this.orbCyan = new s.Color(65527);
     this.voiceTint = {
@@ -425,50 +428,98 @@ fireSynapses(category) {
   const knots = eventKnots[category];
   if (!Array.isArray(knots) || this.dead) return;
   // Keep a short backlog so simultaneous tile changes get distinct bursts.
-  if (this.synapseQueue.length >= 12) this.synapseQueue.shift();
+  if (this.synapseQueue.length >= 64) this.synapseQueue.shift();
   this.synapseQueue.push(knots);
 }
-updateSynapses(elapsed, held, ambient) {
+syncSynapseSources(held, ambient, voice) {
+  if (held === this._synapseHeld && ambient === this._synapseAmbient && voice === this._synapseVoice) return;
+  this._synapseHeld = held;
+  this._synapseAmbient = ambient;
+  this._synapseVoice = voice;
+  const active = new Set(held);
+  if (ambient) active.add("ambient");
+  if (voice && !held?.some((source) => synapseCategory(source) === "ai")) active.add("ai:voice");
+  for (const source of this.synapseSources.keys()) {
+    if (!active.has(source)) this.synapseSources.delete(source);
+  }
+  for (const source of active) {
+    if (repeatingSources.has(synapseCategory(source)) && !this.synapseSources.has(source)) {
+      this.synapseSources.set(source, {delay:0, pending:false});
+    }
+  }
+  this.synapseReady = this.synapseReady.filter((source) => this.synapseSources.has(source));
+}
+reserveSynapseKnots(preferred, count) {
+  const chosen = [];
+  const slots = this.synapseSlots;
+  for (const knot of preferred) {
+    if (chosen.length === count) break;
+    if (slots[knot]) continue;
+    chosen.push(knot);
+    slots[knot] = 1;
+  }
+  // When events share a favourite junction, give the new pulse a free strand.
+  while (chosen.length < count) {
+    const knot = this.synapseNextKnot;
+    this.synapseNextKnot = knot % (knotCount - 1) + 1;
+    if (slots[knot]) continue;
+    chosen.push(knot);
+    slots[knot] = 1;
+  }
+  return chosen;
+}
+updateSynapses(elapsed, held, ambient, voice) {
   const step = Math.min(elapsed, 140) / 1000;
   const ages = this.u.amberAges.value;
   ages.fill(idleFlashAge);
-
-  // Give overlapping conditions turns in the same flash channel. There are
-  // only five cooldowns, regardless of how long a condition stays active.
-  const cooldowns = this.synapseCooldowns;
-  let next = -1;
-  for (let offset = 0; offset < repeatingSources.length; offset++) {
-    const slot = (this.synapseNextSource + offset) % repeatingSources.length;
-    const active = synapseSourceActive(repeatingSources[slot], held, ambient);
-    cooldowns[slot] = active ? Math.max(0, cooldowns[slot] - step) : 0;
-    if (next === -1 && active && cooldowns[slot] === 0) next = slot;
-  }
-
-  const previous = this.synapseBurst;
-  let burst = previous;
-  if (burst) {
+  const slots = this.synapseSlots;
+  slots.fill(0);
+  let free = knotCount - 1, retained = 0;
+  this.syncSynapseSources(held, ambient, voice);
+  for (const burst of this.synapseBursts) {
+    if (burst.source !== null && !this.synapseSources.has(burst.source)) continue;
     burst.age += step;
-    const finished = burst.age >= flashDuration + (burst.knots.length - 1) * flashStep;
-    const cleared = burst.repeating && !synapseSourceActive(burst.source, held, ambient);
-    if (finished || cleared) burst = null;
+    if (burst.age >= flashDuration + (burst.knots.length - 1) * flashStep) continue;
+    for (const [index, knot] of burst.knots.entries()) {
+      const age = burst.age - index * flashStep;
+      if (age >= flashDuration) continue;
+      ages[knot] = age;
+      slots[knot] = 1;
+      free--;
+    }
+    this.synapseBursts[retained++] = burst;
   }
-  if (!burst && this.synapseQueue.length && (next === -1 || previous?.repeating)) {
-    burst = {knots:this.synapseQueue.shift(), age:.045, repeating:false};
-  } else if (!burst && next !== -1) {
-    const source = repeatingSources[next];
-    const isAmbient = source === "ambient";
-    const knots = isAmbient ? repeatingKnots[this.synapsePattern] : eventKnots[source];
-    if (isAmbient) this.synapsePattern = (this.synapsePattern + 1) % repeatingKnots.length;
-    this.synapseNextSource = (next + 1) % repeatingSources.length;
-    cooldowns[next] = isAmbient ? 1.42 : 1.12;
-    burst = {knots, age:.045, repeating:true, source};
-  }
-  this.synapseBurst = burst;
-  if (burst) {
-    for (let index = 0; index < burst.knots.length; index++) {
-      ages[burst.knots[index]] = burst.age - index * flashStep;
+  this.synapseBursts.length = retained;
+  for (const [source, status] of this.synapseSources) {
+    if (status.pending) continue;
+    status.delay -= step;
+    if (status.delay <= 0) {
+      status.pending = true;
+      this.synapseReady.push(source);
     }
   }
+  // Reserve one junction for every event that can start in this frame. Use
+  // spare junctions for the longer two- and three-strand signatures.
+  while (free && (this.synapseReady.length || this.synapseQueue.length)) {
+    const repeating = Boolean(this.synapseReady.length && (!this.synapseQueue.length || this.synapsePreferRecurring));
+    const source = repeating ? this.synapseReady.shift() : null;
+    const isAmbient = source === "ambient";
+    const preferred = isAmbient ? repeatingKnots[this.synapsePattern]
+      : repeating ? eventKnots[synapseCategory(source)] : this.synapseQueue.shift();
+    if (isAmbient) this.synapsePattern = (this.synapsePattern + 1) % repeatingKnots.length;
+    if (repeating) {
+      const status = this.synapseSources.get(source);
+      status.pending = false;
+      status.delay = isAmbient ? 1.42 : 1.12;
+    }
+    this.synapsePreferRecurring = !repeating;
+    const spare = Math.max(1, free - this.synapseReady.length - this.synapseQueue.length);
+    const knots = this.reserveSynapseKnots(preferred, Math.min(preferred.length, spare));
+    for (const [index, knot] of knots.entries()) ages[knot] = .045 - index * flashStep;
+    this.synapseBursts.push({knots, age:.045, repeating, source});
+    free -= knots.length;
+  }
+  this.synapseBurst = this.synapseBursts[0] || null;
 }
 render(t){
   if(this.dead||this.r.getContext().isContextLost())throw new Error("webgl context lost");
@@ -501,7 +552,13 @@ render(t){
   const tintBlend = 1 - Math.exp(-Math.min(elapsed, 250) / 155);
   this.u.orbTint.value.lerp(voiceTint || (a === "warn" ? this.orbCyan : this.tc), tintBlend);
   this.u.orbVoice.value += (Number(Boolean(voiceTint)) - this.u.orbVoice.value) * tintBlend;
-  this.updateSynapses(elapsed, t.heldSynapses, r || t.activity);
+  if (!this.synapseMotionReduced) {
+    const seconds = Math.min(elapsed, 100) / 1000;
+    for (const [ring, speed] of this.spin) {
+      ring.rotation.z = (ring.rotation.z + (speed || .055) * seconds) % (2 * Math.PI);
+    }
+  }
+  this.updateSynapses(elapsed, t.heldSynapses, Boolean(t.activity), r);
   const d="speak"===a?.06*Math.sin(9*s):"listen"===a?.04*Math.sin(5*s):.02*Math.sin(1.4*s),orbScale=.558*n;this.globe.rotation.y+=.006*c*i,this.globe.scale.setScalar(orbScale*(1+.36*d+.10*l)),this.filamentPlate.scale.setScalar(orbScale*(1+.18*d+.055*l)),this.filamentPlate.rotation.z=.13*Math.sin(this.u.signal.value*.19634954),this.disk.rotation.z+=4e-4*c*i;
   let remaining=0;
   for(const mesh of this.shocks){

@@ -187,6 +187,7 @@ FRONTEND_URL = "/sentient_frontend"
 PANEL_URL_PATH = "sentient"
 CONF_DASHBOARD = "sentient_dashboard"
 CONF_DASHBOARD_ALARM = "sentient_dashboard_alarm"
+CONF_DASHBOARD_GROUPS = "sentient_dashboard_groups"
 CONF_SIDEBAR = "sidebar_panel"
 CONF_PAGE_ADMIN_ONLY = "page_admin_only"  # only administrators can open the Sentient page
 CONF_VOICE_UNLOCK = "voice_unlock"  # guarded voice control may unlock doors (off: it can still lock them)
