@@ -57,8 +57,8 @@ def enabled(hass: HomeAssistant, options: dict[str, Any]) -> bool:
     return bool(options.get(CONF_VOICE_ID)) and installed(hass)
 
 
-def lookup(hass: HomeAssistant, options: dict[str, Any], request: Any) -> Any:
-    """The add-on's result for this exact request, or None; never raises."""
+def lookup(hass: HomeAssistant, options: dict[str, Any], request: Any, *, identity_check: bool = False) -> Any:
+    """Find the current speaker. Tentative kiosk matches are for direct identity checks only."""
     if not (options.get(CONF_VOICE_ID) or options.get("ground_control")):
         return None
     speaker = None
@@ -71,7 +71,9 @@ def lookup(hass: HomeAssistant, options: dict[str, Any], request: Any) -> Any:
         from .ground_control import KEY
 
         if (provider := hass.data.get(KEY)) is not None:
-            speaker = provider.take(request)
+            speaker = provider.take(request, identity_check=identity_check)
+            if speaker is not None and speaker.identity_only:
+                return speaker
     if speaker is None and options.get(CONF_VOICE_ID_UNKNOWN) and getattr(request, "satellite_id", None):
         return UNKNOWN_SPEAKER
     if speaker is not None:

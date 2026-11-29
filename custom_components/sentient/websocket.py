@@ -447,7 +447,8 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("personal", "Personal assistance", "mdi:account-clock-outline",
      "Use Ground Control speaker matches, find your phone, get zone and departure reminders, or connect another app to your private memories.", [
-        "ground_control", "ground_control_devices", "ground_control_share_name", "ground_control_personal_memories",
+        "ground_control", "ground_control_devices", "ground_control_min_score", "ground_control_allow_wake_word",
+        "ground_control_share_name", "ground_control_personal_memories",
         "personal_phones", "personal_find_phone", "personal_phone_rooms", "personal_android_timer_phones",
         "personal_android_alarm_volume", "personal_zones", "personal_zone_people", "personal_departure",
         "departure_person", "departure_calendar", "departure_destination", "departure_travel", "departure_buffer",
@@ -1634,7 +1635,8 @@ SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new"
 
 
 DEPENDS: dict[str, str] = {
-    **{k: "ground_control" for k in ("ground_control_devices", "ground_control_share_name", "ground_control_personal_memories")},
+    **{k: "ground_control" for k in ("ground_control_devices", "ground_control_min_score", "ground_control_allow_wake_word",
+                                    "ground_control_share_name", "ground_control_personal_memories")},
     "personal_phone_rooms": "personal_find_phone",
     "personal_android_timer_phones": "personal_find_phone",
     "personal_android_alarm_volume": "personal_find_phone",
