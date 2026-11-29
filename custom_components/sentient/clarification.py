@@ -159,7 +159,7 @@ async def candidates(hass, ids, context):
 
 
 async def offer(hass, session, ids, context, kind='device'):
-    """Use real names and a stable ordered choice list, not arbitrary model wording."""
+    """Ask for a missing device name, a choice between real devices, or a temperature."""
     if session.closed or not session.running:
         return {'error': 'No active conversation'}
     if session.owner[2] != getattr(context, 'user_id', None):
@@ -171,6 +171,9 @@ async def offer(hass, session, ids, context, kind='device'):
     if (kind == 'temperature' and 'temperature' in resolution) or (kind == 'device' and resolution.get('entities')):
         return {'error': 'The user already supplied this detail. Use clarification_resolution; do not ask the same question again.'}
     if kind == 'device':
+        if not ids:
+            return {'question': 'Which device do you mean?', 'choices': [],
+                    'note': 'Ask for the device name and wait. Do not guess or act.'}
         if not 2 <= len(ids) <= 5 or len(set(ids)) != len(ids):
             return {'error': 'Provide two to five distinct candidate entity IDs; narrow the choices first'}
         rows = await candidates(hass, ids, context)

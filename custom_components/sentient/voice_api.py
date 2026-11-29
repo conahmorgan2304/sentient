@@ -74,7 +74,9 @@ class SessionTool(_Tool):
 class ClarifyTool(_Tool):
     name = 'sentient_clarify'
     description = ('Ask a specific device or temperature question when the current request lacks that detail. '
-                   'For devices, provide two to five distinct real candidate entity IDs, not a guessed target. '
+                   'For devices, provide two to five distinct real candidate entity IDs grounded in the request '
+                   'or conversation. If you do not have those candidates, ask which device the user means in your '
+                   'reply without calling this tool. '
                    'For temperature, use kind temperature. This stores no action plan and grants no permission. '
                    'Read the returned question and wait; do not call control tools on this turn.')
     parameters = vol.Schema({vol.Optional('kind', default='device'): vol.In(['device', 'temperature']),
