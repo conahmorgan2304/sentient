@@ -199,7 +199,7 @@ class TelegramTool(_Tool):
     async def _send(self, hass, runtime, options, llm_context, draft: Draft) -> dict:
         recipient = draft.recipient
         context = llm_context.context
-        data = {"config_entry_id": recipient.bot_id, "target": [recipient.chat_id]}
+        data = {"config_entry_id": recipient.bot_id, "chat_id": [recipient.chat_id]}  # "target" is being removed by Home Assistant (repair, 30 Nov)
         service = "send_voice" if draft.voice else "send_message"
         if not hass.services.has_service(_BOT, service):
             return {"error": "The Home Assistant Telegram bot action is unavailable."}

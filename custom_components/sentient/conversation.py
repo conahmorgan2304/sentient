@@ -1046,6 +1046,14 @@ class BackedUpAgent(conversation.ConversationEntity):
         alarm = getattr(self._entry.runtime_data, "alarm_confirmations", {}).get(key)
         if alarm and alarm["until"] > dt_util.utcnow():
             return True
+        # a Telegram read-back is a prepared action of its own: the tool re-checks the draft, user and wording
+        # (the voice often words it "Shall I send…", which would otherwise count as an offer a yes can't answer)
+        from time import monotonic
+
+        draft = (getattr(self._entry.runtime_data, "telegram_pending", None) or {}).get(
+            (f"{key[2]}|{key[1]}", conversation_id))
+        if draft is not None and draft.until > monotonic():
+            return True
         parts = sentences(question)
         last = parts[-1] if parts else ""
         return bool(ends_in_question(last) and not (actionable_offer(last) or SECURITY_OFFER.search(last)

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.31.4": [
+        "Saying yes to confirm a Telegram message or voice note you asked the voice to send now works. Before, it answered that there was no prepared action to confirm. Telegram messages are also sent the way Home Assistant now asks, which clears its \"target is being removed\" repair.",
+    ],
     "1.31.3": [
         "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.",
         "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.",
