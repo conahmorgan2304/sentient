@@ -438,6 +438,7 @@
  "Say it differently: {a}": "Dillo in un altro modo: {a}",
  "Say ready.": "Di' pronto.",
  "Say the same remark at most once every {a} hours (now {b})": "Dire lo stesso commento al massimo una volta ogni {a} ore (ora {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "Rispondere ‘sì’ a una domanda della voce non porta più a ‘Fai una nuova richiesta’ quando il riconoscimento vocale non riconosce il tuo breve sì. Solo un'altra voce riconosciuta conta come un'altra persona.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Dire di no a un'offerta non blocca più a lungo le offerte che hai impostato tu (un tè, il riscaldamento): tornano entro un giorno.",
  "Schedule: {a}": "Orario: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Autocontrollo: {a} cose notate su se stesso",

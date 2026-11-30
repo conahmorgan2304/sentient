@@ -438,6 +438,7 @@
  "Say it differently: {a}": "Spune-o altfel: {a}",
  "Say ready.": "Spune gata.",
  "Say the same remark at most once every {a} hours (now {b})": "Spune aceeași remarcă cel mult o dată la fiecare {a} ore (acum {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "Un „da” la întrebarea vocii nu mai primește „Fă o cerere nouă” când recunoașterea vocală nu îți recunoaște scurtul da. Doar o altă voce recunoscută contează ca altă persoană.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Un refuz la o ofertă nu mai blochează mult timp ofertele setate de tine (un ceai, încălzirea): revin în cel mult o zi.",
  "Schedule: {a}": "Program: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Autoverificare: {a} lucruri observate",

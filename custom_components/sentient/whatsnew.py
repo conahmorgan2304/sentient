@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.31.2": [
+        "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.",
+    ],
     "1.31.1": [
         "Settings for personal assistance, Telegram, repeating reminders and the Sentient Dashboard are translated into every language, and What's new covers every release since 1.24.7.",
     ],

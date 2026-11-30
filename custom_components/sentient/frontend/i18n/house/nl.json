@@ -438,6 +438,7 @@
  "Say it differently: {a}": "Zeg het anders: {a}",
  "Say ready.": "Zeg klaar.",
  "Say the same remark at most once every {a} hours (now {b})": "Dezelfde opmerking hoogstens eens per {a} uur (nu {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "‘Ja’ zeggen op een vraag van de stem geeft niet langer ‘Doe een nieuw verzoek’ als stemherkenning je korte ja niet herkent. Alleen een andere herkende stem geldt als iemand anders.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Nee zeggen tegen een aanbod houdt je eigen ingestelde aanbiedingen (thee, de verwarming) niet meer lang tegen: ze komen binnen een dag terug.",
  "Schedule: {a}": "Schema: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Zelfcontrole: {a} dingen aan zichzelf opgemerkt",

@@ -438,6 +438,7 @@
  "Say it differently: {a}": "Sano se toisin: {a}",
  "Say ready.": "Sano valmis.",
  "Say the same remark at most once every {a} hours (now {b})": "Sano sama huomautus enintään kerran joka {a} tunti (nyt {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "Kyllä-vastaus äänen kysymykseen ei enää anna vastausta ‘Tee uusi pyyntö’, kun äänentunnistus ei tunnista lyhyttä kyllääsi. Vain toinen tunnistettu ääni katsotaan eri henkilöksi.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Kieltäytyminen tarjouksesta ei enää pidätä pitkään itse asettamiasi tarjouksia (tee, lämmitys): ne palaavat vuorokauden sisällä.",
  "Schedule: {a}": "Aikataulu: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Itsetarkistus: {a} huomioitavaa asiaa",

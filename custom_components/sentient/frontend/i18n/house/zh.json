@@ -438,6 +438,7 @@
  "Say it differently: {a}": "换一种说法：{a}",
  "Say ready.": "说准备好了。",
  "Say the same remark at most once every {a} hours (now {b})": "每 {a} 小时最多说一次相同的话（现在是 {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "当语音识别没有认出你简短的“是”时，回答语音的问题不会再得到“请重新发出请求”。只有被识别出的另一个声音才算作别人。",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "拒绝某个建议后，你自己设置的建议（泡杯茶、供暖）不再被长时间搁置：一天内会恢复。",
  "Schedule: {a}": "时间表：{a}",
  "Self-check: {a} thing{b} noticed about itself": "自检：{a} 自身注意到的事情",
