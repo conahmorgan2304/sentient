@@ -981,10 +981,11 @@
           const open = this._openMenus.has(mid);
           const here = mine && mine[1] === mid;
           const on = list.filter((id) => SWITCH[id] && data[SWITCH[id]]).length;
+          const switched = list.some((id) => SWITCH[id]);  // a group with no on/off switch says how many pages it holds, not "0 ON"
           const head = sec !== section ? `<div class="ssec">${sec === "essentials" ? "ESSENTIALS" : "EXTRAS · OPTIONAL FEATURES"}</div>` : "";
           section = sec;
           return head + `<div class="menu${open ? " open" : ""}${here ? " here" : ""}">
-            <button class="mh" data-act="menu" data-id="${esc(mid)}" aria-expanded="${esc(open)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(title)}</span><u>${sec === "extras" ? `${on} ON` : list.length}</u><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></button>
+            <button class="mh" data-act="menu" data-id="${esc(mid)}" aria-expanded="${esc(open)}"><ha-icon icon="${esc(icon)}"></ha-icon><span>${esc(title)}</span><u>${sec === "extras" && switched ? `${on} ON` : list.length}</u><ha-icon class="chev" icon="mdi:chevron-down"></ha-icon></button>
             <div class="mi">${list.map((id) => item(id)).join("")}</div></div>`;
         }).join("");
       }
@@ -1057,7 +1058,7 @@
         const list = ids.filter((id) => pages[id]);
         if (!list.length) return "";
         const on = list.filter((id) => SWITCH[id] && data[SWITCH[id]]).length;
-        return `<button class="hc" data-act="homemenu" data-id="${esc(mid)}"><ha-icon icon="${esc(icon)}"></ha-icon><span><b>${esc(title)}</b><i>${esc(list.map((id) => pages[id][1]).join(" · "))}</i></span><em>${sec === "extras" ? `${on} on` : list.length}</em></button>`;
+        return `<button class="hc" data-act="homemenu" data-id="${esc(mid)}"><ha-icon icon="${esc(icon)}"></ha-icon><span><b>${esc(title)}</b><i>${esc(list.map((id) => pages[id][1]).join(" · "))}</i></span><em>${sec === "extras" && list.some((id) => SWITCH[id]) ? `${on} on` : list.length}</em></button>`;
       };
       const tabs = [["house", "mdi:home-lightning-bolt-outline", "House"], ["mind", "mdi:head-lightbulb-outline", "Mind"], ["security", "mdi:shield-home-outline", "Security"]];
       body.innerHTML = `<div class="bh"><ha-icon icon="mdi:cog-outline"></ha-icon><div><div class="bt">SETTINGS</div><div class="bs">Every switch and set-up page. Pick a group, or search for a setting by name.</div></div></div>

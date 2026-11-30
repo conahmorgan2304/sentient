@@ -33,3 +33,23 @@ async def test_usage(hass: HomeAssistant, hass_ws_client) -> None:
     never = {r["id"] for r in out["never"]}
     assert {"briefings", "curiosity"} <= never  # switched on, never used
     assert "books" in {r["id"] for r in out["off"]}
+
+
+async def test_a_list_with_nothing_in_it_yet_is_not_reported_as_switched_off(hass: HomeAssistant, hass_ws_client) -> None:
+    hass.states.async_set("assist_satellite.kitchen", "idle", {"friendly_name": "Kitchen"})
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={**OPTIONS, "rules": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    assert not rt.lists["rules"].items
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sentient/usage"})
+    out = (await client.receive_json())["result"]
+    assert "rules" in {r["id"] for r in out["never"]}  # on, none made yet
+    assert "rules" not in {r["id"] for r in out["off"]}
+    # ...but a list whose every item is switched off does count as off
+    rt.lists["rules"].upsert({"name": "Test", "enabled": False, "when_entity": "binary_sensor.x"})
+    await client.send_json_auto_id({"type": "sentient/usage"})
+    out = (await client.receive_json())["result"]
+    assert "rules" in {r["id"] for r in out["off"]}

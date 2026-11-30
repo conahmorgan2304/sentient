@@ -541,6 +541,8 @@ class WatchManager:
             raise HomeAssistantError("Only spoken reminders can repeat.")
         if repeat and not self.options.get(CONF_REPEAT_REMINDERS, True):
             raise HomeAssistantError("Repeating spoken reminders are switched off in Settings.")
+        if not until and not minutes and repeat and (first := finite_float(repeat_seconds)) and first >= 1:
+            minutes = first / 60  # "every two minutes for six minutes": the first one comes after the first interval
         if not until and not minutes:
             raise HomeAssistantError("When should I remind you?")
         when = parse_until(until, minutes, 1)

@@ -25,6 +25,9 @@ def exposed(hass: HomeAssistant, entity_id: str) -> bool:
     return bool(async_should_expose(hass, "conversation", entity_id))
 
 
+BARE_ACTIONS = {"turn_on", "turn_off", "toggle"}
+
+
 def build(hass: HomeAssistant, steps: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], str | None]:
     """Spoken steps -> Home Assistant actions, or the reason they can't be used (for the voice to say)."""
     from .never import blocked
@@ -39,7 +42,11 @@ def build(hass: HomeAssistant, steps: list[dict[str, Any]]) -> tuple[list[dict[s
     for step in steps:
         service = str(step.get("action") or "").strip()
         if "." not in service:
-            return [], f"'{service}' isn't an action like light.turn_off"
+            # the voice often says just "turn_off": the device named says which kind of thing it is
+            named = resolve_entity(hass, str(step.get("target") or "")) if service in BARE_ACTIONS else None
+            if named is None:
+                return [], f"'{service}' isn't an action like light.turn_off"
+            service = f"{named.split('.', 1)[0]}.{service}"
         domain = service.split(".", 1)[0]
         target = resolve_entity(hass, str(step.get("target") or ""), domain) or resolve_entity(hass, str(step.get("target") or ""))
         if target is None:

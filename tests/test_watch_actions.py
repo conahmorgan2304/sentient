@@ -178,3 +178,31 @@ async def test_grading_can_be_run_now(hass: HomeAssistant) -> None:
     entry, *_ = await _setup(hass)
     out = await hass.services.async_call(DOMAIN, "grade_answers", {}, blocking=True, return_response=True)
     assert "skipped" in out  # off unless switched on
+
+
+async def test_a_bare_turn_off_is_taken_from_the_device_named(hass: HomeAssistant) -> None:
+    """The voice often says 'turn_off' on its own; the device named says which kind of thing it is."""
+    entry, api, switched, _ = await _setup(hass)
+    args = {"what": "back door left open", "entity": "back door", "to_state": "on", "for_minutes": 10,
+            "then_do": [{"action": "turn_off", "target": "hall light"}]}
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args=args))
+    assert "error" not in out
+    assert out["read_back"] == "When the back door is open for 10 minutes: turn off the hall light, and tell you."
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args={**args, "confirmed": True}))
+    assert out["watching"]["then"] == "turn off the hall light"
+    assert entry.runtime_data.watches.watches[0].do == [
+        {"action": "light.turn_off", "target": {"entity_id": "light.hall"}}]
+
+
+async def test_a_bare_action_that_is_not_on_off_or_toggle_is_still_refused(hass: HomeAssistant) -> None:
+    _, api, _, _ = await _setup(hass)
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args={
+        "what": "x", "entity": "back door", "to_state": "on", "then_do": [{"action": "explode", "target": "hall light"}]}))
+    assert "isn't an action like light.turn_off" in out["error"]
+
+
+def test_the_voice_is_told_the_full_service_name_for_then_do() -> None:
+    from custom_components.sentient.llm_api import _STEP
+
+    marker = next(k for k in _STEP.schema if k == "action")
+    assert "light.turn_on" in (marker.description or "")
