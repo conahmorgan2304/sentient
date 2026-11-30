@@ -206,7 +206,8 @@
           "security_event_feedback": "Spela in feedback om kamerahändelser",
           "share_clip_analysis": "Återanvänd matchande klippanalyser",
           "sentient_dashboard": "Aktivera Sentient-instrumentpanelen",
-          "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen"
+          "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen",
+          "sentient_dashboard_cameras": "Livebilder på instrumentpanelen"
         },
         "data_description": {
           "motion_window": "Hur många minuters rörelsehistoria man ska väga upp när man bestämmer var människor är.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Administratörer kan markera ett besök som en bra fångst, inte en person eller en att ignorera. Granskade besök flyttas till en vikta granskad lista, och \"inte en person\" räknas också som en granskad falsk upptäckt för en säkerhetsincident som endast görs av det besöket. Rättelserna stannar i sju dagar. Inga automatiska detektor-, larm- eller meddelandereglerändringar. Inaktivering döljer feedback och stoppar nya korrigeringar; använd Glöm senaste data för att radera sparade poster.",
           "share_clip_analysis": "Dela kompatibla generiska analyser av samma färdiga Frigate-händelse över automatisk klipptittande och frågor om händelseklipp. Leverantör, filmtäckning och identitetsinställningar måste matcha. Anpassade frågor analyseras separat. Behåll högst 100 resultat i minnet i sex timmar. Av som standard. Om du inaktiverar, ändrar inställningar eller glömmer bort rensas cacheminnet.",
           "sentient_dashboard": "Visa en separat Sentient-instrumentpanel i sidofältet. Den använder dessa inställningar och de enheter som redan finns i Home Assistant.",
-          "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel."
+          "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel.",
+          "sentient_dashboard_cameras": "Hur många kameror visar en livebild samtidigt på instrumentpanelen. Alla kameror räknas och listas fortfarande; detta ställer bara in hur många bilder som öppnas samtidigt, eftersom varje bild kostar bandbredd. Fyra är en bra start."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Låt automatisk avstängning respektera senaste röstkommandon",
           "sentient_dashboard": "Aktivera Sentient-instrumentpanelen",
           "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen",
+          "sentient_dashboard_cameras": "Livebilder på instrumentpanelen",
           "strict_speech_language": "Använd bara det valda språket för utrop",
           "appliance_names": "Extra namn på hushållsapparater",
           "repeat_reminders": "Upprepa talade påminnelser",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Av som standard. När det är aktiverat hålls en automatisk avstängning av en lampa eller strömbrytare i upp till två minuter efter ett bevakat röstkommando med högre prioritet. Gäller inte manuella stoppförfrågningar, värme, lås eller larm.",
           "sentient_dashboard": "Visa en separat Sentient-instrumentpanel i sidofältet. Den använder dessa inställningar och de enheter som redan finns i Home Assistant.",
           "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel.",
+          "sentient_dashboard_cameras": "Hur många kameror visar en livebild samtidigt på instrumentpanelen. Alla kameror räknas och listas fortfarande; detta ställer bara in hur många bilder som öppnas samtidigt, eftersom varje bild kostar bandbredd. Fyra är en bra start.",
           "strict_speech_language": "Kräver talad översättning. Utrop med fritext kontrolleras lokalt och den inställda AI-uppgiften används när en översättning behövs. Okontrollerad text stannar i tidslinjen. Kritiska larm använder direkt en inbyggd varning om språket har en katalog. Alla detaljer finns kvar i tidslinjen och i de inställda telefonaviseringarna.",
           "appliance_names": "Extra ord som markerar en enhet som hushållsapparat, åtskilda med kommatecken — för enheter med namn på ett annat språk. Används bara när inga apparater är valda ovan.",
           "repeat_reminders": "Påminnelser som begärs med rösten upprepas, om du inte ber att bara höra dem en gång. Säg ‘sluta påminna mig’ för att stoppa påminnelser som upprepas. Stängs det av avslutas pågående upprepningar och schemalagda påminnelser blir enstaka utrop.",

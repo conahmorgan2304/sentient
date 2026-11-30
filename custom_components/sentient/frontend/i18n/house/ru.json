@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: повернуто на {b}° — {c} открыто",
  "{a}: {b} to {c}, by {d}": "{a}: от {b} до {c}, автор {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Могу ли я включить {c}?",
- "{a}° (the schedule)": "{a}° (расписание)"
+ "{a}° (the schedule)": "{a}° (расписание)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Панель Sentient теперь учитывает все камеры в доме, а не только первые. Сколько камер одновременно показывают изображение в реальном времени, решаете вы (Настройки › Панель Sentient)."
 }

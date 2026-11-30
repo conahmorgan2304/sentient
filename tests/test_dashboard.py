@@ -6,7 +6,14 @@ from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sentient.const import CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_GROUPS, DOMAIN
+from custom_components.sentient.const import (
+    CONF_DASHBOARD,
+    CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_CAMERAS,
+    CONF_DASHBOARD_GROUPS,
+    DEFAULT_DASHBOARD_CAMERAS,
+    DOMAIN,
+)
 from custom_components.sentient.dashboard import (
     URL_PATH,
     async_register_dashboard,
@@ -36,6 +43,18 @@ def test_settings_use_only_permitted_dashboard_fields() -> None:
     assert settings[CONF_DASHBOARD_ALARM] == ["alarm_control_panel.home"]
     assert "ai_task_entity" not in settings
     assert dashboard_settings({}, lambda _: True) == {"enabled": False}
+
+
+def test_dashboard_reports_how_many_live_pictures_to_open() -> None:
+    """The number of live pictures is a count, not an entity, and has a sane default."""
+    assert dashboard_settings({CONF_DASHBOARD: True}, lambda _: True)["settings"][CONF_DASHBOARD_CAMERAS] \
+        == DEFAULT_DASHBOARD_CAMERAS
+    assert dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_CAMERAS: 9}, lambda _: True)["settings"][
+        CONF_DASHBOARD_CAMERAS] == 9
+    assert dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_CAMERAS: 0}, lambda _: True)["settings"][
+        CONF_DASHBOARD_CAMERAS] == DEFAULT_DASHBOARD_CAMERAS
+    assert dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_CAMERAS: 99}, lambda _: True)["settings"][
+        CONF_DASHBOARD_CAMERAS] == 20
 
 
 def test_dashboard_groups_preserve_order_and_hide_private_headings() -> None:

@@ -206,7 +206,8 @@
           "security_event_feedback": "Grave feedback sobre eventos de câmera",
           "share_clip_analysis": "Reutilizar análises de clipes correspondentes",
           "sentient_dashboard": "Ativar o painel do Sentient",
-          "sentient_dashboard_alarm": "Painel de alarme para o painel"
+          "sentient_dashboard_alarm": "Painel de alarme para o painel",
+          "sentient_dashboard_cameras": "Imagens ao vivo no painel"
         },
         "data_description": {
           "motion_window": "Quantos minutos de histórico de movimento devem ser considerados ao decidir onde as pessoas estão.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Os administradores podem marcar uma visita como uma boa captura, não como uma pessoa, ou como uma pessoa a ser ignorada. As visitas revisadas passam para uma lista Revisada dobrada, e 'não uma pessoa' também conta como uma falsa detecção revisada de um incidente de segurança feita apenas nessa visita. As correções permanecem por sete dias. Nenhuma alteração automática de detector, alarme ou regra de notificação. A desativação oculta o feedback e interrompe novas correções; use Esquecer dados recentes para apagar registros retidos.",
           "share_clip_analysis": "Compartilhe análises genéricas compatíveis do mesmo evento Frigate finalizado por meio de observação automática de clipes e perguntas sobre clipes de eventos. O provedor, a cobertura da filmagem e as configurações de identidade devem corresponder. As perguntas personalizadas são analisadas separadamente. Mantenha no máximo 100 resultados na memória por seis horas. Desativado por padrão. Desativar, alterar configurações ou esquecer limpa o cache.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas configurações e os dispositivos já disponíveis no Home Assistant.",
-          "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um."
+          "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
+          "sentient_dashboard_cameras": "Quantas câmeras mostram uma imagem ao vivo ao mesmo tempo no painel. Todas as câmeras continuam sendo contadas e listadas; esta configuração apenas define quantas imagens abrem de uma vez, porque cada uma consome banda. Quatro é um bom começo."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Deixe o desligamento automático respeitar os comandos de voz recentes",
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
+          "sentient_dashboard_cameras": "Imagens ao vivo no painel",
           "strict_speech_language": "Usar só o idioma escolhido nos anúncios",
           "appliance_names": "Nomes adicionais de eletrodomésticos",
           "repeat_reminders": "Repetir lembretes falados",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Desativado por padrão. Quando ativado, o desligamento automático de uma luz ou interruptor é mantido por até dois minutos após um comando de ativação por voz protegido de maior prioridade. Não se aplica a pedidos de paragem manual, aquecimento, fechaduras ou alarmes.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas configurações e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
+          "sentient_dashboard_cameras": "Quantas câmeras mostram uma imagem ao vivo ao mesmo tempo no painel. Todas as câmeras continuam sendo contadas e listadas; esta configuração apenas define quantas imagens abrem de uma vez, porque cada uma consome banda. Quatro é um bom começo.",
           "strict_speech_language": "Requer tradução falada. Os anúncios de texto livre são verificados localmente e é usada a AI Task configurada quando é necessária uma tradução. O texto não verificado fica na cronologia. Os alertas críticos usam imediatamente um aviso incorporado se o idioma tiver catálogo. Todos os detalhes continuam na cronologia e nas notificações do celular configuradas.",
           "appliance_names": "Palavras adicionais que identificam um eletrodoméstico, separadas por vírgulas — para dispositivos com nomes em outro idioma. Só são usadas se não estiver escolhido nenhum eletrodoméstico acima.",
           "repeat_reminders": "Os lembretes pedidos por voz se repetem, a menos que você peça para ouvi-los só uma vez. Diga ‘pare de me lembrar’ para parar os que estão se repetindo. Desativar termina as repetições em curso e mantém os lembretes agendados como anúncios únicos.",

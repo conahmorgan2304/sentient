@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: otočeno dolů na {b}° — {c} otevřeno",
  "{a}: {b} to {c}, by {d}": "{a}: {b} až {c}, od {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Mám to přepnout na {c}?",
- "{a}° (the schedule)": "{a}° (rozpis)"
+ "{a}° (the schedule)": "{a}° (rozpis)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient Dashboard nyní počítá všechny kamery v domě, nejen první pár. Kolik kamer zároveň zobrazí živý obraz, rozhodujete sami (Nastavení › Sentient Dashboard)."
 }

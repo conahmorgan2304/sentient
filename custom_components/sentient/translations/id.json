@@ -206,7 +206,8 @@
           "security_event_feedback": "Rekam umpan balik tentang peristiwa kamera",
           "share_clip_analysis": "Gunakan kembali analisis klip yang cocok",
           "sentient_dashboard": "Aktifkan dasbor Sentient",
-          "sentient_dashboard_alarm": "Panel alarm untuk dasbor"
+          "sentient_dashboard_alarm": "Panel alarm untuk dasbor",
+          "sentient_dashboard_cameras": "Gambar langsung di dasbor"
         },
         "data_description": {
           "motion_window": "Berapa menit riwayat pergerakan yang perlu dipertimbangkan saat memutuskan di mana orang berada.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Admin dapat menandai kunjungan sebagai hal yang baik, bukan orangnya, atau orang yang harus diabaikan. Kunjungan yang telah ditinjau dipindahkan ke daftar terlipat yang Ditinjau, dan 'bukan seseorang' juga dihitung sebagai deteksi palsu yang ditinjau untuk insiden keamanan yang hanya dilakukan pada kunjungan tersebut. Koreksi berlaku selama tujuh hari. Tidak ada detektor otomatis, alarm, atau perubahan aturan notifikasi. Menonaktifkan menyembunyikan umpan balik dan menghentikan koreksi baru; gunakan Lupakan data terkini untuk menghapus catatan yang disimpan.",
           "share_clip_analysis": "Bagikan analisis umum yang kompatibel dari acara Frigate yang sama melalui menonton klip otomatis dan pertanyaan klip acara. Penyedia, cakupan rekaman, dan pengaturan identitas harus cocok. Pertanyaan khusus dianalisis secara terpisah. Simpan maksimal 100 hasil dalam memori selama enam jam. Mati secara default. Menonaktifkan, mengubah pengaturan, atau melupakan akan menghapus cache.",
           "sentient_dashboard": "Tampilkan dasbor Sentient terpisah di bilah samping. Dasbor memakai pengaturan ini dan perangkat yang sudah ada di Home Assistant.",
-          "sentient_dashboard_alarm": "Pilih alarm yang ditampilkan di dasbor jika rumah punya lebih dari satu panel."
+          "sentient_dashboard_alarm": "Pilih alarm yang ditampilkan di dasbor jika rumah punya lebih dari satu panel.",
+          "sentient_dashboard_cameras": "Berapa kamera yang menampilkan gambar langsung sekaligus di dasbor. Semua kamera tetap dihitung dan dicantumkan; pengaturan ini hanya menetapkan berapa gambar yang terbuka sekaligus, karena setiap gambar memakan bandwidth. Empat adalah awal yang baik."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Biarkan mati otomatis mengikuti perintah suara terbaru",
           "sentient_dashboard": "Aktifkan dasbor Sentient",
           "sentient_dashboard_alarm": "Panel alarm untuk dasbor",
+          "sentient_dashboard_cameras": "Gambar langsung di dasbor",
           "strict_speech_language": "Gunakan hanya bahasa yang dipilih untuk pengumuman",
           "appliance_names": "Nama tambahan peralatan rumah tangga",
           "repeat_reminders": "Ulangi pengingat lisan",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Mati secara default. Jika diaktifkan, lampu atau sakelar akan dimatikan secara otomatis hingga dua menit setelah perintah suara yang dilindungi dengan prioritas lebih tinggi. Tidak berlaku untuk permintaan penghentian manual, pemanas, kunci, atau alarm.",
           "sentient_dashboard": "Tampilkan dasbor Sentient terpisah di bilah samping. Dasbor memakai pengaturan ini dan perangkat yang sudah ada di Home Assistant.",
           "sentient_dashboard_alarm": "Pilih alarm yang ditampilkan di dasbor jika rumah punya lebih dari satu panel.",
+          "sentient_dashboard_cameras": "Berapa kamera yang menampilkan gambar langsung sekaligus di dasbor. Semua kamera tetap dihitung dan dicantumkan; pengaturan ini hanya menetapkan berapa gambar yang terbuka sekaligus, karena setiap gambar memakan bandwidth. Empat adalah awal yang baik.",
           "strict_speech_language": "Memerlukan terjemahan lisan. Pengumuman teks bebas diperiksa secara lokal dan AI Task yang dikonfigurasi dipakai saat perlu diterjemahkan. Kata-kata yang belum terverifikasi disimpan di linimasa. Peringatan kritis langsung memakai peringatan bawaan jika bahasanya punya katalog. Detail lengkap tetap ada di linimasa dan notifikasi ponsel yang dikonfigurasi.",
           "appliance_names": "Kata tambahan yang menandai perangkat sebagai peralatan rumah tangga, dipisahkan koma — untuk perangkat yang namanya dalam bahasa lain. Hanya dipakai jika tidak ada peralatan yang dipilih di atas.",
           "repeat_reminders": "Pengingat yang diminta lewat suara diulang kecuali Anda minta mendengarnya sekali saja. Ucapkan ‘berhenti mengingatkan saya’ untuk menghentikan pengingat yang berulang. Mematikannya mengakhiri pengulangan yang sedang berjalan dan pengingat terjadwal tetap menjadi pengumuman tunggal.",

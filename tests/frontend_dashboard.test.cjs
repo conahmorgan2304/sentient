@@ -120,6 +120,17 @@ const flat = {
   entities:{"sensor.another_alias":{entity_id:"sensor.another_alias", platform:"sentient", translation_key:"mind"}},
   options:{persona:"Nova", briefing_weather:"weather.city"},
 };
+// Nine cameras: the dashboard counts every one of them and opens only as many live pictures as asked for.
+const nineCameras = Object.fromEntries(
+  Array.from({length:9}, (_, i) => [`camera.cam${i}`, state(`camera.cam${i}`, "recording", {friendly_name:`Cam ${i}`})]));
+const many = {
+  states:{...nineCameras},
+  options:{persona:"Orbit"},
+};
+const manyAll = {
+  states:{...nineCameras},
+  options:{persona:"Orbit", sentient_dashboard_cameras:9},
+};
 
 test("dashboard follows Sentient settings in different homes and keeps native feeds mounted", async () => {
   const server = createServer(async (req, res) => {
@@ -256,6 +267,17 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await open(flat,"unauthorized");
     await page.waitForFunction(() => card._status.textContent.includes("unavailable"));
     assert.equal(await page.evaluate(() => Boolean(card._holo)), false);
+    assert.deepEqual(errors,[]);
+
+    // Nine cameras: the tile counts all of them, and only the asked-for number of live pictures open.
+    await open(many);
+    await page.waitForFunction(() => card._profile?.cameras.length === 9);
+    assert.equal(await text("cameras"), "9/9 live");
+    assert.equal(await page.evaluate(() => players.length), 4);
+    await open(manyAll);
+    await page.waitForFunction(() => card._profile?.cameras.length === 9);
+    assert.equal(await text("cameras"), "9/9 live");
+    assert.equal(await page.evaluate(() => players.length), 9);
     assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();

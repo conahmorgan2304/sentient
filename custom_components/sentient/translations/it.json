@@ -206,7 +206,8 @@
           "security_event_feedback": "Registra i riscontri sugli eventi delle telecamere",
           "share_clip_analysis": "Riusa le analisi delle clip corrispondenti",
           "sentient_dashboard": "Attiva la dashboard di Sentient",
-          "sentient_dashboard_alarm": "Pannello allarme per la dashboard"
+          "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
+          "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Gli amministratori possono segnare una visita come ben notato, non una persona o da ignorare. Le visite esaminate passano in un elenco Esaminati richiuso, e 'non è una persona' conta anche come falso rilevamento esaminato per un incidente di sicurezza fatto solo di quella visita. Le correzioni restano per sette giorni. Nessuna modifica automatica a rilevatori, allarme o regole di notifica. Disattivarlo nasconde i riscontri e ferma nuove correzioni; usa Dimentica i dati recenti per cancellare le registrazioni conservate.",
           "share_clip_analysis": "Condividi analisi generiche compatibili dello stesso evento Frigate concluso tra la visione automatica delle clip e le domande sulle clip degli eventi. Fornitore, copertura del filmato e impostazioni di identità devono corrispondere. Le domande personalizzate vengono analizzate a parte. Conserva al massimo 100 risultati in memoria per sei ore. Spento di default. Disattivare, cambiare impostazioni o dimenticare svuota la cache.",
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
-          "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello."
+          "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
+          "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Lo spegnimento automatico rispetta i recenti comandi vocali di accensione",
           "sentient_dashboard": "Attiva la dashboard di Sentient",
           "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
+          "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard",
           "strict_speech_language": "Usa solo la lingua scelta per gli annunci",
           "appliance_names": "Nomi aggiuntivi degli elettrodomestici",
           "repeat_reminders": "Ripeti i promemoria vocali",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Disattivato per impostazione predefinita. Se attivato, lo spegnimento automatico di una luce o di un interruttore viene trattenuto fino a due minuti dopo un comando vocale protetto di accensione con priorità più alta. Non si applica alle richieste manuali di arresto, al riscaldamento, alle serrature o agli allarmi.",
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
           "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
+          "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio.",
           "strict_speech_language": "Richiede la traduzione parlata. Gli annunci a testo libero vengono controllati localmente e, quando serve una traduzione, si usa l'AI Task configurato. Il testo non verificato resta nella cronologia. Gli avvisi critici usano subito un avviso integrato se la lingua ha un catalogo. Tutti i dettagli restano nella cronologia e nelle notifiche configurate sul telefono.",
           "appliance_names": "Parole aggiuntive che indicano un elettrodomestico, separate da virgole — per dispositivi con nomi in un'altra lingua. Usate solo se sopra non sono scelti elettrodomestici.",
           "repeat_reminders": "I promemoria chiesti a voce si ripetono, a meno che tu non chieda di sentirli una volta sola. Di' ‘smetti di ricordarmelo’ per fermare quelli che si ripetono. Disattivando l'opzione si fermano le ripetizioni in corso e i promemoria programmati restano annunci singoli.",

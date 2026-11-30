@@ -206,7 +206,8 @@
           "security_event_feedback": "Enregistrer les avis sur les événements caméra",
           "share_clip_analysis": "Réutiliser les analyses de clips correspondantes",
           "sentient_dashboard": "Activer le tableau de bord Sentient",
-          "sentient_dashboard_alarm": "Panneau d'alarme du tableau de bord"
+          "sentient_dashboard_alarm": "Panneau d'alarme du tableau de bord",
+          "sentient_dashboard_cameras": "Images en direct sur le tableau de bord"
         },
         "data_description": {
           "motion_window": "Nombre de minutes d’historique de mouvement utilisées pour déterminer où se trouvent les personnes.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Les administrateurs peuvent marquer une visite comme bien vue, pas une personne, ou à ignorer. Les visites examinées passent dans une liste Examinées repliée, et « pas une personne » compte aussi comme fausse détection examinée pour un incident de sécurité composé de cette seule visite. Les corrections restent sept jours. Aucune modification automatique des détecteurs, de l'alarme ni des règles de notification. Désactiver masque les avis et arrête les nouvelles corrections ; utilisez Oublier les données récentes pour effacer les enregistrements.",
           "share_clip_analysis": "Partager les analyses génériques compatibles d'un même événement Frigate terminé entre le visionnage automatique des clips et les questions sur les clips. Le fournisseur, la couverture des images et les réglages d'identité doivent correspondre. Les questions personnalisées sont analysées à part. Garder au plus 100 résultats en mémoire pendant six heures. Désactivé par défaut. Désactiver, modifier les réglages ou oublier vide le cache.",
           "sentient_dashboard": "Affiche un tableau de bord Sentient distinct dans la barre latérale. Il utilise ces réglages et les appareils déjà disponibles dans Home Assistant.",
-          "sentient_dashboard_alarm": "Choisissez l'alarme affichée sur le tableau de bord si la maison a plus d'un panneau."
+          "sentient_dashboard_alarm": "Choisissez l'alarme affichée sur le tableau de bord si la maison a plus d'un panneau.",
+          "sentient_dashboard_cameras": "Combien de caméras affichent une image en direct à la fois sur le tableau de bord. Toutes les caméras restent comptées et listées ; ce réglage fixe seulement combien d'images s'ouvrent en même temps, car chacune coûte de la bande passante. Quatre est un bon début."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "L'extinction automatique respecte les commandes vocales d'allumage récentes",
           "sentient_dashboard": "Activer le tableau de bord Sentient",
           "sentient_dashboard_alarm": "Panneau d'alarme du tableau de bord",
+          "sentient_dashboard_cameras": "Images en direct sur le tableau de bord",
           "strict_speech_language": "N'utiliser que la langue choisie pour les annonces",
           "appliance_names": "Noms supplémentaires d'appareils ménagers",
           "repeat_reminders": "Répéter les rappels parlés",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Désactivé par défaut. Une fois activé, l'extinction automatique d'une lumière ou d'un interrupteur est retenue jusqu'à deux minutes après une commande vocale protégée d'allumage plus prioritaire. Ne s'applique pas aux demandes d'arrêt manuelles, au chauffage, aux serrures ni aux alarmes.",
           "sentient_dashboard": "Affiche un tableau de bord Sentient distinct dans la barre latérale. Il utilise ces réglages et les appareils déjà disponibles dans Home Assistant.",
           "sentient_dashboard_alarm": "Choisissez l'alarme affichée sur le tableau de bord si la maison a plus d'un panneau.",
+          "sentient_dashboard_cameras": "Combien de caméras affichent une image en direct à la fois sur le tableau de bord. Toutes les caméras restent comptées et listées ; ce réglage fixe seulement combien d'images s'ouvrent en même temps, car chacune coûte de la bande passante. Quatre est un bon début.",
           "strict_speech_language": "Nécessite la traduction parlée. Les annonces en texte libre sont vérifiées localement et l'AI Task configurée est utilisée quand une traduction est nécessaire. Le texte non vérifié reste dans la chronologie. Les alertes critiques utilisent immédiatement un avertissement intégré si la langue a un catalogue. Tous les détails restent dans la chronologie et dans les notifications téléphone configurées.",
           "appliance_names": "Mots supplémentaires qui désignent un appareil ménager, séparés par des virgules — pour les appareils dont le nom est dans une autre langue. Utilisés seulement si aucun appareil n'est choisi ci-dessus.",
           "repeat_reminders": "Les rappels demandés à la voix se répètent, sauf si vous demandez à ne les entendre qu'une fois. Dites « arrête de me le rappeler » pour arrêter ceux qui se répètent. Désactiver arrête les répétitions en cours et garde les rappels programmés comme annonces uniques.",

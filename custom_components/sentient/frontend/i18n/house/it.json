@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: abbassato a {b}° — {c} aperta",
  "{a}: {b} to {c}, by {d}": "{a}: da {b} a {c}, da {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Vuoi che lo alzi a {c}?",
- "{a}° (the schedule)": "{a}° (il programma)"
+ "{a}° (the schedule)": "{a}° (il programma)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "La dashboard Sentient ora conta tutte le telecamere di casa, non solo le prime. Quante telecamere mostrano un'immagine in diretta contemporaneamente lo decidi tu (Impostazioni › Dashboard Sentient)."
 }

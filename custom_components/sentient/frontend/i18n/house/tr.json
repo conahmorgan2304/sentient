@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}°'ye çevrildi — {c} açık",
  "{a}: {b} to {c}, by {d}": "{a}: {d} tarafından {b}'den {c}'ye",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. {c}'ye çevireyim mi?",
- "{a}° (the schedule)": "{a}° (program)"
+ "{a}° (the schedule)": "{a}° (program)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient panosu artık evdeki tüm kameraları sayıyor, yalnızca ilk birkaçını değil. Aynı anda kaç kameranın canlı görüntü göstereceğine siz karar verirsiniz (Ayarlar › Sentient panosu)."
 }

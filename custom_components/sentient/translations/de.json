@@ -206,7 +206,8 @@
           "security_event_feedback": "Feedback zu Kameraereignissen aufzeichnen",
           "share_clip_analysis": "Passende Clip-Analysen wiederverwenden",
           "sentient_dashboard": "Sentient-Dashboard aktivieren",
-          "sentient_dashboard_alarm": "Alarmpanel für das Dashboard"
+          "sentient_dashboard_alarm": "Alarmpanel für das Dashboard",
+          "sentient_dashboard_cameras": "Live-Bilder auf dem Dashboard"
         },
         "data_description": {
           "motion_window": "Wie viele Minuten Bewegungsverlauf berücksichtigt werden, um zu entscheiden, wo Leute sind.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Admins können einen Besuch als guten Treffer, keine Person oder zu ignorieren markieren. Geprüfte Besuche wandern in eine eingeklappte Geprüft-Liste, und „keine Person“ zählt auch als geprüfte Fehlerkennung für einen Sicherheitsvorfall, der nur aus diesem Besuch besteht. Korrekturen bleiben sieben Tage. Keine automatischen Änderungen an Detektor, Alarm oder Benachrichtigungsregeln. Ausschalten blendet Feedback aus und stoppt neue Korrekturen; mit „Letzte Daten vergessen“ gespeicherte Datensätze löschen.",
           "share_clip_analysis": "Kompatible allgemeine Analysen desselben abgeschlossenen Frigate-Ereignisses zwischen automatischem Clip-Ansehen und Fragen zu Ereignis-Clips teilen. Anbieter, Aufnahmeabdeckung und Identitätseinstellungen müssen übereinstimmen. Eigene Fragen werden separat analysiert. Höchstens 100 Ergebnisse sechs Stunden lang im Speicher behalten. Standardmäßig aus. Ausschalten, Ändern der Einstellungen oder Vergessen leert den Zwischenspeicher.",
           "sentient_dashboard": "Ein eigenes Sentient-Dashboard in der Seitenleiste anzeigen. Es nutzt diese Einstellungen und die Geräte, die in Home Assistant bereits verfügbar sind.",
-          "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat."
+          "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat.",
+          "sentient_dashboard_cameras": "Wie viele Kameras gleichzeitig ein Live-Bild auf dem Dashboard zeigen. Jede Kamera wird weiterhin gezählt und aufgeführt; das legt nur fest, wie viele Bilder gleichzeitig geöffnet werden, denn jedes kostet Bandbreite. Vier ist ein guter Start."
         }
       }
     },
@@ -771,6 +773,7 @@
           "autooff_respect_recent_voice": "Automatisches Ausschalten berücksichtigt kürzliche Sprachbefehle zum Einschalten",
           "sentient_dashboard": "Sentient-Dashboard aktivieren",
           "sentient_dashboard_alarm": "Alarmpanel für das Dashboard",
+          "sentient_dashboard_cameras": "Live-Bilder auf dem Dashboard",
           "appliance_names": "Zusätzliche Gerätenamen",
           "repeat_reminders": "Gesprochene Erinnerungen wiederholen",
           "reminder_repeat_seconds": "Wiederholungsabstand der Erinnerung",
@@ -1154,6 +1157,7 @@
           "autooff_respect_recent_voice": "Standardmäßig aus. Wenn aktiviert, wird ein automatisches Ausschalten eines Lichts oder Schalters bis zu zwei Minuten nach einem höher priorisierten geschützten Sprachbefehl zum Einschalten zurückgehalten. Gilt nicht für manuelle Stopp-Anfragen, Heizung, Schlösser oder Alarmanlagen.",
           "sentient_dashboard": "Ein eigenes Sentient-Dashboard in der Seitenleiste anzeigen. Es nutzt diese Einstellungen und die Geräte, die in Home Assistant bereits verfügbar sind.",
           "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat.",
+          "sentient_dashboard_cameras": "Wie viele Kameras gleichzeitig ein Live-Bild auf dem Dashboard zeigen. Jede Kamera wird weiterhin gezählt und aufgeführt; das legt nur fest, wie viele Bilder gleichzeitig geöffnet werden, denn jedes kostet Bandbreite. Vier ist ein guter Start.",
           "appliance_names": "Zusätzliche Wörter, die ein Gerät als Haushaltsgerät kennzeichnen, durch Kommas getrennt – für Geräte mit Namen in einer anderen Sprache. Nur verwendet, wenn oben keine Geräte gewählt sind.",
           "repeat_reminders": "Per Sprache angeforderte Erinnerungen werden wiederholt, außer du möchtest sie nur einmal hören. Sag „hör auf, mich zu erinnern“, um wiederholte Erinnerungen zu beenden. Ausschalten beendet laufende Wiederholungen; geplante Erinnerungen bleiben einzelne Durchsagen.",
           "reminder_repeat_seconds": "Standardzeit in Sekunden zwischen den Durchsagen neuer wiederholter Erinnerungen. 120 für zwei Minuten.",

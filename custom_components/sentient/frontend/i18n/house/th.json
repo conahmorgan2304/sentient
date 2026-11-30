@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: ลดระดับลงเป็น {b}° — เปิด {c}",
  "{a}: {b} to {c}, by {d}": "{a}: {b} ถึง {c} โดย {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. ฉันจะเปลี่ยนเป็น {c} ได้ไหม?",
- "{a}° (the schedule)": "{a}° (ตาราง)"
+ "{a}° (the schedule)": "{a}° (ตาราง)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "แดชบอร์ด Sentient นับกล้องทุกตัวในบ้านแล้ว ไม่ใช่แค่ไม่กี่ตัวแรก จำนวนกล้องที่แสดงภาพสดพร้อมกันเลือกเองได้ (การตั้งค่า › แดชบอร์ด Sentient)"
 }

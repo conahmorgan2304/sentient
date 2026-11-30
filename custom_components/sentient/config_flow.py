@@ -196,6 +196,8 @@ from .const import (
     DEFAULT_ANIMAL_HIGH,
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_CAMERAS,
+    DEFAULT_DASHBOARD_CAMERAS,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_UNLOCK,
@@ -403,6 +405,9 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_DASHBOARD, **d(CONF_DASHBOARD, False)): selector.BooleanSelector(),
             vol.Optional(CONF_DASHBOARD_ALARM, **d(CONF_DASHBOARD_ALARM)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="alarm_control_panel")
+            ),
+            vol.Optional(CONF_DASHBOARD_CAMERAS, **d(CONF_DASHBOARD_CAMERAS, DEFAULT_DASHBOARD_CAMERAS)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=20, step=1, mode=selector.NumberSelectorMode.BOX)
             ),
             vol.Required("custom_pages", **d("custom_pages", False)): selector.BooleanSelector(),
             vol.Required(CONF_SUGGESTIONS, **d(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),

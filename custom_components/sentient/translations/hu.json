@@ -206,7 +206,8 @@
           "security_event_feedback": "Visszajelzés rögzítése a kameraeseményekről",
           "share_clip_analysis": "Egyező klipelemzések újrahasznosítása",
           "sentient_dashboard": "Sentient irányítópult bekapcsolása",
-          "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz"
+          "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz",
+          "sentient_dashboard_cameras": "Élőképek az irányítópulten"
         },
         "data_description": {
           "motion_window": "Hány percnyi mozgás-előzményt vegyen figyelembe, amikor eldönti, hol vannak az emberek.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "A rendszergazdák egy látogatást jó észrevételnek, nem személynek vagy figyelmen kívül hagyandónak jelölhetnek. Az átnézett látogatások egy összecsukott Átnézve listába kerülnek, a „nem személy” pedig átnézett téves észlelésnek is számít egy csak abból a látogatásból álló biztonsági incidensnél. A javítások hét napig maradnak. Nincs automatikus változás az érzékelőkben, a riasztóban vagy az értesítési szabályokban. Kikapcsolva elrejti a visszajelzést és leállítja az új javításokat; a megőrzött rekordok törléséhez használd a Friss adatok elfelejtése gombot.",
           "share_clip_analysis": "Ugyanazon befejezett Frigate-esemény kompatibilis általános elemzéseit megosztja az automatikus klipnézés és az eseményklipekre vonatkozó kérdések között. A szolgáltatónak, a felvétel lefedettségének és az azonosítási beállításoknak egyezniük kell. Az egyéni kérdéseket külön elemzi. Legfeljebb 100 eredményt tárol memóriában hat órán át. Alapból ki. Kikapcsolás, beállításváltozás vagy felejtés üríti a gyorsítótárat.",
           "sentient_dashboard": "Külön Sentient irányítópult megjelenítése az oldalsávon. Ezeket a beállításokat és a Home Assistantben már elérhető eszközöket használja.",
-          "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van."
+          "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van.",
+          "sentient_dashboard_cameras": "Hány kamera mutat egyszerre élőképet az irányítópulten. Minden kamera továbbra is számítva és felsorolva van; ez a beállítás csak azt szabja meg, hány kép nyílik meg egyszerre, mert minden kép sávszélességet igényel. Négy jó kezdés."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Az automatikus kikapcsolás vegye figyelembe a friss hangos bekapcsolási parancsokat",
           "sentient_dashboard": "Sentient irányítópult bekapcsolása",
           "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz",
+          "sentient_dashboard_cameras": "Élőképek az irányítópulten",
           "strict_speech_language": "Bejelentésekhez csak a kiválasztott nyelv használata",
           "appliance_names": "További háztartásigép-nevek",
           "repeat_reminders": "Kimondott emlékeztetők ismétlése",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Alapból ki van kapcsolva. Bekapcsolva egy lámpa vagy kapcsoló automatikus kikapcsolását legfeljebb két percig visszatartja egy magasabb prioritású, védett hangos bekapcsolási parancs után. Nem vonatkozik a kézi leállítási kérésekre, a fűtésre, a zárakra és a riasztókra.",
           "sentient_dashboard": "Külön Sentient irányítópult megjelenítése az oldalsávon. Ezeket a beállításokat és a Home Assistantben már elérhető eszközöket használja.",
           "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van.",
+          "sentient_dashboard_cameras": "Hány kamera mutat egyszerre élőképet az irányítópulten. Minden kamera továbbra is számítva és felsorolva van; ez a beállítás csak azt szabja meg, hány kép nyílik meg egyszerre, mert minden kép sávszélességet igényel. Négy jó kezdés.",
           "strict_speech_language": "Kimondott fordítást igényel. A szabad szöveges bejelentéseket helyben ellenőrzi, és ha fordítás kell, a beállított AI Taskot használja. Az ellenőrizetlen szöveg az idővonalon marad. A kritikus riasztások azonnal beépített figyelmeztetést használnak, ha a nyelvhez van katalógus. Minden részlet az idővonalon és a beállított telefonos értesítésekben marad.",
           "appliance_names": "További szavak, amelyek háztartási gépként jelölnek egy eszközt, vesszővel elválasztva — más nyelvű nevű eszközökhöz. Csak akkor használja, ha fent nincs kiválasztott gép.",
           "repeat_reminders": "A hanggal kért emlékeztetők ismétlődnek, hacsak nem kéred, hogy csak egyszer hangozzanak el. Mondd: „ne emlékeztess többet”, hogy leállítsd az ismétlődőket. Kikapcsolva leállnak a folyamatban lévő ismétlések, az ütemezett emlékeztetők pedig egyszeri bejelentések maradnak.",

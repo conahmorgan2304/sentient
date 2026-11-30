@@ -206,7 +206,8 @@
           "security_event_feedback": "Zapisuj opinie o zdarzeniach kamer",
           "share_clip_analysis": "Używaj ponownie pasujących analiz klipów",
           "sentient_dashboard": "Włącz pulpit Sentient",
-          "sentient_dashboard_alarm": "Panel alarmu na pulpicie"
+          "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
+          "sentient_dashboard_cameras": "Obraz na żywo na pulpicie"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Administratorzy mogą oznaczyć wizytę jako dobre spostrzeżenie, nie osobę lub do zignorowania. Przejrzane wizyty trafiają na zwiniętą listę Przejrzane, a „to nie osoba” liczy się też jako przejrzane fałszywe wykrycie dla incydentu bezpieczeństwa złożonego tylko z tej wizyty. Poprawki zostają przez siedem dni. Bez automatycznych zmian w detektorach, alarmie czy regułach powiadomień. Wyłączenie ukrywa opinie i zatrzymuje nowe poprawki; użyj Zapomnij ostatnie dane, by usunąć zachowane zapisy.",
           "share_clip_analysis": "Udostępniaj zgodne ogólne analizy tego samego zakończonego zdarzenia Frigate między automatycznym oglądaniem klipów a pytaniami o klipy. Dostawca, zakres nagrania i ustawienia tożsamości muszą się zgadzać. Własne pytania są analizowane osobno. Przechowuj najwyżej 100 wyników w pamięci przez sześć godzin. Domyślnie wyłączone. Wyłączenie, zmiana ustawień lub zapomnienie czyści pamięć podręczną.",
           "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
-          "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel."
+          "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
+          "sentient_dashboard_cameras": "Ile kamer jednocześnie pokazuje obraz na żywo na pulpicie. Wszystkie kamery są nadal liczone i wymienione; to ustawia tylko, ile obrazów otwiera się naraz, ponieważ każdy kosztuje przepustowość. Cztery to dobry początek."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Niech auto-wyłączanie respektuje niedawne polecenia włączenia głosem",
           "sentient_dashboard": "Włącz pulpit Sentient",
           "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
+          "sentient_dashboard_cameras": "Obraz na żywo na pulpicie",
           "strict_speech_language": "Używaj w komunikatach tylko wybranego języka",
           "appliance_names": "Dodatkowe nazwy urządzeń AGD",
           "repeat_reminders": "Powtarzaj mówione przypomnienia",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Domyślnie wyłączone. Po włączeniu automatyczne wyłączenie światła lub przełącznika jest wstrzymywane do dwóch minut po poleceniu włączenia głosem o wyższym priorytecie w chronionym sterowaniu. Nie dotyczy ręcznych próśb o zatrzymanie, ogrzewania, zamków ani alarmów.",
           "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
           "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
+          "sentient_dashboard_cameras": "Ile kamer jednocześnie pokazuje obraz na żywo na pulpicie. Wszystkie kamery są nadal liczone i wymienione; to ustawia tylko, ile obrazów otwiera się naraz, ponieważ każdy kosztuje przepustowość. Cztery to dobry początek.",
           "strict_speech_language": "Wymaga tłumaczenia mowy. Komunikaty z dowolnym tekstem są sprawdzane lokalnie, a gdy potrzebne jest tłumaczenie, używane jest skonfigurowane zadanie AI. Niesprawdzone sformułowania trafiają na oś czasu. Krytyczne alerty od razu używają wbudowanego ostrzeżenia, jeśli język ma katalog. Pełne szczegóły alertu pozostają na osi czasu i w skonfigurowanych powiadomieniach na telefon.",
           "appliance_names": "Dodatkowe słowa, które oznaczają urządzenie jako sprzęt AGD, rozdzielone przecinkami — dla urządzeń z nazwami w innym języku. Używane tylko wtedy, gdy powyżej nie wybrano żadnych urządzeń.",
           "repeat_reminders": "Przypomnienia o które poproszono głosem są powtarzane, chyba że poprosisz o jednorazowe. Powiedz „przestań mi przypominać”, aby wyłączyć powtarzające się przypomnienia. Wyłączenie tej opcji kończy trwające powtórzenia, a zaplanowane przypomnienia zostają jako pojedyncze komunikaty.",
