@@ -1,11 +1,22 @@
 """Timeline: one log of what the house did."""
 
+from datetime import timedelta
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sentient.const import DOMAIN, EVENT_HEALTH_CHANGED, EVENT_HELD, EVENT_NOTICED, EVENT_SPOKE, EVENT_WATCH_FIRED
+from custom_components.sentient.const import (
+    DOMAIN,
+    EVENT_HEALTH_CHANGED,
+    EVENT_HELD,
+    EVENT_NOTICED,
+    EVENT_SPOKE,
+    EVENT_WATCH_FIRED,
+)
 from custom_components.sentient.motion_lights import EVENT_MOTION_LIGHT
+from custom_components.sentient.timeline import Timeline
 
 
 async def test_timeline_records_and_answers(hass: HomeAssistant, hass_ws_client) -> None:
@@ -21,9 +32,6 @@ async def test_timeline_records_and_answers(hass: HomeAssistant, hass_ws_client)
     bus.async_fire(EVENT_NOTICED, {"changes": ["x"], "result": "skipped: quiet_hours"})
     bus.async_fire(EVENT_WATCH_FIRED, {"what": "washer", "message": "The washer has finished."})
     bus.async_fire(EVENT_MOTION_LIGHT, {"name": "Landing light", "what": "on with motion"})
-    from datetime import timedelta
-    from homeassistant.util import dt as dt_util
-
     entry.runtime_data.timeline._started = dt_util.utcnow() - timedelta(hours=1)
     bus.async_fire(EVENT_HEALTH_CHANGED, {"problems": {}})
     bus.async_fire(EVENT_HEALTH_CHANGED, {"problems": {"offline:Waxmelt": "Waxmelt is offline"}})
@@ -82,3 +90,26 @@ async def test_digest(hass: HomeAssistant, hass_ws_client) -> None:
     res = (await ws.receive_json())["result"]
     assert res["digest"].startswith("A delivery") and "The washer has finished." in seen[0]
     assert entry.runtime_data.timeline.items[0]["kind"] == "digest"
+
+
+async def test_timeline_counts_recent_retry_of_older_held_remark(hass: HomeAssistant, freezer) -> None:
+    timeline = Timeline(hass, "test")
+    await timeline.async_start()
+    try:
+        payload = {"message": "It's raining.", "reason": "quiet_hours"}
+        hass.bus.async_fire(EVENT_HELD, payload)
+        await hass.async_block_till_done()
+        first = timeline.items[0]["time"]
+        freezer.tick(3600)
+        timeline.add("noticed", "A newer observation.")
+        freezer.tick(60)
+        hass.bus.async_fire(EVENT_HELD, payload)
+        await hass.async_block_till_done()
+
+        recent = timeline.since(hours=0.5)
+        assert [item["kind"] for item in recent] == ["held", "noticed"]
+        assert recent[0]["times"] == 2
+        assert recent[0]["time"] == first
+        assert timeline.since(hours=0.5, kinds=["held"], limit=1) == recent[:1]
+    finally:
+        timeline.async_stop()
