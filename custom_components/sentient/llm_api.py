@@ -712,6 +712,8 @@ class WatchTool(_Tool):
         "When watches can act (then_do in the arguments), it can also do something when it fires — e.g. 'when the "
         "washing finishes, put the hallway light on' (entity + below a power number, then_do) or 'if the back door's "
         "open for 10 minutes, turn the hall light off and tell me' (to_state on, for_minutes 10, then_do). "
+        "For a watch that acts, leave message unset unless a separate announcement was requested. "
+        "Describe only the trigger in that message. Sentient will report what the action actually did. "
         "'only_if' + 'only_if_is' adds a condition checked when it fires. With then_do, first call with confirmed "
         "false and say the returned read-back. Wait for yes; call again with identical details and confirmed true "
         "only if the tool asks you to."
@@ -830,7 +832,8 @@ class RemindTool(_Tool):
         "Use offer=true to prepare a reminder before offering it. "
         "When watches can act, a reminder can also check and do: 'at 11, if the back door's still open, turn the "
         "hall light off and tell me' (at='23:00', only_if='back door', only_if_is='on', then_do=[…]). Nothing is "
-        "said or done if the condition isn't met. With then_do, first call with confirmed false and say the read-back. "
+        "said or done if the condition isn't met. Let Sentient report the action's outcome, and use message only "
+        "for a separate reminder the listener requested. With then_do, first call with confirmed false and say the read-back. "
         "Wait for yes; call again with identical details and confirmed true only if the tool asks you to."
     )
     parameters = vol.Schema(
@@ -2522,13 +2525,19 @@ class MotionLightsTool(_Tool):
 class TimelineTool(_Tool):
     annotations = _read_only()
     name = "sentient_timeline"
+    _default_kinds = ("said", "visitor", "drive", "watch", "light", "health")
     description = (
         "What the house did and noticed recently, newest first: what it said or held back, doorbell "
         "visitors, cars arriving on and leaving the drive (whose, when known), watches and reminders going off, "
         "motion lights, devices going offline. Use for 'what happened while I was out?', 'did anything happen "
-        "overnight?', 'what time did someone get back?' (their car arriving on the drive)."
+        "overnight?', 'what time did someone get back?' (their car arriving on the drive). "
+        "For 'what did the house stay quiet about?', use kinds=['held', 'noticed']. "
+        "A held event was suppressed. A noticed event was recorded without an announcement."
     )
-    parameters = vol.Schema({vol.Optional("hours", default=12): vol.Coerce(float)})
+    parameters = vol.Schema({
+        vol.Optional("hours", default=12): vol.Coerce(float),
+        vol.Optional("kinds"): [vol.In([*_default_kinds, "held", "noticed"])],
+    })
 
     async def async_call(
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
@@ -2541,13 +2550,15 @@ class TimelineTool(_Tool):
         if private_history(rt, llm_context.device_id):
             return {"error": "Household history is private for this request."}
         hours = max(0.5, min(72.0, float(tool_input.tool_args.get("hours", 12))))
-        items = rt.timeline.since(hours, ["said", "visitor", "drive", "watch", "light", "health"], 40)
+        kinds = tool_input.tool_args.get("kinds") or list(self._default_kinds)
+        items = rt.timeline.since(hours, kinds, 40)
         from .watches import local_when
 
         return {
             "hours": hours,
             "events": [
-                {"when": local_when(dt_util.parse_datetime(i["time"])), "what": i["text"], **({"detail": i["detail"]} if i.get("detail") else {})}
+                {"when": local_when(dt_util.parse_datetime(i.get("last") or i["time"])),
+                 "what": i["text"], "kind": i["kind"], **({"detail": i["detail"]} if i.get("detail") else {})}
                 for i in items
             ],
         }

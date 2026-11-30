@@ -258,13 +258,12 @@ class Timeline:
     # ----- reading -----------------------------------------------------------------------
     def since(self, hours: float = 24, kinds: list[str] | None = None, limit: int = 100) -> list[dict[str, Any]]:
         cutoff = (dt_util.utcnow() - timedelta(hours=hours)).isoformat()
-        out = []
+        # Coalesced holds stay in their original storage position and keep their
+        # first timestamp. A recent retry still belongs in a recent history query.
+        recent = []
         for item in self.items:
-            if item["time"] < cutoff:
-                break
-            if kinds and item["kind"] not in kinds:
-                continue
-            out.append(item)
-            if len(out) >= limit:
-                break
-        return out
+            activity_time = (item.get("last") or item["time"]) if item["kind"] == "held" else item["time"]
+            if activity_time >= cutoff and (not kinds or item["kind"] in kinds):
+                recent.append((activity_time, item))
+        recent.sort(key=lambda record: record[0], reverse=True)
+        return [item for _, item in recent[:limit]]

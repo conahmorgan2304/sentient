@@ -218,3 +218,26 @@ async def test_the_voice_is_told_what_each_watch_will_do(hass: HomeAssistant) ->
     ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
     prompt = (await llm.async_get_api(hass, "sentient", ctx)).api_prompt
     assert "back door left open" in prompt and "then turn off the hall light" in prompt
+
+
+async def test_failed_watch_action_does_not_announce_success(hass: HomeAssistant) -> None:
+    _, api, switched, said = await _setup(hass)
+    args = {
+        "what": "back door opens",
+        "entity": "back door",
+        "to_state": "on",
+        "then_do": STEP,
+        "message": "The back door opened, so I've turned off the hall light.",
+        "confirmed": True,
+    }
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args=args))
+    assert "watching" in out
+    async_expose_entity(hass, "conversation", "light.hall", False)
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await hass.async_block_till_done()
+
+    assert not switched
+    assert hass.states.get("light.hall").state == "on"
+    message = said[-1].data["message"]
+    assert "no longer one the voice can control" in message
+    assert "I've turned off" not in message
