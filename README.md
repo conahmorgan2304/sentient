@@ -90,7 +90,9 @@ actions:
 
 Other actions include `sentient.remember`, `sentient.watch`, `sentient.remind`, `sentient.briefing` and `sentient.run_routine`. Open **Developer tools → Actions** for the fields supported by your installed version. [Action definitions](custom_components/sentient/services.yaml)
 
-Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes. Ask Sentient to say a reminder once for a single announcement. Say “yes, I know” or “stop reminding me” to end the active repeats and keep upcoming reminders scheduled. In automations, set `repeat: true` on `sentient.remind` to use this behaviour, and call `sentient.dismiss_reminders` to stop it. The **Repeat spoken reminders** setting controls repeating reminders for the whole house.
+Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes by default. Change the interval and duration for new reminders in **Settings → Memory & learning**, or specify them by voice, such as “Remind me in 20 minutes to check the pizza, every two minutes for ten minutes.” Say “just once” for a single announcement. Say “yes, I know” or “stop reminding me” to end active repeats and keep upcoming reminders scheduled.
+
+In automations, set `repeat: true` on `sentient.remind` and optionally override `repeat_seconds` and `duration_seconds`. Call `sentient.dismiss_reminders` to stop active repeats. The **Repeat spoken reminders** setting controls repeating reminders for the whole house.
 
 ## Voice recognition setup
 

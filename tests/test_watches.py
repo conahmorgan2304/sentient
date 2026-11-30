@@ -13,8 +13,8 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry, async_capture_events, async_fire_time_changed, async_mock_service,
 )
 
-from custom_components.sentient.const import DOMAIN, EVENT_WATCH_FIRED
-from custom_components.sentient.watches import REMINDER_WINDOW, parse_until
+from custom_components.sentient.const import DEFAULT_REMINDER_DURATION_SECONDS, DOMAIN, EVENT_WATCH_FIRED
+from custom_components.sentient.watches import parse_until
 
 OPTIONS = {
     "persona": "Nova",
@@ -337,9 +337,70 @@ async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
     assert sum(call.data["message"] == "Check the washing." for call in head) == 2
     assert sum(call.data["message"] == "Put out the bins." for call in head) == 1
     assert len(events) == 3
-    await advance(REMINDER_WINDOW.total_seconds())
+    await advance(DEFAULT_REMINDER_DURATION_SECONDS)
     assert not entry.runtime_data.watches.watches
     assert len(head) == 7
+
+
+async def test_reminders_use_household_timing_and_individual_overrides(hass, freezer):
+    entry = await _setup(hass)
+    hass.config_entries.async_update_entry(entry, options={
+        **entry.options, "reminder_repeat_seconds": 120, "reminder_duration_seconds": 600,
+    })
+    await hass.async_block_till_done()
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    default = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the pizza.", "minutes": 1}))
+    voice = await api.async_call_tool(llm.ToolInput("sentient_remind", {
+        "message": "Call home.", "minutes": 30, "repeat_seconds": 60,
+    }))
+    short = await hass.services.async_call(DOMAIN, "remind", {
+        "message": "Turn off the oven.", "minutes": 1, "repeat": True, "repeat_seconds": 5, "duration_seconds": 15,
+    }, blocking=True, return_response=True)
+    assert (default["reminder"]["repeat_seconds"], default["reminder"]["duration_seconds"]) == (120, 600)
+    assert (voice["reminder"]["repeat_seconds"], voice["reminder"]["duration_seconds"]) == (60, 600)
+    assert (short["repeat_seconds"], short["duration_seconds"]) == (5, 15)
+
+    async def advance(seconds):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    await advance(60)
+    for _ in range(3):
+        await advance(5)
+    assert sum(call.data["message"] == "Turn off the oven." for call in said) == 3
+    assert len(said) == 4
+    await advance(105)
+    assert [call.data["message"] for call in said].count("Check the pizza.") == 2
+    await advance(480)
+    assert len(said) == 5
+    assert [watch.what for watch in entry.runtime_data.watches.watches] == ["Call home."]
+
+
+async def test_long_repeating_reminder_keeps_its_own_deadline_after_reload(hass, freezer):
+    entry = await _setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    watch = entry.runtime_data.watches.add_reminder(
+        "Check the laundry.", minutes=1, repeat=True, repeat_seconds=120, duration_seconds=1200,
+    )
+
+    async def advance(minutes):
+        freezer.tick(timedelta(minutes=minutes))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    await advance(1)
+    await advance(16)
+    assert len(said) == 2
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await advance(2)
+    assert len(said) == 3
+    restored = entry.runtime_data.watches.watches[0]
+    assert restored.id == watch.id and restored.reminder_active
+    await advance(2)
+    assert len(said) == 3 and not entry.runtime_data.watches.watches
 
 
 @pytest.mark.parametrize("phrase", ["Yes, I know.", "Przestań mi przypominać."])

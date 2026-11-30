@@ -824,6 +824,8 @@ class RemindTool(_Tool):
         "washing' (minutes=20). 'message' is the exact sentence to say then, written to the "
         "listener (e.g. 'Time to put the oven on.'). Use this also for a one-off spoken wake-up. Purely spoken "
         "reminders repeat by default when enabled in Settings. Set repeat=false when asked to say it once. "
+        "Use repeat_seconds for the time between announcements and duration_seconds for the total time after the reminder starts. "
+        "For 'every two minutes for ten minutes', set repeat_seconds=120 and duration_seconds=600. Omit either field to use its household default. "
         "Confirm the local start time and any repeat interval and maximum duration returned by the tool. "
         "Use offer=true to prepare a reminder before offering it. "
         "When watches can act, a reminder can also check and do: 'at 11, if the back door's still open, turn the "
@@ -838,6 +840,8 @@ class RemindTool(_Tool):
             vol.Optional("minutes"): vol.Coerce(float),
             vol.Optional("speaker"): cv.string,
             vol.Optional("repeat"): cv.boolean,
+            vol.Optional("repeat_seconds"): vol.All(vol.Coerce(float), vol.Range(min=1)),
+            vol.Optional("duration_seconds"): vol.All(vol.Coerce(float), vol.Range(min=1)),
             vol.Optional("then_do"): [_STEP],
             vol.Optional("only_if"): cv.string,
             vol.Optional("only_if_is"): cv.string,
@@ -889,7 +893,8 @@ class RemindTool(_Tool):
         try:
             reminder = rt.watches.add_reminder(
                 args["message"], until=args.get("at"), minutes=args.get("minutes"), speaker=args.get("speaker"),
-                repeat=repeat, preview=offer, **extra,
+                repeat=repeat, repeat_seconds=args.get("repeat_seconds"), duration_seconds=args.get("duration_seconds"),
+                preview=offer, **extra,
             )
         except HomeAssistantError as err:
             return {"error": str(err)}
@@ -899,7 +904,7 @@ class RemindTool(_Tool):
             if reminder.message:
                 summary += f" to say “{reminder.message}”"
             if reminder.repeat:
-                summary += f" every {timing['repeat_seconds']} seconds for up to {timing['max_minutes']} minutes"
+                summary += f" every {timing['repeat_seconds']:g} seconds for up to {timing['duration_seconds']:g} seconds"
             return _prepare_watch_offer(rt, reminder, summary)
         return {"reminder": reminder.summary()}
 

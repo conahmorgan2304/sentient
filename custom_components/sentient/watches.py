@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .language import write_in_line
 from .ai import async_generate
+from .numeric import finite_float
 from .storage import async_flush_pending
 from .const import (
     CONF_AI_TASK_ENTITY,
@@ -40,9 +41,13 @@ from .const import (
     DEFAULT_LOOK_CACHE,
     CONF_CAMERA_COOLDOWN,
     CONF_DAILY_AI_LIMIT,
+    CONF_REMINDER_DURATION_SECONDS,
+    CONF_REMINDER_REPEAT_SECONDS,
     CONF_REPEAT_REMINDERS,
     DEFAULT_CAMERA_COOLDOWN,
     DEFAULT_DAILY_AI_LIMIT,
+    DEFAULT_REMINDER_DURATION_SECONDS,
+    DEFAULT_REMINDER_REPEAT_SECONDS,
     DOMAIN,
     EVENT_WATCH_CHANGED,
     EVENT_WATCH_FIRED,
@@ -59,8 +64,6 @@ KIND_STATE = "state"
 KIND_CAMERA = "camera"
 KIND_REMINDER = "reminder"
 LATE_REMINDER = timedelta(minutes=15)  # still say a reminder missed during a restart
-REMINDER_INTERVAL = timedelta(seconds=15)
-REMINDER_WINDOW = timedelta(minutes=15)
 DEFAULT_STATE_HOURS = 12
 DEFAULT_CAMERA_HOURS = 2
 MAX_HOURS = 24 * 7
@@ -121,6 +124,8 @@ class Watch:
     last_checked: str | None = None
     last_result: str | None = None
     delivery_retries: int = 0
+    repeat_seconds: float = DEFAULT_REMINDER_REPEAT_SECONDS
+    duration_seconds: float = DEFAULT_REMINDER_DURATION_SECONDS
 
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -130,9 +135,17 @@ class Watch:
         return dt_util.parse_datetime(self.until) or dt_util.utcnow()
 
     @property
+    def reminder_deadline(self) -> datetime:
+        return self.until_dt + timedelta(seconds=self.duration_seconds)
+
+    @property
+    def reminder_interval(self) -> timedelta:
+        return timedelta(seconds=min(self.repeat_seconds, self.duration_seconds))
+
+    @property
     def reminder_active(self) -> bool:
         return (self.kind == KIND_REMINDER and self.repeat and self.fired > 0
-                and dt_util.utcnow() < self.until_dt + REMINDER_WINDOW)
+                and dt_util.utcnow() < self.reminder_deadline)
 
     def summary(self) -> dict[str, Any]:
         """Friendly view for people and AI: local times, no internals."""
@@ -148,8 +161,9 @@ class Watch:
             "last_result": self.last_result,
             **({
                 "status": "active" if self.reminder_active else "scheduled",
-                "repeat_seconds": int(REMINDER_INTERVAL.total_seconds()),
-                "max_minutes": int(REMINDER_WINDOW.total_seconds() / 60),
+                "repeat_seconds": self.repeat_seconds,
+                "duration_seconds": self.duration_seconds,
+                "max_minutes": self.duration_seconds / 60,
             } if self.kind == KIND_REMINDER and self.repeat else {}),
             **({"speaker": self.speaker} if self.kind == KIND_REMINDER and self.speaker else {}),
             **({"then": self.do_words} if self.do else {}),
@@ -351,13 +365,14 @@ class WatchManager:
                 continue
             if watch.until_dt > now:
                 self._schedule(watch)
+                continue
+            deadline = watch.reminder_deadline if watch.repeat else watch.until_dt + LATE_REMINDER
+            if now >= deadline:
+                self.cancel(watch.id)
             elif watch.reminder_active:
-                self._schedule(watch, min(watch.until_dt + REMINDER_WINDOW, now + REMINDER_INTERVAL))
-            elif now - watch.until_dt < LATE_REMINDER:
-                self.hass.async_create_task(self._async_fire(watch, None, None))
+                self._schedule(watch, now + min(deadline - now, watch.reminder_interval))
             else:
-                self._watches.pop(watch.id, None)
-                self._save()
+                self.hass.async_create_task(self._async_fire(watch, None, None))
         self._expire()
         for watch in [w for w in self._watches.values() if w.kind == KIND_STATE and w.hold_minutes]:
             if (st := self.hass.states.get(watch.entity_id)) is not None and self._state_met(watch, st):
@@ -511,6 +526,8 @@ class WatchManager:
         speaker: str | None = None,
         priority: str = "urgent",
         repeat: bool = False,
+        repeat_seconds: float | None = None,
+        duration_seconds: float | None = None,
         do: list[dict[str, Any]] | None = None,
         only_if: str | None = None,
         only_if_state: str | None = None,
@@ -527,9 +544,22 @@ class WatchManager:
         if not until and not minutes:
             raise HomeAssistantError("When should I remind you?")
         when = parse_until(until, minutes, 1)
+        interval, duration = DEFAULT_REMINDER_REPEAT_SECONDS, DEFAULT_REMINDER_DURATION_SECONDS
+        if repeat:
+            interval = finite_float(repeat_seconds if repeat_seconds is not None else
+                                    self.options.get(CONF_REMINDER_REPEAT_SECONDS) or DEFAULT_REMINDER_REPEAT_SECONDS)
+            duration = finite_float(duration_seconds if duration_seconds is not None else
+                                    self.options.get(CONF_REMINDER_DURATION_SECONDS) or DEFAULT_REMINDER_DURATION_SECONDS)
+            if interval is None or duration is None or min(interval, duration) < 1:
+                raise HomeAssistantError("The repeat interval and duration must each be at least one second.")
+            try:
+                _ = when + timedelta(seconds=duration)
+            except OverflowError as err:
+                raise HomeAssistantError("The reminder end time is outside the supported date range.") from err
         watch = Watch(
             what=(message or "a check")[:120], kind=KIND_REMINDER, entity_id="", until=when.isoformat(),
             message=message or None, priority=priority, speaker=speaker, repeat=repeat,
+            repeat_seconds=interval, duration_seconds=duration,
             do=list(do or []), only_if=only_if, only_if_state=only_if_state,
         )
         if not preview:
@@ -961,7 +991,7 @@ class WatchManager:
         if self._stopped or self._watches.get(watch.id) is not watch:
             return
         repeating_reminder = watch.kind == KIND_REMINDER and watch.repeat
-        if repeating_reminder and dt_util.utcnow() >= watch.until_dt + REMINDER_WINDOW:
+        if repeating_reminder and dt_util.utcnow() >= watch.reminder_deadline:
             self.cancel(watch.id)
             return
         if repeating_reminder and watch.fired:
@@ -1027,7 +1057,7 @@ class WatchManager:
 
     async def _async_repeat_reminder(self, watch: Watch, *, first: bool = False) -> None:
         started = dt_util.utcnow()
-        deadline = watch.until_dt + REMINDER_WINDOW
+        deadline = watch.reminder_deadline
 
         def current() -> bool:
             return (not self._stopped and self._watches.get(watch.id) is watch
@@ -1044,7 +1074,8 @@ class WatchManager:
                 if now >= deadline:
                     self.cancel(watch.id)
                 else:
-                    self._schedule(watch, min(deadline, max(now, started + REMINDER_INTERVAL)))
+                    wait = max(timedelta(), watch.reminder_interval - (now - started))
+                    self._schedule(watch, now + min(deadline - now, wait))
 
     def _default_message(self, watch: Watch, state: State | None) -> str:
         if state is not None:

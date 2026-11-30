@@ -271,6 +271,8 @@ REMIND_SCHEMA = vol.Schema(
         vol.Optional("speaker"): cv.string,
         vol.Optional("priority", default="urgent"): vol.In(PRIORITIES),
         vol.Optional("repeat", default=False): cv.boolean,
+        vol.Optional("repeat_seconds"): vol.All(vol.Coerce(float), vol.Range(min=1)),
+        vol.Optional("duration_seconds"): vol.All(vol.Coerce(float), vol.Range(min=1)),
     }
 )
 CANCEL_WATCH_SCHEMA = vol.Schema({vol.Required("what"): cv.string})
@@ -1178,7 +1180,8 @@ def _register_services(hass: HomeAssistant) -> None:
         created = _runtime(hass).watches.add_reminder(
             call.data["message"], until=call.data.get("at"), minutes=call.data.get("minutes"),
             speaker=call.data.get("speaker"), priority=call.data["priority"],
-            repeat=call.data["repeat"],
+            repeat=call.data["repeat"], repeat_seconds=call.data.get("repeat_seconds"),
+            duration_seconds=call.data.get("duration_seconds"),
         )
         return created.summary()
 

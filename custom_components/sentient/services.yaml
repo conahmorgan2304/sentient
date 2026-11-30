@@ -135,6 +135,22 @@ remind:
       default: false
       selector:
         boolean:
+    repeat_seconds:
+      example: 120
+      selector:
+        number:
+          min: 1
+          step: 1
+          unit_of_measurement: s
+          mode: box
+    duration_seconds:
+      example: 600
+      selector:
+        number:
+          min: 1
+          step: 1
+          unit_of_measurement: s
+          mode: box
     priority:
       default: urgent
       selector:

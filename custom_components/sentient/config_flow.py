@@ -348,6 +348,10 @@ from .const import (
     CONF_PASS_THROUGH_AREAS,
     CONF_PERSONA,
     CONF_REPEAT_REMINDERS,
+    CONF_REMINDER_REPEAT_SECONDS,
+    CONF_REMINDER_DURATION_SECONDS,
+    DEFAULT_REMINDER_REPEAT_SECONDS,
+    DEFAULT_REMINDER_DURATION_SECONDS,
     CONF_PROMPT_MEMORIES,
     CONF_PROMPT_RECENT,
     CONF_LOOK_CACHE,
@@ -997,6 +1001,12 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required("memory_upkeep", **d("memory_upkeep", False)): selector.BooleanSelector(),
             vol.Required("watch_actions", **d("watch_actions", False)): selector.BooleanSelector(),
             vol.Required(CONF_REPEAT_REMINDERS, **d(CONF_REPEAT_REMINDERS, True)): selector.BooleanSelector(),
+            vol.Required(CONF_REMINDER_REPEAT_SECONDS, **d(CONF_REMINDER_REPEAT_SECONDS, DEFAULT_REMINDER_REPEAT_SECONDS)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, step=1, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required(CONF_REMINDER_DURATION_SECONDS, **d(CONF_REMINDER_DURATION_SECONDS, DEFAULT_REMINDER_DURATION_SECONDS)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, step=1, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Required("memory_time", **d("memory_time", False)): selector.BooleanSelector(),
             vol.Required("who_where", **d("who_where", False)): selector.BooleanSelector(),
             vol.Required("big_plans", **d("big_plans", False)): selector.BooleanSelector(),
