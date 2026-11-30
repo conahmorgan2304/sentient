@@ -204,7 +204,9 @@
           "frigate_pipeline_health": "A Frigate-folyamat állapotának megjelenítése",
           "security_conversation_context": "A biztonsági esemény megtartása a beszélgetésben",
           "security_event_feedback": "Visszajelzés rögzítése a kameraeseményekről",
-          "share_clip_analysis": "Egyező klipelemzések újrahasznosítása"
+          "share_clip_analysis": "Egyező klipelemzések újrahasznosítása",
+          "sentient_dashboard": "Sentient irányítópult bekapcsolása",
+          "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz"
         },
         "data_description": {
           "motion_window": "Hány percnyi mozgás-előzményt vegyen figyelembe, amikor eldönti, hol vannak az emberek.",
@@ -387,7 +389,9 @@
           "frigate_pipeline_health": "Kiolvassa a Frigate MQTT-elérhetőségét, a kamerankénti feldolgozási arányt, és hogy a Sentient mikor kapott utoljára eseményt. A hiányzó adat ismeretlenként jelenik meg. Kamerabeállítás nem változik.",
           "security_conversation_context": "A kiválasztott eseményt legfeljebb öt percig megjegyzi ugyanazon a beszélgetésen, eszközön és felhasználón belül. A követő kérdések ezt az eseményt és friss jelenléti jelentéseket használnak; személyazonosságot vagy folyamatos jelenlétet nem feltételez. A beállított kamerák eseményeit követi. Alapból ki. Kikapcsolva törli a beszélgetésbeli hivatkozásokat; az eseményrekordok a szokásos módon járnak le.",
           "security_event_feedback": "A rendszergazdák egy látogatást jó észrevételnek, nem személynek vagy figyelmen kívül hagyandónak jelölhetnek. Az átnézett látogatások egy összecsukott Átnézve listába kerülnek, a „nem személy” pedig átnézett téves észlelésnek is számít egy csak abból a látogatásból álló biztonsági incidensnél. A javítások hét napig maradnak. Nincs automatikus változás az érzékelőkben, a riasztóban vagy az értesítési szabályokban. Kikapcsolva elrejti a visszajelzést és leállítja az új javításokat; a megőrzött rekordok törléséhez használd a Friss adatok elfelejtése gombot.",
-          "share_clip_analysis": "Ugyanazon befejezett Frigate-esemény kompatibilis általános elemzéseit megosztja az automatikus klipnézés és az eseményklipekre vonatkozó kérdések között. A szolgáltatónak, a felvétel lefedettségének és az azonosítási beállításoknak egyezniük kell. Az egyéni kérdéseket külön elemzi. Legfeljebb 100 eredményt tárol memóriában hat órán át. Alapból ki. Kikapcsolás, beállításváltozás vagy felejtés üríti a gyorsítótárat."
+          "share_clip_analysis": "Ugyanazon befejezett Frigate-esemény kompatibilis általános elemzéseit megosztja az automatikus klipnézés és az eseményklipekre vonatkozó kérdések között. A szolgáltatónak, a felvétel lefedettségének és az azonosítási beállításoknak egyezniük kell. Az egyéni kérdéseket külön elemzi. Legfeljebb 100 eredményt tárol memóriában hat órán át. Alapból ki. Kikapcsolás, beállításváltozás vagy felejtés üríti a gyorsítótárat.",
+          "sentient_dashboard": "Külön Sentient irányítópult megjelenítése az oldalsávon. Ezeket a beállításokat és a Home Assistantben már elérhető eszközöket használja.",
+          "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van."
         }
       }
     },
@@ -763,7 +767,43 @@
           "heating_energy_sensor": "A fűtés energiamérője (kWh)",
           "heating_measurement_date": "Dátum a fűtés energiafogyasztásának összevetéséhez",
           "heating_energy_price_kwh": "Fűtési ár kWh-nként",
-          "autooff_respect_recent_voice": "Az automatikus kikapcsolás vegye figyelembe a friss hangos bekapcsolási parancsokat"
+          "autooff_respect_recent_voice": "Az automatikus kikapcsolás vegye figyelembe a friss hangos bekapcsolási parancsokat",
+          "sentient_dashboard": "Sentient irányítópult bekapcsolása",
+          "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz",
+          "strict_speech_language": "Bejelentésekhez csak a kiválasztott nyelv használata",
+          "appliance_names": "További háztartásigép-nevek",
+          "repeat_reminders": "Kimondott emlékeztetők ismétlése",
+          "reminder_repeat_seconds": "Emlékeztető ismétlési időköze",
+          "reminder_duration_seconds": "Emlékeztető ismétlésének időtartama",
+          "automation_review": "Automatizálások áttekintése és szerkesztése",
+          "ground_control": "Ground Control Voice Match használata",
+          "ground_control_devices": "Ground Control kioszkok",
+          "ground_control_min_score": "Ground Control minimális egyezési pontszám",
+          "ground_control_allow_wake_word": "Ébresztőszavas egyezés engedélyezése a beszélő ellenőrzéséhez",
+          "ground_control_share_name": "A felismert név megosztása a beszélgetési ügynökkel",
+          "ground_control_personal_memories": "Beszélőfüggő emlékek használata a Ground Controllal",
+          "ground_control_memory_min_score": "Ground Control minimális pontszám személyes emlékekhez",
+          "personal_find_phone": "Telefon megkeresése és megcsörgetése",
+          "personal_phone_rooms": "Telefonok és szobaérzékelők összekapcsolása",
+          "personal_android_timer_phones": "Óra időzítőjét használó androidos telefonok",
+          "personal_android_alarm_volume": "Ideiglenes androidos ébresztőhangerő",
+          "personal_zones": "Helyalapú emlékeztetők",
+          "personal_zone_people": "Helyalapú emlékeztetőket megosztó személyek",
+          "personal_phones": "Companion telefonok",
+          "personal_departure": "Indulási emlékeztetők",
+          "departure_person": "Emlékeztetendő személy",
+          "departure_calendar": "Találkozók naptára",
+          "departure_destination": "Pontos naptári helyszín",
+          "departure_travel": "Utazási idő érzékelő",
+          "departure_buffer": "Ráhagyás érkezéskor",
+          "departure_phone": "Telefon az indulási emlékeztetőkhöz",
+          "departure_weather": "Időjárás az indulási emlékeztetőkhöz",
+          "departure_routine": "Rutin kapcsoló vagy érzékelő",
+          "personal_memory_api": "Személyes emlék API",
+          "personal_memory_limit": "Személyes emlékek fiókonként",
+          "shared_memory_api": "Közös emlék API",
+          "telegram_enabled": "Telegram-üzenetek és hangüzenetek",
+          "telegram_contacts": "Telegram-névjegyek"
         },
         "data_description": {
           "motion_window": "Hány percnyi mozgás-előzményt vegyen figyelembe, amikor eldönti, hol vannak az emberek.",
@@ -1110,7 +1150,43 @@
           "heating_energy_sensor": "Egy összesítő kWh-s energiaérzékelő, amely a fűtési rendszert méri, nem az egész házat. Olyan érzékelőt használj, amelyet a Recorder megőriz, és elég hosszú előzménye van.",
           "heating_measurement_date": "A vizsgálni kívánt változtatás dátuma. A Sentient legfeljebb 14 napot hasonlít össze előtte és utána, ugyanazokkal a hétköznapokkal; azt nem tudja bizonyítani, hogy a különbséget a Sentient okozta.",
           "heating_energy_price_kwh": "Opcionális becslés, amelyet csak arra használ, hogy a megfigyelt kWh-különbségeket hozzávetőleges napi költségváltozásra számolja át, nem valós számlákra vagy bizonyított megtakarításra.",
-          "autooff_respect_recent_voice": "Alapból ki van kapcsolva. Bekapcsolva egy lámpa vagy kapcsoló automatikus kikapcsolását legfeljebb két percig visszatartja egy magasabb prioritású, védett hangos bekapcsolási parancs után. Nem vonatkozik a kézi leállítási kérésekre, a fűtésre, a zárakra és a riasztókra."
+          "autooff_respect_recent_voice": "Alapból ki van kapcsolva. Bekapcsolva egy lámpa vagy kapcsoló automatikus kikapcsolását legfeljebb két percig visszatartja egy magasabb prioritású, védett hangos bekapcsolási parancs után. Nem vonatkozik a kézi leállítási kérésekre, a fűtésre, a zárakra és a riasztókra.",
+          "sentient_dashboard": "Külön Sentient irányítópult megjelenítése az oldalsávon. Ezeket a beállításokat és a Home Assistantben már elérhető eszközöket használja.",
+          "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van.",
+          "strict_speech_language": "Kimondott fordítást igényel. A szabad szöveges bejelentéseket helyben ellenőrzi, és ha fordítás kell, a beállított AI Taskot használja. Az ellenőrizetlen szöveg az idővonalon marad. A kritikus riasztások azonnal beépített figyelmeztetést használnak, ha a nyelvhez van katalógus. Minden részlet az idővonalon és a beállított telefonos értesítésekben marad.",
+          "appliance_names": "További szavak, amelyek háztartási gépként jelölnek egy eszközt, vesszővel elválasztva — más nyelvű nevű eszközökhöz. Csak akkor használja, ha fent nincs kiválasztott gép.",
+          "repeat_reminders": "A hanggal kért emlékeztetők ismétlődnek, hacsak nem kéred, hogy csak egyszer hangozzanak el. Mondd: „ne emlékeztess többet”, hogy leállítsd az ismétlődőket. Kikapcsolva leállnak a folyamatban lévő ismétlések, az ütemezett emlékeztetők pedig egyszeri bejelentések maradnak.",
+          "reminder_repeat_seconds": "Alapértelmezett idő másodpercben az új ismétlődő emlékeztetők bejelentései között. Két perchez írj 120-at.",
+          "reminder_duration_seconds": "Alapértelmezett teljes idő másodpercben egy új ismétlődő emlékeztető kezdetétől. Tíz perchez írj 600-at.",
+          "automation_review": "Egy bejelentkezett rendszergazda elolvashatja a megőrzött nyomkövetéseket, és jóváhagyhatja a megfelelő Home Assistant automatizálások módosítását.",
+          "ground_control": "A jelenlegi hangkérést a kiválasztott ESPHome kioszkok egyikének friss eseményéhez társítja. Az egyezés soha nem ad jogosultságot.",
+          "ground_control_devices": "Csak a Kiosk Satellite-jaid által regisztrált ESPHome eszközöket válaszd.",
+          "ground_control_min_score": "Alapértéke 0,70. Alacsonyabb pontszámnál a „Ki beszél?” kérdésre lehetséges egyezéssel is válaszolhat.",
+          "ground_control_allow_wake_word": "Az ébresztőszót kimondó hangot lehetséges egyezésként használja, amikor azt kérdezik, ki beszél.",
+          "ground_control_share_name": "Lehetővé teszi, hogy az ügynök néven szólítsa a felismert személyt, és neki tulajdonítsa az egyes szám első személyű emlékeket.",
+          "ground_control_personal_memories": "Személyes emlékeket csak felismert beszélővel oszt meg. Egyezés nélküli hangok a közös emlékeket kapják.",
+          "ground_control_memory_min_score": "Alapértéke 0,70. A kimondott parancs egyezéseire vonatkozik. Alacsonyabb pontszámnál rossz beszélőt is elfogadhat, és megmutathatja vagy tévesen tulajdoníthatja az emlékeit.",
+          "personal_find_phone": "A bejelentkezett felhasználók megkereshetik és megcsörgethetik a saját fiókjukhoz regisztrált Companion telefonokat.",
+          "personal_phone_rooms": "Külön eszközön lévő szobakövetőkhöz soronként egy értesítési entitást és egy követőérzékelőt adj meg, egyenlőségjellel összekötve.",
+          "personal_android_timer_phones": "A Companion telefonok közül válaszd ki azokat az androidos telefonokat, amelyek egymásodperces óraidőzítővel csörögjenek. Minden telefonon engedélyezd a Companionnak a más alkalmazások feletti megjelenítést.",
+          "personal_android_alarm_volume": "Opcionálisan megemeli az ébresztő hangerejét az időzítős csörgéshez, majd visszaállítja. A Companion ébresztőhangerő-érzékelőjét igényli. Hagyd üresen a jelenlegi hangerő megtartásához.",
+          "personal_zones": "Privát értesítést küld a következő érkezéskor egy Home Assistant zónába vagy távozáskor onnan. Az emlékeztetők aktívak maradnak, amíg nem teljesülnek vagy nem törlöd őket. Kikapcsolva a mentett emlékeztetők szünetelnek.",
+          "personal_zone_people": "Válaszd ki azokat, akik beleegyeztek, hogy zónaérkezéseiket és -távozásaikat megosszák a Személy entitásukat olvasni jogosult, bejelentkezett háztartástagokkal. Hagyd üresen, ha csak személyes emlékeztetők kellenek.",
+          "personal_phones": "Válaszd ki, mely telefonok kaphatnak személyes emlékeztetőket vagy csörgetési kéréseket. Minden telefon az őt regisztráló fiókhoz marad kötve.",
+          "personal_departure": "Emlékeztetőt küld egy közelgő találkozóról a kiválasztott személy telefonjára, amíg otthon van.",
+          "departure_person": "Válassz egy fiókhoz és Companion telefonhoz kapcsolt Home Assistant személyt.",
+          "departure_calendar": "Ebben a naptárban keresi a közelgő, időponthoz kötött eseményeket.",
+          "departure_destination": "A naptári események helyszínszövegét használja az utazási idő érzékelő által mért útvonalhoz.",
+          "departure_travel": "Válaszd ki az útvonalat otthonról a beállított naptári helyszínre. Az értéknek percben kell lennie.",
+          "departure_buffer": "Az utazási időhöz adódik, amikor eldönti, mikor küldje az emlékeztetőt.",
+          "departure_phone": "Elhagyható, ha a személynek pontosan egy kiválasztott telefonja van.",
+          "departure_weather": "Ennek az időjárás-entitásnak az aktuális adatait is hozzáadja.",
+          "departure_routine": "Elhagyható. Az indulási emlékeztetők csak akkor aktívak, ha ez az entitás be van kapcsolva.",
+          "personal_memory_api": "Lehetővé teszi, hogy hitelesített alkalmazások emlékeket importáljanak, keressenek, exportáljanak és töröljenek a saját Home Assistant fiókjukban. Kikapcsolva a mentett jegyzetek megmaradnak, a hozzáférés letiltódik.",
+          "personal_memory_limit": "Fiókonként tárolható jegyzetek legnagyobb száma. A korlát csökkentése megtartja a meglévő jegyzeteket, és szünetelteti az új importálást, amíg nincs hely.",
+          "shared_memory_api": "Lehetővé teszi, hogy bejelentkezett rendszergazdák külső alkalmazásokból keressenek vagy exportáljanak közös háztartási emlékeket. A fiókjegyzetek és a hanghoz kötött emlékek privátak maradnak.",
+          "telegram_enabled": "Lehetővé teszi, hogy bejelentkezett Assist-felhasználók megerősítés után Telegram-üzenetet vagy hangüzenetet küldjenek a kiválasztott névjegyeknek. Kikapcsolva a kiválasztott névjegyek megmaradnak.",
+          "telegram_contacts": "Válaszd ki a Telegram-bot értesítési entitásait azokhoz a személyekhez vagy csevegésekhez, akiknek írni szeretnél. Hangkérésekhez használj egymástól eltérő csevegésneveket."
         }
       },
       "memories": {
@@ -1555,6 +1631,18 @@
         "priority": {
           "name": "Prioritás",
           "description": "A sürgős (alapértelmezett) csendes időben is megszólal."
+        },
+        "repeat": {
+          "name": "Ismétlés",
+          "description": "Megismétli a bejelentést a választott időközönként, amíg le nem telik az időtartam, vagy le nem állítod."
+        },
+        "repeat_seconds": {
+          "name": "Ismétlési időköz",
+          "description": "Másodpercek a bejelentések között. Hagyd üresen a háztartási beállítás használatához."
+        },
+        "duration_seconds": {
+          "name": "Ismétlés időtartama",
+          "description": "Összes másodperc az első bejelentés esedékességétől. Hagyd üresen a háztartási beállítás használatához."
         }
       }
     },
@@ -1899,6 +1987,16 @@
         "speaker": {
           "name": "Hangszóró",
           "description": "Az elnémítandó hangszóró. Hagyd üresen, ha minden felolvasott mesét le akarsz állítani."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Ismétlődő emlékeztetők leállítása",
+      "description": "Leállítja az éppen ismétlődő emlékeztetőket.",
+      "fields": {
+        "reminder_id": {
+          "name": "Emlékeztető azonosítója",
+          "description": "Leállítja ezt az aktív emlékeztetőt. Hagyd üresen az összes folyamatban lévő ismétlés leállításához."
         }
       }
     }

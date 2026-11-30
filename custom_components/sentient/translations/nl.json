@@ -204,7 +204,9 @@
           "frigate_pipeline_health": "Gezondheid van de Frigate-pijplijn tonen",
           "security_conversation_context": "Het beveiligingsincident in het gesprek houden",
           "security_event_feedback": "Feedback op camera-gebeurtenissen vastleggen",
-          "share_clip_analysis": "Overeenkomende clipanalyses hergebruiken"
+          "share_clip_analysis": "Overeenkomende clipanalyses hergebruiken",
+          "sentient_dashboard": "Sentient-dashboard inschakelen",
+          "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard"
         },
         "data_description": {
           "motion_window": "Hoeveel minuten bewegingsgeschiedenis meetellen om te bepalen waar mensen zijn.",
@@ -387,7 +389,9 @@
           "frigate_pipeline_health": "De MQTT-beschikbaarheid van Frigate, de verwerkingssnelheid per camera en wanneer Sentient voor het laatst een gebeurtenis ontving uitlezen. Ontbrekende gegevens worden als onbekend getoond. Er worden geen camera-instellingen gewijzigd.",
           "security_conversation_context": "De gekozen gebeurtenis tot vijf minuten onthouden binnen hetzelfde gesprek, apparaat en dezelfde gebruiker. Vervolgvragen gebruiken die gebeurtenis en verse bezettingsmeldingen; er wordt geen identiteit of voortdurende aanwezigheid aangenomen. Volgt gebeurtenissen van ingestelde camera's. Standaard uit. Uitschakelen wist verwijzingen in het gesprek; gebeurtenisgegevens verlopen normaal.",
           "security_event_feedback": "Beheerders kunnen een bezoek markeren als goed gezien, geen persoon of te negeren. Beoordeelde bezoeken gaan naar een ingeklapte lijst Beoordeeld, en 'geen persoon' telt ook als beoordeelde valse detectie voor een beveiligingsincident dat alleen uit dat bezoek bestaat. Correcties blijven zeven dagen. Geen automatische wijzigingen aan detectors, alarm of meldingsregels. Uitschakelen verbergt feedback en stopt nieuwe correcties; gebruik Recente gegevens vergeten om bewaarde gegevens te wissen.",
-          "share_clip_analysis": "Compatibele algemene analyses van dezelfde afgeronde Frigate-gebeurtenis delen tussen automatisch clips bekijken en vragen over gebeurtenisclips. Aanbieder, dekking van de beelden en identiteitsinstellingen moeten overeenkomen. Eigen vragen worden apart geanalyseerd. Hooguit 100 resultaten zes uur in het geheugen bewaren. Standaard uit. Uitschakelen, instellingen wijzigen of vergeten wist de cache."
+          "share_clip_analysis": "Compatibele algemene analyses van dezelfde afgeronde Frigate-gebeurtenis delen tussen automatisch clips bekijken en vragen over gebeurtenisclips. Aanbieder, dekking van de beelden en identiteitsinstellingen moeten overeenkomen. Eigen vragen worden apart geanalyseerd. Hooguit 100 resultaten zes uur in het geheugen bewaren. Standaard uit. Uitschakelen, instellingen wijzigen of vergeten wist de cache.",
+          "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
+          "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft."
         }
       }
     },
@@ -763,7 +767,43 @@
           "heating_energy_sensor": "Energiemeter van de verwarming (kWh)",
           "heating_measurement_date": "Datum om het energieverbruik van de verwarming te vergelijken",
           "heating_energy_price_kwh": "Verwarmingsprijs per kWh",
-          "autooff_respect_recent_voice": "Automatisch uitschakelen houdt rekening met recente spraakopdrachten om aan te zetten"
+          "autooff_respect_recent_voice": "Automatisch uitschakelen houdt rekening met recente spraakopdrachten om aan te zetten",
+          "sentient_dashboard": "Sentient-dashboard inschakelen",
+          "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
+          "strict_speech_language": "Alleen de gekozen taal gebruiken voor meldingen",
+          "appliance_names": "Extra namen voor huishoudapparaten",
+          "repeat_reminders": "Gesproken herinneringen herhalen",
+          "reminder_repeat_seconds": "Herhaalinterval van herinneringen",
+          "reminder_duration_seconds": "Herhaalduur van herinneringen",
+          "automation_review": "Automatiseringen bekijken en bewerken",
+          "ground_control": "Ground Control Voice Match gebruiken",
+          "ground_control_devices": "Ground Control-kiosken",
+          "ground_control_min_score": "Minimale matchscore voor Ground Control",
+          "ground_control_allow_wake_word": "Wake-word-matches toestaan bij sprekercontroles",
+          "ground_control_share_name": "De gematchte naam delen met de gespreksagent",
+          "ground_control_personal_memories": "Sprekerbewuste herinneringen gebruiken met Ground Control",
+          "ground_control_memory_min_score": "Minimale Ground Control-score voor persoonlijke herinneringen",
+          "personal_find_phone": "Een telefoon zoeken en laten overgaan",
+          "personal_phone_rooms": "Koppelingen tussen telefoons en kamersensoren",
+          "personal_android_timer_phones": "Android-telefoons die de klokwekker gebruiken",
+          "personal_android_alarm_volume": "Tijdelijk alarmvolume op Android",
+          "personal_zones": "Locatieherinneringen",
+          "personal_zone_people": "Personen die locatieherinneringen delen",
+          "personal_phones": "Companion-telefoons",
+          "personal_departure": "Vertrekherinneringen",
+          "departure_person": "Persoon om te herinneren",
+          "departure_calendar": "Afsprakenagenda",
+          "departure_destination": "Exacte agendalocatie",
+          "departure_travel": "Reistijdsensor",
+          "departure_buffer": "Tijd om te reserveren bij aankomst",
+          "departure_phone": "Telefoon voor vertrekherinneringen",
+          "departure_weather": "Weer voor vertrekherinneringen",
+          "departure_routine": "Routineschakelaar of -sensor",
+          "personal_memory_api": "API voor persoonlijke herinneringen",
+          "personal_memory_limit": "Persoonlijke herinneringen per account",
+          "shared_memory_api": "API voor gedeelde herinneringen",
+          "telegram_enabled": "Telegram-berichten en spraakberichten",
+          "telegram_contacts": "Telegram-contacten"
         },
         "data_description": {
           "motion_window": "Hoeveel minuten bewegingsgeschiedenis meetellen om te bepalen waar mensen zijn.",
@@ -1110,7 +1150,43 @@
           "heating_energy_sensor": "Een cumulatieve kWh-energiesensor die het verwarmingssysteem meet, niet het hele huis. Gebruik een sensor die door Recorder wordt bewaard met een lang genoeg geschiedenis.",
           "heating_measurement_date": "De datum van de wijziging die je wilt onderzoeken. Sentient vergelijkt tot 14 dagen ervoor en erna met dezelfde weekdagen; het kan niet bewijzen dat Sentient het verschil veroorzaakte.",
           "heating_energy_price_kwh": "Optionele schatting die alleen wordt gebruikt om waargenomen kWh-verschillen om te rekenen naar geschatte dagelijkse kostenverschillen, niet naar werkelijke rekeningen of bewezen besparingen.",
-          "autooff_respect_recent_voice": "Standaard uit. Indien ingeschakeld, wordt automatisch uitschakelen van een lamp of schakelaar tot twee minuten uitgesteld na een beveiligde spraakopdracht om aan te zetten met hogere prioriteit. Geldt niet voor handmatige stopverzoeken, verwarming, sloten of alarmen."
+          "autooff_respect_recent_voice": "Standaard uit. Indien ingeschakeld, wordt automatisch uitschakelen van een lamp of schakelaar tot twee minuten uitgesteld na een beveiligde spraakopdracht om aan te zetten met hogere prioriteit. Geldt niet voor handmatige stopverzoeken, verwarming, sloten of alarmen.",
+          "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
+          "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
+          "strict_speech_language": "Vereist gesproken vertaling. Meldingen met vrije tekst worden lokaal gecontroleerd en de ingestelde AI-taak wordt gebruikt als een vertaling nodig is. Niet-gecontroleerde tekst blijft in de tijdlijn. Kritieke waarschuwingen gebruiken direct een ingebouwde waarschuwing als de taal een catalogus heeft. Alle details blijven in de tijdlijn en in de ingestelde telefoonmeldingen.",
+          "appliance_names": "Extra woorden die een apparaat als huishoudapparaat aanduiden, gescheiden door komma's — voor apparaten met namen in een andere taal. Alleen gebruikt als hierboven geen apparaten zijn gekozen.",
+          "repeat_reminders": "Herinneringen die je met je stem vraagt worden herhaald, tenzij je ze maar één keer wilt horen. Zeg ‘stop met me te herinneren’ om herhalende herinneringen te stoppen. Uitzetten beëindigt lopende herhalingen en laat geplande herinneringen als losse meldingen staan.",
+          "reminder_repeat_seconds": "Standaardtijd in seconden tussen meldingen voor nieuwe herhalende herinneringen. Gebruik 120 voor twee minuten.",
+          "reminder_duration_seconds": "Standaard totale tijd in seconden nadat een nieuwe herhalende herinnering begint. Gebruik 600 voor tien minuten.",
+          "automation_review": "Een aangemelde beheerder kan bewaarde traces lezen en wijzigingen aan geschikte Home Assistant-automatiseringen bevestigen.",
+          "ground_control": "Koppel het huidige spraakverzoek aan een recente gebeurtenis van een van de gekozen ESPHome-kiosken. Een match geeft nooit rechten.",
+          "ground_control_devices": "Kies alleen de ESPHome-apparaten die door je Kiosk Satellites zijn geregistreerd.",
+          "ground_control_min_score": "Standaard is 0,70. Lagere scores kunnen ‘Wie praat er?’ beantwoorden met een mogelijke match.",
+          "ground_control_allow_wake_word": "Gebruik de stem die het wake word zei als mogelijke match bij de vraag wie er praat.",
+          "ground_control_share_name": "Laat de agent de gematchte persoon bij naam aanspreken en herinneringen in de ik-vorm aan die persoon toeschrijven.",
+          "ground_control_personal_memories": "Deel persoonlijke herinneringen alleen met een gematchte spreker. Stemmen zonder match krijgen gedeelde herinneringen.",
+          "ground_control_memory_min_score": "Standaard is 0,70. Dit geldt voor matches uit het gesproken commando. Lagere scores kunnen de verkeerde spreker accepteren en diens herinneringen tonen of verkeerd toeschrijven.",
+          "personal_find_phone": "Aangemelde gebruikers kunnen de Companion-telefoons van hun eigen account zoeken en laten overgaan.",
+          "personal_phone_rooms": "Voor kamertrackers op een apart apparaat: voer per regel één notify-entiteit en één trackersensor in, verbonden met een isgelijkteken.",
+          "personal_android_timer_phones": "Kies uit de Companion-telefoons de Android-telefoons die met een klokwekker van één seconde moeten overgaan. Geef Companion op elke telefoon toestemming om over andere apps heen te tonen.",
+          "personal_android_alarm_volume": "Verhoog optioneel het alarmvolume voor het overgaan via de wekker en zet het daarna terug. Vereist de Companion-sensor voor alarmvolume. Laat leeg om het huidige volume te houden.",
+          "personal_zones": "Stuur een privémelding bij de volgende aankomst in of vertrek uit een Home Assistant-zone. Herinneringen blijven actief tot ze afgaan of worden geannuleerd. Uitzetten pauzeert opgeslagen herinneringen.",
+          "personal_zone_people": "Kies personen die ermee hebben ingestemd aankomsten en vertrekken te delen met aangemelde huisgenoten die hun Persoon-entiteit mogen lezen. Laat leeg voor alleen persoonlijke herinneringen.",
+          "personal_phones": "Kies welke telefoons persoonlijke herinneringen of verzoeken om over te gaan mogen ontvangen. Elke telefoon blijft gekoppeld aan het account dat hem registreerde.",
+          "personal_departure": "Stuur een herinnering aan een komende afspraak naar de telefoon van de gekozen persoon terwijl die thuis is.",
+          "departure_person": "Kies een Home Assistant-persoon die gekoppeld is aan een account en een Companion-telefoon.",
+          "departure_calendar": "Deze agenda wordt gecontroleerd op komende afspraken met een tijd.",
+          "departure_destination": "Gebruik de locatietekst uit agenda-afspraken voor de route die de reistijdsensor meet.",
+          "departure_travel": "Kies de route van huis naar de ingestelde agendalocatie. De waarde moet in minuten zijn.",
+          "departure_buffer": "Wordt bij de reistijd opgeteld om te bepalen wanneer de herinnering wordt verstuurd.",
+          "departure_phone": "Optioneel als de persoon precies één gekozen telefoon heeft.",
+          "departure_weather": "Voeg de huidige omstandigheden van deze weerentiteit toe.",
+          "departure_routine": "Optioneel. Vertrekherinneringen zijn alleen actief als deze entiteit aan staat.",
+          "personal_memory_api": "Laat aangemelde apps herinneringen in hun eigen Home Assistant-account importeren, zoeken, exporteren en verwijderen. Uitzetten bewaart opgeslagen notities en blokkeert toegang.",
+          "personal_memory_limit": "Maximum aantal opgeslagen notities per account. Een lagere limiet bewaart bestaande notities en pauzeert nieuwe imports tot er ruimte is.",
+          "shared_memory_api": "Laat aangemelde beheerders gedeelde huisherinneringen zoeken of exporteren vanuit externe apps. Accountnotities en aan een stem toegeschreven herinneringen blijven privé.",
+          "telegram_enabled": "Laat aangemelde Assist-gebruikers na bevestiging Telegram-berichten of spraakberichten naar gekozen contacten sturen. Uitzetten bewaart de gekozen contacten.",
+          "telegram_contacts": "Kies de notify-entiteiten van de Telegram-bot voor de personen of chats die je wilt berichten. Gebruik duidelijk verschillende chatnamen voor spraakverzoeken."
         }
       },
       "memories": {
@@ -1555,6 +1631,18 @@
         "priority": {
           "name": "Prioriteit",
           "description": "Dringend (standaard) spreekt ook tijdens stille uren."
+        },
+        "repeat": {
+          "name": "Herhalen",
+          "description": "Herhaal de melding met het gekozen interval tot de duur voorbij is of je haar stopt."
+        },
+        "repeat_seconds": {
+          "name": "Herhaalinterval",
+          "description": "Seconden tussen meldingen. Laat leeg om de huisinstelling te gebruiken."
+        },
+        "duration_seconds": {
+          "name": "Herhaalduur",
+          "description": "Totaal aantal seconden vanaf de eerste melding. Laat leeg om de huisinstelling te gebruiken."
         }
       }
     },
@@ -1899,6 +1987,16 @@
         "speaker": {
           "name": "Speaker",
           "description": "De speaker om te dempen. Leeg laten om elk verhaal dat wordt voorgelezen te stoppen."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Herhalende herinneringen stoppen",
+      "description": "Stop herinneringen die nu worden herhaald.",
+      "fields": {
+        "reminder_id": {
+          "name": "Herinnerings-ID",
+          "description": "Stop deze actieve herinnering. Laat leeg om alle lopende herhalingen te stoppen."
         }
       }
     }

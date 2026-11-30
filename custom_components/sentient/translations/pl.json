@@ -204,7 +204,9 @@
           "frigate_pipeline_health": "Pokazuj stan potoku Frigate",
           "security_conversation_context": "Zachowuj zdarzenie bezpieczeństwa w rozmowie",
           "security_event_feedback": "Zapisuj opinie o zdarzeniach kamer",
-          "share_clip_analysis": "Używaj ponownie pasujących analiz klipów"
+          "share_clip_analysis": "Używaj ponownie pasujących analiz klipów",
+          "sentient_dashboard": "Włącz pulpit Sentient",
+          "sentient_dashboard_alarm": "Panel alarmu na pulpicie"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -387,7 +389,9 @@
           "frigate_pipeline_health": "Odczytuj dostępność MQTT Frigate, tempo przetwarzania każdej kamery i kiedy Sentient ostatnio otrzymał zdarzenie. Brakujące dane są pokazywane jako nieznane. Ustawienia kamer nie są zmieniane.",
           "security_conversation_context": "Zapamiętaj wybrane zdarzenie do pięciu minut w ramach tej samej rozmowy, urządzenia i użytkownika. Dopytania używają tego zdarzenia i świeżych raportów obecności; nie zakłada się tożsamości ani dalszej obecności. Śledzi zdarzenia skonfigurowanych kamer. Domyślnie wyłączone. Wyłączenie czyści odniesienia w rozmowie; zapisy zdarzeń wygasają normalnie.",
           "security_event_feedback": "Administratorzy mogą oznaczyć wizytę jako dobre spostrzeżenie, nie osobę lub do zignorowania. Przejrzane wizyty trafiają na zwiniętą listę Przejrzane, a „to nie osoba” liczy się też jako przejrzane fałszywe wykrycie dla incydentu bezpieczeństwa złożonego tylko z tej wizyty. Poprawki zostają przez siedem dni. Bez automatycznych zmian w detektorach, alarmie czy regułach powiadomień. Wyłączenie ukrywa opinie i zatrzymuje nowe poprawki; użyj Zapomnij ostatnie dane, by usunąć zachowane zapisy.",
-          "share_clip_analysis": "Udostępniaj zgodne ogólne analizy tego samego zakończonego zdarzenia Frigate między automatycznym oglądaniem klipów a pytaniami o klipy. Dostawca, zakres nagrania i ustawienia tożsamości muszą się zgadzać. Własne pytania są analizowane osobno. Przechowuj najwyżej 100 wyników w pamięci przez sześć godzin. Domyślnie wyłączone. Wyłączenie, zmiana ustawień lub zapomnienie czyści pamięć podręczną."
+          "share_clip_analysis": "Udostępniaj zgodne ogólne analizy tego samego zakończonego zdarzenia Frigate między automatycznym oglądaniem klipów a pytaniami o klipy. Dostawca, zakres nagrania i ustawienia tożsamości muszą się zgadzać. Własne pytania są analizowane osobno. Przechowuj najwyżej 100 wyników w pamięci przez sześć godzin. Domyślnie wyłączone. Wyłączenie, zmiana ustawień lub zapomnienie czyści pamięć podręczną.",
+          "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
+          "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel."
         }
       }
     },
@@ -763,7 +767,43 @@
           "heating_energy_sensor": "Licznik energii ogrzewania (kWh)",
           "heating_measurement_date": "Data do porównania zużycia energii na ogrzewanie",
           "heating_energy_price_kwh": "Cena ogrzewania za kWh",
-          "autooff_respect_recent_voice": "Niech auto-wyłączanie respektuje niedawne polecenia włączenia głosem"
+          "autooff_respect_recent_voice": "Niech auto-wyłączanie respektuje niedawne polecenia włączenia głosem",
+          "sentient_dashboard": "Włącz pulpit Sentient",
+          "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
+          "strict_speech_language": "Używaj w komunikatach tylko wybranego języka",
+          "appliance_names": "Dodatkowe nazwy urządzeń AGD",
+          "repeat_reminders": "Powtarzaj mówione przypomnienia",
+          "reminder_repeat_seconds": "Odstęp między powtórzeniami",
+          "reminder_duration_seconds": "Czas powtarzania przypomnienia",
+          "automation_review": "Przeglądaj i edytuj automatyzacje",
+          "ground_control": "Używaj Ground Control Voice Match",
+          "ground_control_devices": "Kioski Ground Control",
+          "ground_control_min_score": "Minimalny wynik dopasowania Ground Control",
+          "ground_control_allow_wake_word": "Zezwalaj na dopasowanie po słowie wybudzającym przy sprawdzaniu mówiącego",
+          "ground_control_share_name": "Przekazuj dopasowane imię agentowi rozmowy",
+          "ground_control_personal_memories": "Używaj wspomnień zależnych od mówiącego z Ground Control",
+          "ground_control_memory_min_score": "Minimalny wynik Ground Control dla osobistych wspomnień",
+          "personal_find_phone": "Znajdź telefon i zadzwoń na niego",
+          "personal_phone_rooms": "Powiązania telefonów z czujnikami pokoi",
+          "personal_android_timer_phones": "Telefony z Androidem używające minutnika zegara",
+          "personal_android_alarm_volume": "Tymczasowa głośność alarmu w Androidzie",
+          "personal_zones": "Przypomnienia o miejscach",
+          "personal_zone_people": "Osoby udostępniające przypomnienia o miejscach",
+          "personal_phones": "Telefony z aplikacją Companion",
+          "personal_departure": "Przypomnienia o wyjściu",
+          "departure_person": "Osoba do przypomnienia",
+          "departure_calendar": "Kalendarz spotkań",
+          "departure_destination": "Dokładna lokalizacja z kalendarza",
+          "departure_travel": "Czujnik czasu dojazdu",
+          "departure_buffer": "Zapas czasu na miejscu",
+          "departure_phone": "Telefon do przypomnień o wyjściu",
+          "departure_weather": "Pogoda w przypomnieniach o wyjściu",
+          "departure_routine": "Przełącznik lub czujnik rutyny",
+          "personal_memory_api": "API osobistych wspomnień",
+          "personal_memory_limit": "Osobiste wspomnienia na konto",
+          "shared_memory_api": "API wspólnych wspomnień",
+          "telegram_enabled": "Wiadomości i notatki głosowe w Telegramie",
+          "telegram_contacts": "Kontakty w Telegramie"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -1110,7 +1150,43 @@
           "heating_energy_sensor": "Narastający czujnik energii w kWh mierzący system grzewczy, a nie cały dom. Użyj czujnika zapisywanego przez Recorder z odpowiednio długą historią.",
           "heating_measurement_date": "Data zmiany, którą chcesz zbadać. Sentient porównuje do 14 dni przed i po z tymi samymi dniami tygodnia; nie może udowodnić, że to Sentient spowodował różnicę.",
           "heating_energy_price_kwh": "Opcjonalne oszacowanie używane tylko do przeliczenia zaobserwowanych różnic kWh na przybliżone dzienne zmiany kosztów, a nie faktyczne rachunki czy udowodnione oszczędności.",
-          "autooff_respect_recent_voice": "Domyślnie wyłączone. Po włączeniu automatyczne wyłączenie światła lub przełącznika jest wstrzymywane do dwóch minut po poleceniu włączenia głosem o wyższym priorytecie w chronionym sterowaniu. Nie dotyczy ręcznych próśb o zatrzymanie, ogrzewania, zamków ani alarmów."
+          "autooff_respect_recent_voice": "Domyślnie wyłączone. Po włączeniu automatyczne wyłączenie światła lub przełącznika jest wstrzymywane do dwóch minut po poleceniu włączenia głosem o wyższym priorytecie w chronionym sterowaniu. Nie dotyczy ręcznych próśb o zatrzymanie, ogrzewania, zamków ani alarmów.",
+          "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
+          "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
+          "strict_speech_language": "Wymaga tłumaczenia mowy. Komunikaty z dowolnym tekstem są sprawdzane lokalnie, a gdy potrzebne jest tłumaczenie, używane jest skonfigurowane zadanie AI. Niesprawdzone sformułowania trafiają na oś czasu. Krytyczne alerty od razu używają wbudowanego ostrzeżenia, jeśli język ma katalog. Pełne szczegóły alertu pozostają na osi czasu i w skonfigurowanych powiadomieniach na telefon.",
+          "appliance_names": "Dodatkowe słowa, które oznaczają urządzenie jako sprzęt AGD, rozdzielone przecinkami — dla urządzeń z nazwami w innym języku. Używane tylko wtedy, gdy powyżej nie wybrano żadnych urządzeń.",
+          "repeat_reminders": "Przypomnienia o które poproszono głosem są powtarzane, chyba że poprosisz o jednorazowe. Powiedz „przestań mi przypominać”, aby wyłączyć powtarzające się przypomnienia. Wyłączenie tej opcji kończy trwające powtórzenia, a zaplanowane przypomnienia zostają jako pojedyncze komunikaty.",
+          "reminder_repeat_seconds": "Domyślny czas w sekundach między komunikatami dla nowych powtarzanych przypomnień. Wpisz 120 dla dwóch minut.",
+          "reminder_duration_seconds": "Domyślny łączny czas w sekundach od rozpoczęcia nowego powtarzanego przypomnienia. Wpisz 600 dla dziesięciu minut.",
+          "automation_review": "Zalogowany administrator może czytać zachowane ślady i potwierdzać zmiany w kwalifikujących się automatyzacjach Home Assistant.",
+          "ground_control": "Dopasuj bieżące polecenie głosowe do niedawnego zdarzenia z jednego z wybranych kiosków ESPHome. Dopasowanie nigdy nie nadaje uprawnień.",
+          "ground_control_devices": "Wybierz tylko urządzenia ESPHome zarejestrowane przez Twoje Kiosk Satellites.",
+          "ground_control_min_score": "Domyślnie 0,70. Przy niższych wynikach na pytanie „Kto mówi?” może paść odpowiedź z możliwym dopasowaniem.",
+          "ground_control_allow_wake_word": "Przy pytaniu, kto mówi, traktuj głos, który wypowiedział słowo wybudzające, jako możliwe dopasowanie.",
+          "ground_control_share_name": "Pozwala agentowi zwracać się do dopasowanej osoby po imieniu i przypisywać jej wspomnienia w pierwszej osobie.",
+          "ground_control_personal_memories": "Udostępniaj osobiste wspomnienia tylko dopasowanemu mówiącemu. Głosy bez dopasowania dostają wspólne wspomnienia.",
+          "ground_control_memory_min_score": "Domyślnie 0,70. Dotyczy dopasowań z wypowiedzianego polecenia. Niższe wyniki mogą przyjąć niewłaściwego mówiącego i pokazać lub błędnie przypisać jego wspomnienia.",
+          "personal_find_phone": "Zalogowani użytkownicy mogą znaleźć telefony Companion zarejestrowane na ich konto i zadzwonić na nie.",
+          "personal_phone_rooms": "Dla lokalizatorów pokoi na osobnym urządzeniu wpisz w każdym wierszu jedną encję powiadomień i czujnik lokalizatora, połączone znakiem równości.",
+          "personal_android_timer_phones": "Wybierz spośród telefonów Companion telefony z Androidem, które mają dzwonić jednosekundowym minutnikiem zegara. Na każdym telefonie zezwól aplikacji Companion na wyświetlanie nad innymi aplikacjami.",
+          "personal_android_alarm_volume": "Opcjonalnie podnieś głośność alarmu na czas dzwonienia minutnika, a potem ją przywróć. Wymaga czujnika głośności alarmu z Companion. Zostaw puste, aby zachować obecną głośność telefonu.",
+          "personal_zones": "Wysyłaj prywatne powiadomienie przy najbliższym przybyciu do strefy Home Assistant lub opuszczeniu jej. Przypomnienia działają, dopóki się nie uruchomią lub nie zostaną anulowane. Wyłączenie wstrzymuje zapisane przypomnienia.",
+          "personal_zone_people": "Wybierz osoby, które zgodziły się udostępniać przybycia do stref i wyjścia z nich zalogowanym domownikom mającym dostęp do ich encji Osoba. Zostaw puste dla wyłącznie osobistych przypomnień.",
+          "personal_phones": "Wybierz telefony, które mogą otrzymywać osobiste przypomnienia lub prośby o dzwonienie. Każdy telefon pozostaje powiązany z kontem, które go zarejestrowało.",
+          "personal_departure": "Wysyłaj przypomnienie o zbliżającym się spotkaniu na telefon wybranej osoby, gdy jest w domu.",
+          "departure_person": "Wybierz osobę Home Assistant powiązaną z kontem i telefonem Companion.",
+          "departure_calendar": "Ten kalendarz służy do sprawdzania nadchodzących wydarzeń o określonej godzinie.",
+          "departure_destination": "Tekst lokalizacji z wydarzeń w kalendarzu dla trasy mierzonej przez czujnik czasu dojazdu.",
+          "departure_travel": "Wybierz trasę z domu do lokalizacji z kalendarza. Wartość musi być w minutach.",
+          "departure_buffer": "Dodawany do czasu dojazdu przy ustalaniu, kiedy wysłać przypomnienie.",
+          "departure_phone": "Opcjonalne, jeśli osoba ma dokładnie jeden wybrany telefon.",
+          "departure_weather": "Dołącz bieżące warunki z tej encji pogody.",
+          "departure_routine": "Opcjonalne. Przypomnienia o wyjściu działają tylko, gdy ta encja jest włączona.",
+          "personal_memory_api": "Pozwól uwierzytelnionym aplikacjom importować, wyszukiwać, eksportować i usuwać wspomnienia na ich własnym koncie Home Assistant. Wyłączenie zachowuje zapisane notatki i blokuje dostęp.",
+          "personal_memory_limit": "Maksymalna liczba zapisanych notatek na konto. Obniżenie limitu zachowuje istniejące notatki i wstrzymuje nowe importy, dopóki nie będzie miejsca.",
+          "shared_memory_api": "Pozwól zalogowanym administratorom wyszukiwać i eksportować wspólne wspomnienia domowe z zewnętrznych aplikacji. Notatki kont i wspomnienia przypisane do głosu pozostają prywatne.",
+          "telegram_enabled": "Pozwól zalogowanym użytkownikom Assist wysyłać wiadomości lub notatki głosowe w Telegramie do wybranych kontaktów po potwierdzeniu. Wyłączenie zachowuje wybrane kontakty.",
+          "telegram_contacts": "Wybierz encje powiadomień bota Telegram dla osób lub czatów, do których chcesz pisać. Używaj różnych nazw czatów dla poleceń głosowych."
         }
       },
       "memories": {
@@ -1555,6 +1631,18 @@
         "priority": {
           "name": "Priorytet",
           "description": "Pilne (domyślnie) mówi także w godzinach ciszy."
+        },
+        "repeat": {
+          "name": "Powtarzaj",
+          "description": "Powtarzaj komunikat w wybranych odstępach, aż minie czas trwania lub go wyłączysz."
+        },
+        "repeat_seconds": {
+          "name": "Odstęp powtórzeń",
+          "description": "Sekundy między komunikatami. Zostaw puste, aby użyć ustawienia domowego."
+        },
+        "duration_seconds": {
+          "name": "Czas powtarzania",
+          "description": "Łączna liczba sekund od pierwszego komunikatu. Zostaw puste, aby użyć ustawienia domowego."
         }
       }
     },
@@ -1899,6 +1987,16 @@
         "speaker": {
           "name": "Głośnik",
           "description": "Głośnik do wyciszenia. Zostaw puste, by zatrzymać każdą czytaną historię."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Wyłącz powtarzające się przypomnienia",
+      "description": "Zatrzymaj przypomnienia, które właśnie się powtarzają.",
+      "fields": {
+        "reminder_id": {
+          "name": "ID przypomnienia",
+          "description": "Wyłącz to aktywne przypomnienie. Zostaw puste, aby wyłączyć wszystkie trwające powtórzenia."
         }
       }
     }
