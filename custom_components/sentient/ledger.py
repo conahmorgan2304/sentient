@@ -100,6 +100,11 @@ class Ledger:
         ]
 
     async def _final_write(self, _event: Event) -> None:
+        # stop listening first: what changes after this is Home Assistant shutting down (everything going
+        # unavailable), and it could only be saved after the executor has gone (live 30 Nov: 245 changes lost)
+        for unsub in self._unsubs:
+            unsub()
+        self._unsubs = []
         if self._flush_unsub:
             self._flush_unsub()
             self._flush_unsub = None

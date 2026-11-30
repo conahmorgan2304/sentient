@@ -318,3 +318,21 @@ def test_failed_sentient_action_is_not_evidence():
 
     assert not action_succeeded({"tool_result": {"done": [], "not_done": ["light.first"]}}, acting=True)
     assert action_succeeded({"tool_result": {"done": ["light.second"], "not_done": ["light.first"]}}, acting=True)
+
+
+async def test_record_keeps_the_fallback_when_every_sentence_was_taken_out(hass):
+    """30 Nov 13:13: the claim was removed and the room's conversation record was left with an empty reply."""
+    from unittest.mock import AsyncMock, Mock, patch
+
+    from tests.test_voice_sessions_control import agent, request, response
+
+    obj, rt = agent(hass, {"voice_agent": "conversation.primary"})
+    rt.conversations = Mock()
+    from dataclasses import replace as swap
+
+    claimed = swap(response("I've turned it on."), conversation_id="abc")
+    with patch.object(obj, "_converse", AsyncMock(return_value=claimed)):
+        result = await obj.async_process(request("Turn on the light", cid="abc"))
+    said = result.response.speech["plain"]["speech"]
+    assert said == "I couldn't confirm that an action was completed."
+    assert rt.conversations.amend_said.call_args.kwargs.get("replacement") == said

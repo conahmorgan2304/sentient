@@ -1129,6 +1129,10 @@ async def test_changes_waiting_to_be_saved_are_saved_at_home_assistants_final_wr
     await hass.async_block_till_done()
     assert not ledger._buffer and ledger._flush_unsub is None
     assert await ledger.async_changes(entities=["light.hall"])
+    # 30 Nov: after the final write it's Home Assistant shutting down — not recorded, so nothing is left to fail
+    hass.states.async_set("light.hall", "unavailable")
+    await hass.async_block_till_done()
+    assert not ledger._buffer and ledger._flush_unsub is None
 
 
 async def test_overnight_doesnt_report_testing_beliefs_when_there_were_none(hass: HomeAssistant):

@@ -1379,7 +1379,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if history_reply != plain:
                     records.amend_said(result.conversation_id, [plain], replacement=text)
                 else:
-                    records.amend_said(result.conversation_id, [part for part in parts if part not in kept])
+                    # 30 Nov: everything was taken out and the record kept "" — keep what was actually said
+                    records.amend_said(result.conversation_id, [part for part in parts if part not in kept],
+                                       replacement=None if kept else text)
             response.async_set_speech(text)
             result.continue_conversation = False
         return result

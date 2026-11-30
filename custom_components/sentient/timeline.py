@@ -43,6 +43,7 @@ HELD_REASONS = {
     "empty": "nothing to say", "holiday": "holiday mode (sent to phones instead)",
     "room_quiet": "that room's own quiet time",
     "language_unavailable": "the selected speech language could not be verified",
+    "delivery_timeout": "the speaker didn't answer in time", "delivery_failed": "the speaker couldn't play it",
 }
 
 

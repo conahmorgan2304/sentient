@@ -40,3 +40,16 @@ async def test_already_done_is_not_taken_as_yes(hass: HomeAssistant) -> None:
     handler.assert_awaited_once_with("done")
     assert said.startswith("Ah, right")
     assert await speech.async_take_answer("assist_satellite.kitchen", "yes") is None  # answered: nothing open now
+
+
+@pytest.mark.parametrize(("said", "kind"), [
+    ("Yeah, stay in the heating up.", "yes"),  # 30 Nov, as heard: "stick the heating up"
+    ("yes turn it up to 20 please", "yes"), ("go on then, put the heating on", "yes"),
+    ("yeah but only to 19", None), ("yes turn the lights on", None), ("yeah not the heating", None),
+    ("yes, tomorrow", None), ("yes the heating up to 22", None),
+])
+def test_a_yes_that_repeats_the_question(said, kind) -> None:
+    asked = "It's 19 degrees in here, and the heating's on at 18. Shall I turn it up to 20?"
+    assert classify(said, asked=asked) == kind
+    if kind is None:
+        assert classify(said) is None
