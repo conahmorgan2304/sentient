@@ -45,7 +45,7 @@
   })[ch]);
   const fmt = (value, digits = 1) => value !== undefined && value !== null && Number.isFinite(Number(value))
     ? Number(value).toFixed(digits) : dash;
-  const CAMERA_LIMIT = 4;
+  const DEFAULT_CAMERA_LIMIT = 4;
   const groupDomain = {
     cameras:["camera"], visionSensors:["binary_sensor"], contacts:["binary_sensor"],
     climate:["climate"], roomSensors:["sensor"], alarm:["alarm_control_panel"], weather:["weather"],
@@ -81,7 +81,10 @@
     const configuredCameras = [...list(settings.door_camera), ...list(settings.drive_camera), ...list(settings.clip_cameras)];
     const ignored = new Set(list(settings.ignore_cameras));
     const cameras = pick("cameras", [], [...configuredCameras, ...byDomain("camera")])
-      .filter((id) => Object.hasOwn(overrides, "cameras") || !ignored.has(id)).slice(0, CAMERA_LIMIT);
+      .filter((id) => Object.hasOwn(overrides, "cameras") || !ignored.has(id));
+    // How many live pictures the dashboard opens at once; every camera stays in the list.
+    const limit = Number(settings.sentient_dashboard_cameras);
+    const cameraLimit = Number.isFinite(limit) && limit > 0 ? Math.min(Math.floor(limit), 20) : DEFAULT_CAMERA_LIMIT;
     const visionSensors = pick("visionSensors", [...list(settings.camera_security_sensors), ...list(settings.camera_security_inside)],
       byDomain("binary_sensor").filter((id) => /_person_occupancy$/.test(id)));
     const alarm = pick("alarm", settings.sentient_dashboard_alarm, byDomain("alarm_control_panel"));
@@ -126,7 +129,7 @@
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
     const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers};
     return {
-      ...groups, sensors, automaticGroups, drawerGroups, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      ...groups, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
       watched:unique([...Object.values(groups).flat(), ...Object.values(sensors)]),
     };
   }
@@ -827,7 +830,9 @@
       }
     }
     _syncCameras() {
-      const wanted = this._profile?.cameras || [];
+      // Every camera stays in the list; only this many live pictures are opened at once.
+      const all = this._profile?.cameras || [];
+      const wanted = all.slice(0, this._profile?.cameraLimit ?? DEFAULT_CAMERA_LIMIT);
       for (const [id, stream] of this._streams) {
         if (wanted.includes(id)) continue;
         stream.frame.remove();

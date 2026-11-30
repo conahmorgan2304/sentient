@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}：調低至 {b}° — {c} 打開",
  "{a}: {b} to {c}, by {d}": "{a}：{b} 至 {c}，作者：{d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}。我可以把它調到{c}嗎?",
- "{a}° (the schedule)": "{a}°（時間表)"
+ "{a}° (the schedule)": "{a}°（時間表)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 儀表板現在會統計家裡的所有攝影機，而不只是前幾個。同時顯示多少個攝影機的即時畫面由你決定（設定 › Sentient 儀表板）。"
 }

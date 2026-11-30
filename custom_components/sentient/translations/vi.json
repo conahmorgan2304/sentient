@@ -206,7 +206,8 @@
           "security_event_feedback": "Ghi lại phản hồi về các sự kiện của camera",
           "share_clip_analysis": "Tái sử dụng các phân tích clip phù hợp",
           "sentient_dashboard": "Bật bảng điều khiển Sentient",
-          "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển"
+          "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển",
+          "sentient_dashboard_cameras": "Hình trực tiếp trên bảng điều khiển"
         },
         "data_description": {
           "motion_window": "Cần cân nhắc bao nhiêu phút lịch sử chuyển động khi quyết định mọi người đang ở đâu.",
@@ -391,7 +392,8 @@
           "security_event_feedback": "Quản trị viên có thể đánh dấu một lượt truy cập là một sản phẩm tốt chứ không phải một người hoặc một người để bỏ qua. Các lượt truy cập đã xem xét sẽ chuyển vào danh sách Đã xem xét gấp lại và 'không phải một người' cũng được tính là phát hiện sai đã được xem xét đối với một sự cố bảo mật chỉ xảy ra trong lượt truy cập đó. Việc sửa chữa sẽ tồn tại trong bảy ngày. Không có thay đổi quy tắc phát hiện, cảnh báo hoặc thông báo tự động. Việc tắt sẽ ẩn phản hồi và dừng các chỉnh sửa mới; sử dụng Quên dữ liệu gần đây để xóa các bản ghi được giữ lại.",
           "share_clip_analysis": "Chia sẻ các phân tích chung tương thích của cùng một sự kiện Frigate đã hoàn thành trên các câu hỏi xem clip tự động và clip sự kiện. Nhà cung cấp, phạm vi phủ sóng của cảnh quay và cài đặt danh tính phải khớp nhau. Các câu hỏi tùy chỉnh được phân tích riêng. Lưu giữ tối đa 100 kết quả trong bộ nhớ trong sáu giờ. Tắt theo mặc định. Vô hiệu hóa, thay đổi cài đặt hoặc quên xóa bộ nhớ đệm.",
           "sentient_dashboard": "Hiển thị bảng điều khiển Sentient riêng ở thanh bên. Bảng dùng các cài đặt này và các thiết bị đã có trong Home Assistant.",
-          "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng."
+          "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng.",
+          "sentient_dashboard_cameras": "Số camera hiển thị hình trực tiếp cùng lúc trên bảng điều khiển. Tất cả camera vẫn được đếm và liệt kê; cài đặt này chỉ quy định có bao nhiêu hình mở cùng lúc, vì mỗi hình đều tốn băng thông. Bốn là mức khởi đầu hợp lý."
         }
       }
     },
@@ -770,6 +772,7 @@
           "autooff_respect_recent_voice": "Cho phép tính năng tự động tắt tuân theo các lệnh bật giọng nói gần đây",
           "sentient_dashboard": "Bật bảng điều khiển Sentient",
           "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển",
+          "sentient_dashboard_cameras": "Hình trực tiếp trên bảng điều khiển",
           "strict_speech_language": "Chỉ dùng ngôn ngữ đã chọn cho thông báo",
           "appliance_names": "Tên thiết bị gia dụng bổ sung",
           "repeat_reminders": "Lặp lại lời nhắc bằng giọng nói",
@@ -1153,6 +1156,7 @@
           "autooff_respect_recent_voice": "Tắt theo mặc định. Khi được bật, tính năng tự động tắt đèn hoặc công tắc sẽ được giữ trong tối đa hai phút sau khi có lệnh bật bằng giọng nói được bảo vệ ở mức ưu tiên cao hơn. Không áp dụng cho các yêu cầu dừng thủ công, sưởi ấm, khóa hoặc báo động.",
           "sentient_dashboard": "Hiển thị bảng điều khiển Sentient riêng ở thanh bên. Bảng dùng các cài đặt này và các thiết bị đã có trong Home Assistant.",
           "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng.",
+          "sentient_dashboard_cameras": "Số camera hiển thị hình trực tiếp cùng lúc trên bảng điều khiển. Tất cả camera vẫn được đếm và liệt kê; cài đặt này chỉ quy định có bao nhiêu hình mở cùng lúc, vì mỗi hình đều tốn băng thông. Bốn là mức khởi đầu hợp lý.",
           "strict_speech_language": "Cần dịch bằng giọng nói. Thông báo văn bản tự do được kiểm tra cục bộ và AI Task đã cấu hình được dùng khi cần dịch. Lời chưa được xác minh được giữ trên dòng thời gian. Cảnh báo nghiêm trọng dùng ngay cảnh báo tích hợp nếu ngôn ngữ có danh mục. Toàn bộ chi tiết vẫn có trên dòng thời gian và trong thông báo điện thoại đã cấu hình.",
           "appliance_names": "Từ bổ sung đánh dấu một thiết bị là đồ gia dụng, cách nhau bằng dấu phẩy — cho thiết bị có tên bằng ngôn ngữ khác. Chỉ dùng khi không chọn thiết bị nào ở trên.",
           "repeat_reminders": "Lời nhắc yêu cầu bằng giọng nói sẽ lặp lại trừ khi bạn muốn nghe một lần. Nói ‘đừng nhắc tôi nữa’ để dừng các lời nhắc đang lặp. Tắt mục này sẽ kết thúc các lần lặp đang chạy và giữ lời nhắc đã lên lịch thành thông báo một lần.",

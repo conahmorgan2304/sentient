@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: skrudd ned til {b}° — {c} åpen",
  "{a}: {b} to {c}, by {d}": "{a}: {b} til {c}, av {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Skal jeg skru det opp til {c}?",
- "{a}° (the schedule)": "{a}° (planen)"
+ "{a}° (the schedule)": "{a}° (planen)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-dashbordet teller nå alle kameraene i huset, ikke bare de første. Hvor mange kameraer som viser et direktebilde samtidig, bestemmer du selv (Innstillinger › Sentient-dashbordet)."
 }

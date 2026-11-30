@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: lejjebb véve {b}°-ra — {c} nyitva",
  "{a}: {b} to {c}, by {d}": "{a}: {b} → {c}, ki/mi: {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Feljebb vegyem {c}-ra?",
- "{a}° (the schedule)": "{a}° (az ütemezés)"
+ "{a}° (the schedule)": "{a}° (az ütemezés)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "A Sentient irányítópult mostantól a ház összes kameráját számolja, nem csak az elsőket. Hány kamera mutasson egyszerre élőképet, azt te döntöd el (Beállítások › Sentient irányítópult)."
 }

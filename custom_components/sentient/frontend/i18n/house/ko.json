@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}°로 변경 — {c} 열림",
  "{a}: {b} to {c}, by {d}": "{a}: {b}에서 {c}로, 작성자: {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. {c}로 바꿔볼까?",
- "{a}° (the schedule)": "{a}°(일정)"
+ "{a}° (the schedule)": "{a}°(일정)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 대시보드는 이제 집의 모든 카메라를 집계합니다. 처음 몇 대만 세던 것을 고쳤습니다. 동시에 실시간 영상을 보여 줄 카메라 수는 직접 정할 수 있습니다 (설정 › Sentient 대시보드)."
 }

@@ -13,8 +13,10 @@ from homeassistant.core import HomeAssistant, callback
 from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_GROUPS,
     CONF_PAGE_ADMIN_ONLY,
+    DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
     FRONTEND_URL,
 )
@@ -75,6 +77,12 @@ def dashboard_settings(
     settings = {}
     if isinstance(name := options.get("persona"), str):
         settings["persona"] = name
+    # How many live pictures the dashboard shows at once; the camera list itself stays complete.
+    cameras = options.get(CONF_DASHBOARD_CAMERAS)
+    if isinstance(cameras, int) and cameras > 0:
+        settings[CONF_DASHBOARD_CAMERAS] = min(cameras, 20)
+    else:
+        settings[CONF_DASHBOARD_CAMERAS] = DEFAULT_DASHBOARD_CAMERAS
     for key, domains in _ENTITY_SETTINGS.items():
         raw = options.get(key)
         values = [raw] if isinstance(raw, str) else raw if isinstance(raw, (list, tuple)) else []

@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}° तक कम कर दिया गया — {c} खुला",
  "{a}: {b} to {c}, by {d}": "{a}: {b} से {c}, {d} द्वारा",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. क्या मैं इसे {c} तक बढ़ा दूं?",
- "{a}° (the schedule)": "{a}° (शेड्यूल)"
+ "{a}° (the schedule)": "{a}° (शेड्यूल)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient डैशबोर्ड अब घर की हर कैमरे को गिनता है, सिर्फ पहली कुछ नहीं। एक साथ कितने कैमरे लाइव तस्वीर दिखाएँ, यह आप तय करते हैं (सेटिंग्स › Sentient डैशबोर्ड)।"
 }

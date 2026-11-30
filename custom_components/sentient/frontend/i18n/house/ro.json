@@ -1263,5 +1263,6 @@
  "{a}: turned down to {b}° — {c} open": "{a}: respins la {b}° — {c} deschis",
  "{a}: {b} to {c}, by {d}": "{a}: de la {b} la {c}, de la {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Să-l ridic la {c}?",
- "{a}° (the schedule)": "{a}° (programul)"
+ "{a}° (the schedule)": "{a}° (programul)",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Tabloul de bord Sentient numără acum toate camerele din casă, nu doar primele câteva. Câte camere afișează simultan o imagine live alegi tu (Setări › Tablou de bord Sentient)."
 }
