@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.common import (
     MockConfigEntry, async_capture_events, async_fire_time_changed, async_mock_service,
 )
 
-from custom_components.sentient.const import DEFAULT_REMINDER_DURATION_SECONDS, DOMAIN, EVENT_WATCH_FIRED
+from custom_components.sentient.const import DOMAIN, EVENT_WATCH_FIRED
 from custom_components.sentient.watches import parse_until
 
 OPTIONS = {
@@ -305,8 +305,18 @@ async def test_reminder_by_voice_and_cancel(hass: HomeAssistant) -> None:
     assert not entry.runtime_data.watches._timers
 
 
+async def test_repeating_reminders_default_to_every_minute_for_ten(hass):
+    """The old 15 seconds for 15 minutes nagged: a new repeating reminder now repeats gently."""
+    await _setup(hass)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the washing.", "minutes": 2}))
+    assert out["reminder"]["repeat_seconds"] == 60 and out["reminder"]["max_minutes"] == 10
+
+
 async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
     entry = await _setup(hass)
+    entry.runtime_data.watches.options = {**entry.runtime_data.watches.options, "reminder_repeat_seconds": 15, "reminder_duration_seconds": 900}
     head = async_mock_service(hass, "assist_satellite", "announce")
     events = async_capture_events(hass, EVENT_WATCH_FIRED)
     ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
@@ -337,7 +347,7 @@ async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
     assert sum(call.data["message"] == "Check the washing." for call in head) == 2
     assert sum(call.data["message"] == "Put out the bins." for call in head) == 1
     assert len(events) == 3
-    await advance(DEFAULT_REMINDER_DURATION_SECONDS)
+    await advance(900)
     assert not entry.runtime_data.watches.watches
     assert len(head) == 7
 
@@ -458,6 +468,7 @@ async def test_repeating_reminder_can_be_dismissed_while_waiting_for_speaker(has
 
 async def test_disable_repeating_reminders_stops_active_and_keeps_pending(hass, freezer):
     entry = await _setup(hass)
+    entry.runtime_data.watches.options = {**entry.runtime_data.watches.options, "reminder_repeat_seconds": 15, "reminder_duration_seconds": 900}
     rt = entry.runtime_data
     said = async_mock_service(hass, "assist_satellite", "announce")
     rt.watches.add_reminder("Check the pizza.", minutes=1, repeat=True)

@@ -118,3 +118,51 @@ async def test_pinning_writes_the_day_in(hass: HomeAssistant, hass_storage):
     old = MemoryStore(hass, "t2")
     await old.async_load()
     assert old.items[0].text == "The new speaker was set up on 10 November 2026"
+
+
+async def test_check_up_catches_two_rules_that_pull_opposite_ways_in_different_words(hass: HomeAssistant):
+    """30 Nov: two pinned rules about the living room heater contradicted each other and the check-up said all was well."""
+    store = MemoryStore(hass, "t")
+    await store.async_load()
+    a = store.add("When turning the heating up, do not turn the living room heater on", "preference")
+    b = store.add("When asked to turn up the living room heater, only turn it on first if it isn't already switched on", "preference")
+    store.pin(a.id)
+    store.pin(b.id)
+    store.add("The cats are not allowed in the shed", "fact")
+    store.add("The rabbits live by the shed", "fact")
+    store.add("When asked to turn up the bedroom lamp, dim it first", "preference")  # about something else
+    pairs = store.review()
+    assert [(p["kind"], frozenset((p["newer"]["id"], p["older"]["id"]))) for p in pairs] == [("conflict", frozenset((a.id, b.id)))]
+
+
+async def test_an_overnight_guess_fades_unless_a_person_confirms_it(hass: HomeAssistant, freezer):
+    """30 Nov: guesses like "potential trip to Vegas" were fed into every prompt for ever."""
+    freezer.move_to("2026-11-30T12:00:00Z")
+    store = MemoryStore(hass, "guess")
+    await store.async_load()
+    guess = store.add("Potential trip to Vegas next year", "fact", source="reflection")
+    told = store.add("The rabbits live by the shed", "fact", source="settings")
+    assert guess.expires == "2027-01-29" and told.expires is None
+    # worked out again later while still true: it lasts another stretch
+    freezer.move_to("2026-12-20T12:00:00Z")
+    assert store.add("Potential trip to Vegas next year", "fact", source="reflection").expires == "2027-02-18"
+    # a person pins or corrects it: it is theirs now
+    pinned = store.add("Does not eat mayonnaise", "preference", source="reflection")
+    store.pin(pinned.id)
+    fixed = store.add("Likes the lamp low", "preference", source="reflection")
+    store.update(fixed.id, "Likes the lamp turned down low")
+    assert store.live(pinned, date(2028, 1, 1)) and fixed.expires is None
+    # and it goes when its time has passed
+    assert [m.text for m in store.prune_expired(date(2027, 3, 1))] == ["Potential trip to Vegas next year"]
+
+
+async def test_guesses_saved_before_expiry_existed_get_one_when_loaded(hass: HomeAssistant, freezer):
+    freezer.move_to("2026-11-30T12:00:00Z")
+    store = MemoryStore(hass, "old")
+    await store.async_load()
+    old = store.add("Probably going to Tenerife", "fact", source="reflection")
+    old.expires = None
+    old.created = "2026-09-01T10:00:00+00:00"
+    store._items = [old]
+    store.apply_guess_expiry()
+    assert old.expires == "2026-10-31"

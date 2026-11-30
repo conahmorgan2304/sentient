@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control har en egen lägsta poäng för talarmedvetna minnen, skild från ‘Vem pratar?’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Controls lägsta matchningspoäng kan ändras (0,70 som standard), och ‘Vem pratar?’ kan använda rösten som sa väckningsordet som möjlig matchning.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Bevakad kontroll behöver en AI-agent som stöds med endast Sentient bevakad vald under Kontroll Home Assistant. Använd denna Sentient med backupagent i din Assist-pipeline.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Gissade minnen bleknar efter 60 dagar om du inte fäster eller redigerar dem, och minneskontrollen fångar nu också två regler som drar åt olika håll med olika ord. Man lär sig bara en gång av en surfplatta som ständigt återställer sin egen skärm, inte varje gång, och testmeddelanden föreslås inte längre för sammanfattningen.",
  "Guest mode off": "Gästläge av",
  "Guest mode on": "Gästläge på",
  "Handed back a routine: {a}": "Lämnade tillbaka en rutin: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Nya vanor upptäckt: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Nytt i Inställningar, Röst: \"Sentients egna ord på husets språk\", på som standard. Stäng av den för att behålla Sentients egna ord på engelska. Inget lagrat ändras på något sätt.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Nytt under Röst › Språk: ‘Använd bara det valda språket för utrop’. Text på ett annat språk översätts eller stannar i tidslinjen, och kritiska larm sägs direkt med en inbyggd varning.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Nya upprepade påminnelser upprepas nu som standard varje minut i upp till tio minuter, i stället för var 15:e sekund i 15 minuter. En vanebemärkning väntar 90 sekunder efter allt annat som sagts, och en begäran om att leka startar nu leken och håller samtalet öppet.",
  "New rule: {a}": "Ny regel: {a}",
  "Night watch": "Nattvakt",
  "Night watch: {a}.": "Nattvakt: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Någon vid dörren",
  "Someone else…": "Någon annan…",
  "Someone from the house went out the front door": "Någon från huset gick ut genom ytterdörren",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "När någon går ut meddelas det inte längre som ”någon är vid ytterdörren”: en kameraobservation väntar tio sekunder för att se om dörren öppnas, medan ett tryck på dörrklockan fortfarande sägs direkt.",
  "Someone on the cameras": "Någon på kamerorna",
  "Someone reached the front door": "Någon nådde ytterdörren",
  "Someone's at the door.": "Någon står vid dörren.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI:n svarar inte: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Sidan Mind laddar röstdiagnostik separat. Senaste högtalarleveransdetaljer överlever en omstart.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF-läsaren (pypdf) är inte installerad, så manualer läses hela av AI varje gång.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-instrumentpanelen räknar nu alla kameror i huset, inte bara de första. Hur många kameror som visar en livebild samtidigt väljer du (Inställningar › Sentient-instrumentpanelen).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient-sidan och korten följer ditt Home Assistant-språk: flikar, rubriker, knappar, redigerare och meddelanden översätts till polska, tyska, holländska, italienska, portugisiska, spanska, franska och ungerska. Datum och tider använder också ditt språk. Engelskan förblir som den var.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Inställningsformulären, alternativen, tjänsterna och enhetsnamnen är nu helt översatta till samma språk. Polska, tyska, holländska, italienska och portugisiska är nya, och luckorna i spanska, franska och ungerska är fyllda.",
  "The alarm": "Larmet",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: vrids ner till {b}° — {c} öppen",
  "{a}: {b} to {c}, by {d}": "{a}: {b} till {c}, av {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Ska jag skruva upp det till {c}?",
- "{a}° (the schedule)": "{a}° (schemat)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-instrumentpanelen räknar nu alla kameror i huset, inte bara de första. Hur många kameror som visar en livebild samtidigt väljer du (Inställningar › Sentient-instrumentpanelen)."
+ "{a}° (the schedule)": "{a}° (schemat)"
 }

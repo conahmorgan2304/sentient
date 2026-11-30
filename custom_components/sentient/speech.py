@@ -73,6 +73,7 @@ from .presence import ActivityTracker, area_of
 _LOGGER = logging.getLogger(__name__)
 
 _DUPLICATE_WINDOW = timedelta(seconds=120)
+CHATTER_GAP = 90  # seconds a habit remark leaves after anything else that was said
 DELIVERY_TIMEOUT = 60
 _BUSY_STATES = {"listening", "processing", "responding"}
 _START_CONVERSATION = 2  # AssistSatelliteEntityFeature.START_CONVERSATION
@@ -580,6 +581,10 @@ class SpeechRouter:
             blocker = self._recently_triggered()
             if blocker:
                 return self._held(f"hushed_by:{blocker}", text, source)
+            if source == "learning" and self._recent:
+                # a habit remark isn't news: it waits for a quiet moment instead of following another remark (and is tried again)
+                if any(dt_util.utcnow() - t < timedelta(seconds=CHATTER_GAP) for t in self._recent.values()):
+                    return self._held("busy", text, source)
             if priority == PRIORITY_LOW and self._recent:
                 # low priority never interrupts something said in the last minute
                 if any(dt_util.utcnow() - t < timedelta(seconds=60) for t in self._recent.values()):

@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Controlilla on omat vähimmäispisteet puhujakohtaisille muistoille, erillään kysymyksestä ‘Kuka puhuu?’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Controlin vähimmäistunnistuspisteitä voi muuttaa (oletus 0,70), ja ‘Kuka puhuu?’ voi käyttää herätesanan sanonutta ääntä mahdollisena tunnistuksena.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Suojattu ohjaus tarvitsee tuetun AI-agentin, jossa on vain Sentient-suojattu valittuna kohdassa Control Home Assistant. Käytä tätä Sentient:tä Assist-putkilinjasi vara-agentin kanssa.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Arvatut muistot haalistuvat 60 päivässä, ellet kiinnitä tai muokkaa niitä, ja muistin tarkistus huomaa nyt myös kaksi eri sanoin vastakkaisiin suuntiin vetävää sääntöä. Tabletista, joka nollaa omaa näyttöään jatkuvasti, opitaan kerran, ei joka kerta, eikä testiviestejä enää ehdoteta tiivistelmään.",
  "Guest mode off": "Vierastila pois päältä",
  "Guest mode on": "Vierastila päällä",
  "Handed back a routine: {a}": "Palautettiin rutiini: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Uusia tapoja havaittu: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Uutta Asetuksissa, Voice: \"Sentient:n omat sanat talon kielellä\", oletuksena päällä. Sammuta se, jos haluat säilyttää Sentient:n omat sanat englanniksi. Mikään tallennettu ei muutu kumpaankaan suuntaan.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Uutta kohdassa Ääni › Kieli: ‘Käytä ilmoituksissa vain valittua kieltä’. Muunkielinen teksti käännetään tai jää aikajanalle, ja kriittiset hälytykset sanotaan heti sisäänrakennetulla varoituksella.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Uudet toistuvat muistutukset toistuvat nyt oletuksena minuutin välein enintään kymmenen minuutin ajan, aiemman 15 sekunnin välin ja 15 minuutin sijaan. Tapahuomautus odottaa 90 sekuntia kaiken muun sanotun jälkeen, ja pelipyyntö käynnistää pelin nyt heti ja pitää keskustelun auki.",
  "New rule: {a}": "Uusi sääntö: {a}",
  "Night watch": "Yövartio",
  "Night watch: {a}.": "Yövartio: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Joku ovella",
  "Someone else…": "Joku muu…",
  "Someone from the house went out the front door": "Joku talosta meni ulos etuovesta",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Ulos lähtevää ei enää ilmoiteta ”joku on etuovella”: kameran havainto odottaa kymmenen sekuntia nähdäkseen, avautuuko ovi, kun taas ovikellon painallus sanotaan heti.",
  "Someone on the cameras": "Joku kameroissa",
  "Someone reached the front door": "Joku saapui etuovelle",
  "Someone's at the door.": "Joku on ovella.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "Tekoäly ei vastaa: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mieli-sivu lataa puhediagnostiikan erikseen. Tuoreet kaiuttimien toimitustiedot säilyvät uudelleenkäynnistyksen jälkeen.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF-lukijaa (pypdf) ei ole asennettu, joten tekoäly lukee oppaat kokonaisuudessaan joka kerta.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-kojelauta laskee nyt kaikki talon kamerat, ei vain ensimmäisiä. Sen, kuinka monta kameraa näyttää livekuvaa yhtä aikaa, valitset itse (Asetukset › Sentient-kojelauta).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient-sivu ja kortit noudattavat Home Assistant-kieltäsi: välilehdet, otsikot, painikkeet, editorit ja viestit käännetään puolaksi, saksaksi, hollanniksi, italiaksi, portugaliksi, espanjaksi, ranskaksi ja unkariksi. Myös päivämäärät ja kellonajat käyttävät kieltäsi. Englanti pysyy entisellään.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Asetuslomakkeet, valinnat, palvelut ja entiteettien nimet on nyt käännetty täysin samoilla kielillä. Puola, saksa, hollanti, italia ja portugali ovat uusia, ja espanjan, ranskan ja unkarin kielen puutteet on täytetty.",
  "The alarm": "Hälytin",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: käännetty alas {b}° — {c} auki",
  "{a}: {b} to {c}, by {d}": "{a}: {b} - {c}, tekijä {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Pitäisikö minun muuttaa se {c}: ksi?",
- "{a}° (the schedule)": "{a}° (aikataulu)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-kojelauta laskee nyt kaikki talon kamerat, ei vain ensimmäisiä. Sen, kuinka monta kameraa näyttää livekuvaa yhtä aikaa, valitset itse (Asetukset › Sentient-kojelauta)."
+ "{a}° (the schedule)": "{a}° (aikataulu)"
 }

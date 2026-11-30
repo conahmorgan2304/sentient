@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control 为按说话人区分的记忆设有单独的最低分数，与“谁在说话？”分开。",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Control 的最低匹配分数可以修改（默认 0.70），“谁在说话？”可以将说出唤醒词的声音作为可能的匹配。",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "受保护的控制需要受支持的 AI 代理，并且在控制 Home Assistant 下仅选择 Sentient 受保护。在您的 Assist 管道中将此 Sentient 与备份代理结合使用。",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "凭猜测得来的记忆在 60 天后会淡去，除非你将其固定或编辑；记忆检查现在也能发现用不同措辞却互相矛盾的两条规则。一直重置自己屏幕的平板只会学习一次，而不是每次，测试消息也不再被建议加入简报。",
  "Guest mode off": "访客模式关闭",
  "Guest mode on": "访客模式开启",
  "Handed back a routine: {a}": "交回例程：{a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "发现新习惯：{a}（例如 {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "设置中的新增功能，语音：“Sentient 用房子的语言自己说的话”，默认开启。关闭它以保留 Sentient 自己的英文单词。无论哪种方式，存储的内容都不会改变。",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "语音 › 语言 中的新功能：“通知只使用所选语言”。其他语言的文字会被翻译或保留在时间线中，严重警报会立即以内置警告播报。",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "新的重复提醒现在默认每分钟重复一次，最多十分钟，而不是每 15 秒一次、持续 15 分钟。习惯备注会在其他内容播报后等 90 秒，要求玩游戏时现在会直接开始并保持对话开启。",
  "New rule: {a}": "新规则：{a}",
  "Night watch": "守夜人",
  "Night watch: {a}.": "守夜人：{a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "有人在门口",
  "Someone else…": "他人…",
  "Someone from the house went out the front door": "房子里有人从前门出去",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "有人外出时不再被播报为“前门有人”：摄像头看到人后会等十秒，看门是否打开，按门铃则仍会立即播报。",
  "Someone on the cameras": "有人在摄像机前",
  "Someone reached the front door": "有人到达前门",
  "Someone's at the door.": "有人在门口。",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI 没有回答：{a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind页面单独加载语音诊断。最近的演讲者交付细节在重新启动后仍然存在。",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "未安装 PDF 阅读器（pypdf），因此每次都由 AI 完整阅读手册。",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 仪表板现在会统计家里的所有摄像头，而不只是前几个。同时显示多少个摄像头的实时画面由你决定（设置 › Sentient 仪表板）。",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient 页面和卡片遵循您的 Home Assistant 语言：选项卡、标题、按钮、编辑器和消息被翻译成波兰语、德语、荷兰语、意大利语、葡萄牙语、西班牙语、法语和匈牙利语。日期和时间也使用您的语言。英语保持原样。",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "设置表单、选项、服务和实体名称现已完全翻译成相同的语言。波兰语、德语、荷兰语、意大利语和葡萄牙语是新增的，西班牙语、法语和匈牙利语的空白也已填补。",
  "The alarm": "警报",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}：调低至 {b}° — {c} 打开",
  "{a}: {b} to {c}, by {d}": "{a}：{b} 至 {c}，作者：{d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}。我可以把它调到{c}吗?",
- "{a}° (the schedule)": "{a}°（时间表)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 仪表板现在会统计家里的所有摄像头，而不只是前几个。同时显示多少个摄像头的实时画面由你决定（设置 › Sentient 仪表板）。"
+ "{a}° (the schedule)": "{a}°（时间表)"
 }

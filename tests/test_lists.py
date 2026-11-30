@@ -174,9 +174,9 @@ async def test_someone_going_out_isnt_someone_at_the_door(hass: HomeAssistant, f
     freezer.tick(timedelta(seconds=5))
     hass.states.async_set("binary_sensor.doorstep_person", "on")  # them on the step, going out
     await hass.async_block_till_done()
+    await _wait(hass, freezer, 12)
     assert said == []
     # a visitor rings straight after: a press is always said, even with the door open
-    freezer.tick(timedelta(seconds=10))
     hass.bus.async_fire("doorbell_pressed")
     await hass.async_block_till_done()
     assert [c.data["message"] for c in said] == ["Someone is at the front door."]
@@ -186,7 +186,61 @@ async def test_someone_going_out_isnt_someone_at_the_door(hass: HomeAssistant, f
     freezer.tick(timedelta(minutes=10))
     hass.states.async_set("binary_sensor.doorstep_person", "on")
     await hass.async_block_till_done()
+    await _wait(hass, freezer, 12)  # a sighting waits a few seconds to see whether the door opens
     assert len(said) == 2
+
+
+async def _wait(hass: HomeAssistant, freezer, seconds: float) -> None:
+    freezer.tick(timedelta(seconds=seconds))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+
+
+async def _doorbell_setup(hass: HomeAssistant, freezer):
+    freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
+    hass.states.async_set("binary_sensor.doorstep_person", "off")
+    hass.states.async_set("binary_sensor.front_door", "off")
+    entry = await _setup(hass)
+    entry.runtime_data.lists["announce"].upsert({
+        "name": "Doorbell", "event_type": "doorbell_pressed", "messages": "Someone is at the front door.",
+        "also_entities": ["binary_sensor.doorstep_person"], "cooldown_seconds": 60,
+        "skip_entity": "binary_sensor.front_door", "skip_seconds": 30, "skip_while_open": True,
+    })
+    freezer.tick(timedelta(minutes=5))
+    return entry, async_mock_service(hass, "assist_satellite", "announce")
+
+
+async def test_seen_just_before_the_door_opens_is_someone_going_out(hass: HomeAssistant, freezer) -> None:
+    """Live 30 Nov 15:25 and 15:44: the camera saw them up to five seconds BEFORE the front door sensor opened."""
+    entry, said = await _doorbell_setup(hass, freezer)
+    hass.states.async_set("binary_sensor.doorstep_person", "on")  # seen on the step
+    await hass.async_block_till_done()
+    await _wait(hass, freezer, 5)
+    hass.states.async_set("binary_sensor.front_door", "on")  # then the door opens: they were leaving
+    await _wait(hass, freezer, 12)
+    assert said == []
+    assert any(i["text"] == "Doorbell: not announced" for i in entry.runtime_data.timeline.since(1))
+
+
+async def test_a_visitor_seen_and_not_leaving_is_announced_after_the_short_wait(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _doorbell_setup(hass, freezer)
+    hass.states.async_set("binary_sensor.doorstep_person", "on")
+    await hass.async_block_till_done()
+    assert said == []  # waiting to see whether the door opens
+    await _wait(hass, freezer, 12)
+    assert [c.data["message"] for c in said] == ["Someone is at the front door."]
+
+
+async def test_a_doorbell_press_during_the_wait_is_said_at_once_and_only_once(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _doorbell_setup(hass, freezer)
+    hass.states.async_set("binary_sensor.doorstep_person", "on")
+    await hass.async_block_till_done()
+    await _wait(hass, freezer, 3)
+    hass.bus.async_fire("doorbell_pressed")
+    await hass.async_block_till_done()
+    assert len(said) == 1
+    await _wait(hass, freezer, 12)
+    assert len(said) == 1
 
 
 async def test_alarm_rings_runs_actions_then_room_actions(hass: HomeAssistant, freezer) -> None:

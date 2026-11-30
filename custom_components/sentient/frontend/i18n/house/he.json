@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "ל-Ground Control יש ציון מינימלי משלו לזיכרונות לפי דובר, בנפרד מ-‘מי מדבר?’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "אפשר לשנות את ציון ההתאמה המינימלי של Ground Control (ברירת מחדל 0.70), ו-‘מי מדבר?’ יכול להשתמש בקול שאמר את מילת ההפעלה כהתאמה אפשרית.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "שליטה מוגנת זקוקה לסוכן AI נתמך כאשר רק Sentient נשמר נבחר תחת Control Home Assistant. השתמש ב-Sentient זה עם סוכן גיבוי בצינור ה-Assist שלך.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "זיכרונות מנוחשים דוהים אחרי 60 יום אלא אם תצמיד או תערוך אותם, ובדיקת הזיכרון תופסת כעת גם שני כללים שמושכים בכיוונים הפוכים במילים שונות. מטאבלט שמאפס שוב ושוב את המסך שלו לומדים פעם אחת ולא בכל פעם, והודעות בדיקה כבר לא מוצעות לתדריך.",
  "Guest mode off": "מצב אורח כבוי",
  "Guest mode on": "מצב אורח מופעל",
  "Handed back a routine: {a}": "החזירו שגרה: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "הרגלים חדשים זוהו: {a} (למשל {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "חדש בהגדרות, קול: \"המילים של Sentient עצמו בשפת הבית\", פועל כברירת מחדל. כבה את זה כדי לשמור את המילים של Sentient עצמו באנגלית. שום דבר מאוחסן לא משתנה בשום אופן.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "חדש בקול › שפה: ‘שימוש רק בשפה שנבחרה בהודעות’. טקסט בשפה אחרת מתורגם או נשאר בציר הזמן, והתראות קריטיות נאמרות מיד עם אזהרה מובנית.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "תזכורות חוזרות חדשות חוזרות כעת כברירת מחדל כל דקה עד עשר דקות, במקום כל 15 שניות במשך 15 דקות. הערה על הרגל ממתינה 90 שניות אחרי כל דבר אחר שנאמר, ובקשה לשחק במשחק מתחילה אותו כעת ושומרת את השיחה פתוחה.",
  "New rule: {a}": "כלל חדש: {a}",
  "Night watch": "משמר לילה",
  "Night watch: {a}.": "שעון לילה: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "מישהו בדלת",
  "Someone else…": "מישהו אחר…",
  "Someone from the house went out the front door": "מישהו מהבית יצא מדלת הכניסה",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "מי שיוצא מהבית כבר לא מוכרז כ„מישהו בדלת הכניסה”: זיהוי במצלמה ממתין עשר שניות כדי לראות אם הדלת נפתחת, ואילו לחיצה על הפעמון נאמרת מיד.",
  "Someone on the cameras": "מישהו על המצלמות",
  "Someone reached the front door": "מישהו הגיע לדלת הכניסה",
  "Someone's at the door.": "מישהו בדלת.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "ה-AI לא עונה: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "דף Mind טוען אבחון קול בנפרד. פרטי מסירת הרמקולים האחרונים שורדים הפעלה מחדש.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "הקורא PDF (pypdf) אינו מותקן, ולכן המדריכים נקראים בשלמותם על ידי ה-AI בכל פעם.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "לוח הבקרה של Sentient סופר עכשיו את כל המצלמות בבית, לא רק את הראשונות. אתם בוחרים כמה מצלמות מציגות תמונה חיה בו זמנית (הגדרות › לוח הבקרה של Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "הדף והכרטיסים של Sentient עוקבים אחר שפת ה-Home Assistant שלך: כרטיסיות, כותרות, לחצנים, עורכים והודעות מתורגמים לפולנית, גרמנית, הולנדית, איטלקית, פורטוגזית, ספרדית, צרפתית והונגרית. תאריכים ושעות משתמשים גם בשפה שלך. האנגלית נשארת כשהייתה.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "טפסי ההגדרות, האפשרויות, השירותים ושמות הישויות מתורגמים כעת במלואם לאותן שפות. פולנית, גרמנית, הולנדית, איטלקית ופורטוגזית הן חדשות, והפערים בספרדית, צרפתית והונגרית ממולאים.",
  "The alarm": "האזעקה",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: פונה ל-{b}° — {c} פתוח",
  "{a}: {b} to {c}, by {d}": "{a}: {b} עד {c}, מאת {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. האם אעלה את זה ל-{c}?",
- "{a}° (the schedule)": "{a}° (לוח הזמנים)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "לוח הבקרה של Sentient סופר עכשיו את כל המצלמות בבית, לא רק את הראשונות. אתם בוחרים כמה מצלמות מציגות תמונה חיה בו זמנית (הגדרות › לוח הבקרה של Sentient)."
+ "{a}° (the schedule)": "{a}° (לוח הזמנים)"
 }

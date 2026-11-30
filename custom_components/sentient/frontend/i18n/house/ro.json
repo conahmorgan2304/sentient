@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control are propriul scor minim pentru amintirile în funcție de vorbitor, separat de „Cine vorbește?”.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Scorul minim de potrivire Ground Control poate fi schimbat (implicit 0,70), iar „Cine vorbește?” poate folosi vocea care a spus cuvântul de activare ca posibilă potrivire.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Controlul protejat are nevoie de un agent AI acceptat cu numai Sentient protejat selectat sub Control Home Assistant. Folosește acest Sentient cu agent de rezervă în conducta dvs. Asist.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Amintirile presupuse dispar după 60 de zile dacă nu le fixezi sau nu le editezi, iar verificarea memoriei prinde acum și două reguli care trag în sensuri opuse cu cuvinte diferite. Dintr-o tabletă care își resetează mereu ecranul se învață o dată, nu de fiecare dată, iar mesajele de test nu mai sunt sugerate pentru briefing.",
  "Guest mode off": "Modul invitat este dezactivat",
  "Guest mode on": "Modul invitat este activat",
  "Handed back a routine: {a}": "Înapoiată o rutină: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Obiceiuri noi descoperite: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Nou în Setări, Voce: „Cuvintele proprii ale lui Sentient în limba casei”, activat implicit. Dezactivați-l pentru a păstra propriile cuvinte ale lui Sentient în engleză. Nimic stocat nu este schimbat în niciun caz.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Nou în Voce › Limbă: „Folosește doar limba aleasă pentru anunțuri”. Textul în altă limbă este tradus sau rămâne în cronologie, iar alertele critice sunt rostite imediat cu un avertisment încorporat.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Mementourile repetate noi se repetă acum implicit în fiecare minut, până la zece minute, în loc de la fiecare 15 secunde timp de 15 minute. O remarcă despre un obicei așteaptă 90 de secunde după orice altceva spus, iar cererea de a juca pornește acum jocul și ține conversația deschisă.",
  "New rule: {a}": "Regulă nouă: {a}",
  "Night watch": "Veghe de noapte",
  "Night watch: {a}.": "Veghe de noapte: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Cineva la uşă",
  "Someone else…": "altcineva…",
  "Someone from the house went out the front door": "Cineva din casă a ieșit pe ușa din față",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Cine iese din casă nu mai este anunțat ca „cineva e la ușa din față”: o observare a camerei așteaptă zece secunde să vadă dacă se deschide ușa, în timp ce o apăsare pe sonerie se spune imediat.",
  "Someone on the cameras": "Cineva la camere",
  "Someone reached the front door": "Cineva a ajuns la ușa din față",
  "Someone's at the door.": "Cineva e la uşă.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI nu răspunde: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Pagina Mind încarcă separat diagnosticarea vocală. Detaliile recente despre livrarea difuzoarelor supraviețuiesc unei reporniri.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Cititorul PDF (pypdf) nu este instalat, astfel încât manualele sunt citite întreg de AI de fiecare dată.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Tabloul de bord Sentient numără acum toate camerele din casă, nu doar primele câteva. Câte camere afișează simultan o imagine live alegi tu (Setări › Tablou de bord Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Pagina și cardurile Sentient urmează limba dvs. Home Assistant: filele, titlurile, butoanele, editorii și mesajele sunt traduse în poloneză, germană, olandeză, italiană, portugheză, spaniolă, franceză și maghiară. Datele și orele folosesc și limba dvs. Engleza rămâne așa cum era.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Formularele Setări, opțiunile, serviciile și numele entităților sunt acum traduse integral în aceleași limbi. Poloneză, germană, olandeză, italiană și portugheză sunt noi, iar lacunele în spaniolă, franceză și maghiară sunt umplute.",
  "The alarm": "Alarma",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: respins la {b}° — {c} deschis",
  "{a}: {b} to {c}, by {d}": "{a}: de la {b} la {c}, de la {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Să-l ridic la {c}?",
- "{a}° (the schedule)": "{a}° (programul)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Tabloul de bord Sentient numără acum toate camerele din casă, nu doar primele câteva. Câte camere afișează simultan o imagine live alegi tu (Setări › Tablou de bord Sentient)."
+ "{a}° (the schedule)": "{a}° (programul)"
 }

@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Το Ground Control έχει δική του ελάχιστη βαθμολογία για αναμνήσεις ανά ομιλητή, χωριστά από το «Ποιος μιλάει;».",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Η ελάχιστη βαθμολογία του Ground Control αλλάζει (0,70 από προεπιλογή) και το «Ποιος μιλάει;» μπορεί να χρησιμοποιεί τη φωνή που είπε τη λέξη αφύπνισης ως πιθανή αντιστοίχιση.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Ο φυλασσόμενος έλεγχος χρειάζεται έναν υποστηριζόμενο πράκτορα AI με μόνο το Sentient φυλασσόμενο επιλεγμένο στο στοιχείο Control Home Assistant. Χρησιμοποίησε αυτό το Sentient με εφεδρικό πράκτορα στο Assist pipeline.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Οι μνήμες που βασίζονται σε εικασία ξεθωριάζουν μετά από 60 ημέρες αν δεν τις καρφιτσώσετε ή τις επεξεργαστείτε και ο έλεγχος μνήμης εντοπίζει πλέον και δύο κανόνες που τραβούν αντίθετες κατευθύνσεις με διαφορετικές λέξεις. Από ένα tablet που επαναφέρει συνεχώς τη δική του οθόνη μαθαίνει μία φορά και όχι κάθε φορά, και τα δοκιμαστικά μηνύματα δεν προτείνονται πια για την ενημέρωση.",
  "Guest mode off": "Η λειτουργία επισκέπτη είναι απενεργοποιημένη",
  "Guest mode on": "Λειτουργία επισκέπτη ενεργοποιημένη",
  "Handed back a routine: {a}": "Παραδόθηκε πίσω μια ρουτίνα: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Εντοπίστηκαν νέες συνήθειες: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Νέο στις Ρυθμίσεις, Voice: \"Οι λέξεις του Sentient στη γλώσσα του σπιτιού\", ενεργοποιημένο από προεπιλογή. Απενεργοποιήστε το για να διατηρήσετε τα λόγια του Sentient στα αγγλικά. Τίποτα που είναι αποθηκευμένο δεν αλλάζει σε καμία περίπτωση.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Νέο στο Φωνή › Γλώσσα: «Χρήση μόνο της επιλεγμένης γλώσσας στις ανακοινώσεις». Το κείμενο σε άλλη γλώσσα μεταφράζεται ή μένει στο χρονολόγιο, και οι κρίσιμες ειδοποιήσεις λέγονται αμέσως με ενσωματωμένη προειδοποίηση.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Οι νέες επαναλαμβανόμενες υπενθυμίσεις επαναλαμβάνονται πλέον κάθε λεπτό για έως δέκα λεπτά από προεπιλογή, αντί για κάθε 15 δευτερόλεπτα επί 15 λεπτά. Μια παρατήρηση συνήθειας περιμένει 90 δευτερόλεπτα μετά από οτιδήποτε άλλο ειπώθηκε και το αίτημα για παιχνίδι το ξεκινά τώρα και κρατά τη συζήτηση ανοιχτή.",
  "New rule: {a}": "Νέος κανόνας: {a}",
  "Night watch": "Νυχτερινή βάρδια",
  "Night watch: {a}.": "Νυχτερινό ρολόι: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Κάποιος στην πόρτα",
  "Someone else…": "Κάποιος άλλος…",
  "Someone from the house went out the front door": "Κάποιος από το σπίτι βγήκε από την εξώπορτα",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Όταν κάποιος βγαίνει από το σπίτι, δεν ανακοινώνεται πια ως «κάποιος είναι στην μπροστινή πόρτα»: μια εμφάνιση στην κάμερα περιμένει δέκα δευτερόλεπτα να δει αν ανοίγει η πόρτα, ενώ το πάτημα του κουδουνιού λέγεται αμέσως.",
  "Someone on the cameras": "Κάποιος στις κάμερες",
  "Someone reached the front door": "Κάποιος έφτασε στην εξώπορτα",
  "Someone's at the door.": "Κάποιος είναι στην πόρτα.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "Το AI δεν απαντά: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Η σελίδα Mind φορτώνει τα φωνητικά διαγνωστικά ξεχωριστά. Οι πρόσφατες λεπτομέρειες παράδοσης ηχείων επιβιώνουν από την επανεκκίνηση.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Ο αναγνώστης PDF (pypdf) δεν είναι εγκατεστημένος, επομένως τα εγχειρίδια διαβάζονται ολόκληρα από το AI κάθε φορά.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Ο πίνακας Sentient μετρά πλέον όλες τις κάμερες του σπιτιού, όχι μόνο τις πρώτες. Πόσες κάμερες δείχνουν ζωντανή εικόνα ταυτόχρονα το επιλέγετε εσείς (Ρυθμίσεις › Sentient Dashboard).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Η σελίδα και οι κάρτες Sentient ακολουθούν τη γλώσσα Home Assistant: οι καρτέλες, οι επικεφαλίδες, τα κουμπιά, οι συντάκτες και τα μηνύματα μεταφράζονται στα πολωνικά, γερμανικά, ολλανδικά, ιταλικά, πορτογαλικά, ισπανικά, γαλλικά και ουγγρικά. Οι ημερομηνίες και οι ώρες χρησιμοποιούν και τη γλώσσα σας. Τα αγγλικά μένουν όπως ήταν.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Οι φόρμες ρυθμίσεων, οι επιλογές, οι υπηρεσίες και τα ονόματα οντοτήτων μεταφράζονται πλέον πλήρως στις ίδιες γλώσσες. Τα πολωνικά, τα γερμανικά, τα ολλανδικά, τα ιταλικά και τα πορτογαλικά είναι νέα και τα κενά στα ισπανικά, τα γαλλικά και τα ουγγρικά έχουν καλυφθεί.",
  "The alarm": "Ο συναγερμός",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: μειώθηκε σε {b}° — {c} ανοιχτό",
  "{a}: {b} to {c}, by {d}": "{a}: {b} σε {c}, από {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Να το ανεβάζω στο {c}?",
- "{a}° (the schedule)": "{a}° (το πρόγραμμα)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Ο πίνακας Sentient μετρά πλέον όλες τις κάμερες του σπιτιού, όχι μόνο τις πρώτες. Πόσες κάμερες δείχνουν ζωντανή εικόνα ταυτόχρονα το επιλέγετε εσείς (Ρυθμίσεις › Sentient Dashboard)."
+ "{a}° (the schedule)": "{a}° (το πρόγραμμα)"
 }

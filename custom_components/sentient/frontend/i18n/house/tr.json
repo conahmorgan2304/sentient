@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control'ün konuşana göre anılar için ‘Kim konuşuyor?’ sorusundan ayrı kendi en düşük puanı var.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Control en düşük eşleşme puanı değiştirilebilir (varsayılan 0,70) ve ‘Kim konuşuyor?’ uyandırma sözcüğünü söyleyen sesi olası eşleşme olarak kullanabilir.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Korumalı kontrol, Kontrol Home Assistant altında yalnızca Sentient korumalı seçilmiş, desteklenen bir AI aracısına ihtiyaç duyar. Bu Sentient'yi Assist işlem hattınızdaki yedekleme aracısıyla kullan.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Tahmine dayalı anılar, sabitlemediğiniz veya düzenlemediğiniz sürece 60 gün sonra siliniyor ve bellek kontrolü artık farklı sözcüklerle zıt yöne çeken iki kuralı da yakalıyor. Kendi ekranını sürekli sıfırlayan bir tabletten her seferinde değil bir kez öğreniliyor ve test mesajları artık özet için önerilmiyor.",
  "Guest mode off": "Misafir modu kapalı",
  "Guest mode on": "Misafir modu açık",
  "Handed back a routine: {a}": "Bir rutini geri verdim: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Yeni alışkanlıklar tespit edildi: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Ayarlar'da Yenilik, Ses: \"Sentient'nin evin dilindeki kendi kelimeleri\", varsayılan olarak açıktır. Sentient'in kendi sözlerini İngilizce olarak tutmak için bu özelliği kapatın. Her iki durumda da saklanan hiçbir şey değişmez.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Ses › Dil altında yeni: ‘Duyurularda yalnızca seçili dili kullan’. Başka dildeki metin çevrilir ya da zaman çizelgesinde kalır, kritik uyarılar ise yerleşik bir uyarıyla hemen söylenir.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Yeni tekrarlanan hatırlatıcılar artık varsayılan olarak her 15 saniyede bir 15 dakika yerine her dakika en çok on dakika boyunca tekrarlanıyor. Alışkanlık notu, söylenen başka her şeyden sonra 90 saniye bekliyor ve oyun oynamayı istemek artık oyunu hemen başlatıp sohbeti açık tutuyor.",
  "New rule: {a}": "Yeni kural: {a}",
  "Night watch": "Gece nöbeti",
  "Night watch: {a}.": "Gece nöbeti: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Kapıda birisi",
  "Someone else…": "Başka biri…",
  "Someone from the house went out the front door": "Evden birisi ön kapıdan dışarı çıktı",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Evden çıkan biri artık „ön kapıda biri var“ diye duyurulmuyor: kamera birini görünce kapının açılıp açılmadığını görmek için on saniye bekliyor, kapı zili çalınca ise yine hemen söyleniyor.",
  "Someone on the cameras": "Kameralardaki birisi",
  "Someone reached the front door": "Birisi ön kapıya ulaştı",
  "Someone's at the door.": "Birisi kapıda.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "Yapay zeka yanıt vermiyor: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind sayfası sesli tanılamayı ayrı olarak yükler. En son hoparlör dağıtım ayrıntıları yeniden başlatmadan sonra hayatta kalır.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF okuyucu (pypdf) kurulu olmadığından kılavuzlar her seferinde yapay zeka tarafından tamamen okunur.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient panosu artık evdeki tüm kameraları sayıyor, yalnızca ilk birkaçını değil. Aynı anda kaç kameranın canlı görüntü göstereceğine siz karar verirsiniz (Ayarlar › Sentient panosu).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient sayfası ve kartlar Home Assistant dilinizi takip eder: sekmeler, başlıklar, düğmeler, düzenleyiciler ve mesajlar Lehçe, Almanca, Felemenkçe, İtalyanca, Portekizce, İspanyolca, Fransızca ve Macarcaya çevrilir. Tarihler ve saatler de sizin dilinizi kullanır. İngilizce olduğu gibi kalır.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Ayarlar formları, seçenekleri, hizmetleri ve varlık adları artık tamamen aynı dillere çevrilmiştir. Lehçe, Almanca, Felemenkçe, İtalyanca ve Portekizce yeni olup, İspanyolca, Fransızca ve Macarcadaki boşluklar doldurulmaktadır.",
  "The alarm": "Alarm",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}°'ye çevrildi — {c} açık",
  "{a}: {b} to {c}, by {d}": "{a}: {d} tarafından {b}'den {c}'ye",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. {c}'ye çevireyim mi?",
- "{a}° (the schedule)": "{a}° (program)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient panosu artık evdeki tüm kameraları sayıyor, yalnızca ilk birkaçını değil. Aynı anda kaç kameranın canlı görüntü göstereceğine siz karar verirsiniz (Ayarlar › Sentient panosu)."
+ "{a}° (the schedule)": "{a}° (program)"
 }

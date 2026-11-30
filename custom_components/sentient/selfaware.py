@@ -63,6 +63,10 @@ ANSWERED_BADLY = re.compile(
     r"error|try again)\b", re.I)
 
 
+# someone checking Sentient works ("…saying this is a test"): never a habit worth a suggestion
+TEST_PHRASE = re.compile(r"\b(?:this is (?:just )?a test|a test (?:of|message)|test message|test run|testing)\b", re.I)
+
+
 def is_question(text: str) -> bool:
     return bool(QUESTION_START.search(text)) and not DOES_SOMETHING.search(text)
 
@@ -76,6 +80,8 @@ def asked_often(rt: Any, days: float = DAYS, top: int = 3) -> list[tuple[str, in
         first = next((t["text"] for t in ep.get("turns", []) if t["who"] == "them"), "")
         if TRIVIAL.search(first):
             continue  # the time or the date: of course people ask the speaker that
+        if TEST_PHRASE.search(first) or (DOES_SOMETHING.search(first) and not QUESTION_START.search(first)):
+            continue  # a command, or someone testing: not a question that wants an answer on a screen
         if (k := _key(first)) and len(k.split()) >= 2:
             asked[k] += 1
             examples.setdefault(k, first)
