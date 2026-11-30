@@ -16,7 +16,7 @@ SAFE_TOOLS = {'sentient_remember', 'sentient_correction', 'sentient_recall', 'se
               'sentient_house_check', 'sentient_conversations', 'sentient_why', 'sentient_security',
               'sentient_energy', 'sentient_timeline', 'sentient_visitors', 'sentient_watches',
               'sentient_routines', 'sentient_heating', 'sentient_night_watch', 'sentient_weekly_report',
-              'sentient_remind', 'sentient_watch', 'sentient_cancel_watch', 'sentient_follow_up',
+              'sentient_remind', 'sentient_watch', 'sentient_cancel_watch', 'sentient_dismiss_reminders', 'sentient_follow_up',
               'sentient_look', 'sentient_what_happened', 'sentient_briefing', 'sentient_announce',
               'sentient_quiet', 'sentient_shush', 'sentient_find_phone', 'sentient_zone_reminder'}
 

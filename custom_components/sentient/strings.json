@@ -737,6 +737,7 @@
           "memory_tags": "Recall by meaning",
           "memory_upkeep": "A memory that keeps itself",
           "watch_actions": "Watches and reminders can act",
+          "repeat_reminders": "Repeat spoken reminders",
           "memory_time": "Memory that understands time",
           "who_where": "Know who's where",
           "big_plans": "Plans for big requests",
@@ -1117,6 +1118,7 @@
           "memory_tags": "Once for each memory, one small AI call at night adds a few related words people might use instead (“kettle” → brew, tea, cuppa), so “fancy a cuppa?” finds the kettle memories. Up to 40 memories a night; no embedding server needed. Switching it off stops the nightly call and recall ignores the words (they're kept, so switching back on is instant). Off by default.",
           "memory_upkeep": "In the overnight reflection (no extra AI call), memories that something a person said that day shows are out of date are put right, and kept as a guess until confirmed. Once a day one guess (something it worked out rather than was told) is added to its questions, so it can ask whether it's right. Memories a person confirmed or pinned are never changed. Needs the overnight reflection. Off: memories are only added, never corrected by it.",
           "watch_actions": "Watches and reminders can do something as well as say it, check a condition first, and wait for something to last: \"if the back door's open for ten minutes, turn the hall light off and tell me\", \"when the washing finishes, put the hallway light on\", \"at 11, if the back door's still open, tell me\". The voice reads each one back and it's only set up after a yes on the next turn. Only devices exposed to voice assistants, never alarms, locks, scripts or anything on the never-touch list; each device is checked afterwards and the answer says what didn't happen. Off: watches and reminders only speak, as before, and ones already set don't act.",
+          "repeat_reminders": "Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes unless you ask to hear them once. Say ‘stop reminding me’ to dismiss reminders that are repeating. Turning this off ends active repeats and keeps scheduled reminders as single announcements.",
           "memory_time": "Things said that are only true for a while get an end date by themselves: \"for now\", \"at the moment\", \"this week\", \"until Friday\", and one-off things (\"I turned the heating on\") are kept for a day with the date written in, rather than becoming permanent facts. Once a day one fact nobody has confirmed or used in three months is checked with you. The overnight reflection also writes a short story of each day (no extra AI call), kept for 60 days, so \"what did we do last Saturday?\" or \"when did the boiler last play up?\" can be answered. Needs the overnight reflection for the stories and checks. Off: memories keep only the dates they name, and no stories are kept (ones already kept are deleted).",
           "who_where": "Puts together what each source knows — phone room trackers (set under Voice), who was last recognised talking and where, and movement when only one person is home — into one best guess per person: which room, how sure, and since when. The voice is given it instead of the plain room tracker line, says how sure it is, and never says anything about someone who isn't home. Nothing is stored. Off: the voice only has the room trackers' line, as before.",
           "big_plans": "\"Get the house ready for film night\" or \"sort the house out, we're going away\": the voice works out a short plan of device steps, reads it back, and only does it after a yes on the next turn. Each step is then checked on the device and the answer says what didn't happen. Only devices exposed to voice assistants; never alarms, locks, scripts or the never-touch list; up to 12 steps. Off: big requests are handled one device at a time, as before.",
@@ -1622,9 +1624,23 @@
           "name": "Speaker",
           "description": "Where to say it. Leave empty to follow people."
         },
+        "repeat": {
+          "name": "Repeat",
+          "description": "Say it every 15 seconds for up to 15 minutes, or until dismissed."
+        },
         "priority": {
           "name": "Priority",
           "description": "Urgent (default) still speaks during quiet hours."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Dismiss repeating reminders",
+      "description": "Stop reminders that are currently repeating.",
+      "fields": {
+        "reminder_id": {
+          "name": "Reminder ID",
+          "description": "Dismiss this active reminder. Leave empty to dismiss all active repeats."
         }
       }
     },

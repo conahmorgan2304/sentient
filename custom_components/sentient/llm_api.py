@@ -30,6 +30,7 @@ from .voice_actions import acting_results, speech_attempt, ANNOUNCE_TIMEOUT
 
 from .const import (
     CONF_FALLBACK_SPEAKERS,
+    CONF_REPEAT_REMINDERS,
     CONF_RELEVANT_MEMORIES,
     CONF_CONFIRM,
     CONFIRM_KINDS,
@@ -821,7 +822,9 @@ class RemindTool(_Tool):
         "Remind someone of something at a time, spoken in whichever room people are in, e.g. "
         "'remind me at 6 to put the oven on' (at='18:00') or 'in 20 minutes check the "
         "washing' (minutes=20). 'message' is the exact sentence to say then, written to the "
-        "listener (e.g. 'Time to put the oven on.'). Confirm with the local time returned. "
+        "listener (e.g. 'Time to put the oven on.'). Use this also for a one-off spoken wake-up. Purely spoken "
+        "reminders repeat by default when enabled in Settings. Set repeat=false when asked to say it once. "
+        "Confirm the local start time and any repeat interval and maximum duration returned by the tool. "
         "Use offer=true to prepare a reminder before offering it. "
         "When watches can act, a reminder can also check and do: 'at 11, if the back door's still open, turn the "
         "hall light off and tell me' (at='23:00', only_if='back door', only_if_is='on', then_do=[…]). Nothing is "
@@ -834,6 +837,7 @@ class RemindTool(_Tool):
             vol.Optional("at"): cv.string,
             vol.Optional("minutes"): vol.Coerce(float),
             vol.Optional("speaker"): cv.string,
+            vol.Optional("repeat"): cv.boolean,
             vol.Optional("then_do"): [_STEP],
             vol.Optional("only_if"): cv.string,
             vol.Optional("only_if_is"): cv.string,
@@ -858,6 +862,9 @@ class RemindTool(_Tool):
         if why:
             return {"error": why}
         extra.pop("hold_minutes", None)
+        repeat = args.get("repeat", rt.options.get(CONF_REPEAT_REMINDERS, True) and not extra.get("do"))
+        if repeat and extra.get("do"):
+            return {"error": "Only spoken reminders can repeat."}
         from .readback import current, readbacks
 
         confirmed = args.pop("confirmed", False)
@@ -881,15 +888,18 @@ class RemindTool(_Tool):
                 return {"error": refused}
         try:
             reminder = rt.watches.add_reminder(
-                args["message"], until=args.get("at"), minutes=args.get("minutes"), speaker=args.get("speaker"), preview=offer, **extra
+                args["message"], until=args.get("at"), minutes=args.get("minutes"), speaker=args.get("speaker"),
+                repeat=repeat, preview=offer, **extra,
             )
         except HomeAssistantError as err:
             return {"error": str(err)}
         if offer:
-            when = reminder.summary()["until"]
-            summary = f"set a reminder for {when}"
+            timing = reminder.summary()
+            summary = f"set a reminder for {timing['until']}"
             if reminder.message:
                 summary += f" to say “{reminder.message}”"
+            if reminder.repeat:
+                summary += f" every {timing['repeat_seconds']} seconds for up to {timing['max_minutes']} minutes"
             return _prepare_watch_offer(rt, reminder, summary)
         return {"reminder": reminder.summary()}
 
@@ -897,7 +907,7 @@ class RemindTool(_Tool):
 class ListWatchesTool(_Tool):
     annotations = _read_only()
     name = "sentient_watches"
-    description = "List what the house is keeping an eye on and any reminders, with local times."
+    description = "List watches and reminders, with local times and whether a repeating reminder is active or scheduled."
     parameters = vol.Schema({})
 
     async def async_call(
@@ -911,7 +921,8 @@ class ListWatchesTool(_Tool):
 
 class CancelWatchTool(_Tool):
     name = "sentient_cancel_watch"
-    description = "Stop keeping an eye on something. 'what' can be words from the watch, e.g. 'the cats'."
+    description = ("Cancel a specific watch or scheduled reminder. 'what' can be its ID or words from it, e.g. 'the cats'. "
+                   "For acknowledging a reminder or stopping current repeats, use sentient_dismiss_reminders instead.")
     parameters = vol.Schema({vol.Required("what"): cv.string})
 
     async def async_call(
@@ -922,6 +933,24 @@ class CancelWatchTool(_Tool):
             return {"error": "Sentient is not loaded"}
         removed = rt.watches.cancel(tool_input.tool_args["what"])
         return {"cancelled": removed.what if removed else None}
+
+
+class DismissRemindersTool(_Tool):
+    acts = True
+    name = "sentient_dismiss_reminders"
+    description = (
+        "Stop currently repeating spoken reminders. Use for 'stop reminding me' or for an acknowledgement such as "
+        "'yes, I know' or 'thank you for the reminder' when responding to an active reminder. Do not use for a bare "
+        "yes or an answer to another question. If the user names a reminder, pass its active ID from sentient_watches. "
+        "With no ID, dismiss all active repeats. Scheduled reminders are unaffected. Confirm only when dismissed is positive."
+    )
+    parameters = vol.Schema({vol.Optional("reminder_id"): cv.string})
+
+    async def async_call(self, hass, tool_input, llm_context) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None or rt.speech.guest_mode:
+            return {"error": "Dismissing reminders is unavailable."}
+        return {"dismissed": rt.watches.dismiss_reminders(tool_input.tool_args.get("reminder_id"))}
 
 
 class PlanTool(_Tool):
@@ -2154,8 +2183,8 @@ class AlarmTool(_Tool):
         "for a one-off on another day (neither = next time it comes round); optional description and routine "
         "(the name of one of the household's voice routines to run). For an automated routine set silent=true "
         "and turn_on / turn_off (devices by name), or use device_actions for brightness, colour, temperature "
-        "and modes. Use this for future device commands in every language. Use sentient_remind only when "
-        "the user asks to be reminded. Anything that controls devices or runs a routine is read back "
+        "and modes. Use this for future device commands in every language. Use sentient_remind for timed "
+        "spoken reminders or a one-off spoken wake-up. Anything that controls devices or runs a routine is read back "
         "first: call with confirmed false, read the read_back exactly and ask 'shall I set that up?'; only after a "
         "clear yes, call again with the same details and confirmed true. action 'list' shows both and when each "
         "next happens. Use an ID from list to modify a schedule with set or to cancel, pause or resume one."
@@ -3076,7 +3105,7 @@ class SentientAPI(llm.API):
 
         rt0 = _runtime(self.hass)
         tools = [SessionTool(), IncidentsTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *([MusicTool()] if _music_on(self.hass) else []), *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
-                   WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), LookTool(),
+                   WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
@@ -3486,7 +3515,8 @@ class SentientAPI(llm.API):
             lines.append("You are currently keeping an eye on (and reminders due):")
             lines.extend(
                 f"- {'reminder: ' if w.kind == 'reminder' else ''}{w.what} "
-                f"({'at' if w.kind == 'reminder' else 'until'} {w.summary()['until']})"
+                + (" (repeating now)" if w.reminder_active else
+                   f" ({'at' if w.kind == 'reminder' else 'until'} {w.summary()['until']})")
                 for w in watches[:5]
             )
         if opts.get("personal_zones"):
@@ -3501,7 +3531,8 @@ class SentientAPI(llm.API):
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
-            "promise to remember."
+            "promise to remember. Use sentient_dismiss_reminders to stop repeating reminders that are already active. "
+            "Only use sentient_cancel_watch for an explicitly identified scheduled reminder or watch."
         )
         lines.append("When someone asks why something happened or who did it, use sentient_why rather than guessing.")
         lines.append(

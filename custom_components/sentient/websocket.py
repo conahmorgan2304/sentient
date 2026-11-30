@@ -286,6 +286,7 @@ from .const import (
     CONF_PARCEL_ALERTS,
     CONF_PASS_THROUGH_AREAS,
     CONF_PERSONA,
+    CONF_REPEAT_REMINDERS,
     CONF_PROMPT_MEMORIES,
     CONF_PROMPT_RECENT,
     CONF_LOOK_CACHE,
@@ -441,7 +442,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("memory", "Memory & learning", "mdi:database-clock-outline", "The house ledger of every change and what caused it, what's usual when, beliefs it tests each night, learning from how people react, and saving AI calls. Kept in Sentient's own database; nothing leaves the house.", [
         "house_ledger", "unexplained_changes", "unexplained_entities", "expectations", "surprise_gating", "situations",
-        "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions", "memory_time", "who_where", "big_plans", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
+        "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions", CONF_REPEAT_REMINDERS, "memory_time", "who_where", "big_plans", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
     ]),
     ("warnings", "Weather warnings", "mdi:weather-lightning-rainy", "Official weather and flood warnings for your country, from its own weather service. Severe ones are said once; the rest go on the timeline.", [
         "weather_warnings", "warnings_country", "warnings_region", "warnings_speak",
@@ -666,6 +667,8 @@ def ws_today(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
                 soon.append({"when": start.isoformat(), "what": str(cal.attributes.get("message") or "Bins"), "kind": "bins"})
     for w in list(getattr(rt.watches, "_watches", {}).values()):
         try:
+            if w.reminder_active:
+                continue
             soon.append({"when": w.until_dt.isoformat(), "what": w.what, "kind": "watch"})
         except Exception:  # noqa: BLE001 - a malformed watch shouldn't hide the rest
             continue

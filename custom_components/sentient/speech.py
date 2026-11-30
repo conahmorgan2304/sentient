@@ -560,7 +560,8 @@ class SpeechRouter:
         since = dt_util.utcnow() - timedelta(hours=hours)
         return [text for when, text in self._said if when >= since]
 
-    def _gate(self, text: str, priority: str, source: str | None, check_duplicate: bool = True) -> SpeechResult | None:
+    def _gate(self, text: str, priority: str, source: str | None, check_duplicate: bool = True,
+              *, notify_unheard: bool = True) -> SpeechResult | None:
         """Shared rules; returns a held result, or None when it may speak."""
         if not text:
             return self._held("empty", text, source)
@@ -573,9 +574,9 @@ class SpeechRouter:
             if feedback is not None and feedback.source_quiet(source):
                 return self._held("thumbs_down", text, source)
             if self.hushed():
-                return self._held("hushed", text, source, priority)
+                return self._held("hushed", text, source, priority if notify_unheard else None)
             if self.quiet_now():
-                return self._held("quiet_hours", text, source, priority)
+                return self._held("quiet_hours", text, source, priority if notify_unheard else None)
             blocker = self._recently_triggered()
             if blocker:
                 return self._held(f"hushed_by:{blocker}", text, source)
@@ -610,10 +611,22 @@ class SpeechRouter:
         *,
         translate_urgent: bool = False,
         _spoken: str | None = None,
+        reminder_repeat: bool = False,
+        reminder_active: Callable[[], bool] | None = None,
     ) -> SpeechResult:
         generation = self._privacy_generation
+
+        def current() -> bool:
+            return generation == self._privacy_generation and (reminder_active is None or reminder_active())
+
+        def cancel_reason() -> str:
+            return "cancelled" if generation != self._privacy_generation else "reminder_cancelled"
+
+        if not current():
+            return SpeechResult(False, "cancelled", "", [])
         text = clean_message(message, self.banned)
-        if (held := self._gate(text, priority, source, check_duplicate=False)) is not None:
+        notify_unheard = reminder_active is None
+        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard)) is not None:
             return held
         # "Echos: alarms and reminders only" is for the house's own chatter; a speaker someone named is theirs to get
         vital = important(source) or (source == "conversation" and bool(targets))
@@ -633,11 +646,11 @@ class SpeechRouter:
             critical=source == "critical", translate_urgent=translate_urgent and source != "critical",
         )
 
-        if generation != self._privacy_generation:
+        if not current():
             return SpeechResult(False, "cancelled", "", [])
         if spoken is None:
             return self._held("language_unavailable", text, source)
-        if (held := self._gate(text, priority, source, check_duplicate=False)) is not None:
+        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard)) is not None:
             return held
         speakers = list(dict.fromkeys(speakers))
         now = dt_util.utcnow()
@@ -646,18 +659,21 @@ class SpeechRouter:
         @asynccontextmanager
         async def prepare(eid):
             async with self._speaker_resources(eid) as duck_targets:
-                if source != "critical" and any(
+                if not current():
+                    yield cancel_reason()
+                    return
+                if reminder_active is None and source != "critical" and any(
                     (key, eid) in self._delivered_recent for key in (_remark_key(text), text.lower())
                 ):
                     yield "duplicate"
                     return
                 await self._wait_idle([eid])
-                if generation != self._privacy_generation:
-                    yield "cancelled"
+                if not current():
+                    yield cancel_reason()
                     return
                 volume = await self._volumes([eid])
                 async with delivered(self.hass, [eid], volume, self.duck_level, duck_targets=duck_targets):
-                    yield None if generation == self._privacy_generation else "cancelled"
+                    yield None if current() else cancel_reason()
 
         try:
             receipts = await self._speak(spoken, speakers, original=text, prepare=prepare)
@@ -667,6 +683,8 @@ class SpeechRouter:
         if receipts is None:
             receipts = [{"entity_id": s, "status": "accepted"} for s in speakers]
         if not receipts:
+            if not current():
+                return SpeechResult(False, "cancelled", "", [])
             return self._held("duplicate", text, source)
         accepted = [r["entity_id"] for r in receipts if r["status"] == "accepted"]
         if generation != self._privacy_generation:
@@ -684,9 +702,9 @@ class SpeechRouter:
         self.hass.bus.async_fire(
             EVENT_SPOKE,
             {"message": spoken, "speakers": speakers, "priority": priority, "source": source, "unheard": unheard or None,
-             "deliveries": receipts, "why": reason_for(source)},
+             "deliveries": receipts, "why": reason_for(source), **({"reminder_repeat": True} if reminder_repeat else {})},
         )
-        if unheard and self.on_unheard is not None:
+        if unheard and notify_unheard and self.on_unheard is not None:
             self.on_unheard(text, priority, source, None)
         return SpeechResult(True, reason, spoken, speakers, receipts)
 
@@ -906,7 +924,7 @@ class SpeechRouter:
                         row.update(status='accepted', stage='service_completed')
                     row['duration_ms'] = round((monotonic() - started) * 1000)
                     if generation == self._privacy_generation:
-                        # A timed-out service may have played. Only a new critical alert can repeat it.
+                        # A timed-out service may have played. Keep it in the ordinary duplicate check.
                         self._delivered_recent[(key, eid)] = dt_util.utcnow()
                         if row['status'] == 'accepted':
                             self._delivered_recent[((original if original is not None else text).lower(), eid)] = dt_util.utcnow()
@@ -933,7 +951,7 @@ class SpeechRouter:
             if generation == self._privacy_generation:
                 self._record_deliveries(text, list(rows.values()))
             raise
-        receipts = [row for row in receipts if row["status"] != "duplicate"]
+        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled")]
         if not receipts:
             return []
         if generation == self._privacy_generation:

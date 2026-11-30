@@ -131,12 +131,21 @@ remind:
     speaker:
       selector:
         text:
+    repeat:
+      default: false
+      selector:
+        boolean:
     priority:
       default: urgent
       selector:
         select:
           options: [low, normal, urgent]
           translation_key: priority
+dismiss_reminders:
+  fields:
+    reminder_id:
+      selector:
+        text:
 ask:
   fields:
     question:

@@ -250,7 +250,7 @@ def action_succeeded(content: dict[str, Any], *, acting: bool = False) -> bool:
     status = str(result.get("status") or "").casefold()
     if status in NOT_DONE | {"awaiting_confirmation", "failed", "skipped", "attempted", "error"}:
         return False
-    if any(key in result and not result[key] for key in ("done", "spoken", "cancelled", "forgotten")):
+    if any(key in result and not result[key] for key in ("done", "spoken", "cancelled", "dismissed", "forgotten")):
         return False
     data = result.get("data")
     response_type = result.get("response_type")

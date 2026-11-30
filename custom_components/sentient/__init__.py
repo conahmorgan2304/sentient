@@ -44,6 +44,7 @@ from .const import (
     SERVICE_ASK,
     SERVICE_BRIEFING,
     SERVICE_CANCEL_WATCH,
+    SERVICE_DISMISS_REMINDERS,
     SERVICE_FORGET,
     SERVICE_LEARN,
     SERVICE_REMIND,
@@ -269,6 +270,7 @@ REMIND_SCHEMA = vol.Schema(
         vol.Optional("minutes"): vol.Coerce(float),
         vol.Optional("speaker"): cv.string,
         vol.Optional("priority", default="urgent"): vol.In(PRIORITIES),
+        vol.Optional("repeat", default=False): cv.boolean,
     }
 )
 CANCEL_WATCH_SCHEMA = vol.Schema({vol.Required("what"): cv.string})
@@ -884,6 +886,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
     clear_camera_wakes(hass)
     entry.runtime_data.ai.invalidate_requests()
     entry.runtime_data.watches.clear_camera_cache()
+    await entry.runtime_data.watches.async_flush()
     clear_translations(entry.runtime_data.ai, keep_pack=bool(entry.runtime_data.options.get("remember_language_phrases")))
     entry.runtime_data.control.clear_recovery()
     entry.runtime_data.household_tasks.clear()
@@ -1016,7 +1019,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         entry.runtime_data.speech.deliveries.clear()
     entry.runtime_data.speech.options = options
     entry.runtime_data.tracker.options = options
-    entry.runtime_data.watches.options = options
+    entry.runtime_data.watches.configure_reminders(options)
     entry.runtime_data.noticer.options = options
     entry.runtime_data.learner.options = options
     entry.runtime_data.visitors.options = options
@@ -1175,8 +1178,12 @@ def _register_services(hass: HomeAssistant) -> None:
         created = _runtime(hass).watches.add_reminder(
             call.data["message"], until=call.data.get("at"), minutes=call.data.get("minutes"),
             speaker=call.data.get("speaker"), priority=call.data["priority"],
+            repeat=call.data["repeat"],
         )
         return created.summary()
+
+    async def dismiss_reminders(call: ServiceCall) -> ServiceResponse:
+        return {"dismissed": _runtime(hass).watches.dismiss_reminders(call.data.get("reminder_id"))}
 
     async def cancel_watch(call: ServiceCall) -> ServiceResponse:
         removed = _runtime(hass).watches.cancel(call.data["what"])
@@ -1215,6 +1222,10 @@ def _register_services(hass: HomeAssistant) -> None:
     )
     hass.services.async_register(
         DOMAIN, SERVICE_REMIND, remind, schema=REMIND_SCHEMA, supports_response=SupportsResponse.OPTIONAL
+    )
+    hass.services.async_register(
+        DOMAIN, SERVICE_DISMISS_REMINDERS, dismiss_reminders,
+        schema=vol.Schema({vol.Optional("reminder_id"): cv.string}), supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN, SERVICE_CANCEL_WATCH, cancel_watch, schema=CANCEL_WATCH_SCHEMA,

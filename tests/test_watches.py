@@ -1,17 +1,20 @@
 """Watches: state and camera, by service and by voice tool."""
 
 from datetime import timedelta
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
+from pytest_homeassistant_custom_component.common import (
+    MockConfigEntry, async_capture_events, async_fire_time_changed, async_mock_service,
+)
 
-from custom_components.sentient.const import DOMAIN
-from custom_components.sentient.watches import parse_until
+from custom_components.sentient.const import DOMAIN, EVENT_WATCH_FIRED
+from custom_components.sentient.watches import REMINDER_WINDOW, parse_until
 
 OPTIONS = {
     "persona": "Nova",
@@ -265,8 +268,6 @@ async def test_wake_on_zone_sensor(hass: HomeAssistant) -> None:
 
 
 async def test_reminder_speaks_at_time_even_in_quiet_hours(hass: HomeAssistant, freezer) -> None:
-    from pytest_homeassistant_custom_component.common import async_fire_time_changed
-
     entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN,
                             data={**OPTIONS, "quiet_start": "00:00:00", "quiet_end": "23:59:59"})
     entry.add_to_hass(hass)
@@ -302,6 +303,122 @@ async def test_reminder_by_voice_and_cancel(hass: HomeAssistant) -> None:
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_cancel_watch", tool_args={"what": "washing"}))
     assert out["cancelled"] == "Check the washing."
     assert not entry.runtime_data.watches._timers
+
+
+async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
+    entry = await _setup(hass)
+    head = async_mock_service(hass, "assist_satellite", "announce")
+    events = async_capture_events(hass, EVENT_WATCH_FIRED)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    pizza = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "The pizza is baked.", "minutes": 1}))
+    washing = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the washing.", "minutes": 2}))
+    once = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Put out the bins.", "minutes": 2, "repeat": False}))
+    assert pizza["reminder"]["repeat_seconds"] == 15 and pizza["reminder"]["max_minutes"] == 15
+    assert pizza["reminder"]["status"] == "scheduled" and "repeat_seconds" not in once["reminder"]
+
+    async def advance(seconds):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    await advance(60)
+    await advance(14)
+    assert [call.data["message"] for call in head] == ["The pizza is baked."]
+    await advance(1)
+    assert [call.data["message"] for call in head] == ["The pizza is baked."] * 2
+    assert sum(item.get("source") == "reminder:The pizza is baked." for item in entry.runtime_data.timeline.items) == 1
+    scheduled = await api.async_call_tool(llm.ToolInput("sentient_dismiss_reminders", {"reminder_id": washing["reminder"]["id"]}))
+    assert scheduled == {"dismissed": 0}
+    active = await api.async_call_tool(llm.ToolInput("sentient_watches", {}))
+    assert active["watches"][0]["status"] == "active"
+    await advance(45)
+    await advance(15)
+    assert sum(call.data["message"] == "Check the washing." for call in head) == 2
+    assert sum(call.data["message"] == "Put out the bins." for call in head) == 1
+    assert len(events) == 3
+    await advance(REMINDER_WINDOW.total_seconds())
+    assert not entry.runtime_data.watches.watches
+    assert len(head) == 7
+
+
+@pytest.mark.parametrize("phrase", ["Yes, I know.", "Przestań mi przypominać."])
+async def test_voice_acknowledgement_stops_only_active_repeats(hass, freezer, phrase):
+    from custom_components.sentient.conversation import BackedUpAgent
+    from tests.test_voice_sessions_control import request
+
+    entry = await _setup(hass)
+    head = async_mock_service(hass, "assist_satellite", "announce")
+    active = {"message": "Take out the pizza.", "minutes": 1, "repeat": True}
+    future = {"message": "Call home.", "minutes": 2, "repeat": True}
+    for data in (active, {**active, "message": "Feed the cats."}, future):
+        await hass.services.async_call(DOMAIN, "remind", data, blocking=True)
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(head) == 2
+
+    agent = BackedUpAgent(entry)
+    agent.hass = hass
+    with patch.object(agent, "_async_process_legacy", new_callable=AsyncMock) as model:
+        reply = await agent.async_process(request(phrase))
+        model.assert_not_awaited()
+    assert "stopped the repeating reminders" in reply.response.speech["plain"]["speech"]
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(head) == 3 and head[-1].data["message"] == "Call home."
+
+
+async def test_repeating_reminder_can_be_dismissed_while_waiting_for_speaker(hass, freezer):
+    from asyncio import Event
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    head = async_mock_service(hass, "assist_satellite", "announce")
+    started, release = Event(), Event()
+
+    async def wait_idle(_speakers):
+        started.set()
+        await release.wait()
+
+    watch = rt.watches.add_reminder("Take out the pizza.", minutes=1, repeat=True)
+    with patch.object(rt.speech, "_wait_idle", side_effect=wait_idle):
+        freezer.tick(timedelta(minutes=1))
+        async_fire_time_changed(hass)
+        await started.wait()
+        dismissed = await hass.services.async_call(DOMAIN, "dismiss_reminders", {"reminder_id": watch.id},
+                                                   blocking=True, return_response=True)
+        release.set()
+        await hass.async_block_till_done()
+    assert dismissed == {"dismissed": 1} and not head
+    assert watch.id not in rt.watches._timers
+
+
+async def test_disable_repeating_reminders_stops_active_and_keeps_pending(hass, freezer):
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    rt.watches.add_reminder("Check the pizza.", minutes=1, repeat=True)
+    pending = rt.watches.add_reminder("Check the laundry.", minutes=2, repeat=True)
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1
+
+    # Reload while the series is still active, then disable it during the next interval.
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    freezer.tick(timedelta(seconds=15))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 2
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "repeat_reminders": False})
+    await hass.async_block_till_done()
+    assert [(watch.id, watch.repeat) for watch in entry.runtime_data.watches.watches] == [(pending.id, False)]
+    freezer.tick(timedelta(minutes=1))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [call.data["message"] for call in said] == ["Check the pizza.", "Check the pizza.", "Check the laundry."]
 
 
 async def test_unsure_answer_gets_second_opinion(hass: HomeAssistant) -> None:
