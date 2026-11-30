@@ -4,6 +4,7 @@ from datetime import timedelta
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import llm
+from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -113,3 +114,27 @@ async def test_timeline_counts_recent_retry_of_older_held_remark(hass: HomeAssis
         assert timeline.since(hours=0.5, kinds=["held"], limit=1) == recent[:1]
     finally:
         timeline.async_stop()
+
+
+async def test_voice_timeline_prioritises_requested_quiet_decisions(hass: HomeAssistant) -> None:
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={"persona": "Nova"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    timeline = entry.runtime_data.timeline
+    timeline.add("held", "It may rain.", "held back: quiet hours")
+    timeline.add("noticed", "The weather became cloudy.", "noticed, decided it wasn't worth saying")
+    for i in range(41):
+        timeline.add("light", f"Motion light change {i}")
+
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    result = await api.async_call_tool(llm.ToolInput(
+        tool_name="sentient_timeline", tool_args={"hours": 12, "kinds": ["held", "noticed"]}
+    ))
+    assert "events" in result, result
+    assert [(event["kind"], event["what"]) for event in result["events"]] == [
+        ("noticed", "The weather became cloudy."),
+        ("held", "It may rain."),
+    ]

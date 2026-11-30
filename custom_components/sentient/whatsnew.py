@@ -18,6 +18,7 @@ NOTES: dict[str, list[str]] = {
     "1.31.8": [
         "Recent retries of held announcements now appear in the timeline.",
         "Watches report when an action fails without claiming it worked.",
+        "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.",
     ],
     "1.31.7": [
         "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.",
