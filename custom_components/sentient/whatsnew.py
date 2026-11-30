@@ -16,6 +16,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
     "1.31.3": [
+        "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.",
         "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.",
         "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.",
     ],

@@ -666,6 +666,7 @@
  "While you're away": "Amíg távol vagy",
  "Will ask later: {a}": "Később kérdezem: {a}",
  "Will retry every five minutes: ": "Ötpercenként újrapróbálja: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Folyamatosan felolvasott válaszoknál a Sentient által a beszéd megkezdése után lerövidített válasz (kivett ajánlat) már nem hangzik el másodszor; csak a még el nem hangzott mondatok kerülnek hozzá.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "A AI által a Sentient-hez írt szavak (gondolatok, összefoglaló, eligazítások, üdvözlő sorok, kameraleírások) az Ön nyelvén vannak írva: a Home Assistant nyelve az olvasáshoz, és a hang nyelve bármihez, amit kimondanak.",
  "Yes": "Igen",
  "Yes to: {a}": "Igen erre: {a}",

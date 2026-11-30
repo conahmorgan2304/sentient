@@ -666,6 +666,7 @@
  "While you're away": "Gdy cię nie ma",
  "Will ask later: {a}": "Zapytam później: {a}",
  "Will retry every five minutes: ": "Ponowna próba co pięć minut: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Przy odpowiedziach strumieniowanych odpowiedź skrócona przez Sentient po rozpoczęciu mówienia (usunięta propozycja) nie jest już wypowiadana drugi raz; dodawane są tylko zdania, których jeszcze nie słyszano.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Słowa, które AI pisze dla Sentient (przemyślenia, podsumowanie, odprawy, słowa powitalne, opisy kamer) są zapisywane w Twoim języku: język Home Assistant do czytania i język głosu do wszystkiego, co zostanie wypowiedziane na głos.",
  "Yes": "Tak",
  "Yes to: {a}": "Tak dla: {a}",

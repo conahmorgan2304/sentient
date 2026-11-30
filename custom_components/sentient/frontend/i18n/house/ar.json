@@ -666,6 +666,7 @@
  "While you're away": "بينما كنت بعيدا",
  "Will ask later: {a}": "سوف نسأل لاحقا: {a}",
  "Will retry every five minutes: ": "سيتم إعادة المحاولة كل خمس دقائق: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "مع الردود المتدفقة، لم يعد الرد الذي يختصره Sentient بعد بدء نطقه (عرض تمت إزالته) يُقال مرة ثانية؛ تُضاف فقط الجمل التي لم تُسمع بعد.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "الكلمات التي يكتبها AI لـ Sentient (الأفكار، والملخص، والإحاطات، وعبارات الترحيب بالمنزل، وأوصاف الكاميرا) مكتوبة بلغتك: لغة Home Assistant للقراءة، ولغة الصوت لأي شيء يقال بصوت عالٍ.",
  "Yes": "نعم",
  "Yes to: {a}": "نعم ل: {a}",

@@ -666,6 +666,7 @@
  "While you're away": "Saat kamu pergi",
  "Will ask later: {a}": "Nanti akan bertanya: {a}",
  "Will retry every five minutes: ": "Akan mencoba lagi setiap lima menit: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Dengan balasan yang dialirkan, balasan yang dipendekkan Sentient setelah mulai diucapkan (tawaran yang dihapus) tidak lagi diucapkan dua kali; hanya kalimat yang belum terdengar yang ditambahkan.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Kata-kata yang ditulis AI untuk Sentient (pemikiran, intisari, pengarahan, kalimat selamat datang di rumah, deskripsi kamera) ditulis dalam bahasa Anda: bahasa Home Assistant untuk membaca, dan bahasa suara untuk apa pun yang diucapkan dengan lantang.",
  "Yes": "Ya",
  "Yes to: {a}": "Ya untuk: {a}",

@@ -666,6 +666,7 @@
  "While you're away": "Όσο λείπεις",
  "Will ask later: {a}": "Θα ρωτήσω αργότερα: {a}",
  "Will retry every five minutes: ": "Θα επαναλαμβάνεται κάθε πέντε λεπτά: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Με τις ροές απαντήσεων, μια απάντηση που το Sentient συντομεύει αφού άρχισε να λέγεται (μια πρόταση που αφαιρέθηκε) δεν λέγεται πια δεύτερη φορά· προστίθενται μόνο προτάσεις που δεν έχουν ακουστεί.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Οι λέξεις που γράφει το AI για το Sentient (σκέψεις, σύνοψη, ενημερώσεις, γραμμές καλωσορίσματος στο σπίτι, περιγραφές κάμερας) είναι γραμμένες στη γλώσσα σας: η γλώσσα του Home Assistant για ανάγνωση και η γλώσσα της φωνής για οτιδήποτε λέγεται δυνατά.",
  "Yes": "Ναι",
  "Yes to: {a}": "Ναι σε: {a}",

@@ -666,6 +666,7 @@
  "While you're away": "Zatímco jsi pryč",
  "Will ask later: {a}": "Zeptá se později: {a}",
  "Will retry every five minutes: ": "Bude to opakovat každých pět minut: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "U streamovaných odpovědí se odpověď, kterou Sentient zkrátí až po začátku mluvení (odebraná nabídka), už neřekne podruhé; přidají se jen věty, které ještě nezazněly.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Slova, která AI píše pro Sentient (myšlenky, výtah, briefingy, úvodní řádky, popisy kamer), jsou psána ve vašem jazyce: jazyk Home Assistant pro čtení a jazyk hlasu pro cokoli vyslovené nahlas.",
  "Yes": "Ano",
  "Yes to: {a}": "Ano pro: {a}",

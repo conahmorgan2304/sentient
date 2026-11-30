@@ -666,6 +666,7 @@
  "While you're away": "În timp ce ești plecat",
  "Will ask later: {a}": "Voi întreba mai târziu: {a}",
  "Will retry every five minutes: ": "Se va reîncerca la fiecare cinci minute: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "La răspunsurile transmise în flux, un răspuns pe care Sentient îl scurtează după ce a început să fie rostit (o ofertă scoasă) nu mai este spus a doua oară; se adaugă doar propozițiile încă neauzite.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Cuvintele pe care AI le scrie pentru Sentient (gânduri, rezumat, briefinguri, rânduri de bun venit acasă, descrieri ale camerei) sunt scrise în limba dvs.: limba Home Assistant pentru citire și limba vocii pentru orice spus cu voce tare.",
  "Yes": "Da",
  "Yes to: {a}": "Da pentru: {a}",

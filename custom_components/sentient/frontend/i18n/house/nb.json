@@ -666,6 +666,7 @@
  "While you're away": "Mens du er borte",
  "Will ask later: {a}": "Skal spørre senere: {a}",
  "Will retry every five minutes: ": "Vil prøve på nytt hvert femte minutt: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Med strømmede svar blir et svar som Sentient forkorter etter at opplesningen har begynt (et fjernet tilbud), ikke lenger sagt én gang til; bare setninger som ikke er hørt ennå, legges til.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Ord AI skriver for Sentient (tanker, sammendraget, briefinger, velkommen-hjem-linjer, kamerabeskrivelser) er skrevet på ditt språk: Home Assistants språk for lesing, og stemmens språk for alt som er sagt høyt.",
  "Yes": "Ja",
  "Yes to: {a}": "Ja til: {a}",

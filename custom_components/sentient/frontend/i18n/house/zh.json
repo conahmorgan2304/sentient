@@ -666,6 +666,7 @@
  "While you're away": "当你不在的时候",
  "Will ask later: {a}": "稍后会问：{a}",
  "Will retry every five minutes: ": "每五分钟重试一次: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "使用流式回复时，Sentient 在开始播报后才缩短的回复（删掉了一个建议）不会再说第二遍；只补充还没听到的句子。",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI 为 Sentient 撰写的文字(想法、摘要、简报、欢迎回家台词、摄像机描述)均以您的语言编写：Home Assistant 的阅读语言，以及大声说出的任何内容的语音语言。",
  "Yes": "是",
  "Yes to: {a}": "是：{a}",

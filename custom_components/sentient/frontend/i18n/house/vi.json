@@ -666,6 +666,7 @@
  "While you're away": "Trong khi bạn đi vắng",
  "Will ask later: {a}": "Sẽ hỏi sau: {a}",
  "Will retry every five minutes: ": "Sẽ thử lại sau mỗi năm phút: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Với câu trả lời phát trực tiếp, câu trả lời mà Sentient rút gọn sau khi đã bắt đầu được nói (một đề nghị bị bỏ) không còn bị nói lần thứ hai; chỉ những câu chưa được nghe mới được thêm vào.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Những từ mà AI viết cho Sentient (suy nghĩ, tóm tắt, tóm tắt, lời chào mừng về nhà, mô tả camera) được viết bằng ngôn ngữ của bạn: ngôn ngữ của Home Assistant để đọc và ngôn ngữ giọng nói cho bất cứ điều gì được nói to.",
  "Yes": "Có",
  "Yes to: {a}": "Có với: {a}",

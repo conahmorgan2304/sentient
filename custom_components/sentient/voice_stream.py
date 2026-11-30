@@ -15,14 +15,25 @@ except Exception:  # noqa: BLE001 - older or newer Home Assistant: assume the us
     STREAM_RESPONSE_CHARS = 60
 
 
+def _same(sentence: str) -> str:
+    return " ".join(sentence.casefold().split()).rstrip(".!?…, ")
+
+
 def unspoken(streamed: str, final: str) -> str:
-    """What still has to be said once the model's words have gone out: nothing, the tail, or the whole replacement."""
+    """What still has to be said once the model's words have gone out: nothing, the tail, or the new sentences.
+
+    30 Nov: the reply streamed "…reading shut. Shall I check anything else outside?", the offer was taken out, and
+    the shortened reply was then said again in full. A sentence that has already been spoken is never said twice.
+    """
+    from .security_offers import sentences
+
     streamed, final = " ".join(streamed.split()), " ".join(final.split())
     if not streamed or not final or final == streamed:
         return ""
     if final.startswith(streamed):
         return final[len(streamed):].strip()
-    return final
+    said = {_same(s) for s in sentences(streamed)}
+    return " ".join(s for s in sentences(final) if _same(s) not in said)
 
 
 class StreamWatch:

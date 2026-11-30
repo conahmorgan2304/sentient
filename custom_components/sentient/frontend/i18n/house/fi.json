@@ -666,6 +666,7 @@
  "While you're away": "Kun olet poissa",
  "Will ask later: {a}": "Kysyn myöhemmin: {a}",
  "Will retry every five minutes: ": "Yritetään uudelleen viiden minuutin välein: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Suoratoistetuissa vastauksissa vastausta, jota Sentient lyhentää puhumisen jo alettua (poistettu tarjous), ei enää sanota toiseen kertaan; vain vielä kuulemattomat lauseet lisätään.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Sanat, jotka AI kirjoittaa Sentient:lle (ajatukset, tiivistelmä, tiedotustilaisuudet, tervetulotoivotukset, kamerakuvaukset) on kirjoitettu omalla kielelläsi: Home Assistant:n kieli lukemiseen ja äänen kieli kaikkeen ääneen sanottuun.",
  "Yes": "Kyllä",
  "Yes to: {a}": "Kyllä: {a}",

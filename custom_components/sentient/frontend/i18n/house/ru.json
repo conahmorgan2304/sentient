@@ -666,6 +666,7 @@
  "While you're away": "Пока тебя нет",
  "Will ask later: {a}": "Спрошу позже: {a}",
  "Will retry every five minutes: ": "Буду повторять каждые пять минут: ",
+ "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "При потоковых ответах ответ, который Sentient сокращает уже после начала озвучивания (убранное предложение), больше не произносится второй раз; добавляются только ещё не прозвучавшие предложения.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Слова, которые AI пишет для Sentient (мысли, дайджест, брифинги, приветственные слова, описания камер), написаны на вашем языке: язык Home Assistant для чтения и язык голоса для всего, что сказано вслух.",
  "Yes": "Да",
  "Yes to: {a}": "Да: {a}",
