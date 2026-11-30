@@ -695,8 +695,12 @@ class SpeechRouter:
         if accepted:
             self._remember_said(text, spoken)
         else:
-            return SpeechResult(False, "delivery_timeout" if any(r["status"] == "timed_out" for r in receipts)
-                                else "delivery_failed", spoken, [], receipts)
+            reason = "delivery_timeout" if any(r["status"] == "timed_out" for r in receipts) else "delivery_failed"
+            # 30 Nov: three announcements to a tablet that never answered left no trace on the timeline
+            if all(r.get("dispatched") for r in receipts):
+                self.hass.bus.async_fire(EVENT_HELD, {"message": text, "reason": reason, "source": source,
+                                                      "why": reason_for(source), "priority": priority})
+            return SpeechResult(False, reason, spoken, [], receipts)
         speakers = accepted
         reason = "spoken" if len(accepted) == len(receipts) else "partial"
         self.hass.bus.async_fire(
@@ -1089,17 +1093,25 @@ class SpeechRouter:
                 pending = {"until": dt_util.utcnow() + QUESTION_OPEN, "on_answer": on_answer, "asked": spoken}
                 self._questions[speaker] = pending
             try:
-                await self.hass.services.async_call(
-                    "assist_satellite",
-                    "start_conversation",
-                    {
-                        "start_message": pronunciation,
-                        "extra_system_prompt": prompt,
-                        "preannounce": self.chime if preannounce is None else preannounce,
-                    },
-                    target={"entity_id": speaker},
-                    blocking=True,
-                )
+                # a satellite that never answers must not hold this speaker and every later question for ever
+                async with asyncio.timeout(DELIVERY_TIMEOUT):
+                    await self.hass.services.async_call(
+                        "assist_satellite",
+                        "start_conversation",
+                        {
+                            "start_message": pronunciation,
+                            "extra_system_prompt": prompt,
+                            "preannounce": self.chime if preannounce is None else preannounce,
+                        },
+                        target={"entity_id": speaker},
+                        blocking=True,
+                    )
+            except TimeoutError:
+                if pending is not None and self._questions.get(speaker) is pending:
+                    self._questions.pop(speaker, None)
+                self.hass.bus.async_fire(EVENT_HELD, {"message": text, "reason": "delivery_timeout", "source": source,
+                                                      "why": reason_for(source)})
+                return SpeechResult(False, "delivery_timeout", spoken, [])
             except BaseException:
                 if pending is not None and self._questions.get(speaker) is pending:
                     self._questions.pop(speaker, None)
@@ -1132,7 +1144,7 @@ class SpeechRouter:
         from .language import selected_language
 
         lang = selected_language(self.hass, self.options) if self.options.get("speak_house_language") else None
-        kind = "no" if is_conversation_end(text, question["asked"], self.options.get(CONF_PERSONA) or DEFAULT_PERSONA, language=lang) else classify(text, language=lang)
+        kind = "no" if is_conversation_end(text, question["asked"], self.options.get(CONF_PERSONA) or DEFAULT_PERSONA, language=lang) else classify(text, language=lang, asked=question["asked"])
         if kind is None and self.options.get('automatic_language'):
             from .language import async_language_rejection
 

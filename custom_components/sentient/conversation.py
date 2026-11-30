@@ -457,10 +457,33 @@ class BackedUpAgent(conversation.ConversationEntity):
                         conversation.AssistantContent(agent_id=self.entity_id or DOMAIN, content=text))
         except Exception:  # noqa: BLE001 - an answer without a history entry is still the right answer
             _LOGGER.debug("Sentient: couldn't add an instant answer to the conversation", exc_info=True)
+        self._note_instant_subject(user_input, conversation_id)
         response = intent.IntentResponse(language=user_input.language)
         response.async_set_speech(text)
         return conversation.ConversationResult(response=response, conversation_id=conversation_id,
                                                continue_conversation=False)
+
+    def _note_instant_subject(self, user_input, conversation_id) -> None:
+        """Give a short follow-up ("And the kitchen?") the question an instant answer replied to.
+
+        Only the asked words become the subject: no devices, readings, confirmation or authority carry over."""
+        sessions = getattr(getattr(self._entry, "runtime_data", None), "sessions", None)
+        if sessions is None or not self._options().get(CONF_SESSIONS) or self._guest():
+            return
+        try:
+            session = sessions.get(replace(user_input, conversation_id=conversation_id))
+        except ValueError:  # too many conversations: the answer still stands without a subject
+            return
+        if session.running or session.closed or session.pending:
+            return
+        session.goal = session.topic = (user_input.text or "").strip()[:200]
+        session.entities = []
+        session.follow_up_context = session.correction = None
+        session.task_state = "completed"
+        session.turn += 1
+        from homeassistant.util import dt as dt_util
+
+        session.touched = dt_util.utcnow()
 
     def _plain_reply(self, user_input, text: str, *, failed: bool = False):
         response = intent.IntentResponse(language=user_input.language)
@@ -1329,6 +1352,12 @@ class BackedUpAgent(conversation.ConversationEntity):
         session = current_session.get()
         if session is not None and session.pending:
             return result  # the session will announce the real confirmation question
+        # 30 Nov: the Telegram read-back ("Shall I send this to Conah: …?") is the tool's own confirmation question,
+        # not an offer the voice made up — taken out, nothing could ever be sent
+        turn_id = getattr(user_input.context, "id", None)
+        if turn_id and any(getattr(draft, "turn", None) == turn_id
+                           for draft in (getattr(self._entry.runtime_data, "telegram_pending", None) or {}).values()):
+            return result
         from .outside import _turn
 
         approvals = getattr(self._entry.runtime_data, "alarm_confirmations", {})
@@ -1379,7 +1408,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if history_reply != plain:
                     records.amend_said(result.conversation_id, [plain], replacement=text)
                 else:
-                    records.amend_said(result.conversation_id, [part for part in parts if part not in kept])
+                    # 30 Nov: everything was taken out and the record kept "" — keep what was actually said
+                    records.amend_said(result.conversation_id, [part for part in parts if part not in kept],
+                                       replacement=None if kept else text)
             response.async_set_speech(text)
             result.continue_conversation = False
         return result

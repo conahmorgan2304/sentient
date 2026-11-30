@@ -76,7 +76,7 @@ async def test_telegram_requires_a_direct_yes_and_sends_plain_text(hass, hass_ad
     assert "no Telegram message" in (await _tool(hass, other, [asked, "yes"], action="confirm"))["error"]
     assert "clear yes" in (await _tool(hass, later, [asked, "weather", "yes"], action="confirm"))["error"]
     assert not calls
-    assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"sent": True, "contact": "Emma", "voice": False}
+    assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"success": True, "sent": True, "contact": "Emma", "voice": False}
     assert len(calls) == 1
     assert calls[0].data == {"config_entry_id": bot.entry_id, "target": [42], "message": "001 & hello",
                              "parse_mode": "plain_text", "disable_web_page_preview": True}
@@ -111,7 +111,7 @@ async def test_telegram_voice_note_uses_tts_and_removes_audio(hass, hass_admin_u
     assert "voice note" in result["read_back"] and not received
     assert not synthesise.called
     later = Context(user_id=hass_admin_user.id)
-    assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"sent": True, "contact": "Emma", "voice": True}
+    assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"success": True, "sent": True, "contact": "Emma", "voice": True}
     assert received[0]["config_entry_id"] == bot.entry_id and received[0]["target"] == [42]
     assert prepare.call_args.kwargs["cache"] is False
     assert not list(tmp_path.iterdir())
@@ -149,3 +149,31 @@ async def test_migration_removes_retired_whatsapp_data_but_keeps_companion_optio
     assert old.minor_version == 2 and old.data == {"persona": "Nova", "speakers": []}
     assert old.options["personal_find_phone"] is True
     assert not any(key.startswith("whatsapp_") for key in old.options)
+
+
+async def test_read_back_question_is_spoken_and_a_sent_message_can_be_called_done(hass):
+    """30 Nov live test: the read-back was taken out as an "offer" and "Done, I've sent it" as an unproven claim."""
+    from types import SimpleNamespace
+    from unittest.mock import patch
+
+    from custom_components.sentient.reliability import _tool_outcome
+    from tests.test_voice_sessions_control import agent, request, response
+
+    obj, rt = agent(hass, {"voice_agent": "conversation.primary"})
+    rt.telegram_pending = {}
+    asked = "Shall I send this Telegram message to Emma: “I'm on my way”?"
+
+    async def model(_agent_id, user_input):
+        rt.telegram_pending[("owner", "c")] = SimpleNamespace(turn=user_input.context.id)
+        return response(asked)
+
+    with patch.object(obj, "_converse", model):
+        result = await obj.async_process(request("Send Emma a Telegram message saying I'm on my way"))
+    assert result.response.speech["plain"]["speech"] == asked
+    # an earlier turn's draft doesn't excuse a made-up offer in a new turn
+    with patch.object(obj, "_converse", AsyncMock(return_value=response(asked))):
+        later = await obj.async_process(request("What about now?"))
+    assert later.response.speech["plain"]["speech"] != asked
+    name, error, ok = _tool_outcome({"tool_name": "sentient_telegram",
+                                     "tool_result": {"success": True, "sent": True, "contact": "Emma", "voice": False}})
+    assert error is None and ok

@@ -3243,6 +3243,8 @@ class SentientAPI(llm.API):
             "For future device changes in any language, use sentient_alarm: set a silent scheduled action, "
             "or list, modify or cancel scheduled actions by ID. Use sentient_remind for asking to be reminded. "
             "Never perform a future command immediately or claim it was saved before the tool returns set.",
+            # 30 Nov: the voice kept passing a domain to it, got "wrong arguments" and failed the nightly self-test
+            "GetLiveContext takes no arguments: call it with none.",
         ]
         from .sessions import CONF_EVIDENCE
         if opts.get(CONF_EVIDENCE):

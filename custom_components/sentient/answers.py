@@ -24,10 +24,23 @@ PLAIN_YES = re.compile(r"(?:(?:" + YES.pattern.removeprefix("^").removesuffix(r"
                        + r")(?:\s+|$))+(?:thanks|thank you)?", re.I)
 NEGATED = re.compile(r"\b(?:no|not|don'?t|never|n'?t)\b", re.I)
 MAX_WORDS = 8  # longer replies are more than a yes or a no: the AI reads those
+# "Shall I turn it up to 20?" — "Yeah, stick the heating up": a yes that only repeats the question back
+# (with a verb of its own) adds nothing new, so it's still a yes. Anything else after the yes goes to the AI.
+ECHO_FILLERS = {"put", "stick", "stay", "whack", "bang", "pop", "turn", "set", "switch", "get", "go", "ahead", "do",
+                "it", "that", "them", "the", "on", "up", "in", "please", "then", "and", "now", "mate", "love", "thanks",
+                "thank", "you"}
+ECHO_STOP = {"but", "instead", "except", "only", "just", "tomorrow", "later", "first", "after", "before", "not"}
 
 
-def classify(text: str, language: str | None = None) -> str | None:
-    """'done', 'no', 'yes', or None when it isn't a plain answer."""
+def _bare(word: str) -> str:
+    return word.removesuffix("'s").removesuffix("s'") if len(word) > 3 else word
+
+
+def classify(text: str, language: str | None = None, asked: str | None = None) -> str | None:
+    """'done', 'no', 'yes', or None when it isn't a plain answer.
+
+    With the question that was asked, a yes that only repeats it back is a yes too.
+    """
     from .voice_locale import answer
 
     if local := answer(text, language):
@@ -44,4 +57,10 @@ def classify(text: str, language: str | None = None) -> str | None:
         return "no"
     if PLAIN_YES.fullmatch(said) and not NEGATED.search(" ".join(words[1:]).replace("why not", "")):
         return "yes"
+    if asked and YES.match(said) and not NEGATED.search(" ".join(words[1:])):
+        question = {_bare(w) for w in re.sub(r"[^\w\s']", " ", asked.lower()).split()}
+        lead = YES.match(said).end()
+        rest = [_bare(w) for w in said[lead:].split()]
+        if rest and not ECHO_STOP & set(rest) and all(w in question or w in ECHO_FILLERS for w in rest):
+            return "yes"
     return None

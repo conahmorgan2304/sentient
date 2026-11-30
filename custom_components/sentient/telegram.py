@@ -223,7 +223,8 @@ class TelegramTool(_Tool):
             if not response or not any(chat.get("chat_id") == recipient.chat_id and chat.get("message_id") is not None
                                        for chat in response.get("chats", [])):
                 return {"error": "Telegram did not confirm the message. Check the bot and the recipient's chat in Home Assistant."}
-            return {"sent": True, "contact": recipient.name, "voice": draft.voice}
+            # "success" lets the reply check accept "Done, I've sent it" (30 Nov: it was replaced by "couldn't confirm")
+            return {"success": True, "sent": True, "contact": recipient.name, "voice": draft.voice}
         finally:
             if filename:
                 await hass.async_add_executor_job(_remove_voice_file, filename)

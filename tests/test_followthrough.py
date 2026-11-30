@@ -138,3 +138,42 @@ async def test_an_announcement_is_not_someone_asking(hass: HomeAssistant, freeze
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert not said
+
+
+async def _voice_sets_heater(hass, freezer, state: str, *, spoken: bool = True):
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    modes = async_mock_service(hass, "climate", "set_hvac_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.living_room_heater", state, {
+        "friendly_name": "Living room heater", "hvac_modes": ["off", "heat", "fan_only"], "temperature": 24})
+    if spoken:
+        hass.states.async_set("assist_satellite.kitchen", "listening")
+        hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature",
+                                   {"entity_id": "climate.living_room_heater", "temperature": 20},
+                                   blocking=True, context=Context())
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    return entry, modes, temps
+
+
+async def test_voice_temperature_switches_an_off_heater_on_first(hass: HomeAssistant, freezer) -> None:
+    """30 Nov: "turn it up to 20" set the living room heater's target but left it off."""
+    entry, modes, temps = await _voice_sets_heater(hass, freezer, "off")
+    assert [c.data for c in modes] == [{"entity_id": "climate.living_room_heater", "hvac_mode": "heat"}]
+    assert [c.data for c in temps][-1] == {"entity_id": "climate.living_room_heater", "temperature": 20}
+    assert len(temps) == 2  # the request, then again once it's on
+    assert modes[0].context.parent_id is not None  # the person's request, not the house's own
+    assert any(i["text"] == "Switched Living room heater on to heat to 20°" for i in entry.runtime_data.timeline.items)
+
+
+async def test_heater_already_on_or_no_voice_is_left_alone(hass: HomeAssistant, freezer) -> None:
+    _, modes, temps = await _voice_sets_heater(hass, freezer, "heat")
+    assert not modes and len(temps) == 1
+
+
+async def test_temperature_by_automation_or_hand_never_switches_on(hass: HomeAssistant, freezer) -> None:
+    _, modes, temps = await _voice_sets_heater(hass, freezer, "off", spoken=False)
+    assert not modes and len(temps) == 1

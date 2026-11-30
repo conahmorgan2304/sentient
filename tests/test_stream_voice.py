@@ -16,6 +16,17 @@ def test_what_is_left_to_say():
     assert unspoken("I'll unlock it.", "Shall I unlock the front door?") == "Shall I unlock the front door?"
 
 
+def test_a_shortened_reply_is_not_said_again():
+    """30 Nov 12:54: the offer was taken out after it streamed, and the rest was spoken a second time."""
+    streamed = "It looks like it's responding properly now and reading shut. Shall I check anything else outside?"
+    assert unspoken(streamed, "It looks like it's responding properly now and reading shut.") == ""
+    assert unspoken("The lamp is on. Shall I dim it?", "The lamp is on.") == ""
+    # a correction or a new sentence is still said, without the part already heard
+    assert unspoken("I've turned it on. Anything else?", "I couldn't confirm that an action was completed.") == (
+        "I couldn't confirm that an action was completed.")
+    assert unspoken("The door is shut. Want me to check?", "The door is shut. The gate is open.") == "The gate is open."
+
+
 class FakeLog:
     def __init__(self):
         self.content = []

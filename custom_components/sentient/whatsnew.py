@@ -15,6 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.31.3": [
+        "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.",
+        "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.",
+        "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.",
+        "A short follow-up after a quick answer, such as \"And the kitchen?\" after asking a room's temperature, now keeps the subject instead of asking which device you mean, and asking Sentient to send someone a Telegram message now confirms it was sent. An urgent announcement that a speaker never plays still goes to your phones and Telegram.",
+    ],
     "1.31.2": [
         "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.",
     ],
