@@ -2525,7 +2525,7 @@ class MotionLightsTool(_Tool):
 class TimelineTool(_Tool):
     annotations = _read_only()
     name = "sentient_timeline"
-    _default_kinds = ["said", "visitor", "drive", "watch", "light", "health"]
+    _default_kinds = ("said", "visitor", "drive", "watch", "light", "health")
     description = (
         "What the house did and noticed recently, newest first: what it said or held back, doorbell "
         "visitors, cars arriving on and leaving the drive (whose, when known), watches and reminders going off, "
@@ -2550,7 +2550,7 @@ class TimelineTool(_Tool):
         if private_history(rt, llm_context.device_id):
             return {"error": "Household history is private for this request."}
         hours = max(0.5, min(72.0, float(tool_input.tool_args.get("hours", 12))))
-        kinds = tool_input.tool_args.get("kinds") or self._default_kinds
+        kinds = tool_input.tool_args.get("kinds") or list(self._default_kinds)
         items = rt.timeline.since(hours, kinds, 40)
         from .watches import local_when
 
