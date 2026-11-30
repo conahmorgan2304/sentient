@@ -52,6 +52,11 @@ def wanted(item: dict[str, Any], kinds: set[str]) -> str | None:
             return "While you're away"
         if "held_quiet" in kinds and reason == "quiet_hours":
             return "Held back for quiet hours"
+        if reason in ("delivery_failed", "delivery_timeout"):
+            # the speaker never played it: an urgent announcement still reaches the phones it would have
+            if "urgent" in kinds and item.get("priority") == "urgent" and item.get("source") != "critical":
+                return "Announcement"
+            return "Nobody heard this" if "unheard" in kinds else None
         if "unheard" in kinds and reason == "no_speaker":
             return "Nobody heard this"
     if kind == "visitor" and "visitors" in kinds:

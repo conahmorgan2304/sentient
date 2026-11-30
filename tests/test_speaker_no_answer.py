@@ -48,3 +48,20 @@ async def test_question_to_a_silent_satellite_lets_go(hass: HomeAssistant) -> No
         after = await asyncio.wait_for(speech.async_say("The kettle has boiled.", targets=["assist_satellite.kitchen"]),
                                        timeout=2)
     assert after.spoken and said
+
+
+async def test_urgent_announcement_that_never_played_still_goes_to_phones(hass: HomeAssistant) -> None:
+    """Live 30 Nov: an urgent test alert failed on the kitchen speaker and never reached the phones or Telegram."""
+    from custom_components.sentient.notifier import wanted
+
+    entry = await _setup(hass)
+    hass.services.async_register("assist_satellite", "announce", _never)
+    with patch("custom_components.sentient.speech.DELIVERY_TIMEOUT", 0.05):
+        await entry.runtime_data.speech.async_say("Someone has opened the gate.", priority="urgent",
+                                                  targets=["assist_satellite.kitchen"])
+    await hass.async_block_till_done()
+    held = next(i for i in entry.runtime_data.timeline.items if i["kind"] == "held")
+    assert held["priority"] == "urgent"
+    assert wanted(held, {"urgent"}) == "Announcement"
+    assert wanted({**held, "priority": "normal"}, {"urgent"}) is None
+    assert wanted({**held, "priority": "normal"}, {"unheard"}) == "Nobody heard this"

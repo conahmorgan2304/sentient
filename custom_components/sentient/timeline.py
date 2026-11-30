@@ -163,7 +163,7 @@ class Timeline:
                 self._save()
                 return
         self.add("held", d.get("message", ""), f"held back: {why}" if why else None, reason=d.get("reason"), source=d.get("source"),
-                 why=d.get("why"))
+                 why=d.get("why"), **({"priority": d["priority"]} if d.get("priority") else {}))
 
     @callback
     def _noticed(self, event: Event) -> None:

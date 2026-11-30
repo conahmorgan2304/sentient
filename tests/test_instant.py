@@ -158,3 +158,17 @@ async def test_direct_readings_respect_signed_in_user_permissions(hass: HomeAssi
                          "What's the temperature outside?", "What's on my calendar today?"):
             assert await async_answer(hass, rt, question, context) is None
         assert "is shut" not in (await async_answer(hass, rt, "Lock the back door", context) or "")
+
+
+async def test_follow_up_after_instant_answer_keeps_the_subject(hass):
+    """'And the kitchen?' after an instant answer goes to the AI with the subject, not 'Which device?'."""
+    await _house(hass)
+    hass.states.async_set("weather.home", "cloudy", {"temperature": 2, "temperature_unit": "°C"})
+    obj, rt = agent(hass, {"instant_answers": True, "conversation_sessions": True, "contextual_followups": True})
+    with patch.object(obj, "_async_process_legacy", AsyncMock(return_value=response("The kitchen is 19°C."))) as ai, \
+            patch("custom_components.sentient.followups.async_should_expose", return_value=True):
+        first = await obj.async_process(request("What's the weather?", device=None))
+        ai.assert_not_awaited()
+        second = await obj.async_process(request("And tomorrow?", cid=first.conversation_id, device=None))
+    assert second.response.speech["plain"]["speech"].startswith("The kitchen is 19°C.")
+    assert "What's the weather?" in ai.call_args.args[0].extra_system_prompt
