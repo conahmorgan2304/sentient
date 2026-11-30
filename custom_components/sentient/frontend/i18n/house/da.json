@@ -443,6 +443,7 @@
  "Say the same remark at most once every {a} hours (now {b})": "Sig den samme bemærkning højst én gang hver {a} time (nu {b})",
  "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "Et ‘ja’ til stemmens spørgsmål giver ikke længere ‘Lav en ny anmodning’, når stemmegenkendelsen ikke genkender dit korte ja. Kun en anden genkendt stemme regnes som en anden person.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Et nej til et tilbud holder ikke længere dine egne opsatte tilbud (en kop te, varmen) tilbage længe: de kommer igen inden for et døgn.",
+ "Saying yes to confirm a Telegram message or voice note you asked the voice to send now works. Before, it answered that there was no prepared action to confirm. Telegram messages are also sent the way Home Assistant now asks, which clears its \"target is being removed\" repair.": "At sige ja for at bekræfte en Telegram-besked eller talebesked, du bad stemmen om at sende, virker nu igen. Før svarede den, at der ikke var nogen forberedt handling at bekræfte. Telegram-beskeder sendes også, som Home Assistant nu beder om, hvilket fjerner reparationen \"target fjernes\".",
  "Schedule: {a}": "Tidsplan: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Selvtjek: {a} ting at se efter",
  "Self-test: {a} of {b} answers right": "Selvtest: {a} af {b} svarer rigtigt",

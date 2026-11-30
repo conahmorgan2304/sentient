@@ -78,7 +78,7 @@ async def test_telegram_requires_a_direct_yes_and_sends_plain_text(hass, hass_ad
     assert not calls
     assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"success": True, "sent": True, "contact": "Emma", "voice": False}
     assert len(calls) == 1
-    assert calls[0].data == {"config_entry_id": bot.entry_id, "target": [42], "message": "001 & hello",
+    assert calls[0].data == {"config_entry_id": bot.entry_id, "chat_id": [42], "message": "001 & hello",
                              "parse_mode": "plain_text", "disable_web_page_preview": True}
     assert calls[0].context.user_id == hass_admin_user.id
     assert "no Telegram message" in (await _tool(hass, later, [asked, "yes"], action="confirm"))["error"]
@@ -112,7 +112,7 @@ async def test_telegram_voice_note_uses_tts_and_removes_audio(hass, hass_admin_u
     assert not synthesise.called
     later = Context(user_id=hass_admin_user.id)
     assert await _tool(hass, later, [asked, "yes"], action="confirm") == {"success": True, "sent": True, "contact": "Emma", "voice": True}
-    assert received[0]["config_entry_id"] == bot.entry_id and received[0]["target"] == [42]
+    assert received[0]["config_entry_id"] == bot.entry_id and received[0]["chat_id"] == [42] and "target" not in received[0]
     assert prepare.call_args.kwargs["cache"] is False
     assert not list(tmp_path.iterdir())
 
@@ -177,3 +177,31 @@ async def test_read_back_question_is_spoken_and_a_sent_message_can_be_called_don
     name, error, ok = _tool_outcome({"tool_name": "sentient_telegram",
                                      "tool_result": {"success": True, "sent": True, "contact": "Emma", "voice": False}})
     assert error is None and ok
+
+
+async def test_yes_after_a_telegram_read_back_reaches_the_tool(hass):
+    """30 Nov live: "Shall I send…" read-back, then "Yes" got "There is no prepared action to confirm"."""
+    from time import monotonic
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    from tests.test_voice_sessions_control import agent, request, response
+
+    for options in ({"voice_agent": "conversation.primary"}, {"voice_agent": "conversation.primary", "conversation_sessions": True}):
+        obj, rt = agent(hass, options)
+        rt.telegram_pending = {}
+        asked = "Shall I send this Telegram message to Conah: “this is a test”?"
+        with patch.object(obj, "_converse", AsyncMock(return_value=response(asked, listen=True))):
+            await obj.async_process(request("Send Conah a Telegram message saying this is a test", device=None, user="u1"))
+        # with no draft, a yes is still refused (a made-up offer can't be confirmed)
+        with patch.object(obj, "_converse", AsyncMock(return_value=response("Sent."))) as model:
+            refused = await obj.async_process(request("Yes", device=None, user="u1"))
+        assert "no prepared action" in refused.response.speech["plain"]["speech"] and model.await_count == 0
+        rt.telegram_pending[("u1|None", "one")] = SimpleNamespace(turn="earlier", until=monotonic() + 60)
+        with patch.object(obj, "_converse", AsyncMock(return_value=response("Sent."))) as model:
+            sent = await obj.async_process(request("Yes", device=None, user="u1"))
+        assert model.await_count == 1 and sent.response.speech["plain"]["speech"] == "Sent."
+        # someone else's yes (different user) doesn't reach it
+        with patch.object(obj, "_converse", AsyncMock(return_value=response("Sent."))) as model:
+            other = await obj.async_process(request("Yes", device=None, user="u2"))
+        assert "no prepared action" in other.response.speech["plain"]["speech"] and model.await_count == 0
