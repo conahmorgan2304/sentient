@@ -715,10 +715,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         changed_speaker = False
         track_speaker = bool((options.get("voice_id") or options.get("ground_control"))
                              and (user_input.satellite_id or matched_speaker is not None))
-        if track_speaker:
-            if previous_key in self._ours:
+        # Only two different recognised voices are a change of speaker. A voice the engine couldn't match
+        # (a short "yes" often scores too low) is unknown, not someone else: being careful with those is
+        # the "unrecognised voices" setting's job (cautious above), so a follow-up isn't refused for it.
+        if track_speaker and speaker_id is not None:
+            if self._ours.get(previous_key) is not None:
                 changed_speaker = self._ours[previous_key] != speaker_id
-            if last and last[4] != speaker_id:
+            if last and last[4] is not None and last[4] != speaker_id:
                 changed_speaker = True
         if self._guest():
             self._carry.clear()

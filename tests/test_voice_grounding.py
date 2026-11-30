@@ -266,6 +266,42 @@ async def test_recognised_speaker_change_drops_pending_camera_question(hass):
         provider.assert_not_awaited()
 
 
+@pytest.mark.parametrize("careful", [False, True])
+async def test_unmatched_yes_confirms_the_recognised_speakers_camera_offer(hass, careful):
+    """30 Nov: "Shall I check the gate camera instead?" — "Yes." got "Please make a fresh request".
+
+    The short "yes" scored below the voice match level, so it came back unmatched and was treated as
+    another person. Unmatched is unknown, not someone else, unless the house asked to be careful with those
+    (then lookup gives UNKNOWN_SPEAKER and the confirmation is still refused).
+    """
+    from custom_components.sentient.voice_id import UNKNOWN_SPEAKER
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    obj, rt = agent(hass, {"conversation_sessions": True, "specific_clarification": True,
+                           "voice_agent": "conversation.primary", "voice_id": True,
+                           "voice_id_unknown": careful})
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    async_expose_entity(hass, "conversation", "camera.gate", True)
+    look = AsyncMock(return_value={"answer": "A gate is visible."})
+    rt.watches = SimpleNamespace(spots=None, async_look=look)
+    conah = SimpleNamespace(speaker_id="speaker-a", display_name="Conah")
+    unmatched = UNKNOWN_SPEAKER if careful else None
+    with patch("custom_components.sentient.voice_id.lookup", side_effect=[conah, conah, unmatched]), \
+            patch.object(obj, "_converse", AsyncMock()):
+        def spoken_at_kitchen(text):
+            return replace(request(text), satellite_id="assist_satellite.kitchen")
+
+        await obj.async_process(spoken_at_kitchen("Check the gate"))
+        assert (await obj.async_process(spoken_at_kitchen("Check the gath"))).continue_conversation
+        result = await obj.async_process(spoken_at_kitchen("Yes"))
+    if careful:
+        assert "fresh request" in spoken(result)
+        assert look.await_count == 1
+    else:
+        assert "fresh request" not in spoken(result)
+        assert look.await_count == 2
+
+
 async def test_unrecorded_internal_explanation_is_removed(hass):
     obj, _ = agent(hass, {"voice_agent": "conversation.primary"})
     with patch.object(obj, "_converse", AsyncMock(return_value=response(

@@ -438,6 +438,7 @@
  "Say it differently: {a}": "Säg det annorlunda: {a}",
  "Say ready.": "Säg redo.",
  "Say the same remark at most once every {a} hours (now {b})": "Säg samma kommentar högst en gång var {a} timme (nu {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "Ett ‘ja’ på röstens fråga ger inte längre ‘Gör en ny begäran’ när röstigenkänningen inte känner igen ditt korta ja. Bara en annan igenkänd röst räknas som någon annan.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "Ett nej till ett erbjudande håller inte längre tillbaka dina egna inställda erbjudanden (en kopp te, värmen) länge: de kommer tillbaka inom ett dygn.",
  "Schedule: {a}": "Schema: {a}",
  "Self-check: {a} thing{b} noticed about itself": "Självkontroll: {a} saker att se över",

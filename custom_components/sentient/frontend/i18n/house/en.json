@@ -438,6 +438,7 @@
  "Say it differently: {a}",
  "Say ready.",
  "Say the same remark at most once every {a} hours (now {b})",
+ "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.",
  "Schedule: {a}",
  "Self-check: {a} thing{b} noticed about itself",
