@@ -625,6 +625,7 @@
  "Warning in force: ": "Vigilance en cours : ",
  "Watch acted: {a}": "La surveillance a agi : {a}",
  "Watches and reminders": "Surveillances et rappels",
+ "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Les surveillances et rappels créés à la voix sont plus fiables : une surveillance qui dit « éteins-le » n'a plus besoin du nom complet du service, et un rappel répété sans heure de départ commence désormais après le premier intervalle. Une liste encore vide n'est plus signalée comme désactivée, et les groupes de réglages sans interrupteur indiquent le nombre de pages qu'ils contiennent au lieu de « 0 ON ».",
  "Water leak detected": "Fuite d'eau détectée",
  "Weather condition: clear night": "Nuit dégagée",
  "Weather condition: cloudy": "Nuageux",

@@ -625,6 +625,7 @@
  "Warning in force: ": "אזהרה בתוקף: ",
  "Watch acted: {a}": "צפו בפעולה: {a}",
  "Watches and reminders": "שעונים ותזכורות",
+ "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "מעקבים ותזכורות שנוצרים בקול אמינים יותר: מעקב שאומר „כבה אותו” כבר לא צריך את שם השירות המלא, ותזכורת חוזרת ללא שעת התחלה מתחילה כעת אחרי המרווח הראשון. רשימה שעדיין ריקה כבר לא מדווחת ככבויה, וקבוצות הגדרות ללא מתג הפעלה מציגות כמה עמודים יש בהן במקום „0 ON”.",
  "Water leak detected": "זוהתה נזילת מים",
  "Weather condition: clear night": "לילה בהיר",
  "Weather condition: cloudy": "מעונן",

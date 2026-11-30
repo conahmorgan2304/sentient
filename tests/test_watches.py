@@ -605,3 +605,23 @@ async def test_watch_action_rechecks_exposure_after_validation(hass):
             patch("custom_components.sentient.shortcuts.async_run_actions", side_effect=run):
         result = await async_carry_out(hass, actions, "test watch")
     assert result["not_done"] == actions and not result["done"]
+
+
+async def test_a_repeat_with_no_start_time_starts_after_the_first_interval(hass, freezer):
+    """"Remind me every two minutes for six minutes to check the washing" names no start time."""
+    entry = await _setup(hass)
+    head = async_mock_service(hass, "assist_satellite", "announce")
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    out = await api.async_call_tool(llm.ToolInput("sentient_remind", {
+        "message": "Check the washing.", "repeat_seconds": 120, "duration_seconds": 360}))
+    assert "error" not in out
+    assert out["reminder"]["minutes_left"] in (1, 2)
+    assert (out["reminder"]["repeat_seconds"], out["reminder"]["duration_seconds"]) == (120, 360)
+    freezer.tick(timedelta(seconds=121))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert sum(call.data["message"] == "Check the washing." for call in head) == 1
+    # a reminder with no time and no repeat interval still has to be asked about
+    out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Hello"}))
+    assert "When" in out["error"]

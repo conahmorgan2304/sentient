@@ -613,7 +613,7 @@ class AnnounceTool(_Tool):
 
 
 _STEP = vol.Schema({
-    vol.Required("action"): cv.string,
+    vol.Required("action", description="The full Home Assistant service, e.g. light.turn_on, light.turn_off or switch.turn_on"): cv.string,
     vol.Required("target"): cv.string,
     vol.Optional("brightness_pct"): vol.Coerce(int),
     vol.Optional("temperature"): vol.Coerce(float),
@@ -825,7 +825,7 @@ class RemindTool(_Tool):
         "listener (e.g. 'Time to put the oven on.'). Use this also for a one-off spoken wake-up. Purely spoken "
         "reminders repeat by default when enabled in Settings. Set repeat=false when asked to say it once. "
         "Use repeat_seconds for the time between announcements and duration_seconds for the total time after the reminder starts. "
-        "For 'every two minutes for ten minutes', set repeat_seconds=120 and duration_seconds=600. Omit either field to use its household default. "
+        "For 'every two minutes for ten minutes', set repeat_seconds=120 and duration_seconds=600 (no start time needed: the first one comes after one interval). Omit either field to use its household default. "
         "Confirm the local start time and any repeat interval and maximum duration returned by the tool. "
         "Use offer=true to prepare a reminder before offering it. "
         "When watches can act, a reminder can also check and do: 'at 11, if the back door's still open, turn the "

@@ -109,7 +109,7 @@ class Usage:
         rt = self._rt()
         if feature in ("offers", "alarms", "autooff", "maintenance", "rules") and rt is not None:
             store = rt.lists.get({"alarms": "alarms", "rules": "rules"}.get(feature, feature))
-            if store is not None and not store.enabled():
+            if store is not None and store.items and not store.enabled():  # has items, every one switched off
                 return False
         if key is None:
             return True if feature not in ("cheap_power",) else bool(self.options.get("price_entity"))
