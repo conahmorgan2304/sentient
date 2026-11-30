@@ -631,6 +631,7 @@
  "Watch acted: {a}": "ดูการแสดง: {a}",
  "Watches and reminders": "นาฬิกาและการเตือนความจำ",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "การเฝ้าดูและการเตือนที่สร้างด้วยเสียงเชื่อถือได้มากขึ้น: การเฝ้าดูที่พูดว่า “ปิดมัน” ไม่ต้องใช้ชื่อบริการเต็มอีกต่อไป และการเตือนซ้ำที่ไม่ระบุเวลาเริ่มจะเริ่มหลังช่วงเวลาแรก รายการที่ยังว่างอยู่จะไม่ถูกรายงานว่าปิดอีกแล้ว และกลุ่มการตั้งค่าที่ไม่มีสวิตช์เปิด/ปิดจะแสดงจำนวนหน้าแทน “0 ON”",
+ "Watches report when an action fails without claiming it worked.": "การเฝ้าดูจะแจ้งเมื่อการดำเนินการล้มเหลวโดยไม่อ้างว่าสำเร็จ",
  "Water leak detected": "ตรวจพบน้ำรั่ว",
  "Weather condition: clear night": "กลางคืนท้องฟ้าแจ่มใส",
  "Weather condition: cloudy": "มีเมฆมาก",

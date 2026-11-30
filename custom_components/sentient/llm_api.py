@@ -712,6 +712,8 @@ class WatchTool(_Tool):
         "When watches can act (then_do in the arguments), it can also do something when it fires — e.g. 'when the "
         "washing finishes, put the hallway light on' (entity + below a power number, then_do) or 'if the back door's "
         "open for 10 minutes, turn the hall light off and tell me' (to_state on, for_minutes 10, then_do). "
+        "For a watch that acts, leave message unset unless a separate announcement was requested. "
+        "Describe only the trigger in that message. Sentient will report what the action actually did. "
         "'only_if' + 'only_if_is' adds a condition checked when it fires. With then_do, first call with confirmed "
         "false and say the returned read-back. Wait for yes; call again with identical details and confirmed true "
         "only if the tool asks you to."
@@ -830,7 +832,8 @@ class RemindTool(_Tool):
         "Use offer=true to prepare a reminder before offering it. "
         "When watches can act, a reminder can also check and do: 'at 11, if the back door's still open, turn the "
         "hall light off and tell me' (at='23:00', only_if='back door', only_if_is='on', then_do=[…]). Nothing is "
-        "said or done if the condition isn't met. With then_do, first call with confirmed false and say the read-back. "
+        "said or done if the condition isn't met. Let Sentient report the action's outcome, and use message only "
+        "for a separate reminder the listener requested. With then_do, first call with confirmed false and say the read-back. "
         "Wait for yes; call again with identical details and confirmed true only if the tool asks you to."
     )
     parameters = vol.Schema(

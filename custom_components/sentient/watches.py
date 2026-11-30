@@ -721,12 +721,10 @@ class WatchManager:
     def acting(self) -> bool:
         return bool(self.options.get(CONF_WATCH_ACTIONS, False))
 
-    async def _async_act(self, watch: Watch) -> str:
-        """Carry out what the watch was told to do; the sentence that says how it went."""
-        if not watch.do:
-            return ""
+    async def _async_act(self, watch: Watch) -> tuple[str, bool]:
+        """Carry out the action and return its report and whether it completed."""
         if not self.acting:
-            return "I didn't do the rest, because watches that act are switched off in Settings."
+            return "I didn't do the rest, because watches that act are switched off in Settings.", False
         from .acting import async_carry_out
 
         generation, options = self._cache_generation, self.options
@@ -738,7 +736,7 @@ class WatchManager:
         outcome = await async_carry_out(self.hass, watch.do, f"watch: {watch.what}", before_run=valid)
         if (rt := getattr(self, "runtime", None)) is not None and getattr(rt, "timeline", None) is not None:
             rt.timeline.add("watch", f"Watch acted: {watch.what}", outcome["said"])
-        return outcome["said"]
+        return outcome["said"], not outcome["not_done"]
 
     def _cooldown(self) -> timedelta:
         return timedelta(seconds=float(self.options.get(CONF_CAMERA_COOLDOWN, DEFAULT_CAMERA_COOLDOWN)))
@@ -1015,8 +1013,12 @@ class WatchManager:
             self._watches.pop(watch.id, None)
             self._held.discard(watch.id)
         self._save()
-        acted = await self._async_act(watch) if watch.do else ""
-        if watch.do and not watch.message and not description:
+        acted, completed = await self._async_act(watch) if watch.do else ("", True)
+        if not completed:
+            # The saved message can contain a prediction that the action worked.
+            observation = description or (self._default_message(watch, state) if state is not None else "")
+            message = f"{observation} {acted}".strip()
+        elif watch.do and not watch.message and not description:
             message = acted  # what it did is the news
         else:
             message = watch.message or description or self._default_message(watch, state)

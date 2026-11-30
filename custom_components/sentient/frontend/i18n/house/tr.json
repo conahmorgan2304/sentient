@@ -631,6 +631,7 @@
  "Watch acted: {a}": "Oyunculuğu izle: {a}",
  "Watches and reminders": "Saatler ve hatırlatıcılar",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Sesle oluşturulan izlemeler ve hatırlatıcılar daha güvenilir: „kapat” diyen bir izleme artık hizmetin tam adına ihtiyaç duymuyor ve başlangıç saati olmayan tekrarlı bir hatırlatıcı artık ilk aralıktan sonra başlıyor. Henüz hiçbir şey içermeyen bir liste artık kapalı olarak bildirilmiyor ve aç/kapat anahtarı olmayan ayar grupları „0 ON” yerine sayfa sayısını gösteriyor.",
+ "Watches report when an action fails without claiming it worked.": "İzlemeler bir eylem başarısız olduğunda bunu bildirir ve başarılı olduğunu söylemez.",
  "Water leak detected": "Su sızıntısı tespit edildi",
  "Weather condition: clear night": "Açık, gece",
  "Weather condition: cloudy": "Bulutlu",

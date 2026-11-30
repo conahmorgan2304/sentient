@@ -631,6 +631,7 @@
  "Watch acted: {a}": "Hodinky jednaly: {a}",
  "Watches and reminders": "Hodinky a upomínky",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Hlídání a připomínky vytvořené hlasem jsou spolehlivější: hlídání, které říká „vypni to“, už nepotřebuje celý název služby, a opakovaná připomínka bez času začátku nyní začne po prvním intervalu. Seznam, ve kterém zatím nic není, se už nehlásí jako vypnutý a skupiny nastavení bez vypínače ukazují počet stránek místo „0 ON“.",
+ "Watches report when an action fails without claiming it worked.": "Sledování oznámí, když se akce nezdaří, a netvrdí, že se povedla.",
  "Water leak detected": "Zjištěn únik vody",
  "Weather condition: clear night": "Jasná noc",
  "Weather condition: cloudy": "Oblačno",

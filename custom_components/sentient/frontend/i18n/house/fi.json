@@ -631,6 +631,7 @@
  "Watch acted: {a}": "Kello toiminut: {a}",
  "Watches and reminders": "Kellot ja muistutukset",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Äänellä tehdyt seurannat ja muistutukset ovat luotettavampia: seuranta, joka sanoo ”sammuta se”, ei enää tarvitse palvelun koko nimeä, ja toistuva muistutus ilman aloitusaikaa alkaa nyt ensimmäisen välin jälkeen. Vielä tyhjää luetteloa ei enää ilmoiteta pois päältä olevaksi, ja asetusryhmät ilman päälle/pois-kytkintä näyttävät sivujensa määrän tekstin ”0 ON” sijaan.",
+ "Watches report when an action fails without claiming it worked.": "Seurannat ilmoittavat epäonnistuneesta toiminnosta väittämättä sen onnistuneen.",
  "Water leak detected": "Vesivuoto havaittu",
  "Weather condition: clear night": "Yö, selkeää",
  "Weather condition: cloudy": "Pilvistä",

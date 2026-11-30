@@ -631,6 +631,7 @@
  "Watch acted: {a}": "L'osservazione ha agito: {a}",
  "Watches and reminders": "Osservazioni e promemoria",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "I controlli e i promemoria creati a voce sono più affidabili: un controllo che dice «spegnilo» non ha più bisogno del nome completo del servizio, e un promemoria ripetuto senza ora di inizio parte ora dopo il primo intervallo. Un elenco ancora vuoto non viene più segnalato come disattivato, e i gruppi di impostazioni senza interruttore mostrano quante pagine contengono invece di «0 ON».",
+ "Watches report when an action fails without claiming it worked.": "Le sorveglianze segnalano quando un’azione non riesce senza sostenere il contrario.",
  "Water leak detected": "Perdita d'acqua rilevata",
  "Weather condition: clear night": "Sereno, notte",
  "Weather condition: cloudy": "Nuvoloso",
