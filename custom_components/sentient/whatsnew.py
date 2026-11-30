@@ -15,8 +15,75 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.31.1": [
+        "Settings for personal assistance, Telegram, repeating reminders and the Sentient Dashboard are translated into every language, and What's new covers every release since 1.24.7.",
+    ],
+    "1.31.0": [
+        "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.",
+        "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.",
+    ],
+    "1.30.2": [
+        "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".",
+    ],
+    "1.30.1": [
+        "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.",
+    ],
+    "1.30.0": [
+        "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.",
+        "A blueprint lets you chat with Sentient in a private Telegram chat.",
+    ],
+    "1.28.2": [
+        "Location reminders work for arriving at or leaving any zone and don't expire. Android phones can ring through a short clock timer, with an optional louder alarm volume.",
+        "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.",
+    ],
+    "1.28.1": [
+        "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.",
+    ],
+    "1.28.0": [
+        "Personal assistance, all off by default: find or ring your own phone, one-off reminders for arriving at or leaving a place, a leave-now reminder for calendar appointments, Ground Control speaker matching from Kiosk Satellites, a private memory store other apps can use, and checking and editing automations after a yes.",
+    ],
+    "1.27.0": [
+        "Sentient Dashboard (off by default): a separate sidebar page with the 3D core and the Thermal, Vision, Weather and Mind views, built from your own settings and devices. Administrators can choose the groups in the Lights and Devices drawers.",
+    ],
+    "1.26.3": [
+        "AI providers that need every field filled in, such as MiniMax, now work for background jobs, and structured answers ask for JSON only.",
+    ],
+    "1.26.2": [
+        "The calendar clashes tool no longer breaks conversations with AI providers that check strictly.",
+    ],
+    "1.26.1": [
+        "Books, recipes and manuals can be Word (.doc) and RTF files.",
+    ],
+    "1.26.0": [
+        "Books, recipes and manuals are found in subfolders too, and DRM-free MOBI ebooks can be read aloud.",
+    ],
+    "1.25.7": [
+        "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.",
+        "Custom announcements that go through quiet hours are translated too.",
+    ],
+    "1.25.6": [
+        "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.",
+    ],
+    "1.25.5": [
+        "Fixes: grid import from both Energy dashboard formats, opening the to-do list you name, \"in five minutes\" and \"at midnight\" scheduling, and one-off heating times kept while the heating schedule is off.",
+    ],
+    "1.25.4": [
+        "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.",
+    ],
     "1.25.3": [
         "Improved device schedules, to-do lists, and spoken weather and numbers.",
+    ],
+    "1.25.2": [
+        "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.",
+    ],
+    "1.25.1": [
+        "Energy: grid import and whole-house use are reported separately, and the cost uses the grid meter.",
+    ],
+    "1.25.0": [
+        "Energy now covers the whole house from the grid meter, and appliances can be found by names in your own language (Settings › Appliances › Extra appliance names).",
+    ],
+    "1.24.7": [
+        "Fixes: the voice backup on older Home Assistant versions, safety sensors already going off at start-up are announced, and privacy deletions are saved before they're confirmed.",
     ],
     "1.24.6": [
         "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.",

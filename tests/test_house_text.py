@@ -197,3 +197,39 @@ def test_recent_release_notes_are_translated_in_polish() -> None:
         if tuple(map(int, version.split("."))) >= (1, 19, 0):
             for note in notes:
                 assert phrases.translate(note, "pl") == house[note] != note
+
+
+def test_current_release_has_whats_new_notes() -> None:
+    """A release with no notes shows nothing after the update; CI stops it here."""
+    from custom_components.sentient.whatsnew import NOTES
+
+    manifest = json.loads((DIR.parents[2] / "manifest.json").read_text(encoding="utf-8"))
+    assert NOTES.get(manifest["version"]), f"add What's New notes for {manifest['version']} to whatsnew.py"
+
+
+def test_recent_release_notes_are_in_every_house_language() -> None:
+    from custom_components.sentient.whatsnew import NOTES
+
+    english = set(json.loads((DIR / "en.json").read_text(encoding="utf-8")))
+    recent = [note for version, notes in NOTES.items()
+              if tuple(map(int, version.split("."))) >= (1, 19, 0) for note in notes]
+    assert not [note for note in recent if note not in english], "add the note to frontend/i18n/house/en.json"
+    for path in sorted(DIR.glob("*.json")):
+        if path.name == "en.json":
+            continue
+        house = json.loads(path.read_text(encoding="utf-8"))
+        missing = [note for note in recent if not house.get(note)]
+        assert not missing, f"{path.name}: {missing[:1]}"
+
+
+def test_settings_translations_have_every_key() -> None:
+    def keys(node, prefix=""):
+        if not isinstance(node, dict):
+            return {prefix}
+        return {k for key, value in node.items() for k in keys(value, f"{prefix}/{key}")}
+
+    folder = DIR.parents[2] / "translations"
+    english = keys(json.loads((folder / "en.json").read_text(encoding="utf-8")))
+    for path in sorted(folder.glob("*.json")):
+        missing = english - keys(json.loads(path.read_text(encoding="utf-8")))
+        assert not missing, f"{path.name} is missing {sorted(missing)[:3]}"

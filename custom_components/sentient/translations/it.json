@@ -204,7 +204,9 @@
           "frigate_pipeline_health": "Mostra lo stato della pipeline Frigate",
           "security_conversation_context": "Mantieni l'evento di sicurezza nella conversazione",
           "security_event_feedback": "Registra i riscontri sugli eventi delle telecamere",
-          "share_clip_analysis": "Riusa le analisi delle clip corrispondenti"
+          "share_clip_analysis": "Riusa le analisi delle clip corrispondenti",
+          "sentient_dashboard": "Attiva la dashboard di Sentient",
+          "sentient_dashboard_alarm": "Pannello allarme per la dashboard"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -387,7 +389,9 @@
           "frigate_pipeline_health": "Leggi la disponibilità MQTT di Frigate, i tassi di elaborazione per telecamera e quando Sentient ha ricevuto l'ultimo evento. I dati mancanti sono mostrati come sconosciuti. Nessuna impostazione delle telecamere viene cambiata.",
           "security_conversation_context": "Ricorda l'evento selezionato fino a cinque minuti nella stessa conversazione, dispositivo e utente. Le domande successive usano quell'evento e rapporti di presenza freschi; non si presume alcuna identità o presenza continuata. Segue gli eventi delle telecamere configurate. Spento di default. Disattivarlo cancella i riferimenti nella conversazione; le registrazioni degli eventi scadono normalmente.",
           "security_event_feedback": "Gli amministratori possono segnare una visita come ben notato, non una persona o da ignorare. Le visite esaminate passano in un elenco Esaminati richiuso, e 'non è una persona' conta anche come falso rilevamento esaminato per un incidente di sicurezza fatto solo di quella visita. Le correzioni restano per sette giorni. Nessuna modifica automatica a rilevatori, allarme o regole di notifica. Disattivarlo nasconde i riscontri e ferma nuove correzioni; usa Dimentica i dati recenti per cancellare le registrazioni conservate.",
-          "share_clip_analysis": "Condividi analisi generiche compatibili dello stesso evento Frigate concluso tra la visione automatica delle clip e le domande sulle clip degli eventi. Fornitore, copertura del filmato e impostazioni di identità devono corrispondere. Le domande personalizzate vengono analizzate a parte. Conserva al massimo 100 risultati in memoria per sei ore. Spento di default. Disattivare, cambiare impostazioni o dimenticare svuota la cache."
+          "share_clip_analysis": "Condividi analisi generiche compatibili dello stesso evento Frigate concluso tra la visione automatica delle clip e le domande sulle clip degli eventi. Fornitore, copertura del filmato e impostazioni di identità devono corrispondere. Le domande personalizzate vengono analizzate a parte. Conserva al massimo 100 risultati in memoria per sei ore. Spento di default. Disattivare, cambiare impostazioni o dimenticare svuota la cache.",
+          "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
+          "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello."
         }
       }
     },
@@ -763,7 +767,43 @@
           "heating_energy_sensor": "Contatore energia del riscaldamento (kWh)",
           "heating_measurement_date": "Data per confrontare i consumi del riscaldamento",
           "heating_energy_price_kwh": "Prezzo del riscaldamento per kWh",
-          "autooff_respect_recent_voice": "Lo spegnimento automatico rispetta i recenti comandi vocali di accensione"
+          "autooff_respect_recent_voice": "Lo spegnimento automatico rispetta i recenti comandi vocali di accensione",
+          "sentient_dashboard": "Attiva la dashboard di Sentient",
+          "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
+          "strict_speech_language": "Usa solo la lingua scelta per gli annunci",
+          "appliance_names": "Nomi aggiuntivi degli elettrodomestici",
+          "repeat_reminders": "Ripeti i promemoria vocali",
+          "reminder_repeat_seconds": "Intervallo di ripetizione del promemoria",
+          "reminder_duration_seconds": "Durata della ripetizione del promemoria",
+          "automation_review": "Controlla e modifica le automazioni",
+          "ground_control": "Usa Ground Control Voice Match",
+          "ground_control_devices": "Chioschi Ground Control",
+          "ground_control_min_score": "Punteggio minimo di corrispondenza Ground Control",
+          "ground_control_allow_wake_word": "Consenti corrispondenze dalla parola di attivazione per il controllo di chi parla",
+          "ground_control_share_name": "Condividi il nome riconosciuto con l'agente di conversazione",
+          "ground_control_personal_memories": "Usa ricordi legati a chi parla con Ground Control",
+          "ground_control_memory_min_score": "Punteggio minimo Ground Control per i ricordi personali",
+          "personal_find_phone": "Trova e fai squillare un telefono",
+          "personal_phone_rooms": "Collegamenti tra telefoni e sensori di stanza",
+          "personal_android_timer_phones": "Telefoni Android che usano il timer dell'orologio",
+          "personal_android_alarm_volume": "Volume sveglia temporaneo su Android",
+          "personal_zones": "Promemoria di luogo",
+          "personal_zone_people": "Persone che condividono i promemoria di luogo",
+          "personal_phones": "Telefoni Companion",
+          "personal_departure": "Promemoria di partenza",
+          "departure_person": "Persona da avvisare",
+          "departure_calendar": "Calendario degli appuntamenti",
+          "departure_destination": "Luogo esatto nel calendario",
+          "departure_travel": "Sensore del tempo di viaggio",
+          "departure_buffer": "Margine all'arrivo",
+          "departure_phone": "Telefono per i promemoria di partenza",
+          "departure_weather": "Meteo per i promemoria di partenza",
+          "departure_routine": "Interruttore o sensore di routine",
+          "personal_memory_api": "API dei ricordi personali",
+          "personal_memory_limit": "Ricordi personali per account",
+          "shared_memory_api": "API dei ricordi condivisi",
+          "telegram_enabled": "Messaggi e note vocali Telegram",
+          "telegram_contacts": "Contatti Telegram"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -1110,7 +1150,43 @@
           "heating_energy_sensor": "Un sensore di energia cumulativo in kWh che misura l'impianto di riscaldamento, non tutta la casa. Usa un sensore conservato dal Recorder con una cronologia abbastanza lunga.",
           "heating_measurement_date": "La data della modifica che vuoi esaminare. Sentient confronta fino a 14 giorni prima e dopo con gli stessi giorni della settimana; non può dimostrare che sia stato Sentient a causare la differenza.",
           "heating_energy_price_kwh": "Stima facoltativa usata solo per tradurre le differenze di kWh osservate in variazioni di costo giornaliere approssimative, non in bollette reali o risparmi dimostrati.",
-          "autooff_respect_recent_voice": "Disattivato per impostazione predefinita. Se attivato, lo spegnimento automatico di una luce o di un interruttore viene trattenuto fino a due minuti dopo un comando vocale protetto di accensione con priorità più alta. Non si applica alle richieste manuali di arresto, al riscaldamento, alle serrature o agli allarmi."
+          "autooff_respect_recent_voice": "Disattivato per impostazione predefinita. Se attivato, lo spegnimento automatico di una luce o di un interruttore viene trattenuto fino a due minuti dopo un comando vocale protetto di accensione con priorità più alta. Non si applica alle richieste manuali di arresto, al riscaldamento, alle serrature o agli allarmi.",
+          "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
+          "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
+          "strict_speech_language": "Richiede la traduzione parlata. Gli annunci a testo libero vengono controllati localmente e, quando serve una traduzione, si usa l'AI Task configurato. Il testo non verificato resta nella cronologia. Gli avvisi critici usano subito un avviso integrato se la lingua ha un catalogo. Tutti i dettagli restano nella cronologia e nelle notifiche configurate sul telefono.",
+          "appliance_names": "Parole aggiuntive che indicano un elettrodomestico, separate da virgole — per dispositivi con nomi in un'altra lingua. Usate solo se sopra non sono scelti elettrodomestici.",
+          "repeat_reminders": "I promemoria chiesti a voce si ripetono, a meno che tu non chieda di sentirli una volta sola. Di' ‘smetti di ricordarmelo’ per fermare quelli che si ripetono. Disattivando l'opzione si fermano le ripetizioni in corso e i promemoria programmati restano annunci singoli.",
+          "reminder_repeat_seconds": "Tempo predefinito in secondi tra gli annunci dei nuovi promemoria ripetuti. Usa 120 per due minuti.",
+          "reminder_duration_seconds": "Tempo totale predefinito in secondi dall'inizio di un nuovo promemoria ripetuto. Usa 600 per dieci minuti.",
+          "automation_review": "Un amministratore connesso può leggere le tracce conservate e confermare modifiche alle automazioni idonee di Home Assistant.",
+          "ground_control": "Abbina la richiesta vocale attuale a un evento recente di uno dei chioschi ESPHome scelti. Una corrispondenza non concede mai permessi.",
+          "ground_control_devices": "Seleziona solo i dispositivi ESPHome registrati dai tuoi Kiosk Satellites.",
+          "ground_control_min_score": "Il valore predefinito è 0,70. Punteggi più bassi possono rispondere a ‘Chi sta parlando?’ con una possibile corrispondenza.",
+          "ground_control_allow_wake_word": "Usa la voce che ha detto la parola di attivazione come possibile corrispondenza quando si chiede chi sta parlando.",
+          "ground_control_share_name": "Permette all'agente di chiamare per nome la persona riconosciuta e di attribuirle i ricordi in prima persona.",
+          "ground_control_personal_memories": "Condividi i ricordi personali solo con chi parla ed è riconosciuto. Le voci senza corrispondenza ricevono i ricordi condivisi.",
+          "ground_control_memory_min_score": "Il valore predefinito è 0,70. Vale per le corrispondenze dal comando parlato. Punteggi più bassi possono accettare la persona sbagliata e mostrare o attribuire male i suoi ricordi.",
+          "personal_find_phone": "Gli utenti connessi possono trovare e far squillare i telefoni Companion registrati sul proprio account.",
+          "personal_phone_rooms": "Per i tracker di stanza su un dispositivo separato, inserisci per ogni riga un'entità di notifica e un sensore tracker, uniti da un segno di uguale.",
+          "personal_android_timer_phones": "Scegli tra i telefoni Companion quelli Android da far squillare con un timer dell'orologio di un secondo. Su ogni telefono concedi a Companion la visualizzazione sopra altre app.",
+          "personal_android_alarm_volume": "Facoltativo: alza il volume della sveglia per lo squillo del timer, poi ripristinalo. Richiede il sensore del volume sveglia di Companion. Lascia vuoto per mantenere il volume attuale.",
+          "personal_zones": "Invia una notifica privata al prossimo arrivo in una zona di Home Assistant o alla prossima uscita. I promemoria restano attivi finché non scattano o vengono annullati. Disattivando si mettono in pausa quelli salvati.",
+          "personal_zone_people": "Scegli le persone che hanno accettato di condividere arrivi e partenze dalle zone con i membri della casa connessi che possono leggere la loro entità Persona. Lascia vuoto per i soli promemoria personali.",
+          "personal_phones": "Scegli quali telefoni possono ricevere promemoria personali o richieste di squillo. Ogni telefono resta collegato all'account che lo ha registrato.",
+          "personal_departure": "Invia un promemoria per un appuntamento imminente al telefono della persona scelta mentre è a casa.",
+          "departure_person": "Scegli una Persona di Home Assistant collegata a un account e a un telefono Companion.",
+          "departure_calendar": "Questo calendario viene controllato per gli eventi con orario in arrivo.",
+          "departure_destination": "Usa il testo del luogo degli eventi del calendario per il percorso misurato dal sensore del tempo di viaggio.",
+          "departure_travel": "Scegli il percorso da casa al luogo del calendario impostato. Il valore deve essere in minuti.",
+          "departure_buffer": "Aggiunto al tempo di viaggio per decidere quando inviare il promemoria.",
+          "departure_phone": "Facoltativo se la persona ha esattamente un telefono selezionato.",
+          "departure_weather": "Includi le condizioni attuali da questa entità meteo.",
+          "departure_routine": "Facoltativo. I promemoria di partenza sono attivi solo quando questa entità è accesa.",
+          "personal_memory_api": "Permette alle app autenticate di importare, cercare, esportare ed eliminare ricordi nel proprio account Home Assistant. Disattivando si conservano le note salvate e si blocca l'accesso.",
+          "personal_memory_limit": "Numero massimo di note salvate per account. Abbassare il limite conserva le note esistenti e sospende le nuove importazioni finché non c'è spazio.",
+          "shared_memory_api": "Permette agli amministratori connessi di cercare o esportare i ricordi condivisi della casa da app esterne. Le note degli account e i ricordi attribuiti a una voce restano privati.",
+          "telegram_enabled": "Permette agli utenti Assist connessi di inviare messaggi o note vocali Telegram ai contatti scelti dopo conferma. Disattivando si conservano i contatti scelti.",
+          "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali."
         }
       },
       "memories": {
@@ -1555,6 +1631,18 @@
         "priority": {
           "name": "Priorità",
           "description": "Urgente (predefinito) parla anche nelle ore di silenzio."
+        },
+        "repeat": {
+          "name": "Ripeti",
+          "description": "Ripeti l'annuncio all'intervallo scelto finché non termina la durata o lo fermi."
+        },
+        "repeat_seconds": {
+          "name": "Intervallo di ripetizione",
+          "description": "Secondi tra gli annunci. Lascia vuoto per usare l'impostazione della casa."
+        },
+        "duration_seconds": {
+          "name": "Durata della ripetizione",
+          "description": "Secondi totali dal primo annuncio previsto. Lascia vuoto per usare l'impostazione della casa."
         }
       }
     },
@@ -1899,6 +1987,16 @@
         "speaker": {
           "name": "Altoparlante",
           "description": "L'altoparlante da silenziare. Lascia vuoto per fermare ogni storia letta."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Ferma i promemoria ripetuti",
+      "description": "Ferma i promemoria che si stanno ripetendo ora.",
+      "fields": {
+        "reminder_id": {
+          "name": "ID del promemoria",
+          "description": "Ferma questo promemoria attivo. Lascia vuoto per fermare tutte le ripetizioni in corso."
         }
       }
     }

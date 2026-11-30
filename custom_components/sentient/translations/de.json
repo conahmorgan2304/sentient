@@ -204,7 +204,9 @@
           "frigate_pipeline_health": "Zustand der Frigate-Pipeline anzeigen",
           "security_conversation_context": "Das Sicherheitsereignis im Gespräch behalten",
           "security_event_feedback": "Feedback zu Kameraereignissen aufzeichnen",
-          "share_clip_analysis": "Passende Clip-Analysen wiederverwenden"
+          "share_clip_analysis": "Passende Clip-Analysen wiederverwenden",
+          "sentient_dashboard": "Sentient-Dashboard aktivieren",
+          "sentient_dashboard_alarm": "Alarmpanel für das Dashboard"
         },
         "data_description": {
           "motion_window": "Wie viele Minuten Bewegungsverlauf berücksichtigt werden, um zu entscheiden, wo Leute sind.",
@@ -387,7 +389,9 @@
           "frigate_pipeline_health": "Frigates MQTT-Verfügbarkeit, die Verarbeitungsraten pro Kamera und den Zeitpunkt des letzten Ereignisses bei Sentient lesen. Fehlende Daten werden als unbekannt angezeigt. Keine Kameraeinstellungen werden geändert.",
           "security_conversation_context": "Das gewählte Ereignis bis zu fünf Minuten innerhalb desselben Gesprächs, Geräts und Benutzers merken. Nachfragen nutzen dieses Ereignis und frische Belegungsmeldungen; es wird keine Identität oder fortdauernde Anwesenheit angenommen. Verfolgt Ereignisse konfigurierter Kameras. Standardmäßig aus. Ausschalten löscht Gesprächsbezüge; Ereignisdatensätze laufen normal ab.",
           "security_event_feedback": "Admins können einen Besuch als guten Treffer, keine Person oder zu ignorieren markieren. Geprüfte Besuche wandern in eine eingeklappte Geprüft-Liste, und „keine Person“ zählt auch als geprüfte Fehlerkennung für einen Sicherheitsvorfall, der nur aus diesem Besuch besteht. Korrekturen bleiben sieben Tage. Keine automatischen Änderungen an Detektor, Alarm oder Benachrichtigungsregeln. Ausschalten blendet Feedback aus und stoppt neue Korrekturen; mit „Letzte Daten vergessen“ gespeicherte Datensätze löschen.",
-          "share_clip_analysis": "Kompatible allgemeine Analysen desselben abgeschlossenen Frigate-Ereignisses zwischen automatischem Clip-Ansehen und Fragen zu Ereignis-Clips teilen. Anbieter, Aufnahmeabdeckung und Identitätseinstellungen müssen übereinstimmen. Eigene Fragen werden separat analysiert. Höchstens 100 Ergebnisse sechs Stunden lang im Speicher behalten. Standardmäßig aus. Ausschalten, Ändern der Einstellungen oder Vergessen leert den Zwischenspeicher."
+          "share_clip_analysis": "Kompatible allgemeine Analysen desselben abgeschlossenen Frigate-Ereignisses zwischen automatischem Clip-Ansehen und Fragen zu Ereignis-Clips teilen. Anbieter, Aufnahmeabdeckung und Identitätseinstellungen müssen übereinstimmen. Eigene Fragen werden separat analysiert. Höchstens 100 Ergebnisse sechs Stunden lang im Speicher behalten. Standardmäßig aus. Ausschalten, Ändern der Einstellungen oder Vergessen leert den Zwischenspeicher.",
+          "sentient_dashboard": "Ein eigenes Sentient-Dashboard in der Seitenleiste anzeigen. Es nutzt diese Einstellungen und die Geräte, die in Home Assistant bereits verfügbar sind.",
+          "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat."
         }
       }
     },
@@ -764,7 +768,42 @@
           "heating_energy_sensor": "Energiezähler der Heizung (kWh)",
           "heating_measurement_date": "Datum zum Vergleich des Heizenergieverbrauchs",
           "heating_energy_price_kwh": "Heizpreis pro kWh",
-          "autooff_respect_recent_voice": "Automatisches Ausschalten berücksichtigt kürzliche Sprachbefehle zum Einschalten"
+          "autooff_respect_recent_voice": "Automatisches Ausschalten berücksichtigt kürzliche Sprachbefehle zum Einschalten",
+          "sentient_dashboard": "Sentient-Dashboard aktivieren",
+          "sentient_dashboard_alarm": "Alarmpanel für das Dashboard",
+          "appliance_names": "Zusätzliche Gerätenamen",
+          "repeat_reminders": "Gesprochene Erinnerungen wiederholen",
+          "reminder_repeat_seconds": "Wiederholungsabstand der Erinnerung",
+          "reminder_duration_seconds": "Wiederholungsdauer der Erinnerung",
+          "automation_review": "Automatisierungen prüfen und bearbeiten",
+          "ground_control": "Ground Control Voice Match verwenden",
+          "ground_control_devices": "Ground-Control-Kioske",
+          "ground_control_min_score": "Mindestwert für Ground-Control-Treffer",
+          "ground_control_allow_wake_word": "Wake-Word-Treffer für Sprecherprüfungen erlauben",
+          "ground_control_share_name": "Erkannten Namen an den Gesprächsagenten weitergeben",
+          "ground_control_personal_memories": "Sprecherbezogene Erinnerungen mit Ground Control nutzen",
+          "ground_control_memory_min_score": "Ground-Control-Mindestwert für persönliche Erinnerungen",
+          "personal_find_phone": "Telefon finden und klingeln lassen",
+          "personal_phone_rooms": "Verknüpfung von Telefonen und Raumsensoren",
+          "personal_android_timer_phones": "Android-Telefone mit Uhr-Timer",
+          "personal_android_alarm_volume": "Vorübergehende Android-Weckerlautstärke",
+          "personal_zones": "Ortserinnerungen",
+          "personal_zone_people": "Personen, die Ortserinnerungen teilen",
+          "personal_phones": "Companion-Telefone",
+          "personal_departure": "Erinnerungen zum Losfahren",
+          "departure_person": "Zu erinnernde Person",
+          "departure_calendar": "Terminkalender",
+          "departure_destination": "Genauer Kalenderort",
+          "departure_travel": "Fahrzeitsensor",
+          "departure_buffer": "Zeitpuffer bei Ankunft",
+          "departure_phone": "Telefon für Erinnerungen zum Losfahren",
+          "departure_weather": "Wetter für Erinnerungen zum Losfahren",
+          "departure_routine": "Routine-Schalter oder -Sensor",
+          "personal_memory_api": "API für persönliche Erinnerungen",
+          "personal_memory_limit": "Persönliche Erinnerungen pro Konto",
+          "shared_memory_api": "API für gemeinsame Erinnerungen",
+          "telegram_enabled": "Telegram-Nachrichten und Sprachnachrichten",
+          "telegram_contacts": "Telegram-Kontakte"
         },
         "data_description": {
           "motion_window": "Wie viele Minuten Bewegungsverlauf berücksichtigt werden, um zu entscheiden, wo Leute sind.",
@@ -1112,7 +1151,42 @@
           "heating_energy_sensor": "Ein kumulativer kWh-Energiesensor, der die Heizanlage misst, nicht das ganze Haus. Nutze einen vom Recorder gespeicherten Sensor mit ausreichend langem Verlauf.",
           "heating_measurement_date": "Das Datum der Änderung, die du untersuchen willst. Sentient vergleicht bis zu 14 Tage davor und danach mit denselben Wochentagen; es kann nicht beweisen, dass Sentient den Unterschied verursacht hat.",
           "heating_energy_price_kwh": "Optionale Schätzung, nur genutzt, um beobachtete kWh-Unterschiede in ungefähre tägliche Kostenänderungen umzurechnen, nicht in tatsächliche Rechnungen oder nachgewiesene Einsparungen.",
-          "autooff_respect_recent_voice": "Standardmäßig aus. Wenn aktiviert, wird ein automatisches Ausschalten eines Lichts oder Schalters bis zu zwei Minuten nach einem höher priorisierten geschützten Sprachbefehl zum Einschalten zurückgehalten. Gilt nicht für manuelle Stopp-Anfragen, Heizung, Schlösser oder Alarmanlagen."
+          "autooff_respect_recent_voice": "Standardmäßig aus. Wenn aktiviert, wird ein automatisches Ausschalten eines Lichts oder Schalters bis zu zwei Minuten nach einem höher priorisierten geschützten Sprachbefehl zum Einschalten zurückgehalten. Gilt nicht für manuelle Stopp-Anfragen, Heizung, Schlösser oder Alarmanlagen.",
+          "sentient_dashboard": "Ein eigenes Sentient-Dashboard in der Seitenleiste anzeigen. Es nutzt diese Einstellungen und die Geräte, die in Home Assistant bereits verfügbar sind.",
+          "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat.",
+          "appliance_names": "Zusätzliche Wörter, die ein Gerät als Haushaltsgerät kennzeichnen, durch Kommas getrennt – für Geräte mit Namen in einer anderen Sprache. Nur verwendet, wenn oben keine Geräte gewählt sind.",
+          "repeat_reminders": "Per Sprache angeforderte Erinnerungen werden wiederholt, außer du möchtest sie nur einmal hören. Sag „hör auf, mich zu erinnern“, um wiederholte Erinnerungen zu beenden. Ausschalten beendet laufende Wiederholungen; geplante Erinnerungen bleiben einzelne Durchsagen.",
+          "reminder_repeat_seconds": "Standardzeit in Sekunden zwischen den Durchsagen neuer wiederholter Erinnerungen. 120 für zwei Minuten.",
+          "reminder_duration_seconds": "Standard-Gesamtzeit in Sekunden ab Beginn einer neuen wiederholten Erinnerung. 600 für zehn Minuten.",
+          "automation_review": "Ein angemeldeter Administrator kann gespeicherte Traces lesen und Änderungen an geeigneten Home-Assistant-Automatisierungen bestätigen.",
+          "ground_control": "Ordnet die aktuelle Sprachanfrage einem kürzlichen Ereignis eines der gewählten ESPHome-Kioske zu. Ein Treffer gewährt nie Berechtigungen.",
+          "ground_control_devices": "Wähle nur die ESPHome-Geräte, die deine Kiosk Satellites registriert haben.",
+          "ground_control_min_score": "Standard ist 0,70. Niedrigere Werte können „Wer spricht?“ mit einem möglichen Treffer beantworten.",
+          "ground_control_allow_wake_word": "Die Stimme, die das Wake Word gesagt hat, als möglichen Treffer verwenden, wenn gefragt wird, wer spricht.",
+          "ground_control_share_name": "Erlaubt dem Agenten, die erkannte Person mit Namen anzusprechen und ihr Erinnerungen in der Ich-Form zuzuordnen.",
+          "ground_control_personal_memories": "Persönliche Erinnerungen nur für einen erkannten Sprecher freigeben. Stimmen ohne Treffer erhalten gemeinsame Erinnerungen.",
+          "ground_control_memory_min_score": "Standard ist 0,70. Gilt für Treffer aus dem gesprochenen Befehl. Niedrigere Werte können den falschen Sprecher annehmen und dessen Erinnerungen zeigen oder falsch zuordnen.",
+          "personal_find_phone": "Angemeldete Nutzer können die Companion-Telefone ihres eigenen Kontos finden und klingeln lassen.",
+          "personal_phone_rooms": "Für Raumtracker auf einem eigenen Gerät pro Zeile eine Notify-Entität und einen Tracker-Sensor eingeben, verbunden mit einem Gleichheitszeichen.",
+          "personal_android_timer_phones": "Wähle aus den Companion-Telefonen die Android-Telefone, die über einen einsekündigen Uhr-Timer klingeln sollen. Erlaube Companion auf jedem Telefon, über anderen Apps einzublenden.",
+          "personal_android_alarm_volume": "Optional die Weckerlautstärke für das Timer-Klingeln erhöhen und danach zurücksetzen. Benötigt den Companion-Sensor für die Weckerlautstärke. Leer lassen, um die aktuelle Lautstärke zu behalten.",
+          "personal_zones": "Bei der nächsten Ankunft in oder Abfahrt aus einer Home-Assistant-Zone eine private Benachrichtigung senden. Erinnerungen bleiben aktiv, bis sie auslösen oder abgebrochen werden. Ausschalten pausiert gespeicherte Erinnerungen.",
+          "personal_zone_people": "Wähle Personen, die zugestimmt haben, Ankünfte und Abfahrten in Zonen mit angemeldeten Haushaltsmitgliedern zu teilen, die ihre Personen-Entität lesen dürfen. Leer lassen für rein persönliche Erinnerungen.",
+          "personal_phones": "Wähle, welche Telefone persönliche Erinnerungen oder Klingelanfragen erhalten dürfen. Jedes Telefon bleibt mit dem Konto verknüpft, das es registriert hat.",
+          "personal_departure": "Eine Erinnerung an einen bevorstehenden Termin an das Telefon der gewählten Person senden, während sie zu Hause ist.",
+          "departure_person": "Wähle eine Home-Assistant-Person, die mit einem Konto und einem Companion-Telefon verknüpft ist.",
+          "departure_calendar": "Dieser Kalender wird auf bevorstehende Termine mit Uhrzeit geprüft.",
+          "departure_destination": "Den Ortstext aus Kalenderterminen für die Strecke verwenden, die der Fahrzeitsensor misst.",
+          "departure_travel": "Wähle die Strecke von zu Hause zum eingestellten Kalenderort. Der Wert muss in Minuten sein.",
+          "departure_buffer": "Wird zur Fahrzeit addiert, um zu entscheiden, wann die Erinnerung gesendet wird.",
+          "departure_phone": "Optional, wenn die Person genau ein ausgewähltes Telefon hat.",
+          "departure_weather": "Die aktuellen Bedingungen dieser Wetter-Entität mitsenden.",
+          "departure_routine": "Optional. Erinnerungen zum Losfahren sind nur aktiv, wenn diese Entität an ist.",
+          "personal_memory_api": "Erlaubt angemeldeten Apps, Erinnerungen im eigenen Home-Assistant-Konto zu importieren, zu suchen, zu exportieren und zu löschen. Ausschalten behält gespeicherte Notizen und sperrt den Zugriff.",
+          "personal_memory_limit": "Höchstzahl gespeicherter Notizen pro Konto. Ein niedrigeres Limit behält vorhandene Notizen und pausiert neue Importe, bis wieder Platz ist.",
+          "shared_memory_api": "Erlaubt angemeldeten Administratoren, gemeinsame Haushaltserinnerungen aus externen Apps zu suchen oder zu exportieren. Kontonotizen und stimmzugeordnete Erinnerungen bleiben privat.",
+          "telegram_enabled": "Erlaubt angemeldeten Assist-Nutzern, nach Bestätigung Telegram-Nachrichten oder Sprachnachrichten an gewählte Kontakte zu senden. Ausschalten behält die gewählten Kontakte.",
+          "telegram_contacts": "Wähle die Notify-Entitäten des Telegram-Bots für die Personen oder Chats, denen du schreiben willst. Verwende für Sprachanfragen eindeutige Chatnamen."
         }
       },
       "memories": {
@@ -1557,6 +1631,18 @@
         "priority": {
           "name": "Priorität",
           "description": "Dringend (Standard) spricht auch in Ruhezeiten."
+        },
+        "repeat": {
+          "name": "Wiederholen",
+          "description": "Die Durchsage im gewählten Abstand wiederholen, bis die Dauer endet oder du sie beendest."
+        },
+        "repeat_seconds": {
+          "name": "Wiederholungsabstand",
+          "description": "Sekunden zwischen den Durchsagen. Leer lassen für die Haushaltseinstellung."
+        },
+        "duration_seconds": {
+          "name": "Wiederholungsdauer",
+          "description": "Gesamtsekunden ab der ersten fälligen Durchsage. Leer lassen für die Haushaltseinstellung."
         }
       }
     },
@@ -1901,6 +1987,16 @@
         "speaker": {
           "name": "Lautsprecher",
           "description": "Der stumm zu schaltende Lautsprecher. Leer lassen, um jede vorgelesene Geschichte zu stoppen."
+        }
+      }
+    },
+    "dismiss_reminders": {
+      "name": "Wiederholte Erinnerungen beenden",
+      "description": "Erinnerungen stoppen, die gerade wiederholt werden.",
+      "fields": {
+        "reminder_id": {
+          "name": "Erinnerungs-ID",
+          "description": "Diese aktive Erinnerung beenden. Leer lassen, um alle laufenden Wiederholungen zu beenden."
         }
       }
     }
