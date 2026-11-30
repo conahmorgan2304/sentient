@@ -66,7 +66,8 @@ def _coming_up(rt: Any, question: str = "") -> str | None:
         watches = watches() if callable(watches) else watches
         reminders = sorted((w for w in watches if w.kind == "reminder"), key=lambda w: w.until_dt)
         if reminders:
-            listed = [f"“{w.what}” at {local_when(w.until_dt)}" for w in reminders]
+            listed = [f"“{w.what}” " + ("(repeating now)" if getattr(w, "reminder_active", False)
+                      else f"at {local_when(w.until_dt)}") for w in reminders]
             parts.append("your " + ("reminder is " if len(listed) == 1 else "reminders are ") + "; ".join(listed))
         elif wants_reminders:
             parts.append("you have no reminders set")

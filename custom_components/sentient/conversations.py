@@ -39,7 +39,7 @@ def _short(text: str, limit: int = 160) -> str:
 # Sentient tools that change something (the rest only read)
 SENTIENT_ACTIONS = {
     "sentient_remember", "sentient_forget", "sentient_correction", "sentient_announce", "sentient_watch",
-    "sentient_remind", "sentient_cancel_watch", "sentient_adopt_routine", "sentient_forget_routine",
+    "sentient_remind", "sentient_cancel_watch", "sentient_dismiss_reminders", "sentient_adopt_routine", "sentient_forget_routine",
     "sentient_accept_offer", "sentient_alarm", "sentient_party", "sentient_quiet", "sentient_shush",
     "sentient_run_routine", "sentient_scene", "sentient_follow_up", "sentient_motion_lights", "sentient_spot",
 }

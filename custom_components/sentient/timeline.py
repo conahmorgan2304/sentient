@@ -129,6 +129,8 @@ class Timeline:
     @callback
     def _spoke(self, event: Event) -> None:
         d = event.data
+        if d.get("reminder_repeat"):
+            return  # the reminder already has a timeline entry and repeats are for the speakers
         rooms = []
         for sp in d.get("speakers") or []:
             area = area_of(self.hass, sp)

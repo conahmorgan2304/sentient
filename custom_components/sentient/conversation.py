@@ -781,10 +781,22 @@ class BackedUpAgent(conversation.ConversationEntity):
         elif not (synthetic or cautious or changed_speaker) and take is not None and (said := await take(user_input.satellite_id, user_input.text or "")):
             # a plain answer to the house's own question: done without the AI
             return await self._localise_result(self._plain_reply(user_input, said), user_input)
-        from .language import async_language_ending
         from .drive import OWNER_QUESTION, async_owner_answer
+        from .language import async_language_ending
+        from .watches import reminder_dismissal
 
         rt = self._entry.runtime_data
+        if not (synthetic or explicit or self._guest()) and (dismissal := reminder_dismissal(user_input.text)):
+            waiting = scoped_session and (scoped_session.pending or scoped_session.clarification or scoped_session.question)
+            alarm_readback = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+            if dismissal == "stop" or not (waiting or cautious or changed_speaker
+                    or alarm_readback in getattr(rt, "alarm_confirmations", {})):
+                dismissed = rt.watches.dismiss_reminders()
+                if dismissed or dismissal == "stop":
+                    said = ("Okay, I've stopped the repeating reminder." if dismissed == 1 else
+                            "Okay, I've stopped the repeating reminders." if dismissed else
+                            "There are no repeating reminders active.")
+                    return await self._localise_result(self._plain_reply(user_input, said), user_input)
         if (not explicit and getattr(rt, "drive", None) is not None
                 and OWNER_QUESTION.fullmatch(user_input.text.strip())):
             said = await async_owner_answer(self.hass, rt, user_input.context, user_input.device_id,

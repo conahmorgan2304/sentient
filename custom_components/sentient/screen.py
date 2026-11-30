@@ -97,7 +97,7 @@ class Screen:
     @callback
     def _spoke(self, event: Event) -> None:
         source = str(event.data.get("source") or "")
-        if not self.enabled or not source.startswith(SHOWN):
+        if event.data.get("reminder_repeat") or not self.enabled or not source.startswith(SHOWN):
             return
         self.show(str(event.data.get("message") or ""), source, alert=source.startswith(ALERTS)
                   or event.data.get("priority") == "urgent")

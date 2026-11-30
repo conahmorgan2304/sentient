@@ -228,7 +228,7 @@ async def test_every_new_setting_has_a_page_and_words(hass: HomeAssistant):
     strings = json.loads((Path(__file__).parents[1] / "custom_components/sentient/strings.json").read_text())
     data = strings["options"]["step"]["settings"]
     keys = [k for g in GROUPS if g[0] in ("memory", "warnings", "skills") for k in g[4]]
-    assert len(keys) == 32  # Includes automation review and editing.
+    assert len(keys) == 35  # Includes repeating reminder controls and automation review and editing.
     for key in keys:
         assert key in data["data"] and key in data["data_description"], key
 

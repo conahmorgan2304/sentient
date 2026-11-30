@@ -90,6 +90,10 @@ actions:
 
 Other actions include `sentient.remember`, `sentient.watch`, `sentient.remind`, `sentient.briefing` and `sentient.run_routine`. Open **Developer tools → Actions** for the fields supported by your installed version. [Action definitions](custom_components/sentient/services.yaml)
 
+Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes by default. Change the interval and duration for new reminders in **Settings → Memory & learning**, or specify them by voice, such as “Remind me in 20 minutes to check the pizza, every two minutes for ten minutes.” Say “just once” for a single announcement. Say “yes, I know” or “stop reminding me” to end active repeats and keep upcoming reminders scheduled.
+
+In automations, set `repeat: true` on `sentient.remind` and optionally override `repeat_seconds` and `duration_seconds`. Call `sentient.dismiss_reminders` to stop active repeats. The **Repeat spoken reminders** setting controls repeating reminders for the whole house.
+
 ## Voice recognition setup
 
 Speaker matching is optional. **Sentient Voice Recognition** needs a separate integration and supported audio. **Ground Control Voice Match** uses compatible Kiosk Satellites and a configured Assist pipeline. These matches can personalise replies or scope memories. Actions that need a signed-in account or confirmation still require it. [Sentient Voice Recognition](https://github.com/conahmorgan2304/sentient-voice-recognition#ask-sentient-who-is-speaking) · [Ground Control setup](docs/PERSONAL_ASSISTANCE.md#use-ground-control-voice-match)
