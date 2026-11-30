@@ -116,3 +116,18 @@ async def test_self_test_doesnt_ask_the_most_asked_question_twice(hass: HomeAssi
     asks = [q.ask for q in rt.selftest.questions()]
     assert asks.count("Is the alarm on?") == 1 and "Is the alarm on" not in asks
     assert "Is it going to rain later?" in asks  # the next most-asked one is used instead
+
+
+async def test_commands_and_test_phrases_are_not_questions_asked_often(hass: HomeAssistant) -> None:
+    """30 Nov: "Send Conah a Telegram message saying this is a test" (said three times by the person testing) was
+    suggested for the morning briefing."""
+    from custom_components.sentient.selfaware import asked_often
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    now = dt_util.utcnow().isoformat()
+    texts = (["Send Conah a Telegram message saying this is a test"] * 3 + ["Turn the lamp on please"] * 4
+             + ["Is it going to rain later?"] * 3 + ["Is this a test of the speaker"] * 3)
+    rt.conversations.episodes = [{"id": str(n), "start": now, "turns": [{"who": "them", "text": text}]}
+                                 for n, text in enumerate(texts)]
+    assert asked_often(rt) == [("Is it going to rain later?", 3)]

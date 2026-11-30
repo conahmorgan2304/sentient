@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "لدى Ground Control درجة دنيا خاصة للذكريات حسب المتحدث، منفصلة عن ‘من يتحدث؟’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "يمكن تغيير أدنى درجة مطابقة لـ Ground Control (0.70 افتراضيًا)، ويمكن لـ ‘من يتحدث؟’ استخدام الصوت الذي قال كلمة التنبيه كمطابقة محتملة.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "يحتاج التحكم المحمي إلى وكيل AI مدعوم مع تحديد Sentient المحمي فقط ضمن Control Home Assistant. استخدم Sentient مع وكيل النسخ الاحتياطي في مسار المساعدة الخاص بك.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "تتلاشى الذكريات التخمينية بعد 60 يوماً ما لم تثبّتها أو تعدّلها، ويلتقط فحص الذاكرة أيضاً قاعدتين تتعارضان بكلمات مختلفة. والجهاز اللوحي الذي يعيد ضبط شاشته باستمرار يُتعلَّم منه مرة واحدة لا في كل مرة، ولم تعد رسائل الاختبار تُقترح للملخص.",
  "Guest mode off": "وضع الضيف معطل",
  "Guest mode on": "وضع الضيف قيد التشغيل",
  "Handed back a routine: {a}": "تم إرجاع الروتين: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "عادات جديدة تم رصدها: {a} (على سبيل المثال {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "الجديد في الإعدادات، الصوت: \"كلمات Sentient الخاصة بلغة المنزل\"، قيد التشغيل افتراضيًا. قم بإيقاف تشغيله للاحتفاظ بكلمات Sentient باللغة الإنجليزية. لا يتم تغيير أي شيء مخزن في كلتا الحالتين.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "جديد في الصوت › اللغة: ‘استخدام اللغة المختارة فقط في الإعلانات’. يُترجم النص بلغة أخرى أو يبقى في الخط الزمني، وتُقال التنبيهات الحرجة فورًا مع تحذير مدمج.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "التذكيرات المتكررة الجديدة تتكرر الآن كل دقيقة لمدة تصل إلى عشر دقائق افتراضياً، بدلاً من كل 15 ثانية لمدة 15 دقيقة. وتنتظر ملاحظة العادة 90 ثانية بعد أي شيء آخر قيل، وعند طلب لعبة تبدأ اللعبة فوراً وتبقى المحادثة مفتوحة.",
  "New rule: {a}": "القاعدة الجديدة: {a}",
  "Night watch": "مراقبة ليلية",
  "Night watch: {a}.": "المراقبة الليلية: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "شخص ما عند الباب",
  "Someone else…": "شخص آخر…",
  "Someone from the house went out the front door": "خرج شخص من المنزل من الباب الأمامي",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "لم يعد خروج شخص من المنزل يُعلن عنه على أنه «شخص عند الباب الأمامي»: ترى الكاميرا الشخص فتنتظر عشر ثوانٍ لترى هل يُفتح الباب، أما ضغطة الجرس فتُعلن فوراً.",
  "Someone on the cameras": "شخص ما على الكاميرات",
  "Someone reached the front door": "وصل شخص ما إلى الباب الأمامي",
  "Someone's at the door.": "شخص ما عند الباب.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "الذكاء الاصطناعي لا يجيب: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "تقوم صفحة العقل بتحميل التشخيص الصوتي بشكل منفصل. تظل تفاصيل تسليم المتحدث الأخيرة سارية بعد إعادة التشغيل.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "لم يتم تثبيت قارئ PDF (pypdf)، لذا تتم قراءة الأدلة بالكامل بواسطة الذكاء الاصطناعي في كل مرة.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "لوحة معلومات Sentient تحسب الآن كل الكاميرات في المنزل، لا الأولى فقط. عدد الكاميرات التي تعرض صورة مباشرة في الوقت نفسه أصبح من اختيارك (الإعدادات › لوحة معلومات Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "تتبع صفحة وبطاقات Sentient لغة Home Assistant الخاصة بك: تتم ترجمة علامات التبويب والعناوين والأزرار والمحررات والرسائل إلى البولندية والألمانية والهولندية والإيطالية والبرتغالية والإسبانية والفرنسية والمجرية. تستخدم التواريخ والأوقات لغتك أيضًا. الانجليزية تبقى كما كانت.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "تمت الآن ترجمة نماذج الإعدادات والخيارات والخدمات وأسماء الكيانات بالكامل إلى نفس اللغات. البولندية والألمانية والهولندية والإيطالية والبرتغالية جديدة، وتم سد الفجوات في اللغات الإسبانية والفرنسية والمجرية.",
  "The alarm": "الإنذار",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: تم تحويله للأسفل إلى {b}° — {c} مفتوح",
  "{a}: {b} to {c}, by {d}": "{a}: {b} إلى {c}، بواسطة {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. يجب أن أنتقل إلى {c}?",
- "{a}° (the schedule)": "{a}° (الجدول)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "لوحة معلومات Sentient تحسب الآن كل الكاميرات في المنزل، لا الأولى فقط. عدد الكاميرات التي تعرض صورة مباشرة في الوقت نفسه أصبح من اختيارك (الإعدادات › لوحة معلومات Sentient)."
+ "{a}° (the schedule)": "{a}° (الجدول)"
 }

@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control ma osobny minimalny wynik dla wspomnień zależnych od mówiącego, niezależny od pytania „Kto mówi?”.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Minimalny wynik dopasowania Ground Control można zmienić (domyślnie 0,70), a „Kto mówi?” może traktować głos, który wypowiedział słowo wybudzające, jako możliwe dopasowanie.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Chronione sterowanie wymaga obsługiwanego agenta AI z wybranym tylko Sentient guarded w Sterowanie Home Assistant. Użyj tego agenta Sentient with backup w potoku Assist.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Przypuszczenia zapisane jako wspomnienia wygasają po 60 dniach, chyba że je przypniesz lub edytujesz, a kontrola pamięci wychwytuje też dwie reguły ciągnące w przeciwne strony innymi słowami. Z tabletu, który ciągle resetuje własny ekran, uczy się raz, nie za każdym razem, a wiadomości testowe nie są już proponowane do podsumowania.",
  "Guest mode off": "Tryb gości wył.",
  "Guest mode on": "Tryb gości wł.",
  "Handed back a routine: {a}": "Oddano rutynę: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Zauważone nowe nawyki: {a} (np. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Nowość w Ustawieniach, Głos: „Własne słowa Sentient w języku domu”, domyślnie włączone. Wyłącz tę opcję, aby zachować własne słowa Sentient w języku angielskim. W żadnym przypadku nic zapisanego nie ulega zmianie.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Nowość w Głos › Język: „Używaj w komunikatach tylko wybranego języka”. Tekst w innym języku jest tłumaczony albo zostaje na osi czasu, a krytyczne alerty są wypowiadane od razu z wbudowanym ostrzeżeniem.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Nowe powtarzane przypomnienia domyślnie powtarzają się co minutę przez najwyżej dziesięć minut, zamiast co 15 sekund przez 15 minut. Uwaga o nawyku czeka 90 sekund po wszystkim innym, co zostało powiedziane, a prośba o grę od razu ją rozpoczyna i utrzymuje rozmowę otwartą.",
  "New rule: {a}": "Nowa reguła: {a}",
  "Night watch": "Nocna straż",
  "Night watch: {a}.": "Nocna straż: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Ktoś przy drzwiach",
  "Someone else…": "Ktoś inny…",
  "Someone from the house went out the front door": "Ktoś z domowników wyszedł drzwiami wejściowymi",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Wyjście kogoś z domu nie jest już zapowiadane jako „ktoś jest przy drzwiach wejściowych”: zauważenie przez kamerę czeka dziesięć sekund, czy drzwi się otworzą, a naciśnięcie dzwonka jest nadal ogłaszane od razu.",
  "Someone on the cameras": "Ktoś na kamerach",
  "Someone reached the front door": "Ktoś podszedł do drzwi wejściowych",
  "Someone's at the door.": "Ktoś jest przy drzwiach.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI nie odpowiada: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Strona Umysł wczytuje diagnostykę głosową osobno. Szczegóły ostatnich prób odtwarzania na głośnikach są dostępne także po ponownym uruchomieniu.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Czytnik PDF (pypdf) nie jest zainstalowany, więc instrukcje są za każdym razem czytane przez AI w całości.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Pulpit Sentient liczy teraz wszystkie kamery w domu, a nie tylko pierwsze. Ile kamer pokazuje jednocześnie obraz na żywo, zależy od Ciebie (Ustawienia › Pulpit Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Strona i karty Sentient są zgodne z językiem Home Assistant: karty, nagłówki, przyciski, edytory i wiadomości są tłumaczone na język polski, niemiecki, holenderski, włoski, portugalski, hiszpański, francuski i węgierski. Daty i godziny również są podawane w Twoim języku. Angielski pozostaje taki jaki był.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Formularze ustawień, opcje, usługi i nazwy podmiotów są teraz w pełni przetłumaczone na te same języki. Nowe są języki: polski, niemiecki, holenderski, włoski i portugalski, a luki w języku hiszpańskim, francuskim i węgierskim zostają uzupełnione.",
  "The alarm": "Alarm",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: skręcono do {b}° — {c} otwarte",
  "{a}: {b} to {c}, by {d}": "{a}: z {b} na {c}, przez {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Mam podkręcić do {c}?",
- "{a}° (the schedule)": "{a}° (harmonogram)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Pulpit Sentient liczy teraz wszystkie kamery w domu, a nie tylko pierwsze. Ile kamer pokazuje jednocześnie obraz na żywo, zależy od Ciebie (Ustawienia › Pulpit Sentient)."
+ "{a}° (the schedule)": "{a}° (harmonogram)"
 }

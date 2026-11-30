@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "У Ground Control есть своя минимальная оценка для воспоминаний с учётом говорящего, отдельно от «Кто говорит?».",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Минимальную оценку совпадения Ground Control можно изменить (по умолчанию 0,70), а «Кто говорит?» может использовать голос, сказавший слово активации, как возможное совпадение.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Для защищенного управления требуется поддерживаемый агент AI, при этом в разделе «Управление Home Assistant» выбран только защищенный Sentient. Используй этот Sentient с агентом резервного копирования в конвейере Assist.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Предположительные воспоминания угасают через 60 дней, если вы не закрепите или не измените их, а проверка памяти теперь находит и два правила, которые разными словами тянут в противоположные стороны. Планшет, который постоянно сбрасывает собственный экран, учитывается один раз, а не каждый раз, и тестовые сообщения больше не предлагаются для сводки.",
  "Guest mode off": "Гостевой режим выключен",
  "Guest mode on": "Гостевой режим включен",
  "Handed back a routine: {a}": "Вернул процедуру: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Обнаружены новые привычки: {a} (например, {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Новое в Настройках, Голос: «Собственные слова Sentient на языке дома», включено по умолчанию. Отключите эту функцию, чтобы слова Sentient оставались на английском языке. В любом случае ничего сохраненного не изменится.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Новое в Голос › Язык: «Использовать для объявлений только выбранный язык». Текст на другом языке переводится или остаётся в ленте событий, а критические оповещения произносятся сразу со встроенным предупреждением.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Новые повторяющиеся напоминания теперь по умолчанию повторяются каждую минуту до десяти минут вместо каждых 15 секунд в течение 15 минут. Замечание о привычке ждёт 90 секунд после всего остального сказанного, а просьба поиграть теперь сразу запускает игру и оставляет разговор открытым.",
  "New rule: {a}": "Новое правило: {a}",
  "Night watch": "Ночной дозор",
  "Night watch: {a}.": "Ночной дозор: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Кто-то у двери",
  "Someone else…": "Кто-то другой…",
  "Someone from the house went out the front door": "Кто-то из дома вышел через парадную дверь",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Когда кто-то выходит из дома, это больше не объявляется как «кто-то у входной двери»: заметив человека, камера ждёт десять секунд, откроется ли дверь, а нажатие на звонок по-прежнему озвучивается сразу.",
  "Someone on the cameras": "Кто-то на камерах",
  "Someone reached the front door": "Кто-то подошел к входной двери",
  "Someone's at the door.": "Кто-то у двери.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "ИИ не отвечает: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Страница Mind загружает голосовую диагностику отдельно. Недавние подробности доставки динамиков сохранились после перезапуска.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Программа чтения PDF (pypdf) не установлена, поэтому ИИ каждый раз читает руководства целиком.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Панель Sentient теперь учитывает все камеры в доме, а не только первые. Сколько камер одновременно показывают изображение в реальном времени, решаете вы (Настройки › Панель Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Страница и карточки Sentient соответствуют вашему языку Home Assistant: вкладки, заголовки, кнопки, редакторы и сообщения переведены на польский, немецкий, голландский, итальянский, португальский, испанский, французский и венгерский языки. Даты и время тоже используют ваш язык. Английский остался таким, каким был.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Формы настроек, параметры, службы и имена объектов теперь полностью переведены на те же языки. Польский, немецкий, голландский, итальянский и португальский являются новыми, а пробелы в испанском, французском и венгерском заполнены.",
  "The alarm": "Тревога",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: повернуто на {b}° — {c} открыто",
  "{a}: {b} to {c}, by {d}": "{a}: от {b} до {c}, автор {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Могу ли я включить {c}?",
- "{a}° (the schedule)": "{a}° (расписание)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Панель Sentient теперь учитывает все камеры в доме, а не только первые. Сколько камер одновременно показывают изображение в реальном времени, решаете вы (Настройки › Панель Sentient)."
+ "{a}° (the schedule)": "{a}° (расписание)"
 }

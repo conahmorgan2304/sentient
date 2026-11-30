@@ -58,6 +58,7 @@ CONTROLLED = TOGGLES + ("media_player", "vacuum", "alarm_control_panel", "siren"
 IMPORTANT_DOMAINS = ("climate", "water_heater", "valve")  # locks, doors and gates are used by hand: chosen, not default
 UNEXPLAINED_GAP = 1800  # one mention per device per half hour
 REVERT_SECONDS = 60  # 'straight back': longer is more likely someone leaving the room
+REVERT_NOTE_SECONDS = 600  # the same thing put back again within this is one reaction, not several (a tablet resetting itself)
 ACTED_SECONDS = 600
 GATING_WATCH_DAYS = 7
 GATING_WORTH = 20  # calls a week before it's worth suggesting
@@ -103,6 +104,7 @@ class Brain:
         self.book = SituationBook(hass, lambda: self.options, rt_getter)  # ongoing situations with a start and an end
         self._said_unexplained: dict[str, float] = {}
         self._noted_day: dict[str, Any] = {}  # entity -> the day an unsaid repeat was last noted
+        self._reverted: dict[str, float] = {}  # entity -> when a change of ours was last seen put straight back
         self._remarks: list[tuple[float, list[str]]] = []
         self._unsubs: list[Callable[[], None]] = []
         self.started = False
@@ -419,6 +421,9 @@ class Brain:
         now = row["ts"]
         for prev in reversed(self.ledger.recent_rows(now - REVERT_SECONDS, row["entity"])[:-1]):
             if prev["cause"] == "sentient" and prev["old"] == row["new"]:
+                if now - self._reverted.get(row["entity"], -REVERT_NOTE_SECONDS) < REVERT_NOTE_SECONDS:
+                    break  # it keeps putting itself back (a tablet's own screen settings): learnt from once, not every time
+                self._reverted[row["entity"]] = now
                 self.outcomes["bad"].append(now)
                 rt = self._rt()
                 if rt is not None and getattr(rt, "feedback", None) is not None:

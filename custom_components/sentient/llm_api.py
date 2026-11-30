@@ -3312,6 +3312,9 @@ class SentientAPI(llm.API):
         room = self._room_of_device(llm_context.device_id)
         private = private_history(rt, llm_context.device_id)
         asked = current_request.get() or self._asked()
+        if re.search(r"\b(?:game of|a (?:quick |little )?game|quiz me|a quiz|riddles?|twenty questions|20 questions)\b", asked or "", re.I):
+            lines.append("If someone asks to play a game (twenty questions, a quiz, a riddle), start it straight away and end "
+                         "your reply with its first question or move, so the conversation stays open — never just say it sounds fun.")
         from .focus import camera_inspection, history_request, schedule_request
 
         schedule = schedule_request(asked)
@@ -3521,7 +3524,7 @@ class SentientAPI(llm.API):
         if watches and not private:
             lines.append("You are currently keeping an eye on (and reminders due):")
             lines.extend(
-                f"- {'reminder: ' if w.kind == 'reminder' else ''}{w.what} "
+                f"- {'reminder: ' if w.kind == 'reminder' else ''}{w.what}{f' (then {w.do_words})' if w.do and w.do_words else ''} "
                 + (" (repeating now)" if w.reminder_active else
                    f" ({'at' if w.kind == 'reminder' else 'until'} {w.summary()['until']})")
                 for w in watches[:5]

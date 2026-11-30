@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "A Ground Controlnak saját minimális pontszáma van a beszélőfüggő emlékekhez, külön a „Ki beszél?” kérdéstől.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "A Ground Control minimális egyezési pontszáma módosítható (alapból 0,70), és a „Ki beszél?” lehetséges egyezésként használhatja az ébresztőszót kimondó hangot.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "A védett vezérléshez támogatott AI-ügynök kell, amelynél a Home Assistant vezérlése alatt csak a Sentient guarded van kiválasztva. Ezt a Sentient with backup ügynököt használd az Assist-folyamatodban.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "A találgatásból született emlékek 60 nap után elhalványulnak, hacsak ki nem tűzöd vagy nem szerkeszted őket, és a memóriaellenőrzés most már a különböző szavakkal ellentétes irányba húzó két szabályt is észreveszi. Abból a táblagépből, amely folyton visszaállítja a saját képernyőjét, egyszer tanul, nem minden alkalommal, a tesztüzeneteket pedig már nem javasolja az összefoglalóba.",
  "Guest mode off": "Vendég mód ki",
  "Guest mode on": "Vendég mód be",
  "Handed back a routine: {a}": "Visszaadott rutin: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Új szokások: {a} (pl. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Új a Beállításokban, Hang: „Sentient saját szavai a ház nyelvén”, alapértelmezés szerint be van kapcsolva. Kapcsolja ki, hogy a Sentient saját szavai angolul maradjanak. A tárolt adatok egyik esetben sem módosulnak.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Új a Hang › Nyelv alatt: „Bejelentésekhez csak a kiválasztott nyelv használata”. A más nyelvű szöveget lefordítja vagy az idővonalon hagyja, a kritikus riasztásokat pedig azonnal kimondja beépített figyelmeztetéssel.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Az új ismétlődő emlékeztetők alapértelmezetten percenként ismétlődnek legfeljebb tíz percig, a korábbi 15 másodpercenként 15 percig helyett. A szokásról szóló megjegyzés 90 másodpercet vár bármi más elhangzása után, a játékra kérés pedig most azonnal elindítja a játékot és nyitva tartja a beszélgetést.",
  "New rule: {a}": "Új szabály: {a}",
  "Night watch": "Éjszakai őrség",
  "Night watch: {a}.": "Éjszakai őrség: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Valaki az ajtónál",
  "Someone else…": "Valaki más…",
  "Someone from the house went out the front door": "Valaki a házból kiment a bejárati ajtón",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "A kimenő embert már nem jelenti be úgy, hogy „valaki van a bejárati ajtónál”: a kamerás észlelés tíz másodpercet vár, hogy kinyílik-e az ajtó, a csengő megnyomását viszont azonnal kimondja.",
  "Someone on the cameras": "Valaki a kamerákon",
  "Someone reached the front door": "Valaki a bejárati ajtóhoz ért",
  "Someone's at the door.": "Valaki az ajtónál van.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "Az AI nem válaszol: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "A Mind oldal külön tölti be a hangdiagnosztikát. A legújabb hangszóró-szállítási részletek túlélik az újraindítást.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "A PDF-olvasó (pypdf) nincs telepítve, ezért az AI minden alkalommal a teljes kézikönyvet olvassa.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "A Sentient irányítópult mostantól a ház összes kameráját számolja, nem csak az elsőket. Hány kamera mutasson egyszerre élőképet, azt te döntöd el (Beállítások › Sentient irányítópult).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "A Sentient oldal és a kártyák követik az Ön Home Assistant nyelvét: a füleket, címsorokat, gombokat, szerkesztőket és üzeneteket lengyel, német, holland, olasz, portugál, spanyol, francia és magyar nyelvre fordítják. A dátumok és időpontok is az Ön nyelvét használják. Az angol továbbra is olyan, mint volt.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "A Beállítások űrlapok, beállítások, szolgáltatások és entitásnevek mostantól teljes mértékben le vannak fordítva ugyanazokra a nyelvekre. A lengyel, a német, a holland, az olasz és a portugál újdonság, a spanyol, francia és magyar hiányosságok betömődnek.",
  "The alarm": "A riasztó",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: lejjebb véve {b}°-ra — {c} nyitva",
  "{a}: {b} to {c}, by {d}": "{a}: {b} → {c}, ki/mi: {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Feljebb vegyem {c}-ra?",
- "{a}° (the schedule)": "{a}° (az ütemezés)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "A Sentient irányítópult mostantól a ház összes kameráját számolja, nem csak az elsőket. Hány kamera mutasson egyszerre élőképet, azt te döntöd el (Beállítások › Sentient irányítópult)."
+ "{a}° (the schedule)": "{a}° (az ütemezés)"
 }

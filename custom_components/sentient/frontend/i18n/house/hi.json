@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control में बोलने वाले के अनुसार यादों के लिए अपना न्यूनतम स्कोर है, ‘कौन बोल रहा है?’ से अलग।",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Control का न्यूनतम मिलान स्कोर बदला जा सकता है (डिफ़ॉल्ट 0.70), और ‘कौन बोल रहा है?’ वेक वर्ड कहने वाली आवाज़ को संभावित मिलान मान सकता है।",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "संरक्षित नियंत्रण के लिए एक समर्थित एआई एजेंट की आवश्यकता होती है, जिसमें नियंत्रण Home Assistant के तहत केवल Sentient संरक्षित का चयन किया जाता है। अपनी सहायक पाइपलाइन में बैकअप एजेंट के साथ इस Sentient का उपयोग करें.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "अनुमान वाली यादें 60 दिन बाद मिट जाती हैं, जब तक आप उन्हें पिन या संपादित न करें, और याददाश्त जाँच अब अलग शब्दों में उलटी दिशा में खींचने वाले दो नियम भी पकड़ती है। जो टैबलेट बार-बार अपनी स्क्रीन रीसेट करता है, उससे हर बार नहीं, एक बार सीखा जाता है, और परीक्षण संदेश अब ब्रीफ़िंग के लिए सुझाए नहीं जाते।",
  "Guest mode off": "अतिथि मोड बंद",
  "Guest mode on": "अतिथि मोड चालू",
  "Handed back a routine: {a}": "एक रूटीन वापस सौंपा: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "नई आदतें देखी गईं: {a} (उदा. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "सेटिंग्स में नया, आवाज: \"Sentient के अपने शब्द घर की भाषा में\", डिफ़ॉल्ट रूप से चालू। Sentient के अपने शब्दों को अंग्रेजी में रखने के लिए इसे बंद करें। संग्रहीत किसी भी चीज़ को किसी भी तरह से नहीं बदला जाता है।.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "आवाज़ › भाषा में नया: ‘घोषणाओं के लिए केवल चुनी गई भाषा का उपयोग करें’। दूसरी भाषा का टेक्स्ट अनुवादित होता है या टाइमलाइन में रहता है, और गंभीर अलर्ट अंतर्निहित चेतावनी के साथ तुरंत बोले जाते हैं।",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "नए दोहराए जाने वाले रिमाइंडर अब डिफ़ॉल्ट रूप से हर मिनट, अधिकतम दस मिनट तक दोहराए जाते हैं, पहले हर 15 सेकंड पर 15 मिनट तक। आदत वाली टिप्पणी किसी और बात के 90 सेकंड बाद ही बोली जाती है, और खेल खेलने को कहने पर अब खेल शुरू हो जाता है और बातचीत खुली रहती है।",
  "New rule: {a}": "नया नियम: {a}",
  "Night watch": "रात का चोरपहरा",
  "Night watch: {a}.": "रात्रि घड़ी: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "दरवाज़े पर कोई",
  "Someone else…": "किसी और को…",
  "Someone from the house went out the front door": "घर से कोई सामने वाले दरवाजे से बाहर चला गया",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "बाहर जाने वाले को अब \"सामने के दरवाज़े पर कोई है\" नहीं कहा जाता: कैमरे में दिखने पर दस सेकंड रुककर देखा जाता है कि दरवाज़ा खुलता है या नहीं, जबकि डोरबेल दबने पर तुरंत बोला जाता है।",
  "Someone on the cameras": "कैमरे पर कोई",
  "Someone reached the front door": "कोई सामने के दरवाज़े तक पहुंचा",
  "Someone's at the door.": "दरवाज़े पर कोई है.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI उत्तर नहीं दे रहा है: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "माइंड पेज वॉयस डायग्नोस्टिक्स को अलग से लोड करता है। हाल के स्पीकर डिलीवरी विवरण पुनः आरंभ होने से बचे हैं।",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF रीडर (pypdf) स्थापित नहीं है, इसलिए मैनुअल को हर बार AI द्वारा पूरा पढ़ा जाता है.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient डैशबोर्ड अब घर की हर कैमरे को गिनता है, सिर्फ पहली कुछ नहीं। एक साथ कितने कैमरे लाइव तस्वीर दिखाएँ, यह आप तय करते हैं (सेटिंग्स › Sentient डैशबोर्ड)।",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient पृष्ठ और कार्ड आपकी Home Assistant भाषा का अनुसरण करते हैं: टैब, शीर्षक, बटन, संपादक और संदेश पोलिश, जर्मन, डच, इतालवी, पुर्तगाली, स्पेनिश, फ्रेंच और हंगेरियन में अनुवादित होते हैं। दिनांक और समय भी आपकी भाषा का उपयोग करते हैं। अंग्रेजी जैसी थी वैसी ही रहती है.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "सेटिंग्स फॉर्म, विकल्प, सेवाएँ और इकाई नाम अब पूरी तरह से उन्हीं भाषाओं में अनुवादित हैं। पोलिश, जर्मन, डच, इतालवी और पुर्तगाली नए हैं, और स्पेनिश, फ्रेंच और हंगेरियन में रिक्त स्थान भर गए हैं।.",
  "The alarm": "अलार्म",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}° तक कम कर दिया गया — {c} खुला",
  "{a}: {b} to {c}, by {d}": "{a}: {b} से {c}, {d} द्वारा",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. क्या मैं इसे {c} तक बढ़ा दूं?",
- "{a}° (the schedule)": "{a}° (शेड्यूल)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient डैशबोर्ड अब घर की हर कैमरे को गिनता है, सिर्फ पहली कुछ नहीं। एक साथ कितने कैमरे लाइव तस्वीर दिखाएँ, यह आप तय करते हैं (सेटिंग्स › Sentient डैशबोर्ड)।"
+ "{a}° (the schedule)": "{a}° (शेड्यूल)"
 }

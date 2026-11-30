@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control มีคะแนนขั้นต่ำของตัวเองสำหรับความทรงจำตามผู้พูด แยกจาก ‘ใครกำลังพูด?’",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "เปลี่ยนคะแนนการจับคู่ขั้นต่ำของ Ground Control ได้ (ค่าเริ่มต้น 0.70) และ ‘ใครกำลังพูด?’ ใช้เสียงที่พูดคำปลุกเป็นการจับคู่ที่เป็นไปได้",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "การควบคุมที่ได้รับการปกป้องจำเป็นต้องมีเอเจนต์ AI ที่รองรับ โดยเลือกเฉพาะการป้องกัน Sentient เท่านั้นภายใต้การควบคุม Home Assistant ใช้ Sentient นี้กับตัวแทนสำรองข้อมูลในไปป์ไลน์ Assist ของคุณ.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "ความทรงจำที่เป็นการคาดเดาจะเลือนหายไปหลัง 60 วัน เว้นแต่คุณจะปักหมุดหรือแก้ไข และการตรวจความจำจะจับกฎสองข้อที่ขัดแย้งกันด้วยถ้อยคำต่างกันได้ด้วย แท็บเล็ตที่รีเซ็ตหน้าจอของตัวเองซ้ำๆ จะเรียนรู้เพียงครั้งเดียว ไม่ใช่ทุกครั้ง และข้อความทดสอบจะไม่ถูกเสนอให้ใส่ในสรุปอีกต่อไป",
  "Guest mode off": "โหมดผู้มาเยือนปิดอยู่",
  "Guest mode on": "โหมดผู้มาเยือนเปิดอยู่",
  "Handed back a routine: {a}": "ส่งคืนกิจวัตร: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "นิสัยใหม่ที่พบ: {a} (เช่น {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "ใหม่ในการตั้งค่า เสียง: \"คำพูดของ Sentient ในภาษาของบ้าน\" เปิดตามค่าเริ่มต้น ปิดเพื่อให้คำพูดของ Sentient เป็นภาษาอังกฤษ ไม่มีสิ่งใดที่เก็บไว้ถูกเปลี่ยนแปลงในทางใดทางหนึ่ง.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "ใหม่ใน เสียง › ภาษา: ‘ใช้เฉพาะภาษาที่เลือกในการประกาศ’ ข้อความภาษาอื่นจะถูกแปลหรือเก็บไว้ในไทม์ไลน์ และการแจ้งเตือนวิกฤตจะพูดทันทีพร้อมคำเตือนในตัว",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "การเตือนซ้ำใหม่จะเตือนซ้ำทุกหนึ่งนาทีนานสูงสุดสิบนาทีเป็นค่าเริ่มต้น แทนที่จะเป็นทุก 15 วินาทีนาน 15 นาที ข้อสังเกตเรื่องนิสัยจะรอ 90 วินาทีหลังจากที่พูดเรื่องอื่น และเมื่อขอเล่นเกมก็จะเริ่มเกมทันทีและเปิดบทสนทนาไว้",
  "New rule: {a}": "กฎใหม่: {a}",
  "Night watch": "ยามกลางคืน",
  "Night watch: {a}.": "นาฬิกากลางคืน: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "มีคนอยู่ที่ประตู",
  "Someone else…": "คนอื่น…",
  "Someone from the house went out the front door": "มีคนจากบ้านออกไปที่ประตูหน้า",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "คนที่ออกจากบ้านจะไม่ถูกประกาศว่า “มีคนอยู่ที่ประตูหน้า” อีกต่อไป: เมื่อกล้องเห็นคน ระบบจะรอสิบวินาทีเพื่อดูว่าประตูเปิดหรือไม่ ส่วนการกดกริ่งยังประกาศทันทีเหมือนเดิม",
  "Someone on the cameras": "มีคนอยู่ในกล้อง",
  "Someone reached the front door": "มีคนมาถึงประตูหน้า",
  "Someone's at the door.": "มีคนอยู่ที่ประตู.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI ไม่ตอบสนอง: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "หน้า Mind จะโหลดการวินิจฉัยด้วยเสียงแยกกัน รายละเอียดการจัดส่งลำโพงล่าสุดยังคงอยู่แม้จะรีสตาร์ทแล้ว",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "ไม่ได้ติดตั้งเครื่องอ่าน PDF (pypdf) ดังนั้น AI จะอ่านคู่มือทั้งหมดทุกครั้งทุกครั้ง.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "แดชบอร์ด Sentient นับกล้องทุกตัวในบ้านแล้ว ไม่ใช่แค่ไม่กี่ตัวแรก จำนวนกล้องที่แสดงภาพสดพร้อมกันเลือกเองได้ (การตั้งค่า › แดชบอร์ด Sentient)",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "หน้าและการ์ด Sentient เป็นไปตามภาษา Home Assistant ของคุณ: แท็บ ส่วนหัว ปุ่ม โปรแกรมแก้ไข และข้อความได้รับการแปลเป็นภาษาโปแลนด์ เยอรมัน ดัตช์ อิตาลี โปรตุเกส สเปน ฝรั่งเศส และฮังการี วันที่และเวลาก็ใช้ภาษาของคุณด้วย ภาษาอังกฤษก็ยังคงเหมือนเดิม.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "ขณะนี้แบบฟอร์มการตั้งค่า ตัวเลือก บริการ และชื่อเอนทิตีได้รับการแปลเป็นภาษาเดียวกันโดยสมบูรณ์แล้ว ภาษาโปแลนด์ เยอรมัน ดัตช์ อิตาลี และโปรตุเกสเป็นภาษาใหม่ และช่องว่างในภาษาสเปน ฝรั่งเศส และฮังการีก็เต็มแล้ว.",
  "The alarm": "นาฬิกาปลุก",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: ลดระดับลงเป็น {b}° — เปิด {c}",
  "{a}: {b} to {c}, by {d}": "{a}: {b} ถึง {c} โดย {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. ฉันจะเปลี่ยนเป็น {c} ได้ไหม?",
- "{a}° (the schedule)": "{a}° (ตาราง)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "แดชบอร์ด Sentient นับกล้องทุกตัวในบ้านแล้ว ไม่ใช่แค่ไม่กี่ตัวแรก จำนวนกล้องที่แสดงภาพสดพร้อมกันเลือกเองได้ (การตั้งค่า › แดชบอร์ด Sentient)"
+ "{a}° (the schedule)": "{a}° (ตาราง)"
 }

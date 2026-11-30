@@ -206,3 +206,15 @@ def test_the_voice_is_told_the_full_service_name_for_then_do() -> None:
 
     marker = next(k for k in _STEP.schema if k == "action")
     assert "light.turn_on" in (marker.description or "")
+
+
+async def test_the_voice_is_told_what_each_watch_will_do(hass: HomeAssistant) -> None:
+    """The list of what it is keeping an eye on said nothing about the action, so the voice couldn't say it."""
+    entry, api, _, _ = await _setup(hass)
+    args = {"what": "back door left open", "entity": "back door", "to_state": "on", "for_minutes": 10,
+            "then_do": [{"action": "light.turn_off", "target": "hall light"}]}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args=args))
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args={**args, "confirmed": True}))
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    prompt = (await llm.async_get_api(hass, "sentient", ctx)).api_prompt
+    assert "back door left open" in prompt and "then turn off the hall light" in prompt

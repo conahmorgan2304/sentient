@@ -276,6 +276,21 @@ async def test_sentients_change_put_straight_back_counts_against_it(hass: HomeAs
     assert rt.feedback.score("light.hall", "offers") > 0.49
 
 
+async def test_a_screen_that_puts_itself_back_again_and_again_is_noted_once(hass: HomeAssistant):
+    """Live 30 Nov: the tablets reset their own screen light, and it was 'learned from' three or four times a minute."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    hass.states.async_set("light.hall_screen", "off")
+    await hass.async_block_till_done()
+    for _ in range(4):
+        hass.states.async_set("light.hall_screen", "on", context=rt.own.context("tablet screen"))
+        await hass.async_block_till_done()
+        hass.states.async_set("light.hall_screen", "off", context=Context())
+        await hass.async_block_till_done()
+    assert len(rt.brain.outcomes["bad"]) == 1
+    assert len([i for i in rt.timeline.items if "put back straight" in i["text"]]) == 1
+
+
 # ----- beliefs ---------------------------------------------------------------------------------
 def test_beliefs_form_from_repeats_and_are_tested():
     rows = [_row("climate.heating", "off", _at(d, 11, 10), cause="device") for d in (5, 4, 3)]

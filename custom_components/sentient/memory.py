@@ -153,6 +153,7 @@ def temporary_expiry(text: str, today: date | None = None) -> tuple[str | None, 
     return None, False
 
 
+_NEGATION = re.compile(r"\b(?:not|never|no longer|don't|dont|doesn't|shouldn't|mustn't|won't|stop)\b")
 _CHANGEABLE = re.compile(r"^(\d+(?:\.\d+)?|on|off|not|no|never|longer|anymore|now|yes|open|closed|up|down|\w+n't|cannot)$")
 
 
@@ -169,6 +170,9 @@ def one_off_event(text: str) -> bool:
     """Something that happened once at a time on a day ("Kayleigh's car left the drive at nine thirty-four this
     morning"): the timeline's job, not a memory. A habit ("leaves for work about 7 every morning") isn't one."""
     return bool(_CLOCK.search(text) and _ONE_DAY.search(text) and not _HABIT.search(text))
+
+
+GUESS_DAYS = 60  # an overnight guess nobody has confirmed is let go after this, unless it is worked out again
 
 
 _STRENGTH = {"confirmed": 3, "told": 2, "said": 1, "guess": 0}
@@ -250,9 +254,22 @@ class MemoryStore:
         self.changed = list(data.get("changed") or [])[-30:]
         self.reviewed = list(data.get("reviewed") or [])[-300:]
         self.suggested = list(data.get("suggested") or [])[-40:]
+        self.apply_guess_expiry()
         for memory in self._items:  # pinned before the day was written in
             if memory.pinned and (dated := dated_text(memory.text, memory.expires)) != memory.text:
                 memory.text = dated
+                self._save()
+
+    @staticmethod
+    def _guess_until(day: date) -> str:
+        return (day + timedelta(days=GUESS_DAYS)).isoformat()
+
+    def apply_guess_expiry(self) -> None:
+        """Guesses saved before they could fade get the same stretch, counted from the day they were made."""
+        for memory in self._items:
+            if memory.source == "reflection" and not memory.expires and not memory.pinned and memory.origin not in ("edit", "edited"):
+                made = dt_util.parse_datetime(memory.created)
+                memory.expires = self._guess_until(dt_util.as_local(made).date() if made else dt_util.now().date())
                 self._save()
 
     @callback
@@ -289,6 +306,9 @@ class MemoryStore:
                 if owner and existing.owner != owner:
                     existing.owner = owner
                     self._save()
+                if source == "reflection" and existing.source == "reflection" and existing.expires and not existing.pinned:
+                    existing.expires = self._guess_until(dt_util.now().date())  # still being worked out: it lasts another stretch
+                    self._save()
                 return existing
         if len(self._items) >= MEMORY_MAX_ITEMS:
             candidates = [m for m in self._items if not m.pinned]
@@ -304,6 +324,8 @@ class MemoryStore:
             if once:  # "…turned the heating on" — say which day, so it isn't read as today's news later
                 day = dt_util.now().date()
                 text = f"{text.rstrip('.')} (on {day.day} {day:%B %Y})."
+        if source == "reflection" and expires is None:
+            expires = self._guess_until(dt_util.now().date())
         memory = Memory(text=text, category=category, source=source, origin=origin, owner=owner,
                         expires=expires, links=self.links_for(text))
         # newer replaces older: same wording apart from numbers, on/off or a negation
@@ -351,6 +373,10 @@ class MemoryStore:
                     kind = "conflict"
                 elif _identity(a.text) == _identity(b.text) or (wa and wb and len(wa & wb) / len(wa | wb) >= 0.75):
                     kind = "duplicate"
+                elif (_NEGATION.search(_normalise(a.text)) or _NEGATION.search(_normalise(b.text))) and (
+                    len(wa & wb) >= 4 and len(wa & wb) / len(wa | wb) >= 0.3
+                ):
+                    kind = "conflict"  # different words, same subject, and one says not to: worth a person's look
                 else:
                     continue
                 newer, older = (a, b) if a.created >= b.created else (b, a)

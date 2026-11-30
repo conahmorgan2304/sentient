@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control má vlastní minimální skóre pro vzpomínky podle mluvčího, oddělené od „Kdo mluví?“.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Minimální skóre shody Ground Control lze změnit (výchozí 0,70) a „Kdo mluví?“ může jako možnou shodu použít hlas, který řekl probouzecí slovo.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Hlídané ovládání vyžaduje podporovaného agenta umělé inteligence s vybraným pouze Sentient střeženým pod Control Home Assistant. Použij tento Sentient se záložním agentem ve vašem kanálu Assist.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Odhadnuté vzpomínky po 60 dnech vyblednou, pokud je nepřipnete nebo neupravíte, a kontrola paměti nově zachytí i dvě pravidla, která si protiřečí různými slovy. Z tabletu, který si pořád resetuje vlastní obrazovku, se učí jednou, ne pokaždé, a zkušební zprávy se už nenavrhují do přehledu.",
  "Guest mode off": "Režim hosta je vypnutý",
  "Guest mode on": "Režim hosta je zapnutý",
  "Handed back a routine: {a}": "Vrácen postup: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Objevené nové návyky: {a} (e.g. {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Novinka v Nastavení, Hlas: „Vlastní slova Sentient v domácím jazyce“, ve výchozím nastavení zapnuto. Vypněte jej, chcete-li zachovat vlastní slova Sentient v angličtině. Nic uloženého se v žádném případě nezmění.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Novinka v Hlas › Jazyk: „Pro hlášení používat jen zvolený jazyk“. Text v jiném jazyce se přeloží nebo zůstane na časové ose a kritická upozornění se řeknou hned s vestavěným varováním.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Nové opakované připomínky se ve výchozím nastavení opakují každou minutu až deset minut místo každých 15 sekund po dobu 15 minut. Poznámka o zvyku počká 90 sekund po čemkoli jiném, co zaznělo, a žádost o hru ji nyní rovnou spustí a nechá rozhovor otevřený.",
  "New rule: {a}": "Nové pravidlo: {a}",
  "Night watch": "Noční hlídka",
  "Night watch: {a}.": "Noční hlídka: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Někdo u dveří",
  "Someone else…": "Někdo jiný…",
  "Someone from the house went out the front door": "Někdo z domu vyšel předními dveřmi",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Odchod někoho z domu se už neohlašuje jako „někdo je u předních dveří“: po spatření kamerou se deset sekund čeká, zda se dveře otevřou, zatímco stisk zvonku se ohlásí hned.",
  "Someone on the cameras": "Někdo na kamerách",
  "Someone reached the front door": "Někdo došel k předním dveřím",
  "Someone's at the door.": "Někdo je u dveří.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI neodpovídá: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Stránka Mind načte hlasovou diagnostiku samostatně. Nedávné podrobnosti o dodávce reproduktorů přežijí restart.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Čtečka PDF (pypdf) není nainstalována, takže manuály AI pokaždé čte celé.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient Dashboard nyní počítá všechny kamery v domě, nejen první pár. Kolik kamer zároveň zobrazí živý obraz, rozhodujete sami (Nastavení › Sentient Dashboard).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Stránka a karty Sentient se řídí vaším jazykem Home Assistant: karty, nadpisy, tlačítka, editory a zprávy jsou přeloženy do polštiny, němčiny, holandštiny, italštiny, portugalštiny, španělštiny, francouzštiny a maďarštiny. Data a časy také používají váš jazyk. Angličtina zůstává jak byla.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Formuláře nastavení, možnosti, služby a názvy entit jsou nyní plně přeloženy do stejných jazyků. Polština, němčina, holandština, italština a portugalština jsou nové a mezery ve španělštině, francouzštině a maďarštině jsou vyplněny.",
  "The alarm": "Alarm",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: otočeno dolů na {b}° — {c} otevřeno",
  "{a}: {b} to {c}, by {d}": "{a}: {b} až {c}, od {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Mám to přepnout na {c}?",
- "{a}° (the schedule)": "{a}° (rozpis)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient Dashboard nyní počítá všechny kamery v domě, nejen první pár. Kolik kamer zároveň zobrazí živý obraz, rozhodujete sami (Nastavení › Sentient Dashboard)."
+ "{a}° (the schedule)": "{a}° (rozpis)"
 }

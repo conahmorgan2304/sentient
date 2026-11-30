@@ -11,12 +11,14 @@ other chatter back for a minute so nothing talks over it.
 from __future__ import annotations
 
 import asyncio
-from datetime import timedelta
 import logging
+from datetime import datetime, timedelta
+from functools import partial
 from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
 from .items import Items
@@ -27,6 +29,7 @@ _LOGGER = logging.getLogger(__name__)
 _EVENTISH = ("event", "input_button", "button", "scene")
 HOLD_AFTER = 60  # seconds of quiet after an announcement
 OPEN_STATES = ("on", "open", "opening", "unlocked")
+SIGHTING_GRACE = 10  # seconds a doorstep sighting waits to see whether the skip door opens (someone going out)
 
 
 def fired(new, old, to_state: str | None) -> bool:
@@ -46,6 +49,8 @@ class Announcements:
         self._unsub = None
         self._event_unsubs: dict[str, Any] = {}
         self._skipped: dict[str, Any] = {}  # when a sighting was last left unsaid, so the timeline notes it once
+        self._waiting: dict[str, Any] = {}  # sightings waiting to see whether the skip door opens: item id -> when seen
+        self._unsub_wait: dict[str, Any] = {}
 
     @callback
     def async_start(self) -> None:
@@ -61,6 +66,10 @@ class Announcements:
         for unsub in self._event_unsubs.values():
             unsub()
         self._event_unsubs.clear()
+        for unsub in self._unsub_wait.values():
+            unsub()
+        self._unsub_wait.clear()
+        self._waiting.clear()
         if self._resubscribe in self.items.listeners:
             self.items.listeners.remove(self._resubscribe)
 
@@ -97,7 +106,33 @@ class Announcements:
         With 'also' triggers (someone seen on the doorstep), the skip applies only to those sightings: a press of
         the doorbell is someone asking to be let in, so it's always said. Live 17 Nov: the front door opened at
         10:27:18, someone was seen on the doorstep at 10:27:23 — them going out — and it said "Someone is at the front door".
+
+        Someone leaving can also be seen BEFORE the door sensor opens (30 Nov 15:25 and 15:44: the camera saw them
+        up to five seconds ahead). So a sighting with a skip door waits a few seconds and looks again.
         """
+        now = dt_util.utcnow()
+        if sighting and item.get("skip_entity") and item.get("also_entities"):
+            if item["id"] in self._waiting:
+                return  # already waiting to see whether the door opens
+            self._waiting[item["id"]] = now
+            self._unsub_wait[item["id"]] = async_call_later(self.hass, SIGHTING_GRACE, partial(self._after_grace, item["id"]))
+            return
+        self._decide(item, sighting=sighting, seen=now)
+
+    @callback
+    def _after_grace(self, item_id: str, _now: datetime | None = None) -> None:
+        seen = self._waiting.pop(item_id, None)
+        self._unsub_wait.pop(item_id, None)
+        item = self.items.items.get(item_id)
+        if seen is None or item is None or not item.get("enabled", True):
+            return
+        last = dt_util.parse_datetime(item.get("last") or "")
+        if last and last >= seen:
+            return  # a doorbell press got there first: that was this visit
+        self._decide(item, sighting=True, seen=seen)
+
+    @callback
+    def _decide(self, item: dict[str, Any], *, sighting: bool, seen: datetime) -> None:
         rt = self._rt()
         now = dt_util.utcnow()
         last = dt_util.parse_datetime(item.get("last") or "")
@@ -106,7 +141,9 @@ class Announcements:
         if (skip := item.get("skip_entity")) and (sighting or not item.get("also_entities")):
             st = self.hass.states.get(skip)
             why = None
-            if st is not None and now - st.last_changed <= timedelta(seconds=float(item.get("skip_seconds") or 0)):
+            if st is not None and (
+                now - st.last_changed <= timedelta(seconds=float(item.get("skip_seconds") or 0)) or st.last_changed >= seen
+            ):
                 why = f"{st.name} had just changed — someone going out"
             elif st is not None and item.get("skip_while_open", True) and st.state in OPEN_STATES:
                 # live 14 Nov: five gate announcements in an hour, all while the back door stood open

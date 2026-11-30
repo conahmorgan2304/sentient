@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control に、「誰が話している？」とは別に、話者に応じた記憶用の最小スコアができました。",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Control の最小一致スコアを変更できます（既定 0.70）。「誰が話している？」ではウェイクワードを言った声を一致の候補として使えます。",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "保護されたコントロールには、サポートされている AI エージェントが必要で、コントロール Home Assistant で保護された Sentient のみが選択されています。Assist パイプラインのバックアップ エージェントでこの Sentient を使用します。",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "推測された記憶は、ピン留めや編集をしない限り60日で薄れます。記憶チェックは、言葉は違うのに正反対を向いている2つのルールも見つけます。自分の画面を何度もリセットするタブレットからは毎回ではなく1回だけ学び、テストメッセージはブリーフィングに提案されなくなりました。",
  "Guest mode off": "ゲストモードオフ",
  "Guest mode on": "ゲストモードオン",
  "Handed back a routine: {a}": "ルーチンが返されました: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "発見された新しい習慣: {a} (例: {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "設定の新機能、音声: 「その家の言語での Sentient 自身の言葉」がデフォルトでオンになっています。 Sentient 自身の言葉を英語のままにする場合はオフにします。どちらの方法でも、保存されたものは何も変更されません。",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "音声 › 言語 に新機能：「アナウンスは選択した言語のみを使う」。別の言語の文は翻訳するかタイムラインに残し、重大な警報は内蔵の警告ですぐに伝えます。",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "新しい繰り返しリマインダーは、既定で15秒おき15分間ではなく、1分おきに最大10分間繰り返します。習慣についての一言は、ほかの発言から90秒待ってから話し、ゲームを頼むとすぐに始まって会話が続くようになりました。",
  "New rule: {a}": "新しいルール: {a}",
  "Night watch": "夜回り",
  "Night watch: {a}.": "夜警: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "ドアのところに誰かがいる",
  "Someone else…": "他の誰か…",
  "Someone from the house went out the front door": "家の誰かが玄関から出て行きました",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "外出する人が「玄関に誰かいます」と告げられなくなりました。カメラが人を見つけると、ドアが開くか10秒待って確認します。ドアベルが押されたときは今までどおりすぐに伝えます。",
  "Someone on the cameras": "誰かがカメラに映っている",
  "Someone reached the front door": "誰かが玄関に到着しました",
  "Someone's at the door.": "誰かがドアのところにいます。",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI は応答しません: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind ページでは、音声診断を個別に読み込みます。最近のスピーカー配信の詳細は再起動後も残ります。",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF リーダー (pypdf) がインストールされていないため、マニュアルは毎回 AI によってすべて読み取られます。",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient ダッシュボードは、家の最初の数台ではなくすべてのカメラを数えるようになりました。同時にライブ映像を表示するカメラ数は自分で選べます（設定 › Sentient ダッシュボード）。",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Sentient ページとカードは Home Assistant 言語に従います。タブ、見出し、ボタン、エディター、メッセージはポーランド語、ドイツ語、オランダ語、イタリア語、ポルトガル語、スペイン語、フランス語、ハンガリー語に翻訳されます。日付と時刻にもあなたの言語が使用されます。英語はそのままです。",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "設定フォーム、オプション、サービス、エンティティ名が同じ言語に完全に翻訳されるようになりました。ポーランド語、ドイツ語、オランダ語、イタリア語、ポルトガル語が新たに追加され、スペイン語、フランス語、ハンガリー語の空白が埋められました。",
  "The alarm": "アラーム",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: {b}°にダウン — {c} オープン",
  "{a}: {b} to {c}, by {d}": "{a}: {b} から {c}、作成者: {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}。{c}まで上げましょうか?",
- "{a}° (the schedule)": "{a}°（スケジュール)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient ダッシュボードは、家の最初の数台ではなくすべてのカメラを数えるようになりました。同時にライブ映像を表示するカメラ数は自分で選べます（設定 › Sentient ダッシュボード）。"
+ "{a}° (the schedule)": "{a}°（スケジュール)"
 }

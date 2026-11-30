@@ -53,3 +53,15 @@ async def test_a_phone_battery_isnt_a_house_problem(hass):
     hass.states.async_set("sensor.door_sensor_battery", "2", {"device_class": "battery"})
     assert _personal_device(hass, hass.states.get("sensor.my_phone_battery_plus"), None, ent_reg)
     assert not _personal_device(hass, hass.states.get("sensor.door_sensor_battery"), None, ent_reg)
+
+
+async def test_a_habit_remark_waits_for_a_quiet_moment_after_something_else_was_said(hass, freezer):
+    """30 Nov 17:13: "Rain's on the way…" then "I've spotted a habit…" ten seconds later on the same speaker."""
+    freezer.move_to(dt_util.as_utc(dt_util.now().replace(hour=12, minute=0, second=0, microsecond=0)))
+    router = SpeechRouter(hass, {"speakers": []})
+    router._remember_said("Rain's on the way in the next hour, and the back door is open.")
+    assert router._gate("I've spotted a habit: the lamp goes on at sunset.", "normal", "learning").reason == "busy"
+    # something urgent or asked for still goes straight out, and the habit remark can go once it has been quiet for a bit
+    assert router._gate("Someone is at the front door.", "urgent", "announce:Doorbell", check_duplicate=False) is None
+    freezer.tick(timedelta(seconds=100))
+    assert router._gate("I've spotted a habit: the lamp goes on at sunset.", "normal", "learning") is None

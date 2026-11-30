@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control punya skor minimum sendiri untuk memori sesuai pembicara, terpisah dari ‘Siapa yang berbicara?’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Skor kecocokan minimum Ground Control dapat diubah (0,70 secara bawaan), dan ‘Siapa yang berbicara?’ dapat memakai suara yang mengucapkan kata pemicu sebagai kemungkinan kecocokan.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Kontrol yang dilindungi memerlukan agen AI yang didukung dengan hanya Sentient yang dilindungi yang dipilih di bawah Kontrol Home Assistant. Gunakan Sentient ini dengan agen cadangan di saluran Assist Kamu.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Ingatan hasil tebakan kini memudar setelah 60 hari kecuali Anda menyematkan atau mengeditnya, dan pemeriksaan ingatan juga menangkap dua aturan yang saling bertentangan dengan kata-kata berbeda. Tablet yang terus mereset layarnya sendiri dipelajari sekali, bukan setiap kali, dan pesan uji tidak lagi disarankan untuk ringkasan.",
  "Guest mode off": "Mode tamu nonaktif",
  "Guest mode on": "Mode tamu aktif",
  "Handed back a routine: {a}": "Menyerahkan kembali rutinitas: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Kebiasaan baru terlihat: {a} (misalnya {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Baru di Pengaturan, Suara: \"Kata-kata Sentient sendiri dalam bahasa rumah\", diaktifkan secara default. Matikan agar kata-kata Sentient tetap dalam bahasa Inggris. Tidak ada yang disimpan yang diubah.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Baru di Suara › Bahasa: ‘Gunakan hanya bahasa yang dipilih untuk pengumuman’. Teks dalam bahasa lain diterjemahkan atau disimpan di linimasa, dan peringatan kritis langsung diucapkan dengan peringatan bawaan.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Pengingat berulang baru kini berulang setiap menit hingga sepuluh menit secara bawaan, bukan setiap 15 detik selama 15 menit. Komentar kebiasaan menunggu 90 detik setelah hal lain yang diucapkan, dan permintaan untuk bermain kini langsung memulai permainan dan menjaga percakapan tetap terbuka.",
  "New rule: {a}": "Aturan baru: {a}",
  "Night watch": "Jaga malam",
  "Night watch: {a}.": "Jaga malam: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Seseorang di depan pintu",
  "Someone else…": "Orang lain…",
  "Someone from the house went out the front door": "Seseorang dari rumah keluar melalui pintu depan",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Orang yang keluar rumah tidak lagi diumumkan sebagai \"ada orang di pintu depan\": penampakan di kamera menunggu sepuluh detik untuk melihat apakah pintu terbuka, sedangkan bel pintu yang ditekan tetap diucapkan langsung.",
  "Someone on the cameras": "Seseorang di kamera",
  "Someone reached the front door": "Seseorang mencapai pintu depan",
  "Someone's at the door.": "Seseorang di depan pintu.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI tidak menjawab: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Halaman Pikiran memuat diagnostik suara secara terpisah. Detail pengiriman speaker terbaru akan bertahan jika dimulai ulang.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Pembaca PDF (pypdf) tidak diinstal, jadi manual dibaca seluruhnya oleh AI setiap saat.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Dasbor Sentient kini menghitung semua kamera di rumah, bukan hanya beberapa yang pertama. Berapa kamera yang menampilkan gambar langsung sekaligus Anda yang menentukan (Pengaturan › Dasbor Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Halaman dan kartu Sentient mengikuti bahasa Home Assistant Anda: tab, judul, tombol, editor, dan pesan diterjemahkan ke dalam bahasa Polandia, Jerman, Belanda, Italia, Portugis, Spanyol, Prancis, dan Hongaria. Tanggal dan waktu juga menggunakan bahasa Anda. Bahasa Inggris tetap seperti semula.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Formulir Pengaturan, opsi, layanan, dan nama entitas kini sepenuhnya diterjemahkan ke dalam bahasa yang sama. Bahasa Polandia, Jerman, Belanda, Italia, dan Portugis merupakan bahasa baru, dan kesenjangan dalam bahasa Spanyol, Prancis, dan Hongaria telah terisi.",
  "The alarm": "Alarmnya",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: diturunkan ke {b}° — {c} terbuka",
  "{a}: {b} to {c}, by {d}": "{a}: {b} hingga {c}, oleh {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Haruskah saya mengubahnya menjadi {c}?",
- "{a}° (the schedule)": "{a}° (jadwal)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Dasbor Sentient kini menghitung semua kamera di rumah, bukan hanya beberapa yang pertama. Berapa kamera yang menampilkan gambar langsung sekaligus Anda yang menentukan (Pengaturan › Dasbor Sentient)."
+ "{a}° (the schedule)": "{a}° (jadwal)"
 }

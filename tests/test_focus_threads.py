@@ -99,3 +99,11 @@ def test_cross_domain_investigations_keep_all_tools_available() -> None:
     assert focus.tools_for("Why did the garden camera and heating automation stop working?") is None
     selected = focus.tools_for("Is the garden camera working?")
     assert selected is not None and "sentient_camera_activity" in selected
+
+
+async def test_a_game_request_is_told_to_start_and_ask_so_the_conversation_stays_open(hass: HomeAssistant) -> None:
+    """30 Nov: "Let's play a quick game of twenty questions" got "Sounds fun." and the conversation closed."""
+    await _setup(hass)
+    asked = (await _api(hass, "Let's play a quick game of twenty questions")).api_prompt
+    assert "start it straight away" in asked and "never just say it sounds fun" in asked
+    assert "start it straight away" not in (await _api(hass, "What's the weather like?")).api_prompt

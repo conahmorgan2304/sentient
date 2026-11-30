@@ -211,6 +211,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control có điểm tối thiểu riêng cho ký ức theo người nói, tách khỏi ‘Ai đang nói?’.",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Có thể đổi điểm khớp tối thiểu của Ground Control (mặc định 0,70), và ‘Ai đang nói?’ có thể dùng giọng đã nói từ đánh thức làm khả năng khớp.",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "Kiểm soát được bảo vệ cần một tác nhân AI được hỗ trợ chỉ có Sentient được bảo vệ được chọn trong Kiểm soát Home Assistant. Sử dụng Sentient này với tác nhân dự phòng trong quy trình Hỗ trợ của bạn.",
+ "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Ký ức suy đoán sẽ mờ dần sau 60 ngày trừ khi bạn ghim hoặc chỉnh sửa, và bước kiểm tra ký ức giờ cũng bắt được hai quy tắc kéo ngược chiều nhau bằng những từ khác nhau. Máy tính bảng cứ tự đặt lại màn hình chỉ được học một lần chứ không phải lần nào, và tin nhắn thử nghiệm không còn được gợi ý cho bản tóm tắt.",
  "Guest mode off": "Tắt chế độ khách",
  "Guest mode on": "Chế độ khách đang bật",
  "Handed back a routine: {a}": "Trao lại một thói quen: {a}",
@@ -341,6 +342,7 @@
  "New habits spotted: {a} (e.g. {b}{c}).": "Phát hiện những thói quen mới: {a} (ví dụ {b}{c}).",
  "New in Settings, Voice: \"Sentient's own words in the house's language\", on by default. Turn it off to keep Sentient's own words in English. Nothing stored is changed either way.": "Tính năng mới trong Cài đặt, Giọng nói: \"Lời nói của Sentient bằng ngôn ngữ của ngôi nhà\", theo mặc định. Tắt nó đi để giữ lại lời nói của Sentient bằng tiếng Anh. Không có gì được lưu trữ được thay đổi theo một trong hai cách.",
  "New in Voice › Language: \"Use only the selected language for announcements\". Wording in another language is translated or kept on the timeline, and critical alerts are spoken straight away with a built-in warning.": "Mới trong Giọng nói › Ngôn ngữ: ‘Chỉ dùng ngôn ngữ đã chọn cho thông báo’. Văn bản ngôn ngữ khác được dịch hoặc giữ trên dòng thời gian, và cảnh báo nghiêm trọng được nói ngay bằng cảnh báo tích hợp.",
+ "New repeating reminders now repeat every minute for up to ten minutes by default, instead of every 15 seconds for 15 minutes. A habit remark waits 90 seconds after anything else that was said, and asking to play a game now starts it and keeps the conversation open.": "Lời nhắc lặp lại mới giờ mặc định lặp lại mỗi phút tối đa mười phút, thay vì mỗi 15 giây trong 15 phút. Nhận xét về thói quen chờ 90 giây sau bất kỳ điều gì khác được nói, và khi yêu cầu chơi trò chơi thì trò chơi bắt đầu ngay và cuộc trò chuyện được giữ mở.",
  "New rule: {a}": "Quy tắc mới: {a}",
  "Night watch": "Canh đêm",
  "Night watch: {a}.": "Canh đêm: {a}.",
@@ -479,6 +481,7 @@
  "Someone at the door": "Có người ở cửa",
  "Someone else…": "Người khác…",
  "Someone from the house went out the front door": "Có người trong nhà đi ra cửa trước",
+ "Someone going out is no longer announced as \"someone at the front door\": a camera sighting now waits ten seconds to see whether the door opens, while a doorbell press is still said at once.": "Người đi ra ngoài không còn được thông báo là “có người ở cửa trước” nữa: khi camera thấy người, hệ thống chờ mười giây xem cửa có mở không, còn bấm chuông cửa thì vẫn được nói ngay.",
  "Someone on the cameras": "Ai đó trên máy quay",
  "Someone reached the front door": "Có người đã đến trước cửa",
  "Someone's at the door.": "Có ai đó đang ở cửa.",
@@ -531,6 +534,7 @@
  "The AI isn't answering: {a}": "AI không trả lời: {a}",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Trang Tâm trí tải chẩn đoán giọng nói riêng biệt. Chi tiết phân phối loa gần đây vẫn tồn tại khi khởi động lại.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Trình đọc PDF (pypdf) chưa được cài đặt, vì vậy AI sẽ đọc toàn bộ hướng dẫn sử dụng mọi lúc.",
+ "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Bảng điều khiển Sentient giờ đếm mọi camera trong nhà, không chỉ vài camera đầu. Số camera hiển thị hình trực tiếp cùng lúc là do bạn chọn (Cài đặt › Bảng điều khiển Sentient).",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.": "Trang và thẻ Sentient tuân theo ngôn ngữ Home Assistant của bạn: các tab, tiêu đề, nút, trình chỉnh sửa và thông báo được dịch sang tiếng Ba Lan, tiếng Đức, tiếng Hà Lan, tiếng Ý, tiếng Bồ Đào Nha, tiếng Tây Ban Nha, tiếng Pháp và tiếng Hungary. Ngày và giờ cũng sử dụng ngôn ngữ của bạn. Tiếng Anh vẫn như cũ.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.": "Các biểu mẫu Cài đặt, tùy chọn, dịch vụ và tên thực thể hiện đã được dịch hoàn toàn sang cùng một ngôn ngữ. Tiếng Ba Lan, tiếng Đức, tiếng Hà Lan, tiếng Ý và tiếng Bồ Đào Nha là những ngôn ngữ mới và những khoảng trống trong tiếng Tây Ban Nha, tiếng Pháp và tiếng Hungary đã được lấp đầy.",
  "The alarm": "báo động",
@@ -1263,6 +1267,5 @@
  "{a}: turned down to {b}° — {c} open": "{a}: chuyển xuống {b}° — {c} mở",
  "{a}: {b} to {c}, by {d}": "{a}: {b} tới {c}, bởi {d}",
  "{a}{b}. Shall I turn it up to {c}?": "{a}{b}. Tôi có nên bật nó lên {c} không?",
- "{a}° (the schedule)": "{a}° (lịch trình)",
- "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Bảng điều khiển Sentient giờ đếm mọi camera trong nhà, không chỉ vài camera đầu. Số camera hiển thị hình trực tiếp cùng lúc là do bạn chọn (Cài đặt › Bảng điều khiển Sentient)."
+ "{a}° (the schedule)": "{a}° (lịch trình)"
 }
