@@ -81,6 +81,11 @@ def _ask_later_on(hass: HomeAssistant) -> bool:
     return rt is not None and bool(rt.options.get("ask_later", False)) and getattr(rt, "threads", None) is not None
 
 
+def _tidy_on(hass: HomeAssistant) -> bool:
+    rt = _runtime(hass)
+    return rt is not None and getattr(rt, "tidy", None) is not None and rt.tidy.enabled
+
+
 def _rules_on(hass: HomeAssistant) -> bool:
     rt = _runtime(hass)
     return rt is not None and bool(rt.options.get("rules", False))
@@ -2458,6 +2463,26 @@ class VisitorsTool(_Tool):
         return {"visitors": rt.visitors.summary(10)}
 
 
+class TidyTool(_Tool):
+    reads_outside = True  # what the AI saw in the picture
+    name = "sentient_tidy"
+    description = (
+        "Check whether the house is tidy, through the tidy-check cameras set up in Settings: 'is the house "
+        "tidy?', 'check if the living room is tidy', 'is the play area tidied up?'. Leave 'zone' empty for the "
+        "whole house, or name a room or spot. Answer from the result: which zones need a tidy and what was seen, "
+        "or that everything looks tidy. Don't guess about zones it didn't check."
+    )
+    parameters = vol.Schema({vol.Optional("zone"): cv.string})
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None or getattr(rt, "tidy", None) is None or not rt.tidy.enabled:
+            return {"error": "Tidy checks are switched off in Sentient's settings"}
+        return await rt.tidy.async_check_all(tool_input.tool_args.get("zone"))
+
+
 class SpotTool(_Tool):
     name = "sentient_spot"
     description = (
@@ -3122,7 +3147,7 @@ class SentientAPI(llm.API):
         rt0 = _runtime(self.hass)
         tools = [SessionTool(), IncidentsTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *([MusicTool()] if _music_on(self.hass) else []), *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),

@@ -320,3 +320,4 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.16.8 — Lists by voice done properly (#206); 3D-printer and appliance temperatures aren't the room's (#197).
 - [x] 1.17.0 — "Make sure everything's ready for tonight" (optional): perimeter, permitted lights, heating read-only, outstanding items followed and reported once; never-touch respected by open-window heating.
 - [x] 1.17.1 — Situations with a start, evidence, certainty and end (said as over once over); faded adopted routines asked about once; ready-for-tonight follow-ups kept over a restart; repeated prompt rules said once.
+- [x] 1.32.0 — Tidy checks (optional): cameras or spots looked at when a room goes quiet, at set times or by voice ("is the house tidy?"); said out loud with up to three reminders and a thank-you. The Sentient Dashboard has an upright layout for portrait screens.

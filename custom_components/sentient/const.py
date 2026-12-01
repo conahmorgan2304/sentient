@@ -271,6 +271,7 @@ CONF_CLIP_KEEP = "clip_keep"
 CONF_BUDGET_CLIPS = "budget_clips"
 DEFAULT_BUDGET_CLIPS = 30
 CONF_RULES = "rules"  # "when this, do that" rules, and making them by voice
+CONF_TIDY = "tidy_checks"  # tidy checks: cameras that notice mess (Security › Camera set-up)
 CONF_RELEVANT_MEMORIES = "relevant_memories"  # pick memories that match what was asked, not just the newest
 CONF_KNOWN_CARS = "known_cars"  # "Sam: dark grey hatchback", one per line; empty = cars aren't named
 CONF_EVENT_CLIPS = "event_clips"  # watch Frigate's clip of an event, not just a still

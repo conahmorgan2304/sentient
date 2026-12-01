@@ -54,6 +54,8 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                     r"look|\bbins?\b|rabbit|hutch|\bcats?\b|\bcars?\b|what was that|outside",
          ["sentient_look", "sentient_spot", "sentient_what_happened", "sentient_visitors", "sentient_timeline",
           "sentient_camera_activity"]),
+        ("tidy", r"\btid(?:y|ied|ying)|\buntidy|\bmess(?:y|ed)?\b|clean(?:ed)? up|\bclutter",
+         ["sentient_tidy"]),
         ("heating", r"warm|cold|heat|temperature|degrees|radiator|boiler|thermostat|energy|electric|power|cost|bill|usage",
          ["sentient_heating", "sentient_energy"]),
         ("later", r"remind|przypomni|watch|keep an eye|tell me when|let me know|\bwake|alarm|appointment|later|tomorrow|tonight|"

@@ -59,6 +59,7 @@ from .const import (
     CONF_KNOWN_CARS,
     CONF_RELEVANT_MEMORIES,
     CONF_RULES,
+    CONF_TIDY,
     CONF_FACES,
     CONF_FACE_PEOPLE,
     CONF_FACE_TEACH,
@@ -963,6 +964,7 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             ),
             vol.Required(CONF_PROMPT_RECENT, **d(CONF_PROMPT_RECENT, True)): selector.BooleanSelector(),
             vol.Required(CONF_RULES, **d(CONF_RULES, False)): selector.BooleanSelector(),
+            vol.Required(CONF_TIDY, **d(CONF_TIDY, False)): selector.BooleanSelector(),
             vol.Required(CONF_RELEVANT_MEMORIES, **d(CONF_RELEVANT_MEMORIES, True)): selector.BooleanSelector(),
             vol.Optional(CONF_CONFIRM, **d(CONF_CONFIRM, [])): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=list(CONFIRM_KINDS), multiple=True,

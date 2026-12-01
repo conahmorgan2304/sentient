@@ -67,6 +67,8 @@ The **Lights** and **Devices** drawers group entities by Home Assistant area. An
 
 Switching on a displayed light or device sends a short orange pulse. Active contacts, alarms, person detections, heating or cooling, kitchen heating and Assist voice stages keep their own pulses going while their sensor state stays active. Several events can fire together, with separate strands in the orb.
 
+On a screen that is taller than it is wide (a tablet or fridge screen stood upright, or a phone held upright) the dashboard switches to an upright layout by itself: the orb and its tiles on top, the six panels in two columns underneath and the controls along the bottom. Turn the screen and it switches back. There is nothing to set.
+
 ## 5. Camera spots
 
 On the sidebar page, *Settings → Cameras & video → Spots*: pick a camera and either let the AI
@@ -77,6 +79,17 @@ a spot only send that part of the picture — sharper answers for less.
 look when the camera's motion or car sensors settle down. If the camera's own sensors are too
 busy (trees, the road), choose the sensors yourself under *Cameras & video → The drive* — a
 Frigate zone's car or occupancy sensor is ideal.
+
+### Tidy checks (optional)
+
+Switch on **Tidy checks** under *Settings → Cameras*. Then, on the Security tab, open *Camera set-up → Tidy checks* and add one per room or area you want watched:
+
+- **Camera**, and optionally a **spot** of its picture (a camera spot's name, e.g. *the play area* or *drive*) so only that part is looked at.
+- **What counts as mess here** (optional): e.g. *toys and shoes on the floor*. Left empty, it looks for things left out of place: toys, clothes, dishes, rubbish and clutter.
+- **When to look:** when the room's motion sensors stop seeing movement for a while, at set times (e.g. `17:30, 19:00`), or both. You can also ask the voice *"is the house tidy?"* or *"check if the living room is tidy"*, which looks at every tidy check (or the one named) there and then.
+- **Say it out loud** on chosen speakers (or where people are), and **remind every** so many minutes while it's still messy, at most three times. Once it's tidy again it says thank you.
+
+Each look is one AI call with the camera picture, counted against the daily AI limit and the camera budget. A picture that hasn't changed since the last look reuses that answer. Nothing runs in guest mode or outside the times you set, and switching the option off stops all of it.
 
 ## 6. Room loudness (ESPHome)
 

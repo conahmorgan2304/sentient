@@ -136,10 +136,15 @@
 
   const css = `
     :host{display:block;position:relative;height:max(320px,calc(100dvh - var(--header-height,56px)));overflow:hidden;background:#04070c;color:#dffaff;font:13px Roboto,system-ui,sans-serif;--cyan:#00fff7;--muted:#8cabb8;--amber:#ffbe55}
-    :host([panel]){height:100dvh}
+    :host([panel]){height:100dvh;--sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));--sal:var(--safe-area-inset-left, env(safe-area-inset-left, 0px));--sar:var(--safe-area-inset-right, env(safe-area-inset-right, 0px));--sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
+    .safe{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+    :host([panel]) .safe{inset:var(--sat) var(--sar) var(--sab) var(--sal)}
+    :host([panel]) .stage{left:calc(50% + (var(--sal) - var(--sar)) / 2);top:calc(50% + (var(--sat) - var(--sab)) / 2)}
     *{box-sizing:border-box}
     .stage{position:absolute;left:50%;top:50%;width:1280px;height:768px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#0a1a21 0%,#091019 51%,#05090f 100%)}
     .stars{position:absolute;inset:0;pointer-events:none}
+    .cluster{position:absolute;left:0;top:0;width:1280px;height:768px;pointer-events:none}
+    .cluster :is(.tile,.core){pointer-events:auto}
     canvas{position:absolute;pointer-events:none}
     .holo{left:190px;top:-20px;width:900px;height:760px;mix-blend-mode:screen}
     .wires{inset:0;width:100%;height:100%}
@@ -222,6 +227,16 @@
     .camera-deck.parked{transform:translateX(-150%)}
     .camera-deck.visible{position:absolute;z-index:4;left:354px;right:354px;top:151px;max-height:509px;padding-bottom:10px}
     .camera-deck.page-feeds{left:20px;right:auto;top:68px;width:612px;max-height:605px}
+    /* portrait screens (a tablet or fridge screen stood upright): the orb on top, the two rails side by side below */
+    .stage.portrait{width:768px;height:1280px}
+    .stage.portrait .cluster{left:-256px;top:48px}  /* moved, not transformed: a transform would cut the hologram off from the blend behind it */
+    .stage.portrait .rail{top:auto;bottom:80px;height:400px;width:calc(50% - 26px)}
+    .stage.portrait .top .chips{display:none}
+    .stage.portrait .navs{margin-left:8px}
+    .stage.portrait .navs button{padding:8px 9px}
+    .stage.portrait .camera-deck.visible{left:40px;right:40px}
+    .stage.portrait .camera-deck.page-feeds{left:20px;right:auto;width:728px;max-height:560px}
+    .stage.portrait.vision-page .deep-page{left:20px;top:640px}
     .config-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#b6d7e5;text-align:center}
     .stage.inactive :is(canvas,.fallback,.rail,.dock,.navs,.chips,.deep-page){visibility:hidden}
   `;
@@ -329,16 +344,17 @@
 
     _build() {
       const root = this.attachShadow({mode:"open"});
-      root.innerHTML = `<style>${css}</style><div class="stage inactive">
-        <div class="stars"></div><div class="fallback" aria-hidden="true"></div>
+      root.innerHTML = `<style>${css}</style><div class="safe" aria-hidden="true"></div><div class="stage inactive">
+        <div class="stars"></div>
+        <div class="cluster"><div class="fallback" aria-hidden="true"></div>
         <canvas class="holo" aria-hidden="true"></canvas><canvas class="wires" width="1280" height="768" aria-hidden="true"></canvas>
+        <div class="tiles"></div>
+        <button class="core" type="button" data-talk aria-label="Tap to talk to Sentient"></button>
+        <div class="status"><b>Standby</b><small>Tap to talk</small></div></div>
         <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
           <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}</nav>
           <div class="chips"></div><time></time></div>
         ${RAILS.map((items,i) => `<aside class="rail ${i===0?"left":"right"}">${items.map(([id,label]) => panel(label,`<div data-rail="${id}"></div>`)).join("")}</aside>`).join("")}
-        <div class="tiles"></div>
-        <button class="core" type="button" data-talk aria-label="Tap to talk to Sentient"></button>
-        <div class="status"><b>Standby</b><small>Tap to talk</small></div>
         <section class="deep-page" hidden></section>
         <footer class="dock" aria-label="Quick controls">
           <button type="button" data-action="lights"><ha-icon icon="mdi:lightbulb-group-off-outline"></ha-icon>Lights off</button>
@@ -402,9 +418,14 @@
       }
     }
     _fit() {
-      const width = this.clientWidth || window.innerWidth;
-      const height = this.clientHeight || window.innerHeight;
-      this._stage.style.setProperty("--scale", Math.min(width/STAGE.width, height/STAGE.height));
+      const safe = this.shadowRoot?.querySelector(".safe");  // the part not under a phone's notch or status bar
+      const width = safe?.clientWidth || this.clientWidth || window.innerWidth;
+      const height = safe?.clientHeight || this.clientHeight || window.innerHeight;
+      // a screen taller than it is wide gets the upright layout; the house's own screen decides, nothing to set
+      const portrait = height > width;
+      this._stage.classList.toggle("portrait", portrait);
+      const [w, h] = portrait ? [STAGE.height, STAGE.width] : [STAGE.width, STAGE.height];
+      this._stage.style.setProperty("--scale", Math.min(width/w, height/h));
     }
     async _loadSettings() {
       const cycle = ++this._loadCycle;

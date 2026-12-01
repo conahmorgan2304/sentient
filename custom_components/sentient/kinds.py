@@ -295,6 +295,45 @@ KINDS: dict[str, dict[str, Any]] = {
             "cooldown_minutes": "Then don't check again for",
         },
     },
+    "tidy": {
+        "title": "Tidy checks",
+        "icon": "mdi:broom",
+        "blurb": "Notices when the house needs a tidy. Each one is a camera, or one spot of its picture, looked at "
+                 "when the room goes quiet, at set times, or when you ask 'is the house tidy?'. A messy one goes on "
+                 "the timeline and can be said out loud, with a reminder or two until it's tidy.",
+        "add": "+ NEW TIDY CHECK",
+        "defaults": {
+            "enabled": True, "camera": None, "spot": "", "look_for": "", "motion": [], "after_minutes": 10,
+            "check_at": "", "times": "", "say": False, "speakers": [], "remind_minutes": 0,
+            "last": None, "last_answer": None, "messy": None, "mess": "", "reminders": 0, "last_said": None,
+        },
+        "schema": [
+            _sel("name", {"text": {}}, True),
+            _sel("enabled", {"boolean": {}}),
+            _sel("camera", {"entity": {"domain": "camera"}}, True),
+            _sel("spot", {"text": {}}),
+            _sel("look_for", {"text": {}}),
+            _sel("motion", {"entity": {"domain": "binary_sensor", "multiple": True}}),
+            _sel("after_minutes", {"number": {"min": 1, "max": 240, "unit_of_measurement": "min", "mode": "box"}}),
+            _sel("check_at", {"text": {}}),
+            _sel("times", {"text": {}}),
+            _sel("say", {"boolean": {}}),
+            _sel("speakers", {"entity": {"domain": ["assist_satellite", "media_player"], "multiple": True}}),
+            _sel("remind_minutes", {"number": {"min": 0, "max": 240, "unit_of_measurement": "min", "mode": "box"}}),
+        ],
+        "labels": {
+            "name": "Name (e.g. Living room, The drive)", "enabled": "On", "camera": "Camera",
+            "spot": "Only this spot of the picture (a camera spot's name, e.g. the play area; optional)",
+            "look_for": "What counts as mess here (optional, e.g. toys and shoes on the floor)",
+            "motion": "Look when these stop seeing movement (the room's motion sensors)",
+            "after_minutes": "…for",
+            "check_at": "And look at these times (e.g. 17:30, 19:00)",
+            "times": "Only between (empty = any time)",
+            "say": "Say it out loud when it needs a tidy",
+            "speakers": "Say it on (empty = where people are)",
+            "remind_minutes": "If it's still messy, remind every (0 = no reminders; up to 3)",
+        },
+    },
     "rooms": {
         "title": "Rooms",
         "icon": "mdi:door-open",
@@ -420,6 +459,10 @@ def summary(kind: str, item: dict[str, Any], hass) -> str:
         return " · ".join(bits)
     if kind == "checks":
         return f"{name_of(item.get('camera'))} · {item.get('question') or ''}" + (" · says it" if item.get("say") else "")
+    if kind == "tidy":
+        when = (["after movement stops"] if item.get("motion") else []) + ([f"at {item['check_at']}"] if item.get("check_at") else [])
+        return " · ".join([name_of(item.get("camera")) + (f" ({item['spot']})" if item.get("spot") else ""),
+                           " and ".join(when) or "when asked"] + (["says it"] if item.get("say") else []))
     if kind == "rules":
         from .rules import describe
 

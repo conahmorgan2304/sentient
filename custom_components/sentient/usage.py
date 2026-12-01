@@ -30,6 +30,7 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "foresight": ("A look at tomorrow", "foresight", "mind", (), ("thought",)),
     "watches": ("Watches and reminders", None, "mind", ("sentient_watch", "sentient_remind"), ("watch", "reminder")),
     "cameras": ("Looking through cameras", None, "spots", ("sentient_look", "sentient_spot", "sentient_what_happened"), ()),
+    "tidy": ("Tidy checks", "tidy_checks", "tidiness", ("sentient_tidy",), ("tidy",)),
     "books": ("Books and stories", "books", "reading", ("sentient_book",), ()),
     "games": ("Story games", "games", "games", ("sentient_game", "sentient_game_set", "sentient_game_log"), ()),
     "recipes": ("Recipes", "recipes", "reading", ("sentient_recipe",), ()),

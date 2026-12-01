@@ -181,6 +181,21 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => card._holo.r.getContext().getError()), 0);
     assert.equal(await page.evaluate(() => card._holo.r.info.render.calls), 36);
     if (process.env.SENTIENT_DASHBOARD_SCREEN) await page.screenshot({path:process.env.SENTIENT_DASHBOARD_SCREEN});
+    // an upright screen (a tablet or fridge screen turned on its side) gets the upright layout, and back again
+    await page.setViewportSize({width:800,height:1280});
+    await page.waitForFunction(() => card._stage.classList.contains("portrait"));
+    const upright = await page.evaluate(() => {
+      const box = (el) => el.getBoundingClientRect();
+      const stage = box(card._stage), tiles = [...card.shadowRoot.querySelectorAll(".tile")].map(box);
+      const rails = [...card.shadowRoot.querySelectorAll(".rail")].map(box), dock = box(card.shadowRoot.querySelector(".dock"));
+      const inside = (r) => r.left >= stage.left - 1 && r.right <= stage.right + 1 && r.top >= stage.top - 1 && r.bottom <= stage.bottom + 1;
+      return {inside:[...tiles, ...rails, dock].every(inside), below:Math.min(...rails.map((r) => r.top)) >= Math.max(...tiles.map((t) => t.bottom)),
+        sideBySide:rails[0].right <= rails[1].left, aboveDock:Math.max(...rails.map((r) => r.bottom)) <= dock.top, fills:stage.width > 720};
+    });
+    assert.deepEqual(upright, {inside:true, below:true, sideBySide:true, aboveDock:true, fills:true});
+    if (process.env.SENTIENT_DASHBOARD_PORTRAIT) await page.screenshot({path:process.env.SENTIENT_DASHBOARD_PORTRAIT});
+    await page.setViewportSize({width:1280,height:820});
+    await page.waitForFunction(() => !card._stage.classList.contains("portrait"));
     await page.locator('[data-group="cameras"]').click();
     assert.equal(await page.locator(".camera-deck").getAttribute("aria-hidden"), "false");
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
