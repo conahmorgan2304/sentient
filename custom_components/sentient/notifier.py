@@ -99,6 +99,18 @@ def app_service_for(hass: HomeAssistant, entity_id: str) -> str | None:
     return None
 
 
+def app_platform(hass: HomeAssistant, service: str) -> str | None:
+    """"ios" or "android" for a companion app's notify action, or None when it can't be told apart
+    (no matching phone, a disabled one, or two phones of the same name on different systems)."""
+    from homeassistant.util import slugify
+
+    name = service.removeprefix("mobile_app_")
+    systems = {str(entry.data.get("os_name") or "").casefold()
+               for entry in hass.config_entries.async_entries("mobile_app")
+               if not entry.disabled_by and slugify(entry.data.get("device_name") or "") == name}
+    return systems.pop() if len(systems) == 1 and systems <= {"ios", "android"} else None
+
+
 def tap_link(item: dict[str, Any]) -> str:
     """Where tapping the notification goes: that moment on Sentient's timeline."""
     from urllib.parse import quote

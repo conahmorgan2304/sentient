@@ -58,7 +58,7 @@ from .const import (
     DOMAIN,
 )
 from .faces import frigate_url
-from .notifier import phone_apps
+from .notifier import app_platform, phone_apps
 from .numeric import finite_float
 
 _LOGGER = logging.getLogger(__name__)
@@ -79,6 +79,17 @@ def frigate_prefix(hass: HomeAssistant) -> str:
             if prefix := src.get("topic_prefix") or src.get("mqtt_topic_prefix"):
                 return str(prefix).strip("/")
     return "frigate"
+
+
+def clip_link(event: str, camera: str, platform: str | None) -> str:
+    """Where a notification's Play clip button goes. An iPhone can't play Frigate's mp4 through Home Assistant's
+    notification proxy (it needs byte-range replies), but it plays the same clip as a stream; everything else,
+    including a phone that can't be told apart, keeps the mp4."""
+    from urllib.parse import quote
+
+    if platform == "ios":
+        return f"/api/frigate/notifications/{quote(event, safe='')}/{quote(camera, safe='')}/master.m3u8"
+    return f"/api/frigate/notifications/{quote(event, safe='')}/clip.mp4"
 
 
 def pretty(camera: str) -> str:
@@ -580,7 +591,7 @@ class ClipWatch:
         data: dict[str, Any] = {"tag": f"sentient-clip-{item['camera']}"}
         if ev := item.get("event"):
             data["image"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
-            data["actions"] = [{"action": "URI", "title": "Play clip", "uri": f"/api/frigate/notifications/{ev}/clip.mp4"}]
+            data["actions"] = [{"action": "URI", "title": "Play clip", "uri": clip_link(ev, item["camera"], None)}]
         msg = {"title": f"{persona} · {pretty(item['camera'])}", "message": text, "data": data}
 
         async def send() -> None:
@@ -593,8 +604,12 @@ class ClipWatch:
                 if (self._stopped or not self.enabled or stamp != self._stamp()
                         or item["camera"] not in self.cameras()):
                     return
+                payload = msg
+                if event := item.get("event"):  # each phone gets the clip link its own system can play
+                    action = {**msg["data"]["actions"][0], "uri": clip_link(event, item["camera"], app_platform(self.hass, app))}
+                    payload = {**msg, "data": {**msg["data"], "actions": [action]}}
                 try:
-                    await self.hass.services.async_call("notify", app, msg, blocking=True)
+                    await self.hass.services.async_call("notify", app, payload, blocking=True)
                 except Exception as err:  # noqa: BLE001
                     _LOGGER.warning("Sentient couldn't send a clip notification to %s: %s", app, err)
 
