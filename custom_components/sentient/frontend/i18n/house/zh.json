@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "在Home Assistant的媒体文件夹中创建“{a}.",
  "Curious questions": "好奇的问题",
  "Current device state does not establish its state at the time of an earlier event.": "当前设备状态未建立较早事件发生时的状态。",
+ "Current lists and repeating reminders work more reliably.": "当前列表和重复提醒运行得更可靠。",
  "Current reports: ": "当前的报告：",
  "Current weather is {a}.": "当前天气：{a}。",
  "Custom announcements that go through quiet hours are translated too.": "越过安静时段的自定义通知也会被翻译。",

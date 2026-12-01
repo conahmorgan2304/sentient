@@ -1,5 +1,6 @@
 """Where the voice went wrong: each voice turn checked with plain rules, for the Mind page."""
 
+import pytest
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -50,6 +51,21 @@ def test_saying_its_done_when_nothing_was() -> None:
 def test_current_reminders_are_not_treated_as_a_history_question() -> None:
     assert _kinds("What reminders have I got?", "You have no reminders set.", []) == []
     assert _kinds("What reminders did I have yesterday?", "There were no reminders yesterday.", []) == ["no_evidence"]
+
+
+@pytest.mark.parametrize(("question", "tool", "result"), [
+    ("What reminders and watches do you have now?", "sentient_watches", {"watches": []}),
+    ("What watches and reminders do you have running right now? Give me each one's timing.",
+     "sentient_watches", {"watches": []}),
+    ("Do I have any recipes saved? What's in the recipes folder?", "sentient_recipe", {"recipes": []}),
+])
+def test_current_records_do_not_need_historical_evidence(question, tool, result):
+    assert _kinds(question, "Here is the current list.", [{"tool_name": tool, "tool_result": result}]) == []
+
+
+def test_current_record_exceptions_preserve_historical_checks():
+    assert _kinds("What watches and reminders did you have yesterday?", "None.", []) == ["no_evidence"]
+    assert _kinds("What recipes did I have saved yesterday?", "None.", []) == ["no_evidence"]
 
 
 async def _setup(hass: HomeAssistant, **extra) -> MockConfigEntry:

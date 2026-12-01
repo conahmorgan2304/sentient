@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Maak '{a}' aan in de mediamap van Home Assistant.",
  "Curious questions": "Nieuwsgierige vragen",
  "Current device state does not establish its state at the time of an earlier event.": "De huidige status van een apparaat zegt niets over de status ten tijde van een eerdere gebeurtenis.",
+ "Current lists and repeating reminders work more reliably.": "Huidige lijsten en herhaalde herinneringen werken betrouwbaarder.",
  "Current reports: ": "Huidige meldingen: ",
  "Current weather is {a}.": "Het weer nu: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Eigen meldingen die door de stille uren heen gaan, worden ook vertaald.",

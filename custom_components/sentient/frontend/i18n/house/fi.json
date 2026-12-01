@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Luo \"{a}\" Home Assistant:n mediakansioon.",
  "Curious questions": "Mielenkiintoisia kysymyksiä",
  "Current device state does not establish its state at the time of an earlier event.": "Laitteen nykyinen tila ei määritä tilaansa aikaisemman tapahtuman aikaan.",
+ "Current lists and repeating reminders work more reliably.": "Nykyiset listat ja toistuvat muistutukset toimivat luotettavammin.",
  "Current reports: ": "Nykyiset raportit: ",
  "Current weather is {a}.": "Sää nyt: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Myös hiljaisten tuntien läpi menevät omat ilmoitukset käännetään.",

@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Home Assistant'nin medya klasöründe '{a}' oluştur.",
  "Curious questions": "Meraklı sorular",
  "Current device state does not establish its state at the time of an earlier event.": "Mevcut cihaz durumu, daha önceki bir olay sırasındaki durumunu oluşturmuyor.",
+ "Current lists and repeating reminders work more reliably.": "Güncel listeler ve yinelenen hatırlatıcılar daha güvenilir çalışır.",
  "Current reports: ": "Güncel raporlar: ",
  "Current weather is {a}.": "Şu anki hava: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Sessiz saatleri aşan özel duyurular da çevrilir.",

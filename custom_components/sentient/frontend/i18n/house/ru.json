@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Создай «{a}» в медиа-папке Home Assistant.",
  "Curious questions": "Любопытные вопросы",
  "Current device state does not establish its state at the time of an earlier event.": "Текущее состояние устройства не определяет его состояние на момент более раннего события.",
+ "Current lists and repeating reminders work more reliably.": "Текущие списки и повторяющиеся напоминания работают надёжнее.",
  "Current reports: ": "Текущие сообщения: ",
  "Current weather is {a}.": "Сейчас погода: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Собственные объявления, которые проходят через тихие часы, тоже переводятся.",

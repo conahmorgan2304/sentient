@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.",
  "Curious questions",
  "Current device state does not establish its state at the time of an earlier event.",
+ "Current lists and repeating reminders work more reliably.",
  "Current reports: ",
  "Current weather is {a}.",
  "Custom announcements that go through quiet hours are translated too.",

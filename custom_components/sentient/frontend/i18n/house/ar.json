@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "قم بإنشاء \"{a}\" في مجلد الوسائط الخاص بـ Home Assistant.",
  "Curious questions": "أسئلة غريبة",
  "Current device state does not establish its state at the time of an earlier event.": "لا تحدد حالة الجهاز الحالية حالته في وقت وقوع حدث سابق.",
+ "Current lists and repeating reminders work more reliably.": "أصبحت القوائم الحالية والتذكيرات المتكررة أكثر موثوقية.",
  "Current reports: ": "التقارير الحالية: ",
  "Current weather is {a}.": "الطقس الآن: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "تُترجم أيضًا الإعلانات المخصصة التي تتجاوز ساعات الهدوء.",

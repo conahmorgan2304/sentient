@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "צור '{a}' בתיקיית המדיה של Home Assistant.",
  "Curious questions": "שאלות סקרניות",
  "Current device state does not establish its state at the time of an earlier event.": "מצב המכשיר הנוכחי אינו קובע את מצבו בזמן אירוע קודם.",
+ "Current lists and repeating reminders work more reliably.": "רשימות נוכחיות ותזכורות חוזרות פועלות בצורה אמינה יותר.",
  "Current reports: ": "דיווחים נוכחיים: ",
  "Current weather is {a}.": "מזג האוויר כרגע: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "גם הודעות מותאמות שעוברות את שעות השקט מתורגמות.",

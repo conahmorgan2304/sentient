@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Tạo '{a}' trong thư mục media của Home Assistant.",
  "Curious questions": "Câu hỏi tò mò",
  "Current device state does not establish its state at the time of an earlier event.": "Trạng thái thiết bị hiện tại không thiết lập trạng thái của nó tại thời điểm xảy ra sự kiện trước đó.",
+ "Current lists and repeating reminders work more reliably.": "Danh sách hiện tại và lời nhắc lặp lại hoạt động tin cậy hơn.",
  "Current reports: ": "Báo cáo hiện tại: ",
  "Current weather is {a}.": "Thời tiết hiện tại: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Thông báo tùy chỉnh vượt qua giờ yên tĩnh cũng được dịch.",
