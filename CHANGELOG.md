@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.7
+
+- Incident stages use evidence from the relevant incident.
+
 ## 1.32.6
 
 - Speaker-aware memories stay separate during recall.

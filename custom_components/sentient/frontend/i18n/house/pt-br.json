@@ -381,6 +381,7 @@
  "Improved device schedules, to-do lists, and spoken weather and numbers.": "Agendamento de dispositivos, listas de tarefas e leitura do clima e de números mais confiáveis.",
  "Incident is not retained": "O incidente não é retido",
  "Incident review is disabled": "A revisão de incidentes está desativada",
+ "Incident stages use evidence from the relevant incident.": "As etapas de um incidente usam evidências do incidente correspondente.",
  "Is that the announcement you meant?": "Esse é o anúncio que você quis dizer?",
  "Is there anything else you'd like to know?": "Tem mais alguma coisa que você queira saber?",
  "Is {a} meant to go to {b} by itself around {c}? It keeps happening.": "O {a} deve ir para o {b} sozinho em torno do {c}? Isso continua acontecendo.",

@@ -55,7 +55,7 @@ FACE_WITHIN = timedelta(minutes=3)
 LEFT_WITHIN = timedelta(minutes=10)  # left home this soon after: most likely who was seen going out
 
 
-def household_signals(hass, now, faces=None) -> list[str]:
+def household_signals(hass, now, faces=None, *, source: str | None = None) -> list[str]:
     """What says the person seen is someone from the house, from signals that identify a person rather than
     activity: a household person (a Home Assistant person) who arrived home in the last few minutes, or a face
     Frigate named as one of them just now. A door opening or someone being in doesn't count: a visitor can do
@@ -69,12 +69,24 @@ def household_signals(hass, now, faces=None) -> list[str]:
         people[name.casefold()] = name
         if st.state == 'home' and st.last_changed is not None and timedelta(0) <= now - st.last_changed <= ARRIVED_WITHIN:
             out.append(f"{name} arrived home {max(1, round((now - st.last_changed).total_seconds() / 60))} min before")
+    from .faces import _norm
+
+    cameras = None
+    if source is not None:
+        cameras = set()
+        if source.startswith("camera."):
+            cameras.add(_norm(source.removeprefix("camera.")))
+            if state := hass.states.get(source):
+                cameras.add(_norm(state.name))
     seen = getattr(faces, 'seen', None) or {}
     for name, row in seen.items():
         when = dt_util.parse_datetime((row or {}).get('time') or '')
         key = str(name).replace('_', ' ').strip().casefold()
-        if when is not None and abs(now - when) <= FACE_WITHIN and key in people:
-            out.append(f"face recognised as {people[key]} at the {str(row.get('camera') or 'camera').lower()}")
+        camera = str((row or {}).get('camera') or '')
+        if cameras is not None and (not camera or _norm(camera) not in cameras):
+            continue
+        if when is not None and timedelta(0) <= now - when <= FACE_WITHIN and key in people:
+            out.append(f"face recognised as {people[key]} at the {camera.lower() or 'camera'}")
     return out[:4]
 ALERT_LEVELS = {'night': 1, 'away': 2, 'fence': 2, 'loitering': 3}
 
@@ -245,7 +257,7 @@ class Incidents:
         if when is None and kind in ('contact', 'detection', 'alert'):
             # 19 Nov: the core agreed on 0 of 21 incidents the household marked "that was us", because nothing
             # it could see said who it was. These are the signals that do: noted for the core's judgement only.
-            for signal in household_signals(self.hass, now, self.faces):
+            for signal in household_signals(self.hass, now, self.faces, source=source):
                 if signal not in item.setdefault('household_signals', []):
                     item['household_signals'].append(signal)
             item['household_signals'] = item.get('household_signals', [])[-6:]

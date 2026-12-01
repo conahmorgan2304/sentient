@@ -381,6 +381,7 @@
  "Improved device schedules, to-do lists, and spoken weather and numbers.": "Улучшены расписания устройств, списки задач и озвучивание погоды и чисел.",
  "Incident is not retained": "Инцидент не сохраняется",
  "Incident review is disabled": "Просмотр инцидентов отключен",
+ "Incident stages use evidence from the relevant incident.": "При определении стадии используются данные соответствующего происшествия.",
  "Is that the announcement you meant?": "Это то объявление, которое ты имели в виду?",
  "Is there anything else you'd like to know?": "Хочешь узнать что-нибудь ещё?",
  "Is {a} meant to go to {b} by itself around {c}? It keeps happening.": "Предполагается ли, что {a} сам по себе перейдет в {b} вокруг {c}? Это продолжает происходить.",

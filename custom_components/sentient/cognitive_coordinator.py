@@ -107,8 +107,8 @@ def investigate(incident: dict[str, Any], assessment: dict[str, Any], *,
     identified = [str(s) for s in (incident.get("household_signals") or []) if isinstance(s, str)][:4]
     if age is not None and age > 1800:
         candidate = "resolved"
-    elif identified and not rang and level < 3:
-        # an identity signal outranks "a door opened" (which a visitor can do too), but never loitering
+    elif identified and not rang and level < 2:
+        # an identity signal outranks "a door opened" (which a visitor can do too), but never a concerning alert
         candidate = "likely household"
     elif household and level < 2:
         # Reads the same household marks as the existing stages, so a household episode can agree with them.

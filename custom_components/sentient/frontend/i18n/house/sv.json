@@ -381,6 +381,7 @@
  "Improved device schedules, to-do lists, and spoken weather and numbers.": "Tillförlitligare schemaläggning, uppgiftslistor och uppläsning av väder och tal.",
  "Incident is not retained": "Incidenten sparas inte",
  "Incident review is disabled": "Incidentgranskning är inaktiverad",
+ "Incident stages use evidence from the relevant incident.": "Händelsens steg använder bevis från den aktuella händelsen.",
  "Is that the announcement you meant?": "Var det meddelandet du menade?",
  "Is there anything else you'd like to know?": "Är det något mer du vill veta?",
  "Is {a} meant to go to {b} by itself around {c}? It keeps happening.": "Är {a} tänkt att gå till {b} av sig själv runt {c}? Det fortsätter att hända.",
