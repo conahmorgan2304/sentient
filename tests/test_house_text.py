@@ -264,3 +264,58 @@ def test_settings_translations_have_every_key() -> None:
     for path in sorted(folder.glob("*.json")):
         missing = english - keys(json.loads(path.read_text(encoding="utf-8")))
         assert not missing, f"{path.name} is missing {sorted(missing)[:3]}"
+
+
+# ---- what the timeline says is in the house's language (#282) ----
+import ast  # noqa: E402
+
+SRC = Path(phrases.__file__).parent
+# one-word labels and lines put together from parts at run time, which the catalogue covers piece by piece
+TIMELINE_NOT_SENTENCES = {"schedule", "learning", "privacy"}
+
+
+def _sample(node):
+    """The text an f-string or string writes, with each {…} standing in as a made-up word."""
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr):
+        out = []
+        for i, v in enumerate(node.values):
+            out.append(v.value if isinstance(v, ast.Constant) else f"Qzv{i}")
+        return "".join(out)
+    return None  # built from parts: covered piece by piece
+
+
+def test_every_timeline_line_is_in_the_catalogue() -> None:
+    """A new timeline line in English only fails here: add it to i18n/house/en.json and every language."""
+    d = phrases.compile_dictionary({k: "⁣" + k for k in EN})
+    missing = []
+    for path in sorted(SRC.glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            if not (isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "add"
+                    and "timeline" in ast.unparse(node.func.value) and len(node.args) >= 2):
+                continue
+            text = _sample(node.args[1])
+            if text and text.strip() not in TIMELINE_NOT_SENTENCES and re.search(r"[A-Za-z]{2}", text.replace("Qzv", "")) \
+                    and phrases._one(text.strip(), d) is None:
+                missing.append(f"{path.name}:{node.lineno}: {text}")
+    assert missing == []
+
+
+@pytest.mark.parametrize(("text", "has"), [
+    ("Reminder: Kitchen still needs a tidy: toys on the floor.", "Przypomnienie"),
+    ("That's the end of the book. Say 'start it again' to begin from the start.", "koniec książki"),
+    ("The house usually goes to bed around 22:30 and is up around 07:00.", "Dom zwykle"),
+    ("I couldn't verify the date on the calendar.", "kalendarzu"),
+    ("Is there anything else you'd like to know?", "Czy chcesz"),
+    ("Heating schedule: Weekdays", "Harmonogram ogrzewania"),
+    ("Dishwasher finished", "skończone"),
+])
+def test_spoken_and_written_lines_in_polish(text: str, has: str) -> None:
+    out = phrases.translate(text, "pl") if phrases.load("pl") else text
+    assert out != text and has in out, out
+
+
+def test_memory_summary_translates_each_kind() -> None:
+    phrases.load("pl")
+    assert phrases.translate("3 memories · 2 facts · 1 routines", "pl") == "Wspomnienia (3) · fakty: 2 · procedury: 1"
