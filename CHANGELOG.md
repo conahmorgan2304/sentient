@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.10
+
+- Clip watching checks that a recording matches the person detection.
+
 ## 1.32.9
 
 - The evening look-ahead skips AI work during quiet hours.

@@ -64,6 +64,7 @@ from .numeric import finite_float
 _LOGGER = logging.getLogger(__name__)
 
 COOLDOWN = timedelta(minutes=5)  # per camera
+OCCUPANCY_START_SLOP = 30  # Frigate can track before HA's occupancy state turns on
 MIN_SECONDS = 3
 MAX_SECONDS = 30
 MAX_BYTES = 25 * 1024 * 1024
@@ -218,9 +219,11 @@ class ClipWatch:
 
     @callback
     def _occupancy(self, event: Event) -> None:
-        """Without MQTT: a person leaving a chosen camera's view starts a watch of its latest event."""
+        """Without MQTT, find the recording that overlaps a chosen camera's person occupancy."""
         if self._stopped or self.via == "mqtt" or not self.enabled:
             return
+        if self._opt(CONF_CLIP_SOURCE, SOURCES) != "sentient":
+            return  # Frigate's own summaries arrive only on its review topic
         entity = event.data.get("entity_id", "")
         if not entity.endswith("_person_occupancy"):
             return
@@ -229,28 +232,46 @@ class ClipWatch:
             return
         camera = entity.removeprefix("binary_sensor.").removesuffix("_person_occupancy")
         if camera in self.cameras():
-            self.hass.async_create_task(self._from_latest_event(camera), eager_start=False)
+            self.hass.async_create_task(
+                self._from_occupancy(camera, old.last_changed.timestamp(), new.last_changed.timestamp()),
+                eager_start=False,
+            )
 
-    async def _from_latest_event(self, camera: str) -> None:
+    async def _from_occupancy(self, camera: str, began: float, ended: float) -> None:
+        from .security_events import normal_event
+
         stamp = self._stamp()
         if self._stopped or not self.enabled or camera not in self.cameras():
             return
         url = frigate_url(self.hass)
         if not url:
             return
+        after, before = began - OCCUPANCY_START_SLOP, ended + 3
+        params = {"cameras": camera, "labels": "person", "has_clip": "1",
+                  "after": str(int(after)), "before": str(int(before)), "limit": "20"}
         try:
             async with asyncio.timeout(15):
-                resp = await async_get_clientsession(self.hass).get(
-                    f"{url}/api/events", params={"cameras": camera, "limit": "1", "has_clip": "1"})
-                events = await resp.json() if resp.status == 200 else []
-        except Exception:  # noqa: BLE001
+                async with async_get_clientsession(self.hass).get(f"{url}/api/events", params=params) as resp:
+                    records = await resp.json() if resp.status == 200 else []
+        except Exception as err:  # noqa: BLE001 - an unavailable recording should not affect camera security
+            _LOGGER.debug("Clip watch could not read events for %s: %s", camera, err)
             return
-        if not events or stamp != self._stamp() or self._stopped:
+        if not isinstance(records, list) or stamp != self._stamp() or self._stopped:
             return
-        ev = events[0]
-        review = {"id": ev["id"], "camera": camera, "start_time": ev.get("start_time"), "end_time": ev.get("end_time"),
-                  "severity": "alert" if ev.get("zones") else "detection",
-                  "data": {"detections": [ev["id"]], "zones": ev.get("zones") or [], "objects": [ev.get("label")]}}
+        found = {}
+        for record in records:
+            event = normal_event(record)
+            if (event and event["camera"] == camera and event["label"] == "person"
+                    and record.get("has_clip") is not False and after <= event["start"] <= before
+                    and (event["end"] is None or event["end"] >= began - 2)):
+                found[event["id"]] = event
+        if len(found) != 1:
+            _LOGGER.debug("Clip watch found %s matching person events for %s", len(found), camera)
+            return
+        ev = next(iter(found.values()))
+        review = {"id": ev["id"], "camera": camera, "start_time": ev["start"], "end_time": ev["end"],
+                  "severity": "alert" if ev["zones"] else "detection",
+                  "data": {"detections": [ev["id"]], "zones": ev["zones"], "objects": [ev["label"]]}}
         if why := self.wanted(review):
             self._skip(why)
             return

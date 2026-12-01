@@ -176,6 +176,7 @@
  "Choose enabled true or false": "Valitse enabled-arvoksi true tai false",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Valitse Sentientin asetuksista 1–20 yksittäistä valoa ja 1–20 avautumiskytkintä.",
  "Choose your AI agent in Settings, as above.": "Valitse AI-agentti asetuksista, kuten yllä.",
+ "Clip watching checks that a recording matches the person detection.": "Leikkeiden seuranta tarkistaa, että tallenne vastaa henkilöhavaintoa.",
  "Clip: {a}": "Klipsi: {a}",
  "Completed": "Valmiit",
  "Confirm that the person agreed to enrol their voice.": "Vahvista, että henkilö suostui äänensä tallentamiseen.",

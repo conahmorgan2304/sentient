@@ -176,6 +176,7 @@
  "Choose enabled true or false": "enabled에 true 또는 false를 선택하세요",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Sentient 설정에서 개별 조명 1~20개와 열림 센서 1~20개를 선택하세요.",
  "Choose your AI agent in Settings, as above.": "위와 같이 설정에서 AI 에이전트를 선택하세요.",
+ "Clip watching checks that a recording matches the person detection.": "클립 감시는 녹화가 사람 감지에 해당하는지 확인합니다.",
  "Clip: {a}": "클립: {a}",
  "Completed": "완료",
  "Confirm that the person agreed to enrol their voice.": "본인이 목소리 등록에 동의했는지 확인하세요.",

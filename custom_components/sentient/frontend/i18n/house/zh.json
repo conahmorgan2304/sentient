@@ -176,6 +176,7 @@
  "Choose enabled true or false": "请为 enabled 选择 true 或 false",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "请在 Sentient 设置中选择 1 到 20 盏单独的灯，以及 1 到 20 个开合传感器。",
  "Choose your AI agent in Settings, as above.": "在“设置”中选择您的 AI 代理，如上所述。",
+ "Clip watching checks that a recording matches the person detection.": "片段监控会检查录像是否与人员检测事件匹配。",
  "Clip: {a}": "剪辑：{a}",
  "Completed": "已完成",
  "Confirm that the person agreed to enrol their voice.": "请确认此人已同意录入自己的声音。",

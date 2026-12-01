@@ -176,6 +176,7 @@
  "Choose enabled true or false": "enabled には true か false を選んでください",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Sentient の設定で、照明を1〜20個、開閉センサーを1〜20個選んでください。",
  "Choose your AI agent in Settings, as above.": "上記のように、[設定] で AI エージェントを選択します。",
+ "Clip watching checks that a recording matches the person detection.": "クリップ監視では録画と人物検出が一致するかを確認します。",
  "Clip: {a}": "クリップ: {a}",
  "Completed": "完了",
  "Confirm that the person agreed to enrol their voice.": "本人が声の登録に同意したことを確認してください。",

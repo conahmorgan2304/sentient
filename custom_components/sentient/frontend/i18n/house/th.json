@@ -176,6 +176,7 @@
  "Choose enabled true or false": "เลือก true หรือ false สำหรับ enabled",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "เลือกไฟแต่ละดวงตั้งแต่หนึ่งถึงยี่สิบดวง และเซนเซอร์เปิดปิดหนึ่งถึงยี่สิบตัว ในการตั้งค่า Sentient",
  "Choose your AI agent in Settings, as above.": "เลือกตัวแทน AI ของคุณในการตั้งค่าดังที่กล่าวข้างต้น.",
+ "Clip watching checks that a recording matches the person detection.": "การเฝ้าดูคลิปตรวจว่าการบันทึกตรงกับการตรวจพบคน",
  "Clip: {a}": "คลิป : {a}",
  "Completed": "เสร็จแล้ว",
  "Confirm that the person agreed to enrol their voice.": "ยืนยันว่าบุคคลนั้นยินยอมให้ลงทะเบียนเสียง",

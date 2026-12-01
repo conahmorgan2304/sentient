@@ -176,6 +176,7 @@
  "Choose enabled true or false": "enabled için true veya false seç",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Sentient ayarlarında bir ile yirmi arası tek tek ışık ve bir ile yirmi arası açılma sensörü seç.",
  "Choose your AI agent in Settings, as above.": "Yukarıdaki gibi Ayarlar'da AI aracınızı seç.",
+ "Clip watching checks that a recording matches the person detection.": "Klip izleme kaydın kişi algılamasıyla eşleştiğini kontrol eder.",
  "Clip: {a}": "Klip: {a}",
  "Completed": "Tamamlandı",
  "Confirm that the person agreed to enrol their voice.": "Kişinin sesinin kaydedilmesini kabul ettiğini onayla.",

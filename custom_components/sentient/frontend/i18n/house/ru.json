@@ -176,6 +176,7 @@
  "Choose enabled true or false": "Выбери true или false для enabled",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Выбери в настройках Sentient от одного до двадцати отдельных светильников и от одного до двадцати датчиков открытия.",
  "Choose your AI agent in Settings, as above.": "Выбери своего AI-агента в настройках, как указано выше.",
+ "Clip watching checks that a recording matches the person detection.": "Проверка клипов сопоставляет запись с обнаружением человека.",
  "Clip: {a}": "Клип: {a}",
  "Completed": "Готово",
  "Confirm that the person agreed to enrol their voice.": "Подтверди, что человек согласился записать свой голос.",

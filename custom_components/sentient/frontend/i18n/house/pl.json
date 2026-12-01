@@ -176,6 +176,7 @@
  "Choose enabled true or false": "Wybierz true lub false dla enabled",
  "Choose one to twenty individual lights and one to twenty opening contacts in Sentient settings.": "Wybierz w ustawieniach Sentient od jednego do dwudziestu pojedynczych świateł i od jednego do dwudziestu czujników otwarcia.",
  "Choose your AI agent in Settings, as above.": "Wybierz agenta AI w Ustawieniach, jak wyżej.",
+ "Clip watching checks that a recording matches the person detection.": "Monitorowanie klipów sprawdza, czy nagranie odpowiada wykryciu osoby.",
  "Clip: {a}": "Nagranie: {a}",
  "Completed": "Ukończone",
  "Confirm that the person agreed to enrol their voice.": "Potwierdź, że osoba zgodziła się na zapisanie swojego głosu.",
