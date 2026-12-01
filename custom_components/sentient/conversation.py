@@ -42,6 +42,11 @@ BUSY_SIGNS = ("503", "500", "502", "504", "429", "unavailable", "high demand", "
               "resource_exhausted", "try again later")
 FAILED_CODES = {intent.IntentResponseErrorCode.UNKNOWN}
 EMPTY_TURN = "content parts are required"  # Google: a message in the conversation has nothing in it
+# Devices a voice command changes: a state change in one of these during a turn shows the agent acted
+ACTION_DOMAINS = frozenset({
+    "alarm_control_panel", "climate", "cover", "fan", "humidifier", "input_boolean", "light", "lock", "media_player",
+    "scene", "script", "siren", "switch", "vacuum", "valve", "water_heater",
+})
 
 
 def repair_chat_log(hass, conversation_id: str | None) -> bool:
@@ -218,12 +223,26 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_results = [] if camera_history_request(user_input.text) else None
         completed = []
         token = acting_results.set(completed)
+        logged_tools = []  # the chat log showed this agent's tools at work
+        changed = []  # devices that changed state while the agent worked
+        turn_id = getattr(user_input.context, "id", None)
+
+        @callback
+        def watch(event: Event) -> None:
+            # An agent that runs its own tool loop (Home Generative Agent, LangGraph…) never writes its tool results to
+            # Home Assistant's chat log. Its devices still change, and that is the only evidence of what it did.
+            if event.data.get("entity_id", "").partition(".")[0] not in ACTION_DOMAINS or not event.data.get("new_state"):
+                return
+            context = event.context
+            if context.id == turn_id or context.parent_id == turn_id or context.parent_id is None:
+                changed.append(event.data["entity_id"])
 
         @callback
         def observe(_conversation_id, _event, data):
             content = data.get("content") or {}
             if acting_results.get() is not completed or content.get("role") != "tool_result":
                 return
+            logged_tools.append(content.get("tool_name"))
             if history_results is not None and str(content.get("tool_name") or "").split("__")[-1] in (
                 "sentient_camera_activity", "frigate_query",
             ):
@@ -240,16 +259,23 @@ class BackedUpAgent(conversation.ConversationEntity):
             if isinstance(tool, getattr(llm, "ActionTool", ())) and action_succeeded(content, acting=True):
                 completed.append(str(content.get("tool_name") or "").split("__")[-1])
 
-        unsubscribe = None
+        unsubscribe = unwatch = None
         try:
             # HA 2025.10 and 2025.11 lack the subscription API. Sentient tools
             # still record their own results through acting_results on those versions.
             if subscribe := getattr(chat_log, "async_subscribe_chat_logs", None):
                 unsubscribe = subscribe(self.hass, observe)
+                unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
             result = await self._converse(agent_id, user_input)
         finally:
             if unsubscribe is not None:
                 unsubscribe()
+            if unwatch is not None:
+                unwatch()
+                if changed and not logged_tools:
+                    # The chat log saw no tool at all, yet the house changed: the agent acted through its own tools.
+                    # (When the log did show tools, only their own successes count, so a claim they don't back stays out.)
+                    completed.append("state_change")
             acting_results.reset(token)
             if completed and (attempt := speech_attempt.get()) is not None:
                 attempt["action_started"] = True  # the provider can fail after Home Assistant has acted

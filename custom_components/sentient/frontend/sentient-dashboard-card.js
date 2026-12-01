@@ -265,10 +265,21 @@
       if (panel) this.setAttribute("panel", "");
     }
     getCardSize() { return 12; }
+    // The house's language: sentient-i18n.js swaps this card's words, as it does on the sidebar page and the hub card.
+    _language(hass) {
+      if (!this.shadowRoot) return;
+      if (this._i18nUpdate) { this._i18nUpdate(hass); return; }
+      const language = String((hass && ((hass.locale && hass.locale.language) || hass.language)) || "en");
+      if (this._i18nLoading || /^en(-|$)/i.test(language)) return;
+      this._i18nLoading = import("/sentient_frontend/sentient-i18n.js").then((m) => {
+        this._i18nUpdate = m.attach(this.shadowRoot, this._hass || hass);
+      }, () => { this._i18nLoading = null; });
+    }
     set hass(hass) {
       const previous = this._hass;
       this._hass = hass;
       if (!this.isConnected) return;
+      this._language(hass);
       if (!this._settings && !this._settingsLoading) this._loadSettings();
       this._menu.hass = hass;
       if (this._conversation) this._conversation.hass = hass;
@@ -294,7 +305,7 @@
       window.addEventListener("hashchange", this._readPage);
       this._readPage();
       this._fit();
-      if (this._hass) this._loadSettings();
+      if (this._hass) { this._language(this._hass); this._loadSettings(); }
     }
     disconnectedCallback() {
       this._resize?.disconnect();

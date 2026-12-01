@@ -41,6 +41,7 @@ export function localeOf(hass) {
 function slotRe(parts, caps, anchor = "whole") {
   const names = [];
   const stateChange = parts.join("") === "{a} {b} at {c}";
+  const alarmTime = parts.join("") === "It's {a}. {b}.";   // an alarm's own wording, "It's 5:45. Work."
   // a slot doesn't reach across " · " (a list of separate pieces) unless the piece itself has one
   const dotted = parts.some((p) => p.includes(" · "));
   const any = dotted ? "." : "(?:(?! · ).)";
@@ -51,6 +52,8 @@ function slotRe(parts, caps, anchor = "whole") {
     if (/^\d+$/.test(m[1])) return "(\\d+(?:[.,:]\\d+)*)";
     // The house's state-change summary has a one-word raw state and a clock time.
     if (stateChange) return { a: "(" + any + "+)", b: "(\\S+)", c: "(\\d{2}:\\d{2})" }[m[1]];
+    // the time is pinned, so other "It's …" sentences are never read as an alarm
+    if (alarmTime) return { a: "(\\d{1,2}[:.]\\d{2})", b: "(" + any + "+?)" }[m[1]];
     // a slot straight after a letter is a word ending ("thing{b}" for "s"), which may be empty
     return "(" + any + (/[A-Za-z]$/.test(parts[i - 1] || "") ? "*?)" : "+?)");
   }).join("");
@@ -78,7 +81,8 @@ function compile(raw, house = null) {
       openings.push({ re: r.re, names: r.names, tr, n: en.length });
     } else if (/\{[a-z]+\}/.test(en)) {
       const plain = slotRe(parts, false);
-      slots.push({ re: plain.re, reUp: slotRe(parts, true).re, names: plain.names, tr, n: literal(en) });
+      // an alarm's wording is pinned to a clock time, so it goes first: "It's 5:45. Put the bins out." isn't "It's {a} out."
+      slots.push({ re: plain.re, reUp: slotRe(parts, true).re, names: plain.names, tr, n: en === "It's {a}. {b}." ? 1e6 : literal(en) });
     }
   };
   for (const [en, tr] of Object.entries(raw || {})) add(en, tr, false);

@@ -91,6 +91,37 @@ def test_real_polish_file() -> None:
     assert phrases.load("en") is None and phrases.load("zz") is None
 
 
+def test_fixed_voice_replies_are_in_the_house_language() -> None:
+    # conversation.py, trust.py, action_recovery.py and clarification.py: whole replies, and replies built in parts
+    assert phrases.load("it") is not None and phrases.load("de") is not None
+    assert phrases.translate("No devices were changed.", "it") == "Nessun dispositivo è stato modificato."
+    assert phrases.translate("Request sent.", "de") == "Anfrage gesendet."
+    assert phrases.translate("Okay, I've stopped the repeating reminders.", "de") == "Okay, ich habe die wiederholten Erinnerungen gestoppt."
+    assert phrases.translate(
+        "The speaker request timed out. I couldn't confirm playback, and I haven't retried it.", "it",
+    ) == "La richiesta all'altoparlante è scaduta. Non ho potuto confermare la riproduzione e non ho riprovato."
+    # an opening and an ending around text that stays as it was: the topic, the readings
+    assert phrases.translate("We were discussing the front door. What would you like to check next?", "it") == (
+        "Stavamo parlando di the front door. Cosa vuoi controllare ora?")
+    assert phrases.translate("Picking up the heating. Current reports: Lamp: on. What would you like to check next?", "de") == (
+        "Ich mache weiter mit the heating. Aktuelle Meldungen: Lamp: on. Was möchtest du als Nächstes prüfen?")
+    assert phrases.translate("I could not match that answer. Please use a listed name or number. Which device do you mean?", "it") == (
+        "Non sono riuscito ad abbinare quella risposta. Usa un nome o un numero dell'elenco. Quale dispositivo intendi?")
+    # what isn't ours stays as it was
+    assert phrases.translate("Something we never wrote.", "it") == "Something we never wrote."
+
+
+def test_an_alarms_own_wording_is_in_the_house_language() -> None:
+    # alarms.py: "It's 12:12. Wake-up." — the time is pinned, so no other "It's …" sentence reads as an alarm
+    assert phrases.load("it") is not None and phrases.load("de") is not None
+    assert phrases.translate("It's 12:12. Wake-up.", "it") == "Sono le 12:12. Wake-up."
+    assert phrases.translate("It's 5:45. Work. Take the bins out.", "it") == "Sono le 5:45. Work. Take the bins out."
+    assert phrases.translate("It's 7:30. Gym.", "de") == "Es ist 7:30 Uhr. Gym."
+    assert phrases.translate("It's cold. Close the window.", "it") == "It's cold. Close the window."
+    # an alarm's note ending in " out." isn't "It's {a} out."
+    assert phrases.translate("It's 6:00. Bins. Put the bins out.", "it") == "Sono le 6:00. Bins. Put the bins out."
+
+
 async def test_written_and_spoken_language_follow_the_settings(hass: HomeAssistant) -> None:
     await _setup(hass, house_language="pl", speak_house_language=False)
     rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data

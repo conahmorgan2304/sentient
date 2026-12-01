@@ -259,6 +259,8 @@ class Alarms:
                 rt.timeline.add("noticed", f"Alarm skipped: {alarm['name']}", "nothing on the calendar")
                 return {"skipped": "nothing on the calendar"}
         if not message:
+            # Written in English like Sentient's other fixed sentences: the speech and phone paths put it in the house's
+            # language through frontend/i18n/house/<language>.json ("It's {a}. {b}." — phrases.ALARM_TIME). Keep the two in step.
             message = f"It's {local:%-I:%M}. {alarm['name']}." + (f" {alarm['description']}." if alarm.get("description") else "")
         speakers = [s for s in alarm.get("speakers") or [] if self.hass.states.get(s)] or None
         rt.timeline.add("watch", f"Alarm: {alarm['name']}", alarm.get("description") or None)
