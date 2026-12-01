@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Buat '{a}' di folder media Home Assistant.",
  "Curious questions": "Pertanyaan penasaran",
  "Current device state does not establish its state at the time of an earlier event.": "Status perangkat saat ini tidak menetapkan statusnya pada saat kejadian sebelumnya.",
+ "Current lists and repeating reminders work more reliably.": "Daftar saat ini dan pengingat berulang bekerja lebih andal.",
  "Current reports: ": "Laporan saat ini: ",
  "Current weather is {a}.": "Cuaca saat ini: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Pengumuman khusus yang menembus jam tenang juga diterjemahkan.",

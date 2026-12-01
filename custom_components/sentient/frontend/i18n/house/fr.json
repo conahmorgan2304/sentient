@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Créez « {a} » dans le dossier multimédia de Home Assistant.",
  "Curious questions": "Questions de curiosité",
  "Current device state does not establish its state at the time of an earlier event.": "L'état actuel d'un appareil n'établit pas son état au moment d'un événement antérieur.",
+ "Current lists and repeating reminders work more reliably.": "Les listes actuelles et les rappels répétés fonctionnent plus fiablement.",
  "Current reports: ": "Relevés actuels : ",
  "Current weather is {a}.": "Météo actuelle : {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Les annonces personnalisées qui passent outre les heures calmes sont aussi traduites.",

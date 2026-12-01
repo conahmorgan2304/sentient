@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "สร้าง '{a}' ในโฟลเดอร์สื่อของ Home Assistant.",
  "Curious questions": "คำถามที่อยากรู้อยากเห็น",
  "Current device state does not establish its state at the time of an earlier event.": "สถานะอุปกรณ์ปัจจุบันไม่ได้กำหนดสถานะ ณ เวลาที่เกิดเหตุการณ์ก่อนหน้านี้.",
+ "Current lists and repeating reminders work more reliably.": "รายการปัจจุบันและการเตือนซ้ำทำงานได้เชื่อถือยิ่งขึ้น",
  "Current reports: ": "รายงานปัจจุบัน: ",
  "Current weather is {a}.": "สภาพอากาศตอนนี้: {a}",
  "Custom announcements that go through quiet hours are translated too.": "ประกาศที่กำหนดเองซึ่งผ่านช่วงเวลาเงียบก็ถูกแปลด้วย",

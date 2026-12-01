@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Home Assistantのメディアフォルダーに「{a}」を作成します。",
  "Curious questions": "興味深い質問",
  "Current device state does not establish its state at the time of an earlier event.": "現在のデバイスの状態は、以前のイベント時の状態を確立していません。",
+ "Current lists and repeating reminders work more reliably.": "現在の一覧と繰り返しリマインダーの信頼性が向上しました。",
  "Current reports: ": "現在の報告：",
  "Current weather is {a}.": "現在の天気: {a}。",
  "Custom announcements that go through quiet hours are translated too.": "静かな時間を越えて流れるカスタムアナウンスも翻訳されます。",

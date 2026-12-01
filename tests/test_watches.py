@@ -636,3 +636,25 @@ async def test_a_repeat_with_no_start_time_starts_after_the_first_interval(hass,
     # a reminder with no time and no repeat interval still has to be asked about
     out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Hello"}))
     assert "When" in out["error"]
+
+
+@pytest.mark.parametrize("wording", [
+    "Remind me every two minutes for the next six minutes to check the washing.",
+    "Remind me every 2 minutes for 6 minutes to check the washing.",
+])
+async def test_repeat_reminder_uses_clear_requested_timing_when_tool_omits_it(hass, freezer, wording):
+    from custom_components.sentient.focus import current_request
+
+    entry = await _setup(hass)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    token = current_request.set(wording)
+    try:
+        out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the washing."}))
+    finally:
+        current_request.reset(token)
+    assert "error" not in out
+    assert len(entry.runtime_data.watches.watches) == 1
+    reminder = entry.runtime_data.watches.watches[0]
+    assert reminder.repeat_seconds == 120 and reminder.duration_seconds == 360
+    assert reminder.until_dt == dt_util.utcnow() + timedelta(minutes=2)

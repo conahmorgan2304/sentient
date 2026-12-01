@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Vytvoř „{a}“ ve složce médií Home Assistant.",
  "Curious questions": "Zvědavé otázky",
  "Current device state does not establish its state at the time of an earlier event.": "Aktuální stav zařízení neurčuje jeho stav v době dřívější události.",
+ "Current lists and repeating reminders work more reliably.": "Aktuální seznamy a opakovaná připomenutí fungují spolehlivěji.",
  "Current reports: ": "Aktuální hlášení: ",
  "Current weather is {a}.": "Aktuální počasí: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Překládají se i vlastní hlášení, která procházejí tichými hodinami.",

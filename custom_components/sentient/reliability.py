@@ -151,6 +151,12 @@ PAST = re.compile(r"\b(?:has|have|had|did|was|were|last|earlier|yesterday|today|
 ABOUT_ITSELF = re.compile(
     r"\b(?:what|did|do|were|was|have|had)\s+you\s+(?:not\s+|just\s+|actually\s+)?(?:say|said|mean|meant|ask|asked|"
     r"tell|told|understand|watching|listening|doing)\b|\bwhat (?:did|was it) i (?:just )?(?:say|said|ask|asked)\b", re.I)
+# Present-tense lists can contain "have" without asking about past events.
+CURRENT_LIST = re.compile(
+    r"^(?:what (?:watches and reminders|reminders and watches) do you have(?: running)? (?:right )?now"
+    r"(?:\? give me each one's timing)?|do i have any recipes saved(?:\? what's in the recipes folder)?)"
+    r"[?.!]*$", re.I,
+)
 # tool names that look the answer up in a record of the past
 EVIDENCE_NAMES = ("history", "timeline", "what_happened", "camera_activity", "visitors", "incidents", "root_cause",
                   "conversations", "sentient_why", "logbook", "recorder", "security_event", "evidence", "HassGetHistory",
@@ -167,7 +173,7 @@ def needs_evidence(asked: str) -> bool:
 
     asked = (asked or "").strip()
     return bool(asked and QUESTION.search(asked) and PAST.search(asked)
-                and not (COMING.fullmatch(asked) or ABOUT_ITSELF.search(asked)))
+                and not (COMING.fullmatch(asked) or CURRENT_LIST.fullmatch(asked) or ABOUT_ITSELF.search(asked)))
 
 
 def is_evidence(name: str) -> bool:

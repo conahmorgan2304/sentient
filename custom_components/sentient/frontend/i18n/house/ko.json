@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Home Assistant의 미디어 폴더에 '{a}' 생성.",
  "Curious questions": "궁금한 질문",
  "Current device state does not establish its state at the time of an earlier event.": "현재 장치 상태는 이전 이벤트 발생 시의 상태를 설정하지 않습니다.",
+ "Current lists and repeating reminders work more reliably.": "현재 목록과 반복 알림이 더 안정적으로 작동합니다.",
  "Current reports: ": "현재 보고: ",
  "Current weather is {a}.": "현재 날씨: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "조용한 시간을 넘어 나가는 사용자 지정 안내도 번역됩니다.",

@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Hozd létre a(z) „{a}” mappát a Home Assistant médiamappájában.",
  "Curious questions": "Kíváncsi kérdések",
  "Current device state does not establish its state at the time of an earlier event.": "Az eszköz mostani állapotából nem derül ki, milyen volt egy korábbi esemény idején.",
+ "Current lists and repeating reminders work more reliably.": "Az aktuális listák és az ismétlődő emlékeztetők megbízhatóbban működnek.",
  "Current reports: ": "Aktuális jelentések: ",
  "Current weather is {a}.": "Az időjárás most: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "A csendes órákon átjutó egyéni bejelentéseket is lefordítja.",

@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Δημιούργησε \"{a}\" στο φάκελο πολυμέσων του Home Assistant.",
  "Curious questions": "Περίεργες ερωτήσεις",
  "Current device state does not establish its state at the time of an earlier event.": "Η τρέχουσα κατάσταση συσκευής δεν καθορίζει την κατάστασή της τη στιγμή ενός προηγούμενου συμβάντος.",
+ "Current lists and repeating reminders work more reliably.": "Οι τρέχουσες λίστες και οι επαναλαμβανόμενες υπενθυμίσεις λειτουργούν πιο αξιόπιστα.",
  "Current reports: ": "Τρέχουσες αναφορές: ",
  "Current weather is {a}.": "Ο καιρός τώρα: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Μεταφράζονται και οι προσαρμοσμένες ανακοινώσεις που περνούν τις ώρες ησυχίας.",

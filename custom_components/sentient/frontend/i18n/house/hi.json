@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Home Assistant के मीडिया फ़ोल्डर में '{a}' बनाएं.",
  "Curious questions": "जिज्ञासु प्रश्न",
  "Current device state does not establish its state at the time of an earlier event.": "वर्तमान डिवाइस स्थिति किसी पूर्व घटना के समय अपनी स्थिति स्थापित नहीं करती है.",
+ "Current lists and repeating reminders work more reliably.": "मौजूदा सूचियाँ और बार-बार आने वाले रिमाइंडर अब अधिक भरोसेमंद हैं।",
  "Current reports: ": "मौजूदा रिपोर्ट: ",
  "Current weather is {a}.": "अभी का मौसम: {a}।",
  "Custom announcements that go through quiet hours are translated too.": "शांत घंटों को पार करने वाली कस्टम घोषणाएँ भी अनुवादित होती हैं।",

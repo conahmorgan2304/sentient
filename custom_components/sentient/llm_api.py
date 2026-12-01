@@ -822,6 +822,20 @@ class WatchTool(_Tool):
         return {"watching": watch.summary()}
 
 
+_REPEAT_NUMBERS = {word: number for number, word in enumerate(
+    ("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"), start=1)}
+_REPEAT_QUANTITY = r"(?:[1-9][0-9]{0,2}|" + "|".join(_REPEAT_NUMBERS) + ")"
+_REPEAT_TIME = rf"({_REPEAT_QUANTITY}) (second|minute|hour)s?"
+_REPEAT_REQUEST = re.compile(
+    rf"(?:please )?remind me every {_REPEAT_TIME} for (?:the next )?{_REPEAT_TIME} to .+", re.I,
+)
+
+
+def _seconds(quantity: str, unit: str) -> int:
+    amount = int(quantity) if quantity.isascii() and quantity.isdigit() else _REPEAT_NUMBERS[quantity.casefold()]
+    return amount * {"second": 1, "minute": 60, "hour": 3600}[unit.casefold()]
+
+
 class RemindTool(_Tool):
     acts = True
     name = "sentient_remind"
@@ -866,7 +880,8 @@ class RemindTool(_Tool):
             return {"error": "Sentient is not loaded"}
         from .focus import current_request, future_device_request
 
-        if future_device_request(current_request.get() or SentientAPI._asked()):
+        asked = current_request.get() or SentientAPI._asked()
+        if future_device_request(asked):
             return {"error": "This is a scheduled device change. Use sentient_alarm, with silent=true."}
         args = dict(tool_input.tool_args)
         offer = args.pop("offer", False)
@@ -877,6 +892,11 @@ class RemindTool(_Tool):
         repeat = args.get("repeat", rt.options.get(CONF_REPEAT_REMINDERS, True) and not extra.get("do"))
         if repeat and extra.get("do"):
             return {"error": "Only spoken reminders can repeat."}
+        if repeat and not any(key in args for key in ("at", "minutes", "repeat_seconds", "duration_seconds")):
+            if timing := _REPEAT_REQUEST.fullmatch(" ".join(asked.split())):
+                interval, unit, duration, duration_unit = timing.groups()
+                args["repeat_seconds"] = _seconds(interval, unit)
+                args["duration_seconds"] = _seconds(duration, duration_unit)
         from .readback import current, readbacks
 
         confirmed = args.pop("confirmed", False)

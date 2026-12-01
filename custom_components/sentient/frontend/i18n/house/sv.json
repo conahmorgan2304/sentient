@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Skapa '{a}' i Home Assistants mediamapp.",
  "Curious questions": "Nyfikna frågor",
  "Current device state does not establish its state at the time of an earlier event.": "Aktuellt enhetstillstånd fastställer inte dess tillstånd vid tidpunkten för en tidigare händelse.",
+ "Current lists and repeating reminders work more reliably.": "Aktuella listor och upprepade påminnelser fungerar mer tillförlitligt.",
  "Current reports: ": "Aktuella rapporter: ",
  "Current weather is {a}.": "Vädret just nu: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Egna utrop som går igenom tysta timmar översätts också.",

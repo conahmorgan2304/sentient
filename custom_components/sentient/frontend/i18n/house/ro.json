@@ -191,6 +191,7 @@
  "Create '{a}' in Home Assistant's media folder.": "Creează „{a}” în folderul media al lui Home Assistant.",
  "Curious questions": "Întrebări curioase",
  "Current device state does not establish its state at the time of an earlier event.": "Starea curentă a dispozitivului nu își stabilește starea la momentul unui eveniment anterior.",
+ "Current lists and repeating reminders work more reliably.": "Listele actuale și mementourile repetate funcționează mai fiabil.",
  "Current reports: ": "Rapoarte curente: ",
  "Current weather is {a}.": "Vremea acum: {a}.",
  "Custom announcements that go through quiet hours are translated too.": "Sunt traduse și anunțurile personalizate care trec peste orele de liniște.",
