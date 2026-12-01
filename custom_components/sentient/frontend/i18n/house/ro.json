@@ -876,6 +876,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "Răspunsurile vocale verifică afirmațiile de acțiune înainte de a vorbi. Ofertele necesită o confirmare în așteptare.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "Răspunsurile vocale gestionează mai fiabil numele camerelor auzite greșit, datele din calendar și confirmările acțiunilor.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "Răspunsurile vocale păstrează acțiunile confirmate și pot oferi mementouri și ceasuri pentru aprobare. Senzorul Mind include din nou diagnosticare compactă.",
+ "Voice replies send less repeated guidance to the AI.": "Răspunsurile vocale trimit mai puține instrucțiuni repetate către IA.",
  "Waiting for a current device report": "Se așteaptă un raport curent al dispozitivului",
  "Want to know anything else?": "Vrei să mai știi ceva?",
  "Warming the {a} to {b} degrees": "Încălzirea {a} la grade {b}",
