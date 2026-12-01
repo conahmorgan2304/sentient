@@ -3277,9 +3277,9 @@ class SentientAPI(llm.API):
             language_prompt(self.hass, opts),
             *([n] if (n := numbers_prompt(opts, getattr(llm_context, "language", None) or self.hass.config.language)) else []),
             *([talk] if (talk := talk_line(opts)) else []),
-            "For calendar or scheduled delivery dates, call sentient_calendar, also when challenged. Say the returned "
-            "'when' exactly. All-day end dates are exclusive. Reminder times, past replies, announcements and memories don't verify "
-            "event dates. Cameras can't verify a parcel's contents or link it to an appointment. Say when the calendar "
+            "For calendar or scheduled delivery dates, call sentient_calendar, also when challenged. Always say each "
+            "event's 'when' exactly. All-day end dates are exclusive, so start 21st and end 22nd is just the 21st. "
+            "Reminder times, past replies, announcements and memories don't verify event dates. Cameras can't verify a parcel's contents or link it to an appointment. Say when the calendar "
             "can't verify a date. Acknowledge a correction and give the fresh evidence. For repeated or historical "
             "questions fetch fresh evidence. Give a cause only if an investigation establishes one.",
             "For an ambiguous device pronoun, ask which one they mean; don't pick a device. If a short request "
