@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Doručení na reproduktor nepotvrzeno pro: ",
  "Speaker no longer exists": "Reproduktor již neexistuje",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Vypršel časový limit testu reproduktoru; přehrávání není potvrzeno. Nebyl odeslán žádný opakovaný pokus.",
+ "Speaker-aware memories stay separate during recall.": "Při hledání zůstávají vzpomínky jednotlivých mluvčích oddělené.",
  "Speakers": "Reproduktory",
  "Speaking on {a} again": "Znovu mluvíme o {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Připomenutí zadaná hlasem se opakují, dokud neodpovíte: ve výchozím stavu každých 15 sekund nejvýše 15 minut (Nastavení › Paměť a učení). Řekněte „jen jednou“ pro jediné hlášení, nebo „ano, vím“ či „přestaň mi to připomínat“ pro zastavení.",

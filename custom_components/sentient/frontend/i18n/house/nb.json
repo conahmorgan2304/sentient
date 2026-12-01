@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Høyttalerlevering ikke bekreftet for: ",
  "Speaker no longer exists": "Høyttaleren eksisterer ikke lenger",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Høyttalertesten ble tidsavbrutt; avspillingen er ubekreftet. Ingen nye forsøk ble sendt.",
+ "Speaker-aware memories stay separate during recall.": "Minnenes avsendere holdes adskilt ved oppslag.",
  "Speakers": "Høyttalere",
  "Speaking on {a} again": "Snakker på {a} igjen",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Påminnelser bedt om med stemmen gjentas til du svarer: som standard hvert 15. sekund i opptil 15 minutter (Innstillinger › Minne og læring). Si ‘bare én gang’ for én kunngjøring, eller ‘ja, jeg vet’ eller ‘slutt å minne meg på det’ for å stoppe.",

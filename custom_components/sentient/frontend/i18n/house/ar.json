@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "لم يُؤكد الإرسال إلى السماعة لـ: ",
  "Speaker no longer exists": "المتحدث لم يعد موجودا",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "انتهت مهلة اختبار مكبر الصوت؛ التشغيل غير مؤكد. لم يتم إرسال إعادة المحاولة.",
+ "Speaker-aware memories stay separate during recall.": "تظل ذكريات المتحدثين منفصلة عند استرجاعها.",
  "Speakers": "السماعات",
  "Speaking on {a} again": "التحدث على {a} مرة أخرى",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "تتكرر التذكيرات المطلوبة بالصوت حتى ترد: افتراضيًا كل 15 ثانية لمدة تصل إلى 15 دقيقة (الإعدادات › الذاكرة والتعلم). قل ‘مرة واحدة فقط’ لإعلان واحد، أو ‘نعم، أعرف’ أو ‘توقف عن تذكيري’ لإيقافه.",

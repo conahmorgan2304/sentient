@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "स्पीकर डिलीवरी की पुष्टि नहीं हुई: ",
  "Speaker no longer exists": "स्पीकर अब मौजूद नहीं है",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "स्पीकर परीक्षण का समय समाप्त हो गया; प्लेबैक अपुष्ट है. कोई पुनः प्रयास नहीं भेजा गया.",
+ "Speaker-aware memories stay separate during recall.": "खोज के दौरान वक्ताओं की यादें अलग रहती हैं।",
  "Speakers": "स्पीकर",
  "Speaking on {a} again": "{a} पर फिर से बोल रहा हूँ",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "आवाज़ से माँगे गए रिमाइंडर तब तक दोहराए जाते हैं जब तक आप जवाब न दें: डिफ़ॉल्ट रूप से हर 15 सेकंड, अधिकतम 15 मिनट तक (सेटिंग्स › याददाश्त और सीखना)। एक बार सुनने के लिए ‘सिर्फ़ एक बार’ कहें, या रोकने के लिए ‘हाँ, मुझे पता है’ या ‘मुझे याद दिलाना बंद करो’ कहें।",

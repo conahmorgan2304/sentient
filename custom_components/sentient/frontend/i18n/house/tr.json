@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Hoparlör iletimi doğrulanmadı: ",
  "Speaker no longer exists": "Hoparlör artık mevcut değil",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Hoparlör testi zaman aşımına uğradı; oynatma onaylanmadı. Yeniden deneme gönderilmedi.",
+ "Speaker-aware memories stay separate during recall.": "Arama sırasında konuşmacıların anıları ayrı tutulur.",
  "Speakers": "Hoparlörler",
  "Speaking on {a} again": "Tekrar {a} hakkında konuşuyorum",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Sesle istenen hatırlatıcılar siz yanıt verene kadar tekrarlanır: varsayılan olarak her 15 saniyede bir, en fazla 15 dakika (Ayarlar › Bellek ve öğrenme). Tek bir duyuru için ‘sadece bir kez’, durdurmak için ‘evet, biliyorum’ veya ‘bana hatırlatmayı bırak’ deyin.",

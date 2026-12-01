@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Nie potwierdzono dostarczenia na głośnik: ",
  "Speaker no longer exists": "Głośnik już nie istnieje",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Test głośnika przekroczył czas; odtworzenie niepotwierdzone. Nie wysłano ponownej próby.",
+ "Speaker-aware memories stay separate during recall.": "Podczas wyszukiwania wspomnienia poszczególnych rozmówców pozostają oddzielone.",
  "Speakers": "Głośniki",
  "Speaking on {a} again": "Znów mówię na {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Przypomnienia, o które poproszono głosem, powtarzają się, dopóki nie odpowiesz: domyślnie co 15 sekund przez maksymalnie 15 minut (Ustawienia › Pamięć i uczenie się). Powiedz „tylko raz”, aby usłyszeć je jednorazowo, albo „tak, wiem” lub „przestań mi przypominać”, aby je zatrzymać.",

@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Lautsprecherzustellung nicht bestätigt für: ",
  "Speaker no longer exists": "Lautsprecher existiert nicht mehr",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Lautsprechertest hat das Zeitlimit überschritten; Wiedergabe unbestätigt. Es wurde kein neuer Versuch gesendet.",
+ "Speaker-aware memories stay separate during recall.": "Beim Abrufen bleiben Erinnerungen verschiedener Sprecher getrennt.",
  "Speakers": "Lautsprecher",
  "Speaking on {a} again": "Spreche wieder auf {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Per Sprache angeforderte Erinnerungen wiederholen sich, bis du antwortest: standardmäßig alle 15 Sekunden für bis zu 15 Minuten (Einstellungen › Gedächtnis & Lernen). Sag „nur einmal“ für eine einzelne Durchsage oder „ja, ich weiß“ bzw. „hör auf, mich zu erinnern“, um sie zu beenden.",

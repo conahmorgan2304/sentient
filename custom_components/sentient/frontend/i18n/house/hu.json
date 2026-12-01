@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "A hangszórós kézbesítés nincs megerősítve: ",
  "Speaker no longer exists": "A hangszóró már nem létezik",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "A hangszóróteszt túllépte az időt; a lejátszás nincs megerősítve. Nem történt újrapróbálás.",
+ "Speaker-aware memories stay separate during recall.": "Kereséskor a beszélők emlékei elkülönülnek.",
  "Speakers": "Hangszórók",
  "Speaking on {a} again": "Újra beszélek itt: {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "A hanggal kért emlékeztetők addig ismétlődnek, amíg nem válaszolsz: alapból 15 másodpercenként, legfeljebb 15 percig (Beállítások › Memória és tanulás). Mondd: „csak egyszer” egyetlen bejelentéshez, vagy „igen, tudom”, illetve „ne emlékeztess többet” a leállításhoz.",

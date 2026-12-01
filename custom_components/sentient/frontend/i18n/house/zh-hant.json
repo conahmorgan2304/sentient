@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "音箱傳送未確認： ",
  "Speaker no longer exists": "揚聲器已不存在",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "揚聲器測試逾時；播放未確認。沒有發送重試。",
+ "Speaker-aware memories stay separate during recall.": "搜尋時會分開處理各位說話者的記憶。",
  "Speakers": "音箱",
  "Speaking on {a} again": "再次談到{a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "用語音設定的提醒會一直重複直到你回應：預設每 15 秒一次，最長 15 分鐘（設定 › 記憶與學習）。說「只說一次」只播報一次，或說「好的，我知道」或「別再提醒我了」來停止。",

@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Diffusion sur enceinte non confirmée pour : ",
  "Speaker no longer exists": "Le haut-parleur n'existe plus",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Le test du haut-parleur a expiré ; lecture non confirmée. Aucune nouvelle tentative envoyée.",
+ "Speaker-aware memories stay separate during recall.": "Les souvenirs de chaque personne restent séparés lors de la recherche.",
  "Speakers": "Enceintes",
  "Speaking on {a} again": "Je parle de nouveau sur {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Les rappels demandés à la voix se répètent jusqu'à ce que vous répondiez : par défaut toutes les 15 secondes pendant 15 minutes au plus (Réglages › Mémoire et apprentissage). Dites « juste une fois » pour une seule annonce, ou « oui, je sais » ou « arrête de me le rappeler » pour l'arrêter.",

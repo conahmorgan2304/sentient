@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "スピーカー配信を確認できませんでした: ",
  "Speaker no longer exists": "スピーカーはもう存在しません",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "スピーカーテストがタイムアウトしました。再生は未確認です。再試行は送信されませんでした。",
+ "Speaker-aware memories stay separate during recall.": "記憶の検索時に話者ごとの記憶を分けて扱います。",
  "Speakers": "スピーカー",
  "Speaking on {a} again": "再び{a}で話す",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "音声で頼んだリマインダーは応答するまで繰り返されます。既定では 15 秒ごと、最大 15 分です（設定 › 記憶と学習）。1 回だけ聞くには「1 回だけ」、止めるには「わかってる」または「もう知らせないで」と言います。",

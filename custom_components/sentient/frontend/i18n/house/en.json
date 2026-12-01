@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ",
  "Speaker no longer exists",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.",
+ "Speaker-aware memories stay separate during recall.",
  "Speakers",
  "Speaking on {a} again",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.",

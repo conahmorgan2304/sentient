@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "המסירה לרמקול לא אושרה עבור: ",
  "Speaker no longer exists": "רמקול כבר לא קיים",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "תם הזמן הקצוב לבדיקת הרמקול; ההשמעה אינה מאושרת. לא נשלח ניסיון חוזר.",
+ "Speaker-aware memories stay separate during recall.": "הזיכרונות של כל דובר נשארים נפרדים בזמן האחזור.",
  "Speakers": "רמקולים",
  "Speaking on {a} again": "מדבר שוב ב-{a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "תזכורות שהתבקשו בקול חוזרות עד שתענו: כברירת מחדל כל 15 שניות עד 15 דקות (הגדרות › זיכרון ולמידה). אמרו ‘רק פעם אחת’ להודעה בודדת, או ‘כן, אני יודע’ או ‘תפסיק להזכיר לי’ כדי לעצור.",

@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Pengiriman ke speaker belum terkonfirmasi untuk: ",
  "Speaker no longer exists": "Pembicara sudah tidak ada lagi",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Waktu tes pembicara habis; pemutaran belum dikonfirmasi. Tidak ada percobaan ulang yang dikirim.",
+ "Speaker-aware memories stay separate during recall.": "Ingatan setiap penutur tetap terpisah saat dicari.",
  "Speakers": "Speaker",
  "Speaking on {a} again": "Berbicara di {a} lagi",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Pengingat yang diminta lewat suara berulang sampai Anda menjawab: secara bawaan setiap 15 detik hingga 15 menit (Pengaturan › Memori & pembelajaran). Ucapkan ‘sekali saja’ untuk satu pengumuman, atau ‘ya, saya tahu’ atau ‘berhenti mengingatkan saya’ untuk menghentikannya.",

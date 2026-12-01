@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.6
+
+- Speaker-aware memories stay separate during recall.
+
 ## 1.32.5
 
 - The AI meter shows how many requests have unknown costs.

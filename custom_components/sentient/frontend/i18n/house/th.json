@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "ยังไม่ยืนยันการส่งไปยังลำโพงสำหรับ: ",
  "Speaker no longer exists": "ไม่มีผู้พูดอีกต่อไป",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "หมดเวลาการทดสอบผู้พูด การเล่นไม่ได้รับการยืนยัน ไม่มีการลองส่งซ้ำ.",
+ "Speaker-aware memories stay separate during recall.": "ความทรงจำของผู้พูดแต่ละคนจะแยกกันเมื่อค้นหา",
  "Speakers": "ลำโพง",
  "Speaking on {a} again": "พูดถึง {a} อีกครั้ง",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "การเตือนที่ขอด้วยเสียงจะทวนซ้ำจนกว่าคุณจะตอบ: ค่าเริ่มต้นทุก 15 วินาทีนานสูงสุด 15 นาที (การตั้งค่า › ความจำและการเรียนรู้) พูดว่า ‘แค่ครั้งเดียว’ เพื่อประกาศครั้งเดียว หรือ ‘ใช่ ฉันรู้แล้ว’ หรือ ‘หยุดเตือนฉัน’ เพื่อหยุด",

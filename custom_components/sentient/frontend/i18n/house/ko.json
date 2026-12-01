@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "스피커 전달이 확인되지 않음: ",
  "Speaker no longer exists": "스피커가 더 이상 존재하지 않습니다",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "스피커 테스트 시간이 초과되었습니다. 재생이 확인되지 않았습니다. 재시도가 전송되지 않았습니다.",
+ "Speaker-aware memories stay separate during recall.": "검색할 때 화자별 기억이 분리됩니다.",
  "Speakers": "스피커",
  "Speaking on {a} again": "{a}에 대해 다시 말하기",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "음성으로 요청한 리마인더는 답할 때까지 반복됩니다. 기본값은 15초마다 최대 15분입니다(설정 › 기억 및 학습). 한 번만 들으려면 ‘한 번만’, 멈추려면 ‘응, 알아’ 또는 ‘그만 알려 줘’라고 말하세요.",

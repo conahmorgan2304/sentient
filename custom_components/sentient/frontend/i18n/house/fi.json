@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Kaiutintoimitusta ei vahvistettu: ",
  "Speaker no longer exists": "Kaiutinta ei ole enää olemassa",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Kaiutintesti aikakatkaistiin; toistoa ei ole vahvistettu. Uudelleenyritystä ei lähetetty.",
+ "Speaker-aware memories stay separate during recall.": "Puhujien muistit pysyvät erillään haussa.",
  "Speakers": "Kaiuttimet",
  "Speaking on {a} again": "Puhutaan taas {a}:stä",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Äänellä pyydetyt muistutukset toistuvat, kunnes vastaat: oletuksena 15 sekunnin välein enintään 15 minuutin ajan (Asetukset › Muisti ja oppiminen). Sano ‘vain kerran’ yhtä ilmoitusta varten, tai ‘kyllä, tiedän’ tai ‘lopeta muistuttaminen’ lopettaaksesi.",

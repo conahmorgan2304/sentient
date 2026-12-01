@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Speakerlevering niet bevestigd voor: ",
  "Speaker no longer exists": "Speaker bestaat niet meer",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Speakertest verlopen; afspelen niet bevestigd. Er is geen nieuwe poging gestuurd.",
+ "Speaker-aware memories stay separate during recall.": "Herinneringen van verschillende sprekers blijven gescheiden bij het zoeken.",
  "Speakers": "Speakers",
  "Speaking on {a} again": "Spreek weer op {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Herinneringen die je met je stem vraagt, herhalen zich tot je antwoordt: standaard elke 15 seconden, maximaal 15 minuten (Instellingen › Geheugen & leren). Zeg ‘maar één keer’ voor één melding, of ‘ja, ik weet het’ of ‘stop met me te herinneren’ om te stoppen.",

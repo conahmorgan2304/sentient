@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Доставка на колонку не подтверждена: ",
  "Speaker no longer exists": "Динамик больше не существует",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Время проверки динамика истекло; воспроизведение не подтверждено. Повторная попытка не была отправлена.",
+ "Speaker-aware memories stay separate during recall.": "При поиске воспоминания разных собеседников остаются раздельными.",
  "Speakers": "Колонки",
  "Speaking on {a} again": "Еще раз о {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Напоминания, заданные голосом, повторяются, пока вы не ответите: по умолчанию каждые 15 секунд до 15 минут (Настройки › Память и обучение). Скажите «только один раз» для одного объявления или «да, я знаю» либо «хватит напоминать», чтобы остановить.",

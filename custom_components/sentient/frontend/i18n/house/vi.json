@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Chưa xác nhận gửi tới loa cho: ",
  "Speaker no longer exists": "Loa không còn tồn tại",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Đã hết thời gian kiểm tra loa; phát lại chưa được xác nhận. Không có lần thử lại nào được gửi.",
+ "Speaker-aware memories stay separate during recall.": "Ký ức của mỗi người nói được giữ riêng khi tìm kiếm.",
  "Speakers": "Loa",
  "Speaking on {a} again": "Phát biểu lại trên {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Lời nhắc yêu cầu bằng giọng nói lặp lại cho đến khi bạn trả lời: mặc định mỗi 15 giây trong tối đa 15 phút (Cài đặt › Bộ nhớ và học hỏi). Nói ‘chỉ một lần’ để nghe một lần, hoặc ‘vâng, tôi biết’ hay ‘đừng nhắc tôi nữa’ để dừng.",

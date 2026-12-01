@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Livrare pe difuzor neconfirmată pentru: ",
  "Speaker no longer exists": "Difuzorul nu mai există",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Testul difuzorului a expirat; redarea este neconfirmată. Nu a fost trimisă nicio reîncercare.",
+ "Speaker-aware memories stay separate during recall.": "Amintirile fiecărui vorbitor rămân separate la căutare.",
  "Speakers": "Difuzoare",
  "Speaking on {a} again": "Vorbesc din nou pe {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Mementourile cerute vocal se repetă până răspunzi: implicit la fiecare 15 secunde, timp de cel mult 15 minute (Setări › Memorie și învățare). Spune „doar o dată” pentru un singur anunț, sau „da, știu” ori „nu-mi mai aminti” ca să le oprești.",

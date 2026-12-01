@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "স্পিকারে পাঠানো নিশ্চিত হয়নি: ",
  "Speaker no longer exists": "স্পিকার আর নেই",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "স্পিকার পরীক্ষার সময় শেষ; প্লেব্যাক অনিশ্চিত. কোনো পুনরায় চেষ্টা পাঠানো হয়নি.",
+ "Speaker-aware memories stay separate during recall.": "স্মৃতি খোঁজার সময় বক্তাদের স্মৃতি আলাদা থাকে।",
  "Speakers": "স্পিকার",
  "Speaking on {a} again": "আবার {a} এ কথা বলছি",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "কণ্ঠে চাওয়া রিমাইন্ডার আপনি উত্তর না দেওয়া পর্যন্ত পুনরাবৃত্তি হয়: ডিফল্টভাবে প্রতি 15 সেকেন্ডে, সর্বোচ্চ 15 মিনিট (সেটিংস › স্মৃতি ও শেখা)। একবারের জন্য ‘শুধু একবার’ বলুন, অথবা থামাতে ‘হ্যাঁ, জানি’ বা ‘আমাকে মনে করানো বন্ধ করো’ বলুন।",

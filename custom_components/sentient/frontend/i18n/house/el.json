@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Η παράδοση σε ηχείο δεν επιβεβαιώθηκε για: ",
  "Speaker no longer exists": "Το ηχείο δεν υπάρχει πλέον",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "Η δοκιμή ηχείου έληξε. η αναπαραγωγή δεν είναι επιβεβαιωμένη. Δεν στάλθηκε επανάληψη.",
+ "Speaker-aware memories stay separate during recall.": "Οι μνήμες κάθε ομιλητή παραμένουν χωριστές κατά την ανάκληση.",
  "Speakers": "Ηχεία",
  "Speaking on {a} again": "Μιλώντας ξανά στο {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Οι υπενθυμίσεις που ζητούνται με τη φωνή επαναλαμβάνονται μέχρι να απαντήσετε: από προεπιλογή κάθε 15 δευτερόλεπτα για έως 15 λεπτά (Ρυθμίσεις › Μνήμη και μάθηση). Πείτε «μόνο μία φορά» για μία ανακοίνωση, ή «ναι, το ξέρω» ή «σταμάτα να μου το θυμίζεις» για να σταματήσει.",

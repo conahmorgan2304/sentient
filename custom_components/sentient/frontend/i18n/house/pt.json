@@ -679,6 +679,7 @@
  "Speaker delivery was not confirmed for: ": "Entrega no altifalante não confirmada para: ",
  "Speaker no longer exists": "A coluna já não existe",
  "Speaker test timed out; playback is unconfirmed. No retry was sent.": "O teste da coluna excedeu o tempo; reprodução não confirmada. Não foi enviada nova tentativa.",
+ "Speaker-aware memories stay separate during recall.": "As memórias de cada pessoa ficam separadas durante a pesquisa.",
  "Speakers": "Altifalantes",
  "Speaking on {a} again": "A falar outra vez em {a}",
  "Spoken reminders asked for by voice repeat until you answer: every 15 seconds for up to 15 minutes by default (Settings › Memory & learning). Say \"just once\" for a single announcement, or \"yes, I know\" or \"stop reminding me\" to stop it.": "Os lembretes pedidos por voz repetem-se até responder: por predefinição a cada 15 segundos durante até 15 minutos (Definições › Memória e aprendizagem). Diga ‘só uma vez’ para um único anúncio, ou ‘sim, eu sei’ ou ‘para de me lembrar’ para parar.",
