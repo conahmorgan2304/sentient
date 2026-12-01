@@ -298,6 +298,7 @@
  "Home Assistant's default.": "Home Assistant का डिफ़ॉल्ट.",
  "House asleep": "घर सो रहा है",
  "House health": "घर का स्वास्थ्य",
+ "House health detects unavailable entry contacts sooner.": "घर की स्थिति की निगरानी प्रवेश सेंसर की अनुपलब्धता पहले पहचानती है।",
  "How to do it (optional; the manuals are used too)": "कैसे करें (वैकल्पिक; मैनुअल भी इस्तेमाल होते हैं)",
  "Hushed until {a}": "{a} तक चुप रहा",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "मैं अब आमतौर पर बता सकता हूं कि कोई अगले कमरे में जा रहा है — सही समय का {a}.",

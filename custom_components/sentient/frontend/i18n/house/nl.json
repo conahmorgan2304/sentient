@@ -298,6 +298,7 @@
  "Home Assistant's default.": "Standaard van Home Assistant.",
  "House asleep": "Huis slaapt",
  "House health": "Gezondheid van het huis",
+ "House health detects unavailable entry contacts sooner.": "Huisstatus ontdekt onbeschikbare toegangscontacten sneller.",
  "How to do it (optional; the manuals are used too)": "Hoe het moet (optioneel; de handleidingen worden ook gebruikt)",
  "Hushed until {a}": "Stil tot {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Ik kan nu meestal zeggen naar welke kamer iemand hierna gaat — in {a}% van de gevallen goed.",

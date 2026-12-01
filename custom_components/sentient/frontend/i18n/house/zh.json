@@ -298,6 +298,7 @@
  "Home Assistant's default.": "Home Assistant 默认。",
  "House asleep": "房子睡着了",
  "House health": "房屋健康",
+ "House health detects unavailable entry contacts sooner.": "家庭健康状态能够更早发现不可用的入口传感器。",
  "How to do it (optional; the manuals are used too)": "操作方法（可选；也会参考说明书）",
  "Hushed until {a}": "安静直到{a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "我现在通常可以知道某人接下来要去哪个房间 — 正确 {a}% 的时间。",

@@ -298,6 +298,7 @@
  "Home Assistant's default.": "ברירת המחדל של Home Assistant.",
  "House asleep": "בית ישן",
  "House health": "בריאות הבית",
+ "House health detects unavailable entry contacts sooner.": "ניטור הבית מזהה מוקדם יותר חיישני כניסה שאינם זמינים.",
  "How to do it (optional; the manuals are used too)": "איך עושים את זה (לא חובה; גם במדריכים נעשה שימוש)",
  "Hushed until {a}": "מושתק עד {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "עכשיו אני יכול לדעת בדרך כלל לאיזה חדר מישהו הולך הבא — ממש {a}% מהזמן.",

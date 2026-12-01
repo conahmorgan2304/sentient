@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.32.8": [
+        "House health detects unavailable entry contacts sooner.",
+    ],
     "1.32.7": [
         "Incident stages use evidence from the relevant incident.",
     ],

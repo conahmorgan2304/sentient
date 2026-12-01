@@ -298,6 +298,7 @@
  "Home Assistant's default.": "За замовчуванням Home Assistant.",
  "House asleep": "Будинок спить",
  "House health": "Домашнє здоров'я",
+ "House health detects unavailable entry contacts sooner.": "Стан будинку раніше виявляє недоступні датчики входу.",
  "How to do it (optional; the manuals are used too)": "Як це зробити (необов'язково; інструкції теж використовуються)",
  "Hushed until {a}": "Тихо до {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Тепер я зазвичай можу визначити, до якої кімнати хтось прямує наступним — правильно {a}% часу.",

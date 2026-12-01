@@ -298,6 +298,7 @@
  "Home Assistant's default.": "Home Assistant الافتراضي.",
  "House asleep": "المنزل نائم",
  "House health": "صحة البيت",
+ "House health detects unavailable entry contacts sooner.": "ترصد صحة المنزل حساسات المداخل غير المتاحة بسرعة أكبر.",
  "How to do it (optional; the manuals are used too)": "طريقة القيام به (اختياري؛ تُستخدم الأدلة أيضًا)",
  "Hushed until {a}": "صمت حتى {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "يمكنني الآن عادةً معرفة الغرفة التي سيتوجه إليها الشخص التالي — صحيح {a}% من الوقت.",

@@ -298,6 +298,7 @@
  "Home Assistant's default.": "Valeur par défaut de Home Assistant.",
  "House asleep": "Maison endormie",
  "House health": "Santé de la maison",
+ "House health detects unavailable entry contacts sooner.": "L’état de la maison détecte plus tôt les capteurs d’entrée indisponibles.",
  "How to do it (optional; the manuals are used too)": "Comment faire (facultatif ; les manuels sont aussi utilisés)",
  "Hushed until {a}": "En sourdine jusqu'à {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Je sais maintenant le plus souvent dans quelle pièce quelqu'un va ensuite — juste {a} % du temps.",
