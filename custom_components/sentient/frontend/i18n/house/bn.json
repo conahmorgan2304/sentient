@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "ডিভাইস বা মান এখনও অস্পষ্ট ছিল.",
  "The earlier request is still being checked. No second request was sent.": "আগের অনুরোধ এখনও যাচাই হচ্ছে। দ্বিতীয় অনুরোধ পাঠানো হয়নি।",
  "The earlier request is still running; I do not have its final result yet.": "আগের অনুরোধ এখনও চলছে; আমি এখনও তার চূড়ান্ত ফলাফল না.",
+ "The evening look-ahead skips AI work during quiet hours.": "সন্ধ্যার পূর্বাভাস নীরব সময়ে এআই ব্যবহার করে না।",
  "The garden's busy": "বাগান ব্যস্ত",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "বাড়িটি তোমার জন্য এটি করে — {a} — কিন্তু এটি ইতিমধ্যেই গত দুই সপ্তাহে {b} বার করা হয়েছে৷ তুমি কি এখনও আমাকে এটা করতে চান?",
  "The house is asleep": "বাড়ি ঘুমিয়ে আছে",

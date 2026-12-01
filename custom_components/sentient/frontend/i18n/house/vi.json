@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "Thiết bị hoặc giá trị vẫn chưa rõ ràng.",
  "The earlier request is still being checked. No second request was sent.": "Yêu cầu trước vẫn đang được kiểm tra. Không gửi yêu cầu thứ hai.",
  "The earlier request is still running; I do not have its final result yet.": "Yêu cầu trước đó vẫn đang chạy; Tôi chưa có kết quả cuối cùng.",
+ "The evening look-ahead skips AI work during quiet hours.": "Bản tin buổi tối bỏ qua công việc AI trong giờ yên tĩnh.",
  "The garden's busy": "Khu vườn bận rộn",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "Ngôi nhà thực hiện việc này cho bạn — {a} — nhưng nó đã được thực hiện trước đó {b} nhiều lần trong hai tuần qua. Bạn vẫn muốn tôi làm điều đó chứ?",
  "The house is asleep": "Ngôi nhà đang ngủ",

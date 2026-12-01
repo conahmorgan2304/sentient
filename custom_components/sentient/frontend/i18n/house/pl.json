@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "Urządzenie lub wartość wciąż były niejasne.",
  "The earlier request is still being checked. No second request was sent.": "Wcześniejsze polecenie jest jeszcze sprawdzane. Drugie polecenie nie zostało wysłane.",
  "The earlier request is still running; I do not have its final result yet.": "Wcześniejsza prośba wciąż trwa; nie mam jeszcze jej końcowego wyniku.",
+ "The evening look-ahead skips AI work during quiet hours.": "Wieczorna zapowiedź pomija pracę AI w godzinach ciszy.",
  "The garden's busy": "W ogrodzie jest ruch",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "Dom robi to za ciebie — {a} — ale w ostatnich dwóch tygodniach {b} razy było to już zrobione wcześniej. Czy nadal mam to robić?",
  "The house is asleep": "Dom śpi",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.9
+
+- The evening look-ahead skips AI work during quiet hours.
+
 ## 1.32.8
 
 - House health detects unavailable entry contacts sooner.

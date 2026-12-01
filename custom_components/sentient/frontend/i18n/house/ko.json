@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "기기나 값이 아직 불분명함.",
  "The earlier request is still being checked. No second request was sent.": "이전 요청을 아직 확인 중입니다. 두 번째 요청은 보내지 않았습니다.",
  "The earlier request is still running; I do not have its final result yet.": "이전 요청이 아직 실행 중입니다. 아직 최종 결과가 나오지 않았습니다.",
+ "The evening look-ahead skips AI work during quiet hours.": "저녁 전망은 조용한 시간에 AI 작업을 건너뜁니다.",
  "The garden's busy": "정원이 바빠요",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "집에서 이 작업을 수행합니다({a}). 하지만 지난 2주 동안 {b}번까지 이미 완료되었습니다. 아직도 내가 그 일을 하길 원하시나요?",
  "The house is asleep": "집이 자고 있어요",

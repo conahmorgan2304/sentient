@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "Dispozitivul sau valoarea erau încă neclare.",
  "The earlier request is still being checked. No second request was sent.": "Cererea anterioară este încă verificată. Nu s-a trimis o a doua cerere.",
  "The earlier request is still running; I do not have its final result yet.": "Solicitarea anterioară încă rulează; Nu am încă rezultatul final.",
+ "The evening look-ahead skips AI work during quiet hours.": "Previziunea de seară nu folosește IA în orele de liniște.",
  "The garden's busy": "Grădina e ocupată",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "Casa face acest lucru pentru tine — {a} — dar a fost deja făcut până atunci {b} ori în ultimele două săptămâni. Mai vrei s-o fac?",
  "The house is asleep": "Casa doarme",

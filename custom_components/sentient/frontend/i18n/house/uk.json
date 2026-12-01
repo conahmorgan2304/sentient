@@ -775,6 +775,7 @@
  "The device or value was still unclear.": "Пристрій або значення все ще залишалися незрозумілими.",
  "The earlier request is still being checked. No second request was sent.": "Попередній запит ще перевіряється. Другий запит не надіслано.",
  "The earlier request is still running; I do not have its final result yet.": "Попередній запит все ще виконується; Я ще не маю його остаточного результату.",
+ "The evening look-ahead skips AI work during quiet hours.": "Вечірній прогноз пропускає роботу ШІ в тихі години.",
  "The garden's busy": "У саду зайнято",
  "The house does this for you — {a} — but it's already been done by then {b} times in the last two weeks. Do you still want me to do it?": "Будинок робить це за тебе — {a} — але це вже було зроблено на той час {b} разів за останні два тижні. Ти все ще хочеш, щоб я це зробив?",
  "The house is asleep": "Будинок спить",

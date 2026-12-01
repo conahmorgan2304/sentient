@@ -897,3 +897,34 @@ async def test_a_cleared_offline_device_is_still_offline_to_the_voice(hass: Home
     health.issues = []
     api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=None, language="en", assistant=None, device_id=None))
     assert "Hall plug" in api.api_prompt
+
+
+async def test_quiet_look_ahead_saves_ai_work_and_keeps_plain_frost_advice(hass):
+    from unittest.mock import AsyncMock, patch
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    forecast = {"tomorrow": "Tuesday", "weather": {"templow": -2}}
+    ai = _ai(hass, {"speak": True, "message": "Frost is expected."})
+    spoken = async_mock_service(hass, "assist_satellite", "announce")
+    with patch.object(rt.foresight, "gather", AsyncMock(return_value=forecast)), \
+            patch.object(rt.speech, "quiet_now", return_value=True):
+        result = await rt.foresight.async_look_ahead()
+    assert len(ai) == 0
+    assert not spoken
+    assert "Frost" in result["said"]
+
+
+async def test_guest_look_ahead_keeps_private_facts_out_of_the_model(hass):
+    from unittest.mock import AsyncMock, patch
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.speech.guest_mode = True
+    forecast = {"tomorrow": "Tuesday", "calendar": ["08:00 Appointment"]}
+    ai = _ai(hass, {"speak": True, "message": "An early appointment tomorrow."})
+    with patch.object(rt.foresight, "gather", AsyncMock(return_value=forecast)):
+        result = await rt.foresight.async_look_ahead()
+    assert len(ai) == 0
+    assert result.get("said") is None
+    assert not any(row["text"] == "An early appointment tomorrow." for row in rt.timeline.items)
