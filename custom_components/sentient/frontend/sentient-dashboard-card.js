@@ -136,7 +136,10 @@
 
   const css = `
     :host{display:block;position:relative;height:max(320px,calc(100dvh - var(--header-height,56px)));overflow:hidden;background:#04070c;color:#dffaff;font:13px Roboto,system-ui,sans-serif;--cyan:#00fff7;--muted:#8cabb8;--amber:#ffbe55}
-    :host([panel]){height:100dvh}
+    :host([panel]){height:100dvh;--sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));--sal:var(--safe-area-inset-left, env(safe-area-inset-left, 0px));--sar:var(--safe-area-inset-right, env(safe-area-inset-right, 0px));--sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
+    .safe{position:absolute;inset:0;visibility:hidden;pointer-events:none}
+    :host([panel]) .safe{inset:var(--sat) var(--sar) var(--sab) var(--sal)}
+    :host([panel]) .stage{left:calc(50% + (var(--sal) - var(--sar)) / 2);top:calc(50% + (var(--sat) - var(--sab)) / 2)}
     *{box-sizing:border-box}
     .stage{position:absolute;left:50%;top:50%;width:1280px;height:768px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#0a1a21 0%,#091019 51%,#05090f 100%)}
     .stars{position:absolute;inset:0;pointer-events:none}
@@ -329,7 +332,7 @@
 
     _build() {
       const root = this.attachShadow({mode:"open"});
-      root.innerHTML = `<style>${css}</style><div class="stage inactive">
+      root.innerHTML = `<style>${css}</style><div class="safe" aria-hidden="true"></div><div class="stage inactive">
         <div class="stars"></div><div class="fallback" aria-hidden="true"></div>
         <canvas class="holo" aria-hidden="true"></canvas><canvas class="wires" width="1280" height="768" aria-hidden="true"></canvas>
         <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
@@ -402,8 +405,9 @@
       }
     }
     _fit() {
-      const width = this.clientWidth || window.innerWidth;
-      const height = this.clientHeight || window.innerHeight;
+      const safe = this.shadowRoot?.querySelector(".safe");  // the part not under a phone's notch or status bar
+      const width = safe?.clientWidth || this.clientWidth || window.innerWidth;
+      const height = safe?.clientHeight || this.clientHeight || window.innerHeight;
       this._stage.style.setProperty("--scale", Math.min(width/STAGE.width, height/STAGE.height));
     }
     async _loadSettings() {

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.31.9": [
+        "The Sentient page's top bar now stays clear of a phone's status bar and notch, so the menu can always be opened in the Home Assistant app.",
+    ],
     "1.31.8": [
         "Recent retries of held announcements now appear in the timeline.",
         "Watches report when an action fails without claiming it worked.",
