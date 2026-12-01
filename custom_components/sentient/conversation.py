@@ -47,6 +47,27 @@ ACTION_DOMAINS = frozenset({
     "alarm_control_panel", "climate", "cover", "fan", "humidifier", "input_boolean", "light", "lock", "media_player",
     "scene", "script", "siren", "switch", "vacuum", "valve", "water_heater",
 })
+# Readings a device reports on its own (a thermostat's room temperature, a player's position): a change in only these
+# is the device talking, not anything being done to it
+REPORTED_ATTRIBUTES = frozenset({
+    "current_temperature", "current_humidity", "hvac_action", "media_position", "media_position_updated_at",
+    "media_duration", "media_title", "media_artist", "media_album_name", "media_series_title", "media_content_id",
+    "entity_picture", "entity_picture_local", "battery", "battery_level", "rssi", "linkquality", "last_seen",
+    "current_power_w", "power", "energy", "voltage", "current", "last_triggered", "last_changed",
+})
+NOT_THERE = ("unavailable", "unknown")
+
+
+def acted_on(old_state, new_state) -> bool:
+    """Whether a state change looks like something being done to a device, not the device reporting or reconnecting."""
+    if new_state is None or old_state is None:
+        return False  # an entity added or removed, not acted on
+    if old_state.state in NOT_THERE or new_state.state in NOT_THERE:
+        return False  # dropped off or came back
+    if old_state.state != new_state.state:
+        return True
+    old, new = old_state.attributes, new_state.attributes
+    return any(old.get(key) != new.get(key) for key in old.keys() | new.keys() if key not in REPORTED_ATTRIBUTES)
 
 
 def repair_chat_log(hass, conversation_id: str | None) -> bool:
@@ -231,8 +252,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         def watch(event: Event) -> None:
             # An agent that runs its own tool loop (Home Generative Agent, LangGraph…) never writes its tool results to
             # Home Assistant's chat log. Its devices still change, and that is the only evidence of what it did.
-            if event.data.get("entity_id", "").partition(".")[0] not in ACTION_DOMAINS or not event.data.get("new_state"):
+            if event.data.get("entity_id", "").partition(".")[0] not in ACTION_DOMAINS:
                 return
+            if not acted_on(event.data.get("old_state"), event.data.get("new_state")):
+                return  # a thermostat's room reading, a player's position or a device reconnecting isn't an action
             context = event.context
             if context.id == turn_id or context.parent_id == turn_id or context.parent_id is None:
                 changed.append(event.data["entity_id"])

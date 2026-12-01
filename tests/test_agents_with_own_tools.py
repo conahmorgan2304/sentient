@@ -99,3 +99,43 @@ async def test_a_logged_tool_means_only_its_own_success_counts(hass, monkeypatch
     with patch.object(obj, "_converse", side_effect=converse), patch.object(obj, "async_write_ha_state"):
         result = await obj.async_process(request("Turn on the desk light"))
     assert _said(result) == UNCONFIRMED
+
+
+async def _turn(hass, change):
+    obj = _agent(hass)
+
+    async def converse(_agent, _input):
+        change()
+        return response(CLAIM)
+
+    with patch.object(obj, "_converse", side_effect=converse), patch.object(obj, "async_write_ha_state"):
+        return _said(await obj.async_process(request("Turn on the desk light")))
+
+
+async def test_a_thermostat_reporting_the_room_temperature_is_not_an_action(hass):
+    """A made-up "Done" must not be kept because a thermostat's reading or a player's position ticked on meanwhile."""
+    hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.5})
+    hass.states.async_set("media_player.kitchen", "playing", {"media_position": 10})
+
+    def change():
+        hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.6})
+        hass.states.async_set("media_player.kitchen", "playing", {"media_position": 12})
+
+    assert await _turn(hass, change) == UNCONFIRMED
+
+
+async def test_a_device_coming_back_online_is_not_an_action(hass):
+    hass.states.async_set("light.desk", "unavailable")
+    assert await _turn(hass, lambda: hass.states.async_set("light.desk", "on")) == UNCONFIRMED
+
+
+async def test_a_new_target_temperature_counts_as_an_action(hass):
+    """Setting the heating changes an attribute, not the state ("heat" stays "heat") — that is still the agent acting."""
+    hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.5})
+    assert await _turn(hass, lambda: hass.states.async_set(
+        "climate.hall", "heat", {"temperature": 22, "current_temperature": 19.5})) == CLAIM
+
+
+async def test_a_brightness_change_counts_as_an_action(hass):
+    hass.states.async_set("light.desk", "on", {"brightness": 100})
+    assert await _turn(hass, lambda: hass.states.async_set("light.desk", "on", {"brightness": 255})) == CLAIM
