@@ -31,10 +31,9 @@ Il fonctionne avec l’IA que vous avez déjà dans Home Assistant (Google Gemin
 
 ## Installation
 
-1. *Paramètres → Marketplace* (Home Assistant 2026.11 et plus), cherchez **Sentient** et installez-le — il est dans le catalogue, rien à ajouter par lien. Avant 2026.11 : même chose dans HACS.
-2. Pour une mise à jour, redémarrez Home Assistant quand elle le demande.
-3. Redémarrez Home Assistant.
-4. Ajoutez l’intégration et suivez l’assistant.
+1. *Paramètres → Marketplace* (Home Assistant 2026.11 et plus), cherchez **Sentient** et installez-le — il est dans le catalogue, rien à ajouter par lien. Avant 2026.11 : même chose dans HACS, puis redémarrez Home Assistant.
+2. Ajoutez l’intégration (*Paramètres → Appareils et services*) et suivez l’assistant. Le [guide de configuration](docs/SETUP.md) est en anglais.
+3. Pour une mise à jour, installez-la de la même façon et redémarrez Home Assistant quand il le demande.
 
 ## Configuration minimale pour les Echo
 

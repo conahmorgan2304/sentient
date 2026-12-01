@@ -8,7 +8,7 @@ Assist agents with Sentient enabled can share household memories and use its too
 
 [![Open Sentient in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=conahmorgan2304&repository=sentient)
 
-[Install](#install) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Set-up guide](docs/SETUP.md) · [Résumé en français](README.fr.md)
+[Install](#install) · [What it does](#what-it-does) · [Screenshots](#screenshots) · [Actions](#actions) · [Set-up guide](docs/SETUP.md) · [Résumé en français](README.fr.md)
 
 ![Sentient Dashboard Core view showing door status, lights, heating, weather and voice nodes around the central Assist control](docs/images/sentient-dashboard.webp)
 
@@ -27,6 +27,7 @@ Assist agents with Sentient enabled can share household memories and use its too
 
 - **See what happened.** The Timeline records selected changes, announcements, watches and events. Ask about a change and Sentient can use the readings and history it has. Some causes remain unknown when Home Assistant has no matching record. [Behaviour explanations](docs/BEHAVIOUR_EXPLANATIONS.md) · [Current house context](docs/CURRENT_HOUSE_CONTEXT.md)
 - **Set reminders, watches and routines.** Ask for a timed or device-state reminder, set a schedule, or build a named routine. Optional learning looks for recurring patterns in selected device history and can offer a routine for you to adopt. [Routines and optional setup](docs/SETUP.md) · [Learned automation and limits](docs/LEARNED_AUTONOMY_REVIEW_0986.md)
+- **Message by Telegram.** Send a Telegram message or voice note by voice, mirror watches and reminders to a chat, or chat with Sentient in a private Telegram conversation using the included blueprint (needs Home Assistant 2026.7 or later). Uses Home Assistant’s Telegram bot integration. [Telegram setup](docs/TELEGRAM.md)
 - **Bring cameras into the conversation.** With compatible cameras and an AI Task entity, ask about a current image or set up a watch driven by sensor events. Frigate can supply events and clips when configured. Camera and model results can be incomplete, and an earlier event describes what was recorded at the time. [Cameras and AI Tasks](docs/SETUP.md#2-an-ai-task-entity-camera-and-background-jobs) · [Frigate events](docs/SECURITY_EVENTS_09812.md)
 - **Add the tools you’ll use.** Optional features cover heating schedules, motion lights, appliance reminders, energy summaries, books, recipes and document search. Personal features include ringing a linked Companion phone, zone and departure reminders, and account-scoped memories. Each feature needs its own inputs and setup. [Set-up guide](docs/SETUP.md) · [Personal assistance](docs/PERSONAL_ASSISTANCE.md) · [Feature notes](docs/ROADMAP.md)
 
@@ -76,7 +77,7 @@ Install updates through Marketplace or HACS and restart Home Assistant when prom
 - **Know what a provider can receive.** Depending on the enabled feature and request, your configured provider may receive relevant device states, memory, document excerpts or images. When privacy logging is enabled, **What leaves the house** shows usage metadata for Sentient’s outbound AI tasks and searches. Background budgets apply to eligible Sentient work. Interactive requests and the provider’s own billing or retention follow separate rules. [AI work and limits](docs/AI_WORK_REVIEW_0983.md)
 - **Enable enforced confirmation where you need it.** **Sentient guarded** checks supported device actions through its dedicated agent and requires a separate confirmation for sensitive actions. That enforcement applies to requests routed through that setup. Device verification uses states reported to Home Assistant. [Supported actions and boundaries](docs/VOICE_CONTROL.md#enable-enforced-confirmation)
 
-## Services
+## Actions
 
 Send an announcement from any Home Assistant automation that can call `sentient.say`.
 
@@ -88,7 +89,18 @@ actions:
       priority: low
 ```
 
-Other actions include `sentient.remember`, `sentient.watch`, `sentient.remind`, `sentient.briefing` and `sentient.run_routine`. Open **Developer tools → Actions** for the fields supported by your installed version. [Action definitions](custom_components/sentient/services.yaml)
+All actions are in the `sentient` domain. The main groups:
+
+| Area | Actions |
+| --- | --- |
+| Speaking | `say`, `ask`, `remind`, `dismiss_reminders`, `hush` |
+| Memory | `remember`, `forget`, `tidy_memories` |
+| Watches and follow-ups | `watch`, `cancel_watch`, `follow_up`, `cancel_follow_up`, `notice`, `wonder` |
+| Routines | `run_routine`, `adopt_routine`, `forget_routine` |
+| Summaries | `briefing`, `weekly_report`, `morning_card`, `look_ahead` |
+| Screens | `show_on_screen`, `clear_screen` |
+
+Others cover `party`, `game`, `stop_reading`, `set_asleep`, `maintenance_done` and `check_now`. Open **Developer tools → Actions** for the fields supported by your installed version. [Action definitions](custom_components/sentient/services.yaml)
 
 Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes by default. Change the interval and duration for new reminders in **Settings → Memory & learning**, or specify them by voice, such as “Remind me in 20 minutes to check the pizza, every two minutes for ten minutes.” Say “just once” for a single announcement. Say “yes, I know” or “stop reminding me” to end active repeats and keep upcoming reminders scheduled.
 
@@ -109,3 +121,7 @@ The repository tests integration behaviour and opens the sidebar and dashboard i
 ## Roadmap and release notes
 
 See the [roadmap](docs/ROADMAP.md) for feature history and plans and [GitHub releases](https://github.com/conahmorgan2304/sentient/releases) for published versions. Report reproducible problems or suggest improvements in [GitHub Issues](https://github.com/conahmorgan2304/sentient/issues).
+
+## Contributing and licence
+
+Pull requests are welcome. Read [CLAUDE.md](CLAUDE.md) and [AGENTS.md](AGENTS.md) first: they cover the project principles, tests, translations and release notes. Sentient is released under the [MIT licence](LICENSE).
