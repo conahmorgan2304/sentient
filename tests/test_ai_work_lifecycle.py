@@ -476,3 +476,25 @@ def test_a_yes_to_an_offer_is_answered_like_a_person() -> None:
     assert agreed("Fancy a brew? Shall I put the kettle on?") == "Okay, I'll put the kettle on."
     assert agreed("Brr, 14 degrees. Shall I warm the house up?") == "Okay, I'll warm the house up."
     assert agreed("Would you like the heating on?") == "Okay, I'll do that now."
+
+
+async def test_cost_coverage_counts_each_real_attempt_without_inventing_a_bill(hass, freezer):
+    options = {"ai_task_entity": "ai_task.primary", "ai_routing_enabled": True, "ai_routing_primary_cost": 0.003}
+    gate = ai(hass, options)
+    generate = AsyncMock(side_effect=[HomeAssistantError("503 high demand"), {"data": "ready"}, {"data": "image"}])
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    with patch("custom_components.sentient.ai.RETRY_AFTER", 0):
+        await gate.async_call({"task_name": "Sentient: text"})
+    await gate.async_call({"task_name": "Sentient: structured", "structure": {"answer": {"description": "answer"}}})
+    expected = {"estimated_attempts": 1, "unknown_attempts": 2, "estimated_cost": 0.003}
+    assert gate.describe().get("cost_today") == expected
+    assert gate.observed_performance()["billed_cost"] is None
+
+    restored = ai(hass, options)
+    restored._store.async_load = AsyncMock(return_value=gate._storage_data())
+    await restored.async_start()
+    assert restored.describe()["cost_today"] == expected
+    freezer.tick(timedelta(days=1))
+    assert restored.describe()["cost_today"] == {
+        "estimated_attempts": 0, "unknown_attempts": 0, "estimated_cost": None,
+    }

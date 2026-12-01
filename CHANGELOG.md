@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.32.5
+
+- The AI meter shows how many requests have unknown costs.
+
 ## 1.32.4
 
 - Voice replies send less repeated guidance to the AI.

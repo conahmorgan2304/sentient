@@ -796,6 +796,7 @@
       const mindTitle = mindCount ? `${mindCount} ON ITS MIND` : `${this._st("mind") ? this._st("mind").state : 0} TALKS TODAY`;
       const meter = (top) => {
         if (!ai.by_purpose) return "";
+        const cost = ai.cost_today;
         const parts = [
           ai.limit ? sentence("AI {a} OF {b} TODAY", ai.today, ai.limit) : sentence("AI {a} TODAY", ai.today),
           ...Object.entries(ai.by_purpose).slice(0, top).map(([purpose, count]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose)
@@ -804,6 +805,8 @@
           ai.service_attempts_today == null ? "" : sentence(
             ai.retry_attempts_today === 1 ? "{a} SERVICE ATTEMPTS ({b} RETRY)" : "{a} SERVICE ATTEMPTS ({b} RETRIES)",
             ai.service_attempts_today, ai.retry_attempts_today || 0),
+          cost?.estimated_attempts ? sentence("Estimated AI cost {a} for {b} attempts", cost.estimated_cost, cost.estimated_attempts) : "",
+          cost?.unknown_attempts ? sentence("AI attempts with unknown cost {a}", cost.unknown_attempts) : "",
         ];
         return `<div class="hint meter">${esc(parts.filter(Boolean).join(" · "))}</div>`;
       };

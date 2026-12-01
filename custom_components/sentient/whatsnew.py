@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.32.5": [
+        "The AI meter shows how many requests have unknown costs.",
+    ],
     "1.32.4": [
         "Voice replies send less repeated guidance to the AI.",
     ],
