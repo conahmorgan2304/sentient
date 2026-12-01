@@ -10,7 +10,7 @@
   const ON_TABS = {
     house: ["alarms", "schedules", "shortcuts", "motion", "autooff", "maintenance", "games"],
     mind: ["memories", "mutes", "usage", "privacy"],
-    security: ["spots", "checks"],
+    security: ["spots", "checks", "tidy"],
   };
   const AI_PURPOSE_COUNTS = {
     animals: "ANIMALS {a}",
@@ -32,6 +32,7 @@
     security: "SECURITY {a}",
     "self-test": "SELF-TEST {a}",
     "speech language": "SPEECH LANGUAGE {a}",
+    "tidy checks": "TIDY CHECKS {a}",
     tomorrow: "TOMORROW {a}",
     upkeep: "UPKEEP {a}",
     watches: "WATCHES {a}",
@@ -41,13 +42,13 @@
   const SWITCH = { clips: "clip_watch", camsec: "camera_security", nightwatch: "night_watch", away: "away_lights_on", bins: "bins_check",
     rain: "rain_warnings", alexa: "alexa_skill", energy: "energy_insight", autobackup: "auto_backup", screen: "screen", updates: "update_checker",
     party: "party_whole_house", safety: "critical_alerts", heating: "preheat", appliances: "appliance_announce", briefing: "briefings",
-    search: "search_hints", door: "faces", animals: "hutch_check" };
+    search: "search_hints", door: "faces", animals: "hutch_check", tidiness: "tidy_checks" };
   // where each list sits on its tab: a card of rows in the column it belongs with (card id -> [title, pages])
   const MANAGE = {
     hmg1: ["ALARMS &amp; ROUTINES", ["alarms", "schedules", "shortcuts", "maintenance", "games"]],
     hmg2: ["MOTION &amp; AUTO-OFF", ["motion", "autooff"]],
     mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "usage", "privacy"]],
-    smg: ["CAMERA SET-UP", ["spots", "checks"]],
+    smg: ["CAMERA SET-UP", ["spots", "checks", "tidy"]],
   };
   // the house's language (sentient-i18n.js swaps the page's words; LOCALE formats dates and times)
   const I18N_URL = "/sentient_frontend/sentient-i18n.js";
@@ -636,7 +637,7 @@
       if (this._sc === undefined) { this._sc = null; this._loadShortcuts(); }
       if (ON_TABS[this._view] && this._hass.user && this._hass.user.is_admin && Date.now() - (this._mgrAt || 0) > 60000) {
         this._mgrAt = Date.now();
-        const kinds = ON_TABS[this._view].filter((k) => ["alarms", "schedules", "autooff", "maintenance", "checks"].includes(k));
+        const kinds = ON_TABS[this._view].filter((k) => ["alarms", "schedules", "autooff", "maintenance", "checks", "tidy"].includes(k));
         Promise.all([
           ...kinds.map((k) => this._loadItems(k)),
           ...(ON_TABS[this._view].includes("spots") ? [this._loadSpots()] : []),
@@ -910,6 +911,9 @@
         maintenance: ["mdi:wrench-clock", "Maintenance", n("maintenance") !== null ? `${n("maintenance")} counted by use` : "Filters and descaling, by use"],
         rooms: ["mdi:door-open", "Rooms", n("rooms") !== null ? `${n("rooms")} with their own ways` : "Private, gentler, own volume or quiet"],
         checks: ["mdi:cctv", "Camera checks", n("checks") !== null ? `${n("checks")} watching` : "Delivery van outside?"],
+        // tidy checks: only while switched on (Settings › Cameras › Tidy checks)
+        ...(this._settings && this._settings.data && this._settings.data.tidy_checks
+          ? { tidy: ["mdi:broom", "Tidy checks", n("tidy") !== null ? `${n("tidy")} watching` : "Is the house tidy?"] } : {}),
         backup: ["mdi:backup-restore", "Backup", "Download or restore everything"],
         usage: ["mdi:chart-timeline-variant-shimmer", "How it's used", this._use ? `${this._use.never.length} on but never used` : "What's used, and what isn't"],
         privacy: ["mdi:shield-lock-outline", "What leaves the house", this._priv ? `${this._priv.totals.times} sent this week` : "AI calls and searches, and forgetting"],
@@ -927,7 +931,7 @@
         ["essentials", "speaking", "mdi:bullhorn-outline", "Speaking", ["quiet", "rooms", "announce", "offers", "briefing", "phone", "personal", "screen"]],
         ["essentials", "system", "mdi:cog-outline", "System", ["doctor", "health", "never", "page", "updates", "backup", "autobackup"]],
         ["extras", "safety", "mdi:shield-home-outline", "Safety", ["safety", "nightwatch"]],
-        ["extras", "cameras", "mdi:cctv", "Cameras", ["camsec", "door", "clips", "drive", "camwake"]],
+        ["extras", "cameras", "mdi:cctv", "Cameras", ["camsec", "door", "clips", "drive", "tidiness", "camwake"]],
         ["extras", "lights", "mdi:lightbulb-auto-outline", "Routines", ["rules", "trust", "away", "party"]],
         ["extras", "heat", "mdi:radiator", "Heating", ["heating", "heating_zones", "energy", "appliances"]],
         ["extras", "outdoors", "mdi:pine-tree", "Outdoors", ["animals", "rain", "warnings", "bins"]],
@@ -1094,7 +1098,7 @@
       if (this._group === "doctor") { this._form = null; this._drawDoctor(); return; }
       if (this._group === "privacy") { this._form = null; this._drawPrivacy(); return; }
       if (this._group === "usage") { this._form = null; this._drawUsage(); return; }
-      if (["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules", "rooms", "maintenance"].includes(this._group)) { this._form = null; this._itEdit = null; this._loadItems(this._group); return; }
+      if (["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules", "rooms", "maintenance", "tidy"].includes(this._group)) { this._form = null; this._itEdit = null; this._loadItems(this._group); return; }
       const g = this._settings && this._settings.groups.find((x) => x.id === this._group);
       if (!g) { this._group = "home"; this._drawHome(); return; }
       const body = this._$("body");
@@ -3267,7 +3271,7 @@
         this._hass.callWS({ type: "sentient/items/test", kind, item_id: id }).then((r) => {
           this._it[kind] = r; this._drawItems(kind);
           const res = r.result || {}, s2 = this._$("status");
-          if (s2) s2.textContent = res.match !== undefined ? (res.match ? "YES — " : "NO — ") + (res.seen || "") : res.spoken === false ? `HELD BACK: ${(res.reason || "").toUpperCase()}` : "DONE";
+          if (s2) s2.textContent = res.tidy !== undefined ? (res.tidy ? "TIDY" : "NEEDS A TIDY — " + (res.mess || "")) : res.match !== undefined ? (res.match ? "YES — " : "NO — ") + (res.seen || "") : res.spoken === false ? `HELD BACK: ${(res.reason || "").toUpperCase()}` : "DONE";
         }, (e) => { const s2 = this._$("status"); if (s2) s2.textContent = e.message || String(e); });
       }
       else if (act === "scadd") { this._scDraft = { name: "", aliases: "", say: "", check_open: false, check_lights: false, check_locks: false, inputs: "", actions: [] }; this._openShortcutForm({}); }

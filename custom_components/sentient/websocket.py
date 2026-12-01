@@ -57,6 +57,7 @@ from .const import (
     CONF_KNOWN_CARS,
     CONF_RELEVANT_MEMORIES,
     CONF_RULES,
+    CONF_TIDY,
     CONF_FACES,
     CONF_FACE_PEOPLE,
     CONF_FACE_TEACH,
@@ -398,6 +399,9 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("drive", "The drive", "mdi:car", "Which cars are on the drive, from a camera spot — one AI look when activity settles.", [
         CONF_DRIVE_SPOT, CONF_DRIVE_CAMERA, CONF_DRIVE_TRIGGERS, CONF_KNOWN_CARS,
+    ]),
+    ("tidiness", "Tidy checks", "mdi:broom", "Cameras that notice when the house needs a tidy: when a room goes quiet, at set times, or when you ask \u201cis the house tidy?\u201d. Choose the cameras and spots on the Security tab (Camera set-up \u203a Tidy checks). One AI look per check; pictures go to your AI.", [
+        CONF_TIDY,
     ]),
     ("camwake", "Sleepy cameras", "mdi:camera-timer", "Battery cameras and others that go into standby show an old or black picture until they wake, so the AI would answer from it (\u201cthe drive is empty\u201d). Add actions that wake them \u2014 pressing a wake or refresh button, turning on a stream, running a script; {{ camera }} is the camera being looked at \u2014 and Sentient runs them first and waits for a fresh picture. Each camera is woken at most once a minute. No actions: off.", [
         CONF_CAMERA_WAKE, CONF_CAMERA_WAKE_CAMERAS, CONF_CAMERA_WAKE_SECONDS,
@@ -2721,6 +2725,8 @@ async def ws_items_test(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
             on = [e for e in rt.autooff.targets(item) if hass.states.get(e) and hass.states.get(e).state == "on"]
             accepted = await rt.autooff.async_switch_off(item, on, force=True)
             result = {"switched_off": accepted, "note": "Service requests accepted; physical results are not independently verified."}
+        elif kind == "tidy":
+            result = await rt.tidy.async_check(item, "try", force=True)
         else:
             result = await rt.checks.async_check(item, force=True)
     except Exception as err:  # noqa: BLE001

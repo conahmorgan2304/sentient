@@ -55,7 +55,8 @@ class AIUnavailable(HomeAssistantError):
 
 # features with their own (optional) daily allowance; safety, the doorbell and spoken questions never have one
 BUDGETS = {"drive": CONF_BUDGET_DRIVE, "noticing": CONF_BUDGET_NOTICING,
-           "camera checks": CONF_BUDGET_CAMERAS, "watches": CONF_BUDGET_CAMERAS, "clip watch": CONF_BUDGET_CLIPS}
+           "camera checks": CONF_BUDGET_CAMERAS, "watches": CONF_BUDGET_CAMERAS, "clip watch": CONF_BUDGET_CLIPS,
+           "tidy checks": CONF_BUDGET_CAMERAS}
 BUDGET_DEFAULTS = {CONF_BUDGET_CLIPS: DEFAULT_BUDGET_CLIPS}
 
 class AIGate:

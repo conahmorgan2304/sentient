@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.32.0": [
+        "New and optional: tidy checks. Cameras notice when a room needs a tidy (when it goes quiet, at set times, or when you ask \"is the house tidy?\") and can say so, with a reminder or two. Switch it on in Settings › Cameras.",
+        "The Sentient Dashboard now has an upright layout for screens that are taller than they are wide.",
+    ],
     "1.31.9": [
         "The Sentient page's top bar now stays clear of a phone's status bar and notch, so the menu can always be opened in the Home Assistant app.",
     ],
