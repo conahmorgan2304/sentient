@@ -28,7 +28,7 @@ window.loadCardHelpers = async () => ({createCardElement(config) {
   }
   return node;
 }});
-window.connectHome = (home, mode) => {
+window.connectHome = (home, mode, language) => {
   const deck = document.createElement("sentient-dashboard-card");
   document.body.append(deck);
   deck.setConfig(mode === "preview" ? {preview_settings:home.options} : {});
@@ -45,6 +45,7 @@ window.connectHome = (home, mode) => {
   };
   const groupRevisions = {lights:"auto",devices:"auto"};
   const state = {states:home.states, entities:home.entities, areas:home.areas, devices:home.devices, connection,
+    ...(language && {language, locale:{language}}),
     user:{is_admin:mode !== "viewer"},
     callService:(...args) => services.push(args),
     callWS:async msg => {
@@ -139,9 +140,10 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
-    const file = path.match(/^\/sentient_frontend\/(sentient-dashboard-(?:card|holo|groups)\.js|vendor\/three-r170\.js)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
-    try {res.writeHead(200, {"content-type":"text/javascript"}).end(await fs.readFile(join(root, file)));}
+    const type = file.endsWith(".json") ? "application/json" : "text/javascript";
+    try {res.writeHead(200, {"content-type":type}).end(await fs.readFile(join(root, file)));}
     catch {res.end();}
   });
   await new Promise((ready) => server.listen(0,"127.0.0.1",ready));
@@ -156,10 +158,10 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {if (m.type() === "error" && /WebGL|THREE/.test(m.text())) errors.push(m.text());});
-    const open = async (profile, mode) => {
+    const open = async (profile, mode, language) => {
       await page.goto(url);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
-      await page.evaluate(([selected, type]) => connectHome(selected, type), [profile,mode]);
+      await page.evaluate(([selected, type, lang]) => connectHome(selected, type, lang), [profile,mode,language]);
     };
     const text = (id, selector = "output") => page.locator(`[data-group="${id}"] ${selector}`).textContent();
     await open(house);
@@ -293,6 +295,17 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await page.waitForFunction(() => card._profile?.cameras.length === 9);
     assert.equal(await text("cameras"), "9/9 live");
     assert.equal(await page.evaluate(() => players.length), 9);
+    assert.deepEqual(errors,[]);
+
+    // In Polish the dashboard and its group editor (its own shadow root) follow the house's language (#282).
+    await open(house, undefined, "pl");
+    await page.waitForFunction(() => card._i18nUpdate && card._profile !== null);
+    await page.locator('[data-group="lights"]').click();
+    await page.locator("[data-edit-groups]").click();
+    const polish = page.locator("sentient-dashboard-groups");
+    await polish.getByLabel("Nazwa grupy").first().waitFor();
+    await polish.getByRole("button",{name:"Dodaj grupę", exact:true}).waitFor();
+    await polish.getByRole("button",{name:"Usuń grupę 1", exact:true}).waitFor();
     assert.deepEqual(errors,[]);
   } finally {
     await browser?.close();

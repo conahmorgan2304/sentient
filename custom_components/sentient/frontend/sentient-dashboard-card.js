@@ -982,12 +982,20 @@
         this._groupEditor = editor;
         this._drawer.querySelector(".details").hidden = true;
         this._drawer.append(editor);
+        this._translateEditor(editor);
         button.hidden = true;
       } catch {
         if (this.isConnected && this._open === section) button.textContent = "Retry group editor";
       } finally {
         button.disabled = false;
       }
+    }
+    // The group editor has its own shadow root, which the card's translator can't see into: give it one of its own.
+    _translateEditor(editor) {
+      if (!this._i18nUpdate || !editor.shadowRoot) return;  // English, or translations not loaded
+      import("/sentient_frontend/sentient-i18n.js").then((m) => {
+        if (editor.isConnected) m.attach(editor.shadowRoot, this._hass);
+      }, () => {});
     }
     _closeGroupEditor(focus = false) {
       if (!this._groupEditor) return;

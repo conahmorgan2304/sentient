@@ -502,9 +502,15 @@ class Upkeep:
             if key in self._energy_flagged:
                 continue
             self._energy_flagged.add(key)
-            times = f"about {item['times_usual']}× its usual" if item.get("times_usual") else "far more than usual"
-            verb = "recorded" if is_grid else "has used"
-            self._rt().timeline.add("energy", f"{item['name']} {verb} {item['kwh']} kWh today — {times}")
+            # the same sentences as energy.describe, so the timeline reads them in the house's language
+            name, kwh, usual = item["name"], item["kwh"], item.get("times_usual")
+            if is_grid:
+                line = (f"{name} recorded {kwh} kWh today, about {usual}× its usual" if usual
+                        else f"{name} recorded {kwh} kWh today, when it's normally next to nothing")
+            else:
+                line = (f"{name} has used {kwh} kWh today, about {usual}× its usual" if usual
+                        else f"{name} has used {kwh} kWh today, when it's normally next to nothing")
+            self._rt().timeline.add("energy", line)
 
     def weekly_report(self) -> dict[str, Any]:
         """What the house learned and noticed this week — kept on the timeline."""

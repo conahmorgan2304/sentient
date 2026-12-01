@@ -202,7 +202,7 @@ def knows(rt: Any) -> list[dict[str, Any]]:
             cats[m.category] = cats.get(m.category, 0) + 1
         if cats:
             names = {"fact": "facts", "preference": "preferences", "person": "about people", "routine": "routines", "note": "notes", "correction": "corrections"}
-            add("mdi:brain", f"{sum(cats.values())} memories: " + ", ".join(f"{n} {names.get(c, c)}" for c, n in sorted(cats.items(), key=lambda x: -x[1])) + ".",
+            add("mdi:brain", f"{sum(cats.values())} memories · " + " · ".join(f"{n} {names.get(c, c)}" for c, n in sorted(cats.items(), key=lambda x: -x[1])),
                 "corrections are how it's been told to do things differently")
     for a in (rt.appliances.listing() if getattr(rt, "appliances", None) is not None else []):
         if a.get("usual_minutes"):

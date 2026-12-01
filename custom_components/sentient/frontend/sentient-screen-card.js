@@ -119,6 +119,11 @@
       this._$("wrap").style.height = h ? `${h}px` : "calc(100vh - var(--header-height, 56px) - 16px)";
     }
     _$(id) { return this.shadowRoot.getElementById(id); }
+    // the weather in Home Assistant's own words, in the house's language ("Partly cloudy", "Teilweise bewölkt")
+    _condition(wx) {
+      const own = this._hass && typeof this._hass.formatEntityState === "function" ? this._hass.formatEntityState(wx) : "";
+      return own && own !== wx.state ? own : String(wx.state).replace("partlycloudy", "partly cloudy").replace("-", " ");
+    }
 
     _drawClock() {
       if (!this.shadowRoot) return;
@@ -131,7 +136,7 @@
       this._drawClock();
       const wx = this._weather();
       this._$("wx").innerHTML = wx ? `<ha-icon icon="${esc(WX[wx.state] || "mdi:weather-partly-cloudy")}"></ha-icon><b>${Math.round(wx.attributes.temperature)}°</b>
-        <i>${esc(String(wx.state).replace("partlycloudy", "partly cloudy").replace("-", " ")).toUpperCase()}</i>` : "";
+        <i>${esc(this._condition(wx)).toUpperCase()}</i>` : "";
       const screen = this._st("screen");
       const mode = screen ? screen.state : "idle";
       const cards = this._attr("screen", "cards", []);

@@ -49,13 +49,14 @@ def test_other_languages_are_left_alone(text: str) -> None:
 
 
 async def test_english_sentence_is_said_in_the_house_language(hass: HomeAssistant) -> None:
+    # a sentence with no written translation goes to the AI ("… is finished." has one now, so it isn't used here)
     ai = await _setup(hass)
     said = async_mock_service(hass, "assist_satellite", "announce")
-    out = await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job's finished."},
+    out = await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job has finished the wash."},
                                          blocking=True, return_response=True)
     assert said[0].data["message"] == "Pesukone on valmis."
     assert out["message"] == "Pesukone on valmis."
-    assert len(ai) == 1 and "'fi'" in ai[0].data["instructions"] and "Pesukone Job's finished." in ai[0].data["instructions"]
+    assert len(ai) == 1 and "'fi'" in ai[0].data["instructions"] and "Pesukone Job has finished the wash." in ai[0].data["instructions"]
 
 
 @pytest.mark.parametrize("automatic_language", [False, True])
@@ -90,8 +91,8 @@ async def test_custom_announcement_translates_during_quiet_hours(
 async def test_each_sentence_is_translated_once(hass: HomeAssistant) -> None:
     ai = await _setup(hass)
     options = hass.config_entries.async_entries(DOMAIN)[0].data
-    first = await async_in_house_language(hass, options, "Pesukone Job's finished.")
-    again = await async_in_house_language(hass, options, "Pesukone Job's finished.")
+    first = await async_in_house_language(hass, options, "Pesukone Job has finished the wash.")
+    again = await async_in_house_language(hass, options, "Pesukone Job has finished the wash.")
     assert first == again == "Pesukone on valmis." and len(ai) == 1
 
 
@@ -105,8 +106,8 @@ async def test_house_language_sentences_cost_nothing(hass: HomeAssistant) -> Non
 async def test_off_by_default_and_when_switched_off(hass: HomeAssistant) -> None:
     ai = await _setup(hass, speak_house_language=False)
     said = async_mock_service(hass, "assist_satellite", "announce")
-    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job's finished."}, blocking=True)
-    assert said[0].data["message"] == "Pesukone Job's finished." and not ai
+    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job has finished the wash."}, blocking=True)
+    assert said[0].data["message"] == "Pesukone Job has finished the wash." and not ai
 
 
 async def test_english_house_needs_no_translation(hass: HomeAssistant) -> None:
@@ -119,17 +120,17 @@ async def test_english_house_needs_no_translation(hass: HomeAssistant) -> None:
 async def test_english_is_said_when_the_ai_is_down(hass: HomeAssistant) -> None:
     ai = await _setup(hass, reply=None)
     said = async_mock_service(hass, "assist_satellite", "announce")
-    out = await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job's finished."},
+    out = await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job has finished the wash."},
                                          blocking=True, return_response=True)
-    assert len(ai) == 1 and said[0].data["message"] == "Pesukone Job's finished." and out["spoken"]
+    assert len(ai) == 1 and said[0].data["message"] == "Pesukone Job has finished the wash." and out["spoken"]
 
 
 async def test_english_is_said_once_todays_ai_limit_is_used(hass: HomeAssistant) -> None:
     ai = await _setup(hass, daily_ai_limit=1)
     hass.config_entries.async_entries(DOMAIN)[0].runtime_data.ai.spend("camera checks")
     said = async_mock_service(hass, "assist_satellite", "announce")
-    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job's finished."}, blocking=True)
-    assert said[0].data["message"] == "Pesukone Job's finished." and not ai
+    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job has finished the wash."}, blocking=True)
+    assert said[0].data["message"] == "Pesukone Job has finished the wash." and not ai
 
 
 async def test_safety_alert_uses_fixed_translation_without_ai_even_at_limit(hass: HomeAssistant) -> None:
@@ -152,5 +153,5 @@ async def test_urgent_message_without_fixed_translation_does_not_wait_for_ai(has
 async def test_a_runaway_reply_is_not_said(hass: HomeAssistant) -> None:
     ai = await _setup(hass, reply="Pesukone " * 200)
     said = async_mock_service(hass, "assist_satellite", "announce")
-    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job's finished."}, blocking=True)
-    assert len(ai) == 1 and said[0].data["message"] == "Pesukone Job's finished."
+    await hass.services.async_call(DOMAIN, "say", {"message": "Pesukone Job has finished the wash."}, blocking=True)
+    assert len(ai) == 1 and said[0].data["message"] == "Pesukone Job has finished the wash."
