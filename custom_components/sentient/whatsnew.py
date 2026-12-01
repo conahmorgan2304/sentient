@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.32.1": [
+        "Voice assistants that use their own tools, such as Home Generative Agent, no longer have a finished action reported as \"I couldn't confirm that an action was completed\".",
+        "The Sentient Dashboard now follows your Home Assistant language, and an alarm without its own message is spoken and sent in that language too.",
+    ],
     "1.32.0": [
         "New and optional: tidy checks. Cameras notice when a room needs a tidy (when it goes quiet, at set times, or when you ask \"is the house tidy?\") and can say so, with a reminder or two. Switch it on in Settings › Cameras.",
         "The Sentient Dashboard now has an upright layout for screens that are taller than they are wide.",

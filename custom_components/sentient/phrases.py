@@ -34,6 +34,8 @@ _WEATHER = re.compile(r"It's (?:(?P<condition>[^,]+), (?P<temp>[^ ]+) out|(?P<re
 # a template that starts with one of these is an ending; one that ends with one of these is an opening
 _ENDING_START = (" ", ",", ";", ".", ":", "!", "?", "—", "(")
 _OPENING_END = (" ", ":", "—")
+# What an alarm says when it has no message of its own (alarms.py), so it can be said and sent in the house's language
+ALARM_TIME = "It's {a}. {b}."
 
 
 @dataclass
@@ -60,6 +62,10 @@ def _pattern(template: str, caps: bool, anchor: str) -> tuple[re.Pattern, list[s
             if template == "{a} {b} at {c}":
                 # The house's state-change summary has a one-word raw state and a clock time.
                 body += {"a": f"({any_}+)", "b": r"(\S+)", "c": r"(\d{2}:\d{2})"}[names[-1]]
+            elif template == ALARM_TIME:
+                # An alarm's own wording ("It's 5:45. Work."): a clock time, then the alarm's name and note.
+                # The time is pinned so other "It's …" sentences are never read as an alarm.
+                body += {"a": r"(\d{1,2}[:.]\d{2})", "b": f"({any_}+?)"}[names[-1]]
             else:
                 body += f"({any_}*?)" if before[-1:].isalpha() else f"({any_}+?)"
         else:
@@ -93,7 +99,9 @@ def compile_dictionary(raw: dict[str, str]) -> Dictionary:
             d.slots.append((rx, up, names, tr))
     # most literal text first, so "{a} is offline" is tried before "{a} {b}"
     literal = lambda t: len(_SLOT.sub("", t))  # noqa: E731
-    d.slots.sort(key=lambda s: -literal(s[0].pattern))
+    # (an alarm's wording is pinned to a clock time, so it goes first: "It's 5:45. Put the bins out." isn't "It's {a} out.")
+    alarm = _pattern(ALARM_TIME, False, "whole")[0].pattern
+    d.slots.sort(key=lambda s: -1e6 if s[0].pattern == alarm else -literal(s[0].pattern))
     d.openings.sort(key=lambda s: -len(s[0].pattern))
     d.endings.sort(key=lambda s: -len(s[0].pattern))
     return d
