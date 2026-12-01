@@ -876,6 +876,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "Äänivastaukset tarkistavat toimintavaatimukset ennen puhumista. Tarjoukset tarvitsevat vahvistuksen.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "Puhevastaukset käsittelevät nyt luotettavammin väärin kuultuja kameranimiä, kalenteripäiviä ja toimintojen vahvistuksia.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "Äänivastaukset säilyttävät vahvistetut toiminnot ja voivat tarjota muistutuksia ja kelloja hyväksyttäväksi. Mind-sensori sisältää jälleen kompaktin diagnosoinnin.",
+ "Voice replies send less repeated guidance to the AI.": "Puhevastaukset lähettävät tekoälylle vähemmän toistuvia ohjeita.",
  "Waiting for a current device report": "Odotetaan nykyistä laiteraporttia",
  "Want to know anything else?": "Haluatko tietää jotain muuta?",
  "Warming the {a} to {b} degrees": "{a}:n lämmitys {b} asteeseen",

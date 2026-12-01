@@ -876,6 +876,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.",
+ "Voice replies send less repeated guidance to the AI.",
  "Waiting for a current device report",
  "Want to know anything else?",
  "Warming the {a} to {b} degrees",

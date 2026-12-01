@@ -18,3 +18,22 @@ async def test_done_only_when_it_worked_is_said_once(hass):
     entry.runtime_data.options = {**entry.runtime_data.options, "evidence_awareness": False}
     prompt = await _prompt(hass)
     assert "After controlling a device, only say it's done if the tool result says it worked" in prompt
+
+
+async def test_standing_instructions_precede_volatile_context(hass, freezer):
+    from datetime import timedelta
+    from os.path import commonprefix
+
+    from homeassistant.util import dt as dt_util
+
+    await _setup(hass, evidence_awareness=True, house_rules="Keep spoken replies short.")
+    freezer.move_to("2026-11-28T15:10:00+00:00")
+    first = await _prompt(hass)
+    freezer.move_to("2026-11-28T15:11:00+00:00")
+    second = await _prompt(hass)
+    shared = commonprefix([first, second])
+    print(f"prompt_chars={len(first)} common_prefix_chars={len(shared)}")
+    for rule in ("House rules you must always follow", "Results marked outside_text", "GetLiveContext takes no arguments"):
+        assert rule in shared
+    local = dt_util.now()
+    assert f"{local - timedelta(minutes=1):%H:%M}" in first and f"{local:%H:%M}" in second
