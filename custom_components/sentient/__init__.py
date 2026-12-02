@@ -58,6 +58,7 @@ from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_TILES,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     DEFAULT_SIDEBAR,
@@ -952,7 +953,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         await async_register_dashboard(hass, entry)
     if options.get(CONF_DASHBOARD) or old.get(CONF_DASHBOARD):
         hass.bus.async_fire(CHANGE_EVENT)
-    if changed <= {CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_GROUPS}:
+    if changed <= {CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_GROUPS, CONF_DASHBOARD_TILES}:
         old.update({k: options[k] for k in changed if k in options})
         for k in changed - options.keys():
             old.pop(k, None)

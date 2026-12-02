@@ -304,6 +304,7 @@ from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_TILES,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_UNLOCK,
@@ -1360,6 +1361,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_shared_memory)
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
+    websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
     websocket_api.async_register_command(hass, ws_security_zone_hide)
@@ -1525,6 +1527,47 @@ def ws_dashboard_save_groups(hass: HomeAssistant, connection, msg: dict[str, Any
     if saved != (options.get(CONF_DASHBOARD_GROUPS) or {}):
         hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_DASHBOARD_GROUPS: saved})
     connection.send_result(msg["id"], {"revision": group_revision(groups)})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/dashboard/save_tiles",
+    vol.Required("revision"): str,
+    vol.Required("tiles"): vol.Any(None, [{
+        vol.Required("id"): vol.All(str, vol.Length(min=1, max=24)),
+        vol.Optional("type", default="builtin"): vol.In(("builtin", "area", "entities")),
+        vol.Optional("title"): vol.All(str, str.strip, vol.Length(max=24)),
+        vol.Optional("icon"): vol.All(str, vol.Length(max=64)),
+        vol.Optional("area"): vol.All(str, str.strip, vol.Length(max=80)),
+        vol.Optional("entities"): vol.All([cv.entity_id], vol.Length(max=60)),
+    }]),
+})
+@websocket_api.require_admin
+@callback
+def ws_dashboard_save_tiles(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from .dashboard import group_revision, validate_tiles
+
+    if (entry := _entry(hass)) is None or not (options := _current(entry)).get(CONF_DASHBOARD):
+        connection.send_error(msg["id"], "not_enabled", "Enable Sentient Dashboard first.")
+        return
+    saved = options.get(CONF_DASHBOARD_TILES)
+    if msg["revision"] != group_revision(saved if isinstance(saved, list) else None):
+        connection.send_error(msg["id"], "layout_changed", "Someone changed these tiles. Reopen the editor and try again.")
+        return
+    tiles = msg["tiles"]
+    if tiles is not None:
+        try:
+            validate_tiles(tiles)
+        except ValueError as err:
+            connection.send_error(msg["id"], "invalid_tile", str(err))
+            return
+    if tiles != saved:
+        new = {**entry.options}
+        if tiles is None:
+            new.pop(CONF_DASHBOARD_TILES, None)
+        else:
+            new[CONF_DASHBOARD_TILES] = tiles
+        hass.config_entries.async_update_entry(entry, options=new)
+    connection.send_result(msg["id"], {"revision": group_revision(tiles)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/settings", vol.Optional("language"): str})

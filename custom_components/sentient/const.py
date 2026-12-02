@@ -194,6 +194,7 @@ PANEL_URL_PATH = "sentient"
 CONF_DASHBOARD = "sentient_dashboard"
 CONF_DASHBOARD_ALARM = "sentient_dashboard_alarm"
 CONF_DASHBOARD_GROUPS = "sentient_dashboard_groups"
+CONF_DASHBOARD_TILES = "sentient_dashboard_tiles"  # the tiles around the orb: which, in what order, named what
 CONF_DASHBOARD_CAMERAS = "sentient_dashboard_cameras"  # live pictures the dashboard shows at once
 DEFAULT_DASHBOARD_CAMERAS = 4
 CONF_SIDEBAR = "sidebar_panel"

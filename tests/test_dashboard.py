@@ -11,6 +11,7 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_TILES,
     DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
 )
@@ -20,6 +21,7 @@ from custom_components.sentient.dashboard import (
     dashboard_settings,
     group_revision,
     unregister_dashboard,
+    validate_tiles,
 )
 
 
@@ -168,3 +170,81 @@ async def test_dashboard_editor_saves_independent_sections_and_checks_admin_and_
     assert entry.options["persona"] == "Nova"
     assert (await save(admin, 9, "lights", None, result["group_revisions"]["lights"]))["success"]
     assert entry.options[CONF_DASHBOARD_GROUPS] == {}
+
+
+def test_tile_list_is_checked_before_it_is_saved() -> None:
+    """Built-in tiles can be hidden or renamed; new ones need a name and what they follow; nine at most."""
+    builtin = {"id": "lights", "type": "builtin"}
+    room = {"id": "lounge", "type": "area", "title": "Living room", "area": "Living Room", "icon": "mdi:sofa"}
+    chosen = {"id": "garage_kit", "type": "entities", "title": "Garage", "entities": ["switch.compressor"]}
+    validate_tiles([builtin, room, chosen, {"id": "kitchen", "area": "Cucina", "title": "Cucina"}])
+    for bad in (
+        [],
+        [{**builtin, "id": f"x{n}", "type": "area", "title": "R", "area": "A"} for n in range(10)],
+        [builtin, builtin],
+        [{"id": "garage", "type": "builtin"}],
+        [{"id": "lights", "type": "area", "title": "Lights", "area": "Hall"}],  # a built-in name is taken
+        [{**room, "title": ""}],
+        [{**room, "area": ""}],
+        [{**chosen, "entities": []}],
+        [{**chosen, "area": "Hall"}],
+        [{**room, "entities": ["light.a"]}],
+        [{**builtin, "area": "Hall"}],  # only the Kitchen tile takes a room
+        [{**room, "icon": "sofa"}],
+        [{**room, "id": "Not Valid"}],
+    ):
+        try:
+            validate_tiles(bad)
+        except ValueError:
+            continue
+        raise AssertionError(f"accepted {bad}")
+
+
+def test_saved_tiles_reach_the_card_without_entities_the_viewer_may_not_read() -> None:
+    tiles = [
+        {"id": "security", "type": "builtin", "title": "Safe", "secret": "x"},
+        {"id": "garage", "type": "entities", "title": "Garage", "entities": ["switch.pump", "camera.private"]},
+        {"id": "lounge", "type": "area", "area": "Living Room", "title": "Living room"},
+        "junk",
+    ]
+    result = dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_TILES: tiles}, lambda e: e != "camera.private",
+                                can_edit=True)
+    assert result["settings"]["dashboard_tiles"] == [
+        {"id": "security", "type": "builtin", "title": "Safe"},
+        {"id": "garage", "type": "entities", "title": "Garage", "entities": ["switch.pump"]},
+        {"id": "lounge", "type": "area", "title": "Living room", "area": "Living Room"},
+    ]
+    assert result["tiles_revision"] == group_revision(tiles)
+    assert "dashboard_tiles" not in dashboard_settings({CONF_DASHBOARD: True}, lambda _: True)["settings"]
+    assert "tiles_revision" not in dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_TILES: tiles}, lambda _: True)
+
+
+async def test_tile_editor_saves_for_admins_only_and_checks_the_revision(
+    hass: HomeAssistant, hass_ws_client, hass_read_only_access_token
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={CONF_DASHBOARD: True, "persona": "Nova"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    admin = await hass_ws_client(hass)
+    reader = await hass_ws_client(hass, hass_read_only_access_token)
+
+    async def save(client, index, tiles, revision=None):
+        await client.send_json({"id": index, "type": "sentient/dashboard/save_tiles", "tiles": tiles,
+                                "revision": group_revision(None) if revision is None else revision})
+        return await client.receive_json()
+
+    tiles = [{"id": "lights"}, {"id": "lounge", "type": "area", "title": "Living room", "area": "Living Room"}]
+    assert (await save(reader, 1, tiles))["error"]["code"] == "unauthorized"
+    assert (await save(admin, 2, [{"id": "lounge", "type": "area", "title": "R"}]))["error"]["code"] == "invalid_tile"
+    revision = (await save(admin, 3, tiles))["result"]["revision"]
+    assert (await save(admin, 4, []))["error"]["code"] == "layout_changed"  # someone else saved meanwhile
+    await hass.async_block_till_done()
+    assert entry.options[CONF_DASHBOARD_TILES][1]["area"] == "Living Room" and entry.options["persona"] == "Nova"
+
+    await admin.send_json({"id": 5, "type": "sentient/dashboard"})
+    result = (await admin.receive_json())["result"]
+    assert result["settings"]["dashboard_tiles"][0] == {"id": "lights", "type": "builtin"}
+    assert result["tiles_revision"] == revision
+    assert (await save(admin, 6, None, revision))["success"]  # back to the default tiles
+    await hass.async_block_till_done()
+    assert CONF_DASHBOARD_TILES not in entry.options

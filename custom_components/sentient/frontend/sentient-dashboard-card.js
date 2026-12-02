@@ -4,16 +4,17 @@
 
   const STAGE = {width:1280, height:768, x:640, y:360};
   const CANVAS = {width:900, height:760, left:190, top:-20};
-  const TILES = [
-    ["security", "Security", "mdi:shield-home-outline", -90, 8],
-    ["cameras", "Vision", "mdi:cctv", -45, 5],
-    ["climate", "Climate", "mdi:home-thermometer-outline", 0, 3],
-    ["kitchen", "Kitchen", "mdi:chef-hat", 45, 1],
-    ["weather", "Outside", "mdi:weather-partly-cloudy", 90, 0],
-    ["devices", "Devices", "mdi:power-plug-outline", 135, 2],
-    ["lights", "Lights", "mdi:lightbulb-group-outline", 180, 4],
-    ["ai", "Sentient", "mdi:head-snowflake-outline", 225, 6],
-  ];
+  // The built-in tiles, clockwise from the top: label, icon and the hologram ring each one lights.
+  const BUILTIN_TILES = {
+    security:["Security", "mdi:shield-home-outline", 8], cameras:["Vision", "mdi:cctv", 5],
+    climate:["Climate", "mdi:home-thermometer-outline", 3], kitchen:["Kitchen", "mdi:chef-hat", 1],
+    weather:["Outside", "mdi:weather-partly-cloudy", 0], devices:["Devices", "mdi:power-plug-outline", 2],
+    lights:["Lights", "mdi:lightbulb-group-outline", 4], ai:["Sentient", "mdi:head-snowflake-outline", 6],
+  };
+  const MAX_TILES = 9;  // the hologram has nine rings, one for each tile
+  const ICON = /^mdi:[a-z0-9]+(?:-[a-z0-9]+)*$/;
+  // What a room tile follows: the things in the room you can switch, plus its temperature or humidity reading.
+  const ROOM_DOMAINS = ["light", "switch", "fan", "climate", "cover", "media_player", "water_heater", "vacuum", "lock", "humidifier"];
   const SENSOR_KEYS = ["mind", "health", "house", "likely_room", "last_spoken", "screen", "visitors", "hush", "guest_mode"];
   const PAGES = [
     ["home", "Core", "mdi:hexagon-multiple-outline"],
@@ -37,9 +38,43 @@
     const domain = id.split(".", 1)[0];
     if (domain === "vacuum") return state.state === "cleaning";
     if (domain === "cover") return state.state === "opening" || state.state === "open";
-    if (domain === "water_heater") return state.state !== "off";
+    if (domain === "water_heater" || domain === "climate") return state.state !== "off";
+    if (domain === "media_player") return ["on", "playing", "buffering"].includes(state.state);
+    if (domain === "lock") return state.state === "unlocked";
     return state.state === "on";
   };
+  // The tiles to draw: the card's own `tiles:` setting, else the ones saved in Sentient's settings, else the
+  // built-in set. Anything unknown or repeated is dropped, and the nine rings cap the number.
+  function resolveTiles(config, settings) {
+    const saved = Array.isArray(config?.tiles) ? config.tiles : settings?.dashboard_tiles;
+    const tiles = readTiles(Array.isArray(saved) ? saved : []);
+    return tiles.length ? tiles : readTiles(Object.keys(BUILTIN_TILES));  // a list with nothing usable in it is the default set
+  }
+  function readTiles(wanted) {
+    const text = (value, max) => typeof value === "string" ? value.trim().slice(0, max) : "";
+    const seen = new Set();
+    const tiles = [];
+    for (const raw of wanted) {
+      const item = typeof raw === "string" ? {id:raw} : raw;
+      if (!item || typeof item.id !== "string" || seen.has(item.id) || tiles.length >= MAX_TILES) continue;
+      const builtin = BUILTIN_TILES[item.id];
+      const type = item.type === "area" || item.type === "entities" ? item.type : "builtin";
+      if (type === "builtin" ? !builtin : builtin) continue;  // an unknown built-in, or a new tile with a built-in's name
+      const area = text(item.area, 80);
+      if (type === "area" && !area) continue;
+      seen.add(item.id);
+      tiles.push({
+        id:item.id, type, area:type === "area" || item.id === "kitchen" ? area : "",
+        entities:type === "entities" ? list(item.entities).filter((id) => typeof id === "string" && /^[a-z_]+\.[a-z0-9_]+$/.test(id)).slice(0, 60) : [],
+        title:text(item.title, 24) || builtin?.[0] || area || "Devices",
+        icon:ICON.test(item.icon || "") ? item.icon : builtin?.[1] || (type === "area" ? "mdi:sofa-outline" : "mdi:devices"),
+        ring:builtin?.[2],
+      });
+    }
+    const free = Array.from({length:MAX_TILES}, (_, ring) => ring).filter((ring) => !tiles.some((tile) => tile.ring === ring));
+    for (const tile of tiles) if (tile.ring === undefined) tile.ring = free.shift() ?? 7;
+    return tiles;
+  }
   const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
     "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;",
   })[ch]);
@@ -54,7 +89,7 @@
     speakers:["assist_satellite"], media:["media_player"],
   };
 
-  function bindings(hass, settings, overrides) {
+  function bindings(hass, settings, overrides, tiles = []) {
     const states = hass.states || {};
     const registry = hass.entities || {};
     const entities = Object.keys(states).filter((id) => {
@@ -94,7 +129,9 @@
     const weather = pick("weather", settings.briefing_weather, byDomain("weather").slice(0, 1));
     const defaultLights = pick("lights", [], byDomain("light"));
     const appliances = list(settings.appliances);
-    const kitchen = pick("kitchen", [], [...byDomain("water_heater"), ...appliances, ...defaultLights].filter((id) => /^kitchen$/i.test(area(id))));
+    // The Kitchen tile follows the room called Kitchen, or whichever room it has been pointed at (another language, say).
+    const kitchenRoom = (tiles.find((tile) => tile.id === "kitchen")?.area || "Kitchen").toLocaleLowerCase();
+    const kitchen = pick("kitchen", [], [...byDomain("water_heater"), ...appliances, ...defaultLights].filter((id) => area(id).toLocaleLowerCase() === kitchenRoom));
     const deviceCandidates = [...byDomain("switch"), ...byDomain("fan"), ...byDomain("vacuum"), ...byDomain("water_heater")];
     const defaultDevices = pick("devices", [], [...appliances, ...deviceCandidates].filter((id) => !kitchen.includes(id)));
     const byArea = (values) => {
@@ -128,9 +165,23 @@
     // Echo timers are optional and are matched by integration metadata or their entity convention.
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
     const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers};
+    // The tiles that follow a room or a chosen list of devices: what they switch, and what they read.
+    const custom = {};
+    for (const tile of tiles) {
+      if (tile.type === "area") {
+        const room = tile.area.toLocaleLowerCase();
+        const here = entities.filter((id) => area(id).toLocaleLowerCase() === room);
+        custom[tile.id] = {
+          controls:here.filter((id) => ROOM_DOMAINS.includes(id.split(".", 1)[0])),
+          readings:here.filter((id) => id.startsWith("sensor.") && ["temperature", "humidity"].includes(species(id))),
+        };
+      } else if (tile.type === "entities") {
+        custom[tile.id] = {controls:unique(tile.entities.filter((id) => states[id])), readings:[]};
+      }
+    }
     return {
-      ...groups, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
-      watched:unique([...Object.values(groups).flat(), ...Object.values(sensors)]),
+      ...groups, custom, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      watched:unique([...Object.values(groups).flat(), ...Object.values(custom).flatMap((group) => [...group.controls, ...group.readings]), ...Object.values(sensors)]),
     };
   }
 
@@ -374,6 +425,7 @@
           <button type="button" data-action="guest_mode" hidden><ha-icon icon="mdi:account-group-outline"></ha-icon>Guest</button>
           <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Alarm</button>
           <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
+          <button type="button" data-edit-tiles hidden aria-label="Edit tiles" title="Edit tiles"><ha-icon icon="mdi:tune-variant"></ha-icon></button>
         </footer>
         <section class="drawer" hidden aria-label="Device details"><header><h2></h2><div class="drawer-actions">
           <button data-edit-groups type="button" hidden>Edit groups</button><button data-close type="button">Close</button>
@@ -387,6 +439,7 @@
       this._canvas = root.querySelector(".holo");
       this._wires = root.querySelector(".wires").getContext("2d");
       this._drawer = root.querySelector(".drawer");
+      this._dock = root.querySelector(".dock");
       this._summary = root.querySelector(".status");
       this._time = root.querySelector("time");
       this._status = root.querySelector(".config-status");
@@ -397,7 +450,8 @@
       this._menu = root.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._coreButton = root.querySelector(".core");
-      this._mountTiles(root.querySelector(".tiles"));
+      this._tileHolder = root.querySelector(".tiles");
+      this._mountTiles(resolveTiles(this._config, null));
       let seed = 380;
       const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
       root.querySelector(".stars").style.backgroundImage = Array.from({length:32}, () =>
@@ -410,9 +464,15 @@
         else this._setDrawer("");
       });
     }
-    _mountTiles(holder) {
-      for (const [key, label, icon, degree, ring] of TILES) {
-        const angle = degree * Math.PI / 180;
+    // The tiles go round the orb at even steps from the top, so the built-in eight sit where they always have.
+    _mountTiles(tiles) {
+      const holder = this._tileHolder;
+      holder.replaceChildren();
+      this._tileElements.clear();
+      this._tileMeta = new Map(tiles.map((tile) => [tile.id, tile]));
+      this._tileSignature = JSON.stringify(tiles);
+      for (const [index, {id:key, title:label, icon, ring}] of tiles.entries()) {
+        const angle = (-90 + index * 360 / tiles.length) * Math.PI / 180;
         const x = STAGE.x + 250 * Math.cos(angle);
         const y = STAGE.y + 262 * Math.sin(angle);
         const button = document.createElement("button");
@@ -422,7 +482,7 @@
         button.setAttribute("aria-expanded", "false");
         button.style.left = x + "px";
         button.style.top = y + "px";
-        button.innerHTML = `<strong><ha-icon icon="${icon}"></ha-icon>${label}</strong><output></output><small></small><span class="bars" aria-hidden="true"></span>`;
+        button.innerHTML = `<strong><ha-icon icon="${esc(icon)}"></ha-icon>${esc(label)}</strong><output></output><small></small><span class="bars" aria-hidden="true"></span>`;
         holder.append(button);
         this._tileElements.set(key, {button, x, y, angle, ring,
           value:button.querySelector("output"), caption:button.querySelector("small"), bars:button.querySelector(".bars")});
@@ -475,8 +535,21 @@
           }).catch(() => {}).finally(() => { this._subscribing = false; });
       }
     }
+    // Draw the tiles this house has chosen, but only start again when the list has changed.
+    _applyTiles() {
+      const tiles = resolveTiles(this._config, this._settings?.settings);
+      if (JSON.stringify(tiles) !== this._tileSignature) {
+        this._mountTiles(tiles);
+        this._rays = null;
+        this._signatures = null;
+        this._lightsInitialised = false;
+        if (this._open && this._open !== "@tiles" && !this._tileMeta.has(this._open) && !BUILTIN_TILES[this._open]) this._setDrawer("");
+      }
+      return tiles;
+    }
     _bind() {
-      this._profile = bindings(this._hass, this._settings.settings || {}, this._config.entities || {});
+      this._profile = bindings(this._hass, this._settings.settings || {}, this._config.entities || {}, this._applyTiles());
+      this._dock.querySelector("[data-edit-tiles]").hidden = !this._mayEditTiles();
       this._updateState(false);
       this._syncCameras();
       this._setDrawer(this._open || "");
@@ -779,12 +852,25 @@
         lights:[p.lights.length ? `${on(p.lights)}/${p.lights.length}` : dash, "Lights on", false, p.lights],
         ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issues` : health ? "All healthy" : "Sentient status", activeSpeakers.length > 0, p.speakers],
       };
+      for (const tile of this._tileMeta.values()) {
+        const group = p.custom?.[tile.id];
+        if (!group) continue;
+        const active = group.controls.filter((id) => isPowered(this._state(id), id)).length;
+        const reading = group.readings.map((id) => this._state(id)).find(available);
+        const count = group.controls.length;
+        info[tile.id] = [
+          count ? `${active} on` : dash,
+          reading ? `${fmt(reading.state)}${reading.attributes?.unit_of_measurement || ""}` : count ? `${count} device${count === 1 ? "" : "s"}` : "No devices",
+          false, group.controls, false,
+        ];
+      }
       const previousCategories = this._heldCategories || [];
       const categories = [];
       const previous = this._signatures || {};
       const signatures = {};
       for (const [key, [value, caption, held, ids, warnOn]] of Object.entries(info)) {
         const tile = this._tileElements.get(key);
+        if (!tile) continue;  // a built-in tile this house has hidden
         const bars = ids.slice(0, 9).map((id) => {
           const state = this._state(id)?.state;
           return state === "on" ? (warnOn ? "alert" : "on") : (["off", "unknown", "unavailable"].includes(state) || !state ? "" : "on");
@@ -811,13 +897,14 @@
         ...thermal.map((id) => "climate:"+id),
         ...kitchenHeating.map((id) => "kitchen:"+id),
         ...activeSpeakers.map((state) => "ai:"+state.entity_id),
-      ];
+      ].filter((held) => this._tileElements.has(held.split(":", 1)[0]));
       this._renderRails();
       this._renderPage();
       if (this._open) this._renderDrawer();
       this._updateClock();
     }
     _showRingStates() {
+      for (let ring = 0; ring < MAX_TILES; ring++) this._holo.ringLight(ring, null, true);  // a hidden tile's ring goes dark
       for (const [key, tile] of this._tileElements) this._holo.ringLight(tile.ring, this._heldCategories.includes(key) ? 0xffbe55 : null, true);
       this._lightsInitialised = true;
     }
@@ -907,7 +994,10 @@
       stream.holder.replaceChildren(img);
     }
     _setDrawer(key) {
-      if (this._open !== key) this._closeGroupEditor();
+      if (this._open !== key) {
+        this._closeGroupEditor();
+        this._closeTileEditor();
+      }
       this._open = key;
       if (!this._drawer) return;
       this._drawer.hidden = !key;
@@ -925,14 +1015,20 @@
       const key = this._open;
       const p = this._profile;
       if (!key || !p) return;
+      if (key === "@tiles") {
+        this._drawer.querySelector("[data-edit-groups]").hidden = true;
+        this._drawer.querySelector("h2").textContent = "Edit tiles";
+        this._editTiles();
+        return;
+      }
       const grouped = key === "lights" || key === "devices";
       this._drawer.querySelector("[data-edit-groups]").hidden = !grouped || !this._mayEditGroups(key) || Boolean(this._groupEditor);
-      this._drawer.querySelector("h2").textContent = TILES.find(([id]) => id === key)?.[1] || "";
+      this._drawer.querySelector("h2").textContent = this._tileMeta.get(key)?.title || BUILTIN_TILES[key]?.[0] || "";
       const ids = {
         security:[...p.alarm, ...p.contacts], climate:[...p.climate, ...p.roomSensors],
         weather:p.weather, lights:p.lights, kitchen:p.kitchen, devices:p.devices,
         ai:[...Object.values(p.sensors), ...p.speakers, ...p.media],
-      }[key] || [];
+      }[key] || (p.custom?.[key] ? [...p.custom[key].controls, ...p.custom[key].readings] : []);
       const details = this._drawer.querySelector(".details");
       if (this._groupEditor) return;
       const rows = grouped
@@ -948,6 +1044,48 @@
         details.innerHTML = html;
         this._drawerHTML = html;
       }
+    }
+    // Only an administrator can change the tiles, and not when the card's own `tiles:` setting decides them.
+    _mayEditTiles() {
+      return Boolean(this._hass?.user?.is_admin && this._settings?.tiles_revision) && !Array.isArray(this._config.tiles);
+    }
+    async _editTiles() {
+      if (!this._mayEditTiles() || this._tileEditor || this._tileEditorLoading) return;
+      this._tileEditorLoading = true;
+      try {
+        await import("/sentient_frontend/sentient-dashboard-tiles.js");
+        if (!this.isConnected || this._open !== "@tiles" || !this._mayEditTiles() || this._tileEditor) return;
+        const revision = this._settings.tiles_revision;
+        const editor = document.createElement("sentient-dashboard-tiles");
+        editor.config = {
+          tiles:[...this._tileMeta.values()].map(({id, type, title, icon, area, entities}) => ({id, type, title, icon, area, entities})),
+          builtin:Object.fromEntries(Object.entries(BUILTIN_TILES).map(([id, [title, icon]]) => [id, {title, icon}])),
+          areas:Object.values(this._hass.areas || {}).map((room) => room.name).filter(Boolean).sort((a, b) => a.localeCompare(b)),
+          candidates:Object.keys(this._hass.states).map((id) => ({id, name:this._name(id)})).sort((a, b) => a.name.localeCompare(b.name)),
+          max:MAX_TILES,
+          restoreAvailable:Array.isArray(this._settings.settings?.dashboard_tiles),
+          save:(tiles) => this._hass.callWS({type:"sentient/dashboard/save_tiles", revision, tiles}),
+          cancel:() => this._setDrawer(""),
+          saved:() => {
+            this._setDrawer("");
+            this._loadSettings();
+          },
+        };
+        this._tileEditor = editor;
+        this._drawer.querySelector(".details").hidden = true;
+        this._drawer.append(editor);
+        this._translateEditor(editor);
+      } catch {
+        if (this.isConnected && this._open === "@tiles") this._drawer.querySelector(".details").textContent = "Could not open the tile editor.";
+      } finally {
+        this._tileEditorLoading = false;
+      }
+    }
+    _closeTileEditor() {
+      if (!this._tileEditor) return;
+      this._tileEditor.remove();
+      this._tileEditor = null;
+      this._drawer.querySelector(".details").hidden = false;
     }
     _mayEditGroups(section) {
       return Boolean(this._hass.user?.is_admin && this._settings?.group_revisions?.[section])
@@ -1011,6 +1149,7 @@
       if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
       else if (button.hasAttribute("data-edit-groups")) this._editGroups();
+      else if (button.hasAttribute("data-edit-tiles")) this._setDrawer(this._open === "@tiles" ? "" : "@tiles");
       else if (button.dataset.page) location.hash = button.dataset.page === "home" ? "" : button.dataset.page;
       else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);
