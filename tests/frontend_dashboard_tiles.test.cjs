@@ -1,5 +1,5 @@
 // The tiles round the Sentient Dashboard's orb are the house's to choose: hidden, renamed, re-ordered, a room or a
-// handful of devices of its own, and an administrator can do it from the card. The built-in eight stay as they were.
+// handful of devices of its own, and an administrator does it from Sentient Settings. The built-in eight stay as they were.
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
@@ -15,6 +15,7 @@ const fixture = `<!doctype html>
 window.subscribers = [];
 window.saved = [];
 window.loadCardHelpers = async () => ({createCardElement(config) {const node = document.createElement("div"); return node;}});
+window.edit = async (what) => (await import("/sentient_frontend/sentient-dashboard-editors.js")).openEditor(card._hass, what, document.body);
 window.connectHome = (home, {admin = true, config = {}} = {}) => {
   const deck = document.createElement("sentient-dashboard-card");
   document.body.append(deck);
@@ -63,7 +64,7 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
-    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|groups|tiles)|i18n)\.js)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|groups|tiles|panes|pages|editors)|i18n)\.js)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     res.writeHead(200, {"content-type":"text/javascript"}).end(await fs.readFile(join(root, file)));
   });
@@ -87,7 +88,7 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     };
     const ids = () => page.evaluate(() => [...card.shadowRoot.querySelectorAll(".tile")].map((t) => t.dataset.group));
     const text = (id, selector = "output") => page.locator(`[data-group="${id}"] ${selector}`).textContent();
-    const dockButton = page.locator('.dock [data-edit-tiles]');
+    const dockButton = page.locator('.dock [data-edit-tiles]');  // the dashboard itself has no editing buttons any more
 
     // nothing chosen: the built-in eight, in their old order and places
     await open();
@@ -95,7 +96,7 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     const spots = await page.evaluate(() => [...card._tileElements.values()].map((t) => [Math.round(t.x), Math.round(t.y), t.ring]));
     assert.deepEqual(spots, [[640, 98, 8], [817, 175, 5], [890, 360, 3], [817, 545, 1], [640, 622, 0], [463, 545, 2], [390, 360, 4], [463, 175, 6]]);
     assert.equal(await text("kitchen"), "1 on");  // the room called Kitchen
-    assert.equal(await dockButton.isVisible(), true);
+    assert.equal(await dockButton.count(), 0);
 
     // chosen: hidden, renamed, a room, a list of devices, and the Kitchen tile pointed at another room's name
     await open({dashboard_tiles:[
@@ -128,11 +129,10 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     assert.equal(await page.locator(".drawer h2").textContent(), "Devices");
     await page.getByRole("button", {name:"Close"}).click();
 
-    // the card's own tiles: setting wins over what is saved, and nobody edits what the card file decides
+    // the card's own tiles: setting wins over what is saved
     await open({dashboard_tiles:[{id:"lights"}]}, {config:{tiles:["climate", {id:"den", type:"area", area:"Study", title:"Den"}]}});
     assert.deepEqual(await ids(), ["climate", "den"]);
     assert.equal(await text("den"), "0 on");
-    assert.equal(await dockButton.isVisible(), false);
 
     // more tiles than the head has rings: nine are drawn, each on its own ring, none on top of another
     await open({}, {config:{tiles:[...["security", "cameras", "climate", "kitchen", "weather", "devices", "lights", "ai"],
@@ -145,9 +145,9 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     });
     assert.equal(overlap, false);
 
-    // an administrator edits them from the card, and what is saved is only what differs from the way they come
+    // an administrator edits them from Settings, and what is saved is only what differs from the way they come
     await open();
-    await dockButton.click();
+    await page.evaluate(() => { edit("tiles"); });
     const editor = page.locator("sentient-dashboard-tiles");
     await editor.getByRole("button", {name:"Add a room tile"}).click();
     await editor.getByRole("button", {name:"Save tiles"}).click();
@@ -164,7 +164,7 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     await editor.getByLabel("Add an entity").last().dispatchEvent("change");
     await editor.getByRole("button", {name:"Move tile 1 down"}).click();
     await editor.getByRole("button", {name:"Save tiles"}).click();
-    await page.waitForFunction(() => !card._tileEditor && card._tileMeta.has("tile_1"));
+    await page.waitForFunction(() => !document.querySelector("sentient-dashboard-tiles") && card._tileMeta.has("tile_1"));
     assert.deepEqual(await page.evaluate(() => saved.at(-1)), [
       {id:"climate", type:"builtin"}, {id:"security", type:"builtin", title:"Home safe"}, {id:"kitchen", type:"builtin"},
       {id:"weather", type:"builtin"}, {id:"devices", type:"builtin"}, {id:"lights", type:"builtin"}, {id:"ai", type:"builtin"},
@@ -175,21 +175,22 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     assert.equal(await text("tile_2"), "1 on");
     // and puts them back again: at nine tiles nothing more can be added, a hidden one can be shown once there is
     // room, and every tile can be returned to the default set
-    await dockButton.click();
+    await page.evaluate(() => { edit("tiles"); });
     assert.equal(await editor.getByRole("button", {name:"Show"}).isDisabled(), true);
     assert.equal(await editor.getByRole("button", {name:"Add a room tile"}).isDisabled(), true);
     await editor.getByRole("button", {name:"Remove tile 9"}).click();
     await editor.getByRole("button", {name:"Show"}).click();
     assert.equal(await editor.getByLabel("Tile name").count(), 9);
     await editor.getByRole("button", {name:"Use the default tiles"}).click();
-    await page.waitForFunction(() => !card._tileEditor && card._tileMeta.size === 8);
+    await page.waitForFunction(() => !document.querySelector("sentient-dashboard-tiles") && card._tileMeta.size === 8);
     assert.equal(await page.evaluate(() => saved.at(-1)), null);
     assert.deepEqual(await ids(), ["security", "cameras", "climate", "kitchen", "weather", "devices", "lights", "ai"]);
 
     // someone who is not an administrator sees the tiles but has no way to change them
     await open({dashboard_tiles:[{id:"lights"}]}, {admin:false});
     assert.deepEqual(await ids(), ["lights"]);
-    assert.equal(await dockButton.isVisible(), false);
+    await page.evaluate(() => edit("tiles"));
+    assert.equal(await page.locator("sentient-dashboard-tiles").count(), 0);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

@@ -16,6 +16,7 @@ window.moreInfo = [];
 window.mockSubscriptions = [];
 window.forecasts = [];
 window.services = [];
+window.edit = async (what) => (await import("/sentient_frontend/sentient-dashboard-editors.js")).openEditor(card._hass, what, document.body);
 document.addEventListener("hass-more-info", (e) => moreInfo.push(e.detail.entityId));
 window.loadCardHelpers = async () => ({createCardElement(config) {
   const node = document.createElement("div");
@@ -140,7 +141,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
-    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     const type = file.endsWith(".json") ? "application/json" : "text/javascript";
     try {res.writeHead(200, {"content-type":type}).end(await fs.readFile(join(root, file)));}
@@ -174,7 +175,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await text("security","small"), "1 open");
     assert.equal(await text("cameras"), "Person");
     assert.equal((await page.locator(".brand").textContent()).trim(), "");
-    assert.deepEqual(await page.locator(".rail h2").allTextContents(),
+    assert.deepEqual(await page.locator(".rail h2 .ttl").allTextContents(),
       ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
     assert.deepEqual(await page.evaluate(() => card._held), [
       "security:binary_sensor.entry","cameras:binary_sensor.drive_person","climate:climate.downstairs","kitchen:water_heater.boiler",
@@ -204,7 +205,8 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await page.getByRole("button",{name:"Close"}).click();
     await page.locator('[data-group="lights"]').click();
     assert.deepEqual(await page.locator(".entity-group h3").allTextContents(), ["Kitchen","Study"]);
-    await page.getByRole("button",{name:"Edit groups"}).click();
+    assert.equal(await page.locator("[data-edit-groups], [data-edit-tiles]").count(), 0);  // editing lives in Sentient Settings now
+    await page.evaluate(() => { edit("lights"); });
     const editor = page.locator("sentient-dashboard-groups");
     await editor.getByRole("button",{name:"Remove Island", exact:true}).click();
     await editor.getByRole("button",{name:"Remove group 1", exact:true}).click();
@@ -221,14 +223,14 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.deepEqual(await page.evaluate(() => services.at(-1)), ["light","turn_off",{entity_id:["light.hidden","light.office"]}]);
 
     await page.locator('[data-group="devices"]').click();
-    await page.getByRole("button",{name:"Edit groups"}).click();
+    await page.evaluate(() => { edit("devices"); });
     await editor.getByRole("button",{name:"Remove group 1",exact:true}).click();
     await editor.getByRole("button",{name:"Save groups"}).click();
-    await page.waitForFunction(() => card._profile.devices.length === 0 && !card._groupEditor);
-    await page.getByRole("button",{name:"Edit groups"}).click();
+    await page.waitForFunction(() => card._profile.devices.length === 0 && !document.querySelector("sentient-dashboard-groups"));
+    await page.evaluate(() => { edit("devices"); });
     await editor.getByRole("button",{name:"Use automatic grouping"}).click();
     await editor.getByRole("button",{name:"Save groups"}).click();
-    await page.waitForFunction(() => card._profile.devices.includes("switch.pump") && !card._groupEditor);
+    await page.waitForFunction(() => card._profile.devices.includes("switch.pump") && !document.querySelector("sentient-dashboard-groups"));
     await page.getByRole("button",{name:"Close"}).click();
     assert.equal(await page.evaluate(() => players.length), 2);
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
@@ -245,21 +247,21 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await page.waitForFunction(() => card._mode === "think" && !card._held.some((source) => source.startsWith("security:")));
     await page.waitForFunction(() => card._holo.synapseBursts.filter((burst) => !burst.repeating).length >= 2);
     assert.equal(await text("weather"), "10.2°");
-    await page.locator('[data-page="cameras"]').click();
+    await page.locator('.navs [data-page="cameras"]').click();
     await page.waitForFunction(() => card._page === "cameras" && card._cameraDeck.classList.contains("page-feeds"));
     assert.equal(await page.evaluate(() => players.length), 2);
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
-    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Vision Intel")));
-    await page.locator('[data-page="climate"]').click();
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Vision Intel") && text.includes("Incident Review")));
+    await page.locator('.navs [data-page="climate"]').click();
     await page.waitForFunction(() => card._page === "climate");
     assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Thermal Core")));
-    await page.locator('[data-page="weather"]').click();
-    await page.waitForFunction(() => card._page === "weather" && forecasts.length === 1);
-    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("11° · cloudy")));
-    await page.locator('[data-page="mind"]').click();
+    await page.locator('.navs [data-page="weather"]').click();
+    await page.waitForFunction(() => card._page === "weather" && forecasts.length === 2 && forecasts.map((m) => m.forecast_type).sort().join() === "daily,hourly");
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("7-day Outlook") && text.includes("11°")));
+    await page.locator('.navs [data-page="mind"]').click();
     await page.waitForFunction(() => card._page === "mind" && forecasts.length === 0);
-    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Reasoning Quality")));
-    await page.locator('[data-page="home"]').click();
+    assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Self-awareness")));
+    await page.locator('.navs [data-page="home"]').click();
     await page.waitForFunction(() => card._page === "home");
     assert.equal(await page.evaluate(() => players.length), 2);
     await page.evaluate(() => disable());
@@ -300,8 +302,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     // In Polish the dashboard and its group editor (its own shadow root) follow the house's language (#282).
     await open(house, undefined, "pl");
     await page.waitForFunction(() => card._i18nUpdate && card._profile !== null);
-    await page.locator('[data-group="lights"]').click();
-    await page.locator("[data-edit-groups]").click();
+    await page.evaluate(() => { edit("lights"); });
     const polish = page.locator("sentient-dashboard-groups");
     await polish.getByLabel("Nazwa grupy").first().waitFor();
     await polish.getByRole("button",{name:"Dodaj grupę", exact:true}).waitFor();
