@@ -140,6 +140,7 @@ class Notifier:
         self.on_snooze = None  # set by the runtime: (what, delay) -> remind again
         self._questions: dict[str, dict[str, Any]] = {}  # token -> {on_answer, until, tag}: yes/no asked on phones
         self.on_sent = None  # set by the runtime: (timeline item time, title) — marks it on the timeline as sent
+        self.away = None  # set by the runtime: who is out, so Telegram questions can wait for that
         self.holiday = None  # set by the runtime: on holiday, what it would have said and visitors go to phones
         self._unsubs: list = []
         self._generation = 0

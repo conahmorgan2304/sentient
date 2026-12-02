@@ -553,6 +553,8 @@
           "telegram_questions": "Stil spørgsmål på Telegram",
           "telegram_questions_to": "Telegram-kontakt til spørgsmål",
           "telegram_questions_kinds": "Spørgsmål sendt til Telegram",
+          "telegram_questions_when": "Hvornår Telegram bruges",
+          "telegram_questions_person": "Person der følges",
           "telegram_questions_speak": "Sig dem også højt",
           "bins_check": "Tjek af skraldespandene",
           "bins_calendar": "Bin kalender",
@@ -945,6 +947,8 @@
           "telegram_questions": "Send husets spørgsmål til en Telegram-kontakt. Ja/nej-spørgsmål får knapper; et tryk eller et skrevet svar er svaret. Kræver Home Assistants Telegram-bot. Spørgsmålets tekst går gennem Telegram, så lad den være slået fra, hvis det skal blive i huset.",
           "telegram_questions_to": "Telegram-bot-kontakten (en notify-entitet), som spørgsmålene sendes til. Kun den chat kan svare.",
           "telegram_questions_kinds": "Hvilke slags spørgsmål der går til Telegram. De andre stilles som før.",
+          "telegram_questions_when": "Altid, eller kun når personen valgt nedenfor er væk hjemmefra. Hvis ingen er valgt, venter den til alle valgt under Fraværslys er ude. Derhjemme stilles spørgsmål højt som før.",
+          "telegram_questions_person": "Personen hvis telefon afgør, hvornår vedkommende er væk, normalt den der læser Telegram-chatten. Tom: alle valgt under Fraværslys.",
           "telegram_questions_speak": "Spørg også højt eller på telefonerne. Det første svar tæller. Fra: et spørgsmål sendt til Telegram bliver ikke sagt højt.",
           "bins_check": "Aftenen før afhentning kigger det ene kamera på, hvor skraldespandene går ud. Siger kun noget, hvis de ikke er ude: 'Genbruger i morgen, og skraldespandene er ikke ude endnu.' Kigger igen en time senere.",
           "bins_calendar": "Tom: en affaldsindsamlingskalender fra briefingkalenderene.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutiner, den har bemærket",
         "trust": "Forespørgsler, den spørger om først",
         "other": "Alt andet"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Altid",
+        "away": "Kun når væk"
       }
     }
   },

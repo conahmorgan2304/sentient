@@ -553,6 +553,8 @@
           "telegram_questions": "Ptát se na Telegramu",
           "telegram_questions_to": "Kontakt na Telegramu pro otázky",
           "telegram_questions_kinds": "Otázky posílané na Telegram",
+          "telegram_questions_when": "Kdy použít Telegram",
+          "telegram_questions_person": "Sledovaná osoba",
           "telegram_questions_speak": "Také je říkat nahlas",
           "bins_check": "Kontrola popelnic",
           "bins_calendar": "Košový kalendář",
@@ -945,6 +947,8 @@
           "telegram_questions": "Posílá otázky domu kontaktu na Telegramu. Otázky ano/ne mají tlačítka; klepnutí nebo napsaná odpověď je odpověď. Vyžaduje Telegram bota v Home Assistantu. Text otázky prochází Telegramem, takže pokud ho chcete nechat v domě, nechte vypnuto.",
           "telegram_questions_to": "Kontakt Telegram bota (entita notify), kam se otázky posílají. Odpovědět může jen tento chat.",
           "telegram_questions_kinds": "Které druhy otázek jdou na Telegram. Ostatní se kladou jako dřív.",
+          "telegram_questions_when": "Vždy, nebo jen když je osoba vybraná níže mimo domov. Pokud není nikdo vybrán, čeká, až budou venku všichni vybraní v části Světla při nepřítomnosti. Doma se otázky kladou nahlas jako dřív.",
+          "telegram_questions_person": "Osoba, jejíž telefon rozhoduje, kdy je pryč, obvykle ten, kdo čte chat na Telegramu. Prázdné: všichni vybraní v části Světla při nepřítomnosti.",
           "telegram_questions_speak": "Ptát se také nahlas nebo na telefonech. Počítá se odpověď, která přijde první. Vypnuto: otázka poslaná na Telegram se neříká nahlas.",
           "bins_check": "Večer před sběrem se jedna kamera podívá na to, kde odpadnou popelnice. Něco říká, jen když nejsou venku: 'Zítra recyklujeme a koše ještě nejsou venku.' Podívá se ještě jednou o hodinu později.",
           "bins_calendar": "Prázdný: kalendář svozu odpadu z kalendářů instruktáží.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutiny, kterých si všiml",
         "trust": "Žádosti, na které se ptá předem",
         "other": "Všechno ostatní"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Vždy",
+        "away": "Jen při nepřítomnosti"
       }
     }
   },

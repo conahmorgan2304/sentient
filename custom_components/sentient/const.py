@@ -256,6 +256,9 @@ CONF_TELEGRAM_QUESTIONS = "telegram_questions"  # ask the house's questions on T
 CONF_TELEGRAM_QUESTIONS_TO = "telegram_questions_to"  # the Telegram contact (a telegram_bot notify entity) they go to
 CONF_TELEGRAM_QUESTION_KINDS = "telegram_questions_kinds"  # which kinds of question go there
 CONF_TELEGRAM_QUESTIONS_SPEAK = "telegram_questions_speak"  # still speak them too
+CONF_TELEGRAM_QUESTIONS_WHEN = "telegram_questions_when"
+CONF_TELEGRAM_QUESTIONS_PERSON = "telegram_questions_person"  # whose phone decides when they are away
+TELEGRAM_QUESTION_WHENS = ["always", "away"]  # away: only while the chosen person (else everyone chosen under Away lights) is out
 TELEGRAM_QUESTION_KINDS = ["curiosity", "offers", "routines", "trust", "other"]
 CONF_PHONE_APPS = "phone_apps"  # the companion app's notify actions (notify.mobile_app_…) that can show buttons
 CONF_SMART_AI = "smart_ai_task"  # optional stronger AI for camera security and the overnight think; empty = the usual one

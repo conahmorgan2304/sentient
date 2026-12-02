@@ -553,6 +553,8 @@
           "telegram_questions": "Đặt câu hỏi trên Telegram",
           "telegram_questions_to": "Liên hệ Telegram cho câu hỏi",
           "telegram_questions_kinds": "Câu hỏi gửi tới Telegram",
+          "telegram_questions_when": "Khi nào dùng Telegram",
+          "telegram_questions_person": "Người cần theo dõi",
           "telegram_questions_speak": "Đọc to cả những câu hỏi này",
           "bins_check": "Kiểm tra thùng rác",
           "bins_calendar": "lịch thùng",
@@ -945,6 +947,8 @@
           "telegram_questions": "Gửi các câu hỏi của ngôi nhà tới một liên hệ Telegram. Câu hỏi có/không có nút bấm; chạm hoặc gõ trả lời là câu trả lời. Cần bot Telegram của Home Assistant. Nội dung câu hỏi đi qua Telegram, nên hãy tắt nếu muốn giữ trong nhà.",
           "telegram_questions_to": "Liên hệ bot Telegram (một thực thể notify) nhận các câu hỏi. Chỉ cuộc trò chuyện đó mới trả lời được.",
           "telegram_questions_kinds": "Những loại câu hỏi nào được gửi tới Telegram. Các câu còn lại vẫn hỏi như trước.",
+          "telegram_questions_when": "Luôn luôn, hoặc chỉ khi người được chọn bên dưới không ở nhà. Nếu không chọn ai, sẽ đợi đến khi mọi người được chọn trong «Đèn khi vắng nhà» đều ra ngoài. Khi ở nhà, câu hỏi vẫn được hỏi to như trước.",
+          "telegram_questions_person": "Người mà điện thoại quyết định khi nào họ vắng nhà, thường là người đọc cuộc trò chuyện Telegram. Để trống: mọi người được chọn trong «Đèn khi vắng nhà».",
           "telegram_questions_speak": "Hỏi cả bằng giọng nói hoặc trên điện thoại. Câu trả lời đến trước được tính. Tắt: câu hỏi gửi tới Telegram sẽ không được đọc to.",
           "bins_check": "Buổi tối trước khi thu gom, một camera sẽ quan sát nơi đổ rác. Chỉ nói điều gì đó nếu họ không vứt đi: 'Ngày mai tái chế và thùng vẫn chưa hết.' Nhìn lại một giờ sau.",
           "bins_calendar": "Trống: lịch thu gom rác từ lịch họp.",
@@ -1515,6 +1519,12 @@
         "routines": "Thói quen đã nhận thấy",
         "trust": "Yêu cầu hỏi trước khi làm",
         "other": "Mọi thứ còn lại"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Luôn luôn",
+        "away": "Chỉ khi vắng nhà"
       }
     }
   },

@@ -293,3 +293,56 @@ async def test_settings_change_closes_open_questions(hass, contact):
     _tap(hass, bot, _token(sent[0])[0])
     await hass.async_block_till_done()
     on_answer.assert_not_awaited()
+
+
+async def test_only_when_away_asks_on_telegram_and_asks_aloud_at_home(hass, contact):
+    bot, entity = contact
+    hass.states.async_set("person.conah", "home")
+    rt = await _setup(hass, entity, telegram_questions_when="away")
+    sent, _, _, spoken = _services(hass)
+    assert not rt.notifier.telegram.wants("curious")
+    result = await rt.speech.async_ask("Anything to ask?", source="curious")
+    assert result.reason != "asked_telegram" and not sent and len(spoken) == 1
+    hass.states.async_set("person.conah", "not_home")
+    assert rt.notifier.telegram.wants("curious")
+    result = await rt.speech.async_ask("Anything else?", source="curious")
+    assert result.reason == "asked_telegram" and len(sent) == 1 and len(spoken) == 1
+    hass.states.async_set("person.conah", "home")
+    assert not rt.notifier.telegram.wants("curious")
+
+
+async def test_the_chosen_person_decides_not_everyone(hass, contact):
+    bot, entity = contact
+    hass.states.async_set("person.conah", "not_home")
+    hass.states.async_set("person.kayleigh", "home")
+    rt = await _setup(hass, entity, telegram_questions_when="away", telegram_questions_person="person.conah")
+    _services(hass)
+    telegram = rt.notifier.telegram
+    assert telegram.wants("curious")  # Conah is out, even though someone is home
+    hass.states.async_set("person.conah", "unavailable")
+    assert not telegram.wants("curious")  # no reading, so stay in the house
+    hass.states.async_set("person.conah", "work")
+    assert telegram.wants("curious")  # in a zone is not home
+    hass.states.async_set("person.conah", "home")
+    assert not telegram.wants("curious")
+
+
+async def test_offers_stay_in_the_house_when_left_out_of_the_kinds(hass, contact):
+    bot, entity = contact
+    hass.states.async_set("person.conah", "not_home")
+    rt = await _setup(hass, entity, telegram_questions_when="away", telegram_questions_person="person.conah",
+                      telegram_questions_kinds=["curiosity", "routines", "trust", "other"])
+    sent, _, _, spoken = _services(hass)
+    telegram = rt.notifier.telegram
+    assert not telegram.wants("offer:brew") and not telegram.wants("tariff") is False
+    assert telegram.wants("learning") and telegram.wants("trust") and telegram.wants("notice")
+    result = await rt.speech.async_ask("Shall I put the kettle on?", source="offer:brew", on_answer=AsyncMock(return_value="x"))
+    assert result.reason != "asked_telegram" and not sent
+
+
+async def test_always_is_the_default_whoever_is_home(hass, contact):
+    bot, entity = contact
+    hass.states.async_set("person.conah", "home")
+    rt = await _setup(hass, entity)
+    _services(hass)
+    assert rt.notifier.telegram.wants("curious")

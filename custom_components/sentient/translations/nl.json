@@ -553,6 +553,8 @@
           "telegram_questions": "Vragen stellen op Telegram",
           "telegram_questions_to": "Telegram-contact voor vragen",
           "telegram_questions_kinds": "Vragen die naar Telegram gaan",
+          "telegram_questions_when": "Wanneer Telegram gebruiken",
+          "telegram_questions_person": "Te volgen persoon",
           "telegram_questions_speak": "Ook hardop zeggen",
           "bins_check": "Containercontrole",
           "bins_calendar": "Afvalkalender",
@@ -945,6 +947,8 @@
           "telegram_questions": "Stuurt de vragen van het huis naar een Telegram-contact. Ja/nee-vragen krijgen knoppen; een tik of een getypt antwoord is het antwoord. Vereist de Telegram-bot van Home Assistant. De vraagtekst loopt via Telegram, dus laat dit uit als het in huis moet blijven.",
           "telegram_questions_to": "Het Telegram-botcontact (een notify-entiteit) waarnaar de vragen gaan. Alleen die chat kan antwoorden.",
           "telegram_questions_kinds": "Welke soorten vragen naar Telegram gaan. De rest wordt gesteld zoals voorheen.",
+          "telegram_questions_when": "Altijd, of alleen wanneer de hieronder gekozen persoon niet thuis is. Zonder keuze wacht het tot iedereen die bij Afwezigheidslicht is gekozen weg is. Thuis worden vragen hardop gesteld zoals voorheen.",
+          "telegram_questions_person": "De persoon wiens telefoon bepaalt wanneer die weg is, meestal wie de Telegram-chat leest. Leeg: iedereen die bij Afwezigheidslicht is gekozen.",
           "telegram_questions_speak": "Ook hardop of op de telefoons vragen. Het eerste antwoord telt. Uit: een vraag die naar Telegram is gestuurd wordt niet uitgesproken.",
           "bins_check": "De avond voor de ophaaldag één camerablik op de plek waar de containers buiten komen. Zegt alleen iets als ze niet buiten staan: 'Morgen wordt het oud papier opgehaald en de containers staan nog niet buiten.' Kijkt een uur later nog één keer.",
           "bins_calendar": "Leeg: een afvalkalender uit de samenvattingsagenda's.",
@@ -1515,6 +1519,12 @@
         "routines": "Opgemerkte routines",
         "trust": "Verzoeken die eerst om bevestiging vragen",
         "other": "Al het andere"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Altijd",
+        "away": "Alleen als afwezig"
       }
     }
   },

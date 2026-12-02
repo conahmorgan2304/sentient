@@ -553,6 +553,8 @@
           "telegram_questions": "Fai le domande su Telegram",
           "telegram_questions_to": "Contatto Telegram per le domande",
           "telegram_questions_kinds": "Domande inviate a Telegram",
+          "telegram_questions_when": "Quando usare Telegram",
+          "telegram_questions_person": "Persona da seguire",
           "telegram_questions_speak": "Dille anche ad alta voce",
           "bins_check": "Controllo bidoni",
           "bins_calendar": "Calendario dei rifiuti",
@@ -945,6 +947,8 @@
           "telegram_questions": "Invia le domande della casa a un contatto Telegram. Le domande sì/no hanno dei pulsanti; un tocco o una risposta scritta è la risposta. Richiede il bot Telegram di Home Assistant. Il testo della domanda passa da Telegram, quindi lascia disattivato se preferisci che resti in casa.",
           "telegram_questions_to": "Il contatto del bot Telegram (un'entità notify) a cui vanno le domande. Solo quella chat può rispondere.",
           "telegram_questions_kinds": "Quali tipi di domande vanno su Telegram. Le altre vengono poste come prima.",
+          "telegram_questions_when": "Sempre, oppure solo quando la persona scelta qui sotto è fuori casa. Se non è scelto nessuno, aspetta che siano fuori tutte le persone scelte in «Luci di assenza». In casa le domande vengono poste ad alta voce come prima.",
+          "telegram_questions_person": "La persona il cui telefono decide quando è fuori, di solito chi legge la chat Telegram. Vuoto: tutte le persone scelte in «Luci di assenza».",
           "telegram_questions_speak": "Chiedi anche ad alta voce o sui telefoni. Conta la prima risposta. Disattivato: una domanda inviata a Telegram non viene detta ad alta voce.",
           "bins_check": "La sera prima della raccolta, uno sguardo della telecamera al punto dove si mettono fuori i bidoni. Dice qualcosa solo se non sono fuori: \"Domani si raccoglie la differenziata e i bidoni non sono ancora fuori.\" Guarda di nuovo un'ora dopo.",
           "bins_calendar": "Vuoto: un calendario della raccolta rifiuti tra i calendari del riepilogo.",
@@ -1515,6 +1519,12 @@
         "routines": "Routine che ha notato",
         "trust": "Richieste con conferma preventiva",
         "other": "Tutto il resto"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Sempre",
+        "away": "Solo quando è fuori"
       }
     }
   },

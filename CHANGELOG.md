@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.1
+
+- New settings for Telegram questions: When to use Telegram (Always, or Only when away) and Person to follow. With a person chosen, questions come to Telegram only while that person's phone says they are away from home; at home they are asked out loud as before. With nobody chosen, it waits until everyone chosen under Away lights is out. Combine it with Questions sent to Telegram to keep some kinds, such as offers, in the house whatever happens.
+
 ## 1.33.0
 
 - Sentient can now ask its questions on Telegram. Turn on Ask questions on Telegram in Settings, choose the Telegram contact (from Home Assistant's Telegram bot) and which kinds of question go there: curiosity, offers, routines it has noticed, ask-first requests, or everything else.

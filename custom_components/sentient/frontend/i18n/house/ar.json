@@ -703,6 +703,7 @@
  "Tamper alarm": "إنذار العبث بالجهاز",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "يمكن لزر التحدث في لوحة التحكم تشغيل برنامجك النصي الخاص، وانتقل تعديل التخطيط إلى الإعدادات.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "رسائل Telegram والملاحظات الصوتية (الإعدادات › المساعدة الشخصية، متوقفة افتراضيًا): تُقرأ ‘أرسل إلى إيما رسالة على Telegram أنني في الطريق’ ثم تُرسل بعد موافقتك. يمكن أيضًا إرسال التذكيرات والتنبيهات إلى محادثة Telegram. تحل محل WhatsApp من الإصدار 1.29.0.",
+ "Telegram questions can now be limited to when a chosen person is out.": "يمكن الآن حصر أسئلة تيليجرام في الأوقات التي يكون فيها شخص محدد خارج المنزل.",
  "Temporary heating not confirmed for {a}": "لم يتم تأكيد التسخين المؤقت لـ {a}",
  "Testing — this is the {a}.": "اختبار — هذا {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "قد تكون الاختبارات قابلة للفوترة. هناك حاجة إلى 20 عينة لكل مزود؛ يجب مراجعة الجودة والرسوم الحقيقية بشكل منفصل.",

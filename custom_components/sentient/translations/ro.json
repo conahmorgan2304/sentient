@@ -553,6 +553,8 @@
           "telegram_questions": "Pune întrebări pe Telegram",
           "telegram_questions_to": "Contact Telegram pentru întrebări",
           "telegram_questions_kinds": "Întrebări trimise pe Telegram",
+          "telegram_questions_when": "Când se folosește Telegram",
+          "telegram_questions_person": "Persoana urmărită",
           "telegram_questions_speak": "Spune-le și cu voce tare",
           "bins_check": "Verificarea pubelelor",
           "bins_calendar": "Calendarul de coș",
@@ -945,6 +947,8 @@
           "telegram_questions": "Trimite întrebările casei unui contact Telegram. Întrebările da/nu au butoane; o atingere sau un răspuns scris este răspunsul. Necesită botul Telegram din Home Assistant. Textul întrebării trece prin Telegram, așa că lasă dezactivat dacă vrei să rămână în casă.",
           "telegram_questions_to": "Contactul botului Telegram (o entitate notify) către care merg întrebările. Doar acea conversație poate răspunde.",
           "telegram_questions_kinds": "Ce fel de întrebări merg pe Telegram. Celelalte se pun ca înainte.",
+          "telegram_questions_when": "Mereu, sau doar când persoana aleasă mai jos nu este acasă. Dacă nu e aleasă nimeni, așteaptă până când toți cei aleși la Luminile de absență sunt plecați. Acasă, întrebările se pun cu voce tare ca înainte.",
+          "telegram_questions_person": "Persoana al cărei telefon decide când e plecată, de obicei cea care citește conversația Telegram. Gol: toți cei aleși la Luminile de absență.",
           "telegram_questions_speak": "Întreabă și cu voce tare sau pe telefoane. Contează primul răspuns. Dezactivat: o întrebare trimisă pe Telegram nu este rostită.",
           "bins_check": "Cu o seară înainte de colectare, o cameră se uită la locul unde ies coșurile de gunoi. Spune ceva doar dacă nu sunt afară: „Mâine se reciclează, iar coșurile nu sunt încă scoase”. Mai arată o oră mai târziu.",
           "bins_calendar": "Gol: un calendar de colectare a deșeurilor din calendarele de informare.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutine observate",
         "trust": "Cereri cu întrebare prealabilă",
         "other": "Tot restul"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Mereu",
+        "away": "Doar când e plecat"
       }
     }
   },

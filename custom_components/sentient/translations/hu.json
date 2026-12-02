@@ -553,6 +553,8 @@
           "telegram_questions": "Kérdések feltétele Telegramon",
           "telegram_questions_to": "Telegram-kapcsolat a kérdésekhez",
           "telegram_questions_kinds": "A Telegramra küldött kérdések",
+          "telegram_questions_when": "Mikor használja a Telegramot",
+          "telegram_questions_person": "Követendő személy",
           "telegram_questions_speak": "Hangosan is mondja ki",
           "bins_check": "Kuka-ellenőrzés",
           "bins_calendar": "Hulladékszállítási naptár",
@@ -945,6 +947,8 @@
           "telegram_questions": "A ház kérdéseit egy Telegram-kapcsolatnak küldi. Az igen/nem kérdésekhez gombok tartoznak; egy koppintás vagy egy begépelt válasz a válasz. A Home Assistant Telegram-botját igényli. A kérdés szövege a Telegramon keresztül megy, ezért tartsd kikapcsolva, ha a házban szeretnéd tartani.",
           "telegram_questions_to": "A Telegram-bot kapcsolata (egy notify entitás), amelyre a kérdések mennek. Csak az a csevegés válaszolhat.",
           "telegram_questions_kinds": "Milyen fajta kérdések mennek a Telegramra. A többit a korábbiak szerint teszi fel.",
+          "telegram_questions_when": "Mindig, vagy csak ha az alább kiválasztott személy nincs otthon. Ha senki sincs kiválasztva, megvárja, amíg a Távolléti fényeknél kiválasztott összes személy távol van. Otthon a kérdéseket a korábbiak szerint hangosan teszi fel.",
+          "telegram_questions_person": "Az a személy, akinek a telefonja eldönti, mikor van távol, általában aki a Telegram-csevegést olvassa. Üres: a Távolléti fényeknél kiválasztott összes személy.",
           "telegram_questions_speak": "Hangosan vagy a telefonokon is feltesz. Az először megválaszolt számít. Kikapcsolva: a Telegramra küldött kérdést nem mondja ki hangosan.",
           "bins_check": "A szállítás előtti estén egy kamerás pillantás oda, ahová a kukák kikerülnek. Csak akkor szól, ha nincsenek kint: „Holnap szelektív, és még nincsenek kint a kukák.” Egy órával később még egyszer megnézi.",
           "bins_calendar": "Üresen: egy hulladékszállítási naptár az összefoglaló naptárai közül.",
@@ -1515,6 +1519,12 @@
         "routines": "Észrevett rutinok",
         "trust": "Előbb megkérdezett kérések",
         "other": "Minden más"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Mindig",
+        "away": "Csak távollétben"
       }
     }
   },

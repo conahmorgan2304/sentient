@@ -88,6 +88,9 @@ from .const import (
     PHONE_BUTTON_KINDS,
     CONF_TELEGRAM_QUESTIONS,
     CONF_TELEGRAM_QUESTIONS_SPEAK,
+    CONF_TELEGRAM_QUESTIONS_PERSON,
+    CONF_TELEGRAM_QUESTIONS_WHEN,
+    TELEGRAM_QUESTION_WHENS,
     CONF_TELEGRAM_QUESTIONS_TO,
     CONF_TELEGRAM_QUESTION_KINDS,
     TELEGRAM_QUESTION_KINDS,
@@ -944,6 +947,10 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
                 selector.SelectSelectorConfig(options=TELEGRAM_QUESTION_KINDS, multiple=True,
                                               mode=selector.SelectSelectorMode.LIST, translation_key="telegram_question_kinds")
             ),
+            vol.Required(CONF_TELEGRAM_QUESTIONS_WHEN, **d(CONF_TELEGRAM_QUESTIONS_WHEN, TELEGRAM_QUESTION_WHENS[0])): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=TELEGRAM_QUESTION_WHENS, translation_key="telegram_question_when")
+            ),
+            vol.Optional(CONF_TELEGRAM_QUESTIONS_PERSON): selector.EntitySelector(selector.EntitySelectorConfig(domain="person")),
             vol.Required(CONF_TELEGRAM_QUESTIONS_SPEAK, **d(CONF_TELEGRAM_QUESTIONS_SPEAK, False)): selector.BooleanSelector(),
             vol.Required(CONF_BINS_CHECK, **d(CONF_BINS_CHECK, False)): selector.BooleanSelector(),
             vol.Optional(CONF_BINS_CALENDAR, **d(CONF_BINS_CALENDAR)): selector.EntitySelector(

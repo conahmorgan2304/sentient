@@ -716,6 +716,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     holiday = Holiday(hass, entry.entry_id, options, get_rt)
     speech.holiday = holiday
     notifier.holiday = holiday
+    notifier.away = away
     from .proposals import Proposals
 
     proposals = Proposals(hass, entry, get_rt)

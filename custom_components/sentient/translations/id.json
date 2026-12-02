@@ -553,6 +553,8 @@
           "telegram_questions": "Ajukan pertanyaan di Telegram",
           "telegram_questions_to": "Kontak Telegram untuk pertanyaan",
           "telegram_questions_kinds": "Pertanyaan yang dikirim ke Telegram",
+          "telegram_questions_when": "Kapan memakai Telegram",
+          "telegram_questions_person": "Orang yang diikuti",
           "telegram_questions_speak": "Ucapkan juga dengan suara",
           "bins_check": "Periksa tempat sampah",
           "bins_calendar": "kalender tempat sampah",
@@ -945,6 +947,8 @@
           "telegram_questions": "Mengirim pertanyaan rumah ke kontak Telegram. Pertanyaan ya/tidak mendapat tombol; ketukan atau balasan yang diketik adalah jawabannya. Memerlukan bot Telegram Home Assistant. Teks pertanyaan melewati Telegram, jadi biarkan mati jika ingin tetap di dalam rumah.",
           "telegram_questions_to": "Kontak bot Telegram (entitas notify) tempat pertanyaan dikirim. Hanya obrolan itu yang bisa menjawab.",
           "telegram_questions_kinds": "Jenis pertanyaan mana yang dikirim ke Telegram. Sisanya ditanyakan seperti sebelumnya.",
+          "telegram_questions_when": "Selalu, atau hanya saat orang yang dipilih di bawah sedang tidak di rumah. Jika tidak ada yang dipilih, menunggu sampai semua orang yang dipilih di Lampu saat pergi sedang keluar. Di rumah, pertanyaan tetap diucapkan seperti sebelumnya.",
+          "telegram_questions_person": "Orang yang ponselnya menentukan kapan ia pergi, biasanya yang membaca obrolan Telegram. Kosong: semua orang yang dipilih di Lampu saat pergi.",
           "telegram_questions_speak": "Tanyakan juga dengan suara atau di ponsel. Jawaban yang pertama dihitung. Mati: pertanyaan yang dikirim ke Telegram tidak diucapkan.",
           "bins_check": "Malam sebelum pengumpulan, satu kamera melihat ke mana tempat sampah dibuang. Hanya mengatakan sesuatu jika mereka tidak keluar: 'Besok akan didaur ulang, dan tempat sampahnya belum keluar.' Tampak sekali lagi satu jam kemudian.",
           "bins_calendar": "Kosong: kalender pengumpulan sampah dari kalender pengarahan.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutinitas yang diperhatikan",
         "trust": "Permintaan yang ditanyakan dulu",
         "other": "Semua yang lain"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Selalu",
+        "away": "Hanya saat pergi"
       }
     }
   },

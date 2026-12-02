@@ -553,6 +553,8 @@
           "telegram_questions": "Zadawaj pytania na Telegramie",
           "telegram_questions_to": "Kontakt na Telegramie dla pytań",
           "telegram_questions_kinds": "Pytania wysyłane na Telegram",
+          "telegram_questions_when": "Kiedy używać Telegramu",
+          "telegram_questions_person": "Osoba do śledzenia",
           "telegram_questions_speak": "Mów je też na głos",
           "bins_check": "Sprawdzanie śmietników",
           "bins_calendar": "Kalendarz odpadów",
@@ -945,6 +947,8 @@
           "telegram_questions": "Wysyła pytania domu do kontaktu na Telegramie. Pytania tak/nie mają przyciski; dotknięcie lub wpisana odpowiedź jest odpowiedzią. Wymaga bota Telegram w Home Assistant. Treść pytania przechodzi przez Telegram, więc zostaw wyłączone, jeśli ma zostać w domu.",
           "telegram_questions_to": "Kontakt bota Telegram (encja notify), do którego trafiają pytania. Odpowiedzieć może tylko ten czat.",
           "telegram_questions_kinds": "Jakie rodzaje pytań trafiają na Telegram. Pozostałe zadawane są jak dotąd.",
+          "telegram_questions_when": "Zawsze lub tylko wtedy, gdy wybrana poniżej osoba jest poza domem. Gdy nikogo nie wybrano, czeka, aż wszyscy wybrani w Świetle podczas nieobecności będą poza domem. W domu pytania są zadawane na głos jak dotąd.",
+          "telegram_questions_person": "Osoba, której telefon decyduje, kiedy jest poza domem, zwykle ta, która czyta czat na Telegramie. Puste: wszyscy wybrani w Świetle podczas nieobecności.",
           "telegram_questions_speak": "Pytaj też na głos lub na telefonach. Liczy się pierwsza odpowiedź. Wyłączone: pytanie wysłane na Telegram nie jest wypowiadane.",
           "bins_check": "Wieczorem przed odbiorem jedno spojrzenie kamery na miejsce, gdzie wystawia się kubły. Mówi coś tylko, jeśli nie są wystawione: „Jutro odbiór segregacji, a kubły jeszcze nie stoją na zewnątrz.” Patrzy jeszcze raz godzinę później.",
           "bins_calendar": "Puste: kalendarz odbioru odpadów spośród kalendarzy podsumowania.",
@@ -1515,6 +1519,12 @@
         "routines": "Zauważone rutyny",
         "trust": "Prośby z pytaniem przed działaniem",
         "other": "Wszystko inne"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Zawsze",
+        "away": "Tylko podczas nieobecności"
       }
     }
   },

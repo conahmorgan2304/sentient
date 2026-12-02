@@ -553,6 +553,8 @@
           "telegram_questions": "Fazer perguntas no Telegram",
           "telegram_questions_to": "Contacto do Telegram para perguntas",
           "telegram_questions_kinds": "Perguntas enviadas para o Telegram",
+          "telegram_questions_when": "Quando usar o Telegram",
+          "telegram_questions_person": "Pessoa a acompanhar",
           "telegram_questions_speak": "Dizer também em voz alta",
           "bins_check": "Verificação do lixo",
           "bins_calendar": "Calendário do lixo",
@@ -945,6 +947,8 @@
           "telegram_questions": "Envia as perguntas da casa para um contacto do Telegram. As perguntas de sim/não têm botões; um toque ou uma resposta escrita é a resposta. Requer o bot do Telegram do Home Assistant. O texto da pergunta passa pelo Telegram, por isso deixe desativado se preferir que fique em casa.",
           "telegram_questions_to": "O contacto do bot do Telegram (uma entidade notify) para onde vão as perguntas. Só essa conversa pode responder.",
           "telegram_questions_kinds": "Que tipos de pergunta vão para o Telegram. As outras são feitas como antes.",
+          "telegram_questions_when": "Sempre, ou apenas quando a pessoa escolhida abaixo está fora de casa. Sem ninguém escolhido, espera até todos os escolhidos em «Luzes de ausência» estarem fora. Em casa, as perguntas são feitas em voz alta como antes.",
+          "telegram_questions_person": "A pessoa cujo telemóvel decide quando está fora, normalmente quem lê a conversa do Telegram. Vazio: todos os escolhidos em «Luzes de ausência».",
           "telegram_questions_speak": "Perguntar também em voz alta ou nos telemóveis. Vale a primeira resposta. Desativado: uma pergunta enviada para o Telegram não é dita em voz alta.",
           "bins_check": "Na noite antes da recolha, um olhar da câmara ao sítio onde se põem os contentores. Só diz algo se não estiverem lá fora: \"Amanhã há recolha de recicláveis e os contentores ainda não estão lá fora.\" Volta a olhar uma hora depois.",
           "bins_calendar": "Vazio: um calendário de recolha de lixo dos calendários do resumo.",
@@ -1515,6 +1519,12 @@
         "routines": "Rotinas que reparou",
         "trust": "Pedidos com confirmação prévia",
         "other": "Tudo o resto"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Sempre",
+        "away": "Só quando fora"
       }
     }
   },

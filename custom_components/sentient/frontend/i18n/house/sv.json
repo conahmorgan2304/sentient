@@ -703,6 +703,7 @@
  "Tamper alarm": "Sabotagelarm",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Tryck för att prata på instrumentpanelen kan köra ditt eget skript, och layoutredigeringen har flyttats till Inställningar.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram-meddelanden och röstmeddelanden (Inställningar › Personlig hjälp, avstängt som standard): ‘Skicka ett Telegram-meddelande till Emma om att jag är på väg’ läses upp och skickas efter ett ja. Påminnelser och larm kan också gå till en Telegram-chatt. Ersätter WhatsApp från 1.29.0.",
+ "Telegram questions can now be limited to when a chosen person is out.": "Frågor på Telegram kan nu begränsas till när en vald person är borta.",
  "Temporary heating not confirmed for {a}": "Tillfällig uppvärmning inte bekräftad för {a}",
  "Testing — this is the {a}.": "Test — det här är {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "Tester kan vara fakturerbara. 20 prover per leverantör behövs; kvalitet och verkliga avgifter måste granskas separat.",

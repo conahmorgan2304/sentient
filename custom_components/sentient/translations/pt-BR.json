@@ -553,6 +553,8 @@
           "telegram_questions": "Fazer perguntas no Telegram",
           "telegram_questions_to": "Contato do Telegram para perguntas",
           "telegram_questions_kinds": "Perguntas enviadas ao Telegram",
+          "telegram_questions_when": "Quando usar o Telegram",
+          "telegram_questions_person": "Pessoa a acompanhar",
           "telegram_questions_speak": "Falar também em voz alta",
           "bins_check": "Verificar as lixeiras",
           "bins_calendar": "Calendário de lixo",
@@ -945,6 +947,8 @@
           "telegram_questions": "Envia as perguntas da casa para um contato do Telegram. Perguntas de sim/não têm botões; um toque ou uma resposta digitada é a resposta. Requer o bot do Telegram do Home Assistant. O texto da pergunta passa pelo Telegram, então deixe desativado se preferir que fique em casa.",
           "telegram_questions_to": "O contato do bot do Telegram (uma entidade notify) para onde vão as perguntas. Só essa conversa pode responder.",
           "telegram_questions_kinds": "Quais tipos de pergunta vão para o Telegram. As outras são feitas como antes.",
+          "telegram_questions_when": "Sempre, ou só quando a pessoa escolhida abaixo está fora de casa. Sem ninguém escolhido, espera até todos os escolhidos em «Luzes de ausência» estarem fora. Em casa, as perguntas são feitas em voz alta como antes.",
+          "telegram_questions_person": "A pessoa cujo celular decide quando está fora, geralmente quem lê a conversa do Telegram. Vazio: todos os escolhidos em «Luzes de ausência».",
           "telegram_questions_speak": "Perguntar também em voz alta ou nos celulares. Vale a primeira resposta. Desativado: uma pergunta enviada ao Telegram não é falada.",
           "bins_check": "Na noite anterior à coleta, uma câmera observa para onde vão as lixeiras. Só diz alguma coisa se ainda não saíram: 'Reciclar amanhã e as lixeiras ainda não saíram'. Parece mais uma vez uma hora depois.",
           "bins_calendar": "Vazio: um calendário de coleta de resíduos dos calendários de briefing.",
@@ -1515,6 +1519,12 @@
         "routines": "Rotinas que percebeu",
         "trust": "Pedidos com confirmação prévia",
         "other": "Todo o resto"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Sempre",
+        "away": "Só quando fora"
       }
     }
   },
