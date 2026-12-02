@@ -118,6 +118,20 @@ class SpeechResult:
         }
 
 
+def _once(on_answer):
+    """A question asked in two places (Telegram and a speaker) is acted on by whichever is answered first."""
+    used = False
+
+    async def answered(kind: str) -> str:
+        nonlocal used
+        if used:
+            return "That question is no longer open."
+        used = True
+        return await on_answer(kind)
+
+    return answered
+
+
 def _parse_time(value: str | None, fallback: str) -> time:
     try:
         return time.fromisoformat(value or fallback)
@@ -1063,6 +1077,18 @@ class SpeechRouter:
             return SpeechResult(False, "cancelled", "", [])
         if spoken is None:
             return self._held("language_unavailable", text, source)
+        telegram = getattr(self.phone, "telegram", None)
+        if telegram is not None and not targets and telegram.wants(source):
+            # the chosen Telegram contact gets the question too (or instead of the speaker): one answer only
+            shared = _once(on_answer) if on_answer is not None and telegram.speaks_too else on_answer
+            if await telegram.async_ask(spoken, shared, extra_prompt, source):
+                if generation != self._privacy_generation:
+                    return SpeechResult(True, "asked_telegram", spoken, [])
+                self.hass.bus.async_fire(EVENT_SPOKE, {"message": spoken, "speakers": [], "priority": priority, "source": source,
+                                                       "question": True, "telegram": True, "why": reason_for(source)})
+                if not telegram.speaks_too:
+                    return SpeechResult(True, "asked_telegram", spoken, [])
+                on_answer = shared
         if on_answer is not None and not targets and self.nobody_about and self.phone is not None and self.phone.can_ask():
             # nobody near a speaker: ask on the phones, with Yes / No buttons
             if await self.phone.async_ask(spoken, on_answer):

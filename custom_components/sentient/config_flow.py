@@ -86,6 +86,11 @@ from .const import (
     CONF_PHONE_BUTTONS,
     CONF_PHONE_APPS,
     PHONE_BUTTON_KINDS,
+    CONF_TELEGRAM_QUESTIONS,
+    CONF_TELEGRAM_QUESTIONS_SPEAK,
+    CONF_TELEGRAM_QUESTIONS_TO,
+    CONF_TELEGRAM_QUESTION_KINDS,
+    TELEGRAM_QUESTION_KINDS,
     CONF_BINS_CHECK,
     CONF_BINS_SPOT,
     DEFAULT_BINS_SPOT,
@@ -931,6 +936,15 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(CONF_PHONE_APPS, **d(CONF_PHONE_APPS, [])): selector.TextSelector(
                 selector.TextSelectorConfig(multiple=True)
             ),
+            vol.Required(CONF_TELEGRAM_QUESTIONS, **d(CONF_TELEGRAM_QUESTIONS, False)): selector.BooleanSelector(),
+            vol.Optional(CONF_TELEGRAM_QUESTIONS_TO, **d(CONF_TELEGRAM_QUESTIONS_TO)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="notify", integration="telegram_bot")
+            ),
+            vol.Optional(CONF_TELEGRAM_QUESTION_KINDS, **d(CONF_TELEGRAM_QUESTION_KINDS, TELEGRAM_QUESTION_KINDS)): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=TELEGRAM_QUESTION_KINDS, multiple=True,
+                                              mode=selector.SelectSelectorMode.LIST, translation_key="telegram_question_kinds")
+            ),
+            vol.Required(CONF_TELEGRAM_QUESTIONS_SPEAK, **d(CONF_TELEGRAM_QUESTIONS_SPEAK, False)): selector.BooleanSelector(),
             vol.Required(CONF_BINS_CHECK, **d(CONF_BINS_CHECK, False)): selector.BooleanSelector(),
             vol.Optional(CONF_BINS_CALENDAR, **d(CONF_BINS_CALENDAR)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="calendar")
