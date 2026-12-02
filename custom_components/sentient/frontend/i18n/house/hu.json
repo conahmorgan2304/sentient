@@ -301,6 +301,7 @@
  "House asleep": "A ház alszik",
  "House health": "A ház állapota",
  "House health detects unavailable entry contacts sooner.": "Az otthon állapotfigyelése hamarabb észleli az elérhetetlen bejárati érzékelőket.",
+ "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "A ház állapota mostantól elfelejti az eltávolított eszközt, így a régi „offline lett” figyelmeztetése eltűnik.",
  "How to do it (optional; the manuals are used too)": "Hogyan kell (nem kötelező; a kézikönyveket is használja)",
  "Hushed until {a}": "Némítva eddig: {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Most már többnyire tudom, melyik szobába megy valaki legközelebb — az esetek {a}%-ában eltalálom.",

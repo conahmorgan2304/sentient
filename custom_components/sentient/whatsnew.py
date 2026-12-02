@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.33.2": [
+        "House health now forgets a removed device, so its old \"dropped offline\" warning clears.",
+    ],
     "1.33.1": [
         "Telegram questions can now be limited to when a chosen person is out.",
     ],

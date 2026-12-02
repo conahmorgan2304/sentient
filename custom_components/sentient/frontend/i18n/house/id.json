@@ -301,6 +301,7 @@
  "House asleep": "Rumah tertidur",
  "House health": "Kesehatan rumah",
  "House health detects unavailable entry contacts sooner.": "Pemantauan rumah lebih cepat mendeteksi sensor pintu masuk yang tidak tersedia.",
+ "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Kesehatan rumah kini melupakan perangkat yang sudah dihapus, sehingga peringatan lamanya «terputus» hilang.",
  "How to do it (optional; the manuals are used too)": "Cara melakukannya (opsional; manual juga digunakan)",
  "Hushed until {a}": "Diam sampai {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Sekarang saya biasanya dapat mengetahui ruangan mana yang akan dituju seseorang berikutnya — tepat {a}% setiap saat.",

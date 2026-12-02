@@ -283,6 +283,14 @@ class Watchdog:
                     best = (count, device.id)
         return best[1] if best else None
 
+    def _is_gone(self, name: str) -> bool:
+        """A device that was removed from Home Assistant (sent back, replaced): nothing is left to ignore or fix, so
+        its drop history is forgotten rather than flagged for a week. House health names a device by its device name,
+        or by an entity id when the device has none, so a name matching neither a device nor an entity is gone."""
+        if self._device_id(name) is not None or self.hass.states.get(name) is not None:
+            return False
+        return not any(st.name == name for st in self.hass.states.async_all())
+
     def _ignored_devices(self) -> set[str]:
         """Device names with an entity on House health's ignore list (Settings → House health), as House health reads it."""
         from homeassistant.helpers import entity_registry as er
@@ -327,7 +335,7 @@ class Watchdog:
         # 22 Nov: "running down faster than it used to" is no longer a House health problem — the battery forecast
         # already says when each one will need changing, and a faster drain on its own isn't something to fix
         ignored = self._ignored_devices()
-        for dev in [d for d in self.drops if d in ignored]:
+        for dev in [d for d in self.drops if d in ignored or self._is_gone(d)]:
             self.drops.pop(dev, None)  # "stop flagging it": its history goes too, not just the warning
         for dev, times in self.drops.items():
             week = [t for t in times if now - dt_util.parse_datetime(t) < WEEK]

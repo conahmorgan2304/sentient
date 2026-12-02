@@ -301,6 +301,7 @@
  "House asleep": "자고있는 집",
  "House health": "집 건강",
  "House health detects unavailable entry contacts sooner.": "집 상태가 사용할 수 없는 출입구 센서를 더 빨리 감지합니다.",
+ "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "하우스 헬스가 제거된 기기를 잊어버려, 해당 기기의 예전 «오프라인 됨» 경고가 사라집니다.",
  "How to do it (optional; the manuals are used too)": "하는 방법(선택, 설명서도 사용)",
  "Hushed until {a}": "{a}까지 조용히",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "이제 일반적으로 누군가가 다음 방으로 향하는 방을 알 수 있습니다. {a}%의 확률입니다.",
