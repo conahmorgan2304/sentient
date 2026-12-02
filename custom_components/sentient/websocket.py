@@ -79,6 +79,8 @@ from .const import (
     CONF_PHONE_BUTTONS,
     CONF_TELEGRAM_QUESTIONS,
     CONF_TELEGRAM_QUESTIONS_SPEAK,
+    CONF_TELEGRAM_QUESTIONS_PERSON,
+    CONF_TELEGRAM_QUESTIONS_WHEN,
     CONF_TELEGRAM_QUESTIONS_TO,
     CONF_TELEGRAM_QUESTION_KINDS,
     CONF_PHONE_APPS,
@@ -376,7 +378,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("phone", "Phone notifications", "mdi:cellphone-message", "What also goes to people's phones.", [
         CONF_NOTIFY_TARGETS, CONF_NOTIFY_WHEN, CONF_PHONE_BUTTONS, CONF_PHONE_APPS,
-        CONF_TELEGRAM_QUESTIONS, CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_SPEAK,
+        CONF_TELEGRAM_QUESTIONS, CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_WHEN, CONF_TELEGRAM_QUESTIONS_PERSON, CONF_TELEGRAM_QUESTIONS_SPEAK,
     ]),
     ("safety", "Safety & security", "mdi:shield-home", "Smoke, CO, gas and leaks; doors left open; a check when everyone goes out, and \"make sure everything's ready for tonight\".", [
         CONF_INCIDENTS, "incident_front", "cognitive_shadow", "cognitive_decides", "cognitive_quiet_heads_up", "autooff_respect_recent_voice", CONF_CRITICAL, CONF_CRITICAL_EXTRA, CONF_CRITICAL_IGNORE, CONF_LEFT_OPEN_MINUTES, CONF_LEFT_OPEN_IGNORE, CONF_LEAVING_CHECK,
@@ -1707,7 +1709,7 @@ DEPENDS: dict[str, str] = {
     "personal_zone_people": "personal_zones",
     "personal_memory_limit": "personal_memory_api",
     "telegram_contacts": "telegram_enabled",
-    **{k: CONF_TELEGRAM_QUESTIONS for k in (CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_SPEAK)},
+    **{k: CONF_TELEGRAM_QUESTIONS for k in (CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_WHEN, CONF_TELEGRAM_QUESTIONS_PERSON, CONF_TELEGRAM_QUESTIONS_SPEAK)},
     **{k: "personal_departure" for k in ("departure_person", "departure_calendar", "departure_destination",
                                         "departure_travel", "departure_buffer", "departure_phone",
                                         "departure_weather", "departure_routine")},

@@ -553,6 +553,8 @@
           "telegram_questions": "Telegramで質問する",
           "telegram_questions_to": "質問用のTelegram連絡先",
           "telegram_questions_kinds": "Telegramに送る質問",
+          "telegram_questions_when": "Telegramを使うタイミング",
+          "telegram_questions_person": "追跡する人",
           "telegram_questions_speak": "音声でも読み上げる",
           "bins_check": "ゴミ箱を確認してください",
           "bins_calendar": "ビンカレンダー",
@@ -945,6 +947,8 @@
           "telegram_questions": "家からの質問をTelegramの連絡先に送ります。はい／いいえの質問にはボタンが付き、タップまたは入力した返信が答えになります。Home AssistantのTelegramボットが必要です。質問の文章はTelegramを経由するため、家の中だけに留めたい場合はオフのままにしてください。",
           "telegram_questions_to": "質問の送り先となるTelegramボットの連絡先（notifyエンティティ）。そのチャットだけが回答できます。",
           "telegram_questions_kinds": "Telegramに送る質問の種類。それ以外はこれまで通りに尋ねます。",
+          "telegram_questions_when": "常時、または下で選んだ人が外出中のときだけ。誰も選ばない場合は「不在時の照明」で選んだ全員が外出するまで待ちます。在宅中はこれまで通り音声で質問します。",
+          "telegram_questions_person": "スマートフォンで外出かどうかを判断する人。通常はTelegramのチャットを読む人です。空の場合は「不在時の照明」で選んだ全員。",
           "telegram_questions_speak": "音声や携帯でも尋ねます。先に答えた方が有効です。オフ：Telegramに送った質問は読み上げません。",
           "bins_check": "収集の前の夕方、1台のカメラがゴミ箱が出る場所を観察しました。出ていない場合にのみ、「明日リサイクルするけど、ゴミ箱はまだ出ていないよ」と言うだけです。1時間後にもう一度見る。",
           "bins_calendar": "空: ブリーフィングカレンダーからの廃棄物収集カレンダー。",
@@ -1515,6 +1519,12 @@
         "routines": "気づいた習慣",
         "trust": "実行前に確認する依頼",
         "other": "その他すべて"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "常に",
+        "away": "外出中のみ"
       }
     }
   },

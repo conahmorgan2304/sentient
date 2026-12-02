@@ -553,6 +553,8 @@
           "telegram_questions": "Still spørsmål på Telegram",
           "telegram_questions_to": "Telegram-kontakt for spørsmål",
           "telegram_questions_kinds": "Spørsmål sendt til Telegram",
+          "telegram_questions_when": "Når Telegram brukes",
+          "telegram_questions_person": "Person som følges",
           "telegram_questions_speak": "Si dem også høyt",
           "bins_check": "Sjekk av søppeldunkene",
           "bins_calendar": "Bin kalender",
@@ -945,6 +947,8 @@
           "telegram_questions": "Sender husets spørsmål til en Telegram-kontakt. Ja/nei-spørsmål får knapper; et trykk eller et skrevet svar er svaret. Krever Home Assistants Telegram-bot. Spørsmålsteksten går via Telegram, så la det stå av hvis det skal bli i huset.",
           "telegram_questions_to": "Telegram-bot-kontakten (en notify-entitet) som spørsmålene sendes til. Bare den chatten kan svare.",
           "telegram_questions_kinds": "Hvilke typer spørsmål som går til Telegram. De andre stilles som før.",
+          "telegram_questions_when": "Alltid, eller bare når personen valgt nedenfor er borte fra hjemmet. Hvis ingen er valgt, venter den til alle valgt under Fraværslys er ute. Hjemme stilles spørsmål høyt som før.",
+          "telegram_questions_person": "Personen hvis telefon avgjør når vedkommende er borte, vanligvis den som leser Telegram-chatten. Tom: alle valgt under Fraværslys.",
           "telegram_questions_speak": "Spør også høyt eller på telefonene. Det første svaret teller. Av: et spørsmål sendt til Telegram sies ikke høyt.",
           "bins_check": "Kvelden før henting ser ett kamera på hvor søppelkassene går ut. Sier bare noe hvis de ikke er ute: 'Resirkulering i morgen, og søppelkassene er ikke ute ennå.' Ser en gang til en time senere.",
           "bins_calendar": "Tom: en avfallskalender fra briefing-kalenderene.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutiner den har lagt merke til",
         "trust": "Forespørsler den spør om først",
         "other": "Alt annet"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Alltid",
+        "away": "Bare når borte"
       }
     }
   },

@@ -553,6 +553,8 @@
           "telegram_questions": "Ställ frågor på Telegram",
           "telegram_questions_to": "Telegram-kontakt för frågor",
           "telegram_questions_kinds": "Frågor som skickas till Telegram",
+          "telegram_questions_when": "När Telegram används",
+          "telegram_questions_person": "Person att följa",
           "telegram_questions_speak": "Säg dem också högt",
           "bins_check": "Koll av soptunnorna",
           "bins_calendar": "Bin kalender",
@@ -945,6 +947,8 @@
           "telegram_questions": "Skickar husets frågor till en Telegram-kontakt. Ja/nej-frågor får knappar; ett tryck eller ett skrivet svar är svaret. Kräver Home Assistants Telegram-bot. Frågetexten går via Telegram, så låt det vara avstängt om det ska stanna i huset.",
           "telegram_questions_to": "Telegram-botkontakten (en notify-entitet) som frågorna skickas till. Bara den chatten kan svara.",
           "telegram_questions_kinds": "Vilka typer av frågor som går till Telegram. De andra ställs som förut.",
+          "telegram_questions_when": "Alltid, eller bara när personen som valts nedan inte är hemma. Om ingen valts väntar den tills alla som valts under Frånvaroljus är ute. Hemma ställs frågor högt som förut.",
+          "telegram_questions_person": "Personen vars telefon avgör när hen är borta, oftast den som läser Telegram-chatten. Tom: alla som valts under Frånvaroljus.",
           "telegram_questions_speak": "Fråga också högt eller på telefonerna. Det första svaret gäller. Av: en fråga som skickats till Telegram sägs inte högt.",
           "bins_check": "Kvällen före hämtning tittar en kamera på var soporna går ut. Säger bara något om de inte är ute: \"Återvinning imorgon, och soporna är inte ute än.\" Tittar en gång till en timme senare.",
           "bins_calendar": "Tom: en sophämtningskalender från briefingkalendrarna.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutiner den har lagt märke till",
         "trust": "Förfrågningar som den frågar om först",
         "other": "Allt annat"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Alltid",
+        "away": "Bara när borta"
       }
     }
   },

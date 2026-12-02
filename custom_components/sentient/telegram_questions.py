@@ -26,7 +26,9 @@ from .const import (
     CONF_TELEGRAM_QUESTION_KINDS,
     CONF_TELEGRAM_QUESTIONS,
     CONF_TELEGRAM_QUESTIONS_SPEAK,
+    CONF_TELEGRAM_QUESTIONS_PERSON,
     CONF_TELEGRAM_QUESTIONS_TO,
+    CONF_TELEGRAM_QUESTIONS_WHEN,
     CONF_VOICE_AGENT,
     TELEGRAM_QUESTION_KINDS,
 )
@@ -90,11 +92,23 @@ class TelegramQuestions:
             return None
         return bot.entry_id, chat_id
 
+    def _is_out(self) -> bool:
+        """The chosen person is away from home (their phone says so); with none chosen, everyone under Away lights is."""
+        if person := self.options.get(CONF_TELEGRAM_QUESTIONS_PERSON):
+            state = self.hass.states.get(person)
+            return state is not None and state.state not in ("home", "unknown", "unavailable")
+        away = getattr(self.notifier, "away", None)
+        return bool(away is not None and away.everyone_away())
+
     def wants(self, source: str | None) -> bool:
         """Should this question go to Telegram (it's switched on, the contact works and the kind is chosen)?"""
         kinds = self.options.get(CONF_TELEGRAM_QUESTION_KINDS)
         kinds = TELEGRAM_QUESTION_KINDS if kinds is None else kinds
-        return question_kind(source) in kinds and self.contact() is not None
+        if question_kind(source) not in kinds or self.contact() is None:
+            return False
+        if self.options.get(CONF_TELEGRAM_QUESTIONS_WHEN) == "away":
+            return self._is_out()  # at home, questions are asked in the house as before
+        return True
 
     # ----- lifecycle -------------------------------------------------------------------------------
     @callback

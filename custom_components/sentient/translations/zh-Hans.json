@@ -553,6 +553,8 @@
           "telegram_questions": "在 Telegram 上提问",
           "telegram_questions_to": "提问用的 Telegram 联系人",
           "telegram_questions_kinds": "发送到 Telegram 的问题",
+          "telegram_questions_when": "何时使用 Telegram",
+          "telegram_questions_person": "要跟踪的人",
           "telegram_questions_speak": "同时也用语音询问",
           "bins_check": "检查垃圾箱",
           "bins_calendar": "宾历",
@@ -945,6 +947,8 @@
           "telegram_questions": "将家中的问题发送给 Telegram 联系人。是/否问题会有按钮；点按或输入回复即为答案。需要 Home Assistant 的 Telegram 机器人。问题文字会经过 Telegram，若想留在家中请保持关闭。",
           "telegram_questions_to": "接收问题的 Telegram 机器人联系人（notify 实体）。只有该聊天可以回答。",
           "telegram_questions_kinds": "哪些类型的问题会发送到 Telegram。其他问题照旧询问。",
+          "telegram_questions_when": "随时，或仅在下方选取的人不在家时。若未选取任何人，则等到“外出灯光”中选取的所有人都外出。在家时仍照旧以语音询问。",
+          "telegram_questions_person": "以手机判断何时不在家的人，通常是阅读 Telegram 聊天的人。留空：“外出灯光”中选取的所有人。",
           "telegram_questions_speak": "也用语音或在手机上询问。以先回答的为准。关闭时：发送到 Telegram 的问题不会用语音说出。",
           "bins_check": "收集前一天晚上，一台摄像机会观察垃圾箱的去向。只有在他们没有出去时才会说：“明天回收，垃圾箱还没有出去。”一个小时后再看一次。",
           "bins_calendar": "空：简报日历中的废物收集日历。",
@@ -1515,6 +1519,12 @@
         "routines": "察觉到的例行事项",
         "trust": "先询问再执行的请求",
         "other": "其他所有"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "随时",
+        "away": "仅在外出时"
       }
     }
   },

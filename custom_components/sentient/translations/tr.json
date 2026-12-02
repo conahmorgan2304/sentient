@@ -553,6 +553,8 @@
           "telegram_questions": "Soruları Telegram'dan sor",
           "telegram_questions_to": "Sorular için Telegram kişisi",
           "telegram_questions_kinds": "Telegram'a gönderilen sorular",
+          "telegram_questions_when": "Telegram ne zaman kullanılsın",
+          "telegram_questions_person": "Takip edilecek kişi",
           "telegram_questions_speak": "Sesli olarak da söyle",
           "bins_check": "Çöp kutusu kontrolü",
           "bins_calendar": "Çöp kutusu takvimi",
@@ -945,6 +947,8 @@
           "telegram_questions": "Evin sorularını bir Telegram kişisine gönderir. Evet/hayır sorularında düğmeler olur; dokunmak veya yazılan yanıt cevaptır. Home Assistant'ın Telegram botunu gerektirir. Soru metni Telegram'dan geçer; evde kalmasını istiyorsanız kapalı bırakın.",
           "telegram_questions_to": "Soruların gönderildiği Telegram bot kişisi (bir notify varlığı). Yalnızca bu sohbet yanıtlayabilir.",
           "telegram_questions_kinds": "Hangi tür soruların Telegram'a gideceği. Diğerleri eskisi gibi sorulur.",
+          "telegram_questions_when": "Her zaman veya yalnızca aşağıda seçilen kişi evde değilken. Kimse seçilmezse «Dışarıdayken ışıklar» altında seçilen herkes dışarı çıkana kadar bekler. Evdeyken sorular eskisi gibi sesli sorulur.",
+          "telegram_questions_person": "Telefonu ne zaman dışarıda olduğuna karar veren kişi, genellikle Telegram sohbetini okuyan. Boş: «Dışarıdayken ışıklar» altında seçilen herkes.",
           "telegram_questions_speak": "Sesli olarak veya telefonlarda da sor. İlk verilen yanıt geçerlidir. Kapalı: Telegram'a gönderilen soru sesli söylenmez.",
           "bins_check": "Toplamadan önceki akşam, bir kamera çöp kutularının nereye atıldığını izliyor. Sadece dışarı çıkmadıklarında bir şeyler söylüyor: 'Yarın geri dönüşüm yapılacak ve çöp kutuları henüz dışarı çıkmamış.' Bir saat sonra bir kez daha görünüyor.",
           "bins_calendar": "Boş: brifing takvimlerinden bir atık toplama takvimi.",
@@ -1515,6 +1519,12 @@
         "routines": "Fark ettiği rutinler",
         "trust": "Önce sorulan istekler",
         "other": "Geri kalan her şey"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Her zaman",
+        "away": "Yalnızca dışarıdayken"
       }
     }
   },

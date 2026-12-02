@@ -703,6 +703,7 @@
  "Tamper alarm": "Alarm sabotażu",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Dotknięcie, by mówić, na pulpicie może uruchamiać własny skrypt, a edycja układu przeniosła się do Ustawień.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Wiadomości i notatki głosowe w Telegramie (Ustawienia › Osobista pomoc, domyślnie wyłączone): „Wyślij Emmie wiadomość na Telegramie, że jestem w drodze” jest odczytywane i wysyłane po „tak”. Przypomnienia i alerty mogą też trafiać na czat w Telegramie. To zastępuje WhatsApp z wersji 1.29.0.",
+ "Telegram questions can now be limited to when a chosen person is out.": "Pytania na Telegramie można teraz ograniczyć do czasu, gdy wybrana osoba jest poza domem.",
  "Temporary heating not confirmed for {a}": "Niepotwierdzone tymczasowe ogrzewanie dla {a}",
  "Testing — this is the {a}.": "Test — tu {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "Testy mogą być płatne. Potrzeba 20 prób na dostawcę; jakość i faktyczne opłaty trzeba sprawdzić osobno.",

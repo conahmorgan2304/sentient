@@ -703,6 +703,7 @@
  "Tamper alarm": "Alarm gangguan perangkat",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Ketuk untuk bicara di dasbor kini dapat menjalankan skrip Anda sendiri, dan pengeditan tata letak dipindahkan ke Pengaturan.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Pesan dan pesan suara Telegram (Pengaturan › Bantuan pribadi, mati secara bawaan): ‘Kirim pesan Telegram ke Emma bahwa saya sedang di jalan’ dibacakan dan dikirim setelah jawaban ya. Pengingat dan peringatan juga bisa dikirim ke obrolan Telegram. Ini menggantikan WhatsApp dari 1.29.0.",
+ "Telegram questions can now be limited to when a chosen person is out.": "Pertanyaan di Telegram kini dapat dibatasi hanya saat orang yang dipilih sedang pergi.",
  "Temporary heating not confirmed for {a}": "Pemanasan sementara tidak dikonfirmasi untuk {a}",
  "Testing — this is the {a}.": "Tes — ini {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "Tes mungkin dapat ditagih. Diperlukan 20 sampel per penyedia; kualitas dan biaya sebenarnya harus ditinjau secara terpisah.",

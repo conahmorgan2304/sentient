@@ -557,6 +557,8 @@
           "telegram_questions": "Ask questions on Telegram",
           "telegram_questions_to": "Telegram contact for questions",
           "telegram_questions_kinds": "Questions sent to Telegram",
+          "telegram_questions_when": "When to use Telegram",
+          "telegram_questions_person": "Person to follow",
           "telegram_questions_speak": "Also speak them",
           "bins_check": "Bins check",
           "bins_calendar": "Bin calendar",
@@ -949,6 +951,8 @@
           "telegram_questions": "Send the house's questions to a Telegram contact. Yes / No questions get buttons; a tap or a typed reply is the answer. Needs Home Assistant's Telegram bot. The question text passes through Telegram, so leave this off to keep it in the house.",
           "telegram_questions_to": "The Telegram bot contact (a notify entity) that questions go to. Only that chat can answer.",
           "telegram_questions_kinds": "Which kinds of question go to Telegram. The others are asked as before.",
+          "telegram_questions_when": "Always, or only while the person chosen below is away from home. With nobody chosen, it waits until everyone chosen under Away lights is out. At home, questions are asked out loud as before.",
+          "telegram_questions_person": "The person whose phone decides when they are away, usually whoever reads the Telegram chat. Empty: everyone chosen under Away lights.",
           "telegram_questions_speak": "Also ask out loud or on the phones. Whichever is answered first counts. Off: a question sent to Telegram is not spoken.",
           "bins_check": "The evening before collection, one camera look at where the bins go out. Only says something if they aren't out: 'Recycling tomorrow, and the bins aren't out yet.' Looks once more an hour later.",
           "bins_calendar": "Empty: a waste-collection calendar from the briefing calendars.",
@@ -1515,6 +1519,12 @@
         "routines": "Routines it has noticed",
         "trust": "Ask-first requests",
         "other": "Everything else"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Always",
+        "away": "Only when away"
       }
     }
   },

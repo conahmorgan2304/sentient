@@ -553,6 +553,8 @@
           "telegram_questions": "Hacer preguntas por Telegram",
           "telegram_questions_to": "Contacto de Telegram para preguntas",
           "telegram_questions_kinds": "Preguntas enviadas a Telegram",
+          "telegram_questions_when": "Cuándo usar Telegram",
+          "telegram_questions_person": "Persona a seguir",
           "telegram_questions_speak": "Decirlas también en voz alta",
           "bins_check": "Revisión de los cubos de basura",
           "bins_calendar": "Calendario de recogida de basura",
@@ -945,6 +947,8 @@
           "telegram_questions": "Envía las preguntas de la casa a un contacto de Telegram. Las preguntas de sí/no llevan botones; una pulsación o una respuesta escrita es la respuesta. Necesita el bot de Telegram de Home Assistant. El texto de la pregunta pasa por Telegram, así que déjalo desactivado si prefieres que se quede en casa.",
           "telegram_questions_to": "El contacto del bot de Telegram (una entidad notify) al que van las preguntas. Solo ese chat puede responder.",
           "telegram_questions_kinds": "Qué tipos de preguntas van a Telegram. Las demás se hacen como antes.",
+          "telegram_questions_when": "Siempre, o solo cuando la persona elegida abajo está fuera de casa. Si no hay nadie elegido, espera a que estén fuera todos los elegidos en «Luces de ausencia». En casa, las preguntas se hacen en voz alta como antes.",
+          "telegram_questions_person": "La persona cuyo teléfono decide cuándo está fuera, normalmente quien lee el chat de Telegram. Vacío: todos los elegidos en «Luces de ausencia».",
           "telegram_questions_speak": "Preguntar también en voz alta o en los teléfonos. Cuenta la primera respuesta. Desactivado: una pregunta enviada a Telegram no se dice en voz alta.",
           "bins_check": "La víspera de la recogida, un vistazo con la cámara a donde se sacan los cubos. Solo dice algo si no están fuera: 'Mañana recogen el reciclaje y los cubos aún no están fuera.' Vuelve a mirar una hora después.",
           "bins_calendar": "Vacío: un calendario de recogida de basura de entre los calendarios del resumen.",
@@ -1515,6 +1519,12 @@
         "routines": "Rutinas que ha notado",
         "trust": "Peticiones que consulta antes",
         "other": "Todo lo demás"
+      }
+    },
+    "telegram_question_when": {
+      "options": {
+        "always": "Siempre",
+        "away": "Solo cuando está fuera"
       }
     }
   },

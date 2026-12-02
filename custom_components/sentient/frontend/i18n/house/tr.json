@@ -703,6 +703,7 @@
  "Tamper alarm": "Sabotaj alarmı",
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Panodaki dokunup konuş artık kendi betiğinizi çalıştırabilir ve düzen düzenleme Ayarlar'a taşındı.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram mesajları ve sesli notlar (Ayarlar › Kişisel yardım, varsayılan olarak kapalı): ‘Emma'ya Telegram'dan yolda olduğumu yaz’ yüksek sesle okunur ve bir evetten sonra gönderilir. Hatırlatıcılar ve uyarılar bir Telegram sohbetine de gidebilir. 1.29.0'daki WhatsApp'ın yerini alır.",
+ "Telegram questions can now be limited to when a chosen person is out.": "Telegram soruları artık yalnızca seçilen kişi dışarıdayken gelecek şekilde sınırlanabiliyor.",
  "Temporary heating not confirmed for {a}": "{a} için geçici ısıtma onaylanmadı",
  "Testing — this is the {a}.": "Test — bu {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "Testler faturalandırılabilir. Sağlayıcı başına 20 örnek gereklidir; kalite ve gerçek ücretler ayrı ayrı incelenmelidir.",
