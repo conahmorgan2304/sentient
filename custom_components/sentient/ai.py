@@ -27,6 +27,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .numeric import finite_float
+
 from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_BUDGET_CAMERAS,
@@ -75,6 +77,8 @@ class AIGate:
         self.capped_at: str | None = None
         self.service_attempts = 0
         self.retry_attempts = 0
+        self.estimated_attempts = 0
+        self.estimated_cost = 0.0
         self._generation = 0
         from .voice_timing import VoiceTimings
 
@@ -110,6 +114,10 @@ class AIGate:
             self.counts = dict(data.get("counts") or {})
             self.service_attempts = int(data.get('service_attempts') or 0)
             self.retry_attempts = int(data.get('retry_attempts') or 0)
+            estimates = data.get("estimated_attempts")
+            cost = finite_float(data.get("estimated_cost"))
+            if type(estimates) is int and 0 < estimates <= self.service_attempts and cost is not None and cost >= 0:
+                self.estimated_attempts, self.estimated_cost = estimates, cost
             self.failed_today = int(data.get("failed_today") or 0)
             self.capped_at = data.get("capped_at")
         elif data.get("day") and data.get("counts"):
@@ -123,6 +131,7 @@ class AIGate:
             "language_phrases": saved_phrases(self),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
+            "estimated_attempts": self.estimated_attempts, "estimated_cost": self.estimated_cost,
             "day": self.day, "counts": self.counts, "history": self.history, "failed_today": self.failed_today,
             "fails_in_row": self.fails_in_row, "last_error": self.last_error, "last_error_at": self.last_error_at,
             "last_ok_at": self.last_ok_at, "capped_at": self.capped_at, "sent": self.sent,
@@ -146,7 +155,8 @@ class AIGate:
             self.history[self.day] = sum(self.counts.values())
             self._trim()
         self.day, self.counts, self.failed_today, self.capped_at = today, {}, 0, None
-        self.service_attempts = self.retry_attempts = 0
+        self.service_attempts = self.retry_attempts = self.estimated_attempts = 0
+        self.estimated_cost = 0.0
         self._save()
 
     # ----- the meter and the cap ----------------------------------------------------------
@@ -274,6 +284,22 @@ class AIGate:
         return before - len(self.sent)
 
     # ----- calling -------------------------------------------------------------------------
+    def _estimated_price(self, data: dict[str, Any]) -> float | None:
+        """Use the existing comparable text-job estimates in their configured price unit."""
+        if self.options.get("ai_routing_enabled") is not True or data.get("attachments") or data.get("structure"):
+            return None
+        entity = data.get("entity_id")
+        if not entity:
+            return None
+        if entity == self.options.get(CONF_AI_TASK_ENTITY):
+            value = self.options.get("ai_routing_primary_cost")
+        elif entity == self.options.get("ai_routing_alternative"):
+            value = self.options.get("ai_routing_alternative_cost")
+        else:
+            return None
+        price = finite_float(value)
+        return price if price is not None and not isinstance(value, bool) and 0 <= price <= 100 else None
+
     async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT) -> dict[str, Any]:
         """ai_task.generate_data with a time limit; failures are noted and raised as AIUnavailable."""
         from .selftest import ACTIVE
@@ -310,14 +336,23 @@ class AIGate:
             return remembered  # the same job, asked moments ago: case memory answers without another call
 
         async def attempt(retry=False):
+            price = None
             if not synthetic:
                 self._roll()
+                day = self.day
+                price = self._estimated_price(data)
                 self.service_attempts += 1
                 self.retry_attempts += int(retry)
                 self._record_call(data)
                 self._save()
-            return await self.hass.services.async_call(
+            result = await self.hass.services.async_call(
                 'ai_task', 'generate_data', data, blocking=True, return_response=True)
+            if (price is not None and day == self.day and current()
+                    and isinstance(result, dict) and result.get("data") is not None):
+                self.estimated_attempts += 1
+                self.estimated_cost += price
+                self._save()
+            return result
 
         def current():
             return generation == self._generation and self.options is options
@@ -422,6 +457,11 @@ class AIGate:
             "today": self.used,
             "service_attempts_today": self.service_attempts,
             "retry_attempts_today": self.retry_attempts,
+            "cost_today": {
+                "estimated_attempts": self.estimated_attempts,
+                "unknown_attempts": self.service_attempts - self.estimated_attempts,
+                "estimated_cost": round(self.estimated_cost, 9) if self.estimated_attempts else None,
+            },
             "meter_note": "Daily limits count logical jobs. Service attempts include Sentient retries of ai_task.generate_data, not provider billing or provider-internal retries.",
             "limit": self.limit,
             "capped": self.capped,
