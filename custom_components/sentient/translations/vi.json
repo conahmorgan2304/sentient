@@ -550,6 +550,10 @@
           "notify_when": "Gửi tới điện thoại",
           "phone_buttons": "Các nút thông báo trên điện thoại",
           "phone_apps": "Ứng dụng đồng hành cho các nút",
+          "telegram_questions": "Đặt câu hỏi trên Telegram",
+          "telegram_questions_to": "Liên hệ Telegram cho câu hỏi",
+          "telegram_questions_kinds": "Câu hỏi gửi tới Telegram",
+          "telegram_questions_speak": "Đọc to cả những câu hỏi này",
           "bins_check": "Kiểm tra thùng rác",
           "bins_calendar": "lịch thùng",
           "bins_spot": "Vị trí camera của thùng rác",
@@ -938,6 +942,10 @@
           "notify_when": "Mỗi loại được gửi tối đa một lần trong mười phút.",
           "phone_buttons": "Thông qua ứng dụng đồng hành: ở cửa — hình ảnh camera và nút Hiển thị camera; lời nhắc — Báo lại 10 phút và xong; câu hỏi — khi cả nhà muốn hỏi điều gì đó (một lời đề nghị, \"bạn có muốn tôi làm điều đó cho bạn không?\" hoặc hỏi trước khi làm điều gì đó) và không có ai ở gần loa, nó sẽ hỏi trên điện thoại với Có và Không (không phải trong những giờ yên tĩnh). Trống: thông báo đơn giản như bây giờ.",
           "phone_apps": "ví dụ. notify.mobile_app_pixel_8. Trống: ứng dụng đồng hành đằng sau mỗi điện thoại được chọn ở trên (notify.my_phone → mobile_app_my_phone) — không bao giờ là máy tính bảng.",
+          "telegram_questions": "Gửi các câu hỏi của ngôi nhà tới một liên hệ Telegram. Câu hỏi có/không có nút bấm; chạm hoặc gõ trả lời là câu trả lời. Cần bot Telegram của Home Assistant. Nội dung câu hỏi đi qua Telegram, nên hãy tắt nếu muốn giữ trong nhà.",
+          "telegram_questions_to": "Liên hệ bot Telegram (một thực thể notify) nhận các câu hỏi. Chỉ cuộc trò chuyện đó mới trả lời được.",
+          "telegram_questions_kinds": "Những loại câu hỏi nào được gửi tới Telegram. Các câu còn lại vẫn hỏi như trước.",
+          "telegram_questions_speak": "Hỏi cả bằng giọng nói hoặc trên điện thoại. Câu trả lời đến trước được tính. Tắt: câu hỏi gửi tới Telegram sẽ không được đọc to.",
           "bins_check": "Buổi tối trước khi thu gom, một camera sẽ quan sát nơi đổ rác. Chỉ nói điều gì đó nếu họ không vứt đi: 'Ngày mai tái chế và thùng vẫn chưa hết.' Nhìn lại một giờ sau.",
           "bins_calendar": "Trống: lịch thu gom rác từ lịch họp.",
           "bins_spot": "Được vẽ trên tab Điểm nơi các thùng được đưa ra ngoài, ví dụ: 'thùng rác'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Chỉ những gì đi vào một khu vực",
         "all": "Bất cứ điều gì được phát hiện"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Sự tò mò",
+        "offers": "Đề nghị và gợi ý",
+        "routines": "Thói quen đã nhận thấy",
+        "trust": "Yêu cầu hỏi trước khi làm",
+        "other": "Mọi thứ còn lại"
       }
     }
   },

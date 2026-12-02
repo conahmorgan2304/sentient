@@ -550,6 +550,10 @@
           "notify_when": "Invia ai telefoni",
           "phone_buttons": "Pulsanti nelle notifiche del telefono",
           "phone_apps": "App companion per i pulsanti",
+          "telegram_questions": "Fai le domande su Telegram",
+          "telegram_questions_to": "Contatto Telegram per le domande",
+          "telegram_questions_kinds": "Domande inviate a Telegram",
+          "telegram_questions_speak": "Dille anche ad alta voce",
           "bins_check": "Controllo bidoni",
           "bins_calendar": "Calendario dei rifiuti",
           "bins_spot": "Il punto della telecamera dei bidoni",
@@ -938,6 +942,10 @@
           "notify_when": "Ogni tipo viene inviato al massimo una volta ogni dieci minuti.",
           "phone_buttons": "Tramite l'app companion: alla porta — l'immagine della telecamera e un pulsante Mostra telecamera; promemoria — Posticipa 10 min e Fatto; domande — quando la casa vuole chiedere qualcosa (un'offerta, \"vuoi che lo faccia io?\" o chiedere prima di fare qualcosa) e nessuno è vicino a un altoparlante, lo chiede sui telefoni con Sì e No (non nelle ore di silenzio). Vuoto: notifiche semplici come ora.",
           "phone_apps": "ad es. notify.mobile_app_pixel_8. Vuoto: l'app companion dietro ogni telefono scelto sopra (notify.my_phone → mobile_app_my_phone) — mai i tablet.",
+          "telegram_questions": "Invia le domande della casa a un contatto Telegram. Le domande sì/no hanno dei pulsanti; un tocco o una risposta scritta è la risposta. Richiede il bot Telegram di Home Assistant. Il testo della domanda passa da Telegram, quindi lascia disattivato se preferisci che resti in casa.",
+          "telegram_questions_to": "Il contatto del bot Telegram (un'entità notify) a cui vanno le domande. Solo quella chat può rispondere.",
+          "telegram_questions_kinds": "Quali tipi di domande vanno su Telegram. Le altre vengono poste come prima.",
+          "telegram_questions_speak": "Chiedi anche ad alta voce o sui telefoni. Conta la prima risposta. Disattivato: una domanda inviata a Telegram non viene detta ad alta voce.",
           "bins_check": "La sera prima della raccolta, uno sguardo della telecamera al punto dove si mettono fuori i bidoni. Dice qualcosa solo se non sono fuori: \"Domani si raccoglie la differenziata e i bidoni non sono ancora fuori.\" Guarda di nuovo un'ora dopo.",
           "bins_calendar": "Vuoto: un calendario della raccolta rifiuti tra i calendari del riepilogo.",
           "bins_spot": "Disegnato nella scheda Punti dove si mettono fuori i bidoni, ad es. \"bidoni\".",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Solo ciò che entra in una zona",
         "all": "Qualsiasi cosa rilevata"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Curiosità",
+        "offers": "Offerte e suggerimenti",
+        "routines": "Routine che ha notato",
+        "trust": "Richieste con conferma preventiva",
+        "other": "Tutto il resto"
       }
     }
   },

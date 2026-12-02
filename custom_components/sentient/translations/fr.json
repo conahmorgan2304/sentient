@@ -550,6 +550,10 @@
           "notify_when": "Envoyer aux téléphones",
           "phone_buttons": "Boutons des notifications téléphoniques",
           "phone_apps": "Applications compagnons pour les boutons",
+          "telegram_questions": "Poser les questions sur Telegram",
+          "telegram_questions_to": "Contact Telegram pour les questions",
+          "telegram_questions_kinds": "Questions envoyées sur Telegram",
+          "telegram_questions_speak": "Les dire aussi à voix haute",
           "bins_check": "Vérification des poubelles",
           "bins_calendar": "Calendrier de collecte",
           "bins_spot": "Zone de caméra des poubelles",
@@ -938,6 +942,10 @@
           "notify_when": "Chaque type de notification est envoyé au maximum une fois toutes les dix minutes.",
           "phone_buttons": "Via l’application compagnon : pour la porte, photo de la caméra et bouton « Afficher la caméra » ; pour les rappels, boutons « Reporter de 10 min » et « Terminé ». Si vide : notifications classiques.",
           "phone_apps": "Par exemple notify.mobile_app_pixel_8. Si vide : application compagnon de chaque téléphone sélectionné ci-dessus (notify.my_phone → mobile_app_my_phone), jamais les tablettes.",
+          "telegram_questions": "Envoie les questions de la maison à un contact Telegram. Les questions oui/non ont des boutons ; un appui ou une réponse saisie vaut réponse. Nécessite le bot Telegram de Home Assistant. Le texte de la question transite par Telegram : laissez désactivé pour qu’il reste dans la maison.",
+          "telegram_questions_to": "Le contact du bot Telegram (une entité notify) à qui vont les questions. Seule cette conversation peut répondre.",
+          "telegram_questions_kinds": "Quels types de questions vont sur Telegram. Les autres sont posées comme avant.",
+          "telegram_questions_speak": "Demander aussi à voix haute ou sur les téléphones. La première réponse compte. Désactivé : une question envoyée sur Telegram n’est pas dite à voix haute.",
           "bins_check": "La veille de la collecte, la caméra vérifie l’emplacement des poubelles. Une annonce est faite uniquement si elles ne sont pas sorties : « Collecte du tri demain et les poubelles ne sont pas encore sorties ». Nouvelle vérification une heure plus tard.",
           "bins_calendar": "Si vide : utilise un calendrier de collecte des déchets parmi les calendriers des résumés.",
           "bins_spot": "Zone dessinée dans l’onglet Zones à l’emplacement de sortie des poubelles, par exemple « poubelles ».",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Seulement ce qui entre dans une zone",
         "all": "Tout ce qui est détecté"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Curiosité",
+        "offers": "Offres et suggestions",
+        "routines": "Routines remarquées",
+        "trust": "Demandes avec confirmation préalable",
+        "other": "Tout le reste"
       }
     }
   },

@@ -550,6 +550,10 @@
           "notify_when": "Trimite pe telefoane",
           "phone_buttons": "Butoane de pe notificările telefonului",
           "phone_apps": "Aplicații însoțitoare pentru butoane",
+          "telegram_questions": "Pune întrebări pe Telegram",
+          "telegram_questions_to": "Contact Telegram pentru întrebări",
+          "telegram_questions_kinds": "Întrebări trimise pe Telegram",
+          "telegram_questions_speak": "Spune-le și cu voce tare",
           "bins_check": "Verificarea pubelelor",
           "bins_calendar": "Calendarul de coș",
           "bins_spot": "Locul camerei de gunoi",
@@ -938,6 +942,10 @@
           "notify_when": "Fiecare fel este trimis cel mult o dată în zece minute.",
           "phone_buttons": "Prin aplicația însoțitoare: la ușă — imaginea camerei și un buton Afișare cameră; mementouri — Amânare 10 min și Terminat; întrebări — când casa vrea să întrebe ceva (o ofertă, \"vrei să fac asta pentru tine?\" sau întreabă-întâi înainte de a face ceva) și nu este nimeni lângă un difuzor, întreabă la telefoane cu Da și Nu (nu în orele de liniște). Gol: notificări simple ca acum.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Gol: aplicația însoțitoare din spatele fiecărui telefon ales mai sus (notify.my_phone → mobile_app_my_phone) — niciodată tabletele.",
+          "telegram_questions": "Trimite întrebările casei unui contact Telegram. Întrebările da/nu au butoane; o atingere sau un răspuns scris este răspunsul. Necesită botul Telegram din Home Assistant. Textul întrebării trece prin Telegram, așa că lasă dezactivat dacă vrei să rămână în casă.",
+          "telegram_questions_to": "Contactul botului Telegram (o entitate notify) către care merg întrebările. Doar acea conversație poate răspunde.",
+          "telegram_questions_kinds": "Ce fel de întrebări merg pe Telegram. Celelalte se pun ca înainte.",
+          "telegram_questions_speak": "Întreabă și cu voce tare sau pe telefoane. Contează primul răspuns. Dezactivat: o întrebare trimisă pe Telegram nu este rostită.",
           "bins_check": "Cu o seară înainte de colectare, o cameră se uită la locul unde ies coșurile de gunoi. Spune ceva doar dacă nu sunt afară: „Mâine se reciclează, iar coșurile nu sunt încă scoase”. Mai arată o oră mai târziu.",
           "bins_calendar": "Gol: un calendar de colectare a deșeurilor din calendarele de informare.",
           "bins_spot": "Desenat în fila Spots unde ies coșurile, e.g. 'pubele'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Doar ceea ce intră într-o zonă",
         "all": "Orice a detectat"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Curiozitate",
+        "offers": "Oferte și sugestii",
+        "routines": "Rutine observate",
+        "trust": "Cereri cu întrebare prealabilă",
+        "other": "Tot restul"
       }
     }
   },

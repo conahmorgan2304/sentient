@@ -550,6 +550,10 @@
           "notify_when": "Küldés a telefonokra",
           "phone_buttons": "Gombok a telefonos értesítéseken",
           "phone_apps": "Companion appok a gombokhoz",
+          "telegram_questions": "Kérdések feltétele Telegramon",
+          "telegram_questions_to": "Telegram-kapcsolat a kérdésekhez",
+          "telegram_questions_kinds": "A Telegramra küldött kérdések",
+          "telegram_questions_speak": "Hangosan is mondja ki",
           "bins_check": "Kuka-ellenőrzés",
           "bins_calendar": "Hulladékszállítási naptár",
           "bins_spot": "A kukák kameraterülete",
@@ -938,6 +942,10 @@
           "notify_when": "Minden fajta legfeljebb tízpercenként egyszer megy ki.",
           "phone_buttons": "A companion appon keresztül: ajtóban – a kamera képe és Kamera mutatása gomb; emlékeztetők – Szundi 10 perc és Kész; kérdések – ha a ház kérdezni akar valamit (egy ajánlat, „csináljam meg helyetted?”, vagy kérdés egy művelet előtt), és senki sincs hangszóró közelében, a telefonokon kérdez Igen és Nem gombokkal (csendes időben nem). Üresen: sima értesítések, mint most.",
           "phone_apps": "pl. notify.mobile_app_pixel_8. Üresen: a fent kiválasztott telefonok companion appja (notify.my_phone → mobile_app_my_phone) – a tabletek soha.",
+          "telegram_questions": "A ház kérdéseit egy Telegram-kapcsolatnak küldi. Az igen/nem kérdésekhez gombok tartoznak; egy koppintás vagy egy begépelt válasz a válasz. A Home Assistant Telegram-botját igényli. A kérdés szövege a Telegramon keresztül megy, ezért tartsd kikapcsolva, ha a házban szeretnéd tartani.",
+          "telegram_questions_to": "A Telegram-bot kapcsolata (egy notify entitás), amelyre a kérdések mennek. Csak az a csevegés válaszolhat.",
+          "telegram_questions_kinds": "Milyen fajta kérdések mennek a Telegramra. A többit a korábbiak szerint teszi fel.",
+          "telegram_questions_speak": "Hangosan vagy a telefonokon is feltesz. Az először megválaszolt számít. Kikapcsolva: a Telegramra küldött kérdést nem mondja ki hangosan.",
           "bins_check": "A szállítás előtti estén egy kamerás pillantás oda, ahová a kukák kikerülnek. Csak akkor szól, ha nincsenek kint: „Holnap szelektív, és még nincsenek kint a kukák.” Egy órával később még egyszer megnézi.",
           "bins_calendar": "Üresen: egy hulladékszállítási naptár az összefoglaló naptárai közül.",
           "bins_spot": "A Területek fülön ott rajzold be, ahová a kukák kikerülnek, pl. „kukák”.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Csak ami belép egy zónába",
         "all": "Bármi észlelt"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Kíváncsiság",
+        "offers": "Ajánlatok és javaslatok",
+        "routines": "Észrevett rutinok",
+        "trust": "Előbb megkérdezett kérések",
+        "other": "Minden más"
       }
     }
   },

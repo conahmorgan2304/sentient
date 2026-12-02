@@ -550,6 +550,10 @@
           "notify_when": "Send til telefoner",
           "phone_buttons": "Knapper på telefonmeddelelser",
           "phone_apps": "Ledsagende apps til knapper",
+          "telegram_questions": "Stil spørgsmål på Telegram",
+          "telegram_questions_to": "Telegram-kontakt til spørgsmål",
+          "telegram_questions_kinds": "Spørgsmål sendt til Telegram",
+          "telegram_questions_speak": "Sig dem også højt",
           "bins_check": "Tjek af skraldespandene",
           "bins_calendar": "Bin kalender",
           "bins_spot": "Skraldespandenes kameraspot",
@@ -938,6 +942,10 @@
           "notify_when": "Hver slags sendes højst én gang i ti minutter.",
           "phone_buttons": "Gennem den ledsagende app: ved døren — kamerabilledet og en Vis kamera-knap; påmindelser — Snooze 10 min og Done; spørgsmål — når huset vil spørge om noget (et tilbud, \"vil have mig til at gøre det for dig?\", eller spørge-først, før du gør noget), og ingen er i nærheden af ​​en højttaler, spørger det i telefonerne med Ja og Nej (ikke i stille timer). Tom: almindelige meddelelser som nu.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Tom: den ledsagende app bag hver telefon valgt ovenfor (notify.my_phone → mobile_app_my_phone) — aldrig tabletterne.",
+          "telegram_questions": "Send husets spørgsmål til en Telegram-kontakt. Ja/nej-spørgsmål får knapper; et tryk eller et skrevet svar er svaret. Kræver Home Assistants Telegram-bot. Spørgsmålets tekst går gennem Telegram, så lad den være slået fra, hvis det skal blive i huset.",
+          "telegram_questions_to": "Telegram-bot-kontakten (en notify-entitet), som spørgsmålene sendes til. Kun den chat kan svare.",
+          "telegram_questions_kinds": "Hvilke slags spørgsmål der går til Telegram. De andre stilles som før.",
+          "telegram_questions_speak": "Spørg også højt eller på telefonerne. Det første svar tæller. Fra: et spørgsmål sendt til Telegram bliver ikke sagt højt.",
           "bins_check": "Aftenen før afhentning kigger det ene kamera på, hvor skraldespandene går ud. Siger kun noget, hvis de ikke er ude: 'Genbruger i morgen, og skraldespandene er ikke ude endnu.' Kigger igen en time senere.",
           "bins_calendar": "Tom: en affaldsindsamlingskalender fra briefingkalenderene.",
           "bins_spot": "Tegnet på fanen Spots, hvor skraldespandene går ud, e.g. 'spande'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Kun hvad der kommer ind i en zone",
         "all": "Noget opdaget"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Nysgerrighed",
+        "offers": "Tilbud og forslag",
+        "routines": "Rutiner, den har bemærket",
+        "trust": "Forespørgsler, den spørger om først",
+        "other": "Alt andet"
       }
     }
   },

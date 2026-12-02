@@ -550,6 +550,10 @@
           "notify_when": "Send til telefoner",
           "phone_buttons": "Knapper på telefonvarsler",
           "phone_apps": "Følgeapper for knapper",
+          "telegram_questions": "Still spørsmål på Telegram",
+          "telegram_questions_to": "Telegram-kontakt for spørsmål",
+          "telegram_questions_kinds": "Spørsmål sendt til Telegram",
+          "telegram_questions_speak": "Si dem også høyt",
           "bins_check": "Sjekk av søppeldunkene",
           "bins_calendar": "Bin kalender",
           "bins_spot": "Søppelkassenes kamerapunkt",
@@ -938,6 +942,10 @@
           "notify_when": "Hver type sendes maksimalt én gang i ti minutter.",
           "phone_buttons": "Gjennom ledsagerappen: ved døren — kamerabildet og en Vis kamera-knapp; påminnelser — Slumre 10 min og Ferdig; spørsmål — når huset vil spørre noe (et tilbud, \"vil at jeg skal gjøre det for deg?\", eller spør-først før du gjør noe) og ingen er i nærheten av en høyttaler, spør det på telefonene med Ja og Nei (ikke i rolige timer). Tom: vanlige varsler som nå.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Tom: følgeappen bak hver telefon valgt ovenfor (notify.my_phone → mobile_app_my_phone) — aldri nettbrettene.",
+          "telegram_questions": "Sender husets spørsmål til en Telegram-kontakt. Ja/nei-spørsmål får knapper; et trykk eller et skrevet svar er svaret. Krever Home Assistants Telegram-bot. Spørsmålsteksten går via Telegram, så la det stå av hvis det skal bli i huset.",
+          "telegram_questions_to": "Telegram-bot-kontakten (en notify-entitet) som spørsmålene sendes til. Bare den chatten kan svare.",
+          "telegram_questions_kinds": "Hvilke typer spørsmål som går til Telegram. De andre stilles som før.",
+          "telegram_questions_speak": "Spør også høyt eller på telefonene. Det første svaret teller. Av: et spørsmål sendt til Telegram sies ikke høyt.",
           "bins_check": "Kvelden før henting ser ett kamera på hvor søppelkassene går ut. Sier bare noe hvis de ikke er ute: 'Resirkulering i morgen, og søppelkassene er ikke ute ennå.' Ser en gang til en time senere.",
           "bins_calendar": "Tom: en avfallskalender fra briefing-kalenderene.",
           "bins_spot": "Tegnet på fanen Spots der søppelkassene går ut, e.g. 'kasser'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Bare det som kommer inn i en sone",
         "all": "Noe oppdaget"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Nysgjerrighet",
+        "offers": "Tilbud og forslag",
+        "routines": "Rutiner den har lagt merke til",
+        "trust": "Forespørsler den spør om først",
+        "other": "Alt annet"
       }
     }
   },

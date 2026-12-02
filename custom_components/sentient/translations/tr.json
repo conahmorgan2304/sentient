@@ -550,6 +550,10 @@
           "notify_when": "Telefonlara gönder",
           "phone_buttons": "Telefon bildirimlerindeki düğmeler",
           "phone_apps": "Düğmeler için yardımcı uygulamalar",
+          "telegram_questions": "Soruları Telegram'dan sor",
+          "telegram_questions_to": "Sorular için Telegram kişisi",
+          "telegram_questions_kinds": "Telegram'a gönderilen sorular",
+          "telegram_questions_speak": "Sesli olarak da söyle",
           "bins_check": "Çöp kutusu kontrolü",
           "bins_calendar": "Çöp kutusu takvimi",
           "bins_spot": "Çöp kutularının kamera noktası",
@@ -938,6 +942,10 @@
           "notify_when": "Her tür en fazla on dakikada bir gönderilir.",
           "phone_buttons": "Yardımcı uygulama aracılığıyla: kapıda — kamera resmi ve Kamerayı göster düğmesi; hatırlatıcılar — 10 dakika erteleyin ve Bitti; sorular — ev bir şey sormak istediğinde (bir teklif, \"bunu senin için yapmamı ister misin?\" veya bir şeyi yapmadan önce önce sor) ve konuşmacının yakınında kimse yoksa, telefonlarda Evet ve Hayır şeklinde sorar (sessiz saatlerde değil). Boş: şimdiki gibi düz bildirimler.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Boş: yukarıda seçilen her telefonun arkasındaki yardımcı uygulama (notify.my_phone → mobile_app_my_phone) — asla tabletler değil.",
+          "telegram_questions": "Evin sorularını bir Telegram kişisine gönderir. Evet/hayır sorularında düğmeler olur; dokunmak veya yazılan yanıt cevaptır. Home Assistant'ın Telegram botunu gerektirir. Soru metni Telegram'dan geçer; evde kalmasını istiyorsanız kapalı bırakın.",
+          "telegram_questions_to": "Soruların gönderildiği Telegram bot kişisi (bir notify varlığı). Yalnızca bu sohbet yanıtlayabilir.",
+          "telegram_questions_kinds": "Hangi tür soruların Telegram'a gideceği. Diğerleri eskisi gibi sorulur.",
+          "telegram_questions_speak": "Sesli olarak veya telefonlarda da sor. İlk verilen yanıt geçerlidir. Kapalı: Telegram'a gönderilen soru sesli söylenmez.",
           "bins_check": "Toplamadan önceki akşam, bir kamera çöp kutularının nereye atıldığını izliyor. Sadece dışarı çıkmadıklarında bir şeyler söylüyor: 'Yarın geri dönüşüm yapılacak ve çöp kutuları henüz dışarı çıkmamış.' Bir saat sonra bir kez daha görünüyor.",
           "bins_calendar": "Boş: brifing takvimlerinden bir atık toplama takvimi.",
           "bins_spot": "Kutuların dışarı çıktığı Noktalar sekmesinde çizilmiş olan e.g. 'kutular'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Yalnızca bir bölgeye giren şey",
         "all": "Herhangi bir şey algılandı"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Merak",
+        "offers": "Teklifler ve öneriler",
+        "routines": "Fark ettiği rutinler",
+        "trust": "Önce sorulan istekler",
+        "other": "Geri kalan her şey"
       }
     }
   },
