@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.33.0
+
+- Sentient can now ask its questions on Telegram. Turn on Ask questions on Telegram in Settings, choose the Telegram contact (from Home Assistant's Telegram bot) and which kinds of question go there: curiosity, offers, routines it has noticed, ask-first requests, or everything else.
+- Yes / No questions arrive with Yes and No buttons. A tap, or a plain "yes" or "no" typed in that chat, is handled exactly as it would be on a speaker or phone, so it never goes through the AI. Open questions, and any reply that isn't a plain yes or no, go to your voice agent with the question attached.
+- Only the chosen chat can answer, and only while a question is open (two hours at most). The question's text passes through Telegram, so the setting is off until you choose it. Also speak them asks out loud as well; whichever is answered first counts. If Telegram can't be reached the question is asked as before.
+- Sentient's `sentient_spoke` event still fires for a question sent to Telegram, with `question: true` and `telegram: true`.
+
 ## 1.32.12
 
 - The dashboard now looks and works much more like the Sentient command centre. The side panels show the house at a glance: what needs attention, who is around, the weather, the energy and system vitals, and the next collections. Music takes over the stream tile with track, progress and playback buttons.

@@ -550,6 +550,10 @@
           "notify_when": "Lähetä puhelimiin",
           "phone_buttons": "Puhelimen ilmoitusten painikkeet",
           "phone_apps": "Painikkeiden kumppanisovellukset",
+          "telegram_questions": "Kysy kysymykset Telegramissa",
+          "telegram_questions_to": "Telegram-yhteystieto kysymyksille",
+          "telegram_questions_kinds": "Telegramiin lähetettävät kysymykset",
+          "telegram_questions_speak": "Puhu ne myös ääneen",
           "bins_check": "Roskisten tarkistus",
           "bins_calendar": "Bin kalenteri",
           "bins_spot": "Roskakorien kamerapaikka",
@@ -938,6 +942,10 @@
           "notify_when": "Jokainen laji lähetetään enintään kerran kymmenessä minuutissa.",
           "phone_buttons": "Seuran sovelluksen kautta: ovella — kamerakuva ja Näytä kamera -painike; muistutukset — Torkku 10 min ja Valmis; kysymykset — kun talo haluaa kysyä jotain (tarjous, \"haluatko, että teen sen sinulle?\" tai kysy ensin ennen kuin teet jotain) eikä ketään ole kaiuttimen lähellä, se kysyy puhelimissa Kyllä ja Ei (ei hiljaisina aikoina). Tyhjä: tavalliset ilmoitukset kuten nyt.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Tyhjä: kumppanisovellus jokaisen yllä valitun puhelimen takana (notify.my_phone → mobile_app_my_phone) — ei koskaan tabletteja.",
+          "telegram_questions": "Lähettää talon kysymykset Telegram-yhteystiedolle. Kyllä/ei-kysymyksissä on painikkeet; napautus tai kirjoitettu vastaus on vastaus. Vaatii Home Assistantin Telegram-botin. Kysymyksen teksti kulkee Telegramin kautta, joten jätä pois päältä, jos haluat pitää sen talon sisällä.",
+          "telegram_questions_to": "Telegram-bot-yhteystieto (notify-entiteetti), jolle kysymykset lähetetään. Vain se keskustelu voi vastata.",
+          "telegram_questions_kinds": "Mitkä kysymystyypit menevät Telegramiin. Muut esitetään kuten ennen.",
+          "telegram_questions_speak": "Kysy myös ääneen tai puhelimissa. Ensimmäinen vastaus ratkaisee. Pois: Telegramiin lähetettyä kysymystä ei sanota ääneen.",
           "bins_check": "Noutoa edeltävänä iltana yksi kamera katsoi, mistä roskakorit häviävät. Sanoo vain jotain, jos ne eivät ole ulkona: \"Kierrätystä huomenna, ja roskakorit eivät ole vielä ulkona.\" Näyttää vielä kerran tunnin kuluttua.",
           "bins_calendar": "Tyhjä: jätteenkeräyskalenteri tiedotuskalentereista.",
           "bins_spot": "Piirretty Spots-välilehdelle, jossa säiliöt menevät ulos, e.g. ' roskakorit'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Vain se, mikä tulee alueelle",
         "all": "Mitä tahansa havaittu"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Uteliaisuus",
+        "offers": "Tarjoukset ja ehdotukset",
+        "routines": "Havaitsemansa rutiinit",
+        "trust": "Ensin kysyttävät pyynnöt",
+        "other": "Kaikki muu"
       }
     }
   },

@@ -550,6 +550,10 @@
           "notify_when": "Enviar a los móviles",
           "phone_buttons": "Botones en las notificaciones del móvil",
           "phone_apps": "Apps Companion para los botones",
+          "telegram_questions": "Hacer preguntas por Telegram",
+          "telegram_questions_to": "Contacto de Telegram para preguntas",
+          "telegram_questions_kinds": "Preguntas enviadas a Telegram",
+          "telegram_questions_speak": "Decirlas también en voz alta",
           "bins_check": "Revisión de los cubos de basura",
           "bins_calendar": "Calendario de recogida de basura",
           "bins_spot": "Punto de cámara de los cubos de basura",
@@ -938,6 +942,10 @@
           "notify_when": "Cada tipo se envía como mucho una vez cada diez minutos.",
           "phone_buttons": "A través de la app Companion: en la puerta — la imagen de la cámara y un botón Show camera; recordatorios — Snooze 10 min y Done; preguntas — cuando la casa quiere preguntar algo (un ofrecimiento, \"¿quieres que lo haga yo?\", o el \"¿lo hago?\" antes de hacer algo) y no hay nadie cerca de un altavoz, pregunta en los móviles con Yes y No (no en horas de silencio). Vacío: notificaciones normales, como ahora.",
           "phone_apps": "p. ej. notify.mobile_app_pixel_8. Vacío: la app Companion de cada móvil elegido arriba (notify.my_phone → mobile_app_my_phone) — nunca las tabletas.",
+          "telegram_questions": "Envía las preguntas de la casa a un contacto de Telegram. Las preguntas de sí/no llevan botones; una pulsación o una respuesta escrita es la respuesta. Necesita el bot de Telegram de Home Assistant. El texto de la pregunta pasa por Telegram, así que déjalo desactivado si prefieres que se quede en casa.",
+          "telegram_questions_to": "El contacto del bot de Telegram (una entidad notify) al que van las preguntas. Solo ese chat puede responder.",
+          "telegram_questions_kinds": "Qué tipos de preguntas van a Telegram. Las demás se hacen como antes.",
+          "telegram_questions_speak": "Preguntar también en voz alta o en los teléfonos. Cuenta la primera respuesta. Desactivado: una pregunta enviada a Telegram no se dice en voz alta.",
           "bins_check": "La víspera de la recogida, un vistazo con la cámara a donde se sacan los cubos. Solo dice algo si no están fuera: 'Mañana recogen el reciclaje y los cubos aún no están fuera.' Vuelve a mirar una hora después.",
           "bins_calendar": "Vacío: un calendario de recogida de basura de entre los calendarios del resumen.",
           "bins_spot": "Dibujado en la pestaña Spots donde se sacan los cubos, p. ej. 'bins'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Solo lo que entra en una zona",
         "all": "Cualquier detección"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Curiosidad",
+        "offers": "Ofertas y sugerencias",
+        "routines": "Rutinas que ha notado",
+        "trust": "Peticiones que consulta antes",
+        "other": "Todo lo demás"
       }
     }
   },

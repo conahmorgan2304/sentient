@@ -550,6 +550,10 @@
           "notify_when": "Kirim ke telepon",
           "phone_buttons": "Tombol pada notifikasi telepon",
           "phone_apps": "Aplikasi pendamping untuk tombol",
+          "telegram_questions": "Ajukan pertanyaan di Telegram",
+          "telegram_questions_to": "Kontak Telegram untuk pertanyaan",
+          "telegram_questions_kinds": "Pertanyaan yang dikirim ke Telegram",
+          "telegram_questions_speak": "Ucapkan juga dengan suara",
           "bins_check": "Periksa tempat sampah",
           "bins_calendar": "kalender tempat sampah",
           "bins_spot": "Tempat kamera tempat sampah",
@@ -938,6 +942,10 @@
           "notify_when": "Setiap jenis dikirim paling banyak satu kali dalam sepuluh menit.",
           "phone_buttons": "Melalui aplikasi pendamping: di pintu — gambar kamera dan tombol Tampilkan kamera; pengingat — Tunda 10 menit dan Selesai; pertanyaan — ketika penghuni rumah ingin menanyakan sesuatu (tawaran, \"ingin aku melakukan itu untukmu?\", atau bertanya terlebih dahulu sebelum melakukan sesuatu) dan tidak ada orang di dekat pengeras suara, ia bertanya melalui telepon dengan Ya dan Tidak (bukan di jam tenang). Kosong: notifikasi biasa seperti sekarang.",
           "phone_apps": "misalnya notify.mobile_app_pixel_8. Kosong: aplikasi pendamping di balik setiap ponsel yang dipilih di atas (notify.my_phone → mobile_app_my_phone) — bukan tablet.",
+          "telegram_questions": "Mengirim pertanyaan rumah ke kontak Telegram. Pertanyaan ya/tidak mendapat tombol; ketukan atau balasan yang diketik adalah jawabannya. Memerlukan bot Telegram Home Assistant. Teks pertanyaan melewati Telegram, jadi biarkan mati jika ingin tetap di dalam rumah.",
+          "telegram_questions_to": "Kontak bot Telegram (entitas notify) tempat pertanyaan dikirim. Hanya obrolan itu yang bisa menjawab.",
+          "telegram_questions_kinds": "Jenis pertanyaan mana yang dikirim ke Telegram. Sisanya ditanyakan seperti sebelumnya.",
+          "telegram_questions_speak": "Tanyakan juga dengan suara atau di ponsel. Jawaban yang pertama dihitung. Mati: pertanyaan yang dikirim ke Telegram tidak diucapkan.",
           "bins_check": "Malam sebelum pengumpulan, satu kamera melihat ke mana tempat sampah dibuang. Hanya mengatakan sesuatu jika mereka tidak keluar: 'Besok akan didaur ulang, dan tempat sampahnya belum keluar.' Tampak sekali lagi satu jam kemudian.",
           "bins_calendar": "Kosong: kalender pengumpulan sampah dari kalender pengarahan.",
           "bins_spot": "Digambar pada tab Tempat di mana tempat sampah dibuang, mis. 'tempat sampah'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Hanya yang masuk ke suatu zona",
         "all": "Ada yang terdeteksi"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Rasa ingin tahu",
+        "offers": "Penawaran dan saran",
+        "routines": "Rutinitas yang diperhatikan",
+        "trust": "Permintaan yang ditanyakan dulu",
+        "other": "Semua yang lain"
       }
     }
   },

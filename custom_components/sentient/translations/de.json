@@ -550,6 +550,10 @@
           "notify_when": "An Handys senden",
           "phone_buttons": "Schaltflächen in Handy-Benachrichtigungen",
           "phone_apps": "Companion-Apps für Schaltflächen",
+          "telegram_questions": "Fragen auf Telegram stellen",
+          "telegram_questions_to": "Telegram-Kontakt für Fragen",
+          "telegram_questions_kinds": "An Telegram gesendete Fragen",
+          "telegram_questions_speak": "Auch laut sprechen",
           "bins_check": "Mülltonnen-Check",
           "bins_calendar": "Abfallkalender",
           "bins_spot": "Die Kamerastelle der Mülltonnen",
@@ -938,6 +942,10 @@
           "notify_when": "Jede Art wird höchstens einmal in zehn Minuten gesendet.",
           "phone_buttons": "Über die Companion-App: an der Tür — das Kamerabild und eine Schaltfläche „Kamera zeigen“; Erinnerungen — 10 Min. schlummern und Erledigt; Fragen — wenn das Haus etwas fragen möchte (ein Angebot, „soll ich das für dich erledigen?“ oder vorher fragen, bevor es etwas tut) und niemand in der Nähe eines Lautsprechers ist, fragt es auf den Handys mit Ja und Nein (nicht in Ruhezeiten). Leer: einfache Benachrichtigungen wie bisher.",
           "phone_apps": "z. B. notify.mobile_app_pixel_8. Leer: die Companion-App hinter jedem oben gewählten Handy (notify.my_phone → mobile_app_my_phone) — nie die Tablets.",
+          "telegram_questions": "Schickt die Fragen des Hauses an einen Telegram-Kontakt. Ja/Nein-Fragen bekommen Schaltflächen; ein Tippen oder eine getippte Antwort gilt als Antwort. Benötigt den Telegram-Bot von Home Assistant. Der Fragetext läuft über Telegram – lass die Option aus, wenn er im Haus bleiben soll.",
+          "telegram_questions_to": "Der Telegram-Bot-Kontakt (eine Notify-Entität), an den die Fragen gehen. Nur dieser Chat kann antworten.",
+          "telegram_questions_kinds": "Welche Arten von Fragen an Telegram gehen. Die übrigen werden wie bisher gestellt.",
+          "telegram_questions_speak": "Auch laut oder auf den Handys fragen. Die zuerst gegebene Antwort zählt. Aus: Eine an Telegram gesendete Frage wird nicht gesprochen.",
           "bins_check": "Am Abend vor der Abholung ein Kamerablick auf die Stelle, an die die Tonnen kommen. Sagt nur etwas, wenn sie nicht draußen stehen: „Morgen ist Wertstoffabholung, und die Tonnen sind noch nicht draußen.“ Schaut eine Stunde später noch einmal.",
           "bins_calendar": "Leer: ein Abfallkalender aus den Kalendern der Zusammenfassung.",
           "bins_spot": "Auf dem Tab Stellen dort eingezeichnet, wo die Tonnen hinkommen, z. B. „Tonnen“.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Nur was eine Zone betritt",
         "all": "Alles Erkannte"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Neugier",
+        "offers": "Angebote und Vorschläge",
+        "routines": "Bemerkte Routinen",
+        "trust": "Rückfragen vor dem Handeln",
+        "other": "Alles andere"
       }
     }
   },

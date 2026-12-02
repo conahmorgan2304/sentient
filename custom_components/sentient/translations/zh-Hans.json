@@ -550,6 +550,10 @@
           "notify_when": "发送至手机",
           "phone_buttons": "电话通知上的按钮",
           "phone_apps": "按钮配套应用程序",
+          "telegram_questions": "在 Telegram 上提问",
+          "telegram_questions_to": "提问用的 Telegram 联系人",
+          "telegram_questions_kinds": "发送到 Telegram 的问题",
+          "telegram_questions_speak": "同时也用语音询问",
           "bins_check": "检查垃圾箱",
           "bins_calendar": "宾历",
           "bins_spot": "垃圾箱的摄像点",
@@ -938,6 +942,10 @@
           "notify_when": "每种十分钟最多发送一次。",
           "phone_buttons": "通过配套应用程序：在门口 — 相机图片和显示相机按钮；提醒——小睡 10 分钟即可完成；问题——当房子想要问某件事（一个提议，“想要我为你做这件事吗？”，或者做某事之前先问）并且没有人靠近发言者时，它会在电话上询问“是”和“否”（不在安静的时间）。空：像现在一样简单的通知。",
           "phone_apps": "例如notify.mobile_app_pixel_8。空：上面选择的每部手机背后的配套应用程序（notify.my_phone → mobile_app_my_phone） — 绝不是平板电脑。",
+          "telegram_questions": "将家中的问题发送给 Telegram 联系人。是/否问题会有按钮；点按或输入回复即为答案。需要 Home Assistant 的 Telegram 机器人。问题文字会经过 Telegram，若想留在家中请保持关闭。",
+          "telegram_questions_to": "接收问题的 Telegram 机器人联系人（notify 实体）。只有该聊天可以回答。",
+          "telegram_questions_kinds": "哪些类型的问题会发送到 Telegram。其他问题照旧询问。",
+          "telegram_questions_speak": "也用语音或在手机上询问。以先回答的为准。关闭时：发送到 Telegram 的问题不会用语音说出。",
           "bins_check": "收集前一天晚上，一台摄像机会观察垃圾箱的去向。只有在他们没有出去时才会说：“明天回收，垃圾箱还没有出去。”一个小时后再看一次。",
           "bins_calendar": "空：简报日历中的废物收集日历。",
           "bins_spot": "在垃圾箱出去的“地点”选项卡上绘制，例如'垃圾箱'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "仅进入区域的内容",
         "all": "检测到任何东西"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "好奇心",
+        "offers": "提议与建议",
+        "routines": "察觉到的例行事项",
+        "trust": "先询问再执行的请求",
+        "other": "其他所有"
       }
     }
   },

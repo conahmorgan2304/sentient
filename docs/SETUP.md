@@ -142,7 +142,8 @@ On by default, all under *Brain & system → Mind*:
 ## 8. Phones
 
 *Voice & sound → Phone notifications*: pick notify entities (e.g. the Home Assistant app) and
-what goes to them.
+what goes to them. To have the house's questions asked on Telegram instead, see
+[Telegram](TELEGRAM.md#questions-on-telegram).
 
 ## Troubleshooting
 

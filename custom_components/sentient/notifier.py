@@ -143,6 +143,9 @@ class Notifier:
         self.holiday = None  # set by the runtime: on holiday, what it would have said and visitors go to phones
         self._unsubs: list = []
         self._generation = 0
+        from .telegram_questions import TelegramQuestions
+
+        self.telegram = TelegramQuestions(hass, self)  # the same questions, asked on Telegram if that's chosen
 
     @callback
     def async_start(self) -> None:
@@ -150,10 +153,12 @@ class Notifier:
             self.hass.bus.async_listen(EVENT_TIMELINE, self._item),
             self.hass.bus.async_listen("mobile_app_notification_action", self._button),
         ]
+        self.telegram.async_start()
 
     @callback
     def async_stop(self) -> None:
         self.invalidate_questions()
+        self.telegram.async_stop()
         while getattr(self, "_unsubs", None):
             self._unsubs.pop()()
 
@@ -162,6 +167,7 @@ class Notifier:
         self._generation += 1
         self._questions.clear()
         self._pending.clear()
+        self.telegram.invalidate()
 
     # ----- buttons on phone notifications (the companion app) -------------------------------------
     def buttons(self, kind: str) -> list[str]:

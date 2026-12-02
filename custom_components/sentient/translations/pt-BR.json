@@ -550,6 +550,10 @@
           "notify_when": "Enviar para telefones",
           "phone_buttons": "Botões nas notificações do telefone",
           "phone_apps": "Aplicativos complementares para botões",
+          "telegram_questions": "Fazer perguntas no Telegram",
+          "telegram_questions_to": "Contato do Telegram para perguntas",
+          "telegram_questions_kinds": "Perguntas enviadas ao Telegram",
+          "telegram_questions_speak": "Falar também em voz alta",
           "bins_check": "Verificar as lixeiras",
           "bins_calendar": "Calendário de lixo",
           "bins_spot": "O local da câmera das lixeiras",
@@ -938,6 +942,10 @@
           "notify_when": "Cada tipo é enviado no máximo uma vez a cada dez minutos.",
           "phone_buttons": "Através do aplicativo complementar: na porta — a imagem da câmera e um botão Mostrar câmera; lembretes — Adiar 10 minutos e Concluído; perguntas — quando a casa quer perguntar algo (uma oferta, \"quer que eu faça isso por você?\", ou pergunte primeiro antes de fazer algo) e ninguém está perto de um alto-falante, ela pergunta ao telefone com Sim e Não (não em horários de silêncio). Vazio: notificações simples como agora.",
           "phone_apps": "por exemplo notify.mobile_app_pixel_8. Vazio: o aplicativo complementar de cada telefone escolhido acima (notify.my_phone → mobile_app_my_phone) — nunca os tablets.",
+          "telegram_questions": "Envia as perguntas da casa para um contato do Telegram. Perguntas de sim/não têm botões; um toque ou uma resposta digitada é a resposta. Requer o bot do Telegram do Home Assistant. O texto da pergunta passa pelo Telegram, então deixe desativado se preferir que fique em casa.",
+          "telegram_questions_to": "O contato do bot do Telegram (uma entidade notify) para onde vão as perguntas. Só essa conversa pode responder.",
+          "telegram_questions_kinds": "Quais tipos de pergunta vão para o Telegram. As outras são feitas como antes.",
+          "telegram_questions_speak": "Perguntar também em voz alta ou nos celulares. Vale a primeira resposta. Desativado: uma pergunta enviada ao Telegram não é falada.",
           "bins_check": "Na noite anterior à coleta, uma câmera observa para onde vão as lixeiras. Só diz alguma coisa se ainda não saíram: 'Reciclar amanhã e as lixeiras ainda não saíram'. Parece mais uma vez uma hora depois.",
           "bins_calendar": "Vazio: um calendário de coleta de resíduos dos calendários de briefing.",
           "bins_spot": "Desenhado na guia Pontos onde as caixas saem, por exemplo. 'caixas'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Somente o que entra em uma zona",
         "all": "Qualquer coisa detectada"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Curiosidade",
+        "offers": "Ofertas e sugestões",
+        "routines": "Rotinas que percebeu",
+        "trust": "Pedidos com confirmação prévia",
+        "other": "Todo o resto"
       }
     }
   },

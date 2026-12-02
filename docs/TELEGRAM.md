@@ -19,3 +19,18 @@ The optional two-way text chat blueprint requires **Home Assistant 2026.7 or lat
 2. Open **Settings → Automations & scenes → Blueprints → Import blueprint** and paste the blueprint link. Select **Create automation** on the imported blueprint. [Sentient Telegram chat blueprint](../blueprints/automation/sentient/telegram_chat.yaml)
 3. Select your bot's **Update event**, enter the same private chat ID you allowed, and choose the conversation agent from your Sentient Assist pipeline. Save one automation per bot and private chat.
 4. Send `What is 8 times 7?` as a text message to your bot. Sentient replies in the same chat. You can disable the automation from **Automations & scenes**.
+
+## Questions on Telegram
+
+Sentient normally asks its questions out loud, or on the Companion app when nobody is near a speaker. It can ask them on a Telegram contact instead, or as well.
+
+1. Add the Telegram bot in **Polling** or **Webhook** mode, because Sentient has to receive the replies. **Broadcast** can only send. Open the bot in Telegram, tap **Start**, and add your chat as an allowed chat in Home Assistant.
+2. In **Sentient → Settings → Voice & sound → Phone notifications**, turn on **Ask questions on Telegram** and choose the contact under **Telegram contact for questions**.
+3. Under **Questions sent to Telegram**, choose which kinds go there: curiosity, offers and suggestions, routines it has noticed, ask-first requests, or everything else. The kinds you leave out are asked as before.
+4. Turn on **Also speak them** if you want the question spoken (or sent to the Companion app) as well. Whichever is answered first counts, and the other does nothing.
+
+Yes / No questions arrive with **Yes** and **No** buttons. A tap, or a plain “yes” or “no” typed in that chat, is handled exactly as it would be on a speaker, so it never goes through the AI. Open questions, and any reply that isn't a plain yes or no, go to your voice agent with the question attached, and its answer comes back in the same chat. A button or typed answer works for two hours at most.
+
+Only the chosen chat can answer, and only while a question is open: Sentient does not read the rest of the chat. The text of each question passes through Telegram, which is why the setting is off until you turn it on. If Telegram can't take a question, it is asked as before. Automations that listen for `sentient_spoke` still see the question, with `question: true` and `telegram: true`.
+
+If you also use the two-way chat blueprint above for the same chat, it answers typed messages too, so a typed reply to a question may be answered twice. Use the buttons, or turn the blueprint off for that chat.

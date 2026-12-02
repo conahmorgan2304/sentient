@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.33.0": [
+        "Sentient can now ask its questions on Telegram, with Yes and No buttons.",
+    ],
     "1.32.12": [
         "The dashboard has new side panels and pages for climate, weather, the mind and cameras.",
         "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.",

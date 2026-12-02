@@ -252,6 +252,11 @@ CONF_BINS_TIME = "bins_time"
 DEFAULT_BINS_TIME = "19:00:00"
 CONF_PHONE_BUTTONS = "phone_buttons"  # which notifications get buttons: door, reminders
 PHONE_BUTTON_KINDS = ["door", "reminders", "questions"]
+CONF_TELEGRAM_QUESTIONS = "telegram_questions"  # ask the house's questions on Telegram, with Yes / No buttons
+CONF_TELEGRAM_QUESTIONS_TO = "telegram_questions_to"  # the Telegram contact (a telegram_bot notify entity) they go to
+CONF_TELEGRAM_QUESTION_KINDS = "telegram_questions_kinds"  # which kinds of question go there
+CONF_TELEGRAM_QUESTIONS_SPEAK = "telegram_questions_speak"  # still speak them too
+TELEGRAM_QUESTION_KINDS = ["curiosity", "offers", "routines", "trust", "other"]
 CONF_PHONE_APPS = "phone_apps"  # the companion app's notify actions (notify.mobile_app_…) that can show buttons
 CONF_SMART_AI = "smart_ai_task"  # optional stronger AI for camera security and the overnight think; empty = the usual one
 CONF_FACES = "faces"  # names from face recognition (Frigate, doorbells); private, only when asked

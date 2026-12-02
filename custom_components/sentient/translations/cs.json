@@ -550,6 +550,10 @@
           "notify_when": "Odeslat na telefony",
           "phone_buttons": "Tlačítka na upozornění telefonu",
           "phone_apps": "Doprovodné aplikace pro tlačítka",
+          "telegram_questions": "Ptát se na Telegramu",
+          "telegram_questions_to": "Kontakt na Telegramu pro otázky",
+          "telegram_questions_kinds": "Otázky posílané na Telegram",
+          "telegram_questions_speak": "Také je říkat nahlas",
           "bins_check": "Kontrola popelnic",
           "bins_calendar": "Košový kalendář",
           "bins_spot": "Kamerový bod popelnic",
@@ -938,6 +942,10 @@
           "notify_when": "Každý druh je odeslán maximálně jednou za deset minut.",
           "phone_buttons": "Prostřednictvím doprovodné aplikace: u dveří — obrázek fotoaparátu a tlačítko Zobrazit fotoaparát; připomenutí — Odložit o 10 minut a Hotovo; otázky — když se dům chce na něco zeptat (nabídka, \"chceš, abych to pro tebe udělal?\", nebo se nejprve zeptej, než něco uděláte) a nikdo není poblíž mluvčího, zeptá se na telefonech pomocí Ano a Ne (ne v klidných hodinách). Prázdné: jednoduchá oznámení jako nyní.",
           "phone_apps": "e.g. notify.mobile_app_pixel_8. Prázdné: doprovodná aplikace za každým výše vybraným telefonem (notify.my_phone → mobile_app_my_phone) — nikdy tablety.",
+          "telegram_questions": "Posílá otázky domu kontaktu na Telegramu. Otázky ano/ne mají tlačítka; klepnutí nebo napsaná odpověď je odpověď. Vyžaduje Telegram bota v Home Assistantu. Text otázky prochází Telegramem, takže pokud ho chcete nechat v domě, nechte vypnuto.",
+          "telegram_questions_to": "Kontakt Telegram bota (entita notify), kam se otázky posílají. Odpovědět může jen tento chat.",
+          "telegram_questions_kinds": "Které druhy otázek jdou na Telegram. Ostatní se kladou jako dřív.",
+          "telegram_questions_speak": "Ptát se také nahlas nebo na telefonech. Počítá se odpověď, která přijde první. Vypnuto: otázka poslaná na Telegram se neříká nahlas.",
           "bins_check": "Večer před sběrem se jedna kamera podívá na to, kde odpadnou popelnice. Něco říká, jen když nejsou venku: 'Zítra recyklujeme a koše ještě nejsou venku.' Podívá se ještě jednou o hodinu později.",
           "bins_calendar": "Prázdný: kalendář svozu odpadu z kalendářů instruktáží.",
           "bins_spot": "Nakresleno na záložce Spots, kde se vyhazují koše, e.g. popelnice'.",
@@ -1498,6 +1506,15 @@
       "options": {
         "zones": "Pouze to, co vstupuje do zóny",
         "all": "Cokoli zjištěno"
+      }
+    },
+    "telegram_question_kinds": {
+      "options": {
+        "curiosity": "Zvědavost",
+        "offers": "Nabídky a návrhy",
+        "routines": "Rutiny, kterých si všiml",
+        "trust": "Žádosti, na které se ptá předem",
+        "other": "Všechno ostatní"
       }
     }
   },
