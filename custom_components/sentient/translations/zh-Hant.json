@@ -208,7 +208,8 @@
           "share_clip_analysis": "重複使用匹配剪輯分析",
           "sentient_dashboard": "啟用 Sentient 儀表板",
           "sentient_dashboard_alarm": "儀表板的警報面板",
-          "sentient_dashboard_cameras": "儀表板上的即時畫面"
+          "sentient_dashboard_cameras": "儀表板上的即時畫面",
+          "sentient_dashboard_talk": "儀表板上的點擊說話動作"
         },
         "data_description": {
           "motion_window": "在決定人們所在位置時需要權衡多少分鐘的運動歷史。",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "跨自动剪辑观看和事件剪辑问题共享同一成品 Frigate 事件的兼容通用分析。提供者、鏡頭覆蓋範圍和身分設定必須相符。自訂問題單獨分析。最多可在記憶體中保留 100 個結果 6 小時。預設關閉。停用、更改設定或忘記清除快取。",
           "sentient_dashboard": "在側邊欄顯示單獨的 Sentient 儀表板。它使用這些設定以及 Home Assistant 中已有的裝置。",
           "sentient_dashboard_alarm": "如果家裡有多個面板，請選擇在儀表板上顯示的警報。",
-          "sentient_dashboard_cameras": "儀表板上同時顯示即時畫面的攝影機數量。所有攝影機仍會計入並列出；此設定只決定同時開啟多少個畫面，因為每個畫面都會佔用頻寬。四是個合適的起點。"
+          "sentient_dashboard_cameras": "儀表板上同時顯示即時畫面的攝影機數量。所有攝影機仍會計入並列出；此設定只決定同時開啟多少個畫面，因為每個畫面都會佔用頻寬。四是個合適的起點。",
+          "sentient_dashboard_talk": "當有人在儀表板上點擊球體或「說話」時執行的腳本、按鈕、自動化或場景。可用它喚醒該螢幕上的語音助理。留空則開啟 Home Assistant 內建的 Assist 對話框。"
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "啟用 Sentient 儀表板",
           "sentient_dashboard_alarm": "儀表板的警報面板",
           "sentient_dashboard_cameras": "儀表板上的即時畫面",
+          "sentient_dashboard_talk": "儀表板上的點擊說話動作",
           "strict_speech_language": "通知只使用所選語言",
           "appliance_names": "其他家電名稱",
           "repeat_reminders": "重複語音提醒",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "在側邊欄顯示單獨的 Sentient 儀表板。它使用這些設定以及 Home Assistant 中已有的裝置。",
           "sentient_dashboard_alarm": "如果家裡有多個面板，請選擇在儀表板上顯示的警報。",
           "sentient_dashboard_cameras": "儀表板上同時顯示即時畫面的攝影機數量。所有攝影機仍會計入並列出；此設定只決定同時開啟多少個畫面，因為每個畫面都會佔用頻寬。四是個合適的起點。",
+          "sentient_dashboard_talk": "當有人在儀表板上點擊球體或「說話」時執行的腳本、按鈕、自動化或場景。可用它喚醒該螢幕上的語音助理。留空則開啟 Home Assistant 內建的 Assist 對話框。",
           "strict_speech_language": "需要語音翻譯。自由文字通知會在本地檢查，需要翻譯時使用已設定的 AI Task。未經核實的措辭保留在時間軸中。如果該語言有目錄，嚴重警報會立即使用內建警告。完整詳情保留在時間軸和已設定的手機通知中。",
           "appliance_names": "將裝置標記為家電的其他詞語，用逗號分隔——用於名稱是其他語言的裝置。僅在上方未選擇家電時使用。",
           "repeat_reminders": "用語音設定的提醒會重複，除非你要求只聽一次。說「別再提醒我了」可停止正在重複的提醒。關閉後會結束正在進行的重複，已安排的提醒保留為單次通知。",

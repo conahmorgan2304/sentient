@@ -208,7 +208,8 @@
           "share_clip_analysis": "Genbrug matchende klip analyser",
           "sentient_dashboard": "Slå Sentient-dashboard til",
           "sentient_dashboard_alarm": "Alarmpanel til dashboardet",
-          "sentient_dashboard_cameras": "Livebilleder på oversigten"
+          "sentient_dashboard_cameras": "Livebilleder på oversigten",
+          "sentient_dashboard_talk": "Tryk-og-tal-handling på dashboardet"
         },
         "data_description": {
           "motion_window": "Hvor mange minutters bevægelseshistorie skal man veje op, når man beslutter, hvor folk er.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Del kompatible generiske analyser af den samme færdige Frigate-begivenhed på tværs af automatiske klipvisning og spørgsmål om begivenhedsklip. Udbyder, optagelsesdækning og identitetsindstillinger skal matche. Tilpassede spørgsmål analyseres separat. Gem højst 100 resultater i hukommelsen i seks timer. Fra som standard. Deaktivering, ændring af indstillinger eller glemmer rydder cachen.",
           "sentient_dashboard": "Vis et separat Sentient-dashboard i sidepanelet. Det bruger disse indstillinger og de enheder, der allerede findes i Home Assistant.",
           "sentient_dashboard_alarm": "Vælg den alarm, der vises på dashboardet, hvis huset har mere end ét panel.",
-          "sentient_dashboard_cameras": "Hvor mange kameraer viser et livebillede ad gangen på oversigten. Alle kameraer tælles og vises stadig; dette indstiller kun, hvor mange billeder der åbnes ad gangen, fordi hvert billede koster båndbredde. Fire er et godt udgangspunkt."
+          "sentient_dashboard_cameras": "Hvor mange kameraer viser et livebillede ad gangen på oversigten. Alle kameraer tælles og vises stadig; dette indstiller kun, hvor mange billeder der åbnes ad gangen, fordi hvert billede koster båndbredde. Fire er et godt udgangspunkt.",
+          "sentient_dashboard_talk": "Et script, en knap, en automatisering eller en scene, der kører, når nogen trykker på kuglen eller Tal på dashboardet. Brug den til at vække stemmeassistenten på den skærm. Lad den stå tom for at åbne Home Assistants egen Assist-boks."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Slå Sentient-dashboard til",
           "sentient_dashboard_alarm": "Alarmpanel til dashboardet",
           "sentient_dashboard_cameras": "Livebilleder på oversigten",
+          "sentient_dashboard_talk": "Tryk-og-tal-handling på dashboardet",
           "strict_speech_language": "Brug kun det valgte sprog til meddelelser",
           "appliance_names": "Ekstra navne på husholdningsapparater",
           "repeat_reminders": "Gentag talte påmindelser",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Vis et separat Sentient-dashboard i sidepanelet. Det bruger disse indstillinger og de enheder, der allerede findes i Home Assistant.",
           "sentient_dashboard_alarm": "Vælg den alarm, der vises på dashboardet, hvis huset har mere end ét panel.",
           "sentient_dashboard_cameras": "Hvor mange kameraer viser et livebillede ad gangen på oversigten. Alle kameraer tælles og vises stadig; dette indstiller kun, hvor mange billeder der åbnes ad gangen, fordi hvert billede koster båndbredde. Fire er et godt udgangspunkt.",
+          "sentient_dashboard_talk": "Et script, en knap, en automatisering eller en scene, der kører, når nogen trykker på kuglen eller Tal på dashboardet. Brug den til at vække stemmeassistenten på den skærm. Lad den stå tom for at åbne Home Assistants egen Assist-boks.",
           "strict_speech_language": "Kræver talt oversættelse. Meddelelser med fri tekst kontrolleres lokalt, og den opsatte AI-opgave bruges, når der skal oversættes. Ukontrolleret tekst bliver i tidslinjen. Kritiske alarmer bruger straks en indbygget advarsel, hvis sproget har et katalog. Alle detaljer bliver i tidslinjen og i de opsatte telefonnotifikationer.",
           "appliance_names": "Ekstra ord, der markerer en enhed som husholdningsapparat, adskilt af kommaer — til enheder med navne på et andet sprog. Bruges kun, når der ikke er valgt apparater ovenfor.",
           "repeat_reminders": "Påmindelser bedt om med stemmen gentages, medmindre du beder om kun at høre dem én gang. Sig ‘stop med at minde mig om det’ for at stoppe gentagne påmindelser. Slås det fra, stopper igangværende gentagelser, og planlagte påmindelser forbliver enkelte meddelelser.",

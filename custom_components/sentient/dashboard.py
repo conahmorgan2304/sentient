@@ -15,6 +15,7 @@ from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_CAMERAS,
+    CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TILES,
     CONF_PAGE_ADMIN_ONLY,
@@ -58,6 +59,7 @@ _ENTITY_SETTINGS = {
     "briefing_weather": {"weather"},
     "appliances": {"switch", "fan", "vacuum", "sensor", "water_heater"},
     CONF_DASHBOARD_ALARM: {"alarm_control_panel"},
+    CONF_DASHBOARD_TALK: {"script", "button", "automation", "scene"},
 }
 
 

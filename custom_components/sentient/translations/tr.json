@@ -208,7 +208,8 @@
           "share_clip_analysis": "Eşleşen klip analizlerini yeniden kullan",
           "sentient_dashboard": "Sentient panosunu etkinleştir",
           "sentient_dashboard_alarm": "Pano için alarm paneli",
-          "sentient_dashboard_cameras": "Panoda canlı görüntüler"
+          "sentient_dashboard_cameras": "Panoda canlı görüntüler",
+          "sentient_dashboard_talk": "Panoda dokun ve konuş eylemi"
         },
         "data_description": {
           "motion_window": "İnsanların nerede olacağına karar verirken kaç dakikalık hareket geçmişi dikkate alınmalıdır.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Otomatik klip izleme ve etkinlik klibi sorularıyla aynı tamamlanmış Frigate etkinliğinin uyumlu genel analizlerini paylaşın. Sağlayıcı, çekim kapsamı ve kimlik ayarları eşleşmelidir. Özel sorular ayrı ayrı analiz edilir. En fazla 100 sonucu altı saat boyunca hafızada tutun. Varsayılan olarak kapalıdır. Ayarların devre dışı bırakılması, değiştirilmesi veya unutulması önbelleği temizler.",
           "sentient_dashboard": "Kenar çubuğunda ayrı bir Sentient panosu gösterir. Bu ayarları ve Home Assistant'ta zaten bulunan cihazları kullanır.",
           "sentient_dashboard_alarm": "Evde birden fazla panel varsa panoda gösterilecek alarmı seçin.",
-          "sentient_dashboard_cameras": "Panoda aynı anda kaç kameranın canlı görüntüsü gösterileceği. Tüm kameralar yine de sayılır ve listelenir; bu ayar yalnızca kaç görüntünün aynı anda açılacağını belirler, çünkü her biri bant genişliği harcar. Dört iyi bir başlangıçtır."
+          "sentient_dashboard_cameras": "Panoda aynı anda kaç kameranın canlı görüntüsü gösterileceği. Tüm kameralar yine de sayılır ve listelenir; bu ayar yalnızca kaç görüntünün aynı anda açılacağını belirler, çünkü her biri bant genişliği harcar. Dört iyi bir başlangıçtır.",
+          "sentient_dashboard_talk": "Panoda küreye veya Konuş'a dokunulduğunda çalışacak bir betik, düğme, otomasyon veya sahne. O ekrandaki sesli asistanı uyandırmak için kullanın. Boş bırakırsanız Home Assistant'ın kendi Assist kutusu açılır."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Sentient panosunu etkinleştir",
           "sentient_dashboard_alarm": "Pano için alarm paneli",
           "sentient_dashboard_cameras": "Panoda canlı görüntüler",
+          "sentient_dashboard_talk": "Panoda dokun ve konuş eylemi",
           "strict_speech_language": "Duyurularda yalnızca seçili dili kullan",
           "appliance_names": "Ek ev aleti adları",
           "repeat_reminders": "Sesli hatırlatıcıları tekrarla",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Kenar çubuğunda ayrı bir Sentient panosu gösterir. Bu ayarları ve Home Assistant'ta zaten bulunan cihazları kullanır.",
           "sentient_dashboard_alarm": "Evde birden fazla panel varsa panoda gösterilecek alarmı seçin.",
           "sentient_dashboard_cameras": "Panoda aynı anda kaç kameranın canlı görüntüsü gösterileceği. Tüm kameralar yine de sayılır ve listelenir; bu ayar yalnızca kaç görüntünün aynı anda açılacağını belirler, çünkü her biri bant genişliği harcar. Dört iyi bir başlangıçtır.",
+          "sentient_dashboard_talk": "Panoda küreye veya Konuş'a dokunulduğunda çalışacak bir betik, düğme, otomasyon veya sahne. O ekrandaki sesli asistanı uyandırmak için kullanın. Boş bırakırsanız Home Assistant'ın kendi Assist kutusu açılır.",
           "strict_speech_language": "Sesli çeviri gerektirir. Serbest metinli duyurular yerelde kontrol edilir ve çeviri gerektiğinde yapılandırılmış AI Task kullanılır. Doğrulanmamış ifade zaman çizelgesinde kalır. Dilin bir kataloğu varsa kritik uyarılar hemen yerleşik bir uyarı kullanır. Tüm ayrıntılar zaman çizelgesinde ve yapılandırılmış telefon bildirimlerinde kalır.",
           "appliance_names": "Bir cihazı ev aleti olarak işaretleyen ek sözcükler, virgülle ayrılmış — adları başka dilde olan cihazlar için. Yalnızca yukarıda hiçbir alet seçilmemişse kullanılır.",
           "repeat_reminders": "Sesle istenen hatırlatıcılar, yalnızca bir kez duymak istemediğiniz sürece tekrarlanır. Tekrarlananları kapatmak için ‘bana hatırlatmayı bırak’ deyin. Kapatmak devam eden tekrarları bitirir ve planlanmış hatırlatıcılar tek duyuru olarak kalır.",

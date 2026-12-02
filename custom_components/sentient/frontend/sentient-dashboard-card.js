@@ -15,7 +15,7 @@
   const ICON = /^mdi:[a-z0-9]+(?:-[a-z0-9]+)*$/;
   // What a room tile follows: the things in the room you can switch, plus its temperature or humidity reading.
   const ROOM_DOMAINS = ["light", "switch", "fan", "climate", "cover", "media_player", "water_heater", "vacuum", "lock", "humidifier"];
-  const SENSOR_KEYS = ["mind", "health", "house", "likely_room", "last_spoken", "screen", "visitors", "hush", "guest_mode"];
+  const SENSOR_KEYS = ["mind", "health", "house", "likely_room", "last_spoken", "screen", "visitors", "hush", "guest_mode", "memories"];
   const PAGES = [
     ["home", "Core", "mdi:hexagon-multiple-outline"],
     ["climate", "Thermal", "mdi:thermometer-lines"],
@@ -27,7 +27,7 @@
     [["perimeter","Perimeter"],["attention","Attention"],["stream","Sentient Stream"]],
     [["situation","Situation"],["vitals","Core Vitals"],["voices","Voice Nodes"]],
   ];
-  const panel = (title, contents) => `<section class="pane"><h2>${esc(title)}</h2><div class="pane-body">${contents}</div></section>`;
+  const panel = (title, contents) => `<section class="pane"><h2><span class="ttl">${esc(title)}</span><span class="tag"></span></h2><div class="pane-body">${contents}</div></section>`;
   const dash = "—";
   const unavailable = new Set(["unknown", "unavailable"]);
   const unique = (values) => [...new Set(values)];
@@ -155,7 +155,19 @@
     const devices = unique(drawerGroups.devices.flatMap((group) => group.entities));
     const contacts = pick("contacts", [], [...list(settings.camera_security_entries), ...contactSensors]);
     const speakers = pick("speakers", [...list(settings.default_speaker), ...list(settings.speakers)], byDomain("assist_satellite"));
-    const media = pick("media", [...list(settings.media_speakers), ...list(settings.speakers)], []);
+    const media = pick("media", [...list(settings.media_speakers), ...list(settings.speakers)], byDomain("media_player"));
+    // Optional readings, found by what they are: left out when the house has none.
+    const reading = (domain, test) => Object.keys(states).filter((id) => id.startsWith(domain + ".") && test(id, states[id]));
+    const batteries = reading("sensor", (id, state) => state.attributes?.device_class === "battery" && state.attributes?.unit_of_measurement === "%" && !registry[id]?.hidden_by && !registry[id]?.disabled_by).slice(0, 80);
+    const monitor = (pattern) => reading("sensor", (id, state) => pattern.test(id) && Number.isFinite(parseFloat(state.state)))[0] || "";
+    const system = {
+      cpu:monitor(/^sensor\.[a-z0-9_]*(processor_use|cpu_use|cpu_usage)$/),
+      mem:monitor(/^sensor\.[a-z0-9_]*memory_use(_percent)?$|^sensor\.[a-z0-9_]*memory_usage$/),
+      temp:monitor(/^sensor\.[a-z0-9_]*(processor_temperature|cpu_temperature)$/),
+    };
+    if (system.mem && states[system.mem].attributes?.unit_of_measurement !== "%") system.mem = "";
+    const collections = reading("sensor", (id) => /^sensor\.waste_collection_schedule/.test(id));
+    const humidity = byDomain("sensor").filter((id) => species(id) === "humidity" && area(id)).slice(0, 24);
     const sensors = {};
     for (const entity of Object.values(registry)) {
       if (entity.platform === "sentient" && SENSOR_KEYS.includes(entity.translation_key) && states[entity.entity_id]) {
@@ -164,7 +176,7 @@
     }
     // Echo timers are optional and are matched by integration metadata or their entity convention.
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
-    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers};
+    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers, batteries, collections, humidity};
     // The tiles that follow a room or a chosen list of devices: what they switch, and what they read.
     const custom = {};
     for (const tile of tiles) {
@@ -180,8 +192,8 @@
       }
     }
     return {
-      ...groups, custom, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
-      watched:unique([...Object.values(groups).flat(), ...Object.values(custom).flatMap((group) => [...group.controls, ...group.readings]), ...Object.values(sensors)]),
+      ...groups, system, custom, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      watched:unique([...Object.values(groups).flat(), ...Object.values(system).filter(Boolean), ...Object.values(custom).flatMap((group) => [...group.controls, ...group.readings]), ...Object.values(sensors)]),
     };
   }
 
@@ -262,8 +274,6 @@
     .drawer h2{font-size:14px}
     .drawer-actions{display:flex;gap:7px}
     .drawer button,.native-action{padding:7px 10px;border:1px solid #255462;border-radius:8px;background:#0d202b}
-    .drawer :is(.details,sentient-dashboard-groups){max-height:calc(100% - 64px);overflow:auto}
-    sentient-dashboard-groups{display:block}
     .entity-group + .entity-group{margin-top:15px}
     .entity-group h3{color:var(--cyan);font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 7px}
     .details,.camera-deck{max-height:calc(100% - 64px);overflow:auto}
@@ -390,6 +400,7 @@
       this._native?.replaceChildren();
       this._conversation = null;
       this._stopForecast();
+      this._radar = false;
       this._setDrawer("");
       this._stage?.classList.remove("has-holo");
     }
@@ -415,7 +426,7 @@
         <div class="status"><b>Standby</b><small>Tap to talk</small></div></div>
         <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
           <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}</nav>
-          <div class="chips"></div><time></time></div>
+          <div class="strip"></div><div class="chips"></div><time></time></div>
         ${RAILS.map((items,i) => `<aside class="rail ${i===0?"left":"right"}">${items.map(([id,label]) => panel(label,`<div data-rail="${id}"></div>`)).join("")}</aside>`).join("")}
         <section class="deep-page" hidden></section>
         <footer class="dock" aria-label="Quick controls">
@@ -425,10 +436,9 @@
           <button type="button" data-action="guest_mode" hidden><ha-icon icon="mdi:account-group-outline"></ha-icon>Guest</button>
           <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Alarm</button>
           <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
-          <button type="button" data-edit-tiles hidden aria-label="Edit tiles" title="Edit tiles"><ha-icon icon="mdi:tune-variant"></ha-icon></button>
         </footer>
         <section class="drawer" hidden aria-label="Device details"><header><h2></h2><div class="drawer-actions">
-          <button data-edit-groups type="button" hidden>Edit groups</button><button data-close type="button">Close</button>
+          <button data-close type="button">Close</button>
         </div></header><div class="details"></div></section>
         <div class="camera-deck parked" aria-hidden="true" inert></div><div class="native-actions" aria-hidden="true"></div>
         <div class="config-status" role="status">Connecting to Sentient…</div>
@@ -447,6 +457,7 @@
       this._pageElement = root.querySelector(".deep-page");
       this._nav = root.querySelector(".navs");
       this._chips = root.querySelector(".chips");
+      this._strip = root.querySelector(".strip");
       this._menu = root.querySelector("ha-menu-button");
       this._menu.hass = this._hass;
       this._coreButton = root.querySelector(".core");
@@ -460,8 +471,7 @@
       root.addEventListener("click", (event) => this._click(event));
       root.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
-        if (this._groupEditor) this._closeGroupEditor();
-        else this._setDrawer("");
+        this._setDrawer("");
       });
     }
     // The tiles go round the orb at even steps from the top, so the built-in eight sit where they always have.
@@ -543,14 +553,14 @@
         this._rays = null;
         this._signatures = null;
         this._lightsInitialised = false;
-        if (this._open && this._open !== "@tiles" && !this._tileMeta.has(this._open) && !BUILTIN_TILES[this._open]) this._setDrawer("");
+        if (this._open && !this._tileMeta.has(this._open) && !BUILTIN_TILES[this._open]) this._setDrawer("");
       }
       return tiles;
     }
     _bind() {
       this._profile = bindings(this._hass, this._settings.settings || {}, this._config.entities || {}, this._applyTiles());
-      this._dock.querySelector("[data-edit-tiles]").hidden = !this._mayEditTiles();
       this._updateState(false);
+      this._loadScope();
       this._syncCameras();
       this._setDrawer(this._open || "");
       this._syncForecast();
@@ -634,6 +644,7 @@
     _readPage = () => {
       const page = location.hash.slice(1);
       this._page = PAGES.some(([key]) => key === page) ? page : "home";
+      if (this._page !== "weather") this._radar = false;  // the rain radar is another site: it opens only when asked, on each visit
       this._stage.classList.toggle("deeper", this._page !== "home");
       this._stage.classList.toggle("vision-page", this._page === "cameras");
       for (const button of this._nav.querySelectorAll("button")) {
@@ -664,55 +675,49 @@
         return this._row(this._name(id), format?.(state) ?? stateLabel, id);
       }).join("");
     }
+    _paneContext() {
+      return {
+        p:this._profile, now:Date.now(), locale:this._hass.locale?.language, config:this._config, history:this._scope,
+        state:(id) => this._state(id), name:(id) => this._name(id), sensor:(key) => this._sensor(key),
+      };
+    }
+    _loadPanes() {
+      if (this._panes || this._panesLoading) return;
+      this._panesLoading = import("/sentient_frontend/sentient-dashboard-panes.js").then((module) => {
+        this._panes = module;
+        const style = document.createElement("style");
+        style.textContent = module.PANES_CSS;
+        this.shadowRoot.append(style);
+        if (this._profile) this._renderRails();
+      }, () => { this._panesFailed = true; if (this._profile) this._renderRails(); });
+    }
     _renderRails() {
       const p = this._profile;
-      const issues = this._sensor("health")?.attributes?.issues || [];
-      const ai = this._sensor("mind")?.attributes?.ai || {};
-      const house = this._sensor("house");
-      const room = this._sensor("likely_room");
-      const spoken = this._sensor("last_spoken")?.attributes || {};
-      const visitors = this._sensor("visitors")?.attributes?.recent || [];
-      const alarms = p.alarm.filter((id) => ["triggered","pending"].includes(this._state(id)?.state));
-      const open = p.contacts.filter((id) => this._state(id)?.state === "on");
-      const recent = [
-        ...list(spoken.log).filter((item) => item?.said).map((item) => ({...item, label:"Spoke", text:item.said})),
-        ...list(spoken.noticed).filter((item) => item?.message).map((item) => ({...item, label:"Noticed", text:item.message})),
-        ...list(visitors).filter((item) => item?.description).map((item) => ({...item, label:"Vision", text:item.description})),
-      ].sort((a,b) => Date.parse(b.time) - Date.parse(a.time)).slice(0,5);
-      const issueText = (item) => typeof item === "string" ? item : item?.text || item?.name || item?.issue || "Check house health";
-      const rails = {
-        perimeter:p.contacts.map((id) => {
-          const state = this._state(id);
-          return this._row(this._name(id), !available(state) ? "Offline" : state.state === "on" ? "Open" : "Closed", id, state?.state === "on");
-        }).join(""),
-        attention:[
-          ...alarms.map((id) => this._row(this._name(id), "Alarm", id, true)),
-          ...open.map((id) => this._row(this._name(id), "Open", id, true)),
-          ...list(issues).slice(0,4).map((item) => this._row(issueText(item), "Check", undefined, true)),
-        ].join(""),
-        stream:recent.map((item) => this._row(item.text, item.label)).join(""),
-        situation:[
-          ...(available(house) ? [this._row("House",house.state)] : []),
-          ...(available(room) ? [this._row("Likely room",room.state)] : []),
-          ...p.alarm.map((id) => this._row(this._name(id),this._state(id)?.state || dash,id)),
-        ].join(""),
-        vitals:[
-          this._row("AI jobs today",ai.today ?? dash),
-          this._row("House health",issues.length ? `${issues.length} to check` : "Clear"),
-          this._row("Cameras online",p.cameras.filter((id)=>available(this._state(id))).length),
-        ].join(""),
-        voices:this._entityRows(p.speakers),
-      };
+      const panes = this._panes;
+      if (!panes) {
+        this._loadPanes();
+        if (this._panesFailed) for (const element of this._rails.values()) this._replace(element, "<p>The side panels could not load.</p>");
+        return;
+      }
+      const ctx = this._paneContext();
+      const titles = {perimeter:"Perimeter", attention:"Attention", stream:"Sentient Stream", situation:"Situation", vitals:"Core Vitals", voices:"Voice Nodes"};
       const empty = {
-        perimeter:"No contact sensors selected.", attention:"Nothing needs attention.",
-        stream:"No recent Sentient activity.", situation:"No house status yet.", voices:"No Assist satellites selected.",
+        perimeter:"No contact sensors selected.", stream:"No recent Sentient activity.", situation:"No house status yet.", voices:"No Assist satellites selected.",
       };
-      for (const [key, html] of Object.entries(rails)) this._replace(this._rails.get(key), html || `<p>${empty[key] || ""}</p>`);
-      this._replace(this._chips, [
-        open.length ? `${open.length} open` : "Perimeter clear",
-        available(house) ? house.state : "House",
-        ai.failing ? "AI degraded" : "Sentient online",
-      ].map((value) => `<span>${esc(value)}</span>`).join(""));
+      for (const key of Object.keys(titles)) {
+        const out = panes[key](ctx);
+        const element = this._rails.get(key);
+        this._replace(element, out.html || `<p>${empty[key] || ""}</p>`);
+        const pane = element.closest(".pane");
+        const heading = pane.querySelector(".ttl"), tag = pane.querySelector(".tag");
+        const title = out.title || titles[key];
+        if (heading.dataset.title !== title) { heading.dataset.title = title; heading.textContent = title; }
+        if (tag.dataset.tag !== (out.tag || "")) { tag.dataset.tag = out.tag || ""; tag.textContent = out.tag || ""; }
+        tag.classList.toggle("warn", Boolean(out.warn));
+        if (key === "stream") this._playing = Boolean(out.playing);
+      }
+      this._replace(this._chips, panes.chips(ctx));
+      this._replace(this._strip, panes.strip(ctx));
       for (const action of ["hush","guest_mode"]) {
         const button = this.shadowRoot.querySelector(`[data-action="${action}"]`);
         const state = this._sensor(action);
@@ -721,55 +726,82 @@
       }
       this.shadowRoot.querySelector('[data-action="lights"]').disabled = !p.lights.length;
     }
+    // The system-monitor lines on the Core Vitals scope: the last few minutes, then one more reading every few seconds.
+    async _loadScope() {
+      const system = this._profile?.system || {};
+      const ids = Object.values(system).filter(Boolean);
+      if (!ids.length || this._scope) return;
+      this._scope = {cpu:[], mem:[], temp:[]};
+      const keys = Object.fromEntries(Object.entries(system).filter(([, id]) => id).map(([key, id]) => [id, key]));
+      try {
+        const start = new Date(Date.now() - 6 * 60000).toISOString();
+        const result = await this._hass.callWS({type:"history/history_during_period", start_time:start, entity_ids:ids, minimal_response:true, no_attributes:true, significant_changes_only:false});
+        for (const [id, rows] of Object.entries(result || {})) {
+          const key = keys[id];
+          if (key) this._scope[key] = list(rows).map((row) => parseFloat(row.s)).filter(Number.isFinite).slice(-90);
+        }
+      } catch { /* the live readings still draw */ }
+    }
+    _sampleScope() {
+      const now = Date.now();
+      if (!this._scope || now - (this._scopeAt || 0) < 4000) return;
+      this._scopeAt = now;
+      for (const [key, id] of Object.entries(this._profile.system)) {
+        const value = parseFloat(this._state(id)?.state);
+        if (!id || !Number.isFinite(value)) continue;
+        this._scope[key].push(value);
+        if (this._scope[key].length > 90) this._scope[key].shift();
+      }
+      if (this._page === "home") this._panes && this._replaceVitals();
+    }
+    _replaceVitals() {
+      const element = this._rails.get("vitals");
+      if (element) this._replace(element, this._panes.vitals(this._paneContext()).html);
+    }
+    _loadPages() {
+      if (this._pages || this._pagesLoading) return;
+      this._pagesLoading = import("/sentient_frontend/sentient-dashboard-pages.js").then((module) => {
+        this._pages = module;
+        const style = document.createElement("style");
+        style.textContent = module.PAGES_CSS;
+        this.shadowRoot.append(style);
+        this._renderPage();
+      }, () => { this._pagesFailed = true; this._renderPage(); });
+    }
     _renderPage() {
       const p = this._profile, page = this._page;
       this._pageElement.hidden = !p || page === "home";
       if (!p || page === "home") return;
-      const rows = (ids, empty) => this._entityRows(ids) || `<p>${empty}</p>`;
-      let html;
-      if (page === "climate") {
-        const thermostat = p.climate.length === 1 ? this._first(p.climate) : null;
-        html = panel("Thermal Core", thermostat
-          ? `<div class="big-reading">${esc(fmt(thermostat.attributes?.current_temperature))}°</div><p>${esc(this._name(thermostat.entity_id))}</p>`
-          : `<p>${p.climate.length ? "Select a thermostat below." : "No thermostats selected."}</p>`) +
-          panel("Thermostats", rows(p.climate,"No thermostats selected.")) +
-          panel("Room Readings", rows(p.roomSensors,"No room temperature sensors selected."));
-      } else if (page === "cameras") {
-        const visitors = list(this._sensor("visitors")?.attributes?.recent).slice(0,8);
-        html = panel("Vision Intel", rows(p.cameras,"No cameras available.")) +
-          panel("Person Detection", rows(p.visionSensors,"No detector entities selected.")) +
-          panel("Recent Visits", visitors.map((item) => this._row(item.description || item.kind || "Visit",item.parcel ? "Parcel" : "Visitor")).join("") || "<p>No recent visits.</p>");
-      } else if (page === "weather") {
-        const weather = this._first(p.weather);
-        const forecast = (this._forecast || []).slice(0,7).map((day) => {
-          const date = new Date(day.datetime);
-          return this._row(Number.isFinite(date.getTime()) ? date.toLocaleDateString(undefined,{weekday:"short"}) : dash,
-            `${fmt(day.temperature,0)}° · ${day.condition || dash}`);
-        }).join("");
-        html = panel("Current Conditions", weather
-          ? `<div class="big-reading">${esc(fmt(weather.attributes?.temperature))}°</div><p>${esc(weather.state.replaceAll("_"," "))}</p>`
-          : "<p>No weather entity selected.</p>") +
-          panel("7-day Outlook", forecast ? `<div class="forecast">${forecast}</div>` : "<p>Daily forecast unavailable.</p>");
-      } else {
-        const mind = this._sensor("mind")?.attributes || {};
-        const ai = mind.ai || {}, reliability = mind.reliability || {}, test = mind.self_test || {};
-        const thoughts = list(mind.thoughts).slice(0,10).map((item) => `<p>${esc(item)}</p>`).join("");
-        const lessons = list(mind.lessons).slice(0,10).map((item) => `<p>${esc(item?.text || item)}</p>`).join("");
-        html = panel("System Self-check", [
-          this._row("AI jobs today",ai.today ?? dash),this._row("AI status", ai.failing ? "Needs attention" : "Available"),
-          this._row("Self-test",Number.isFinite(test.total) ? `${test.right}/${test.total}` : dash),
-        ].join("")) + panel("Reasoning Quality", this._row("Reliability",Number.isFinite(reliability.clean_rate) ? Math.round(reliability.clean_rate*100)+"%" : dash)) +
-          panel("Current Thoughts", thoughts || "<p>No recent thoughts.</p>") +
-          panel("Lessons Learned", lessons || "<p>No recent lessons.</p>");
+      if (!this._pages) {
+        this._loadPages();
+        if (this._pagesFailed) this._replace(this._pageElement, "<p>This page could not load.</p>");
+        return;
       }
-      this._replace(this._pageElement, `<div class="page-layout">${html}</div>`);
+      const layout = {climate:"climate", weather:"weather", mind:"mind", cameras:"vision"}[page];
+      const sections = this._pages.PAGES[page]({
+        ...this._paneContext(), area:(id) => this._area(id), forecast:this._forecast, hourly:this._hourly, radar:Boolean(this._radar),
+        latitude:this._hass.config?.latitude, longitude:this._hass.config?.longitude,
+      });
+      const signature = layout + ":" + sections.map((item) => item.key + item.cls).join();
+      if (this._pageSignature !== signature) {
+        this._pageSignature = signature;
+        this._pageElement._sentientContent = null;
+        this._pageElement.innerHTML = `<div class="pg ${layout}">${sections.map((item) => `<section class="pane ${item.cls}" data-k="${item.key}"></section>`).join("")}</div>`;
+      }
+      for (const item of sections) this._replace(this._pageElement.querySelector(`[data-k="${item.key}"]`), item.html);
+    }
+    _area(id) {
+      const row = this._hass.entities?.[id];
+      const areaId = row?.area_id || this._hass.devices?.[row?.device_id]?.area_id;
+      return this._hass.areas?.[areaId]?.name || "";
     }
     _stopForecast() {
       this._forecastCycle = (this._forecastCycle || 0) + 1;
-      this._forecastUnsubscribe?.();
-      this._forecastUnsubscribe = null;
+      for (const unsubscribe of this._forecastUnsubscribes || []) unsubscribe();
+      this._forecastUnsubscribes = [];
       this._forecastFor = null;
       this._forecast = null;
+      this._hourly = null;
     }
     _syncForecast() {
       const entity = this._page === "weather" && this._profile?.weather[0];
@@ -782,32 +814,42 @@
       this._stopForecast();
       this._forecastFor = entity;
       const cycle = this._forecastCycle;
-      connection.subscribeMessage((message) => {
-        if (cycle !== this._forecastCycle || !this.isConnected) return;
-        this._forecast = list(message.forecast).slice(0,7);
-        this._renderPage();
-      }, {type:"weather/subscribe_forecast", entity_id:entity, forecast_type:"daily"})
-        .then((unsubscribe) => {
-          if (cycle === this._forecastCycle && this.isConnected) this._forecastUnsubscribe = unsubscribe;
-          else unsubscribe();
-        }).catch(() => {});
+      for (const [type, key, count] of [["daily", "_forecast", 7], ["hourly", "_hourly", 24]]) {
+        connection.subscribeMessage((message) => {
+          if (cycle !== this._forecastCycle || !this.isConnected) return;
+          this[key] = list(message.forecast).slice(0, count);
+          this._renderPage();
+        }, {type:"weather/subscribe_forecast", entity_id:entity, forecast_type:type})
+          .then((unsubscribe) => {
+            if (cycle === this._forecastCycle && this.isConnected) this._forecastUnsubscribes.push(unsubscribe);
+            else unsubscribe();
+          }).catch(() => {});  // a weather service may offer only one of the two
+      }
     }
 
     _updateClock() {
       const now = Date.now();
       this._time.textContent = new Date(now).toLocaleTimeString(this._hass.locale?.language, {hour:"2-digit", minute:"2-digit"});
-      const next = this._profile.timers.map((id) => ({id, time:Date.parse(this._state(id)?.state)}))
-        .filter((timer) => timer.time > now && timer.time - now <= 21600000).sort((a,b) => a.time - b.time)[0];
+      this._timers = this._profile.timers.map((id) => ({id, time:Date.parse(this._state(id)?.state)}))
+        .filter((timer) => timer.time > now && timer.time - now <= 21600000).sort((a,b) => a.time - b.time)
+        .map((timer) => {
+          const left = Math.max(0, Math.ceil((timer.time - now) / 1000));
+          const totals = this._timerTotals ||= new Map();
+          const total = Math.max(totals.get(timer.id)?.end === timer.time ? totals.get(timer.id).total : 0, left);
+          totals.set(timer.id, {end:timer.time, total});
+          return {...timer, left, total, name:this._name(timer.id).replace(/\s+next[ _]timer.*$/i, "")};
+        });
+      const next = this._timers[0];
       this._timerActive = Boolean(next);
       const badge = this._summary.querySelector("small");
       badge.classList.toggle("countdown", this._timerActive);
       if (next) {
-        const seconds = Math.max(0, Math.ceil((next.time-now)/1000));
-        const name = this._name(next.id).replace(/\s+next[ _]timer.*$/i, "");
-        badge.textContent = `${name} ${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+        badge.textContent = `${next.name} ${Math.floor(next.left/60)}:${String(next.left%60).padStart(2,"0")}`;
       } else {
         badge.textContent = this._speaker ? this._name(this._speaker) : "Tap to talk";
       }
+      this._panes?.tick(this.shadowRoot, now);
+      this._sampleScope();
     }
     _updateState(animate) {
       this._stateDirty = false;
@@ -831,7 +873,11 @@
       const speaker = activeSpeakers[0];
       this._speaker = speaker?.entity_id;
       this._mode = ({listening:"listen", processing:"think", responding:"speak"})[speaker?.state] || (ai?.failing ? "warn" : "");
-      this._summary.querySelector("b").textContent = ({listen:"Listening",think:"Thinking",speak:"Replying",warn:"Attention"})[this._mode] || "Standby";
+      const hushed = this._sensor("hush")?.state === "on";
+      const offline = p.speakers.length > 0 && !states(p.speakers).some(available);
+      const label = ({listen:"Listening", think:"Thinking", speak:"Speaking", warn:"Degraded"})[this._mode] || (offline ? "Offline" : hushed ? "Hushed" : "Standby");
+      const heading = this._summary.querySelector("b");
+      if (heading.dataset.label !== label) { heading.dataset.label = label; heading.textContent = label; }
       const kitchen = this._first(p.kitchen);
       const kitchenHeating = p.kitchen.filter((id) => {
         const state = this._state(id);
@@ -908,11 +954,37 @@
       for (const [key, tile] of this._tileElements) this._holo.ringLight(tile.ring, this._heldCategories.includes(key) ? 0xffbe55 : null, true);
       this._lightsInitialised = true;
     }
+    // An arc round the orb for each running Echo timer: amber and shrinking, red once it has run out.
+    _drawTimers(ctx) {
+      for (const [index, timer] of (this._timers || []).slice(0, 4).entries()) {
+        const radius = 176 + 11 * index;
+        const share = Math.max(0, Math.min(1, timer.left / Math.max(1, timer.total)));
+        const colour = timer.left <= 0 ? "255,75,92" : "255,190,85";
+        ctx.lineCap = "round";
+        ctx.strokeStyle = `rgba(${colour},.16)`;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(STAGE.x, STAGE.y, radius, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.strokeStyle = `rgba(${colour},.92)`;
+        ctx.shadowColor = `rgba(${colour},.8)`;
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ctx.arc(STAGE.x, STAGE.y, radius, -Math.PI / 2, -Math.PI / 2 + share * 2 * Math.PI);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = `rgb(${colour})`;
+        ctx.font = "700 9px Roboto,system-ui,sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(`${timer.name.toUpperCase()} ${Math.floor(timer.left / 60)}:${String(timer.left % 60).padStart(2, "0")}`, STAGE.x + 6, STAGE.y - radius - 4);
+      }
+    }
     _drawWires(time) {
       const ctx = this._wires;
       if (!ctx) return;
       ctx.clearRect(0, 0, STAGE.width, STAGE.height);
       if (this._open) return;
+      this._drawTimers(ctx);
       if (!this._rays) {
         this._rays = [...this._tileElements].map(([key, tile]) => {
           const {x,y,angle,ring} = tile;
@@ -995,8 +1067,6 @@
     }
     _setDrawer(key) {
       if (this._open !== key) {
-        this._closeGroupEditor();
-        this._closeTileEditor();
       }
       this._open = key;
       if (!this._drawer) return;
@@ -1015,14 +1085,7 @@
       const key = this._open;
       const p = this._profile;
       if (!key || !p) return;
-      if (key === "@tiles") {
-        this._drawer.querySelector("[data-edit-groups]").hidden = true;
-        this._drawer.querySelector("h2").textContent = "Edit tiles";
-        this._editTiles();
-        return;
-      }
       const grouped = key === "lights" || key === "devices";
-      this._drawer.querySelector("[data-edit-groups]").hidden = !grouped || !this._mayEditGroups(key) || Boolean(this._groupEditor);
       this._drawer.querySelector("h2").textContent = this._tileMeta.get(key)?.title || BUILTIN_TILES[key]?.[0] || "";
       const ids = {
         security:[...p.alarm, ...p.contacts], climate:[...p.climate, ...p.roomSensors],
@@ -1030,7 +1093,6 @@
         ai:[...Object.values(p.sensors), ...p.speakers, ...p.media],
       }[key] || (p.custom?.[key] ? [...p.custom[key].controls, ...p.custom[key].readings] : []);
       const details = this._drawer.querySelector(".details");
-      if (this._groupEditor) return;
       const rows = grouped
         ? p.drawerGroups[key].filter((group) => group.entities.length).map((group) =>
           `<section class="entity-group"><h3>${esc(group.title)}</h3>${this._entityRows(group.entities)}</section>`).join("")
@@ -1045,115 +1107,32 @@
         this._drawerHTML = html;
       }
     }
-    // Only an administrator can change the tiles, and not when the card's own `tiles:` setting decides them.
-    _mayEditTiles() {
-      return Boolean(this._hass?.user?.is_admin && this._settings?.tiles_revision) && !Array.isArray(this._config.tiles);
-    }
-    async _editTiles() {
-      if (!this._mayEditTiles() || this._tileEditor || this._tileEditorLoading) return;
-      this._tileEditorLoading = true;
-      try {
-        await import("/sentient_frontend/sentient-dashboard-tiles.js");
-        if (!this.isConnected || this._open !== "@tiles" || !this._mayEditTiles() || this._tileEditor) return;
-        const revision = this._settings.tiles_revision;
-        const editor = document.createElement("sentient-dashboard-tiles");
-        editor.config = {
-          tiles:[...this._tileMeta.values()].map(({id, type, title, icon, area, entities}) => ({id, type, title, icon, area, entities})),
-          builtin:Object.fromEntries(Object.entries(BUILTIN_TILES).map(([id, [title, icon]]) => [id, {title, icon}])),
-          areas:Object.values(this._hass.areas || {}).map((room) => room.name).filter(Boolean).sort((a, b) => a.localeCompare(b)),
-          candidates:Object.keys(this._hass.states).map((id) => ({id, name:this._name(id)})).sort((a, b) => a.name.localeCompare(b.name)),
-          max:MAX_TILES,
-          restoreAvailable:Array.isArray(this._settings.settings?.dashboard_tiles),
-          save:(tiles) => this._hass.callWS({type:"sentient/dashboard/save_tiles", revision, tiles}),
-          cancel:() => this._setDrawer(""),
-          saved:() => {
-            this._setDrawer("");
-            this._loadSettings();
-          },
-        };
-        this._tileEditor = editor;
-        this._drawer.querySelector(".details").hidden = true;
-        this._drawer.append(editor);
-        this._translateEditor(editor);
-      } catch {
-        if (this.isConnected && this._open === "@tiles") this._drawer.querySelector(".details").textContent = "Could not open the tile editor.";
-      } finally {
-        this._tileEditorLoading = false;
-      }
-    }
-    _closeTileEditor() {
-      if (!this._tileEditor) return;
-      this._tileEditor.remove();
-      this._tileEditor = null;
-      this._drawer.querySelector(".details").hidden = false;
-    }
-    _mayEditGroups(section) {
-      return Boolean(this._hass.user?.is_admin && this._settings?.group_revisions?.[section])
-        && !Object.hasOwn(this._config.entities || {}, section);
-    }
-    async _editGroups() {
-      const section = this._open;
-      if (!this._mayEditGroups(section) || this._groupEditor) return;
-      const button = this._drawer.querySelector("[data-edit-groups]");
-      button.disabled = true;
-      try {
-        await import("/sentient_frontend/sentient-dashboard-groups.js");
-        if (!this.isConnected || this._open !== section || !this._mayEditGroups(section)) return;
-        const selected = this._settings.settings?.dashboard_groups?.[section];
-        const revision = this._settings.group_revisions[section];
-        const candidates = Object.values(this._hass.states)
-          .filter((state) => groupDomain[section].includes(state.entity_id.split(".")[0]))
-          .map((state) => ({id:state.entity_id, name:this._name(state.entity_id)}))
-          .sort((a,b) => a.name.localeCompare(b.name));
-        const editor = document.createElement("sentient-dashboard-groups");
-        editor.config = {
-          groups:selected ?? this._profile.automaticGroups[section],
-          restoreAvailable:Array.isArray(selected),
-          candidates,
-          save:(groups) => this._hass.callWS({type:"sentient/dashboard/save_groups",section,revision,groups}),
-          cancel:() => this._closeGroupEditor(true),
-          saved:() => {
-            this._closeGroupEditor(true);
-            this._loadSettings();
-          },
-        };
-        this._groupEditor = editor;
-        this._drawer.querySelector(".details").hidden = true;
-        this._drawer.append(editor);
-        this._translateEditor(editor);
-        button.hidden = true;
-      } catch {
-        if (this.isConnected && this._open === section) button.textContent = "Retry group editor";
-      } finally {
-        button.disabled = false;
-      }
-    }
-    // The group editor has its own shadow root, which the card's translator can't see into: give it one of its own.
-    _translateEditor(editor) {
-      if (!this._i18nUpdate || !editor.shadowRoot) return;  // English, or translations not loaded
-      import("/sentient_frontend/sentient-i18n.js").then((m) => {
-        if (editor.isConnected) m.attach(editor.shadowRoot, this._hass);
-      }, () => {});
-    }
-    _closeGroupEditor(focus = false) {
-      if (!this._groupEditor) return;
-      this._groupEditor.remove();
-      this._groupEditor = null;
-      this._drawer.querySelector(".details").hidden = false;
-      this._renderDrawer();
-      if (focus) this._drawer.querySelector("[data-edit-groups]").focus();
-    }
     _click(event) {
       const button = event.target.closest("button");
       if (!button) return;
-      if (button.hasAttribute("data-talk")) this._talk();
+      if (button.dataset.radar) { this._radar = button.dataset.radar === "on"; this._renderPage(); }
+      else if (button.dataset.call) this._call(button.dataset);
+      else if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
-      else if (button.hasAttribute("data-edit-groups")) this._editGroups();
-      else if (button.hasAttribute("data-edit-tiles")) this._setDrawer(this._open === "@tiles" ? "" : "@tiles");
       else if (button.dataset.page) location.hash = button.dataset.page === "home" ? "" : button.dataset.page;
       else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);
       else if (button.dataset.entity && this._state(button.dataset.entity)) this._moreInfo(button.dataset.entity);
+    }
+    // The few buttons the panels carry, each limited to one service on the kind of thing it was drawn for.
+    _call({call:service, target, value, mode}) {
+      const [domain, name] = String(service).split(".");
+      const targets = String(target || "").split(",").filter((id) => id.split(".")[0] === domain && this._state(id));
+      if (!targets.length) return;
+      if (domain === "media_player" && ["media_play_pause", "media_next_track", "media_previous_track", "volume_up", "volume_down"].includes(name)) {
+        this._hass.callService(domain, name, {entity_id:targets});
+      } else if (service === "climate.set_temperature" && /^\d+(\.\d)?$/.test(value || "")) {
+        const temperature = Math.min(35, Math.max(5, Number(value)));
+        this._hass.callService(domain, name, {entity_id:targets, temperature});
+      } else if (service === "climate.set_hvac_mode" && mode) {
+        const supported = targets.filter((id) => list(this._state(id).attributes?.hvac_modes).includes(mode));
+        if (supported.length) this._hass.callService(domain, name, {entity_id:supported, hvac_mode:mode});
+      }
     }
     _quickAction(action) {
       const p = this._profile;
@@ -1174,10 +1153,17 @@
     }
     async _talk() {
       const hass = this._hass;
-      const script = this._config.talk_script;
-      if (typeof script === "string" && script.startsWith("script.") && hass.states[script]) {
-        hass.callService("script", "turn_on", {entity_id:script});
-        return;
+      // What a tap runs, if the house has chosen one (Sentient settings, or `talk_script:` on the card): a script,
+      // button, automation or scene that wakes the voice assistant on this screen. Otherwise HA's own Assist box.
+      const chosen = [this._config.talk_script, ...list(this._settings?.settings?.sentient_dashboard_talk)]
+        .find((id) => typeof id === "string" && hass.states[id]);
+      if (chosen) {
+        const domain = chosen.split(".", 1)[0];
+        const [service, data] = {
+          script:["turn_on", {entity_id:chosen}], scene:["turn_on", {entity_id:chosen}],
+          button:["press", {entity_id:chosen}], automation:["trigger", {entity_id:chosen, skip_condition:true}],
+        }[domain] || [];
+        if (service) { hass.callService(domain, service, data); return; }
       }
       try {
         if (!this._conversation) {

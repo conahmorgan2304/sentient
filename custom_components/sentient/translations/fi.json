@@ -208,7 +208,8 @@
           "share_clip_analysis": "Käytä uudelleen vastaavia leikkeen analyyseja",
           "sentient_dashboard": "Ota Sentient-kojelauta käyttöön",
           "sentient_dashboard_alarm": "Kojelaudan hälytyspaneeli",
-          "sentient_dashboard_cameras": "Livekuvat kojelauta"
+          "sentient_dashboard_cameras": "Livekuvat kojelauta",
+          "sentient_dashboard_talk": "Puhu napauttamalla -toiminto kojelaudalla"
         },
         "data_description": {
           "motion_window": "Kuinka monta minuuttia liikehistoriaa on punnittava, kun päätetään, missä ihmiset ovat.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Jaa yhteensopivia yleisiä analyyseja samasta valmiista Frigate-tapahtumasta automaattisen leikkeen katselun ja tapahtumaleikkeiden kysymyksiin. Palveluntarjoajan, materiaalin kattavuuden ja identiteettiasetusten on vastattava toisiaan. Mukautetut kysymykset analysoidaan erikseen. Pidä enintään 100 tulosta muistissa kuuden tunnin ajan. Oletuksena pois päältä. Poistaminen käytöstä, asetusten muuttaminen tai unohtaminen tyhjentää välimuistin.",
           "sentient_dashboard": "Näytä erillinen Sentient-kojelauta sivupalkissa. Se käyttää näitä asetuksia ja Home Assistantissa jo olevia laitteita.",
           "sentient_dashboard_alarm": "Valitse kojelaudalla näytettävä hälytin, jos talossa on useampi paneeli.",
-          "sentient_dashboard_cameras": "Kuinka monta kameraa näyttää livekuvaa yhtä aikaa kojelaudalla. Kaikki kamerat lasketaan ja listataan edelleen; tämä asetus määrittää vain kuinka monta kuvaa avataan yhdellä kertaa, koska jokainen kuluttaa kaistanleveyttä. Neljä on hyvä aloitus."
+          "sentient_dashboard_cameras": "Kuinka monta kameraa näyttää livekuvaa yhtä aikaa kojelaudalla. Kaikki kamerat lasketaan ja listataan edelleen; tämä asetus määrittää vain kuinka monta kuvaa avataan yhdellä kertaa, koska jokainen kuluttaa kaistanleveyttä. Neljä on hyvä aloitus.",
+          "sentient_dashboard_talk": "Skripti, painike, automaatio tai tila, joka suoritetaan, kun kojelaudalla napautetaan palloa tai Puhu-painiketta. Sillä herätetään näytön ääniavustaja. Jätä tyhjäksi, niin avautuu Home Assistantin oma Assist-ikkuna."
         }
       }
     },
@@ -777,6 +779,7 @@
           "sentient_dashboard": "Ota Sentient-kojelauta käyttöön",
           "sentient_dashboard_alarm": "Kojelaudan hälytyspaneeli",
           "sentient_dashboard_cameras": "Livekuvat kojelauta",
+          "sentient_dashboard_talk": "Puhu napauttamalla -toiminto kojelaudalla",
           "appliance_names": "Kodinkoneiden lisänimet",
           "repeat_reminders": "Toista puhutut muistutukset",
           "reminder_repeat_seconds": "Muistutuksen toistoväli",
@@ -1162,6 +1165,7 @@
           "sentient_dashboard": "Näytä erillinen Sentient-kojelauta sivupalkissa. Se käyttää näitä asetuksia ja Home Assistantissa jo olevia laitteita.",
           "sentient_dashboard_alarm": "Valitse kojelaudalla näytettävä hälytin, jos talossa on useampi paneeli.",
           "sentient_dashboard_cameras": "Kuinka monta kameraa näyttää livekuvaa yhtä aikaa kojelaudalla. Kaikki kamerat lasketaan ja listataan edelleen; tämä asetus määrittää vain kuinka monta kuvaa avataan yhdellä kertaa, koska jokainen kuluttaa kaistanleveyttä. Neljä on hyvä aloitus.",
+          "sentient_dashboard_talk": "Skripti, painike, automaatio tai tila, joka suoritetaan, kun kojelaudalla napautetaan palloa tai Puhu-painiketta. Sillä herätetään näytön ääniavustaja. Jätä tyhjäksi, niin avautuu Home Assistantin oma Assist-ikkuna.",
           "appliance_names": "Lisäsanoja, jotka merkitsevät laitteen kodinkoneeksi, pilkuilla erotettuina — laitteille, joiden nimet ovat muulla kielellä. Käytetään vain, jos yllä ei ole valittu kodinkoneita.",
           "repeat_reminders": "Äänellä pyydetyt muistutukset toistuvat, ellet pyydä kuulla niitä vain kerran. Sano ‘lopeta muistuttaminen’, niin toistuvat muistutukset loppuvat. Pois kytkeminen lopettaa käynnissä olevat toistot, ja ajastetut muistutukset jäävät yksittäisiksi ilmoituksiksi.",
           "reminder_repeat_seconds": "Uusien toistuvien muistutusten ilmoitusten oletusväli sekunteina. Kaksi minuuttia on 120.",

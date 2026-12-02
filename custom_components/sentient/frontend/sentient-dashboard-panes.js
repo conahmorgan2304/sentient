@@ -1,0 +1,394 @@
+/* The Sentient dashboard's side panels, top-bar chips and status strip.
+ *
+ * Pure functions: each takes what the card already knows about the house (its profile and the state lookup) and
+ * returns HTML. Nothing here is tied to one house: every entity comes from the card's profile, or is found by what
+ * it is (a battery, the processor load) and left out when the house has none.
+ */
+
+const unavailable = new Set(["unknown", "unavailable", "none", ""]);
+const ok = (state) => Boolean(state && !unavailable.has(String(state.state).toLowerCase()));
+const list = (value) => Array.isArray(value) ? value : [];
+const num = (value) => { const n = parseFloat(value); return Number.isFinite(n) ? n : NaN; };
+
+export const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;",
+})[ch]);
+
+const minutesSince = (time, now) => Math.max(0, Math.floor((now - new Date(time).getTime()) / 60000));
+const clock = (value, locale) => {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "--:--" : date.toLocaleTimeString(locale, {hour:"2-digit", minute:"2-digit"});
+};
+const degrees = (value) => Number.isFinite(value) ? value.toFixed(1) + "°" : "—";
+
+/* The whole of this module's look; the card adds it to its own style. */
+export const PANES_CSS = `
+  :host{--red:#ff4b5c;--green:#3dffa8;--blue:#2f9bff}
+  .pane h2 .tag{margin-left:auto;order:3;font-size:9px;font-weight:700;letter-spacing:.14em;color:var(--cyan);white-space:nowrap}
+  .pane h2 .tag.warn{color:var(--amber)}
+  .pane h2::after{order:2}
+  .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .pc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;min-width:0;text-align:center}
+  .pc ha-icon{--mdc-icon-size:19px;color:var(--cyan)}
+  .pc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;letter-spacing:.06em;color:#e6ffff}
+  .pc span{font-size:8px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .pc.o{border-color:#ffbe5580;background:#ffbe5512}.pc.o ha-icon,.pc.o span{color:var(--amber)}
+  .pc.r{border-color:#ff4b5c99;background:#ff4b5c14}.pc.r ha-icon,.pc.r span{color:var(--red)}
+  .pc.x{opacity:.45}
+  button.pc{font:inherit;color:inherit}
+  .att{display:flex;align-items:center;gap:10px;width:100%;padding:8px 9px;margin-bottom:6px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;text-align:left;min-width:0}
+  .att>ha-icon{--mdc-icon-size:20px;color:var(--cyan);flex:none}
+  .att>div{min-width:0}
+  .att b,.att span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .att b{font-size:10px;letter-spacing:.12em;color:#e6ffff;text-transform:uppercase}
+  .att span{font-size:10px;color:var(--muted);margin-top:2px}
+  .att.a{border-color:#ffbe5575}.att.a>ha-icon{color:var(--amber)}
+  .att.r{border-color:#ff4b5c99;background:#ff4b5c12}.att.r>ha-icon{color:var(--red)}
+  .clear{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:10px;letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+  .clear ha-icon{--mdc-icon-size:20px}
+  .ev{display:flex;gap:8px;align-items:flex-start;padding:5px 0;min-width:0}
+  .ev .tm{width:38px;flex:none;font-size:9px;color:var(--cyan);font-variant-numeric:tabular-nums;padding-top:3px}
+  .ev .nd{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;border:1px solid #00fff745;background:#00fff70c}
+  .ev .nd ha-icon{--mdc-icon-size:13px;color:var(--cyan)}
+  .ev.a .nd{border-color:#ffbe5570}.ev.a .nd ha-icon{color:var(--amber)}
+  .ev.b .nd ha-icon{color:#7fd8ff}
+  .ev .x{min-width:0;font-size:10.5px;line-height:1.35;color:#dff9fb;overflow-wrap:anywhere}
+  .ev .k{display:block;font-size:7.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  .sit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #23404e;min-width:0}
+  .sit>ha-icon{--mdc-icon-size:18px;color:var(--cyan);flex:none;margin-top:1px}
+  .sit.a>ha-icon{color:var(--amber)}.sit.b>ha-icon{color:#7fd8ff}
+  .sit div{min-width:0;font-size:10.5px;line-height:1.4;color:#dff9fb;overflow-wrap:anywhere}
+  .sit .k{display:block;font-size:7.5px;letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:1px}
+  .vit{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+  .vr{position:relative;text-align:center;min-width:0}
+  .vr svg{width:100%;max-width:52px;display:block;margin:0 auto}
+  .vr .tr{fill:none;stroke:#00fff71a;stroke-width:4}
+  .vr .pr{fill:none;stroke:var(--cyan);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 3px var(--cyan))}
+  .vr.a .pr{stroke:var(--amber);filter:drop-shadow(0 0 3px var(--amber))}
+  .vr .n{position:absolute;left:0;right:0;top:15px;font-size:10px;font-weight:700;color:#eaffff}
+  .vr .l{margin-top:2px;font-size:6.5px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .scope{display:block;width:100%;height:58px;border-radius:9px;background:#00fff706;border:1px solid #00fff718}
+  .scope polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+  .sleg{display:flex;gap:9px;margin-top:6px;font-size:7.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap}
+  .sleg span{display:flex;align-items:center;gap:4px}
+  .sleg i{width:7px;height:3px;border-radius:2px}
+  .sleg b{color:#eaffff;font-size:9px}
+  .sat{display:flex;align-items:center;gap:9px;width:100%;padding:8px 9px;margin-bottom:6px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;text-align:left;min-width:0}
+  .sat>i{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 7px var(--cyan);flex:none}
+  .sat b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;color:#e6ffff;font-weight:600}
+  .sat em{display:flex;gap:2px;align-items:flex-end;height:14px}
+  .sat em i{width:3px;height:3px;border-radius:1px;background:#00fff74d}
+  .sat span{font-size:7.5px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase;min-width:52px;text-align:right}
+  .sat.l,.sat.s{border-color:#00fff78a}
+  .sat.l span,.sat.s span{color:var(--cyan)}
+  .sat.p{border-color:#2f9bff99}.sat.p>i{background:var(--blue);box-shadow:0 0 7px var(--blue)}.sat.p span{color:var(--blue)}
+  .sat.x{opacity:.45}.sat.x>i{background:#8cabb855;box-shadow:none}
+  .sat.l em i,.sat.s em i{background:var(--cyan);animation:meter .9s ease-in-out infinite}
+  .sat em i:nth-child(2){animation-delay:-.2s}.sat em i:nth-child(3){animation-delay:-.45s}.sat em i:nth-child(4){animation-delay:-.1s}.sat em i:nth-child(5){animation-delay:-.65s}
+  @keyframes meter{0%,100%{height:3px}50%{height:14px}}
+  .np{display:flex;flex-direction:column;gap:7px}
+  .np .npa{display:flex;gap:11px;align-items:center}
+  .pane:has(.np){flex:1.55}
+  .np .npa img,.np .npz{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;border:1px solid #00fff759;box-shadow:0 0 20px #00fff72e;background:#071018}
+  .np .npt{font-size:13px;font-weight:700;color:#eaffff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .np .npr{font-size:10.5px;color:var(--cyan);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .np .npv{font-size:8px;letter-spacing:.18em;color:var(--muted);margin-top:6px;text-transform:uppercase}
+  .np .npb{height:4px;border-radius:2px;background:#00fff71f;overflow:hidden}
+  .np .npb i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 9px var(--cyan)}
+  .np .nptt{display:flex;justify-content:space-between;font-size:8px;letter-spacing:.12em;color:var(--muted);margin-top:-4px}
+  .np .npc{display:flex;gap:6px}
+  .np .npc button{flex:1;height:32px;display:grid;place-items:center;padding:0;background:#081521;border:1px solid #1a4451;border-radius:9px}
+  .np .npc button.pp{flex:1.5;border-color:#00fff78a}
+  .np .npc ha-icon{--mdc-icon-size:20px;color:var(--cyan)}
+  .np .npm{font-size:8px;letter-spacing:.14em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+  .np .npq{display:flex;align-items:flex-end;gap:3px;height:20px}
+  .np .npq i{flex:1;border-radius:2px;background:linear-gradient(0deg,#00fff71a,var(--cyan));animation:npq 1s ease-in-out infinite}
+  ${Array.from({length:24}, (_, n) => `.np .npq i:nth-child(${n + 1}){animation-delay:-${((n * 37) % 100) / 100}s;animation-duration:${(0.6 + ((n * 53) % 70) / 100).toFixed(2)}s}`).join("\n  ")}
+  @keyframes npq{0%,100%{height:12%}50%{height:100%}}
+  .top .chips span.chip{display:flex;align-items:center;gap:5px;padding:4px 9px}
+  .top .chips span.chip ha-icon{--mdc-icon-size:13px}
+  .top .chips .chip.a{color:var(--amber);border-color:#ffbe5575}
+  .top .chips .chip.r{color:var(--red);border-color:#ff4b5c99}
+  .top .chips .chip.g{color:var(--green);border-color:#3dffa866}
+  .top .chips .chip.b{color:#7fd8ff;border-color:#2f9bff80}
+  .strip{display:flex;flex:1;min-width:0;margin:0 12px;border:1px solid #00fff724;border-radius:11px;background:#00fff706;overflow:hidden}
+  .strip .si{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:4px 6px;border:0;border-left:1px solid #00fff71f;background:none}
+  .strip .si:first-child{border-left:0}
+  .strip .si ha-icon{--mdc-icon-size:16px;color:var(--cyan);flex:none}
+  .strip .si b{display:block;font-size:10px;color:#eaffff;letter-spacing:.04em;white-space:nowrap}
+  .strip .si span{display:block;font-size:6.5px;letter-spacing:.18em;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+  .strip .si.a ha-icon,.strip .si.a b{color:var(--amber)}
+  .strip .si.r ha-icon,.strip .si.r b{color:var(--red)}
+  .strip .si.b ha-icon,.strip .si.b b{color:#7fd8ff}
+  .stage.portrait .strip{display:none}
+`;
+
+const contactKind = (id, state) => {
+  const species = state?.attributes?.device_class;
+  const name = String(state?.attributes?.friendly_name || id);
+  if (/gate/i.test(name)) return "gate";
+  if (species === "window" || /window/i.test(name)) return "window";
+  return "door";
+};
+const contactIcon = (kind, open) => ({
+  gate:open ? "mdi:gate-open" : "mdi:gate",
+  window:open ? "mdi:window-open-variant" : "mdi:window-closed-variant",
+  door:open ? "mdi:door-open" : "mdi:door-closed",
+})[kind];
+const shortName = (name) => name.replace(/\s+(door|window|gate)$/i, "").replace(/\s+(contact|sensor)$/i, "") || name;
+
+/* Dates the Waste Collection Schedule integration publishes as attribute names. */
+function collection(ctx) {
+  const today = new Date(ctx.now);
+  today.setHours(0, 0, 0, 0);
+  return ctx.p.collections.map((id) => {
+    const state = ctx.state(id);
+    const key = Object.keys(state?.attributes || {}).find((name) => /^\d{4}-\d{2}-\d{2}$/.test(name));
+    if (!key) return null;
+    return {
+      name:String(state.attributes.friendly_name || id).replace(/^waste collection schedule\s*/i, "").replace(/_/g, " "),
+      days:Math.round((new Date(key + "T00:00:00") - today) / 864e5),
+    };
+  }).filter(Boolean).sort((a, b) => a.days - b.days)[0];
+}
+
+export function perimeter(ctx) {
+  const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on").length;
+  const html = ctx.p.contacts.map((id) => {
+    const state = ctx.state(id);
+    const kind = contactKind(id, state);
+    const isOpen = state?.state === "on";
+    const minutes = isOpen ? minutesSince(state.last_changed, ctx.now) : 0;
+    const level = !ok(state) ? "x" : isOpen ? (kind !== "window" && minutes > 15 ? "r" : "o") : "";
+    const label = !ok(state) ? "Offline" : isOpen ? (minutes < 1 ? "Open" : minutes + "m") : "Closed";
+    return `<button type="button" class="pc ${level}" data-entity="${esc(id)}"><ha-icon icon="${contactIcon(kind, isOpen)}"></ha-icon><b>${esc(shortName(ctx.name(id)))}</b><span>${esc(label)}</span></button>`;
+  }).join("");
+  return {html:html ? `<div class="per">${html}</div>` : "", tag:open ? `${open} open` : ctx.p.contacts.length ? "Secure" : "", warn:open > 0};
+}
+
+export function attention(ctx) {
+  const rows = [];
+  for (const id of ctx.p.alarm) {
+    if (["triggered", "pending"].includes(ctx.state(id)?.state)) rows.push(["r", "mdi:alarm-light", ctx.state(id).state === "triggered" ? "Alarm triggered" : "Alarm pending", ctx.name(id), id]);
+  }
+  for (const id of ctx.p.contacts) {
+    const state = ctx.state(id);
+    if (state?.state !== "on" || contactKind(id, state) === "window") continue;
+    const minutes = minutesSince(state.last_changed, ctx.now);
+    if (minutes > 15) rows.push(["r", contactKind(id, state) === "gate" ? "mdi:gate-open" : "mdi:door-open", `${shortName(ctx.name(id))} open`, `${minutes} min`, id]);
+  }
+  for (const id of ctx.p.cameras) {
+    if (!ok(ctx.state(id))) rows.push(["r", "mdi:cctv-off", `${ctx.name(id)} offline`, "No feed", id]);
+  }
+  for (const issue of list(ctx.sensor("health")?.attributes?.issues).slice(0, 2)) {
+    rows.push(["", "mdi:heart-pulse", String(issue?.name || issue?.key || "Sentient"), String(issue?.text || issue || ""), ctx.p.sensors.health]);
+  }
+  for (const id of ctx.p.batteries) {
+    const level = num(ctx.state(id)?.state);
+    if (level < 15) rows.push(["a", "mdi:battery-alert-variant-outline", ctx.name(id), `${Math.round(level)}%`, id]);
+  }
+  const html = rows.length
+    ? rows.slice(0, 4).map(([level, icon, title, sub, id]) =>
+      `<button type="button" class="att ${level}" data-entity="${esc(id)}"><ha-icon icon="${icon}"></ha-icon><div><b>${esc(title)}</b><span>${esc(sub)}</span></div></button>`).join("")
+    : `<div class="clear"><ha-icon icon="mdi:shield-check-outline"></ha-icon>Nothing needs attention</div>`;
+  return {html, tag:rows.length ? String(rows.length) : "Clear", warn:rows.length > 0};
+}
+
+/* The first thing playing that is music, with the rest counted. */
+export function playing(ctx) {
+  return ctx.p.media.map((id) => ({id, state:ctx.state(id)})).filter(({state}) => {
+    const a = state?.attributes || {};
+    return state?.state === "playing" && a.media_title
+      && (!a.media_content_type || /music|playlist|album|track|podcast|radio|channel/.test(a.media_content_type));
+  }).map((item) => ({...item, group:list(item.state.attributes.group_members).length > 1
+    || /everywhere|everything|downstairs|upstairs/.test(item.id)})).sort((a, b) => a.group - b.group);
+}
+
+const mmss = (seconds) => { const s = Math.max(0, Math.round(seconds || 0)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+export function nowPlaying(ctx, items) {
+  const {id, state} = items[0];
+  const a = state.attributes;
+  const room = String(a.friendly_name || id).replace(/\s*echo$/i, "");
+  const length = a.media_duration || 0;
+  const since = a.media_position_updated_at ? new Date(a.media_position_updated_at).getTime() : ctx.now;
+  const at = Math.min(length || Infinity, (a.media_position || 0) + (ctx.now - since) / 1000);
+  const control = (service, icon, extra = "") =>
+    `<button type="button" class="${extra}" data-call="media_player.${service}" data-target="${esc(id)}" aria-label="${service.replaceAll("_", " ")}"><ha-icon icon="${icon}"></ha-icon></button>`;
+  const picture = a.entity_picture ? `<img src="${esc(a.entity_picture)}" alt="">` : `<div class="npz"></div>`;
+  const others = items.slice(1, 3).map((item) => esc(String(item.state.attributes.friendly_name || item.id))).join(" · ");
+  return `<div class="np" data-pos="${a.media_position || 0}" data-ref="${since}" data-len="${length}" data-playing="true"><div class="npa">${picture}<div style="min-width:0"><div class="npt">${esc(a.media_title)}</div>
+    <div class="npr">${esc(a.media_artist || a.media_album_name || "")}</div>
+    <div class="npv">${esc(room)} · ${a.volume_level == null ? "—" : Math.round(a.volume_level * 100) + "%"}</div></div></div>
+    ${length ? `<div class="npb"><i style="width:${Math.min(100, at / length * 100).toFixed(1)}%"></i></div><div class="nptt"><span>${mmss(at)}</span><span>${mmss(length)}</span></div>` : ""}
+    <div class="npc">${control("volume_down", "mdi:volume-minus")}${control("media_previous_track", "mdi:skip-previous")}${control("media_play_pause", "mdi:pause", "pp")}${control("media_next_track", "mdi:skip-next")}${control("volume_up", "mdi:volume-plus")}</div>
+    ${items.length > 1 ? `<div class="npm">+${items.length - 1} more playing · ${others}</div>` : ""}
+    <div class="npq">${"<i></i>".repeat(24)}</div></div>`;
+}
+
+export function stream(ctx) {
+  const items = playing(ctx);
+  if (items.length && ctx.config.now_playing !== false) {
+    return {html:nowPlaying(ctx, items), title:"Now Playing", tag:String(items[0].state.attributes.friendly_name || items[0].id).replace(/\s*echo$/i, ""), playing:true};
+  }
+  const mind = ctx.sensor("mind")?.attributes || {};
+  const spoken = ctx.sensor("last_spoken")?.attributes || {};
+  const events = [];
+  const used = new Set();
+  const source = (id) => String(ctx.state(id)?.attributes?.friendly_name || id).replace(/ (person )?occupancy$/i, "");
+  for (const incident of list(mind.security_incidents).slice(0, 8)) {
+    const from = new Date(incident.start).getTime(), to = new Date(incident.end || incident.start).getTime();
+    const said = list(spoken.log).filter((line) => {
+      const at = new Date(line.time).getTime();
+      return at >= from - 60000 && at <= to + 90000;
+    });
+    said.forEach((line) => used.add(line.time));
+    events.push({time:incident.start, kind:"Incident", level:incident.stage === "resolved" ? "" : "a", icon:"mdi:shield-search",
+      text:[...new Set(list(incident.sources).filter((name) => !/zone\d/.test(name)).map(source))].slice(0, 3).join(" · ")});
+  }
+  for (const line of list(spoken.log).filter((entry) => entry.said && !used.has(entry.time)).slice(0, 8)) {
+    events.push({time:line.time, kind:"Spoke", level:"", icon:"mdi:account-voice", text:`“${line.said}”`});
+  }
+  for (const note of list(spoken.noticed).filter((entry) => entry.message).slice(0, 4)) {
+    events.push({time:note.time, kind:"Noticed", level:"b", icon:"mdi:eye-outline", text:note.message});
+  }
+  for (const visit of list(ctx.sensor("visitors")?.attributes?.recent).slice(0, 5)) {
+    events.push({time:visit.time, kind:visit.parcel ? "Parcel" : "Visitor", level:visit.parcel ? "a" : "",
+      icon:visit.parcel ? "mdi:package-variant-closed" : "mdi:doorbell-video", text:visit.description || "Activity at the door"});
+  }
+  const rows = events.filter((e) => e.time && !Number.isNaN(new Date(e.time).getTime()))
+    .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 9);
+  const html = rows.map((e) => `<div class="ev ${e.level}"><span class="tm">${clock(e.time, ctx.locale)}</span><span class="nd"><ha-icon icon="${e.icon}"></ha-icon></span><div class="x"><span class="k">${e.kind}</span>${esc(e.text)}</div></div>`).join("");
+  return {html:html || "<p>No recent Sentient activity.</p>", title:"Sentient Stream", tag:"", playing:false};
+}
+
+/* Moves the Now Playing bar and times along without redrawing the panel (which would restart its equaliser). */
+export function tick(root, now) {
+  const box = root.querySelector(".np[data-len]");
+  if (!box) return;
+  const length = Number(box.dataset.len);
+  if (!(length > 0)) return;
+  const at = Math.min(length, Number(box.dataset.pos) + (now - Number(box.dataset.ref)) / 1000);
+  const bar = box.querySelector(".npb i");
+  if (bar) bar.style.width = Math.min(100, at / length * 100).toFixed(1) + "%";
+  const first = box.querySelector(".nptt span");
+  if (first && first.textContent !== mmss(at)) first.textContent = mmss(at);
+}
+
+export function situation(ctx) {
+  const rows = [];
+  const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
+  const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on");
+  if (alarm) {
+    rows.push(["mdi:shield-half-full", "Security", `${alarm.state === "disarmed" ? "Disarmed" : String(alarm.state).replaceAll("_", " ")}${open.length ? ` · ${open.map((id) => shortName(ctx.name(id)).toLowerCase()).join(", ")} open` : ""}`, open.length ? "a" : ""]);
+  }
+  const said = list(ctx.sensor("last_spoken")?.attributes?.log).find((line) => line.said);
+  if (said) rows.push(["mdi:account-voice", `Last said · ${clock(said.time, ctx.locale)}`, `“${said.said}”`, ""]);
+  const next = list(ctx.sensor("screen")?.attributes?.coming_up)[0];
+  if (next?.what) {
+    const when = new Date(next.at);
+    rows.push(["mdi:calendar-clock", "Coming up", `${next.what}${Number.isNaN(when.getTime()) ? "" : " · " + when.toLocaleDateString(ctx.locale, {weekday:"short"}) + " " + clock(when, ctx.locale)}`, ""]);
+  }
+  const bin = collection(ctx);
+  if (bin) rows.push(["mdi:trash-can-outline", "Collection", `${bin.name}${bin.days <= 0 ? " today" : bin.days === 1 ? " — out tonight" : ` in ${bin.days} days`}`, bin.days <= 1 ? "a" : ""]);
+  const thought = list(ctx.sensor("mind")?.attributes?.thoughts)[0];
+  if (thought) rows.push(["mdi:head-lightbulb-outline", "Sentient observes", String(thought), "b"]);
+  const house = ctx.sensor("house"), room = ctx.sensor("likely_room");
+  if (ok(house)) rows.push(["mdi:home-heart", "House", String(house.state).replaceAll("_", " "), ""]);
+  if (ok(room)) rows.push(["mdi:map-marker-radius-outline", "Likely room", String(room.state), ""]);
+  const html = rows.slice(0, 5).map(([icon, label, text, level]) =>
+    `<div class="sit ${level}"><ha-icon icon="${icon}"></ha-icon><div><span class="k">${esc(label)}</span>${esc(text)}</div></div>`).join("");
+  return {html:html || "<p>No house status yet.</p>"};
+}
+
+const ring = (fraction, value, label, level) => {
+  const circumference = 2 * Math.PI * 21;
+  const share = Math.max(0, Math.min(1, Number.isFinite(fraction) ? fraction : 0));
+  return `<div class="vr ${level}"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" class="tr"/><circle cx="26" cy="26" r="21" class="pr" stroke-dasharray="${(share * circumference).toFixed(1)} ${circumference.toFixed(1)}"/></svg><div class="n">${esc(value)}</div><div class="l">${label}</div></div>`;
+};
+
+/* A few minutes of processor, memory and temperature as three lines. */
+function scope(history) {
+  const lines = [["cpu", "#00fff7", (v) => v], ["mem", "#2f9bff", (v) => v], ["temp", "#ffbe55", (v) => (v - 20) / 70 * 100]].map(([key, colour, scale]) => {
+    const values = (history?.[key] || []).filter(Number.isFinite);
+    if (values.length < 2) return "";
+    const points = values.map((v, i) => `${(i / (values.length - 1) * 260).toFixed(1)},${(60 - Math.max(0, Math.min(100, scale(v))) / 100 * 56).toFixed(1)}`).join(" ");
+    return `<polyline points="${points}" stroke="${colour}"/>`;
+  }).join("");
+  return `<svg class="scope" viewBox="0 0 260 64" preserveAspectRatio="none" aria-hidden="true">${lines}</svg>`;
+}
+
+export function vitals(ctx) {
+  const mind = ctx.sensor("mind")?.attributes || {};
+  const reliability = mind.reliability || {}, test = mind.self_test || {}, ai = mind.ai || {};
+  const clean = typeof reliability.clean_rate === "number" ? reliability.clean_rate : NaN;
+  const memories = ctx.sensor("memories");
+  const rings = [
+    ring(clean, Number.isFinite(clean) ? Math.round(clean * 100) + "%" : "—", "Reliable", clean < 0.9 ? "a" : ""),
+    ring((test.right || 0) / (test.total || 1), Number.isFinite(test.total) ? `${test.right}/${test.total}` : "—", "Self-test", test.right !== test.total ? "a" : ""),
+    ring((ai.today || 0) / Math.max(1, (ai.average_per_day || 50) * 1.5), String(ai.today ?? "—"), "AI jobs", ai.failing ? "a" : ""),
+    ...(ok(memories) ? [ring(num(memories.state) / 100, String(memories.state), "Memory", "")] : []),
+  ].join("");
+  const sys = ctx.p.system;
+  const reading = (id, unit) => { const value = num(ctx.state(id)?.state); return Number.isFinite(value) ? Math.round(value) + unit : "—"; };
+  const legend = sys.cpu || sys.mem || sys.temp ? `<div class="scopes">${scope(ctx.history)}
+    <div class="sleg">${sys.cpu ? `<span><i style="background:#00fff7"></i>CPU<b>${reading(sys.cpu, "%")}</b></span>` : ""}${sys.mem ? `<span><i style="background:#2f9bff"></i>Mem<b>${reading(sys.mem, "%")}</b></span>` : ""}${sys.temp ? `<span><i style="background:#ffbe55"></i>Temp<b>${reading(sys.temp, "°")}</b></span>` : ""}</div></div>` : "";
+  return {html:`<div class="vit">${rings}</div>${legend}`};
+}
+
+export function voices(ctx) {
+  const label = {x:"Offline", l:"Listening", p:"Thinking", s:"Speaking", "":"Ready"};
+  const html = ctx.p.speakers.map((id) => {
+    const state = ctx.state(id)?.state;
+    const kind = !ok(ctx.state(id)) ? "x" : state === "listening" ? "l" : state === "processing" ? "p" : state === "responding" ? "s" : "";
+    return `<button type="button" class="sat ${kind}" data-entity="${esc(id)}"><i></i><b>${esc(ctx.name(id).replace(/\s*assist satellite$/i, ""))}</b><em><i></i><i></i><i></i><i></i><i></i></em><span>${label[kind]}</span></button>`;
+  }).join("");
+  const room = ctx.sensor("likely_room");
+  return {html, tag:ok(room) ? "→ " + room.state : ""};
+}
+
+export function chips(ctx) {
+  const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
+  const house = ctx.sensor("house");
+  const issues = list(ctx.sensor("health")?.attributes?.issues).length;
+  const failing = ctx.sensor("mind")?.attributes?.ai?.failing;
+  const list2 = [];
+  if (alarm) {
+    const armed = String(alarm.state).startsWith("armed");
+    list2.push([alarm.state === "triggered" ? "r" : armed ? "a" : "", armed || alarm.state === "triggered" ? "mdi:shield-lock" : "mdi:shield-outline", alarm.state === "disarmed" ? "Alarm off" : String(alarm.state).replace(/^armed_/, "").replaceAll("_", " ")]);
+  }
+  if (ok(house)) list2.push([house.state === "asleep" ? "b" : "g", house.state === "asleep" ? "mdi:sleep" : "mdi:home-heart", String(house.state).replaceAll("_", " ")]);
+  if (ctx.sensor("likely_room")?.attributes?.quiet_hours === true) list2.push(["b", "mdi:weather-night", "Quiet hours"]);
+  if (ctx.sensor("hush")?.state === "on") list2.push(["a", "mdi:volume-off", "Hush"]);
+  if (ctx.sensor("guest_mode")?.state === "on") list2.push(["a", "mdi:account-group", "Guest"]);
+  list2.push([failing ? "r" : issues ? "a" : "g", "mdi:brain", failing ? "AI failing" : issues ? `${issues} to check` : "AI nominal"]);
+  return list2.map(([level, icon, text]) => `<span class="chip ${level}"><ha-icon icon="${icon}"></ha-icon>${esc(text)}</span>`).join("");
+}
+
+/* Alarm, doors, inside and outside, and the next bin day: the line along the top. */
+export function strip(ctx) {
+  const items = [];
+  const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
+  if (alarm) {
+    items.push([alarm.state === "disarmed" ? "mdi:shield-off-outline" : "mdi:shield-lock-outline",
+      String(alarm.state).replace(/^armed_/, "").replaceAll("_", " "), "Alarm", alarm.state === "triggered" ? "r" : String(alarm.state).startsWith("armed") ? "b" : "", "action:security"]);
+  }
+  if (ctx.p.contacts.length) {
+    const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on");
+    items.push([open.length ? "mdi:door-open" : "mdi:door-closed-lock", open.length ? `${open.length} open` : "All closed", "Doors", open.length ? "a" : "", "action:security"]);
+  }
+  const climate = ctx.p.climate.map((id) => ctx.state(id)).find(ok);
+  if (climate) {
+    const heating = climate.attributes?.hvac_action === "heating";
+    items.push(["mdi:home-thermometer-outline", degrees(num(climate.attributes?.current_temperature)), heating ? "Inside · heating" : "Inside", heating ? "a" : "", "page:climate"]);
+  }
+  const weather = ctx.p.weather.map((id) => ctx.state(id)).find(ok);
+  if (weather) {
+    const icon = {"clear-night":"night", partlycloudy:"partly-cloudy", exceptional:"cloudy-alert"}[weather.state] || weather.state;
+    items.push([`mdi:weather-${icon}`, degrees(num(weather.attributes?.temperature)), "Outside", "", "page:weather"]);
+  }
+  const bin = collection(ctx);
+  if (bin) items.push(["mdi:trash-can-outline", bin.days <= 0 ? "Today" : bin.days === 1 ? "Tonight" : `${bin.days} days`, bin.name, bin.days <= 1 ? "a" : "", ""]);
+  return items.map(([icon, value, label, level, go]) =>
+    `<${go ? `button type="button" data-${go.split(":")[0]}="${go.split(":")[1]}"` : "div"} class="si ${level}"><ha-icon icon="${icon}"></ha-icon><div><b>${esc(value)}</b><span>${esc(label)}</span></div></${go ? "button" : "div"}>`).join("");
+}

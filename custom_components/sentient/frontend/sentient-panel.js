@@ -1127,6 +1127,10 @@
         ${g.id === "page" && this._hass.user?.is_admin && this._settings.data.custom_pages === true ? `<div class="vidcard"><div class="vidt">PAGE LAYOUT</div>
           <div class="vids">Opens the Overview ready to edit: move, hide or show cards on any tab, then DONE EDITING. No edit button is shown on the tabs the rest of the time.</div>
           <div class="row"><button class="btn sm" data-act="layoutstart">EDIT PAGE LAYOUT</button></div></div>` : ""}
+        ${g.id === "page" && this._hass.user?.is_admin && this._settings.data.sentient_dashboard === true ? `<div class="vidcard"><div class="vidt">DASHBOARD LAYOUT</div>
+          <div class="vids">Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.</div>
+          <div class="row"><button class="btn sm" data-act="dashedit" data-what="tiles">EDIT TILES</button><button class="btn sm ghost" data-act="dashedit" data-what="lights">EDIT LIGHT GROUPS</button><button class="btn sm ghost" data-act="dashedit" data-what="devices">EDIT DEVICE GROUPS</button></div>
+          <div class="vids" id="dashsay" role="status"></div></div>` : ""}
         ${g.id === "door" && this._hass.user?.is_admin && this._settings.data.ai_routing_enabled === true ? `<div class="vidcard"><div class="vidt">AI ROUTING CALIBRATION</div>
           <div class="vids">Only an administrator can send one generic, potentially billable test at a time. No household information is included. Save routing options before testing. Twenty measured calls per provider are needed, and service availability does not verify answer accuracy.</div>
           <div class="row"><button class="btn sm ghost" data-act="routecalstatus">CHECK COUNTS</button>
@@ -3057,10 +3061,25 @@
     }
 
     // ---------- events ----------
+    async _dashEdit(what) {
+      const say = this._$("dashsay");
+      if (say) say.textContent = "";
+      try {
+        const module = await import("/sentient_frontend/sentient-dashboard-editors.js");
+        const changed = await module.openEditor(this._hass, what, this.shadowRoot);
+        if (changed && say) say.textContent = "Saved. The dashboard updates by itself.";
+      } catch {
+        if (say) say.textContent = "Could not open the editor.";
+      }
+    }
     _click(ev) {
       const el = ev.target.closest("[data-act]");
       if (!el) return;
       const { act, id, text } = el.dataset;
+      if (act === "dashedit") {  // from Settings → This page: the dashboard's tiles and groups
+        this._dashEdit(el.dataset.what);
+        return;
+      }
       if (act === "layoutstart") {  // from Settings → This page
         if (!this._hass.user?.is_admin) return;
         this._layoutEdit = true;

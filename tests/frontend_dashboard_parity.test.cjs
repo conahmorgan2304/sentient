@@ -1,0 +1,215 @@
+// The dashboard's side panels, pages and tap-to-talk behave like the Sentient command centre: Now Playing takes over the
+// stream panel, the thermal buttons call only the services they are drawn for, the rain radar loads only on a tap, and
+// tap-to-talk runs the household's own script, button, automation or scene before falling back to Assist.
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const {createServer} = require("node:http");
+const {join, resolve} = require("node:path");
+const {chromium} = require("playwright");
+
+const root = resolve(__dirname, "../custom_components/sentient/frontend");
+const now = Date.now();
+const fixture = `<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#04070c}</style>
+<script>
+window.calls = [];
+const state = (id, value, attributes = {}) => ({entity_id:id,state:value,attributes,last_changed:new Date(Date.now()-${40*60000}).toISOString()});
+const S = [
+ state("camera.front","streaming",{friendly_name:"Front Door"}), state("camera.drive","idle",{friendly_name:"Drive"}), state("camera.back","unavailable",{friendly_name:"Garden"}),
+ state("alarm_control_panel.home","armed_home",{friendly_name:"Alarm"}),
+ state("binary_sensor.front_door","on",{device_class:"door",friendly_name:"Front Door"}),
+ state("binary_sensor.back_door","off",{device_class:"door",friendly_name:"Back Door"}),
+ state("binary_sensor.kitchen_window","off",{device_class:"window",friendly_name:"Kitchen Window"}),
+ state("binary_sensor.bed_window","on",{device_class:"window",friendly_name:"Bedroom Window"}),
+ state("binary_sensor.gate","off",{device_class:"door",friendly_name:"Side Gate"}),
+ state("binary_sensor.garage","unavailable",{device_class:"garage_door",friendly_name:"Garage Door"}),
+ state("binary_sensor.drive_person_occupancy","off",{friendly_name:"Drive person occupancy"}),
+ state("binary_sensor.front_person_occupancy","on",{friendly_name:"Front person occupancy"}),
+ state("climate.living","heat",{friendly_name:"Living Room",current_temperature:20.1,temperature:21,hvac_action:"heating",hvac_modes:["off","heat","auto"]}),
+ state("climate.bed","heat",{friendly_name:"Bedroom",current_temperature:18.4,temperature:19,hvac_action:"idle",hvac_modes:["off","heat","auto"]}),
+ state("sensor.living_temp","20.1",{device_class:"temperature",friendly_name:"Living Room Temperature",unit_of_measurement:"°C"}),
+ state("sensor.bed_temp","18.4",{device_class:"temperature",friendly_name:"Bedroom Temperature",unit_of_measurement:"°C"}),
+ state("sensor.kitchen_temp","22.6",{device_class:"temperature",friendly_name:"Kitchen Temperature",unit_of_measurement:"°C"}),
+ state("sensor.bath_temp","24.3",{device_class:"temperature",friendly_name:"Bathroom Temperature",unit_of_measurement:"°C"}),
+ state("sensor.office_temp","16.0",{device_class:"temperature",friendly_name:"Office Temperature",unit_of_measurement:"°C"}),
+ state("sensor.living_hum","48",{device_class:"humidity",unit_of_measurement:"%",friendly_name:"Living humidity"}),
+ state("sensor.bath_hum","67",{device_class:"humidity",unit_of_measurement:"%",friendly_name:"Bath humidity"}),
+ state("weather.home","partlycloudy",{friendly_name:"Home",temperature:9.4,apparent_temperature:6.8,humidity:81,pressure:1011,pressure_unit:"hPa",wind_speed:14,wind_speed_unit:"km/h",wind_bearing:225,cloud_coverage:62,uv_index:1}),
+ state("sun.sun","above_horizon",{next_rising:new Date(Date.now()+${15*3600000}).toISOString(),next_setting:new Date(Date.now()+${3*3600000}).toISOString()}),
+ state("media_player.kitchen_echo","playing",{friendly_name:"Kitchen Echo",media_title:"Everything In Its Right Place",media_artist:"Radiohead",media_content_type:"music",media_duration:251,media_position:80,media_position_updated_at:new Date().toISOString(),volume_level:.4}),
+ state("media_player.living_echo","playing",{friendly_name:"Living Room Echo",media_title:"x",media_content_type:"music"}),
+ state("assist_satellite.kitchen","idle",{friendly_name:"Kitchen Assist satellite"}), state("assist_satellite.living","listening",{friendly_name:"Living Room Assist satellite"}), state("assist_satellite.bed","unavailable",{friendly_name:"Bedroom Assist satellite"}),
+ state("light.a","on",{friendly_name:"Lamp"}), state("switch.p","on",{friendly_name:"Plug"}),
+ state("sensor.system_monitor_processor_use","23",{unit_of_measurement:"%"}), state("sensor.system_monitor_memory_use","61",{unit_of_measurement:"%"}), state("sensor.system_monitor_processor_temperature","52",{unit_of_measurement:"°C"}),
+ state("sensor.door_battery","9",{device_class:"battery",unit_of_measurement:"%",friendly_name:"Back Door battery"}),
+ state("sensor.waste_collection_schedule_refuse","Grey bin in 1 day",{friendly_name:"waste collection schedule refuse","${new Date(Date.now()+86400000).toISOString().slice(0,10)}":"Refuse"}),
+ state("sensor.waste_collection_schedule_recycling","Recycling in 8 days",{friendly_name:"waste collection schedule recycling","${new Date(Date.now()+8*86400000).toISOString().slice(0,10)}":"Recycling"}),
+ state("sensor.aisent_mind","awake",{ai:{today:42,average_per_day:50},reliability:{enabled:true,clean_rate:.96},self_test:{right:9,total:10},conversation_quality:{clarification_rate:.12},
+   self:{status:[{name:"Speaking",status:"ok",why:""},{name:"Hearing",status:"ok",why:""},{name:"Cameras",status:"limited",why:"one offline"},{name:"Heating",status:"ok",why:""}]},
+   cognitive_authority:{earned:false,progress:{household_reviewed:6,household_needed:10},why:["needs 4 more reviewed household incidents"]},
+   thoughts:["Rain is likely after 4pm, so the washing should come in.","The boys' room has been cold for three nights running.","Frost forecast tonight so I will check the car."],
+   learned_overnight:["Dinner is usually at six on weekdays."],lessons:["Do not announce the bins after nine."],wondering:["Is the study heating meant to stay on?"],asked:[],style_notes:["Brief"],appliances:[1,2],
+   voice_timings:[{total_ms:1800},{total_ms:2400},{total_ms:5200},{total_ms:1600},{total_ms:2100},{total_ms:1900}],
+   security_incidents:[{start:new Date(Date.now()-3600000).toISOString(),end:new Date(Date.now()-3500000).toISOString(),stage:"resolved",sources:["binary_sensor.front_person_occupancy"]}]}),
+ state("sensor.aisent_health","ok",{issues:[{name:"Camera",text:"Garden camera is offline"}]}),
+ state("sensor.aisent_house","awake"), state("sensor.aisent_room","Kitchen",{quiet_hours:false}),
+ state("sensor.aisent_spoken","x",{log:[{time:new Date(Date.now()-600000).toISOString(),said:"The back door was left open."}],noticed:[{time:new Date(Date.now()-1200000).toISOString(),message:"Rabbit hutch light is still on"}]}),
+ state("sensor.aisent_screen","x",{coming_up:[{what:"Dentist",at:new Date(Date.now()+86400000).toISOString()}]}),
+ state("sensor.aisent_visitors","x",{recent:[{time:new Date(Date.now()-5400000).toISOString(),description:"Parcel left at the front door",parcel:true}]}),
+ state("sensor.aisent_memories","412",{unit_of_measurement:"memories"}),
+];
+const keys={"sensor.aisent_mind":"mind","sensor.aisent_health":"health","sensor.aisent_house":"house","sensor.aisent_room":"likely_room","sensor.aisent_spoken":"last_spoken","sensor.aisent_screen":"screen","sensor.aisent_visitors":"visitors","sensor.aisent_memories":"memories"};
+window.connectHome = (page) => {
+  const deck = document.createElement("sentient-dashboard-card");
+  document.body.append(deck); deck.setConfig({});
+  const entities = Object.fromEntries(Object.entries(keys).map(([id,k])=>[id,{entity_id:id,platform:"sentient",translation_key:k}]));
+  Object.assign(entities,{"sensor.living_temp":{area_id:"living"},"sensor.bed_temp":{area_id:"bed"},"sensor.kitchen_temp":{area_id:"kitchen"},"sensor.bath_temp":{area_id:"bath"},"sensor.office_temp":{area_id:"office"},"sensor.living_hum":{area_id:"living"},"sensor.bath_hum":{area_id:"bath"}});
+  const days=["rainy","partlycloudy","sunny","cloudy","pouring","sunny","partlycloudy"];
+  const hass = {states:Object.fromEntries(S.map(s=>[s.entity_id,s])),entities,areas:{living:{name:"Living Room"},bed:{name:"Bedroom"},kitchen:{name:"Kitchen"},bath:{name:"Bathroom"},office:{name:"Office"}},devices:{},
+   config:{latitude:53.5,longitude:-2.8},locale:{language:"en"},language:"en",
+   callService:(d,s,x)=>calls.push([d,s,x]),
+   connection:{subscribeEvents:async()=>()=>{},subscribeMessage:async(fn,msg)=>{
+      if(msg.forecast_type==="daily") fn({forecast:days.map((c,i)=>({datetime:new Date(Date.now()+i*86400000).toISOString(),condition:c,temperature:11+i%3,templow:4+i%2,precipitation_probability:[80,20,0,30,90,0,10][i]}))});
+      else fn({forecast:Array.from({length:24},(_,i)=>({datetime:new Date(Date.now()+i*3600000).toISOString(),temperature:8+Math.sin(i/4)*3,precipitation_probability:i>6&&i<12?70:5}))});
+      return ()=>{}}},
+   callWS:async(msg)=>{ if(msg.type==="sentient/dashboard") return {enabled:true,settings:{persona:"Sentient",camera_security_entries:["binary_sensor.front_door","binary_sensor.back_door","binary_sensor.kitchen_window","binary_sensor.bed_window","binary_sensor.gate","binary_sensor.garage"],camera_security_sensors:["binary_sensor.drive_person_occupancy","binary_sensor.front_person_occupancy"],door_camera:["camera.front"],clip_cameras:["camera.drive","camera.back"],heating_entities:["climate.living","climate.bed"],briefing_weather:["weather.home"],sentient_dashboard_alarm:["alarm_control_panel.home"],speakers:["assist_satellite.kitchen","assist_satellite.living","assist_satellite.bed"],media_speakers:["media_player.kitchen_echo","media_player.living_echo"],inside_sensors:["sensor.living_temp","sensor.bed_temp","sensor.kitchen_temp","sensor.bath_temp","sensor.office_temp"]},group_revisions:{lights:"auto",devices:"auto"}}; if(msg.type==="history/history_during_period") return Object.fromEntries(msg.entity_ids.map(id=>[id,Array.from({length:60},(_,i)=>({s:String(30+Math.sin(i/5+id.length)*20)}))])); return {};}};
+  deck.hass = hass; window.card = deck;
+};
+</script><script type="module" src="/sentient_frontend/sentient-dashboard-card.js"></script>`;
+
+test("dashboard side panels, pages and tap-to-talk follow the command centre", async () => {
+  const server = createServer(async (req, res) => {
+    const path = req.url.split("?")[0];
+    if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
+    if (!file) {res.writeHead(404).end(); return;}
+    try {res.writeHead(200, {"content-type":file.endsWith(".json") ? "application/json" : "text/javascript"}).end(await fs.readFile(join(root, file)));}
+    catch {res.end();}
+  });
+  await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+  let browser;
+  try {
+    browser = await chromium.launch(process.env.SENTIENT_DASHBOARD_CHROMIUM ? {
+      executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM,
+      args:["--no-sandbox","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"],
+    } : {args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]});
+    const page = await browser.newPage({viewport:{width:1280, height:768}});
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+    await page.evaluate(() => connectHome());
+    const root = (selector) => page.locator(`sentient-dashboard-card >> ${selector}`);
+    // a software-rendered WebGL page draws few frames, and Playwright waits for the target to hold still across frames:
+    // press buttons from inside the page instead
+    const tap = (selector, which = 0) => page.evaluate(([sel, n]) => {
+      const nodes = card.shadowRoot.querySelectorAll(sel);
+      if (!nodes.length) throw new Error("no " + sel);
+      nodes[n < 0 ? nodes.length + n : n].click();
+    }, [selector, which]);
+    await page.waitForFunction(() => card._profile && card.shadowRoot.querySelector(".rail .per"));
+
+    // the side panels carry the house at a glance
+    assert.deepEqual(await root(".rail h2 .ttl").allTextContents(),
+      ["Perimeter","Attention","Now Playing","Situation","Core Vitals","Voice Nodes"]);
+    const left = await root(".rail").nth(0).textContent(), right = await root(".rail").nth(1).textContent();
+    assert.match(left, /Everything In Its Right Place/);
+    assert.match(left, /Radiohead/);
+    assert.match(right, /CPU23%Mem61%Temp52°/);  // system_monitor
+    assert.match(right, /Kitchen/);
+
+    // the music buttons call one media_player service each, on the player that is playing
+    await tap('[data-call="media_player.media_play_pause"]');
+    await tap('[data-call="media_player.media_next_track"]');
+    await tap('[data-call="media_player.volume_up"]');
+    assert.deepEqual(await page.evaluate(() => calls.map(([d, s, x]) => [d, s, x.entity_id])), [
+      ["media_player","media_play_pause",["media_player.kitchen_echo"]],
+      ["media_player","media_next_track",["media_player.kitchen_echo"]],
+      ["media_player","volume_up",["media_player.kitchen_echo"]],
+    ]);
+    // a button cannot be turned into another service or onto another kind of entity
+    await page.evaluate(() => {
+      const b = card.shadowRoot.querySelector('[data-call="media_player.volume_up"]');
+      b.dataset.call = "media_player.turn_off"; b.click();
+      b.dataset.call = "media_player.volume_up"; b.dataset.target = "light.a"; b.click();
+    });
+    assert.equal(await page.evaluate(() => calls.length), 3);
+    // stopped music hands the panel back
+    await page.evaluate(() => {
+      for (const id of ["media_player.kitchen_echo","media_player.living_echo"]) {
+        card.hass = {...card._hass, states:{...card._hass.states, [id]:{...card._hass.states[id], state:"idle"}}};
+      }
+    });
+    await page.waitForFunction(() => /Sentient Stream/.test(card.shadowRoot.textContent));
+
+    // tap-to-talk: the house's own script, button, automation or scene; Assist only when none is chosen
+    const talk = async (target) => {
+      await page.evaluate((id) => {
+        calls.length = 0; card._config = {...card._config, talk_script:id};
+        card.hass = {...card._hass, states:{...card._hass.states, [id]:{entity_id:id, state:"on", attributes:{}}}};
+      }, target);
+      await tap(".core[data-talk]");
+      return page.evaluate(() => calls.at(-1));
+    };
+    assert.deepEqual(await talk("script.wake_kitchen"), ["script","turn_on",{entity_id:"script.wake_kitchen"}]);
+    assert.deepEqual(await talk("button.wake"), ["button","press",{entity_id:"button.wake"}]);
+    assert.deepEqual(await talk("automation.wake"), ["automation","trigger",{entity_id:"automation.wake", skip_condition:true}]);
+    assert.deepEqual(await talk("scene.wake"), ["scene","turn_on",{entity_id:"scene.wake"}]);
+
+    // Climate: dial, set-point and mode buttons that only call the services they are drawn for
+    await tap('.navs [data-page="climate"]');
+    await page.waitForFunction(() => card._page === "climate" && card.shadowRoot.querySelector(".dial"));
+    assert.match(await root(".deep-page").textContent(), /Thermal Core/);
+    await page.evaluate(() => { calls.length = 0; });
+    await tap('[data-call="climate.set_temperature"]', -1);
+    await tap('[data-call="climate.set_hvac_mode"][data-mode="heat"]');
+    const climate = await page.evaluate(() => calls.map(([d, s, x]) => [d, s, x]));
+    assert.equal(climate[0][1], "set_temperature");
+    assert.deepEqual(climate[0][2].entity_id, ["climate.living","climate.bed"]);
+    assert.equal(climate[0][2].temperature, 20.5);
+    assert.deepEqual(climate[1], ["climate","set_hvac_mode",{entity_id:["climate.living","climate.bed"], hvac_mode:"heat"}]);
+    // an out-of-range set-point is clamped, and a mode the thermostat lacks is not sent
+    await page.evaluate(() => {
+      calls.length = 0;
+      const b = card.shadowRoot.querySelector('[data-call="climate.set_temperature"]');
+      b.dataset.value = "99"; b.click();
+      const m = card.shadowRoot.querySelector('[data-call="climate.set_hvac_mode"]');
+      m.dataset.mode = "cool"; m.click();
+    });
+    assert.deepEqual(await page.evaluate(() => calls), [["climate","set_temperature",{entity_id:["climate.living","climate.bed"], temperature:35}]]);
+
+    // Weather: the hourly and daily forecasts, and a rain radar that stays unloaded until it is asked for
+    await tap('.navs [data-page="weather"]');
+    await page.waitForFunction(() => card._page === "weather" && card.shadowRoot.querySelector(".deep-page svg"));
+    const weather = await root(".deep-page").textContent();
+    for (const word of ["Wind","Humidity","Pressure","Sunrise","Sunset","7-day Outlook","Collections","Show rain radar"]) assert.match(weather, new RegExp(word));
+    assert.equal(await root(".deep-page iframe").count(), 0);
+    await tap('[data-radar="on"]');
+    const radar = root(".deep-page iframe");
+    await radar.waitFor();
+    assert.match(await radar.getAttribute("src"), /^https:\/\/embed\.windy\.com\//);
+    assert.equal(await radar.getAttribute("referrerpolicy"), "no-referrer");
+    assert.match(await radar.getAttribute("sandbox"), /allow-scripts/);
+    assert.doesNotMatch(await radar.getAttribute("sandbox"), /allow-top-navigation|allow-popups/);
+    await tap('[data-radar="off"]');
+    assert.equal(await root(".deep-page iframe").count(), 0);
+    await tap('[data-radar="on"]');
+    await tap('.navs [data-page="mind"]');
+    await tap('.navs [data-page="weather"]');
+    await page.waitForFunction(() => card._page === "weather");
+    assert.equal(await root(".deep-page iframe").count(), 0);  // leaving the page closes the radar
+
+    // Mind and Cameras pages
+    await tap('.navs [data-page="mind"]');
+    await page.waitForFunction(() => card._page === "mind" && card.shadowRoot.querySelector(".graph"));
+    const mind = await root(".deep-page").textContent();
+    for (const word of ["Self-awareness","Reasoning quality","Autonomy earned","Learned overnight","Curious about","Rain is likely after 4pm"]) assert.match(mind, new RegExp(word));
+    await tap('.navs [data-page="cameras"]');
+    await page.waitForFunction(() => card._page === "cameras");
+    assert.match(await root(".deep-page").textContent(), /Incident Review/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});

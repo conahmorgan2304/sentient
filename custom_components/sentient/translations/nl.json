@@ -208,7 +208,8 @@
           "share_clip_analysis": "Overeenkomende clipanalyses hergebruiken",
           "sentient_dashboard": "Sentient-dashboard inschakelen",
           "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
-          "sentient_dashboard_cameras": "Livebeelden op het dashboard"
+          "sentient_dashboard_cameras": "Livebeelden op het dashboard",
+          "sentient_dashboard_talk": "Tik-om-te-praten-actie op het dashboard"
         },
         "data_description": {
           "motion_window": "Hoeveel minuten bewegingsgeschiedenis meetellen om te bepalen waar mensen zijn.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Compatibele algemene analyses van dezelfde afgeronde Frigate-gebeurtenis delen tussen automatisch clips bekijken en vragen over gebeurtenisclips. Aanbieder, dekking van de beelden en identiteitsinstellingen moeten overeenkomen. Eigen vragen worden apart geanalyseerd. Hooguit 100 resultaten zes uur in het geheugen bewaren. Standaard uit. Uitschakelen, instellingen wijzigen of vergeten wist de cache.",
           "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
           "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
-          "sentient_dashboard_cameras": "Hoeveel camera's tegelijk een livebeeld op het dashboard tonen. Alle camera's worden nog steeds geteld en getoond; dit bepaalt alleen hoeveel beelden er tegelijk openen, want elk beeld kost bandbreedte. Vier is een goed begin."
+          "sentient_dashboard_cameras": "Hoeveel camera's tegelijk een livebeeld op het dashboard tonen. Alle camera's worden nog steeds geteld en getoond; dit bepaalt alleen hoeveel beelden er tegelijk openen, want elk beeld kost bandbreedte. Vier is een goed begin.",
+          "sentient_dashboard_talk": "Een script, knop, automatisering of scène die draait wanneer iemand op het dashboard op de bol of Praten tikt. Gebruik het om de spraakassistent op dat scherm wakker te maken. Laat leeg om het eigen Assist-venster van Home Assistant te openen."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Sentient-dashboard inschakelen",
           "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
           "sentient_dashboard_cameras": "Livebeelden op het dashboard",
+          "sentient_dashboard_talk": "Tik-om-te-praten-actie op het dashboard",
           "strict_speech_language": "Alleen de gekozen taal gebruiken voor meldingen",
           "appliance_names": "Extra namen voor huishoudapparaten",
           "repeat_reminders": "Gesproken herinneringen herhalen",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
           "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
           "sentient_dashboard_cameras": "Hoeveel camera's tegelijk een livebeeld op het dashboard tonen. Alle camera's worden nog steeds geteld en getoond; dit bepaalt alleen hoeveel beelden er tegelijk openen, want elk beeld kost bandbreedte. Vier is een goed begin.",
+          "sentient_dashboard_talk": "Een script, knop, automatisering of scène die draait wanneer iemand op het dashboard op de bol of Praten tikt. Gebruik het om de spraakassistent op dat scherm wakker te maken. Laat leeg om het eigen Assist-venster van Home Assistant te openen.",
           "strict_speech_language": "Vereist gesproken vertaling. Meldingen met vrije tekst worden lokaal gecontroleerd en de ingestelde AI-taak wordt gebruikt als een vertaling nodig is. Niet-gecontroleerde tekst blijft in de tijdlijn. Kritieke waarschuwingen gebruiken direct een ingebouwde waarschuwing als de taal een catalogus heeft. Alle details blijven in de tijdlijn en in de ingestelde telefoonmeldingen.",
           "appliance_names": "Extra woorden die een apparaat als huishoudapparaat aanduiden, gescheiden door komma's — voor apparaten met namen in een andere taal. Alleen gebruikt als hierboven geen apparaten zijn gekozen.",
           "repeat_reminders": "Herinneringen die je met je stem vraagt worden herhaald, tenzij je ze maar één keer wilt horen. Zeg ‘stop met me te herinneren’ om herhalende herinneringen te stoppen. Uitzetten beëindigt lopende herhalingen en laat geplande herinneringen als losse meldingen staan.",
