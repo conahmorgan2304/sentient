@@ -1,10 +1,16 @@
 # Sentient
 
-**A shared memory, voice and activity panel for Home Assistant.**
+**The household brain for Home Assistant: it remembers, speaks in the right room and notices what's going on.**
 
-Ask whether the kitchen window is still open. Have a reminder spoken in the room you’re using. Check what changed while you were out. Sentient brings those jobs together using your Home Assistant devices, speakers and compatible AI integrations.
+Home Assistant knows what every device is doing. Sentient adds what usually sits between them: memory, judgement and a voice. Ask whether the kitchen window is still open and it checks. Have a reminder spoken in the room you're using, not the whole house. Hear what changed while you were out, or ask why the heating came on.
 
-Assist agents with Sentient enabled can share household memories and use its tools. Automations can use the same speech rules through Home Assistant actions. Sentient uses the AI provider you configure in Home Assistant and requires no separate Sentient account or API key.
+- **It remembers.** Household facts, preferences and corrections are shared between your Assist agents, and you can review, edit or forget them from the sidebar.
+- **It speaks sensibly.** Announcements go to the room you are in, respect quiet hours, avoid repeating themselves and wait their turn when someone is talking. Questions can reach you on a speaker, the Companion app or Telegram.
+- **It notices and learns.** Sentient watches the readings you choose, spots routines and odd one-offs, and offers them back to you as a suggestion to accept or refuse.
+- **It looks after the house.** Doors, windows, cameras, heating, appliances, bins, batteries and parcels each get an optional, switchable feature, plus a timeline of what happened and a health check that tells you when something has gone quiet.
+- **It shows its working.** A Mind page and **What leaves the house** show what it has learned, what it is wondering about and which AI requests it has made.
+
+Assist agents with Sentient enabled share the same memories and tools, and automations can use the same speech rules through Home Assistant actions. Sentient uses the AI provider you already configure in Home Assistant and needs no separate Sentient account or API key. Every feature is optional and has its own switch in **Settings**.
 
 [![Open Sentient in the Home Assistant Marketplace](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=conahmorgan2304&repository=sentient)
 
@@ -12,7 +18,7 @@ Assist agents with Sentient enabled can share household memories and use its too
 
 ![Sentient Dashboard Core view showing door status, lights, heating, weather and voice nodes around the central Assist control](docs/images/sentient-dashboard.webp)
 
-*The optional Sentient Dashboard, shown with demo data.*
+*The optional Sentient Dashboard Core view, shown with demo data.*
 
 ## What it does
 
@@ -27,13 +33,13 @@ Assist agents with Sentient enabled can share household memories and use its too
 
 - **See what happened.** The Timeline records selected changes, announcements, watches and events. Ask about a change and Sentient can use the readings and history it has. Some causes remain unknown when Home Assistant has no matching record. [Behaviour explanations](docs/BEHAVIOUR_EXPLANATIONS.md) · [Current house context](docs/CURRENT_HOUSE_CONTEXT.md)
 - **Set reminders, watches and routines.** Ask for a timed or device-state reminder, set a schedule, or build a named routine. Optional learning looks for recurring patterns in selected device history and can offer a routine for you to adopt. [Routines and optional setup](docs/SETUP.md) · [Learned automation and limits](docs/LEARNED_AUTONOMY_REVIEW_0986.md)
-- **Message by Telegram.** Send a Telegram message or voice note by voice, mirror watches and reminders to a chat, or chat with Sentient in a private Telegram conversation using the included blueprint (needs Home Assistant 2026.7 or later). Uses Home Assistant’s Telegram bot integration. [Telegram setup](docs/TELEGRAM.md)
+- **Message by Telegram.** Send a Telegram message or voice note by voice, mirror watches and reminders to a chat, have Sentient's questions arrive there with Yes and No buttons instead of being spoken, or chat with Sentient in a private Telegram conversation using the included blueprint (the blueprint needs Home Assistant 2026.7 or later). Uses Home Assistant’s Telegram bot integration. [Telegram setup](docs/TELEGRAM.md)
 - **Bring cameras into the conversation.** With compatible cameras and an AI Task entity, ask about a current image or set up a watch driven by sensor events. Frigate can supply events and clips when configured. Camera and model results can be incomplete, and an earlier event describes what was recorded at the time. [Cameras and AI Tasks](docs/SETUP.md#2-an-ai-task-entity-camera-and-background-jobs) · [Frigate events](docs/SECURITY_EVENTS_09812.md)
 - **Add the tools you’ll use.** Optional features cover heating schedules, motion lights, appliance reminders, energy summaries, books, recipes and document search. Personal features include ringing a linked Companion phone, zone and departure reminders, and account-scoped memories. Each feature needs its own inputs and setup. [Set-up guide](docs/SETUP.md) · [Personal assistance](docs/PERSONAL_ASSISTANCE.md) · [Feature notes](docs/ROADMAP.md)
 
 ## Screenshots
 
-These screenshots show the current Sentient frontend with a demo household. The devices, readings and controls you see depend on your configuration.
+These screenshots show the current Sentient frontend with a demo household (the Sentient repository's own test data, not a real home). The devices, readings and controls you see depend on your configuration.
 
 ### House
 
@@ -58,7 +64,16 @@ Setup doctor flags missing inputs and shows what to check next. In this demo it 
 
 ### Dashboard and cards
 
-Enable **Settings → System → This page → Enable Sentient Dashboard** to add a separate dashboard with **Core**, **Thermal**, **Vision**, **Weather** and **Mind** views. It displays configured Home Assistant data and can open Assist from the centre orb. It makes no AI calls itself. You can also add the **Hub**, **Screen** and **Shows** cards to your own Home Assistant dashboards. [Dashboard and card setup](docs/SETUP.md#4-dashboard-cards)
+Enable **Settings → System → This page → Enable Sentient Dashboard** to add a separate dashboard with **Core**, **Thermal**, **Vision**, **Weather** and **Mind** views. The side panels show what needs attention, who is around, the music playing, system vitals and the next collections. It displays configured Home Assistant data, can open Assist from the centre orb (or run your own script, button, automation or scene) and makes no AI calls itself. You can also add the **Hub**, **Screen** and **Shows** cards to your own Home Assistant dashboards. [Dashboard and card setup](docs/SETUP.md#4-dashboard-cards)
+
+| | |
+| --- | --- |
+| ![Thermal view with a temperature dial, set-point and mode buttons and a grid of rooms](docs/images/sentient-dashboard-thermal.webp) | ![Weather view with current conditions, a 24-hour chart, daylight arc and a seven-day outlook](docs/images/sentient-dashboard-weather.webp) |
+| **Thermal.** A dial with set-point and mode buttons, plus every room's temperature and humidity. | **Weather.** Conditions, the next 24 hours, daylight, a seven-day outlook and an optional rain radar that loads only when you tap it. |
+
+![Mind view showing self-checks, reasoning quality, a knowledge graph of what Sentient has learned and its current thoughts and lessons](docs/images/sentient-dashboard-mind.webp)
+
+**Mind.** Self-checks, how well its reasoning has held up, what it has learned and what it is wondering about.
 
 ## Install
 
