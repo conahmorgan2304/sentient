@@ -3,8 +3,11 @@ and doing nothing when off."""
 
 import json
 import time
+from datetime import timedelta
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
+
+import pytest
 
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import llm
@@ -232,3 +235,35 @@ async def test_forget_now_is_refused_when_off_and_admin_only(hass: HomeAssistant
     with pytest.raises(Unauthorized):
         await hass.services.async_call("sentient", "check_now", {"what": "rain"}, blocking=True, return_response=True,
                                        context=Context(user_id=hass_read_only_user.id))
+
+
+@pytest.mark.parametrize(("case", "expected"), [
+    ("current", ["person-event"]),
+    ("stale", []),
+    ("other_object", []),
+    ("ambiguous", []),
+    ("frigate_source", []),
+])
+async def test_occupancy_fallback_matches_the_recording(hass, aioclient_mock, tmp_path, freezer, case, expected):
+    from homeassistant.util import dt as dt_util
+
+    entry = await _setup(hass, tmp_path, **WATCH, clip_scope="all",
+                         clip_source="frigate" if case == "frigate_source" else "sentient")
+    sensor = "binary_sensor.gate_person_occupancy"
+    hass.states.async_set(sensor, "on")
+    began = dt_util.utcnow().timestamp()
+    freezer.tick(timedelta(seconds=12))
+    event = {"id": "person-event", "camera": "gate", "label": "person", "has_clip": True,
+             "start_time": began - 1, "end_time": began + 12, "zones": ["Gate"]}
+    records = [event]
+    if case == "stale":
+        records = [{**event, "start_time": began - 600, "end_time": began - 590}]
+    elif case == "other_object":
+        records = [{**event, "label": "cat"}]
+    elif case == "ambiguous":
+        records.append({**event, "id": "another-person"})
+    aioclient_mock.get(f"{URL}/api/events", json=records)
+    with patch.object(entry.runtime_data.clipwatch, "async_watch", AsyncMock()) as watch:
+        hass.states.async_set(sensor, "off")
+        await hass.async_block_till_done()
+    assert [call.args[0]["id"] for call in watch.await_args_list] == expected

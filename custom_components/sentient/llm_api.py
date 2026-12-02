@@ -438,18 +438,19 @@ class RecallTool(_Tool):
 
         if schedule_request(current_request.get() or tool_input.tool_args["query"]):
             return {"memories": [], "note": "Check the current calendar. Stored text cannot verify an event date."}
-        found = rt.memory.search(tool_input.tool_args["query"])
         from .conversation_quality import TURN
+        from .voice_id import speaker_scope
 
+        options = getattr(rt, "options", {})
+        eligible = speaker_scope(hass, options, rt.memory.items)
+        if getattr(rt, "profiles", None) is not None and (rt.profiles.for_device(llm_context.device_id) or {}).get("private"):
+            eligible = [m for m in eligible if m.category == "correction"]
+        found = rt.memory.search(tool_input.tool_args["query"], candidates=eligible)
         if (meta := TURN.get(None)) is not None:
             meta["recalled"] = True
         for other in tool_input.tool_args.get("also", [])[:4]:
-            found += [m for m in rt.memory.search(other) if m.id not in {f.id for f in found}]
-        from .voice_id import speaker_scope
-
-        found = speaker_scope(hass, getattr(rt, "options", {}), found)  # never someone else's personal memories
-        if getattr(rt, "profiles", None) is not None and (rt.profiles.for_device(llm_context.device_id) or {}).get("private"):
-            found = [m for m in found if m.category == "correction"]  # a private room: only how things are named
+            found += [m for m in rt.memory.search(other, candidates=eligible) if m.id not in {f.id for f in found}]
+        found = speaker_scope(hass, options, found)
         earlier: list[dict[str, Any]] = []
         brain = getattr(rt, "brain", None)
         if brain is not None and not _household_private(hass, llm_context):

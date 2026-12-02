@@ -19,6 +19,7 @@ from .const import (
     CONF_AI_TASK_ENTITY,
     CONF_BINS_CALENDAR,
     CONF_BUSY_ENTITIES,
+    CONF_CAMSEC,
     CONF_CAMSEC_ENTRIES,
     CONF_CAMSEC_INSIDE,
     CONF_CAMSEC_SENSORS,
@@ -43,6 +44,9 @@ from .const import (
     CONF_VOICE_AGENT,
     CONF_ZONE_DOOR_SENSORS,
 )
+
+from .health import OFFLINE_AFTER
+from .sessions import CONF_INCIDENTS
 
 ENTITY_ID = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
 DEAD_FOR = timedelta(hours=1)  # unavailable this long (a blip or a restart isn't news)
@@ -92,7 +96,9 @@ def broken(hass: HomeAssistant, options: dict[str, Any]) -> list[dict[str, Any]]
     seen: set[tuple[str, str]] = set()
     missing: dict[str, Any] = hass.data.setdefault(MISSING_KEY, {})
     still_missing: set[str] = set()
+    entry_monitoring = options.get(CONF_CAMSEC) or options.get(CONF_INCIDENTS)
     for key, label in LABELS.items():
+        deadline = OFFLINE_AFTER if entry_monitoring and key == CONF_CAMSEC_ENTRIES else DEAD_FOR
         for eid in _ids(options.get(key)):
             if eid in ignore or (key, eid) in seen:
                 continue
@@ -109,7 +115,7 @@ def broken(hass: HomeAssistant, options: dict[str, Any]) -> list[dict[str, Any]]
                     continue
                 out.append({"kind": "wiring", "name": eid, "entity_id": eid, "setting": label, "gone": True})
             elif st.state == STATE_UNAVAILABLE and (st.attributes.get("restored") or (
-                    key not in ONLY_WHEN_GONE and now - st.last_changed > DEAD_FOR)):
+                    key not in ONLY_WHEN_GONE and now - st.last_changed > deadline)):
                 # "restored" means the integration no longer provides it at all (and every restart resets
                 # last_changed, so a long-dead entity would otherwise never look old enough)
                 out.append({"kind": "wiring", "name": st.name or eid, "entity_id": eid, "setting": label,

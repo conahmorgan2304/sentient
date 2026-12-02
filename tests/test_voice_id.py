@@ -462,3 +462,24 @@ async def test_stale_recognised_speaker_cannot_read_personal_memory_in_cautious_
     shared = Memory(text="Bins go out Friday")
     options = {"voice_id": True, "speaker_memories": True, "voice_id_unknown": True}
     assert voice_id.speaker_scope(hass, options, [personal, shared], speaker) == [shared]
+
+
+async def test_scoped_recall_ranks_only_memories_the_speaker_can_read(hass, tmp_path):
+    from custom_components.sentient.llm_api import RecallTool
+
+    entry, _ = await _setup(hass, tmp_path, voice_id=True, speaker_memories=True)
+    _install(hass)
+    store = entry.runtime_data.memory
+    own = store.add("The kitchen light is warm", owner="alex")
+    other = [
+        store.add(f"Kitchen lights routine {label}", owner="sam")
+        for label in ("amber", "beige", "cyan", "gold", "green", "indigo", "orange", "pink", "red")
+    ]
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant=None, device_id=None)
+    token = voice_id.current_speaker.set(SimpleNamespace(display_name="Alex", share_name=True))
+    try:
+        result = await RecallTool().async_call(hass, llm.ToolInput("sentient_recall", {"query": "kitchen lights routine"}), ctx)
+    finally:
+        voice_id.current_speaker.reset(token)
+    assert [memory["id"] for memory in result["memories"]] == [own.id]
+    assert own.hits == 1 and all(m.hits == 0 for m in other)

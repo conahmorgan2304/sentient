@@ -357,3 +357,27 @@ async def test_leaving_home_just_after_marks_the_incident(hass):
     assert item["decision_snapshot"]["core"] == "likely household"
     assert item["decision_snapshot"]["legacy"] != "likely household"  # the rules' stage is unchanged
     incidents.async_stop()
+
+
+def test_concerning_shadow_stage_is_preserved_with_a_household_signal():
+    item = {**_episode(level=2), "household_signals": ["Someone arrived home 2 min before"]}
+    decision = investigate(item, assess_incident(item), baseline_stage="concerning", now=NOW)
+    assert decision["stage"] == "concerning"
+    assert not decision["identity_confirmed"]
+
+
+@pytest.mark.parametrize(("source", "expected"), [("camera.gate", True), ("camera.shed", False)])
+def test_face_signal_matches_the_incident_camera(hass, source, expected):
+    from types import SimpleNamespace
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient.incidents import Incidents
+
+    incidents = Incidents(hass, "faces-in-incident", {"security_incidents": True, "cognitive_shadow": True})
+    hass.states.async_set("person.alex", "not_home", {"friendly_name": "Alex"})
+    incidents.faces = SimpleNamespace(seen={"Alex": {"camera": "Gate", "time": dt_util.utcnow().isoformat()}})
+    item = incidents.add(source, "Person reported", "detection")
+    decision = investigate(item, assess_incident(item), baseline_stage="observed")
+    assert (decision["stage"] == "likely household") is expected
+    assert not decision["identity_confirmed"]

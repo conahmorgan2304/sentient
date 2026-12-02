@@ -166,3 +166,14 @@ async def test_guesses_saved_before_expiry_existed_get_one_when_loaded(hass: Hom
     store._items = [old]
     store.apply_guess_expiry()
     assert old.expires == "2026-10-31"
+
+
+def test_personal_duplicates_and_replacements_keep_each_owner(hass):
+    store = MemoryStore(hass, "owners")
+    first = store.add("The heating is comfortable at 20 degrees", owner="alex")
+    other = store.add("The heating is comfortable at 20 degrees", owner="sam")
+    change = store.add("The heating is comfortable at 21 degrees", owner="Sam")
+    assert first.id != other.id
+    assert store.merge_duplicates() == []
+    assert store.review() == []
+    assert {m.id for m in store.items} == {first.id, change.id}

@@ -156,11 +156,33 @@ class Foresight:
 
     async def async_look_ahead(self, speak: bool = True) -> dict[str, Any]:
         rt = self._rt()
+        if speak and rt.speech.guest_mode:
+            return {"skipped": "guest mode"}
         facts = await self.gather()
         result: dict[str, Any] = {"time": dt_util.utcnow().isoformat(), "facts": facts, "said": None}
         if len(facts) <= 1:
             self.last = result
             return result
+        if speak and rt.speech.guest_mode:
+            return {"skipped": "guest mode"}
+        out = None if speak and rt.speech.quiet_now() else await self._ask_ai(rt, facts)
+        if speak and rt.speech.guest_mode:
+            return {"skipped": "guest mode"}
+        if out is None:
+            plain = plain_heads_up(facts)
+            out = {"speak": bool(plain), "message": plain}
+        message = " ".join(str(out.get("message") or "").split()) if isinstance(out, dict) else ""
+        if isinstance(out, dict) and out.get("speak") in (True, "true", "yes") and message:
+            result["said"] = message
+            rt.timeline.add("mind", message, "a look at tomorrow")
+            if speak:
+                said = await rt.speech.async_say(message, "normal", None, source="thought:tomorrow")
+                if not said.spoken and said.reason not in ("duplicate",):
+                    rt.followyou.keep(message, source="thought", hours=3)
+        self.last = result
+        return result
+
+    async def _ask_ai(self, rt: Any, facts: dict[str, Any]) -> dict[str, Any] | None:
         rules = (self.options.get(CONF_HOUSE_RULES) or "").strip()
         data: dict[str, Any] = {
             "task_name": "Sentient: tomorrow",
@@ -188,18 +210,7 @@ class Foresight:
             if not rt.watches.spend("tomorrow"):
                 raise AIUnavailable("today's AI limit is used up")
             response = await async_generate(self.hass, data)
-            out = (response or {}).get("data") or {}
-        except AIUnavailable as err:  # plain rules instead: frost, and an early start
+            return (response or {}).get("data") or {}
+        except AIUnavailable as err:
             _LOGGER.debug("Look at tomorrow in plain rules: %s", err)
-            plain = plain_heads_up(facts)
-            out = {"speak": bool(plain), "message": plain}
-        message = " ".join(str(out.get("message") or "").split()) if isinstance(out, dict) else ""
-        if isinstance(out, dict) and out.get("speak") in (True, "true", "yes") and message:
-            result["said"] = message
-            rt.timeline.add("mind", message, "a look at tomorrow")
-            if speak and not rt.speech.guest_mode:
-                said = await rt.speech.async_say(message, "normal", None, source="thought:tomorrow")
-                if not said.spoken and said.reason not in ("duplicate",):
-                    rt.followyou.keep(message, source="thought", hours=3)
-        self.last = result
-        return result
+            return None

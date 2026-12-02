@@ -335,3 +335,40 @@ async def test_hidden_camera_stream_does_not_hide_offline_device(hass, freezer):
     health._checked["camera.gate_hd_stream"] = dt_util.utcnow()
     assert any(i["kind"] == "offline" and i["device_id"] == dev.id
                for i in health.async_check())
+
+
+async def test_configured_entry_contact_warnings_survive_a_healthy_sibling(hass, freezer):
+    radio = MockConfigEntry(domain="zha")
+    radio.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=radio.entry_id, identifiers={("zha", "entry")})
+    registry = er.async_get(hass)
+    contact = registry.async_get_or_create("binary_sensor", "zha", "entry_contact", device_id=device.id)
+    battery = registry.async_get_or_create("sensor", "zha", "entry_battery", device_id=device.id)
+    hass.states.async_set(contact.entity_id, "off", {"device_class": "opening"})
+    hass.states.async_set(battery.entity_id, "95", {"device_class": "battery"})
+    entry = MockConfigEntry(domain=DOMAIN, unique_id=DOMAIN, data={
+        "camera_security": True, "camera_security_entries": [contact.entity_id],
+    })
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    health = entry.runtime_data.health
+
+    def has_contact_warning():
+        return any(issue.get("entity_id") == contact.entity_id for issue in health.async_check())
+
+    hass.states.async_set(contact.entity_id, "unavailable", {"device_class": "opening"})
+    freezer.tick(timedelta(minutes=5))
+    grace_period = has_contact_warning()
+    freezer.tick(timedelta(minutes=6))
+    first_check = has_contact_warning()
+    freezer.tick(timedelta(minutes=50))
+    late_check = has_contact_warning()
+    print(f"at_5_minutes={grace_period} at_11_minutes={first_check} at_61_minutes={late_check}")
+    assert not grace_period and first_check and late_check
+
+    health.options = {**health.options, "health_ignore": [contact.entity_id]}
+    assert not has_contact_warning()
+    health.options = {**health.options, "health_ignore": []}
+    hass.states.async_set(contact.entity_id, "off", {"device_class": "opening"})
+    assert not has_contact_warning()

@@ -191,6 +191,10 @@ def _normalise(text: str) -> str:
     return unicodedata.normalize("NFC", text).casefold().replace("’", "'")
 
 
+def _owner_key(owner: str | None) -> str:
+    return (owner or "").strip().casefold()
+
+
 def _identity(text: str) -> tuple[str, ...]:
     # Order, targets, numbers and negation all carry meaning. Only ignore articles and punctuation.
     return tuple(w for w in _WORD.findall(_normalise(text)) if w not in {"the", "a", "an"})
@@ -293,18 +297,15 @@ class MemoryStore:
         if category not in MEMORY_CATEGORIES:
             category = "fact"
         identity = _identity(text)
+        owner_key = _owner_key(owner)
         for existing in self._items:
+            if _owner_key(existing.owner) != owner_key:
+                continue
             if existing.category == category and identity and self.live(existing) and _identity(existing.text) == identity:
                 # A repeated inference must not rewrite an explicit fact, or make old facts look new.
                 if origin == "explicit" or (source and source != "reflection" and existing.source in (None, "reflection")):
                     existing.source = source
                     existing.origin = origin
-                    self._save()
-                # An identified person can associate their own explicit
-                # statement with a profile, without treating the name in
-                # the text as proof of ownership.
-                if owner and existing.owner != owner:
-                    existing.owner = owner
                     self._save()
                 if source == "reflection" and existing.source == "reflection" and existing.expires and not existing.pinned:
                     existing.expires = self._guess_until(dt_util.now().date())  # still being worked out: it lasts another stretch
@@ -332,7 +333,8 @@ class MemoryStore:
         subject = _subject(text)
         if len(subject) >= 3:
             # an overnight inference never overwrites something a person said; a person can overwrite anything
-            for old in [m for m in self._items if m.category == category and not m.pinned and _subject(m.text) == subject
+            for old in [m for m in self._items if m.category == category and _owner_key(m.owner) == owner_key
+                        and not m.pinned and _subject(m.text) == subject
                         and not (source == "reflection" and old_is_said(m))]:
                 self._items.remove(old)
                 self._note("replaced", old.text, text)
@@ -358,6 +360,8 @@ class MemoryStore:
         self.suggested = [p for p in self.suggested if all(i in by_id for i in p.split("|")) and p not in self.reviewed]
         for pair in self.suggested:
             a, b = (by_id[i] for i in pair.split("|"))
+            if _owner_key(a.owner) != _owner_key(b.owner):
+                continue
             newer, older = (a, b) if a.created >= b.created else (b, a)
             out.append({"kind": "duplicate", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
                         "why": "the weekly tidy thinks these say the same thing"})
@@ -366,6 +370,8 @@ class MemoryStore:
         for i, a in enumerate(items):
             wa, sa = _words(a.text), _subject(a.text)
             for b in items[i + 1:]:
+                if _owner_key(a.owner) != _owner_key(b.owner):
+                    continue
                 if self._pair(a, b) in self.reviewed or self._pair(a, b) in self.suggested:
                     continue
                 wb = _words(b.text)
@@ -388,7 +394,8 @@ class MemoryStore:
     def suggest(self, a: str, b: str) -> bool:
         """The weekly tidy thinks *a* and *b* say the same thing but may not merge them itself (one is pinned, or
         they're filed differently): put the pair in the check-up for a person."""
-        if a == b or self.get(a) is None or self.get(b) is None:
+        first, second = self.get(a), self.get(b)
+        if a == b or first is None or second is None or _owner_key(first.owner) != _owner_key(second.owner):
             return False
         pair = "|".join(sorted((a, b)))
         if pair in self.suggested or pair in self.reviewed:
@@ -400,7 +407,7 @@ class MemoryStore:
     def merge_duplicates(self) -> list[str]:
         """Nightly, plain rules: memories that say the same thing (the same words, or nearly all the same words)
         become one. The one kept is the pinned one, else the best known (confirmed, told, said, then a guess),
-        else the older; it takes the other's use count, links and owner. Two pinned ones that aren't word for
+        else the older; it takes the other's use count and links within the same owner's memories. Two pinned ones that aren't word for
         word the same, and corrections against facts, are left to the check-up. Returns what was dropped."""
         dropped: list[str] = []
         for _ in range(20):
@@ -409,6 +416,8 @@ class MemoryStore:
             for i, a in enumerate(items):
                 wa = _words(a.text)
                 for b in items[i + 1:]:
+                    if _owner_key(a.owner) != _owner_key(b.owner):
+                        continue
                     if self._pair(a, b) in self.reviewed:
                         continue
                     same = _identity(a.text) == _identity(b.text)
@@ -429,7 +438,6 @@ class MemoryStore:
             keep, drop = sorted(pair, key=lambda m: (not m.pinned, -_STRENGTH.get(m.basis, 0), m.created))
             keep.hits += drop.hits
             keep.links = list(dict.fromkeys([*keep.links, *drop.links]))
-            keep.owner = keep.owner or drop.owner
             keep.pinned = keep.pinned or drop.pinned
             self._items.remove(drop)
             self._note("merged", drop.text, keep.text)
@@ -589,14 +597,15 @@ class MemoryStore:
             self._save()
         return cleared
 
-    def search(self, query: str, limit: int = 8, count_hits: bool = True) -> list[Memory]:
+    def search(self, query: str, limit: int = 8, count_hits: bool = True, *,
+               candidates: list[Memory] | None = None) -> list[Memory]:
         """Keyword-ranked recall. Good enough for hundreds of short facts."""
         q = _expand(_words(query))
         if not q:
-            return self.recent(limit)
+            return self.recent(limit, candidates=candidates)
         asked_links = set(self.links_for(query))
         scored: list[tuple[float, Memory]] = []
-        for memory in self._items:
+        for memory in (self._items if candidates is None else candidates):
             if not self.live(memory):
                 continue
             words = self._words_of(memory)
@@ -678,5 +687,6 @@ class MemoryStore:
                 chosen.append(m)
         return chosen
 
-    def recent(self, limit: int) -> list[Memory]:
-        return sorted((m for m in self._items if self.live(m)), key=lambda m: (m.hits, m.created), reverse=True)[:limit]
+    def recent(self, limit: int, *, candidates: list[Memory] | None = None) -> list[Memory]:
+        pool = self._items if candidates is None else candidates
+        return sorted((m for m in pool if self.live(m)), key=lambda m: (m.hits, m.created), reverse=True)[:limit]
