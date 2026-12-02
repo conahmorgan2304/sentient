@@ -417,7 +417,14 @@ class SecurityEvents:
         if not self.on(CONF_EVENT_EVIDENCE) or not safe_id(row.get("id")):
             return None
         stamp = self.stamp()
-        url, local = frigate_url(self.hass), (self.hass.config.media_dirs or {}).get("local")
+        config_entry, _ = self._frigate_camera(f"camera.{row['camera']}")
+        if config_entry:
+            url = str(config_entry.data.get("url") or "").rstrip("/")
+        elif len(self.hass.config_entries.async_entries("frigate")) <= 1:
+            url = frigate_url(self.hass)
+        else:
+            return None  # an unmapped camera must not fetch a snapshot from another Frigate instance
+        local = (self.hass.config.media_dirs or {}).get("local")
         if not url or not local:
             return None
         try:
@@ -607,6 +614,7 @@ class SecurityEvents:
         best = next((r for r in rows if r["label"] == "person" and r.get("has_snapshot")), None) or next(
             (r for r in rows if r.get("has_snapshot")), rows[0])
         shown = self.describe(best)
+        described = next((r for r in rows if r.get("analysis")), None)
         ends = [r["end"] for r in rows]
         given = [r["feedback"] for r in rows if r.get("feedback")] if self.on(CONF_EVENT_FEEDBACK) else []
         return {
@@ -615,7 +623,9 @@ class SecurityEvents:
             "labels": list(dict.fromkeys(r["label"] for r in rows)),
             "zones": list(dict.fromkeys(z for r in rows for z in r.get("zones") or [] if z not in hidden)),
             "snapshot": shown["snapshot"], "clip": shown["clip"],
-            "analysis": next((r["analysis"] for r in rows if r.get("analysis")), None),
+            "snapshot_event_id": best["id"] if shown["snapshot"] else None,
+            "analysis": described["analysis"] if described else None,
+            "description_event_id": described["id"] if described else None,
             "alerts": [a for r in rows for a in r.get("alerts") or []][-10:],
             "feedback": max(given, key=lambda f: f.get("at", "")) if given else None,
             "limits": "Events close together on one camera are shown as one visit; that doesn't prove it was one person.",

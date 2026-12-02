@@ -627,6 +627,7 @@
  "Sentient Voice Recognition didn't answer.": "Sentient Voice Recognition ไม่ตอบ",
  "Sentient auto-off": "Sentient ปิดอัตโนมัติ",
  "Sentient backed itself up": "Sentient สำรองข้อมูลตัวเองแล้ว",
+ "Sentient can describe saved camera events and report the battery types recorded for devices.": "Sentient อธิบายเหตุการณ์จากกล้องที่บันทึกไว้และบอกประเภทแบตเตอรี่ที่ระบุสำหรับอุปกรณ์ได้",
  "Sentient can now ask its questions on Telegram, with Yes and No buttons.": "ตอนนี้ Sentient ถามคำถามทาง Telegram ได้แล้ว พร้อมปุ่มใช่และไม่ใช่",
  "Sentient changed it ({a}).": "Sentient เปลี่ยน ({a})",
  "Sentient departure reminder": "การเตือนออกเดินทางจาก Sentient",

@@ -1273,12 +1273,12 @@ class HistoryTool(_Tool):
     annotations = _read_only()
     name = "sentient_history"
     description = (
-        "The house ledger: every change to any device and what caused it (a person, a voice request, an automation, "
+        "The house ledger: recorded device state changes and their attributed causes (a person, a voice request, an automation, "
         "a script, Sentient, or nothing in Home Assistant, meaning the device itself, its app or someone at it). Use for "
         "'when did the heating go off?', 'who turned the landing light on?', 'what changed while I was out?', 'has the "
         "gate opened today?'. 'what' is a device or room name (omit for everything); 'hours' how far back (default 24); "
         "'cause' one of person, voice, automation, script, sentient, device, home_assistant; 'changed_to' a state such "
-        "as off or open. Never guess a cause the result doesn't give."
+        "as off or open. Samples and filtered readings can leave gaps. Never guess a cause the result doesn't give."
     )
     parameters = vol.Schema({vol.Optional("what"): cv.string, vol.Optional("hours", default=24): vol.Coerce(float),
                              vol.Optional("cause"): vol.In(["person", "voice", "automation", "script", "sentient", "device", "home_assistant"]),
@@ -2018,11 +2018,16 @@ class LookTool(_Tool):
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
             from .focus import current_request
+            from .security_voice import camera_history_request
             from .watches import asks_for_fresh_image
 
             asked = current_request.get() or SentientAPI._asked()
             if OWNER_QUESTION.fullmatch(asked.strip()) or OWNER_QUESTION.fullmatch(args["question"].strip()):
                 return {"answer": await async_owner_answer(hass, rt, llm_context.context, llm_context.device_id)}
+            if (camera_history_request(args["question"])
+                    or (camera_history_request(asked) and not asks_for_fresh_image(asked))):
+                return {"error": "A live image cannot answer a question about an earlier sighting. "
+                                 "Use sentient_camera_activity or sentient_security_event for the recorded event."}
             readable = await _entity_read_permission(hass, llm_context.context)
             return await rt.watches.async_look(args["camera"], args["question"], args.get("spot"),
                                                readable=readable, fresh=asks_for_fresh_image(asked))
@@ -2748,48 +2753,31 @@ class BatteryTool(_Tool):
     annotations = _read_only()
     name = "sentient_batteries"
     description = (
-        "Battery levels of the house's sensors and devices (door, window and motion sensors, remotes, locks), "
-        "with how long each is likely to last at its recent rate. Give 'name' for one ('back door'), or nothing "
-        "for the lowest. For 'how much battery has the back door sensor got?', 'any batteries running low?'."
+        "Read Home Assistant's battery levels, drain estimates and recorded replacement facts (type, quantity "
+        "and last replacement). Give 'name' for one device ('back door'), or omit it for the lowest readings. "
+        "Use for 'what battery does the thermostat take?' and 'any batteries running low?'. "
+        "Only report a battery type or quantity if it is recorded."
     )
     parameters = vol.Schema({vol.Optional("name"): str})
 
     async def async_call(
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
     ) -> JsonObjectType:
-        # 19 Nov: "how much battery does the back door sensor have left?" — battery sensors aren't exposed to the
-        # voice, so the voice said it had no reading. Sentient watches every battery anyway.
+        from .batteries import readings
+
         rt = _runtime(hass)
-        wanted = _battery_words(str(tool_input.tool_args.get("name") or ""))
-        forecasts = {b["entity_id"]: b for b in (rt.watchdog.battery_forecasts(365) if rt is not None else [])}
-        rows = []
-        for st in hass.states.async_all("sensor"):
-            if st.attributes.get("device_class") != "battery":
-                continue
-            try:
-                level = round(float(st.state))
-            except ValueError:
-                continue
-            name = str(st.name or st.entity_id).replace(" Battery", "").replace(" battery", "")
-            if wanted and not wanted <= _battery_words(name + " " + st.entity_id):
-                continue
-            row = {"name": name, "level": f"{level}%"}
-            if (f := forecasts.get(st.entity_id)) is not None:
-                row["lasts"] = f["text"].split(": ", 1)[-1]
-            rows.append((level, row))
+        if rt is None or _household_private(hass, llm_context):
+            return {"error": "Household battery details are unavailable to this conversation"}
+        name = tool_input.tool_args.get("name", "").strip()
+        readable = await _entity_read_permission(hass, llm_context.context)
+        rows = readings(hass, readable, name=name, forecasts=rt.watchdog.battery_forecasts(365))
         if not rows:
-            return {"error": "No battery reading matched that name" if wanted else "No battery readings in the house"}
-        rows.sort(key=lambda r: r[0])
-        return {"batteries": [r for _, r in rows[:12]],
-                "note": "Say the level in words (\"about three quarters\" or \"75 percent\")."}
-
-
-def _battery_words(text: str) -> set[str]:
-    """Words of a battery's name, with 'backdoor' and 'back door' alike, minus the generic ones."""
-    text = re.sub(r"[_\-.]", " ", text.lower())
-    text = re.sub(r"\b(back|front)\s*(door)\b", r"\1\2", text)
-    return {w for w in re.findall(r"[a-z0-9]+", text)
-            if w not in {"sensor", "battery", "the", "s", "level", "how", "much", "left", "contact"}}
+            return {"error": "No battery report matched that name" if name else "No battery reports are available"}
+        unavailable = sum(row["level"] == "unavailable" for row in rows)
+        listed = rows if name else [row for row in rows if row["level"] != "unavailable"]
+        return {"batteries": listed[:12], "total_matches": len(rows), "unavailable_levels": unavailable,
+                "note": "Report unavailable levels and missing replacement details as unknown. "
+                        "For an unnamed query, the list contains the lowest available readings."}
 
 
 class SecurityTool(_Tool):
@@ -3166,11 +3154,11 @@ class SentientAPI(llm.API):
 
         if conversation_id and (rt := _runtime(self.hass)) is not None and not private_history(rt, llm_context.device_id):
             rt.conversations.attach(conversation_id, llm_context.device_id, llm_context.platform)
-        from .voice_api import SessionTool, IncidentsTool, ClarifyTool
+        from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool
         from .security_voice import CameraActivityTool, SecurityEventTool, SecurityFeedbackTool
 
         rt0 = _runtime(self.hass)
-        tools = [SessionTool(), IncidentsTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *([MusicTool()] if _music_on(self.hass) else []), *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
+        tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *([MusicTool()] if _music_on(self.hass) else []), *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
@@ -3389,6 +3377,8 @@ class SentientAPI(llm.API):
 
         if can := capability_line(self.hass, opts):
             lines.append(can)
+        lines.append("For a current device status or diagnostic reading, use sentient_devices in status mode "
+                     "with the specific device, sensor or area. Report the measured value and unit if available.")
         if never := [e for e in (opts.get("never_entities") or []) if self.hass.states.get(e)]:
             from .never import names
 
@@ -3401,10 +3391,20 @@ class SentientAPI(llm.API):
             lines.append("If someone asks to play a game (twenty questions, a quiz, a riddle), start it straight away and end "
                          "your reply with its first question or move, so the conversation stays open — never just say it sounds fun.")
         from .focus import camera_inspection, history_request, schedule_request
+        from .security_voice import camera_description_request
 
         schedule = schedule_request(asked)
-        history = history_request(asked) and not schedule
-        camera = camera_inspection(asked, named_spot=bool(asked and rt.spots.find_any(asked)))
+        description = camera_description_request(asked)
+        history = (history_request(asked) or description) and not schedule
+        camera = not description and camera_inspection(asked, named_spot=bool(asked and rt.spots.find_any(asked)))
+        if description:
+            lines.append("For an earlier camera description, use sentient_security_event with action describe. "
+                         "If you need an event ID, first use sentient_camera_activity for that camera and period. "
+                         "Use a saved description if there is one. If several events fit, ask which one. "
+                         "Do not use a live image to describe an earlier person or guess their identity.")
+        if re.search(r"\b(?:battery|batteries|charge level)\b", asked, re.I):
+            lines.append("For household battery readings, replacement types or dates, use sentient_batteries. "
+                         "If the requested fact isn't recorded, say it is unavailable.")
         repeat = bool(re.fullmatch(r"(?:what did you (?:say|tell me)|(?:please )?(?:repeat|say) (?:that|it)(?: again)?)[?.! ]*",
                                    asked.strip(), re.I))
         if room and not private:

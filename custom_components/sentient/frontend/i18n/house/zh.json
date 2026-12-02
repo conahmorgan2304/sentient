@@ -627,6 +627,7 @@
  "Sentient Voice Recognition didn't answer.": "Sentient Voice Recognition 没有响应。",
  "Sentient auto-off": "Sentient 自动关闭",
  "Sentient backed itself up": "Sentient 备份了自己",
+ "Sentient can describe saved camera events and report the battery types recorded for devices.": "Sentient 可以描述保存的摄像头事件，并说明设备记录的电池型号。",
  "Sentient can now ask its questions on Telegram, with Yes and No buttons.": "Sentient 现在可以在 Telegram 上提问，并附有“是”和“否”按钮。",
  "Sentient changed it ({a}).": "Sentient 改变了它（{a}）。",
  "Sentient departure reminder": "Sentient 出发提醒",

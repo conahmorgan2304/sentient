@@ -627,6 +627,7 @@
  "Sentient Voice Recognition didn't answer.": "Sentient Voice Recognition が応答しませんでした。",
  "Sentient auto-off": "Sentient 自動オフ",
  "Sentient backed itself up": "Sentient がバックアップしました",
+ "Sentient can describe saved camera events and report the battery types recorded for devices.": "Sentientは、保存されたカメライベントを説明し、機器に登録された電池の種類を伝えられます。",
  "Sentient can now ask its questions on Telegram, with Yes and No buttons.": "Sentientが質問をTelegramで尋ねられるようになりました。「はい」「いいえ」のボタン付きです。",
  "Sentient changed it ({a}).": "Sentient が変更しました({a})。",
  "Sentient departure reminder": "Sentient の出発リマインダー",

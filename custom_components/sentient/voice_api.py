@@ -1,11 +1,13 @@
 """Optional guarded API: replaces Assist + Sentient for a dedicated conversation agent."""
 from __future__ import annotations
 
+import re
+
 import voluptuous as vol
 from homeassistant.helpers import llm
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 
-from .llm_api import SentientAPI, _runtime, _Tool, _read_only
+from .llm_api import SentientAPI, _household_private, _runtime, _Tool, _read_only
 from .sessions import current_session, CONF_SESSIONS, GUARDED_API
 from .control import ACTIONS
 from .evidence import describe_state
@@ -19,6 +21,8 @@ SAFE_TOOLS = {'sentient_remember', 'sentient_correction', 'sentient_recall', 'se
               'sentient_remind', 'sentient_watch', 'sentient_cancel_watch', 'sentient_dismiss_reminders', 'sentient_follow_up',
               'sentient_look', 'sentient_what_happened', 'sentient_briefing', 'sentient_announce',
               'sentient_quiet', 'sentient_shush', 'sentient_find_phone', 'sentient_zone_reminder'}
+
+_SENSITIVE_READING = re.compile(r"\b(?:passwords?|passcodes?|tokens?|secrets?|api keys?|access codes?)\b", re.I)
 
 
 _TASK_STATES = {'in_progress': 'in_progress', 'waiting': 'waiting', 'completed': 'completed', 'done': 'completed',
@@ -120,35 +124,55 @@ class ControlTool(_Tool):
 
 
 class DevicesTool(_Tool):
+    annotations = _read_only()
     name = 'sentient_devices'
-    description = ('Find exposed devices by name, entity ID or area. Returns IDs, supported guarded actions, '
-                   'reported states, timestamps and limits. If more than one matches, ask which device. '
-                   'Unknown or unavailable readings cannot establish the current state.')
-    parameters = vol.Schema({vol.Optional('query', default=''): str})
+    description = ('Find devices by name, entity ID or area. Use mode status with a specific query to read '
+                   'Home Assistant states and sensor values, including diagnostic entities outside Assist exposure. '
+                   'Use mode control to find exposed devices and the guarded actions available to them. '
+                   'A status lookup grants no control. Unknown or unavailable readings are gaps in the report.')
+    parameters = vol.Schema({vol.Optional('query', default=''): str,
+                             vol.Optional('mode', default='control'): vol.In(['status', 'control'])})
 
     async def async_call(self, hass, tool_input, llm_context):
         from .presence import area_of
         from homeassistant.helpers import area_registry as ar
         from homeassistant.auth.permissions.const import POLICY_READ
 
-        query = tool_input.tool_args.get('query', '').lower()
+        query = tool_input.tool_args.get('query', '').strip().casefold()
+        status = tool_input.tool_args.get('mode') == 'status'
+        if status and not query:
+            return {'error': 'Name a device, entity, area or kind of reading to check'}
         user = await hass.auth.async_get_user(llm_context.context.user_id) if llm_context.context and llm_context.context.user_id else None
         if llm_context.context and llm_context.context.user_id and (user is None or not user.is_active):
             return {'error': 'User not authorised'}
+        private = status and _household_private(hass, llm_context)
+        protected = {'calendar', 'camera', 'device_tracker', 'image', 'input_text', 'notify', 'person', 'text', 'todo'}
+        areas = ar.async_get(hass)
+        exact = hass.states.get(query)
         out = []
-        for state in hass.states.async_all():
-            if not async_should_expose(hass, 'conversation', state.entity_id):
+        for state in ([exact] if exact else hass.states.async_all()):
+            exposed = async_should_expose(hass, 'conversation', state.entity_id)
+            if not exposed and (not status or private or state.domain in protected):
                 continue
             if user and not user.permissions.check_entity(state.entity_id, POLICY_READ):
                 continue
-            area = ar.async_get(hass).async_get_area(area_of(hass, state.entity_id) or '')
+            area = areas.async_get_area(area_of(hass, state.entity_id) or '')
             name = area.name if area else ''
-            if query and query not in f'{state.entity_id} {state.name} {name}'.lower():
+            searchable = f'{state.entity_id.replace("_", " ")} {state.name} {name}'.casefold()
+            if status and _SENSITIVE_READING.search(searchable):
+                continue
+            if query and not exact and query.replace('_', ' ') not in searchable:
                 continue
             row = describe_state(hass, state.entity_id)
-            row.update(area=name, actions=sorted(ACTIONS.get(state.domain, [])),
-                       attributes={k: state.attributes[k] for k in ('temperature', 'min_temp', 'max_temp', 'device_class',
-                       'brightness', 'color_mode', 'color_temp_kelvin', 'rgb_color', 'min_color_temp_kelvin', 'max_color_temp_kelvin') if k in state.attributes})
+            keys = ('temperature', 'min_temp', 'max_temp', 'device_class', 'brightness', 'color_mode',
+                    'color_temp_kelvin', 'rgb_color', 'min_color_temp_kelvin', 'max_color_temp_kelvin')
+            if status:
+                keys += ('unit_of_measurement', 'current_temperature', 'current_humidity', 'hvac_action',
+                         'battery_level', 'percentage', 'volume_level')
+            row.update(area=name, actions=[] if status else sorted(ACTIONS.get(state.domain, [])),
+                       attributes={k: state.attributes[k] for k in keys if k in state.attributes})
+            if status:
+                row['assist_exposed'] = exposed
             out.append(row)
             if len(out) >= 60:
                 return {'devices': out, 'truncated': True, 'note': 'Narrow the query to find more devices'}
@@ -216,7 +240,7 @@ class IncidentsTool(_Tool):
 # their existing exposure, user-permission and guest checks are used.
 GUARDED_READ_ONLY = {
     # Each of these has explicit entity-visibility and household-privacy checks.
-    'sentient_history', 'sentient_root_cause', 'sentient_camera_activity',
+    'sentient_history', 'sentient_root_cause', 'sentient_camera_activity', 'sentient_batteries', 'sentient_devices',
     'sentient_evidence', 'sentient_calendar', 'sentient_calendar_clashes',
     'sentient_review_automation', 'sentient_personal_memory',
 }
@@ -230,7 +254,7 @@ class GuardedAPI(SentientAPI):
         instance = await super().async_get_api_instance(llm_context)
         instance.api = self
         instance.tools = [t for t in instance.tools if t.name in SAFE_TOOLS or t.name in GUARDED_READ_ONLY or isinstance(t, (SessionTool, IncidentsTool, ClarifyTool))]
-        instance.tools += [DevicesTool(), ControlTool()]
+        instance.tools.append(ControlTool())
         instance.api_prompt += ('\nGuarded control: use sentient_devices to resolve exact exposed entities, then '
                                 'sentient_control. No scripts, scenes, alarms or arbitrary service execution. '
                                 'Ask before guessing a device. Pending actions need a separate user reply; '

@@ -627,6 +627,7 @@
  "Sentient Voice Recognition didn't answer.": "Sentient Voice Recognition ei vastannut.",
  "Sentient auto-off": "Sentient automaattinen virrankatkaisu",
  "Sentient backed itself up": "Sentient varmuuskopioi itsensä",
+ "Sentient can describe saved camera events and report the battery types recorded for devices.": "Sentient osaa kuvailla tallennettuja kameratapahtumia ja kertoa laitteille kirjatut paristotyypit.",
  "Sentient can now ask its questions on Telegram, with Yes and No buttons.": "Sentient voi nyt esittää kysymyksensä Telegramissa Kyllä- ja Ei-painikkeilla.",
  "Sentient changed it ({a}).": "Sentient muutti sen ({a}).",
  "Sentient departure reminder": "Sentientin lähtömuistutus",

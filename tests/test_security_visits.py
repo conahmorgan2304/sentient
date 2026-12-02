@@ -209,6 +209,27 @@ def test_questions_about_rabbits_and_the_garden_offer_the_camera_record() -> Non
     assert "sentient_camera_activity" in Focus().tools_for("Has anyone fed the rabbits this afternoon?")
 
 
+async def test_camera_history_uses_only_the_configured_source_of_a_shared_name(hass):
+    from homeassistant.helpers import llm
+
+    from custom_components.sentient.security_voice import CameraActivityTool
+    from tests.test_security_events import context
+
+    events, _cache, rt = setup(hass, ignore_cameras=["camera.garden_secondary"])
+    hass.states.async_set("camera.garden_secondary", "idle", {"friendly_name": "Garden"})
+    events.ingest(at(60, id="garden.latest"))
+    tool = CameraActivityTool()
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.allowed", return_value=True):
+        out = await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args={"camera": "garden", "hours": 2}), context())
+        assert out["camera_id"] == "camera.garden"
+        assert out["visits"][0]["event_id"] == "garden.latest"
+        denied = await tool.async_call(hass, llm.ToolInput(
+            tool_name=tool.name, tool_args={"camera": "camera.garden_secondary", "hours": 2},
+        ), context())
+        assert denied["reason"] == "camera_not_configured"
+
+
 async def test_the_front_door_and_the_back_gate_are_never_one_incident(hass):
     """14 Nov: the doorbell and the gate camera were linked as one incident; they're on opposite sides of the house."""
     inc = Incidents(hass, "sides", {"security_incidents": True})
