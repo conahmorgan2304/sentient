@@ -208,7 +208,8 @@
           "share_clip_analysis": "Reutilizar análises de clipes correspondentes",
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
-          "sentient_dashboard_cameras": "Imagens em direto no painel"
+          "sentient_dashboard_cameras": "Imagens em direto no painel",
+          "sentient_dashboard_talk": "Ação de tocar para falar no painel"
         },
         "data_description": {
           "motion_window": "Quantos minutos de histórico de movimento ponderar para decidir onde estão as pessoas.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Partilhar análises genéricas compatíveis do mesmo evento concluído do Frigate entre a visualização automática de clipes e as perguntas sobre clipes de eventos. O fornecedor, a cobertura das imagens e as definições de identidade têm de coincidir. Perguntas personalizadas são analisadas à parte. Guardar no máximo 100 resultados em memória durante seis horas. Desligado por omissão. Desativar, mudar definições ou esquecer limpa a cache.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas definições e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
-          "sentient_dashboard_cameras": "Quantas câmaras mostram uma imagem em direto ao mesmo tempo no painel. Todas as câmaras continuam a ser contadas e listadas; esta definição apenas indica quantas imagens abrem de cada vez, porque cada uma consome largura de banda. Quatro é um bom começo."
+          "sentient_dashboard_cameras": "Quantas câmaras mostram uma imagem em direto ao mesmo tempo no painel. Todas as câmaras continuam a ser contadas e listadas; esta definição apenas indica quantas imagens abrem de cada vez, porque cada uma consome largura de banda. Quatro é um bom começo.",
+          "sentient_dashboard_talk": "Um script, botão, automatização ou cena executado quando alguém toca na esfera ou em Falar no painel. Use-o para acordar o assistente de voz desse ecrã. Deixe vazio para abrir a caixa Assist do próprio Home Assistant."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
           "sentient_dashboard_cameras": "Imagens em direto no painel",
+          "sentient_dashboard_talk": "Ação de tocar para falar no painel",
           "strict_speech_language": "Usar só o idioma escolhido nos anúncios",
           "appliance_names": "Nomes adicionais de eletrodomésticos",
           "repeat_reminders": "Repetir lembretes falados",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas definições e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
           "sentient_dashboard_cameras": "Quantas câmaras mostram uma imagem em direto ao mesmo tempo no painel. Todas as câmaras continuam a ser contadas e listadas; esta definição apenas indica quantas imagens abrem de cada vez, porque cada uma consome largura de banda. Quatro é um bom começo.",
+          "sentient_dashboard_talk": "Um script, botão, automatização ou cena executado quando alguém toca na esfera ou em Falar no painel. Use-o para acordar o assistente de voz desse ecrã. Deixe vazio para abrir a caixa Assist do próprio Home Assistant.",
           "strict_speech_language": "Requer tradução falada. Os anúncios de texto livre são verificados localmente e é usada a AI Task configurada quando é precisa uma tradução. O texto não verificado fica na cronologia. Os alertas críticos usam de imediato um aviso incorporado se o idioma tiver catálogo. Todos os detalhes continuam na cronologia e nas notificações do telemóvel configuradas.",
           "appliance_names": "Palavras adicionais que identificam um eletrodoméstico, separadas por vírgulas — para dispositivos com nomes noutro idioma. Só são usadas se não estiver escolhido nenhum eletrodoméstico acima.",
           "repeat_reminders": "Os lembretes pedidos por voz repetem-se, a não ser que peça para os ouvir só uma vez. Diga ‘para de me lembrar’ para parar os que se estão a repetir. Desativar termina as repetições em curso e mantém os lembretes agendados como anúncios únicos.",

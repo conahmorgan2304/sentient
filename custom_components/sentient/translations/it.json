@@ -208,7 +208,8 @@
           "share_clip_analysis": "Riusa le analisi delle clip corrispondenti",
           "sentient_dashboard": "Attiva la dashboard di Sentient",
           "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
-          "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard"
+          "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard",
+          "sentient_dashboard_talk": "Azione «tocca per parlare» della dashboard"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Condividi analisi generiche compatibili dello stesso evento Frigate concluso tra la visione automatica delle clip e le domande sulle clip degli eventi. Fornitore, copertura del filmato e impostazioni di identità devono corrispondere. Le domande personalizzate vengono analizzate a parte. Conserva al massimo 100 risultati in memoria per sei ore. Spento di default. Disattivare, cambiare impostazioni o dimenticare svuota la cache.",
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
           "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
-          "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio."
+          "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio.",
+          "sentient_dashboard_talk": "Uno script, un pulsante, un'automazione o una scena da eseguire quando qualcuno tocca la sfera o Parla nella dashboard. Usalo per svegliare l'assistente vocale di quello schermo. Lascialo vuoto per aprire la finestra Assist di Home Assistant."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Attiva la dashboard di Sentient",
           "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
           "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard",
+          "sentient_dashboard_talk": "Azione «tocca per parlare» della dashboard",
           "strict_speech_language": "Usa solo la lingua scelta per gli annunci",
           "appliance_names": "Nomi aggiuntivi degli elettrodomestici",
           "repeat_reminders": "Ripeti i promemoria vocali",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
           "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
           "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio.",
+          "sentient_dashboard_talk": "Uno script, un pulsante, un'automazione o una scena da eseguire quando qualcuno tocca la sfera o Parla nella dashboard. Usalo per svegliare l'assistente vocale di quello schermo. Lascialo vuoto per aprire la finestra Assist di Home Assistant.",
           "strict_speech_language": "Richiede la traduzione parlata. Gli annunci a testo libero vengono controllati localmente e, quando serve una traduzione, si usa l'AI Task configurato. Il testo non verificato resta nella cronologia. Gli avvisi critici usano subito un avviso integrato se la lingua ha un catalogo. Tutti i dettagli restano nella cronologia e nelle notifiche configurate sul telefono.",
           "appliance_names": "Parole aggiuntive che indicano un elettrodomestico, separate da virgole — per dispositivi con nomi in un'altra lingua. Usate solo se sopra non sono scelti elettrodomestici.",
           "repeat_reminders": "I promemoria chiesti a voce si ripetono, a meno che tu non chieda di sentirli una volta sola. Di' ‘smetti di ricordarmelo’ per fermare quelli che si ripetono. Disattivando l'opzione si fermano le ripetizioni in corso e i promemoria programmati restano annunci singoli.",

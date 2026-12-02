@@ -198,6 +198,7 @@ from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_CAMERAS,
+    CONF_DASHBOARD_TALK,
     DEFAULT_DASHBOARD_CAMERAS,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
@@ -406,6 +407,9 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_DASHBOARD, **d(CONF_DASHBOARD, False)): selector.BooleanSelector(),
             vol.Optional(CONF_DASHBOARD_ALARM, **d(CONF_DASHBOARD_ALARM)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="alarm_control_panel")
+            ),
+            vol.Optional(CONF_DASHBOARD_TALK, **d(CONF_DASHBOARD_TALK)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain=["script", "button", "automation", "scene"])
             ),
             vol.Optional(CONF_DASHBOARD_CAMERAS, **d(CONF_DASHBOARD_CAMERAS, DEFAULT_DASHBOARD_CAMERAS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=20, step=1, mode=selector.NumberSelectorMode.BOX)

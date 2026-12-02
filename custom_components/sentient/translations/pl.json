@@ -208,7 +208,8 @@
           "share_clip_analysis": "Używaj ponownie pasujących analiz klipów",
           "sentient_dashboard": "Włącz pulpit Sentient",
           "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
-          "sentient_dashboard_cameras": "Obraz na żywo na pulpicie"
+          "sentient_dashboard_cameras": "Obraz na żywo na pulpicie",
+          "sentient_dashboard_talk": "Akcja „dotknij, aby mówić” na pulpicie"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Udostępniaj zgodne ogólne analizy tego samego zakończonego zdarzenia Frigate między automatycznym oglądaniem klipów a pytaniami o klipy. Dostawca, zakres nagrania i ustawienia tożsamości muszą się zgadzać. Własne pytania są analizowane osobno. Przechowuj najwyżej 100 wyników w pamięci przez sześć godzin. Domyślnie wyłączone. Wyłączenie, zmiana ustawień lub zapomnienie czyści pamięć podręczną.",
           "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
           "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
-          "sentient_dashboard_cameras": "Ile kamer jednocześnie pokazuje obraz na żywo na pulpicie. Wszystkie kamery są nadal liczone i wymienione; to ustawia tylko, ile obrazów otwiera się naraz, ponieważ każdy kosztuje przepustowość. Cztery to dobry początek."
+          "sentient_dashboard_cameras": "Ile kamer jednocześnie pokazuje obraz na żywo na pulpicie. Wszystkie kamery są nadal liczone i wymienione; to ustawia tylko, ile obrazów otwiera się naraz, ponieważ każdy kosztuje przepustowość. Cztery to dobry początek.",
+          "sentient_dashboard_talk": "Skrypt, przycisk, automatyzacja lub scena uruchamiana po dotknięciu kuli lub Mów na pulpicie. Użyj jej, aby obudzić asystenta głosowego na tym ekranie. Pozostaw puste, aby otworzyć własne okno Assist Home Assistanta."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Włącz pulpit Sentient",
           "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
           "sentient_dashboard_cameras": "Obraz na żywo na pulpicie",
+          "sentient_dashboard_talk": "Akcja „dotknij, aby mówić” na pulpicie",
           "strict_speech_language": "Używaj w komunikatach tylko wybranego języka",
           "appliance_names": "Dodatkowe nazwy urządzeń AGD",
           "repeat_reminders": "Powtarzaj mówione przypomnienia",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
           "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
           "sentient_dashboard_cameras": "Ile kamer jednocześnie pokazuje obraz na żywo na pulpicie. Wszystkie kamery są nadal liczone i wymienione; to ustawia tylko, ile obrazów otwiera się naraz, ponieważ każdy kosztuje przepustowość. Cztery to dobry początek.",
+          "sentient_dashboard_talk": "Skrypt, przycisk, automatyzacja lub scena uruchamiana po dotknięciu kuli lub Mów na pulpicie. Użyj jej, aby obudzić asystenta głosowego na tym ekranie. Pozostaw puste, aby otworzyć własne okno Assist Home Assistanta.",
           "strict_speech_language": "Wymaga tłumaczenia mowy. Komunikaty z dowolnym tekstem są sprawdzane lokalnie, a gdy potrzebne jest tłumaczenie, używane jest skonfigurowane zadanie AI. Niesprawdzone sformułowania trafiają na oś czasu. Krytyczne alerty od razu używają wbudowanego ostrzeżenia, jeśli język ma katalog. Pełne szczegóły alertu pozostają na osi czasu i w skonfigurowanych powiadomieniach na telefon.",
           "appliance_names": "Dodatkowe słowa, które oznaczają urządzenie jako sprzęt AGD, rozdzielone przecinkami — dla urządzeń z nazwami w innym języku. Używane tylko wtedy, gdy powyżej nie wybrano żadnych urządzeń.",
           "repeat_reminders": "Przypomnienia o które poproszono głosem są powtarzane, chyba że poprosisz o jednorazowe. Powiedz „przestań mi przypominać”, aby wyłączyć powtarzające się przypomnienia. Wyłączenie tej opcji kończy trwające powtórzenia, a zaplanowane przypomnienia zostają jako pojedyncze komunikaty.",

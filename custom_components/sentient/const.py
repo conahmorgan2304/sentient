@@ -195,6 +195,7 @@ CONF_DASHBOARD = "sentient_dashboard"
 CONF_DASHBOARD_ALARM = "sentient_dashboard_alarm"
 CONF_DASHBOARD_GROUPS = "sentient_dashboard_groups"
 CONF_DASHBOARD_TILES = "sentient_dashboard_tiles"  # the tiles around the orb: which, in what order, named what
+CONF_DASHBOARD_TALK = "sentient_dashboard_talk"  # what tapping the orb or Talk runs, if not the Assist box
 CONF_DASHBOARD_CAMERAS = "sentient_dashboard_cameras"  # live pictures the dashboard shows at once
 DEFAULT_DASHBOARD_CAMERAS = 4
 CONF_SIDEBAR = "sidebar_panel"

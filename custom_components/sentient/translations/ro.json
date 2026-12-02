@@ -208,7 +208,8 @@
           "share_clip_analysis": "Reutilizați analizele de clipuri potrivite",
           "sentient_dashboard": "Activează tabloul de bord Sentient",
           "sentient_dashboard_alarm": "Panou de alarmă pentru tabloul de bord",
-          "sentient_dashboard_cameras": "Imagini live pe tabloul de bord"
+          "sentient_dashboard_cameras": "Imagini live pe tabloul de bord",
+          "sentient_dashboard_talk": "Acțiunea „atinge pentru a vorbi” de pe panou"
         },
         "data_description": {
           "motion_window": "Câte minute de istoric al mișcării să cântăriți atunci când decideți unde sunt oamenii.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "Partajați analize generice compatibile ale aceluiași eveniment Frigate finalizat prin vizionarea automată a clipurilor și întrebări despre clipuri de eveniment. Furnizorul, acoperirea filmării și setările de identitate trebuie să se potrivească. Întrebările personalizate sunt analizate separat. Păstrează cel mult 100 de rezultate în memorie timp de șase ore. Oprit implicit. Dezactivarea, modificarea setărilor sau uitarea șterge memoria cache.",
           "sentient_dashboard": "Afișează un tablou de bord Sentient separat în bara laterală. Folosește aceste setări și dispozitivele deja disponibile în Home Assistant.",
           "sentient_dashboard_alarm": "Alege alarma afișată pe tabloul de bord dacă locuința are mai multe panouri.",
-          "sentient_dashboard_cameras": "Câte camere afișează simultan o imagine live pe tabloul de bord. Toate camerele sunt în continuare numărate și listate; această setare stabilește doar câte imagini se deschid odată, deoarece fiecare consumă lățime de bandă. Patru este un bun punct de plecare."
+          "sentient_dashboard_cameras": "Câte camere afișează simultan o imagine live pe tabloul de bord. Toate camerele sunt în continuare numărate și listate; această setare stabilește doar câte imagini se deschid odată, deoarece fiecare consumă lățime de bandă. Patru este un bun punct de plecare.",
+          "sentient_dashboard_talk": "Un script, buton, automatizare sau scenă care rulează când cineva atinge sfera sau Vorbește pe panou. Folosește-l pentru a trezi asistentul vocal de pe acel ecran. Lasă gol pentru a deschide caseta Assist a Home Assistant."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Activează tabloul de bord Sentient",
           "sentient_dashboard_alarm": "Panou de alarmă pentru tabloul de bord",
           "sentient_dashboard_cameras": "Imagini live pe tabloul de bord",
+          "sentient_dashboard_talk": "Acțiunea „atinge pentru a vorbi” de pe panou",
           "strict_speech_language": "Folosește doar limba aleasă pentru anunțuri",
           "appliance_names": "Nume suplimentare pentru electrocasnice",
           "repeat_reminders": "Repetă mementourile rostite",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "Afișează un tablou de bord Sentient separat în bara laterală. Folosește aceste setări și dispozitivele deja disponibile în Home Assistant.",
           "sentient_dashboard_alarm": "Alege alarma afișată pe tabloul de bord dacă locuința are mai multe panouri.",
           "sentient_dashboard_cameras": "Câte camere afișează simultan o imagine live pe tabloul de bord. Toate camerele sunt în continuare numărate și listate; această setare stabilește doar câte imagini se deschid odată, deoarece fiecare consumă lățime de bandă. Patru este un bun punct de plecare.",
+          "sentient_dashboard_talk": "Un script, buton, automatizare sau scenă care rulează când cineva atinge sfera sau Vorbește pe panou. Folosește-l pentru a trezi asistentul vocal de pe acel ecran. Lasă gol pentru a deschide caseta Assist a Home Assistant.",
           "strict_speech_language": "Necesită traducere rostită. Anunțurile cu text liber sunt verificate local, iar AI Task configurat este folosit când e nevoie de traducere. Textul neverificat rămâne în cronologie. Alertele critice folosesc imediat un avertisment încorporat dacă limba are un catalog. Toate detaliile rămân în cronologie și în notificările de telefon configurate.",
           "appliance_names": "Cuvinte suplimentare care marchează un dispozitiv drept electrocasnic, separate prin virgule — pentru dispozitive cu nume în altă limbă. Folosite doar dacă mai sus nu e ales niciun electrocasnic.",
           "repeat_reminders": "Mementourile cerute vocal se repetă, dacă nu ceri să le auzi o singură dată. Spune „nu-mi mai aminti” ca să oprești mementourile care se repetă. Dezactivarea oprește repetările în curs, iar mementourile programate rămân anunțuri unice.",

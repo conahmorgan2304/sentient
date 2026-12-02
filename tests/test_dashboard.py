@@ -11,6 +11,7 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_TILES,
     DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
@@ -45,6 +46,21 @@ def test_settings_use_only_permitted_dashboard_fields() -> None:
     assert settings[CONF_DASHBOARD_ALARM] == ["alarm_control_panel.home"]
     assert "ai_task_entity" not in settings
     assert dashboard_settings({}, lambda _: True) == {"enabled": False}
+
+
+def test_tap_to_talk_target_is_a_readable_script_button_automation_or_scene() -> None:
+    """The orb and Talk run what the household chose; anything else is left out, so Assist is the fallback."""
+    def talk(value):
+        return dashboard_settings({CONF_DASHBOARD: True, CONF_DASHBOARD_TALK: value}, lambda e: e != "script.private")[
+            "settings"][CONF_DASHBOARD_TALK]
+
+    assert talk("script.wake_kitchen") == ["script.wake_kitchen"]
+    assert talk("button.wake") == ["button.wake"]
+    assert talk("automation.wake") == ["automation.wake"]
+    assert talk("scene.wake") == ["scene.wake"]
+    assert talk("light.kitchen") == []
+    assert talk("script.private") == []
+    assert talk(None) == []
 
 
 def test_dashboard_reports_how_many_live_pictures_to_open() -> None:

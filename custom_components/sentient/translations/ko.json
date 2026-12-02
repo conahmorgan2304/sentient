@@ -208,7 +208,8 @@
           "share_clip_analysis": "일치하는 클립 분석 재사용",
           "sentient_dashboard": "Sentient 대시보드 사용",
           "sentient_dashboard_alarm": "대시보드용 경보 패널",
-          "sentient_dashboard_cameras": "대시보드 실시간 영상"
+          "sentient_dashboard_cameras": "대시보드 실시간 영상",
+          "sentient_dashboard_talk": "대시보드의 탭하여 말하기 동작"
         },
         "data_description": {
           "motion_window": "사람들이 어디에 있는지 결정할 때 고려해야 할 모션 기록은 몇 분입니까.",
@@ -395,7 +396,8 @@
           "share_clip_analysis": "자동 클립 관찰 및 이벤트 클립 질문 전반에 걸쳐 동일한 완성된 Frigate 이벤트에 대한 호환 가능한 일반 분석을 공유합니다. 제공자, 영상 범위 및 ID 설정이 일치해야 합니다. 사용자 정의 질문은 별도로 분석됩니다. 6시간 동안 최대 100개의 결과를 메모리에 보관합니다. 기본적으로 꺼져 있습니다. 비활성화, 설정 변경 또는 잊어버리면 캐시가 지워집니다.",
           "sentient_dashboard": "사이드바에 별도의 Sentient 대시보드를 표시합니다. 이 설정과 Home Assistant에 이미 있는 기기를 사용합니다.",
           "sentient_dashboard_alarm": "집에 패널이 둘 이상이면 대시보드에 표시할 경보를 고르세요.",
-          "sentient_dashboard_cameras": "대시보드에서 동시에 실시간 영상을 보여 주는 카메라 수입니다. 모든 카메라는 계속 집계되고 목록에도 표시됩니다. 이 설정은 동시에 열리는 영상 수만 정합니다. 영상마다 대역폭을 쓰기 때문입니다. 넷이면 충분합니다."
+          "sentient_dashboard_cameras": "대시보드에서 동시에 실시간 영상을 보여 주는 카메라 수입니다. 모든 카메라는 계속 집계되고 목록에도 표시됩니다. 이 설정은 동시에 열리는 영상 수만 정합니다. 영상마다 대역폭을 쓰기 때문입니다. 넷이면 충분합니다.",
+          "sentient_dashboard_talk": "대시보드에서 구체 또는 '말하기'를 탭하면 실행되는 스크립트, 버튼, 자동화 또는 장면입니다. 해당 화면의 음성 비서를 깨우는 데 사용하세요. 비워 두면 Home Assistant 자체 Assist 상자가 열립니다."
         }
       }
     },
@@ -776,6 +778,7 @@
           "sentient_dashboard": "Sentient 대시보드 사용",
           "sentient_dashboard_alarm": "대시보드용 경보 패널",
           "sentient_dashboard_cameras": "대시보드 실시간 영상",
+          "sentient_dashboard_talk": "대시보드의 탭하여 말하기 동작",
           "strict_speech_language": "안내 방송에는 선택한 언어만 사용",
           "appliance_names": "가전제품 추가 이름",
           "repeat_reminders": "음성 리마인더 반복",
@@ -1161,6 +1164,7 @@
           "sentient_dashboard": "사이드바에 별도의 Sentient 대시보드를 표시합니다. 이 설정과 Home Assistant에 이미 있는 기기를 사용합니다.",
           "sentient_dashboard_alarm": "집에 패널이 둘 이상이면 대시보드에 표시할 경보를 고르세요.",
           "sentient_dashboard_cameras": "대시보드에서 동시에 실시간 영상을 보여 주는 카메라 수입니다. 모든 카메라는 계속 집계되고 목록에도 표시됩니다. 이 설정은 동시에 열리는 영상 수만 정합니다. 영상마다 대역폭을 쓰기 때문입니다. 넷이면 충분합니다.",
+          "sentient_dashboard_talk": "대시보드에서 구체 또는 '말하기'를 탭하면 실행되는 스크립트, 버튼, 자동화 또는 장면입니다. 해당 화면의 음성 비서를 깨우는 데 사용하세요. 비워 두면 Home Assistant 자체 Assist 상자가 열립니다.",
           "strict_speech_language": "음성 번역이 필요합니다. 자유 텍스트 안내는 로컬에서 확인하고, 번역이 필요하면 설정한 AI Task를 사용합니다. 확인되지 않은 문구는 타임라인에 남습니다. 언어에 카탈로그가 있으면 긴급 경보는 즉시 내장 경고를 사용합니다. 모든 세부 내용은 타임라인과 설정한 휴대폰 알림에 남습니다.",
           "appliance_names": "기기를 가전제품으로 표시하는 추가 단어(쉼표로 구분) — 이름이 다른 언어인 기기용입니다. 위에서 가전제품을 고르지 않은 경우에만 사용합니다.",
           "repeat_reminders": "음성으로 요청한 리마인더는 한 번만 듣겠다고 하지 않는 한 반복됩니다. 반복 중인 리마인더를 멈추려면 ‘그만 알려 줘’라고 말하세요. 끄면 진행 중인 반복이 끝나고 예약된 리마인더는 한 번만 안내됩니다.",
