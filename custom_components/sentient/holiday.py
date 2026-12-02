@@ -34,6 +34,7 @@ from .const import (
     EVENT_MODE_CHANGED,
 )
 from .own import own_context
+from .temperature import to_ha
 
 _LOGGER = logging.getLogger(__name__)
 SPEAKS_ANYWAY = ("critical",)  # safety alerts still sound in an empty house (a neighbour may hear)
@@ -141,7 +142,7 @@ class Holiday:
 
     # ----- heating -------------------------------------------------------------------------
     async def _frost(self) -> None:
-        frost = float(self.options.get(CONF_HOLIDAY_FROST, DEFAULT_HOLIDAY_FROST) or DEFAULT_HOLIDAY_FROST)
+        frost = to_ha(self.hass, float(self.options.get(CONF_HOLIDAY_FROST, DEFAULT_HOLIDAY_FROST) or DEFAULT_HOLIDAY_FROST))  # set in Celsius
         for entity_id in self.options.get(CONF_HOLIDAY_THERMOSTATS) or []:
             st = self.hass.states.get(entity_id)
             if st is None or st.state in ("unavailable", "unknown"):

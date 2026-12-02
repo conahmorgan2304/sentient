@@ -154,6 +154,7 @@
           "away_after": "Börja efter att alla har varit ute efter",
           "animal_low": "För kallt nedanför",
           "animal_high": "För varmt ovan",
+          "temperature_unit": "Temperaturenhet",
           "hutch_check": "Kvällskoll av djurburen",
           "hutch_spot": "Hutchens kameraplats",
           "cat_watch": "Nattkattvakt",
@@ -342,6 +343,7 @@
           "away_after": "Så att gå till butiken startar inte det.",
           "animal_low": "Säger en gång när det sjunker under detta (hålls till morgonen i lugna timmar), och varnar kvällen före frost.",
           "animal_high": "Säger en gång när den stiger över detta.",
+          "temperature_unit": "Enheten för temperaturgränserna på dessa sidor (djur, natt- och komfortvärme, frostskydd på semester) och för det som sägs om djuren. Följ Home Assistant använder dess egen enhet. Avläsningar från termostater och sensorer visas alltid i Home Assistants enhet.",
           "hutch_check": "En halvtimme efter solnedgången tittar en AI på hyddan: är de inne och är den stängd? Säger bara något om inte.",
           "hutch_spot": "Fläcken ritad runt hyttan på fliken Spots, e.g. 'kanin penna'.",
           "cat_watch": "Efter mörkrets inbrott, när en kattsensor på hutchs kamera tänds, en AI-blick: är en katt vid eller vid hutch? Högst var 15:e minut, och inte när bilden inte har ändrats.",
@@ -664,6 +666,7 @@
           "away_after": "Börja efter att alla har varit ute efter",
           "animal_low": "För kallt nedanför",
           "animal_high": "För varmt ovan",
+          "temperature_unit": "Temperaturenhet",
           "hutch_check": "Kvällskoll av djurburen",
           "hutch_spot": "Hutchens kameraplats",
           "cat_watch": "Nattkattvakt",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Valfritt: när det ska vara varmt på vardagarna. Lämna tomt för att använda den lärda uppstigningstiden.",
           "warm_by_weekends": "Valfritt: samma sak för lördagar och söndagar.",
           "heating_limit": "När någon vrider upp eller slår på en av värmetermostaterna som valts ovan, med rösten eller i appen, sätt tillbaka den efter så här många timmar: en termostat utan schema går tillbaka till hur den var (även av). En termostat i ett värmeschema följer istället schemats egna tider (Retur efter byte: dag och natt), och går sedan till vad schemat vill då. Endast de termostater; 0 (standard) gör det aldrig.",
-          "heating_night_temp": "Där värmeschemat sjunker till när en period slutar, och nattnivån den håller. Schemat stänger aldrig av en termostat. Byt här när du vill (5–28°C).",
+          "heating_night_temp": "Där värmeschemat sjunker till när en period slutar, och nattnivån den håller. Schemat stänger aldrig av en termostat. Byt här när du vill (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Hur lång tid en förändring som görs medan en uppvärmningsperiod pågår lämnas ifred innan schemat tar vid igen.",
           "heating_revert_night_hours": "Hur länge en ändring som görs utanför uppvärmningsperioderna (inklusive avstängning av uppvärmningen) lämnas ifred. På natten går värmen tillbaka till natttemperaturen, aldrig av.",
           "personality": "Hur huset låter — i anmärkningar, genomgångar, välkomnande och till varje röstassistent.",
@@ -1055,6 +1058,7 @@
           "away_after": "Så att gå till butiken startar inte det.",
           "animal_low": "Säger en gång när det sjunker under detta (hålls till morgonen i lugna timmar), och varnar kvällen före frost.",
           "animal_high": "Säger en gång när den stiger över detta.",
+          "temperature_unit": "Enheten för temperaturgränserna på dessa sidor (djur, natt- och komfortvärme, frostskydd på semester) och för det som sägs om djuren. Följ Home Assistant använder dess egen enhet. Avläsningar från termostater och sensorer visas alltid i Home Assistants enhet.",
           "hutch_check": "En halvtimme efter solnedgången tittar en AI på hyddan: är de inne och är den stängd? Säger bara något om inte.",
           "hutch_spot": "Fläcken ritad runt hyttan på fliken Spots, e.g. 'kanin penna'.",
           "cat_watch": "Efter mörkrets inbrott, när en kattsensor på hutchs kamera tänds, en AI-blick: är en katt vid eller vid hutch? Högst var 15:e minut, och inte när bilden inte har ändrats.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Alltid",
         "away": "Bara när borta"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Följ Home Assistant",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

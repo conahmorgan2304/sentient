@@ -186,6 +186,8 @@ from .const import (
     CONF_BACKUP_AGENT,
     DEFAULT_BACKUP_AGENT,
     CONF_ANIMAL_SENSORS,
+    CONF_TEMPERATURE_UNIT,
+    TEMPERATURE_UNITS,
     CONF_AWAY_LIGHTS_ON,
     CONF_AWAY_PEOPLE,
     CONF_HOLIDAY,
@@ -448,6 +450,9 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             ),
             vol.Required(CONF_ANIMAL_HIGH, **d(CONF_ANIMAL_HIGH, DEFAULT_ANIMAL_HIGH)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=15, max=45, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required(CONF_TEMPERATURE_UNIT, **d(CONF_TEMPERATURE_UNIT, TEMPERATURE_UNITS[0])): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=TEMPERATURE_UNITS, translation_key="temperature_unit")
             ),
             vol.Required(CONF_HUTCH_CHECK, **d(CONF_HUTCH_CHECK, False)): selector.BooleanSelector(),
             vol.Optional(CONF_HUTCH_SPOT, **d(CONF_HUTCH_SPOT, DEFAULT_HUTCH_SPOT)): selector.TextSelector(),

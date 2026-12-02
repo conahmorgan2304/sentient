@@ -280,6 +280,9 @@
       bar("DSK", sys.disk && num(sys.disk), 80, 90);
       bar("NVR", sys.nvr && num(sys.nvr), 85, 90);
       const temp = sys.temperature && num(sys.temperature);
+      // the sensor's own unit (Home Assistant's, unless it says otherwise): the hot and warm lines are Celsius
+      const tUnit = (S[sys.temperature] && S[sys.temperature].attributes.unit_of_measurement) || (this._hass && this._hass.config && this._hass.config.unit_system && this._hass.config.unit_system.temperature) || "°C";
+      const tempC = temp != null && tUnit === "°F" ? (temp - 32) * 5 / 9 : temp;
       let up = "";
       const boot = sys.boot && S[sys.boot] ? new Date(S[sys.boot].state) : null;
       if (boot && !isNaN(boot)) { const ms = Date.now() - boot; up = "UP {a}d {b}h".replace("{a}", Math.floor(ms / 864e5)).replace("{b}", Math.floor((ms % 864e5) / 36e5)); }
@@ -288,7 +291,7 @@
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <ha-card class="${esc(mode)}" style="${fixed ? `height:${fixed}px` : ""}"><div class="grid"></div>
           <div class="top"><span>${up}</span><span class="dots">${nodes.map((_, i) => `<i class="${esc(LIVE[states[i]] || (states[i] === "unavailable" ? "off" : ""))}"></i>`).join("")}</span>
-            <span class="${esc(temp >= 75 ? "hot" : temp >= 60 ? "warm" : "")}">${temp != null ? Math.round(temp) + "°C" : ""}</span></div>
+            <span class="${esc(tempC >= 75 ? "hot" : tempC >= 60 ? "warm" : "")}">${temp != null ? Math.round(temp) + esc(tUnit) : ""}</span></div>
           <div class="mid">
             <div class="talk"><button class="orb ${mode}" data-act="talk" title="Tap to talk"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span>
               <span class="nuc"><ha-icon icon="${esc(mode === "speak" ? "mdi:waveform" : mode === "think" ? "mdi:dots-horizontal" : "mdi:microphone")}"></ha-icon></span></button>

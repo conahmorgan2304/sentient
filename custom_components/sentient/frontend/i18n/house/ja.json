@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "ダッシュボードのタップして話すで独自のスクリプトを実行でき、レイアウトの編集は設定に移りました。",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram のメッセージと音声メモ（設定 › 個人アシスタント、既定はオフ）：「エマに Telegram で今向かってると送って」は読み上げて確認し、はいの後に送信します。リマインダーや警報を Telegram のチャットに送ることもできます。1.29.0 の WhatsApp に代わるものです。",
  "Telegram questions can now be limited to when a chosen person is out.": "Telegramでの質問を、選んだ人が外出中のときだけに限定できるようになりました。",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "温度を華氏で表示・設定できるようになりました（設定 › 動物 › 温度の単位）。初期設定は Home Assistant に従います。",
  "Temporary heating not confirmed for {a}": "{a}については一時的な加熱は確認されていません",
  "Testing — this is the {a}.": "テスト — こちらは {a} です。",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "テストには料金が発生する場合があります。プロバイダーごとに 20 個のサンプルが必要です。品質と実際の料金は個別に検討する必要がある。",

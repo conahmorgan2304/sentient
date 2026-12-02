@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Nhấn để nói trên bảng điều khiển có thể chạy tập lệnh của riêng bạn, và việc chỉnh bố cục đã chuyển sang Cài đặt.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Tin nhắn và ghi chú thoại Telegram (Cài đặt › Trợ giúp cá nhân, tắt theo mặc định): ‘Gửi Emma tin nhắn Telegram rằng tôi đang trên đường’ được đọc lại và gửi sau khi bạn đồng ý. Lời nhắc và cảnh báo cũng có thể gửi vào cuộc trò chuyện Telegram. Thay cho WhatsApp từ 1.29.0.",
  "Telegram questions can now be limited to when a chosen person is out.": "Giờ có thể giới hạn câu hỏi trên Telegram chỉ khi một người được chọn vắng nhà.",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "Giờ đây có thể hiển thị và đặt nhiệt độ theo độ F (Cài đặt › Vật nuôi › Đơn vị nhiệt độ), mặc định theo Home Assistant.",
  "Temporary heating not confirmed for {a}": "Hệ thống sưởi tạm thời không được xác nhận cho {a}",
  "Testing — this is the {a}.": "Thử — đây là {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "Các bài kiểm tra có thể được tính phí. Mỗi nhà cung cấp cần 20 mẫu; chất lượng và chi phí thực tế phải được xem xét riêng.",

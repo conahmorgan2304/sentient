@@ -154,6 +154,7 @@
           "away_after": "Starten nadat iedereen weg is gedurende",
           "animal_low": "Te koud onder",
           "animal_high": "Te warm boven",
+          "temperature_unit": "Temperatuureenheid",
           "hutch_check": "Hokcontrole bij schemering",
           "hutch_spot": "De cameraplek van het hok",
           "cat_watch": "Nachtelijke kattenwacht",
@@ -342,6 +343,7 @@
           "away_after": "Zodat even naar de winkel gaan het niet start.",
           "animal_low": "Zegt het één keer als het hieronder zakt (tijdens stilte-uren tot de ochtend bewaard), en waarschuwt de avond voor vorst.",
           "animal_high": "Zegt het één keer als het hierboven stijgt.",
+          "temperature_unit": "De eenheid voor de temperatuurgrenzen op deze pagina's (dieren, nacht- en comfortverwarming, vorstbeveiliging op vakantie) en voor wat er over de dieren wordt gezegd. „Home Assistant volgen” gebruikt de eigen eenheid. Metingen van thermostaten en sensoren staan altijd in de eenheid van Home Assistant.",
           "hutch_check": "Een half uur na zonsondergang één AI-blik op het hok: zitten ze erin, en is het dicht? Zegt alleen iets als dat niet zo is.",
           "hutch_spot": "De plek die rond het hok is getekend op het tabblad Plekken, bijv. 'konijnenhok'.",
           "cat_watch": "Na donker, als een kattensensor op de camera van het hok aangaat, één AI-blik: is er een kat bij het hok? Hooguit eens per 15 minuten, en niet als het beeld niet veranderd is.",
@@ -664,6 +666,7 @@
           "away_after": "Starten nadat iedereen weg is gedurende",
           "animal_low": "Te koud onder",
           "animal_high": "Te warm boven",
+          "temperature_unit": "Temperatuureenheid",
           "hutch_check": "Hokcontrole bij schemering",
           "hutch_spot": "De cameraplek van het hok",
           "cat_watch": "Nachtelijke kattenwacht",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Optioneel: wanneer het op werkdagen warm moet zijn. Leeg laten om de geleerde opstatijd te gebruiken.",
           "warm_by_weekends": "Optioneel: hetzelfde voor zaterdagen en zondagen.",
           "heating_limit": "Als iemand een van de hierboven gekozen verwarmingsthermostaten hoger zet of aanzet, met de stem of in de app, die na zoveel uur terugzetten: een thermostaat zonder schema gaat terug naar hoe die was (zelfs uit). Een thermostaat in een verwarmingsschema volgt in plaats daarvan de eigen tijden van het schema (Terug na een wijziging: overdag en 's nachts) en gaat daarna naar wat het schema op dat moment wil. Alleen die thermostaten; 0 (standaard) nooit.",
-          "heating_night_temp": "Waar het verwarmingsschema naartoe zakt als een periode eindigt, en het nachtniveau dat het aanhoudt. Het schema zet een thermostaat nooit uit. Wijzig het hier wanneer je wilt (5–28 °C).",
+          "heating_night_temp": "Waar het verwarmingsschema naartoe zakt als een periode eindigt, en het nachtniveau dat het aanhoudt. Het schema zet een thermostaat nooit uit. Wijzig het hier wanneer je wilt (5–28 °C / 41–82°F).",
           "heating_revert_day_hours": "Hoelang een wijziging tijdens een lopende verwarmingsperiode met rust wordt gelaten voordat het schema het weer overneemt.",
           "heating_revert_night_hours": "Hoelang een wijziging buiten de verwarmingsperiodes (inclusief het uitzetten van de verwarming) met rust wordt gelaten. 's Nachts gaat de verwarming terug naar de nachttemperatuur, nooit naar uit.",
           "personality": "Hoe het huis klinkt — in opmerkingen, samenvattingen, begroetingen en voor elke spraakassistent.",
@@ -1055,6 +1058,7 @@
           "away_after": "Zodat even naar de winkel gaan het niet start.",
           "animal_low": "Zegt het één keer als het hieronder zakt (tijdens stilte-uren tot de ochtend bewaard), en waarschuwt de avond voor vorst.",
           "animal_high": "Zegt het één keer als het hierboven stijgt.",
+          "temperature_unit": "De eenheid voor de temperatuurgrenzen op deze pagina's (dieren, nacht- en comfortverwarming, vorstbeveiliging op vakantie) en voor wat er over de dieren wordt gezegd. „Home Assistant volgen” gebruikt de eigen eenheid. Metingen van thermostaten en sensoren staan altijd in de eenheid van Home Assistant.",
           "hutch_check": "Een half uur na zonsondergang één AI-blik op het hok: zitten ze erin, en is het dicht? Zegt alleen iets als dat niet zo is.",
           "hutch_spot": "De plek die rond het hok is getekend op het tabblad Plekken, bijv. 'konijnenhok'.",
           "cat_watch": "Na donker, als een kattensensor op de camera van het hok aangaat, één AI-blik: is er een kat bij het hok? Hooguit eens per 15 minuten, en niet als het beeld niet veranderd is.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Altijd",
         "away": "Alleen als afwezig"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Home Assistant volgen",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

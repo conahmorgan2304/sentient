@@ -244,7 +244,7 @@ def import_all(hass: HomeAssistant, entry, data: dict[str, Any], settings: bool 
         if isinstance(row.get("id"), str) and row["id"] in programme_ids:
             continue
         try:
-            programme = clean_programme(options, row)
+            programme = clean_programme(options, row, hass)
         except ValueError:
             skip()
             continue

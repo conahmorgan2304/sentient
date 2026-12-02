@@ -154,6 +154,7 @@
           "away_after": "Inizia dopo che tutti sono fuori da",
           "animal_low": "Troppo freddo sotto",
           "animal_high": "Troppo caldo sopra",
+          "temperature_unit": "Unità di temperatura",
           "hutch_check": "Controllo della conigliera al tramonto",
           "hutch_spot": "Il punto della telecamera della conigliera",
           "cat_watch": "Sorveglianza notturna dei gatti",
@@ -342,6 +343,7 @@
           "away_after": "Così un salto al negozio non la avvia.",
           "animal_low": "Lo dice una volta quando scende sotto questo valore (rimandato al mattino nelle ore di silenzio), e avvisa la sera prima di una gelata.",
           "animal_high": "Lo dice una volta quando sale sopra questo valore.",
+          "temperature_unit": "L'unità dei limiti di temperatura in queste pagine (animali, riscaldamento notturno e di comfort, antigelo in vacanza) e di ciò che si dice sugli animali. «Segui Home Assistant» usa la sua. Le letture di termostati e sensori sono sempre mostrate nell'unità di Home Assistant.",
           "hutch_check": "Mezz'ora dopo il tramonto, uno sguardo IA alla conigliera: sono dentro, ed è chiusa? Dice qualcosa solo se no.",
           "hutch_spot": "Il punto disegnato intorno alla conigliera nella scheda Punti, es. 'recinto dei conigli'.",
           "cat_watch": "Dopo il tramonto, quando si attiva un sensore gatto sulla telecamera della conigliera, uno sguardo IA: c'è un gatto alla conigliera o vicino? Al massimo ogni 15 minuti, e non quando l'immagine non è cambiata.",
@@ -664,6 +666,7 @@
           "away_after": "Inizia dopo che tutti sono fuori da",
           "animal_low": "Troppo freddo sotto",
           "animal_high": "Troppo caldo sopra",
+          "temperature_unit": "Unità di temperatura",
           "hutch_check": "Controllo della conigliera al tramonto",
           "hutch_spot": "Il punto della telecamera della conigliera",
           "cat_watch": "Sorveglianza notturna dei gatti",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Facoltativo: quando deve essere caldo nei giorni feriali. Lascia vuoto per usare l'orario di risveglio appreso.",
           "warm_by_weekends": "Facoltativo: lo stesso per sabato e domenica.",
           "heating_limit": "Quando qualcuno alza o accende uno dei termostati del riscaldamento scelti sopra, a voce o nell'app, rimettilo com'era dopo queste ore: un termostato senza programma torna allo stato precedente (anche spento). Un termostato in un programma di riscaldamento segue invece gli orari del programma (Ritorno dopo una modifica: di giorno e di notte), poi passa a ciò che il programma vuole in quel momento. Solo quei termostati; 0 (predefinito) mai.",
-          "heating_night_temp": "A cosa scende il programma di riscaldamento quando finisce un periodo, e il livello notturno che mantiene. Il programma non spegne mai un termostato. Cambialo qui quando vuoi (5–28 °C).",
+          "heating_night_temp": "A cosa scende il programma di riscaldamento quando finisce un periodo, e il livello notturno che mantiene. Il programma non spegne mai un termostato. Cambialo qui quando vuoi (5–28 °C / 41–82°F).",
           "heating_revert_day_hours": "Per quanto una modifica fatta durante un periodo di riscaldamento viene lasciata stare prima che il programma riprenda il controllo.",
           "heating_revert_night_hours": "Per quanto una modifica fatta fuori dai periodi di riscaldamento (incluso spegnere il riscaldamento) viene lasciata stare. Di notte il riscaldamento torna alla temperatura notturna, mai spento.",
           "personality": "Come suona la casa — nei commenti, nei riepiloghi, nei bentornato e per ogni assistente vocale.",
@@ -1055,6 +1058,7 @@
           "away_after": "Così un salto al negozio non la avvia.",
           "animal_low": "Lo dice una volta quando scende sotto questo valore (rimandato al mattino nelle ore di silenzio), e avvisa la sera prima di una gelata.",
           "animal_high": "Lo dice una volta quando sale sopra questo valore.",
+          "temperature_unit": "L'unità dei limiti di temperatura in queste pagine (animali, riscaldamento notturno e di comfort, antigelo in vacanza) e di ciò che si dice sugli animali. «Segui Home Assistant» usa la sua. Le letture di termostati e sensori sono sempre mostrate nell'unità di Home Assistant.",
           "hutch_check": "Mezz'ora dopo il tramonto, uno sguardo IA alla conigliera: sono dentro, ed è chiusa? Dice qualcosa solo se no.",
           "hutch_spot": "Il punto disegnato intorno alla conigliera nella scheda Punti, es. 'recinto dei conigli'.",
           "cat_watch": "Dopo il tramonto, quando si attiva un sensore gatto sulla telecamera della conigliera, uno sguardo IA: c'è un gatto alla conigliera o vicino? Al massimo ogni 15 minuti, e non quando l'immagine non è cambiata.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Sempre",
         "away": "Solo quando è fuori"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Segui Home Assistant",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

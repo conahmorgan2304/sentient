@@ -175,8 +175,8 @@ const HEAT = [[10, "#2f9bff"], [15, "#00d9ff"], [19, "#00fff7"], [23, "#ffbe55"]
 const heatColour = (degrees) => (HEAT.find(([limit]) => limit >= degrees) || HEAT.at(-1))[1];
 const point = (angle, radius) => [150 + radius * Math.cos(angle * Math.PI / 180), 150 + radius * Math.sin(angle * Math.PI / 180)];
 
-function dial(current, setpoint, heating) {
-  const low = 10, high = 30, ticks = 48;
+function dial(current, setpoint, heating, fahrenheit = false) {
+  const low = fahrenheit ? 50 : 10, high = fahrenheit ? 86 : 30, ticks = 48;  // 10–30 °C is 50–86 °F
   const at = (temperature) => 135 + clamp((temperature - low) / (high - low), 0, 1) * 270;
   let marks = "";
   for (let i = 0; i < ticks; i++) {
@@ -184,7 +184,7 @@ function dial(current, setpoint, heating) {
     const angle = 135 + i / (ticks - 1) * 270;
     const [x1, y1] = point(angle, 106), [x2, y2] = point(angle, 124);
     const lit = Number.isFinite(current) && temperature <= current;
-    marks += `<line class="tk${lit ? "" : " off"}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${lit ? ` stroke="${heatColour(temperature)}"` : ""}/>`;
+    marks += `<line class="tk${lit ? "" : " off"}" x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}"${lit ? ` stroke="${heatColour(fahrenheit ? (temperature - 32) * 5 / 9 : temperature)}"` : ""}/>`;
   }
   let flag = "";
   if (Number.isFinite(setpoint)) {
@@ -203,6 +203,7 @@ const ROOM_ICONS = [[/bed|sleep|nursery|girl|boy/i, "mdi:bed"], [/living|lounge|
 
 export function thermal(ctx) {
   const p = ctx.p;
+  const fahrenheit = Boolean(ctx.fahrenheit), celsius = (value) => fahrenheit ? (value - 32) * 5 / 9 : value;  // the limits below are Celsius
   const thermostats = p.climate.map((id) => ctx.state(id)).filter(ok);
   const rooms = p.roomSensors.map((id) => ({id, name:ctx.name(id).replace(/\s*(room\s*)?temperature$/i, ""), temp:num(ctx.state(id)?.state), area:ctx.area(id)}))
     .filter((room) => Number.isFinite(room.temp));
@@ -219,11 +220,11 @@ export function thermal(ctx) {
   const modes = new Set(thermostats.flatMap((state) => list(state.attributes?.hvac_modes)));
   const auto = ["auto", "heat_cool"].find((mode) => modes.has(mode));
   const target = p.climate.filter((id) => ok(ctx.state(id))).join(",");
-  const step = (delta) => Number.isFinite(setpoint) ? (Math.round((setpoint + delta) * 2) / 2).toFixed(1) : "";
+  const step = (delta) => Number.isFinite(setpoint) ? (Math.round((setpoint + (fahrenheit ? delta * 2 : delta)) * 2) / 2).toFixed(1) : "";
   const control = (label, attrs, on = false, disabled = false) => `<button type="button" class="${on ? "on" : ""}" ${attrs} data-target="${esc(target)}"${disabled ? " disabled" : ""}>${label}</button>`;
   const profile = first?.attributes?.preset_mode && first.attributes.preset_mode !== "none" ? word(first.attributes.preset_mode) : first ? word(first.state) : "—";
   const stat = (value, label) => `<div><b>${esc(value)}</b><span>${label}</span></div>`;
-  const left = `${dial(average, setpoint, heating)}
+  const left = `${dial(average, setpoint, heating, fahrenheit)}
     <div class="ctl">${control("−", `data-call="climate.set_temperature" data-value="${step(-.5)}"`, false, !Number.isFinite(setpoint))}
       ${control("AUTO", `data-call="climate.set_hvac_mode" data-mode="${auto || ""}"`, Boolean(auto) && first?.state === auto, !auto)}
       ${control("HEAT", `data-call="climate.set_hvac_mode" data-mode="heat"`, first?.state === "heat", !modes.has("heat"))}
@@ -237,9 +238,9 @@ export function thermal(ctx) {
   };
   const grid = rooms.length ? `<div class="rooms">${rooms.map((room) => {
     const symbol = (ROOM_ICONS.find(([test]) => test.test(room.name + " " + room.area)) || [0, "mdi:thermometer"])[1];
-    const level = room.temp >= 24 ? "hot" : room.temp <= 16 ? "cold" : "";
+    const level = celsius(room.temp) >= 24 ? "hot" : celsius(room.temp) <= 16 ? "cold" : "";
     return `<button type="button" class="room ${level}" data-entity="${esc(room.id)}"><div class="rh"><ha-icon icon="${symbol}"></ha-icon><span>${esc(room.name)}</span></div>
-      <b>${round(room.temp, 1)}°</b><em>${esc(humidityFor(room)) || "&nbsp;"}</em><div class="br"><i style="width:${clamp((room.temp - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
+      <b>${round(room.temp, 1)}°</b><em>${esc(humidityFor(room)) || "&nbsp;"}</em><div class="br"><i style="width:${clamp((celsius(room.temp) - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
   }).join("")}</div>` : "<p>No room temperature sensors selected.</p>";
   return [
     section("dial", "dial-pane", "Thermal Core", thermostats.length || rooms.length ? left : "<p>No thermostats selected.</p>", heating ? "Heating" : ""),

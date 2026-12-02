@@ -154,6 +154,7 @@
           "away_after": "Começar depois de todos estarem fora há",
           "animal_low": "Demasiado frio abaixo de",
           "animal_high": "Demasiado calor acima de",
+          "temperature_unit": "Unidade de temperatura",
           "hutch_check": "Verificação da coelheira ao anoitecer",
           "hutch_spot": "O ponto de câmara da coelheira",
           "cat_watch": "Vigia noturna de gatos",
@@ -342,6 +343,7 @@
           "away_after": "Para que uma ida à loja não o inicie.",
           "animal_low": "Diz uma vez quando desce abaixo disto (guardado até de manhã nas horas de silêncio), e avisa na véspera de uma geada.",
           "animal_high": "Diz uma vez quando sobe acima disto.",
+          "temperature_unit": "A unidade dos limites de temperatura nestas páginas (animais, aquecimento noturno e de conforto, proteção contra geada nas férias) e do que se diz sobre os animais. «Seguir o Home Assistant» usa a dele. As leituras de termóstatos e sensores aparecem sempre na unidade do Home Assistant.",
           "hutch_check": "Meia hora depois do pôr do sol, um olhar da IA à coelheira: estão lá dentro, e está fechada? Só diz algo se não.",
           "hutch_spot": "O ponto desenhado à volta da coelheira no separador Pontos, p. ex. 'coelheira'.",
           "cat_watch": "Depois de escurecer, quando um sensor de gato na câmara da coelheira liga, um olhar da IA: há um gato na coelheira ou perto dela? No máximo a cada 15 minutos, e não quando a imagem não mudou.",
@@ -664,6 +666,7 @@
           "away_after": "Começar depois de todos estarem fora há",
           "animal_low": "Demasiado frio abaixo de",
           "animal_high": "Demasiado calor acima de",
+          "temperature_unit": "Unidade de temperatura",
           "hutch_check": "Verificação da coelheira ao anoitecer",
           "hutch_spot": "O ponto de câmara da coelheira",
           "cat_watch": "Vigia noturna de gatos",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Opcional: quando deve estar quente nos dias úteis. Deixa vazio para usar a hora de levantar aprendida.",
           "warm_by_weekends": "Opcional: o mesmo para sábados e domingos.",
           "heating_limit": "Quando alguém sobe ou liga um dos termóstatos de aquecimento escolhidos acima, por voz ou na app, repô-lo ao fim deste número de horas: um termóstato sem horário volta a como estava (mesmo desligado). Um termóstato num horário de aquecimento segue em vez disso as horas do próprio horário (Regresso após uma alteração: de dia e à noite) e depois passa para o que o horário quiser nessa altura. Só esses termóstatos; 0 (predefinição) nunca.",
-          "heating_night_temp": "Para onde o horário de aquecimento desce quando um período termina, e o nível noturno que mantém. O horário nunca desliga um termóstato. Altera-o aqui sempre que quiseres (5–28 °C).",
+          "heating_night_temp": "Para onde o horário de aquecimento desce quando um período termina, e o nível noturno que mantém. O horário nunca desliga um termóstato. Altera-o aqui sempre que quiseres (5–28 °C / 41–82°F).",
           "heating_revert_day_hours": "Quanto tempo uma alteração feita durante um período de aquecimento é deixada em paz antes de o horário voltar a assumir.",
           "heating_revert_night_hours": "Quanto tempo uma alteração feita fora dos períodos de aquecimento (incluindo desligar o aquecimento) é deixada em paz. À noite o aquecimento volta à temperatura noturna, nunca a desligado.",
           "personality": "Como a casa soa — nos comentários, resumos, boas-vindas e para cada assistente de voz.",
@@ -1055,6 +1058,7 @@
           "away_after": "Para que uma ida à loja não o inicie.",
           "animal_low": "Diz uma vez quando desce abaixo disto (guardado até de manhã nas horas de silêncio), e avisa na véspera de uma geada.",
           "animal_high": "Diz uma vez quando sobe acima disto.",
+          "temperature_unit": "A unidade dos limites de temperatura nestas páginas (animais, aquecimento noturno e de conforto, proteção contra geada nas férias) e do que se diz sobre os animais. «Seguir o Home Assistant» usa a dele. As leituras de termóstatos e sensores aparecem sempre na unidade do Home Assistant.",
           "hutch_check": "Meia hora depois do pôr do sol, um olhar da IA à coelheira: estão lá dentro, e está fechada? Só diz algo se não.",
           "hutch_spot": "O ponto desenhado à volta da coelheira no separador Pontos, p. ex. 'coelheira'.",
           "cat_watch": "Depois de escurecer, quando um sensor de gato na câmara da coelheira liga, um olhar da IA: há um gato na coelheira ou perto dela? No máximo a cada 15 minutos, e não quando a imagem não mudou.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Sempre",
         "away": "Só quando fora"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Seguir o Home Assistant",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

@@ -228,7 +228,7 @@ class Tonight:
             zone: dict[str, Any] = {"name": st.name, "mode": st.state, "target": target, "now": now}
             prog = getattr(rt, "heat_prog", None) if rt is not None else None
             if prog is not None and prog.covers(heater):
-                zone["overnight"] = night_temp(self.options)
+                zone["overnight"] = night_temp(self.options, self.hass)
             zones.append(zone)
             if st.state != "off" and area_of(self.hass, heater) in open_areas and st.attributes.get("hvac_action") == "heating":
                 notes.append(f"{st.name} is heating with a window open in that room")

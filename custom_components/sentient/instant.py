@@ -27,6 +27,8 @@ from homeassistant.core import Context, HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from homeassistant.util import dt as dt_util
 
+from .temperature import ha_unit
+
 CONF_INSTANT = "instant_answers"
 
 WEATHER = re.compile(r"^\s*(?:what(?:['’]s| is) the weather(?: like)?|how is the weather)(?: (?:outside|now|right now))?\s*\??\s*$", re.I)
@@ -145,7 +147,7 @@ def _room_temperature(hass: HomeAssistant, room: str, readable: Callable[[str], 
     if len(readings) != 1:
         return None  # none, or several that might disagree: the AI can weigh them up
     st, value = readings[0]
-    unit = st.attributes.get("unit_of_measurement") or "°C"
+    unit = st.attributes.get("unit_of_measurement") or ha_unit(hass)
     return f"It's {value:g}{unit} in the {area.name}."
 
 
@@ -156,7 +158,7 @@ def _outside(hass: HomeAssistant, options: dict[str, Any], readable: Callable[[s
     if (weather is None or not readable(weather.entity_id) or weather.state in ("unknown", "unavailable")
             or weather.attributes.get("temperature") is None):
         return None
-    unit = weather.attributes.get("temperature_unit") or "°C"
+    unit = weather.attributes.get("temperature_unit") or ha_unit(hass)
     sky = str(weather.state).replace("partlycloudy", "partly cloudy").replace("-", " ")
     value = float(weather.attributes["temperature"])
     return f"It's {value:g}{unit} outside and {sky}." if math.isfinite(value) else None

@@ -154,6 +154,7 @@
           "away_after": "Zacznij, gdy wszyscy są poza domem przez",
           "animal_low": "Za zimno poniżej",
           "animal_high": "Za gorąco powyżej",
+          "temperature_unit": "Jednostka temperatury",
           "hutch_check": "Sprawdzenie klatki o zmierzchu",
           "hutch_spot": "Miejsce klatki na kamerze",
           "cat_watch": "Nocne pilnowanie kotów",
@@ -342,6 +343,7 @@
           "away_after": "Żeby wyjście do sklepu go nie uruchamiało.",
           "animal_low": "Mówi raz, gdy spadnie poniżej (w godzinach ciszy czeka do rana), i ostrzega poprzedniego wieczoru przed przymrozkiem.",
           "animal_high": "Mówi raz, gdy wzrośnie powyżej.",
+          "temperature_unit": "Jednostka limitów temperatury na tych stronach (zwierzęta, ogrzewanie nocne i komfortowe, ochrona przed mrozem na urlopie) oraz tego, co mówi się o zwierzętach. „Zgodnie z Home Assistant” używa jego jednostki. Odczyty termostatów i czujników zawsze są w jednostce Home Assistant.",
           "hutch_check": "Pół godziny po zachodzie słońca jedno spojrzenie AI na klatkę: czy są w środku i czy jest zamknięta? Mówi coś tylko wtedy, gdy nie.",
           "hutch_spot": "Miejsce narysowane wokół klatki na karcie Miejsca, np. „zagroda królików”.",
           "cat_watch": "Po zmroku, gdy włączy się czujnik kota na kamerze klatki, jedno spojrzenie AI: czy kot jest przy klatce? Najwyżej co 15 minut i nie wtedy, gdy obraz się nie zmienił.",
@@ -664,6 +666,7 @@
           "away_after": "Zacznij, gdy wszyscy są poza domem przez",
           "animal_low": "Za zimno poniżej",
           "animal_high": "Za gorąco powyżej",
+          "temperature_unit": "Jednostka temperatury",
           "hutch_check": "Sprawdzenie klatki o zmierzchu",
           "hutch_spot": "Miejsce klatki na kamerze",
           "cat_watch": "Nocne pilnowanie kotów",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Opcjonalnie: kiedy ma być ciepło w dni robocze. Zostaw puste, by użyć wyuczonej godziny wstawania.",
           "warm_by_weekends": "Opcjonalnie: to samo dla sobót i niedziel.",
           "heating_limit": "Gdy ktoś podkręci lub włączy jeden z wybranych powyżej termostatów, głosem lub w aplikacji, przywróć go po tylu godzinach: termostat bez harmonogramu wraca do poprzedniego stanu (nawet wyłączony). Termostat w harmonogramie ogrzewania zamiast tego kieruje się czasami harmonogramu (Powrót po zmianie: w dzień i w nocy), a potem przechodzi na to, czego harmonogram wtedy chce. Tylko te termostaty; 0 (domyślnie) — nigdy.",
-          "heating_night_temp": "Do czego harmonogram ogrzewania schodzi po zakończeniu okresu i jaki poziom nocny utrzymuje. Harmonogram nigdy nie wyłącza termostatu. Zmień to tutaj, kiedy chcesz (5–28°C).",
+          "heating_night_temp": "Do czego harmonogram ogrzewania schodzi po zakończeniu okresu i jaki poziom nocny utrzymuje. Harmonogram nigdy nie wyłącza termostatu. Zmień to tutaj, kiedy chcesz (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Jak długo zmiana dokonana w trakcie okresu ogrzewania jest zostawiana w spokoju, zanim harmonogram znów przejmie kontrolę.",
           "heating_revert_night_hours": "Jak długo zmiana dokonana poza okresami ogrzewania (w tym wyłączenie ogrzewania) jest zostawiana w spokoju. W nocy ogrzewanie wraca do temperatury nocnej, nigdy do wyłączenia.",
           "personality": "Jak brzmi dom — w uwagach, podsumowaniach, powitaniach i dla każdego asystenta głosowego.",
@@ -1055,6 +1058,7 @@
           "away_after": "Żeby wyjście do sklepu go nie uruchamiało.",
           "animal_low": "Mówi raz, gdy spadnie poniżej (w godzinach ciszy czeka do rana), i ostrzega poprzedniego wieczoru przed przymrozkiem.",
           "animal_high": "Mówi raz, gdy wzrośnie powyżej.",
+          "temperature_unit": "Jednostka limitów temperatury na tych stronach (zwierzęta, ogrzewanie nocne i komfortowe, ochrona przed mrozem na urlopie) oraz tego, co mówi się o zwierzętach. „Zgodnie z Home Assistant” używa jego jednostki. Odczyty termostatów i czujników zawsze są w jednostce Home Assistant.",
           "hutch_check": "Pół godziny po zachodzie słońca jedno spojrzenie AI na klatkę: czy są w środku i czy jest zamknięta? Mówi coś tylko wtedy, gdy nie.",
           "hutch_spot": "Miejsce narysowane wokół klatki na karcie Miejsca, np. „zagroda królików”.",
           "cat_watch": "Po zmroku, gdy włączy się czujnik kota na kamerze klatki, jedno spojrzenie AI: czy kot jest przy klatce? Najwyżej co 15 minut i nie wtedy, gdy obraz się nie zmienił.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Zawsze",
         "away": "Tylko podczas nieobecności"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Zgodnie z Home Assistant",
+        "celsius": "Celsjusz (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

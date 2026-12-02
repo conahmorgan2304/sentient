@@ -677,7 +677,7 @@
     }
     _paneContext() {
       return {
-        p:this._profile, now:Date.now(), locale:this._hass.locale?.language, config:this._config, history:this._scope,
+        p:this._profile, now:Date.now(), locale:this._hass.locale?.language, fahrenheit:this._hass.config?.unit_system?.temperature === "°F", config:this._config, history:this._scope,
         state:(id) => this._state(id), name:(id) => this._name(id), sensor:(key) => this._sensor(key),
       };
     }

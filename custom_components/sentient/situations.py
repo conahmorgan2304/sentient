@@ -28,6 +28,8 @@ from typing import Any, Callable
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from .temperature import delta_ha
+
 ARRIVED_FOR = timedelta(minutes=20)
 STRUGGLE_AFTER = timedelta(hours=1)
 STRUGGLE_SHORT = 1.0  # degrees below target
@@ -78,14 +80,14 @@ class SituationBook:
             target = _num(st.attributes.get("temperature")) if st is not None else None
             current = _num(st.attributes.get("current_temperature")) if st is not None else None
             calling = (st is not None and st.state not in ("off", "unavailable", "unknown") and target is not None
-                       and current is not None and target - current >= STRUGGLE_SHORT
+                       and current is not None and target - current >= delta_ha(self.hass, STRUGGLE_SHORT)
                        and st.attributes.get("hvac_action") in ("heating", None))
             if not calling:
                 self._calling.pop(heater, None)
                 continue
             since, then = self._calling.setdefault(heater, (now, current))
             rose = current - then if then is not None else 0.0
-            if now - since >= STRUGGLE_AFTER and rose < STRUGGLE_RISE:
+            if now - since >= STRUGGLE_AFTER and rose < delta_ha(self.hass, STRUGGLE_RISE):
                 minutes = round((now - since).total_seconds() / 60)
                 out[f"heating:{heater}"] = {
                     "kind": "heating struggling", "title": f"{st.name} struggling to reach {target:g}°",

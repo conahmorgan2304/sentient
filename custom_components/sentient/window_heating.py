@@ -29,6 +29,7 @@ from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .temperature import delta_ha
 from .const import DOMAIN
 
 _LOGGER = logging.getLogger(__name__)
@@ -117,18 +118,17 @@ class WindowHeating:
         wait = timedelta(minutes=_num(self.options.get(CONF_WINDOW_MINUTES)) or DEFAULT_MINUTES)
         return [w for w in self._windows() if w.state == "on" and now - w.last_changed >= wait]
 
-    @staticmethod
-    def _warming(st: Any) -> bool:
+    def _warming(self, st: Any) -> bool:
         if st is None or st.state in ("off", "unavailable", "unknown"):
             return False
         target, current = _num(st.attributes.get("temperature")), _num(st.attributes.get("current_temperature"))
         return st.attributes.get("hvac_action") == "heating" or (
-            target is not None and (current is None or target > current - 0.5))
+            target is not None and (current is None or target > current - delta_ha(self.hass, 0.5)))
 
     def _night(self) -> float:
         from .heating_schedule import night_temp
 
-        return night_temp(self.options)
+        return night_temp(self.options, self.hass)
 
     # events
     @callback

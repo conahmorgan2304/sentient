@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "儀表板的點按說話可執行你自己的指令碼，版面配置編輯已移至設定。",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram 訊息和語音訊息（設定 › 個人助理，預設關閉）：「用 Telegram 告訴 Emma 我在路上了」會先讀給你確認，你說「是」後才傳送。提醒和警報也可以傳送到 Telegram 聊天。取代 1.29.0 的 WhatsApp。",
  "Telegram questions can now be limited to when a chosen person is out.": "Telegram 問題現在可以限定為所選的人外出時才傳送。",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "現在可以用華氏顯示與設定溫度（設定 › 動物 › 溫度單位），預設跟隨 Home Assistant。",
  "Temporary heating not confirmed for {a}": "{a} 未確認臨時供暖",
  "Testing — this is the {a}.": "測試——這裡是 {a}。",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "測試可能需要付費。每個提供者需要 20 個樣本；品質和實際費用必須分開審查。",
