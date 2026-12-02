@@ -24,6 +24,8 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.util import dt as dt_util
+
+from .temperature import ha_unit, to_ha
 from homeassistant.util.json import JsonObjectType
 
 from .voice_actions import acting_results, speech_attempt, ANNOUNCE_TIMEOUT
@@ -2346,7 +2348,7 @@ class AlarmTool(_Tool):
                 service = "turn_on"
             elif domain == "climate" and fields and fields <= {"temperature", "hvac_mode"}:
                 service = "set_temperature" if "temperature" in fields else "set_hvac_mode"
-                if "temperature" in fields and not float(state.attributes.get("min_temp", 7)) <= data["temperature"] <= float(state.attributes.get("max_temp", 35)):
+                if "temperature" in fields and not float(state.attributes.get("min_temp", to_ha(self.hass, 7))) <= data["temperature"] <= float(state.attributes.get("max_temp", to_ha(self.hass, 35))):
                     return {"error": "Temperature is outside this device's range."}
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
@@ -3355,7 +3357,7 @@ class SentientAPI(llm.API):
         else:
             outside = None
         if outside is not None and weather.state not in ("unknown", "unavailable"):
-            unit = weather.attributes.get("temperature_unit") or "°C"
+            unit = weather.attributes.get("temperature_unit") or ha_unit(self.hass)
             lines.append(
                 f"Outside right now: {round(outside)}{unit}, "
                 f"{str(weather.state).replace('partlycloudy', 'partly cloudy').replace('-', ' ')}. This is the only "

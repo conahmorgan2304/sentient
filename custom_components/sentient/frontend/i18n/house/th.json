@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "ปุ่มแตะเพื่อพูดบนแดชบอร์ดรันสคริปต์ของคุณเองได้ และการแก้ไขเลย์เอาต์ย้ายไปอยู่ในการตั้งค่า",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "ข้อความและข้อความเสียง Telegram (การตั้งค่า › ความช่วยเหลือส่วนตัว ปิดไว้เป็นค่าเริ่มต้น): ‘ส่งข้อความ Telegram หาเอ็มมาว่าฉันกำลังไป’ จะถูกอ่านทวนและส่งหลังตอบว่าใช่ การเตือนและการแจ้งเตือนส่งไปที่แชต Telegram ได้ด้วย แทนที่ WhatsApp จาก 1.29.0",
  "Telegram questions can now be limited to when a chosen person is out.": "ตอนนี้จำกัดคำถามบน Telegram ให้ส่งเฉพาะเมื่อบุคคลที่เลือกไม่อยู่บ้านได้แล้ว",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "ตอนนี้แสดงและตั้งค่าอุณหภูมิเป็นฟาเรนไฮต์ได้แล้ว (การตั้งค่า › สัตว์ › หน่วยอุณหภูมิ) โดยค่าเริ่มต้นจะตาม Home Assistant",
  "Temporary heating not confirmed for {a}": "การทำความร้อนชั่วคราวไม่ได้รับการยืนยันสำหรับ {a}",
  "Testing — this is the {a}.": "ทดสอบ — นี่คือ {a}",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "การทดสอบอาจเรียกเก็บเงินได้ จำเป็นต้องมีตัวอย่าง 20 ตัวอย่างต่อผู้ให้บริการ จะต้องตรวจสอบคุณภาพและค่าใช้จ่ายจริงแยกกัน.",

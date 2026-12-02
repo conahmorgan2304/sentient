@@ -41,6 +41,7 @@ from .const import (
     DOMAIN,
 )
 from .presence import inside_sensors
+from .temperature import delta_ha, to_ha
 
 if TYPE_CHECKING:
     from .timeline import Timeline
@@ -364,7 +365,7 @@ class Heating:
     # ----- planning ----------------------------------------------------------------
     def comfort(self, entity_id: str) -> float | None:
         if (fixed := _num(self.options.get(CONF_COMFORT_TEMP))) is not None:
-            return fixed
+            return to_ha(self.hass, fixed)  # kept in Celsius in the settings; the thermostats may speak Fahrenheit
         return self.zones.get(entity_id, {}).get("comfort")
 
     def wake_minute(self, day: datetime) -> int | None:
@@ -502,7 +503,7 @@ class Heating:
                 continue  # never switch on a zone someone switched off
             cur = _num(st.attributes.get("current_temperature"))
             target = _num(st.attributes.get("temperature"))
-            if cur is None or cur >= comfort - 0.3 or (target is not None and target >= comfort - 0.2):
+            if cur is None or cur >= comfort - delta_ha(self.hass, 0.3) or (target is not None and target >= comfort - delta_ha(self.hass, 0.2)):
                 continue
             needed = (comfort - cur) / rate * 60
             if minute + needed + 5 >= wake:
@@ -589,8 +590,8 @@ class Heating:
                     and dt_util.utcnow() < dt_util.as_utc(local.replace(hour=wake // 60, minute=wake % 60, second=0, microsecond=0))
                     and options.get(CONF_PREHEAT) and entity_id in self.entities and not blocked(self.hass, entity_id)
                     and entity_id not in self._boosted and state is not None and state.state not in ('off', 'unknown', 'unavailable')
-                    and self._controls(state) == before and comfort is not None and cur is not None and cur < comfort - 0.3
-                    and before['temperature'] is not None and before['temperature'] < comfort - 0.2
+                    and self._controls(state) == before and comfort is not None and cur is not None and cur < comfort - delta_ha(self.hass, 0.3)
+                    and before['temperature'] is not None and before['temperature'] < comfort - delta_ha(self.hass, 0.2)
                     and (low is None or comfort >= low) and (high is None or comfort <= high))
         if entity_id in self._preheating or not valid():
             return

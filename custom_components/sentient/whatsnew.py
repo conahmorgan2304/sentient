@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.34.0": [
+        "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.",
+    ],
     "1.33.2": [
         "House health now forgets a removed device, so its old \"dropped offline\" warning clears.",
     ],

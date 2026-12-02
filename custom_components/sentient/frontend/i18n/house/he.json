@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "לחיצה לדיבור בלוח הבקרה יכולה להפעיל סקריפט משלכם, ועריכת הפריסה עברה להגדרות.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "הודעות והודעות קוליות ב-Telegram (הגדרות › עזרה אישית, כבוי כברירת מחדל): ‘שלח לאמה הודעה ב-Telegram שאני בדרך’ מוקרא ונשלח אחרי ‘כן’. תזכורות והתראות יכולות להישלח גם לצ'אט ב-Telegram. מחליף את WhatsApp מגרסה 1.29.0.",
  "Telegram questions can now be limited to when a chosen person is out.": "אפשר עכשיו להגביל את שאלות הטלגרם לזמנים שבהם אדם שנבחר לא בבית.",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "ניתן כעת להציג ולהגדיר טמפרטורות בפרנהייט (הגדרות › בעלי חיים › יחידת טמפרטורה), כברירת מחדל לפי Home Assistant.",
  "Temporary heating not confirmed for {a}": "חימום זמני לא אושר עבור {a}",
  "Testing — this is the {a}.": "בדיקה — זה {a}.",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "בדיקות עשויות להיות ניתנות לחיוב. יש צורך ב-20 דגימות לכל ספק; יש לבחון בנפרד את החיובים האיכותיים והאמיתיים.",

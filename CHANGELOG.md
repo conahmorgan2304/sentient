@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.34.0
+
+- New Temperature unit setting (Settings › Animals): follow Home Assistant (the default), Celsius or Fahrenheit. A Fahrenheit house no longer sees Celsius anywhere in Sentient's own settings.
+  - The limits you type are shown and typed in the chosen unit: the animals' too cold and too hot limits, the night and comfort temperatures, and holiday frost protection. They are still stored in Celsius, so nothing already saved changes.
+  - A rabbit hutch, kennel or coop sensor that reports in Fahrenheit is now compared correctly (a 60° hutch used to count as "too hot" against a Celsius limit of 27), and what is said about the animals uses the chosen unit.
+  - Heating works in your thermostats' own unit: the night and comfort temperatures and holiday frost protection are set in Fahrenheit on a Fahrenheit thermostat, the heating schedule accepts 41–82°F rather than only 5–28, the suggested programme starts at about 66–68°F, and the small tolerances (half a degree and so on) follow the unit.
+  - The dashboard's thermal page draws its dial on 50–86°F with one-degree steps, the hub card shows the server temperature in its own unit, and spoken answers with no unit given use Home Assistant's.
+  - Readings from thermostats and sensors always show in the unit Home Assistant reports them in.
+
 ## 1.33.2
 
 - House health no longer keeps warning about a device you have removed. A device that dropped offline several times and was then taken out of Home Assistant (a camera sent back, a plug replaced) used to stay on the list as "dropped offline N times this week" for up to a week, and could not be ignored because it no longer existed. Sentient now forgets its history as soon as the device is gone.

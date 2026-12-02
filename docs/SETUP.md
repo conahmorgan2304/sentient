@@ -73,6 +73,16 @@ For a wall display that should open straight onto the dashboard, use a kiosk app
 
 On a screen that is taller than it is wide (a tablet or fridge screen stood upright, or a phone held upright) the dashboard switches to an upright layout by itself: the orb and its tiles on top, the six panels in two columns underneath and the controls along the bottom. Turn the screen and it switches back. There is nothing to set.
 
+## Temperatures in Fahrenheit
+
+Sentient follows the unit Home Assistant is set to, so a Fahrenheit house needs nothing. To choose
+differently, open *Settings → Animals → Temperature unit* and pick Follow Home Assistant, Celsius or
+Fahrenheit. It decides the unit of the limits you type (the animals' too cold and too hot limits, the
+night and comfort temperatures, holiday frost protection) and of what is said about the animals.
+They are kept in Celsius underneath, so changing the unit never changes what was saved: 3°C shows as
+37.4°F. Thermostats and sensors are always read and set in Home Assistant's unit, so a Fahrenheit
+thermostat is sent Fahrenheit and the heating schedule accepts 41–82°F.
+
 ## 5. Camera spots
 
 On the sidebar page, *Settings → Cameras & video → Spots*: pick a camera and either let the AI

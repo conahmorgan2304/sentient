@@ -705,6 +705,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "ড্যাশবোর্ডের কথা বলার বোতাম এখন আপনার নিজের স্ক্রিপ্ট চালাতে পারে, আর বিন্যাস সম্পাদনা সেটিংসে সরানো হয়েছে।",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram বার্তা ও ভয়েস নোট (সেটিংস › ব্যক্তিগত সহায়তা, ডিফল্টভাবে বন্ধ): ‘এমাকে Telegram-এ জানাও যে আমি আসছি’ পড়ে শোনানো হয় এবং হ্যাঁ বললে পাঠানো হয়। রিমাইন্ডার ও সতর্কতাও Telegram চ্যাটে যেতে পারে। এটি 1.29.0-এর WhatsApp-এর জায়গা নেয়।",
  "Telegram questions can now be limited to when a chosen person is out.": "টেলিগ্রামের প্রশ্ন এখন শুধু একজন নির্দিষ্ট ব্যক্তি বাইরে থাকলে পাঠানোর মতো সীমিত করা যায়।",
+ "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "তাপমাত্রা এখন ফারেনহাইটে দেখানো ও সেট করা যায় (সেটিংস › প্রাণী › তাপমাত্রার একক), ডিফল্টে Home Assistant অনুসরণ করে।",
  "Temporary heating not confirmed for {a}": "{a} এর জন্য অস্থায়ী গরম করার বিষয়টি নিশ্চিত করা হয়নি",
  "Testing — this is the {a}.": "পরীক্ষা — এটা {a}।",
  "Tests may be billable. 20 samples per provider are needed; quality and real charges must be reviewed separately.": "পরীক্ষা বিলযোগ্য হতে পারে। প্রদানকারী প্রতি 20টি নমুনা প্রয়োজন; গুণমান এবং বাস্তব চার্জ আলাদাভাবে পর্যালোচনা করা আবশ্যক.",

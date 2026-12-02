@@ -257,6 +257,7 @@ from .const import (
     CONF_SCREEN_ACTIONS,
     CONF_SCREEN_CLEAR_ACTIONS,
     CONF_ANIMAL_LOW,
+    CONF_TEMPERATURE_UNIT,
     CONF_ANIMAL_HIGH,
     CONF_CHATTINESS,
     CONF_TALK_STYLE,
@@ -401,7 +402,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_SCREEN, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
     ]),
     ("animals", "Animals", "mdi:rabbit", "Animals that live outside: a word when their hutch, kennel or coop gets too cold or too hot, frost warnings the evening before, a look at the hutch at dusk, and a watch for cats by it at night.", [
-        CONF_ANIMAL_SENSORS, CONF_ANIMAL_LOW, CONF_ANIMAL_HIGH, CONF_HUTCH_CHECK, CONF_HUTCH_SPOT, CONF_CAT_WATCH, CONF_CAT_SENSORS, CONF_CAT_LOUD,
+        CONF_ANIMAL_SENSORS, CONF_ANIMAL_LOW, CONF_ANIMAL_HIGH, CONF_TEMPERATURE_UNIT, CONF_HUTCH_CHECK, CONF_HUTCH_SPOT, CONF_CAT_WATCH, CONF_CAT_SENSORS, CONF_CAT_LOUD,
     ]),
     ("appliances", "Appliances", "mdi:washing-machine", "How long things normally run: says when one's finished, or seems stuck — in plain words, no AI.", [
         CONF_APPLIANCES, CONF_APPLIANCE_ANNOUNCE, CONF_APPLIANCE_WATTS,
@@ -619,7 +620,7 @@ def ws_heating_programme_save(hass: HomeAssistant, connection, msg: dict[str, An
         return
     rt = entry.runtime_data
     try:
-        data = clean_programme(rt.options, msg["programme"])
+        data = clean_programme(rt.options, msg["programme"], hass)
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
@@ -697,7 +698,7 @@ def ws_today(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
                           "state": st.state, "action": st.attributes.get("hvac_action")})
     progs = rt.heat_prog.programmes() if getattr(rt, "heat_prog", None) is not None else []
     nxt = next_change(progs, dt_util.now()) if sched_on(opts) else None
-    out["heating"] = {"zones": zones, "next": {**nxt, "night": night_temp(opts)} if nxt else None}
+    out["heating"] = {"zones": zones, "next": {**nxt, "night": night_temp(opts, hass)} if nxt else None}
     connection.send_result(msg["id"], out)
 
 
@@ -1040,7 +1041,7 @@ def ws_cameras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @callback
 def ws_heating(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     """The heating zones now, what has been learned about them, and the heating schedule — for the House tab."""
-    from .heating_schedule import MAX_TEMP, MIN_TEMP, describe, enabled, night_temp
+    from .heating_schedule import bounds, describe, enabled, night_temp
 
     entry = _entry(hass)
     if entry is None:
@@ -1073,15 +1074,15 @@ def ws_heating(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         z["scheduled"] = {"on": True, "until": p["off"], "temp": p["temp"]} if p else {"on": False}
     from .heating_schedule import suggest
 
-    suggested = [] if progs else suggest(list(rt.heating.entities), dict(rt.heating.wake or {}), dict(rt.heating.zones or {}))
+    suggested = [] if progs else suggest(list(rt.heating.entities), dict(rt.heating.wake or {}), dict(rt.heating.zones or {}), hass)
     connection.send_result(msg["id"], {
         "suggested": suggested,
         "programmes": sorted(progs, key=lambda p: p["name"].lower()),
         "conflicts": {p["id"]: why for p in progs if (why := programme_conflict(p, progs))},
-        "next": ({**nxt, "night": night_temp(rt.options)} if (nxt := next_change(progs, now)) else None) if enabled(rt.options) else None,
+        "next": ({**nxt, "night": night_temp(rt.options, hass)} if (nxt := next_change(progs, now)) else None) if enabled(rt.options) else None,
         "zones": zones, "warming_now": report["warming_now"], "usually_up": report["usually_up"], "warm_by": report["warm_by"],
-        "schedule_on": enabled(rt.options), "schedules": schedules, "min": MIN_TEMP, "max": MAX_TEMP,
-        "night": night_temp(rt.options),
+        "schedule_on": enabled(rt.options), "schedules": schedules, "min": bounds(hass)[0], "max": bounds(hass)[1],
+        "night": night_temp(rt.options, hass),
         "graph": bool(rt.options.get(CONF_HEATING_GRAPH, True)),
         "ran": dict(getattr(rt.heat_prog, "ran", {}) or {}) if getattr(rt, "heat_prog", None) is not None else {},
         "ticking": getattr(rt.heat_prog, "last_tick", None) if getattr(rt, "heat_prog", None) is not None else None,
@@ -1173,6 +1174,37 @@ def _with_defaults(current: dict[str, Any]) -> dict[str, Any]:
     if current.get(CONF_MEMORY_MIN_SCORE) is None:
         data[CONF_MEMORY_MIN_SCORE] = default_memory_min_score(current)
     return data
+
+
+def _temperatures_for_page(hass: HomeAssistant, data: dict[str, Any], options: dict[str, Any]) -> dict[str, Any]:
+    """Temperature settings are stored in Celsius; the page shows and takes them in the chosen unit."""
+    from .temperature import STORED_IN_CELSIUS, display_unit, from_celsius
+
+    unit = display_unit(hass, options)
+    out = dict(data)
+    for key in STORED_IN_CELSIUS:
+        if isinstance(out.get(key), (int, float)):
+            out[key] = round(from_celsius(float(out[key]), unit), 1)
+    return out
+
+
+def _fields_in_unit(hass: HomeAssistant, fields: list[dict[str, Any]], options: dict[str, Any]) -> list[dict[str, Any]]:
+    """The same fields with a temperature's unit, limits and default in the chosen unit."""
+    from .temperature import STORED_IN_CELSIUS, display_unit, from_celsius
+
+    unit = display_unit(hass, options)
+    out = []
+    for field in fields:
+        if field["name"] in STORED_IN_CELSIUS and "number" in (field.get("selector") or {}):
+            number = {**field["selector"]["number"], "unit_of_measurement": unit}
+            for bound in ("min", "max"):
+                if isinstance(number.get(bound), (int, float)):
+                    number[bound] = round(from_celsius(float(number[bound]), unit), 1)
+            field = {**field, "selector": {**field["selector"], "number": number}}
+            if isinstance(field.get("default"), (int, float)):
+                field["default"] = round(from_celsius(float(field["default"]), unit), 1)
+        out.append(field)
+    return out
 
 
 @websocket_api.websocket_command(
@@ -1596,6 +1628,8 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         for gid, title, icon, blurb, _keys in GROUPS
     ]
     _voice_picker(hass, entry, groups)
+    for group in groups:
+        group["schema"] = _fields_in_unit(hass, group["schema"], _current(entry))
     from .voice_id import status as voice_id_status
 
     for group in groups:
@@ -1607,7 +1641,7 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         msg["id"],
         {
             "groups": groups,
-            "data": _with_defaults(_current(entry)),
+            "data": _temperatures_for_page(hass, _with_defaults(_current(entry)), _current(entry)),
             "labels": labels,
             "helpers": helpers,
             "selector": selector_texts,
@@ -2087,6 +2121,12 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
         return
     schema = group_schema(msg["group"])
     submitted = {k: v for k, v in msg["data"].items() if v is not None and v != ""}
+    from .temperature import STORED_IN_CELSIUS, display_unit, to_celsius
+
+    shown_in = display_unit(hass, _current(entry))  # the unit the page was showing, even if this save changes it
+    for key in STORED_IN_CELSIUS:
+        if isinstance(submitted.get(key), (int, float)) and not isinstance(submitted[key], bool):
+            submitted[key] = round(to_celsius(float(submitted[key]), shown_in), 2)
     try:
         clean = schema(submitted)
     except vol.Invalid as err:
@@ -2106,7 +2146,7 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
         else:
             options.pop(key, None)
     hass.config_entries.async_update_entry(entry, options=options)
-    connection.send_result(msg["id"], {"saved": msg["group"], "data": _with_defaults(options)})
+    connection.send_result(msg["id"], {"saved": msg["group"], "data": _temperatures_for_page(hass, _with_defaults(options), options)})
 
 
 @websocket_api.websocket_command(

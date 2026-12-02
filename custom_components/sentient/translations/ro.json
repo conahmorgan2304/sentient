@@ -154,6 +154,7 @@
           "away_after": "Începe după ce toată lumea a plecat",
           "animal_low": "Prea frig dedesubt",
           "animal_high": "Prea cald deasupra",
+          "temperature_unit": "Unitate de temperatură",
           "hutch_check": "Verificarea adăpostului seara",
           "hutch_spot": "Locul camerei din colibă",
           "cat_watch": "Ceas pentru pisici de noapte",
@@ -342,6 +343,7 @@
           "away_after": "Așa că să mergi la magazin nu pornește.",
           "animal_low": "Spune o dată când scade sub aceasta (se menține până dimineața în ore liniștite) și avertizează seara înainte de îngheț.",
           "animal_high": "Spune o dată când se ridică peste aceasta.",
+          "temperature_unit": "Unitatea limitelor de temperatură de pe aceste pagini (animale, încălzire de noapte și de confort, protecție la îngheț în vacanță) și a celor spuse despre animale. „Urmează Home Assistant” folosește unitatea lui. Citirile termostatelor și senzorilor apar mereu în unitatea Home Assistant.",
           "hutch_check": "La jumătate de oră după apusul soarelui, o IA se uită la colibă: sunt înăuntru și este închisă? Spune doar ceva dacă nu.",
           "hutch_spot": "Locul desenat în jurul colibei din fila Spots, e.g. 'pentru iepure'.",
           "cat_watch": "După lăsarea întunericului, când se aprinde un senzor de pisică de pe camera colibei, o privire AI: o pisică este la sau lângă colibă? Cel mult la fiecare 15 minute, și nu când imaginea nu s-a schimbat.",
@@ -664,6 +666,7 @@
           "away_after": "Începe după ce toată lumea a plecat",
           "animal_low": "Prea frig dedesubt",
           "animal_high": "Prea cald deasupra",
+          "temperature_unit": "Unitate de temperatură",
           "hutch_check": "Verificarea adăpostului seara",
           "hutch_spot": "Locul camerei din colibă",
           "cat_watch": "Ceas pentru pisici de noapte",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Opțional: când ar trebui să fie cald în zilele lucrătoare. Lasă gol pentru a folosi timpul de trezire învățat.",
           "warm_by_weekends": "Opțional: același pentru sâmbăta și duminica.",
           "heating_limit": "Când cineva apare sau pornește unul dintre termostatele de încălzire alese mai sus, prin voce sau în aplicație, puneți-l înapoi după atâtea ore: un termostat fără program revine la fel (chiar și oprit). Un termostat într-un program de încălzire urmează în schimb orele proprii ale programului (întoarcerea după o modificare: zi și noapte), apoi trece la orice dorește programul până atunci. Doar acele termostate; 0 (implicit) nu o face niciodată.",
-          "heating_night_temp": "Unde programul de încălzire scade până când se termină o perioadă și nivelul de noapte se menține. Programul nu oprește niciodată un termostat. Schimbați-l aici oricând vrei (5–28°C).",
+          "heating_night_temp": "Unde programul de încălzire scade până când se termină o perioadă și nivelul de noapte se menține. Programul nu oprește niciodată un termostat. Schimbați-l aici oricând vrei (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Cât timp o modificare efectuată în timpul unei perioade de încălzire este lăsată singură înainte ca programul să preia din nou controlul.",
           "heating_revert_night_hours": "Cât timp se lasă în pace o modificare efectuată în afara perioadelor de încălzire (inclusiv oprirea încălzirii). Noaptea încălzirea revine la temperatura de noapte, niciodată oprită.",
           "personality": "Cum sună casa — în remarci, briefing, bun venit și pentru fiecare asistent vocal.",
@@ -1055,6 +1058,7 @@
           "away_after": "Așa că să mergi la magazin nu pornește.",
           "animal_low": "Spune o dată când scade sub aceasta (se menține până dimineața în ore liniștite) și avertizează seara înainte de îngheț.",
           "animal_high": "Spune o dată când se ridică peste aceasta.",
+          "temperature_unit": "Unitatea limitelor de temperatură de pe aceste pagini (animale, încălzire de noapte și de confort, protecție la îngheț în vacanță) și a celor spuse despre animale. „Urmează Home Assistant” folosește unitatea lui. Citirile termostatelor și senzorilor apar mereu în unitatea Home Assistant.",
           "hutch_check": "La jumătate de oră după apusul soarelui, o IA se uită la colibă: sunt înăuntru și este închisă? Spune doar ceva dacă nu.",
           "hutch_spot": "Locul desenat în jurul colibei din fila Spots, e.g. 'pentru iepure'.",
           "cat_watch": "După lăsarea întunericului, când se aprinde un senzor de pisică de pe camera colibei, o privire AI: o pisică este la sau lângă colibă? Cel mult la fiecare 15 minute, și nu când imaginea nu s-a schimbat.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Mereu",
         "away": "Doar când e plecat"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Urmează Home Assistant",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

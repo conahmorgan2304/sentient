@@ -154,6 +154,7 @@
           "away_after": "Bắt đầu sau khi mọi người đã ra ngoài",
           "animal_low": "Bên dưới lạnh quá",
           "animal_high": "Ở trên quá nóng",
+          "temperature_unit": "Đơn vị nhiệt độ",
           "hutch_check": "Kiểm tra chuồng thú vào buổi tối",
           "hutch_spot": "Vị trí chụp ảnh của Hutch",
           "cat_watch": "Đêm canh mèo",
@@ -342,6 +343,7 @@
           "away_after": "Vì vậy, việc đến cửa hàng không bắt đầu được.",
           "animal_low": "Nói một lần khi nó giảm xuống dưới mức này (được giữ cho đến sáng trong những giờ yên tĩnh) và cảnh báo vào buổi tối trước khi có sương giá.",
           "animal_high": "Nói một lần khi nó vượt lên trên này.",
+          "temperature_unit": "Đơn vị cho các giới hạn nhiệt độ trên các trang này (vật nuôi, sưởi ban đêm và thoải mái, chống băng giá khi đi nghỉ) và cho những gì được nói về vật nuôi. «Theo Home Assistant» dùng đơn vị của nó. Số đọc từ bộ điều nhiệt và cảm biến luôn hiển thị theo đơn vị của Home Assistant.",
           "hutch_check": "Nửa giờ sau khi mặt trời lặn, một AI nhìn vào cái chuồng: họ có ở trong không và nó có đóng cửa không? Chỉ nói điều gì đó nếu không.",
           "hutch_spot": "Điểm được vẽ quanh cái chuồng trên tab Điểm, ví dụ: 'bút thỏ'.",
           "cat_watch": "Sau khi trời tối, khi cảm biến mèo trên máy ảnh của chuồng bật sáng, AI sẽ nhìn: con mèo ở hay ở gần chuồng? Nhiều nhất là 15 phút một lần chứ không phải khi hình ảnh không thay đổi.",
@@ -664,6 +666,7 @@
           "away_after": "Bắt đầu sau khi mọi người đã ra ngoài",
           "animal_low": "Bên dưới lạnh quá",
           "animal_high": "Ở trên quá nóng",
+          "temperature_unit": "Đơn vị nhiệt độ",
           "hutch_check": "Kiểm tra chuồng thú vào buổi tối",
           "hutch_spot": "Vị trí chụp ảnh của Hutch",
           "cat_watch": "Đêm canh mèo",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Tùy chọn: khi trời ấm áp vào các ngày trong tuần. Để trống để sử dụng thời gian thức dậy đã học.",
           "warm_by_weekends": "Tùy chọn: thứ bảy và chủ nhật tương tự.",
           "heating_limit": "Khi ai đó bật hoặc bật một trong các bộ điều nhiệt sưởi ấm đã chọn ở trên, bằng giọng nói hoặc trong ứng dụng, hãy đặt nó trở lại sau nhiều giờ: một bộ điều nhiệt không có lịch trình sẽ trở lại như cũ (thậm chí đã tắt). Thay vào đó, bộ điều chỉnh nhiệt trong lịch trình sưởi ấm tuân theo thời gian riêng của lịch trình (Quay lại sau khi thay đổi: theo ngày và đêm), sau đó chuyển sang bất cứ điều gì mà lịch trình muốn vào thời điểm đó. Chỉ có những máy điều nhiệt đó thôi; 0 (mặc định) không bao giờ có.",
-          "heating_night_temp": "Khi lịch trình sưởi ấm giảm xuống khi kỳ kinh kết thúc và mức độ ban đêm vẫn được giữ nguyên. Lịch trình không bao giờ tắt bộ điều nhiệt. Thay đổi nó ở đây bất cứ khi nào bạn muốn (5–28°C).",
+          "heating_night_temp": "Khi lịch trình sưởi ấm giảm xuống khi kỳ kinh kết thúc và mức độ ban đêm vẫn được giữ nguyên. Lịch trình không bao giờ tắt bộ điều nhiệt. Thay đổi nó ở đây bất cứ khi nào bạn muốn (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Khoảng thời gian thay đổi được thực hiện trong khi thời gian gia nhiệt đang diễn ra sẽ được giữ nguyên trước khi lịch trình tiếp tục lại.",
           "heating_revert_night_hours": "Khoảng thời gian mà một thay đổi được thực hiện ngoài thời gian sưởi ấm (bao gồm cả việc tắt hệ thống sưởi) sẽ được giữ nguyên trong bao lâu. Vào ban đêm, hệ thống sưởi trở lại nhiệt độ ban đêm, không bao giờ tắt.",
           "personality": "Ngôi nhà phát ra âm thanh như thế nào — trong các bài phát biểu, cuộc họp giao ban, lời chào mừng và mọi trợ lý giọng nói.",
@@ -1055,6 +1058,7 @@
           "away_after": "Vì vậy, việc đến cửa hàng không bắt đầu được.",
           "animal_low": "Nói một lần khi nó giảm xuống dưới mức này (được giữ cho đến sáng trong những giờ yên tĩnh) và cảnh báo vào buổi tối trước khi có sương giá.",
           "animal_high": "Nói một lần khi nó vượt lên trên này.",
+          "temperature_unit": "Đơn vị cho các giới hạn nhiệt độ trên các trang này (vật nuôi, sưởi ban đêm và thoải mái, chống băng giá khi đi nghỉ) và cho những gì được nói về vật nuôi. «Theo Home Assistant» dùng đơn vị của nó. Số đọc từ bộ điều nhiệt và cảm biến luôn hiển thị theo đơn vị của Home Assistant.",
           "hutch_check": "Nửa giờ sau khi mặt trời lặn, một AI nhìn vào cái chuồng: họ có ở trong không và nó có đóng cửa không? Chỉ nói điều gì đó nếu không.",
           "hutch_spot": "Điểm được vẽ quanh cái chuồng trên tab Điểm, ví dụ: 'bút thỏ'.",
           "cat_watch": "Sau khi trời tối, khi cảm biến mèo trên máy ảnh của chuồng bật sáng, AI sẽ nhìn: con mèo ở hay ở gần chuồng? Nhiều nhất là 15 phút một lần chứ không phải khi hình ảnh không thay đổi.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Luôn luôn",
         "away": "Chỉ khi vắng nhà"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Theo Home Assistant",
+        "celsius": "Độ C (°C)",
+        "fahrenheit": "Độ F (°F)"
       }
     }
   },

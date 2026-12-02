@@ -154,6 +154,7 @@
           "away_after": "Aloita sen jälkeen, kun kaikki ovat olleet ulkona",
           "animal_low": "Liian kylmä alla",
           "animal_high": "Liian kuuma ylhäällä",
+          "temperature_unit": "Lämpötilayksikkö",
           "hutch_check": "Eläinhäkin iltatarkistus",
           "hutch_spot": "Koton kamerapaikka",
           "cat_watch": "Kissan yökello",
@@ -342,6 +343,7 @@
           "away_after": "Joten kauppaan poikkeaminen ei aloita sitä.",
           "animal_low": "Sanoo kerran, kun se laskee tämän alapuolelle (pitää aamuun asti hiljaisina tunteina), ja varoittaa iltana ennen pakkasta.",
           "animal_high": "Sanoo kerran, kun se nousee tämän yläpuolelle.",
+          "temperature_unit": "Näiden sivujen lämpötilarajojen (eläimet, yö- ja mukavuuslämmitys, lomien pakkassuoja) sekä eläimistä sanotun yksikkö. ”Seuraa Home Assistantia” käyttää sen omaa yksikköä. Termostaattien ja anturien lukemat näkyvät aina Home Assistantin yksikössä.",
           "hutch_check": "Puoli tuntia auringonlaskun jälkeen yksi tekoäly katsoo kottiin: ovatko ne sisällä ja onko se kiinni? Sanoo vain jotain, jos ei.",
           "hutch_spot": "Kovun ympärille piirretty täplä Spots-välilehdellä, e.g. 'kani kynä'.",
           "cat_watch": "Pimeän jälkeen, kun kotan kameran kissasensori kytkeytyy päälle, yksi tekoälyn katse: onko kissa mökillä vai vieressä? Korkeintaan 15 minuutin välein, eikä silloin, kun kuva ei ole muuttunut.",
@@ -665,6 +667,7 @@
           "away_after": "Aloita sen jälkeen, kun kaikki ovat olleet ulkona",
           "animal_low": "Liian kylmä alla",
           "animal_high": "Liian kuuma ylhäällä",
+          "temperature_unit": "Lämpötilayksikkö",
           "hutch_check": "Eläinhäkin iltatarkistus",
           "hutch_spot": "Koton kamerapaikka",
           "cat_watch": "Kissan yökello",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Valinnainen: kun sen pitäisi olla lämmin arkisin. Jätä tyhjäksi käyttääksesi opittua nousemisaikaa.",
           "warm_by_weekends": "Valinnainen: sama lauantaisin ja sunnuntaisin.",
           "heating_limit": "Kun joku käynnistää tai kytkee päälle jonkin yllä valituista lämmitystermostaateista äänellä tai sovelluksessa, laita se takaisin tämän monen tunnin kuluttua: termostaatti, jolla ei ole aikataulua, palaa entiseen tapaan (jopa pois päältä). Lämmitysohjelman termostaatti noudattaa sen sijaan aikataulun omia aikoja (Paluu muutoksen jälkeen: päivällä ja yöllä) ja siirtyy sitten mihin tahansa aikatauluun mennessä. Vain ne termostaatit; 0 (oletus) ei koskaan tee.",
-          "heating_night_temp": "Missä lämmitysaikataulu laskee jakson päättyessä ja yötaso pysyy. Aikataulu ei koskaan kytke termostaattia pois päältä. Vaihda se täällä milloin haluat (5–28°C).",
+          "heating_night_temp": "Missä lämmitysaikataulu laskee jakson päättyessä ja yötaso pysyy. Aikataulu ei koskaan kytke termostaattia pois päältä. Vaihda se täällä milloin haluat (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Kuinka kauan lämmitysjakson aikana tehty muutos jätetään rauhaan, ennen kuin aikataulu ottaa uudelleen vallan.",
           "heating_revert_night_hours": "Kuinka kauan lämmitysjaksojen ulkopuolella tehty muutos (mukaan lukien lämmityksen poiskytkentä) jätetään yksin. Yöllä lämmitys palaa yölämpötilaan, ei koskaan pois päältä.",
           "personality": "Miltä talo kuulostaa — huomautuksissa, tiedotustilaisuuksissa, tervetulotoivotuksissa ja jokaiselle ääniavustajalle.",
@@ -1056,6 +1059,7 @@
           "away_after": "Joten kauppaan poikkeaminen ei aloita sitä.",
           "animal_low": "Sanoo kerran, kun se laskee tämän alapuolelle (pitää aamuun asti hiljaisina tunteina), ja varoittaa iltana ennen pakkasta.",
           "animal_high": "Sanoo kerran, kun se nousee tämän yläpuolelle.",
+          "temperature_unit": "Näiden sivujen lämpötilarajojen (eläimet, yö- ja mukavuuslämmitys, lomien pakkassuoja) sekä eläimistä sanotun yksikkö. ”Seuraa Home Assistantia” käyttää sen omaa yksikköä. Termostaattien ja anturien lukemat näkyvät aina Home Assistantin yksikössä.",
           "hutch_check": "Puoli tuntia auringonlaskun jälkeen yksi tekoäly katsoo kottiin: ovatko ne sisällä ja onko se kiinni? Sanoo vain jotain, jos ei.",
           "hutch_spot": "Kovun ympärille piirretty täplä Spots-välilehdellä, e.g. 'kani kynä'.",
           "cat_watch": "Pimeän jälkeen, kun kotan kameran kissasensori kytkeytyy päälle, yksi tekoälyn katse: onko kissa mökillä vai vieressä? Korkeintaan 15 minuutin välein, eikä silloin, kun kuva ei ole muuttunut.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Aina",
         "away": "Vain poissa ollessa"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Seuraa Home Assistantia",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

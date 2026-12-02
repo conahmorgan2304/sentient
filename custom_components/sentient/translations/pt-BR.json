@@ -154,6 +154,7 @@
           "away_after": "Comece depois que todos tiverem saído por",
           "animal_low": "Muito frio abaixo",
           "animal_high": "Muito quente acima",
+          "temperature_unit": "Unidade de temperatura",
           "hutch_check": "Verificar o recinto dos animais ao anoitecer",
           "hutch_spot": "O local da câmera da gaiola",
           "cat_watch": "Vigilância noturna do gato",
@@ -342,6 +343,7 @@
           "away_after": "Então, ir até a loja não inicia.",
           "animal_low": "Diz uma vez quando cai abaixo disso (mantido até de manhã em horas tranquilas) e avisa na noite antes de uma geada.",
           "animal_high": "Diz uma vez quando se eleva acima disso.",
+          "temperature_unit": "A unidade dos limites de temperatura nestas páginas (animais, aquecimento noturno e de conforto, proteção contra geada nas férias) e do que se diz sobre os animais. «Seguir o Home Assistant» usa a dele. As leituras de termostatos e sensores sempre aparecem na unidade do Home Assistant.",
           "hutch_check": "Meia hora após o pôr do sol, uma IA olha para a gaiola: eles estão dentro e está fechada? Só diz alguma coisa se não.",
           "hutch_spot": "O local desenhado ao redor da gaiola na guia Spots, por ex. 'caneta de coelho'.",
           "cat_watch": "Depois de escurecer, quando um sensor de gato na câmera da gaiola é acionado, uma IA olha: há um gato na ou perto da gaiola? No máximo a cada 15 minutos, e não quando a imagem não mudou.",
@@ -664,6 +666,7 @@
           "away_after": "Comece depois que todos tiverem saído por",
           "animal_low": "Muito frio abaixo",
           "animal_high": "Muito quente acima",
+          "temperature_unit": "Unidade de temperatura",
           "hutch_check": "Verificar o recinto dos animais ao anoitecer",
           "hutch_spot": "O local da câmera da gaiola",
           "cat_watch": "Vigilância noturna do gato",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Opcional: quando deveria estar quente durante a semana. Deixe em branco para usar o tempo aprendido para acordar.",
           "warm_by_weekends": "Opcional: o mesmo para sábados e domingos.",
           "heating_limit": "Quando alguém ligar ou ligar um dos termostatos de aquecimento escolhidos acima, por voz ou no aplicativo, coloque-o de volta depois de tantas horas: um termostato sem programação volta a ser como estava (até desligado). Em vez disso, um termostato em uma programação de aquecimento segue os próprios horários da programação (retorno após uma mudança: de dia e de noite) e depois vai para o que a programação desejar até então. Apenas esses termostatos; 0 (o padrão) nunca acontece.",
-          "heating_night_temp": "Onde o horário de aquecimento cai para quando termina um período e o nível noturno ele mantém. A programação nunca desliga um termostato. Mude aqui sempre que quiser (5–28°C).",
+          "heating_night_temp": "Onde o horário de aquecimento cai para quando termina um período e o nível noturno ele mantém. A programação nunca desliga um termostato. Mude aqui sempre que quiser (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Quanto tempo uma alteração feita enquanto um período de aquecimento está em andamento é deixada de lado antes que a programação seja retomada.",
           "heating_revert_night_hours": "Quanto tempo uma alteração feita fora dos períodos de aquecimento (incluindo desligar o aquecimento) é deixada de lado. À noite o aquecimento volta à temperatura noturna, nunca desligado.",
           "personality": "Como soa a casa — em comentários, briefings, boas-vindas e para todos os assistentes de voz.",
@@ -1055,6 +1058,7 @@
           "away_after": "Então, ir até a loja não inicia.",
           "animal_low": "Diz uma vez quando cai abaixo disso (mantido até de manhã em horas tranquilas) e avisa na noite antes de uma geada.",
           "animal_high": "Diz uma vez quando se eleva acima disso.",
+          "temperature_unit": "A unidade dos limites de temperatura nestas páginas (animais, aquecimento noturno e de conforto, proteção contra geada nas férias) e do que se diz sobre os animais. «Seguir o Home Assistant» usa a dele. As leituras de termostatos e sensores sempre aparecem na unidade do Home Assistant.",
           "hutch_check": "Meia hora após o pôr do sol, uma IA olha para a gaiola: eles estão dentro e está fechada? Só diz alguma coisa se não.",
           "hutch_spot": "O local desenhado ao redor da gaiola na guia Spots, por ex. 'caneta de coelho'.",
           "cat_watch": "Depois de escurecer, quando um sensor de gato na câmera da gaiola é acionado, uma IA olha: há um gato na ou perto da gaiola? No máximo a cada 15 minutos, e não quando a imagem não mudou.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Sempre",
         "away": "Só quando fora"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Seguir o Home Assistant",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

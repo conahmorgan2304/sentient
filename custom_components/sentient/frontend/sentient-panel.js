@@ -2300,7 +2300,7 @@
       if (!el || !h) return;
       this._heatEdit = true;
       const D = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
-      const cur = p || { name: "", heaters: h.zones.map((z) => z.entity_id), days: D.slice(0, 5), periods: [{ on: "06:00", off: "09:00", temp: 21 }], enabled: true };
+      const cur = p || { name: "", heaters: h.zones.map((z) => z.entity_id), days: D.slice(0, 5), periods: [{ on: "06:00", off: "09:00", temp: h.min > 30 ? 70 : 21 }], enabled: true };  // 21 °C is about 70 °F; min is 41 on a Fahrenheit house
       this._progDraft = JSON.parse(JSON.stringify(cur));
       const row = (x, i) => `<div class="pper"><input type="time" data-pi="${i}" data-pk="on" value="${esc(x.on)}"><span>TO</span><input type="time" data-pi="${i}" data-pk="off" value="${esc(x.off)}"><input type="number" data-pi="${i}" data-pk="temp" min="${h.min}" max="${h.max}" step="0.5" value="${esc(x.temp)}"><span>°</span><button class="btn sm ghost" data-act="progrmper" data-id="${i}" title="Remove">✕</button></div>`;
       const draw = () => {

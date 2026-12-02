@@ -154,6 +154,7 @@
           "away_after": "Starten, nachdem alle weg waren seit",
           "animal_low": "Zu kalt unter",
           "animal_high": "Zu warm über",
+          "temperature_unit": "Temperatureinheit",
           "hutch_check": "Stall-Check in der Dämmerung",
           "hutch_spot": "Die Kamerastelle des Stalls",
           "cat_watch": "Nächtliche Katzenwache",
@@ -342,6 +343,7 @@
           "away_after": "Damit ein kurzer Gang zum Laden es nicht auslöst.",
           "animal_low": "Sagt es einmal, wenn es darunter fällt (in Ruhezeiten bis zum Morgen zurückgehalten), und warnt am Vorabend vor Frost.",
           "animal_high": "Sagt es einmal, wenn es darüber steigt.",
+          "temperature_unit": "Die Einheit für die Temperaturgrenzen auf diesen Seiten (Tiere, Nacht- und Komfortheizung, Frostschutz im Urlaub) und für das, was über die Tiere gesagt wird. „Home Assistant folgen“ nutzt dessen Einheit. Werte von Thermostaten und Sensoren erscheinen immer in der Einheit von Home Assistant.",
           "hutch_check": "Eine halbe Stunde nach Sonnenuntergang ein KI-Blick auf den Stall: Sind sie drin, und ist er zu? Sagt nur etwas, wenn nicht.",
           "hutch_spot": "Die um den Stall gezeichnete Stelle auf dem Tab Stellen, z. B. „Kaninchengehege“.",
           "cat_watch": "Nach Einbruch der Dunkelheit, wenn ein Katzensensor an der Stallkamera anspringt, ein KI-Blick: Ist eine Katze am oder beim Stall? Höchstens alle 15 Minuten und nicht, wenn sich das Bild nicht geändert hat.",
@@ -665,6 +667,7 @@
           "away_after": "Starten, nachdem alle weg waren seit",
           "animal_low": "Zu kalt unter",
           "animal_high": "Zu warm über",
+          "temperature_unit": "Temperatureinheit",
           "hutch_check": "Stall-Check in der Dämmerung",
           "hutch_spot": "Die Kamerastelle des Stalls",
           "cat_watch": "Nächtliche Katzenwache",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Optional: wann es an Werktagen warm sein soll. Leer lassen, um die gelernte Aufstehzeit zu nutzen.",
           "warm_by_weekends": "Optional: dasselbe für Samstage und Sonntage.",
           "heating_limit": "Wenn jemand eines der oben gewählten Heizungsthermostate per Stimme oder in der App höher dreht oder einschaltet, nach so vielen Stunden zurücksetzen: Ein Thermostat ohne Zeitplan geht in seinen vorherigen Zustand zurück (auch aus). Ein Thermostat in einem Heizplan folgt stattdessen den Zeiten des Plans (Rückkehr nach einer Änderung: tagsüber und nachts) und geht dann auf das, was der Plan zu diesem Zeitpunkt will. Nur diese Thermostate; 0 (Standard) nie.",
-          "heating_night_temp": "Worauf der Heizplan am Ende eines Zeitraums absenkt und welche Nachtstufe er hält. Der Plan schaltet ein Thermostat nie aus. Hier jederzeit änderbar (5–28 °C).",
+          "heating_night_temp": "Worauf der Heizplan am Ende eines Zeitraums absenkt und welche Nachtstufe er hält. Der Plan schaltet ein Thermostat nie aus. Hier jederzeit änderbar (5–28 °C / 41–82°F).",
           "heating_revert_day_hours": "Wie lange eine Änderung während eines laufenden Heizzeitraums in Ruhe gelassen wird, bevor der Plan wieder übernimmt.",
           "heating_revert_night_hours": "Wie lange eine Änderung außerhalb der Heizzeiträume (auch das Ausschalten der Heizung) in Ruhe gelassen wird. Nachts geht die Heizung auf die Nachttemperatur zurück, nie auf aus.",
           "personality": "Wie das Haus klingt — in Bemerkungen, Zusammenfassungen, Begrüßungen und für jeden Sprachassistenten.",
@@ -1056,6 +1059,7 @@
           "away_after": "Damit ein kurzer Gang zum Laden es nicht auslöst.",
           "animal_low": "Sagt es einmal, wenn es darunter fällt (in Ruhezeiten bis zum Morgen zurückgehalten), und warnt am Vorabend vor Frost.",
           "animal_high": "Sagt es einmal, wenn es darüber steigt.",
+          "temperature_unit": "Die Einheit für die Temperaturgrenzen auf diesen Seiten (Tiere, Nacht- und Komfortheizung, Frostschutz im Urlaub) und für das, was über die Tiere gesagt wird. „Home Assistant folgen“ nutzt dessen Einheit. Werte von Thermostaten und Sensoren erscheinen immer in der Einheit von Home Assistant.",
           "hutch_check": "Eine halbe Stunde nach Sonnenuntergang ein KI-Blick auf den Stall: Sind sie drin, und ist er zu? Sagt nur etwas, wenn nicht.",
           "hutch_spot": "Die um den Stall gezeichnete Stelle auf dem Tab Stellen, z. B. „Kaninchengehege“.",
           "cat_watch": "Nach Einbruch der Dunkelheit, wenn ein Katzensensor an der Stallkamera anspringt, ein KI-Blick: Ist eine Katze am oder beim Stall? Höchstens alle 15 Minuten und nicht, wenn sich das Bild nicht geändert hat.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Immer",
         "away": "Nur wenn abwesend"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Home Assistant folgen",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

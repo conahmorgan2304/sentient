@@ -154,6 +154,7 @@
           "away_after": "Herkes dışarı çıktıktan sonra başlayın",
           "animal_low": "Aşağısı çok soğuk",
           "animal_high": "Üstü çok sıcak",
+          "temperature_unit": "Sıcaklık birimi",
           "hutch_check": "Akşam kümes kontrolü",
           "hutch_spot": "Kafesin kamera noktası",
           "cat_watch": "Gece kedisi izle",
@@ -342,6 +343,7 @@
           "away_after": "Yani mağazaya uğramak her şeyi başlatmıyor.",
           "animal_low": "Bunun altına düştüğünde bir kez söyler (sakin saatlerde sabaha kadar tutulur) ve dondan önceki akşam uyarır.",
           "animal_high": "Bunun üzerine çıktığında bir kez diyor.",
+          "temperature_unit": "Bu sayfalardaki sıcaklık sınırlarının (hayvanlar, gece ve konfor ısıtması, tatilde donma koruması) ve hayvanlar hakkında söylenenlerin birimi. «Home Assistant'ı izle» kendi birimini kullanır. Termostat ve sensör okumaları her zaman Home Assistant'ın biriminde gösterilir.",
           "hutch_check": "Gün batımından yarım saat sonra bir yapay zeka kulübeye bakıyor: İçerideler mi ve kapalı mı? Değilse sadece bir şey söyler.",
           "hutch_spot": "Noktalar sekmesinde kabinin etrafına çizilen nokta, e.g. 'tavşan kalemi'.",
           "cat_watch": "Hava karardıktan sonra, kulübenin kamerasındaki bir kedi sensörü açıldığında, bir AI bakışı: Kedi kulübenin yanında mı, yoksa kulübenin yanında mı? En fazla 15 dakikada bir ve görüntü değişmediğinde değil.",
@@ -664,6 +666,7 @@
           "away_after": "Herkes dışarı çıktıktan sonra başlayın",
           "animal_low": "Aşağısı çok soğuk",
           "animal_high": "Üstü çok sıcak",
+          "temperature_unit": "Sıcaklık birimi",
           "hutch_check": "Akşam kümes kontrolü",
           "hutch_spot": "Kafesin kamera noktası",
           "cat_watch": "Gece kedisi izle",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "İsteğe bağlı: Hafta içi havanın ne zaman sıcak olması gerektiği. Öğrenilen kalkma süresini kullanmak için boş bırak.",
           "warm_by_weekends": "İsteğe bağlı: cumartesi ve pazar günleri için aynı.",
           "heating_limit": "Birisi yukarıda seçilen ısıtma termostatlarından birini sesli olarak veya uygulama aracılığıyla açtığında veya açtığında, birkaç saat sonra onu geri koyun: programı olmayan bir termostat eski haline (kapalı olsa bile) geri döner. Isıtma programındaki bir termostat bunun yerine programın kendi zamanlarını takip eder (Değişiklik sonrasında geri dönüş: gündüz ve gece) ve o zamana kadar programın istediği şeye gider. Sadece bu termostatlar; 0 (varsayılan) asla yapmaz.",
-          "heating_night_temp": "Isıtma programının bir periyodun bitimine düştüğü ve gece seviyesinin korunduğu yer. Program asla bir termostatı kapatmaz. İstediğiniz zaman buradan değiştir (5–28°C).",
+          "heating_night_temp": "Isıtma programının bir periyodun bitimine düştüğü ve gece seviyesinin korunduğu yer. Program asla bir termostatı kapatmaz. İstediğiniz zaman buradan değiştir (5–28°C / 41–82°F).",
           "heating_revert_day_hours": "Bir ısıtma periyodu çalışırken yapılan değişiklik, program yeniden devreye girene kadar tek başına bırakılır.",
           "heating_revert_night_hours": "Isıtma dönemleri dışında yapılan bir değişikliğin (ısıtmanın kapatılması dahil) ne kadar süre yalnız bırakılacağı. Geceleri ısıtma gece sıcaklığına geri döner, asla kapanmaz.",
           "personality": "Evin sesi nasıl — açıklamalarda, brifinglerde, karşılamalarda ve tüm sesli asistanlara.",
@@ -1055,6 +1058,7 @@
           "away_after": "Yani mağazaya uğramak her şeyi başlatmıyor.",
           "animal_low": "Bunun altına düştüğünde bir kez söyler (sakin saatlerde sabaha kadar tutulur) ve dondan önceki akşam uyarır.",
           "animal_high": "Bunun üzerine çıktığında bir kez diyor.",
+          "temperature_unit": "Bu sayfalardaki sıcaklık sınırlarının (hayvanlar, gece ve konfor ısıtması, tatilde donma koruması) ve hayvanlar hakkında söylenenlerin birimi. «Home Assistant'ı izle» kendi birimini kullanır. Termostat ve sensör okumaları her zaman Home Assistant'ın biriminde gösterilir.",
           "hutch_check": "Gün batımından yarım saat sonra bir yapay zeka kulübeye bakıyor: İçerideler mi ve kapalı mı? Değilse sadece bir şey söyler.",
           "hutch_spot": "Noktalar sekmesinde kabinin etrafına çizilen nokta, e.g. 'tavşan kalemi'.",
           "cat_watch": "Hava karardıktan sonra, kulübenin kamerasındaki bir kedi sensörü açıldığında, bir AI bakışı: Kedi kulübenin yanında mı, yoksa kulübenin yanında mı? En fazla 15 dakikada bir ve görüntü değişmediğinde değil.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Her zaman",
         "away": "Yalnızca dışarıdayken"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Home Assistant'ı izle",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },

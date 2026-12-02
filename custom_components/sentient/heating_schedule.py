@@ -33,10 +33,11 @@ from .const import (
     DOMAIN,
 )
 from .never import blocked
+from .temperature import delta_ha, to_ha
 
 _LOGGER = logging.getLogger(__name__)
 
-MIN_TEMP = 5.0
+MIN_TEMP = 5.0  # °C; bounds() gives them in the thermostats' own unit
 MAX_TEMP = 28.0
 CHECK_AFTER = 20  # seconds before looking whether a thermostat asked to heat did (some report a change 20 s late)
 VERIFY_WAIT = 30  # seconds to give a thermostat to answer a mode change before trying another
@@ -62,13 +63,22 @@ def enabled(options: dict[str, Any]) -> bool:
     return bool(options.get(CONF_HEATING_SCHEDULE, False))
 
 
-def night_temp(options: dict[str, Any]) -> float:
-    """Where the heating drops to when a period ends. The schedule never switches a thermostat off."""
+def bounds(hass: HomeAssistant | None) -> tuple[float, float]:
+    """The lowest and highest a schedule may set, in the unit the thermostats use (5–28 °C, 41–82.4 °F)."""
+    if hass is None:
+        return MIN_TEMP, MAX_TEMP
+    return to_ha(hass, MIN_TEMP), to_ha(hass, MAX_TEMP)
+
+
+def night_temp(options: dict[str, Any], hass: HomeAssistant | None = None) -> float:
+    """Where the heating drops to when a period ends. The schedule never switches a thermostat off.
+
+    Kept in Celsius in the settings; with hass it comes back in the unit the thermostats use."""
     try:
-        degrees = float(options.get(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP))
+        degrees = min(max(float(options.get(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP)), MIN_TEMP), MAX_TEMP)
     except (TypeError, ValueError):
-        return DEFAULT_HEATING_NIGHT_TEMP
-    return min(max(degrees, MIN_TEMP), MAX_TEMP)
+        degrees = DEFAULT_HEATING_NIGHT_TEMP
+    return to_ha(hass, degrees) if hass is not None else degrees
 
 
 def revert_hours(options: dict[str, Any], daytime: bool) -> float:
@@ -101,8 +111,9 @@ def heating_actions(hass: HomeAssistant, options: dict[str, Any], spec: Any) -> 
         degrees = float(temperature)
     except (TypeError, ValueError):
         return [], "The temperature must be a number"
-    if not MIN_TEMP <= degrees <= MAX_TEMP:
-        return [], f"The temperature must be between {MIN_TEMP:g}° and {MAX_TEMP:g}°"
+    low, high = bounds(hass)
+    if not low <= degrees <= high:
+        return [], f"The temperature must be between {low:g}° and {high:g}°"
     data: dict[str, Any] = {"temperature": degrees}
     st = hass.states.get(entity_id)
     if st is not None and (st.state == "off" or on_own_schedule(st)) and (mode := wake_mode(st)):
@@ -136,7 +147,7 @@ def _minute(text: str) -> int:
     return int(h) * 60 + int(m)
 
 
-def clean_programme(options: dict[str, Any], data: dict[str, Any]) -> dict[str, Any]:
+def clean_programme(options: dict[str, Any], data: dict[str, Any], hass: HomeAssistant | None = None) -> dict[str, Any]:
     """A programme from the page, checked; raises ValueError with words a person can read."""
     zones = list(options.get(CONF_HEATING_ENTITIES) or [])
     raw_heaters, raw_days, raw_periods = (data.get(key) for key in ("heaters", "days", "periods"))
@@ -167,8 +178,9 @@ def clean_programme(options: dict[str, Any], data: dict[str, Any]) -> dict[str, 
             temp = float(p.get("temp"))
         except (TypeError, ValueError):
             raise ValueError("Each period needs a temperature") from None
-        if not MIN_TEMP <= temp <= MAX_TEMP:
-            raise ValueError(f"Temperatures must be between {MIN_TEMP:g}° and {MAX_TEMP:g}°")
+        low, high = bounds(hass)
+        if not low <= temp <= high:
+            raise ValueError(f"Temperatures must be between {low:g}° and {high:g}°")
         periods.append({"on": on, "off": off, "temp": temp})
     if not periods:
         raise ValueError("Add at least one on/off period")
@@ -480,7 +492,7 @@ class HeatingProgrammes:
         if rt is None or not self.covers(heater):
             return None
         active = _active_period(self.programmes(), heater, dt_util.now())
-        return float(active[1]["temp"]) if active else night_temp(rt.options)
+        return float(active[1]["temp"]) if active else night_temp(rt.options, self.hass)
 
     def hold_hours(self, heater: str) -> float | None:
         """How long someone's own change to a scheduled thermostat lasts now (None: not scheduled, or never put back)."""
@@ -509,7 +521,7 @@ class HeatingProgrammes:
         heaters = dict.fromkeys(h for p in programmes if p.get("enabled", True) for h in p["heaters"])
         for gone in [h for h in self._manual if h not in heaters]:
             self._manual.pop(gone)
-        night, now, out = night_temp(rt.options), dt_util.as_utc(local), []
+        night, now, out = night_temp(rt.options, self.hass), dt_util.as_utc(local), []
         for heater in heaters:
             if exclude and heater in exclude:
                 continue  # a boundary already owns this turn; do not invent a manual hold
@@ -604,7 +616,7 @@ class HeatingProgrammes:
                     have = float(state.attributes.get("temperature")) if state is not None else None
                 except (TypeError, ValueError):
                     have = None
-                if have is None or abs(have - temperature) > 0.3:  # only if it needs it: setting it again drops a thermostat out of auto
+                if have is None or abs(have - temperature) > delta_ha(self.hass, 0.3):  # only if it needs it: setting it again drops a thermostat out of auto
                     try:
                         await self.hass.services.async_call(
                             "climate", "set_temperature", {"entity_id": heater, "temperature": temperature}, blocking=True, context=context)
@@ -679,7 +691,7 @@ class HeatingProgrammes:
                     self._drop(heater)
                     zone.update(ok=None, why="left alone: thermostat settings changed")
                     continue
-            night = night_temp(rt.options)
+            night = night_temp(rt.options, self.hass)
             setback = what != "on"  # the end of a period is the night temperature: the schedule never switches off
             actions, why = heating_actions(self.hass, rt.options, {"entity_id": heater, "temperature": night if setback else temp})
             if why:
@@ -738,7 +750,8 @@ class HeatingProgrammes:
         return done
 
 
-def suggest(zones: list[str], wake: dict[str, int | None], learned: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+def suggest(zones: list[str], wake: dict[str, int | None], learned: dict[str, dict[str, Any]],
+            hass: HomeAssistant | None = None) -> list[dict[str, Any]]:
     """A starting schedule from what's been learned: warm by when people usually get up (started early enough for
     how fast the house warms), off a couple of hours later on weekdays, back on for the evening. A suggestion only:
     nothing is saved until someone says so."""
@@ -746,9 +759,12 @@ def suggest(zones: list[str], wake: dict[str, int | None], learned: dict[str, di
         return []
     rates = [r for z in zones if (r := (learned.get(z) or {}).get("rate"))]
     comforts = [c for z in zones if (c := (learned.get(z) or {}).get("comfort"))]
-    temp = max(19.0, round(sum(comforts) / len(comforts) * 2) / 2) if comforts else 20.0
-    rate = sum(rates) / len(rates) if rates else 1.0
-    lead = max(30, min(90, round(2 / max(rate, 0.3) * 60 / 15) * 15))  # about two degrees' warming, to the quarter-hour
+    # the thermostats' own unit: 19 and 20 °C are 66.2 and 68 °F, and a degree of warming is a smaller step in °F
+    unit = (lambda c: to_ha(hass, c)) if hass is not None else (lambda c: c)
+    step = (lambda c: delta_ha(hass, c)) if hass is not None else (lambda c: c)
+    temp = max(unit(19.0), round(sum(comforts) / len(comforts) * 2) / 2) if comforts else unit(20.0)
+    rate = sum(rates) / len(rates) if rates else step(1.0)
+    lead = max(30, min(90, round(step(2) / max(rate, step(0.3)) * 60 / 15) * 15))  # about two degrees' warming, to the quarter-hour
 
     def hhmm(minute: int) -> str:
         minute %= 1440

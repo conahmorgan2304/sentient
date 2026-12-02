@@ -154,6 +154,7 @@
           "away_after": "Indulás, ha mindenki ennyi ideje nincs otthon",
           "animal_low": "Túl hideg ez alatt",
           "animal_high": "Túl meleg e fölött",
+          "temperature_unit": "Hőmérséklet-mértékegység",
           "hutch_check": "Ól-ellenőrzés alkonyatkor",
           "hutch_spot": "Az ól kameraterülete",
           "cat_watch": "Éjszakai macskafigyelés",
@@ -342,6 +343,7 @@
           "away_after": "Hogy egy gyors bolti kör ne indítsa el.",
           "animal_low": "Egyszer szól, ha ez alá esik (csendes időben reggelig vár vele), és fagy előtti este figyelmeztet.",
           "animal_high": "Egyszer szól, ha e fölé emelkedik.",
+          "temperature_unit": "Az ezeken az oldalakon látható hőmérsékleti határok (állatok, éjszakai és komfortfűtés, nyaralási fagyvédelem) és az állatokról elhangzó közlések mértékegysége. A „Home Assistant követése” a sajátját használja. A termosztátok és érzékelők értékei mindig a Home Assistant mértékegységében jelennek meg.",
           "hutch_check": "Fél órával napnyugta után egy AI-pillantás az ólra: bent vannak-e, és be van-e zárva? Csak akkor szól, ha nem.",
           "hutch_spot": "Az ól köré rajzolt terület a Területek fülön, pl. „nyúlketrec”.",
           "cat_watch": "Sötétedés után, ha az ól kameráján bekapcsol egy macskaérzékelő, egy AI-pillantás: van-e macska az ólnál vagy mellette? Legfeljebb 15 percenként, és nem, ha a kép nem változott.",
@@ -664,6 +666,7 @@
           "away_after": "Indulás, ha mindenki ennyi ideje nincs otthon",
           "animal_low": "Túl hideg ez alatt",
           "animal_high": "Túl meleg e fölött",
+          "temperature_unit": "Hőmérséklet-mértékegység",
           "hutch_check": "Ól-ellenőrzés alkonyatkor",
           "hutch_spot": "Az ól kameraterülete",
           "cat_watch": "Éjszakai macskafigyelés",
@@ -989,7 +992,7 @@
           "warm_by_weekdays": "Opcionális: mikorra legyen meleg hétköznap. Üresen a megtanult felkelési időt használja.",
           "warm_by_weekends": "Opcionális: ugyanez szombatra és vasárnapra.",
           "heating_limit": "Ha valaki hanggal vagy az appban feltekeri vagy bekapcsolja a fent kiválasztott termosztátok egyikét, ennyi óra után visszaállítja (az ütemezésére, vagy ki). Csak azokat a termosztátokat; 0 (alapértelmezett) = soha.",
-          "heating_night_temp": "Mire csökken a fűtési ütemezés, amikor egy időszak véget ér, és milyen éjszakai szintet tart. Az ütemezés soha nem kapcsol ki termosztátot. Itt bármikor módosíthatod (5–28 °C).",
+          "heating_night_temp": "Mire csökken a fűtési ütemezés, amikor egy időszak véget ér, és milyen éjszakai szintet tart. Az ütemezés soha nem kapcsol ki termosztátot. Itt bármikor módosíthatod (5–28 °C / 41–82°F).",
           "heating_revert_day_hours": "Mennyi ideig hagyja békén a fűtési időszak alatt tett módosítást, mielőtt az ütemezés újra átveszi az irányítást.",
           "heating_revert_night_hours": "Mennyi ideig hagyja békén a fűtési időszakokon kívül tett módosítást (a fűtés kikapcsolását is beleértve). Éjjel a fűtés az éjszakai hőmérsékletre áll vissza, soha nem kikapcsoltra.",
           "personality": "Ahogy a ház szól – a megjegyzésekben, összefoglalókban, üdvözlésekben és minden hangasszisztensnél.",
@@ -1055,6 +1058,7 @@
           "away_after": "Hogy egy gyors bolti kör ne indítsa el.",
           "animal_low": "Egyszer szól, ha ez alá esik (csendes időben reggelig vár vele), és fagy előtti este figyelmeztet.",
           "animal_high": "Egyszer szól, ha e fölé emelkedik.",
+          "temperature_unit": "Az ezeken az oldalakon látható hőmérsékleti határok (állatok, éjszakai és komfortfűtés, nyaralási fagyvédelem) és az állatokról elhangzó közlések mértékegysége. A „Home Assistant követése” a sajátját használja. A termosztátok és érzékelők értékei mindig a Home Assistant mértékegységében jelennek meg.",
           "hutch_check": "Fél órával napnyugta után egy AI-pillantás az ólra: bent vannak-e, és be van-e zárva? Csak akkor szól, ha nem.",
           "hutch_spot": "Az ól köré rajzolt terület a Területek fülön, pl. „nyúlketrec”.",
           "cat_watch": "Sötétedés után, ha az ól kameráján bekapcsol egy macskaérzékelő, egy AI-pillantás: van-e macska az ólnál vagy mellette? Legfeljebb 15 percenként, és nem, ha a kép nem változott.",
@@ -1525,6 +1529,13 @@
       "options": {
         "always": "Mindig",
         "away": "Csak távollétben"
+      }
+    },
+    "temperature_unit": {
+      "options": {
+        "auto": "Home Assistant követése",
+        "celsius": "Celsius (°C)",
+        "fahrenheit": "Fahrenheit (°F)"
       }
     }
   },
