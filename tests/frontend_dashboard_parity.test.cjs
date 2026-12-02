@@ -100,6 +100,13 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
     await page.evaluate(() => connectHome());
     const root = (selector) => page.locator(`sentient-dashboard-card >> ${selector}`);
+    // a software-rendered WebGL page draws few frames, and Playwright waits for the target to hold still across frames:
+    // press buttons from inside the page instead
+    const tap = (selector, which = 0) => page.evaluate(([sel, n]) => {
+      const nodes = card.shadowRoot.querySelectorAll(sel);
+      if (!nodes.length) throw new Error("no " + sel);
+      nodes[n < 0 ? nodes.length + n : n].click();
+    }, [selector, which]);
     await page.waitForFunction(() => card._profile && card.shadowRoot.querySelector(".rail .per"));
 
     // the side panels carry the house at a glance
@@ -112,9 +119,9 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.match(right, /Kitchen/);
 
     // the music buttons call one media_player service each, on the player that is playing
-    await root('[data-call="media_player.media_play_pause"]').first().click();
-    await root('[data-call="media_player.media_next_track"]').first().click();
-    await root('[data-call="media_player.volume_up"]').first().click();
+    await tap('[data-call="media_player.media_play_pause"]');
+    await tap('[data-call="media_player.media_next_track"]');
+    await tap('[data-call="media_player.volume_up"]');
     assert.deepEqual(await page.evaluate(() => calls.map(([d, s, x]) => [d, s, x.entity_id])), [
       ["media_player","media_play_pause",["media_player.kitchen_echo"]],
       ["media_player","media_next_track",["media_player.kitchen_echo"]],
@@ -141,7 +148,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
         calls.length = 0; card._config = {...card._config, talk_script:id};
         card.hass = {...card._hass, states:{...card._hass.states, [id]:{entity_id:id, state:"on", attributes:{}}}};
       }, target);
-      await root(".core[data-talk]").click();
+      await tap(".core[data-talk]");
       return page.evaluate(() => calls.at(-1));
     };
     assert.deepEqual(await talk("script.wake_kitchen"), ["script","turn_on",{entity_id:"script.wake_kitchen"}]);
@@ -150,12 +157,12 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.deepEqual(await talk("scene.wake"), ["scene","turn_on",{entity_id:"scene.wake"}]);
 
     // Climate: dial, set-point and mode buttons that only call the services they are drawn for
-    await root('.navs [data-page="climate"]').click();
+    await tap('.navs [data-page="climate"]');
     await page.waitForFunction(() => card._page === "climate" && card.shadowRoot.querySelector(".dial"));
     assert.match(await root(".deep-page").textContent(), /Thermal Core/);
     await page.evaluate(() => { calls.length = 0; });
-    await root('[data-call="climate.set_temperature"]').last().click();
-    await root('[data-call="climate.set_hvac_mode"][data-mode="heat"]').click();
+    await tap('[data-call="climate.set_temperature"]', -1);
+    await tap('[data-call="climate.set_hvac_mode"][data-mode="heat"]');
     const climate = await page.evaluate(() => calls.map(([d, s, x]) => [d, s, x]));
     assert.equal(climate[0][1], "set_temperature");
     assert.deepEqual(climate[0][2].entity_id, ["climate.living","climate.bed"]);
@@ -172,32 +179,32 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.deepEqual(await page.evaluate(() => calls), [["climate","set_temperature",{entity_id:["climate.living","climate.bed"], temperature:35}]]);
 
     // Weather: the hourly and daily forecasts, and a rain radar that stays unloaded until it is asked for
-    await root('.navs [data-page="weather"]').click();
+    await tap('.navs [data-page="weather"]');
     await page.waitForFunction(() => card._page === "weather" && card.shadowRoot.querySelector(".deep-page svg"));
     const weather = await root(".deep-page").textContent();
     for (const word of ["Wind","Humidity","Pressure","Sunrise","Sunset","7-day Outlook","Collections","Show rain radar"]) assert.match(weather, new RegExp(word));
     assert.equal(await root(".deep-page iframe").count(), 0);
-    await root('[data-radar="on"]').click();
+    await tap('[data-radar="on"]');
     const radar = root(".deep-page iframe");
     await radar.waitFor();
     assert.match(await radar.getAttribute("src"), /^https:\/\/embed\.windy\.com\//);
     assert.equal(await radar.getAttribute("referrerpolicy"), "no-referrer");
     assert.match(await radar.getAttribute("sandbox"), /allow-scripts/);
     assert.doesNotMatch(await radar.getAttribute("sandbox"), /allow-top-navigation|allow-popups/);
-    await root('[data-radar="off"]').click();
+    await tap('[data-radar="off"]');
     assert.equal(await root(".deep-page iframe").count(), 0);
-    await root('[data-radar="on"]').click();
-    await root('.navs [data-page="mind"]').click();
-    await root('.navs [data-page="weather"]').click();
+    await tap('[data-radar="on"]');
+    await tap('.navs [data-page="mind"]');
+    await tap('.navs [data-page="weather"]');
     await page.waitForFunction(() => card._page === "weather");
     assert.equal(await root(".deep-page iframe").count(), 0);  // leaving the page closes the radar
 
     // Mind and Cameras pages
-    await root('.navs [data-page="mind"]').click();
+    await tap('.navs [data-page="mind"]');
     await page.waitForFunction(() => card._page === "mind" && card.shadowRoot.querySelector(".graph"));
     const mind = await root(".deep-page").textContent();
     for (const word of ["Self-awareness","Reasoning quality","Autonomy earned","Learned overnight","Curious about","Rain is likely after 4pm"]) assert.match(mind, new RegExp(word));
-    await root('.navs [data-page="cameras"]').click();
+    await tap('.navs [data-page="cameras"]');
     await page.waitForFunction(() => card._page === "cameras");
     assert.match(await root(".deep-page").textContent(), /Incident Review/);
     assert.deepEqual(errors, []);
