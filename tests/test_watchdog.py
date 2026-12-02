@@ -104,8 +104,17 @@ async def test_battery_draining_faster(hass: HomeAssistant) -> None:
     assert not any("running down" in i.get("text", "") for i in entry.runtime_data.watchdog.issues())
 
 
+def _register_device(hass: HomeAssistant, name: str):
+    from homeassistant.helpers import device_registry as dr
+
+    cfg = MockConfigEntry(domain="tuya_local")
+    cfg.add_to_hass(hass)
+    return dr.async_get(hass).async_get_or_create(config_entry_id=cfg.entry_id, identifiers={("tuya_local", name)}, name=name)
+
+
 async def test_device_keeps_dropping_offline(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
+    _register_device(hass, "Hall plug")
     dog = entry.runtime_data.watchdog
     dog._offline = set()
     for _ in range(4):
@@ -382,6 +391,31 @@ async def test_stop_flagging_a_device_clears_its_drop_count(hass: HomeAssistant,
     assert entry.options["health_ignore"] == ["switch.bedroom_waxmelt"]  # pressed twice: still one entry
     assert not [i for i in entry.runtime_data.watchdog.issues() if "wax melt" in i.get("text", "")]
     assert "Bedroom wax melt" not in entry.runtime_data.watchdog.drops
+
+
+async def test_a_removed_device_is_forgotten_not_flagged_for_a_week(hass: HomeAssistant) -> None:
+    """2 Dec: a camera was fitted, flapped on its IP address, then sent back. It no longer exists, so nothing in
+    Settings could ignore it, yet "192.168.1.202 has dropped offline 6 times this week" stayed on House health."""
+    from homeassistant.helpers import device_registry as dr
+
+    entry = await _setup(hass)
+    dog = entry.runtime_data.watchdog
+    device = _register_device(hass, "192.168.1.202")
+    await _flapping(hass, dog, "192.168.1.202", times=6)
+    assert any("192.168.1.202" in i.get("text", "") for i in dog.issues())  # still there: still flagged
+
+    dr.async_get(hass).async_remove_device(device.id)
+    assert not [i for i in dog.issues() if "192.168.1.202" in i.get("text", "")]
+    assert "192.168.1.202" not in dog.drops  # its history goes too, so it cannot come back
+
+
+async def test_a_name_with_no_device_but_a_live_entity_is_kept(hass: HomeAssistant) -> None:
+    """House health falls back to an entity id when a device has no name; that is still something real."""
+    hass.states.async_set("switch.hall_plug", "on", {"friendly_name": "Hall plug"})
+    entry = await _setup(hass)
+    dog = entry.runtime_data.watchdog
+    await _flapping(hass, dog, "switch.hall_plug", times=4)
+    assert any("switch.hall_plug" in i.get("text", "") for i in dog.issues())
 
 
 async def test_a_device_offline_right_now_is_not_also_called_dropping(hass: HomeAssistant) -> None:

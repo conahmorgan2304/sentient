@@ -301,6 +301,7 @@
  "House asleep": "Maison endormie",
  "House health": "Santé de la maison",
  "House health detects unavailable entry contacts sooner.": "L’état de la maison détecte plus tôt les capteurs d’entrée indisponibles.",
+ "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "L'état de la maison oublie désormais un appareil retiré, si bien que son ancien avertissement « s'est déconnecté » disparaît.",
  "How to do it (optional; the manuals are used too)": "Comment faire (facultatif ; les manuels sont aussi utilisés)",
  "Hushed until {a}": "En sourdine jusqu'à {a}",
  "I can now usually tell which room someone's heading to next — right {a}% of the time.": "Je sais maintenant le plus souvent dans quelle pièce quelqu'un va ensuite — juste {a} % du temps.",

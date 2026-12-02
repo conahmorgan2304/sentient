@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.33.2
+
+- House health no longer keeps warning about a device you have removed. A device that dropped offline several times and was then taken out of Home Assistant (a camera sent back, a plug replaced) used to stay on the list as "dropped offline N times this week" for up to a week, and could not be ignored because it no longer existed. Sentient now forgets its history as soon as the device is gone.
+
 ## 1.33.1
 
 - New settings for Telegram questions: When to use Telegram (Always, or Only when away) and Person to follow. With a person chosen, questions come to Telegram only while that person's phone says they are away from home; at home they are asked out loud as before. With nobody chosen, it waits until everyone chosen under Away lights is out. Combine it with Questions sent to Telegram to keep some kinds, such as offers, in the house whatever happens.
