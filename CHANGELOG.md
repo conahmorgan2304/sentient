@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.32.11
+
+- Play clip now works on iPhones: the notification links to the HLS playlist Frigate serves for iOS, and Android keeps the MP4 link.
+- Dashboard tiles can now be renamed, reordered, hidden or added, including tiles that follow a room or a chosen set of devices. The Kitchen tile can follow a differently named room. Up to nine tiles fit around the orb. Edit them from the new button in the dock, or set `tiles:` in the card YAML.
+
 ## 1.32.10
 
 - Clip watching checks that a recording matches the person detection.

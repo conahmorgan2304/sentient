@@ -9,6 +9,7 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 
+from homeassistant.config_entries import ConfigEntryDisabler
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
@@ -267,3 +268,28 @@ async def test_occupancy_fallback_matches_the_recording(hass, aioclient_mock, tm
         hass.states.async_set(sensor, "off")
         await hass.async_block_till_done()
     assert [call.args[0]["id"] for call in watch.await_args_list] == expected
+
+
+async def test_play_clip_link_suits_each_phone(hass: HomeAssistant, aioclient_mock, tmp_path) -> None:
+    """An iPhone can't play Frigate's mp4 from the notification proxy but plays its stream; Android, a phone
+    that can't be told apart and an unnamed system keep the mp4."""
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    for name, system in (("My iPhone", "iOS"), ("My Pixel", "Android"), ("Old Tablet", "")):
+        MockConfigEntry(domain="mobile_app", title=name, data={"device_name": name, "os_name": system}).add_to_hass(hass)
+    MockConfigEntry(domain="mobile_app", title="Spare", disabled_by=ConfigEntryDisabler.USER,
+                    data={"device_name": "Spare Phone", "os_name": "iOS"}).add_to_hass(hass)
+    entry = await _setup(hass, tmp_path, **WATCH, clip_notify="worth",
+                         phone_apps=["notify.mobile_app_my_iphone", "notify.mobile_app_my_pixel",
+                                     "notify.mobile_app_old_tablet", "notify.mobile_app_spare_phone",
+                                     "notify.mobile_app_my_phone"])
+    aioclient_mock.get(CLIP, content=b"\x00 clip")
+    _ai(hass, {"summary": "Someone tried the car doors", "kind": "suspicious", "worth": True})
+    sent = {name: async_mock_service(hass, "notify", f"mobile_app_{name}")
+            for name in ("my_iphone", "my_pixel", "old_tablet", "spare_phone", "my_phone")}
+    entry.runtime_data.clipwatch._message(_review())
+    await hass.async_block_till_done()
+    link = {name: calls[-1].data["data"]["actions"][0]["uri"] for name, calls in sent.items()}
+    assert link["my_iphone"] == "/api/frigate/notifications/ev1/gate/master.m3u8"
+    mp4 = "/api/frigate/notifications/ev1/clip.mp4"
+    assert link["my_pixel"] == link["old_tablet"] == link["spare_phone"] == link["my_phone"] == mp4
+    assert all(calls[-1].data["data"]["image"] == "/api/frigate/notifications/ev1/thumbnail.jpg" for calls in sent.values())

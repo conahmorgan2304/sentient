@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.32.11": [
+        "Play clip now works on iPhones.",
+        "Dashboard tiles can now be renamed, reordered, hidden or added.",
+    ],
     "1.32.10": [
         "Clip watching checks that a recording matches the person detection.",
     ],

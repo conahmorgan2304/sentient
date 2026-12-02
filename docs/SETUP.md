@@ -67,6 +67,10 @@ The **Lights** and **Devices** drawers group entities by Home Assistant area. An
 
 Switching on a displayed light or device sends a short orange pulse. Active contacts, alarms, person detections, heating or cooling, kitchen heating and Assist voice stages keep their own pulses going while their sensor state stays active. Several events can fire together, with separate strands in the orb.
 
+The tiles around the orb are yours to arrange. An administrator can press the tiles button in the dock to rename a tile, change its icon, move it up or down, hide it, or add a **room tile** (it follows a Home Assistant area by name, so rooms you add later appear without any setup) or a **device tile** (a list you choose). The Kitchen tile can follow a differently named room, so a house with no area called Kitchen can point it at the Cucina or the Galley. Up to nine tiles fit around the orb. **Use the default tiles** puts the original eight back. To set the tiles from YAML instead, give the card a `tiles:` list (a built-in tile is just its name, such as `security`, or an entry with an `id`, `title` and `icon`; your own tiles add `type: area` with `area:`, or `type: entities` with `entities:`); a YAML list takes priority and hides the editor button.
+
+For a wall display that should open straight onto the dashboard, use a kiosk app such as Kiosk Satellite, or the kiosk-mode add-on from HACS, on the display device. Sentient does not serve a separate page outside Home Assistant, because that page would need its own sign-in.
+
 On a screen that is taller than it is wide (a tablet or fridge screen stood upright, or a phone held upright) the dashboard switches to an upright layout by itself: the orb and its tiles on top, the six panels in two columns underneath and the controls along the bottom. Turn the screen and it switches back. There is nothing to set.
 
 ## 5. Camera spots
