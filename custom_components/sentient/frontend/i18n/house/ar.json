@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "تم إيقاف تشغيل الإحاطات في إعدادات Sentient",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "مبني على التغييرات المسجلة فقط؛ لا يمكن رؤية سبب من خارج Home Assistant.",
  "Calendar searches respect their limits and report the end of the search window.": "تحترم عمليات البحث في التقويم حدودها وتبلغ عن نهاية نافذة البحث.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "تقدّم فحوص الكاميرا تفاصيل أكثر وتلتقط صورة جديدة عندما تسأل عمّا يظهر الآن.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "تجد أسئلة الكاميرات الكاميرا الصحيحة أو تسأل أيها، وتقول عندما لا يمكنها التحقق. تُشغل الإعلانات على عدة مكبرات صوت معًا.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "تظهر الكاميرات المسماة باسم بثها (\"MainStream\" و\"HD Stream\") مجددًا في علامة تبويب الأمان عندما تكون الكاميرا الوحيدة في جهازها.",
  "Cancel that.": "إلغاء ذلك.",

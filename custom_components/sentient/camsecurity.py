@@ -433,8 +433,7 @@ class CameraSecurity:
                 rt.timeline.mark(item, analysis=detail)
                 notifier = getattr(rt, "notifier", None)
                 if notifier is not None and hasattr(notifier, "follow_up"):
-                    notifier.follow_up(item, ("Checked the picture: no one visible, so possibly a false alarm "
-                                              "(a picture can miss someone)." if seen is False else f"Checked the picture: {detail}"))
+                    notifier.follow_up(item, f"Checked the picture: {detail}")
                 if event and event.get("_snapshot_used") and seen is True:
                     events.analysis(event["id"], camera, {"summary": detail})
 
@@ -464,13 +463,14 @@ class CameraSecurity:
             "task_name": "Sentient: who's there",
             "instructions": ("This is a recorded snapshot from a Frigate event matched by camera and time, not a live view. "
                              "Describe visible actions in the past tense; do not claim continued presence. " if snapshot else
-                             "A home security sensor reported a person earlier. This is a later snapshot, which cannot disprove that detection. ") + "Is a person visible in this "
-                            "picture? If so, in one short sentence describe them and what they're doing (e.g. 'A man "
-                            "in a dark hoodie is trying the shed door'). No guesses at names.",
+                             "A home security sensor reported a person earlier. This is a later snapshot, which cannot disprove that detection. ") + "If any people are visible, "
+                            "describe their number if clear, their location, and any clear clothing, carried objects "
+                            "or activity, in up to two short sentences. Never infer identity or intent. "
+                            "Mention poor visibility if it limits your description.",
             "structure": {
                 "person": {"description": "Is a person actually visible?", "required": True,
                            "selector": {"boolean": {}}},
-                "description": {"description": "One short sentence on them; empty if nobody", "required": False,
+                "description": {"description": "Visible details only; empty if nobody is visible", "required": False,
                                 "selector": {"text": {}}},
             },
             "attachments": [{"media_content_id": snapshot[0] if snapshot else f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}],

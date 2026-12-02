@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "I riepiloghi sono disattivati nelle impostazioni di Sentient",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Basato solo sulle modifiche registrate; una causa esterna a Home Assistant non è visibile.",
  "Calendar searches respect their limits and report the end of the search window.": "Le ricerche nel calendario rispettano i propri limiti e segnalano la fine della finestra di ricerca.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "I controlli delle telecamere danno più dettagli e acquisiscono una nuova immagine quando chiedi cosa si vede adesso.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Le domande sulle telecamere trovano quella giusta o chiedono quale, e dicono quando non possono controllare. Gli annunci su più altoparlanti suonano insieme.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Le telecamere chiamate come il loro flusso (\"MainStream\", \"HD Stream\") tornano nella scheda Sicurezza quando sono l'unica telecamera del dispositivo.",
  "Cancel that.": "Annulla.",

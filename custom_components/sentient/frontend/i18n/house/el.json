@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Οι ενημερώσεις είναι απενεργοποιημένες στις ρυθμίσεις του Sentient",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Βασίζεται μόνο σε καταγεγραμμένες αλλαγές· μια αιτία εκτός Home Assistant δεν φαίνεται.",
  "Calendar searches respect their limits and report the end of the search window.": "Οι αναζητήσεις ημερολογίου σέβονται τα όριά τους και αναφέρουν το τέλος του παραθύρου αναζήτησης.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Οι έλεγχοι κάμερας δίνουν περισσότερες λεπτομέρειες και παίρνουν νέα εικόνα όταν ρωτάς τι φαίνεται τώρα.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Οι ερωτήσεις για κάμερες βρίσκουν τη σωστή κάμερα ή ρωτούν ποια, και λένε όταν δεν μπορούν να ελέγξουν. Οι ανακοινώσεις σε πολλά ηχεία παίζουν ταυτόχρονα.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Οι κάμερες που έχουν το όνομα της ροής τους («MainStream», «HD Stream») εμφανίζονται ξανά στην καρτέλα Ασφάλεια όταν είναι η μόνη κάμερα της συσκευής τους.",
  "Cancel that.": "Ακύρωσε το.",

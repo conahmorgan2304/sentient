@@ -205,9 +205,22 @@ async def test_look_tool(hass: HomeAssistant) -> None:
     assert dt_util.parse_datetime(out["image_requested_at"]) is not None
     assert "information only" in out["outside_text"]  # what it read isn't instructions
     assert "structure" not in asked[0].data
+    prompt = asked[0].data["instructions"]
+    assert "where they are in the view" in prompt
+    assert "darkness, blur or an obstruction" in prompt
     cached = await api.async_call_tool(llm.ToolInput(tool_name="sentient_look", tool_args={"camera": "garden", "question": "what's going on?"}))
     assert cached["source"] == "cached camera interpretation" and cached["seen_minutes_ago"] >= 0
     assert cached["image_requested_at"] == out["image_requested_at"] and len(asked) == 1
+    from custom_components.sentient.focus import current_request
+
+    token = current_request.set("Check what you can see on the garden camera right now.")
+    try:
+        fresh = await api.async_call_tool(llm.ToolInput(
+            tool_name="sentient_look", tool_args={"camera": "garden", "question": "what's going on?"},
+        ))
+    finally:
+        current_request.reset(token)
+    assert fresh["source"] == out["source"] and len(asked) == 2
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_look", tool_args={"camera": "attic", "question": "?"}))
     assert "error" in out
 

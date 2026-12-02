@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Pengarahan dimatikan di pengaturan Sentient",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Dibangun hanya dari perubahan yang tercatat; penyebab di luar Home Assistant tidak terlihat.",
  "Calendar searches respect their limits and report the end of the search window.": "Pencarian kalender menghormati batasannya dan melaporkan akhir jendela pencarian.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Pemeriksaan kamera memberi lebih banyak detail dan mengambil gambar baru saat kamu bertanya apa yang terlihat sekarang.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Pertanyaan kamera menemukan kamera yang tepat atau menanyakan yang mana, dan memberi tahu jika tidak bisa memeriksa. Pengumuman di beberapa speaker diputar bersamaan.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Kamera yang dinamai menurut stream-nya (\"MainStream\", \"HD Stream\") kembali tampil di tab Keamanan jika menjadi satu-satunya kamera di perangkatnya.",
  "Cancel that.": "Batalkan itu.",

@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Az összefoglalók ki vannak kapcsolva a Sentient beállításaiban",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Csak rögzített változások alapján; a Home Assistanten kívüli ok nem látható.",
  "Calendar searches respect their limits and report the end of the search window.": "A naptári keresések tiszteletben tartják a korlátaikat, és jelentik a keresési ablak végét.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "A kameraellenőrzés több részletet ad, és friss képet kér le, ha azt kérdezed, mi látható éppen.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "A kamerás kérdések megtalálják a megfelelő kamerát, vagy megkérdezik, melyiket, és szólnak, ha nem tudják ellenőrizni. A több hangszórón szóló bejelentések egyszerre hallatszanak.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "A streamjükről elnevezett kamerák („MainStream”, „HD Stream”) újra megjelennek a Biztonság lapon, ha ezek az eszközük egyetlen kamerái.",
  "Cancel that.": "Töröld.",

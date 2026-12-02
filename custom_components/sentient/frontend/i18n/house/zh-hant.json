@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Sentient 的設定中的簡報已關閉",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "僅基於已記錄的變化；看不到 Home Assistant 之外的原因。",
  "Calendar searches respect their limits and report the end of the search window.": "日曆搜尋尊重其限制並報告搜尋視窗的結尾。",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "攝影機檢查會提供更多細節，詢問現在能看到什麼時會取得新影像。",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "攝影機問題會找到正確的攝影機或詢問是哪一個，無法檢查時會說明。多個喇叭上的通知同時播放。",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "以串流命名的攝影機（「MainStream」、「HD Stream」）如果是其裝置唯一的攝影機，會重新顯示在安全分頁中。",
  "Cancel that.": "取消那個。",

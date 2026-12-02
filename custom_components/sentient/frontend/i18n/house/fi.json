@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Tiedotukset on poistettu käytöstä Sentient:n asetuksista",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Perustuu vain tallennettuihin muutoksiin; Home Assistantin ulkopuolista syytä ei näe.",
  "Calendar searches respect their limits and report the end of the search window.": "Kalenterihaut noudattavat rajojaan ja raportoivat hakuikkunan päättymisestä.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Kameratarkistukset kertovat enemmän ja hakevat uuden kuvan, kun kysyt, mitä siellä näkyy juuri nyt.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Kamerakysymykset löytävät oikean kameran tai kysyvät, mikä, ja kertovat, jos tarkistus ei onnistu. Usean kaiuttimen ilmoitukset soivat yhtä aikaa.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Virtansa mukaan nimetyt kamerat (\"MainStream\", \"HD Stream\") näkyvät taas Turvallisuus-välilehdellä, kun ne ovat laitteensa ainoa kamera.",
  "Cancel that.": "Peruuta se.",

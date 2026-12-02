@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Briefinger er slått av i Sentients innstillinger",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "Bygger bare på registrerte endringer; en årsak utenfor Home Assistant kan ikke ses.",
  "Calendar searches respect their limits and report the end of the search window.": "Kalendersøk respekterer grensene deres og rapporterer slutten av søkevinduet.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Kamerasjekker gir flere detaljer og henter et nytt bilde når du spør hva som er synlig akkurat nå.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Kameraspørsmål finner riktig kamera eller spør hvilket, og sier fra når de ikke kan sjekke. Kunngjøringer på flere høyttalere spilles samtidig.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Kameraer som er oppkalt etter strømmen sin («MainStream», «HD Stream»), vises igjen på fanen Sikkerhet når de er enhetens eneste kamera.",
  "Cancel that.": "Avbryt det.",

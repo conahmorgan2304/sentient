@@ -1997,8 +1997,9 @@ class LookTool(_Tool):
         "'what's going on in the garden?', 'is there a parcel at the front door?', 'are the "
         "bins out?', 'is the car on the drive?'. 'camera' can be the camera's name or its area. If the "
         "question is about a named spot (the drive, the rabbit pen…), pass it as 'spot' — the right camera "
-        "is used automatically. Answer from the result. If the source says cached, describe what was seen "
-        "earlier, never what is there now. A visible parcel does not establish its contents or recipient."
+        "is used automatically. Preserve relevant visible details and visibility limits in your reply. "
+        "If the source says cached, describe what was seen earlier, never what is there now. "
+        "A visible parcel does not establish its contents or recipient."
     )
     parameters = vol.Schema(
         {vol.Required("camera"): cv.string,
@@ -2017,13 +2018,14 @@ class LookTool(_Tool):
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
             from .focus import current_request
+            from .watches import asks_for_fresh_image
 
             asked = current_request.get() or SentientAPI._asked()
             if OWNER_QUESTION.fullmatch(asked.strip()) or OWNER_QUESTION.fullmatch(args["question"].strip()):
                 return {"answer": await async_owner_answer(hass, rt, llm_context.context, llm_context.device_id)}
             readable = await _entity_read_permission(hass, llm_context.context)
             return await rt.watches.async_look(args["camera"], args["question"], args.get("spot"),
-                                               readable=readable)
+                                               readable=readable, fresh=asks_for_fresh_image(asked))
         except HomeAssistantError as err:
             return {"error": str(err)}
 

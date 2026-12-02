@@ -70,6 +70,11 @@ MAX_HOURS = 24 * 7
 _TRIGGER_CLASSES = {"motion", "occupancy", "presence"}
 PREFILTER_CHANGED = 0.06  # share of the picture that must look different before the AI is asked again
 _IGNORED = {STATE_UNAVAILABLE, STATE_UNKNOWN}
+_FRESH_IMAGE = re.compile(
+    r"\b(?:now|currently|at the moment|(?:fresh|live|latest|current) (?:image|snapshot|view|feed)|"
+    r"(?:look|check) again)\b",
+    re.IGNORECASE,
+)
 CONF_WATCH_ACTIONS = "watch_actions"  # setting: watches and reminders can do things, not just say them
 
 _STOP_REMINDER = re.compile(
@@ -81,6 +86,11 @@ _ACKNOWLEDGE_REMINDER = {
     "thank you for the reminder", "już wiem", "tak wiem", "już pamiętam", "już zrozumiałem", "już zrozumiałam",
     "już wstałem", "już wstałam", "dziękuję za przypomnienie",
 }
+
+
+def asks_for_fresh_image(text: str) -> bool:
+    """Tell whether the request explicitly asks for a new camera image."""
+    return bool(_FRESH_IMAGE.search(text))
 
 
 def reminder_dismissal(text: str) -> str | None:
@@ -944,7 +954,8 @@ class WatchManager:
             raise HomeAssistantError("That camera is not available to this conversation")
         key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"))
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
-        if not fresh and minutes > 0 and (hit := self._looks.get(key)) and dt_util.utcnow() - hit[0] < timedelta(minutes=minutes):
+        if (not (fresh or asks_for_fresh_image(question)) and minutes > 0
+                and (hit := self._looks.get(key)) and dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)):
             return {**hit[1], "source": "cached camera interpretation",
                     "seen_minutes_ago": round((dt_util.utcnow() - hit[0]).total_seconds() / 60, 1)}
         requested_at = dt_util.utcnow()
@@ -952,10 +963,13 @@ class WatchManager:
             "task_name": f"Sentient look: {question}"[:100],
             "instructions": (
                 f"Look at this home camera image and answer: {question} "
-                "Reply in one or two short spoken sentences. Describe only what is visible; "
-                "if it's too dark or unclear, say so. Describe parcels only by visible details; "
-                "do not infer contents, recipient, or a connection to any appointment or reminder. "
-                "No camera names, IDs or timestamps."
+                "Answer a specific question directly. For a general check, use up to three short spoken "
+                "sentences. Describe any plainly visible people, animals, vehicles or relevant objects, "
+                "where they are in the view, and what activity is visible. Give counts and distinguishing "
+                "details only when clear. Mention darkness, blur or an obstruction if it limits the answer. "
+                "A still image cannot establish intent, direction of travel or continued presence. "
+                "Describe parcels only by visible details; do not infer contents, recipient, "
+                "or a connection to any appointment or reminder. No camera names, IDs or timestamps."
             ),
             "attachments": [
                 await self._attachment(

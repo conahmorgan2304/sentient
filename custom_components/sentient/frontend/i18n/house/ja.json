@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings": "Sentient の設定でブリーフィングがオフになっています",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.": "記録された変更だけを基にしています。Home Assistant の外の原因は見えません。",
  "Calendar searches respect their limits and report the end of the search window.": "カレンダー検索では制限が尊重され、検索ウィンドウの終了が報告されます。",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "カメラ確認でより詳しい説明が得られ、今何が映っているか尋ねると新しい画像を取得します。",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "カメラの質問は正しいカメラを見つけるか、どれかを聞き返し、確認できないときはそう伝えます。複数のスピーカーへのアナウンスは同時に流れます。",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "ストリーム名が付いたカメラ（「MainStream」「HD Stream」）が、その機器の唯一のカメラであれば、セキュリティタブに再び表示されます。",
  "Cancel that.": "それをキャンセルしてください。",

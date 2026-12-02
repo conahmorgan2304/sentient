@@ -147,6 +147,7 @@
  "Briefings are turned off in Sentient's settings",
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.",
  "Calendar searches respect their limits and report the end of the search window.",
+ "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.",
  "Cancel that.",
