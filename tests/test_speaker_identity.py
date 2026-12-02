@@ -40,6 +40,28 @@ async def test_local_identity_answer(hass, phrase, speaker_id, name, guest, expe
     assert not result.continue_conversation
 
 
+@pytest.mark.parametrize(
+    ("phrase", "guest", "expected"),
+    [
+        ("Can you tell who is speaking?", False, "I don't have a voice match for this request."),
+        ("Do you know who's talking right now?", False, "I don't have a voice match for this request."),
+        ("Who is speaking?", True, "Voice identification is unavailable in guest mode."),
+    ],
+)
+async def test_identity_question_without_current_voice_match_skips_model(hass, phrase, guest, expected):
+    obj, runtime = agent(hass, {"conversation_sessions": True, "voice_id": True})
+    runtime.speech = SimpleNamespace(guest_mode=guest)
+    turn = replace(request(phrase), device_id=None, satellite_id=None)
+    hass.data[SPEAKER_FOR_TURN] = Mock(return_value=None)
+
+    with patch.object(obj, "_process_turn", new_callable=AsyncMock) as process:
+        result = await obj.async_process(turn)
+
+    process.assert_not_awaited()
+    assert result.response.speech["plain"]["speech"] == expected
+    assert not result.continue_conversation
+
+
 async def test_unbound_and_unrelated_requests_keep_normal_routing(hass):
     obj, _ = agent(hass, {})
     with patch.object(obj, "_process_turn", AsyncMock(return_value=response())) as process:
@@ -91,9 +113,9 @@ async def test_ground_control_possible_matches_are_only_used_for_identity(hass, 
             await obj.async_process(replace(turn, text="How is the weather?"))
             await report()
             result = await obj.async_process(turn)
-            assert process.await_count == (1 if candidate else 2)
+            process.assert_awaited_once()
         assert result.response.speech["plain"]["speech"] == (
-            "The kiosk detected a possible match for Alex." if candidate else "Done"
+            "The kiosk detected a possible match for Alex." if candidate else "I don't have a voice match for this request."
         )
         assert LAST_KEY not in hass.data
     finally:

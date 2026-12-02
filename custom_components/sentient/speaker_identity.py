@@ -9,7 +9,7 @@ VOICE_RECOGNITION_DOMAIN = "sentient_voice_recognition"
 SPEAKER_FOR_TURN = f"{VOICE_RECOGNITION_DOMAIN}.speaker_for_turn"
 
 _IDENTITY_QUESTION = re.compile(
-    r"(?:please |(?:can|could) you (?:please )?tell me )?"
+    r"(?:please |(?:can|could) you (?:please )?tell(?: me)? |do you know )?"
     r"(?:who am i|what(?: is|'s) my name|"
     r"who(?: is|'s| you think is| do you think is) (?:speaking|talking)(?: to you)?)"
     r"(?: right now)?(?: please)?[?.!]*"

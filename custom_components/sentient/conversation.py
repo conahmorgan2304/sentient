@@ -757,7 +757,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             elif not recovery_requested(user_input.text) and not explanation_requested(self._options(), user_input.text):
                 recovery_control.invalidate_recovery(owner)
         options = self._options()
-        identity_check = bool(options.get("ground_control") and not identity_reply and identity_question(user_input))
+        asks_identity = identity_question(user_input)
+        identity_check = bool(options.get("ground_control") and not identity_reply and asks_identity)
         matched_speaker = None if self._guest() else voice_id.lookup(
             self.hass, options, user_input, identity_check=identity_check,
         )
@@ -769,6 +770,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 matched_speaker = None
             else:
                 identity_reply = f"Your voice matches {matched_speaker.display_name}'s profile."
+        elif asks_identity and not identity_reply and (options.get("voice_id") or options.get("ground_control")):
+            identity_reply = ("Voice identification is unavailable in guest mode." if self._guest()
+                              else "I don't have a voice match for this request.")
         cautious = voice_id.cautious(options, matched_speaker)
         explicit = household_task(options, user_input.text) or (
             options.get(CONF_SESSIONS) and handoff_match(options, normalise(user_input.text))
