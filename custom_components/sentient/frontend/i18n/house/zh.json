@@ -443,6 +443,7 @@
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient 的更多部分现在跟随你的 Home Assistant 语言：仪表板的分组编辑器、屏幕和灯光秀卡片、设置向导，以及许多语音回复、时间线条目和设置中的消息。",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "比所说的更多的被保留：{a} 持有，主要是为 {b} ({c})，反对 {d} 说",
  "Motion sensors inside the house — how it knows which room people are in, and when the house has gone to bed. Ticked for you from the rooms your speakers are in.": "家中的人体传感器——借此知道人在哪个房间、家里何时入睡。已根据你的音箱所在房间勾选。",
+ "Move music to a named Music Assistant sync group and keep your place.": "按名称将音乐转移到 Music Assistant 的同步组，并从原来的位置继续播放。",
  "Move playing music to another Music Assistant speaker or add a compatible speaker. Turn it on in Voice settings.": "将正在播放的音乐转移到另一个 Music Assistant 扬声器，或加入兼容的扬声器。 在语音设置中启用。",
  "Music by asking": "询问音乐",
  "My AI isn't answering right now, so this is straight from the house:": "我的 AI 暂时没有响应，所以以下内容直接来自家里：",
