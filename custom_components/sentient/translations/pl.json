@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Opcjonalnie: kiedy ma być ciepło w dni robocze. Zostaw puste, by użyć wyuczonej godziny wstawania.",
           "warm_by_weekends": "Opcjonalnie: to samo dla sobót i niedziel.",
           "heating_limit": "Gdy ktoś podkręci lub włączy jeden z wybranych powyżej termostatów, głosem lub w aplikacji, przywróć go po tylu godzinach: termostat bez harmonogramu wraca do poprzedniego stanu (nawet wyłączony). Termostat w harmonogramie ogrzewania zamiast tego kieruje się czasami harmonogramu (Powrót po zmianie: w dzień i w nocy), a potem przechodzi na to, czego harmonogram wtedy chce. Tylko te termostaty; 0 (domyślnie) — nigdy.",
-          "heating_night_temp": "Do czego harmonogram ogrzewania schodzi po zakończeniu okresu i jaki poziom nocny utrzymuje. Harmonogram nigdy nie wyłącza termostatu. Zmień to tutaj, kiedy chcesz (5–28°C / 41–82°F).",
+          "heating_night_temp": "Do czego harmonogram ogrzewania schodzi po zakończeniu okresu i jaki poziom nocny utrzymuje. Harmonogram nigdy nie wyłącza termostatu. Zmień to tutaj, kiedy chcesz ({night_temperature_range}).",
           "heating_revert_day_hours": "Jak długo zmiana dokonana w trakcie okresu ogrzewania jest zostawiana w spokoju, zanim harmonogram znów przejmie kontrolę.",
           "heating_revert_night_hours": "Jak długo zmiana dokonana poza okresami ogrzewania (w tym wyłączenie ogrzewania) jest zostawiana w spokoju. W nocy ogrzewanie wraca do temperatury nocnej, nigdy do wyłączenia.",
           "personality": "Jak brzmi dom — w uwagach, podsumowaniach, powitaniach i dla każdego asystenta głosowego.",

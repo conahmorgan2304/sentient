@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Valfritt: när det ska vara varmt på vardagarna. Lämna tomt för att använda den lärda uppstigningstiden.",
           "warm_by_weekends": "Valfritt: samma sak för lördagar och söndagar.",
           "heating_limit": "När någon vrider upp eller slår på en av värmetermostaterna som valts ovan, med rösten eller i appen, sätt tillbaka den efter så här många timmar: en termostat utan schema går tillbaka till hur den var (även av). En termostat i ett värmeschema följer istället schemats egna tider (Retur efter byte: dag och natt), och går sedan till vad schemat vill då. Endast de termostater; 0 (standard) gör det aldrig.",
-          "heating_night_temp": "Där värmeschemat sjunker till när en period slutar, och nattnivån den håller. Schemat stänger aldrig av en termostat. Byt här när du vill (5–28°C / 41–82°F).",
+          "heating_night_temp": "Där värmeschemat sjunker till när en period slutar, och nattnivån den håller. Schemat stänger aldrig av en termostat. Byt här när du vill ({night_temperature_range}).",
           "heating_revert_day_hours": "Hur lång tid en förändring som görs medan en uppvärmningsperiod pågår lämnas ifred innan schemat tar vid igen.",
           "heating_revert_night_hours": "Hur länge en ändring som görs utanför uppvärmningsperioderna (inklusive avstängning av uppvärmningen) lämnas ifred. På natten går värmen tillbaka till natttemperaturen, aldrig av.",
           "personality": "Hur huset låter — i anmärkningar, genomgångar, välkomnande och till varje röstassistent.",

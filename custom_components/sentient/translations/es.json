@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Opcional: cuándo debe estar caliente entre semana. Déjalo vacío para usar la hora de levantarse aprendida.",
           "warm_by_weekends": "Opcional: lo mismo para sábados y domingos.",
           "heating_limit": "Cuando alguien sube o enciende uno de los termostatos de calefacción elegidos arriba, por voz o en la app, lo restaura (a su horario; un termostato sin horario vuelve a como estaba, aunque fuera apagado) tras este número de horas. Solo esos termostatos; 0 (el valor predeterminado) no lo hace nunca.",
-          "heating_night_temp": "La temperatura a la que baja el horario de calefacción cuando termina un periodo, y el nivel nocturno que mantiene. El horario nunca apaga un termostato. Cámbiala aquí cuando quieras (5–28°C / 41–82°F).",
+          "heating_night_temp": "La temperatura a la que baja el horario de calefacción cuando termina un periodo, y el nivel nocturno que mantiene. El horario nunca apaga un termostato. Cámbiala aquí cuando quieras ({night_temperature_range}).",
           "heating_revert_day_hours": "Cuánto tiempo se respeta un cambio hecho durante un periodo de calefacción antes de que el horario vuelva a tomar el control.",
           "heating_revert_night_hours": "Cuánto tiempo se respeta un cambio hecho fuera de los periodos de calefacción (incluido apagarla). De noche la calefacción vuelve a la temperatura nocturna, nunca se apaga.",
           "personality": "Cómo suena la casa — en comentarios, resúmenes, bienvenidas y con todos los asistentes de voz.",

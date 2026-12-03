@@ -1181,7 +1181,7 @@
           form.schema = shown(this._draft, part.schema);
           form.data = this._draft;
           form.computeLabel = (sc) => S.labels[sc.name] || sc.name;
-          form.computeHelper = (sc) => S.helpers[sc.name] || "";
+          form.computeHelper = (sc) => this._settingsHelper(sc);
           form.localizeValue = (key) => S.selector[key] || key.split(".").pop();
           form.addEventListener("value-changed", (ev) => {
             this._draft = { ...this._draft, ...ev.detail.value };
@@ -1316,6 +1316,21 @@
       if (el) { el.textContent = text; el.className = kind || ""; }
     }
 
+    _settingsHelper(field) {
+      const S = this._settings;
+      return (S.helpers[field.name] || "").replace("{night_temperature_range}", S.night_temperature_range);
+    }
+
+    _applySettingsSave(result) {
+      const S = this._settings;
+      S.data = result.data;
+      S.temperature_unit = result.temperature_unit;
+      S.night_temperature_range = result.night_temperature_range;
+      if (!result.temperature_fields) return;
+      const fields = new Map(result.temperature_fields.map((field) => [field.name, field]));
+      for (const group of S.groups) group.schema = group.schema.map((field) => fields.get(field.name) || field);
+    }
+
     async _save() {
       const g = this._settings.groups.find((x) => x.id === this._group);
       if (!g) return;
@@ -1325,13 +1340,19 @@
       for (const n of names) data[n] = this._draft[n] === undefined || this._draft[n] === null ? "" : this._draft[n];
       this._status("SAVING…");
       try {
-        const res = await this._hass.callWS({ type: "sentient/settings/save", group: g.id, data });
-        this._settings.data = res.data;
-        this._draft = { ...res.data };
-        for (const f of (this._forms && this._forms.length ? this._forms : [this._form])) if (f) f.data = this._draft;
+        const res = await this._hass.callWS({
+          type: "sentient/settings/save", group: g.id, data, temperature_unit: this._settings.temperature_unit,
+        });
+        this._applySettingsSave(res);
+        this._enAt = 0; this._en = null;  // energy card follows its on/off setting
+        if (this._group !== g.id) return;
+        if (res.temperature_fields) this._drawBody();
+        else {
+          this._draft = { ...res.data };
+          for (const f of (this._forms && this._forms.length ? this._forms : [this._form])) if (f) f.data = this._draft;
+        }
         this._dirty = false;
         this._status("SAVED ✓", "ok");
-        this._enAt = 0; this._en = null;  // energy card follows its on/off setting
       } catch (e) {
         this._status(e.message || String(e), "bad");
       }
@@ -2352,7 +2373,7 @@
       const form = document.createElement("ha-form");
       form.hass = this._hass; form.schema = g.schema; form.data = this._heatDraft;
       form.computeLabel = (sc) => S.labels[sc.name] || sc.name;
-      form.computeHelper = (sc) => S.helpers[sc.name] || "";
+      form.computeHelper = (sc) => this._settingsHelper(sc);
       form.localizeValue = (key) => S.selector[key] || key.split(".").pop();
       form.addEventListener("value-changed", (ev) => { this._heatDraft = { ...ev.detail.value }; form.data = this._heatDraft; });
       wrap.innerHTML = '<div class="bar"><span id="heatzmsg"></span><button class="btn sm" data-act="heatzsave">SAVE ZONE SETTINGS</button></div>';
@@ -2365,8 +2386,10 @@
       for (const n of g.schema.map((x) => x.name)) data[n] = this._heatDraft[n] === undefined || this._heatDraft[n] === null ? "" : this._heatDraft[n];
       const msg = this._$("heatzmsg");
       try {
-        const res = await this._hass.callWS({ type: "sentient/settings/save", group: "heating_zones", data });
-        this._settings.data = res.data;
+        const res = await this._hass.callWS({
+          type: "sentient/settings/save", group: "heating_zones", data, temperature_unit: this._settings.temperature_unit,
+        });
+        this._applySettingsSave(res);
         if (msg) msg.textContent = "SAVED ✓";
         this._heatEdit = false; this._heatAt = 0; await this._loadHeat();
       } catch (e) { if (msg) msg.textContent = (e.message || String(e)).toUpperCase(); }

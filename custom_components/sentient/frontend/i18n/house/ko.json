@@ -707,6 +707,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "대시보드의 탭하여 말하기가 직접 만든 스크립트를 실행할 수 있고, 레이아웃 편집은 설정으로 옮겨졌습니다.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram 메시지 및 음성 메모(설정 › 개인 도움, 기본 꺼짐): ‘엠마에게 Telegram으로 가는 중이라고 보내 줘’를 읽어 주고 ‘응’이라고 하면 보냅니다. 리마인더와 경보도 Telegram 채팅으로 보낼 수 있습니다. 1.29.0의 WhatsApp을 대체합니다.",
  "Telegram questions can now be limited to when a chosen person is out.": "이제 텔레그램 질문을 선택한 사람이 외출 중일 때만 보내도록 제한할 수 있습니다.",
+ "Temperature settings use the selected unit in Home Assistant and on the Sentient page.": "Home Assistant와 Sentient 페이지의 온도 설정에 선택한 단위가 적용됩니다.",
  "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "이제 온도를 화씨로 표시하고 설정할 수 있습니다(설정 › 동물 › 온도 단위). 기본값은 Home Assistant를 따릅니다.",
  "Temporary heating not confirmed for {a}": "{a}에 대한 임시 난방이 확인되지 않았습니다",
  "Testing — this is the {a}.": "테스트 — 여기는 {a}입니다.",

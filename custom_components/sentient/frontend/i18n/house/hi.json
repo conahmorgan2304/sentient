@@ -707,6 +707,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "डैशबोर्ड पर बोलने के लिए टैप करने से अब आपकी अपनी स्क्रिप्ट चल सकती है, और लेआउट संपादन सेटिंग्स में चला गया है।",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram संदेश और वॉइस नोट (सेटिंग्स › निजी सहायता, डिफ़ॉल्ट रूप से बंद): ‘एम्मा को Telegram पर संदेश भेजो कि मैं रास्ते में हूँ’ पढ़कर सुनाया जाता है और हाँ कहने पर भेजा जाता है। रिमाइंडर और अलर्ट भी Telegram चैट में जा सकते हैं। यह 1.29.0 के WhatsApp की जगह लेता है।",
  "Telegram questions can now be limited to when a chosen person is out.": "टेलीग्राम के सवाल अब केवल तब तक सीमित किए जा सकते हैं जब कोई चुना हुआ व्यक्ति बाहर हो।",
+ "Temperature settings use the selected unit in Home Assistant and on the Sentient page.": "Home Assistant और Sentient के पेज पर तापमान सेटिंग में चुनी गई इकाई इस्तेमाल होती है।",
  "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "तापमान अब फ़ारेनहाइट में दिखाए और सेट किए जा सकते हैं (सेटिंग › जानवर › तापमान इकाई), डिफ़ॉल्ट रूप से Home Assistant के अनुसार।",
  "Temporary heating not confirmed for {a}": "{a} के लिए अस्थायी हीटिंग की पुष्टि नहीं की गई है",
  "Testing — this is the {a}.": "टेस्ट — यह {a} है।",

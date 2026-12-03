@@ -707,6 +707,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Panodaki dokunup konuş artık kendi betiğinizi çalıştırabilir ve düzen düzenleme Ayarlar'a taşındı.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Telegram mesajları ve sesli notlar (Ayarlar › Kişisel yardım, varsayılan olarak kapalı): ‘Emma'ya Telegram'dan yolda olduğumu yaz’ yüksek sesle okunur ve bir evetten sonra gönderilir. Hatırlatıcılar ve uyarılar bir Telegram sohbetine de gidebilir. 1.29.0'daki WhatsApp'ın yerini alır.",
  "Telegram questions can now be limited to when a chosen person is out.": "Telegram soruları artık yalnızca seçilen kişi dışarıdayken gelecek şekilde sınırlanabiliyor.",
+ "Temperature settings use the selected unit in Home Assistant and on the Sentient page.": "Home Assistant ve Sentient sayfasındaki sıcaklık ayarları seçilen birimi kullanır.",
  "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "Sıcaklıklar artık Fahrenheit olarak gösterilip ayarlanabiliyor (Ayarlar › Hayvanlar › Sıcaklık birimi); varsayılan olarak Home Assistant'ı izler.",
  "Temporary heating not confirmed for {a}": "{a} için geçici ısıtma onaylanmadı",
  "Testing — this is the {a}.": "Test — bu {a}.",

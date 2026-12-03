@@ -707,6 +707,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.": "Atinge pentru a vorbi din panou poate rula propriul script, iar editarea aspectului s-a mutat în Setări.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.": "Mesaje și note vocale Telegram (Setări › Asistență personală, dezactivat implicit): „Trimite-i Emmei pe Telegram că sunt pe drum” este citit și trimis după un da. Mementourile și alertele pot merge și într-o conversație Telegram. Înlocuiește WhatsApp din 1.29.0.",
  "Telegram questions can now be limited to when a chosen person is out.": "Întrebările de pe Telegram pot fi acum limitate la momentele în care o persoană aleasă este plecată.",
+ "Temperature settings use the selected unit in Home Assistant and on the Sentient page.": "Setările de temperatură folosesc unitatea aleasă în Home Assistant și pe pagina Sentient.",
  "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.": "Temperaturile pot fi acum afișate și setate în Fahrenheit (Setări › Animale › Unitate de temperatură), implicit ca în Home Assistant.",
  "Temporary heating not confirmed for {a}": "Încălzirea temporară nu a fost confirmată pentru {a}",
  "Testing — this is the {a}.": "Test — aici e {a}.",

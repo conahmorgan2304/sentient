@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Volitelné: kdy má být ve všední dny teplo. Nech prázdné, abyste využili naučený čas na vstávání.",
           "warm_by_weekends": "Volitelné: totéž pro soboty a neděle.",
           "heating_limit": "Když někdo zapne nebo zapne některý z výše uvedených termostatů topení, hlasem nebo v aplikaci, vraťte jej po tolika hodinách: termostat bez plánu se vrátí do původního stavu (i když je vypnutý). Termostat v plánu vytápění se místo toho řídí podle vlastních časů plánu (Návrat po změně: ve dne a v noci) a poté přejde na to, co do té doby plán vyžaduje. Jen ty termostaty; 0 (výchozí) nikdy ne.",
-          "heating_night_temp": "Kde plán vytápění klesne na konec období a noční úroveň, kterou udržuje. Plán nikdy nevypne termostat. Změň jej zde, kdykoli budeš chtít (5–28 °C / 41–82°F).",
+          "heating_night_temp": "Kde plán vytápění klesne na konec období a noční úroveň, kterou udržuje. Plán nikdy nevypne termostat. Změň jej zde, kdykoli budeš chtít ({night_temperature_range}).",
           "heating_revert_day_hours": "Doba, po kterou byla provedena změna, když běží topné období, je ponechána sama, než se znovu převezme plán.",
           "heating_revert_night_hours": "Jak dlouho je změna provedená mimo topná období (včetně vypnutí topení) ponechána na pokoji. V noci se topení vrací na noční teplotu, nikdy se nevypíná.",
           "personality": "Jak zní dům — v poznámkách, instruktážích, přivítání a každému hlasovému asistentovi.",

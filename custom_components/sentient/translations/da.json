@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Valgfrit: når det skal være varmt på hverdage. Lad stå tomt for at bruge den lærte stå-op-tid.",
           "warm_by_weekends": "Valgfrit: det samme for lørdage og søndage.",
           "heating_limit": "Når nogen skruer op eller tænder for en af ​​varmetermostaterne, der er valgt ovenfor, med stemmen eller i appen, skal du sætte den tilbage efter disse mange timer: en termostat uden tidsplan går tilbage til, hvordan den var (selv slukket). En termostat i en varmeplan følger i stedet skemaets egne tider (Retur efter ændring: om dagen og om natten), og går så til hvad skemaet ønsker til den tid. Kun de termostater; 0 (standarden) gør det aldrig.",
-          "heating_night_temp": "Hvor varmeplanen falder til, når en periode slutter, og natniveauet den holder. Tidsplanen slår aldrig en termostat fra. Skift det her, når du vil (5–28°C / 41–82°F).",
+          "heating_night_temp": "Hvor varmeplanen falder til, når en periode slutter, og natniveauet den holder. Tidsplanen slår aldrig en termostat fra. Skift det her, når du vil ({night_temperature_range}).",
           "heating_revert_day_hours": "Hvor lang tid en ændring foretaget, mens en varmeperiode kører, står alene, før tidsplanen tager over igen.",
           "heating_revert_night_hours": "Hvor længe en ændring, der er foretaget uden for opvarmningsperioderne (inklusive slukning af opvarmningen), står alene. Om natten går opvarmningen tilbage til nattemperaturen, aldrig slukket.",
           "personality": "Hvordan huset lyder — i bemærkninger, briefinger, velkomstmøder og til enhver stemmeassistent.",

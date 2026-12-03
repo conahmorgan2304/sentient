@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Opsional: saat cuaca seharusnya hangat di hari kerja. Biarkan kosong untuk menggunakan waktu bangun yang telah dipelajari.",
           "warm_by_weekends": "Opsional: sama untuk hari Sabtu dan Minggu.",
           "heating_limit": "Saat seseorang menyalakan atau menyalakan salah satu termostat pemanas yang dipilih di atas, melalui suara atau aplikasi, pasang kembali setelah beberapa jam: termostat yang tidak memiliki jadwal akan kembali seperti semula (bahkan mati). Termostat dalam jadwal pemanasan mengikuti waktu jadwal itu sendiri (Kembali setelah perubahan: siang dan malam), dan kemudian beralih ke jadwal apa pun yang diinginkan pada saat itu. Hanya termostat itu; 0 (default) tidak pernah melakukannya.",
-          "heating_night_temp": "Dimana jadwal pemanasan turun ke saat suatu periode berakhir, dan tingkat pemanasan malam tetap dipertahankan. Jadwal tidak pernah mematikan termostat. Ubah di sini kapan pun Kamu mau (5–28°C / 41–82°F).",
+          "heating_night_temp": "Dimana jadwal pemanasan turun ke saat suatu periode berakhir, dan tingkat pemanasan malam tetap dipertahankan. Jadwal tidak pernah mematikan termostat. Ubah di sini kapan pun Kamu mau ({night_temperature_range}).",
           "heating_revert_day_hours": "Berapa lama perubahan yang dilakukan selama periode pemanasan berjalan dibiarkan saja sebelum jadwal diambil alih kembali.",
           "heating_revert_night_hours": "Berapa lama perubahan yang dilakukan di luar periode pemanasan (termasuk mematikan pemanas) dibiarkan saja. Pada malam hari pemanasan kembali ke suhu malam, tidak pernah mati.",
           "personality": "Bagaimana suara rumah — dalam sambutan, pengarahan, sambutan, dan untuk setiap asisten suara.",

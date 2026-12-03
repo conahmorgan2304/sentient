@@ -707,6 +707,7 @@
  "Tap to talk on the dashboard can run your own script, and layout editing moved to Settings.",
  "Telegram messages and voice notes (Settings › Personal assistance, off by default): \"Send Emma a Telegram message saying I'm on my way\" is read back and sent after a yes. Reminders and alerts can go to a Telegram chat too. This replaces WhatsApp from 1.29.0.",
  "Telegram questions can now be limited to when a chosen person is out.",
+ "Temperature settings use the selected unit in Home Assistant and on the Sentient page.",
  "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.",
  "Temporary heating not confirmed for {a}",
  "Testing — this is the {a}.",

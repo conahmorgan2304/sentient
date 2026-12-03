@@ -18,6 +18,7 @@ NOTES: dict[str, list[str]] = {
     "1.34.1": [
         "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
         "Sentient can describe saved camera events and report the battery types recorded for devices.",
+        "Temperature settings use the selected unit in Home Assistant and on the Sentient page.",
     ],
     "1.34.0": [
         "Temperatures can now be shown and set in Fahrenheit (Settings › Animals › Temperature unit), following Home Assistant by default.",

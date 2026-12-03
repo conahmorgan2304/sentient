@@ -2,7 +2,10 @@
 "too hot" against a limit of 27. One Temperature unit setting (follow Home Assistant, Celsius or Fahrenheit) now
 decides how the limits are shown and typed and how readings are said; they stay stored in Celsius."""
 
+import pytest
+from homeassistant import config_entries
 from homeassistant.core import HomeAssistant
+from homeassistant.data_entry_flow import FlowResultType, InvalidData
 from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -93,10 +96,88 @@ async def test_changing_the_unit_in_the_same_save_converts_what_was_on_screen(ha
     ws = await hass_ws_client(hass)
     await ws.send_json({"id": 1, "type": "sentient/settings/save", "group": "animals",
                         "data": {"temperature_unit": "fahrenheit", "animal_low": 3, "animal_high": 27}})
-    assert (await ws.receive_json())["success"]
+    reply = await ws.receive_json()
+    assert reply["success"]
+    settings = reply["result"]
+    assert settings["temperature_unit"] == "°F"
+    assert settings["night_temperature_range"] == "41–82.4°F"
+    night = next(f for f in settings["temperature_fields"] if f["name"] == "heating_night_temp")
+    assert night["selector"]["number"]["unit_of_measurement"] == "°F"
+    assert settings["data"]["heating_night_temp"] == 59
     await hass.async_block_till_done()
     assert entry.options["temperature_unit"] == "fahrenheit"
     assert entry.options["animal_low"] == 3 and entry.options["animal_high"] == 27  # the page showed °C, so these were °C
+
+
+@pytest.mark.parametrize("units, choice, expected", [
+    (METRIC_SYSTEM, "fahrenheit", "°F"), (US_CUSTOMARY_SYSTEM, "auto", "°F"),
+    (US_CUSTOMARY_SYSTEM, "celsius", "°C"),
+])
+async def test_native_settings_show_and_save_the_selected_temperature_unit(hass, units, choice, expected):
+    hass.config.units = units
+    entry = await _setup(hass, temperature_unit=choice, heating_night_temp=21.1, comfort_temp=20)
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    flow_id = menu["flow_id"]
+    form = await hass.config_entries.options.async_configure(flow_id, {"next_step_id": "settings"})
+    fields = {str(marker): (marker, field) for marker, field in form["data_schema"].schema.items()}
+    fahrenheit = expected == "°F"
+    assert form["description_placeholders"]["night_temperature_range"] == ("41–82.4°F" if fahrenheit else "5–28°C")
+    for key in ("heating_night_temp", "comfort_temp", "holiday_frost", "animal_low", "animal_high"):
+        assert fields[key][1].config["unit_of_measurement"] == expected
+    night, selector = fields["heating_night_temp"]
+    assert night.default() == (70 if fahrenheit else 21.1)
+    assert (selector.config["min"], selector.config["max"]) == ((41, 82.4) if fahrenheit else (5, 28))
+    assert fields["comfort_temp"][0].description["suggested_value"] == (68 if fahrenheit else 20)
+
+    with pytest.raises(InvalidData):
+        await hass.config_entries.options.async_configure(flow_id, {"heating_night_temp": 99})
+    result = await hass.config_entries.options.async_configure(flow_id, {
+        "heating_night_temp": 72 if fahrenheit else 22,
+        "comfort_temp": 68 if fahrenheit else 20,
+    })
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["heating_night_temp"] == (22.22 if fahrenheit else 22)
+    assert entry.options["comfort_temp"] == 20
+
+
+async def test_native_settings_preserve_the_temperature_when_switching_units(hass):
+    entry = await _setup(hass, temperature_unit="fahrenheit", heating_night_temp=21.1)
+    menu = await hass.config_entries.options.async_init(entry.entry_id)
+    flow_id = menu["flow_id"]
+    await hass.config_entries.options.async_configure(flow_id, {"next_step_id": "settings"})
+    result = await hass.config_entries.options.async_configure(flow_id, {
+        "temperature_unit": "celsius", "heating_night_temp": 70,
+    })
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["temperature_unit"] == "celsius"
+    assert entry.options["heating_night_temp"] == 21.1
+
+
+async def test_initial_setup_uses_home_assistants_unit_for_entered_temperatures(hass):
+    hass.config.units = US_CUSTOMARY_SYSTEM
+    wizard = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+    flow_id = wizard["flow_id"]
+    form = await hass.config_entries.flow.async_configure(flow_id, {"persona": "Nova"})
+    fields = {str(marker): field for marker, field in form["data_schema"].schema.items()}
+    assert fields["heating_night_temp"].config["unit_of_measurement"] == "°F"
+    result = await hass.config_entries.flow.async_configure(flow_id, {
+        "temperature_unit": "celsius", "heating_night_temp": 68,
+    })
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert result["data"]["heating_night_temp"] == 20
+    assert result["data"]["temperature_unit"] == "celsius"
+
+
+async def test_panel_saves_using_the_forms_displayed_unit(hass, hass_ws_client):
+    entry = await _setup(hass, temperature_unit="celsius", heating_night_temp=21.1)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings/save", "group": "heating_zones",
+                        "temperature_unit": "°F", "data": {"heating_night_temp": 74}})
+    reply = await ws.receive_json()
+    assert reply["success"]
+    assert entry.options["heating_night_temp"] == 23.33
+    assert reply["result"]["data"]["heating_night_temp"] == 23.3
+    assert reply["result"]["temperature_unit"] == "°C"
 
 
 # ----- the heating side: settings kept in Celsius, thermostats spoken to in Home Assistant's unit ---------------------
