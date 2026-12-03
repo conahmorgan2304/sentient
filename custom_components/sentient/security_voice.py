@@ -56,7 +56,7 @@ def camera_named(hass, value):
     return matched[0] if len(matched) == 1 else None
 
 
-def _camera_matches(hass, value):
+def _camera_matches(hass, value, events=None):
     def normal(text):
         return " ".join(re.sub(r"[_\W]+", " ", text.casefold()).split())
 
@@ -89,16 +89,19 @@ def _camera_matches(hass, value):
         if (area_id := area_of(hass, state.entity_id)) and (area := areas.async_get_area(area_id)):
             if short == normal(area.name):
                 nearby.append(state.entity_id)
-    return literal or exact or nearby or partial
-
-
-async def _history_camera(hass, context, matches, configured):
-    """Resolve an ambiguous spoken name against the available event sources."""
-    if len(matches) == 1:
-        return matches[0]
-    readable = [camera for camera in matches if camera.removeprefix("camera.") in configured
-                and await allowed(hass, context, camera)]
-    return readable[0] if len(readable) == 1 else None
+    matches = literal or exact or nearby or partial
+    if events is None or len(matches) < 2:
+        return matches
+    ignored = set(events.options.get("ignore_cameras") or ())
+    matches = [camera for camera in matches if camera not in ignored] or matches
+    if not literal and not exact and nearby and len(matches) > 1:
+        # A room can contain several feeds, but the room's recorded evidence
+        # can use its sole configured source. Shared names and aliases remain ambiguous.
+        configured = events.cameras()
+        matching_sources = [camera for camera in matches if camera.removeprefix("camera.") in configured]
+        if len(matching_sources) == 1:
+            return matching_sources
+    return matches
 
 
 async def select(hass, rt, context, event_id=None, camera=None, use_focus=True, latest_alert=False):
@@ -111,7 +114,8 @@ async def select(hass, rt, context, event_id=None, camera=None, use_focus=True, 
         event_id = events.focus(owner(context))
     camera_id = None
     if camera:
-        camera_id = await _history_camera(hass, context, _camera_matches(hass, camera), events.cameras())
+        matched = _camera_matches(hass, camera, events)
+        camera_id = matched[0] if len(matched) == 1 else None
         if not camera_id or not await allowed(hass, context, camera_id):
             return None, {"error": "Choose an exposed camera you may read"}
     candidates = []
@@ -447,10 +451,9 @@ class CameraActivityTool(_Tool):
                     "reason": "evidence_disabled", "note": "Say you couldn't check this source."}
         args = tool_input.tool_args
         asked = args["camera"]
-        matched = _camera_matches(hass, asked)
+        matched = _camera_matches(hass, asked, events)
         configured = events.cameras()
-        camera = await _history_camera(hass, llm_context, matched, configured)
-        spot = None
+        camera, spot = (matched[0] if len(matched) == 1 else None), None
         spots = getattr(rt, "spots", None)
         # Only an exact spot name may stand in for a camera. A conflicting camera alias
         # must be clarified before using a different source.

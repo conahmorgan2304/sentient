@@ -50,6 +50,8 @@ Enable **Explain evidence and uncertainty** under Voice. The prompt tells the mo
 
 Name a device, area or diagnostic sensor to ask for its current status. Sentient can read ordinary Home Assistant diagnostics outside Assist's control list while respecting the account's read permissions. For a replacement battery, ask “What type of battery does the bathroom thermostat take?” Sentient reports levels and replacement details recorded in Home Assistant, including Battery Notes when installed.
 
+With **Unified household evidence lookup** enabled, an investigation of a specific diagnostic sensor can use the last 24 hours of Home Assistant Recorder state changes when those records are available. The result shows the Recorder time window alongside Sentient's own ledger and timeline.
+
 An unavailable lock or opening sensor prevents an “everything is secure” answer even when the option is off. A house with no security sensors is also unknown. An old but unchanged event-driven contact sensor is not automatically labelled stale just because it has been quiet. The stored last-known reading never overrides a current unknown state.
 
 ## Group security incidents

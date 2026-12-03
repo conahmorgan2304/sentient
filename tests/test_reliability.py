@@ -228,6 +228,53 @@ async def test_unified_evidence_is_optional_and_preserves_source_gaps(hass: Home
     camera.assert_awaited_once()
 
 
+async def test_unified_evidence_queries_a_named_diagnostic_with_the_actual_recorder_window(hass: HomeAssistant) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock, patch
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import llm
+    from homeassistant.setup import async_setup_component
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient.llm_api import UnifiedEvidenceTool
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    diagnostic = "sensor.pump_signal_strength"
+    token = "sensor.pump_access_token"
+    hass.states.async_set(diagnostic, "-64", {"friendly_name": "Pump signal strength"})
+    hass.states.async_set(token, "fixture", {"friendly_name": "Pump access token"})
+    async_expose_entity(hass, "conversation", diagnostic, False)
+    async_expose_entity(hass, "conversation", token, False)
+
+    async def run(job):
+        return job()
+
+    recorder = SimpleNamespace(async_add_executor_job=run)
+    tool = UnifiedEvidenceTool()
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    with patch("custom_components.sentient.llm_api.TimelineTool.async_call", new_callable=AsyncMock, return_value={}), \
+            patch.object(rt.brain, "on", return_value=False), \
+            patch("homeassistant.components.recorder.get_instance", return_value=recorder), \
+            patch("homeassistant.components.recorder.history.get_significant_states",
+                  return_value={diagnostic: [hass.states.get(diagnostic)]}) as query:
+        got = await tool.async_call(hass, llm.ToolInput(tool.name, {"what": diagnostic, "hours": 48}), ctx)
+        data = getattr(got, "data", got)["sources"]["recorder"]
+        assert data["available"] and data["hours"] == 24
+        assert (dt_util.utcnow() - dt_util.parse_datetime(data["since"])).total_seconds() == pytest.approx(86400, abs=3)
+        assert data["entities"][diagnostic][0]["state"] == "-64"
+        assert query.call_args.args[3] == [diagnostic]
+        assert query.call_args.kwargs == {
+            "significant_changes_only": False, "no_attributes": True, "include_start_time_state": False,
+        }
+        refused = await tool.async_call(hass, llm.ToolInput(tool.name, {"what": token, "hours": 12}), ctx)
+        assert not getattr(refused, "data", refused)["sources"]["recorder"]["available"]
+        query.assert_called_once()
+
+
 async def test_identical_turns_on_different_devices_remain_distinct(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     log = entry.runtime_data.reliability

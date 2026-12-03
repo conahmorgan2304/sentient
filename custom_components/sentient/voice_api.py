@@ -1,16 +1,13 @@
 """Optional guarded API: replaces Assist + Sentient for a dedicated conversation agent."""
 from __future__ import annotations
 
-import re
-
 import voluptuous as vol
 from homeassistant.helpers import llm
-from homeassistant.components.homeassistant.exposed_entities import async_should_expose
 
-from .llm_api import SentientAPI, _household_private, _runtime, _Tool, _read_only
+from .llm_api import SentientAPI, _exposed, _household_private, _runtime, _Tool, _read_only
 from .sessions import current_session, CONF_SESSIONS, GUARDED_API
 from .control import ACTIONS
-from .evidence import describe_state
+from .evidence import describe_state, visible_for_monitoring
 
 # Explicit whitelist: no arbitrary routine, scene, rule, offer or heating execution.
 SAFE_TOOLS = {'sentient_remember', 'sentient_correction', 'sentient_recall', 'sentient_forget',
@@ -21,8 +18,6 @@ SAFE_TOOLS = {'sentient_remember', 'sentient_correction', 'sentient_recall', 'se
               'sentient_remind', 'sentient_watch', 'sentient_cancel_watch', 'sentient_dismiss_reminders', 'sentient_follow_up',
               'sentient_look', 'sentient_what_happened', 'sentient_briefing', 'sentient_announce',
               'sentient_quiet', 'sentient_shush', 'sentient_find_phone', 'sentient_zone_reminder'}
-
-_SENSITIVE_READING = re.compile(r"\b(?:passwords?|passcodes?|tokens?|secrets?|api keys?|access codes?)\b", re.I)
 
 
 _TASK_STATES = {'in_progress': 'in_progress', 'waiting': 'waiting', 'completed': 'completed', 'done': 'completed',
@@ -146,21 +141,20 @@ class DevicesTool(_Tool):
         if llm_context.context and llm_context.context.user_id and (user is None or not user.is_active):
             return {'error': 'User not authorised'}
         private = status and _household_private(hass, llm_context)
-        protected = {'calendar', 'camera', 'device_tracker', 'image', 'input_text', 'notify', 'person', 'text', 'todo'}
         areas = ar.async_get(hass)
         exact = hass.states.get(query)
         out = []
         for state in ([exact] if exact else hass.states.async_all()):
-            exposed = async_should_expose(hass, 'conversation', state.entity_id)
-            if not exposed and (not status or private or state.domain in protected):
+            exposed = _exposed(hass, state.entity_id)
+            if status and not visible_for_monitoring(state, exposed, private=private):
+                continue
+            if not status and not exposed:
                 continue
             if user and not user.permissions.check_entity(state.entity_id, POLICY_READ):
                 continue
             area = areas.async_get_area(area_of(hass, state.entity_id) or '')
             name = area.name if area else ''
             searchable = f'{state.entity_id.replace("_", " ")} {state.name} {name}'.casefold()
-            if status and _SENSITIVE_READING.search(searchable):
-                continue
             if query and not exact and query.replace('_', ' ') not in searchable:
                 continue
             row = describe_state(hass, state.entity_id)

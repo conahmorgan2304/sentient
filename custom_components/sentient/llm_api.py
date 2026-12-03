@@ -3038,6 +3038,8 @@ class UnifiedEvidenceTool(_Tool):
         "Retrieve the house ledger and timeline together; optionally include "
         "camera detection history and a device root-cause investigation. "
         "For a named device or room set 'what'; for cameras set 'camera'. "
+        "For a specific diagnostic entity, Recorder can return the recorded readings even "
+        "when the entity is outside Assist's control list. Check the Recorder source's time window. "
         "Results label each source as available or unavailable; omitted cameras "
         "are NOT evidence that nobody was seen. Read-only, no actions."
     )
@@ -3102,27 +3104,50 @@ class UnifiedEvidenceTool(_Tool):
         # Recorder is queried only for a specifically named, visible device.
         # Never expose an unbounded whole-house Recorder dump to a voice model.
         if what:
+            from .evidence import visible_for_monitoring
             from .ledger import resolve_entities
             from homeassistant.components.recorder import get_instance, history
             from datetime import timedelta
 
-            readable = await _history_read_permission(hass, llm_context)
-            entities = [e for e in resolve_entities(hass, what) if readable(e)][:2]
+            matches = resolve_entities(hass, what)
+
+            def readable_matches(readable):
+                result = []
+                for entity in matches:
+                    if not readable(entity) or (state := hass.states.get(entity)) is None:
+                        continue
+                    exposed = _exposed(hass, entity)
+                    if (exposed or len(matches) == 1) and visible_for_monitoring(state, exposed):
+                        result.append(entity)
+                return result[:2]
+
+            entities = readable_matches(await _entity_read_permission(hass, llm_context.context))
             if entities:
                 try:
-                    since = dt_util.utcnow() - timedelta(hours=min(hours, 24.0))
+                    recorder_hours = min(hours, 24.0)
+                    since = dt_util.utcnow() - timedelta(hours=recorder_hours)
                     rows = await asyncio.wait_for(get_instance(hass).async_add_executor_job(
                         lambda: history.get_significant_states(
-                            hass, since, None, entities, significant_changes_only=True,
-                            no_attributes=True, include_start_time_state=True)), timeout=12)
-                    sources["recorder"] = {"available": True, "entities": {
-                        entity: [{"time": state.last_changed.isoformat(), "state": state.state}
-                                 for state in readings[-20:]]
-                        for entity, readings in rows.items() if entity in entities}}
+                            hass, since, None, entities, significant_changes_only=False,
+                            no_attributes=True, include_start_time_state=False)), timeout=12)
+                    current = readable_matches(await _entity_read_permission(hass, llm_context.context))
+                    if _household_private(hass, llm_context):
+                        return {"error": "Household evidence is private for this request"}
+                    if not set(entities).intersection(current):
+                        sources["recorder"] = {"available": False, "reason": "entity read access changed"}
+                    else:
+                        sources["recorder"] = {
+                            "available": True, "hours": recorder_hours, "since": since.isoformat(),
+                            "note": "Only states kept by Home Assistant Recorder are included. "
+                                    "An empty result does not establish that nothing changed.",
+                            "entities": {entity: [{"time": state.last_changed.isoformat(), "state": state.state}
+                                                   for state in readings[-20:]]
+                                         for entity, readings in rows.items() if entity in entities and entity in current},
+                        }
                 except Exception as err:  # noqa: BLE001 - source failure must not break other sources
                     sources["recorder"] = {"available": False, "reason": type(err).__name__}
             else:
-                sources["recorder"] = {"available": False, "reason": "no exposed, permitted matching entity"}
+                sources["recorder"] = {"available": False, "reason": "no permitted matching entity"}
         else:
             sources["recorder"] = {"available": False, "reason": "no device selected"}
         if camera:
@@ -3403,8 +3428,12 @@ class SentientAPI(llm.API):
                          "Use a saved description if there is one. If several events fit, ask which one. "
                          "Do not use a live image to describe an earlier person or guess their identity.")
         if re.search(r"\b(?:battery|batteries|charge level)\b", asked, re.I):
-            lines.append("For household battery readings, replacement types or dates, use sentient_batteries. "
-                         "If the requested fact isn't recorded, say it is unavailable.")
+            if history and opts.get("unified_evidence"):
+                lines.append("For a battery level at an earlier time, look up that battery sensor with sentient_evidence "
+                             "and report the Recorder time window. A current level cannot establish an earlier one.")
+            else:
+                lines.append("For household battery readings, replacement types or dates, use sentient_batteries. "
+                             "If the requested fact isn't recorded, say it is unavailable.")
         repeat = bool(re.fullmatch(r"(?:what did you (?:say|tell me)|(?:please )?(?:repeat|say) (?:that|it)(?: again)?)[?.! ]*",
                                    asked.strip(), re.I))
         if room and not private:
