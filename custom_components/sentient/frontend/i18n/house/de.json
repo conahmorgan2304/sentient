@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Ein Auto ist in die Einfahrt gekommen{a}",
  "A car left the drive": "Ein Auto hat die Einfahrt verlassen",
  "A cat was by the hutch at {a}": "Eine Katze war um {a} am Stall",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Ein Befehl schlägt nicht mehr dauerhaft fehl, wenn eine frühere Antwort im Gespräch leer war.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Eine Korrektur bleibt, wenn die Sache innerhalb von zwei Wochen nicht wieder erwähnt wird.",
  "A device didn't do it": "Ein Gerät hat es nicht getan",
  "A goal needs a title": "Ein Ziel braucht einen Titel",

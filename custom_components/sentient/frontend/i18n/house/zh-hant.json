@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "一輛汽車抵達車道{a}",
  "A car left the drive": "一輛車離開車道",
  "A cat was by the hutch at {a}": "{a} 的小屋旁有一隻貓",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "當對話中先前的某則回覆是空的時，指令不再持續失敗。",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "如果兩週內沒有再提及該事情，則會進行更正。",
  "A device didn't do it": "設備沒有做到這一點",
  "A goal needs a title": "目標需要一個標題",

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.34.3": [
+        "A command no longer keeps failing when an earlier reply in the conversation was empty.",
+    ],
     "1.34.2": [
         "Several voice commands in one sentence now run one at a time, in the order you say them.",
         "Camera checks and questions about cars now know the household's saved cars.",

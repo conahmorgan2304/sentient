@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Er kwam een auto de oprit op{a}",
  "A car left the drive": "Er reed een auto de oprit af",
  "A cat was by the hutch at {a}": "Er was om {a} een kat bij het hok",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Een opdracht blijft niet langer mislukken wanneer een eerder antwoord in het gesprek leeg was.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Een correctie blijft als het onderwerp binnen twee weken niet opnieuw ter sprake komt.",
  "A device didn't do it": "Een apparaat deed het niet",
  "A goal needs a title": "Een doel heeft een titel nodig",

@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Araç girişine bir araba geldi{a}",
  "A car left the drive": "Bir araba girişten ayrıldı",
  "A cat was by the hutch at {a}": "{a}'de kulübenin yanında bir kedi vardı",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Önceki bir yanıt boş olduğunda bir komut artık sürekli başarısız olmuyor.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "İki hafta içinde bir şeyden tekrar bahsedilmediğinde düzeltme kalıcı olur.",
  "A device didn't do it": "Bir cihaz bunu yapmadı",
  "A goal needs a title": "Hedefin bir başlığa ihtiyacı var",

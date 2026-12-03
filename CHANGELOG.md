@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.3
+
+- A command now gets the same repair as a question when Google refuses the conversation with "content parts are required" (an earlier reply with nothing in it). Sentient mends it and asks once more, only when nothing was spoken or done in that attempt, so an action can't be repeated.
+
 ## 1.34.2
 
 - Several voice commands in one sentence ("turn the living room light on, then the hallway light on, then blue, then white, then both off") are now done one at a time in the order said, with colour and brightness steps included. Before, the AI could send them all at once, so the lights only reached the last state and colour steps were skipped.

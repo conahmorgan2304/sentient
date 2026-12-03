@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "車が私道に到着しました{a}",
  "A car left the drive": "車が私道から出て行った",
  "A cat was by the hutch at {a}": "{a}の小屋のそばに猫がいました",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "会話の以前の返答が空だった場合でも、コマンドが失敗し続けなくなりました。",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "2週間以内にそのことが再び言及されなかった場合、修正は適用されません。",
  "A device didn't do it": "デバイスがそれをしなかった",
  "A goal needs a title": "目標にはタイトルが必要です",

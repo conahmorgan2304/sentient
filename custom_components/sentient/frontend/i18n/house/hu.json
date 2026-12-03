@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Autó érkezett a beállóra{a}",
  "A car left the drive": "Egy autó elhagyta a beállót",
  "A cat was by the hutch at {a}": "Egy macska volt a ketrecnél {a}-kor",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "A parancs már nem hibázik újra és újra, ha a beszélgetés egy korábbi válasza üres volt.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Egy javítás megmarad, ha a dolog két héten belül nem kerül újra elő.",
  "A device didn't do it": "Egy eszköz nem tette meg",
  "A goal needs a title": "A célnak cím kell",
