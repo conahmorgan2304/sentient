@@ -272,6 +272,16 @@ class BackedUpAgent(conversation.ConversationEntity):
                 history_results.append(content)
             if action_succeeded(content):
                 completed.append(str(content.get("tool_name") or "").split("__")[-1])
+                if (attempt := speech_attempt.get()) is not None:
+                    # the devices Home Assistant itself reported done, so if the AI fails after this we can still say so
+                    from .reliability import tool_payload
+
+                    data = tool_payload(content).get("data")
+                    for target in (data.get("success") if isinstance(data, dict) else None) or []:
+                        if isinstance(target, dict) and (name := str(target.get("name") or "").strip()):
+                            names = attempt.setdefault("done_names", [])
+                            if name not in names:
+                                names.append(name)
                 return
             log = chat_log.current_chat_log.get()
             if log is None or log.llm_api is None:
@@ -1539,6 +1549,13 @@ class BackedUpAgent(conversation.ConversationEntity):
             response = intent.IntentResponse(language=user_input.language)
             response.async_set_speech(text)
             return conversation.ConversationResult(response=response, conversation_id=user_input.conversation_id)
+        if attempt.get('action_started') and attempt.get('done_names') and not future_device:
+            # Home Assistant already reported these devices done; only the AI's spoken reply failed (a busy service, a
+            # token limit). Say what was done rather than "I can't confirm" — and still don't retry or hand it on.
+            names = attempt["done_names"]
+            listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
+            return self._plain_reply(user_input, f"Done: {listed}. The AI didn't finish its reply, so I haven't sent it to the "
+                                                 "backup or retried it, and I can't say more than that.", failed=True)
         if attempt.get('action_started') or future_device or (self.main_agent and may_change and not _definitely_offline(why)):
             return self._plain_reply(user_input, "The AI didn't finish. I cannot confirm whether the requested action happened, so I haven't sent it to the backup or retried it. Please check the device before asking again.", failed=True)
         rt_local = getattr(self._entry, "runtime_data", None)

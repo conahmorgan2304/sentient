@@ -17,6 +17,7 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.util import dt as dt_util
 
 from .ai import async_generate
+from .drive import cars_context
 from .const import CONF_AI_TASK_ENTITY
 from .items import Items
 from .kinds import in_windows
@@ -123,7 +124,8 @@ class CameraChecks:
             data = {
                 'task_name': f"Sentient check: {check['name']}"[:100],
                 'instructions': f"Look at this home camera picture and answer: {check.get('question')} "
-                                'Set match to true only if you can clearly see it. Describe what you see in a few plain words.',
+                                'Set match to true only if you can clearly see it. Describe what you see in a few plain words.'
+                                + cars_context(rt.options, str(check.get('question') or '')),
                 'structure': {
                     'match': {'description': 'True only if clearly yes', 'required': True, 'selector': {'boolean': {}}},
                     'description': {'description': 'A few plain words', 'required': False, 'selector': {'text': {}}},

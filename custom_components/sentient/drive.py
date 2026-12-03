@@ -76,23 +76,70 @@ def _source(spot: dict[str, Any] | None) -> dict[str, Any] | None:
     return {key: spot.get(key) for key in ("camera", "box", "points")} if spot else None
 
 
-def _owners(cars: int | None, description: str, known: list[tuple[str, str]]) -> list[str]:
-    """Name only a unique match supported by one parked vehicle's visible details."""
+def _per_vehicle(cars: int | None, description: str, known: list[tuple[str, str]]) -> list[tuple[str, str | None]]:
+    """[(what was seen, the one saved owner it matches or None)] when each parked vehicle has its own description."""
     observations = [part.strip() for part in description.split(",") if part.strip()]
     if not cars or len(observations) != cars:
         return []
     candidates = [(owner, _vehicle_words(details)) for owner, details in known]
-    matches = []
+    pairs: list[tuple[str, str | None]] = []
     for observation in observations:
-        if _UNCERTAIN.search(observation):
-            continue
-        visible = _vehicle_words(observation)
-        owners = {owner for owner, needed in candidates
-                  if len(needed) >= 2 and needed <= visible
-                  and (not needed & _COLOURS or needed & _COLOURS == visible & _COLOURS)}
-        if len(owners) == 1:
-            matches.append(owners.pop())
+        owner = None
+        if not _UNCERTAIN.search(observation):
+            visible = _vehicle_words(observation)
+            owners = {who for who, needed in candidates
+                      if len(needed) >= 2 and needed <= visible
+                      and (not needed & _COLOURS or needed & _COLOURS == visible & _COLOURS)}
+            if len(owners) == 1:
+                owner = owners.pop()
+        pairs.append((observation, owner))
+    return pairs
+
+
+def _owners(cars: int | None, description: str, known: list[tuple[str, str]]) -> list[str]:
+    """Name only a unique match supported by one parked vehicle's visible details."""
+    matches = [owner for _, owner in _per_vehicle(cars, description, known) if owner]
     return [owner for owner in matches if matches.count(owner) == 1]
+
+
+def _unmatched(cars: int | None, description: str, known: list[tuple[str, str]]) -> list[str]:
+    """What was seen on the drive that couldn't be tied to exactly one saved car."""
+    pairs = _per_vehicle(cars, description, known)
+    matches = [owner for _, owner in pairs if owner]
+    return [seen for seen, owner in pairs if owner is None or matches.count(owner) > 1]
+
+
+def known_cars(options: dict[str, Any]) -> list[tuple[str, str]]:
+    """[(whose, what it looks like)] from the settings: one 'Sam: dark grey hatchback' per line."""
+    out = []
+    for line in str(options.get(CONF_KNOWN_CARS) or "").splitlines():
+        who, _, what = line.partition(":")
+        if who.strip() and what.strip():
+            out.append((who.strip(), what.strip()))
+    return out
+
+
+_CAR_WORDS = re.compile(r"\b(?:cars?|vans?|vehicles?|lorry|truck|trailer|drive(?:way)?|parked)\b", re.I)
+
+
+def cars_context(options: dict[str, Any], question: str) -> str:
+    """The saved cars, for a camera question that names someone or asks about cars, else nothing.
+
+    Only the cars of people the question names (or all of them for 'whose car…'), so a question about
+    something else never sends them. The drive's own look is separate: it never sees names (see Drive).
+    """
+    known = known_cars(options)
+    asked = question or ""
+    if not known:
+        return ""
+    named = [(who, what) for who, what in known
+             if re.search(rf"\b{re.escape(who)}\b", asked, re.I)]
+    chosen = named or (known if _CAR_WORDS.search(asked) else [])
+    if not chosen:
+        return ""
+    return (" The household's saved cars, to tell whose is whose: "
+            + "; ".join(f"{who}: {what}" for who, what in chosen)
+            + ". Judge by colour and body type. If a vehicle doesn't clearly match, say you can't tell rather than guessing.")
 
 
 class Drive:
@@ -278,12 +325,7 @@ class Drive:
 
     def known(self) -> list[tuple[str, str]]:
         """[(whose, what it looks like)] from the settings: one 'Sam: dark grey hatchback' per line."""
-        out = []
-        for line in str(self.options.get(CONF_KNOWN_CARS) or "").splitlines():
-            who, _, what = line.partition(":")
-            if who.strip() and what.strip():
-                out.append((who.strip(), what.strip()))
-        return out
+        return known_cars(self.options)
 
     def cooldown(self) -> timedelta:
         return min(MAX_COOLDOWN, COOLDOWN * (2 ** min(self._same, 6)))
@@ -318,7 +360,11 @@ class Drive:
         if not (owners := result["whose"]):
             return f"The last clear driveway check, {when}, showed {count}. I couldn't verify the owner."
         names = ", ".join(owners)
-        rest = " I couldn't verify the other owners." if len(owners) < cars else ""
+        rest = ""
+        if len(owners) < cars:
+            left = _unmatched(cars, result.get("description") or "", self.known())
+            rest = (f" I couldn't match {'; '.join(left)} to anyone saved." if left
+                    else " I couldn't verify the other owners.")
         return f"The last clear driveway check, {when}, showed {count}. The visible details match the saved entries for {names}.{rest}"
 
     def prompt_line(self) -> str | None:

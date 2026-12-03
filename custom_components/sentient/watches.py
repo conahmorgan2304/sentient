@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .language import write_in_line
 from .ai import async_generate
+from .drive import cars_context
 from .numeric import finite_float
 from .storage import async_flush_pending
 from .const import (
@@ -839,6 +840,7 @@ class WatchManager:
                 f"You are checking a home camera image. Question: {watch.question} "
                 "Answer true only if the image clearly shows it. If true, add one short, natural "
                 "sentence suitable for speaking aloud, without camera names, IDs or times."
+                + cars_context(self.options, watch.question or "")
             ),
             "structure": {
                 "answer": {"description": "True if the image clearly shows it", "required": True,
@@ -970,6 +972,7 @@ class WatchManager:
                 "A still image cannot establish intent, direction of travel or continued presence. "
                 "Describe parcels only by visible details; do not infer contents, recipient, "
                 "or a connection to any appointment or reminder. No camera names, IDs or timestamps."
+                + cars_context(self.options, question)
             ),
             "attachments": [
                 await self._attachment(
