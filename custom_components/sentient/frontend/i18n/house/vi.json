@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Cài đặt → Trợ lý giọng nói → tác nhân đó → Điều khiển Home Assistant → đánh dấu vào Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Cài đặt → Trợ lý giọng nói → tắt Ưu tiên xử lý các lệnh cục bộ để kiểm tra mọi yêu cầu giọng nói.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Một số cuộc thảo luận phù hợp. Nói tiếp tục và cho tôi một chủ đề cụ thể hơn.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Nhiều lệnh thoại trong cùng một câu giờ được thực hiện lần lượt từng lệnh, theo đúng thứ tự bạn nói.",
  "Shall I send only these actions that were not sent: {a}?": "Tôi chỉ gửi những thao tác chưa được gửi này nhé: {a}?",
  "Shall I set that up?": "Tôi thiết lập việc đó nhé?",
  "Shall I warm the {a} to {b} degrees?": "Tôi có nên làm ấm {a} lên độ {b} không?",

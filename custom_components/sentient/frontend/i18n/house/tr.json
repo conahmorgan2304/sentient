@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Ayarlar → Sesli asistanlar → söz konusu temsilci → Home Assistant'yi kontrol et → Sentient seçeneğini işaretleyin.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Ayarlar → Sesli asistanlar → Her sesli isteği kontrol etmek için Komutları yerel olarak işlemeyi tercih et'i kapat.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Çeşitli tartışmalar eşleşiyor. Devam et de ve bana daha spesifik bir konu ver.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Tek cümledeki birden fazla sesli komut artık söylediğiniz sırayla tek tek çalıştırılıyor.",
  "Shall I send only these actions that were not sent: {a}?": "Yalnızca gönderilmeyen şu işlemleri göndereyim mi: {a}?",
  "Shall I set that up?": "Bunu kurayım mı?",
  "Shall I warm the {a} to {b} degrees?": "{a}'yi {b} derecelerine kadar ısıtayım mı?",

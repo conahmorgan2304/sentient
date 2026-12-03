@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "設定 → 音声アシスタント → そのエージェント → コントロール Home Assistant → Sentient にチェックを入れます。",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "設定」→「音声アシスタント」→「コマンドをローカルで処理してすべての音声リクエストを確認する」をオフにします。",
  "Several discussions match. Say carry on with and give me a more specific topic.": "いくつかの議論が一致します。「続けてください」と言って、より具体的なトピックを教えてください。",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "1つの文に含まれる複数の音声コマンドを、言った順に1つずつ実行するようになりました。",
  "Shall I send only these actions that were not sent: {a}?": "送信されなかったこれらの操作だけを送りますか: {a}?",
  "Shall I set that up?": "設定しましょうか?",
  "Shall I warm the {a} to {b} degrees?": "{a} を {b} 度に温めましょうか?",

@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Beállítások → Hangasszisztensek → az az ügynök → Home Assistant vezérlése → jelöld be a Sentientet.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Beállítások → Hangasszisztensek → kapcsold ki a Parancsok helyi kezelésének előnyben részesítését, hogy minden hangkérés ellenőrizve legyen.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Több beszélgetés is egyezik. Mondd, hogy „folytasd ezzel”, és adj meg pontosabb témát.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Az egy mondatban kiadott több hangparancs mostantól egyenként, a kimondott sorrendben hajtódik végre.",
  "Shall I send only these actions that were not sent: {a}?": "Csak ezeket a nem elküldött műveleteket küldjem el: {a}?",
  "Shall I set that up?": "Beállítsam?",
  "Shall I warm the {a} to {b} degrees?": "Felfűtsem: {a} {b} fokra?",

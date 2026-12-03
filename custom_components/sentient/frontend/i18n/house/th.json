@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "การตั้งค่า → ผู้ช่วยเสียง → เอเจนต์นั้น → ควบคุม Home Assistant → ทำเครื่องหมายที่ Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "การตั้งค่า → ผู้ช่วยเสียง → ปิด ต้องการการจัดการคำสั่งในเครื่องเพื่อตรวจสอบทุกคำขอเสียง.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "การอภิปรายหลายรายการตรงกัน พูดว่าดำเนินการต่อและให้หัวข้อที่เฉพาะเจาะจงมากขึ้นแก่ฉัน.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "คำสั่งเสียงหลายคำสั่งในประโยคเดียวจะทำงานทีละคำสั่งตามลำดับที่คุณพูดแล้ว",
  "Shall I send only these actions that were not sent: {a}?": "ให้ส่งเฉพาะการทำงานที่ยังไม่ได้ส่งเหล่านี้ไหม: {a}?",
  "Shall I set that up?": "ให้ฉันตั้งค่าให้ไหม?",
  "Shall I warm the {a} to {b} degrees?": "ฉันควรอุ่น {a} เป็น {b} องศาหรือไม่?",

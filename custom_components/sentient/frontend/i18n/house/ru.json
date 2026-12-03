@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Настройки → Голосовые помощники → этот агент → Управление Home Assistant → поставить галочку Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Настройки → Голосовые помощники → отключить Предпочитать обработку команд локально, чтобы проверять каждый голосовой запрос.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Несколько обсуждений совпадают. Скажи «продолжай» и назови мне более конкретную тему.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Несколько голосовых команд в одной фразе теперь выполняются по одной, в том порядке, в каком вы их произнесли.",
  "Shall I send only these actions that were not sent: {a}?": "Отправить только эти неотправленные действия: {a}?",
  "Shall I set that up?": "Настроить это?",
  "Shall I warm the {a} to {b} degrees?": "Должен ли я нагреть {a} до градусов {b}?",

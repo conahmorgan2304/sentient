@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Nastavení → Hlasoví asistenti → ten agent → Ovládání Home Assistant → zaškrtněte Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Nastavení → Hlasoví asistenti → vypnout Chceš-li zkontrolovat každý hlasový požadavek, preferujte místní ovládání příkazů.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Několik diskuzí se shoduje. Řekni pokračovat a dejte mi konkrétnější téma.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Několik hlasových příkazů v jedné větě se nyní provádí jeden po druhém, v pořadí, v jakém je řeknete.",
  "Shall I send only these actions that were not sent: {a}?": "Mám odeslat jen tyto neodeslané akce: {a}?",
  "Shall I set that up?": "Mám to nastavit?",
  "Shall I warm the {a} to {b} degrees?": "Mám zahřát {a} na {b} stupňů?",

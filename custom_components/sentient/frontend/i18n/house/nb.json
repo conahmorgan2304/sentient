@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Innstillinger → Taleassistenter → den agenten → Kontroll Home Assistant → huk av Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Innstillinger → Taleassistenter → slå av Foretrekk håndtering av kommandoer lokalt for å sjekke hver taleforespørsel.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Flere diskusjoner samsvarer. Fortsett med og gi meg et mer spesifikt emne.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Flere talekommandoer i én setning utføres nå én om gangen i den rekkefølgen du sier dem.",
  "Shall I send only these actions that were not sent: {a}?": "Skal jeg bare sende disse handlingene som ikke ble sendt: {a}?",
  "Shall I set that up?": "Skal jeg sette det opp?",
  "Shall I warm the {a} to {b} degrees?": "Skal jeg varme {a} til {b} grader?",

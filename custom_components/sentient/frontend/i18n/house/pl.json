@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Ustawienia → Asystenci głosowi → ten agent → Sterowanie Home Assistant → zaznacz Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Ustawienia → Asystenci głosowi → wyłącz Preferuj lokalną obsługę poleceń, by sprawdzać każdą prośbę głosową.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Pasuje kilka rozmów. Powiedz „kontynuuj” i podaj bardziej konkretny temat.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Kilka poleceń głosowych w jednym zdaniu jest teraz wykonywanych jedno po drugim, w kolejności, w jakiej je wypowiadasz.",
  "Shall I send only these actions that were not sent: {a}?": "Czy wysłać tylko te niewysłane czynności: {a}?",
  "Shall I set that up?": "Czy mam to ustawić?",
  "Shall I warm the {a} to {b} degrees?": "Mam nagrzać {a} do {b} stopni?",

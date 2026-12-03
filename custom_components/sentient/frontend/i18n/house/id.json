@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Pengaturan → Asisten suara → agen itu → Kontrol Home Assistant → centang Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Pengaturan → Asisten suara → matikan Lebih suka perintah penanganan secara lokal untuk memeriksa setiap permintaan suara.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Beberapa diskusi cocok. Katakanlah lanjutkan dan beri saya topik yang lebih spesifik.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Beberapa perintah suara dalam satu kalimat kini dijalankan satu per satu, sesuai urutan yang Anda ucapkan.",
  "Shall I send only these actions that were not sent: {a}?": "Kirim hanya tindakan yang belum terkirim ini: {a}?",
  "Shall I set that up?": "Perlu saya atur?",
  "Shall I warm the {a} to {b} degrees?": "Haruskah saya menghangatkan {a} hingga derajat {b}?",

@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Indstillinger → Stemmeassistenter → den pågældende agent → Kontrol Home Assistant → sæt flueben i Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Indstillinger → Stemmeassistenter → deaktiver Foretrækker håndtering af kommandoer lokalt for at kontrollere hver stemmeanmodning.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Flere diskussioner matcher. Sig fortsæt med og giv mig et mere specifikt emne.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Flere stemmekommandoer i én sætning udføres nu én ad gangen i den rækkefølge, du siger dem.",
  "Shall I send only these actions that were not sent: {a}?": "Skal jeg kun sende disse handlinger, der ikke blev sendt: {a}?",
  "Shall I set that up?": "Skal jeg sætte det op?",
  "Shall I warm the {a} to {b} degrees?": "Skal jeg opvarme {a} til {b} grader?",

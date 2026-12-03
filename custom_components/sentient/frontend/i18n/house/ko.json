@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "설정 → 음성비서 → 해당 에이전트 → Home Assistant 제어 → Sentient 선택.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "설정 → 음성 도우미 → 끄기 모든 음성 요청을 확인하려면 로컬에서 명령 처리를 선호합니다.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "여러 토론이 일치합니다. 계속해서 더 구체적인 주제를 알려주세요.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "한 문장에 담긴 여러 음성 명령을 이제 말한 순서대로 하나씩 실행합니다.",
  "Shall I send only these actions that were not sent: {a}?": "보내지 못한 이 동작들만 보낼까요: {a}?",
  "Shall I set that up?": "설정해 드릴까요?",
  "Shall I warm the {a} to {b} degrees?": "{a}를 {b}도까지 따뜻하게 할까요?",

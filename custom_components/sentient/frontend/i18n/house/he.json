@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "הגדרות ← עוזרי קול ← סוכן זה ← שליטה Home Assistant ← סמן Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "הגדרות ← עוזרי קול ← כבה העדף טיפול בפקודות מקומיות כדי לבדוק כל בקשה קולית.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "מספר דיונים תואמים. תגיד תמשיך ותן לי נושא יותר ספציפי.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "מספר פקודות קוליות במשפט אחד מבוצעות כעת אחת אחרי השנייה, לפי הסדר שבו אמרתם אותן.",
  "Shall I send only these actions that were not sent: {a}?": "לשלוח רק את הפעולות האלה שלא נשלחו: {a}?",
  "Shall I set that up?": "להגדיר את זה?",
  "Shall I warm the {a} to {b} degrees?": "האם לחמם את ה-{a} ל-{b} מעלות?",

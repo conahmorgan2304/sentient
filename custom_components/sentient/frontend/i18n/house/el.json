@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Ρυθμίσεις → Βοηθοί φωνής → αυτός ο πράκτορας → Έλεγχος Home Assistant → επίλεξε Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Ρυθμίσεις → Βοηθοί φωνής → απενεργοποίηση Προτιμήστε τοπικό χειρισμό εντολών για έλεγχο κάθε φωνητικού αιτήματος.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Αρκετές συζητήσεις ταιριάζουν. Πες συνέχεια και δώσε μου ένα πιο συγκεκριμένο θέμα.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Πολλές φωνητικές εντολές σε μία πρόταση εκτελούνται πλέον μία μία, με τη σειρά που τις λέτε.",
  "Shall I send only these actions that were not sent: {a}?": "Να στείλω μόνο αυτές τις ενέργειες που δεν στάλθηκαν: {a};",
  "Shall I set that up?": "Να το ρυθμίσω;",
  "Shall I warm the {a} to {b} degrees?": "Να ζεστάνω τους {a} σε {b} βαθμούς?",

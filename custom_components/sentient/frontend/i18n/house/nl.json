@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Instellingen → Spraakassistenten → die agent → Home Assistant bedienen → vink Sentient aan.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Instellingen → Spraakassistenten → zet Opdrachten bij voorkeur lokaal afhandelen uit om elk spraakverzoek te controleren.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Er passen meerdere gesprekken. Zeg \"ga verder met\" en geef een specifieker onderwerp.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Meerdere spraakopdrachten in één zin worden nu één voor één uitgevoerd, in de volgorde waarin u ze zegt.",
  "Shall I send only these actions that were not sent: {a}?": "Zal ik alleen deze niet-verstuurde acties versturen: {a}?",
  "Shall I set that up?": "Zal ik dat instellen?",
  "Shall I warm the {a} to {b} degrees?": "Zal ik {a} opwarmen tot {b} graden?",

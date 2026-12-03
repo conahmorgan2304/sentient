@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Setări → Asistenți vocali → acel agent → Control Home Assistant → bifați Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Setări → Asistenți vocali → dezactivează Preferați gestionarea locală a comenzilor pentru a verifica fiecare solicitare vocală.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Mai multe discuții se potrivesc. Spune-ți continuă și dă-mi un subiect mai specific.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Mai multe comenzi vocale într-o singură propoziție sunt acum executate pe rând, în ordinea în care le spui.",
  "Shall I send only these actions that were not sent: {a}?": "Să trimit doar aceste acțiuni care nu au fost trimise: {a}?",
  "Shall I set that up?": "Să configurez asta?",
  "Shall I warm the {a} to {b} degrees?": "Să încălzesc {a} la grade {b}?",

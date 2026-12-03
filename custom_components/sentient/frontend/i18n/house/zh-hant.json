@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "設定→語音助理→該代理→控制Home Assistant→勾選Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "設定→語音助理→關閉優先在本地處理命令以檢查每個語音請求。",
  "Several discussions match. Say carry on with and give me a more specific topic.": "幾個討論相匹配。说继续并给我一个更具体的主题。",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "同一句話中的多個語音指令，現在會依照您說出的順序逐一執行。",
  "Shall I send only these actions that were not sent: {a}?": "只傳送這些未傳送的操作嗎：{a}？",
  "Shall I set that up?": "要我設定嗎？",
  "Shall I warm the {a} to {b} degrees?": "我可以將 {a} 加熱到 {b} 度嗎?",

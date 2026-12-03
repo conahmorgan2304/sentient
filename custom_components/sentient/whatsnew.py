@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.34.2": [
+        "Several voice commands in one sentence now run one at a time, in the order you say them.",
+    ],
     "1.34.1": [
         "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
         "Sentient can describe saved camera events and report the battery types recorded for devices.",

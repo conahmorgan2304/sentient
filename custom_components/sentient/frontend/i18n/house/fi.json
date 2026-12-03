@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "Asetukset → Ääniavustajat → kyseinen edustaja → Ohjaa Home Assistant → rastita Sentient.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "Asetukset → Ääniavustajat → poista käytöstä Suosittele käsittelemään komentoja paikallisesti tarkistaaksesi jokaisen äänipyynnön.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "Useat keskustelut sopivat yhteen. Sano, että jatka ja anna minulle tarkempi aihe.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "Useat puhekomennot yhdessä lauseessa suoritetaan nyt yksi kerrallaan siinä järjestyksessä, jossa ne sanotaan.",
  "Shall I send only these actions that were not sent: {a}?": "Lähetänkö vain nämä lähettämättä jääneet toiminnot: {a}?",
  "Shall I set that up?": "Asetanko sen?",
  "Shall I warm the {a} to {b} degrees?": "Lämmitetäänkö {a} {b} asteeseen?",

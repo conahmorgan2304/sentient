@@ -662,6 +662,7 @@
  "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient.": "सेटिंग्स → वॉयस असिस्टेंट → वह एजेंट → नियंत्रण Home Assistant → Sentient पर टिक करें.",
  "Settings → Voice assistants → turn off Prefer handling commands locally to check every voice request.": "सेटिंग्स → वॉयस असिस्टेंट → प्रत्येक वॉयस अनुरोध की जांच करने के लिए स्थानीय रूप से कमांड हैंडलिंग को प्राथमिकता दें बंद करो.",
  "Several discussions match. Say carry on with and give me a more specific topic.": "कई चर्चाएँ मेल खाती हैं। कहो कि आगे बढ़ें और मुझे एक और विशिष्ट विषय बताएं.",
+ "Several voice commands in one sentence now run one at a time, in the order you say them.": "एक ही वाक्य में कई वॉइस कमांड अब आपके बोले गए क्रम में एक-एक करके चलते हैं।",
  "Shall I send only these actions that were not sent: {a}?": "क्या सिर्फ़ ये न भेजी गई कार्रवाइयाँ भेजूँ: {a}?",
  "Shall I set that up?": "क्या मैं इसे सेट कर दूँ?",
  "Shall I warm the {a} to {b} degrees?": "क्या मुझे {a} को {b} डिग्री तक गर्म करना चाहिए?",
