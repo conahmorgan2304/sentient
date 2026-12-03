@@ -363,6 +363,9 @@ def camera_description_request(text):
     """An explicit description request about something previously visible."""
     return bool(re.search(
         r"\b(?:who (?:did you see|have you seen|(?:was|were) (?:seen|detected))|"
+        r"(?:who|what) (?:did it see|has it seen) on (?:the )?camera|"
+        r"(?:who|what) (?:did (?:the )?(?:[\w-]+ ){0,4}camera see|has (?:the )?(?:[\w-]+ ){0,4}camera seen)|"
+        r"who was (?:there |visible )?on (?:the )?camera[^.!?]*\b(?:earlier|before|yesterday)\b|"
         r"what did (?:they|(?:the|that) person) look like|what did you see on (?:the )?camera|"
         r"(?:describe|what did) (?:the (?:person|visitor)|who|what|you see)\b[^.!?]*"
         r"\b(?:saw|seen|earlier|recorded|saved|event)|"

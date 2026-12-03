@@ -59,7 +59,7 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
 
         fetch.side_effect = revoke_during_fetch
     token = current_request.set("Is the camera on?" if change == "no_request"
-                                else "Can you describe the person you saw on camera?")
+                                else "Who did the garden camera see?")
     try:
         with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
                 patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
@@ -90,11 +90,17 @@ async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_p
 
 
 def test_recorded_camera_description_is_distinct_from_live():
-    from custom_components.sentient.security_voice import camera_description_request
+    from custom_components.sentient.security_voice import camera_description_request, camera_history_request
 
-    assert camera_description_request("Who have you seen on the camera?")
-    assert camera_description_request("What did the person look like?")
-    assert not camera_description_request("Describe the person on camera right now")
+    for asked in ("Who have you seen on the camera?", "What did the person look like?",
+                  "Who did it see on camera?", "Who did the garden camera see?",
+                  "What has the doorbell camera seen?", "Who was on the camera earlier?"):
+        assert camera_description_request(asked), asked
+        assert camera_history_request(asked), asked
+    for asked in ("Describe the person on camera right now", "Who is on the camera right now?",
+                  "Who did it see in the film?"):
+        assert not camera_description_request(asked), asked
+        assert not camera_history_request(asked), asked
 
 
 @pytest.mark.parametrize("revoke_waiting_user", [False, True])
