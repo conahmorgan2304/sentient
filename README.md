@@ -121,6 +121,12 @@ Spoken reminders requested by voice repeat every 15 seconds for up to 15 minutes
 
 In automations, set `repeat: true` on `sentient.remind` and optionally override `repeat_seconds` and `duration_seconds`. Call `sentient.dismiss_reminders` to stop active repeats. The **Repeat spoken reminders** setting controls repeating reminders for the whole house.
 
+## Moving music between speakers
+
+In **Settings → Voice → Conversations**, turn on **Move or share playing music**. With Music Assistant selected and both of its speakers exposed to Assist, say “Move the music from the lounge to the kitchen” or “Also play the lounge music in the kitchen”. If just one speaker has an active queue, you can leave out the source. Use the speaker's full name when a room has several players.
+
+A move carries the current Music Assistant queue and its position. A paused queue moves without starting playback. Use an idle, ungrouped destination and an individual source speaker on the same server. Adding a speaker requires a powered-on destination, a reported compatible pair on the same Music Assistant provider, and a single native audio output per speaker. This avoids grouping that would switch the source's audio output mid-track. Existing groups and Alexa playback are outside this setting. Turning it off disables the commands. Sentient stores no listening history for them.
+
 ## Voice recognition setup
 
 Speaker matching is optional. **Sentient Voice Recognition** needs a separate integration and supported audio. **Ground Control Voice Match** uses compatible Kiosk Satellites and a configured Assist pipeline. These matches can personalise replies or scope memories. Actions that need a signed-in account or confirmation still require it. [Sentient Voice Recognition](https://github.com/conahmorgan2304/sentient-voice-recognition#ask-sentient-who-is-speaking) · [Ground Control setup](docs/PERSONAL_ASSISTANCE.md#use-ground-control-voice-match)

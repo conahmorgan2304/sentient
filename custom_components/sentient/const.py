@@ -48,6 +48,7 @@ CONF_ALEXA_WAIT = "alexa_wait"
 CONF_ALEXA_LATE = "alexa_late_answers"
 DEFAULT_ALEXA_WAIT = 6
 CONF_MUSIC = "music"  # music by asking, through Music Assistant (only when it's set up)
+CONF_MUSIC_TRANSFER = "music_transfer"
 CONF_PRICE_ENTITY = "price_entity"  # time-of-use price: cheap-electricity suggestions (empty: off)
 CONF_ENERGY_CURRENCY = "energy_currency"  # empty: Home Assistant's own currency
 CURRENCIES = ["GBP", "EUR", "USD", "CAD", "AUD", "NZD", "CHF", "SEK", "NOK", "DKK", "PLN", "CZK", "ZAR", "INR", "JPY"]
