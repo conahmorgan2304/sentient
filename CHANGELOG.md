@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.34.5
+
+- Sentient reports how many steps it could confirm if an ordered voice command is still incomplete after the one retry.
+- Voice confirmations no longer count unrelated Home Assistant state changes as evidence that a command worked.
+
 ## 1.34.4
 
 - A list of commands in one sentence ("hallway light on, then red, then green, then off") that the AI stops part-way through is now finished. When fewer device calls succeeded than the request has steps, the AI is asked once to carry on with the rest, instead of saying "Done." after two of four. It is asked at most once, only after something already succeeded, and a question, reminder or timed command is never counted as a list. If the second try fails, the reply says how many steps were done.

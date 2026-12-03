@@ -76,12 +76,16 @@ async def test_other_requests_are_left_alone(hass):
         assert seen == [text]
 
 
-async def test_it_only_prompts_once(hass):
+@pytest.mark.parametrize("extra", [0, 1])
+async def test_it_reports_partial_completion_and_only_prompts_once(hass, extra):
     obj = _agent(hass)
-    seen, converse = _doing(None, [1, 1, 1], ["Done.", "Done.", "Done."])
+    seen, converse = _doing(None, [1, extra], ["Done.", "Done."])
     with patch.object(obj, "_converse", side_effect=converse):
-        await obj.async_process(request(CHAIN))
+        result = await obj.async_process(request(CHAIN))
     assert len(seen) == 2
+    assert result.response.speech["plain"]["speech"] == (
+        f"I could only confirm {1 + extra} of the 4 steps. Please check the devices."
+    )
 
 
 async def test_a_failed_prompt_does_not_leave_a_false_done(hass):

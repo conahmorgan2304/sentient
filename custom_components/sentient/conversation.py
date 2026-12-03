@@ -277,7 +277,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             if not acted_on(event.data.get("old_state"), event.data.get("new_state")):
                 return  # a thermostat's room reading, a player's position or a device reconnecting isn't an action
             context = event.context
-            if context.id == turn_id or context.parent_id == turn_id or context.parent_id is None:
+            # An unlinked state change could be a person or an automation, not this voice turn.
+            if turn_id is not None and turn_id in (context.id, context.parent_id):
                 changed.append(event.data["entity_id"])
 
         @callback
@@ -1431,7 +1432,13 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(
                 user_input, f"I did {done} of the {steps} steps and couldn't finish the rest. Please check the devices.",
                 failed=True), completed, True
-        return more, [*completed, *again], False
+        confirmed = [*completed, *again]
+        if len(confirmed) < steps:
+            # A normal reply is not proof that the continuation did all the remaining work.
+            return self._plain_reply(
+                user_input, f"I could only confirm {len(confirmed)} of the {steps} steps. Please check the devices.",
+                failed=True), confirmed, True
+        return more, confirmed, False
 
     def _checked_reply(self, user_input, result, completed):
         try:

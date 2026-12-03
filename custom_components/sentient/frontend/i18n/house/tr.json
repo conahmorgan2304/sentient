@@ -900,6 +900,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "Sesli yanıtlar, konuşmadan önce eylem taleplerini kontrol eder. Tekliflerin bekleyen bir onaya ihtiyacı vardır.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "Sesli yanıtlar yanlış duyulan kamera adlarını, takvim tarihlerini ve işlem onaylarını daha güvenilir biçimde ele alır.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "Sesli yanıtlar, onaylanmış eylemleri saklar ve onay için hatırlatıcılar ve izlemeler sunabilir. Mind sensörü yine kompakt tanılamayı içerir.",
+ "Voice replies now report unfinished steps and ignore unrelated device changes.": "Sesli yanıtlar artık tamamlanmayan adımları bildiriyor ve komutla ilgisi olmayan cihaz değişikliklerini yok sayıyor.",
  "Voice replies send less repeated guidance to the AI.": "Sesli yanıtlar yapay zekâya daha az yinelenen talimat gönderir.",
  "Waiting for a current device report": "Güncel cihaz raporu bekleniyor",
  "Want to know anything else?": "Başka bir şey bilmek ister misin?",

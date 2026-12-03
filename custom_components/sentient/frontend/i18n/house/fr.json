@@ -900,6 +900,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "Les réponses vocales vérifient les revendications d'action avant de parler. Les offres nécessitent une confirmation en attente.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "Les réponses vocales gèrent plus fiablement les noms de caméras mal entendus, les dates du calendrier et les confirmations d’action.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "Les réponses vocales conservent les actions confirmées et peuvent proposer des rappels et des surveillances pour approbation. Le capteur Mind comprend à nouveau des diagnostics compacts.",
+ "Voice replies now report unfinished steps and ignore unrelated device changes.": "Les réponses vocales signalent désormais les étapes inachevées et ignorent les changements d’état des appareils sans rapport avec la commande.",
  "Voice replies send less repeated guidance to the AI.": "Les réponses vocales envoient moins de consignes répétées à l’IA.",
  "Waiting for a current device report": "En attente d'une mesure actuelle de l'appareil",
  "Want to know anything else?": "Vous voulez savoir autre chose ?",
