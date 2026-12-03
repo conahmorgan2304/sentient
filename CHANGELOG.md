@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.2
+
+- Several voice commands in one sentence ("turn the living room light on, then the hallway light on, then blue, then white, then both off") are now done one at a time in the order said, with colour and brightness steps included. Before, the AI could send them all at once, so the lights only reached the last state and colour steps were skipped.
+
 ## 1.34.1
 
 - Home Assistant's Sentient Settings and the Sentient page show and accept temperatures in the selected unit. The night-temperature help shows the range in that unit, and switching units preserves the saved temperatures.
