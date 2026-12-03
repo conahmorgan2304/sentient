@@ -1,10 +1,12 @@
 """The voice can read the house's battery levels (19 Nov: "how much battery does the back door sensor have left?")."""
+from datetime import timedelta
 from types import SimpleNamespace
 
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr, entity_registry as er, llm
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
@@ -41,6 +43,22 @@ def test_battery_questions_get_the_battery_tool() -> None:
     focus = Focus()
     for asked in ("how much battery does the back door sensor have left", "any batteries running low"):
         assert "sentient_batteries" in (focus.tools_for(asked, asked) or []), asked
+
+
+async def test_battery_tool_respects_forecast_switch(hass: HomeAssistant) -> None:
+    api = await _api(hass)
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    today = dt_util.now().date()
+    rt.watchdog.batteries["sensor.backdoor_sensor_battery"] = [
+        [(today - timedelta(days=age)).isoformat(), 75 + 2 * age] for age in range(10, -1, -1)
+    ]
+    request = llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "back door"})
+    with_estimate = await api.async_call_tool(request)
+    assert with_estimate["batteries"][0]["level"] == "75%"
+    assert "lasts" in with_estimate["batteries"][0]
+    rt.options = {**rt.options, "battery_forecast": False}
+    without_estimate = await api.async_call_tool(request)
+    assert without_estimate["batteries"] == [{"name": "backdoor sensor", "level": "75%"}]
 
 
 async def test_replacement_battery_and_deduplicated_level(hass: HomeAssistant) -> None:

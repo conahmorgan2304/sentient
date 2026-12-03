@@ -5,7 +5,7 @@ import re
 
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
-from .numeric import finite_float
+from .numeric import percentage
 
 TYPE_QUESTION = re.compile(
     r"what (?:(?:type|kind|size) of )?batter(?:y|ies) (?:does|do) (?:the )?"
@@ -30,9 +30,9 @@ def readings(hass, readable, *, name="", forecasts=()):
     groups = {}
     for state in hass.states.async_all("sensor"):
         attrs = state.attributes
-        percentage = attrs.get("device_class") == "battery"
-        type_only = not percentage and isinstance(attrs.get("battery_type"), str)
-        if not (percentage or type_only) or not readable(state.entity_id):
+        has_level = attrs.get("device_class") == "battery"
+        type_only = not has_level and isinstance(attrs.get("battery_type"), str)
+        if not (has_level or type_only) or not readable(state.entity_id):
             continue
         entry = entities.async_get(state.entity_id)
         battery_notes = bool(entry and entry.platform == "battery_notes")
@@ -43,8 +43,8 @@ def readings(hass, readable, *, name="", forecasts=()):
         aliases = [alias for alias in (entry.aliases if entry else ()) if alias]
         if device:
             aliases.extend(label for label in (device.name_by_user, device.name) if label)
-        raw_level = finite_float(state.state) if percentage and attrs.get("unit_of_measurement", "%") == "%" else None
-        level = round(raw_level) if raw_level is not None and 0 <= raw_level <= 100 else None
+        raw_level = percentage(state.state, attrs.get("unit_of_measurement", "%")) if has_level else None
+        level = round(raw_level) if raw_level is not None else None
         # Battery Notes can publish a companion Battery+ entity for the same
         # percentage sensor. Keep separate batteries on the same device distinct.
         key = (device.id, label.casefold()) if device else state.entity_id

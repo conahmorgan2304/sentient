@@ -9,6 +9,7 @@ import logging
 from pathlib import Path
 import re
 import uuid
+from weakref import WeakValueDictionary
 
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.core import callback
@@ -80,6 +81,7 @@ class SecurityEvents:
         self.hass, self.options, self.runtime = hass, options, runtime
         self._store = Store(hass, 1, f"sentient.{entry_id}.security_events")
         self.items = {}
+        self._snapshot_locks: WeakValueDictionary[str, asyncio.Lock] = WeakValueDictionary()
         self._focus = {}
         self._generation = 0
         self._stopped = False
@@ -411,6 +413,9 @@ class SecurityEvents:
             alerts.append(alert)
             row["alerts"] = alerts[-10:]
             self._save()
+
+    def snapshot_lock(self, event_id: str) -> asyncio.Lock:
+        return self._snapshot_locks.setdefault(event_id, asyncio.Lock())
 
     async def async_snapshot(self, row):
         """A bounded snapshot from this event ID, for AI enrichment only."""

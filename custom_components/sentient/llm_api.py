@@ -31,6 +31,7 @@ from homeassistant.util.json import JsonObjectType
 from .voice_actions import acting_results, speech_attempt, ANNOUNCE_TIMEOUT
 
 from .const import (
+    CONF_BATTERY_FORECAST,
     CONF_FALLBACK_SPEAKERS,
     CONF_REPEAT_REMINDERS,
     CONF_RELEVANT_MEMORIES,
@@ -2770,13 +2771,15 @@ class BatteryTool(_Tool):
             return {"error": "Household battery details are unavailable to this conversation"}
         name = tool_input.tool_args.get("name", "").strip()
         readable = await _entity_read_permission(hass, llm_context.context)
-        rows = readings(hass, readable, name=name, forecasts=rt.watchdog.battery_forecasts(365))
+        forecasts = rt.watchdog.battery_forecasts(365) if rt.options.get(CONF_BATTERY_FORECAST, True) else ()
+        rows = readings(hass, readable, name=name, forecasts=forecasts)
         if not rows:
             return {"error": "No battery report matched that name" if name else "No battery reports are available"}
         unavailable = sum(row["level"] == "unavailable" for row in rows)
         listed = rows if name else [row for row in rows if row["level"] != "unavailable"]
         return {"batteries": listed[:12], "total_matches": len(rows), "unavailable_levels": unavailable,
                 "note": "Report unavailable levels and missing replacement details as unknown. "
+                        "If no drain estimate is present, report the reading without guessing time remaining. "
                         "For an unnamed query, the list contains the lowest available readings."}
 
 
@@ -3003,7 +3006,7 @@ class HouseCheckTool(_Tool):
             pass
         if animals := rt.animals.readings():
             out["animals_outside"] = animals
-        if rt.options.get("battery_forecast", True) and (batteries := rt.watchdog.battery_forecasts(30)):
+        if rt.options.get(CONF_BATTERY_FORECAST, True) and (batteries := rt.watchdog.battery_forecasts(30)):
             out["batteries_running_out"] = [b["text"] for b in batteries[:5]]
         if running := [a for a in rt.appliances.listing() if a["running"]]:
             out["appliances_running"] = [f"{a['name']} since {a['started']}" + (f", done about {a['done_about']}" if a.get("done_about") else "")

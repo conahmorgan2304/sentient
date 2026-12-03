@@ -185,13 +185,21 @@ async def describe_recorded(hass, rt, context, row, stamp):
 
     if not await valid():
         return {"error": "Recorded snapshot descriptions are disabled or unavailable to this conversation"}
+    async with events.snapshot_lock(row["id"]):
+        if not await valid():
+            return {"error": "Camera access or event configuration changed"}
+        return await _describe_snapshot(hass, rt, events.items[row["id"]], camera, valid)
+
+
+async def _describe_snapshot(hass, rt, row, camera, valid):
+    events = rt.security_events
     evidence = {
         "event_id": row["id"], "camera_id": camera, "label": row["label"],
         "event_started_at": dt_util.as_local(dt_util.utc_from_timestamp(row["start"])).isoformat(timespec="minutes"),
         "note": "This is the start of the recorded event. The snapshot can be from later in that event. "
                 "A snapshot cannot establish identity or current presence.",
     }
-    if summary := (events.items[row["id"]].get("analysis") or {}).get("summary"):
+    if summary := (row.get("analysis") or {}).get("summary"):
         return {**evidence, "description": summary, "source": "saved event analysis"}
     if not row.get("has_snapshot"):
         return {**evidence, "error": "This event has a detector record but no saved snapshot to describe"}
