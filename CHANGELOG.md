@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.2
+
+- Guarded voice control can reply to a simple command to turn one named light on or off as soon as Home Assistant reports the requested state. Sentient uses the AI to interpret the request and saves a second AI call for eligible replies.
+
 ## 1.35.1
 
 - Guarded voice control checks whether a light reported the requested change after a service error. The reply says what could be confirmed and leaves out technical error messages.

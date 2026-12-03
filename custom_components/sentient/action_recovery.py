@@ -13,6 +13,7 @@ from .voice_locale import clean
 CONF = 'action_recovery'
 PHRASES = {'that didn\'t work', 'that did not work', 'it didn\'t work', 'it did not work',
            'did that work', 'what failed', 'retry the failed devices', 'retry failed devices', 'try the failed ones again'}
+POWER_REPLIES = {'on': 'Home Assistant reports that {a} is on.', 'off': 'Home Assistant reports that {a} is off.'}
 
 
 def requested(text):
@@ -23,17 +24,21 @@ def enabled(options):
     return bool(options.get(CONF) and options.get('conversation_sessions'))
 
 
-def outcome_text(hass, result):
+def outcome_text(hass, result, *, verified_template=None):
     """A state report isn't proof of physical success."""
     parts = []
     labels = {'verified': 'reported the requested state', 'attempted': 'request sent; result not yet confirmed',
               'failed': 'request failed; delivery may be uncertain', 'skipped': 'not sent', 'not_started': 'not sent'}
     for row in result.get('recovery_outcomes', result.get('actions', [])):
         state = hass.states.get(row['entity_id'])
+        name = state.name if state else 'A device'
+        if row['status'] == 'verified' and verified_template:
+            parts.append(verified_template.replace('{a}', name))
+            continue
         label = 'not sent; validation failed' if row['status'] == 'failed' and row.get('dispatched') is False else labels.get(row['status'], 'result uncertain')
         if row['status'] == 'attempted' and row.get('accepted') is False:
             label = 'service timed out before acceptance could be confirmed'
-        parts.append(f"{state.name if state else 'A device'}: {label}.")
+        parts.append(f"{name}: {label}.")
     return ' '.join(parts)
 
 

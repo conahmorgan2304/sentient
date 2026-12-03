@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.2": [
+        "With guarded voice control, Sentient can now reply to simple light commands as soon as Home Assistant confirms the state.",
+    ],
     "1.35.1": [
         "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.",
     ],

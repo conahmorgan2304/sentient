@@ -252,14 +252,17 @@ class BackedUpAgent(conversation.ConversationEntity):
                 satellite_id=user_input.satellite_id, extra_system_prompt=prompt,
             )
 
-    async def _call_agent(self, agent_id, user_input):
+    async def _call_agent(self, agent_id, user_input, guarded_reply=None):
         """Collect tool results for this provider call, independently of chat history."""
+        from contextlib import nullcontext
+
         from homeassistant.components.conversation import chat_log
         from homeassistant.helpers import llm
         from .focus import turn_flags
         from .reliability import action_succeeded
         from .security_voice import camera_history_request
         from .voice_actions import acting_results
+        from .voice_id import private_history
 
         history_results = [] if camera_history_request(user_input.text) else None
         completed = []
@@ -320,7 +323,15 @@ class BackedUpAgent(conversation.ConversationEntity):
             if subscribe := getattr(chat_log, "async_subscribe_chat_logs", None):
                 unsubscribe = subscribe(self.hass, observe)
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
-            result = await self._converse(agent_id, user_input)
+            scope = nullcontext()
+            if guarded_reply:
+                options = self._options()
+                log = chat_log.current_chat_log.get()
+                scope = guarded_reply.reply_round(log, agent_id, current_session.get(), user_input,
+                    allowed=lambda: (acting_results.get() is completed and self._options() is options
+                                     and not private_history(self._entry.runtime_data, user_input.device_id)))
+            with scope:
+                result = await self._converse(agent_id, user_input)
         finally:
             if unsubscribe is not None:
                 unsubscribe()
@@ -1005,7 +1016,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 self.hass, flags["list_result"], self._reply_language(user_input) or user_input.language))
             result.continue_conversation = bool(flags["list_result"].get("lists") or flags["list_result"].get("which_one"))
             return result
-        result = await self._localise_result(result, user_input)
+        if not flags.get('local_action_reply'):
+            result = await self._localise_result(result, user_input)
         if (minutes and speaker and result.conversation_id and not cautious and not self._guest()
                 and self._options() is options
                 and self._history_generation() == privacy):
@@ -1177,7 +1189,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             try:
                 from homeassistant.util import dt as dt_util
                 from .behaviour import answer as explain_behaviour, repeat_question
-                from .voice_id import cautious_turn
+                from .voice_id import cautious_turn, private_history
+
+                standalone = not (session.active or session.waiting or session.question or session.pending
+                                  or session.clarification or session.resume_context)
 
                 explanation = None
                 if not (task or handoff):
@@ -1331,16 +1346,36 @@ class BackedUpAgent(conversation.ConversationEntity):
                 # Guarded control supplies authoritative action results; do not rely on
                 # the model's claim of success. Guarded replies never stream.
                 prior_action_result = session.last_action
+                local_reply = False
+                guarded_reply = None
+                if guarded:
+                    from homeassistant.components.conversation import chat_log
+                    from .voice_actions import GuardedLightReply
+
+                    log = chat_log.current_chat_log.get()
+                    if (standalone and not (session.active or session.follow_up_context or session.correction
+                                            or session.clarification_resolution or session.resume_context)
+                            and not self._is_selftest(user_input) and not private_history(rt, user_input.device_id)
+                            and GuardedLightReply.supports(log, session.id)):
+                        guarded_reply = await GuardedLightReply.prepare(
+                            self.hass, user_input, self._reply_language(user_input) or user_input.language)
+                        if self._options() is not opts or private_history(rt, user_input.device_id):
+                            guarded_reply = None
+                    if guarded_reply:
+                        prompt += (f"\nExact light named in this request: {guarded_reply.entity_id}. For this single power "
+                                   "command you can use that ID with sentient_control directly. If anything needs "
+                                   "clarification, follow the usual conversation rules.")
                 request = replace(user_input, conversation_id=session.id, extra_system_prompt=prompt)
                 if guarded:
                     # Never replay a partially executed request on an unrestricted fallback agent.
                     try:
                         async with asyncio.timeout(MAIN_TIMEOUT):
-                            result, completed = await self._call_agent(self.main_agent, request)
+                            result, completed = await self._call_agent(self.main_agent, request, guarded_reply)
                     except Exception as err:  # no action replay on errors/timeouts
                         session.pending = None
                         rt.ai.failed(err)
                         return self._reply(user_input, session, "The AI did not finish. I haven't retried any actions; please check the devices.")
+                    local_reply = bool(guarded_reply and guarded_reply.text and guarded_reply.text == spoken_text(result.response))
                 else:
                     result = await self._async_process_legacy(request)
                 result.conversation_id = session.id
@@ -1349,7 +1384,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if session.pending:
                     session.question = session.pending.get("question") or f"Shall I {session.pending['summary']}?"
                     return self._reply(user_input, session, session.question, True)
-                if (guarded or opts.get('action_recovery')) and session.last_action is not prior_action_result and session.last_action and session.last_action.get('actions'):
+                if not local_reply and (guarded or opts.get('action_recovery')) and session.last_action is not prior_action_result and session.last_action and session.last_action.get('actions'):
                     from .action_recovery import outcome_text
 
                     result.response.async_set_speech(outcome_text(self.hass, session.last_action))
@@ -1362,9 +1397,13 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if notice and (text := spoken_text(result.response)):
                         result.response.async_set_speech(notice + text)
                 if opts.get(CONF_SESSIONS):
+                    if local_reply:
+                        session.command_turn = True
                     result = rt.sessions.finish(session, result)
                 from .focus import turn_flags
 
+                if local_reply and (flags := turn_flags.get()) is not None:
+                    flags['local_action_reply'] = True  # already localised before it was added to provider history
                 if say := (turn_flags.get() or {}).get("hand_off"):
                     result.response.async_set_speech(say)
                     rt.sessions.close(session)
