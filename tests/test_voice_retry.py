@@ -214,3 +214,22 @@ async def test_a_reported_device_action_survives_the_provider_failing_afterwards
     provider.assert_awaited_once()
     assert result.response.response_type == intent.IntentResponseType.ERROR
     assert "haven't sent it to the backup" in result.response.speech["plain"]["speech"]
+
+
+async def test_a_command_is_also_asked_again_after_mending_an_empty_reply(hass):
+    """3 Dec (issue): commands failed with "content parts are required" because only questions got the repair."""
+    from homeassistant.components import conversation
+    from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS
+
+    obj = _agent(hass)
+    req = request('Turn on the lamp')
+    log = Mock()
+    log.content = [conversation.SystemContent(content="prompt"), conversation.UserContent(content="turn off the lamp"),
+                   conversation.AssistantContent(agent_id="conversation.primary", content=None)]
+    hass.data[DATA_CHAT_LOGS] = {req.conversation_id: log}
+    replies = [_error("Error: <class 'ValueError'> content parts are required."), response('The lamp is on.')]
+    with patch.object(obj, '_converse', side_effect=lambda *a: replies.pop(0)) as calls:
+        result = await obj.async_process(req)
+    assert [c.args[0] for c in calls.call_args_list] == ['conversation.primary', 'conversation.primary']
+    assert result.response.speech['plain']['speech'] == 'The lamp is on.'
+    assert log.content[2].content == " "

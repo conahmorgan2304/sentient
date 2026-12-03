@@ -6,6 +6,7 @@
 - Standing camera checks and live camera questions now know the household's saved cars when the question names someone or asks about cars, so "Is Jacob's car in the picture?" no longer answers "I don't know what it looks like". Only the named people's cars are sent. The drive's own look still never sees names.
 - When only some drive vehicles match a saved car, the answer now says which vehicle it couldn't match, instead of just "the other owner".
 - If the AI's spoken reply fails after Home Assistant has already switched a device (a busy service or token limit), Sentient now names what was done instead of saying it can't confirm the action. It still doesn't retry or send it on.
+- A command now gets the same repair as a question when Google refuses the conversation with "content parts are required" (an earlier reply with nothing in it). Sentient mends it and asks once more, only when nothing was spoken or done in that attempt, so an action can't be repeated.
 
 ## 1.34.1
 

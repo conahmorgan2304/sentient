@@ -1519,10 +1519,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if completed or (response.as_dict().get("data") or {}).get("success"):
                         attempt["action_started"] = True
                     why = spoken_text(response) or NO_AGENT_REPLY
-                if not self._is_selftest(user_input) and tries_left and not may_change and EMPTY_TURN in why.lower() and not attempt.get('started') \
+                if not self._is_selftest(user_input) and tries_left and EMPTY_TURN in why.lower() and not attempt.get('started') \
                         and not attempt.get('action_started') and repair_chat_log(self.hass, user_input.conversation_id):
                     # 19 Nov 18:31: an earlier reply with nothing in it was left in the conversation, and Google
                     # refuses the whole conversation then ("content parts are required"). Mended: ask again.
+                    # 3 Dec: a command hit it too and was left failing. Google refuses the request before the model runs, so
+                    # when nothing was spoken or done this turn (checked above) asking again can't repeat an action.
                     _LOGGER.info("Sentient: mended an empty reply in the conversation; trying once more")
                     continue
                 if self._is_selftest(user_input) or not (tries_left and not may_change and self._worth_retrying(user_input, attempt, why)):
