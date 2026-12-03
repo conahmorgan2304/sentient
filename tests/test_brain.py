@@ -2,9 +2,10 @@
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.core import Context, HomeAssistant
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.beliefs import confidence, find_by_itself, held_on, status
 from custom_components.sentient.const import DOMAIN
@@ -386,6 +387,71 @@ async def test_a_quick_reply_is_never_called_slow(hass: HomeAssistant, freezer):
         entry.runtime_data.brain.voice_request(sat, "turn the kitchen light off", None)
         hass.states.async_set(sat, "idle")
     assert not entry.runtime_data.brain.voice_issues()
+
+
+async def test_aborted_runs_cannot_supply_timing_to_the_next_request(hass: HomeAssistant, freezer):
+    brain = (await _setup(hass)).runtime_data.brain
+    sat = "assist_satellite.lounge"
+    for terminal_states in (("idle",), ("processing", "idle")):
+        hass.states.async_set(sat, "listening")
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=35))
+        for state in terminal_states:
+            hass.states.async_set(sat, state)
+            await hass.async_block_till_done()
+        hass.states.async_set(sat, "processing")
+        await hass.async_block_till_done()
+        brain.voice_request(sat, "third party request")
+    assert brain.voice[sat]["samples"] == []
+
+    hass.states.async_set(sat, "listening")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=3))
+    hass.states.async_set(sat, "processing")
+    await hass.async_block_till_done()
+    hass.states.async_set(sat, "processing", {"friendly_name": "Lounge speaker"})
+    await hass.async_block_till_done()
+    brain.voice_request(sat, "lights off")
+    brain.voice_request(sat, "duplicate request")
+    assert brain.voice[sat]["samples"] == [{"seconds": 3.0, "words": 2, "slow": False}]
+
+
+@pytest.mark.parametrize("change", [None, "expired", "disabled", "unavailable"])
+async def test_optional_restart_waits_for_idle(hass: HomeAssistant, freezer, change):
+    rt = (await _setup(hass, voice_speed_restart=True)).runtime_data
+    button = "button.lounge_restart"
+    presses = async_mock_service(hass, "button", "press")
+    sat = "assist_satellite.lounge"
+    with patch.object(rt.brain, "_restart_button", return_value=button):
+        for turn in range(2):
+            hass.states.async_set(sat, "listening")
+            await hass.async_block_till_done()
+            freezer.tick(timedelta(seconds=30))
+            hass.states.async_set(sat, "processing")
+            await hass.async_block_till_done()
+            rt.brain.voice_request(sat, "what temperature")
+            await hass.async_block_till_done(wait_background_tasks=True)
+            if turn == 0:
+                hass.states.async_set(sat, "idle")
+                await hass.async_block_till_done()
+        assert not presses
+        hass.states.async_set(sat, "responding")
+        await hass.async_block_till_done(wait_background_tasks=True)
+        assert not presses
+        if change == "expired":
+            freezer.tick(timedelta(seconds=65))
+        if change == "disabled":
+            rt.brain.options = {**rt.brain.options, "voice_speed_restart": False}
+        if change == "unavailable":
+            hass.states.async_set(sat, "unavailable")
+            await hass.async_block_till_done()
+        hass.states.async_set(sat, "idle")
+        await hass.async_block_till_done(wait_background_tasks=True)
+        hass.states.async_set(sat, "idle", {"friendly_name": "Lounge speaker"})
+        await hass.async_block_till_done(wait_background_tasks=True)
+    assert [call.data["entity_id"] for call in presses] == ([button] if change is None else [])
+    item = next(i for i in rt.timeline.items if i.get("detail") == "voice speed")
+    assert "I've restarted it" not in item["text"]
 
 
 # ----- recall through the voice -------------------------------------------------------------------

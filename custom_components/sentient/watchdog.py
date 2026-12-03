@@ -29,6 +29,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import DOMAIN, EVENT_HEALTH_CHANGED
+from .numeric import percentage
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -44,24 +45,35 @@ CAMERA_INTERVAL = timedelta(minutes=30)
 MAX_CAMERA_GAP = CAMERA_INTERVAL * 2
 FIGHT_DOMAINS = {"light", "switch", "fan", "climate", "cover", "media_player", "input_boolean", "humidifier", "water_heater"}
 WEEK = timedelta(days=7)
+BATTERY_REBOUND = 5  # percentage points of recovery that start a new discharge cycle
 
 
 def _days_ago(iso_day: str, today: datetime) -> int:
     try:
         return (today.date() - datetime.fromisoformat(iso_day).date()).days
-    except ValueError:
+    except (TypeError, ValueError):
         return 9999
 
 
 def drain_rate(samples: list[list], newest_days: int, oldest_days: int, today: datetime) -> float | None:
-    """% per day, from the drops only (a rise is a charge or a new battery), over a window of days ago."""
-    window = [(d, v) for d, v in samples if newest_days <= _days_ago(d, today) <= oldest_days]
-    if len(window) < 5:
+    """Net percent lost per day since the latest charge, replacement or large rebound."""
+    daily = {}
+    for sample in samples:
+        if not isinstance(sample, (list, tuple)) or len(sample) != 2:
+            continue
+        day, value = sample
+        age = _days_ago(day, today)
+        if newest_days <= age <= oldest_days and (level := percentage(value)) is not None:
+            daily[age] = level
+    window = sorted(daily.items(), reverse=True)
+    start = 0
+    for index, ((_, before), (_, after)) in enumerate(zip(window, window[1:]), start=1):
+        if after - before >= BATTERY_REBOUND:
+            start = index
+    window = window[start:]
+    if len(window) < 5 or (span := window[0][0] - window[-1][0]) < 4:
         return None
-    window.sort()
-    drops = sum(max(0.0, a - b) for (_, a), (_, b) in zip(window, window[1:]))
-    span = _days_ago(window[0][0], today) - _days_ago(window[-1][0], today)
-    return drops / span if span >= 4 else None
+    return max(0.0, window[0][1] - window[-1][1]) / span
 
 
 def _when(days: float) -> str:
@@ -180,11 +192,12 @@ class Watchdog:
         for st in self.hass.states.async_all("sensor"):
             if st.attributes.get("device_class") != "battery":
                 continue
-            try:
-                level = float(st.state)
-            except ValueError:
+            level = percentage(st.state, st.attributes.get("unit_of_measurement", "%"))
+            if level is None:
                 continue
-            rows = [r for r in self.batteries.get(st.entity_id, []) if r[0] != day] + [[day, level]]
+            rows = [r for r in self.batteries.get(st.entity_id, [])
+                    if isinstance(r, (list, tuple)) and len(r) == 2 and r[0] != day]
+            rows.append([day, level])
             self.batteries[st.entity_id] = rows[-60:]
         rt = self._rt()
         if rt is not None:
@@ -250,13 +263,14 @@ class Watchdog:
         today = dt_util.now()
         out = []
         for entity_id, rows in self.batteries.items():
-            rate = drain_rate(rows, 0, 30, today)
             st = self.hass.states.get(entity_id)
-            if not rate or rate <= 0 or st is None:
+            if st is None or st.attributes.get("device_class") != "battery":
                 continue
-            try:
-                level = float(st.state)
-            except ValueError:
+            level = percentage(st.state, st.attributes.get("unit_of_measurement", "%"))
+            if level is None:
+                continue
+            rate = drain_rate([*rows, [today.date().isoformat(), level]], 0, 30, today)
+            if not rate:
                 continue
             days = level / rate
             if days <= within_days:

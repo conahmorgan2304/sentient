@@ -1,8 +1,13 @@
 // A Fahrenheit house: the thermal page draws its dial on 50–86° and judges rooms hot or cold by Celsius limits.
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const {resolve} = require("node:path");
 const {pathToFileURL} = require("node:url");
+const {act, openPage, tap} = require("./panel_harness.cjs");
+
+let chromium;
+try { ({chromium} = require("playwright")); } catch (_) { chromium = null; }
 
 const file = pathToFileURL(resolve(__dirname, "../custom_components/sentient/frontend/sentient-dashboard-pages.js")).href;
 
@@ -35,4 +40,64 @@ test("the same page in Celsius keeps its half-degree steps", async () => {
   c.state = (id) => id === "climate.hall" ? celsius : states[id];
   const text = PAGES.climate(c).map((pane) => pane.html).join("");
   assert.match(text, /data-value="21\.5"/);
+});
+
+test("saving Fahrenheit updates the Settings form and the heating form without a reload", {
+  skip: !chromium && !process.env.CI && "playwright isn't installed",
+}, async () => {
+  const fixture = JSON.parse(fs.readFileSync(resolve(__dirname, "../build/panel/defaults.json"), "utf8"));
+  const browser = await chromium.launch();
+  try {
+    const {page, errors} = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      // The test harness has no Home Assistant frontend. Supply the same form interface the panel uses.
+      customElements.define("ha-form", class extends HTMLElement {});
+      const hass = window.__hass;
+      const original = hass.callWS.bind(hass);
+      hass.callWS = async (msg) => {
+        if (msg.type !== "sentient/settings/save") return original(msg);
+        window.__savedTemperature = msg;
+        const settings = window.__panel._settings;
+        const currentField = (name) => settings.groups.flatMap((g) => g.schema).find((f) => f.name === name);
+        const temperatureField = (name, min, max) => ({
+          ...currentField(name),
+          selector: {number: {min, max, step: 1, unit_of_measurement: "°F", mode: "box"}},
+        });
+        return {
+          saved: "animals", temperature_unit: "°F", night_temperature_range: "41–82.4°F",
+          data: {...settings.data, temperature_unit: "fahrenheit", animal_low: 37.4, heating_night_temp: 59},
+          temperature_fields: [temperatureField("animal_low", 14, 68), temperatureField("heating_night_temp", 41, 82.4)],
+        };
+      };
+      window.__panel._show("settings", true);
+    });
+    const readField = (name) => page.evaluate((key) => {
+      for (const form of window.__panel.shadowRoot.querySelectorAll("ha-form")) {
+        const field = form.schema.find((candidate) => candidate.name === key);
+        if (field) return {unit: field.selector.number.unit_of_measurement, value: form.data[key], help: form.computeHelper(field)};
+      }
+      return null;
+    }, name);
+    await act(page, "goto", "animals");
+    assert.equal((await readField("animal_low")).unit, "°C");
+    await page.evaluate(() => {
+      const form = [...window.__panel.shadowRoot.querySelectorAll("ha-form")]
+        .find((field) => field.schema.some((item) => item.name === "temperature_unit"));
+      form.dispatchEvent(new CustomEvent("value-changed", {detail: {value: {...form.data, temperature_unit: "fahrenheit"}}}));
+    });
+    assert.ok(await tap(page, "save"));
+    assert.equal(await page.evaluate(() => window.__savedTemperature.temperature_unit), "°C");
+    const animal = await readField("animal_low");
+    assert.equal(animal.unit, "°F");
+    assert.equal(animal.value, 37.4);
+    await act(page, "goto", "heating_zones");
+    const night = await readField("heating_night_temp");
+    assert.equal(night.unit, "°F");
+    assert.equal(night.value, 59);
+    assert.match(night.help, /41–82\.4°F/);
+    assert.doesNotMatch(night.help, /°C/);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
 });

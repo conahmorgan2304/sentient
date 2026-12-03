@@ -104,6 +104,37 @@ async def test_battery_draining_faster(hass: HomeAssistant) -> None:
     assert not any("running down" in i.get("text", "") for i in entry.runtime_data.watchdog.issues())
 
 
+def test_rebounds_and_sensor_noise_do_not_accumulate_as_battery_drain() -> None:
+    today = dt_util.now()
+    days = [(today - timedelta(days=age)).date().isoformat() for age in range(7, -1, -1)]
+    oscillating = list(zip(days, (45, 70, 46, 71, 47, 72, 78, 73)))
+    assert drain_rate(oscillating, 0, 30, today) is None
+    jitter = list(zip(days, (50, 49, 50, 48, 51, 50, 49, 50)))
+    assert drain_rate(jitter, 0, 30, today) == 0
+    replaced = list(zip(days, (55, 51, 90, 88, 86, 84, 82, 80)))
+    malformed = [[], None, [None, 80], ["not a date", 100], [days[-2], "inf"], [days[-1], 200]]
+    assert drain_rate([*replaced, *malformed], 0, 30, today) == 2
+    assert drain_rate([replaced[-1]] * 8, 0, 30, today) is None
+
+
+async def test_fresh_battery_rebound_invalidates_the_previous_cycle(hass: HomeAssistant) -> None:
+    dog = (await _setup(hass)).runtime_data.watchdog
+    sensor = "sensor.back_door_battery"
+    attrs = {"device_class": "battery", "unit_of_measurement": "%"}
+    today = dt_util.now().date()
+    dog.batteries[sensor] = [[(today - timedelta(days=age)).isoformat(), 20 + 2 * age]
+                             for age in range(10, -1, -1)]
+    hass.states.async_set(sensor, "20", attrs)
+    assert dog.battery_forecasts()[0]["days"] == 10
+    hass.states.async_set(sensor, "3", {**attrs, "unit_of_measurement": "V"})
+    assert not dog.battery_forecasts()
+    dog.sample()
+    assert dog.batteries[sensor][-1][1] == 20
+    hass.states.async_set(sensor, "80", attrs)
+    assert not dog.battery_forecasts()
+    assert dog.batteries[sensor][-1][1] == 20
+
+
 def _register_device(hass: HomeAssistant, name: str):
     from homeassistant.helpers import device_registry as dr
 

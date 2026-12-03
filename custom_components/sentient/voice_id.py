@@ -163,9 +163,9 @@ def standing_lines(hass: HomeAssistant, options: dict[str, Any]) -> list[str]:
     if not enabled(hass, options) and not options.get("ground_control"):
         return []
     return ["This house has speaker recognition: it matches a voice against saved household voice "
-            "profiles. If asked whether you can recognise voices or know who is speaking, say yes plainly \u2014 never say you don't "
-            "identify or track voices. You only know a name when one is given to you for this turn, and a match is a good guess, "
-            "not proof; when none is given, say you couldn't tell this time."]
+            "profiles. Only report a name from this turn's voice match. A match is an estimate, never proof. "
+            "If the current turn has no match, say so when asked who is speaking. Never use memories, "
+            "an account name or a previous speaker to guess who is speaking now."]
 
 
 def prompt_lines(options: dict[str, Any], speaker: Any) -> list[str]:

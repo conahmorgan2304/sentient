@@ -37,6 +37,119 @@ def context(user=None, device="speaker"):
     return llm.LLMContext(platform="test", context=Context(user_id=user), device_id=device, assistant=None, language="en")
 
 
+@pytest.mark.parametrize("change", [None, "no_request", "no_snapshot", "disabled", "permission_lost"])
+async def test_description_uses_only_the_requested_retained_snapshot(hass, tmp_path, change):
+    from custom_components.sentient.focus import current_request
+    from custom_components.sentient.security_voice import SecurityEventTool
+
+    events, _, rt = setup(hass, camera_security_describe=change != "disabled")
+    events.ingest(event(has_snapshot=change != "no_snapshot"))
+    photo = tmp_path / "recorded.jpg"
+    photo.write_bytes(b"synthetic fixture")
+    tool = SecurityEventTool()
+    request = llm.ToolInput(tool_name=tool.name, tool_args={"action": "describe", "event_id": "123.event",
+                                                           "camera": "camera.garden"})
+    fetch = AsyncMock(return_value=("media-source://media_source/local/sentient/recorded.jpg", photo))
+    ai = AsyncMock(return_value={"data": "A person in a red jacket stood by the path holding a bag."})
+    permission = AsyncMock(return_value=True)
+    if change == "permission_lost":
+        async def revoke_during_fetch(_row):
+            permission.return_value = False
+            return "media-source://media_source/local/sentient/recorded.jpg", photo
+
+        fetch.side_effect = revoke_during_fetch
+    token = current_request.set("Is the camera on?" if change == "no_request"
+                                else "Who did the garden camera see?")
+    try:
+        with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+                patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+                patch("custom_components.sentient.security_voice.allowed", permission), \
+                patch("custom_components.sentient.security_voice.async_generate", ai), \
+                patch.object(events, "async_snapshot", fetch):
+            result = await tool.async_call(hass, request, context(device=None))
+            if change is None:
+                assert result["source"] == "recorded event snapshot" and "red jacket" in result["description"]
+                assert await tool.async_call(hass, request, context(device=None)) == {
+                    **result, "source": "saved event analysis",
+                }
+                args = ai.await_args.args[1]
+                assert args["attachments"][0]["media_content_id"].endswith("recorded.jpg")
+                assert "past tense" in args["instructions"] and "Do not identify" in args["instructions"]
+                ai.assert_awaited_once()
+                assert fetch.await_args.args[0]["id"] == "123.event"
+                assert not photo.exists()
+            else:
+                assert "error" in result
+                ai.assert_not_awaited()
+                if change == "permission_lost":
+                    assert not photo.exists()
+                else:
+                    fetch.assert_not_awaited()
+    finally:
+        current_request.reset(token)
+
+
+def test_recorded_camera_description_is_distinct_from_live():
+    from custom_components.sentient.security_voice import camera_description_request, camera_history_request
+
+    for asked in ("Who have you seen on the camera?", "What did the person look like?",
+                  "Who did it see on camera?", "Who did the garden camera see?",
+                  "What has the doorbell camera seen?", "Who was on the camera earlier?"):
+        assert camera_description_request(asked), asked
+        assert camera_history_request(asked), asked
+    for asked in ("Describe the person on camera right now", "Who is on the camera right now?",
+                  "Who did it see in the film?"):
+        assert not camera_description_request(asked), asked
+        assert not camera_history_request(asked), asked
+
+
+@pytest.mark.parametrize("revoke_waiting_user", [False, True])
+async def test_simultaneous_snapshot_requests_reuse_analysis_only_if_authorised(hass, tmp_path, revoke_waiting_user):
+    from custom_components.sentient.security_voice import describe_recorded
+
+    events, _, rt = setup(hass, camera_security_describe=True)
+    row = events.ingest(event())
+    photo = tmp_path / "recorded.jpg"
+    photo.write_bytes(b"synthetic fixture")
+    analysing, wait_started, finish = asyncio.Event(), asyncio.Event(), asyncio.Event()
+    denied = set()
+
+    async def analyse(*args, **kwargs):
+        analysing.set()
+        await finish.wait()
+        return {"data": "A person holding a bag stood by the path."}
+
+    async def allowed(_hass, caller, entity_id):
+        if caller.context.user_id == "waiting":
+            wait_started.set()
+        return caller.context.user_id not in denied
+
+    ai = AsyncMock(side_effect=analyse)
+    fetch = AsyncMock(return_value=("media-source://media_source/local/sentient/recorded.jpg", photo))
+    stamp = events.stamp()
+    with patch("custom_components.sentient.security_voice.allowed", allowed), \
+            patch("custom_components.sentient.llm_api._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.async_generate", ai), \
+            patch.object(events, "async_snapshot", fetch):
+        first = asyncio.create_task(describe_recorded(hass, rt, context("first", None), row, stamp))
+        await asyncio.wait_for(analysing.wait(), 5)
+        second = asyncio.create_task(describe_recorded(hass, rt, context("waiting", None), row, stamp))
+        await asyncio.wait_for(wait_started.wait(), 5)
+        assert not second.done()
+        if revoke_waiting_user:
+            denied.add("waiting")
+        finish.set()
+        generated, waiting = await asyncio.gather(first, second)
+    assert generated["source"] == "recorded event snapshot"
+    if revoke_waiting_user:
+        assert "error" in waiting and "description" not in waiting
+    else:
+        assert waiting == {**generated, "source": "saved event analysis"}
+    fetch.assert_awaited_once()
+    ai.assert_awaited_once()
+    assert not photo.exists()
+
+
 @pytest.mark.parametrize("bad", [None, [], {}, {"id": "../bad"}, {"camera": "../../camera"},
                                  {"start_time": float("nan")}, {"end_time": float("inf")},
                                  {"start_time": -1}, {"end_time": 1}, {"start_time": 1e300}])

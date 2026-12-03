@@ -302,6 +302,11 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return None if room.casefold() in ("outside", "it outside") else _room_temperature(hass, room, readable)
         if guest:
             return None
+        if (language or "en").lower().partition("-")[0] == "en":
+            from .batteries import TYPE_QUESTION, answer_type
+
+            if battery := TYPE_QUESTION.fullmatch(text):
+                return answer_type(hass, readable, battery.group("name"))
         if SECURITY.search(text) and re.search(r"\b(locked up|all locked|secure|anything (left )?open)\b", text, re.I):
             from .security import check_for_voice
 

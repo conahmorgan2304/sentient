@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Opcional: quando deveria estar quente durante a semana. Deixe em branco para usar o tempo aprendido para acordar.",
           "warm_by_weekends": "Opcional: o mesmo para sábados e domingos.",
           "heating_limit": "Quando alguém ligar ou ligar um dos termostatos de aquecimento escolhidos acima, por voz ou no aplicativo, coloque-o de volta depois de tantas horas: um termostato sem programação volta a ser como estava (até desligado). Em vez disso, um termostato em uma programação de aquecimento segue os próprios horários da programação (retorno após uma mudança: de dia e de noite) e depois vai para o que a programação desejar até então. Apenas esses termostatos; 0 (o padrão) nunca acontece.",
-          "heating_night_temp": "Onde o horário de aquecimento cai para quando termina um período e o nível noturno ele mantém. A programação nunca desliga um termostato. Mude aqui sempre que quiser (5–28°C / 41–82°F).",
+          "heating_night_temp": "Onde o horário de aquecimento cai para quando termina um período e o nível noturno ele mantém. A programação nunca desliga um termostato. Mude aqui sempre que quiser ({night_temperature_range}).",
           "heating_revert_day_hours": "Quanto tempo uma alteração feita enquanto um período de aquecimento está em andamento é deixada de lado antes que a programação seja retomada.",
           "heating_revert_night_hours": "Quanto tempo uma alteração feita fora dos períodos de aquecimento (incluindo desligar o aquecimento) é deixada de lado. À noite o aquecimento volta à temperatura noturna, nunca desligado.",
           "personality": "Como soa a casa — em comentários, briefings, boas-vindas e para todos os assistentes de voz.",

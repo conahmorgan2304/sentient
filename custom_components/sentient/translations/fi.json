@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Valinnainen: kun sen pitäisi olla lämmin arkisin. Jätä tyhjäksi käyttääksesi opittua nousemisaikaa.",
           "warm_by_weekends": "Valinnainen: sama lauantaisin ja sunnuntaisin.",
           "heating_limit": "Kun joku käynnistää tai kytkee päälle jonkin yllä valituista lämmitystermostaateista äänellä tai sovelluksessa, laita se takaisin tämän monen tunnin kuluttua: termostaatti, jolla ei ole aikataulua, palaa entiseen tapaan (jopa pois päältä). Lämmitysohjelman termostaatti noudattaa sen sijaan aikataulun omia aikoja (Paluu muutoksen jälkeen: päivällä ja yöllä) ja siirtyy sitten mihin tahansa aikatauluun mennessä. Vain ne termostaatit; 0 (oletus) ei koskaan tee.",
-          "heating_night_temp": "Missä lämmitysaikataulu laskee jakson päättyessä ja yötaso pysyy. Aikataulu ei koskaan kytke termostaattia pois päältä. Vaihda se täällä milloin haluat (5–28°C / 41–82°F).",
+          "heating_night_temp": "Missä lämmitysaikataulu laskee jakson päättyessä ja yötaso pysyy. Aikataulu ei koskaan kytke termostaattia pois päältä. Vaihda se täällä milloin haluat ({night_temperature_range}).",
           "heating_revert_day_hours": "Kuinka kauan lämmitysjakson aikana tehty muutos jätetään rauhaan, ennen kuin aikataulu ottaa uudelleen vallan.",
           "heating_revert_night_hours": "Kuinka kauan lämmitysjaksojen ulkopuolella tehty muutos (mukaan lukien lämmityksen poiskytkentä) jätetään yksin. Yöllä lämmitys palaa yölämpötilaan, ei koskaan pois päältä.",
           "personality": "Miltä talo kuulostaa — huomautuksissa, tiedotustilaisuuksissa, tervetulotoivotuksissa ja jokaiselle ääniavustajalle.",

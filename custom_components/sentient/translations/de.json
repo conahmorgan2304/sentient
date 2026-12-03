@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Optional: wann es an Werktagen warm sein soll. Leer lassen, um die gelernte Aufstehzeit zu nutzen.",
           "warm_by_weekends": "Optional: dasselbe für Samstage und Sonntage.",
           "heating_limit": "Wenn jemand eines der oben gewählten Heizungsthermostate per Stimme oder in der App höher dreht oder einschaltet, nach so vielen Stunden zurücksetzen: Ein Thermostat ohne Zeitplan geht in seinen vorherigen Zustand zurück (auch aus). Ein Thermostat in einem Heizplan folgt stattdessen den Zeiten des Plans (Rückkehr nach einer Änderung: tagsüber und nachts) und geht dann auf das, was der Plan zu diesem Zeitpunkt will. Nur diese Thermostate; 0 (Standard) nie.",
-          "heating_night_temp": "Worauf der Heizplan am Ende eines Zeitraums absenkt und welche Nachtstufe er hält. Der Plan schaltet ein Thermostat nie aus. Hier jederzeit änderbar (5–28 °C / 41–82°F).",
+          "heating_night_temp": "Worauf der Heizplan am Ende eines Zeitraums absenkt und welche Nachtstufe er hält. Der Plan schaltet ein Thermostat nie aus. Hier jederzeit änderbar ({night_temperature_range}).",
           "heating_revert_day_hours": "Wie lange eine Änderung während eines laufenden Heizzeitraums in Ruhe gelassen wird, bevor der Plan wieder übernimmt.",
           "heating_revert_night_hours": "Wie lange eine Änderung außerhalb der Heizzeiträume (auch das Ausschalten der Heizung) in Ruhe gelassen wird. Nachts geht die Heizung auf die Nachttemperatur zurück, nie auf aus.",
           "personality": "Wie das Haus klingt — in Bemerkungen, Zusammenfassungen, Begrüßungen und für jeden Sprachassistenten.",

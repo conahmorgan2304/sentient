@@ -129,10 +129,9 @@ async def test_empty_later_snapshot_preserves_sensor_alert(hass: HomeAssistant, 
         await sec._async_alert("binary_sensor.shed_person", "Someone is in the shed")
         assert said and any(i.get("alert") for i in entry.runtime_data.timeline.items)
         # the phone alert is told what the picture showed, never withdrawn
-        assert updates and updates[0][1].startswith("Checked the picture: no one visible")
-        assert "No person was visible in the later snapshot" in next(
-            i["analysis"] for i in entry.runtime_data.timeline.items if i.get("analysis")
-        )
+        detail = "No person was visible in the later snapshot; the earlier sensor detection is unverified."
+        assert updates and updates[0][1] == f"Checked the picture: {detail}"
+        assert detail in [i.get("analysis") for i in entry.runtime_data.timeline.items]
         assert "No person was visible" not in said[-1].data["message"]
         await sec._async_alert("binary_sensor.shed_person", "Someone is in the shed")
     assert len(said) == 1

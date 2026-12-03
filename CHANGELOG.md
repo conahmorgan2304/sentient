@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.34.1
+
+- Home Assistant's Sentient Settings and the Sentient page show and accept temperatures in the selected unit. The night-temperature help shows the range in that unit, and switching units preserves the saved temperatures.
+- Camera checks show more detail. A request for the current view takes a fresh image, and a request about an earlier sighting describes the saved image for that event when available.
+- Battery answers use replacement details recorded in Home Assistant and skip unreliable life estimates. Named diagnostic questions can use current readings and available Recorder history.
+- Speaker health checks discard timing from aborted turns and wait for an idle speaker before an optional restart.
+
 ## 1.34.0
 
 - New Temperature unit setting (Settings › Animals): follow Home Assistant (the default), Celsius or Fahrenheit. A Fahrenheit house no longer sees Celsius anywhere in Sentient's own settings.

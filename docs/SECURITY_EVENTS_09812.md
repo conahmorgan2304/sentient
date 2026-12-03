@@ -17,6 +17,8 @@ A person-occupancy sensor does not supply an event ID. A unique match by camera 
 
 An event snapshot is fetched by its exact ID, has a bounded download/time limit and is checked for a JPEG header. It is temporary and removed after analysis. If unavailable, the existing current-snapshot path remains an enrichment fallback, with its uncertainty wording. An empty event/current picture cannot erase the sensor detection.
 
+For an earlier sighting, ask “Can you describe the person you saw on the gate camera?” Specify the camera and approximate time if several events fit. With event evidence and camera security descriptions enabled, Sentient can reuse a saved description or send that event's saved snapshot to the configured AI Task. It reports visible details such as clothing and carried objects. If the snapshot is missing or unclear, it reports the gap. A live image cannot substitute for a recorded event or identify the earlier person.
+
 With event evidence enabled, a bound post-alert review requests the exact event ID after settling. If it is missing or unavailable, it does not replace it with the latest event. A multi-event review's summary is not bound to its first detection or shared as a single-event analysis.
 
 ## Conversation and feedback

@@ -1,7 +1,12 @@
 """The voice can read the house's battery levels (19 Nov: "how much battery does the back door sensor have left?")."""
+from datetime import timedelta
+from types import SimpleNamespace
+
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import llm
+from homeassistant.helpers import device_registry as dr, entity_registry as er, llm
 from homeassistant.setup import async_setup_component
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
@@ -38,3 +43,88 @@ def test_battery_questions_get_the_battery_tool() -> None:
     focus = Focus()
     for asked in ("how much battery does the back door sensor have left", "any batteries running low"):
         assert "sentient_batteries" in (focus.tools_for(asked, asked) or []), asked
+
+
+async def test_battery_tool_respects_forecast_switch(hass: HomeAssistant) -> None:
+    api = await _api(hass)
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    today = dt_util.now().date()
+    rt.watchdog.batteries["sensor.backdoor_sensor_battery"] = [
+        [(today - timedelta(days=age)).isoformat(), 75 + 2 * age] for age in range(10, -1, -1)
+    ]
+    request = llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "back door"})
+    with_estimate = await api.async_call_tool(request)
+    assert with_estimate["batteries"][0]["level"] == "75%"
+    assert "lasts" in with_estimate["batteries"][0]
+    rt.options = {**rt.options, "battery_forecast": False}
+    without_estimate = await api.async_call_tool(request)
+    assert without_estimate["batteries"] == [{"name": "backdoor sensor", "level": "75%"}]
+
+
+async def test_replacement_battery_and_deduplicated_level(hass: HomeAssistant) -> None:
+    from custom_components.sentient.instant import async_answer
+
+    api = await _api(hass)
+    entry = MockConfigEntry(domain="battery_notes")
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id, identifiers={("battery_notes", "bathroom")}, name="Bathroom thermostat",
+    )
+    registry = er.async_get(hass)
+    for platform, name, level, metadata in (
+        ("zha", "Bathroom thermostat Battery", "98", {}),
+        ("battery_notes", "Bathroom thermostat Battery+", "96",
+         {"battery_type": "CR2477", "battery_quantity": 1, "battery_last_replaced": "2026-01-25T19:56:28+00:00"}),
+    ):
+        entity = registry.async_get_or_create("sensor", platform, platform, device_id=device.id)
+        hass.states.async_set(entity.entity_id, level, {"friendly_name": name, "device_class": "battery", **metadata})
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "bathroom thermostat"}))
+    assert out["total_matches"] == 1
+    assert out["batteries"] == [{"name": "Bathroom thermostat", "level": "98%", "battery_type": "CR2477",
+                                "battery_quantity": 1, "last_replaced": "2026-01-25T19:56:28+00:00"}]
+    runtime = SimpleNamespace(options={"instant_answers": True})
+    answer = await async_answer(hass, runtime, "What type of battery does the bathroom thermostat take?", None)
+    assert answer and "CR2477" in answer
+    answer = await async_answer(hass, runtime, "What type of battery does the landing motion sensor take?", None)
+    assert answer and "don't have" in answer
+
+
+async def test_battery_unknowns_and_read_permissions(hass: HomeAssistant) -> None:
+    from custom_components.sentient.batteries import readings
+
+    await _api(hass)
+    for suffix, value in (("not_finite", "nan"), ("bad_scale", "200"), ("unknown", "unavailable")):
+        hass.states.async_set(f"sensor.{suffix}_battery", value,
+                             {"friendly_name": f"{suffix} Battery", "device_class": "battery"})
+    visible = readings(hass, lambda eid: eid != "sensor.backdoor_sensor_battery")
+    assert all(row["name"] != "backdoor sensor" for row in visible)
+    assert {row["name"] for row in visible if row["level"] == "unavailable"} == {
+        "Phone", "not_finite", "bad_scale", "unknown",
+    }
+
+
+async def test_battery_type_available_without_a_level(hass: HomeAssistant) -> None:
+    api = await _api(hass)
+    entity = er.async_get(hass).async_get_or_create("sensor", "battery_notes", "spare_sensor_battery_type")
+    hass.states.async_set(entity.entity_id, "AAA", {"friendly_name": "Spare sensor Battery type",
+                                                   "battery_type": "AAA", "battery_quantity": 2})
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "spare sensor"}))
+    assert out["batteries"] == [{"name": "Spare sensor", "level": "unavailable",
+                                "battery_type": "AAA", "battery_quantity": 2}]
+
+
+async def test_diagnostic_lookup_does_not_expose_a_device_to_control(hass: HomeAssistant) -> None:
+    api = await _api(hass)
+    hass.states.async_set("sensor.hallway_signal_strength", "-64",
+                         {"friendly_name": "Hallway signal strength", "unit_of_measurement": "dBm"})
+    hass.states.async_set("sensor.hallway_access_token", "fixture", {"friendly_name": "Hallway access token"})
+    async_expose_entity(hass, "conversation", "sensor.hallway_signal_strength", False)
+    async_expose_entity(hass, "conversation", "sensor.hallway_access_token", False)
+    settings = {"query": "hallway", "mode": "status"}
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_devices", tool_args=settings))
+    assert len(out["devices"]) == 1
+    report = out["devices"][0]
+    assert report["state"] == "-64" and report["attributes"]["unit_of_measurement"] == "dBm"
+    assert report["actions"] == [] and not report["assist_exposed"]
+    out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_devices", tool_args={**settings, "mode": "control"}))
+    assert out["devices"] == []

@@ -44,6 +44,26 @@ def from_celsius(value: float, unit: str) -> float:
     return value * 9 / 5 + 32 if unit == FAHRENHEIT else value
 
 
+def setting_in_unit(value: float, unit: str) -> float:
+    return round(from_celsius(value, unit), 1)
+
+
+def settings_in_unit(data: dict[str, Any], unit: str) -> dict[str, Any]:
+    """Display temperature settings in the selected unit."""
+    return {**data, **{key: setting_in_unit(data[key], unit) for key in STORED_IN_CELSIUS
+                       if isinstance(data.get(key), (int, float))}}
+
+
+def settings_to_celsius(data: dict[str, Any], unit: str, current: dict[str, Any]) -> dict[str, Any]:
+    """Store validated temperatures without rounding an untouched setting again."""
+    out = dict(data)
+    shown = settings_in_unit(current, unit)
+    for key in STORED_IN_CELSIUS:
+        if isinstance(value := data.get(key), (int, float)):
+            out[key] = current[key] if value == shown.get(key) else round(to_celsius(value, unit), 2)
+    return out
+
+
 def reading_celsius(hass: HomeAssistant, st: State | None) -> float | None:
     """A temperature sensor's reading in Celsius, whatever unit it reports in (Home Assistant's own when it says none)."""
     if st is None:

@@ -27,7 +27,8 @@ from .games import KINDS
 from .const import CONF_UPDATE_CHECKER
 from .const import CONF_ALEXA_TTS_ONLY
 from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY
-from .config_flow import _briefing_schema, _speech_schema
+from .config_flow import _briefing_schema, _speech_schema, night_temperature_range
+from .temperature import CELSIUS, FAHRENHEIT, STORED_IN_CELSIUS, display_unit, settings_in_unit, settings_to_celsius
 from .ground_control import CONF_MEMORY_MIN_SCORE, default_memory_min_score
 from .followups import CONF_CONTEXTUAL_FOLLOWUPS
 from .const import CONF_RECOVERY
@@ -485,22 +486,22 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
 ]
 
 
-def _all_fields() -> dict[str, tuple[Any, Any]]:
+def _all_fields(temperature_unit: str = CELSIUS) -> dict[str, tuple[Any, Any]]:
     """Every setting: key -> (voluptuous marker, selector), defaults not tied to current values."""
     fields: dict[str, tuple[Any, Any]] = {
         CONF_PERSONA: (vol.Required(CONF_PERSONA, default=DEFAULT_PERSONA), selector.TextSelector())
     }
-    for schema in (_speech_schema({}), _briefing_schema({})):
+    for schema in (_speech_schema({}, temperature_unit=temperature_unit), _briefing_schema({})):
         for marker, value in schema.schema.items():
             fields[str(marker)] = (marker, value)
     return fields
 
 
-def group_schema(group_id: str) -> vol.Schema:
+def group_schema(group_id: str, temperature_unit: str = CELSIUS) -> vol.Schema:
     from .const import ALWAYS_ON
 
     keys = next(g[4] for g in GROUPS if g[0] == group_id)
-    fields = _all_fields()
+    fields = _all_fields(temperature_unit)
     return vol.Schema({fields[k][0]: fields[k][1] for k in keys if k in fields and k not in ALWAYS_ON})
 
 
@@ -1176,37 +1177,6 @@ def _with_defaults(current: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
-def _temperatures_for_page(hass: HomeAssistant, data: dict[str, Any], options: dict[str, Any]) -> dict[str, Any]:
-    """Temperature settings are stored in Celsius; the page shows and takes them in the chosen unit."""
-    from .temperature import STORED_IN_CELSIUS, display_unit, from_celsius
-
-    unit = display_unit(hass, options)
-    out = dict(data)
-    for key in STORED_IN_CELSIUS:
-        if isinstance(out.get(key), (int, float)):
-            out[key] = round(from_celsius(float(out[key]), unit), 1)
-    return out
-
-
-def _fields_in_unit(hass: HomeAssistant, fields: list[dict[str, Any]], options: dict[str, Any]) -> list[dict[str, Any]]:
-    """The same fields with a temperature's unit, limits and default in the chosen unit."""
-    from .temperature import STORED_IN_CELSIUS, display_unit, from_celsius
-
-    unit = display_unit(hass, options)
-    out = []
-    for field in fields:
-        if field["name"] in STORED_IN_CELSIUS and "number" in (field.get("selector") or {}):
-            number = {**field["selector"]["number"], "unit_of_measurement": unit}
-            for bound in ("min", "max"):
-                if isinstance(number.get(bound), (int, float)):
-                    number[bound] = round(from_celsius(float(number[bound]), unit), 1)
-            field = {**field, "selector": {**field["selector"], "number": number}}
-            if isinstance(field.get("default"), (int, float)):
-                field["default"] = round(from_celsius(float(field["default"]), unit), 1)
-        out.append(field)
-    return out
-
-
 @websocket_api.websocket_command(
     {vol.Required("type"): "sentient/proposal", vol.Required("proposal"): str, vol.Required("accept"): bool}
 )
@@ -1619,29 +1589,31 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     labels, helpers, selector_texts = await _labels(hass, msg.get("language") or hass.config.language)
+    options = _current(entry)
+    unit = display_unit(hass, options)
     groups = [
         {
             "id": gid, "title": title, "icon": icon, "blurb": blurb,
-            "schema": _serialize(group_schema(gid)),
+            "schema": _serialize(group_schema(gid, unit)),
             **({"sections": SECTIONS[gid]} if gid in SECTIONS else _fine_tune(gid)),
         }
         for gid, title, icon, blurb, _keys in GROUPS
     ]
     _voice_picker(hass, entry, groups)
-    for group in groups:
-        group["schema"] = _fields_in_unit(hass, group["schema"], _current(entry))
     from .voice_id import status as voice_id_status
 
     for group in groups:
         if group["id"] == "voiceid":
-            group["voice_id"] = voice_id_status(hass, _current(entry))
+            group["voice_id"] = voice_id_status(hass, options)
             if not group["voice_id"]["installed"]:
                 group["schema"] = []  # nothing to set until the add-on is there; the page shows how to get it
     connection.send_result(
         msg["id"],
         {
             "groups": groups,
-            "data": _temperatures_for_page(hass, _with_defaults(_current(entry)), _current(entry)),
+            "data": settings_in_unit(_with_defaults(options), unit),
+            "temperature_unit": unit,
+            "night_temperature_range": night_temperature_range(unit),
             "labels": labels,
             "helpers": helpers,
             "selector": selector_texts,
@@ -2107,7 +2079,8 @@ _SYSTEM = _System()
 
 
 @websocket_api.websocket_command(
-    {vol.Required("type"): "sentient/settings/save", vol.Required("group"): str, vol.Required("data"): dict}
+    {vol.Required("type"): "sentient/settings/save", vol.Required("group"): str, vol.Required("data"): dict,
+     vol.Optional("temperature_unit"): vol.In((CELSIUS, FAHRENHEIT))}
 )
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -2119,22 +2092,17 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
     if msg["group"] not in {g[0] for g in GROUPS}:
         connection.send_error(msg["id"], "unknown_group", "No such settings group")
         return
-    schema = group_schema(msg["group"])
+    options = _current(entry)
+    shown_in = msg.get("temperature_unit") or display_unit(hass, options)
+    schema = group_schema(msg["group"], shown_in)
     submitted = {k: v for k, v in msg["data"].items() if v is not None and v != ""}
-    from .temperature import STORED_IN_CELSIUS, display_unit, to_celsius
-
-    shown_in = display_unit(hass, _current(entry))  # the unit the page was showing, even if this save changes it
-    for key in STORED_IN_CELSIUS:
-        if isinstance(submitted.get(key), (int, float)) and not isinstance(submitted[key], bool):
-            submitted[key] = round(to_celsius(float(submitted[key]), shown_in), 2)
     try:
-        clean = schema(submitted)
+        clean = settings_to_celsius(schema(submitted), shown_in, options)
     except vol.Invalid as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return
     if CONF_PERSONA in clean:
         clean[CONF_PERSONA] = str(clean[CONF_PERSONA]).strip() or DEFAULT_PERSONA
-    options = _current(entry)
     for marker in schema.schema:
         key = str(marker)
         if key not in msg["data"]:
@@ -2146,7 +2114,13 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
         else:
             options.pop(key, None)
     hass.config_entries.async_update_entry(entry, options=options)
-    connection.send_result(msg["id"], {"saved": msg["group"], "data": _temperatures_for_page(hass, _with_defaults(options), options)})
+    unit = display_unit(hass, options)
+    result = {"saved": msg["group"], "data": settings_in_unit(_with_defaults(options), unit),
+              "temperature_unit": unit, "night_temperature_range": night_temperature_range(unit)}
+    if shown_in != unit:
+        fields = _all_fields(unit)
+        result["temperature_fields"] = _serialize(vol.Schema(dict(fields[key] for key in STORED_IN_CELSIUS)))
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command(

@@ -992,7 +992,7 @@
           "warm_by_weekdays": "İsteğe bağlı: Hafta içi havanın ne zaman sıcak olması gerektiği. Öğrenilen kalkma süresini kullanmak için boş bırak.",
           "warm_by_weekends": "İsteğe bağlı: cumartesi ve pazar günleri için aynı.",
           "heating_limit": "Birisi yukarıda seçilen ısıtma termostatlarından birini sesli olarak veya uygulama aracılığıyla açtığında veya açtığında, birkaç saat sonra onu geri koyun: programı olmayan bir termostat eski haline (kapalı olsa bile) geri döner. Isıtma programındaki bir termostat bunun yerine programın kendi zamanlarını takip eder (Değişiklik sonrasında geri dönüş: gündüz ve gece) ve o zamana kadar programın istediği şeye gider. Sadece bu termostatlar; 0 (varsayılan) asla yapmaz.",
-          "heating_night_temp": "Isıtma programının bir periyodun bitimine düştüğü ve gece seviyesinin korunduğu yer. Program asla bir termostatı kapatmaz. İstediğiniz zaman buradan değiştir (5–28°C / 41–82°F).",
+          "heating_night_temp": "Isıtma programının bir periyodun bitimine düştüğü ve gece seviyesinin korunduğu yer. Program asla bir termostatı kapatmaz. İstediğiniz zaman buradan değiştir ({night_temperature_range}).",
           "heating_revert_day_hours": "Bir ısıtma periyodu çalışırken yapılan değişiklik, program yeniden devreye girene kadar tek başına bırakılır.",
           "heating_revert_night_hours": "Isıtma dönemleri dışında yapılan bir değişikliğin (ısıtmanın kapatılması dahil) ne kadar süre yalnız bırakılacağı. Geceleri ısıtma gece sıcaklığına geri döner, asla kapanmaz.",
           "personality": "Evin sesi nasıl — açıklamalarda, brifinglerde, karşılamalarda ve tüm sesli asistanlara.",

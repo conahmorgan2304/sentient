@@ -283,7 +283,8 @@ async def test_the_assistant_is_always_told_voice_recognition_exists_while_it_ru
     _install(hass)
     assert voice_id.standing_lines(hass, {}) == []  # switched off
     lines = voice_id.standing_lines(hass, {"voice_id": True})
-    assert len(lines) == 1 and "never say you don't identify or track voices" in lines[0]
+    assert len(lines) == 1 and "This house has speaker recognition" in lines[0]
+    assert "Only report a name from this turn's voice match" in lines[0]
     assert "Alex" not in lines[0] and "probably" not in lines[0]  # never carries a name
 
 

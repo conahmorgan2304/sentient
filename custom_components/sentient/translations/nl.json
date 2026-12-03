@@ -992,7 +992,7 @@
           "warm_by_weekdays": "Optioneel: wanneer het op werkdagen warm moet zijn. Leeg laten om de geleerde opstatijd te gebruiken.",
           "warm_by_weekends": "Optioneel: hetzelfde voor zaterdagen en zondagen.",
           "heating_limit": "Als iemand een van de hierboven gekozen verwarmingsthermostaten hoger zet of aanzet, met de stem of in de app, die na zoveel uur terugzetten: een thermostaat zonder schema gaat terug naar hoe die was (zelfs uit). Een thermostaat in een verwarmingsschema volgt in plaats daarvan de eigen tijden van het schema (Terug na een wijziging: overdag en 's nachts) en gaat daarna naar wat het schema op dat moment wil. Alleen die thermostaten; 0 (standaard) nooit.",
-          "heating_night_temp": "Waar het verwarmingsschema naartoe zakt als een periode eindigt, en het nachtniveau dat het aanhoudt. Het schema zet een thermostaat nooit uit. Wijzig het hier wanneer je wilt (5–28 °C / 41–82°F).",
+          "heating_night_temp": "Waar het verwarmingsschema naartoe zakt als een periode eindigt, en het nachtniveau dat het aanhoudt. Het schema zet een thermostaat nooit uit. Wijzig het hier wanneer je wilt ({night_temperature_range}).",
           "heating_revert_day_hours": "Hoelang een wijziging tijdens een lopende verwarmingsperiode met rust wordt gelaten voordat het schema het weer overneemt.",
           "heating_revert_night_hours": "Hoelang een wijziging buiten de verwarmingsperiodes (inclusief het uitzetten van de verwarming) met rust wordt gelaten. 's Nachts gaat de verwarming terug naar de nachttemperatuur, nooit naar uit.",
           "personality": "Hoe het huis klinkt — in opmerkingen, samenvattingen, begroetingen en voor elke spraakassistent.",

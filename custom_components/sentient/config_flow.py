@@ -28,6 +28,9 @@ from .clip_analysis import CONF_SHARED_CLIPS
 
 from .security_offers import CONF_NO_SECURITY_OFFERS
 from .room_trackers import CONF_ROOM_TRACKERS, CONF_ROOM_TRACKING
+from .heating_schedule import MAX_TEMP, MIN_TEMP
+from .temperature import (CELSIUS, FAHRENHEIT, display_unit, setting_in_unit, settings_in_unit,
+                          settings_to_celsius)
 from .const import (
     ACCOUNT_MEMORY_DEFAULT_LIMIT,
     ACCOUNT_MEMORY_MAX_LIMIT,
@@ -402,10 +405,25 @@ def _warning_countries() -> list[selector.SelectOptionDict]:
     return [selector.SelectOptionDict(value=c["value"], label=c["label"]) for c in countries()]
 
 
-def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
+def night_temperature_range(unit: str) -> str:
+    return f"{setting_in_unit(MIN_TEMP, unit):g}–{setting_in_unit(MAX_TEMP, unit):g}{unit}"
+
+
+def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS) -> vol.Schema:
     def d(key: str, fallback: Any = None) -> dict[str, Any]:
         value = defaults.get(key, fallback)
         return {} if value is None else {"default": value}
+
+    def degrees(key: str, fallback: float | None = None) -> dict[str, Any]:
+        value = defaults.get(key, fallback)
+        return {} if value is None else {"default": setting_in_unit(value, temperature_unit)}
+
+    def temperature(minimum: float, maximum: float) -> selector.NumberSelector:
+        return selector.NumberSelector(selector.NumberSelectorConfig(
+            min=setting_in_unit(minimum, temperature_unit), max=setting_in_unit(maximum, temperature_unit),
+            step=1 if temperature_unit == FAHRENHEIT else 0.5, unit_of_measurement=temperature_unit,
+            mode=selector.NumberSelectorMode.BOX,
+        ))
 
     return vol.Schema(
         {
@@ -445,12 +463,8 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(CONF_ANIMAL_SENSORS, **d(CONF_ANIMAL_SENSORS, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="temperature", multiple=True)
             ),
-            vol.Required(CONF_ANIMAL_LOW, **d(CONF_ANIMAL_LOW, DEFAULT_ANIMAL_LOW)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=-10, max=20, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
-            ),
-            vol.Required(CONF_ANIMAL_HIGH, **d(CONF_ANIMAL_HIGH, DEFAULT_ANIMAL_HIGH)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=15, max=45, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
-            ),
+            vol.Required(CONF_ANIMAL_LOW, **degrees(CONF_ANIMAL_LOW, DEFAULT_ANIMAL_LOW)): temperature(-10, 20),
+            vol.Required(CONF_ANIMAL_HIGH, **degrees(CONF_ANIMAL_HIGH, DEFAULT_ANIMAL_HIGH)): temperature(15, 45),
             vol.Required(CONF_TEMPERATURE_UNIT, **d(CONF_TEMPERATURE_UNIT, TEMPERATURE_UNITS[0])): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=TEMPERATURE_UNITS, translation_key="temperature_unit")
             ),
@@ -484,9 +498,7 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Optional(CONF_HOLIDAY_THERMOSTATS, **d(CONF_HOLIDAY_THERMOSTATS, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
-            vol.Required(CONF_HOLIDAY_FROST, **d(CONF_HOLIDAY_FROST, DEFAULT_HOLIDAY_FROST)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=5, max=15, step=0.5, unit_of_measurement="°", mode=selector.NumberSelectorMode.BOX)
-            ),
+            vol.Required(CONF_HOLIDAY_FROST, **degrees(CONF_HOLIDAY_FROST, DEFAULT_HOLIDAY_FROST)): temperature(5, 15),
             vol.Required(CONF_HOLIDAY_END_ON_RETURN, **d(CONF_HOLIDAY_END_ON_RETURN, True)): selector.BooleanSelector(),
             vol.Optional(CONF_CHAT_AGENT, **d(CONF_CHAT_AGENT)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="conversation")
@@ -640,9 +652,8 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
                 selector.NumberSelectorConfig(min=0, max=10, step=.001, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HEATING_SCHEDULE, **d(CONF_HEATING_SCHEDULE, False)): selector.BooleanSelector(),
             vol.Required(CONF_HEATING_GRAPH, **d(CONF_HEATING_GRAPH, True)): selector.BooleanSelector(),
-            vol.Required(CONF_HEATING_NIGHT_TEMP, **d(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=5, max=28, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
-            ),
+            vol.Required(CONF_HEATING_NIGHT_TEMP, **degrees(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP)):
+                temperature(MIN_TEMP, MAX_TEMP),
             vol.Required(CONF_HEATING_REVERT, **d(CONF_HEATING_REVERT, True)): selector.BooleanSelector(),
             vol.Required("window_heating", **d("window_heating", False)): selector.BooleanSelector(),
             vol.Required("window_heating_minutes", **d("window_heating_minutes", 5.0)): selector.NumberSelector(
@@ -656,9 +667,7 @@ def _speech_schema(defaults: dict[str, Any]) -> vol.Schema:
             vol.Required(CONF_HEATING_LIMIT, **d(CONF_HEATING_LIMIT, DEFAULT_HEATING_LIMIT)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=24, step=0.5, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX)
             ),
-            vol.Optional(CONF_COMFORT_TEMP, **d(CONF_COMFORT_TEMP)): selector.NumberSelector(
-                selector.NumberSelectorConfig(min=10, max=26, step=0.5, unit_of_measurement="°C", mode=selector.NumberSelectorMode.BOX)
-            ),
+            vol.Optional(CONF_COMFORT_TEMP, **degrees(CONF_COMFORT_TEMP)): temperature(10, 26),
             vol.Optional(CONF_WARM_BY_WEEKDAYS, **d(CONF_WARM_BY_WEEKDAYS)): selector.TimeSelector(),
             vol.Optional(CONF_WARM_BY_WEEKENDS, **d(CONF_WARM_BY_WEEKENDS)): selector.TimeSelector(),
             vol.Optional(CONF_INSIDE_SENSORS, **d(CONF_INSIDE_SENSORS, [])): selector.EntitySelector(
@@ -1185,6 +1194,7 @@ class SentientConfigFlow(ConfigFlow, domain=DOMAIN):
 
     def __init__(self) -> None:
         self._data: dict[str, Any] = {}
+        self._temperature_unit: str | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
@@ -1198,10 +1208,13 @@ class SentientConfigFlow(ConfigFlow, domain=DOMAIN):
         )
 
     async def async_step_speech(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        unit = self._temperature_unit or display_unit(self.hass, {})
         if user_input is not None:
             # a new house starts with the simpler settings page (essentials first; everything one tap away)
-            return self.async_create_entry(title=self._data[CONF_PERSONA], data={CONF_SIMPLE: True, **self._data, **user_input})
-        return self.async_show_form(step_id="speech", data_schema=_speech_schema({}))
+            data = settings_to_celsius(user_input, unit, {})
+            return self.async_create_entry(title=self._data[CONF_PERSONA], data={CONF_SIMPLE: True, **self._data, **data})
+        self._temperature_unit = unit
+        return self.async_show_form(step_id="speech", data_schema=_speech_schema({}, temperature_unit=unit))
 
     @staticmethod
     @callback
@@ -1224,6 +1237,7 @@ class SentientOptionsFlow(OptionsFlow):
 
     def __init__(self) -> None:
         self._editing: str | None = None
+        self._temperature_unit: str | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["settings", "briefing", "memories"])
@@ -1260,13 +1274,16 @@ class SentientOptionsFlow(OptionsFlow):
 
     async def async_step_settings(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         current = {**self.config_entry.data, **self.config_entry.options}
+        unit = self._temperature_unit or display_unit(self.hass, current)
         schema = vol.Schema(
             {vol.Required(CONF_PERSONA, default=current.get(CONF_PERSONA, DEFAULT_PERSONA)): selector.TextSelector()}
-        ).extend(_speech_schema(current).schema)
-        schema = self._clearable_schema(schema, _speech_schema({}), current)
+        ).extend(_speech_schema(current, temperature_unit=unit).schema)
+        schema = self._clearable_schema(schema, _speech_schema({}), settings_in_unit(current, unit))
         if user_input is not None:
-            return self._save_page(schema, user_input)
-        return self.async_show_form(step_id="settings", data_schema=schema)
+            return self._save_page(schema, settings_to_celsius(user_input, unit, current))
+        self._temperature_unit = unit
+        return self.async_show_form(step_id="settings", data_schema=schema,
+                                    description_placeholders={"night_temperature_range": night_temperature_range(unit)})
 
     def _keep_options(self) -> ConfigFlowResult:
         return self.async_create_entry(data=dict(self.config_entry.options))

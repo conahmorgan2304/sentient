@@ -1,6 +1,19 @@
 """Describe reported state and its age without equating silence with a stale sensor."""
+import re
+
 from homeassistant.util import dt as dt_util
 from homeassistant.core import callback
+
+
+_PROTECTED_DOMAINS = {"calendar", "camera", "device_tracker", "image", "input_text", "notify", "person", "text", "todo"}
+_SENSITIVE_READING = re.compile(r"\b(?:passwords?|passcodes?|tokens?|secrets?|api keys?|access codes?)\b", re.I)
+
+
+def visible_for_monitoring(state, exposed, *, private=False):
+    """Allow ordinary readings beyond control exposure while protecting private sources."""
+    label = state.entity_id.replace("_", " ") + " " + state.name
+    return (not _SENSITIVE_READING.search(label)
+            and (exposed or (not private and state.domain not in _PROTECTED_DOMAINS)))
 
 
 def describe_state(hass, entity_id):

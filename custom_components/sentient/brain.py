@@ -67,6 +67,7 @@ CASE_MAX = 200
 # jobs whose answer only depends on what they're given: wording a remark, reading a manual or recipe, translating
 CASE_TASKS = ("Sentient: worth saying?", "sentient manual", "sentient recipe", "Sentient: find ", "Sentient: speech language")
 VOICE_GRACE = 20.0  # seconds of listening that are never called slow (people pause before speaking)
+VOICE_RESTART_WAIT = 60
 
 
 def _local(ts: float) -> datetime:
@@ -234,6 +235,7 @@ class Brain:
 
     async def async_stop(self) -> None:
         self._cancel_warm()
+        self.voice.clear()
         for unsub in self._unsubs:
             unsub()
         self._unsubs = []
@@ -529,14 +531,25 @@ class Brain:
 
     @callback
     def _satellite(self, event: Event) -> None:
-        new = event.data.get("new_state")
+        old, new = event.data.get("old_state"), event.data.get("new_state")
         if new is None:
+            self.voice.pop(event.data.get("entity_id"), None)
+            return
+        if old is not None and old.state == new.state:
             return
         info = self.voice.setdefault(new.entity_id, {"samples": [], "warned": 0.0})
+        info.pop("heard_after", None)
+        started = info.pop("listening_since", None)
         if new.state == "listening":
             info["listening_since"] = new.last_changed.timestamp()
-        elif new.state == "processing" and info.get("listening_since"):
-            info["heard_after"] = new.last_changed.timestamp() - info["listening_since"]
+        elif new.state == "processing" and old is not None and old.state == "listening" and started is not None:
+            info["heard_after"] = max(0, new.last_changed.timestamp() - started)
+        if new.state == "idle" and (restart := info.pop("restart_when_idle", None)):
+            self.hass.async_create_background_task(
+                self._restart_idle_speaker(new.entity_id, *restart), "sentient idle speaker restart",
+            )
+        elif new.state in ("unknown", "unavailable"):
+            info.pop("restart_when_idle", None)
 
     def voice_request(self, satellite_id: str | None, text: str, context: Any = None, room: str | None = None) -> None:
         """Called for every voice request Sentient answers."""
@@ -567,10 +580,28 @@ class Brain:
         text = (f"The {name} is slow to hear you: a {words}-word request took {round(took)} seconds to come through. "
                 "Restarting it usually fixes this.")
         restart = self._restart_button(satellite_id)
-        if restart and self.on(CONF_VOICE_RESTART):
-            await self.hass.services.async_call("button", "press", {"entity_id": restart}, blocking=False)
-            text = text.replace("Restarting it usually fixes this.", "I've restarted it.")
         rt.timeline.add("health", text, "voice speed", entity_id=satellite_id, restart=restart)
+        info = self.voice.get(satellite_id)
+        if not (restart and st and info is not None and self.on(CONF_VOICE_RESTART)):
+            return
+        pending = (restart, self.options, dt_util.utcnow() + timedelta(seconds=VOICE_RESTART_WAIT))
+        if st.state == "idle":
+            await self._restart_idle_speaker(satellite_id, *pending)
+        elif st.state in ("listening", "processing", "responding"):
+            info["restart_when_idle"] = pending
+
+    async def _restart_idle_speaker(self, satellite_id: str, restart: str, options: dict[str, Any],
+                                    expires: datetime) -> None:
+        state = self.hass.states.get(satellite_id)
+        if (not self.started or satellite_id not in self.voice or not state or state.state != "idle"
+                or options is not self.options
+                or dt_util.utcnow() > expires or not self.on(CONF_VOICE_SPEED) or not self.on(CONF_VOICE_RESTART)
+                or self._restart_button(satellite_id) != restart):
+            return
+        try:
+            await self.hass.services.async_call("button", "press", {"entity_id": restart}, blocking=True)
+        except Exception as err:  # noqa: BLE001 - an optional restart must not fail the voice watchdog
+            _LOGGER.debug("The idle speaker restart failed: %s", err)
 
     def _restart_button(self, satellite_id: str) -> str | None:
         ents = er.async_get(self.hass)
