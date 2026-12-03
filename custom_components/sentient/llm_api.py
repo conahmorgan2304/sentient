@@ -40,6 +40,7 @@ from .const import (
     CONF_PROMPT_RECENT,
     CONF_PUT_RIGHT,
     CONF_MUSIC,
+    CONF_MUSIC_TRANSFER,
     CONF_BRIEFING_WEATHER,
     personality_line,
     talk_line,
@@ -300,11 +301,26 @@ class MusicTool(_Tool):
         "mood). Then action 'play' with 'media' and 'media_type' (playlist, radio, artist, album, track). 'room' is where to play it; leave it out for the room they're in. radio_mode true plays more like "
         "it. action 'stop' stops it in that room. Quiet hours and room quiet times are applied for you."
     )
-    parameters = vol.Schema({
-        vol.Required("action"): vol.In(["choices", "play", "stop"]), vol.Optional("media"): cv.string,
+    _playback_parameters = {
+        vol.Optional("media"): cv.string,
         vol.Optional("media_type"): vol.In(["playlist", "radio", "artist", "album", "track"]),
         vol.Optional("room"): cv.string, vol.Optional("radio_mode", default=False): cv.boolean,
-    })
+    }
+    parameters = vol.Schema({vol.Required("action"): vol.In(["choices", "play", "stop"]), **_playback_parameters})
+
+    def __init__(self, transfer: bool = False) -> None:
+        if transfer:
+            self.description += (
+                " Use action 'move' to move the current Music Assistant queue, or 'join' when they want the "
+                "same playback also on another compatible speaker. Pass their exact destination room or "
+                "speaker in 'room' and their exact source in 'source' if named. Ask the user if a speaker is "
+                "ambiguous. Never use 'play' or 'stop' to carry out or retry a move or join. "
+                "With status 'attempted', say it was requested and is unconfirmed. Do not retry it in this turn."
+            )
+            self.parameters = vol.Schema({
+                vol.Required("action"): vol.In(["choices", "play", "stop", "move", "join"]),
+                vol.Optional("source"): cv.string, **self._playback_parameters,
+            })
 
     async def async_call(
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
@@ -318,6 +334,8 @@ class MusicTool(_Tool):
         music = getattr(rt, "music", None) or Music(hass, rt)
         rt.music = music
         a = tool_input.tool_args
+        if a["action"] in ("move", "join"):
+            return await music.async_transfer(a["action"], a.get("room"), a.get("source"), llm_context)
         if a["action"] == "choices":
             return await music.async_choices()
         if a["action"] == "stop":
@@ -3184,9 +3202,14 @@ class SentientAPI(llm.API):
             rt.conversations.attach(conversation_id, llm_context.device_id, llm_context.platform)
         from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool
         from .security_voice import CameraActivityTool, SecurityEventTool, SecurityFeedbackTool
+        from .music import backend
 
         rt0 = _runtime(self.hass)
-        tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *([MusicTool()] if _music_on(self.hass) else []), *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
+        music_tools = []
+        if rt0 is not None and _music_on(self.hass):
+            music_tools.append(MusicTool(transfer=bool(rt0.options.get(CONF_MUSIC_TRANSFER))
+                                         and backend(self.hass, rt0.options) == "ma"))
+        tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),

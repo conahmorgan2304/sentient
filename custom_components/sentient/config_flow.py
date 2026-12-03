@@ -261,6 +261,7 @@ from .const import (
     CONF_ASK_LATER,
     CONF_PUT_RIGHT,
     CONF_MUSIC,
+    CONF_MUSIC_TRANSFER,
     CONF_HOUSE_RULES,
     CONF_NOTICE_ENTITIES,
     DEFAULT_CHATTINESS,
@@ -798,6 +799,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_ASK_LATER, **d(CONF_ASK_LATER, False)): selector.BooleanSelector(),
             vol.Required(CONF_PUT_RIGHT, **d(CONF_PUT_RIGHT, True)): selector.BooleanSelector(),
             vol.Required(CONF_MUSIC, **d(CONF_MUSIC, True)): selector.BooleanSelector(),
+            vol.Required(CONF_MUSIC_TRANSFER, **d(CONF_MUSIC_TRANSFER, False)): selector.BooleanSelector(),
             vol.Required("music_alexa", **d("music_alexa", False)): selector.BooleanSelector(),
             vol.Required("music_alexa_service", **d("music_alexa_service", "SPOTIFY")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=[

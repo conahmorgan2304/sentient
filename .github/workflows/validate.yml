@@ -106,7 +106,7 @@ jobs:
         run: |
           pytest -q tests/test_config_flow.py tests/test_voice_retry.py tests/test_voice_grounding.py \
             tests/test_safety_and_delivery.py tests/test_privacy.py tests/test_websocket.py \
-            tests/test_window_heating.py tests/test_maintenance.py
+            tests/test_window_heating.py tests/test_maintenance.py tests/test_music.py
 
   current-home-assistant-storage:
     name: Home Assistant 2026.11.3 storage

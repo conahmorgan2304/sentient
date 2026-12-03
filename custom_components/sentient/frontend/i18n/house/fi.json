@@ -440,6 +440,7 @@
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Yhä useampi osa Sentientistä seuraa nyt Home Assistantin kieltä: kojelaudan ryhmämuokkain, näyttö- ja valoshow-kortit, ohjattu asennus sekä monet puhutut vastaukset, aikajanan rivit ja asetusten viestit.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Enemmän pidäteltiin kuin sanottiin: {a} pidettiin, enimmäkseen {b} ({c}) vastaan, {d} sanoi",
  "Motion sensors inside the house — how it knows which room people are in, and when the house has gone to bed. Ticked for you from the rooms your speakers are in.": "Liiketunnistimet talon sisällä — niiden avulla se tietää, missä huoneessa ihmiset ovat ja milloin talo on mennyt nukkumaan. Valittu kaiuttimiesi huoneiden perusteella.",
+ "Move playing music to another Music Assistant speaker or add a compatible speaker. Turn it on in Voice settings.": "Siirrä soiva musiikki toiseen Music Assistant -kaiuttimeen tai lisää yhteensopiva kaiutin. Ota toiminto käyttöön puheasetuksissa.",
  "Music by asking": "Musiikkia kysymällä",
  "My AI isn't answering right now, so this is straight from the house:": "Tekoälyni ei vastaa juuri nyt, joten tämä tulee suoraan talosta:",
  "My previous reply ended with a question.": "Edellinen vastaukseni päättyi kysymykseen.",
