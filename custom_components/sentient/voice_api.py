@@ -94,7 +94,7 @@ class ClarifyTool(_Tool):
 class ControlTool(_Tool):
     acts = True
     name = 'sentient_control'
-    description = ('Control explicit exposed devices. Use entity IDs from sentient_devices. '
+    description = ('Control explicit exposed devices. Use entity IDs from sentient_devices or the exact device ID supplied for this power command. '
                    'Never substitute another entity for an ambiguous request. For a scene-like request, '
                    'pass explicit light settings. To set a light effect, first look up the exact light in '
                    'sentient_devices. Use turn_on with one exact name from its effect_list as effect, '
@@ -260,7 +260,8 @@ class GuardedAPI(SentientAPI):
         instance.tools = [t for t in instance.tools if t.name in SAFE_TOOLS or t.name in GUARDED_READ_ONLY or isinstance(t, (SessionTool, IncidentsTool, ClarifyTool))]
         instance.tools.append(ControlTool())
         instance.api_prompt += ('\nGuarded control: use sentient_devices to resolve exact exposed entities, then '
-                                'sentient_control. No scripts, scenes, alarms or arbitrary service execution. '
+                                'sentient_control. An exact device ID supplied by Sentient for this power command can be used directly. '
+                                'No scripts, scenes, alarms or arbitrary service execution. '
                                 'Ask before guessing a device. Pending actions need a separate user reply; '
                                 'you cannot confirm them yourself. Undo is handled directly when the user says undo that. '
                                 'A reported target state is verification of the report, not independent physical proof.')

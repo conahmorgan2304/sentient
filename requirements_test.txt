@@ -10,3 +10,9 @@ langdetect==1.0.9
 mobi==0.4.1
 legacy-doc==0.2.1
 striprtf==0.0.35
+# Real Assist intent pipeline and Ollama conversation loop with a mocked provider.
+ha-ffmpeg==3.2.2
+mutagen==1.47.0
+pymicro-vad==1.0.1
+pyspeex-noise==1.0.2
+ollama==0.5.1

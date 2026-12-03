@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.4": [
+        "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.",
+    ],
     "1.35.3": [
         "Move music to a named Music Assistant sync group and keep your place.",
     ],
