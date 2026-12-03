@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.3
+
+- Move the current Music Assistant queue into a supported, named fixed sync group that includes the source speaker. The queue keeps its place, and a paused move stays quiet.
+
 ## 1.35.1
 
 - Guarded voice control checks whether a light reported the requested change after a service error. The reply says what could be confirmed and leaves out technical error messages.
