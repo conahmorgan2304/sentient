@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.6
+
+- Guarded voice control can list and set effects advertised by an exposed light. Sentient confirms the change when Home Assistant reports the selected effect.
+
 ## 1.34.5
 
 - Sentient reports how many steps it could confirm if an ordered voice command is still incomplete after the one retry.

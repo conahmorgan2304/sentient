@@ -36,6 +36,8 @@ Always-confirm actions are locks, opening/closing covers, starting a vacuum, tur
 
 Guarded control deliberately supports explicit light, switch, fan, lock, cover, thermostat and vacuum operations. It does not execute scenes, scripts, alarm arming/disarming, arbitrary services, adopted routines or rule creation. Scene-like lighting can be expressed as explicit light settings, which are eligible for undo. Memory, questions, reminders, watches, briefings and incident queries remain available. Some other device types are not supported yet.
 
+Ask which effects an exposed light supports, or ask to set one by name. Sentient uses the effect list reported by that light, sends the effect on its own, and confirms it when Home Assistant reports the selected effect. A light may advertise a named option for steady lighting.
+
 A wrong API selection or an unsupported agent fails closed with setup instructions. In guarded mode, an AI error or timeout **never replays the request on the backup agent**: a partly completed action must not run twice. Already completed actions are not automatically rolled back. State reports are checked briefly after each call and labelled **verified**, **attempted** or **failed**. “Verified” means the device reported the target state, not independent physical proof. Home Assistant can handle custom sentence-trigger automations before calling the conversation agent, even with local intent preference off. Remove any conflicting sentence triggers for guarded actions. These triggers, other pipelines and existing automations remain outside this guard; Sentient cannot intercept requests that never reach its agent.
 
 ## Undo light changes
@@ -43,6 +45,8 @@ A wrong API selection or an unsupported agent fails closed with setup instructio
 Enable **Undo recent light changes** under Voice, with guarded control enabled. Say “undo that”, “undo what you just did” or “put it back”.
 
 The most recent action turn's verified lights are restored to their previous on/off state, brightness and supported colour setting. Changes from multiple control calls in that turn are grouped. Undo is scoped to the same conversation/speaker/user, lasts at most five minutes and also expires with the shorter session timeout. Devices changed since the action are skipped; exposure and permissions are rechecked. Locks, covers, heating and appliances are never rolled back. A restore request is reported as attempted rather than claiming unverified success.
+
+After an effect change, Undo can turn a previously off light back off or request its previous effect by name if the light still advertises it. If the light was on and Home Assistant reported no previous effect, Undo skips that light.
 
 ## Evidence and uncertainty
 

@@ -28,8 +28,17 @@ ACTIONS = {
 LIGHT_ATTRS = ('brightness', 'color_mode', 'color_temp_kelvin', 'rgb_color', 'rgbw_color', 'rgbww_color', 'hs_color', 'xy_color')
 
 
+def advertised_effects(state):
+    """Return the usable names from this light's current Home Assistant report."""
+    effects = state.attributes.get('effect_list')
+    if not isinstance(effects, (list, tuple)):
+        return []
+    return [name for name in effects if isinstance(name, str) and name.strip()]
+
+
 def snapshot(state):
-    return {'state': state.state, 'attributes': {k: deepcopy(state.attributes[k]) for k in LIGHT_ATTRS if k in state.attributes},
+    keys = (*LIGHT_ATTRS, 'effect') if state.domain == 'light' else LIGHT_ATTRS
+    return {'state': state.state, 'attributes': {k: deepcopy(state.attributes[k]) for k in keys if k in state.attributes},
             'updated': state.last_updated.isoformat()}
 
 
@@ -42,6 +51,8 @@ def target_reached(state, action):
     if op == 'set_temperature':
         return state.attributes.get('temperature') == action['temperature']
     if wanted is None or state.state != wanted:
+        return False
+    if 'effect' in action and state.attributes.get('effect') != action['effect']:
         return False
     if 'brightness_pct' in action:
         try:
@@ -94,7 +105,7 @@ class Control:
                 raise ValueError('The user is not authorised')
         seen = set()
         for action in actions:
-            if not isinstance(action, dict) or set(action) - {'entity_id', 'action', 'brightness_pct', 'color_temp_kelvin', 'rgb_color', 'temperature'}:
+            if not isinstance(action, dict) or set(action) - {'entity_id', 'action', 'brightness_pct', 'color_temp_kelvin', 'rgb_color', 'temperature', 'effect'}:
                 raise ValueError('Unsupported action fields')
             eid, op = action.get('entity_id', ''), action.get('action')
             if not isinstance(eid, str) or eid in seen:
@@ -121,6 +132,14 @@ class Control:
             if extra and not (domain == 'light' and op == 'turn_on' or domain == 'climate' and op == 'set_temperature'):
                 raise ValueError('Settings do not apply to that action')
             if domain == 'light':
+                if 'effect' in action:
+                    if extra != {'effect'}:
+                        raise ValueError('Request a light effect on its own')
+                    effects = advertised_effects(state)
+                    if not effects:
+                        raise ValueError(f'{state.name} has no usable effect list in Home Assistant')
+                    if not isinstance(action['effect'], str) or action['effect'] not in effects:
+                        raise ValueError(f'Use an exact effect name advertised by {state.name}')
                 if 'temperature' in action or sum(k in action for k in ('rgb_color', 'color_temp_kelvin')) > 1:
                     raise ValueError('Choose one supported light colour setting')
                 if 'brightness_pct' in action and not 1 <= float(action['brightness_pct']) <= 100:
@@ -167,6 +186,8 @@ class Control:
             for key, unit in (('temperature', 'degrees'), ('brightness_pct', '%'), ('color_temp_kelvin', 'kelvin'), ('rgb_color', 'RGB')):
                 if key in a:
                     text += f" to {a[key]} {unit}"
+            if 'effect' in a:
+                text += f" with the {a['effect']} effect"
             parts.append(text)
         return '; '.join(parts)
 
@@ -346,10 +367,13 @@ class Control:
                 outcomes.append({'entity_id': eid, 'status': 'verified' if verified else 'attempted'})
                 if verified and eid.startswith('light.') and before['state'] in ('on', 'off') and self.options.get(CONF_UNDO):
                     previous = next((r for r in session.undo if r['entity_id'] == eid), None)
+                    effect_requested = 'effect' in a
                     if previous and previous['after'] == before:
                         before = previous['before']
+                        effect_requested = effect_requested or previous.get('effect_requested', False)
                     session.undo = [r for r in session.undo if r['entity_id'] != eid]
                     session.undo.append({'entity_id': eid, 'before': before, 'after': snapshot(state),
+                                         'effect_requested': effect_requested,
                                          'expires': dt_util.utcnow() + timedelta(minutes=5)})
             except TimeoutError:
                 outcomes.append({'entity_id': eid, 'status': 'attempted', 'dispatched': dispatched, 'accepted': False,
@@ -434,8 +458,26 @@ class Control:
                     continue
                 before = record['before']
                 op = 'turn_on' if before['state'] == 'on' else 'turn_off'
+                attrs = before['attributes']
+                action = {'entity_id': eid, 'action': op}
+                data = {'entity_id': eid}
+                if op == 'turn_on':
+                    effect = attrs.get('effect')
+                    if record.get('effect_requested') or effect != record['after']['attributes'].get('effect'):
+                        if not effect:
+                            outcomes.append({'entity_id': eid, 'status': 'skipped',
+                                             'reason': 'the previous state has no reported effect to restore'})
+                            continue
+                        action['effect'] = data['effect'] = effect
+                    else:
+                        if 'brightness' in attrs:
+                            data['brightness'] = attrs['brightness']
+                        mode = attrs.get('color_mode')
+                        key = 'color_temp_kelvin' if mode == 'color_temp' else f'{mode}_color'
+                        if key in attrs:
+                            data[key] = attrs[key]
                 try:
-                    await self.validate([{'entity_id': eid, 'action': op}], context)
+                    await self.validate([action], context)
                     # Permission checks can yield; never restore over a manual change during that wait.
                     state = self.hass.states.get(eid)
                     if session.closed or session.clarification or not session.authorised or not session.running:
@@ -444,15 +486,6 @@ class Control:
                     if record['expires'] < dt_util.utcnow() or state is None or snapshot(state) != record['after']:
                         outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'expired or changed since the action'})
                         continue
-                    data = {'entity_id': eid}
-                    if op == 'turn_on':
-                        attrs = before['attributes']
-                        if 'brightness' in attrs:
-                            data['brightness'] = attrs['brightness']
-                        mode = attrs.get('color_mode')
-                        key = 'color_temp_kelvin' if mode == 'color_temp' else f'{mode}_color'
-                        if key in attrs:
-                            data[key] = attrs[key]
                     async with asyncio.timeout(10):
                         await self.hass.services.async_call('light', op, data, blocking=True, context=context or Context())
                     outcomes.append({'entity_id': eid, 'status': 'attempted', 'reason': 'restore requested'})
