@@ -900,6 +900,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "语音回复会在说话前检查操作声明。报价需要等待确认。",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "语音回复能更可靠地处理听错的摄像头名称、日历日期和操作确认。",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "语音回复可以保留已确认的操作，并可以提供提醒和监视以供批准。 Mind 传感器再次包含紧凑的诊断功能。",
+ "Voice replies now report unfinished steps and ignore unrelated device changes.": "语音回复现在会说明哪些步骤尚未完成，并忽略与指令无关的设备状态变化。",
  "Voice replies send less repeated guidance to the AI.": "语音回复向 AI 发送的重复指令更少。",
  "Waiting for a current device report": "等待当前设备报告",
  "Want to know anything else?": "还想知道什么吗？",

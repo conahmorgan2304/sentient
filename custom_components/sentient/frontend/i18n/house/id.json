@@ -900,6 +900,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "Balasan suara memeriksa klaim tindakan sebelum berbicara. Penawaran memerlukan konfirmasi yang menunggu keputusan.",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "Respons suara menangani nama kamera yang salah terdengar, tanggal kalender, dan konfirmasi tindakan dengan lebih andal.",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "Balasan suara menyimpan tindakan yang dikonfirmasi dan dapat menawarkan pengingat dan jam tangan untuk persetujuan. Sensor Pikiran kembali menyertakan diagnostik ringkas.",
+ "Voice replies now report unfinished steps and ignore unrelated device changes.": "Balasan suara kini melaporkan langkah yang belum selesai dan mengabaikan perubahan perangkat yang tidak terkait dengan perintah.",
  "Voice replies send less repeated guidance to the AI.": "Jawaban suara mengirim lebih sedikit petunjuk berulang ke AI.",
  "Waiting for a current device report": "Menunggu laporan perangkat saat ini",
  "Want to know anything else?": "Mau tahu hal lain?",

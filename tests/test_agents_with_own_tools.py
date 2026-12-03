@@ -3,6 +3,7 @@ chat log. Their "Done" must still stand when the house really changed, and must 
 from unittest.mock import Mock, patch
 
 import pytest
+from homeassistant.core import Context
 
 from tests.test_voice_sessions_control import agent, request, response
 
@@ -28,12 +29,14 @@ def _said(result):
     return result.response.speech["plain"]["speech"]
 
 
-async def test_done_stands_when_the_agents_own_tools_changed_a_device(hass):
+@pytest.mark.parametrize("child_context", [False, True])
+async def test_done_stands_when_the_agents_own_tools_changed_a_device(hass, child_context):
     obj = _agent(hass)
     hass.states.async_set("light.desk", "off")
 
     async def converse(_agent, _input):
-        hass.states.async_set("light.desk", "on")  # the agent's own tool turned it on
+        context = Context(parent_id=_input.context.id) if child_context else _input.context
+        hass.states.async_set("light.desk", "on", context=context)
         return response(CLAIM)
 
     with patch.object(obj, "_converse", side_effect=converse), patch.object(obj, "async_write_ha_state"):
@@ -105,7 +108,7 @@ async def _turn(hass, change):
     obj = _agent(hass)
 
     async def converse(_agent, _input):
-        change()
+        change(_input.context)
         return response(CLAIM)
 
     with patch.object(obj, "_converse", side_effect=converse), patch.object(obj, "async_write_ha_state"):
@@ -117,25 +120,34 @@ async def test_a_thermostat_reporting_the_room_temperature_is_not_an_action(hass
     hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.5})
     hass.states.async_set("media_player.kitchen", "playing", {"media_position": 10})
 
-    def change():
-        hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.6})
-        hass.states.async_set("media_player.kitchen", "playing", {"media_position": 12})
+    def change(context):
+        hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.6}, context=context)
+        hass.states.async_set("media_player.kitchen", "playing", {"media_position": 12}, context=context)
 
     assert await _turn(hass, change) == UNCONFIRMED
 
 
 async def test_a_device_coming_back_online_is_not_an_action(hass):
     hass.states.async_set("light.desk", "unavailable")
-    assert await _turn(hass, lambda: hass.states.async_set("light.desk", "on")) == UNCONFIRMED
+    assert await _turn(hass, lambda ctx: hass.states.async_set("light.desk", "on", context=ctx)) == UNCONFIRMED
 
 
 async def test_a_new_target_temperature_counts_as_an_action(hass):
     """Setting the heating changes an attribute, not the state ("heat" stays "heat") — that is still the agent acting."""
     hass.states.async_set("climate.hall", "heat", {"temperature": 20, "current_temperature": 19.5})
-    assert await _turn(hass, lambda: hass.states.async_set(
-        "climate.hall", "heat", {"temperature": 22, "current_temperature": 19.5})) == CLAIM
+    assert await _turn(hass, lambda ctx: hass.states.async_set(
+        "climate.hall", "heat", {"temperature": 22, "current_temperature": 19.5}, context=ctx)) == CLAIM
 
 
 async def test_a_brightness_change_counts_as_an_action(hass):
     hass.states.async_set("light.desk", "on", {"brightness": 100})
-    assert await _turn(hass, lambda: hass.states.async_set("light.desk", "on", {"brightness": 255})) == CLAIM
+    assert await _turn(hass, lambda ctx: hass.states.async_set(
+        "light.desk", "on", {"brightness": 255}, context=ctx)) == CLAIM
+
+
+@pytest.mark.parametrize("entity_id", ["light.desk", "light.porch"])
+@pytest.mark.parametrize("unrelated_child", [False, True])
+async def test_a_change_in_another_context_is_not_action_evidence(hass, entity_id, unrelated_child):
+    hass.states.async_set(entity_id, "off")
+    context = Context(parent_id=Context().id) if unrelated_child else Context()
+    assert await _turn(hass, lambda _ctx: hass.states.async_set(entity_id, "on", context=context)) == UNCONFIRMED

@@ -900,6 +900,7 @@
  "Voice replies check action claims before speaking. Offers need a pending confirmation.": "音声応答では、話す前にアクションの主張を確認します。オファーには保留中の確認が必要です。",
  "Voice replies handle misheard camera names, calendar dates and action confirmations more reliably.": "音声応答で、聞き間違えたカメラ名、カレンダーの日付、操作の確認をより確実に扱えるようになりました。",
  "Voice replies keep confirmed actions and can offer reminders and watches for approval. The Mind sensor includes compact diagnostics again.": "音声応答は確認されたアクションを保持し、リマインダーを提供したり承認を監視したりできます。 Mind センサーには、再びコンパクトな診断機能が含まれています。",
+ "Voice replies now report unfinished steps and ignore unrelated device changes.": "音声の返答は、完了していない手順を伝え、指示と関係のない機器の状態変化は無視するようになりました。",
  "Voice replies send less repeated guidance to the AI.": "音声応答でAIに送る重複した指示が減りました。",
  "Waiting for a current device report": "現在のデバイスのレポートを待っています",
  "Want to know anything else?": "ほかに何か知りたいですか?",
