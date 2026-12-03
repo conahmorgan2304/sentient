@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "2週間以内にそのことが再び言及されなかった場合、修正は適用されません。",
  "A device didn't do it": "デバイスがそれをしなかった",
  "A goal needs a title": "目標にはタイトルが必要です",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "1つの文で出した複数のコマンドの途中でAIが止まっても、早まって「完了」と言わず、最後まで実行されるようになりました。",
  "A look at tomorrow": "明日の様子",
  "A media player needs a text-to-speech service to talk.": "メディア プレーヤーで会話するにはテキスト読み上げサービスが必要です。",
  "A memory can't be empty": "記憶を空にはできません",

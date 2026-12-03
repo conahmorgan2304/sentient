@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Koreksi berlaku jika hal tersebut tidak disebutkan lagi dalam waktu dua minggu.",
  "A device didn't do it": "Sebuah perangkat tidak melakukannya",
  "A goal needs a title": "Sebuah gol memerlukan sebuah gelar",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Jika AI berhenti di tengah daftar perintah dalam satu kalimat, kini daftar itu diselesaikan, bukan dikatakan selesai terlalu cepat.",
  "A look at tomorrow": "Melihat besok",
  "A media player needs a text-to-speech service to talk.": "Pemutar media memerlukan layanan text-to-speech untuk berbicara.",
  "A memory can't be empty": "Kenangan tidak boleh kosong",

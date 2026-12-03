@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Egy javítás megmarad, ha a dolog két héten belül nem kerül újra elő.",
  "A device didn't do it": "Egy eszköz nem tette meg",
  "A goal needs a title": "A célnak cím kell",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Ha az MI egy mondatban megadott parancslista közepén megáll, mostantól befejezi azt, ahelyett hogy túl korán azt mondaná, hogy kész.",
  "A look at tomorrow": "Pillantás a holnapra",
  "A media player needs a text-to-speech service to talk.": "Egy médialejátszónak szövegfelolvasó szolgáltatás kell a beszédhez.",
  "A memory can't be empty": "Egy emlék nem lehet üres",

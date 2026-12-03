@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Een correctie blijft als het onderwerp binnen twee weken niet opnieuw ter sprake komt.",
  "A device didn't do it": "Een apparaat deed het niet",
  "A goal needs a title": "Een doel heeft een titel nodig",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Als de AI halverwege een lijst commando's in één zin stopt, wordt die nu afgemaakt in plaats van te vroeg te zeggen dat het klaar is.",
  "A look at tomorrow": "Een blik op morgen",
  "A media player needs a text-to-speech service to talk.": "Een mediaspeler heeft een tekst-naar-spraakdienst nodig om te praten.",
  "A memory can't be empty": "Een herinnering mag niet leeg zijn",

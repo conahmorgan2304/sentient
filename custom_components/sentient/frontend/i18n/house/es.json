@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Una corrección se mantiene si el tema no vuelve a salir en dos semanas.",
  "A device didn't do it": "Un dispositivo no lo hizo",
  "A goal needs a title": "Un objetivo necesita un título",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Si la IA se detiene a mitad de una lista de órdenes dada en una sola frase, ahora se termina en lugar de decir demasiado pronto que está hecho.",
  "A look at tomorrow": "Un vistazo a mañana",
  "A media player needs a text-to-speech service to talk.": "Un reproductor multimedia necesita un servicio de texto a voz para hablar.",
  "A memory can't be empty": "Un recuerdo no puede estar vacío",

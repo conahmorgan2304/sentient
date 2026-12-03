@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "תיקון נדבק כאשר הדבר אינו מוזכר שוב תוך שבועיים.",
  "A device didn't do it": "מכשיר לא עשה את זה",
  "A goal needs a title": "גול צריך כותרת",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "אם הבינה המלאכותית נעצרת באמצע רשימת פקודות במשפט אחד, היא מושלמת כעת במקום להודיע מוקדם מדי שהכול בוצע.",
  "A look at tomorrow": "מבט על המחר",
  "A media player needs a text-to-speech service to talk.": "נגן מדיה צריך שירות טקסט לדיבור כדי לדבר.",
  "A memory can't be empty": "זיכרון לא יכול להיות ריק",

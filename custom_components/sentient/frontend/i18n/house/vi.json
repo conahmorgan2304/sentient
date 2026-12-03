@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Một sự điều chỉnh sẽ được thực hiện khi sự việc đó không được nhắc đến nữa trong vòng hai tuần.",
  "A device didn't do it": "Một thiết bị đã không làm được điều đó",
  "A goal needs a title": "Mục tiêu cần có tiêu đề",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Nếu AI dừng giữa chừng một danh sách lệnh nói trong một câu, giờ danh sách đó sẽ được hoàn thành thay vì báo xong quá sớm.",
  "A look at tomorrow": "Nhìn vào ngày mai",
  "A media player needs a text-to-speech service to talk.": "Trình phát đa phương tiện cần dịch vụ chuyển văn bản thành giọng nói để nói chuyện.",
  "A memory can't be empty": "Ký ức không được để trống",

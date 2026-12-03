@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Oprava se přidrží, když se o věci během čtrnácti dnů znovu nezmíní.",
  "A device didn't do it": "Zařízení to neudělalo",
  "A goal needs a title": "Gól potřebuje titul",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Pokud se AI zastaví uprostřed seznamu příkazů v jedné větě, nyní je dokončen, místo aby se předčasně hlásilo hotovo.",
  "A look at tomorrow": "Pohled na zítřek",
  "A media player needs a text-to-speech service to talk.": "Aby mohl přehrávač médií mluvit, potřebuje službu převodu textu na řeč.",
  "A memory can't be empty": "Vzpomínka nemůže být prázdná",

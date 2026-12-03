@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "এক পাক্ষিকের মধ্যে জিনিসটি আবার উল্লেখ না হলে একটি সংশোধন করা হয়.",
  "A device didn't do it": "একটি ডিভাইস এটি করেনি",
  "A goal needs a title": "একটি গোলের একটি শিরোনাম প্রয়োজন",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "একটি বাক্যে দেওয়া কয়েকটি নির্দেশের মাঝপথে AI থেমে গেলে এখন সেটি শেষ করানো হয়, আগেভাগে \"হয়ে গেছে\" বলা হয় না।",
  "A look at tomorrow": "আগামীকাল এক নজর",
  "A media player needs a text-to-speech service to talk.": "একজন মিডিয়া প্লেয়ারের কথা বলার জন্য একটি টেক্সট-টু-স্পিচ পরিষেবা প্রয়োজন.",
  "A memory can't be empty": "স্মৃতি ফাঁকা থাকতে পারে না",

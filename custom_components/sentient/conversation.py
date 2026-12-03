@@ -93,6 +93,26 @@ def repair_chat_log(hass, conversation_id: str | None) -> bool:
             log.content[i] = dc_replace(c, content=" ")
             mended = True
     return mended
+_STEP_WORDS = re.compile(r"\b(?:and then|then|after that|afterwards|followed by)\b", re.I)
+_NOT_STEPS = re.compile(r"^(?:(?:please|can you|could you|would you|will you)[, ]+)*(?:remind|announce|cancel|undo)\b", re.I)
+
+
+def ordered_steps(text: str | None) -> int:
+    """How many things a spoken list of ordered commands asks for ("on, then blue, then off" is 3), else 0.
+
+    Only a command that starts with a command word and isn't timed, so a question or a reminder with "then" in it,
+    or "at 6 then at 8", is never counted.
+    """
+    from .focus import future_device_request
+    from .sessions import COMMAND
+
+    text = (text or "").strip()
+    if not COMMAND.search(text) or _NOT_STEPS.search(text) or future_device_request(text):
+        return 0
+    parts = [cleaned for part in _STEP_WORDS.split(text) if (cleaned := part.strip(" \t\n,;.!"))]
+    return len(parts) if len(parts) >= 2 else 0
+
+
 def find_ai_agent(hass: HomeAssistant, opts: dict[str, Any], me: str | None) -> str | None:
     """The AI conversation agent that does the thinking — never one of Sentient's own agents (no going round
     in circles) and never Home Assistant's plain one. The agents chosen in Settings first; failing those, the
@@ -1382,6 +1402,37 @@ class BackedUpAgent(conversation.ConversationEntity):
                 and not attempt.get('action_started') and not COMMAND.search(user_input.text)
                 and classify(user_input.text) not in ('adjustment', 'correction'))
 
+    async def _finish_ordered_steps(self, agent_id, user_input, result, completed):
+        """3 Dec: "on, then red, then green, then off" stopped after two device calls and the AI said "Done.".
+
+        A small model can still stop early whatever the prompt says. When a list of ordered commands got fewer successful
+        device calls than it has steps, the AI is prompted once to carry on with the rest. Never more than once, and
+        only after something succeeded, so nothing is repeated from a failed start.
+        """
+        steps = ordered_steps(user_input.text)
+        if (steps < 2 or len(completed) >= steps or not completed or self._is_selftest(user_input)
+                or result.response.response_type == intent.IntentResponseType.ERROR):
+            return result, completed, False
+        done = len(completed)
+        _LOGGER.info("Sentient: %s of %s ordered steps done; asking the AI to carry on", done, steps)
+        nudge = (f"{user_input.text}\nThat is {steps} steps in order but only {done} device calls have succeeded so far. "
+                 "Carry on with the steps not done yet, one device call at a time, waiting for each result, and never "
+                 "skip a colour, brightness or white step. If every step has really been done already, say so and repeat "
+                 "none of them. Then reply once.")
+        try:
+            async with asyncio.timeout(MAIN_TIMEOUT):
+                more, again = await self._call_agent(agent_id, replace(user_input, text=nudge))
+        except Exception as err:  # noqa: BLE001 - the first pass did act, so say how far it got
+            _LOGGER.debug("Couldn't finish the ordered steps: %s", err)
+            return self._plain_reply(
+                user_input, f"I did {done} of the {steps} steps and couldn't finish the rest. Please check the devices.",
+                failed=True), completed, True
+        if more.response.response_type == intent.IntentResponseType.ERROR:
+            return self._plain_reply(
+                user_input, f"I did {done} of the {steps} steps and couldn't finish the rest. Please check the devices.",
+                failed=True), completed, True
+        return more, [*completed, *again], False
+
     def _checked_reply(self, user_input, result, completed):
         try:
             return self._validated_agent_reply(user_input, result, completed=completed)
@@ -1508,6 +1559,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 except Exception as err:  # noqa: BLE001 - provider failure may allow a backup
                     why = "timed out" if isinstance(err, TimeoutError) else str(err) or type(err).__name__
                 else:
+                    result, completed, final = await self._finish_ordered_steps(self.main_agent, user_input, result, completed)
+                    if final:
+                        return result  # it did some of the steps and couldn't do the rest: say so, don't hand it on
                     response = result.response
                     is_error = response.response_type == intent.IntentResponseType.ERROR
                     if not is_error or response.error_code not in FAILED_CODES:

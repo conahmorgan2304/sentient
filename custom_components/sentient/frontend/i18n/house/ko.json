@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "2주 이내에 해당 내용이 다시 언급되지 않으면 수정 사항이 적용됩니다.",
  "A device didn't do it": "기기가 수행하지 않음",
  "A goal needs a title": "목표에는 제목이 필요하다",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "한 문장으로 말한 여러 명령 도중에 AI가 멈추면, 이제 너무 일찍 완료됐다고 말하지 않고 끝까지 마무리합니다.",
  "A look at tomorrow": "내일을 살펴보세요",
  "A media player needs a text-to-speech service to talk.": "미디어 플레이어가 대화하려면 텍스트 음성 변환 서비스가 필요합니다.",
  "A memory can't be empty": "기억은 비워 둘 수 없습니다",

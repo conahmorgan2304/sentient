@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "การแก้ไขจะยังคงอยู่เมื่อไม่มีการกล่าวถึงสิ่งนั้นอีกภายในสองสัปดาห์.",
  "A device didn't do it": "อุปกรณ์ไม่ได้ทำ",
  "A goal needs a title": "เป้าหมายต้องมีชื่อ",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "หาก AI หยุดกลางคันในรายการคำสั่งที่พูดในประโยคเดียว ตอนนี้จะทำให้เสร็จ แทนที่จะบอกว่าเสร็จแล้วเร็วเกินไป",
  "A look at tomorrow": "พรุ่งนี้ค่อยดู",
  "A media player needs a text-to-speech service to talk.": "เครื่องเล่นสื่อต้องการบริการแปลงข้อความเป็นคำพูดเพื่อพูดคุย.",
  "A memory can't be empty": "ความทรงจำต้องไม่ว่าง",

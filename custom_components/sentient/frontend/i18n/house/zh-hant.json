@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "如果兩週內沒有再提及該事情，則會進行更正。",
  "A device didn't do it": "設備沒有做到這一點",
  "A goal needs a title": "目標需要一個標題",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "如果 AI 在一句話裡的多個指令做到一半就停下，現在會把它做完，而不是過早說已完成。",
  "A look at tomorrow": "展望明天",
  "A media player needs a text-to-speech service to talk.": "媒體播放器需要文字轉語音服務才能通話。",
  "A memory can't be empty": "記憶不能為空",
