@@ -6,7 +6,7 @@ from homeassistant.helpers import llm
 
 from .llm_api import SentientAPI, _exposed, _household_private, _runtime, _Tool, _read_only
 from .sessions import current_session, CONF_SESSIONS, GUARDED_API
-from .control import ACTIONS
+from .control import ACTIONS, advertised_effects
 from .evidence import describe_state, visible_for_monitoring
 
 # Explicit whitelist: no arbitrary routine, scene, rule, offer or heating execution.
@@ -96,7 +96,10 @@ class ControlTool(_Tool):
     name = 'sentient_control'
     description = ('Control explicit exposed devices. Use entity IDs from sentient_devices. '
                    'Never substitute another entity for an ambiguous request. For a scene-like request, '
-                   'pass explicit light settings. Sensitive actions return a confirmation question: '
+                   'pass explicit light settings. To set a light effect, first look up the exact light in '
+                   'sentient_devices. Use turn_on with one exact name from its effect_list as effect, '
+                   'with no other settings. If the list or requested name is missing, explain the gap. '
+                   'Sensitive actions return a confirmation question: '
                    'read it exactly and wait. This tool cannot confirm its own request. '
                    'When status is attempted, do not claim the device changed.')
     parameters = vol.Schema({vol.Required('actions'): [vol.Schema({
@@ -104,6 +107,7 @@ class ControlTool(_Tool):
         vol.Optional('brightness_pct'): vol.All(vol.Coerce(float), vol.Range(min=1, max=100)),
         vol.Optional('color_temp_kelvin'): vol.Coerce(int),
         vol.Optional('rgb_color'): [vol.All(int, vol.Range(min=0, max=255))],
+        vol.Optional('effect'): str,
         vol.Optional('temperature'): vol.Coerce(float),
     })]})
 
@@ -124,6 +128,7 @@ class DevicesTool(_Tool):
     description = ('Find devices by name, entity ID or area. Use mode status with a specific query to read '
                    'Home Assistant states and sensor values, including diagnostic entities outside Assist exposure. '
                    'Use mode control to find exposed devices and the guarded actions available to them. '
+                   'For an exposed light, effect_list gives the advertised effect names and effect gives the current report. '
                    'A status lookup grants no control. Unknown or unavailable readings are gaps in the report.')
     parameters = vol.Schema({vol.Optional('query', default=''): str,
                              vol.Optional('mode', default='control'): vol.In(['status', 'control'])})
@@ -165,6 +170,11 @@ class DevicesTool(_Tool):
                          'battery_level', 'percentage', 'volume_level')
             row.update(area=name, actions=[] if status else sorted(ACTIONS.get(state.domain, [])),
                        attributes={k: state.attributes[k] for k in keys if k in state.attributes})
+            if exposed and state.domain == 'light' and state.state not in ('unknown', 'unavailable'):
+                if effects := advertised_effects(state):
+                    row['attributes']['effect_list'] = effects
+                if 'effect' in state.attributes:
+                    row['attributes']['effect'] = state.attributes['effect']
             if status:
                 row['assist_exposed'] = exposed
             out.append(row)

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.34.6": [
+        "Guarded voice control now supports the light effects your devices report.",
+    ],
     "1.34.5": [
         "Voice replies now report unfinished steps and ignore unrelated device changes.",
     ],

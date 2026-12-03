@@ -273,6 +273,7 @@
  "Ground Control has its own minimum score for speaker-aware memories, set apart from \"Who is speaking?\".": "Ground Control 为按说话人区分的记忆设有单独的最低分数，与“谁在说话？”分开。",
  "Ground Control's minimum match score can be changed (0.70 by default), and \"Who is speaking?\" can use the voice that said the wake word as a possible match.": "Ground Control 的最低匹配分数可以修改（默认 0.70），“谁在说话？”可以将说出唤醒词的声音作为可能的匹配。",
  "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. Use this Sentient with backup agent in your Assist pipeline.": "受保护的控制需要受支持的 AI 代理，并且在控制 Home Assistant 下仅选择 Sentient 受保护。在您的 Assist 管道中将此 Sentient 与备份代理结合使用。",
+ "Guarded voice control now supports the light effects your devices report.": "受保护的语音控制现已支持设备报告的灯光效果。",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "凭猜测得来的记忆在 60 天后会淡去，除非你将其固定或编辑；记忆检查现在也能发现用不同措辞却互相矛盾的两条规则。一直重置自己屏幕的平板只会学习一次，而不是每次，测试消息也不再被建议加入简报。",
  "Guest mode off": "访客模式关闭",
  "Guest mode on": "访客模式开启",
