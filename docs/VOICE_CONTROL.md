@@ -70,6 +70,18 @@ The Mind section shows recent incident evidence. Ask “what happened after the 
 
 Automated tests cover session isolation/expiry, separate-turn confirmation, exact pending batches, permissions, changed devices, cancellation, failure without fallback, safe undo, unavailable readings, incident correlation, escalation and retention. Live microphones, STT accuracy, TTS latency and physical device behaviour still need checking on your installation before relying on them.
 
+## Share music on a saved Music Assistant sync group
+
+Turn on **Move or share playing music** in Voice settings. Say “Play this on the Downstairs pair too” or “Move the paused music from the lounge speaker to the Downstairs pair”. Use the sync group's exact name or Assist alias. If more than one queue is active, name the source speaker as well.
+
+Sentient can hand the queue from an individual speaker into a fixed **Sync Group Player** configured in Music Assistant 2.10.14 or 2.10.15. The group must include the source speaker, have an empty queue, and report all its members in both Music Assistant and Home Assistant. Members must be available, use the same native player provider and output, and be free of other playback groups. Each additional member must be idle. This path covers position-aware tracks from the official Local Files, Spotify and YouTube Music providers in these versions.
+
+Sentient checks Assist exposure, permissions, never-touch rules and room quiet times for the group and every speaker. During house quiet hours, a playing handoff requires every member to already report a volume at or below the configured night volume. A paused handoff parks the queue with autoplay off so it can be resumed later in Music Assistant.
+
+Music Assistant owns the transfer. It takes the current playback position for a playing track or the saved resume position for a paused track. Sentient confirms playing only when the group owns the transferred queue and every member reports taking part. A parked queue can be confirmed while the speakers are idle. If the reports are incomplete, Sentient says the request was accepted and the change is unconfirmed. [Home Assistant's transfer handler](https://github.com/home-assistant/core/blob/2026.12.0/homeassistant/components/music_assistant/media_player.py#L676-L699), [Music Assistant's queue transfer](https://github.com/music-assistant/server/blob/2.10.15/music_assistant/controllers/player_queues/controller.py#L968-L1088), [fixed sync group membership](https://github.com/music-assistant/server/blob/2.10.15/music_assistant/providers/sync_group/player.py#L114-L131).
+
+Dynamic, universal and Home Assistant helper groups, live radio, and adding a speaker to an already-playing group are outside this feature. Extending it needs a versioned provider API that exposes the full affected membership and queue owner, and a hardware run showing a non-zero playing position carried across, every intended speaker joining, and a paused queue staying silent and later resuming at its saved point. The named-group tests use synthetic speakers and service reports.
+
 ## Conversation replay checks
 
 Run `pytest -q tests/test_conversation_replay.py` to replay commands, clarification replies, information discussions, topic changes and explicit endings without a microphone or an extra model call. The assertions check the spoken follow-up, retained goal, task state and listening decision. These deterministic tests cover the controller policy, not live model interpretation or microphone behaviour.

@@ -3,6 +3,7 @@
 import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
 import pytest
 
@@ -172,6 +173,7 @@ async def test_music_through_alexa_wins_over_music_assistant(hass: HomeAssistant
 
 SOURCE = "media_player.lounge_ma"
 DESTINATION = "media_player.studio_ma"
+GROUP = "media_player.sgp_downstairs"
 MA = "music_assistant"
 
 
@@ -472,3 +474,267 @@ async def test_join_uses_the_current_queue_leader_and_reports_membership(hass, t
     assert not house.transfer and not house.stop and not house.play
     assert hass.states.get(SOURCE).state == "playing"
     assert house.client.player_queues["lounge_ma"].current_item.queue_item_id == "current-track"
+
+
+@pytest.fixture
+def fixed_sync_group(hass, transfer_house):
+    house = transfer_house
+    client = house.client
+    client.server_info = SimpleNamespace(server_version="2.10.15")
+    group_area = ar.async_get(hass).async_create("Downstairs zone")
+    house.player(GROUP, "Downstairs pair", group_area, "idle")
+    members = ["lounge_ma", "studio_ma"]
+    group = client.players["sgp_downstairs"]
+    group.type = "group"
+    group.provider = "sync_group"
+    group.private = False
+    group.power_control = "none"
+    group.supported_features = {"play_media"}
+    group.static_group_members = members.copy()
+    group.group_members = members.copy()
+    # MA can report the group's own queue as its source even before it owns any items or has a live leader.
+    group.active_source = "sgp_downstairs"
+    _set_state(hass, GROUP, mass_player_type="group", active_queue="sgp_downstairs", group_members=[SOURCE, DESTINATION])
+    for member, partner in (members, members[::-1]):
+        player = client.players[member]
+        player.type = "player"
+        player.supported_features = {"play_media", "set_members"}
+        player.volume_control = "native"
+        player.volume_level = 12
+        player.can_group_with = {partner}
+        player.output_protocols[0].protocol_domain = "synthetic_native"
+    for player_id, queue in client.player_queues.items():
+        queue.queue_id = player_id
+        queue.available = True
+        queue.items = 3 if queue.current_item else 0
+        queue.current_index = 1 if queue.current_item else None
+        queue.ended = False
+        queue.elapsed_time = 21 if queue.current_item else 0
+        queue.resume_pos = 0
+    queue = client.player_queues["lounge_ma"]
+    # The cached elapsed position is older than MA's live playback clock.
+    queue.corrected_elapsed_time = 46.8
+    queue.current_item.available = True
+    queue.current_item.media_type = "track"
+    queue.current_item.duration = 180
+    queue.current_item.streamdetails = SimpleNamespace(provider="synthetic_music")
+    queue.current_item.media_item = SimpleNamespace(provider_mappings=[SimpleNamespace(
+        provider_domain="filesystem_local", provider_instance="synthetic_music",
+    )])
+    return house
+
+
+def _pause_source(hass, house):
+    _set_state(hass, SOURCE, "paused")
+    house.client.players["lounge_ma"].playback_state = "paused"
+    queue = house.client.player_queues["lounge_ma"]
+    queue.state = "paused"
+    queue.resume_pos = 37
+
+
+def _report_group_transfer(hass, house, auto_play, *, position=None, report_member=True):
+    source = house.client.player_queues["lounge_ma"]
+    target = house.client.player_queues["sgp_downstairs"]
+    # Model the native transfer's response without implementing speaker commands in the voice tool.
+    target.current_item, source.current_item = source.current_item, None
+    target.current_index, source.current_index = source.current_index, None
+    target.items, source.items = source.items, 0
+    source.state = "idle"
+    target.elapsed_time = position if position is not None else (46 if auto_play else 37)
+    group = house.client.players["sgp_downstairs"]
+    source_player = house.client.players["lounge_ma"]
+    if auto_play:
+        target.state = group.playback_state = "playing"
+        group.active_source = "sgp_downstairs"
+        _set_state(hass, GROUP, "playing", active_queue="sgp_downstairs")
+        for player_id in ("lounge_ma", "studio_ma") if report_member else ("lounge_ma",):
+            player = house.client.players[player_id]
+            player.active_group = player.active_source = "sgp_downstairs"
+            player.playback_state = "playing"
+            _set_state(hass, f"media_player.{player_id}", "playing", active_queue="sgp_downstairs")
+    else:
+        target.resume_pos = target.elapsed_time
+        source_player.playback_state = "idle"
+        source_player.active_source = None
+        _set_state(hass, SOURCE, "idle", active_queue=None)
+
+
+@pytest.mark.parametrize(("action", "paused"), [("join", False), ("move", False), ("move", True)])
+async def test_named_fixed_sync_group_takes_ownership_of_the_current_queue(
+    hass, fixed_sync_group, hass_admin_user, action, paused,
+):
+    house = fixed_sync_group
+    if paused:
+        _pause_source(hass, house)
+        house.rt.speech.hush_until = dt_util.utcnow() + timedelta(minutes=5)
+    calls = []
+
+    async def transfer(call):
+        calls.append(call)
+        _report_group_transfer(hass, house, call.data["auto_play"])
+
+    hass.services.async_register(MA, "transfer_queue", transfer)
+    api = await _music_api(hass, user_id=hass_admin_user.id)
+    result = await _transfer(api, action, room="Downstairs pair", source="Lounge speaker")
+    assert result["status"] == "verified" and result["to"] == "Downstairs pair"
+    assert ("without starting" if paused else "current position") in result["note"]
+    assert len(calls) == 1
+    assert calls[0].data == {"entity_id": GROUP, "source_player": SOURCE, "auto_play": not paused}
+    assert calls[0].context.user_id == hass_admin_user.id
+    assert house.client.player_queues["sgp_downstairs"].elapsed_time == (37 if paused else 46)
+    assert house.client.player_queues["sgp_downstairs"].current_index == 1
+    assert not house.join and not house.play and not house.stop and not house.volume
+
+
+@pytest.mark.parametrize("case", ["missing_live_member", "restarted", "jumped_forward", "parked_wrong_position"])
+async def test_group_transfer_precludes_false_confirmation(hass, fixed_sync_group, case):
+    house = fixed_sync_group
+    if case == "parked_wrong_position":
+        _pause_source(hass, house)
+
+    async def transfer(call):
+        _report_group_transfer(hass, house, call.data["auto_play"],
+                               position={"restarted": 0, "jumped_forward": 74, "parked_wrong_position": 21}.get(case),
+                               report_member=case != "missing_live_member")
+
+    hass.services.async_register(MA, "transfer_queue", transfer)
+    result = await _transfer(await _music_api(hass), room="Downstairs pair", source=SOURCE)
+    assert result["status"] == "attempted" and "unconfirmed" in result["note"]
+    assert not house.join and not house.play and not house.stop and not house.volume
+
+
+@pytest.mark.parametrize(("case", "error"), [
+    ("unknown_member", "could not be identified"), ("missing_report", "full membership"),
+    ("dynamic", "supported fixed"), ("universal", "supported fixed"), ("future_server", "supported fixed"),
+    ("no_source_member", "configured member"), ("virtual_member", "compatible individual"),
+    ("busy_group", "busy"), ("parked_group", "already has a queue"), ("busy_member", "busy"),
+    ("member_queue_busy", "busy"), ("other_group", "compatible individual"),
+    ("cross_server", "same Music Assistant server"), ("cross_provider", "same native output"),
+    ("linked_protocol", "same native output"), ("unsupported_pair", "same native output"),
+    ("room_only", "group exactly"), ("ambiguous_source", "Name the source"),
+    ("ambiguous_name", "exact destination"), ("paused_join", "active Music Assistant queue"),
+    ("radio", "supported seekable track"), ("unknown_music_provider", "supported seekable track"),
+    ("unknown_position", "current track position"),
+])
+async def test_fixed_sync_group_rejects_unsafe_or_unproven_handoffs(hass, fixed_sync_group, case, error):
+    house = fixed_sync_group
+    group = house.client.players["sgp_downstairs"]
+    member = house.client.players["studio_ma"]
+    queue = house.client.player_queues["lounge_ma"]
+    room, source, action = "Downstairs pair", SOURCE, "join"
+    if case == "unknown_member":
+        group.static_group_members.append("unmapped")
+        group.group_members.append("unmapped")
+        for player in (house.client.players["lounge_ma"], member):
+            player.can_group_with.add("unmapped")
+    elif case == "missing_report":
+        _set_state(hass, GROUP, group_members=[SOURCE])
+    elif case == "dynamic":
+        group.supported_features.add("set_members")
+    elif case == "universal":
+        group.provider = "universal_group"
+    elif case == "future_server":
+        house.client.server_info.server_version = "2.11.0"
+    elif case == "no_source_member":
+        group.static_group_members = group.group_members = ["studio_ma", "other"]
+    elif case == "virtual_member":
+        member.type = "group"
+    elif case == "busy_group":
+        _set_state(hass, GROUP, "playing")
+    elif case == "parked_group":
+        house.client.player_queues["sgp_downstairs"].items = 1
+    elif case == "busy_member":
+        member.playback_state = "paused"
+    elif case == "member_queue_busy":
+        house.client.player_queues["studio_ma"].state = "playing"
+    elif case == "other_group":
+        member.active_group = "other_group"
+    elif case == "cross_server":
+        other_ma = MockConfigEntry(domain=MA)
+        other_ma.add_to_hass(hass)
+        er.async_get(hass).async_update_entity(DESTINATION, config_entry_id=other_ma.entry_id)
+    elif case == "cross_provider":
+        member.provider = "other_provider"
+    elif case == "linked_protocol":
+        member.output_protocols.append(SimpleNamespace(is_native=False))
+    elif case == "unsupported_pair":
+        member.can_group_with.clear()
+    elif case == "room_only":
+        room = "Downstairs zone"
+    elif case == "ambiguous_source":
+        house.player("media_player.den_ma", "Den speaker", house.studio, "paused", "den_ma")
+        source = None
+    elif case == "ambiguous_name":
+        house.player("media_player.second_group", "Downstairs pair", house.studio, "idle")
+    elif case == "paused_join":
+        _pause_source(hass, house)
+    elif case == "radio":
+        queue.current_item.media_type = "radio"
+    elif case == "unknown_music_provider":
+        queue.current_item.media_item.provider_mappings[0].provider_domain = "unknown"
+    elif case == "unknown_position":
+        queue.corrected_elapsed_time = float("nan")
+    result = await _transfer(await _music_api(hass), action, room=room, **({"source": source} if source else {}))
+    assert error in result["error"]
+    assert not house.transfer and not house.join and not house.play and not house.stop and not house.volume
+
+
+@pytest.mark.parametrize("restriction", ["opt_out", "hidden", "never_touch", "private_room", "quiet_room", "permission",
+                                         "night_volume"])
+async def test_each_fixed_group_member_must_pass_household_safety(
+    hass, fixed_sync_group, hass_admin_user, monkeypatch, restriction,
+):
+    house = fixed_sync_group
+    api = await _music_api(hass, user_id=hass_admin_user.id)
+    if restriction == "opt_out":
+        house.rt.options["music_transfer"] = False
+    elif restriction == "hidden":
+        async_expose_entity(hass, "conversation", DESTINATION, False)
+    elif restriction == "never_touch":
+        house.rt.options["never_entities"] = [DESTINATION]
+    elif restriction == "private_room":
+        house.rt.profiles.items.enabled = lambda: [{"areas": [house.studio.id], "private": True}]
+    elif restriction == "quiet_room":
+        house.rt.profiles.quiet = lambda entity: entity == DESTINATION
+    elif restriction == "permission":
+        monkeypatch.setattr(hass.auth, "async_get_user", AsyncMock(return_value=SimpleNamespace(
+            is_active=True, permissions=SimpleNamespace(check_entity=lambda entity, policy: entity != DESTINATION),
+        )))
+    else:
+        house.rt.speech.quiet_hours_now = lambda: True
+        house.rt.options["night_volume"] = 15
+        _set_state(hass, SOURCE, volume_level=0.12)
+        _set_state(hass, DESTINATION, volume_level=0.12)
+        house.client.players["studio_ma"].volume_level = 27
+    assert "error" in await _transfer(api, "join", room="Downstairs pair", source=SOURCE)
+    assert not house.transfer and not house.join and not house.play and not house.stop and not house.volume
+
+
+async def test_group_transfer_can_share_already_quiet_speakers_and_guards_replay_for_every_member(hass, fixed_sync_group):
+    house = fixed_sync_group
+    house.rt.speech.quiet_hours_now = lambda: True
+    house.rt.options["night_volume"] = 15
+    _set_state(hass, SOURCE, volume_level=0.12)
+    _set_state(hass, DESTINATION, volume_level=0.15)
+    api = await _music_api(hass)
+    first = await _transfer(api, "join", room="Downstairs pair", source=SOURCE)
+    # A different handoff involving a member must wait for the first request's report as well.
+    house.player("media_player.den_ma", "Den speaker", house.lounge, "playing", "den_ma")
+    house.client.players["den_ma"].can_group_with = {"studio_ma"}
+    second = await _transfer(api, "join", room="Studio speaker", source="Den speaker")
+    assert first["status"] == second["status"] == "attempted"
+    assert "unconfirmed" in first["note"] and "Waiting" in second["note"]
+    assert len(house.transfer) == 1
+    assert not house.join and not house.play and not house.stop and not house.volume
+
+
+async def test_group_native_error_is_not_retried_or_replayed(hass, fixed_sync_group):
+    house = fixed_sync_group
+    calls = async_mock_service(hass, MA, "transfer_queue", raise_exception=HomeAssistantError("group failed"))
+    api = await _music_api(hass)
+    first = await _transfer(api, "join", room="Downstairs pair", source=SOURCE)
+    second = await _transfer(api, "join", room="Downstairs pair", source=SOURCE)
+    assert "could not be confirmed" in first["error"]
+    assert second["status"] == "attempted" and "Waiting" in second["note"]
+    assert len(calls) == 1
+    assert not house.join and not house.play and not house.stop and not house.volume

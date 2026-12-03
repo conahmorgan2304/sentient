@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import timedelta
+from math import isfinite
 from time import monotonic
 from typing import Any
 
@@ -37,6 +38,9 @@ KINDS = ("playlist", "radio")
 ACTIVE_STATES = ("playing", "paused", "buffering")
 IDLE_STATES = ("idle", "off", "on", "standby")
 REPORT_GRACE = 10  # seconds to let the provider's updates catch up after a request
+# These releases capture the live queue position before stopping the source and forming the sync group.
+GROUP_TRANSFER_VERSIONS = {"2.10.14", "2.10.15"}
+SEEKABLE_TRACK_PROVIDERS = {"filesystem_local", "spotify", "ytmusic"}
 
 
 def ma_entry(hass: HomeAssistant) -> str | None:
@@ -127,6 +131,13 @@ def player_in(hass: HomeAssistant, room: str | None = None, area_id: str | None 
     return _best(hass, [p for p in pool if area_of(hass, p) == area_id])
 
 
+def _player_names(hass: HomeAssistant, entry: er.RegistryEntry) -> set[str]:
+    state = hass.states.get(entry.entity_id)
+    return {value.casefold().removeprefix("the ") for value in (
+        entry.entity_id, entry.name, *entry.aliases, state.name if state else None,
+    ) if isinstance(value, str)}
+
+
 def _named_player(hass: HomeAssistant, name: str, pool: list[str]) -> str | None:
     """Match one exact player or area for a handoff, where picking the best guess can stop music."""
     name = name.strip().casefold().removeprefix("the ")
@@ -137,8 +148,7 @@ def _named_player(hass: HomeAssistant, name: str, pool: list[str]) -> str | None
     matches = []
     for player in pool:
         entry = reg.async_get(player)
-        names = (entry.name, *entry.aliases, getattr(hass.states.get(player), "name", None))
-        if area_of(hass, player) in areas or any(isinstance(value, str) and value.casefold() == name for value in names):
+        if area_of(hass, player) in areas or name in _player_names(hass, entry):
             matches.append(player)
     return matches[0] if len(matches) == 1 else None
 
@@ -175,6 +185,48 @@ def _single_native_output(player: Any) -> bool:
 
 def _current_item(queue: Any) -> str | None:
     return getattr(getattr(queue, "current_item", None), "queue_item_id", None)
+
+
+def _group_source_position(queue: Any) -> int:
+    """Use the same live or parked clock that MA uses to transfer a seekable track."""
+    item = queue.current_item
+    # StreamDetails does not send allow_seek/can_seek over the wire. Check the loaded
+    # provider and every mapped alternative against the providers with known track seeking.
+    mappings = getattr(getattr(item, "media_item", None), "provider_mappings", ())
+    stream_provider = getattr(getattr(item, "streamdetails", None), "provider", None)
+    if (getattr(item, "media_type", None) != "track" or not getattr(item, "available", False)
+            or not stream_provider or not any(mapping.provider_instance == stream_provider for mapping in mappings)
+            or any(mapping.provider_domain not in SEEKABLE_TRACK_PROVIDERS for mapping in mappings)):
+        raise ValueError("Music Assistant does not report a supported seekable track for this group handoff")
+    position = queue.corrected_elapsed_time if queue.state == "playing" else queue.resume_pos or queue.elapsed_time
+    if (queue.ended or queue.current_index is None or not 0 <= queue.current_index < queue.items
+            or not item.duration or not isinstance(position, (int, float)) or not isfinite(position)
+            or not 0 <= position < item.duration):
+        raise ValueError("Music Assistant does not report a current track position for this group handoff")
+    return int(position)
+
+
+def _group_transfer_verified(hass: HomeAssistant, mass: Any, target_id: str, target: State,
+                             members: dict[str, State], position: int, active: bool, elapsed: float) -> bool:
+    """Require the group's live membership and queue, or proof of a quiet parked queue."""
+    group = mass.players.get(target_id)
+    queue = mass.player_queues.get(target_id)
+    if (not group or not group.available or not queue or set(group.static_group_members) != members.keys()
+            or set(group.group_members) != members.keys()):
+        return False
+    if active:
+        return (target.state == "playing" and target.attributes.get("active_queue") == target_id
+                and group.playback_state == queue.state == "playing" and group.active_source == target_id
+                and position <= queue.elapsed_time <= position + elapsed + 1
+                and all((player := mass.players.get(member_id)) is not None and player.available
+                        and player.active_group == player.active_source == target_id
+                        and player.playback_state == "playing" for member_id in members))
+    return (target.state in IDLE_STATES and group.playback_state == queue.state == "idle"
+            and queue.resume_pos == queue.elapsed_time == position
+            and all((state := hass.states.get(member.entity_id)) is not None and state.state in IDLE_STATES
+                    and (player := mass.players.get(member_id)) is not None and player.available
+                    and player.playback_state == "idle"
+                    and _standalone(state, player) for member_id, member in members.items()))
 
 
 class Music:
@@ -255,9 +307,85 @@ class Music:
             )))
         )
 
+    def _group_handoff(self, mass: Any, origin: er.RegistryEntry, destination: er.RegistryEntry,
+                       group_state: State, group: Any, name: str, user: Any, here: str | None,
+                       playing: bool) -> dict[str, State]:
+        """Resolve the fixed group and authorise every speaker before asking MA to form it."""
+        hass = self.hass
+        if name.strip().casefold().removeprefix("the ") not in _player_names(hass, destination):
+            raise ValueError("Name the Music Assistant sync group exactly")
+        if (getattr(getattr(mass, "server_info", None), "server_version", None) not in GROUP_TRANSFER_VERSIONS
+                or group_state.attributes.get("mass_player_type") != "group" or group.type != "group"
+                or group.player_id != destination.unique_id or group.provider != "sync_group"
+                or group.private or group.power_control != "none"
+                or "play_media" not in group.supported_features or "set_members" in group.supported_features):
+            raise ValueError("This player is not a supported fixed Music Assistant sync group")
+        member_ids = set(getattr(group, "static_group_members", ()))
+        if len(member_ids) < 2 or group.player_id in member_ids or set(group.group_members) != member_ids:
+            raise ValueError("Music Assistant does not report the fixed group's full membership")
+        if origin.unique_id not in member_ids:
+            raise ValueError("The source speaker must be a configured member of the named sync group")
+        target_queue = mass.player_queues.get(destination.unique_id)
+        if (group.active_group or group.synced_to or group.active_source not in (None, destination.unique_id)
+                or group.playback_state != "idle"
+                or not target_queue or not target_queue.available or target_queue.queue_id != destination.unique_id
+                or target_queue.state != "idle" or target_queue.items or target_queue.current_item):
+            raise ValueError("The destination group is busy or already has a queue")
+
+        registry = er.async_get(hass)
+        members = {}
+        devices = {destination.device_id} if destination.device_id else set()
+        source_player = mass.players.get(origin.unique_id)
+        if not _single_native_output(source_player):
+            raise ValueError("The group needs compatible individual speakers on the same native output")
+        quiet = playing and self.rt.speech.quiet_now()
+        night = self.rt.speech.volume_now() if quiet else None
+        if quiet and night is None:
+            raise ValueError("The house is quiet and no quiet volume is configured")
+        for member_id in sorted(member_ids):
+            entity_id = registry.async_get_entity_id("media_player", DOMAIN_MA, member_id)
+            entry = registry.async_get(entity_id) if entity_id else None
+            state = hass.states.get(entity_id) if entity_id else None
+            member = mass.players.get(member_id)
+            if (not entry or entry.disabled_by or entry.config_entry_id != destination.config_entry_id
+                    or not state or not member or member.player_id != member_id or not member.available
+                    or (entry.device_id and entry.device_id in devices)):
+                raise ValueError("A member of this sync group could not be identified on the same Music Assistant server")
+            if not self._transfer_allowed(entry, user, here):
+                raise ValueError("A speaker in this sync group is restricted or is not exposed to Assist")
+            if (not _standalone(state, member) or member.type != "player" or member.powered is not True
+                    or not _single_native_output(member) or "set_members" not in member.supported_features
+                    or member.provider != source_player.provider
+                    or member.output_protocols[0].protocol_domain != source_player.output_protocols[0].protocol_domain
+                    or not (member_ids - {member_id}) <= set(member.can_group_with)):
+                raise ValueError("The group needs compatible individual speakers on the same native output")
+            if member_id != origin.unique_id and (
+                state.state not in IDLE_STATES or member.playback_state != "idle"
+                or member.active_source not in (None, member_id)
+                or getattr(mass.player_queues.get(member_id), "state", None) != "idle"
+            ):
+                raise ValueError("A speaker in the destination group is busy")
+            if night is not None:
+                ha_level = state.attributes.get("volume_level")
+                ma_level = member.volume_level
+                if (member.volume_control != "native" or not isinstance(ha_level, (float, int))
+                        or not isinstance(ma_level, int) or not (0 <= ha_level <= night and 0 <= ma_level / 100 <= night)):
+                    raise ValueError("Every speaker in the group must already be at or below the quiet volume")
+            if entry.device_id:
+                devices.add(entry.device_id)
+            members[member_id] = state
+        if set(group_state.attributes.get("group_members") or ()) != {state.entity_id for state in members.values()}:
+            raise ValueError("Home Assistant does not report the fixed group's full membership")
+
+        profiles = self.rt.profiles
+        if profiles is not None and any(profiles.quiet(state.entity_id) and area_of(hass, state.entity_id) != here
+                                       for state in (group_state, *members.values())):
+            raise ValueError("A room in the destination group is in its quiet time")
+        return members
+
     async def async_transfer(self, action: str, room: str | None, source: str | None,
                              llm_context: llm.LLMContext) -> dict[str, Any]:
-        """Move the source queue or join an idle compatible speaker to its playback."""
+        """Transfer the source queue or join an idle compatible speaker to its playback."""
         async with self._transfer_lock:
             return await self._async_transfer(action, room, source, llm_context)
 
@@ -277,7 +405,7 @@ class Music:
         pool = players(hass)
         target_entity = _named_player(hass, room, pool) if room else None
         if target_entity is None:
-            return {"error": "Name one exact destination speaker or a room with one Music Assistant player"}
+            return {"error": "Name one exact destination speaker or sync group, or a room with one Music Assistant player"}
         if source is not None:
             source_entity = _named_player(hass, source, pool)
         else:
@@ -303,11 +431,8 @@ class Music:
         if mass is None:
             return {"error": "Music Assistant player and queue reports are unavailable"}
         source_id, target_id = origin.unique_id, destination.unique_id
-        domain, service = ("media_player", "join") if joining else (DOMAIN_MA, "transfer_queue")
-        if not hass.services.has_service(domain, service):
-            return {"error": "This Home Assistant setup does not have the required Music Assistant action"}
 
-        def preflight() -> tuple[State, State, str]:
+        def preflight() -> tuple[State, State, str, dict[str, State], int | None]:
             if error := self._transfer_access(llm_context):
                 raise ValueError(error)
             if not all(self._transfer_allowed(entity, user, here) for entity in (origin, destination)):
@@ -325,10 +450,19 @@ class Music:
                 raise ValueError("The source does not report its own active Music Assistant queue")
             if dst is None or not (dst_player and dst_player.available) or dst.state in ("unknown", "unavailable"):
                 raise ValueError("The destination speaker is unavailable")
-            if joining and _joined(src, src_player, target_entity, target_id):
+            group_destination = (dst.attributes.get("mass_player_type") == "group"
+                                 or getattr(dst_player, "type", None) == "group")
+            if joining and not group_destination and _joined(src, src_player, target_entity, target_id):
                 raise ValueError("The destination speaker is already in that playback group")
             if dst.state not in IDLE_STATES or dst_player.playback_state in ACTIVE_STATES:
                 raise ValueError("The destination speaker is busy")
+            if group_destination:
+                if (not _standalone(src, src_player) or src_player.playback_state != src.state
+                        or not src_queue.available or src_queue.queue_id != source_id):
+                    raise ValueError("Choose an individual source speaker with its own queue for this sync group")
+                members = self._group_handoff(mass, origin, destination, dst, dst_player, room or "", user, here,
+                                              src.state == "playing")
+                return src, dst, item_id, members, _group_source_position(src_queue)
             if not (_standalone(src, src_player) and _standalone(dst, dst_player)):
                 raise ValueError("Choose two individual speakers that are not already grouped")
             if joining and (
@@ -342,15 +476,20 @@ class Music:
             profiles = self.rt.profiles
             if profiles is not None and profiles.quiet(target_entity) and area_of(hass, target_entity) != here:
                 raise ValueError("The destination room is in its quiet time")
-            return src, dst, item_id
+            return src, dst, item_id, {}, None
 
         try:
-            src, dst, item_id = preflight()
+            src, dst, item_id, members, position = preflight()
+            join_speaker = joining and not members
+            domain, service = ("media_player", "join") if join_speaker else (DOMAIN_MA, "transfer_queue")
+            if not hass.services.has_service(domain, service):
+                return {"error": "This Home Assistant setup does not have the required Music Assistant action"}
+            affected = {source_entity, target_entity, *(state.entity_id for state in members.values())}
             now = monotonic()
             self._awaiting_report = {entity: until for entity, until in self._awaiting_report.items() if until > now}
-            if self._awaiting_report.keys() & {source_entity, target_entity}:
+            if self._awaiting_report.keys() & affected:
                 return {"status": "attempted", "note": "Waiting for a recent Music Assistant request to be reported"}
-            if src.state == "playing" and self.rt.speech.quiet_now():
+            if not members and src.state == "playing" and self.rt.speech.quiet_now():
                 quiet_volume = self.rt.speech.volume_now()
                 if quiet_volume is None:
                     return {"error": "The house is quiet and no quiet volume is configured"}
@@ -359,28 +498,35 @@ class Music:
                 await hass.services.async_call("media_player", "volume_set",
                                                {"entity_id": target_entity, "volume_level": quiet_volume},
                                                blocking=True, context=context)
-                src_after, _, item_after = preflight()
-                if src_after.state != src.state or item_after != item_id:
+                src_after, _, item_after, members_after, _ = preflight()
+                if src_after.state != src.state or item_after != item_id or members_after:
                     return {"error": "Playback changed while setting the quiet volume. Ask again about the current music"}
         except ValueError as err:
             return {"error": str(err)}
         except (HomeAssistantError, TimeoutError):
             return {"error": "Home Assistant could not set the quiet volume"}
 
-        data = {"group_members": [target_entity]} if joining else {
+        data = {"group_members": [target_entity]} if join_speaker else {
             "source_player": source_entity, "auto_play": src.state == "playing",
         }
         try:
             await hass.services.async_call(domain, service, data, blocking=True, context=context,
-                                           target={"entity_id": source_entity if joining else target_entity})
+                                           target={"entity_id": source_entity if join_speaker else target_entity})
         except (HomeAssistantError, TimeoutError):
             return {"error": "Music Assistant reported an error. The playback change could not be confirmed"}
         finally:
-            self._awaiting_report.update(dict.fromkeys((source_entity, target_entity), monotonic() + REPORT_GRACE))
+            self._awaiting_report.update(dict.fromkeys(affected, monotonic() + REPORT_GRACE))
 
         target_state = hass.states.get(target_entity)
-        if joining:
+        if join_speaker:
             verified = _joined(hass.states.get(source_entity), mass.players.get(source_id), target_entity, target_id)
+        elif position is not None:
+            source_queue = mass.player_queues.get(source_id)
+            verified = (target_state is not None and source_queue is not None and not source_queue.items
+                        and _current_item(source_queue) is None
+                        and _current_item(mass.player_queues.get(target_id)) == item_id
+                        and _group_transfer_verified(hass, mass, target_id, target_state, members, position,
+                                                     src.state == "playing", monotonic() - now))
         else:
             verified = (_current_item(mass.player_queues.get(target_id)) == item_id
                         and _current_item(mass.player_queues.get(source_id)) is None
@@ -389,13 +535,15 @@ class Music:
                             else target_state.state == "playing" and target_state.attributes.get("active_queue") == target_id
                         ))
         if verified:
-            self._awaiting_report.pop(source_entity)
-            self._awaiting_report.pop(target_entity)
+            for entity_id in affected:
+                self._awaiting_report.pop(entity_id)
             result = {"status": "verified", "from": src.name, "to": dst.name}
-            if joining:
+            if join_speaker:
                 return {**result, "note": "The source speaker reports the destination in its playback group"}
             if src.state == "paused":
                 return {**result, "note": "The queue moved without starting playback"}
+            if members:
+                return {**result, "note": "Music Assistant reports the transferred queue playing at its current position on the sync group"}
             return {**result, "note": "The destination reports playing the transferred queue"}
         return {"status": "attempted", "note": "Home Assistant accepted the request. The playback change is unconfirmed"}
 

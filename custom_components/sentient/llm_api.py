@@ -312,9 +312,12 @@ class MusicTool(_Tool):
         if transfer:
             self.description += (
                 " Use action 'move' to move the current Music Assistant queue, or 'join' when they want the "
-                "same playback also on another compatible speaker. Pass their exact destination room or "
-                "speaker in 'room' and their exact source in 'source' if named. Ask the user if a speaker is "
-                "ambiguous. Never use 'play' or 'stop' to carry out or retry a move or join. "
+                "same playback also on another compatible speaker. If they name a saved Music Assistant sync group, "
+                "pass its exact name in 'room'. Its members can share one queue if the current speaker belongs to it. "
+                "Use 'move' for a paused queue. "
+                "For a single speaker pass the exact speaker or room in 'room'. Pass their exact source in 'source' "
+                "if named. Ask the user if the source or destination is ambiguous. "
+                "Never use 'play' or 'stop' to carry out or retry a move or join. "
                 "With status 'attempted', say it was requested and is unconfirmed. Do not retry it in this turn."
             )
             self.parameters = vol.Schema({
