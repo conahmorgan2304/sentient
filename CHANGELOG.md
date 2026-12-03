@@ -3,6 +3,8 @@
 ## 1.34.3
 
 - A command now gets the same repair as a question when Google refuses the conversation with "content parts are required" (an earlier reply with nothing in it). Sentient mends it and asks once more, only when nothing was spoken or done in that attempt, so an action can't be repeated.
+- Asking whether someone's car is on the drive ("Is Steve's car on the drive?") now brings the household's saved cars and the drive's last look into the question, so the AI compares them instead of answering without knowing what that person drives. Before, a plain question left both out, so unless the local match had already named the owner it replied that it couldn't see a matching car, even with the car saved and parked there.
+- Diagnostics now count how the saved cars matched the last drive look (saved, seen, matched, not matched) with no names or descriptions, so a report of saved cars being ignored can be checked.
 
 ## 1.34.2
 

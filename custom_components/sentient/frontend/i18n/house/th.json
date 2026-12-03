@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "ถามว่าบ้านเลือกเงียบเรื่องอะไรเพื่อฟังการตัดสินใจที่บันทึกไว้ในไทม์ไลน์",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "การขออุณหภูมิจากฮีตเตอร์ด้วยเสียงจะเปิดเครื่องก่อนหากปิดอยู่ และ ‘ใช่ เร่งฮีตเตอร์ขึ้น’ ตอนนี้นับเป็นการตอบรับข้อเสนอเปิดฮีตเตอร์",
  "Asking through Alexa is switched off in Sentient's settings.": "การถามผ่าน Alexa ปิดอยู่ในการตั้งค่าของ Sentient",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "เมื่อถามว่ารถของใครสักคนจอดอยู่ที่ทางเข้าบ้านหรือไม่ ตอนนี้จะแนบรถที่บันทึกไว้ไปด้วย เพื่อให้นำมาเปรียบเทียบได้",
  "At the door": "ที่ประตู",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "ระบบอัตโนมัติก็ทวนการเตือนได้: sentient.remind มี repeat, repeat_seconds และ duration_seconds และ sentient.dismiss_reminders ใช้หยุด",
  "Away lights off — {a}": "ไฟทีมเยือนดับ — {a}",

@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Demandez à propos de quoi la maison est restée silencieuse pour entendre les décisions consignées dans la chronologie.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Demander à la voix une température pour un chauffage l'allume d'abord s'il est éteint, et « oui, monte le chauffage » compte maintenant comme un oui à la proposition de chauffage.",
  "Asking through Alexa is switched off in Sentient's settings.": "Les questions via Alexa sont désactivées dans les réglages de Sentient.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "Lorsque vous demandez si la voiture de quelqu'un est dans l'allée, les voitures enregistrées sont désormais jointes pour pouvoir être comparées.",
  "At the door": "À la porte",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Les automatisations peuvent aussi répéter des rappels : sentient.remind a repeat, repeat_seconds et duration_seconds, et sentient.dismiss_reminders les arrête.",
  "Away lights off — {a}": "Lumières d'absence éteintes — {a}",

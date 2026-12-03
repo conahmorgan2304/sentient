@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "家が何について何も言わなかったかを尋ねると、タイムラインに記録された判断を聞けます。",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "音声でヒーターに温度を頼むと、オフの場合はまずオンにします。また「うん、暖房上げて」は暖房の提案への「はい」として扱われます。",
  "Asking through Alexa is switched off in Sentient's settings.": "Alexa からの質問は Sentient の設定でオフになっています。",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "誰かの車が私道にあるかどうかを尋ねると、保存した車の情報も一緒に渡され、照合できるようになりました。",
  "At the door": "玄関先で",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "オートメーションでもリマインダーを繰り返せます。sentient.remind に repeat、repeat_seconds、duration_seconds があり、sentient.dismiss_reminders で止められます。",
  "Away lights off — {a}": "離れた場所の照明が消えます — {a}",

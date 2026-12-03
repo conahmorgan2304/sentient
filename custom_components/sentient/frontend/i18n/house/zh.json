@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "询问家里对哪些事保持了安静，即可听到时间轴上记录的决定。",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "用语音给取暖器设定温度时，如果它关着会先打开；“好，把暖气调高”现在也算是对暖气建议的同意。",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient 的设置中已关闭通过 Alexa 提问。",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "询问某人的车是否停在车道上时，现在会一并提供已保存的车辆信息，以便比对。",
  "At the door": "在门口",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "自动化也可以重复提醒：sentient.remind 新增 repeat、repeat_seconds 和 duration_seconds，sentient.dismiss_reminders 可将其停止。",
  "Away lights off — {a}": "客场灯熄灭 — {a}",

@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "टाइमलाइन में दर्ज फ़ैसले सुनने के लिए पूछें कि घर किन बातों पर चुप रहा।",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "आवाज़ से हीटर का तापमान माँगने पर अगर वह बंद है तो पहले उसे चालू किया जाता है, और ‘हाँ, हीटिंग बढ़ा दो’ अब हीटिंग वाले प्रस्ताव पर हाँ माना जाता है।",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient की सेटिंग्स में Alexa से पूछना बंद है।",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "जब आप पूछते हैं कि किसी की कार ड्राइववे पर है या नहीं, तो अब सहेजी गई कारें भी साथ जोड़ी जाती हैं, ताकि उनकी तुलना की जा सके।",
  "At the door": "दरवाजे पर",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "ऑटोमेशन भी रिमाइंडर दोहरा सकते हैं: sentient.remind में repeat, repeat_seconds और duration_seconds हैं, और sentient.dismiss_reminders उन्हें रोकता है।",
  "Away lights off — {a}": "दूर की लाइटें बंद — {a}",

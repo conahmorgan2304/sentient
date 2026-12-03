@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Hãy hỏi ngôi nhà đã im lặng về điều gì để nghe các quyết định được ghi trong dòng thời gian.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Yêu cầu nhiệt độ cho máy sưởi bằng giọng nói giờ sẽ bật máy trước nếu đang tắt, và ‘ừ, tăng sưởi lên’ giờ được tính là đồng ý với đề nghị sưởi.",
  "Asking through Alexa is switched off in Sentient's settings.": "Hỏi qua Alexa đang tắt trong cài đặt của Sentient.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "Khi bạn hỏi xe của ai đó có ở lối vào nhà không, các xe đã lưu giờ được đính kèm để có thể so sánh.",
  "At the door": "Ở cửa",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Tự động hóa cũng có thể lặp lời nhắc: sentient.remind có repeat, repeat_seconds và duration_seconds, còn sentient.dismiss_reminders dừng chúng.",
  "Away lights off — {a}": "Tắt đèn đi — {a}",

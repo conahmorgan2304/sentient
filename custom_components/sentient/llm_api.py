@@ -3582,8 +3582,19 @@ class SentientAPI(llm.API):
                          "news is the same, say it differently and more briefly, or say it's unchanged since you last "
                          "said it:")
             lines.extend(f'- "{r[:180]}"' for r in mine[:3])
-        if (history or not asked) and not private and (drive := rt.drive.prompt_line()):
+        # 3 Dec: "Is Steve's car on the drive?" — a plain question left the drive line out, and when the local match
+        # found no owner nothing told the AI what Steve drives, so it said it couldn't see a matching car. A question
+        # that names someone or asks about cars now brings the drive line and the saved cars it's to compare with.
+        from .drive import cars_context
+
+        cars = cars_context(opts, asked) if asked and not private else ""
+        if ((history or not asked) or cars) and not private and (drive := rt.drive.prompt_line()):
             lines.append(drive)
+        if cars:
+            lines.append(cars.strip() + (
+                " To tell whether one of them is on the drive now, compare them with the drive line above, and if that "
+                "doesn't settle it call sentient_look with the drive spot. sentient_camera_activity only covers "
+                "earlier sightings." if rt.drive.spot() is not None else ""))
         if (history or not asked) and not rt.speech.guest_mode and not private and (seen := rt.faces.prompt_line()):
             lines.append(seen)
         from .search import prompt_line as _search_line

@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Запитайте, про що дім промовчав, щоб почути рішення, записані на часовій шкалі.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Голосове прохання виставити температуру обігрівача спершу вмикає його, якщо він вимкнений, а «так, зроби опалення сильніше» тепер вважається згодою на пропозицію опалення.",
  "Asking through Alexa is switched off in Sentient's settings.": "Запитання через Alexa вимкнено в налаштуваннях Sentient.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "Коли ви питаєте, чи стоїть чиясь машина на під'їзді, тепер додаються й збережені машини, щоб їх можна було порівняти.",
  "At the door": "Біля дверей",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Автоматизації теж можуть повторювати нагадування: у sentient.remind є repeat, repeat_seconds і duration_seconds, а sentient.dismiss_reminders їх зупиняє.",
  "Away lights off — {a}": "Вимкни світло — {a}",

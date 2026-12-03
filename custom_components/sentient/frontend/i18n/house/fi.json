@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Kysy, mistä talo pysyi hiljaa, niin kuulet aikajanalle kirjatut päätökset.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Kun pyydät lämmittimeltä äänellä lämpötilaa, se kytketään ensin päälle, jos se on pois päältä, ja ‘joo, laita lämmitystä isommalle’ lasketaan nyt kyllä-vastaukseksi lämmitystarjoukseen.",
  "Asking through Alexa is switched off in Sentient's settings.": "Kysyminen Alexan kautta on pois päältä Sentientin asetuksissa.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "Kun kysyt, onko jonkun auto pihassa, tallennetut autot tulevat nyt mukaan, jotta niitä voi verrata.",
  "At the door": "Ovella",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Myös automaatiot voivat toistaa muistutuksia: sentient.remind sisältää kentät repeat, repeat_seconds ja duration_seconds, ja sentient.dismiss_reminders lopettaa ne.",
  "Away lights off — {a}": "Poissa valot pois päältä — {a}",

@@ -61,9 +61,35 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sentien
         "last_learned": rt.learner.last_run,
         "visitors_today": len(rt.visitors.today()),
         "spots": [{"camera": s["camera"]} for s in rt.spots.spots.values()],
+        "drive": _drive(rt),
         "last_tidy": async_redact_data(rt.upkeep.last_tidy or {}, {"merged"}),
         "backup_privacy": await rt.autobackup.async_privacy_summary(),
         "dependency_chains": _dependency_chains(rt, hass),
+    }
+
+
+def _drive(rt: Any) -> dict[str, Any] | None:
+    """How the saved cars lined up with the last drive look, as counts only: no names or descriptions.
+
+    3 Dec: a report that saved cars were being ignored couldn't be told apart from cars that simply didn't match
+    the look's wording; these numbers show which it is without sending anyone's details.
+    """
+    from .drive import _unmatched
+
+    drive = getattr(rt, "drive", None)
+    if drive is None or drive.spot() is None:
+        return None
+    seen = drive.describe()
+    known = drive.known()
+    cars = seen.get("cars")
+    return {
+        "saved_cars": len(known),
+        "vehicles_seen": cars,
+        "matched_to_a_saved_car": len(seen.get("whose") or []),
+        "not_matched": len(_unmatched(cars, seen.get("description") or "", known)) if not seen.get("unclear") else None,
+        "unclear": seen.get("unclear"),
+        "checked": seen.get("checked_at"),
+        "looks_saved_by_comparing_pictures": drive.skipped,
     }
 
 

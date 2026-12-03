@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Fråga vad huset teg om för att höra besluten som registrerades på tidslinjen.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Att be ett element om en temperatur med rösten slår först på det om det är av, och ‘ja, höj värmen’ räknas nu som ett ja till värmeerbjudandet.",
  "Asking through Alexa is switched off in Sentient's settings.": "Att fråga via Alexa är avstängt i Sentients inställningar.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "När du frågar om någons bil står på uppfarten följer de sparade bilarna nu med, så att de kan jämföras.",
  "At the door": "Vid dörren",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Automationer kan också upprepa påminnelser: sentient.remind har repeat, repeat_seconds och duration_seconds, och sentient.dismiss_reminders stoppar dem.",
  "Away lights off — {a}": "Bortbelysning släckt — {a}",

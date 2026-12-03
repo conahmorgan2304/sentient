@@ -17,6 +17,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 NOTES: dict[str, list[str]] = {
     "1.34.3": [
         "A command no longer keeps failing when an earlier reply in the conversation was empty.",
+        "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.",
     ],
     "1.34.2": [
         "Several voice commands in one sentence now run one at a time, in the order you say them.",

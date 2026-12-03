@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.",
  "Asking through Alexa is switched off in Sentient's settings.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.",
  "At the door",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.",
  "Away lights off — {a}",

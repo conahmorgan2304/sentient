@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Zeptejte se, o čem dům pomlčel, a uslyšíte rozhodnutí zaznamenaná na časové ose.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Hlasová žádost o teplotu topení ho nejdřív zapne, pokud je vypnuté, a „jo, přitop“ teď platí jako ano na nabídku topení.",
  "Asking through Alexa is switched off in Sentient's settings.": "Dotazy přes Alexu jsou v nastavení Sentient vypnuté.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "Když se zeptáte, zda je něčí auto na příjezdové cestě, přibudou nyní i uložená auta, aby je bylo možné porovnat.",
  "At the door": "U dveří",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Připomenutí mohou opakovat i automatizace: sentient.remind má repeat, repeat_seconds a duration_seconds a sentient.dismiss_reminders je zastaví.",
  "Away lights off — {a}": "Zhasnutá světla — {a}",

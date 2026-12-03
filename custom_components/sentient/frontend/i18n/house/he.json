@@ -134,6 +134,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "שאלו על מה הבית בחר לשתוק כדי לשמוע את ההחלטות שתועדו בציר הזמן.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "בקשה קולית לטמפרטורה ממפזר חום מדליקה אותו קודם אם הוא כבוי, ו‘כן, תגביר את החימום’ נחשב עכשיו ל‘כן’ להצעת החימום.",
  "Asking through Alexa is switched off in Sentient's settings.": "שאלות דרך Alexa כבויות בהגדרות של Sentient.",
+ "Asking whether someone's car is on the drive now brings the saved cars along, so they can be compared.": "כששואלים אם המכונית של מישהו נמצאת בחניה, המכוניות השמורות מצורפות כעת כדי שאפשר יהיה להשוות אותן.",
  "At the door": "ליד הדלת",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "גם אוטומציות יכולות לחזור על תזכורות: ל-sentient.remind יש repeat,‏ repeat_seconds ו-duration_seconds, ו-sentient.dismiss_reminders עוצר אותן.",
  "Away lights off — {a}": "אורות מחוץ לבית — {a}",
