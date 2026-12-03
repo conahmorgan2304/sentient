@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.1
+
+- Guarded voice control checks whether a light reported the requested change after a service error. The reply says what could be confirmed and leaves out technical error messages.
+
 ## 1.34.6
 
 - Guarded voice control can list and set effects advertised by an exposed light. Sentient confirms the change when Home Assistant reports the selected effect.

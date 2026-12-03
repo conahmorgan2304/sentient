@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.1": [
+        "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.",
+    ],
     "1.35.0": [
         "Move playing music to another Music Assistant speaker or add a compatible speaker. Turn it on in Voice settings.",
     ],

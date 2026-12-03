@@ -2,21 +2,26 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import math
 from copy import deepcopy
 from datetime import timedelta
 
 from homeassistant.auth.permissions.const import POLICY_CONTROL
 from homeassistant.components.homeassistant.exposed_entities import async_should_expose
-from homeassistant.core import Context
-from homeassistant.exceptions import HomeAssistantError
+from homeassistant.const import EVENT_CALL_SERVICE
+from homeassistant.core import Context, callback
+from homeassistant.exceptions import HomeAssistantError, ServiceValidationError, Unauthorized
+from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_VOICE_UNLOCK
+from .sessions import CONF_UNDO
+
+_LOGGER = logging.getLogger(__name__)
 
 CONF_RECHECK = "recheck_unconfirmed"  # look again at device changes that hadn't reported back yet
 RECHECK_AFTER = 20  # seconds
-from .sessions import CONF_UNDO
 
 # No service strings, scripts, scenes, templates, area targets or arbitrary service data.
 ACTIONS = {
@@ -42,7 +47,7 @@ def snapshot(state):
             'updated': state.last_updated.isoformat()}
 
 
-def target_reached(state, action):
+def target_reached(state, action, *, exact_brightness=False):
     if state is None or state.state in ('unavailable', 'unknown'):
         return False
     op = action['action']
@@ -57,14 +62,23 @@ def target_reached(state, action):
     if 'brightness_pct' in action:
         try:
             brightness = float(state.attributes.get('brightness'))
-            if not math.isfinite(brightness) or abs(brightness - action['brightness_pct'] * 2.55) > 2:
+            percent = float(action['brightness_pct'])
+            if not math.isfinite(brightness):
+                return False
+            if exact_brightness:
+                # Match Home Assistant's conversion from a percentage to a native brightness step.
+                if brightness != round(255 * percent / 100):
+                    return False
+            elif abs(brightness - percent * 2.55) > 2:
                 return False
         except (TypeError, ValueError):
             return False
     if 'color_temp_kelvin' in action and state.attributes.get('color_temp_kelvin') != action['color_temp_kelvin']:
         return False
-    if 'rgb_color' in action and list(state.attributes.get('rgb_color') or []) != action['rgb_color']:
-        return False
+    if 'rgb_color' in action:
+        rgb = state.attributes.get('rgb_color')
+        if not isinstance(rgb, (tuple, list)) or list(rgb) != action['rgb_color']:
+            return False
     return True
 
 
@@ -326,9 +340,11 @@ class Control:
             session.undo = []
             session.undo_turn = session.turn
         outcomes = []
+        light_service_error = False
         for index, a in enumerate(actions):
             dispatched = False
             eid = a['entity_id']
+            domain = eid.split('.')[0]
             data = {k: v for k, v in a.items() if k not in ('entity_id', 'action')}
             try:
                 # Earlier calls can yield for seconds: recheck each target immediately before dispatch.
@@ -339,7 +355,8 @@ class Control:
                 if session.closed or session.clarification or not session.authorised or not session.running:
                     outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'conversation no longer authorised'})
                     break
-                before = snapshot(self.hass.states.get(eid))
+                prior_state = self.hass.states.get(eid)
+                before = snapshot(prior_state)
                 if expected is not None and before != expected[eid]:
                     outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'device changed since confirmation'})
                     break
@@ -350,22 +367,14 @@ class Control:
                 dispatched = True
                 if session.recovery_record:
                     session.recovery_record['rows'][index]['dispatched'] = True
-                async with asyncio.timeout(10):
-                    await self.hass.services.async_call(eid.split('.')[0], a['action'], {'entity_id': eid, **data}, blocking=True,
-                                                        context=context or Context())
-                # Advisory only: a later motion/auto-off intent may oppose
-                # this request. Monitoring never blocks or retries either.
-                if (intents := getattr(self, "intents", None)) is not None:
-                    intents.observe(eid, a["action"], "guarded_voice")
-                # Service completion is not physical confirmation. Allow normal state propagation briefly.
-                for _ in range(10):
-                    if target_reached(self.hass.states.get(eid), a):
-                        break
-                    await asyncio.sleep(0.1)
-                state = self.hass.states.get(eid)
-                verified = target_reached(state, a)
-                outcomes.append({'entity_id': eid, 'status': 'verified' if verified else 'attempted'})
-                if verified and eid.startswith('light.') and before['state'] in ('on', 'off') and self.options.get(CONF_UNDO):
+                state, status, light_service_error = await self._call_and_readback(a, data, prior_state, context)
+                outcome = {'entity_id': eid, 'status': status}
+                if light_service_error and status != 'verified':
+                    outcome.update(dispatched=dispatched, service_error=True,
+                                   reason='The light change could not be confirmed after a service error' if status == 'attempted'
+                                   else 'The light service failed and the requested change was not confirmed')
+                outcomes.append(outcome)
+                if status == 'verified' and domain == 'light' and before['state'] in ('on', 'off') and self.options.get(CONF_UNDO):
                     previous = next((r for r in session.undo if r['entity_id'] == eid), None)
                     effect_requested = 'effect' in a
                     if previous and previous['after'] == before:
@@ -375,6 +384,8 @@ class Control:
                     session.undo.append({'entity_id': eid, 'before': before, 'after': snapshot(state),
                                          'effect_requested': effect_requested,
                                          'expires': dt_util.utcnow() + timedelta(minutes=5)})
+                if light_service_error:
+                    break  # preserve the batch stop even when this one light reported the change
             except TimeoutError:
                 outcomes.append({'entity_id': eid, 'status': 'attempted', 'dispatched': dispatched, 'accepted': False,
                                  'reason': 'service deadline elapsed; delivery is unconfirmed'})
@@ -382,7 +393,7 @@ class Control:
             except (HomeAssistantError, ValueError, TypeError) as err:
                 outcomes.append({'entity_id': eid, 'status': 'failed', 'reason': str(err), 'dispatched': dispatched})
                 break  # never replay a partly completed batch
-        if self.options.get('action_recovery'):
+        if self.options.get('action_recovery') or light_service_error:
             seen = {row['entity_id'] for row in outcomes}
             outcomes.extend({'entity_id': a['entity_id'], 'status': 'not_started', 'reason': 'batch stopped before dispatch'} for a in actions if a['entity_id'] not in seen)
         from .outcome_review import evaluate_outcomes
@@ -391,14 +402,81 @@ class Control:
                   'summary': self.summary(actions),
                   'assessment': evaluate_outcomes(outcomes),
                   'note': 'Verified means the device reported the requested state.'}
+        if light_service_error and result['assessment']['state'] != 'reported_complete':
+            result['instruction'] = 'Report these outcomes. Do not repeat a dispatched light request.'
         if self.cognitive is not None and self.options.get('cognitive_shadow') and self.options.get('security_incidents'):
             result['cognitive_shadow'] = self.cognitive.outcome(result)
         session.last_action = result
         self.timeline.add('voice', result['summary'], str(outcomes),
                           evidence='verified' if outcomes and all(o['status'] == 'verified' for o in outcomes) else 'attempted')
-        if self.options.get(CONF_RECHECK, True) and any(o['status'] == 'attempted' for o in outcomes):
+        if self.options.get(CONF_RECHECK, True) and any(o['status'] == 'attempted' and not o.get('service_error') for o in outcomes):
             self._recheck_later(session, scope, actions, result)
         return result
+
+    async def _call_and_readback(self, action, data, before, context):
+        """Call once, then allow state propagation briefly."""
+        eid, op = action['entity_id'], action['action']
+        domain = before.domain
+        service_context = context or Context()
+        if domain == 'light' and context is not None:
+            # Preserve the user and turn lineage, but distinguish this dispatch from other calls in the turn.
+            service_context = Context(user_id=context.user_id, parent_id=context.id)
+        started = False
+        report = None
+
+        @callback
+        def observe_dispatch(event):
+            nonlocal started
+            if event.context.id == service_context.id:
+                started = True
+
+        @callback
+        def observe_light_change(event):
+            nonlocal report
+            old, new = event.data['old_state'], event.data['new_state']
+            # A metadata update can carry the service context even when an unrelated change reached the target.
+            if (new is not None and old is not None and old.state not in ('unknown', 'unavailable')
+                    and new.context.id == service_context.id and new.last_updated > before.last_updated
+                    and (report is old or not target_reached(old, action, exact_brightness=True))
+                    and target_reached(new, action, exact_brightness=True)):
+                report = new
+            else:
+                report = None
+
+        unlisten = []
+        if domain == 'light':
+            # The registry emits this event after its schema checks and before invoking the handler.
+            unlisten.append(self.hass.bus.async_listen(EVENT_CALL_SERVICE, observe_dispatch))
+            if not target_reached(before, action, exact_brightness=True):
+                unlisten.append(async_track_state_change_event(self.hass, eid, observe_light_change))
+        service_error = False
+        try:
+            try:
+                async with asyncio.timeout(10):
+                    await self.hass.services.async_call(domain, op, {'entity_id': eid, **data}, blocking=True,
+                                                        context=service_context)
+            except Exception as err:
+                if domain != 'light' or isinstance(err, TimeoutError):
+                    raise
+                service_error = True
+                _LOGGER.debug('Guarded light service %s raised an exception', op, exc_info=True)
+                if not started or isinstance(err, (ServiceValidationError, Unauthorized)):
+                    return None, 'failed', service_error
+            else:
+                # Advisory only: a later motion/auto-off intent may oppose this request.
+                if (intents := getattr(self, 'intents', None)) is not None:
+                    intents.observe(eid, op, 'guarded_voice')
+            for poll in range(11):
+                state = self.hass.states.get(eid)
+                matches = target_reached(state, action, exact_brightness=service_error)
+                if matches and (not service_error or state is report):
+                    return state, 'verified', service_error
+                if poll < 10:
+                    await asyncio.sleep(0.1)
+            return state, 'attempted' if matches or not service_error else 'failed', service_error
+        finally:
+            for remove_listener in unlisten:
+                remove_listener()
 
     def _recheck_later(self, session, scope, actions, result):
         """A slow device (a garage door, a cloud plug) often reports after the reply: look once more, then update the
@@ -414,7 +492,7 @@ class Control:
                 return
             changed = []
             for row in result['actions']:
-                if row['status'] != 'attempted' or row['entity_id'] not in wanted:
+                if row['status'] != 'attempted' or row.get('service_error') or row['entity_id'] not in wanted:
                     continue
                 if target_reached(self.hass.states.get(row['entity_id']), wanted[row['entity_id']]):
                     row['status'], row['verified_later'] = 'verified', True
