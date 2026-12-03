@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Một chiếc ô tô đã đến đường{a}",
  "A car left the drive": "Một chiếc ô tô đã rời khỏi đường lái xe",
  "A cat was by the hutch at {a}": "Một con mèo ở bên chuồng tại {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Lệnh không còn liên tục thất bại khi một phản hồi trước đó trong cuộc trò chuyện bị trống.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Một sự điều chỉnh sẽ được thực hiện khi sự việc đó không được nhắc đến nữa trong vòng hai tuần.",
  "A device didn't do it": "Một thiết bị đã không làm được điều đó",
  "A goal needs a title": "Mục tiêu cần có tiêu đề",

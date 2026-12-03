@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Na příjezdovou cestu přijelo auto{a}",
  "A car left the drive": "Z příjezdové cesty odjelo auto",
  "A cat was by the hutch at {a}": "U boudy na {a} byla kočka",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Příkaz už nepřestává fungovat, když byla dřívější odpověď v konverzaci prázdná.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Oprava se přidrží, když se o věci během čtrnácti dnů znovu nezmíní.",
  "A device didn't do it": "Zařízení to neudělalo",
  "A goal needs a title": "Gól potřebuje titul",

@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Sebuah mobil tiba di jalan masuk{a}",
  "A car left the drive": "Sebuah mobil meninggalkan jalan masuk",
  "A cat was by the hutch at {a}": "Seekor kucing berada di dekat kandang di {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Perintah tidak lagi terus gagal ketika balasan sebelumnya dalam percakapan kosong.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Koreksi berlaku jika hal tersebut tidak disebutkan lagi dalam waktu dua minggu.",
  "A device didn't do it": "Sebuah perangkat tidak melakukannya",
  "A goal needs a title": "Sebuah gol memerlukan sebuah gelar",

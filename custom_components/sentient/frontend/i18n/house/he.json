@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "מכונית הגיעה בחניה{a}",
  "A car left the drive": "מכונית יצאה מהחניה",
  "A cat was by the hutch at {a}": "חתול היה ליד הצריף ב-{a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "פקודה כבר לא ממשיכה להיכשל כאשר תשובה קודמת בשיחה הייתה ריקה.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "תיקון נדבק כאשר הדבר אינו מוזכר שוב תוך שבועיים.",
  "A device didn't do it": "מכשיר לא עשה את זה",
  "A goal needs a title": "גול צריך כותרת",

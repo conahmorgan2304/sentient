@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "มีรถยนต์เข้ามาที่ถนนรถแล่น{a}",
  "A car left the drive": "มีรถยนต์คันหนึ่งออกจากถนนรถแล่น",
  "A cat was by the hutch at {a}": "มีแมวตัวหนึ่งอยู่ข้างกระท่อมที่ {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "คำสั่งจะไม่ล้มเหลวซ้ำ ๆ อีกต่อไปเมื่อคำตอบก่อนหน้าในการสนทนาว่างเปล่า",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "การแก้ไขจะยังคงอยู่เมื่อไม่มีการกล่าวถึงสิ่งนั้นอีกภายในสองสัปดาห์.",
  "A device didn't do it": "อุปกรณ์ไม่ได้ทำ",
  "A goal needs a title": "เป้าหมายต้องมีชื่อ",

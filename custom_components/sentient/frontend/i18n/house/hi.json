@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "ड्राइववे {a} में एक कार आई",
  "A car left the drive": "एक कार ड्राइववे से निकल गई",
  "A cat was by the hutch at {a}": "{a} में एक बिल्ली हच के पास थी",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "बातचीत में पहले का कोई जवाब खाली होने पर अब कमांड बार-बार विफल नहीं होता।",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "जब एक पखवाड़े के भीतर उस बात का दोबारा उल्लेख नहीं किया जाता है तो सुधार लागू हो जाता है.",
  "A device didn't do it": "एक उपकरण ने ऐसा नहीं किया",
  "A goal needs a title": "एक लक्ष्य के लिए एक शीर्षक की आवश्यकता होती है",

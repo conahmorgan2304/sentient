@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "A sosit o mașină pe alee{a}",
  "A car left the drive": "O mașină a plecat de pe alee",
  "A cat was by the hutch at {a}": "O pisică era lângă colibă ​​la {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "O comandă nu mai eșuează în continuu atunci când un răspuns anterior din conversație a fost gol.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "O corecție rămâne atunci când lucrul nu este menționat din nou în decurs de două săptămâni.",
  "A device didn't do it": "Un dispozitiv nu a făcut-o",
  "A goal needs a title": "Un gol are nevoie de un titlu",

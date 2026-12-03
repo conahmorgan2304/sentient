@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "{a} 진입로에 자동차가 도착했습니다",
  "A car left the drive": "자동차가 진입로를 떠났습니다",
  "A cat was by the hutch at {a}": "고양이는 {a}의 우리 옆에 있었습니다",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "대화의 이전 답변이 비어 있어도 이제 명령이 계속 실패하지 않습니다.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "2주 이내에 해당 내용이 다시 언급되지 않으면 수정 사항이 적용됩니다.",
  "A device didn't do it": "기기가 수행하지 않음",
  "A goal needs a title": "목표에는 제목이 필요하다",

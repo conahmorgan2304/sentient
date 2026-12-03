@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "وصلت سيارة إلى الممر{a}",
  "A car left the drive": "غادرت سيارة الممر",
  "A cat was by the hutch at {a}": "كانت هناك قطة بجوار القفص في {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "لم يعد الأمر يفشل باستمرار عندما يكون ردّ سابق في المحادثة فارغًا.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "يتم التصحيح عندما لا يتم ذكر الشيء مرة أخرى خلال أسبوعين.",
  "A device didn't do it": "جهاز لم يفعل ذلك",
  "A goal needs a title": "الهدف يحتاج إلى عنوان",

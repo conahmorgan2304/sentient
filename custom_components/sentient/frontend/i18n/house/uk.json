@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Автомобіль під'їхав до під'їзду{a}",
  "A car left the drive": "З під’їзду виїхала машина",
  "A cat was by the hutch at {a}": "Біля будки в {a} був кіт",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Команда більше не продовжує завершуватися помилкою, якщо попередня відповідь у розмові була порожньою.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Виправлення залишається в силі, якщо річ більше не згадується протягом двох тижнів.",
  "A device didn't do it": "Пристрій цього не зробив",
  "A goal needs a title": "Для голу потрібна назва",

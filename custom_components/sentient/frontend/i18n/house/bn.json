@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "একটি গাড়ি {a} ড্রাইভওয়েতে এসেছে",
  "A car left the drive": "একটা গাড়ি ড্রাইভওয়ে ছেড়ে দিল",
  "A cat was by the hutch at {a}": "একটি বিড়াল {a} এ হাচের পাশে ছিল",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "কথোপকথনের আগের কোনো উত্তর ফাঁকা থাকলেও এখন কমান্ড বারবার ব্যর্থ হয় না।",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "এক পাক্ষিকের মধ্যে জিনিসটি আবার উল্লেখ না হলে একটি সংশোধন করা হয়.",
  "A device didn't do it": "একটি ডিভাইস এটি করেনি",
  "A goal needs a title": "একটি গোলের একটি শিরোনাম প্রয়োজন",

@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "En bil kørte ind i indkørslen{a}",
  "A car left the drive": "En bil kørte ud af indkørslen",
  "A cat was by the hutch at {a}": "En kat var ved hytten ved {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "En kommando bliver ikke længere ved med at fejle, når et tidligere svar i samtalen var tomt.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "En rettelse hænger ved, når tingen ikke bliver nævnt igen inden for fjorten dage.",
  "A device didn't do it": "En enhed gjorde det ikke",
  "A goal needs a title": "Et mål kræver en titel",

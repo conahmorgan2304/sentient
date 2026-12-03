@@ -64,6 +64,7 @@
  "A car arrived on the drive{a}": "Έφτασε ένα αυτοκίνητο στην είσοδο{a}",
  "A car left the drive": "Ένα αυτοκίνητο έφυγε από την είσοδο",
  "A cat was by the hutch at {a}": "Μια γάτα ήταν δίπλα στην καλύβα στο {a}",
+ "A command no longer keeps failing when an earlier reply in the conversation was empty.": "Μια εντολή δεν αποτυγχάνει πλέον συνεχώς όταν μια προηγούμενη απάντηση στη συνομιλία ήταν κενή.",
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Μια διόρθωση κολλάει όταν το πράγμα δεν αναφέρεται ξανά μέσα σε ένα δεκαπενθήμερο.",
  "A device didn't do it": "Μια συσκευή δεν το έκανε",
  "A goal needs a title": "Ένας στόχος χρειάζεται τίτλο",
