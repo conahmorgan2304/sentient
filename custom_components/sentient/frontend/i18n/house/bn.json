@@ -971,7 +971,7 @@
  "Who lives here, and the phones that get notifications. Holiday mode, \"while you're away\" messages, parcels and questions answered from the phone all use these.": "এখানে কারা থাকেন, আর কোন ফোনে বিজ্ঞপ্তি যায়। ছুটির মোড, \"আপনি বাইরে থাকার সময়\" বার্তা, পার্সেল ও ফোন থেকে প্রশ্ন — সবই এগুলো ব্যবহার করে।",
  "Will ask later: {a}": "পরে জিজ্ঞাসা করবে: {a}",
  "Will retry every five minutes: ": "প্রতি পাঁচ মিনিটে আবার চেষ্টা করবে: ",
- "With guarded voice control, Sentient can now reply to simple light commands as soon as Home Assistant confirms the state.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণে, Home Assistant অবস্থা নিশ্চিত করলেই এখন সাধারণ আলোর নির্দেশের উত্তর পাওয়া যায়।",
+ "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণে বাতি চালু বা বন্ধ করলে, কিংবা কোনো সুইচ বন্ধ করলে, আরও দ্রুত উত্তর পাওয়া যেতে পারে।",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "স্ট্রিম করা উত্তরে, বলা শুরু হওয়ার পরে Sentient যে উত্তর ছোট করে (সরানো প্রস্তাব), তা আর দ্বিতীয়বার বলা হয় না; শুধু যে বাক্যগুলো এখনও শোনা হয়নি সেগুলো যোগ হয়।",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI Sentient-এর জন্য যে শব্দগুলি লেখেন (চিন্তা, ডাইজেস্ট, ব্রিফিং, স্বাগত-হোম লাইন, ক্যামেরার বিবরণ) আপনার ভাষায় লেখা হয়: পড়ার জন্য Home Assistant-এর ভাষা এবং উচ্চস্বরে বলা কোনও কিছুর জন্য ভয়েসের ভাষা।.",
  "Yes": "হ্যাঁ",

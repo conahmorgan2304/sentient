@@ -971,7 +971,7 @@
  "Who lives here, and the phones that get notifications. Holiday mode, \"while you're away\" messages, parcels and questions answered from the phone all use these.": "谁住在这里，以及哪些手机接收通知。度假模式、\"你不在时\"的消息、包裹和手机上的提问都会用到这些。",
  "Will ask later: {a}": "稍后会问：{a}",
  "Will retry every five minutes: ": "每五分钟重试一次: ",
- "With guarded voice control, Sentient can now reply to simple light commands as soon as Home Assistant confirms the state.": "使用受保护的语音控制时，Home Assistant 一确认状态，就能回复简单的灯光指令。",
+ "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "使用受保护的语音控制时，开灯、关灯或关闭开关可能会更快收到回复。",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "使用流式回复时，Sentient 在开始播报后才缩短的回复（删掉了一个建议）不会再说第二遍；只补充还没听到的句子。",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI 为 Sentient 撰写的文字(想法、摘要、简报、欢迎回家台词、摄像机描述)均以您的语言编写：Home Assistant 的阅读语言，以及大声说出的任何内容的语音语言。",
  "Yes": "是",

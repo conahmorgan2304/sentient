@@ -20,6 +20,8 @@ from tests.test_phase3 import _setup
 
 LAMP = 'light.desk_lamp'
 NAME = 'Desk Lamp'
+SWITCH = 'switch.test_switch'
+SWITCH_NAME = 'Test Switch'
 
 
 def power(entity_id=LAMP, action='turn_on', **settings):
@@ -63,11 +65,11 @@ async def assist(hass):
 
     expose(LAMP, NAME)
     calls = []
-    behaviour = {'light': 'report'}
+    behaviour = {'default': 'report'}
 
     async def change(call):
         calls.append(call)
-        report = behaviour.get(call.data['entity_id'], behaviour['light'])
+        report = behaviour.get(call.data['entity_id'], behaviour['default'])
         if report == 'failed':
             raise HomeAssistantError('Synthetic dispatch error')
         if report == 'report':
@@ -77,8 +79,9 @@ async def assist(hass):
 
     hass.services.async_register('light', 'turn_on', change)
     hass.services.async_register('light', 'turn_off', change)
-    expose('switch.test_switch', 'Test Switch')
+    expose(SWITCH, SWITCH_NAME)
     hass.services.async_register('switch', 'turn_on', change)
+    hass.services.async_register('switch', 'turn_off', change)
 
     async def turn(text, *replies, cid=None, language='en', context=None):
         rounds.reset_mock()
@@ -99,27 +102,30 @@ async def assist(hass):
     return turn, rounds, calls, behaviour, expose, sentient.runtime_data
 
 
-@pytest.mark.parametrize(('asked', 'language', 'action', 'expected'), [
-    ('Turn on the Desk Lamp', 'en', 'turn_on', 'Home Assistant reports that Desk Lamp is on.'),
-    ('Wyłącz Desk Lamp', 'pl-PL', 'turn_off', 'Home Assistant zgłasza, że urządzenie Desk Lamp jest wyłączone.'),
+@pytest.mark.parametrize(('entity_id', 'name', 'asked', 'language', 'action', 'expected'), [
+    (LAMP, NAME, 'Turn on the Desk Lamp', 'en', 'turn_on', 'Home Assistant reports that Desk Lamp is on.'),
+    (LAMP, NAME, 'Wyłącz Desk Lamp', 'pl-PL', 'turn_off', 'Home Assistant zgłasza, że urządzenie Desk Lamp jest wyłączone.'),
+    (SWITCH, SWITCH_NAME, 'Turn the Test Switch off', 'en', 'turn_off', 'Home Assistant reports that Test Switch is off.'),
+    (SWITCH, SWITCH_NAME, 'Wyłącz Test Switch', 'pl-PL', 'turn_off', 'Home Assistant zgłasza, że urządzenie Test Switch jest wyłączone.'),
 ])
-async def test_verified_light_reply_uses_one_provider_round_and_keeps_history(
-    hass, assist, asked, language, action, expected,
+async def test_verified_power_reply_uses_one_provider_round_and_keeps_history(
+    hass, assist, entity_id, name, asked, language, action, expected,
 ):
     turn, rounds, calls, _, _, rt = assist
     if action == 'turn_off':
-        hass.states.async_set(LAMP, 'on', {'friendly_name': NAME})
-    speech, listen, cid = await turn(asked, [power(action=action)], language=language)
+        hass.states.async_set(entity_id, 'on', {'friendly_name': name})
+    speech, listen, cid = await turn(asked, [power(entity_id, action)], language=language)
     rounds.assert_awaited_once()
     first_prompt = rounds.call_args.kwargs['messages'][0].content
-    assert f'Exact light named in this request: {LAMP}' in first_prompt
-    assert len(calls) == 1 and calls[0].service == action
+    assert f'Exact device named in this request: {entity_id}' in first_prompt
+    assert len(calls) == 1 and calls[0].service == action and calls[0].data['entity_id'] == entity_id
     assert speech == expected and not listen
     log = hass.data[DATA_CHAT_LOGS][cid]
     assert [message.role for message in log.content[-4:]] == ['user', 'assistant', 'tool_result', 'assistant']
     assert log.content[-1].content == expected and not log.unresponded_tool_results
     session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
-    assert session.task_state == 'completed' and session.entities == [LAMP] and session.undo
+    assert session.task_state == 'completed' and session.entities == [entity_id]
+    assert bool(session.undo) == (entity_id == LAMP)
 
     # A normal follow-up sees the local reply in the same provider history.
     reply, listen, followup_cid = await turn('How should we plan the lighting?', 'Which room comes first?', cid=cid)
@@ -138,40 +144,72 @@ async def test_verified_light_reply_uses_one_provider_round_and_keeps_history(
      'report', 'The lamp is off.'),
     ('Turn on the Desk Lamp', [power(brightness_pct=50)], 'report', 'result not yet confirmed'),
     ('Run the bedtime script', [power('script.bedtime')], 'report', 'The script requires its usual route.'),
+    ('Turn off the Test Switch', [power(SWITCH, 'turn_off')], 'silent', 'result not yet confirmed'),
+    ('Turn off the Test Switch', [power(SWITCH, 'turn_off')], 'failed', 'request failed'),
+    ('Turn off the Test Switch and check the temperature', [power(SWITCH, 'turn_off')], 'report',
+     'reported the requested state'),
 ])
 async def test_out_of_scope_and_unverified_results_keep_the_provider_reply_round(
-    assist, asked, first_reply, state, expected,
+    hass, assist, asked, first_reply, state, expected,
 ):
     turn, rounds, calls, behaviour, expose, _ = assist
-    behaviour['light'] = state
+    behaviour['default'] = state
     expose('script.bedtime', 'Bedtime')
-    light_called = first_reply[0].tool_name == 'sentient_control' and 'script' not in asked
-    second_reply = 'The action is complete.' if light_called else expected
+    hass.states.async_set(SWITCH, 'on', {'friendly_name': SWITCH_NAME})
+    device_called = first_reply[0].tool_name == 'sentient_control' and 'script' not in asked
+    second_reply = 'The action is complete.' if device_called else expected
     speech, _, _ = await turn(asked, first_reply, second_reply)
     assert rounds.await_count == 2
-    assert len(calls) == light_called
+    assert len(calls) == device_called
     assert expected in speech and 'Synthetic dispatch error' not in speech
 
 
-async def test_ambiguous_name_keeps_clarification_instead_of_fast_reply(assist):
+@pytest.mark.parametrize(('name', 'asked'), [(NAME, 'Turn on the Desk Lamp'), (SWITCH_NAME, 'Turn off the Test Switch')])
+async def test_ambiguous_name_keeps_clarification_instead_of_fast_reply(assist, name, asked):
     turn, rounds, calls, _, expose, _ = assist
-    expose('light.other_lamp', NAME)
-    speech, listen, _ = await turn('Turn on the Desk Lamp',
-                                  [llm.ToolInput('sentient_devices', {'query': NAME})], 'Which room is the lamp in?')
+    expose('light.other_lamp', name)
+    speech, listen, _ = await turn(asked, [llm.ToolInput('sentient_devices', {'query': name})], 'Which room is it in?')
     assert rounds.await_count == 2
-    assert 'Exact light named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
-    assert speech == 'Which room is the lamp in?' and listen and not calls
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert speech == 'Which room is it in?' and listen and not calls
 
 
-async def test_pending_confirmation_remains_a_separate_turn(assist):
+async def test_switch_on_requires_confirmation_and_cannot_be_replayed_or_undone(hass, assist):
     turn, rounds, calls, _, _, _ = assist
-    speech, listen, cid = await turn('Turn on the Test Switch', [power('switch.test_switch')], 'Done.')
+    speech, listen, cid = await turn('Turn on the Test Switch', [power(SWITCH)], 'Done.')
     assert rounds.await_count == 2
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
     assert speech.startswith('Shall I turn on Test Switch') and listen and not calls
+    assert hass.states.get(SWITCH).state == 'off'
     speech, listen, confirm_cid = await turn('Yes', cid=cid)
     assert not listen and confirm_cid == cid
     rounds.assert_not_awaited()
-    assert len(calls) == 1 and 'reported' in speech
+    assert len(calls) == 1 and calls[0].service == 'turn_on' and 'reported' in speech
+    assert hass.states.get(SWITCH).state == 'on'
+    speech, _, _ = await turn('Yes', cid=cid)
+    assert 'no prepared action' in speech and len(calls) == 1
+    rounds.assert_not_awaited()
+    speech, _, _ = await turn('Undo that', cid=cid)
+    assert 'no recent verified light action to undo' in speech and len(calls) == 1
+    rounds.assert_not_awaited()
+
+
+@pytest.mark.parametrize(('entity_id', 'name'), [(LAMP, NAME), (SWITCH, SWITCH_NAME)])
+async def test_undo_after_a_local_power_reply(hass, assist, entity_id, name):
+    turn, rounds, calls, _, _, _ = assist
+    hass.states.async_set(entity_id, 'on', {'friendly_name': name})
+    _, _, cid = await turn(f'Turn off the {name}', [power(entity_id, 'turn_off')])
+    rounds.assert_awaited_once()
+    assert len(calls) == 1 and hass.states.get(entity_id).state == 'off'
+
+    speech, _, _ = await turn('Undo that', cid=cid)
+    rounds.assert_not_awaited()
+    if entity_id == LAMP:
+        assert 'sent the request' in speech and hass.states.get(LAMP).state == 'on'
+        assert [call.service for call in calls] == ['turn_off', 'turn_on']
+    else:
+        assert 'no recent verified light action to undo' in speech and hass.states.get(SWITCH).state == 'off'
+        assert len(calls) == 1
 
 
 async def test_late_tool_round_cannot_take_the_fast_path(assist):
@@ -213,13 +251,15 @@ async def test_existing_discussion_is_not_short_circuited(assist):
 
 
 @pytest.mark.parametrize('restriction', ['never_touch', 'read_only', 'unexposed'])
-async def test_the_original_guards_still_decide_control(hass, hass_read_only_user, assist, restriction):
+@pytest.mark.parametrize(('entity_id', 'name', 'action'), [(LAMP, NAME, 'on'), (SWITCH, SWITCH_NAME, 'off')])
+async def test_the_original_guards_still_decide_control(hass, hass_read_only_user, assist, restriction, entity_id, name, action):
     turn, rounds, calls, _, _, rt = assist
     if restriction == 'never_touch':
-        rt.options['never_entities'] = [LAMP]
+        rt.options['never_entities'] = [entity_id]
     if restriction == 'unexposed':
-        async_expose_entity(hass, 'conversation', LAMP, False)
+        async_expose_entity(hass, 'conversation', entity_id, False)
     context = Context(user_id=hass_read_only_user.id if restriction == 'read_only' else None)
-    speech, _, _ = await turn('Turn on the Desk Lamp', [power()], 'The lamp could not be controlled.', context=context)
+    speech, _, _ = await turn(f'Turn {action} the {name}', [power(entity_id, f'turn_{action}')],
+                              'The device could not be controlled.', context=context)
     assert rounds.await_count == 2 and not calls
-    assert speech == 'The lamp could not be controlled.'
+    assert speech == 'The device could not be controlled.'

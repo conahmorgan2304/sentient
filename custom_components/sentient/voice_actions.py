@@ -1,12 +1,8 @@
-"""Per-request speech tracking and a reply for a verified guarded light command."""
+"""Per-request speech tracking and replies for verified guarded power commands."""
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 import re
-
-from homeassistant.auth.permissions.const import POLICY_READ
-from homeassistant.components import conversation
-from homeassistant.helpers import area_registry, entity_registry, floor_registry
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
 ANNOUNCE_TIMEOUT = 12
@@ -30,8 +26,8 @@ _NON_STANDALONE = re.compile(
 
 
 @dataclass
-class GuardedLightReply:
-    """A candidate for one reply to one exact light power command."""
+class GuardedPowerReply:
+    """A candidate for one reply to one exact device power command."""
 
     entity_id: str
     power: str
@@ -47,6 +43,9 @@ class GuardedLightReply:
 
     @classmethod
     async def prepare(cls, hass, request, language):
+        from homeassistant.auth.permissions.const import POLICY_READ
+        from homeassistant.helpers import area_registry, entity_registry, floor_registry
+
         from . import phrases
         from .action_recovery import POWER_REPLIES
         from .focus import future_device_request
@@ -57,8 +56,9 @@ class GuardedLightReply:
         match = next((m for pattern in _POWER_COMMANDS if (m := pattern.fullmatch(asked))), None)
         if match is None or _NON_STANDALONE.search(match['target']) or future_device_request(asked):
             return None
+        power = 'on' if match['power'] in ('on', 'włącz') else 'off'
         target = match['target']
-        if not re.fullmatch(r'light\.\w+', target):
+        if not re.fullmatch(r'(?:light|switch)\.\w+', target):
             names = {target}
             if match.groupdict().get('article'):
                 names.add(f'the {target}')
@@ -80,15 +80,17 @@ class GuardedLightReply:
                 return None
             target = matches[0].entity_id
         state = hass.states.get(target)
-        if (state is None or state.domain != 'light' or state.state not in ('on', 'off')
+        if (state is None or state.state not in ('on', 'off')
                 or not _exposed(hass, target) or blocked(hass, target)):
+            return None
+        # Guarded control always requires a separate confirmation to turn on a switch.
+        if state.domain != 'light' and (state.domain != 'switch' or power != 'off'):
             return None
         if user_id := request.context.user_id:
             user = await hass.auth.async_get_user(user_id)
             if user is None or not user.is_active or not user.permissions.check_entity(target, POLICY_READ):
                 return None
 
-        power = 'on' if match['power'] in ('on', 'włącz') else 'off'
         template = POWER_REPLIES[power]
         if language and language.lower().replace('_', '-').split('-')[0] != 'en':
             dictionary = await phrases.async_load(hass, language)
@@ -123,6 +125,8 @@ class GuardedLightReply:
             del log.async_add_delta_content_stream
 
     def _answer(self, log, agent_id, session, previous, request):
+        from homeassistant.components import conversation
+
         from .action_recovery import outcome_text
         from .llm_api import _exposed
         from .sessions import GUARDED_API

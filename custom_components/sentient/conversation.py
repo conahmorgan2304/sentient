@@ -1350,19 +1350,19 @@ class BackedUpAgent(conversation.ConversationEntity):
                 guarded_reply = None
                 if guarded:
                     from homeassistant.components.conversation import chat_log
-                    from .voice_actions import GuardedLightReply
+                    from .voice_actions import GuardedPowerReply
 
                     log = chat_log.current_chat_log.get()
                     if (standalone and not (session.active or session.follow_up_context or session.correction
                                             or session.clarification_resolution or session.resume_context)
                             and not self._is_selftest(user_input) and not private_history(rt, user_input.device_id)
-                            and GuardedLightReply.supports(log, session.id)):
-                        guarded_reply = await GuardedLightReply.prepare(
+                            and GuardedPowerReply.supports(log, session.id)):
+                        guarded_reply = await GuardedPowerReply.prepare(
                             self.hass, user_input, self._reply_language(user_input) or user_input.language)
                         if self._options() is not opts or private_history(rt, user_input.device_id):
                             guarded_reply = None
                     if guarded_reply:
-                        prompt += (f"\nExact light named in this request: {guarded_reply.entity_id}. For this single power "
+                        prompt += (f"\nExact device named in this request: {guarded_reply.entity_id}. For this single power "
                                    "command you can use that ID with sentient_control directly. If anything needs "
                                    "clarification, follow the usual conversation rules.")
                 request = replace(user_input, conversation_id=session.id, extra_system_prompt=prompt)

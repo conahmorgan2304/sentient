@@ -971,7 +971,7 @@
  "Who lives here, and the phones that get notifications. Holiday mode, \"while you're away\" messages, parcels and questions answered from the phone all use these.": "Хто тут живе і які телефони отримують сповіщення. Це використовують режим відпустки, повідомлення «поки тебе не було», посилки й запитання з телефона.",
  "Will ask later: {a}": "Запитаю пізніше: {a}",
  "Will retry every five minutes: ": "Буде повторювати кожні п'ять хвилин: ",
- "With guarded voice control, Sentient can now reply to simple light commands as soon as Home Assistant confirms the state.": "Із захищеним голосовим керуванням на прості команди для освітлення тепер можна отримати відповідь, щойно Home Assistant підтвердить стан.",
+ "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "Із захищеним голосовим керуванням відповідь може надходити швидше, коли ви вмикаєте чи вимикаєте світло або вимикаєте перемикач.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "У потокових відповідях відповідь, яку Sentient скорочує вже після початку озвучення (прибрана пропозиція), більше не звучить удруге; додаються лише ще не почуті речення.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Слова, які AI пише для Sentient (думки, дайджест, брифінги, вітальні лінії, опис камери), написані вашою мовою: мовою Home Assistant для читання та мовою голосу для всього, що сказано вголос.",
  "Yes": "Так",
