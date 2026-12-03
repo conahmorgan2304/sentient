@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.34.2
+
+- Several voice commands in one sentence ("turn the living room light on, then the hallway light on, then blue, then white, then both off") are now done one at a time in the order said, with colour and brightness steps included. Before, the AI could send them all at once, so the lights only reached the last state and colour steps were skipped.
+- Standing camera checks and live camera questions now know the household's saved cars when the question names someone or asks about cars, so "Is Jacob's car in the picture?" no longer answers "I don't know what it looks like". Only the named people's cars are sent. The drive's own look still never sees names.
+- When only some drive vehicles match a saved car, the answer now says which vehicle it couldn't match, instead of just "the other owner".
+- If the AI's spoken reply fails after Home Assistant has already switched a device (a busy service or token limit), Sentient now names what was done instead of saying it can't confirm the action. It still doesn't retry or send it on.
+
 ## 1.34.1
 
 - Home Assistant's Sentient Settings and the Sentient page show and accept temperatures in the selected unit. The night-temperature help shows the range in that unit, and switching units preserves the saved temperatures.

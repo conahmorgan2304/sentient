@@ -37,3 +37,10 @@ async def test_standing_instructions_precede_volatile_context(hass, freezer):
         assert rule in shared
     local = dt_util.now()
     assert f"{local - timedelta(minutes=1):%H:%M}" in first and f"{local:%H:%M}" in second
+
+
+async def test_ordered_device_commands_are_done_one_at_a_time(hass):
+    await _setup(hass, evidence_awareness=True)
+    prompt = await _prompt(hass)
+    assert "one device call at a time, waiting for its result before the next, never batched together" in prompt
+    assert "A colour, brightness or white change is a step too" in prompt

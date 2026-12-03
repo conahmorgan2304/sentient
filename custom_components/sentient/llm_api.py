@@ -3316,6 +3316,12 @@ class SentientAPI(llm.API):
             "Never perform a future command immediately or claim it was saved before the tool returns set.",
             # 30 Nov: the voice kept passing a domain to it, got "wrong arguments" and failed the nightly self-test
             "GetLiveContext takes no arguments: call it with none.",
+            # 3 Dec: "living room on, then hallway on, then hallway blue, then white, then hallway off, then living
+            # room off" went out as one parallel batch, so the lights only ever reached the last state, and the colours were dropped
+            "When someone gives several device commands in an order (\"A, then B, then C\"), do every step in the order "
+            "said: one device call at a time, waiting for its result before the next, never batched together and never "
+            "skipping one. A colour, brightness or white change is a step too, so use the light's colour or brightness "
+            "option for it. Finish the whole list before you reply, then say it briefly.",
         ]
         from .sessions import CONF_EVIDENCE
         if opts.get(CONF_EVIDENCE):
