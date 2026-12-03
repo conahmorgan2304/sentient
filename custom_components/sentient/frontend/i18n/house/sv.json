@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "En rättelse fastnar när saken inte nämns igen inom två veckor.",
  "A device didn't do it": "En enhet gjorde det inte",
  "A goal needs a title": "Ett mål behöver en titel",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Om AI:n stannar mitt i en lista med kommandon i en enda mening, görs den nu klar i stället för att säga färdigt för tidigt.",
  "A look at tomorrow": "En titt på morgondagen",
  "A media player needs a text-to-speech service to talk.": "En mediaspelare behöver en text-till-tal-tjänst för att prata.",
  "A memory can't be empty": "Ett minne kan inte vara tomt",

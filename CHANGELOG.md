@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.34.4
+
+- A list of commands in one sentence ("hallway light on, then red, then green, then off") that the AI stops part-way through is now finished. When fewer device calls succeeded than the request has steps, the AI is asked once to carry on with the rest, instead of saying "Done." after two of four. It is asked at most once, only after something already succeeded, and a question, reminder or timed command is never counted as a list. If the second try fails, the reply says how many steps were done.
+
 ## 1.34.3
 
 - A command now gets the same repair as a question when Google refuses the conversation with "content parts are required" (an earlier reply with nothing in it). Sentient mends it and asks once more, only when nothing was spoken or done in that attempt, so an action can't be repeated.

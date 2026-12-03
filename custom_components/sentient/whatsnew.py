@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.34.4": [
+        "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.",
+    ],
     "1.34.3": [
         "A command no longer keeps failing when an earlier reply in the conversation was empty.",
     ],

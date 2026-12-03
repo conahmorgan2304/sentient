@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.",
  "A device didn't do it",
  "A goal needs a title",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.",
  "A look at tomorrow",
  "A media player needs a text-to-speech service to talk.",
  "A memory can't be empty",

@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "जब एक पखवाड़े के भीतर उस बात का दोबारा उल्लेख नहीं किया जाता है तो सुधार लागू हो जाता है.",
  "A device didn't do it": "एक उपकरण ने ऐसा नहीं किया",
  "A goal needs a title": "एक लक्ष्य के लिए एक शीर्षक की आवश्यकता होती है",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "यदि एक वाक्य में दी गई आदेशों की सूची के बीच में AI रुक जाता है, तो अब उसे पूरा कराया जाता है, समय से पहले 'हो गया' नहीं कहा जाता।",
  "A look at tomorrow": "कल पर एक नजर",
  "A media player needs a text-to-speech service to talk.": "एक मीडिया प्लेयर को बात करने के लिए टेक्स्ट-टू-स्पीच सेवा की आवश्यकता होती है.",
  "A memory can't be empty": "याद ख़ाली नहीं हो सकती",

@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Виправлення залишається в силі, якщо річ більше не згадується протягом двох тижнів.",
  "A device didn't do it": "Пристрій цього не зробив",
  "A goal needs a title": "Для голу потрібна назва",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Якщо ШІ зупиняється посеред списку команд, наданих одним реченням, тепер його доводять до кінця, а не кажуть надто рано, що готово.",
  "A look at tomorrow": "Погляд на завтра",
  "A media player needs a text-to-speech service to talk.": "Для розмови медіаплеєру потрібна служба перетворення тексту в мовлення.",
  "A memory can't be empty": "Спогад не може бути порожнім",

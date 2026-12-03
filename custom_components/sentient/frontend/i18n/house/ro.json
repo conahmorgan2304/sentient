@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "O corecție rămâne atunci când lucrul nu este menționat din nou în decurs de două săptămâni.",
  "A device didn't do it": "Un dispozitiv nu a făcut-o",
  "A goal needs a title": "Un gol are nevoie de un titlu",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Dacă IA se oprește la jumătatea unei liste de comenzi date într-o singură propoziție, acum aceasta este finalizată, în loc să se spună prea devreme că e gata.",
  "A look at tomorrow": "O privire spre ziua de mâine",
  "A media player needs a text-to-speech service to talk.": "Un player media are nevoie de un serviciu text-to-speech pentru a vorbi.",
  "A memory can't be empty": "O amintire nu poate fi goală",

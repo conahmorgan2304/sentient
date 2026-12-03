@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "İki hafta içinde bir şeyden tekrar bahsedilmediğinde düzeltme kalıcı olur.",
  "A device didn't do it": "Bir cihaz bunu yapmadı",
  "A goal needs a title": "Hedefin bir başlığa ihtiyacı var",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Yapay zeka tek cümlede verilen bir komut listesinin ortasında durursa, artık çok erken tamamlandı demek yerine listeyi sonuna kadar götürür.",
  "A look at tomorrow": "Yarına bir bakış",
  "A media player needs a text-to-speech service to talk.": "Bir medya oynatıcısının konuşabilmesi için metinden konuşmaya hizmetine ihtiyacı vardır.",
  "A memory can't be empty": "Bir anı boş olamaz",

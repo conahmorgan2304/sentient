@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Исправление вступает в силу, если об этом больше не упоминается в течение двух недель.",
  "A device didn't do it": "Устройство этого не сделало",
  "A goal needs a title": "Цель нуждается в названии",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Если ИИ останавливается на середине списка команд, данных одной фразой, теперь он доводит его до конца, а не говорит слишком рано, что готово.",
  "A look at tomorrow": "Взгляд на завтра",
  "A media player needs a text-to-speech service to talk.": "Медиаплееру нужен сервис преобразования текста в речь, чтобы разговаривать.",
  "A memory can't be empty": "Воспоминание не может быть пустым",

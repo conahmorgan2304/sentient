@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "Korjaus jää kiinni, kun asiaa ei mainita uudelleen kahden viikon kuluessa.",
  "A device didn't do it": "Laite ei tehnyt sitä",
  "A goal needs a title": "Maali tarvitsee tittelin",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "Jos tekoäly pysähtyy kesken yhdessä lauseessa annetun komentolistan, se viedään nyt loppuun sen sijaan, että ilmoitettaisiin liian aikaisin valmiiksi.",
  "A look at tomorrow": "Katsaus huomiseen",
  "A media player needs a text-to-speech service to talk.": "Mediasoitin tarvitsee tekstistä puheeksi -palvelun puhuakseen.",
  "A memory can't be empty": "Muisto ei voi olla tyhjä",

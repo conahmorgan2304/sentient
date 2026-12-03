@@ -68,6 +68,7 @@
  "A correction sticks when the thing isn't mentioned again within a fortnight.": "يتم التصحيح عندما لا يتم ذكر الشيء مرة أخرى خلال أسبوعين.",
  "A device didn't do it": "جهاز لم يفعل ذلك",
  "A goal needs a title": "الهدف يحتاج إلى عنوان",
+ "A list of commands in one sentence is now finished if the AI stops part-way, instead of saying it is done too early.": "إذا توقف الذكاء الاصطناعي في منتصف قائمة أوامر في جملة واحدة، فسيُطلب منه الآن إكمالها بدلًا من قول إنه انتهى مبكرًا.",
  "A look at tomorrow": "نظرة إلى الغد",
  "A media player needs a text-to-speech service to talk.": "يحتاج مشغل الوسائط إلى خدمة تحويل النص إلى كلام للتحدث.",
  "A memory can't be empty": "لا يمكن أن تكون الذكرى فارغة",
