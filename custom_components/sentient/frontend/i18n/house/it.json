@@ -135,6 +135,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Chiedi su cosa la casa è rimasta in silenzio per ascoltare le decisioni registrate nella cronologia.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Chiedere a voce una temperatura per una stufa la accende prima se è spenta, e ‘sì, alza il riscaldamento’ ora conta come sì all'offerta del riscaldamento.",
  "Asking through Alexa is switched off in Sentient's settings.": "Le domande tramite Alexa sono disattivate nelle impostazioni di Sentient.",
+ "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Gli altoparlanti Assist possono rimanere in silenzio dopo l’accensione o lo spegnimento verificato di una luce o lo spegnimento verificato di un interruttore.",
  "At the door": "Alla porta",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Anche le automazioni possono ripetere i promemoria: sentient.remind ha repeat, repeat_seconds e duration_seconds, e sentient.dismiss_reminders li ferma.",
  "Away lights off — {a}": "Luci di assenza spente — {a}",

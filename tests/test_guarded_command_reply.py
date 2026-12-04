@@ -1,6 +1,6 @@
 """Run the Assist intent stage with a scripted provider and real guarded tools."""
 from types import MappingProxyType
-from unittest.mock import AsyncMock, patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from homeassistant.components.assist_pipeline.pipeline import (
@@ -83,21 +83,31 @@ async def assist(hass):
     hass.services.async_register('switch', 'turn_on', change)
     hass.services.async_register('switch', 'turn_off', change)
 
-    async def turn(text, *replies, cid=None, language='en', context=None):
+    async def turn(text, *replies, cid=None, language='en', context=None, satellite=None, tts=None):
         rounds.reset_mock()
         rounds.side_effect = [completion(reply) for reply in replies]
         events = []
         pipeline = Pipeline(conversation_engine=agent_id, conversation_language=language, language=language,
-                            name='Synthetic Assist', stt_engine=None, stt_language=None, tts_engine=None,
+                            name='Synthetic Assist', stt_engine=None, stt_language=None,
+                            tts_engine='tts.synthetic' if tts else None,
                             tts_language=None, tts_voice=None, wake_word_entity=None, wake_word_id=None)
-        run = PipelineRun(hass, context or Context(), pipeline, PipelineStage.INTENT, PipelineStage.INTENT, events.append)
+        run = PipelineRun(hass, context or Context(), pipeline, PipelineStage.INTENT,
+                          PipelineStage.TTS if tts else PipelineStage.INTENT, events.append)
+        if tts:
+            run.tts_stream = tts
         with chat_session.async_get_chat_session(hass, cid) as session:
-            request = PipelineInput(run=run, session=session, intent_input=text, device_id='test_speaker')
-            await request.validate()
+            request = PipelineInput(run=run, session=session, intent_input=text, device_id='test_speaker',
+                                    satellite_id=satellite)
+            if tts:
+                with patch.object(PipelineRun, 'prepare_text_to_speech', new_callable=AsyncMock):
+                    await request.validate()
+            else:
+                await request.validate()
             await request.execute()
         assert not [event.data for event in events if event.type == PipelineEventType.ERROR]
         result, = [event.data['intent_output'] for event in events if event.type == PipelineEventType.INTENT_END]
-        return result['response']['speech']['plain']['speech'], result['continue_conversation'], result['conversation_id']
+        speech = result['response']['speech'].get('plain', {}).get('speech', '')
+        return speech, result['continue_conversation'], result['conversation_id']
 
     return turn, rounds, calls, behaviour, expose, sentient.runtime_data
 
@@ -264,3 +274,43 @@ async def test_the_original_guards_still_decide_control(hass, hass_read_only_use
                               'The device could not be controlled.', context=context)
     assert rounds.await_count == 2 and not calls
     assert speech == 'The device could not be controlled.'
+
+
+@pytest.mark.parametrize(('enabled', 'satellite', 'report'), [
+    (True, 'assist_satellite.desk', 'report'),
+    (False, 'assist_satellite.desk', 'report'),
+    (True, None, 'report'),
+    (True, 'assist_satellite.desk', 'silent'),
+    (True, 'assist_satellite.desk', 'failed'),
+])
+async def test_verified_power_option_skips_real_assist_tts(hass, assist, enabled, satellite, report):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options['quiet_verified_power'] = enabled
+    behaviour['default'] = report
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, cid = await turn('Turn on the Desk Lamp', [power()], 'Done.',
+                                     satellite=satellite, tts=tts)
+    assert len(calls) == 1 and not listen
+    tts.async_set_message_stream.assert_not_called()
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert all(item.content for item in log.content if item.role == 'assistant' and not item.tool_calls)
+    if enabled and satellite and report == 'report':
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+        rounds.assert_awaited_once()
+        assert log.content[-1].content == 'Home Assistant reports that Desk Lamp is on.'
+    else:
+        assert speech
+        tts.async_set_message.assert_called_once_with(speech)
+        if report != 'report':
+            assert ('failed' if report == 'failed' else 'not yet confirmed') in speech
+
+
+async def test_quiet_success_option_does_not_mute_confirmation(assist):
+    turn, _, calls, _, _, rt = assist
+    rt.options['quiet_verified_power'] = True
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, _ = await turn('Turn on the Test Switch', [power(SWITCH)], 'Done.',
+                                   satellite='assist_satellite.desk', tts=tts)
+    assert speech.endswith('?') and listen and not calls
+    tts.async_set_message.assert_called_once_with(speech)

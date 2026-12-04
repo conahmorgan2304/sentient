@@ -135,6 +135,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Tanyakan hal apa yang tidak diumumkan rumah untuk mendengar keputusan yang dicatat di linimasa.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Meminta suhu ke pemanas lewat suara kini menyalakannya dulu jika mati, dan ‘ya, naikkan pemanasnya’ kini dihitung sebagai ya untuk tawaran pemanas.",
  "Asking through Alexa is switched off in Sentient's settings.": "Bertanya lewat Alexa dimatikan di pengaturan Sentient.",
+ "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Speaker Assist dapat tetap diam setelah lampu terverifikasi menyala atau padam, atau sakelar terverifikasi mati.",
  "At the door": "Di pintu",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Otomatisasi juga dapat mengulang pengingat: sentient.remind punya repeat, repeat_seconds, dan duration_seconds, dan sentient.dismiss_reminders menghentikannya.",
  "Away lights off — {a}": "Lampu tandang mati — {a}",

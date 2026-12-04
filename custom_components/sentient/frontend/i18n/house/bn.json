@@ -135,6 +135,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "টাইমলাইনে নথিভুক্ত সিদ্ধান্তগুলি শুনতে জিজ্ঞেস করুন বাড়ি কী নিয়ে চুপ ছিল।",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "কণ্ঠে হিটারের তাপমাত্রা চাইলে সেটি বন্ধ থাকলে আগে চালু হয়, আর ‘হ্যাঁ, হিটিং বাড়িয়ে দাও’ এখন হিটিং প্রস্তাবে হ্যাঁ হিসেবে গণ্য হয়।",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient-এর সেটিংসে Alexa দিয়ে জিজ্ঞেস করা বন্ধ আছে।",
+ "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "বাতি চালু বা বন্ধ এবং সুইচ বন্ধ করার ফল যাচাই হলে Assist স্পিকার চুপ থাকতে পারে।",
  "At the door": "দরজায়",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "অটোমেশনও রিমাইন্ডার পুনরাবৃত্তি করতে পারে: sentient.remind-এ repeat, repeat_seconds ও duration_seconds আছে, আর sentient.dismiss_reminders সেগুলো থামায়।",
  "Away lights off — {a}": "দূরে আলো বন্ধ — {a}",

@@ -80,7 +80,7 @@ def _power_target(hass, match, *, allow_alias=False):
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
 
 
-async def verified_power_report(hass, request, attempt):
+async def verified_power_report(hass, request, attempt, *, quiet=False):
     """Return a verified power change and whether it confirms the requested target."""
     from homeassistant.auth.permissions.const import POLICY_READ
 
@@ -103,8 +103,12 @@ async def verified_power_report(hass, request, attempt):
     eid = target.get('id')
     if not isinstance(eid, str) or eid.partition('.')[0] not in ('light', 'switch'):
         return None
+    if quiet and eid.startswith('switch.') and power == 'on':
+        return None  # turning switches on can have effects beyond the reported state
     requested = _power_target(hass, match, allow_alias=True)
     changes = attempt.get('power_changes', {})
+    if quiet and len(changes) != 1:
+        return None
     location = None
     if requested != eid:
         # Report the actual light state only for a single, immediate descriptive request.
@@ -125,6 +129,23 @@ async def verified_power_report(hass, request, attempt):
             and _exposed(hass, eid) and not blocked(hass, eid)):
         return state.name, power, requested == eid
     return None
+
+
+def pure_power_confirmation(text, name, power):
+    """Accept only normal acknowledgements with no additional information to lose."""
+    if not text:
+        return False
+    text = ' '.join(text.casefold().replace('’', "'").split()).rstrip('.!')
+    target = ' '.join(name.casefold().replace('’', "'").split())
+    verb = 'włączono' if power == 'on' else 'wyłączono'
+    other = 'włączyłem' if power == 'on' else 'wyłączyłem'
+    return text in {
+        'done', 'gotowe', f'{target} is {power}',
+        f"i've turned {target} {power}", f"i've turned the {target} {power}",
+        f"turned {power} {target}", f"turned {power} the {target}",
+        f"turned {target} {power}", f"turned the {target} {power}",
+        f"{verb} {target}", f"{other} {target}",
+    }
 
 
 @dataclass

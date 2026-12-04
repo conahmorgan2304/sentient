@@ -135,6 +135,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "집이 어떤 일에 대해 조용히 있었는지 물으면 타임라인에 기록된 결정을 들을 수 있습니다.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "음성으로 히터 온도를 요청하면 꺼져 있을 때 먼저 켭니다. 또 ‘응, 난방 올려 줘’는 이제 난방 제안에 대한 ‘예’로 처리됩니다.",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient 설정에서 Alexa를 통한 질문이 꺼져 있습니다.",
+ "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "조명을 켜거나 끄거나 스위치를 끈 결과가 확인되면 Assist 스피커가 응답하지 않도록 할 수 있습니다.",
  "At the door": "문에서",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "자동화도 리마인더를 반복할 수 있습니다. sentient.remind에 repeat, repeat_seconds, duration_seconds가 있고 sentient.dismiss_reminders로 멈춥니다.",
  "Away lights off — {a}": "원정등 꺼짐 — {a}",

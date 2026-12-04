@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.6": [
+        "Assist speakers can stay quiet after verified light on/off and switch-off commands.",
+    ],
     "1.35.5": [
         "If the voice assistant stops replying after a confirmed light or switch command, Sentient gives a short confirmation.",
     ],
