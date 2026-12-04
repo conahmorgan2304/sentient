@@ -616,13 +616,13 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .conversation_quality import TURN
 
-        from .voice_actions import power_request
+        from .voice_actions import quiet_candidate
 
         turn_meta: dict = {
             "quiet_power": bool(
                 self._options().get(CONF_QUIET_POWER) and user_input.satellite_id
                 and not synthetic and _from_assist()
-                and power_request(user_input.text, after_dispatch=True)
+                and quiet_candidate(user_input.text, guarded=self._guarded_configuration())
             ),
         }
         turn_token = TURN.set(turn_meta)
@@ -1395,9 +1395,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                         if self._options() is not opts or private_history(rt, user_input.device_id):
                             guarded_reply = None
                     if guarded_reply:
-                        prompt += (f"\nExact device named in this request: {guarded_reply.entity_id}. For this single power "
-                                   "command you can use that ID with sentient_control directly. If anything needs "
-                                   "clarification, follow the usual conversation rules.")
+                        prompt += guarded_reply.hint
                 request = replace(user_input, conversation_id=session.id, extra_system_prompt=prompt)
                 if guarded:
                     # Never replay a partially executed request on an unrestricted fallback agent.
@@ -1447,7 +1445,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
                     state = self.hass.states.get(guarded_reply.entity_id)
                     if ((meta := TURN.get(None)) is not None and meta.get("quiet_power")
-                            and state is not None and state.state == guarded_reply.power
+                            and guarded_reply.state_ok(state)
                             and not state.attributes.get("entity_id")):
                         meta["verified_power_confirmation"] = guarded_reply.text
                 # Do not mute contextual legacy replies, even when their power action succeeded.

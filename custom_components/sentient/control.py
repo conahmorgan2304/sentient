@@ -29,7 +29,14 @@ ACTIONS = {
     'fan': {'turn_on', 'turn_off'}, 'lock': {'lock', 'unlock'},
     'cover': {'open_cover', 'close_cover', 'stop_cover'},
     'climate': {'set_temperature', 'turn_off'}, 'vacuum': {'start', 'stop', 'return_to_base'},
+    'media_player': {'media_next_track', 'media_previous_track'},
 }
+# MediaPlayerEntityFeature.PREVIOUS_TRACK and NEXT_TRACK: a player must say it can skip before it is asked to.
+TRACK_FEATURES = {'media_previous_track': 16, 'media_next_track': 32}
+TRACK_STATES = ('playing', 'paused', 'buffering')
+# What identifies the track a player is on. A different value after a skip is the player's own report that it moved.
+TRACK_ATTRIBUTES = ('media_content_id', 'media_title', 'media_artist', 'media_album_name', 'media_track')
+TRACK_WAIT = 3  # seconds a player gets to report its new track
 LIGHT_ATTRS = ('brightness', 'color_mode', 'color_temp_kelvin', 'rgb_color', 'rgbw_color', 'rgbww_color', 'hs_color', 'xy_color')
 
 
@@ -163,6 +170,11 @@ class Control:
                     raise ValueError('RGB needs three values between 0 and 255')
                 if 'color_temp_kelvin' in action and not float(state.attributes.get('min_color_temp_kelvin', 1000)) <= float(action['color_temp_kelvin']) <= float(state.attributes.get('max_color_temp_kelvin', 10000)):
                     raise ValueError('Colour temperature is outside the light limits')
+            if domain == 'media_player':
+                if state.state not in TRACK_STATES:
+                    raise ValueError(f'{state.name} is not playing anything')
+                if not int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[op]:
+                    raise ValueError(f'{state.name} cannot change track')
             if domain == 'climate' and op == 'set_temperature':
                 if extra != {'temperature'}:
                     raise ValueError('Supply only a temperature for heating')
@@ -423,6 +435,8 @@ class Control:
             service_context = Context(user_id=context.user_id, parent_id=context.id)
         started = False
         report = None
+        if domain == 'media_player':
+            return await self._call_track_change(eid, op, before, service_context)
 
         @callback
         def observe_dispatch(event):
@@ -477,6 +491,24 @@ class Control:
         finally:
             for remove_listener in unlisten:
                 remove_listener()
+
+    async def _call_track_change(self, eid, op, before, service_context):
+        """Skip once. Verified only when the player itself then reports a different track."""
+        was = tuple(before.attributes.get(key) for key in TRACK_ATTRIBUTES)
+        async with asyncio.timeout(10):
+            await self.hass.services.async_call('media_player', op, {'entity_id': eid}, blocking=True,
+                                                context=service_context)
+        if (intents := getattr(self, 'intents', None)) is not None:
+            intents.observe(eid, op, 'guarded_voice')
+        state = self.hass.states.get(eid)
+        for poll in range(TRACK_WAIT * 10 + 1):
+            state = self.hass.states.get(eid)
+            if (state is not None and state.state in TRACK_STATES
+                    and tuple(state.attributes.get(key) for key in TRACK_ATTRIBUTES) != was):
+                return state, 'verified', False
+            if poll < TRACK_WAIT * 10:
+                await asyncio.sleep(0.1)
+        return state, 'attempted', False
 
     def _recheck_later(self, session, scope, actions, result):
         """A slow device (a garage door, a cloud plug) often reports after the reply: look once more, then update the
