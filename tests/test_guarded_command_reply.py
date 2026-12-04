@@ -140,6 +140,7 @@ async def test_verified_power_reply_uses_one_provider_round_and_keeps_history(
     ('Turn on the Desk Lamp', [power()], 'failed', 'request failed'),
     ('Turn on the Desk Lamp and then dim it', [power()], 'report', 'reported the requested state'),
     ('Turn on the Desk Lamp and check the temperature', [power()], 'report', 'reported the requested state'),
+    ('wlacz Desk Lamp', [power()], 'report', 'reported the requested state'),
     ('Is the Desk Lamp on?', [llm.ToolInput('sentient_devices', {'mode': 'status', 'query': LAMP})],
      'report', 'The lamp is off.'),
     ('Turn on the Desk Lamp', [power(brightness_pct=50)], 'report', 'result not yet confirmed'),

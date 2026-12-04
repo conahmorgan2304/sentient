@@ -18,11 +18,21 @@ from tests.test_phase3 import _setup
 LAMP = 'light.test_lamp'
 OTHER = 'light.other'
 ERROR = 'content parts are required'
+GOOGLE_ERROR = 'Sorry, I had a problem getting a response from Google Generative AI.'
+UNCERTAIN_PL = 'Nie mogę potwierdzić wykonania całego polecenia.'
 
 
 @pytest.mark.parametrize(('case', 'asked', 'language', 'expected'), [
     ('complete', 'Turn on the Test Lamp', 'en', 'Done: Test Lamp.'),
     ('complete', 'Włącz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('complete', 'wlacz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('namespaced_location', 'wlacz swiatlo za biurkiem', 'pl',
+     'Home Assistant zgłasza, że urządzenie Pasek LED za biurkiem jest włączone.'),
+    ('namespaced_unlinked', 'wlacz swiatlo za biurkiem', 'pl', UNCERTAIN_PL),
+    ('namespaced_child_context', 'wlacz swiatlo za biurkiem', 'pl', UNCERTAIN_PL),
+    ('namespaced_location', 'wlacz swiatlo za fotelem', 'pl', UNCERTAIN_PL),
+    ('namespaced_location', 'wlacz swiatlo za biurkiem a potem je wylacz', 'pl', UNCERTAIN_PL),
+    ('namespaced_location', 'wlacz swiatlo za biurkiem jutro', 'pl', UNCERTAIN_PL),
     ('partial', 'Turn on the Test Lamp and the other lamp', 'en', "I couldn't confirm the whole request."),
     ('ordered', 'Turn on the Test Lamp, then turn it off', 'en', "I couldn't confirm the whole request."),
     ('extra_call', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
@@ -42,6 +52,9 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
     assert await async_setup_component(hass, 'conversation', {})
     hass.config.language = language
     name = 'Światło przy biurku' if language == 'pl' else 'Test Lamp'
+    namespaced = case.startswith('namespaced_')
+    if namespaced:
+        name = 'Pasek LED za biurkiem'
     other = 'input_boolean.other' if case == 'partial' else OTHER
     for eid, label in ((LAMP, name), (other, 'Other Lamp')):
         attrs = {'friendly_name': label}
@@ -58,8 +71,12 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
         if case == 'timeout':
             await asyncio.Event().wait()
         if case != 'wrong_state':
-            hass.states.async_set(eid, 'on', hass.states.get(eid).attributes,
-                                  context=None if case == 'unlinked' else call.context)
+            context = call.context
+            if case in ('unlinked', 'namespaced_unlinked'):
+                context = None
+            elif case == 'namespaced_child_context':
+                context = Context(parent_id=call.context.id)
+            hass.states.async_set(eid, 'on', hass.states.get(eid).attributes, context=context)
 
     if case != 'failed':
         hass.services.async_register('light', 'turn_on', turn_on)
@@ -80,16 +97,23 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
             ctx = llm.LLMContext(platform=provider.domain, context=user_input.context, language=user_input.language,
                                  assistant='conversation', device_id=user_input.device_id)
             log.llm_api = await llm.async_get_api(hass, 'assist', ctx)
+            tool_name = 'HassTurnOn'
+            if namespaced:
+                tool = next(item for item in log.llm_api.tools if item.name == tool_name)
+                wrapped = llm.NamespacedTool('homecontrol', llm.NamespacedTool('intent', tool))
+                log.llm_api.tools = [wrapped]
+                tool_name = wrapped.name
+                assert tool_name == 'homecontrol__intent__HassTurnOn'
 
             async def use_tool(args):
                 try:
-                    payload = await log.llm_api.async_call_tool(llm.ToolInput('HassTurnOn', args))
+                    payload = await log.llm_api.async_call_tool(llm.ToolInput(tool_name, args))
                 except HomeAssistantError:
                     payload = {'error': 'Synthetic service failure'}
                 data = getattr(payload, 'data', payload)
                 tool_results.append(data)
                 log.async_add_assistant_content_without_tools(chat_log.ToolResultContent(
-                    agent_id=agent, tool_name='HassTurnOn', tool_call_id=str(len(tool_results)), tool_result=data))
+                    agent_id=agent, tool_name=tool_name, tool_call_id=str(len(tool_results)), tool_result=data))
 
             if case == 'unrelated':
                 hass.states.async_set(OTHER, 'on', hass.states.get(OTHER).attributes, context=user_input.context)
@@ -99,6 +123,10 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
                 await use_tool({'name': 'Other Lamp' if case == 'wrong_target' else name})
                 if case == 'extra_call':
                     await use_tool({'name': 'Other Lamp'})
+        if namespaced:
+            reply = intent.IntentResponse(language=language)
+            reply.async_set_error(intent.IntentResponseErrorCode.UNKNOWN, GOOGLE_ERROR)
+            return conversation.ConversationResult(response=reply)
         raise ValueError(ERROR)
 
     with (patch.object(BackedUpAgent, '_converse', autospec=True, side_effect=model) as converse,
@@ -114,7 +142,7 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
     converse.assert_awaited_once()
     assert converse.await_args.args[1] == provider_id
     translate.assert_not_awaited()
-    assert ('timed out' if case == 'timeout' else ERROR) in caplog.text
+    assert ('timed out' if case == 'timeout' else GOOGLE_ERROR if namespaced else ERROR) in caplog.text
     assert sorted(dispatched) == sorted({
         'extra_call': [LAMP, OTHER], 'wrong_target': [OTHER],
         'future': [], 'unrelated': [], 'failed': [],

@@ -20,17 +20,23 @@ _POWER_COMMANDS = (
     re.compile(rf"(?:turn|switch) (?P<article>the )?{_TARGET} (?P<power>on|off)"),
     re.compile(rf"(?P<power>włącz|wyłącz) {_TARGET}"),
 )
+_ASCII_POLISH_POWER = re.compile(rf"(?P<power>wlacz|wylacz) {_TARGET}")
+# A description of one light by its position, with no room list or follow-up action.
+_POLISH_LIGHT_LOCATION = re.compile(r"swiatlo (?P<location>(?:za|przy|nad|pod) [^\W\d_]+)")
 _NON_STANDALONE = re.compile(
     r"\b(?:on|off|and|or|then|after|before|until|when|while|if|unless|it|this|that|both|all|"
     r"i|oraz|lub|potem|następnie|jeśli|gdy|to|wszystkie)\b"
 )
 
 
-def power_request(text):
+def power_request(text, *, after_dispatch=False):
     """Recognise a single immediate power command."""
     from .focus import future_device_request
 
     asked = text.strip().casefold().removesuffix('.').removesuffix('!')
+    if after_dispatch and (ascii_match := _ASCII_POLISH_POWER.fullmatch(asked)):
+        verb = 'włącz' if ascii_match['power'] == 'wlacz' else 'wyłącz'
+        asked = f"{verb} {ascii_match['target']}"
     match = next((m for pattern in _POWER_COMMANDS if (m := pattern.fullmatch(asked))), None)
     if match is not None and not _NON_STANDALONE.search(match['target']) and not future_device_request(asked):
         return match
@@ -74,15 +80,15 @@ def _power_target(hass, match, *, allow_alias=False):
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
 
 
-async def confirmed_power_name(hass, request, attempt):
-    """Confirm one named light or switch using a complete Assist result and state readback."""
+async def verified_power_report(hass, request, attempt):
+    """Return a verified power change and whether it confirms the requested target."""
     from homeassistant.auth.permissions.const import POLICY_READ
 
     from .llm_api import _exposed
     from .never import blocked
 
     results = attempt.get('tool_results', ())
-    if len(results) != 1 or (match := power_request(request.text)) is None:
+    if len(results) != 1 or (match := power_request(request.text, after_dispatch=True)) is None:
         return None
     name, payload = results[0]
     power = 'on' if match['power'] in ('on', 'włącz') else 'off'
@@ -95,9 +101,17 @@ async def confirmed_power_name(hass, request, attempt):
     if not isinstance(target, dict) or target.get('type') != 'entity':
         return None
     eid = target.get('id')
-    if (not isinstance(eid, str) or eid.partition('.')[0] not in ('light', 'switch')
-            or eid != _power_target(hass, match, allow_alias=True)):
+    if not isinstance(eid, str) or eid.partition('.')[0] not in ('light', 'switch'):
         return None
+    requested = _power_target(hass, match, allow_alias=True)
+    changes = attempt.get('power_changes', {})
+    location = None
+    if requested != eid:
+        # Report the actual light state only for a single, immediate descriptive request.
+        # A different resolved target is a mismatch, even if this light genuinely changed.
+        if (requested is not None or match['power'] not in ('włącz', 'wyłącz') or not eid.startswith('light.')
+                or len(changes) != 1 or not (location := _POLISH_LIGHT_LOCATION.fullmatch(_fold_name(match['target'])))):
+            return None
     if data.get('targets') and data['targets'] != success:
         return None
     if user_id := request.context.user_id:
@@ -105,10 +119,11 @@ async def confirmed_power_name(hass, request, attempt):
         if user is None or not user.is_active or not user.permissions.check_entity(eid, POLICY_READ):
             return None
     state = hass.states.get(eid)
-    if (state is not None and state.state == power and state is attempt.get('power_changes', {}).get(eid)
+    if (state is not None and state.state == power and state is changes.get(eid)
             and not state.attributes.get('entity_id')  # a group's aggregate power can hide failed members
+            and (location is None or _fold_name(state.name).endswith(' ' + location['location']))
             and _exposed(hass, eid) and not blocked(hass, eid)):
-        return state.name
+        return state.name, power, requested == eid
     return None
 
 

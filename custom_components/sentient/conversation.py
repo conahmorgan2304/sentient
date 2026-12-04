@@ -285,7 +285,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             if turn_id is not None and turn_id in (context.id, context.parent_id):
                 eid = event.data["entity_id"]
                 changed.append(eid)
-                if (eid.partition('.')[0] in ('light', 'switch') and attempt is not None
+                if (turn_id == context.id and eid.partition('.')[0] in ('light', 'switch') and attempt is not None
                         and event.data['old_state'].state != event.data['new_state'].state):
                     attempt.setdefault('power_changes', {})[eid] = event.data['new_state']
 
@@ -1658,16 +1658,20 @@ class BackedUpAgent(conversation.ConversationEntity):
             return conversation.ConversationResult(response=response, conversation_id=user_input.conversation_id)
         if attempt.get('action_started') or future_device or (self.main_agent and may_change and not _definitely_offline(why)):
             from . import phrases
+            from .action_recovery import POWER_REPLIES
             from .focus import turn_flags
-            from .voice_actions import confirmed_power_name
+            from .voice_actions import verified_power_report
 
-            name = None if future_device else await confirmed_power_name(self.hass, user_input, attempt)
+            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
             lang = self._reply_language(user_input) or user_input.language
             await phrases.async_load(self.hass, lang)
             if (flags := turn_flags.get()) is not None:
                 flags['local_action_reply'] = True  # the provider failed; never ask a model to translate this reply
-            if name:
-                return self._plain_reply(user_input, phrases.label('Done: {a}', lang).format(a=name) + '.')
+            if report:
+                name, power, complete = report
+                template = 'Done: {a}' if complete else POWER_REPLIES[power]
+                text = phrases.label(template, lang).format(a=name)
+                return self._plain_reply(user_input, text + '.' if complete else text, failed=not complete)
             return self._plain_reply(user_input, phrases.label("I couldn't confirm the whole request.", lang), failed=True)
         rt_local = getattr(self._entry, "runtime_data", None)
         from .local_answers import async_answer as local_answer
