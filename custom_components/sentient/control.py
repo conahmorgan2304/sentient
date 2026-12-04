@@ -15,7 +15,7 @@ from homeassistant.exceptions import HomeAssistantError, ServiceValidationError,
 from homeassistant.helpers.event import async_track_state_change_event
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_VOICE_UNLOCK
+from .const import CONF_VOICE_SCRIPTS, CONF_VOICE_UNLOCK
 from .sessions import CONF_UNDO
 
 _LOGGER = logging.getLogger(__name__)
@@ -30,7 +30,11 @@ ACTIONS = {
     'cover': {'open_cover', 'close_cover', 'stop_cover'},
     'climate': {'set_temperature', 'turn_off'}, 'vacuum': {'start', 'stop', 'return_to_base'},
     'media_player': {'media_next_track', 'media_previous_track', 'media_pause', 'media_play', 'media_stop'},
+    # Only when switched on in settings, only for one exposed entity the person named plainly (see validate).
+    'script': {'turn_on'}, 'automation': {'trigger'},
 }
+RUN_DOMAINS = ('script', 'automation')
+RUN_WAIT = 3  # seconds a script or automation gets to report that it started
 # MediaPlayerEntityFeature PREVIOUS_TRACK, NEXT_TRACK, PAUSE, STOP and PLAY: a player must say it can do something
 # before it is asked to.
 TRACK_FEATURES = {'media_previous_track': 16, 'media_next_track': 32, 'media_pause': 1, 'media_stop': 4096,
@@ -153,6 +157,17 @@ class Control:
                 raise ValueError(f'{state.name} is on the never-touch list, so it has to be changed by hand')
             if user and not user.permissions.check_entity(eid, POLICY_CONTROL):
                 raise ValueError(f'No permission to control {eid}')
+            if domain in RUN_DOMAINS:
+                if not self.options.get(CONF_VOICE_SCRIPTS):
+                    raise ValueError('Running scripts and automations by voice is switched off in Sentient settings')
+                from .focus import current_request
+                from .voice_actions import runnable_request
+
+                # What the script or automation does is not checked here, so the person's own words must name it.
+                if len(actions) != 1 or not runnable_request(self.hass, current_request.get(), eid):
+                    raise ValueError('Run a script or automation only when asked for it by name, on its own')
+                if domain == 'automation' and state.state != 'on':
+                    raise ValueError(f'{state.name} is switched off')
             if not self.hass.services.has_service(domain, op):
                 raise ValueError(f'{domain}.{op} is unavailable')
             extra = set(action) - {'entity_id', 'action'}
@@ -443,6 +458,8 @@ class Control:
         report = None
         if domain == 'media_player':
             return await self._call_media_change(eid, op, before, service_context)
+        if domain in RUN_DOMAINS:
+            return await self._call_run(eid, op, before, service_context)
 
         @callback
         def observe_dispatch(event):
@@ -514,6 +531,21 @@ class Control:
                     state.state in TRACK_STATES and tuple(state.attributes.get(key) for key in TRACK_ATTRIBUTES) != was)):
                 return state, 'verified', False
             if poll < TRACK_WAIT * 10:
+                await asyncio.sleep(0.1)
+        return state, 'attempted', False
+
+    async def _call_run(self, eid, op, before, service_context):
+        """Start once and never wait for the run to finish. Verified only when the entity itself then reports a new
+        last_triggered, which says it started and nothing about whether it worked."""
+        was = before.attributes.get('last_triggered')
+        await self.hass.services.async_call(before.domain, op, {'entity_id': eid}, blocking=False,
+                                            context=service_context)
+        state = self.hass.states.get(eid)
+        for poll in range(RUN_WAIT * 10 + 1):
+            state = self.hass.states.get(eid)
+            if state is not None and state.attributes.get('last_triggered') != was:
+                return state, 'verified', False
+            if poll < RUN_WAIT * 10:
                 await asyncio.sleep(0.1)
         return state, 'attempted', False
 
