@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.sessions import GUARDED_API
 from custom_components.sentient.voice_actions import (
-    GuardedPowerReply, light_requests, quiet_candidate, track_request,
+    GuardedPowerReply, light_requests, playback_request, quiet_candidate, track_request,
 )
 from tests.test_phase3 import _setup
 
@@ -634,3 +634,229 @@ def test_a_reply_fits_the_state_the_device_reports():
     assert light.expected == {'actions': [{'entity_id': LAMP, 'action': 'turn_on', 'brightness_pct': 40}]}
     assert track.expected == {'actions': [{'entity_id': SPEAKER, 'action': 'media_next_track'}]}
     assert GuardedPowerReply(LAMP, 'off', 'x').expected == {'actions': [{'entity_id': LAMP, 'action': 'turn_off'}]}
+
+
+PLAYBACK = SKIP | 1 | 4096 | 16384  # plus PAUSE, STOP and PLAY
+AFTER = {'media_pause': 'paused', 'media_play': 'playing', 'media_stop': 'idle'}
+
+
+@pytest.fixture
+def player(hass, assist, speaker):
+    """A playing speaker that can pause, resume and stop; its services follow `behaviour['speaker']`."""
+    _, _, calls, behaviour, _, _ = assist
+    set_speaker(hass, 'playing', PLAYBACK)
+
+    async def change(call):
+        calls.append(call)
+        how = behaviour['speaker']
+        if how == 'failed':
+            raise HomeAssistantError('Synthetic dispatch error')
+        entity = hass.states.get(call.data['entity_id'])
+        if how == 'apply':
+            hass.states.async_set(entity.entity_id, AFTER[call.service], dict(entity.attributes), context=call.context)
+
+    for service in AFTER:
+        hass.services.async_register('media_player', service, change)
+    return SPEAKER
+
+
+@pytest.mark.parametrize(('asked', 'language', 'start', 'action', 'expected'), [
+    ('Pause the music on the Kitchen Speaker', 'en', 'playing', 'media_pause',
+     'Home Assistant reports that Kitchen Speaker is paused.'),
+    ('Pause the music', 'en', 'playing', 'media_pause', 'Home Assistant reports that Kitchen Speaker is paused.'),
+    ('Pause the song in the Kitchen Speaker', 'en', 'playing', 'media_pause',
+     'Home Assistant reports that Kitchen Speaker is paused.'),
+    ('Resume the music', 'en', 'paused', 'media_play', 'Home Assistant reports that Kitchen Speaker is playing.'),
+    ('Resume playback on the Kitchen Speaker', 'en', 'paused', 'media_play',
+     'Home Assistant reports that Kitchen Speaker is playing.'),
+    ('Stop the music', 'en', 'playing', 'media_stop', 'Home Assistant reports that Kitchen Speaker has stopped.'),
+    ('Stop the music', 'en', 'paused', 'media_stop', 'Home Assistant reports that Kitchen Speaker has stopped.'),
+    ('Wstrzymaj muzykę', 'pl-PL', 'playing', 'media_pause',
+     'Home Assistant zgłasza, że urządzenie Kitchen Speaker jest wstrzymane.'),
+    ('Wznów muzykę', 'pl-PL', 'paused', 'media_play',
+     'Home Assistant zgłasza, że urządzenie Kitchen Speaker odtwarza muzykę.'),
+    ('Zatrzymaj muzykę', 'pl-PL', 'playing', 'media_stop',
+     'Home Assistant zgłasza, że urządzenie Kitchen Speaker zatrzymało odtwarzanie.'),
+])
+async def test_verified_playback_change_reply_uses_one_provider_round(hass, assist, player, asked, language, start, action, expected):
+    turn, rounds, calls, _, _, rt = assist
+    set_speaker(hass, start, PLAYBACK)
+    speech, listen, cid = await turn(asked, [power(SPEAKER, action)], language=language)
+    rounds.assert_awaited_once()
+    assert f'Exact device named in this request: {SPEAKER}' in rounds.call_args.kwargs['messages'][0].content
+    assert len(calls) == 1 and calls[0].service == action and calls[0].data['entity_id'] == SPEAKER
+    assert speech == expected and not listen
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert [message.role for message in log.content[-4:]] == ['user', 'assistant', 'tool_result', 'assistant']
+    assert log.content[-1].content == expected and not log.unresponded_tool_results
+    session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
+    assert session.task_state == 'completed' and session.entities == [SPEAKER] and not session.undo
+
+
+@pytest.mark.parametrize(('behave', 'expected'), [
+    ('silent', 'result not yet confirmed'),  # the player never reported the new state
+    ('failed', 'request failed'),
+])
+@pytest.mark.parametrize(('asked', 'start', 'action'), [
+    ('Pause the music', 'playing', 'media_pause'),
+    ('Resume the music', 'paused', 'media_play'),
+    ('Stop the music', 'playing', 'media_stop'),
+])
+async def test_unverified_playback_change_stays_audible(hass, assist, player, asked, start, action, behave, expected):
+    turn, rounds, calls, behaviour, _, _ = assist
+    set_speaker(hass, start, PLAYBACK)
+    behaviour['speaker'] = behave
+    speech, _, _ = await turn(asked, [power(SPEAKER, action)], 'The action is complete.')
+    assert rounds.await_count == 2 and len(calls) == 1
+    assert expected in speech and 'Home Assistant reports' not in speech
+
+
+@pytest.mark.parametrize(('asked', 'sent_action'), [
+    ('Pause the music', 'media_stop'),  # a different change from the one asked for
+    ('Pause the music', 'media_play'),
+    ('Stop the music', 'media_pause'),
+    ('Resume the music', 'media_pause'),
+    ('Pause the music and then play it', 'media_pause'),
+    ('Pause the music in 10 minutes', 'media_pause'),
+    ('Pause the music tomorrow', 'media_pause'),
+])
+async def test_playback_commands_must_match_the_request(hass, assist, player, asked, sent_action):
+    turn, rounds, calls, _, _, _ = assist
+    set_speaker(hass, 'paused' if asked.startswith('Resume') else 'playing', PLAYBACK)
+    speech, _, _ = await turn(asked, [power(SPEAKER, sent_action)], 'Done.')
+    assert rounds.await_count == 2 and 'Home Assistant reports' not in speech
+
+
+@pytest.mark.parametrize(('asked', 'action', 'state', 'features'), [
+    ('Pause the music on the Kitchen Speaker', 'media_pause', 'paused', PLAYBACK),  # already paused
+    ('Pause the music on the Kitchen Speaker', 'media_pause', 'idle', PLAYBACK),
+    ('Pause the music on the Kitchen Speaker', 'media_pause', 'off', PLAYBACK),
+    ('Pause the music on the Kitchen Speaker', 'media_pause', 'playing', SKIP),  # cannot pause
+    ('Resume the music on the Kitchen Speaker', 'media_play', 'playing', PLAYBACK),  # already playing
+    ('Resume the music on the Kitchen Speaker', 'media_play', 'idle', PLAYBACK),
+    ('Resume the music on the Kitchen Speaker', 'media_play', 'paused', SKIP),  # cannot resume
+    ('Stop the music on the Kitchen Speaker', 'media_stop', 'idle', PLAYBACK),  # nothing to stop
+    ('Stop the music on the Kitchen Speaker', 'media_stop', 'playing', SKIP),  # cannot stop
+])
+async def test_players_that_cannot_make_the_change_are_not_commanded(hass, assist, player, asked, action, state, features):
+    turn, rounds, calls, _, _, _ = assist
+    set_speaker(hass, state, features)
+    speech, _, _ = await turn(asked, [power(SPEAKER, action)], 'That is not possible.')
+    assert not calls and 'Home Assistant reports' not in speech
+    assert rounds.await_count == 2
+
+
+async def test_unnamed_playback_command_needs_exactly_one_suitable_player(hass, assist, player):
+    turn, rounds, calls, _, expose, _ = assist
+    expose('media_player.bedroom_speaker', 'Bedroom Speaker')
+    set_speaker(hass, 'playing', PLAYBACK, entity_id='media_player.bedroom_speaker', name='Bedroom Speaker')
+    speech, _, _ = await turn('Pause the music', [llm.ToolInput('sentient_devices', {'query': 'speaker'})],
+                              [power(SPEAKER, 'media_pause')], 'Done.')
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert rounds.await_count == 3 and 'Home Assistant reports' not in speech
+    # A paused player is not a candidate for pause, so the one that is playing is the only suitable one.
+    set_speaker(hass, 'playing', PLAYBACK)  # the first turn paused it
+    set_speaker(hass, 'paused', PLAYBACK, entity_id='media_player.bedroom_speaker', name='Bedroom Speaker')
+    speech, _, _ = await turn('Pause the music', [power(SPEAKER, 'media_pause')])
+    rounds.assert_awaited_once()
+    assert speech == 'Home Assistant reports that Kitchen Speaker is paused.'
+
+
+@pytest.mark.parametrize('restriction', ['never_touch', 'read_only', 'unexposed'])
+async def test_the_original_guards_still_decide_playback_control(hass, hass_read_only_user, assist, player, restriction):
+    turn, rounds, calls, _, _, rt = assist
+    if restriction == 'never_touch':
+        rt.options['never_entities'] = [SPEAKER]
+    if restriction == 'unexposed':
+        async_expose_entity(hass, 'conversation', SPEAKER, False)
+    context = Context(user_id=hass_read_only_user.id if restriction == 'read_only' else None)
+    speech, _, _ = await turn('Pause the music on the Kitchen Speaker', [power(SPEAKER, 'media_pause')],
+                              'The device could not be controlled.', context=context)
+    assert rounds.await_count == 2 and not calls
+    assert speech == 'The device could not be controlled.'
+
+
+@pytest.mark.parametrize(('asked', 'start', 'action'), [
+    ('Pause the music', 'playing', 'media_pause'),
+    ('Resume the music', 'paused', 'media_play'),
+    ('Stop the music', 'playing', 'media_stop'),
+])
+@pytest.mark.parametrize(('enabled', 'satellite'), [(True, 'assist_satellite.desk'), (False, 'assist_satellite.desk'), (True, None)])
+async def test_skip_spoken_confirmations_covers_playback(hass, assist, player, asked, start, action, enabled, satellite):
+    turn, rounds, calls, _, _, rt = assist
+    rt.options['quiet_verified_power'] = enabled
+    set_speaker(hass, start, PLAYBACK)
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, cid = await turn(asked, [power(SPEAKER, action)], 'Done.', satellite=satellite, tts=tts)
+    assert len(calls) == 1 and not listen
+    rounds.assert_awaited_once()
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert log.content[-1].content.startswith('Home Assistant ')
+    if enabled and satellite:
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == log.content[-1].content
+        tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize(('behave', 'asked', 'start', 'action'), [
+    ('silent', 'Pause the music', 'playing', 'media_pause'),
+    ('failed', 'Resume the music', 'paused', 'media_play'),
+    ('silent', 'Stop the music', 'playing', 'media_stop'),
+])
+async def test_skip_spoken_confirmations_never_hides_playback_failures(hass, assist, player, behave, asked, start, action):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options['quiet_verified_power'] = True
+    set_speaker(hass, start, PLAYBACK)
+    behaviour['speaker'] = behave
+    tts = Mock(supports_streaming_input=True)
+    speech, _, _ = await turn(asked, [power(SPEAKER, action)], 'The action is complete.', satellite='assist_satellite.desk', tts=tts)
+    assert speech
+    tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize(('asked', 'action', 'target'), [
+    ('Pause the music', 'media_pause', None),
+    ('Pause the music on the Kitchen Speaker', 'media_pause', 'kitchen speaker'),
+    ('Pause the song.', 'media_pause', None),
+    ('Pause playback in the Kitchen Speaker', 'media_pause', 'kitchen speaker'),
+    ('Resume the music', 'media_play', None),
+    ('Resume playback', 'media_play', None),
+    ('Unpause the track on the Kitchen Speaker', 'media_play', 'kitchen speaker'),
+    ('Stop the music', 'media_stop', None),
+    ('Stop playback on the Kitchen Speaker', 'media_stop', 'kitchen speaker'),
+    ('Wstrzymaj muzykę', 'media_pause', None),
+    ('Wznów muzykę na Kitchen Speaker', 'media_play', 'kitchen speaker'),
+    ('Zatrzymaj muzykę', 'media_stop', None),
+])
+def test_playback_requests_read_plain_requests(asked, action, target):
+    found, match = playback_request(asked)
+    assert found == action and match['target'] == target
+
+
+@pytest.mark.parametrize('asked', [
+    'Pause it', 'Pause', 'Stop', 'Stop the music and then turn off the lights', 'Pause the music tomorrow',
+    'Pause the music in 10 minutes', 'Pause the music on the Kitchen Speaker and the Bedroom Speaker',
+    'Is the music paused?', 'Stop the vacuum', 'Stop the alarm', 'Pause the film', 'Resume the timer',
+])
+def test_playback_requests_ignore_everything_else(asked):
+    assert playback_request(asked) is None
+
+
+def test_quiet_turns_cover_playback_only_for_guarded_control():
+    for asked in ('Pause the music', 'Resume the music', 'Stop the music'):
+        assert not quiet_candidate(asked) and quiet_candidate(asked, guarded=True)
+
+
+def test_a_playback_reply_fits_the_state_the_player_reports():
+    pause = GuardedPowerReply(SPEAKER, '', 'x', action='media_pause')
+    resume = GuardedPowerReply(SPEAKER, '', 'x', action='media_play')
+    stop = GuardedPowerReply(SPEAKER, '', 'x', action='media_stop')
+    assert pause.state_ok(State(SPEAKER, 'paused')) and not any(pause.state_ok(State(SPEAKER, v)) for v in ('playing', 'idle', 'off'))
+    assert resume.state_ok(State(SPEAKER, 'playing')) and resume.state_ok(State(SPEAKER, 'buffering'))
+    assert not any(resume.state_ok(State(SPEAKER, v)) for v in ('paused', 'idle', 'off'))
+    assert all(stop.state_ok(State(SPEAKER, v)) for v in ('idle', 'off', 'standby'))
+    assert not any(stop.state_ok(State(SPEAKER, v)) for v in ('playing', 'paused', 'unavailable'))
+    assert not any(reply.state_ok(None) for reply in (pause, resume, stop))
+    assert pause.expected == {'actions': [{'entity_id': SPEAKER, 'action': 'media_pause'}]}

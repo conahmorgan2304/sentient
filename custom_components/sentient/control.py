@@ -29,11 +29,17 @@ ACTIONS = {
     'fan': {'turn_on', 'turn_off'}, 'lock': {'lock', 'unlock'},
     'cover': {'open_cover', 'close_cover', 'stop_cover'},
     'climate': {'set_temperature', 'turn_off'}, 'vacuum': {'start', 'stop', 'return_to_base'},
-    'media_player': {'media_next_track', 'media_previous_track'},
+    'media_player': {'media_next_track', 'media_previous_track', 'media_pause', 'media_play', 'media_stop'},
 }
-# MediaPlayerEntityFeature.PREVIOUS_TRACK and NEXT_TRACK: a player must say it can skip before it is asked to.
-TRACK_FEATURES = {'media_previous_track': 16, 'media_next_track': 32}
+# MediaPlayerEntityFeature PREVIOUS_TRACK, NEXT_TRACK, PAUSE, STOP and PLAY: a player must say it can do something
+# before it is asked to.
+TRACK_FEATURES = {'media_previous_track': 16, 'media_next_track': 32, 'media_pause': 1, 'media_stop': 4096,
+                  'media_play': 16384}
 TRACK_STATES = ('playing', 'paused', 'buffering')
+# The state a player must be in to be asked, and the states that count as it having done what it was asked.
+PLAYBACK_FROM = {'media_pause': ('playing', 'buffering'), 'media_play': ('paused',), 'media_stop': TRACK_STATES}
+PLAYBACK_AFTER = {'media_pause': ('paused',), 'media_play': ('playing', 'buffering'),
+                  'media_stop': ('idle', 'off', 'standby')}
 # What identifies the track a player is on. A different value after a skip is the player's own report that it moved.
 TRACK_ATTRIBUTES = ('media_content_id', 'media_title', 'media_artist', 'media_album_name', 'media_track')
 TRACK_WAIT = 3  # seconds a player gets to report its new track
@@ -171,10 +177,10 @@ class Control:
                 if 'color_temp_kelvin' in action and not float(state.attributes.get('min_color_temp_kelvin', 1000)) <= float(action['color_temp_kelvin']) <= float(state.attributes.get('max_color_temp_kelvin', 10000)):
                     raise ValueError('Colour temperature is outside the light limits')
             if domain == 'media_player':
-                if state.state not in TRACK_STATES:
-                    raise ValueError(f'{state.name} is not playing anything')
+                if state.state not in PLAYBACK_FROM.get(op, TRACK_STATES):
+                    raise ValueError(f'{state.name} is not {"paused" if op == "media_play" else "playing anything"}')
                 if not int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[op]:
-                    raise ValueError(f'{state.name} cannot change track')
+                    raise ValueError(f'{state.name} cannot do that')
             if domain == 'climate' and op == 'set_temperature':
                 if extra != {'temperature'}:
                     raise ValueError('Supply only a temperature for heating')
@@ -436,7 +442,7 @@ class Control:
         started = False
         report = None
         if domain == 'media_player':
-            return await self._call_track_change(eid, op, before, service_context)
+            return await self._call_media_change(eid, op, before, service_context)
 
         @callback
         def observe_dispatch(event):
@@ -492,8 +498,9 @@ class Control:
             for remove_listener in unlisten:
                 remove_listener()
 
-    async def _call_track_change(self, eid, op, before, service_context):
-        """Skip once. Verified only when the player itself then reports a different track."""
+    async def _call_media_change(self, eid, op, before, service_context):
+        """Call once. Verified only when the player itself then reports a different track (a skip) or the new
+        state (pause, resume or stop)."""
         was = tuple(before.attributes.get(key) for key in TRACK_ATTRIBUTES)
         async with asyncio.timeout(10):
             await self.hass.services.async_call('media_player', op, {'entity_id': eid}, blocking=True,
@@ -503,8 +510,8 @@ class Control:
         state = self.hass.states.get(eid)
         for poll in range(TRACK_WAIT * 10 + 1):
             state = self.hass.states.get(eid)
-            if (state is not None and state.state in TRACK_STATES
-                    and tuple(state.attributes.get(key) for key in TRACK_ATTRIBUTES) != was):
+            if state is not None and (state.state in PLAYBACK_AFTER[op] if op in PLAYBACK_AFTER else (
+                    state.state in TRACK_STATES and tuple(state.attributes.get(key) for key in TRACK_ATTRIBUTES) != was)):
                 return state, 'verified', False
             if poll < TRACK_WAIT * 10:
                 await asyncio.sleep(0.1)

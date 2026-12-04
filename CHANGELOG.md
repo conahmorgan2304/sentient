@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.35.9
+
+- Guarded voice control can now reply from Home Assistant's confirmed result, without a second AI call, to a plain request to pause, resume or stop the music (for example "pause the music", "resume playback on the kitchen speaker" or "stop the music"), for one named player or for the only player in a state that suits the request. A pause counts as confirmed only when the player reports it is paused, a resume when it reports it is playing, and a stop when it reports it is idle or off. Anything else, including a mismatched or unconfirmed result, keeps the usual reply path and still speaks.
+- Guarded control can now pause, resume or stop an exposed player that says it supports it and is in a state that suits the request (a player that is already paused is not asked to pause).
+- "Skip spoken confirmations for verified device commands" now also covers these replies. Warnings, errors, questions and unverified results still speak. English and Polish phrases only.
+- Scripts and automations are unchanged: guarded control still cannot run them, so they keep the usual reply path (#309).
+
 ## 1.35.8
 
 - Guarded voice control can now reply from Home Assistant's confirmed result, without a second AI call, to a plain request to set one light's brightness (for example "set the desk lamp to 40%") or colour (for example "make the desk lamp red"), and to a plain "next song" or "previous track" for one named player, or for the only player that is playing or paused. A player counts as confirmed only when it reports a different track afterwards; a light only when it reports the requested level or colour. Anything else, including a mismatched or unconfirmed result, keeps the usual reply path and still speaks.

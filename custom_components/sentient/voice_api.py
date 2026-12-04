@@ -99,7 +99,7 @@ class ControlTool(_Tool):
                    'pass explicit light settings. To set a light effect, first look up the exact light in '
                    'sentient_devices. Use turn_on with one exact name from its effect_list as effect, '
                    'with no other settings. If the list or requested name is missing, explain the gap. '
-                   'Media players can skip to the next or previous track (media_next_track, media_previous_track); report a skip as done only when the result says it was verified. '
+                   'Media players can skip to the next or previous track (media_next_track, media_previous_track), pause, resume (media_play) or stop (media_pause, media_play, media_stop); report one as done only when the result says it was verified. '
                    'Sensitive actions return a confirmation question: '
                    'read it exactly and wait. This tool cannot confirm its own request. '
                    'When status is attempted, do not claim the device changed.')
