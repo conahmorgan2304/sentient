@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "一旦獲得認知核心，它就會決定事件階段: ",
  "The cognitive core won't quieten night heads-ups: ": "認知核心不會讓夜間的提醒安靜下來: ",
  "The configured actions completed; physical device results are not independently verified.": "配置的動作完成；實體設備結果未經獨立驗證。",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "每日簡報在時間軸上的紀錄與手機通知，現在會使用 Home Assistant 的語言，即使語音使用英文也一樣。",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "儀表板新增側邊面板，以及空調、天氣、心智和攝影機頁面。",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "儀表板會以家中使用的語言顯示已翻譯的動態訊息與新的觀察。",
  "The details changed since it was read back: read the new version back and ask again.": "回讀後詳細資訊變更：回讀新版本並再次詢問。",

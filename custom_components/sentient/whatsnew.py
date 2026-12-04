@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.12": [
+        "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.",
+    ],
     "1.35.11": [
         "House health alerts now translate the reason a device is offline.",
     ],

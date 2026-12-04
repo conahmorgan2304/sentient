@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "הליבה הקוגניטיבית תחליט על שלבי התקריות לאחר שהרוויחה זאת: ",
  "The cognitive core won't quieten night heads-ups: ": "הליבה הקוגניטיבית לא תשקיט הודעות לילה: ",
  "The configured actions completed; physical device results are not independently verified.": "הפעולות המוגדרות הושלמו; תוצאות המכשיר הפיזי אינן מאומתות באופן עצמאי.",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "רשומת ציר הזמן והתראת הטלפון של התדרוך היומי עוקבות כעת אחר השפה של Home Assistant, גם כשהקול מדבר באנגלית.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "בלוח הבקרה יש לוחות צד חדשים ודפים למיזוג, מזג אוויר, התודעה ומצלמות.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "לוח הבקרה מציג הודעות מתורגמות מהזרם ומחשבות חדשות בשפת הבית.",
  "The details changed since it was read back: read the new version back and ask again.": "הפרטים השתנו מאז הקריאה חזרה: קרא את הגרסה החדשה בחזרה ושאל שוב.",

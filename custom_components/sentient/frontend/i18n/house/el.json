@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "Ο γνωστικός πυρήνας θα αποφασίσει τα στάδια του περιστατικού μόλις το κερδίσει: ",
  "The cognitive core won't quieten night heads-ups: ": "Ο γνωστικός πυρήνας δεν θα ηρεμήσει τα νυχτερινά heads-ups: ",
  "The configured actions completed; physical device results are not independently verified.": "Οι διαμορφωμένες ενέργειες ολοκληρώθηκαν. τα αποτελέσματα της φυσικής συσκευής δεν επαληθεύονται ανεξάρτητα.",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Η καταχώριση της καθημερινής ενημέρωσης στο χρονολόγιο και η ειδοποίηση στο τηλέφωνο ακολουθούν πλέον τη γλώσσα του Home Assistant, ακόμη και όταν η φωνή μιλά αγγλικά.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Ο πίνακας ελέγχου έχει νέα πλαϊνά πάνελ και σελίδες για κλίμα, καιρό, τη σκέψη και κάμερες.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Ο πίνακας εμφανίζει τα μεταφρασμένα μηνύματα ροής και τις νέες σκέψεις στη γλώσσα του σπιτιού.",
  "The details changed since it was read back: read the new version back and ask again.": "Οι λεπτομέρειες άλλαξαν από τότε που διαβάστηκε ξανά: διάβασε ξανά τη νέα έκδοση και ρώτησε ξανά.",
