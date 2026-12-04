@@ -146,6 +146,14 @@ def _one(text: str, d: Dictionary, split: bool = True, depth: int = 0) -> str | 
         m = rx.search(text)
         if m and m.start() > 0 and (head := _one(text[:m.start()], d, split=False, depth=depth + 1)) is not None:
             return head + _fill(tr, names, m.groups(), d, False)
+    # Health's offline status and reason are independently catalogued. Match them
+    # before a reason template can swallow the status as part of its first slot.
+    head, separator, reason = text.partition(" — ")
+    if separator and re.search(r" is offline(?: \(and [0-9]+ of its devices?\))?$", head):
+        status = _one(head, d, split=False, depth=depth + 1)
+        detail = _one(reason, d, split=False, depth=depth + 1)
+        if status is not None:
+            return status + separator + (detail if detail is not None else reason)
     for rx, up, names, tr in d.slots:
         m = (up if caps else rx).match(text)
         if m:

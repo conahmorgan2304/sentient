@@ -75,6 +75,21 @@ def test_matcher(text: str, want: str | None) -> None:
     assert phrases._one(text, D) == want
 
 
+@pytest.mark.parametrize(("head", "reason", "want"), [
+    ("TV Studio is offline", "its integration, TV Studio, keeps retrying to connect",
+     "TV Studio è offline — la sua integrazione, TV Studio, continua a ritentare la connessione"),
+    ("TV Studio is offline (and 2 of its devices)", "its integration, TV Studio, failed to start",
+     "TV Studio è offline (e 2 dei suoi dispositivi) — la sua integrazione, TV Studio, avvio non riuscito"),
+    ("TV Studio is offline", "its integration, TV Studio, failed to update",
+     "TV Studio è offline — la sua integrazione, TV Studio, aggiornamento non riuscito"),
+    ("TV Studio is offline", "3 TV Studio devices dropped together — probably TV Studio or the network, not each device",
+     "TV Studio è offline — 3 TV Studio dispositivi sono caduti insieme — probabilmente TV Studio o la rete, non ogni dispositivo"),
+])
+def test_italian_offline_report_translates_status_and_reason(head, reason, want) -> None:
+    phrases.load("it")
+    assert phrases.translate(f"{head} — {reason}", "it") == want
+
+
 def test_translate_keeps_unknown_text_and_spacing(monkeypatch) -> None:
     monkeypatch.setitem(phrases._loaded, "xx", D)
     assert phrases.translate("  The AI is offline ", "xx") == "  AI jest offline "
