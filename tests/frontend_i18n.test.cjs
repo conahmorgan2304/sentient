@@ -52,6 +52,17 @@ test("the translator: whole pieces, capitals, numbers, named slots and dotted li
   assert.equal(m.translate("Set-up wizard", null), "Set-up wizard");
 });
 
+test("Italian House health translates both the offline status and its reason", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const d = m.compile(null, JSON.parse(fs.readFileSync(path.join(DIR, "house/it.json"), "utf8")));
+  assert.equal(m.translate("TV Studio is offline — its integration, TV Studio, keeps retrying to connect", d),
+    "TV Studio è offline — la sua integrazione, TV Studio, continua a ritentare la connessione");
+  assert.equal(m.translate("TV Studio is offline (and 2 of its devices) — its integration, TV Studio, failed to start", d),
+    "TV Studio è offline (e 2 dei suoi dispositivi) — la sua integrazione, TV Studio, avvio non riuscito");
+  assert.equal(m.translate("TV Studio is offline — 3 TV Studio devices dropped together — probably TV Studio or the network, not each device", d),
+    "TV Studio è offline — 3 TV Studio dispositivi sono caduti insieme — probabilmente TV Studio o la rete, non ogni dispositivo");
+});
+
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) { chromium = null; }
 
@@ -177,4 +188,12 @@ test("assembled Overview, Mind and Security text reads in Polish", async () => {
   const notes = [...whatsNew.matchAll(/^        (".*"),$/gm)].map((m) => JSON.parse(m[1]));
   assert.ok(notes.length >= 14);
   for (const note of notes) assert.equal(m.translate(note, dict), house[note], note);
+});
+
+test("Italian battery forecast translates the time left, not just the sentence", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const d = m.compile(null, JSON.parse(fs.readFileSync(path.join(DIR, "house/it.json"), "utf8")));
+  assert.equal(m.translate("Hall Sensor: about 5 days left (12%)", d), "Hall Sensor: rimane circa 5 giorni (12%)");
+  assert.equal(m.translate("Hall Sensor: about 3 weeks left (12%)", d), "Hall Sensor: rimane circa 3 settimane (12%)");
+  assert.equal(m.translate("Hall Sensor: about a day left (9%)", d), "Hall Sensor: rimane circa un giorno (9%)");
 });

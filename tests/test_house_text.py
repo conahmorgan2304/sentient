@@ -75,6 +75,21 @@ def test_matcher(text: str, want: str | None) -> None:
     assert phrases._one(text, D) == want
 
 
+@pytest.mark.parametrize(("head", "reason", "want"), [
+    ("TV Studio is offline", "its integration, TV Studio, keeps retrying to connect",
+     "TV Studio è offline — la sua integrazione, TV Studio, continua a ritentare la connessione"),
+    ("TV Studio is offline (and 2 of its devices)", "its integration, TV Studio, failed to start",
+     "TV Studio è offline (e 2 dei suoi dispositivi) — la sua integrazione, TV Studio, avvio non riuscito"),
+    ("TV Studio is offline", "its integration, TV Studio, failed to update",
+     "TV Studio è offline — la sua integrazione, TV Studio, aggiornamento non riuscito"),
+    ("TV Studio is offline", "3 TV Studio devices dropped together — probably TV Studio or the network, not each device",
+     "TV Studio è offline — 3 TV Studio dispositivi sono caduti insieme — probabilmente TV Studio o la rete, non ogni dispositivo"),
+])
+def test_italian_offline_report_translates_status_and_reason(head, reason, want) -> None:
+    phrases.load("it")
+    assert phrases.translate(f"{head} — {reason}", "it") == want
+
+
 def test_translate_keeps_unknown_text_and_spacing(monkeypatch) -> None:
     monkeypatch.setitem(phrases._loaded, "xx", D)
     assert phrases.translate("  The AI is offline ", "xx") == "  AI jest offline "
@@ -319,3 +334,14 @@ def test_spoken_and_written_lines_in_polish(text: str, has: str) -> None:
 def test_memory_summary_translates_each_kind() -> None:
     phrases.load("pl")
     assert phrases.translate("3 memories · 2 facts · 1 routines", "pl") == "Wspomnienia (3) · fakty: 2 · procedury: 1"
+
+
+@pytest.mark.parametrize(("lang", "days", "weeks", "tomorrow"), [
+    ("it", "Hall Sensor: rimane circa 5 giorni (12%)", "Hall Sensor: rimane circa 3 settimane (12%)", "Hall Sensor: rimane circa un giorno (9%)"),
+    ("pl", "Hall Sensor: zostało około 5 dni (12%)", "Hall Sensor: zostało około 3 tygodni (12%)", "Hall Sensor: zostało około jednego dnia (9%)"),
+])
+def test_battery_forecast_translates_its_time_left(lang, days, weeks, tomorrow) -> None:
+    phrases.load(lang)
+    assert phrases.translate("Hall Sensor: about 5 days left (12%)", lang) == days
+    assert phrases.translate("Hall Sensor: about 3 weeks left (12%)", lang) == weeks
+    assert phrases.translate("Hall Sensor: about a day left (9%)", lang) == tomorrow

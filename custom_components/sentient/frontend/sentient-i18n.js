@@ -205,7 +205,19 @@ function ended(text, d, depth) {
 }
 
 function one(text, d, split = true, depth = 0) {
-  const hit = whole(text, d) ?? numbered(text, d) ?? ended(text, d, depth) ?? slotted(text, d) ?? fragments(text, d, depth);
+  const exact = whole(text, d) ?? numbered(text, d) ?? ended(text, d, depth);
+  if (exact != null) return exact;
+  // House health adds a separately catalogued diagnosis to the offline status.
+  const separator = " — ", dash = text.indexOf(separator);
+  if (depth < 4 && dash > 0) {
+    const head = text.slice(0, dash);
+    if (/ is offline(?: \(and [0-9]+ of its devices?\))?$/.test(head)) {
+      const reason = text.slice(dash + separator.length);
+      const status = one(head, d, false, depth + 1);
+      if (status != null) return status + separator + (one(reason, d, false, depth + 1) ?? reason);
+    }
+  }
+  const hit = slotted(text, d) ?? fragments(text, d, depth);
   if (hit != null || !split || !text.includes(" · ")) return hit;
   let changed = false;
   const parts = text.split(" · ").map((p) => { const t = one(p.trim(), d, false); if (t != null) { changed = true; return t; } return p; });
