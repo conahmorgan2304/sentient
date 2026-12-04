@@ -114,7 +114,9 @@ def _caps(text: str) -> bool:
 def _fill(tr: str, names: list[str], values: tuple[str, ...], d: Dictionary, caps: bool) -> str:
     out = tr.upper() if caps else tr
     for name, got in zip(names, values):
-        if clock := _CLOCK.fullmatch(got):
+        if name == "sensor":
+            value = got  # a configured sensor name, not another phrase to translate
+        elif clock := _CLOCK.fullmatch(got):
             hour = int(clock[1]) % 12 + (12 if clock[3].lower() == "p" else 0)
             value = f"{hour:02d}:{clock[2] or '00'}"
         else:

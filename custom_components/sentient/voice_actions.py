@@ -23,7 +23,8 @@ _POWER_COMMANDS = (
     re.compile(rf"(?:turn|switch) (?P<article>the )?{_TARGET} (?P<power>on|off)"),
     re.compile(rf"(?P<power>włącz|wyłącz) {_TARGET}"),
 )
-_ASCII_POLISH_POWER = re.compile(rf"(?P<power>wlacz|wylacz) {_TARGET}")
+# Only normalise these variants after a dispatched action, never to choose a device.
+_POST_DISPATCH_POLISH_POWER = re.compile(rf"(?P<power>wlacz|wylacz|zgaś|zgas) {_TARGET}")
 # A description of one light by its position, with no room list or follow-up action.
 _POLISH_LIGHT_LOCATION = re.compile(r"swiatlo (?P<location>(?:za|przy|nad|pod) [^\W\d_]+)")
 _NON_STANDALONE = re.compile(
@@ -37,9 +38,9 @@ def power_request(text, *, after_dispatch=False):
     from .focus import future_device_request
 
     asked = text.strip().casefold().removesuffix('.').removesuffix('!')
-    if after_dispatch and (ascii_match := _ASCII_POLISH_POWER.fullmatch(asked)):
-        verb = 'włącz' if ascii_match['power'] == 'wlacz' else 'wyłącz'
-        asked = f"{verb} {ascii_match['target']}"
+    if after_dispatch and (variant := _POST_DISPATCH_POLISH_POWER.fullmatch(asked)):
+        verb = 'włącz' if variant['power'] == 'wlacz' else 'wyłącz'
+        asked = f"{verb} {variant['target']}"
     match = next((m for pattern in _POWER_COMMANDS if (m := pattern.fullmatch(asked))), None)
     if match is not None and not _NON_STANDALONE.search(match['target']) and not future_device_request(asked):
         return match

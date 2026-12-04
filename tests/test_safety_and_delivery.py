@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
@@ -101,6 +103,26 @@ async def test_alarm_triggered_and_extra(hass: HomeAssistant) -> None:
     await hass.async_block_till_done()
     msgs = [c.data["message"] for c in said]
     assert "The house alarm has gone off!" in msgs and "Alert: Panic button!" in msgs
+
+
+@pytest.mark.parametrize(("written", "spoken", "phone", "speaker"), [
+    (True, False, "Allerta: Sensore Porta!", "Alert: Sensore Porta!"),
+    (False, True, "Alert: Sensore Porta!", "Allerta: Sensore Porta!"),
+])
+async def test_extra_door_alert_uses_independent_written_language(hass, written, spoken, phone, speaker):
+    hass.config.language = "it"
+    door = "binary_sensor.door"
+    await _setup(hass, {"critical_extra": [door], "house_language_text": written,
+                        "speak_house_language": spoken, "voice_language": "it"})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    sent = async_mock_service(hass, "notify", "send_message")
+    hass.states.async_set(door, "off", {"device_class": "door", "friendly_name": "Sensore Porta"})
+    await hass.async_block_till_done()
+    hass.states.async_set(door, "on", {"device_class": "door", "friendly_name": "Sensore Porta"})
+    await hass.async_block_till_done()
+    assert {e for call in said for e in call.data["entity_id"]} == set(OPTIONS["speakers"])
+    assert all(call.data["message"] == speaker for call in said)
+    assert [call.data["message"] for call in sent] == [phone]
 
 
 async def test_active_safety_sensors_at_start_and_first_recovery(hass):

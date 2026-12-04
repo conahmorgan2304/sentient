@@ -154,7 +154,7 @@ function slotted(text, d) {
     let out = caps ? s.tr.toUpperCase() : s.tr;
     s.names.forEach((name, k) => {
       const got = m[k + 1];
-      const inner = /^\d+$/.test(name) ? got : slotValue(got, d);
+      const inner = name === "sensor" || /^\d+$/.test(name) ? got : slotValue(got, d);
       out = out.split(`{${caps ? name.toUpperCase() : name}}`).join(inner).split(`{${name}}`).join(inner);
     });
     return out;
