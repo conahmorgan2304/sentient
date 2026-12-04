@@ -179,7 +179,7 @@ async def test_uncertain_action_is_not_sent_to_backup(hass, marked, option):
     with patch.object(obj, '_converse', side_effect=fail) as calls:
         result = await obj.async_process(request('Turn on the lamp'))
     assert calls.await_count == 1
-    assert "haven't sent it to the backup" in result.response.speech['plain']['speech']
+    assert result.response.speech['plain']['speech'] == "I couldn't confirm the whole request."
 
 
 async def test_ambiguous_other_light_asks_without_executing(hass):

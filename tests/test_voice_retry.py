@@ -158,7 +158,7 @@ async def test_a_silent_primary_does_not_replay_a_device_command(hass):
         result = await obj.async_process(request("Turn the light off"))
     provider.assert_awaited_once()
     assert result.response.response_type == intent.IntentResponseType.ERROR
-    assert "haven't sent it to the backup" in result.response.speech["plain"]["speech"]
+    assert result.response.speech["plain"]["speech"] == "I couldn't confirm the whole request."
 
 
 async def test_two_silent_agents_return_a_spoken_error(hass):
@@ -213,7 +213,7 @@ async def test_a_reported_device_action_survives_the_provider_failing_afterwards
         result = await obj.async_process(request("I’m cold"))
     provider.assert_awaited_once()
     assert result.response.response_type == intent.IntentResponseType.ERROR
-    assert "haven't sent it to the backup" in result.response.speech["plain"]["speech"]
+    assert result.response.speech["plain"]["speech"] == "I couldn't confirm the whole request."
 
 
 async def test_a_command_is_also_asked_again_after_mending_an_empty_reply(hass):

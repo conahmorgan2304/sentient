@@ -3,6 +3,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass
 import re
+import unicodedata
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
 ANNOUNCE_TIMEOUT = 12
@@ -25,6 +26,92 @@ _NON_STANDALONE = re.compile(
 )
 
 
+def power_request(text):
+    """Recognise a single immediate power command."""
+    from .focus import future_device_request
+
+    asked = text.strip().casefold().removesuffix('.').removesuffix('!')
+    match = next((m for pattern in _POWER_COMMANDS if (m := pattern.fullmatch(asked))), None)
+    if match is not None and not _NON_STANDALONE.search(match['target']) and not future_device_request(asked):
+        return match
+    return None
+
+
+def _fold_name(name):
+    return ''.join(c for c in unicodedata.normalize('NFKD', name.casefold().replace('ł', 'l'))
+                   if not unicodedata.combining(c))
+
+
+def _power_target(hass, match, *, allow_alias=False):
+    from homeassistant.helpers import area_registry, entity_registry, floor_registry
+
+    from .llm_api import _exposed
+
+    target = match['target']
+    if re.fullmatch(r'(?:light|switch)\.\w+', target):
+        return target
+    key = _fold_name if allow_alias else str.casefold
+    names = {key(target)}
+    if match.groupdict().get('article'):
+        names.add(key(f'the {target}'))
+    areas = area_registry.async_get(hass).async_list_areas()
+    floors = floor_registry.async_get(hass).async_list_floors()
+    if any(names.intersection(key(name) for name in (item.name, *item.aliases)) for item in (*areas, *floors)):
+        return None
+    registry = entity_registry.async_get(hass)
+    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
+    matches = []
+    for state in hass.states.async_all():
+        entry = registry.async_get(state.entity_id)
+        aliases = (resolve_aliases(hass, entry) if resolve_aliases else entry.aliases) if entry else ()
+        if names.intersection(key(name) for name in (state.name, *aliases)) and _exposed(hass, state.entity_id):
+            matches.append(state)
+    if len(matches) == 1 and (allow_alias or matches[0].name.casefold() == target):
+        return matches[0].entity_id
+    return None
+
+
+POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
+
+
+async def confirmed_power_name(hass, request, attempt):
+    """Confirm one named light or switch using a complete Assist result and state readback."""
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .llm_api import _exposed
+    from .never import blocked
+
+    results = attempt.get('tool_results', ())
+    if len(results) != 1 or (match := power_request(request.text)) is None:
+        return None
+    name, payload = results[0]
+    power = 'on' if match['power'] in ('on', 'włącz') else 'off'
+    data = payload.get('data')
+    if (POWER_INTENTS.get(name) != power or payload.get('response_type') != 'action_done'
+            or payload.get('error') or not isinstance(data, dict) or data.get('failed') != []
+            or not isinstance(success := data.get('success'), list) or len(success) != 1):
+        return None
+    target = success[0]
+    if not isinstance(target, dict) or target.get('type') != 'entity':
+        return None
+    eid = target.get('id')
+    if (not isinstance(eid, str) or eid.partition('.')[0] not in ('light', 'switch')
+            or eid != _power_target(hass, match, allow_alias=True)):
+        return None
+    if data.get('targets') and data['targets'] != success:
+        return None
+    if user_id := request.context.user_id:
+        user = await hass.auth.async_get_user(user_id)
+        if user is None or not user.is_active or not user.permissions.check_entity(eid, POLICY_READ):
+            return None
+    state = hass.states.get(eid)
+    if (state is not None and state.state == power and state is attempt.get('power_changes', {}).get(eid)
+            and not state.attributes.get('entity_id')  # a group's aggregate power can hide failed members
+            and _exposed(hass, eid) and not blocked(hass, eid)):
+        return state.name
+    return None
+
+
 @dataclass
 class GuardedPowerReply:
     """A candidate for one reply to one exact device power command."""
@@ -44,41 +131,15 @@ class GuardedPowerReply:
     @classmethod
     async def prepare(cls, hass, request, language):
         from homeassistant.auth.permissions.const import POLICY_READ
-        from homeassistant.helpers import area_registry, entity_registry, floor_registry
-
         from . import phrases
         from .action_recovery import POWER_REPLIES
-        from .focus import future_device_request
         from .llm_api import _exposed
         from .never import blocked
 
-        asked = request.text.strip().casefold().removesuffix('.').removesuffix('!')
-        match = next((m for pattern in _POWER_COMMANDS if (m := pattern.fullmatch(asked))), None)
-        if match is None or _NON_STANDALONE.search(match['target']) or future_device_request(asked):
+        match = power_request(request.text)
+        if match is None or (target := _power_target(hass, match)) is None:
             return None
         power = 'on' if match['power'] in ('on', 'włącz') else 'off'
-        target = match['target']
-        if not re.fullmatch(r'(?:light|switch)\.\w+', target):
-            names = {target}
-            if match.groupdict().get('article'):
-                names.add(f'the {target}')
-            areas = area_registry.async_get(hass).async_list_areas()
-            floors = floor_registry.async_get(hass).async_list_floors()
-            if any(names.intersection({item.name.casefold(), *(a.casefold() for a in item.aliases)})
-                   for item in (*areas, *floors)):
-                return None
-            registry = entity_registry.async_get(hass)
-            resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
-            matches = []
-            for state in hass.states.async_all():
-                entry = registry.async_get(state.entity_id)
-                aliases = (resolve_aliases(hass, entry) if resolve_aliases else entry.aliases) if entry else ()
-                alias_match = any(alias.casefold() in names for alias in aliases)
-                if (state.name.casefold() in names or alias_match) and _exposed(hass, state.entity_id):
-                    matches.append(state)
-            if len(matches) != 1 or matches[0].name.casefold() != target:
-                return None
-            target = matches[0].entity_id
         state = hass.states.get(target)
         if (state is None or state.state not in ('on', 'off')
                 or not _exposed(hass, target) or blocked(hass, target)):

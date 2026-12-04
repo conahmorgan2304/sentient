@@ -1,36 +1,125 @@
-"""3 Dec (issue): the light turned on, then the AI's reply failed (token limit) and Sentient said it couldn't confirm anything."""
-from unittest.mock import patch
+"""Post-action provider failure through the registered Sentient and Assist agents."""
+import asyncio
+from unittest.mock import AsyncMock, patch
 
-from custom_components.sentient.voice_actions import speech_attempt
-from tests.test_voice_sessions_control import agent, request
+import pytest
+from homeassistant.components import conversation
+from homeassistant.components.conversation import chat_log
+from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.core import Context
+from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import chat_session, entity_registry, intent, llm
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.sentient.conversation import BackedUpAgent
+from tests.test_phase3 import _setup
 
-async def _failed_after(hass, names):
-    obj, rt = agent(hass, {"voice_agent": "conversation.primary", "conversation_sessions": True})
-
-    async def fail(*args):
-        attempt = speech_attempt.get()
-        attempt["action_started"] = True
-        if names:
-            attempt["done_names"] = list(names)
-        raise TimeoutError()
-
-    with patch.object(obj, "_converse", side_effect=fail) as calls:
-        result = await obj.async_process(request("Turn on the lamp"))
-    assert calls.await_count == 1  # never sent on to a backup or retried
-    return result.response.speech["plain"]["speech"]
-
-
-async def test_devices_home_assistant_reported_done_are_named(hass):
-    said = await _failed_after(hass, ["Living room lamp", "Hallway light"])
-    assert said.startswith("Done: Living room lamp and Hallway light.")
-    assert "cannot confirm" not in said
+LAMP = 'light.test_lamp'
+OTHER = 'light.other'
+ERROR = 'content parts are required'
 
 
-async def test_one_device_is_named_plainly(hass):
-    assert (await _failed_after(hass, ["Lamp"])).startswith("Done: Lamp.")
+@pytest.mark.parametrize(('case', 'asked', 'language', 'expected'), [
+    ('complete', 'Turn on the Test Lamp', 'en', 'Done: Test Lamp.'),
+    ('complete', 'Włącz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('partial', 'Turn on the Test Lamp and the other lamp', 'en', "I couldn't confirm the whole request."),
+    ('ordered', 'Turn on the Test Lamp, then turn it off', 'en', "I couldn't confirm the whole request."),
+    ('extra_call', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('group', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('wrong_target', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('wrong_state', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('unlinked', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('wrong_state', 'Włącz swiatlo przy biurku', 'pl', 'Nie mogę potwierdzić wykonania całego polecenia.'),
+    ('failed', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('timeout', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('unrelated', 'Turn on the Test Lamp', 'en', "I couldn't confirm the whole request."),
+    ('future', 'Turn on the Test Lamp tomorrow', 'en', "I couldn't confirm the whole request."),
+])
+async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, language, expected):
+    """Use a synthetic provider with the real Assist intent, services and chat log."""
+    assert await async_setup_component(hass, 'homeassistant', {})
+    assert await async_setup_component(hass, 'conversation', {})
+    hass.config.language = language
+    name = 'Światło przy biurku' if language == 'pl' else 'Test Lamp'
+    other = 'input_boolean.other' if case == 'partial' else OTHER
+    for eid, label in ((LAMP, name), (other, 'Other Lamp')):
+        attrs = {'friendly_name': label}
+        if case == 'group' and eid == LAMP:
+            attrs['entity_id'] = [other, 'light.missing']
+        hass.states.async_set(eid, 'off', attrs)
+        async_expose_entity(hass, 'conversation', eid, True)
 
+    dispatched = []
 
-async def test_without_a_reported_device_it_still_refuses_to_claim_success(hass):
-    said = await _failed_after(hass, [])
-    assert "cannot confirm whether the requested action happened" in said
+    async def turn_on(call):
+        eid, = call.data['entity_id']
+        dispatched.append(eid)
+        if case == 'timeout':
+            await asyncio.Event().wait()
+        if case != 'wrong_state':
+            hass.states.async_set(eid, 'on', hass.states.get(eid).attributes,
+                                  context=None if case == 'unlinked' else call.context)
+
+    if case != 'failed':
+        hass.services.async_register('light', 'turn_on', turn_on)
+    provider = MockConfigEntry(domain='openai_conversation', options={'llm_hass_api': ['assist']})
+    provider.add_to_hass(hass)
+    registry = entity_registry.async_get(hass)
+    provider_id = registry.async_get_or_create('conversation', provider.domain, 'test', config_entry=provider).entity_id
+    entry = await _setup(hass, voice_agent=provider_id, voice_language=language, automatic_language=True,
+                         speak_house_language=True, backup_agent='conversation.backup', conversation_sessions=True)
+    agent_id = registry.async_get_entity_id('conversation', entry.domain, f'{entry.entry_id}_voice')
+    assert agent_id
+    tool_results = []
+
+    async def model(self, agent, user_input):
+        assert agent == provider_id
+        with chat_session.async_get_chat_session(hass, user_input.conversation_id) as session, \
+                chat_log.async_get_chat_log(hass, session, user_input) as log:
+            ctx = llm.LLMContext(platform=provider.domain, context=user_input.context, language=user_input.language,
+                                 assistant='conversation', device_id=user_input.device_id)
+            log.llm_api = await llm.async_get_api(hass, 'assist', ctx)
+
+            async def use_tool(args):
+                try:
+                    payload = await log.llm_api.async_call_tool(llm.ToolInput('HassTurnOn', args))
+                except HomeAssistantError:
+                    payload = {'error': 'Synthetic service failure'}
+                data = getattr(payload, 'data', payload)
+                tool_results.append(data)
+                log.async_add_assistant_content_without_tools(chat_log.ToolResultContent(
+                    agent_id=agent, tool_name='HassTurnOn', tool_call_id=str(len(tool_results)), tool_result=data))
+
+            if case == 'unrelated':
+                hass.states.async_set(OTHER, 'on', hass.states.get(OTHER).attributes, context=user_input.context)
+            elif case == 'partial':
+                await use_tool({'domain': ['light', 'input_boolean'], 'name': 'all'})
+            elif case != 'future':
+                await use_tool({'name': 'Other Lamp' if case == 'wrong_target' else name})
+                if case == 'extra_call':
+                    await use_tool({'name': 'Other Lamp'})
+        raise ValueError(ERROR)
+
+    with (patch.object(BackedUpAgent, '_converse', autospec=True, side_effect=model) as converse,
+          patch('custom_components.sentient.conversation.MAIN_TIMEOUT', 0.1 if case == 'timeout' else 45),
+          caplog.at_level('DEBUG', logger='custom_components.sentient.ai'),
+          patch('custom_components.sentient.language.async_in_house_language', new_callable=AsyncMock) as translate):
+        result = await conversation.async_converse(hass, asked, None, Context(), language=language,
+                                                   agent_id=agent_id, device_id='test')
+    assert result.response.speech['plain']['speech'] == expected
+    assert result.response.response_type == (intent.IntentResponseType.ACTION_DONE if case == 'complete'
+                                             else intent.IntentResponseType.ERROR)
+    assert not result.continue_conversation
+    converse.assert_awaited_once()
+    assert converse.await_args.args[1] == provider_id
+    translate.assert_not_awaited()
+    assert ('timed out' if case == 'timeout' else ERROR) in caplog.text
+    assert sorted(dispatched) == sorted({
+        'extra_call': [LAMP, OTHER], 'wrong_target': [OTHER],
+        'future': [], 'unrelated': [], 'failed': [],
+    }.get(case, [LAMP]))
+    if case == 'failed':
+        assert tool_results[0].get('error')
+    if case == 'partial':
+        assert len(tool_results[0]['data']['success']) == len(tool_results[0]['data']['failed']) == 1
