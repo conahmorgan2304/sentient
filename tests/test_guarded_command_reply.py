@@ -9,13 +9,16 @@ from homeassistant.components.assist_pipeline.pipeline import (
 from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 from homeassistant.config_entries import ConfigSubentry
-from homeassistant.core import Context
+from homeassistant.core import Context, State
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import chat_session, entity_registry, llm
+from homeassistant.helpers import area_registry, chat_session, entity_registry, llm
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.sessions import GUARDED_API
+from custom_components.sentient.voice_actions import (
+    GuardedPowerReply, light_requests, quiet_candidate, track_request,
+)
 from tests.test_phase3 import _setup
 
 LAMP = 'light.desk_lamp'
@@ -72,10 +75,15 @@ async def assist(hass):
         report = behaviour.get(call.data['entity_id'], behaviour['default'])
         if report == 'failed':
             raise HomeAssistantError('Synthetic dispatch error')
-        if report == 'report':
+        if report in ('report', 'apply'):
             entity = hass.states.get(call.data['entity_id'])
+            attributes = dict(entity.attributes)
+            if report == 'apply' and 'brightness_pct' in call.data:
+                attributes['brightness'] = round(255 * call.data['brightness_pct'] / 100)
+            if report == 'apply' and 'rgb_color' in call.data:
+                attributes['rgb_color'] = tuple(call.data['rgb_color'])
             hass.states.async_set(entity.entity_id, 'on' if call.service == 'turn_on' else 'off',
-                                  entity.attributes, context=call.context)
+                                  attributes, context=call.context)
 
     hass.services.async_register('light', 'turn_on', change)
     hass.services.async_register('light', 'turn_off', change)
@@ -314,3 +322,315 @@ async def test_quiet_success_option_does_not_mute_confirmation(assist):
                                    satellite='assist_satellite.desk', tts=tts)
     assert speech.endswith('?') and listen and not calls
     tts.async_set_message.assert_called_once_with(speech)
+
+
+# --- brightness, colour and next/previous track -------------------------------------------------------
+
+SPEAKER = 'media_player.kitchen_speaker'
+SPEAKER_NAME = 'Kitchen Speaker'
+SKIP = 48  # NEXT_TRACK | PREVIOUS_TRACK
+
+
+@pytest.fixture
+def speaker(hass, assist):
+    """A playing speaker whose next and previous track services follow `behaviour['speaker']`."""
+    _, _, calls, behaviour, expose, _ = assist
+    expose(SPEAKER, SPEAKER_NAME)
+    set_speaker(hass, 'playing')
+    behaviour['speaker'] = 'apply'
+
+    async def change(call):
+        calls.append(call)
+        how = behaviour['speaker']
+        if how == 'failed':
+            raise HomeAssistantError('Synthetic dispatch error')
+        entity = hass.states.get(call.data['entity_id'])
+        if how == 'apply':
+            attributes = {**entity.attributes, 'media_title': f'Track {len(calls)}', 'media_content_id': f'track-{len(calls)}'}
+            hass.states.async_set(entity.entity_id, entity.state, attributes, context=call.context)
+
+    hass.services.async_register('media_player', 'media_next_track', change)
+    hass.services.async_register('media_player', 'media_previous_track', change)
+    return SPEAKER
+
+
+def set_speaker(hass, state, features=SKIP, entity_id=SPEAKER, name=SPEAKER_NAME):
+    hass.states.async_set(entity_id, state, {'friendly_name': name, 'supported_features': features,
+                                             'media_title': 'First track', 'media_content_id': 'first'})
+
+
+@pytest.mark.parametrize(('asked', 'language', 'settings', 'expected', 'spoken'), [
+    ('Set the Desk Lamp to 40%', 'en', {'brightness_pct': 40}, 'Home Assistant reports that Desk Lamp is at 40%.', None),
+    ('Dim the Desk Lamp to 40 percent', 'en', {'brightness_pct': 40}, 'Home Assistant reports that Desk Lamp is at 40%.', None),
+    ('Set the brightness of the Desk Lamp to 40%', 'en', {'brightness_pct': 40},
+     'Home Assistant reports that Desk Lamp is at 40%.', None),
+    # the history keeps the plain figure; the speaker says it in words, as it does for every localised reply
+    ('Ustaw Desk Lamp na 40%', 'pl-PL', {'brightness_pct': 40},
+     'Home Assistant zgłasza, że urządzenie Desk Lamp jest ustawione na 40%.',
+     'Home Assistant zgłasza, że urządzenie Desk Lamp jest ustawione na czterdzieści procent.'),
+    ('Make the Desk Lamp red', 'en', {'rgb_color': [255, 0, 0]}, 'Home Assistant reports that Desk Lamp has changed colour.', None),
+    ('Turn the Desk Lamp blue', 'en', {'rgb_color': [0, 0, 255]}, 'Home Assistant reports that Desk Lamp has changed colour.', None),
+])
+async def test_verified_brightness_and_colour_reply_uses_one_provider_round(
+    hass, assist, asked, language, settings, expected, spoken,
+):
+    turn, rounds, calls, behaviour, _, rt = assist
+    behaviour['default'] = 'apply'
+    speech, listen, cid = await turn(asked, [power(**settings)], language=language)
+    rounds.assert_awaited_once()
+    first_prompt = rounds.call_args.kwargs['messages'][0].content
+    assert f'Exact device named in this request: {LAMP}' in first_prompt
+    assert all(str(value).replace(' ', '') in first_prompt.replace(' ', '') for value in settings.values())
+    assert len(calls) == 1 and calls[0].service == 'turn_on' and calls[0].data['entity_id'] == LAMP
+    assert speech == (spoken or expected) and not listen
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert [message.role for message in log.content[-4:]] == ['user', 'assistant', 'tool_result', 'assistant']
+    assert log.content[-1].content == expected and not log.unresponded_tool_results
+    session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
+    assert session.task_state == 'completed' and session.entities == [LAMP] and session.undo
+
+
+@pytest.mark.parametrize(('asked', 'sent'), [
+    ('Set the Desk Lamp to 40%', {'brightness_pct': 50}),  # not what was asked
+    ('Set the Desk Lamp to 40%', {}),  # no setting at all
+    ('Set the Desk Lamp to 40%', {'rgb_color': [255, 0, 0]}),
+    ('Make the Desk Lamp red', {'rgb_color': [255, 10, 0]}),  # not the colour that was asked for
+    ('Make the Desk Lamp red', {'brightness_pct': 40}),
+    ('Set the Desk Lamp to 40%', {'brightness_pct': 40, 'rgb_color': [255, 0, 0]}),
+])
+async def test_light_settings_other_than_the_request_keep_the_provider_reply_round(assist, asked, sent):
+    turn, rounds, calls, behaviour, _, _ = assist
+    behaviour['default'] = 'apply'
+    speech, _, _ = await turn(asked, [power(**sent)], 'The lamp is set.')
+    assert rounds.await_count == 2 and len(calls) == 1
+    assert 'Home Assistant reports that' not in speech
+
+
+@pytest.mark.parametrize(('asked', 'sent', 'state', 'expected'), [
+    ('Set the Desk Lamp to 40%', {'brightness_pct': 40}, 'report', 'result not yet confirmed'),  # level not reported back
+    ('Set the Desk Lamp to 40%', {'brightness_pct': 40}, 'silent', 'result not yet confirmed'),
+    ('Set the Desk Lamp to 40%', {'brightness_pct': 40}, 'failed', 'request failed'),
+    ('Make the Desk Lamp red', {'rgb_color': [255, 0, 0]}, 'report', 'result not yet confirmed'),
+    ('Make the Desk Lamp red', {'rgb_color': [255, 0, 0]}, 'failed', 'request failed'),
+])
+async def test_unverified_light_settings_stay_audible(assist, asked, sent, state, expected):
+    turn, rounds, calls, behaviour, _, _ = assist
+    behaviour['default'] = state
+    speech, _, _ = await turn(asked, [power(**sent)], 'The action is complete.')
+    assert rounds.await_count == 2 and len(calls) == 1
+    assert expected in speech and 'Home Assistant reports that' not in speech
+
+
+@pytest.mark.parametrize('asked', [
+    'Set the Desk Lamp to 40% and the Reading Lamp to 20%',
+    'Set the Desk Lamp to 40% tomorrow',
+    'Set the Desk Lamp to 0%',
+    'Set the Desk Lamp to 101%',
+    'Make the Desk Lamp red and then blue',
+    'Set it to 40%',
+    'Set the living room to 40%',
+])
+async def test_light_settings_need_one_plain_request(hass, assist, asked):
+    turn, rounds, calls, behaviour, expose, _ = assist
+    behaviour['default'] = 'apply'
+    expose('light.living_room', 'Living Room')
+    area_registry.async_get(hass).async_create('Living Room')  # a request for a whole area is not one named light
+    speech, _, _ = await turn(asked, [power(brightness_pct=40)], 'Done.')
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert rounds.await_count == 2 and 'Home Assistant reports that' not in speech
+
+
+@pytest.mark.parametrize(('asked', 'language', 'action', 'expected'), [
+    ('Skip to the next track on the Kitchen Speaker', 'en', 'media_next_track',
+     'Home Assistant sent the next-track command to Kitchen Speaker.'),
+    ('Next song on the Kitchen Speaker', 'en', 'media_next_track',
+     'Home Assistant sent the next-track command to Kitchen Speaker.'),
+    ('Next song', 'en', 'media_next_track', 'Home Assistant sent the next-track command to Kitchen Speaker.'),
+    ('Skip this song', 'en', 'media_next_track', 'Home Assistant sent the next-track command to Kitchen Speaker.'),
+    ('Previous track', 'en', 'media_previous_track',
+     'Home Assistant sent the previous-track command to Kitchen Speaker.'),
+    ('Go back a song on the Kitchen Speaker', 'en', 'media_previous_track',
+     'Home Assistant sent the previous-track command to Kitchen Speaker.'),
+    ('Następny utwór', 'pl-PL', 'media_next_track',
+     'Home Assistant wysłał polecenie następnego utworu do urządzenia Kitchen Speaker.'),
+    ('Poprzedni utwór', 'pl-PL', 'media_previous_track',
+     'Home Assistant wysłał polecenie poprzedniego utworu do urządzenia Kitchen Speaker.'),
+])
+async def test_verified_track_change_reply_uses_one_provider_round(hass, assist, speaker, asked, language, action, expected):
+    turn, rounds, calls, _, _, rt = assist
+    speech, listen, cid = await turn(asked, [power(SPEAKER, action)], language=language)
+    rounds.assert_awaited_once()
+    assert f'Exact device named in this request: {SPEAKER}' in rounds.call_args.kwargs['messages'][0].content
+    assert len(calls) == 1 and calls[0].service == action and calls[0].data['entity_id'] == SPEAKER
+    assert speech == expected and not listen
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert [message.role for message in log.content[-4:]] == ['user', 'assistant', 'tool_result', 'assistant']
+    assert log.content[-1].content == expected and not log.unresponded_tool_results
+    session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
+    assert session.task_state == 'completed' and session.entities == [SPEAKER] and not session.undo
+
+
+@pytest.mark.parametrize(('behave', 'expected'), [
+    ('silent', 'result not yet confirmed'),  # the player never reported a different track
+    ('failed', 'request failed'),
+])
+async def test_unverified_track_change_stays_audible(assist, speaker, behave, expected):
+    turn, rounds, calls, behaviour, _, _ = assist
+    behaviour['speaker'] = behave
+    speech, _, _ = await turn('Next song', [power(SPEAKER, 'media_next_track')], 'The action is complete.')
+    assert rounds.await_count == 2 and len(calls) == 1
+    assert expected in speech and 'Home Assistant sent' not in speech
+
+
+@pytest.mark.parametrize(('asked', 'sent_action'), [
+    ('Next song', 'media_previous_track'),  # the other direction
+    ('Previous track', 'media_next_track'),
+    ('Next song and then pause it', 'media_next_track'),
+    ('Next song tomorrow', 'media_next_track'),
+])
+async def test_track_commands_must_match_the_request(assist, speaker, asked, sent_action):
+    turn, rounds, calls, _, _, _ = assist
+    speech, _, _ = await turn(asked, [power(SPEAKER, sent_action)], 'Done.')
+    assert rounds.await_count == 2 and 'Home Assistant sent' not in speech
+
+
+async def test_unnamed_track_command_needs_exactly_one_active_player(hass, assist, speaker):
+    turn, rounds, calls, _, expose, _ = assist
+    expose('media_player.bedroom_speaker', 'Bedroom Speaker')
+    set_speaker(hass, 'paused', entity_id='media_player.bedroom_speaker', name='Bedroom Speaker')
+    speech, _, _ = await turn('Next song', [llm.ToolInput('sentient_devices', {'query': 'speaker'})],
+                              [power(SPEAKER, 'media_next_track')], 'Done.')
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert rounds.await_count == 3 and 'Home Assistant sent' not in speech
+    hass.states.async_set('media_player.bedroom_speaker', 'off', {'friendly_name': 'Bedroom Speaker', 'supported_features': SKIP})
+    speech, _, _ = await turn('Next song', [power(SPEAKER, 'media_next_track')])
+    rounds.assert_awaited_once()
+    assert speech == 'Home Assistant sent the next-track command to Kitchen Speaker.'
+
+
+@pytest.mark.parametrize(('state', 'features'), [('off', SKIP), ('idle', SKIP), ('playing', 0), ('playing', 16)])
+async def test_players_that_cannot_change_track_are_not_commanded(hass, assist, speaker, state, features):
+    turn, rounds, calls, _, _, _ = assist
+    set_speaker(hass, state, features)
+    speech, _, _ = await turn('Skip to the next track on the Kitchen Speaker', [power(SPEAKER, 'media_next_track')],
+                              'I could not skip.')
+    assert not calls and 'Home Assistant sent' not in speech
+    assert rounds.await_count == 2
+
+
+@pytest.mark.parametrize('restriction', ['never_touch', 'read_only', 'unexposed'])
+async def test_the_original_guards_still_decide_track_control(hass, hass_read_only_user, assist, speaker, restriction):
+    turn, rounds, calls, _, _, rt = assist
+    if restriction == 'never_touch':
+        rt.options['never_entities'] = [SPEAKER]
+    if restriction == 'unexposed':
+        async_expose_entity(hass, 'conversation', SPEAKER, False)
+    context = Context(user_id=hass_read_only_user.id if restriction == 'read_only' else None)
+    speech, _, _ = await turn('Skip to the next track on the Kitchen Speaker', [power(SPEAKER, 'media_next_track')],
+                              'The device could not be controlled.', context=context)
+    assert rounds.await_count == 2 and not calls
+    assert speech == 'The device could not be controlled.'
+
+
+@pytest.mark.parametrize(('asked', 'make_reply', 'silent'), [
+    ('Set the Desk Lamp to 40%', lambda: [power(brightness_pct=40)], True),
+    ('Make the Desk Lamp red', lambda: [power(rgb_color=[255, 0, 0])], True),
+    ('Next song', lambda: [power(SPEAKER, 'media_next_track')], True),
+    ('Previous track', lambda: [power(SPEAKER, 'media_previous_track')], True),
+])
+@pytest.mark.parametrize(('enabled', 'satellite'), [(True, 'assist_satellite.desk'), (False, 'assist_satellite.desk'), (True, None)])
+async def test_skip_spoken_confirmations_covers_settings_and_tracks(
+    hass, assist, speaker, asked, make_reply, silent, enabled, satellite,
+):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options['quiet_verified_power'] = enabled
+    behaviour['default'] = 'apply'
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, cid = await turn(asked, make_reply(), 'Done.', satellite=satellite, tts=tts)
+    assert len(calls) == 1 and not listen
+    rounds.assert_awaited_once()
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert log.content[-1].content.startswith('Home Assistant ')  # history keeps the plain confirmation
+    if enabled and satellite:
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == log.content[-1].content
+        tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize(('asked', 'make_reply', 'state'), [
+    ('Set the Desk Lamp to 40%', lambda: [power(brightness_pct=40)], 'report'),
+    ('Set the Desk Lamp to 40%', lambda: [power(brightness_pct=40)], 'failed'),
+    ('Make the Desk Lamp red', lambda: [power(rgb_color=[255, 0, 0])], 'silent'),
+    ('Next song', lambda: [power(SPEAKER, 'media_next_track')], 'silent'),
+    ('Next song', lambda: [power(SPEAKER, 'media_next_track')], 'failed'),
+])
+async def test_skip_spoken_confirmations_never_hides_warnings_or_failures(assist, speaker, asked, make_reply, state):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options['quiet_verified_power'] = True
+    behaviour['default'] = state
+    behaviour['speaker'] = state if state != 'report' else 'apply'
+    tts = Mock(supports_streaming_input=True)
+    speech, _, _ = await turn(asked, make_reply(), 'The action is complete.', satellite='assist_satellite.desk', tts=tts)
+    assert speech
+    tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize(('asked', 'settings'), [
+    ('Set the Desk Lamp to 40%', [{'brightness_pct': 40}]),
+    ('set the desk lamp to 40 per cent.', [{'brightness_pct': 40}]),
+    ('Set the Desk Lamp brightness to 40%', [{'brightness_pct': 40}, {'brightness_pct': 40}]),  # also read with the word in the name
+    ('Make the Desk Lamp orange', [{'rgb_color': [255, 165, 0]}]),
+    ('Ustaw jasność Desk Lamp na 40 procent', [{'brightness_pct': 40}, {'brightness_pct': 40}]),  # both Polish forms read it
+    ('Set the Desk Lamp to 100%', [{'brightness_pct': 100}]),
+    ('Set the Desk Lamp to 0%', []),
+    ('Set the Desk Lamp to 101%', []),
+    ('Set the Desk Lamp to forty percent', []),
+    ('Set the Desk Lamp to 40% and the Hall Lamp to 20%', []),
+    ('Set the Desk Lamp to 40% in 10 minutes', []),
+    ('Make the Desk Lamp a bit redder', []),
+    ('Dim the Desk Lamp', []),
+])
+def test_light_requests_read_only_plain_requests(asked, settings):
+    assert [found for _, found in light_requests(asked)] == settings
+
+
+@pytest.mark.parametrize(('asked', 'action', 'target'), [
+    ('Next song', 'media_next_track', None),
+    ('Play the next track on the Kitchen Speaker', 'media_next_track', 'kitchen speaker'),
+    ('Skip the current song in the Kitchen Speaker', 'media_next_track', 'kitchen speaker'),
+    ('Previous track.', 'media_previous_track', None),
+    ('Go back one song', 'media_previous_track', None),
+    ('Poprzedni utwór na Kitchen Speaker', 'media_previous_track', 'kitchen speaker'),
+])
+def test_track_requests_read_plain_requests(asked, action, target):
+    found, match = track_request(asked)
+    assert found == action and match['target'] == target
+
+
+@pytest.mark.parametrize('asked', [
+    'Next song and then pause it', 'Next song tomorrow', 'Skip it', 'What was the previous track?',
+    'Play the last song', 'Next song on the Kitchen Speaker and the Bedroom Speaker', 'Skip the song at 8pm',
+])
+def test_track_requests_ignore_everything_else(asked):
+    assert track_request(asked) is None
+
+
+def test_quiet_turns_cover_settings_and_tracks_only_for_guarded_control():
+    assert quiet_candidate('Turn on the Desk Lamp') and quiet_candidate('Turn on the Desk Lamp', guarded=True)
+    for asked in ('Set the Desk Lamp to 40%', 'Make the Desk Lamp red', 'Next song'):
+        assert not quiet_candidate(asked) and quiet_candidate(asked, guarded=True)
+    assert not quiet_candidate('How bright is the Desk Lamp?', guarded=True)
+
+
+def test_a_reply_fits_the_state_the_device_reports():
+    light = GuardedPowerReply(LAMP, 'on', 'x', action='turn_on', settings={'brightness_pct': 40})
+    track = GuardedPowerReply(SPEAKER, '', 'x', action='media_next_track')
+    assert light.state_ok(State(LAMP, 'on')) and not light.state_ok(State(LAMP, 'off')) and not light.state_ok(None)
+    assert all(track.state_ok(State(SPEAKER, value)) for value in ('playing', 'paused', 'buffering'))
+    assert not any(track.state_ok(State(SPEAKER, value)) for value in ('off', 'idle', 'unavailable'))
+    assert not track.state_ok(None)
+    assert light.expected == {'actions': [{'entity_id': LAMP, 'action': 'turn_on', 'brightness_pct': 40}]}
+    assert track.expected == {'actions': [{'entity_id': SPEAKER, 'action': 'media_next_track'}]}
+    assert GuardedPowerReply(LAMP, 'off', 'x').expected == {'actions': [{'entity_id': LAMP, 'action': 'turn_off'}]}

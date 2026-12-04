@@ -1,9 +1,12 @@
 """Per-request speech tracking and replies for verified guarded power commands."""
 from contextlib import contextmanager
 from contextvars import ContextVar
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+import json
 import re
 import unicodedata
+
+from .control import TRACK_FEATURES, TRACK_STATES as PLAYING
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
 ANNOUNCE_TIMEOUT = 12
@@ -75,6 +78,76 @@ def _power_target(hass, match, *, allow_alias=False):
     if len(matches) == 1 and (allow_alias or matches[0].name.casefold() == target):
         return matches[0].entity_id
     return None
+
+
+# Colours with one unmistakable RGB value. The guarded reply is offered only when the model sends exactly this.
+COLOURS = {
+    'red': [255, 0, 0], 'green': [0, 255, 0], 'blue': [0, 0, 255], 'yellow': [255, 255, 0], 'orange': [255, 165, 0],
+    'purple': [128, 0, 128], 'pink': [255, 192, 203], 'cyan': [0, 255, 255], 'magenta': [255, 0, 255],
+}
+_PERCENT = r"(?P<pct>\d{1,3})(?: ?%| ?per ?cent| ?procent)"
+_LIGHT_SETTINGS = (
+    re.compile(rf"(?:set|change|dim|brighten|turn) (?P<article>the )?{_TARGET} to {_PERCENT}"),
+    re.compile(rf"(?:set|change) (?:the )?brightness of (?P<article>the )?{_TARGET} to {_PERCENT}"),
+    re.compile(rf"(?:set|change) (?P<article>the )?{_TARGET} brightness to {_PERCENT}"),
+    re.compile(rf"ustaw {_TARGET} na {_PERCENT}"),
+    re.compile(rf"ustaw jasno(?:ść|sc) {_TARGET} na {_PERCENT}"),
+    re.compile(rf"(?:set|change|make|turn) (?P<article>the )?{_TARGET} (?:to )?(?P<colour>{'|'.join(COLOURS)})"),
+)
+_TRACK = r"(?:song|track|tune)"
+_TRACK_PL = r"(?:utwór|utwor|piosenkę|piosenke|kawałek|kawalek)"
+_ON = rf"(?: (?:on|in) (?P<article>the )?{_TARGET})?"
+_ON_PL = rf"(?: na {_TARGET})?"
+_TRACK_COMMANDS = (
+    ('media_next_track', re.compile(rf"(?:(?:play|skip to|go to|put on) )?(?:the )?next {_TRACK}{_ON}")),
+    ('media_next_track', re.compile(rf"skip (?:this |the |the current |current )?{_TRACK}{_ON}")),
+    ('media_previous_track', re.compile(rf"(?:(?:play|skip to|go to|go back to|put on) )?(?:the )?previous {_TRACK}{_ON}")),
+    ('media_previous_track', re.compile(rf"go back (?:a |one |1 )?{_TRACK}{_ON}")),
+    ('media_next_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?(?:następny|nastepny|kolejny) {_TRACK_PL}{_ON_PL}")),
+    ('media_previous_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?poprzedni {_TRACK_PL}{_ON_PL}")),
+)
+
+
+def _asked(text):
+    return text.strip().casefold().removesuffix('.').removesuffix('!')
+
+
+def light_requests(text):
+    """Every plain way to read one request to set a light's brightness or colour, as (match, settings)."""
+    from .focus import future_device_request
+
+    asked = _asked(text)
+    if future_device_request(asked):
+        return []
+    found = []
+    for pattern in _LIGHT_SETTINGS:
+        match = pattern.fullmatch(asked)
+        if match is None or _NON_STANDALONE.search(match['target']):
+            continue
+        if 'colour' in match.groupdict() and match['colour']:
+            found.append((match, {'rgb_color': list(COLOURS[match['colour']])}))
+        elif 1 <= int(match['pct']) <= 100:
+            found.append((match, {'brightness_pct': int(match['pct'])}))
+    return found
+
+
+def track_request(text):
+    """One plain request for the next or previous track, as (action, match); a target name is optional."""
+    from .focus import future_device_request
+
+    asked = _asked(text)
+    if future_device_request(asked):
+        return None
+    for action, pattern in _TRACK_COMMANDS:
+        match = pattern.fullmatch(asked)
+        if match is not None and not _NON_STANDALONE.search(match['target'] or ''):
+            return action, match
+    return None
+
+
+def quiet_candidate(text, *, guarded=False):
+    """Whether this request could end in a verified, silent confirmation (power on any path; the rest only guarded)."""
+    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text))))
 
 
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
@@ -150,12 +223,42 @@ def pure_power_confirmation(text, name, power):
 
 @dataclass
 class GuardedPowerReply:
-    """A candidate for one reply to one exact device power command."""
+    """A candidate for one reply to one exact, plain device command.
+
+    The command is a light or switch power change, a light's brightness or colour, or the next or previous track.
+    The reply is offered only when the model makes exactly the one expected call and the device then reports the result.
+    """
 
     entity_id: str
     power: str
     template: str
     text: str = ''
+    action: str = ''
+    settings: dict = field(default_factory=dict)
+
+    @property
+    def operation(self):
+        return self.action or f'turn_{self.power}'
+
+    @property
+    def expected(self):
+        return {'actions': [{'entity_id': self.entity_id, 'action': self.operation, **self.settings}]}
+
+    @property
+    def hint(self):
+        if not self.action and not self.settings:
+            return (f"\nExact device named in this request: {self.entity_id}. For this single power command you can use "
+                    "that ID with sentient_control directly. If anything needs clarification, follow the usual "
+                    "conversation rules.")
+        return (f"\nExact device named in this request: {self.entity_id}. For this single command call sentient_control "
+                f"once with exactly this action and nothing else: {json.dumps(self.expected['actions'][0])}. If anything "
+                "needs clarification, follow the usual conversation rules.")
+
+    def state_ok(self, state):
+        """Whether the device's own report fits the command (a track change leaves a player playing or paused)."""
+        if state is None:
+            return False
+        return state.state == self.power if self.power else state.state in PLAYING
 
     @staticmethod
     def supports(log, conversation_id):
@@ -167,34 +270,50 @@ class GuardedPowerReply:
     @classmethod
     async def prepare(cls, hass, request, language):
         from homeassistant.auth.permissions.const import POLICY_READ
-        from . import phrases
-        from .action_recovery import POWER_REPLIES
-        from .llm_api import _exposed
-        from .never import blocked
 
-        match = power_request(request.text)
-        if match is None or (target := _power_target(hass, match)) is None:
+        if (match := power_request(request.text)) is not None:
+            if (target := _power_target(hass, match)) is None:
+                return None
+            power = 'on' if match['power'] in ('on', 'włącz') else 'off'
+            candidate = dict(entity_id=target, power=power, template=_power_template(power))
+            domains = ('light', 'switch')
+            pct = None
+        elif light := next(((m, settings) for m, settings in light_requests(request.text)
+                            if _power_target(hass, m) is not None), None):
+            target = _power_target(hass, light[0])
+            settings = light[1]
+            pct = settings.get('brightness_pct')
+            candidate = dict(entity_id=target, power='on', settings=settings, action='turn_on',
+                             template=COLOUR_REPLY if 'rgb_color' in settings else BRIGHTNESS_REPLY)
+            domains = ('light',)
+        elif (track := track_request(request.text)) is not None:
+            action, match = track
+            target = _power_target(hass, match) if match['target'] else _only_active_player(hass)
+            if target is None:
+                return None
+            candidate = dict(entity_id=target, power='', action=action, template=TRACK_REPLIES[action])
+            domains = ('media_player',)
+            pct = None
+        else:
             return None
-        power = 'on' if match['power'] in ('on', 'włącz') else 'off'
-        state = hass.states.get(target)
-        if (state is None or state.state not in ('on', 'off')
-                or not _exposed(hass, target) or blocked(hass, target)):
-            return None
-        # Guarded control always requires a separate confirmation to turn on a switch.
-        if state.domain != 'light' and (state.domain != 'switch' or power != 'off'):
+        if not _usable(hass, target, domains, candidate['action'] if 'action' in candidate else '', candidate['power']):
             return None
         if user_id := request.context.user_id:
             user = await hass.auth.async_get_user(user_id)
             if user is None or not user.is_active or not user.permissions.check_entity(target, POLICY_READ):
                 return None
 
-        template = POWER_REPLIES[power]
+        template = candidate['template']
         if language and language.lower().replace('_', '-').split('-')[0] != 'en':
+            from . import phrases
+
             dictionary = await phrases.async_load(hass, language)
             if dictionary is None or template not in dictionary.exact:
                 return None
             template = dictionary.exact[template]
-        return cls(target, power, template)
+        if pct is not None:
+            template = template.replace('{b}', str(pct))
+        return cls(**{**candidate, 'template': template})
 
     @contextmanager
     def reply_round(self, log, agent_id, session, request, *, allowed):
@@ -243,9 +362,7 @@ class GuardedPowerReply:
             return
         call, = assistant.tool_calls
         if (call.external or call.tool_name != 'sentient_control' or result.tool_name != call.tool_name
-                or result.tool_call_id != call.id or call.tool_args != {'actions': [
-                    {'entity_id': self.entity_id, 'action': f'turn_{self.power}'},
-                ]}):
+                or result.tool_call_id != call.id or call.tool_args != self.expected):
             return
         tool_result = getattr(result, 'result', None)
         outcome = tool_result.data if tool_result is not None else result.tool_result
@@ -254,6 +371,43 @@ class GuardedPowerReply:
                 or outcome.get('actions') != [{'entity_id': self.entity_id, 'status': 'verified'}]):
             return
         state = log.hass.states.get(self.entity_id)
-        if state is not None and state.state == self.power and _exposed(log.hass, self.entity_id):
+        if self.state_ok(state) and _exposed(log.hass, self.entity_id):
             self.text = outcome_text(log.hass, outcome, verified_template=self.template)
             return conversation.AssistantContent(agent_id=agent_id, content=self.text)
+
+
+BRIGHTNESS_REPLY = 'Home Assistant reports that {a} is at {b}%.'
+COLOUR_REPLY = 'Home Assistant reports that {a} has changed colour.'
+TRACK_REPLIES = {'media_next_track': 'Home Assistant sent the next-track command to {a}.',
+                 'media_previous_track': 'Home Assistant sent the previous-track command to {a}.'}
+
+
+def _power_template(power):
+    from .action_recovery import POWER_REPLIES
+
+    return POWER_REPLIES[power]
+
+
+def _only_active_player(hass):
+    """The one exposed player that is playing or paused, when nothing else makes the request ambiguous."""
+    from .llm_api import _exposed
+
+    active = [state.entity_id for state in hass.states.async_all('media_player')
+              if state.state in PLAYING and _exposed(hass, state.entity_id)]
+    return active[0] if len(active) == 1 else None
+
+
+def _usable(hass, target, domains, action, power):
+    """Exposed, not never-touch, and in a state that suits the command."""
+    from .llm_api import _exposed
+    from .never import blocked
+
+    state = hass.states.get(target)
+    if state is None or state.domain not in domains or not _exposed(hass, target) or blocked(hass, target):
+        return False
+    if state.domain == 'media_player':
+        return state.state in PLAYING and int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[action] != 0
+    if state.state not in ('on', 'off'):
+        return False
+    # Guarded control always requires a separate confirmation to turn on a switch.
+    return state.domain == 'light' or (state.domain == 'switch' and power == 'off')

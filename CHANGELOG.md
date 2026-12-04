@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.35.8
+
+- Guarded voice control can now reply from Home Assistant's confirmed result, without a second AI call, to a plain request to set one light's brightness (for example "set the desk lamp to 40%") or colour (for example "make the desk lamp red"), and to a plain "next song" or "previous track" for one named player, or for the only player that is playing or paused. A player counts as confirmed only when it reports a different track afterwards; a light only when it reports the requested level or colour. Anything else, including a mismatched or unconfirmed result, keeps the usual reply path and still speaks.
+- Guarded control can now skip to the next or previous track on an exposed player that says it supports it, and reports the result as confirmed only when the player's own track details change.
+- "Skip spoken confirmations for verified device commands" now also covers these brightness, colour and track replies. Warnings, errors, questions and unverified results still speak. Brightness, colour and track commands need guarded voice control. English and Polish phrases only.
+
 ## 1.35.7
 
 - Fixed quoted dashboard Stream messages missing existing translations. New Mind observations show in the written house language even when speech uses another language, using the same overnight reflection call.
