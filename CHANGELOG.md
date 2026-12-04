@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.35.12
+
+- Fixed the daily Briefing's Timeline entry and phone notification coming out in English in a house set to another language (#322). The Briefing wrote one text for the speaker and reused it everywhere, and that text followed only the voice settings: with "Say built-in sentences in the house's language" off, or the voice set to English, the AI was asked for British English and the Timeline and phones got the same English.
+- Spoken and written words now follow their own settings. The speaker still follows the voice (an English voice, or built-in sentences off, still says it in English); the Timeline and phones follow Home Assistant's language whenever "Sentient's own words in the house's language" is on. When the two differ, the one existing AI call writes both versions; no extra AI calls. If the written version is missing or comes back in English anyway, Sentient's own sentences in the house language are used instead, and the "Nothing needs doing" fallback is translated too.
+- When the Briefing can't be spoken (nobody to hear it, a speaker that doesn't answer), the held entry and the phone notification carry the written version as well.
+
 ## 1.35.11
 
 - Fixed House health alerts for an offline device showing the reason in English. The status ("is offline", including "and N of its devices") and the reason (an integration retrying, failing to start or update, or several devices dropping together) are now translated separately, in both the backend and the dashboard. An unrecognised reason is kept as written and the status is still translated. No extra AI calls.

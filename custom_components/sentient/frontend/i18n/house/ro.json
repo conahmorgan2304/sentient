@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "Nucleul cognitiv va decide etapele incidentului odată ce l-a câștigat: ",
  "The cognitive core won't quieten night heads-ups: ": "Nucleul cognitiv nu va calma heads-up-urile nocturne: ",
  "The configured actions completed; physical device results are not independently verified.": "Acțiunile configurate au fost finalizate; rezultatele dispozitivelor fizice nu sunt verificate independent.",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Intrarea din cronologie și notificarea de pe telefon pentru briefingul zilnic urmează acum limba Home Assistant, chiar și atunci când vocea vorbește engleză.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Panoul are panouri laterale noi și pagini pentru climă, vreme, minte și camere.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Panoul afișează mesajele traduse din flux și noile reflecții în limba casei.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaliile s-au schimbat de când a fost citit înapoi: citește noua versiune înapoi și întreabă din nou.",

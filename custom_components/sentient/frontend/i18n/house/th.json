@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "แกนความรู้ความเข้าใจจะตัดสินขั้นตอนของเหตุการณ์เมื่อได้รับมันแล้ว: ",
  "The cognitive core won't quieten night heads-ups: ": "แกนความรู้ความเข้าใจจะไม่ทำให้การเตือนสติตอนกลางคืนเงียบลง: ",
  "The configured actions completed; physical device results are not independently verified.": "การดำเนินการที่กำหนดค่าไว้เสร็จสมบูรณ์ ผลลัพธ์ของอุปกรณ์ทางกายภาพไม่ได้รับการตรวจสอบโดยอิสระ.",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "รายการไทม์ไลน์และการแจ้งเตือนบนโทรศัพท์ของการบรรยายสรุปประจำวันตอนนี้ใช้ภาษาของ Home Assistant แม้เสียงจะพูดภาษาอังกฤษ",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "แดชบอร์ดมีแผงด้านข้างใหม่ และหน้าสำหรับสภาพอากาศในบ้าน อากาศ จิตใจ และกล้อง",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "แดชบอร์ดแสดงข้อความในสตรีมที่แปลแล้วและข้อคิดใหม่ในภาษาของบ้าน",
  "The details changed since it was read back: read the new version back and ask again.": "รายละเอียดเปลี่ยนไปตั้งแต่อ่านกลับ อ่านเวอร์ชั่นใหม่แล้วถามใหม่.",

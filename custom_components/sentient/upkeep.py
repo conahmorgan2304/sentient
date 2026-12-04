@@ -23,7 +23,7 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
-from .language import spoken_language, write_in
+from .language import language_name, looks_english, spoken_language, write_in, written_language
 from .ai import AIUnavailable, async_generate
 from .const import (
     personality_line,
@@ -241,6 +241,11 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
 
 
 
+def _base_language(lang: str | None) -> str:
+    """"it" for it-IT; "en" when there's no other language."""
+    return (lang or "en").lower().replace("_", "-").split("-")[0]
+
+
 def plain_briefing(facts: dict[str, Any], language: str | None = None) -> str:
     """The briefing without the AI: the facts that matter, in plain sentences."""
     out: list[str] = []
@@ -277,7 +282,7 @@ def plain_briefing(facts: dict[str, Any], language: str | None = None) -> str:
             out.append(first.rstrip(".") + ".")
     from .phrases import translate
 
-    return " ".join(translate(line, language) for line in out[:5]) or "Nothing needs doing right now."
+    return " ".join(translate(line, language) for line in out[:5]) or translate("Nothing needs doing right now.", language)
 
 def _item_key(text: str) -> str:
     """An item with its numbers taken out, so "about 5 days left" and "about 4 days left" are the same item."""
@@ -702,11 +707,29 @@ class Upkeep:
         previous = None if "calendar" in (rt.options.get(CONF_BRIEFING_SECTIONS) or DEFAULT_BRIEFING_SECTIONS) else last_briefing(rt)
         persona = rt.options.get(CONF_PERSONA) or DEFAULT_PERSONA
         rules = (rt.options.get(CONF_HOUSE_RULES) or "").strip()
+        # Spoken and written words have separate settings: the voice follows "Say built-in sentences in the house's
+        # language" and the voice language, the Timeline and phones follow Home Assistant's language. When they
+        # differ (an English voice, or built-in sentences left off) one AI call writes both, so what is read is
+        # never just a copy of what is said.
+        spoken_lang = spoken_language(self.hass, rt.options)
+        written_lang = written_language(self.hass, rt.options)
+        split = written_lang is not None and _base_language(written_lang) != _base_language(spoken_lang)
+        if split:
+            wording = (f"natural sentences from these facts, written twice with the same content: 'spoken' in "
+                       f"{write_in(self.hass, rt.options, spoken=True)} (it is said aloud) and 'written' in "
+                       f"{write_in(self.hass, rt.options, spoken=False)} (it is only read)")
+            structure: dict[str, Any] | None = {
+                name: {"description": f"The briefing in {language_name(lang)}", "required": True,
+                       "selector": {"text": {"multiline": True}}}
+                for name, lang in (("spoken", spoken_lang), ("written", written_lang))}
+        else:
+            wording = f"natural sentences in {write_in(self.hass, rt.options, spoken=True)} from these facts"
+            structure = None
         try:
             text = await self._ai(
                 "Sentient: briefing",
                 f"You are {persona}, the brain of a family home. Write a spoken briefing of two to four short, "
-                f"natural sentences in {write_in(self.hass, rt.options, spoken=True)} from these facts. Lead with what needs doing; skip "
+                f"{wording}. Lead with what needs doing; skip "
                 "anything empty; no lists, no IDs, no forms of address. Mention system readings (computer "
                 "temperature, disk, memory) only when they're listed as problems, never as small talk. "
                 "Calendar appointments and clashes must come only from the current calendar facts. "
@@ -719,7 +742,7 @@ class Upkeep:
                    "facts show it has changed or it is due today; a problem that's no longer in the facts is over, "
                    "so don't mention it at all." if previous else "")
                 + f"\nFacts: {facts}",
-                None,
+                structure,
                 "briefing",
                 )
         except AIUnavailable as err:
@@ -727,13 +750,25 @@ class Upkeep:
             text = None
         if not current():
             return changed
-        message = str(text or "").strip() if isinstance(text, (str, type(None))) else ""
+        if isinstance(text, dict):
+            spoken_text, written_text = (str(text.get(key) or "").strip() for key in ("spoken", "written"))
+        else:
+            spoken_text, written_text = str(text or "").strip() if isinstance(text, str) else "", ""
+        message, written = spoken_text, None
         if not message:
             from .phrases import async_load
 
-            language = spoken_language(self.hass, rt.options)
-            await async_load(self.hass, language)
-            message = plain_briefing(facts, language)
+            await async_load(self.hass, spoken_lang)
+            message = plain_briefing(facts, spoken_lang)
+        if split:
+            # no second call to put it right: a missing text, or one the AI wrote in English anyway, is replaced by
+            # Sentient's own sentences in the written language
+            if not written_text or looks_english(written_text):
+                from .phrases import async_load
+
+                await async_load(self.hass, written_lang)
+                written_text = plain_briefing(facts, written_lang)
+            written = written_text
         if facts.get("animals_outside"):
             # the briefing says how the animals' place is; what was kept about it overnight needn't be said again
             thought_ids |= {q['id'] for q in rt.followyou.queue if q.get('source') == 'animals'}
@@ -743,7 +778,8 @@ class Upkeep:
         if holding is not None:
             holding |= thought_ids
         try:
-            result = await rt.speech.async_say(message, priority, targets, source=source)
+            result = await rt.speech.async_say(message, priority, targets, source=source,
+                                               **({"written": written} if written else {}))
         finally:
             if holding is not None:
                 holding -= thought_ids

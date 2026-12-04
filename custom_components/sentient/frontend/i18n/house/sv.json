@@ -808,6 +808,7 @@
  "The cognitive core will decide incident stages once it has earned it: ": "Den kognitiva kärnan kommer att avgöra händelsestadier när den har förtjänat det: ",
  "The cognitive core won't quieten night heads-ups: ": "Den kognitiva kärnan kommer inte att tysta nattens heads-ups: ",
  "The configured actions completed; physical device results are not independently verified.": "De konfigurerade åtgärderna har slutförts; fysiska enhetsresultat verifieras inte oberoende.",
+ "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Den dagliga genomgångens post på tidslinjen och telefonaviseringen följer nu Home Assistants språk, även när rösten talar engelska.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Instrumentpanelen har nya sidopaneler och sidor för klimat, väder, sinnet och kameror.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Kontrollpanelen visar översatta flödesmeddelanden och nya tankar på husets språk.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaljerna har ändrats sedan den lästes tillbaka: läs tillbaka den nya versionen och fråga igen.",

@@ -291,6 +291,7 @@ class SpeechRouter:
         self.holiday = None  # set by the runtime: holiday mode (only safety alerts are said out loud)
         self.on_unheard = None  # set by the runtime: (text, priority, source, held_reason) for messages nobody heard
         self.nobody_about = False  # the last pick found nobody in any speaker's room
+        self._written: dict[str, str] = {}  # spoken text -> the same thing worded for reading, while it is being said
         self.tracked_route = False  # the last pick went where a room tracker put someone
         self.mutes = None  # set by the runtime: things people asked not to hear about  # visitors in: no remarks or offers, keep personal things private
 
@@ -632,6 +633,33 @@ class SpeechRouter:
         _spoken: str | None = None,
         reminder_repeat: bool = False,
         reminder_active: Callable[[], bool] | None = None,
+        written: str | None = None,
+    ) -> SpeechResult:
+        """Say *message*. *written* is the same thing worded for reading (the Timeline, phone notifications) when
+        that is a different language from the one being spoken; it never reaches a speaker."""
+        key = clean_message(message, self.banned)
+        shown = clean_message(written, self.banned) if written else ""
+        if shown and shown != key:
+            self._written[key] = shown
+        try:
+            return await self._async_say(
+                message, priority, targets, source, translate_urgent=translate_urgent, _spoken=_spoken,
+                reminder_repeat=reminder_repeat, reminder_active=reminder_active)
+        finally:
+            if shown and self._written.get(key) == shown:
+                del self._written[key]
+
+    async def _async_say(
+        self,
+        message: str,
+        priority: str = "normal",
+        targets: list[str] | None = None,
+        source: str | None = None,
+        *,
+        translate_urgent: bool = False,
+        _spoken: str | None = None,
+        reminder_repeat: bool = False,
+        reminder_active: Callable[[], bool] | None = None,
     ) -> SpeechResult:
         generation = self._privacy_generation
 
@@ -717,7 +745,7 @@ class SpeechRouter:
             reason = "delivery_timeout" if any(r["status"] == "timed_out" for r in receipts) else "delivery_failed"
             # 30 Nov: three announcements to a tablet that never answered left no trace on the timeline
             if all(r.get("dispatched") for r in receipts):
-                self.hass.bus.async_fire(EVENT_HELD, {"message": text, "reason": reason, "source": source,
+                self.hass.bus.async_fire(EVENT_HELD, {"message": self._written.get(text, text), "reason": reason, "source": source,
                                                       "why": reason_for(source), "priority": priority})
             return SpeechResult(False, reason, spoken, [], receipts)
         speakers = accepted
@@ -725,7 +753,8 @@ class SpeechRouter:
         self.hass.bus.async_fire(
             EVENT_SPOKE,
             {"message": spoken, "speakers": speakers, "priority": priority, "source": source, "unheard": unheard or None,
-             "deliveries": receipts, "why": reason_for(source), **({"reminder_repeat": True} if reminder_repeat else {})},
+             "deliveries": receipts, "why": reason_for(source), **({"reminder_repeat": True} if reminder_repeat else {}),
+             **({"written": self._written[text]} if text in self._written else {})},
         )
         if unheard and notify_unheard and self.on_unheard is not None:
             self.on_unheard(text, priority, source, None)
@@ -1200,7 +1229,8 @@ class SpeechRouter:
 
     def _held(self, reason: str, text: str, source: str | None, priority: str | None = None) -> SpeechResult:
         _LOGGER.debug("Held speech (%s): %s", reason, text)
-        self.hass.bus.async_fire(EVENT_HELD, {"message": text, "reason": reason, "source": source, "why": reason_for(source)})
+        self.hass.bus.async_fire(EVENT_HELD, {"message": self._written.get(text, text), "reason": reason, "source": source,
+                                              "why": reason_for(source)})
         if reason in ("quiet_hours", "hushed") and priority and self.on_unheard is not None:
             self.on_unheard(text, priority, source, reason)
         return SpeechResult(False, reason, text, [])
