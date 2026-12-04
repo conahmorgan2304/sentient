@@ -135,6 +135,7 @@
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Kérdezze meg, miről hallgatott a ház, hogy hallja az idővonalon rögzített döntéseket.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Ha hanggal hőmérsékletet kérsz egy fűtőtesttől, előbb bekapcsolja, ha ki van kapcsolva, és az „igen, tekerd fel a fűtést” most igennek számít a fűtési ajánlatra.",
  "Asking through Alexa is switched off in Sentient's settings.": "Az Alexán keresztüli kérdezés ki van kapcsolva a Sentient beállításaiban.",
+ "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Az Assist hangszórók csendben maradhatnak egy lámpa igazolt be- vagy kikapcsolása vagy egy kapcsoló kikapcsolása után.",
  "At the door": "Az ajtónál",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "Az automatizálások is ismételhetnek emlékeztetőket: a sentient.remind repeat, repeat_seconds és duration_seconds mezőkkel bővült, a sentient.dismiss_reminders pedig leállítja őket.",
  "Away lights off — {a}": "Távolléti világítás ki — {a}",

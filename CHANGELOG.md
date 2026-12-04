@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.6
+
+- Added an off-by-default option in Voice → Conversations to skip spoken confirmation on Assist satellites for verified light on/off or switch-off commands in supported English and Polish phrases. Uncertain results, errors, questions and media replies still speak.
+
 ## 1.35.5
 
 - Sentient gives a short localised reply when Home Assistant confirms a single light or switch power change before the voice provider fails. It warns when the whole request could not be confirmed and does not repeat it.

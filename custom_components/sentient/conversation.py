@@ -27,7 +27,7 @@ from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
-from .const import CONF_RECOVERY
+from .const import CONF_QUIET_POWER, CONF_RECOVERY
 
 from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
@@ -616,7 +616,15 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .conversation_quality import TURN
 
-        turn_meta: dict = {}
+        from .voice_actions import power_request
+
+        turn_meta: dict = {
+            "quiet_power": bool(
+                self._options().get(CONF_QUIET_POWER) and user_input.satellite_id
+                and not synthetic and _from_assist()
+                and power_request(user_input.text, after_dispatch=True)
+            ),
+        }
         turn_token = TURN.set(turn_meta)
         started = monotonic()
         with manager as trace:
@@ -635,6 +643,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             if not synthetic and not self._guest() and checks is not None and checks.generation == check_generation:
                 checks.observe(user_input, result)
             self._note_quality(user_input, result, turn_meta, round((monotonic() - started) * 1000))
+            if self._can_mute_power(result, turn_meta):
+                # Only the outgoing Assist response is silent. The provider chat log and
+                # Sentient's conversation record keep the non-empty confirmation.
+                result.response.speech.clear()
+                return result
             if (say := self._pronouncer(user_input)) is not None:
                 # a reply that wasn't streamed is read from the final text: names as they're said (speakers only)
                 try:
@@ -644,6 +657,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                 except Exception:  # noqa: BLE001 - never stop a reply over a name
                     pass
             return result
+
+    def _can_mute_power(self, result, meta):
+        return (meta.get("quiet_power") and self._options().get(CONF_QUIET_POWER)
+                and not result.continue_conversation
+                and result.response.response_type == intent.IntentResponseType.ACTION_DONE
+                and not result.response.failed_results and not result.response.reprompt
+                and (spoken := spoken_text(result.response))
+                and spoken == meta.get("verified_power_confirmation"))
 
     def _is_selftest(self, user_input) -> bool:
         """Synthetic turns must not inflate household conversation statistics."""
@@ -708,7 +729,12 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .lists import LIST_WORDS
 
+        from .conversation_quality import TURN
+
+        # An opt-in candidate cannot release provider deltas before verification.
+        # Long answers and all other requests keep their existing streaming behaviour.
         if (log is None or log.delta_listener is None or not self.supports_streaming
+                or (TURN.get(None) or {}).get("quiet_power")
                 or camera_history_request(user_input.text) or LIST_WORDS.search(user_input.text)):
             listener = log.delta_listener if log is not None else None
             if listener is not None:
@@ -1021,7 +1047,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 self.hass, flags["list_result"], self._reply_language(user_input) or user_input.language))
             result.continue_conversation = bool(flags["list_result"].get("lists") or flags["list_result"].get("which_one"))
             return result
-        if not flags.get('local_action_reply'):
+        from .conversation_quality import TURN
+
+        if not flags.get('local_action_reply') and not self._can_mute_power(result, TURN.get(None) or {}):
             result = await self._localise_result(result, user_input)
         if (minutes and speaker and result.conversation_id and not cautious and not self._guest()
                 and self._options() is options
@@ -1414,6 +1442,20 @@ class BackedUpAgent(conversation.ConversationEntity):
                     rt.sessions.close(session)
                     session.listen_reason = "handed_off"
                     result.continue_conversation = False
+                if local_reply and guarded_reply and not say:
+                    from .conversation_quality import TURN
+
+                    state = self.hass.states.get(guarded_reply.entity_id)
+                    if ((meta := TURN.get(None)) is not None and meta.get("quiet_power")
+                            and state is not None and state.state == guarded_reply.power
+                            and not state.attributes.get("entity_id")):
+                        meta["verified_power_confirmation"] = guarded_reply.text
+                # Do not mute contextual legacy replies, even when their power action succeeded.
+                elif not standalone or session.active or session.correction or session.follow_up_context:
+                    from .conversation_quality import TURN
+
+                    if (meta := TURN.get(None)) is not None:
+                        meta.pop("verified_power_confirmation", None)
                 session.waiting = result.continue_conversation
                 self._record(user_input, session, result)
                 return result
@@ -1588,6 +1630,22 @@ class BackedUpAgent(conversation.ConversationEntity):
             result.continue_conversation = False
         return result
 
+    async def _quiet_power_confirmation(self, user_input, attempt, result):
+        """Tag a pure power acknowledgment, never a warning or a provider recovery."""
+        from .conversation_quality import TURN
+        from .voice_actions import pure_power_confirmation, verified_power_report
+
+        meta = TURN.get(None)
+        if not meta or not meta.get("quiet_power") or attempt.get("started"):
+            return
+        try:
+            report = await verified_power_report(self.hass, user_input, attempt, quiet=True)
+        except Exception:  # noqa: BLE001 - keep the ordinary reply on uninspectable evidence
+            _LOGGER.debug("Couldn't verify power action for a silent reply", exc_info=True)
+            return
+        if report and report[2] and pure_power_confirmation(spoken_text(result.response), *report[:2]):
+            meta["verified_power_confirmation"] = spoken_text(result.response)
+
     async def _async_process_with_fallback(self, user_input, attempt):
         gate = getattr(getattr(self._entry, "runtime_data", None), "ai", None)
         why = "no main agent chosen in Sentient's settings"
@@ -1620,6 +1678,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                         if is_error or self._has_agent_reply(reply):
                             if gate is not None:
                                 gate.ok()
+                            if not is_error:
+                                await self._quiet_power_confirmation(user_input, attempt, reply)
                             return reply
                     if completed or (response.as_dict().get("data") or {}).get("success"):
                         attempt["action_started"] = True

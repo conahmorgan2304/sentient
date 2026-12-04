@@ -28,13 +28,17 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     assert ids[0] == "voice" and "briefing" in ids
     voice = res["groups"][0]["schema"]
     assert voice[0]["name"] == "persona" and any("selector" in f for f in voice)
+    quiet = next(f for f in voice if f["name"] == "quiet_verified_power")
+    assert not quiet.get("default", False)
+    assert "quiet_verified_power" in res["labels"]
     assert res["data"]["chattiness"] == "chatty" and res["data"]["persona"] == "Nova"
     assert res["labels"]["chattiness"] == "How chatty"
     assert res["selector"]["chattiness.options.quiet"] == "Quiet"
 
     # saving one group keeps the others, and an emptied field is cleared
     await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "voice",
-                        "data": {"persona": "  Orbit ", "chattiness": "quiet", "default_speaker": ""}})
+                        "data": {"persona": "  Orbit ", "chattiness": "quiet", "default_speaker": "",
+                                 "quiet_verified_power": True}})
     out = await ws.receive_json()
     assert out["success"], out
     await hass.async_block_till_done()
@@ -42,6 +46,7 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     assert entry.options["chattiness"] == "quiet"
     assert "default_speaker" not in entry.options
     assert entry.runtime_data.options["persona"] == "Orbit"
+    assert entry.runtime_data.options["quiet_verified_power"] is True
 
     await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "loud"}})
     assert not (await ws.receive_json())["success"]

@@ -24,6 +24,10 @@ UNCERTAIN_PL = 'Nie mogę potwierdzić wykonania całego polecenia.'
 
 @pytest.mark.parametrize(('case', 'asked', 'language', 'expected'), [
     ('complete', 'Turn on the Test Lamp', 'en', 'Done: Test Lamp.'),
+    ('quiet_success', 'Turn on the Test Lamp', 'en', ''),
+    ('quiet_success', 'Włącz swiatlo przy biurku', 'pl', ''),
+    ('quiet_warning', 'Turn on the Test Lamp', 'en', 'Done. The device may still be unavailable.'),
+    ('quiet_error', 'Turn on the Test Lamp', 'en', 'Done: Test Lamp.'),
     ('complete', 'Włącz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
     ('complete', 'wlacz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
     ('namespaced_location', 'wlacz swiatlo za biurkiem', 'pl',
@@ -84,8 +88,9 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
     provider.add_to_hass(hass)
     registry = entity_registry.async_get(hass)
     provider_id = registry.async_get_or_create('conversation', provider.domain, 'test', config_entry=provider).entity_id
-    entry = await _setup(hass, voice_agent=provider_id, voice_language=language, automatic_language=True,
-                         speak_house_language=True, backup_agent='conversation.backup', conversation_sessions=True)
+    entry = await _setup(hass, voice_agent=provider_id, voice_language=language, automatic_language=case != 'quiet_warning',
+                         speak_house_language=True, backup_agent='conversation.backup', conversation_sessions=True,
+                         quiet_verified_power=case.startswith('quiet_'))
     agent_id = registry.async_get_entity_id('conversation', entry.domain, f'{entry.entry_id}_voice')
     assert agent_id
     tool_results = []
@@ -123,6 +128,12 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
                 await use_tool({'name': 'Other Lamp' if case == 'wrong_target' else name})
                 if case == 'extra_call':
                     await use_tool({'name': 'Other Lamp'})
+            if case in ('quiet_success', 'quiet_warning'):
+                speech = ('Gotowe.' if language == 'pl' else 'Done.') if case == 'quiet_success' else expected
+                log.async_add_assistant_content_without_tools(chat_log.AssistantContent(agent_id=agent, content=speech))
+                reply = intent.IntentResponse(language=language)
+                reply.async_set_speech(speech)
+                return conversation.ConversationResult(response=reply)
         if namespaced:
             reply = intent.IntentResponse(language=language)
             reply.async_set_error(intent.IntentResponseErrorCode.UNKNOWN, GOOGLE_ERROR)
@@ -133,16 +144,37 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
           patch('custom_components.sentient.conversation.MAIN_TIMEOUT', 0.1 if case == 'timeout' else 45),
           caplog.at_level('DEBUG', logger='custom_components.sentient.ai'),
           patch('custom_components.sentient.language.async_in_house_language', new_callable=AsyncMock) as translate):
-        result = await conversation.async_converse(hass, asked, None, Context(), language=language,
-                                                   agent_id=agent_id, device_id='test')
-    assert result.response.speech['plain']['speech'] == expected
-    assert result.response.response_type == (intent.IntentResponseType.ACTION_DONE if case == 'complete'
-                                             else intent.IntentResponseType.ERROR)
+        context = Context()
+        if case.startswith('quiet_'):
+            deltas = []
+            with chat_session.async_get_chat_session(hass, None) as session:
+                user_input = conversation.ConversationInput(
+                    text=asked, language=language, agent_id=agent_id, device_id='test',
+                    satellite_id='assist_satellite.test', conversation_id=session.conversation_id, context=context,
+                )
+                with chat_log.async_get_chat_log(hass, session, user_input,
+                                                 chat_log_delta_listener=lambda *delta: deltas.append(delta)) as log:
+                    result = await conversation.async_converse(
+                        hass, asked, session.conversation_id, context, language=language, agent_id=agent_id,
+                        device_id='test', satellite_id='assist_satellite.test',
+                    )
+                    if case == 'quiet_success':
+                        assert log.content[-1].content in ('Done.', 'Gotowe.')
+                    assert not deltas  # no partial provider speech reaches Assist
+        else:
+            result = await conversation.async_converse(hass, asked, None, context, language=language,
+                                                       agent_id=agent_id, device_id='test')
+    assert result.response.speech.get('plain', {}).get('speech', '') == expected
+    assert result.response.response_type == (
+        intent.IntentResponseType.ACTION_DONE if case in ('complete', 'quiet_success', 'quiet_warning', 'quiet_error')
+        else intent.IntentResponseType.ERROR
+    )
     assert not result.continue_conversation
     converse.assert_awaited_once()
     assert converse.await_args.args[1] == provider_id
     translate.assert_not_awaited()
-    assert ('timed out' if case == 'timeout' else GOOGLE_ERROR if namespaced else ERROR) in caplog.text
+    if case not in ('quiet_success', 'quiet_warning'):
+        assert ('timed out' if case == 'timeout' else GOOGLE_ERROR if namespaced else ERROR) in caplog.text
     assert sorted(dispatched) == sorted({
         'extra_call': [LAMP, OTHER], 'wrong_target': [OTHER],
         'future': [], 'unrelated': [], 'failed': [],
