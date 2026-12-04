@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "每日簡報在時間軸上的紀錄與手機通知，現在會使用 Home Assistant 的語言，即使語音使用英文也一樣。",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "儀表板新增側邊面板，以及空調、天氣、心智和攝影機頁面。",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "儀表板會以家中使用的語言顯示已翻譯的動態訊息與新的觀察。",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "儀表板會翻譯警報狀態、暖氣模式和天氣狀況。",
  "The details changed since it was read back: read the new version back and ask again.": "回讀後詳細資訊變更：回讀新版本並再次詢問。",
  "The device or value was still unclear.": "該設備或價值仍不清楚。",
  "The earlier request is still being checked. No second request was sent.": "之前的請求仍在檢查中。未傳送第二個請求。",

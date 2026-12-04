@@ -44,3 +44,40 @@ test("every label a card writes itself has a translation", async () => {
   }
   assert.deepEqual(missing, [], "labels with no translation");
 });
+
+test("dashboard uses Home Assistant's translated alarm, thermostat and weather states", async () => {
+  const [{chips, strip}, {thermal, weather}, i18n] = await Promise.all([
+    import(path.join(FRONT, "sentient-dashboard-panes.js")),
+    import(path.join(FRONT, "sentient-dashboard-pages.js")),
+    import(path.join(FRONT, "sentient-i18n.js")),
+  ]);
+  const states = {
+    "alarm_control_panel.home": {state:"disarmed"},
+    "climate.home": {state:"heat", attributes:{temperature:20, current_temperature:19, hvac_modes:["heat", "auto"]}},
+    "weather.home": {state:"partlycloudy", attributes:{temperature:17}},
+    "sensor.room": {state:"19"},
+    "sensor.humidity": {state:"62"},
+  };
+  for (const [entity_id, state] of Object.entries(states)) state.entity_id = entity_id;
+  const ctx = {
+    p:{alarm:["alarm_control_panel.home"], contacts:[], climate:["climate.home"], weather:["weather.home"],
+       collections:[], roomSensors:["sensor.room"], humidity:["sensor.humidity"]},
+    state:(id) => states[id], sensor:() => undefined, name:(id) => id, area:() => "room", locale:"it",
+    displayState:(state, value) => ({disarmed:"Disinserito", heat:"Riscaldamento", auto:"Automatico",
+       partlycloudy:"Parzialmente nuvoloso & asciutto"})[value ?? state?.state],
+  };
+  const italian = JSON.parse(fs.readFileSync(path.join(FRONT,"i18n/it.json"), "utf8"));
+  assert.match(strip(ctx), /Disinserito<\/b><span>Security/);
+  assert.equal(i18n.translate("Security", i18n.compile(italian)), "Sicurezza");
+  assert.doesNotMatch(strip(ctx), />Alarm</);
+  assert.match(chips(ctx), /Disinserito/);
+  const heat = thermal(ctx).map((section) => section.html).join("");
+  assert.match(heat, /data-mode="heat"[^>]*>Riscaldamento/);
+  assert.match(heat, /data-mode="auto"[^>]*>Automatico/);
+  assert.match(heat, /62% <span>Humidity<\/span>/);
+  assert.equal(i18n.translate("Humidity", i18n.compile(italian)), "Umidità");
+  assert.match(weather(ctx)[0].html, /Parzialmente nuvoloso &amp; asciutto/);
+  const fallback = {...ctx, displayState:undefined};
+  assert.match(chips(fallback), /Alarm off/);
+  assert.match(weather(fallback)[0].html, /partlycloudy/);
+});

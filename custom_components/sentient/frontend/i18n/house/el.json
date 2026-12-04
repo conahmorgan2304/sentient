@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Η καταχώριση της καθημερινής ενημέρωσης στο χρονολόγιο και η ειδοποίηση στο τηλέφωνο ακολουθούν πλέον τη γλώσσα του Home Assistant, ακόμη και όταν η φωνή μιλά αγγλικά.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Ο πίνακας ελέγχου έχει νέα πλαϊνά πάνελ και σελίδες για κλίμα, καιρό, τη σκέψη και κάμερες.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Ο πίνακας εμφανίζει τα μεταφρασμένα μηνύματα ροής και τις νέες σκέψεις στη γλώσσα του σπιτιού.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "Ο πίνακας ελέγχου μεταφράζει τις καταστάσεις συναγερμού, τις λειτουργίες θέρμανσης και τις καιρικές συνθήκες.",
  "The details changed since it was read back: read the new version back and ask again.": "Οι λεπτομέρειες άλλαξαν από τότε που διαβάστηκε ξανά: διάβασε ξανά τη νέα έκδοση και ρώτησε ξανά.",
  "The device or value was still unclear.": "Η συσκευή ή η τιμή ήταν ακόμα ασαφής.",
  "The earlier request is still being checked. No second request was sent.": "Το προηγούμενο αίτημα ελέγχεται ακόμα. Δεν στάλθηκε δεύτερο αίτημα.",

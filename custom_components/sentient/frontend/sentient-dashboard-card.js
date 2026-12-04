@@ -434,7 +434,7 @@
           <button type="button" data-action="devices"><ha-icon icon="mdi:power-plug-outline"></ha-icon>Devices</button>
           <button type="button" data-action="hush" hidden><ha-icon icon="mdi:volume-off"></ha-icon>Hush</button>
           <button type="button" data-action="guest_mode" hidden><ha-icon icon="mdi:account-group-outline"></ha-icon>Guest</button>
-          <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Alarm</button>
+          <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Security</button>
           <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
         </footer>
         <section class="drawer" hidden aria-label="Device details"><header><h2></h2><div class="drawer-actions">
@@ -627,6 +627,9 @@
       if (this._page === "home") this._drawWires(time);
     };
     _state(id) { return this._hass.states?.[id]; }
+    _displayState(state, override) {
+      return state ? this._hass.formatEntityState?.(state, override) : undefined;
+    }
     _name(id) { return this._state(id)?.attributes?.friendly_name || id.split(".").at(-1).replaceAll("_", " "); }
     _first(ids) { return ids.map((id) => this._state(id)).find(available); }
     _sensor(key) { return this._state(this._profile?.sensors[key]); }
@@ -678,7 +681,7 @@
     _paneContext() {
       return {
         p:this._profile, now:Date.now(), locale:this._hass.locale?.language, fahrenheit:this._hass.config?.unit_system?.temperature === "°F", config:this._config, history:this._scope,
-        state:(id) => this._state(id), name:(id) => this._name(id), sensor:(key) => this._sensor(key),
+        state:(id) => this._state(id), displayState:(state, override) => this._displayState(state, override), name:(id) => this._name(id), sensor:(key) => this._sensor(key),
       };
     }
     _loadPanes() {
@@ -889,11 +892,11 @@
       const activeDevices = p.devices.filter((id) => isPowered(this._state(id), id)).length;
       const cameraCount = states(p.cameras).filter(available).length;
       const info = {
-        security:[alert ? "Alert" : alarm?.state?.replaceAll("_"," ") || (p.contacts.length ? "Perimeter" : dash), p.contacts.length ? (activeContacts ? `${activeContacts} open` : "All closed") : "No contacts", activeContacts > 0 || alert, p.contacts, true],
+        security:[alert ? "Alert" : (this._displayState(alarm) || alarm?.state?.replaceAll("_"," ")) || (p.contacts.length ? "Perimeter" : dash), p.contacts.length ? (activeContacts ? `${activeContacts} open` : "All closed") : "No contacts", activeContacts > 0 || alert, p.contacts, true],
         cameras:[detected ? "Person" : (p.cameras.length ? `${cameraCount}/${p.cameras.length} live` : dash), detected ? `${detected} active detector${detected === 1 ? "" : "s"}` : "Camera feeds", detected > 0, p.cameras],
         climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? `${p.climate.length} thermostats` : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heatLabel || climate.state}` : (heatLabel || (p.climate.length ? "Thermostats" : "No thermostat")), thermal.length > 0, p.climate],
         kitchen:[boiling ? "Heating" : kitchen ? (on(p.kitchen) || 0) + " on" : dash, kitchen ? this._name(kitchen.entity_id) : "No devices", boiling, p.kitchen],
-        weather:[weather ? fmt(weather.attributes?.temperature) + "°" : dash, weather?.state?.replaceAll("_"," ") || "No weather source", false, []],
+        weather:[weather ? fmt(weather.attributes?.temperature) + "°" : dash, this._displayState(weather) || weather?.state?.replaceAll("_"," ") || "No weather source", false, []],
         devices:[p.devices.length ? `${activeDevices}/${p.devices.length}` : dash, "Devices on", false, p.devices],
         lights:[p.lights.length ? `${on(p.lights)}/${p.lights.length}` : dash, "Lights on", false, p.lights],
         ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issues` : health ? "All healthy" : "Sentient status", activeSpeakers.length > 0, p.speakers],

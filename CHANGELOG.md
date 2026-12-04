@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.16
+
+- Show Home Assistant's translated alarm states, thermostat mode buttons and weather conditions on the Sentient dashboard (#322). The security panel is no longer labelled like a wake-up alarm, and the room humidity label can be translated separately from its value. Service calls and raw device states are unchanged.
+
 ## 1.35.15
 
 - Recognise `zgaś` and `zgas` in Polish light-off requests when Home Assistant has already confirmed the light switched off (#314). Unknown, wrong-target and multi-step outcomes still warn instead of claiming success.
