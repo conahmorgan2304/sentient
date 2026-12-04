@@ -63,6 +63,13 @@ test("Italian House health translates both the offline status and its reason", a
     "TV Studio è offline — 3 TV Studio dispositivi sono caduti insieme — probabilmente TV Studio o la rete, non ogni dispositivo");
 });
 
+test("Italian safety alert translates the label, not the configured sensor name", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const d = m.compile(null, JSON.parse(fs.readFileSync(path.join(DIR, "house/it.json"), "utf8")));
+  assert.equal(m.translate("Alert: Sensore Porta!", d), "Allerta: Sensore Porta!");
+  assert.equal(m.translate("Alert: Alarm!", d), "Allerta: Alarm!");
+});
+
 let chromium;
 try { ({ chromium } = require("playwright")); } catch (_) { chromium = null; }
 

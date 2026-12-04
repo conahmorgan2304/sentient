@@ -30,6 +30,11 @@ UNCERTAIN_PL = 'Nie mogę potwierdzić wykonania całego polecenia.'
     ('quiet_error', 'Turn on the Test Lamp', 'en', 'Done: Test Lamp.'),
     ('complete', 'Włącz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
     ('complete', 'wlacz swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('complete', 'zgaś swiatlo przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('complete', 'zgas światło przy biurku', 'pl', 'Zrobione: Światło przy biurku.'),
+    ('wrong_state', 'zgaś swiatlo przy biurku', 'pl', UNCERTAIN_PL),
+    ('unlinked', 'zgaś swiatlo przy biurku', 'pl', UNCERTAIN_PL),
+    ('ordered', 'zgaś swiatlo przy biurku i sprawdź temperaturę', 'pl', UNCERTAIN_PL),
     ('namespaced_location', 'wlacz swiatlo za biurkiem', 'pl',
      'Home Assistant zgłasza, że urządzenie Pasek LED za biurkiem jest włączone.'),
     ('namespaced_unlinked', 'wlacz swiatlo za biurkiem', 'pl', UNCERTAIN_PL),
@@ -59,17 +64,19 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
     namespaced = case.startswith('namespaced_')
     if namespaced:
         name = 'Pasek LED za biurkiem'
+    case_turns_off = asked.startswith(('zgaś ', 'zgas '))
+    state_after = 'off' if case_turns_off else 'on'
     other = 'input_boolean.other' if case == 'partial' else OTHER
     for eid, label in ((LAMP, name), (other, 'Other Lamp')):
         attrs = {'friendly_name': label}
         if case == 'group' and eid == LAMP:
             attrs['entity_id'] = [other, 'light.missing']
-        hass.states.async_set(eid, 'off', attrs)
+        hass.states.async_set(eid, 'on' if case_turns_off else 'off', attrs)
         async_expose_entity(hass, 'conversation', eid, True)
 
     dispatched = []
 
-    async def turn_on(call):
+    async def change_power(call):
         eid, = call.data['entity_id']
         dispatched.append(eid)
         if case == 'timeout':
@@ -80,10 +87,10 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
                 context = None
             elif case == 'namespaced_child_context':
                 context = Context(parent_id=call.context.id)
-            hass.states.async_set(eid, 'on', hass.states.get(eid).attributes, context=context)
+            hass.states.async_set(eid, state_after, hass.states.get(eid).attributes, context=context)
 
     if case != 'failed':
-        hass.services.async_register('light', 'turn_on', turn_on)
+        hass.services.async_register('light', 'turn_off' if case_turns_off else 'turn_on', change_power)
     provider = MockConfigEntry(domain='openai_conversation', options={'llm_hass_api': ['assist']})
     provider.add_to_hass(hass)
     registry = entity_registry.async_get(hass)
@@ -102,7 +109,7 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
             ctx = llm.LLMContext(platform=provider.domain, context=user_input.context, language=user_input.language,
                                  assistant='conversation', device_id=user_input.device_id)
             log.llm_api = await llm.async_get_api(hass, 'assist', ctx)
-            tool_name = 'HassTurnOn'
+            tool_name = 'HassTurnOff' if case_turns_off else 'HassTurnOn'
             if namespaced:
                 tool = next(item for item in log.llm_api.tools if item.name == tool_name)
                 wrapped = llm.NamespacedTool('homecontrol', llm.NamespacedTool('intent', tool))

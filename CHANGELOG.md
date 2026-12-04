@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.15
+
+- Recognise `zgaś` and `zgas` in Polish light-off requests when Home Assistant has already confirmed the light switched off (#314). Unknown, wrong-target and multi-step outcomes still warn instead of claiming success.
+- Translate the generic `Alert: <sensor>!` template for written sensor alerts (#322). Phone and speaker language settings stay independent; delivery and alert priority are unchanged.
+
 ## 1.35.14
 
 - Recognise more Polish next/previous song phrases in guarded voice control, including the `następna piosenka` and `poprzednia piosenka` examples from #314. The existing player checks and track-change verification still apply.
