@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "Beskyttet stemmestyring kan kjøre et skript eller en automatisering du nevner ved navn, og svare raskere. Slå det på i stemmeinnstillingene.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "Beskyttet stemmestyring sjekker nå om lyset endret seg etter en feil, og utelater tekniske detaljer fra svaret.",
  "Guarded voice control now supports the light effects your devices report.": "Beskyttet stemmestyring støtter nå lyseffektene enhetene dine rapporterer.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "Beskyttet stemmestyring gjenkjenner flere polske uttrykk for neste og forrige sang.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Gjettede minner blekner etter 60 dager med mindre du fester eller redigerer dem, og minnesjekken fanger nå også to regler som drar i hver sin retning med ulike ord. Man lærer bare én gang av et nettbrett som stadig nullstiller sin egen skjerm, ikke hver gang, og testmeldinger foreslås ikke lenger til oppsummeringen.",
  "Guest mode off": "Gjestemodus av",
  "Guest mode on": "Gjestemodus på",

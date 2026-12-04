@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "Suojattu puheohjaus voi ajaa nimeämäsi skriptin tai automaation ja vastata nopeammin. Ota käyttöön puheasetuksissa.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "Suojattu ääniohjaus tarkistaa nyt, muuttuiko valo virheen jälkeen, ja jättää tekniset yksityiskohdat pois vastauksesta.",
  "Guarded voice control now supports the light effects your devices report.": "Suojattu ääniohjaus tukee nyt laitteidesi ilmoittamia valaistustehosteita.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "Suojattu ääniohjaus tunnistaa lisää puolankielisiä ilmauksia seuraavaan tai edelliseen kappaleeseen siirtymiseen.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Arvatut muistot haalistuvat 60 päivässä, ellet kiinnitä tai muokkaa niitä, ja muistin tarkistus huomaa nyt myös kaksi eri sanoin vastakkaisiin suuntiin vetävää sääntöä. Tabletista, joka nollaa omaa näyttöään jatkuvasti, opitaan kerran, ei joka kerta, eikä testiviestejä enää ehdoteta tiivistelmään.",
  "Guest mode off": "Vierastila pois päältä",
  "Guest mode on": "Vierastila päällä",

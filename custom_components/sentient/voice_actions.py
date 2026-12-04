@@ -105,6 +105,12 @@ _TRACK_COMMANDS = (
     ('media_previous_track', re.compile(rf"go back (?:a |one |1 )?{_TRACK}{_ON}")),
     ('media_next_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?(?:następny|nastepny|kolejny) {_TRACK_PL}{_ON_PL}")),
     ('media_previous_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?poprzedni {_TRACK_PL}{_ON_PL}")),
+    # The feminine form ("piosenka") has different adjective endings than "utwór".
+    ('media_next_track', re.compile(
+        rf"(?:(?:następna|nastepna|kolejna) piosenka|"
+        rf"(?:włącz |wlacz |puść |pusc )?(?:następną|nastepna|kolejną|kolejna) piosenk[ęe]){_ON_PL}")),
+    ('media_previous_track', re.compile(
+        rf"(?:poprzednia piosenka|(?:włącz |wlacz |puść |pusc )?poprzedni[ąa] piosenk[ęe]){_ON_PL}")),
 )
 _MUSIC = r"(?:music|song|track|tune|playback)"
 _MUSIC_PL = r"(?:muzykę|muzyke|odtwarzanie)"

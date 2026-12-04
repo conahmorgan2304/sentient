@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.14
+
+- Recognise more Polish next/previous song phrases in guarded voice control, including the `następna piosenka` and `poprzednia piosenka` examples from #314. The existing player checks and track-change verification still apply.
+
 ## 1.35.13
 
 - Keep written Briefing and announcement text attached to its own delivery if announcements with identical spoken text overlap. This leaves the speaker language and delivery rules unchanged.

@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "يمكن للتحكم الصوتي المحمي تشغيل سكربت أو أتمتة تذكر اسمها والرد بشكل أسرع. فعّله في إعدادات الصوت.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "يتحقق التحكم الصوتي المحمي الآن مما إذا تغيّرت الإضاءة بعد حدوث خطأ، ولا يذكر التفاصيل التقنية في الرد.",
  "Guarded voice control now supports the light effects your devices report.": "يدعم التحكم الصوتي المحمي الآن تأثيرات الإضاءة التي تُبلغ عنها أجهزتك.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "يتعرّف التحكم الصوتي المحمي على مزيد من العبارات البولندية للانتقال إلى الأغنية التالية أو السابقة.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "تتلاشى الذكريات التخمينية بعد 60 يوماً ما لم تثبّتها أو تعدّلها، ويلتقط فحص الذاكرة أيضاً قاعدتين تتعارضان بكلمات مختلفة. والجهاز اللوحي الذي يعيد ضبط شاشته باستمرار يُتعلَّم منه مرة واحدة لا في كل مرة، ولم تعد رسائل الاختبار تُقترح للملخص.",
  "Guest mode off": "وضع الضيف معطل",
  "Guest mode on": "وضع الضيف قيد التشغيل",

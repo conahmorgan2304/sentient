@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণ নাম বলা স্ক্রিপ্ট বা অটোমেশন চালাতে এবং দ্রুত উত্তর দিতে পারে। ভয়েস সেটিংসে চালু করুন।",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণ এখন কোনও ত্রুটির পর আলো বদলেছে কি না তা যাচাই করে এবং উত্তরে প্রযুক্তিগত বিবরণ বাদ দেয়।",
  "Guarded voice control now supports the light effects your devices report.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণ এখন আপনার ডিভাইসের জানানো আলোর ইফেক্টগুলো সমর্থন করে।",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "সুরক্ষিত ভয়েস নিয়ন্ত্রণ এখন পরের ও আগের গানের জন্য আরও বেশি পোলিশ বাক্যাংশ চিনতে পারে।",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "অনুমানভিত্তিক স্মৃতি ৬০ দিন পরে মুছে যায়, যদি না আপনি পিন বা সম্পাদনা করেন; স্মৃতি-পরীক্ষা এখন ভিন্ন শব্দে পরস্পরবিরোধী দুটি নিয়মও ধরে। যে ট্যাবলেট বারবার নিজের স্ক্রিন রিসেট করে তা থেকে একবারই শেখা হয়, প্রতিবার নয়, আর পরীক্ষামূলক বার্তা ব্রিফিংয়ের জন্য প্রস্তাব করা হয় না।",
  "Guest mode off": "গেস্ট মোড বন্ধ",
  "Guest mode on": "গেস্ট মোড চালু আছে",

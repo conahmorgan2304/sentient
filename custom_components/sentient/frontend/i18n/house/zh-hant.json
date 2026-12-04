@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "受保護的語音控制可以執行您點名的腳本或自動化，並更快回覆。請在語音設定中開啟。",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "受保護的語音控制現在會檢查燈光在發生錯誤後是否有變化，並在回覆中省略技術細節。",
  "Guarded voice control now supports the light effects your devices report.": "受保護的語音控制現在支援裝置回報的燈光效果。",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "受保護的語音控制可辨識更多切換到下一首或上一首歌曲的波蘭語說法。",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "憑猜測得來的記憶在 60 天後會淡去，除非你將它釘選或編輯；記憶檢查現在也能發現用不同字眼卻互相矛盾的兩條規則。一直重設自己螢幕的平板只會學習一次，而不是每次，測試訊息也不再被建議加入簡報。",
  "Guest mode off": "訪客模式關閉",
  "Guest mode on": "訪客模式開啟",

@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "보호된 음성 제어가 이름을 말한 스크립트나 자동화를 실행하고 더 빠르게 응답할 수 있습니다. 음성 설정에서 켜세요.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "보호된 음성 제어는 이제 오류가 발생한 뒤 조명이 변경됐는지 확인하고 응답에서 기술적인 세부 사항을 생략합니다.",
  "Guarded voice control now supports the light effects your devices report.": "보호된 음성 제어에서 이제 기기가 보고하는 조명 효과를 사용할 수 있습니다.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "보호된 음성 제어가 다음 곡과 이전 곡을 요청하는 폴란드어 표현을 더 많이 인식합니다.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "추측으로 만든 기억은 고정하거나 수정하지 않으면 60일 뒤에 사라지고, 기억 점검은 말은 다르지만 서로 반대로 당기는 두 규칙도 찾아냅니다. 자기 화면을 계속 초기화하는 태블릿에서는 매번이 아니라 한 번만 배우고, 테스트 메시지는 더 이상 브리핑에 제안되지 않습니다.",
  "Guest mode off": "게스트 모드 꺼짐",
  "Guest mode on": "게스트 모드 켜짐",
