@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Nie udało się potwierdzić innych odczytów.",
  "Over since {a}: {b} (began {c}).": "Zakończone od {a}: {b} (zaczęło się {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "W ostatnim tygodniu pomijanie uwag o tym, co zwykłe o danej porze, zaoszczędziłoby {a} wywołań AI. Włącz to w Ustawienia → Pamięć i nauka → Pomijaj uwagi o tym, co zwykłe.",
+ "Overlapping announcements keep their own written text.": "Nakładające się komunikaty zachowują własne wersje tekstowe.",
  "Overnight: {a}.": "W nocy: {a}.",
  "Parcel left": "Zostawiona paczka",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Polecenia wstrzymania, wznowienia i zatrzymania muzyki mogą odpowiadać szybciej i milczeć, gdy pomijane są potwierdzenia głosowe.",

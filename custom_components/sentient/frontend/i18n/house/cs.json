@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Další hodnoty nebylo možné potvrdit.",
  "Over since {a}: {b} (began {c}).": "Přes od {a}: {b} (začal {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Za poslední týden by vynechání poznámek o tom, co je v té době obvyklé, ušetřilo volání {a} AI. Zapni jej v Nastavení → Paměť & učení → Přeskočit poznámky o tom, co je obvyklé.",
+ "Overlapping announcements keep their own written text.": "Souběžná oznámení si zachovají vlastní psaný text.",
  "Overnight: {a}.": "Přes noc: {a}.",
  "Parcel left": "Balíček zbyl",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Příkazy pro pozastavení, obnovení a zastavení hudby mohou odpovídat rychleji a při vynechání hlasových potvrzení zůstat tiché.",

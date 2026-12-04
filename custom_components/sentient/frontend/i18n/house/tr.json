@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Diğer değerler doğrulanamadı.",
  "Over since {a}: {b} (began {c}).": "{a}'den beri bitti: {b} ({c} başladı).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Geçen hafta, o dönemde olağan olan şeylerle ilgili açıklamaları atlamak, {a} AI aramalarını kurtarabilirdi. Ayarlar → Bellek & öğrenme → Olağan olanlarla ilgili açıklamaları atla bölümünden aç.",
+ "Overlapping announcements keep their own written text.": "Aynı anda yapılan duyuruların yazılı metinleri birbirine karışmaz.",
  "Overnight: {a}.": "Gece boyunca: {a}.",
  "Parcel left": "Parsel sola",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Müziği duraklatma, devam ettirme ve durdurma komutları daha hızlı yanıt verebilir ve sesli onaylar atlandığında sessiz kalabilir.",

@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "다른 측정값은 확인하지 못했습니다.",
  "Over since {a}: {b} (began {c}).": "{a} 이후 종료: {b}({c} 시작).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "지난 주 동안 당시의 일반적인 상황에 대한 설명을 건너뛰었다면 {a} AI 통화를 절약할 수 있었을 것입니다. 설정 → 메모리 및 학습 → 평소에 대한 언급 건너뛰기에서 켜세요.",
+ "Overlapping announcements keep their own written text.": "여러 안내가 겹쳐도 각각의 표시 문구가 유지됩니다.",
  "Overnight: {a}.": "밤사이: {a}.",
  "Parcel left": "소포 왼쪽",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "음악 일시 중지, 재개, 정지 명령이 더 빠르게 응답하고, 음성 확인 생략을 켜면 조용히 처리할 수 있습니다.",

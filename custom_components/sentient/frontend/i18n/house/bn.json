@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "অন্য রিডিংগুলো নিশ্চিত করা যায়নি।",
  "Over since {a}: {b} (began {c}).": "{a} শেষ হয়েছে: {b} ({c} শুরু হয়েছে).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "গত সপ্তাহে, সময়ের জন্য যা স্বাভাবিক সে সম্পর্কে মন্তব্য এড়িয়ে গেলে {a} AI কলগুলি সংরক্ষণ করা হত। সেটিংস → মেমরি এবং লার্নিং → স্বাভাবিকের বিষয়ে মন্তব্য এড়িয়ে যাও.",
+ "Overlapping announcements keep their own written text.": "একই সময়ে একাধিক ঘোষণা হলেও প্রতিটির লিখিত বার্তা আলাদা থাকে।",
  "Overnight: {a}.": "রাতভর: {a}।",
  "Parcel left": "পার্সেল চলে গেল",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "সংগীত বিরতি, পুনরায় চালু এবং বন্ধ করার কমান্ড আরও দ্রুত সাড়া দিতে পারে এবং মৌখিক নিশ্চিতকরণ বাদ দিলে নীরব থাকতে পারে।",

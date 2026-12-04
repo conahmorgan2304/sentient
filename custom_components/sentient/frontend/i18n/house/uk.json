@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Інші показники не вдалося підтвердити.",
  "Over since {a}: {b} (began {c}).": "З {a}: {b} (почалося {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Протягом останнього тижня пропуск зауважень про те, що є звичним для того часу, збереже виклики {a} AI. Увімкни це в меню «Налаштування» → «Пам’ять і навчання» → «Пропускати коментарі про те, що зазвичай.",
+ "Overlapping announcements keep their own written text.": "Одночасні оголошення зберігають власні текстові версії.",
  "Overnight: {a}.": "За ніч: {a}.",
  "Parcel left": "Посилка залишилася",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Команди паузи, відновлення та зупинки музики можуть відповідати швидше й мовчати, коли голосові підтвердження пропущено.",

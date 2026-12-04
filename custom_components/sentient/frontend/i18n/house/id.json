@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Pembacaan lain tidak bisa dipastikan.",
  "Over since {a}: {b} (began {c}).": "Berakhir sejak {a}: {b} (mulai {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Selama seminggu terakhir, melewatkan komentar tentang hal yang biasa terjadi pada saat itu akan menghemat panggilan AI {a}. Aktifkan di Pengaturan → Memori & pembelajaran → Lewati komentar tentang hal yang biasa.",
+ "Overlapping announcements keep their own written text.": "Pengumuman yang berbarengan tetap memakai teks tertulisnya masing-masing.",
  "Overnight: {a}.": "Semalam: {a}.",
  "Parcel left": "Paket tersisa",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Perintah jeda, lanjutkan, dan hentikan musik dapat membalas lebih cepat dan tetap diam saat konfirmasi suara dilewati.",

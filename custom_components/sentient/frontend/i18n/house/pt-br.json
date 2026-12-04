@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Outras leituras não puderam ser confirmadas.",
  "Over since {a}: {b} (began {c}).": "Acabou desde {a}: {b} (começou {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Na última semana, pular comentários sobre o que é normal na época teria salvado as chamadas de IA do {a}. Ative-o em Configurações → Memória e aprendizagem → Ignorar comentários sobre o que é normal.",
+ "Overlapping announcements keep their own written text.": "Cada anúncio mantém seu próprio texto escrito, mesmo quando há anúncios sobrepostos.",
  "Overnight: {a}.": "Durante a noite: {a}.",
  "Parcel left": "Pacote restante",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Comandos para pausar, retomar e parar a música podem responder mais rápido e ficar em silêncio quando as confirmações por voz são ignoradas.",

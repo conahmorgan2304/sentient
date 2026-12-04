@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "לא ניתן היה לאשר קריאות אחרות.",
  "Over since {a}: {b} (began {c}).": "נגמר מאז {a}: {b} (החל {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "במהלך השבוע האחרון, דילוג על הערות לגבי מה שרגיל לזמן היה חוסך שיחות AI של {a}. הפעל אותו בהגדרות ← זיכרון ולמידה ← דלג על הערות לגבי מה שרגיל.",
+ "Overlapping announcements keep their own written text.": "כל הודעה שומרת על הטקסט שלה גם כשכמה הודעות חופפות.",
  "Overnight: {a}.": "במהלך הלילה: {a}.",
  "Parcel left": "נשארה חבילה",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "פקודות להשהיית מוזיקה, להמשכתה ולעצירתה יכולות להגיב מהר יותר ולהישאר שקטות כשמדלגים על אישורים קוליים.",
