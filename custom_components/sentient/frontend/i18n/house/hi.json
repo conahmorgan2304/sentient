@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "दूसरी रीडिंग की पुष्टि नहीं हो सकी।",
  "Over since {a}: {b} (began {c}).": "{a} के बाद से: {b} ({c} शुरू हुआ).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "पिछले सप्ताह के दौरान, उस समय की सामान्य बातों के बारे में टिप्पणियों को छोड़ देने से {a} AI कॉल बच जातीं। सेटिंग्स → मेमोरी और लर्निंग → जो सामान्य है उसके बारे में टिप्पणी छोड़ें में इसे चालू करो.",
+ "Overlapping announcements keep their own written text.": "एक साथ होने वाली घोषणाओं का लिखित पाठ अब अलग-अलग रहता है।",
  "Overnight: {a}.": "रात भर: {a}।",
  "Parcel left": "पार्सल छोड़ दिया",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "संगीत को रोकने, फिर से चलाने और बंद करने के आदेश तेज़ी से जवाब दे सकते हैं और बोलकर पुष्टि छोड़ने पर चुप रह सकते हैं।",

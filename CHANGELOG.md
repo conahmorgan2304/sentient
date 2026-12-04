@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.13
+
+- Keep written Briefing and announcement text attached to its own delivery if announcements with identical spoken text overlap. This leaves the speaker language and delivery rules unchanged.
+
 ## 1.35.12
 
 - Fixed the daily Briefing's Timeline entry and phone notification coming out in English in a house set to another language (#322). The Briefing wrote one text for the speaker and reused it everywhere, and that text followed only the voice settings: with "Say built-in sentences in the house's language" off, or the voice set to English, the AI was asked for British English and the Timeline and phones got the same English.

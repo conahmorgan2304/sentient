@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "其他读数无法确认。",
  "Over since {a}: {b} (began {c}).": "自 {a} 起：{b}（开始 {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "在过去的一周里，跳过有关当时常见情况的评论可能会挽救 {a} AI 电话。在“设置”→“记忆和学习”→“跳过有关常用内容的评论”中将其打开。",
+ "Overlapping announcements keep their own written text.": "即使多条播报同时进行，每条也会保留自己的文字版本。",
  "Overnight: {a}.": "夜间：{a}。",
  "Parcel left": "包裹剩余",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "暂停、继续和停止音乐的命令可以更快响应，并在跳过语音确认时保持安静。",

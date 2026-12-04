@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Muita lukemia ei voitu vahvistaa.",
  "Over since {a}: {b} (began {c}).": "Yli {a}:n jälkeen: {b} (alkoi {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Kuluneen viikon aikana tavanomaista aikaa koskevien huomautusten ohittaminen olisi säästänyt {a} AI -puheluita. Ota se käyttöön kohdassa Asetukset → Muisti & oppiminen → Ohita huomautukset tavallisista asioista.",
+ "Overlapping announcements keep their own written text.": "Samanaikaiset ilmoitukset säilyttävät kukin oman tekstinsä.",
  "Overnight: {a}.": "Yön aikana: {a}.",
  "Parcel left": "Paketti jäljellä",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Musiikin keskeyttämisen, jatkamisen ja pysäyttämisen komennot voivat vastata nopeammin ja pysyä hiljaa, kun puhutut vahvistukset ohitetaan.",

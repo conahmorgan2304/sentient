@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Другие показания не удалось подтвердить.",
  "Over since {a}: {b} (began {c}).": "Со времени {a}: {b} (начался {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "На прошлой неделе пропуск замечаний о том, что было обычным для того времени, позволил бы избежать звонков ИИ {a}. Включи его в «Настройки» → «Память и обучение» → «Пропускать замечания о том, что обычно.",
+ "Overlapping announcements keep their own written text.": "У одновременных объявлений сохраняются собственные текстовые версии.",
  "Overnight: {a}.": "За ночь: {a}.",
  "Parcel left": "Посылка ушла",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Команды паузы, возобновления и остановки музыки могут отвечать быстрее и молчать, если голосовые подтверждения пропускаются.",

@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "ほかの測定値は確認できませんでした。",
  "Over since {a}: {b} (began {c}).": "{a} 以降: {b} ({c} の開始).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "先週、当時の通常のことについての発言をスキップしておけば、{a} AI 通話を節約できたはずです。「設定」→「記憶と学習」→「いつものことについての発言をスキップ」でオンにします。",
+ "Overlapping announcements keep their own written text.": "複数のアナウンスが重なっても、それぞれの表示用テキストが保たれます。",
  "Overnight: {a}.": "夜の間: {a}。",
  "Parcel left": "小包が残っています",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "音楽の一時停止、再開、停止の操作は、より速く応答でき、音声での確認を省略する設定ではそのまま無言にできます。",

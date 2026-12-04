@@ -291,7 +291,6 @@ class SpeechRouter:
         self.holiday = None  # set by the runtime: holiday mode (only safety alerts are said out loud)
         self.on_unheard = None  # set by the runtime: (text, priority, source, held_reason) for messages nobody heard
         self.nobody_about = False  # the last pick found nobody in any speaker's room
-        self._written: dict[str, str] = {}  # spoken text -> the same thing worded for reading, while it is being said
         self.tracked_route = False  # the last pick went where a room tracker put someone
         self.mutes = None  # set by the runtime: things people asked not to hear about  # visitors in: no remarks or offers, keep personal things private
 
@@ -577,39 +576,39 @@ class SpeechRouter:
         return [text for when, text in self._said if when >= since]
 
     def _gate(self, text: str, priority: str, source: str | None, check_duplicate: bool = True,
-              *, notify_unheard: bool = True) -> SpeechResult | None:
+              *, notify_unheard: bool = True, written: str | None = None) -> SpeechResult | None:
         """Shared rules; returns a held result, or None when it may speak."""
         if not text:
-            return self._held("empty", text, source)
+            return self._held("empty", text, source, written=written)
         if self.holiday is not None and not self.holiday.speaks(source) and not str(source or "").startswith(REPLY_SOURCES):
-            return self._held("holiday", text, source)  # nobody's home to hear it: it goes to the phones
+            return self._held("holiday", text, source, written=written)  # nobody's home to hear it: it goes to the phones
         if priority != PRIORITY_URGENT and not str(source or "").startswith(REPLY_SOURCES):
             if self.mutes is not None and (muted := self.mutes.text_muted(text)):
-                return self._held(f"muted:{muted}", text, source)
+                return self._held(f"muted:{muted}", text, source, written=written)
             feedback = getattr(self.mutes, "feedback", None) if self.mutes is not None else None
             if feedback is not None and feedback.source_quiet(source):
-                return self._held("thumbs_down", text, source)
+                return self._held("thumbs_down", text, source, written=written)
             if self.hushed():
-                return self._held("hushed", text, source, priority if notify_unheard else None)
+                return self._held("hushed", text, source, priority if notify_unheard else None, written=written)
             if self.quiet_now():
-                return self._held("quiet_hours", text, source, priority if notify_unheard else None)
+                return self._held("quiet_hours", text, source, priority if notify_unheard else None, written=written)
             blocker = self._recently_triggered()
             if blocker:
-                return self._held(f"hushed_by:{blocker}", text, source)
+                return self._held(f"hushed_by:{blocker}", text, source, written=written)
             if source == "learning" and self._recent:
                 # a habit remark isn't news: it waits for a quiet moment instead of following another remark (and is tried again)
                 if any(dt_util.utcnow() - t < timedelta(seconds=CHATTER_GAP) for t in self._recent.values()):
-                    return self._held("busy", text, source)
+                    return self._held("busy", text, source, written=written)
             if priority == PRIORITY_LOW and self._recent:
                 # low priority never interrupts something said in the last minute
                 if any(dt_util.utcnow() - t < timedelta(seconds=60) for t in self._recent.values()):
-                    return self._held("busy", text, source)
+                    return self._held("busy", text, source, written=written)
         if source == "notice" and (hours := float(self.options.get(CONF_REMARK_REPEAT_HOURS, DEFAULT_REMARK_REPEAT_HOURS) or 0)):
             last = self._remarks.get(_remark_key(text))
             if last is not None and dt_util.utcnow() - last < timedelta(hours=hours):
-                return self._held("said_recently", text, source)  # "The kettle has finished boiling." once is enough
+                return self._held("said_recently", text, source, written=written)  # "The kettle has finished boiling." once is enough
         if check_duplicate and source != "critical" and (last := self._recent.get(_remark_key(text))) is not None and dt_util.utcnow() - last < _DUPLICATE_WINDOW:
-            return self._held("duplicate", text, source)
+            return self._held("duplicate", text, source, written=written)
         return None
 
     def _remember_said(self, text: str, spoken: str | None = None) -> None:
@@ -637,30 +636,6 @@ class SpeechRouter:
     ) -> SpeechResult:
         """Say *message*. *written* is the same thing worded for reading (the Timeline, phone notifications) when
         that is a different language from the one being spoken; it never reaches a speaker."""
-        key = clean_message(message, self.banned)
-        shown = clean_message(written, self.banned) if written else ""
-        if shown and shown != key:
-            self._written[key] = shown
-        try:
-            return await self._async_say(
-                message, priority, targets, source, translate_urgent=translate_urgent, _spoken=_spoken,
-                reminder_repeat=reminder_repeat, reminder_active=reminder_active)
-        finally:
-            if shown and self._written.get(key) == shown:
-                del self._written[key]
-
-    async def _async_say(
-        self,
-        message: str,
-        priority: str = "normal",
-        targets: list[str] | None = None,
-        source: str | None = None,
-        *,
-        translate_urgent: bool = False,
-        _spoken: str | None = None,
-        reminder_repeat: bool = False,
-        reminder_active: Callable[[], bool] | None = None,
-    ) -> SpeechResult:
         generation = self._privacy_generation
 
         def current() -> bool:
@@ -672,8 +647,11 @@ class SpeechRouter:
         if not current():
             return SpeechResult(False, "cancelled", "", [])
         text = clean_message(message, self.banned)
+        shown = clean_message(written, self.banned) if written else ""
+        written = shown if text and shown and shown != text else None
         notify_unheard = reminder_active is None
-        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard)) is not None:
+        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard,
+                               written=written)) is not None:
             return held
         # "Echos: alarms and reminders only" is for the house's own chatter; a speaker someone named is theirs to get
         vital = important(source) or (source == "conversation" and bool(targets))
@@ -683,10 +661,10 @@ class SpeechRouter:
         if self.profiles is not None and speakers:
             allowed = self.profiles.allowed(speakers, priority, source)
             if not allowed:
-                return self._held("room_quiet", text, source)  # those rooms' own quiet time
+                return self._held("room_quiet", text, source, written=written)  # those rooms' own quiet time
             speakers = allowed
         if not speakers:
-            return self._held("no_speaker", text, source)
+            return self._held("no_speaker", text, source, written=written)
         unheard = not targets and self.nobody_about
         spoken = _spoken if _spoken is not None else await async_announcement_language(
             self.hass, self.options, text, urgent=source == "critical" or priority == PRIORITY_URGENT,
@@ -696,8 +674,9 @@ class SpeechRouter:
         if not current():
             return SpeechResult(False, "cancelled", "", [])
         if spoken is None:
-            return self._held("language_unavailable", text, source)
-        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard)) is not None:
+            return self._held("language_unavailable", text, source, written=written)
+        if (held := self._gate(text, priority, source, check_duplicate=False, notify_unheard=notify_unheard,
+                               written=written)) is not None:
             return held
         speakers = list(dict.fromkeys(speakers))
         now = dt_util.utcnow()
@@ -732,7 +711,7 @@ class SpeechRouter:
         if not receipts:
             if not current():
                 return SpeechResult(False, "cancelled", "", [])
-            return self._held("duplicate", text, source)
+            return self._held("duplicate", text, source, written=written)
         accepted = [r["entity_id"] for r in receipts if r["status"] == "accepted"]
         if generation != self._privacy_generation:
             return SpeechResult(bool(accepted), "spoken" if accepted else "cancelled", "", accepted, receipts)
@@ -745,7 +724,7 @@ class SpeechRouter:
             reason = "delivery_timeout" if any(r["status"] == "timed_out" for r in receipts) else "delivery_failed"
             # 30 Nov: three announcements to a tablet that never answered left no trace on the timeline
             if all(r.get("dispatched") for r in receipts):
-                self.hass.bus.async_fire(EVENT_HELD, {"message": self._written.get(text, text), "reason": reason, "source": source,
+                self.hass.bus.async_fire(EVENT_HELD, {"message": written or text, "reason": reason, "source": source,
                                                       "why": reason_for(source), "priority": priority})
             return SpeechResult(False, reason, spoken, [], receipts)
         speakers = accepted
@@ -754,7 +733,7 @@ class SpeechRouter:
             EVENT_SPOKE,
             {"message": spoken, "speakers": speakers, "priority": priority, "source": source, "unheard": unheard or None,
              "deliveries": receipts, "why": reason_for(source), **({"reminder_repeat": True} if reminder_repeat else {}),
-             **({"written": self._written[text]} if text in self._written else {})},
+             **({"written": written} if written else {})},
         )
         if unheard and notify_unheard and self.on_unheard is not None:
             self.on_unheard(text, priority, source, None)
@@ -1227,9 +1206,10 @@ class SpeechRouter:
                 return
             await asyncio.sleep(0.5)
 
-    def _held(self, reason: str, text: str, source: str | None, priority: str | None = None) -> SpeechResult:
+    def _held(self, reason: str, text: str, source: str | None, priority: str | None = None,
+              *, written: str | None = None) -> SpeechResult:
         _LOGGER.debug("Held speech (%s): %s", reason, text)
-        self.hass.bus.async_fire(EVENT_HELD, {"message": self._written.get(text, text), "reason": reason, "source": source,
+        self.hass.bus.async_fire(EVENT_HELD, {"message": written or text, "reason": reason, "source": source,
                                               "why": reason_for(source)})
         if reason in ("quiet_hours", "hushed") and priority and self.on_unheard is not None:
             self.on_unheard(text, priority, source, reason)

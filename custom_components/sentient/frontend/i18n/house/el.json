@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Άλλες μετρήσεις δεν μπόρεσαν να επιβεβαιωθούν.",
  "Over since {a}: {b} (began {c}).": "Πάνω από το {a}: {b} (άρχισε {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Την τελευταία εβδομάδα, η παράβλεψη παρατηρήσεων σχετικά με το συνηθισμένο για την εποχή θα είχε γλιτώσει τις κλήσεις AI {a}. Ενεργοποίησε το στις Ρυθμίσεις → Μνήμη & εκμάθηση → Παράλειψη παρατηρήσεων σχετικά με το συνηθισμένο.",
+ "Overlapping announcements keep their own written text.": "Οι ταυτόχρονες ανακοινώσεις διατηρούν η καθεμία το δικό της γραπτό κείμενο.",
  "Overnight: {a}.": "Κατά τη νύχτα: {a}.",
  "Parcel left": "Το δέμα αριστερά",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Οι εντολές παύσης, συνέχισης και διακοπής της μουσικής μπορούν να απαντούν πιο γρήγορα και να μένουν σιωπηλές όταν παραλείπονται οι φωνητικές επιβεβαιώσεις.",

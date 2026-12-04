@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Más értékeket nem sikerült megerősíteni.",
  "Over since {a}: {b} (began {c}).": "{a} óta vége: {b} (kezdete: {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Az elmúlt héten a szokásos dolgokról szóló megjegyzések kihagyása {a} AI-hívást spórolt volna meg. Kapcsold be: Beállítások → Memória és tanulás → A szokásos dolgokról szóló megjegyzések kihagyása.",
+ "Overlapping announcements keep their own written text.": "Az egyidejű bejelentések megőrzik a saját írott szövegüket.",
  "Overnight: {a}.": "Éjszaka: {a}.",
  "Parcel left": "Csomagot hagytak",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "A zene szüneteltetésére, folytatására és leállítására vonatkozó parancsok gyorsabban válaszolhatnak, és csendben maradhatnak, ha a szóbeli visszajelzések ki vannak hagyva.",

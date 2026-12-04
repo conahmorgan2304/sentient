@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Không xác nhận được các số đo khác.",
  "Over since {a}: {b} (began {c}).": "Kết thúc kể từ {a}: {b} (bắt đầu {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Trong tuần trước, việc bỏ qua những nhận xét về những gì thường lệ vào thời điểm đó sẽ giúp cứu được các cuộc gọi {a} AI. Bật nó trong Cài đặt → Bộ nhớ & học tập → Bỏ qua nhận xét về những gì bình thường.",
+ "Overlapping announcements keep their own written text.": "Các thông báo trùng thời điểm vẫn giữ nội dung văn bản riêng.",
  "Overnight: {a}.": "Qua đêm: {a}.",
  "Parcel left": "Bưu kiện còn lại",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Lệnh tạm dừng, tiếp tục và dừng nhạc có thể phản hồi nhanh hơn và giữ im lặng khi bỏ qua xác nhận bằng giọng nói.",

@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Andere metingen konden niet worden bevestigd.",
  "Over since {a}: {b} (began {c}).": "Voorbij sinds {a}: {b} (begon {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Vorige week had het overslaan van opmerkingen over wat gewoon is voor dat tijdstip {a} AI-aanroepen bespaard. Zet het aan in Instellingen → Geheugen en leren → Opmerkingen over het gewone overslaan.",
+ "Overlapping announcements keep their own written text.": "Gelijktijdige aankondigingen behouden elk hun eigen geschreven tekst.",
  "Overnight: {a}.": "Vannacht: {a}.",
  "Parcel left": "Pakket achtergelaten",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Opdrachten om muziek te pauzeren, te hervatten en te stoppen kunnen sneller antwoorden en stil blijven als gesproken bevestigingen worden overgeslagen.",

@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "Andra värden kunde inte bekräftas.",
  "Over since {a}: {b} (began {c}).": "Över sedan {a}: {b} (började {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "Under den senaste veckan skulle det ha räddat {a} AI-samtal att hoppa över kommentarer om vad som är vanligt för tiden. Slå på den i Inställningar → Minne & inlärning → Hoppa över kommentarer om vad som är vanligt.",
+ "Overlapping announcements keep their own written text.": "Överlappande meddelanden behåller var sin skriven text.",
  "Overnight: {a}.": "Under natten: {a}.",
  "Parcel left": "Paket kvar",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "Kommandon för att pausa, återuppta och stoppa musik kan svara snabbare och vara tysta när talade bekräftelser hoppas över.",

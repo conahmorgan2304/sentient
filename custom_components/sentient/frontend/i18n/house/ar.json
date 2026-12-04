@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "تعذر تأكيد قراءات أخرى.",
  "Over since {a}: {b} (began {c}).": "منذ {a}: {b} (بدأ {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "خلال الأسبوع الماضي، كان من الممكن أن يؤدي تخطي الملاحظات حول ما هو معتاد في ذلك الوقت إلى توفير مكالمات {a} AI. قم بتشغيله في الإعدادات → الذاكرة والتعلم → تخطي الملاحظات حول ما هو معتاد.",
+ "Overlapping announcements keep their own written text.": "يحتفظ كل إعلان بنصه المكتوب حتى عند تداخل الإعلانات.",
  "Overnight: {a}.": "خلال الليل: {a}.",
  "Parcel left": "الطرود اليسرى",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "يمكن لأوامر الإيقاف المؤقت للموسيقى واستئنافها وإيقافها أن ترد بشكل أسرع وأن تبقى صامتة عند تخطي التأكيدات الصوتية.",

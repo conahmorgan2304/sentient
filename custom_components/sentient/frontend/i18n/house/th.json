@@ -567,6 +567,7 @@
  "Other readings could not be confirmed.": "ยืนยันค่าที่อ่านได้อื่นไม่ได้",
  "Over since {a}: {b} (began {c}).": "นับตั้งแต่ {a}: {b} (เริ่ม {c}).",
  "Over the last week, skipping remarks about what's usual for the time would have saved {a} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.": "ในช่วงสัปดาห์ที่ผ่านมา การข้ามข้อสังเกตเกี่ยวกับสิ่งที่เป็นปกติในช่วงเวลานั้นจะช่วยบันทึกการโทรของ {a} AI ได้ เปิดได้ในการตั้งค่า → หน่วยความจำและการเรียนรู้ → ข้ามข้อสังเกตเกี่ยวกับสิ่งที่เป็นปกติ.",
+ "Overlapping announcements keep their own written text.": "ประกาศแต่ละรายการยังคงใช้ข้อความของตัวเองแม้จะเกิดขึ้นพร้อมกัน",
  "Overnight: {a}.": "ข้ามคืน: {a}",
  "Parcel left": "พัสดุเหลือ",
  "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.": "คำสั่งหยุดชั่วคราว เล่นต่อ และหยุดเพลง ตอบได้เร็วขึ้นและเงียบได้เมื่อข้ามการยืนยันด้วยเสียง",
