@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Entri linimasa dan notifikasi ponsel untuk pengarahan harian kini mengikuti bahasa Home Assistant, meskipun suaranya berbahasa Inggris.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Dasbor kini punya panel samping baru serta halaman iklim, cuaca, pikiran, dan kamera.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Dasbor menampilkan pesan aliran yang diterjemahkan dan pemikiran baru dalam bahasa rumah.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "Dasbor menerjemahkan status alarm, mode pemanasan, dan kondisi cuaca.",
  "The details changed since it was read back: read the new version back and ask again.": "Detailnya berubah sejak dibaca kembali: baca kembali versi baru dan tanyakan lagi.",
  "The device or value was still unclear.": "Perangkat atau nilainya masih belum jelas.",
  "The earlier request is still being checked. No second request was sent.": "Permintaan sebelumnya masih diperiksa. Tidak ada permintaan kedua yang dikirim.",

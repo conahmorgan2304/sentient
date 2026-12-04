@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "A napi összefoglaló idővonali bejegyzése és a telefonos értesítés mostantól a Home Assistant nyelvét követi, akkor is, ha a hang angolul beszél.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Az irányítópulton új oldalsó panelek és oldalak vannak a klímához, időjáráshoz, az elméhez és a kamerákhoz.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "A vezérlőpult a lefordított eseményüzeneteket és az új gondolatokat az otthon nyelvén jeleníti meg.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "Az irányítópult lefordítja a riasztó állapotait, a fűtési módokat és az időjárási viszonyokat.",
  "The details changed since it was read back: read the new version back and ask again.": "A részletek megváltoztak a felolvasás óta: olvasd fel az új változatot, és kérdezz újra.",
  "The device or value was still unclear.": "Az eszköz vagy az érték még mindig nem volt egyértelmű.",
  "The earlier request is still being checked. No second request was sent.": "A korábbi kérés ellenőrzése még folyik. Második kérés nem ment el.",

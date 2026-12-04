@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "매일 브리핑의 타임라인 항목과 휴대폰 알림이 이제 음성이 영어로 말하더라도 Home Assistant의 언어를 따릅니다.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "대시보드에 새 사이드 패널과 기후, 날씨, 마음, 카메라 페이지가 생겼습니다.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "대시보드에 번역된 스트림 메시지와 새로운 생각이 집의 언어로 표시됩니다.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "대시보드에 경보 상태, 난방 모드, 기상 상태가 번역되어 표시됩니다.",
  "The details changed since it was read back: read the new version back and ask again.": "다시 읽은 이후 세부정보가 변경되었습니다. 새 버전을 다시 읽고 다시 질문하세요.",
  "The device or value was still unclear.": "기기나 값이 아직 불분명함.",
  "The earlier request is still being checked. No second request was sent.": "이전 요청을 아직 확인 중입니다. 두 번째 요청은 보내지 않았습니다.",

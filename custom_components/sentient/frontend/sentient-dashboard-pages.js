@@ -46,7 +46,7 @@ export const PAGES_CSS = `
   .dial .sub{font-size:9px;letter-spacing:.3em;fill:var(--muted)}
   .dial .mark{fill:#fff;filter:drop-shadow(0 0 4px #fff)}
   .ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:10px 0 12px}
-  .ctl button{height:40px;border:1px solid #1a4451;border-radius:10px;background:#081521;font-weight:750;letter-spacing:.12em;font-size:11px}
+  .ctl button{height:40px;border:1px solid #1a4451;border-radius:10px;background:#081521;font-weight:750;letter-spacing:.12em;font-size:11px;text-transform:uppercase}
   .ctl button:hover{border-color:var(--cyan);color:var(--cyan)}
   .ctl button.on{border-color:var(--cyan);color:var(--cyan);background:#00fff712}
   .ctl button:disabled{opacity:.35;pointer-events:none}
@@ -221,26 +221,26 @@ export function thermal(ctx) {
   const auto = ["auto", "heat_cool"].find((mode) => modes.has(mode));
   const target = p.climate.filter((id) => ok(ctx.state(id))).join(",");
   const step = (delta) => Number.isFinite(setpoint) ? (Math.round((setpoint + (fahrenheit ? delta * 2 : delta)) * 2) / 2).toFixed(1) : "";
-  const control = (label, attrs, on = false, disabled = false) => `<button type="button" class="${on ? "on" : ""}" ${attrs} data-target="${esc(target)}"${disabled ? " disabled" : ""}>${label}</button>`;
+  const control = (label, attrs, on = false, disabled = false) => `<button type="button" class="${on ? "on" : ""}" ${attrs} data-target="${esc(target)}"${disabled ? " disabled" : ""}>${esc(label)}</button>`;
   const profile = first?.attributes?.preset_mode && first.attributes.preset_mode !== "none" ? word(first.attributes.preset_mode) : first ? word(first.state) : "—";
   const stat = (value, label) => `<div><b>${esc(value)}</b><span>${label}</span></div>`;
   const left = `${dial(average, setpoint, heating, fahrenheit)}
     <div class="ctl">${control("−", `data-call="climate.set_temperature" data-value="${step(-.5)}"`, false, !Number.isFinite(setpoint))}
-      ${control("AUTO", `data-call="climate.set_hvac_mode" data-mode="${auto || ""}"`, Boolean(auto) && first?.state === auto, !auto)}
-      ${control("HEAT", `data-call="climate.set_hvac_mode" data-mode="heat"`, first?.state === "heat", !modes.has("heat"))}
+      ${control(auto && ctx.displayState?.(first, auto) || "AUTO", `data-call="climate.set_hvac_mode" data-mode="${auto || ""}"`, Boolean(auto) && first?.state === auto, !auto)}
+      ${control(ctx.displayState?.(first, "heat") || "HEAT", `data-call="climate.set_hvac_mode" data-mode="heat"`, first?.state === "heat", !modes.has("heat"))}
       ${control("+", `data-call="climate.set_temperature" data-value="${step(.5)}"`, false, !Number.isFinite(setpoint))}</div>
     <div class="rd">${stat(round(average, 1) + "°", "House average")}${stat(round(outside, 1) + "°", "Outside")}${stat(Number.isFinite(humidity) ? Math.round(humidity) + "%" : "—", "Humidity")}
       ${stat(round(setpoint, 1) + "°", "Setpoint")}${stat(Number.isFinite(spread) ? round(spread, 1) + "°" : "—", "Variance")}${stat(profile, "Profile")}</div>`;
   const humidityFor = (room) => {
     const match = p.humidity.find((id) => ctx.area(id) && ctx.area(id) === room.area);
     const value = num(ctx.state(match)?.state);
-    return Number.isFinite(value) ? Math.round(value) + "% humidity" : "";
+    return Number.isFinite(value) ? Math.round(value) + "%" : "";
   };
   const grid = rooms.length ? `<div class="rooms">${rooms.map((room) => {
     const symbol = (ROOM_ICONS.find(([test]) => test.test(room.name + " " + room.area)) || [0, "mdi:thermometer"])[1];
     const level = celsius(room.temp) >= 24 ? "hot" : celsius(room.temp) <= 16 ? "cold" : "";
     return `<button type="button" class="room ${level}" data-entity="${esc(room.id)}"><div class="rh"><ha-icon icon="${symbol}"></ha-icon><span>${esc(room.name)}</span></div>
-      <b>${round(room.temp, 1)}°</b><em>${esc(humidityFor(room)) || "&nbsp;"}</em><div class="br"><i style="width:${clamp((celsius(room.temp) - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
+      <b>${round(room.temp, 1)}°</b><em>${humidityFor(room) ? `${esc(humidityFor(room))} <span>Humidity</span>` : "&nbsp;"}</em><div class="br"><i style="width:${clamp((celsius(room.temp) - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
   }).join("")}</div>` : "<p>No room temperature sensors selected.</p>";
   return [
     section("dial", "dial-pane", "Thermal Core", thermostats.length || rooms.length ? left : "<p>No thermostats selected.</p>", heating ? "Heating" : ""),
@@ -275,7 +275,7 @@ function scene(ctx, weather, night) {
   const feels = num(weather?.attributes?.apparent_temperature);
   const chance = num(ctx.hourly?.[0]?.precipitation_probability);
   html += `<div class="hero"><span class="t">${round(num(weather?.attributes?.temperature), 1)}°</span>
-    <span class="c">${esc(word(condition) || "—")}<small>${Number.isFinite(feels) ? `Feels like ${round(feels, 1)}°` : ""}${Number.isFinite(chance) ? ` · ${Math.round(chance)}% chance of rain` : ""}</small></span></div></div>`;
+    <span class="c">${esc(ctx.displayState?.(weather) || word(condition) || "—")}<small>${Number.isFinite(feels) ? `Feels like ${round(feels, 1)}°` : ""}${Number.isFinite(chance) ? ` · ${Math.round(chance)}% chance of rain` : ""}</small></span></div></div>`;
   return html;
 }
 

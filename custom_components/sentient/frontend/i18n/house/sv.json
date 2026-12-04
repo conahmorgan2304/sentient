@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Den dagliga genomgångens post på tidslinjen och telefonaviseringen följer nu Home Assistants språk, även när rösten talar engelska.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Instrumentpanelen har nya sidopaneler och sidor för klimat, väder, sinnet och kameror.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Kontrollpanelen visar översatta flödesmeddelanden och nya tankar på husets språk.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "Översikten översätter larmlägen, värmelägen och väderförhållanden.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaljerna har ändrats sedan den lästes tillbaka: läs tillbaka den nya versionen och fråga igen.",
  "The device or value was still unclear.": "Enheten eller värdet var fortfarande oklart.",
  "The earlier request is still being checked. No second request was sent.": "Den tidigare begäran kontrolleras fortfarande. Ingen andra begäran skickades.",

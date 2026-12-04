@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.",
+ "The dashboard translates alarm states, heating modes and weather conditions.",
  "The details changed since it was read back: read the new version back and ask again.",
  "The device or value was still unclear.",
  "The earlier request is still being checked. No second request was sent.",

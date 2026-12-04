@@ -815,6 +815,7 @@
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Der Eintrag des täglichen Briefings im Zeitverlauf und die Benachrichtigung auf dem Handy folgen jetzt der Sprache von Home Assistant, auch wenn die Stimme Englisch spricht.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Das Dashboard hat neue Seitenleisten und Seiten für Klima, Wetter, den Geist und Kameras.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Das Dashboard zeigt übersetzte Stream-Meldungen und neue Gedanken in der Sprache des Hauses.",
+ "The dashboard translates alarm states, heating modes and weather conditions.": "Das Dashboard übersetzt Alarmzustände, Heizmodi und Wetterbedingungen.",
  "The details changed since it was read back: read the new version back and ask again.": "Die Details haben sich seit dem Vorlesen geändert: lies die neue Fassung vor und frag erneut.",
  "The device or value was still unclear.": "Gerät oder Wert war noch unklar.",
  "The earlier request is still being checked. No second request was sent.": "Die frühere Anfrage wird noch geprüft. Es wurde keine zweite Anfrage gesendet.",

@@ -280,7 +280,7 @@ export function situation(ctx) {
   const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
   const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on");
   if (alarm) {
-    rows.push(["mdi:shield-half-full", "Security", `${alarm.state === "disarmed" ? "Disarmed" : String(alarm.state).replaceAll("_", " ")}${open.length ? ` · ${open.map((id) => shortName(ctx.name(id)).toLowerCase()).join(", ")} open` : ""}`, open.length ? "a" : ""]);
+    rows.push(["mdi:shield-half-full", "Security", `${ctx.displayState?.(alarm) || (alarm.state === "disarmed" ? "Disarmed" : String(alarm.state).replaceAll("_", " "))}${open.length ? ` · ${open.map((id) => shortName(ctx.name(id)).toLowerCase()).join(", ")} open` : ""}`, open.length ? "a" : ""]);
   }
   const said = list(ctx.sensor("last_spoken")?.attributes?.log).find((line) => line.said);
   if (said) rows.push(["mdi:account-voice", `Last said · ${clock(said.time, ctx.locale)}`, `“${said.said}”`, ""]);
@@ -355,7 +355,7 @@ export function chips(ctx) {
   const list2 = [];
   if (alarm) {
     const armed = String(alarm.state).startsWith("armed");
-    list2.push([alarm.state === "triggered" ? "r" : armed ? "a" : "", armed || alarm.state === "triggered" ? "mdi:shield-lock" : "mdi:shield-outline", alarm.state === "disarmed" ? "Alarm off" : String(alarm.state).replace(/^armed_/, "").replaceAll("_", " ")]);
+    list2.push([alarm.state === "triggered" ? "r" : armed ? "a" : "", armed || alarm.state === "triggered" ? "mdi:shield-lock" : "mdi:shield-outline", ctx.displayState?.(alarm) || (alarm.state === "disarmed" ? "Alarm off" : String(alarm.state).replace(/^armed_/, "").replaceAll("_", " "))]);
   }
   if (ok(house)) list2.push([house.state === "asleep" ? "b" : "g", house.state === "asleep" ? "mdi:sleep" : "mdi:home-heart", String(house.state).replaceAll("_", " ")]);
   if (ctx.sensor("likely_room")?.attributes?.quiet_hours === true) list2.push(["b", "mdi:weather-night", "Quiet hours"]);
@@ -371,7 +371,7 @@ export function strip(ctx) {
   const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
   if (alarm) {
     items.push([alarm.state === "disarmed" ? "mdi:shield-off-outline" : "mdi:shield-lock-outline",
-      String(alarm.state).replace(/^armed_/, "").replaceAll("_", " "), "Alarm", alarm.state === "triggered" ? "r" : String(alarm.state).startsWith("armed") ? "b" : "", "action:security"]);
+      ctx.displayState?.(alarm) || String(alarm.state).replace(/^armed_/, "").replaceAll("_", " "), "Security", alarm.state === "triggered" ? "r" : String(alarm.state).startsWith("armed") ? "b" : "", "action:security"]);
   }
   if (ctx.p.contacts.length) {
     const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on");
