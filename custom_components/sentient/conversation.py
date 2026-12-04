@@ -1391,7 +1391,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                             and not self._is_selftest(user_input) and not private_history(rt, user_input.device_id)
                             and GuardedPowerReply.supports(log, session.id)):
                         guarded_reply = await GuardedPowerReply.prepare(
-                            self.hass, user_input, self._reply_language(user_input) or user_input.language)
+                            self.hass, user_input, self._reply_language(user_input) or user_input.language,
+                            scripts=bool(opts.get('voice_scripts')))
                         if self._options() is not opts or private_history(rt, user_input.device_id):
                             guarded_reply = None
                     if guarded_reply:
