@@ -118,6 +118,18 @@ _PLAYBACK_COMMANDS = (
 )
 
 
+_RUN = r"(?:run|start|trigger|execute|launch)"
+_KIND = r"(?P<kind>script|automation)"
+_RUN_COMMANDS = (
+    re.compile(rf"{_RUN} (?:the )?{_KIND} {_TARGET}"),
+    re.compile(rf"{_RUN} (?:the )?{_TARGET} {_KIND}"),
+    re.compile(rf"{_RUN} (?:the )?{_TARGET}"),
+    re.compile(rf"uruchom (?:(?P<kind>skrypt|automatyzację|automatyzacje) )?{_TARGET}"),
+)
+_RUN_KIND = {'script': 'script', 'skrypt': 'script', 'automation': 'automation',
+             'automatyzację': 'automation', 'automatyzacje': 'automation'}
+
+
 def _asked(text):
     return text.strip().casefold().removesuffix('.').removesuffix('!')
 
@@ -159,6 +171,55 @@ def _media_request(text, commands):
     return None
 
 
+# A name that runs on into a time ("the bedtime script tomorrow") is a request for later, not for a script's name.
+_LATER = re.compile(r"\b(?:tomorrow|tonight|later|every|daily|weekly|jutro|dzisiaj|dziś|codziennie)\b|\bat \d|\d ?(?:am|pm)\b|o'clock")
+
+
+def run_request(text):
+    """One plain request to run a script or trigger an automation by name, as a match; the kind is optional."""
+    from .focus import future_device_request
+
+    asked = _asked(text or '')
+    if future_device_request(asked):
+        return None
+    for pattern in _RUN_COMMANDS:
+        match = pattern.fullmatch(asked)
+        target = match['target'] if match else ''
+        if (match is not None and not _NON_STANDALONE.search(target) and not _DURATION.search(target)
+                and not _LATER.search(target)):
+            return match
+    return None
+
+
+def _run_target(hass, match):
+    """The one exposed script or automation this request names, or None when the name is shared or unknown."""
+    from homeassistant.helpers import entity_registry
+
+    from .llm_api import _exposed
+
+    target = match['target'].casefold()
+    kind = _RUN_KIND.get((match.groupdict().get('kind') or '').casefold())
+    if re.fullmatch(r'(?:script|automation)\.\w+', target):
+        return target if (kind in (None, target.partition('.')[0])) and hass.states.get(target) else None
+    registry = entity_registry.async_get(hass)
+    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
+    matches = []
+    for state in hass.states.async_all():
+        entry = registry.async_get(state.entity_id)
+        aliases = (resolve_aliases(hass, entry) if resolve_aliases else entry.aliases) if entry else ()
+        if target in {name.casefold() for name in (state.name, *aliases)} and _exposed(hass, state.entity_id):
+            matches.append(state)
+    if kind:
+        matches = [state for state in matches if state.domain == kind]
+    return matches[0].entity_id if len(matches) == 1 and matches[0].domain in ('script', 'automation') else None
+
+
+def runnable_request(hass, text, entity_id):
+    """Whether these exact words plainly ask for this script or automation and nothing else."""
+    match = run_request(text)
+    return match is not None and _run_target(hass, match) == entity_id
+
+
 def track_request(text):
     """One plain request for the next or previous track, as (action, match); a target name is optional."""
     return _media_request(text, _TRACK_COMMANDS)
@@ -171,7 +232,7 @@ def playback_request(text):
 
 def quiet_candidate(text, *, guarded=False):
     """Whether this request could end in a verified, silent confirmation (power on any path; the rest only guarded)."""
-    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text) or playback_request(text))))
+    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text) or playback_request(text) or run_request(text))))
 
 
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
@@ -249,7 +310,7 @@ def pure_power_confirmation(text, name, power):
 class GuardedPowerReply:
     """A candidate for one reply to one exact, plain device command.
 
-    The command is a light or switch power change, a light's brightness or colour, a track skip, or pause, resume or stop.
+    The command is a light or switch power change, a light's brightness or colour, a track skip, pause, resume or stop, or starting one named script or automation.
     The reply is offered only when the model makes exactly the one expected call and the device then reports the result.
     """
 
@@ -284,6 +345,8 @@ class GuardedPowerReply:
             return False
         if self.power:
             return state.state == self.power
+        if state.domain in ('script', 'automation'):
+            return state.state in ('on', 'off') if state.domain == 'script' else state.state == 'on'
         return state.state in PLAYBACK_AFTER.get(self.action, PLAYING)
 
     @staticmethod
@@ -294,7 +357,7 @@ class GuardedPowerReply:
                 and hasattr(log, 'async_add_delta_content_stream'))
 
     @classmethod
-    async def prepare(cls, hass, request, language):
+    async def prepare(cls, hass, request, language, *, scripts=False):
         from homeassistant.auth.permissions.const import POLICY_READ
 
         if (match := power_request(request.text)) is not None:
@@ -319,6 +382,12 @@ class GuardedPowerReply:
                 return None
             candidate = dict(entity_id=target, power='', action=action, template=TRACK_REPLIES[action])
             domains = ('media_player',)
+            pct = None
+        elif (scripts and (run := run_request(request.text)) is not None
+              and (target := _run_target(hass, run)) is not None):
+            candidate = dict(entity_id=target, power='', action='turn_on' if target.startswith('script.') else 'trigger',
+                             template=RUN_REPLY)
+            domains = ('script', 'automation')
             pct = None
         else:
             return None
@@ -402,6 +471,7 @@ class GuardedPowerReply:
             return conversation.AssistantContent(agent_id=agent_id, content=self.text)
 
 
+RUN_REPLY = 'Home Assistant started {a}.'
 BRIGHTNESS_REPLY = 'Home Assistant reports that {a} is at {b}%.'
 COLOUR_REPLY = 'Home Assistant reports that {a} has changed colour.'
 TRACK_REPLIES = {'media_next_track': 'Home Assistant sent the next-track command to {a}.',
@@ -439,5 +509,8 @@ def _usable(hass, target, domains, action, power):
                 and int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[action] != 0)
     if state.state not in ('on', 'off'):
         return False
+    if state.domain in ('script', 'automation'):
+        # An idle script, or an enabled automation: one that is already running may refuse to start again.
+        return state.state == ('off' if state.domain == 'script' else 'on')
     # Guarded control always requires a separate confirmation to turn on a switch.
     return state.domain == 'light' or (state.domain == 'switch' and power == 'off')
