@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.11
+
+- Fixed House health alerts for an offline device showing the reason in English. The status ("is offline", including "and N of its devices") and the reason (an integration retrying, failing to start or update, or several devices dropping together) are now translated separately, in both the backend and the dashboard. An unrecognised reason is kept as written and the status is still translated. No extra AI calls.
+- Battery forecasts ("about 3 weeks left") now translate the time left as well as the sentence, in every house language. The same sentence was also read as "to the left" in a few languages and is corrected.
+
 ## 1.35.10
 
 - Added an off-by-default setting, "Allow running scripts and automations by voice" (Voice settings, under guarded device control). When on, guarded voice control can start a script or automation you have exposed to Assist, but only when the request names it plainly and on its own (for example "run the bedtime script"), and Sentient replies without a second AI call (#309).

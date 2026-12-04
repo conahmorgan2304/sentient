@@ -334,3 +334,14 @@ def test_spoken_and_written_lines_in_polish(text: str, has: str) -> None:
 def test_memory_summary_translates_each_kind() -> None:
     phrases.load("pl")
     assert phrases.translate("3 memories · 2 facts · 1 routines", "pl") == "Wspomnienia (3) · fakty: 2 · procedury: 1"
+
+
+@pytest.mark.parametrize(("lang", "days", "weeks", "tomorrow"), [
+    ("it", "Hall Sensor: rimane circa 5 giorni (12%)", "Hall Sensor: rimane circa 3 settimane (12%)", "Hall Sensor: rimane circa un giorno (9%)"),
+    ("pl", "Hall Sensor: zostało około 5 dni (12%)", "Hall Sensor: zostało około 3 tygodni (12%)", "Hall Sensor: zostało około jednego dnia (9%)"),
+])
+def test_battery_forecast_translates_its_time_left(lang, days, weeks, tomorrow) -> None:
+    phrases.load(lang)
+    assert phrases.translate("Hall Sensor: about 5 days left (12%)", lang) == days
+    assert phrases.translate("Hall Sensor: about 3 weeks left (12%)", lang) == weeks
+    assert phrases.translate("Hall Sensor: about a day left (9%)", lang) == tomorrow

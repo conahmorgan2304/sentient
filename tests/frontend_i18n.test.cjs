@@ -189,3 +189,11 @@ test("assembled Overview, Mind and Security text reads in Polish", async () => {
   assert.ok(notes.length >= 14);
   for (const note of notes) assert.equal(m.translate(note, dict), house[note], note);
 });
+
+test("Italian battery forecast translates the time left, not just the sentence", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const d = m.compile(null, JSON.parse(fs.readFileSync(path.join(DIR, "house/it.json"), "utf8")));
+  assert.equal(m.translate("Hall Sensor: about 5 days left (12%)", d), "Hall Sensor: rimane circa 5 giorni (12%)");
+  assert.equal(m.translate("Hall Sensor: about 3 weeks left (12%)", d), "Hall Sensor: rimane circa 3 settimane (12%)");
+  assert.equal(m.translate("Hall Sensor: about a day left (9%)", d), "Hall Sensor: rimane circa un giorno (9%)");
+});
