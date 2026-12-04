@@ -455,6 +455,10 @@ async def test_light_settings_need_one_plain_request(hass, assist, asked):
      'Home Assistant wysłał polecenie następnego utworu do urządzenia Kitchen Speaker.'),
     ('Poprzedni utwór', 'pl-PL', 'media_previous_track',
      'Home Assistant wysłał polecenie poprzedniego utworu do urządzenia Kitchen Speaker.'),
+    ('następna piosenka', 'pl-PL', 'media_next_track',
+     'Home Assistant wysłał polecenie następnego utworu do urządzenia Kitchen Speaker.'),
+    ('poprzednia piosenka', 'pl-PL', 'media_previous_track',
+     'Home Assistant wysłał polecenie poprzedniego utworu do urządzenia Kitchen Speaker.'),
 ])
 async def test_verified_track_change_reply_uses_one_provider_round(hass, assist, speaker, asked, language, action, expected):
     turn, rounds, calls, _, _, rt = assist
@@ -603,6 +607,9 @@ def test_light_requests_read_only_plain_requests(asked, settings):
     ('Previous track.', 'media_previous_track', None),
     ('Go back one song', 'media_previous_track', None),
     ('Poprzedni utwór na Kitchen Speaker', 'media_previous_track', 'kitchen speaker'),
+    ('Puść następną piosenkę', 'media_next_track', None),
+    ('Pusc poprzednia piosenke', 'media_previous_track', None),
+    ('Poprzednia piosenka na Kitchen Speaker', 'media_previous_track', 'kitchen speaker'),
 ])
 def test_track_requests_read_plain_requests(asked, action, target):
     found, match = track_request(asked)
@@ -612,6 +619,8 @@ def test_track_requests_read_plain_requests(asked, action, target):
 @pytest.mark.parametrize('asked', [
     'Next song and then pause it', 'Next song tomorrow', 'Skip it', 'What was the previous track?',
     'Play the last song', 'Next song on the Kitchen Speaker and the Bedroom Speaker', 'Skip the song at 8pm',
+    'Następna piosenka i zatrzymaj muzykę', 'Poprzednia piosenka jutro',
+    'Następna piosenka na Kitchen Speaker i Bedroom Speaker',
 ])
 def test_track_requests_ignore_everything_else(asked):
     assert track_request(asked) is None

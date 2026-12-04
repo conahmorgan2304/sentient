@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "Hlídané hlasové ovládání umí spustit pojmenovaný skript nebo automatizaci a odpovědět rychleji. Zapněte to v nastavení hlasu.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "Chráněné hlasové ovládání nyní ověřuje, zda se po chybě změnilo nastavení světla, a v odpovědi vynechává technické podrobnosti.",
  "Guarded voice control now supports the light effects your devices report.": "Chráněné hlasové ovládání nyní podporuje světelné efekty, které hlásí vaše zařízení.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "Chráněné hlasové ovládání rozpozná více polských frází pro následující a předchozí skladbu.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Odhadnuté vzpomínky po 60 dnech vyblednou, pokud je nepřipnete nebo neupravíte, a kontrola paměti nově zachytí i dvě pravidla, která si protiřečí různými slovy. Z tabletu, který si pořád resetuje vlastní obrazovku, se učí jednou, ne pokaždé, a zkušební zprávy se už nenavrhují do přehledu.",
  "Guest mode off": "Režim hosta je vypnutý",
  "Guest mode on": "Režim hosta je zapnutý",

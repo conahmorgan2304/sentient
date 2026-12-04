@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.14": [
+        "Guarded voice control recognises more Polish phrases for the next and previous song.",
+    ],
     "1.35.13": [
         "Overlapping announcements keep their own written text.",
     ],

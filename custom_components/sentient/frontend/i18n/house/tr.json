@@ -278,6 +278,7 @@
  "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.": "Korumalı sesli denetim adını söylediğiniz bir betiği veya otomasyonu çalıştırabilir ve daha hızlı yanıt verebilir. Ses ayarlarından açın.",
  "Guarded voice control now checks whether a light changed after an error and keeps technical details out of the reply.": "Korumalı sesli denetim artık bir hatadan sonra ışığın değişip değişmediğini kontrol eder ve yanıtta teknik ayrıntılara yer vermez.",
  "Guarded voice control now supports the light effects your devices report.": "Korumalı sesli kontrol artık cihazlarınızın bildirdiği ışık efektlerini destekliyor.",
+ "Guarded voice control recognises more Polish phrases for the next and previous song.": "Korumalı sesli kontrol, sonraki ve önceki şarkı için daha fazla Lehçe ifadeyi tanıyor.",
  "Guessed memories now fade after 60 days unless you pin or edit them, and the memory check-up also catches two rules that pull opposite ways in different words. A tablet that keeps resetting its own screen is learned from once, not every time, and test messages are no longer suggested for the briefing.": "Tahmine dayalı anılar, sabitlemediğiniz veya düzenlemediğiniz sürece 60 gün sonra siliniyor ve bellek kontrolü artık farklı sözcüklerle zıt yöne çeken iki kuralı da yakalıyor. Kendi ekranını sürekli sıfırlayan bir tabletten her seferinde değil bir kez öğreniliyor ve test mesajları artık özet için önerilmiyor.",
  "Guest mode off": "Misafir modu kapalı",
  "Guest mode on": "Misafir modu açık",
