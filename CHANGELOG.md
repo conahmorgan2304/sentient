@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.35.10
+
+- Added an off-by-default setting, "Allow running scripts and automations by voice" (Voice settings, under guarded device control). When on, guarded voice control can start a script or automation you have exposed to Assist, but only when the request names it plainly and on its own (for example "run the bedtime script"), and Sentient replies without a second AI call (#309).
+- The reply says Home Assistant started it, and only after the script's or automation's own last-triggered time changes. It never claims the run finished or worked. If the start cannot be confirmed, the usual reply path speaks.
+- Safeguards: the entity must be exposed, not on the never-touch or read-only lists, and requested alone; a disabled automation is refused; a script that is already running is not given a local reply; mixed or ambiguous requests keep the usual path. Scripts and automations are started without waiting, so long runs are not cancelled.
+- "Skip spoken confirmations for verified device commands" also covers these replies. English and Polish phrases only. Needs guarded voice control; the non-guarded Assist path is unchanged.
+
 ## 1.35.9
 
 - Guarded voice control can now reply from Home Assistant's confirmed result, without a second AI call, to a plain request to pause, resume or stop the music (for example "pause the music", "resume playback on the kitchen speaker" or "stop the music"), for one named player or for the only player in a state that suits the request. A pause counts as confirmed only when the player reports it is paused, a resume when it reports it is playing, and a stop when it reports it is idle or off. Anything else, including a mismatched or unconfirmed result, keeps the usual reply path and still speaks.

@@ -17,7 +17,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.sessions import GUARDED_API
 from custom_components.sentient.voice_actions import (
-    GuardedPowerReply, light_requests, playback_request, quiet_candidate, track_request,
+    GuardedPowerReply, light_requests, playback_request, quiet_candidate, run_request, track_request,
 )
 from tests.test_phase3 import _setup
 
@@ -860,3 +860,195 @@ def test_a_playback_reply_fits_the_state_the_player_reports():
     assert not any(stop.state_ok(State(SPEAKER, v)) for v in ('playing', 'paused', 'unavailable'))
     assert not any(reply.state_ok(None) for reply in (pause, resume, stop))
     assert pause.expected == {'actions': [{'entity_id': SPEAKER, 'action': 'media_pause'}]}
+
+
+BEDTIME = 'script.bedtime'
+PORCH = 'automation.porch_lights'
+
+
+@pytest.fixture
+def runnable(hass, assist):
+    """An exposed script and an enabled automation whose services follow `behaviour['runs']`."""
+    _, _, calls, behaviour, expose, rt = assist
+    rt.options['voice_scripts'] = True
+    expose(BEDTIME, 'Bedtime')
+    expose(PORCH, 'Porch Lights')
+    hass.states.async_set(BEDTIME, 'off', {'friendly_name': 'Bedtime', 'last_triggered': None})
+    hass.states.async_set(PORCH, 'on', {'friendly_name': 'Porch Lights', 'last_triggered': None})
+    behaviour['runs'] = 'apply'
+
+    async def run(call):
+        calls.append(call)
+        if behaviour['runs'] == 'apply':
+            entity = hass.states.get(call.data['entity_id'])
+            hass.states.async_set(entity.entity_id, entity.state,
+                                  {**entity.attributes, 'last_triggered': f'2026-12-04T12:00:0{len(calls)}+00:00'},
+                                  context=call.context)
+
+    hass.services.async_register('script', 'turn_on', run)
+    hass.services.async_register('automation', 'trigger', run)
+    return BEDTIME
+
+
+@pytest.mark.parametrize(('asked', 'language', 'entity_id', 'action', 'expected'), [
+    ('Run the Bedtime script', 'en', BEDTIME, 'turn_on', 'Home Assistant started Bedtime.'),
+    ('Start the bedtime script', 'en', BEDTIME, 'turn_on', 'Home Assistant started Bedtime.'),
+    ('Run script Bedtime', 'en', BEDTIME, 'turn_on', 'Home Assistant started Bedtime.'),
+    ('Run bedtime', 'en', BEDTIME, 'turn_on', 'Home Assistant started Bedtime.'),
+    ('Trigger the Porch Lights automation', 'en', PORCH, 'trigger', 'Home Assistant started Porch Lights.'),
+    ('Run the porch lights automation.', 'en', PORCH, 'trigger', 'Home Assistant started Porch Lights.'),
+    ('Uruchom Bedtime', 'pl-PL', BEDTIME, 'turn_on', 'Home Assistant uruchomił Bedtime.'),
+])
+async def test_verified_script_or_automation_reply_uses_one_provider_round(
+    hass, assist, runnable, asked, language, entity_id, action, expected,
+):
+    turn, rounds, calls, _, _, rt = assist
+    speech, listen, cid = await turn(asked, [power(entity_id, action)], language=language)
+    rounds.assert_awaited_once()
+    assert f'Exact device named in this request: {entity_id}' in rounds.call_args.kwargs['messages'][0].content
+    assert len(calls) == 1 and calls[0].data['entity_id'] == entity_id
+    assert calls[0].domain == entity_id.partition('.')[0] and calls[0].service == action
+    assert speech == expected and not listen
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert [message.role for message in log.content[-4:]] == ['user', 'assistant', 'tool_result', 'assistant']
+    assert log.content[-1].content == expected and not log.unresponded_tool_results
+    session, = [session for key, session in rt.sessions.items.items() if key[0] == cid]
+    assert session.task_state == 'completed' and session.entities == [entity_id] and not session.undo
+
+
+@pytest.mark.parametrize('behave', ['silent', 'failed'])
+async def test_unverified_run_stays_audible(assist, runnable, behave):
+    turn, rounds, calls, behaviour, _, _ = assist
+    behaviour['runs'] = behave
+    speech, _, _ = await turn('Run the Bedtime script', [power(BEDTIME, 'turn_on')], 'The action is complete.')
+    assert rounds.await_count == 2 and len(calls) == 1
+    assert 'result not yet confirmed' in speech and 'Home Assistant started' not in speech
+
+
+async def test_run_is_off_until_the_setting_is_on(assist, runnable):
+    turn, rounds, calls, _, _, rt = assist
+    rt.options['voice_scripts'] = False
+    speech, _, _ = await turn('Run the Bedtime script', [power(BEDTIME, 'turn_on')], 'I cannot run that.')
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert not calls and rounds.await_count == 2 and speech == 'I cannot run that.'
+
+
+@pytest.mark.parametrize(('asked', 'sent'), [
+    ('Run the Bedtime script', (PORCH, 'trigger')),  # not the one asked for
+    ('Run the Porch Lights automation', (BEDTIME, 'turn_on')),
+    ('Run the Bedtime script', (BEDTIME, 'trigger')),  # wrong action for the domain
+    ('Turn on the lights', (BEDTIME, 'turn_on')),  # the user never asked for a script
+    ('Good night', (BEDTIME, 'turn_on')),
+    ('Run the Bedtime script and then the Porch Lights automation', (BEDTIME, 'turn_on')),
+    ('Run the Bedtime script tomorrow', (BEDTIME, 'turn_on')),
+    ('Run the Bedtime script in 10 minutes', (BEDTIME, 'turn_on')),
+])
+async def test_a_run_must_be_what_was_plainly_asked_for(assist, runnable, asked, sent):
+    turn, rounds, calls, _, _, _ = assist
+    speech, _, _ = await turn(asked, [power(*sent)], 'I could not do that.')
+    assert not calls and rounds.await_count == 2 and 'Home Assistant started' not in speech
+
+
+async def test_a_name_shared_with_another_device_is_not_run_by_a_bare_request(hass, assist, runnable):
+    turn, rounds, calls, _, expose, _ = assist
+    expose('light.bedtime', 'Bedtime')
+    speech, _, _ = await turn('Run bedtime', [power(BEDTIME, 'turn_on')], 'Which one do you mean?')
+    assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
+    assert not calls and 'Home Assistant started' not in speech
+    speech, _, _ = await turn('Run the Bedtime script', [power(BEDTIME, 'turn_on')])
+    assert len(calls) == 1 and speech == 'Home Assistant started Bedtime.'  # naming the kind settles it
+
+
+async def test_a_disabled_automation_is_not_triggered(hass, assist, runnable):
+    turn, rounds, calls, _, _, _ = assist
+    hass.states.async_set(PORCH, 'off', {'friendly_name': 'Porch Lights', 'last_triggered': None})
+    speech, _, _ = await turn('Trigger the Porch Lights automation', [power(PORCH, 'trigger')], 'It is switched off.')
+    assert not calls and rounds.await_count == 2 and 'Home Assistant started' not in speech
+
+
+@pytest.mark.parametrize('restriction', ['never_touch', 'read_only', 'unexposed'])
+@pytest.mark.parametrize(('entity_id', 'action', 'asked'), [
+    (BEDTIME, 'turn_on', 'Run the Bedtime script'), (PORCH, 'trigger', 'Run the Porch Lights automation'),
+])
+async def test_the_original_guards_still_decide_runs(
+    hass, hass_read_only_user, assist, runnable, restriction, entity_id, action, asked,
+):
+    turn, rounds, calls, _, _, rt = assist
+    if restriction == 'never_touch':
+        rt.options['never_entities'] = [entity_id]
+    if restriction == 'unexposed':
+        async_expose_entity(hass, 'conversation', entity_id, False)
+    context = Context(user_id=hass_read_only_user.id if restriction == 'read_only' else None)
+    speech, _, _ = await turn(asked, [power(entity_id, action)], 'The device could not be controlled.', context=context)
+    assert rounds.await_count == 2 and not calls
+    assert speech == 'The device could not be controlled.'
+
+
+@pytest.mark.parametrize(('enabled', 'satellite'), [(True, 'assist_satellite.desk'), (False, 'assist_satellite.desk'), (True, None)])
+async def test_skip_spoken_confirmations_covers_runs(hass, assist, runnable, enabled, satellite):
+    turn, rounds, calls, _, _, rt = assist
+    rt.options['quiet_verified_power'] = enabled
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, cid = await turn('Run the Bedtime script', [power(BEDTIME, 'turn_on')], 'Done.',
+                                     satellite=satellite, tts=tts)
+    assert len(calls) == 1 and not listen
+    rounds.assert_awaited_once()
+    log = hass.data[DATA_CHAT_LOGS][cid]
+    assert log.content[-1].content == 'Home Assistant started Bedtime.'
+    if enabled and satellite:
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == log.content[-1].content
+        tts.async_set_message.assert_called_once_with(speech)
+
+
+async def test_skip_spoken_confirmations_never_hides_an_unconfirmed_run(assist, runnable):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options['quiet_verified_power'] = True
+    behaviour['runs'] = 'silent'
+    tts = Mock(supports_streaming_input=True)
+    speech, _, _ = await turn('Run the Bedtime script', [power(BEDTIME, 'turn_on')], 'The action is complete.',
+                              satellite='assist_satellite.desk', tts=tts)
+    assert speech
+    tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize(('asked', 'kind', 'target'), [
+    ('Run the Bedtime script', 'script', 'bedtime'),
+    ('Run script Bedtime', 'script', 'bedtime'),
+    ('Start the bedtime script.', 'script', 'bedtime'),
+    ('Trigger the Porch Lights automation', 'automation', 'porch lights'),
+    ('Run automation Porch Lights', 'automation', 'porch lights'),
+    ('Run Bedtime', None, 'bedtime'),
+    ('Execute the bedtime', None, 'bedtime'),
+    ('Uruchom Bedtime', None, 'bedtime'),
+    ('Uruchom skrypt Bedtime', 'skrypt', 'bedtime'),
+    ('Uruchom automatyzację Porch Lights', 'automatyzację', 'porch lights'),
+])
+def test_run_requests_read_plain_requests(asked, kind, target):
+    match = run_request(asked)
+    assert match is not None and match['target'].casefold() == target and match.groupdict().get('kind') == kind
+
+
+@pytest.mark.parametrize('asked', [
+    'Run', 'Run it', 'Run the Bedtime script and the Night script', 'Run the Bedtime script then the Porch Lights automation',
+    'Run the Bedtime script tomorrow', 'Run the Bedtime script in 10 minutes', 'Run the Bedtime script at 8pm',
+    'Did the Bedtime script run?', 'Turn on the Bedtime script', 'Run all the scripts', 'Run both automations',
+])
+def test_run_requests_ignore_everything_else(asked):
+    assert run_request(asked) is None
+
+
+def test_quiet_turns_cover_runs_only_for_guarded_control():
+    assert not quiet_candidate('Run the Bedtime script') and quiet_candidate('Run the Bedtime script', guarded=True)
+
+
+def test_a_run_reply_fits_the_state_the_entity_reports():
+    script = GuardedPowerReply(BEDTIME, '', 'x', action='turn_on')
+    automation = GuardedPowerReply(PORCH, '', 'x', action='trigger')
+    assert all(script.state_ok(State(BEDTIME, value)) for value in ('on', 'off'))
+    assert automation.state_ok(State(PORCH, 'on')) and not automation.state_ok(State(PORCH, 'off'))
+    assert not any(reply.state_ok(State(reply.entity_id, 'unavailable')) for reply in (script, automation))
+    assert not script.state_ok(None) and not automation.state_ok(None)
+    assert automation.expected == {'actions': [{'entity_id': PORCH, 'action': 'trigger'}]}

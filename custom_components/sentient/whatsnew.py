@@ -15,6 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.11": [
+        "House health alerts now translate the reason a device is offline.",
+    ],
+    "1.35.10": [
+        "Guarded voice control can run a script or automation you name and reply faster. Turn it on in Voice settings.",
+    ],
     "1.35.9": [
         "Pausing, resuming and stopping music can reply faster and stay quiet when spoken confirmations are skipped.",
     ],

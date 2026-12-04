@@ -103,12 +103,21 @@ async def test_exact_pending_batch_executes_once(hass):
     assert len(calls) == 1 and calls[0].data['entity_id'] == 'lock.front'
 
 
-@pytest.mark.parametrize('entity,op', [('scene.movie', 'turn_on'), ('script.goodnight', 'turn_on'), ('alarm_control_panel.home', 'alarm_disarm')])
+@pytest.mark.parametrize('entity,op', [('scene.movie', 'turn_on'), ('alarm_control_panel.home', 'alarm_disarm')])
 async def test_unrestricted_actions_are_not_available(hass, entity, op):
     _, session = active()
     hass.states.async_set(entity, 'on')
     control = Control(hass, {'voice_unlock': True}, Mock())
     assert (await control.propose(session, [{'entity_id': entity, 'action': op}], Context())).get('error')
+
+
+async def test_scripts_are_refused_unless_the_voice_scripts_setting_is_on(hass):
+    _, session = active()
+    hass.states.async_set('script.goodnight', 'off')
+    control = Control(hass, {'voice_unlock': True}, Mock())
+    with patch('custom_components.sentient.control.async_should_expose', return_value=True):
+        result = await control.propose(session, [{'entity_id': 'script.goodnight', 'action': 'turn_on'}], Context())
+    assert 'switched off in Sentient settings' in result.get('error', '')
 
 
 async def test_undo_restores_light_settings_but_skips_external_changes(hass):
