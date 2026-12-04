@@ -6,7 +6,7 @@ import json
 import re
 import unicodedata
 
-from .control import TRACK_FEATURES, TRACK_STATES as PLAYING
+from .control import PLAYBACK_AFTER, PLAYBACK_FROM, TRACK_FEATURES, TRACK_STATES as PLAYING
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
 ANNOUNCE_TIMEOUT = 12
@@ -106,6 +106,16 @@ _TRACK_COMMANDS = (
     ('media_next_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?(?:następny|nastepny|kolejny) {_TRACK_PL}{_ON_PL}")),
     ('media_previous_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?poprzedni {_TRACK_PL}{_ON_PL}")),
 )
+_MUSIC = r"(?:music|song|track|tune|playback)"
+_MUSIC_PL = r"(?:muzykę|muzyke|odtwarzanie)"
+_PLAYBACK_COMMANDS = (
+    ('media_pause', re.compile(rf"pause (?:the )?{_MUSIC}{_ON}")),
+    ('media_play', re.compile(rf"(?:resume|unpause) (?:the )?{_MUSIC}{_ON}")),
+    ('media_stop', re.compile(rf"stop (?:the )?{_MUSIC}{_ON}")),
+    ('media_pause', re.compile(rf"wstrzymaj {_MUSIC_PL}{_ON_PL}")),
+    ('media_play', re.compile(rf"wzn[óo]w {_MUSIC_PL}{_ON_PL}")),
+    ('media_stop', re.compile(rf"zatrzymaj {_MUSIC_PL}{_ON_PL}")),
+)
 
 
 def _asked(text):
@@ -131,23 +141,37 @@ def light_requests(text):
     return found
 
 
-def track_request(text):
-    """One plain request for the next or previous track, as (action, match); a target name is optional."""
+# "pause the music in 10 minutes" names a time, not a player.
+_DURATION = re.compile(r"\b\d+ (?:seconds?|secs?|minutes?|mins?|hours?|hrs?|sekund\w*|minut\w*|godzin\w*)\b")
+
+
+def _media_request(text, commands):
     from .focus import future_device_request
 
     asked = _asked(text)
     if future_device_request(asked):
         return None
-    for action, pattern in _TRACK_COMMANDS:
+    for action, pattern in commands:
         match = pattern.fullmatch(asked)
-        if match is not None and not _NON_STANDALONE.search(match['target'] or ''):
+        if (match is not None and not _NON_STANDALONE.search(match['target'] or '')
+                and not _DURATION.search(match['target'] or '')):
             return action, match
     return None
 
 
+def track_request(text):
+    """One plain request for the next or previous track, as (action, match); a target name is optional."""
+    return _media_request(text, _TRACK_COMMANDS)
+
+
+def playback_request(text):
+    """One plain request to pause, resume or stop the music, as (action, match); a target name is optional."""
+    return _media_request(text, _PLAYBACK_COMMANDS)
+
+
 def quiet_candidate(text, *, guarded=False):
     """Whether this request could end in a verified, silent confirmation (power on any path; the rest only guarded)."""
-    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text))))
+    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text) or playback_request(text))))
 
 
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
@@ -225,7 +249,7 @@ def pure_power_confirmation(text, name, power):
 class GuardedPowerReply:
     """A candidate for one reply to one exact, plain device command.
 
-    The command is a light or switch power change, a light's brightness or colour, or the next or previous track.
+    The command is a light or switch power change, a light's brightness or colour, a track skip, or pause, resume or stop.
     The reply is offered only when the model makes exactly the one expected call and the device then reports the result.
     """
 
@@ -258,7 +282,9 @@ class GuardedPowerReply:
         """Whether the device's own report fits the command (a track change leaves a player playing or paused)."""
         if state is None:
             return False
-        return state.state == self.power if self.power else state.state in PLAYING
+        if self.power:
+            return state.state == self.power
+        return state.state in PLAYBACK_AFTER.get(self.action, PLAYING)
 
     @staticmethod
     def supports(log, conversation_id):
@@ -286,9 +312,9 @@ class GuardedPowerReply:
             candidate = dict(entity_id=target, power='on', settings=settings, action='turn_on',
                              template=COLOUR_REPLY if 'rgb_color' in settings else BRIGHTNESS_REPLY)
             domains = ('light',)
-        elif (track := track_request(request.text)) is not None:
+        elif (track := track_request(request.text) or playback_request(request.text)) is not None:
             action, match = track
-            target = _power_target(hass, match) if match['target'] else _only_active_player(hass)
+            target = _power_target(hass, match) if match['target'] else _only_active_player(hass, action)
             if target is None:
                 return None
             candidate = dict(entity_id=target, power='', action=action, template=TRACK_REPLIES[action])
@@ -379,7 +405,10 @@ class GuardedPowerReply:
 BRIGHTNESS_REPLY = 'Home Assistant reports that {a} is at {b}%.'
 COLOUR_REPLY = 'Home Assistant reports that {a} has changed colour.'
 TRACK_REPLIES = {'media_next_track': 'Home Assistant sent the next-track command to {a}.',
-                 'media_previous_track': 'Home Assistant sent the previous-track command to {a}.'}
+                 'media_previous_track': 'Home Assistant sent the previous-track command to {a}.',
+                 'media_pause': 'Home Assistant reports that {a} is paused.',
+                 'media_play': 'Home Assistant reports that {a} is playing.',
+                 'media_stop': 'Home Assistant reports that {a} has stopped.'}
 
 
 def _power_template(power):
@@ -388,12 +417,12 @@ def _power_template(power):
     return POWER_REPLIES[power]
 
 
-def _only_active_player(hass):
-    """The one exposed player that is playing or paused, when nothing else makes the request ambiguous."""
+def _only_active_player(hass, action):
+    """The one exposed player in a state that suits the command, when nothing else makes the request ambiguous."""
     from .llm_api import _exposed
 
     active = [state.entity_id for state in hass.states.async_all('media_player')
-              if state.state in PLAYING and _exposed(hass, state.entity_id)]
+              if state.state in PLAYBACK_FROM.get(action, PLAYING) and _exposed(hass, state.entity_id)]
     return active[0] if len(active) == 1 else None
 
 
@@ -406,7 +435,8 @@ def _usable(hass, target, domains, action, power):
     if state is None or state.domain not in domains or not _exposed(hass, target) or blocked(hass, target):
         return False
     if state.domain == 'media_player':
-        return state.state in PLAYING and int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[action] != 0
+        return (state.state in PLAYBACK_FROM.get(action, PLAYING)
+                and int(state.attributes.get('supported_features') or 0) & TRACK_FEATURES[action] != 0)
     if state.state not in ('on', 'off'):
         return False
     # Guarded control always requires a separate confirmation to turn on a switch.
