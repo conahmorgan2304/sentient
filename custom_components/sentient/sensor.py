@@ -476,7 +476,7 @@ class MindSensor(_Base):
             "learning_effectiveness": heavy["learning_effectiveness"],
             "security_event_feedback_enabled": rt.security_events.on("security_event_feedback"),
             "security_review_quality": heavy["security_review_quality"],
-            "thoughts": last.get("thoughts") or [],
+            "thoughts": rt.reflection.thoughts_for_display(),
             "learned_overnight": last.get("memories") or [],
             "overnight_learning": last.get("learning") or {},
             "last_reflection": last.get("time"),

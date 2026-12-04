@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.7": [
+        "The dashboard shows translated Stream messages and new Mind thoughts in the house language.",
+    ],
     "1.35.6": [
         "Assist speakers can stay quiet after verified light on/off and switch-off commands.",
     ],

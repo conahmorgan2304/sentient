@@ -797,6 +797,7 @@
  "The cognitive core won't quieten night heads-ups: ": "A kognitív mag nem fogja elnémítani az éjszakai jelzéseket: ",
  "The configured actions completed; physical device results are not independently verified.": "A beállított műveletek befejeződtek; az eszközök fizikai eredményei nincsenek függetlenül ellenőrizve.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Az irányítópulton új oldalsó panelek és oldalak vannak a klímához, időjáráshoz, az elméhez és a kamerákhoz.",
+ "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "A vezérlőpult a lefordított eseményüzeneteket és az új gondolatokat az otthon nyelvén jeleníti meg.",
  "The details changed since it was read back: read the new version back and ask again.": "A részletek megváltoztak a felolvasás óta: olvasd fel az új változatot, és kérdezz újra.",
  "The device or value was still unclear.": "Az eszköz vagy az érték még mindig nem volt egyértelmű.",
  "The earlier request is still being checked. No second request was sent.": "A korábbi kérés ellenőrzése még folyik. Második kérés nem ment el.",

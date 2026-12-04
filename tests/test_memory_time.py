@@ -100,6 +100,43 @@ async def test_the_day_gets_a_story_from_the_same_ai_call(reflection, freezer) -
     rt.watches.spend.assert_called_once()  # one AI call, as before
 
 
+@pytest.mark.parametrize("speak,show,with_copy", [(False, True, True), (True, True, False), (False, False, False)])
+async def test_mind_and_briefing_use_their_own_languages(hass, reflection, speak, show, with_copy) -> None:
+    obj, rt = reflection
+    hass.config.language = "it"
+    rt.options.update(speak_house_language=speak, house_language_text=show)
+    original = "Luce is worth checking." if not speak else "Vale la pena controllare Luce."
+    italian = "Vale la pena controllare Luce."
+    with patch("custom_components.sentient.reflection.async_generate", return_value={"data": {
+        "thoughts": [original], "thoughts_display": [italian],
+    }}) as generate:
+        await obj.async_reflect()
+        generate.assert_awaited_once()
+        data = generate.call_args.args[1]
+    assert ("thoughts_display" in data["structure"]) is with_copy
+    if with_copy:
+        assert "in Italian for the dashboard" in data["instructions"]
+    assert obj.thoughts_for_display() == ([italian] if with_copy else [original])
+    assert obj.thoughts_for_briefing() == [original]
+    rt.followyou.keep.assert_called_once()
+    assert rt.followyou.keep.call_args.args[0] == original
+    hass.config.language = "pl"
+    assert obj.thoughts_for_display() == [original]
+
+
+@pytest.mark.parametrize("alternative", [None, ["Unrelated.", "Extra."], ["Credit card number 123."]])
+async def test_mind_does_not_drop_or_expose_thoughts_when_copy_is_invalid(hass, reflection, alternative) -> None:
+    obj, _ = reflection
+    hass.config.language = "it"
+    original = "The TV went offline."
+    with patch("custom_components.sentient.reflection.async_generate", return_value={"data": {
+        "thoughts": [original], "thoughts_display": alternative,
+    }}):
+        await obj.async_reflect()
+    assert obj.thoughts_for_display() == [original]
+    assert "thoughts_display" not in obj.last
+
+
 async def test_no_story_without_the_setting(reflection) -> None:
     obj, rt = reflection
     rt.options["memory_time"] = False

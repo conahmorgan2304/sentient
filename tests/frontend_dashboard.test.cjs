@@ -299,6 +299,20 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => players.length), 9);
     assert.deepEqual(errors,[]);
 
+    // The quotation marks are decorative, not part of the catalogue lookup.
+    const said = "I couldn't confirm the tv studio was on after the request. It may not have received the command.";
+    const written = "Non sono riuscito a confermare che tv studio fosse acceso dopo la richiesta. Potrebbe non aver ricevuto il comando.";
+    const italian = structuredClone(flat);
+    italian.states["sensor.recent_speech"] = {entity_id:"sensor.recent_speech", state:"ok", attributes:{
+      log:[{time:"2026-12-04T09:00:00Z", said}],
+    }};
+    italian.entities["sensor.recent_speech"] = {
+      entity_id:"sensor.recent_speech", platform:"sentient", translation_key:"last_spoken",
+    };
+    await open(italian, undefined, "it");
+    await page.locator(".ev .x span", {hasText:written}).waitFor();
+    assert.ok((await page.locator(".ev .x").textContent()).endsWith(`“${written}”`));
+
     // In Polish the dashboard and its group editor (its own shadow root) follow the house's language (#282).
     await open(house, undefined, "pl");
     await page.waitForFunction(() => card._i18nUpdate && card._profile !== null);
