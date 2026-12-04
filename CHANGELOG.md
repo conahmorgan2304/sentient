@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.5
+
+- Sentient gives a short localised reply when Home Assistant confirms a single light or switch power change before the voice provider fails. It warns when the whole request could not be confirmed and does not repeat it.
+
 ## 1.35.4
 
 - Guarded voice control can reply to a simple command to turn one named light on or off, or one named switch off, as soon as Home Assistant reports the requested state. Sentient uses the AI to interpret the request and saves a second AI call for eligible replies. Turning on a switch still asks for confirmation. Brightness, colour, scripts, automation and commands outside the supported English and Polish phrases use the usual reply path.

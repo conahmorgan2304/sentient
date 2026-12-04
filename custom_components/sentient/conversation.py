@@ -259,9 +259,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         from homeassistant.components.conversation import chat_log
         from homeassistant.helpers import llm
         from .focus import turn_flags
-        from .reliability import action_succeeded
+        from .reliability import action_succeeded, tool_payload
         from .security_voice import camera_history_request
-        from .voice_actions import acting_results
+        from .voice_actions import POWER_INTENTS, acting_results
         from .voice_id import private_history
 
         history_results = [] if camera_history_request(user_input.text) else None
@@ -270,6 +270,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         logged_tools = []  # the chat log showed this agent's tools at work
         changed = []  # devices that changed state while the agent worked
         turn_id = getattr(user_input.context, "id", None)
+        attempt = speech_attempt.get()
 
         @callback
         def watch(event: Event) -> None:
@@ -282,7 +283,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             context = event.context
             # An unlinked state change could be a person or an automation, not this voice turn.
             if turn_id is not None and turn_id in (context.id, context.parent_id):
-                changed.append(event.data["entity_id"])
+                eid = event.data["entity_id"]
+                changed.append(eid)
+                if (turn_id == context.id and eid.partition('.')[0] in ('light', 'switch') and attempt is not None
+                        and event.data['old_state'].state != event.data['new_state'].state):
+                    attempt.setdefault('power_changes', {})[eid] = event.data['new_state']
 
         @callback
         def observe(_conversation_id, _event, data):
@@ -294,25 +299,25 @@ class BackedUpAgent(conversation.ConversationEntity):
                 "sentient_camera_activity", "frigate_query",
             ):
                 history_results.append(content)
-            if action_succeeded(content):
-                completed.append(str(content.get("tool_name") or "").split("__")[-1])
-                if (attempt := speech_attempt.get()) is not None:
-                    # the devices Home Assistant itself reported done, so if the AI fails after this we can still say so
-                    from .reliability import tool_payload
-
-                    data = tool_payload(content).get("data")
-                    for target in (data.get("success") if isinstance(data, dict) else None) or []:
-                        if isinstance(target, dict) and (name := str(target.get("name") or "").strip()):
-                            names = attempt.setdefault("done_names", [])
-                            if name not in names:
-                                names.append(name)
-                return
+            name = str(content.get("tool_name") or "").split("__")[-1]
             log = chat_log.current_chat_log.get()
-            if log is None or log.llm_api is None:
-                return
-            tool = next((item for item in log.llm_api.tools if item.name == content.get("tool_name")), None)
+            tool = (next((item for item in log.llm_api.tools if item.name == content.get("tool_name")), None)
+                    if log is not None and log.llm_api is not None else None)
             while isinstance(tool, getattr(llm, "NamespacedTool", ())):
                 tool = tool.tool
+            if attempt is not None:
+                results = attempt.setdefault('tool_results', [])
+                if len(results) < 2:  # a second result rules out a single-tool completion
+                    intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
+                    result = content.get('result')
+                    if isinstance(result, dict) and result.get('error'):
+                        intent_name = None
+                    results.append((intent_name, tool_payload(content)))
+                if name in POWER_INTENTS:
+                    attempt['action_started'] = True  # even a failed call can have acted before reporting an error
+            if action_succeeded(content):
+                completed.append(name)
+                return
             if isinstance(tool, getattr(llm, "ActionTool", ())) and action_succeeded(content, acting=True):
                 completed.append(str(content.get("tool_name") or "").split("__")[-1])
 
@@ -342,7 +347,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     # (When the log did show tools, only their own successes count, so a claim they don't back stays out.)
                     completed.append("state_change")
             acting_results.reset(token)
-            if completed and (attempt := speech_attempt.get()) is not None:
+            if completed and attempt is not None:
                 attempt["action_started"] = True  # the provider can fail after Home Assistant has acted
         if (flags := turn_flags.get()) is not None and history_results is not None:
             flags["camera_history_results"] = history_results
@@ -1651,15 +1656,23 @@ class BackedUpAgent(conversation.ConversationEntity):
             response = intent.IntentResponse(language=user_input.language)
             response.async_set_speech(text)
             return conversation.ConversationResult(response=response, conversation_id=user_input.conversation_id)
-        if attempt.get('action_started') and attempt.get('done_names') and not future_device:
-            # Home Assistant already reported these devices done; only the AI's spoken reply failed (a busy service, a
-            # token limit). Say what was done rather than "I can't confirm" — and still don't retry or hand it on.
-            names = attempt["done_names"]
-            listed = names[0] if len(names) == 1 else ", ".join(names[:-1]) + " and " + names[-1]
-            return self._plain_reply(user_input, f"Done: {listed}. The AI didn't finish its reply, so I haven't sent it to the "
-                                                 "backup or retried it, and I can't say more than that.", failed=True)
         if attempt.get('action_started') or future_device or (self.main_agent and may_change and not _definitely_offline(why)):
-            return self._plain_reply(user_input, "The AI didn't finish. I cannot confirm whether the requested action happened, so I haven't sent it to the backup or retried it. Please check the device before asking again.", failed=True)
+            from . import phrases
+            from .action_recovery import POWER_REPLIES
+            from .focus import turn_flags
+            from .voice_actions import verified_power_report
+
+            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
+            lang = self._reply_language(user_input) or user_input.language
+            await phrases.async_load(self.hass, lang)
+            if (flags := turn_flags.get()) is not None:
+                flags['local_action_reply'] = True  # the provider failed; never ask a model to translate this reply
+            if report:
+                name, power, complete = report
+                template = 'Done: {a}' if complete else POWER_REPLIES[power]
+                text = phrases.label(template, lang).format(a=name)
+                return self._plain_reply(user_input, text + '.' if complete else text, failed=not complete)
+            return self._plain_reply(user_input, phrases.label("I couldn't confirm the whole request.", lang), failed=True)
         rt_local = getattr(self._entry, "runtime_data", None)
         from .local_answers import async_answer as local_answer
 
