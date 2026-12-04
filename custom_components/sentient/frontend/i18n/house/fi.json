@@ -797,6 +797,7 @@
  "The cognitive core won't quieten night heads-ups: ": "Kognitiivinen ydin ei hiljennä öisiä heads-uppeja: ",
  "The configured actions completed; physical device results are not independently verified.": "Määritetyt toiminnot suoritettu; fyysisten laitteiden tuloksia ei vahvisteta itsenäisesti.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Kojelaudalla on uudet sivupaneelit sekä sivut ilmastolle, säälle, mielelle ja kameroille.",
+ "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Koontinäyttö näyttää käännetyt tapahtumaviestit ja uudet ajatukset kodin kielellä.",
  "The details changed since it was read back: read the new version back and ask again.": "Tiedot muuttuivat sen jälkeen, kun se luettiin takaisin: lue uusi versio takaisin ja kysy uudelleen.",
  "The device or value was still unclear.": "Laite tai arvo oli edelleen epäselvä.",
  "The earlier request is still being checked. No second request was sent.": "Aiempaa pyyntöä tarkistetaan vielä. Toista pyyntöä ei lähetetty.",

@@ -797,6 +797,7 @@
  "The cognitive core won't quieten night heads-ups: ": "认知核心不会让夜间的提醒安静下来: ",
  "The configured actions completed; physical device results are not independently verified.": "配置的动作完成；物理设备结果未经独立验证。",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "仪表板新增了侧边面板，以及空调、天气、思维和摄像头页面。",
+ "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "仪表板以家中使用的语言显示已翻译的动态消息和新的观察。",
  "The details changed since it was read back: read the new version back and ask again.": "回读后详细信息发生变化：回读新版本并再次询问。",
  "The device or value was still unclear.": "该设备或价值仍不清楚。",
  "The earlier request is still being checked. No second request was sent.": "之前的请求仍在检查中。未发送第二个请求。",

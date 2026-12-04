@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.7
+
+- Fixed quoted dashboard Stream messages missing existing translations. New Mind observations show in the written house language even when speech uses another language, using the same overnight reflection call.
+
 ## 1.35.6
 
 - Added an off-by-default option in Voice → Conversations to skip spoken confirmation on Assist satellites for verified light on/off or switch-off commands in supported English and Polish phrases. Uncertain results, errors, questions and media replies still speak.

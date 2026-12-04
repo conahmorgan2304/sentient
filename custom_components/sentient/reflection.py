@@ -25,7 +25,7 @@ from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .language import write_in
+from .language import spoken_language, write_in, written_language
 from .ai import async_generate
 from .const import (
     CONF_AI_TASK_ENTITY,
@@ -104,6 +104,14 @@ class Reflection:
         except Exception as err:  # noqa: BLE001 - a missed night is no loss
             _LOGGER.debug("Reflection skipped: %s", err)
 
+    def thoughts_for_display(self) -> list[str]:
+        """Use the written copy for this house language; never replace spoken history."""
+        last = self.last or {}
+        lang = written_language(self.hass, self.options)
+        if lang and last.get("thoughts_display_language") == lang.lower():
+            return list(last.get("thoughts_display") or last.get("thoughts") or [])
+        return list(last.get("thoughts") or [])
+
     def thoughts_for_briefing(self) -> list[str]:
         """This morning's thoughts, if they're fresh."""
         if not self.last or not self.last.get("thoughts"):
@@ -181,7 +189,12 @@ class Reflection:
         log, talk = self._material(rt)
         context = {key: rt.options.get(key) for key in (CONF_PERSONA, CONF_HOUSE_RULES, CONF_SMART_AI,
                    CONF_AI_TASK_ENTITY, 'voice_language', 'speak_house_language', 'automatic_language')}
-        fingerprint = hashlib.sha256(json.dumps([log, talk, context], ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+        spoken = (spoken_language(self.hass, rt.options) or "en").lower()
+        written = (written_language(self.hass, rt.options) or "en").lower()
+        display_copy = written != "en" and written != spoken
+        fingerprint = hashlib.sha256(
+            json.dumps([log, talk, context, spoken, written], ensure_ascii=False, sort_keys=True).encode()
+        ).hexdigest()
         if self.last and self.last.get("material") == fingerprint:
             when = dt_util.parse_datetime(self.last.get("time") or "")
             if when and dt_util.as_local(when).date() == dt_util.now().date():
@@ -229,6 +242,9 @@ class Reflection:
             + "Never say or imply the house is or was empty. "
             + f"Write the thoughts and the question in {write_in(self.hass, rt.options, spoken=True)}; write the "
             + f"memories, lessons, corrections and story in {write_in(self.hass, rt.options, spoken=False)}. "
+            + (f"Also provide thoughts_display: the same thoughts, in the same order, in "
+               f"{write_in(self.hass, rt.options, spoken=False)} for the dashboard. Preserve device names and facts; "
+               "do not add any new observations. Leave both lists empty when there are no thoughts. " if display_copy else "")
             + personality_line(rt.options)
             + (f"\nHouse rules:\n{rules}" if rules else "")
             + "\n\nAlready known:\n" + "\n".join(f"- {k}" for k in known[:60])
@@ -249,6 +265,11 @@ class Reflection:
                             "selector": {"text": {"multiple": True}}},
             },
         }
+        if display_copy:
+            data["structure"]["thoughts_display"] = {
+                "description": f"Same morning thoughts, in order, for the dashboard in {write_in(self.hass, rt.options, spoken=False)}",
+                "required": False, "selector": {"text": {"multiple": True}},
+            }
         if upkeep:
             data["structure"]["outdated"] = {"description": "[id]: corrected sentence, for memories shown out of date "
                                              "today (often none)", "required": False,
@@ -317,8 +338,15 @@ class Reflection:
                 result["story"] = self.add_day(" ".join(story.split()))
             if question := self._check_an_old_fact(rt):
                 result["checking_old"] = question
-        result["thoughts"] = [text for text in _list(out.get("thoughts"))
-                              if not any(word in text.lower() for word in PRIVATE)][:MAX_THOUGHTS]
+        thoughts = _list(out.get("thoughts"))
+        result["thoughts"] = [text for text in thoughts if not any(word in text.lower() for word in PRIVATE)][:MAX_THOUGHTS]
+        if display_copy and result["thoughts"]:
+            display = _list(out.get("thoughts_display"))
+            if len(display) == len(result["thoughts"]) == len(thoughts) and not any(
+                word in text.lower() for text in display for word in PRIVATE
+            ):
+                result["thoughts_display"] = display
+                result["thoughts_display_language"] = written
         raw_question = out.get("question")
         question = " ".join(raw_question.split()) if isinstance(raw_question, str) and len(raw_question) <= 1000 else ""
         if question and rt.curiosity.wonder(question, why="overnight reflection", source="reflection"):

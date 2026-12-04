@@ -247,7 +247,7 @@ export function stream(ctx) {
       text:[...new Set(list(incident.sources).filter((name) => !/zone\d/.test(name)).map(source))].slice(0, 3).join(" · ")});
   }
   for (const line of list(spoken.log).filter((entry) => entry.said && !used.has(entry.time)).slice(0, 8)) {
-    events.push({time:line.time, kind:"Spoke", level:"", icon:"mdi:account-voice", text:`“${line.said}”`});
+    events.push({time:line.time, kind:"Spoke", level:"", icon:"mdi:account-voice", text:line.said, quote:true});
   }
   for (const note of list(spoken.noticed).filter((entry) => entry.message).slice(0, 4)) {
     events.push({time:note.time, kind:"Noticed", level:"b", icon:"mdi:eye-outline", text:note.message});
@@ -258,7 +258,7 @@ export function stream(ctx) {
   }
   const rows = events.filter((e) => e.time && !Number.isNaN(new Date(e.time).getTime()))
     .sort((a, b) => new Date(b.time) - new Date(a.time)).slice(0, 9);
-  const html = rows.map((e) => `<div class="ev ${e.level}"><span class="tm">${clock(e.time, ctx.locale)}</span><span class="nd"><ha-icon icon="${e.icon}"></ha-icon></span><div class="x"><span class="k">${e.kind}</span>${esc(e.text)}</div></div>`).join("");
+  const html = rows.map((e) => `<div class="ev ${e.level}"><span class="tm">${clock(e.time, ctx.locale)}</span><span class="nd"><ha-icon icon="${e.icon}"></ha-icon></span><div class="x"><span class="k">${e.kind}</span>${e.quote ? '<span aria-hidden="true">“</span>' : ""}<span>${esc(e.text)}</span>${e.quote ? '<span aria-hidden="true">”</span>' : ""}</div></div>`).join("");
   return {html:html || "<p>No recent Sentient activity.</p>", title:"Sentient Stream", tag:"", playing:false};
 }
 
