@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.18
+
+- Each release now has `sentient.zip` attached (the integration's files at the root, plus `hacs.json`), so GitHub can count downloads. Installs and updates are unchanged: `hacs.json` does not use the zip yet, so the Marketplace still installs from the repository. The Marketplace's download count needs a later release to switch it on (`zip_release` and `filename` in `hacs.json`) once this release is out.
+
 ## 1.35.17
 
 - Announcements skip "someone going out" by when the skip door OPENED, never by whether it stands open. The back door is open most of the day, so the old "or while it's still open" rule is gone (the `skip_while_open` setting is removed). The default window is now 90 seconds (it was 30, too short to walk from the back door to the gate; live 5 Dec the gate came 59 s after the back door opened and was announced), and an unchanged old 30-second window is widened to 90 once.
