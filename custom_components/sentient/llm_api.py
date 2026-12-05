@@ -118,7 +118,8 @@ def _result(data: Any) -> Any:
     tool_result = getattr(llm, "ToolResult", None)
     if tool_result is None or not isinstance(data, dict):
         return data
-    return tool_result(data=data, error=bool(data.get("error")) and len(data) == 1)
+    # any result carrying an error is a failure: the voice must not say "Done." (3 Dec, even when it listed options too)
+    return tool_result(data=data, error=bool(data.get("error")))
 
 
 class _Tool(llm.Tool):
@@ -883,6 +884,7 @@ class RemindTool(_Tool):
     parameters = vol.Schema(
         {
             vol.Optional("message", default=""): cv.string,
+            vol.Optional("text"): cv.string,  # the other tools call it text; models mix them up (3 Dec failures)
             vol.Optional("at"): cv.string,
             vol.Optional("minutes"): vol.Coerce(float),
             vol.Optional("speaker"): cv.string,
@@ -909,6 +911,8 @@ class RemindTool(_Tool):
         if future_device_request(asked):
             return {"error": "This is a scheduled device change. Use sentient_alarm, with silent=true."}
         args = dict(tool_input.tool_args)
+        if (alias := args.pop("text", None)) and not args.get("message"):
+            args["message"] = alias
         offer = args.pop("offer", False)
         extra, why = _acting_args(hass, rt, args)
         if why:
@@ -2382,7 +2386,9 @@ class AlarmTool(_Tool):
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
             else:
-                return {"error": "The requested settings aren't supported together for this device."}
+                return {"error": f"{eid} ({domain}) can't take {', '.join(sorted(fields)) or 'no settings'} together, "
+                                 "so nothing was set. Lights take brightness_pct and one colour; climate takes "
+                                 "temperature or hvac_mode; fans and climate take preset_mode on its own."}
             if any(data[key] not in state.attributes.get(key + "s", ()) for key in ("hvac_mode", "preset_mode") if key in data):
                 return {"error": "The requested mode isn't supported by this device."}
             if not hass.services.has_service(domain, service):

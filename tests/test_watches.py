@@ -671,3 +671,21 @@ async def test_repeat_reminder_uses_clear_requested_timing_when_tool_omits_it(ha
     reminder = entry.runtime_data.watches.watches[0]
     assert reminder.repeat_seconds == 120 and reminder.duration_seconds == 360
     assert reminder.until_dt == dt_util.utcnow() + timedelta(minutes=2)
+
+
+async def test_reminder_accepts_text_as_the_message(hass: HomeAssistant) -> None:
+    """3 Dec: the voice sent text instead of message, the tool refused it and the voice said it had been done."""
+    await _setup(hass)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"text": "Check the washing.", "minutes": 20}))
+    assert out["reminder"]["id"] and "error" not in out
+
+
+async def test_any_tool_error_is_flagged_as_a_failure() -> None:
+    """An error that also lists options used to look like a success to Home Assistant, so the voice said "Done." """
+    from custom_components.sentient.llm_api import _result
+
+    failed = _result({"error": "Which alarm?", "alarms": []})
+    assert getattr(failed, "error", True) is True
+    assert getattr(_result({"reminder": {"id": "1"}}), "error", False) is False

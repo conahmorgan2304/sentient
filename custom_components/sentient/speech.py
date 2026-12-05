@@ -98,6 +98,15 @@ def reading_seconds(text: str) -> float:
     return len(text.split()) / READING_WORDS_PER_SECOND + 0.8
 
 
+def delivery_timeout(text: str) -> float:
+    """How long to wait on one speaker: the time to read the line plus slack, never beyond DELIVERY_TIMEOUT.
+
+    A tablet whose screen is off overnight never answers, and a fixed minute held every announcement
+    (and its log entry) for that long. A short line gives up in about fifteen seconds instead.
+    """
+    return min(DELIVERY_TIMEOUT, reading_seconds(text) * 2 + 12)
+
+
 @dataclass
 class SpeechResult:
     """What happened to a request to speak."""
@@ -947,7 +956,7 @@ class SpeechRouter:
                     row.update(stage='service_call', dispatched=True)
                     started = monotonic()
                     try:
-                        async with asyncio.timeout(DELIVERY_TIMEOUT):
+                        async with asyncio.timeout(delivery_timeout(text)):
                             await self.hass.services.async_call(domain, service, data, target=target, blocking=True)
                     except TimeoutError:
                         row.update(status='timed_out', error='Delivery timed out; playback outcome is unknown')
@@ -1133,7 +1142,7 @@ class SpeechRouter:
                 self._questions[speaker] = pending
             try:
                 # a satellite that never answers must not hold this speaker and every later question for ever
-                async with asyncio.timeout(DELIVERY_TIMEOUT):
+                async with asyncio.timeout(delivery_timeout(pronunciation)):
                     await self.hass.services.async_call(
                         "assist_satellite",
                         "start_conversation",
