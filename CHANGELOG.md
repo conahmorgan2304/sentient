@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.35.20
+
+- A speaker that never answers (live 5 Dec: the upstairs tablet, screen off overnight) is now given up on after the time the line takes to read plus about twelve seconds, at most the old minute, instead of always waiting a full minute. This stops a dead speaker holding the delivery, its Timeline entry and the hold on that speaker; the other speakers were already served in parallel.
+- A tool result that carries an error is now always reported to Home Assistant as a failure. Before, an error that also listed options looked like a success, which is how the voice could say "Done." after a failed alarm or reminder.
+- `sentient_remind` accepts `text` as another name for `message` (the voice kept sending `text`, which was refused). The alarm tool's "settings aren't supported together" error now names the device and the settings that device takes.
+
 ## 1.35.19
 
 - The Marketplace now installs Sentient from the `sentient.zip` attached to each release (`zip_release` and `filename` in `hacs.json`), so GitHub's download count for that file shows as "Downloaded N times". The files installed are the same as before. The count is for the latest release only and includes updates and reinstalls.

@@ -65,3 +65,14 @@ async def test_urgent_announcement_that_never_played_still_goes_to_phones(hass: 
     assert wanted(held, {"urgent"}) == "Announcement"
     assert wanted({**held, "priority": "normal"}, {"urgent"}) is None
     assert wanted({**held, "priority": "normal"}, {"unheard"}) == "Nobody heard this"
+
+
+def test_a_short_line_gives_up_on_a_silent_speaker_sooner() -> None:
+    """A tablet asleep overnight held every announcement for a full minute; a short line now waits about fifteen seconds."""
+    from custom_components.sentient.speech import DELIVERY_TIMEOUT, delivery_timeout
+
+    short = delivery_timeout("Someone has opened the gate.")
+    assert 12 < short < 20
+    assert delivery_timeout("word " * 400) == DELIVERY_TIMEOUT  # a long reading still gets the full minute, never more
+    with patch("custom_components.sentient.speech.DELIVERY_TIMEOUT", 0.05):
+        assert delivery_timeout("Someone has opened the gate.") == 0.05
