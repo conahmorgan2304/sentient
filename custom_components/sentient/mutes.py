@@ -85,6 +85,26 @@ class Mutes:
                     return st.name
         return None
 
+    def announcement_muted(self, item: dict[str, Any]) -> str | None:
+        """A shush that covers an announcement ("stop announcing the gate"): its sensor, or words in its name or message.
+
+        Announcements are urgent, so the usual text mute skips them; a shush is the household's own say-so and wins.
+        """
+        watched = {str(item.get("entity") or "")} | {str(e) for e in item.get("also_entities") or []}
+        name = str(item.get("name") or "").lower()
+        messages = str(item.get("messages") or "").lower()
+        for m in self._live():
+            if m["kind"] == "entity":
+                if m["what"] in watched:
+                    return str(m["what"])
+                st = self.hass.states.get(m["what"])
+                label = (st.name or "").lower() if st is not None else ""
+                if label and (label in name or label in messages):
+                    return str(st.name)
+            elif m["what"] and (m["what"] in name or m["what"] in messages):
+                return str(m["what"])
+        return None
+
     def listing(self) -> list[dict[str, Any]]:
         out = []
         for m in self._live():

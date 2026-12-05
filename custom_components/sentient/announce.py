@@ -3,8 +3,8 @@
 Set up on the Settings page: what to watch, what to say (a few ways, picked at random), on which
 speakers, whether it gets through quiet hours, other things that mean the same visit (the doorbell pressed, or
 someone reaching the doorstep: whichever comes first is said, the other is a repeat), and a door that means "someone's just going out"
-(the gate opening within half a minute of the back door, or while it's still standing open, isn't news:
-someone's going in and out of the garden). Afterwards the house keeps
+(the gate opening within a minute or so of the back door OPENING isn't news: someone's going out to the
+garden. Only when the door opened counts, never whether it happens to be standing open). Afterwards the house keeps
 other chatter back for a minute so nothing talks over it.
 """
 
@@ -48,12 +48,20 @@ class Announcements:
         self._rt = runtime
         self._unsub = None
         self._event_unsubs: dict[str, Any] = {}
+        self._opened: dict[str, datetime] = {}  # when each skip door last opened (seen opening, or read from its state)
         self._skipped: dict[str, Any] = {}  # when a sighting was last left unsaid, so the timeline notes it once
         self._waiting: dict[str, Any] = {}  # sightings waiting to see whether the skip door opens: item id -> when seen
         self._unsub_wait: dict[str, Any] = {}
 
     @callback
     def async_start(self) -> None:
+        widened = False
+        for item in self.items.items.values():
+            if item.get("skip_entity") and item.get("skip_seconds") == 30 and not item.get("skip_widened"):
+                item["skip_seconds"] = 90  # the old default was too short to walk from the back door to the gate
+                item["skip_widened"] = widened = True
+        if widened:
+            self.items._save()
         self._unsub = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed)
         self.items.listeners.append(self._resubscribe)
         self._resubscribe()
@@ -93,6 +101,11 @@ class Announcements:
     def _changed(self, event: Event) -> None:
         entity_id = event.data.get("entity_id")
         new, old = event.data.get("new_state"), event.data.get("old_state")
+        if (
+            new is not None and old is not None and new.state in OPEN_STATES and old.state not in OPEN_STATES
+            and old.state not in ("unavailable", "unknown")
+        ):
+            self._opened[entity_id] = dt_util.utcnow()
         for item in self.items.enabled():
             if not item.get("event_type") and item.get("entity") == entity_id and fired(new, old, item.get("to_state")):
                 self._fire(item)
@@ -140,14 +153,12 @@ class Announcements:
             return
         if (skip := item.get("skip_entity")) and (sighting or not item.get("also_entities")):
             st = self.hass.states.get(skip)
+            opened = self._last_opened(skip, st)
             why = None
-            if st is not None and (
-                now - st.last_changed <= timedelta(seconds=float(item.get("skip_seconds") or 0)) or st.last_changed >= seen
+            if st is not None and opened is not None and (
+                now - opened <= timedelta(seconds=float(item.get("skip_seconds") or 0)) or opened >= seen
             ):
-                why = f"{st.name} had just changed — someone going out"
-            elif st is not None and item.get("skip_while_open", True) and st.state in OPEN_STATES:
-                # live 14 Nov: five gate announcements in an hour, all while the back door stood open
-                why = f"{st.name} is open — someone's in and out"
+                why = f"{st.name} had just opened — someone going out"
             if why:
                 # not counted as said: a doorbell press straight after must still get through
                 noted = self._skipped.get(item["id"])
@@ -157,8 +168,33 @@ class Announcements:
                 if not item.get("also_entities"):
                     self.items.update(item["id"], last=now.isoformat())
                 return
+        if (muted := self._muted(item, rt)):
+            # shushed on purpose: say nothing, but still do the "also do" actions (e.g. show the camera)
+            noted = self._skipped.get(item["id"])
+            if not noted or now - noted >= timedelta(seconds=float(item.get("cooldown_seconds") or 0)):
+                rt.timeline.add("noticed", f"{item['name']}: not announced", f"shushed ({muted})")
+                self._skipped[item["id"]] = now
+            self.items.update(item["id"], last=now.isoformat())
+            if item.get("actions"):
+                self.hass.async_create_task(self._actions(item))
+            return
         self.items.update(item["id"], last=now.isoformat())
         self.hass.async_create_task(self.async_announce(item))
+
+    def _last_opened(self, entity_id: str, st: Any) -> datetime | None:
+        """When the door last OPENED: seen opening, else (after a restart) its state if it's open now.
+
+        Whether it is open right now says nothing: the back door stands open most of the day.
+        """
+        seen = self._opened.get(entity_id)
+        if st is not None and st.state in OPEN_STATES:
+            return max(seen, st.last_changed) if seen else st.last_changed
+        return seen
+
+    def _muted(self, item: dict[str, Any], rt: Any) -> str | None:
+        """What the household shushed that covers this announcement, if anything (any announcement, not just the gate)."""
+        mutes = getattr(rt, "mutes", None)
+        return mutes.announcement_muted(item) if mutes is not None else None
 
     async def async_announce(self, item: dict[str, Any]) -> dict[str, Any]:
         rt = self._rt()

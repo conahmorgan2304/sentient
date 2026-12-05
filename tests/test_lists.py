@@ -96,36 +96,80 @@ async def test_gate_announcement_through_quiet_hours_but_not_after_the_back_door
     assert len(said) == 1
 
 
-async def test_gate_not_announced_while_the_back_door_stands_open(hass: HomeAssistant, freezer) -> None:
+async def test_gate_is_judged_by_when_the_back_door_opened_not_whether_it_is_open(hass: HomeAssistant, freezer) -> None:
+    """Live 5 Dec: back door opened 06:55:18 (shut 06:55:25), gate 06:56:17 — 59 s later — was announced."""
     freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
     hass.states.async_set("binary_sensor.gate", "off")
-    hass.states.async_set("binary_sensor.back_door", "on")  # left open: someone in and out of the garden
+    hass.states.async_set("binary_sensor.back_door", "on")  # left open all day
     entry = await _setup(hass)
-    lists = entry.runtime_data.lists["announce"]
-    item = lists.upsert({
+    entry.runtime_data.lists["announce"].upsert({
         "name": "Gate", "entity": "binary_sensor.gate", "messages": "The back gate has opened.",
-        "skip_entity": "binary_sensor.back_door", "skip_seconds": 30,
+        "skip_entity": "binary_sensor.back_door", "skip_seconds": 90,
     })
     said = async_mock_service(hass, "assist_satellite", "announce")
     freezer.tick(timedelta(minutes=20))
-    hass.states.async_set("binary_sensor.gate", "on")
-    await hass.async_block_till_done()
-    assert not said
-    assert any("is open" in (i.get("detail") or "") for i in entry.runtime_data.timeline.since(1))
-    hass.states.async_set("binary_sensor.gate", "off")
-    hass.states.async_set("binary_sensor.back_door", "off")  # shut
-    freezer.tick(timedelta(minutes=5))
-    hass.states.async_set("binary_sensor.gate", "on")
+    hass.states.async_set("binary_sensor.gate", "on")  # door open since long ago: it's news
     await hass.async_block_till_done()
     assert len(said) == 1
-    # switched off: only a door opened just before counts, as before
-    lists.update(item["id"], skip_while_open=False)
     hass.states.async_set("binary_sensor.gate", "off")
-    hass.states.async_set("binary_sensor.back_door", "on")
+    hass.states.async_set("binary_sensor.back_door", "off")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.back_door", "on")  # opened: someone going out
+    freezer.tick(timedelta(seconds=7))
+    hass.states.async_set("binary_sensor.back_door", "off")
+    freezer.tick(timedelta(seconds=52))
+    hass.states.async_set("binary_sensor.gate", "on")  # a minute after it opened, even though it has shut again
+    await hass.async_block_till_done()
+    assert len(said) == 1
+    assert any("had just opened" in (i.get("detail") or "") for i in entry.runtime_data.timeline.since(1))
+    hass.states.async_set("binary_sensor.gate", "off")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.gate", "on")  # long after it opened
+    await hass.async_block_till_done()
+    assert len(said) == 2
+
+
+async def test_shushed_announcement_stays_quiet_but_still_runs_its_actions(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
+    hass.states.async_set("binary_sensor.gate", "off")
+    entry = await _setup(hass)
+    entry.runtime_data.lists["announce"].upsert({
+        "name": "Gate", "entity": "binary_sensor.gate", "messages": "The back gate has opened.", "cooldown_seconds": 0,
+    })
+    doorbell = entry.runtime_data.lists["announce"].upsert({
+        "name": "Doorbell", "event_type": "doorbell_pressed", "messages": "Someone is at the front door.", "cooldown_seconds": 0,
+    })
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    entry.runtime_data.mutes.add("gate")  # "don't announce the gate": works on urgent announcements too
     freezer.tick(timedelta(minutes=5))
     hass.states.async_set("binary_sensor.gate", "on")
     await hass.async_block_till_done()
-    assert len(said) == 2
+    assert said == []
+    assert any(i["text"] == "Gate: not announced" and "shushed" in (i.get("detail") or "") for i in entry.runtime_data.timeline.since(1))
+    hass.bus.async_fire("doorbell_pressed")  # only the gate was shushed
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == ["Someone is at the front door."]
+    entry.runtime_data.mutes.remove("gate")
+    hass.states.async_set("binary_sensor.gate", "off")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert len(said) == 2 and said[-1].data["message"] == "The back gate has opened."
+    assert doorbell["name"] == "Doorbell"
+
+
+async def test_old_thirty_second_skip_window_is_widened_once(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(dt_util.as_utc(_t(21, 15, 0)))
+    entry = await _setup(hass)
+    lists = entry.runtime_data.lists["announce"]
+    item = lists.upsert({"name": "Gate", "entity": "binary_sensor.gate", "skip_entity": "binary_sensor.back_door", "skip_seconds": 30})
+    entry.runtime_data.announcements.async_stop()
+    entry.runtime_data.announcements.async_start()
+    assert lists.items[item["id"]]["skip_seconds"] == 90
+    lists.update(item["id"], skip_seconds=45)  # a chosen value is left alone
+    entry.runtime_data.announcements.async_stop()
+    entry.runtime_data.announcements.async_start()
+    assert lists.items[item["id"]]["skip_seconds"] == 45
 
 
 async def test_doorbell_or_doorstep_whichever_comes_first(hass: HomeAssistant, freezer) -> None:
@@ -166,7 +210,7 @@ async def test_someone_going_out_isnt_someone_at_the_door(hass: HomeAssistant, f
     entry.runtime_data.lists["announce"].upsert({
         "name": "Doorbell", "event_type": "doorbell_pressed", "messages": "Someone is at the front door.",
         "also_entities": ["binary_sensor.doorstep_person"], "cooldown_seconds": 60,
-        "skip_entity": "binary_sensor.front_door", "skip_seconds": 30, "skip_while_open": True,
+        "skip_entity": "binary_sensor.front_door", "skip_seconds": 30,
     })
     said = async_mock_service(hass, "assist_satellite", "announce")
     freezer.tick(timedelta(minutes=5))
@@ -204,7 +248,7 @@ async def _doorbell_setup(hass: HomeAssistant, freezer):
     entry.runtime_data.lists["announce"].upsert({
         "name": "Doorbell", "event_type": "doorbell_pressed", "messages": "Someone is at the front door.",
         "also_entities": ["binary_sensor.doorstep_person"], "cooldown_seconds": 60,
-        "skip_entity": "binary_sensor.front_door", "skip_seconds": 30, "skip_while_open": True,
+        "skip_entity": "binary_sensor.front_door", "skip_seconds": 30,
     })
     freezer.tick(timedelta(minutes=5))
     return entry, async_mock_service(hass, "assist_satellite", "announce")

@@ -2676,13 +2676,33 @@ class QuietTool(_Tool):
         return out or {"hushed": entry.runtime_data.speech.hushed(), "guest_mode": entry.runtime_data.speech.guest_mode}
 
 
+def _announcement_named(rt: Any, what: str) -> dict[str, Any] | None:
+    """The announcement ('Gate', 'Doorbell'…) a shush refers to: "the gate", "gate announcements"."""
+    lists = getattr(rt, "lists", None) or {}
+    announce = lists.get("announce") if hasattr(lists, "get") else None
+    if announce is None:
+        return None
+    needle = what.strip().lower().removeprefix("the ")
+    for tail in (" announcements", " announcement", " alert", " alerts"):
+        needle = needle.removesuffix(tail)
+    needle = needle.strip()
+    if not needle:
+        return None
+    for item in announce.items.values():
+        name = str(item.get("name") or "").strip().lower()
+        if name and (name == needle or needle in name.split()):
+            return item
+    return None
+
+
 class ShushTool(_Tool):
     name = "sentient_shush"
     description = (
         "Stop the house mentioning something: 'stop telling me about the washing machine' (what='washing "
         "machine' or its entity id), optionally for some hours ('for tonight' ≈ 12). undo=true lets it talk "
-        "about it again (no 'what' clears every shush). No arguments lists what's shushed. Urgent and "
-        "safety alerts always get through."
+        "about it again (no 'what' clears every shush). Also works on announcements: 'stop announcing the gate' "
+        "or 'don't announce the doorbell' (what='gate'; hours for a while). No arguments lists what's shushed. "
+        "Safety alerts (alarms, smoke, leaks) always get through, but gate and doorbell announcements can be shushed."
     )
     parameters = vol.Schema(
         {vol.Optional("what"): cv.string, vol.Optional("hours"): vol.Coerce(float), vol.Optional("undo"): cv.boolean}
@@ -2695,6 +2715,10 @@ class ShushTool(_Tool):
         if rt is None:
             return {"error": "Sentient is not loaded"}
         args = tool_input.tool_args
+        if args.get("what"):
+            if announcement := _announcement_named(rt, args["what"]):  # "stop announcing the gate"
+                args = {**args, "what": announcement["name"]}
+                args["announcement"] = True
         if args.get("undo"):
             removed = rt.mutes.remove(args.get("what"))
             rt.timeline.add("mode", f"Unshushed: {args.get('what') or 'everything'}")
@@ -2703,9 +2727,11 @@ class ShushTool(_Tool):
             return {"shushed": rt.mutes.listing(), "learned_from_feedback": rt.feedback.listing()}
         from .watches import resolve_entity
 
-        target = resolve_entity(hass, args["what"]) or args["what"]
+        target = args["what"].lower() if args.get("announcement") else resolve_entity(hass, args["what"]) or args["what"]
         mute = rt.mutes.add(target, args.get("hours"))
         name = hass.states.get(target).name if hass.states.get(target) else target
+        if args.get("announcement"):
+            name = f"{args['what']} announcement"
         rt.timeline.add("mode", f"Shushed: {name}", f"for {args['hours']:g} hours" if args.get("hours") else "until unshushed")
         return {"shushed": name, "until": mute["until"]}
 
