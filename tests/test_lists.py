@@ -150,11 +150,29 @@ async def test_shushed_announcement_stays_quiet_but_still_runs_its_actions(hass:
     await hass.async_block_till_done()
     assert [c.data["message"] for c in said] == ["Someone is at the front door."]
     entry.runtime_data.mutes.remove("gate")
+    entry.runtime_data.mutes.add("gate", once=True)  # just the next one
+    hass.states.async_set("binary_sensor.gate", "off")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert len(said) == 1  # silenced, and the shush is used up
+    assert entry.runtime_data.mutes.listing() == []
     hass.states.async_set("binary_sensor.gate", "off")
     freezer.tick(timedelta(minutes=5))
     hass.states.async_set("binary_sensor.gate", "on")
     await hass.async_block_till_done()
     assert len(said) == 2 and said[-1].data["message"] == "The back gate has opened."
+    entry.runtime_data.mutes.add("gate", hours=1)  # a time limit: silent until it ends, then back
+    hass.states.async_set("binary_sensor.gate", "off")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert len(said) == 2
+    hass.states.async_set("binary_sensor.gate", "off")
+    freezer.tick(timedelta(hours=2))
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert len(said) == 3
     assert doorbell["name"] == "Doorbell"
 
 

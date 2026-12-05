@@ -3,7 +3,7 @@
 ## 1.35.17
 
 - Announcements skip "someone going out" by when the skip door OPENED, never by whether it stands open. The back door is open most of the day, so the old "or while it's still open" rule is gone (the `skip_while_open` setting is removed). The default window is now 90 seconds (it was 30, too short to walk from the back door to the gate; live 5 Dec the gate came 59 s after the back door opened and was announced), and an unchanged old 30-second window is widened to 90 once.
-- A shush now silences announcements, not just ordinary remarks: "stop announcing the gate" / "don't announce the doorbell", optionally for some hours. A shushed announcement says nothing but still runs its "also do" actions (such as showing the camera), and the Timeline notes it. Alarms and safety alerts still always get through. Before, the voice said it had shushed the gate but the announcement ignored it.
+- A shush now silences announcements, not just ordinary remarks: "stop announcing the gate" / "don't announce the doorbell", for the next announcement only (the default) or for a set number of hours, never indefinitely. A shushed announcement says nothing but still runs its "also do" actions (such as showing the camera), and the Timeline notes it. Alarms and safety alerts still always get through. Before, the voice said it had shushed the gate but the announcement ignored it.
 
 ## 1.35.16
 

@@ -2701,7 +2701,8 @@ class ShushTool(_Tool):
         "Stop the house mentioning something: 'stop telling me about the washing machine' (what='washing "
         "machine' or its entity id), optionally for some hours ('for tonight' ≈ 12). undo=true lets it talk "
         "about it again (no 'what' clears every shush). Also works on announcements: 'stop announcing the gate' "
-        "or 'don't announce the doorbell' (what='gate'; hours for a while). No arguments lists what's shushed. "
+        "or 'don't announce the doorbell' (what='gate'). A shushed announcement is silenced for the NEXT ONE ONLY "
+        "unless hours is given ('for the next 3 hours'); it is never silenced indefinitely. No arguments lists what's shushed. "
         "Safety alerts (alarms, smoke, leaks) always get through, but gate and doorbell announcements can be shushed."
     )
     parameters = vol.Schema(
@@ -2728,12 +2729,13 @@ class ShushTool(_Tool):
         from .watches import resolve_entity
 
         target = args["what"].lower() if args.get("announcement") else resolve_entity(hass, args["what"]) or args["what"]
-        mute = rt.mutes.add(target, args.get("hours"))
+        once = bool(args.get("announcement")) and not args.get("hours")
+        mute = rt.mutes.add(target, args.get("hours"), once=once)
         name = hass.states.get(target).name if hass.states.get(target) else target
         if args.get("announcement"):
             name = f"{args['what']} announcement"
-        rt.timeline.add("mode", f"Shushed: {name}", f"for {args['hours']:g} hours" if args.get("hours") else "until unshushed")
-        return {"shushed": name, "until": mute["until"]}
+        rt.timeline.add("mode", f"Shushed: {name}", f"for {args['hours']:g} hours" if args.get("hours") else "next one only" if once else "until unshushed")
+        return {"shushed": name, "until": mute["until"], "next_one_only": once}
 
 
 class RunRoutineTool(_Tool):
