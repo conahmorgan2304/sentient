@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI neodpovídá: {a}",
  "The AI meter shows how many requests have unknown costs.": "Přehled AI ukazuje počet požadavků s neznámou cenou.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI, kterou už máš v Home Assistant. Úlohy na pozadí (kamery, přehledy, noční přemýšlení) používají úlohu AI; hlasy konverzačního agenta, se záložním agentem Home Assistant.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace nyní může zobrazit, kolikrát byl Sentient stažen.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Stránka Mind načte hlasovou diagnostiku samostatně. Nedávné podrobnosti o dodávce reproduktorů přežijí restart.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Čtečka PDF (pypdf) není nainstalována, takže manuály AI pokaždé čte celé.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient Dashboard nyní počítá všechny kamery v domě, nejen první pár. Kolik kamer zároveň zobrazí živý obraz, rozhodujete sami (Nastavení › Sentient Dashboard).",

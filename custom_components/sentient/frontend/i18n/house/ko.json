@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI가 응답하지 않습니다: {a}",
  "The AI meter shows how many requests have unknown costs.": "AI 사용량 표시에서 비용을 알 수 없는 요청 수를 확인할 수 있습니다.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Home Assistant에 이미 있는 AI. 백그라운드 작업(카메라, 브리핑, 밤의 생각)은 AI 작업을, 목소리는 대화 에이전트를 쓰며 Home Assistant 자체 에이전트를 예비로 둡니다.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "이제 Marketplace에서 Sentient가 몇 번 다운로드되었는지 표시할 수 있습니다.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "마인드 페이지는 음성 진단을 별도로 로드합니다. 최근 스피커 제공 세부정보는 다시 시작해도 유지됩니다.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF 리더(pypdf)가 설치되어 있지 않아 매번 AI가 설명서 전체를 읽습니다.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 대시보드는 이제 집의 모든 카메라를 집계합니다. 처음 몇 대만 세던 것을 고쳤습니다. 동시에 실시간 영상을 보여 줄 카메라 수는 직접 정할 수 있습니다 (설정 › Sentient 대시보드).",

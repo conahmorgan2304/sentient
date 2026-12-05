@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "Yapay zeka yanıt vermiyor: {a}",
  "The AI meter shows how many requests have unknown costs.": "Yapay zekâ sayacı maliyeti bilinmeyen isteklerin sayısını gösterir.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Home Assistant'ta zaten olan yapay zekâ. Arka plan işleri (kameralar, özetler, gece düşünmesi) bir yapay zekâ görevi kullanır; sesler ise yedek olarak Home Assistant'ınki ile bir konuşma asistanı.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace artık Sentient'in kaç kez indirildiğini gösterebiliyor.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind sayfası sesli tanılamayı ayrı olarak yükler. En son hoparlör dağıtım ayrıntıları yeniden başlatmadan sonra hayatta kalır.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF okuyucu (pypdf) kurulu olmadığından kılavuzlar her seferinde yapay zeka tarafından tamamen okunur.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient panosu artık evdeki tüm kameraları sayıyor, yalnızca ilk birkaçını değil. Aynı anda kaç kameranın canlı görüntü göstereceğine siz karar verirsiniz (Ayarlar › Sentient panosu).",

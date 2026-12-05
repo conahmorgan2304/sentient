@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "الذكاء الاصطناعي لا يجيب: {a}",
  "The AI meter shows how many requests have unknown costs.": "يعرض عداد الذكاء الاصطناعي عدد الطلبات مجهولة التكلفة.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "الذكاء الاصطناعي الموجود لديك في Home Assistant. المهام الخلفية (الكاميرات والملخصات والتفكير الليلي) تستخدم مهمة ذكاء اصطناعي؛ والأصوات تستخدم وكيل محادثة، مع وكيل Home Assistant احتياطيًا.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "يمكن للمتجر الآن عرض عدد مرات تنزيل Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "تقوم صفحة العقل بتحميل التشخيص الصوتي بشكل منفصل. تظل تفاصيل تسليم المتحدث الأخيرة سارية بعد إعادة التشغيل.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "لم يتم تثبيت قارئ PDF (pypdf)، لذا تتم قراءة الأدلة بالكامل بواسطة الذكاء الاصطناعي في كل مرة.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "لوحة معلومات Sentient تحسب الآن كل الكاميرات في المنزل، لا الأولى فقط. عدد الكاميرات التي تعرض صورة مباشرة في الوقت نفسه أصبح من اختيارك (الإعدادات › لوحة معلومات Sentient).",
