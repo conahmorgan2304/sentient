@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.19": [
+        "The Marketplace can now show how many times Sentient has been downloaded.",
+    ],
     "1.35.18": [
         "Releases now include a zip file, so the Marketplace can count downloads.",
     ],

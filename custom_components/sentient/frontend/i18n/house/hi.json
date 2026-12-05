@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI उत्तर नहीं दे रहा है: {a}",
  "The AI meter shows how many requests have unknown costs.": "एआई मीटर अज्ञात लागत वाले अनुरोधों की संख्या दिखाता है।",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "वह AI जो आपके Home Assistant में पहले से है। पृष्ठभूमि के काम (कैमरे, ब्रीफ़िंग, रात का सोच-विचार) AI टास्क इस्तेमाल करते हैं; आवाज़ें बातचीत एजेंट, और बैकअप के तौर पर Home Assistant का अपना।",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace अब दिखा सकता है कि Sentient कितनी बार डाउनलोड हुआ है।",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "माइंड पेज वॉयस डायग्नोस्टिक्स को अलग से लोड करता है। हाल के स्पीकर डिलीवरी विवरण पुनः आरंभ होने से बचे हैं।",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF रीडर (pypdf) स्थापित नहीं है, इसलिए मैनुअल को हर बार AI द्वारा पूरा पढ़ा जाता है.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient डैशबोर्ड अब घर की हर कैमरे को गिनता है, सिर्फ पहली कुछ नहीं। एक साथ कितने कैमरे लाइव तस्वीर दिखाएँ, यह आप तय करते हैं (सेटिंग्स › Sentient डैशबोर्ड)।",

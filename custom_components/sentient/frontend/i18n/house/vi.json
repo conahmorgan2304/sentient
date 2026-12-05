@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI không trả lời: {a}",
  "The AI meter shows how many requests have unknown costs.": "Đồng hồ AI hiển thị số yêu cầu chưa rõ chi phí.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI bạn đã có trong Home Assistant. Công việc chạy nền (camera, bản tóm tắt, suy nghĩ ban đêm) dùng một tác vụ AI; giọng nói dùng một trợ lý hội thoại, với trợ lý của Home Assistant làm dự phòng.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace nay có thể hiển thị số lần Sentient đã được tải xuống.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Trang Tâm trí tải chẩn đoán giọng nói riêng biệt. Chi tiết phân phối loa gần đây vẫn tồn tại khi khởi động lại.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Trình đọc PDF (pypdf) chưa được cài đặt, vì vậy AI sẽ đọc toàn bộ hướng dẫn sử dụng mọi lúc.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Bảng điều khiển Sentient giờ đếm mọi camera trong nhà, không chỉ vài camera đầu. Số camera hiển thị hình trực tiếp cùng lúc là do bạn chọn (Cài đặt › Bảng điều khiển Sentient).",

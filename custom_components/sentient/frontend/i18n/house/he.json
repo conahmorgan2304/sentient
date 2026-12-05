@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "ה-AI לא עונה: {a}",
  "The AI meter shows how many requests have unknown costs.": "מד הבינה המלאכותית מציג כמה בקשות הן בעלות לא ידועה.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "ה-AI שכבר יש לך ב-Home Assistant. משימות רקע (מצלמות, סיכומים, החשיבה הלילית) משתמשות במשימת AI; הקולות בסוכן שיחה, עם זה של Home Assistant כגיבוי.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "ה-Marketplace יכול כעת להציג כמה פעמים Sentient הורד.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "דף Mind טוען אבחון קול בנפרד. פרטי מסירת הרמקולים האחרונים שורדים הפעלה מחדש.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "הקורא PDF (pypdf) אינו מותקן, ולכן המדריכים נקראים בשלמותם על ידי ה-AI בכל פעם.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "לוח הבקרה של Sentient סופר עכשיו את כל המצלמות בבית, לא רק את הראשונות. אתם בוחרים כמה מצלמות מציגות תמונה חיה בו זמנית (הגדרות › לוח הבקרה של Sentient).",

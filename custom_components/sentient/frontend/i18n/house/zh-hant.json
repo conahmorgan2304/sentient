@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI 沒有回答：{a}",
  "The AI meter shows how many requests have unknown costs.": "AI 用量表會顯示費用未知的請求數。",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "你在 Home Assistant 中已有的 AI。後臺任務（攝像頭、簡報、夜間思考）使用 AI 任務；語音使用對話代理，並以 Home Assistant 自帶的作為備用。",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace 現在可以顯示 Sentient 的下載次數。",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind頁面單獨載入語音診斷。最近的演講者交付細節在重新啟動後仍然存在。",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "未安裝 PDF 閱讀器（pypdf），因此每次都由 AI 完整閱讀手冊。",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient 儀表板現在會統計家裡的所有攝影機，而不只是前幾個。同時顯示多少個攝影機的即時畫面由你決定（設定 › Sentient 儀表板）。",

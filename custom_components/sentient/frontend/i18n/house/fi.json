@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "Tekoäly ei vastaa: {a}",
  "The AI meter shows how many requests have unknown costs.": "Tekoälymittari näyttää, kuinka monen pyynnön kustannus on tuntematon.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Tekoäly, joka sinulla jo on Home Assistantissa. Taustatyöt (kamerat, yhteenvedot, öinen pohdinta) käyttävät tekoälytehtävää; äänet keskusteluagenttia, varalla Home Assistantin oma.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace voi nyt näyttää, kuinka monta kertaa Sentient on ladattu.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mieli-sivu lataa puhediagnostiikan erikseen. Tuoreet kaiuttimien toimitustiedot säilyvät uudelleenkäynnistyksen jälkeen.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "PDF-lukijaa (pypdf) ei ole asennettu, joten tekoäly lukee oppaat kokonaisuudessaan joka kerta.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Sentient-kojelauta laskee nyt kaikki talon kamerat, ei vain ensimmäisiä. Sen, kuinka monta kameraa näyttää livekuvaa yhtä aikaa, valitset itse (Asetukset › Sentient-kojelauta).",

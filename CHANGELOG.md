@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.19
+
+- The Marketplace now installs Sentient from the `sentient.zip` attached to each release (`zip_release` and `filename` in `hacs.json`), so GitHub's download count for that file shows as "Downloaded N times". The files installed are the same as before. The count is for the latest release only and includes updates and reinstalls.
+
 ## 1.35.18
 
 - Each release now has `sentient.zip` attached (the integration's files at the root, plus `hacs.json`), so GitHub can count downloads. Installs and updates are unchanged: `hacs.json` does not use the zip yet, so the Marketplace still installs from the repository. The Marketplace's download count needs a later release to switch it on (`zip_release` and `filename` in `hacs.json`) once this release is out.

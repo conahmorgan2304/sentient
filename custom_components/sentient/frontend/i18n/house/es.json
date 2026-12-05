@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "La IA no responde: {a}",
  "The AI meter shows how many requests have unknown costs.": "El medidor de IA muestra cuántas solicitudes tienen un coste desconocido.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "La IA que ya tienes en Home Assistant. Las tareas de fondo (cámaras, resúmenes, el repaso nocturno) usan una tarea de IA; las voces, un agente de conversación, con el de Home Assistant como reserva.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "El Marketplace ya puede mostrar cuántas veces se ha descargado Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "La página Mind carga los diagnósticos de voz por separado. Los detalles recientes de la entrega de los oradores sobreviven a un reinicio.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "El lector de PDF (pypdf) no está instalado, así que la IA lee los manuales enteros cada vez.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "El panel Sentient ahora cuenta todas las cámaras de la casa, no solo las primeras. Cuántas cámaras muestran una imagen en directo a la vez lo eliges tú (Ajustes › Panel Sentient).",

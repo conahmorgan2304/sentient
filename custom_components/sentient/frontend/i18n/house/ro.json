@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "AI nu răspunde: {a}",
  "The AI meter shows how many requests have unknown costs.": "Contorul IA arată câte cereri au cost necunoscut.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI-ul pe care îl ai deja în Home Assistant. Sarcinile din fundal (camere, rezumate, gândirea de noapte) folosesc o sarcină AI; vocile un agent de conversație, cu cel al Home Assistant ca rezervă.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace poate afișa acum de câte ori a fost descărcat Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Pagina Mind încarcă separat diagnosticarea vocală. Detaliile recente despre livrarea difuzoarelor supraviețuiesc unei reporniri.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Cititorul PDF (pypdf) nu este instalat, astfel încât manualele sunt citite întreg de AI de fiecare dată.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Tabloul de bord Sentient numără acum toate camerele din casă, nu doar primele câteva. Câte camere afișează simultan o imagine live alegi tu (Setări › Tablou de bord Sentient).",

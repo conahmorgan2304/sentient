@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "Az AI nem válaszol: {a}",
  "The AI meter shows how many requests have unknown costs.": "Az MI-mérő megmutatja az ismeretlen költségű kérések számát.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Az MI, ami már megvan a Home Assistantben. A háttérfeladatok (kamerák, összefoglalók, az éjszakai gondolkodás) MI-feladatot használnak; a hangok beszélgetési ügynököt, tartaléknak a Home Assistant sajátjával.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "A Marketplace mostantól meg tudja mutatni, hányszor töltötték le a Sentientet.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "A Mind oldal külön tölti be a hangdiagnosztikát. A legújabb hangszóró-szállítási részletek túlélik az újraindítást.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "A PDF-olvasó (pypdf) nincs telepítve, ezért az AI minden alkalommal a teljes kézikönyvet olvassa.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "A Sentient irányítópult mostantól a ház összes kameráját számolja, nem csak az elsőket. Hány kamera mutasson egyszerre élőképet, azt te döntöd el (Beállítások › Sentient irányítópult).",

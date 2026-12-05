@@ -793,6 +793,7 @@
  "The AI isn't answering: {a}": "ШІ не відповідає: {a}",
  "The AI meter shows how many requests have unknown costs.": "Лічильник ШІ показує кількість запитів з невідомою вартістю.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "ШІ, який уже є в Home Assistant. Фонові завдання (камери, зведення, нічні роздуми) використовують завдання ШІ; голоси — агента розмови, з агентом Home Assistant у резерві.",
+ "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace тепер може показувати, скільки разів завантажили Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Сторінка Mind завантажує голосову діагностику окремо. Останні відомості про доставку динаміків залишаються після перезапуску.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.": "Зчитувач PDF (pypdf) не інстальовано, тому штучний інтелект кожного разу читає посібники повністю.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).": "Панель Sentient тепер враховує всі камери в домі, а не лише перші кілька. Скільки камер одночасно показуватимуть живе зображення, ви вирішуєте самі (Налаштування › Панель Sentient).",
