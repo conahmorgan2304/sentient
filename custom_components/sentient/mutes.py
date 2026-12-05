@@ -17,6 +17,7 @@ from homeassistant.util import dt as dt_util
 from .const import DOMAIN
 
 STORAGE_VERSION = 1
+ONCE_LIMIT_HOURS = 12  # a "just this once" shush that never gets used still ends
 
 
 class Mutes:
@@ -40,11 +41,16 @@ class Mutes:
             self._save()
         return live
 
-    def add(self, what: str, hours: float | None = None) -> dict[str, Any]:
+    def add(self, what: str, hours: float | None = None, once: bool = False) -> dict[str, Any]:
+        """Shush something. once=True: only the next announcement it covers (and never for more than half a day)."""
         what = what.strip()
         kind = "entity" if self.hass.states.get(what) is not None else "words"
+        if once and not hours:
+            hours = ONCE_LIMIT_HOURS
         until = (dt_util.utcnow() + timedelta(hours=hours)).isoformat() if hours else None
         mute = {"id": uuid.uuid4().hex[:6], "what": what.lower() if kind == "words" else what, "kind": kind, "until": until}
+        if once:
+            mute["once"] = True
         self.items = [m for m in self._live() if m["what"] != mute["what"]] + [mute]
         self._save()
         if self.feedback is not None and kind == "entity":
@@ -83,6 +89,31 @@ class Mutes:
                 st = self.hass.states.get(m["what"])
                 if st is not None and st.name and st.name.lower() in low:
                     return st.name
+        return None
+
+    def announcement_muted(self, item: dict[str, Any]) -> str | None:
+        """A shush that covers an announcement ("stop announcing the gate"): its sensor, or words in its name or message.
+
+        Announcements are urgent, so the usual text mute skips them; a shush is the household's own say-so and wins.
+        A "once" shush is used up by the announcement it silences.
+        """
+        watched = {str(item.get("entity") or "")} | {str(e) for e in item.get("also_entities") or []}
+        name = str(item.get("name") or "").lower()
+        messages = str(item.get("messages") or "").lower()
+        for m in self._live():
+            label = None
+            if m["kind"] == "entity":
+                st = self.hass.states.get(m["what"])
+                shown = (st.name or "").lower() if st is not None else ""
+                if m["what"] in watched or (shown and (shown in name or shown in messages)):
+                    label = str(st.name if st is not None and m["what"] not in watched else m["what"])
+            elif m["what"] and (m["what"] in name or m["what"] in messages):
+                label = str(m["what"])
+            if label:
+                if m.get("once"):
+                    self.items = [x for x in self.items if x is not m]
+                    self._save()
+                return label
         return None
 
     def listing(self) -> list[dict[str, Any]]:

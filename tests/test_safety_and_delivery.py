@@ -68,6 +68,20 @@ async def test_shush_words_and_entities(hass: HomeAssistant) -> None:
     assert entry.runtime_data.mutes.listing() == []
 
 
+async def test_shush_tool_silences_a_named_announcement(hass: HomeAssistant) -> None:
+    """"Stop announcing the gate": the voice tool must really stop it (live 5 Dec it said yes and it still spoke)."""
+    entry = await _setup(hass)
+    entry.runtime_data.lists["announce"].upsert({"name": "Gate", "entity": "binary_sensor.gate", "messages": "Gate."})
+    api = await llm.async_get_api(hass, "sentient", llm.LLMContext(platform="t", context=None, language="en", assistant=None, device_id=None))
+    res = await api.async_call_tool(llm.ToolInput(tool_name="sentient_shush", tool_args={"what": "the gate announcements"}))
+    assert getattr(res, "data", res)["shushed"] == "Gate announcement"
+    assert getattr(res, "data", res)["next_one_only"] is True  # no time given: just the next announcement
+    assert entry.runtime_data.mutes.items[0]["once"]
+    assert entry.runtime_data.mutes.announcement_muted(entry.runtime_data.lists["announce"].find("Gate"))
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_shush", tool_args={"what": "gate", "undo": True}))
+    assert entry.runtime_data.mutes.listing() == []
+
+
 async def test_smoke_alert_everywhere_and_repeats(hass: HomeAssistant, freezer) -> None:
     entry = await _setup(hass, {"quiet_start": "00:00:00", "quiet_end": "23:59:00"})
     said = async_mock_service(hass, "assist_satellite", "announce")
