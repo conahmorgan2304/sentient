@@ -17,6 +17,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 NOTES: dict[str, list[str]] = {
     "1.35.21": [
         "More dashboard labels now appear in your language.",
+        "The dashboard is sharper in Safari and the Home Assistant Mac app.",
     ],
     "1.35.20": [
         "Speakers that don't answer, such as a tablet with its screen off, are now given up on sooner, so announcements aren't held up.",
