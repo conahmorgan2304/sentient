@@ -134,6 +134,12 @@ async def test_frigate_camera_face_sensor_is_recognised_after_entity_rename(hass
     await hass.async_block_till_done()
     assert [(row["name"], row["camera"].lower()) for row in rt.faces.recent()] == [("Sam", "drive cam")]
     assert len([row for row in rt.timeline.items if row["text"] == "Sam seen at the drive cam"]) == 1
+    assert "don't establish anyone's current location" in rt.faces.prompt_line()
+    # The Frigate sensor reset must not erase a historical sighting.
+    hass.states.async_set(source.entity_id, "None")
+    await hass.async_block_till_done()
+    assert [(row["name"], row["camera"].lower()) for row in rt.faces.recent()] == [("Sam", "drive cam")]
+    assert len([row for row in rt.timeline.items if row["text"] == "Sam seen at the drive cam"]) == 1
 
 
 async def test_stronger_ai_for_security_only_when_chosen(hass: HomeAssistant) -> None:

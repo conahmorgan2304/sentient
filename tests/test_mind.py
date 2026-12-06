@@ -234,6 +234,54 @@ async def test_cars_on_the_drive(hass: HomeAssistant, freezer) -> None:
     assert "On the drive" in api.api_prompt and "white van" in api.api_prompt
 
 
+async def test_parked_frigate_occupancy_does_not_block_drive_checks(hass: HomeAssistant, freezer) -> None:
+    frigate = MockConfigEntry(domain="frigate")
+    frigate.add_to_hass(hass)
+    dev = dr.async_get(hass).async_get_or_create(config_entry_id=frigate.entry_id, identifiers={("frigate", "drive")})
+    registry = er.async_get(hass)
+    cam = registry.async_get_or_create("camera", "frigate", "drive", suggested_object_id="drive", device_id=dev.id)
+    motion = registry.async_get_or_create("binary_sensor", "frigate", "motion", suggested_object_id="drive_motion", device_id=dev.id)
+    occupancy = registry.async_get_or_create("binary_sensor", "frigate", f"{frigate.entry_id}:occupancy_sensor:drive_car",
+                                             suggested_object_id="drive_car_occupancy", device_id=dev.id)
+    hass.states.async_set(cam.entity_id, "idle")
+    hass.states.async_set(motion.entity_id, "off")
+    hass.states.async_set(occupancy.entity_id, "off")
+    rt = (await _setup(hass)).runtime_data
+    rt.spots.set(cam.entity_id, "Drive", [0.1, 0.4, 0.6, 0.9])
+    rt.drive.async_setup_triggers()
+    answers = iter([{"cars": 1, "description": "silver estate"}, {"cars": 0, "description": ""}])
+    calls = _ai(hass, lambda _call: next(answers))
+
+    async def tick(seconds):
+        await hass.async_block_till_done()
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    hass.states.async_set(occupancy.entity_id, "on")
+    hass.states.async_set(motion.entity_id, "on")
+    await tick(26)
+    assert not calls
+    hass.states.async_set(motion.entity_id, "off")
+    await tick(26)
+    assert len(calls) == 1
+    assert rt.drive.describe()["cars"] == 1
+
+    # Attributes changing while the same car remains parked don't start a look.
+    hass.states.async_set(occupancy.entity_id, "on", {"friendly_name": "Still parked"})
+    await tick(30)
+    assert len(calls) == 1
+
+    # A quick departure gets checked after cooldown, not discarded permanently.
+    hass.states.async_set(occupancy.entity_id, "off")
+    await tick(26)
+    assert len(calls) == 1
+    await tick(126)
+    assert len(calls) == 2
+    assert rt.drive.describe()["cars"] == 0
+    assert "left the drive" in rt.timeline.items[0]["text"]
+
+
 async def test_full_volume_speakers(hass: HomeAssistant) -> None:
     _, dev = _kitchen(hass)
     ents = er.async_get(hass)

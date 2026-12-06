@@ -223,8 +223,8 @@ class Faces:
     def prompt_line(self) -> str | None:
         if not self.enabled or not (seen := self.recent()):
             return None
-        return ("Recognised by the cameras in the last day (face recognition) — only mention this when someone asks "
-                "who's been about or whether someone's home; never announce it: "
+        return ("Historical camera sightings only. They don't establish anyone's current location or whether they're home. "
+                "If asked, give the last sighting time and camera; never announce it unprompted: "
                 + "; ".join(f"{s['name']} at the {s['camera'].lower()} {s['time']}" for s in seen[:8]) + ".")
 
     # ----- teaching: "who's this?" on the phones ---------------------------------------------------

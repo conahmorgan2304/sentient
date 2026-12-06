@@ -6,7 +6,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs/promises");
 const {createServer} = require("node:http");
 const {join, resolve} = require("node:path");
-const {chromium} = require("playwright");
+const {chromium, webkit} = require("playwright");
 
 const root = resolve(__dirname, "../custom_components/sentient/frontend");
 const now = Date.now();
@@ -89,7 +89,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
   await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
   let browser;
   try {
-    browser = await chromium.launch(process.env.SENTIENT_DASHBOARD_CHROMIUM ? {
+    browser = process.env.SENTIENT_DASHBOARD_WEBKIT ? await webkit.launch() : await chromium.launch(process.env.SENTIENT_DASHBOARD_CHROMIUM ? {
       executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM,
       args:["--no-sandbox","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"],
     } : {args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]});
@@ -236,6 +236,45 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await root(".deep-page").getByText("Degradato", {exact:true}).waitFor({state:"attached"});
     await tap('.navs [data-page="home"]');
     await root('.tile[data-group="security"]').getByText("Disattivo", {exact:true}).waitFor({state:"attached"});
+    await page.setViewportSize({width:1920, height:1120});
+    const sizing = () => page.evaluate(() => {
+      const stage = card._stage;
+      const label = stage.querySelector(".tile output");
+      return {
+        zoom:Number(stage.style.getPropertyValue("--scale")),
+        compensation:stage.style.getPropertyValue("--sentient-dash-text-scale"),
+        font:parseFloat(getComputedStyle(label).fontSize),
+        probeLeft:!!stage.querySelector(".sentient-text-zoom-probe"),
+      };
+    });
+    await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) > 1.15);
+    const regular = await sizing();
+    assert.equal(regular.compensation, "");
+    assert.equal(regular.font, 17);
+    // Model the embedded WebKit report: its computed font is divided by the
+    // ancestor's zoom. Test both detection and the CSS declarations it drives.
+    await page.evaluate(() => {
+      const actualStyle = window.getComputedStyle.bind(window);
+      try {
+        window.getComputedStyle = (el, pseudo) => el.classList.contains("sentient-text-zoom-probe")
+          ? {fontSize:16 / Number(card._stage.style.getPropertyValue("--scale")) + "px"}
+          : actualStyle(el, pseudo);
+        card._needsTextCompensation = undefined;
+        card._fit();
+      } finally {
+        window.getComputedStyle = actualStyle;
+      }
+    });
+    const embedded = await sizing();
+    assert.equal(embedded.zoom, regular.zoom);
+    assert.equal(Number(embedded.compensation), embedded.zoom);
+    assert.ok(Math.abs(embedded.font / embedded.zoom - 17) < .05);
+    assert.equal(embedded.probeLeft, false);
+    await page.setViewportSize({width:1000, height:625});
+    await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) < .95);
+    const compact = await sizing();
+    assert.equal(Number(compact.compensation), compact.zoom);
+    assert.ok(Math.abs(compact.font / compact.zoom - 17) < .05);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

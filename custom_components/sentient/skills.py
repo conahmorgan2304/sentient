@@ -159,13 +159,22 @@ def describe_when(event: dict[str, Any], today: Any) -> str:
     return when
 
 
-async def async_calendar_events(hass: HomeAssistant, calendars: list[str], days: int = 7, *, start_day: int = 0) -> dict[str, Any]:
-    """Upcoming events with 'when' already in words, soonest first."""
+async def async_calendar_events(
+    hass: HomeAssistant, calendars: list[str], days: int = 7, *, start_day: int = 0, window: str = "upcoming",
+) -> dict[str, Any]:
+    """Read events in the requested window with 'when' already in words."""
     if not calendars:
         return {"events": [], "note": "No calendars are shared with the voice."}
     now = dt_util.now()
-    lower = local_midnight(now, start_day) if start_day else now
-    end = local_midnight(now, days)
+    if window in {"today", "earlier_today"}:
+        days = 1
+        lower = local_midnight(now)
+        end = now if window == "earlier_today" else local_midnight(now, days)
+        if dt_util.as_utc(end) <= dt_util.as_utc(lower):
+            return {"events": [], "window": window, "note": "Nothing on in that time."}
+    else:
+        lower = local_midnight(now, start_day) if start_day else now
+        end = local_midnight(now, days)
     from .voice_timing import measure
 
     try:
@@ -191,6 +200,7 @@ async def async_calendar_events(hass: HomeAssistant, calendars: list[str], days:
                         "when": when, **({"where": e["location"]} if e.get("location") else {})})
     out.sort(key=lambda e: e.pop("sort"))
     return {"today": f"{now:%A} {now.day} {now:%B}", "days": days, "window_start": lower.isoformat(), "window_end": end.isoformat(), "limited_to_days": days, "events": out,
+            **({"window": window} if window != "upcoming" else {}),
             **({} if out else {"note": "Nothing on in that time."})}
 
 
