@@ -818,6 +818,7 @@
  "The configured actions completed; physical device results are not independently verified.": "Le azioni configurate sono state completate; i risultati fisici dei dispositivi non sono verificati in modo indipendente.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Il Briefing giornaliero ora appare nella Cronologia e come notifica sul telefono nella lingua di Home Assistant, anche quando la voce parla inglese.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "La dashboard ha nuovi pannelli laterali e pagine per clima, meteo, mente e telecamere.",
+ "The dashboard is sharper in Safari and the Home Assistant Mac app.": "La dashboard ora è più nitida in Safari e nell’app Home Assistant per Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "La dashboard mostra i messaggi tradotti di Sentient Flow e le nuove riflessioni nella lingua di casa.",
  "The dashboard translates alarm states, heating modes and weather conditions.": "La dashboard traduce gli stati dell’allarme, le modalità di riscaldamento e le condizioni meteo.",
  "The details changed since it was read back: read the new version back and ask again.": "I dettagli sono cambiati da quando sono stati riletti: rileggi la nuova versione e chiedi di nuovo.",

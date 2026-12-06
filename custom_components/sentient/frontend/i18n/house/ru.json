@@ -818,6 +818,7 @@
  "The configured actions completed; physical device results are not independently verified.": "Настроенные действия завершены; результаты физического устройства не проверяются независимо.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Запись ежедневного брифинга в хронологии и уведомление на телефоне теперь используют язык Home Assistant, даже если голос говорит по-английски.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "На панели появились новые боковые панели и страницы климата, погоды, разума и камер.",
+ "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Панель теперь чётче в Safari и в приложении Home Assistant для Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "На панели отображаются переведённые сообщения потока и новые мысли на языке дома.",
  "The dashboard translates alarm states, heating modes and weather conditions.": "Панель переводит состояния сигнализации, режимы отопления и погодные условия.",
  "The details changed since it was read back: read the new version back and ask again.": "Детали изменились с тех пор, как они были прочитаны: прочитайте новую версию и спроси еще раз.",

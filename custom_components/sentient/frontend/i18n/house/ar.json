@@ -818,6 +818,7 @@
  "The configured actions completed; physical device results are not independently verified.": "اكتملت الإجراءات التي تم تكوينها؛ لم يتم التحقق من نتائج الأجهزة الفعلية بشكل مستقل.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "يتبع إدخال المخطط الزمني وإشعار الهاتف الخاصان بالإحاطة اليومية الآن لغة Home Assistant، حتى عندما يتحدث الصوت بالإنجليزية.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "تتضمن لوحة التحكم الآن لوحات جانبية جديدة وصفحات للمناخ والطقس والعقل والكاميرات.",
+ "The dashboard is sharper in Safari and the Home Assistant Mac app.": "أصبحت لوحة المعلومات أوضح في Safari وتطبيق Home Assistant لنظام Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "تعرض لوحة التحكم رسائل البث المترجمة وأفكار Mind الجديدة بلغة المنزل.",
  "The dashboard translates alarm states, heating modes and weather conditions.": "تعرض لوحة التحكم حالات الإنذار وأوضاع التدفئة وأحوال الطقس بلغة الواجهة.",
  "The details changed since it was read back: read the new version back and ask again.": "لقد تغيرت التفاصيل منذ إعادة قراءتها: اقرأ الإصدار الجديد مرة أخرى واسأل مرة أخرى.",

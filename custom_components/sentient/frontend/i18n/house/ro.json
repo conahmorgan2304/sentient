@@ -818,6 +818,7 @@
  "The configured actions completed; physical device results are not independently verified.": "Acțiunile configurate au fost finalizate; rezultatele dispozitivelor fizice nu sunt verificate independent.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Intrarea din cronologie și notificarea de pe telefon pentru briefingul zilnic urmează acum limba Home Assistant, chiar și atunci când vocea vorbește engleză.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Panoul are panouri laterale noi și pagini pentru climă, vreme, minte și camere.",
+ "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Tabloul de bord este acum mai clar în Safari și în aplicația Home Assistant pentru Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Panoul afișează mesajele traduse din flux și noile reflecții în limba casei.",
  "The dashboard translates alarm states, heating modes and weather conditions.": "Panoul de bord traduce stările alarmei, modurile de încălzire și condițiile meteo.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaliile s-au schimbat de când a fost citit înapoi: citește noua versiune înapoi și întreabă din nou.",

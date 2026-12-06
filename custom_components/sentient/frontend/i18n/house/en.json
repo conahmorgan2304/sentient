@@ -818,6 +818,7 @@
  "The configured actions completed; physical device results are not independently verified.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.",
+ "The dashboard is sharper in Safari and the Home Assistant Mac app.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.",
  "The dashboard translates alarm states, heating modes and weather conditions.",
  "The details changed since it was read back: read the new version back and ask again.",
