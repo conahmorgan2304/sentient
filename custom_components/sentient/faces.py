@@ -52,6 +52,7 @@ from .notifier import phone_apps
 _LOGGER = logging.getLogger(__name__)
 
 FRIGATE = re.compile(r"^sensor\.frigate_(.+)_last_camera$")
+OBJECT_LABELS = {"person", "car", "vehicle", "truck", "motorcycle", "bicycle", "bus", "cat", "dog", "animal"}
 NOT_A_NAME = {"", "unknown", "unavailable", "none", "no one", "nobody", "null"}
 REPEAT = timedelta(minutes=20)  # the same person on the same camera again within this is the same visit
 ACTION = "SENTIENT_FACE"  # prefix of the "who's this?" buttons
@@ -183,13 +184,18 @@ class Faces:
             name, camera = str(new.state), source
         elif kind == "sensor_global_face" and source:
             name, camera = source, str(new.state)
-        elif (entry is None or entry.platform == "frigate") and (m := FRIGATE.match(new.entity_id)):
-            name = (new.name or m.group(1)).removeprefix("Frigate ").removesuffix(" Last Camera").removesuffix(" last camera")
-            camera = str(new.state)
+        elif kind.startswith("sensor_global_"):
+            return  # Frigate's global plate and object sensors are not face detections
         elif new.entity_id == selected:
             name = str(new.state)
             door = self.hass.states.get(self.options.get(CONF_DOOR_CAMERA) or "")
             camera = door.name if door else "the door"
+        elif (entry is None or entry.platform == "frigate") and (m := FRIGATE.match(new.entity_id)):
+            # Older face sensors may only have a name-shaped entity ID.
+            if m.group(1).strip("_").lower() in OBJECT_LABELS:
+                return
+            name = (new.name or m.group(1)).removeprefix("Frigate ").removesuffix(" Last Camera").removesuffix(" last camera")
+            camera = str(new.state)
         else:
             return
         name = " ".join(w.capitalize() for w in re.split(r"[_\s]+", name.strip()) if w)
@@ -223,8 +229,8 @@ class Faces:
     def prompt_line(self) -> str | None:
         if not self.enabled or not (seen := self.recent()):
             return None
-        return ("Recognised by the cameras in the last day (face recognition) — only mention this when someone asks "
-                "who's been about or whether someone's home; never announce it: "
+        return ("Historical camera sightings only. They don't establish anyone's current location or whether they're home. "
+                "If asked, give the last sighting time and camera; never announce it unprompted: "
                 + "; ".join(f"{s['name']} at the {s['camera'].lower()} {s['time']}" for s in seen[:8]) + ".")
 
     # ----- teaching: "who's this?" on the phones ---------------------------------------------------

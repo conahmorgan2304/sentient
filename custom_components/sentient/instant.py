@@ -43,8 +43,9 @@ STATE = re.compile(r"^\s*(?:is|are) (?:the )?(?P<name>[\w' -]{2,40}?) (?:still |
                    r"locked|unlocked)(?: (?:now|right now|at the moment))?\s*\??\s*$", re.I)
 ROOM_TEMP = re.compile(r"^\s*(?:what(?:'s| is) the (?:temperature|temp) in (?:the )?(?P<a>[\w' -]{2,30}?)|how (?:warm|cold|hot) "
                        r"is (?:it in )?(?:the )?(?P<b>[\w' -]{2,30}?))(?: (?:now|right now))?\s*\??\s*$", re.I)
-CALENDAR = re.compile(r"^\s*(?:what(?:'s| is) on|(?:have|has) (?:i|we) got anything(?: on)?|do (?:i|we) have anything(?: on)?|"
-                      r"is there anything on)(?: (?:my|the|our) (?:calendar|diary))?(?: (?P<when>today|tomorrow|this week))?"
+CALENDAR = re.compile(r"^\s*(?:(?P<past>what was on)|what(?:['’]s| is) on|(?:have|has) (?:i|we) got anything(?: on)?|do (?:i|we) have anything(?: on)?|"
+                      r"is there anything on)(?: (?:my|the|our) (?:calendar|diary))?"
+                      r"(?: (?P<when>today|earlier today|so far today|(?:for )?(?:the )?rest of today|tomorrow|this week))?"
                       r"(?: on (?:my|the|our) (?:calendar|diary))?\s*\??\s*$", re.I)
 _EVENT_SUBJECT = r"(?:the |my |our )?(?P<subject>(?:[\w'-]+ ){0,5}(?:delivery|appointment|meeting|event))"
 SCHEDULED_EVENT = re.compile(
@@ -172,15 +173,16 @@ async def _calendar(hass: HomeAssistant, when: str, readable: Callable[[str], bo
     calendars = [entity_id for entity_id in _voice_calendars(hass) if readable(entity_id)]
     if not calendars:
         return None
-    days = {"today": 1, "tomorrow": 2}.get(when, 7)
+    windows = {"today": "today", "earlier today": "earlier_today", "so far today": "earlier_today"}
+    days = 2 if when == "tomorrow" else 7 if when == "this week" else 1
     if when == "tomorrow":
         found = await async_calendar_events(hass, calendars, days, start_day=1)
     else:
-        found = await async_calendar_events(hass, calendars, days)
+        found = await async_calendar_events(hass, calendars, days, window=windows.get(when, "upcoming"))
     if "error" in found:
         return None
     events = found.get("events") or []
-    label = {"today": "today", "tomorrow": "tomorrow"}.get(when, "this week")
+    label = "for the rest of today" if when == "the rest of today" else when
     if not events:
         return f"There's nothing on your calendar {label}."
     said = [f"{e.get('what') or 'something'}, {e.get('when')}" for e in events[:4]]
@@ -313,7 +315,15 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             report = await check_for_voice(hass, context)
             return report.get("summary")
         if (m := CALENDAR.match(text)) and (m.group("when") or re.search(r"calendar|diary", text, re.I)):
-            return await _calendar(hass, (m.group("when") or "this week").casefold(), readable)
+            when = (m.group("when") or "this week").casefold()
+            if "rest of today" in when:
+                when = "the rest of today"
+            if m.group("past"):
+                if when == "today":
+                    when = "earlier today"
+                elif when not in {"earlier today", "so far today"}:
+                    return None
+            return await _calendar(hass, when, readable)
         if (m := SCHEDULED_EVENT.fullmatch(text)) and (scheduled := await _scheduled_event(hass, m, readable)):
             return scheduled
         if COMING.search(text):

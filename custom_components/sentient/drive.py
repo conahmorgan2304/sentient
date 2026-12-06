@@ -17,7 +17,7 @@ import logging
 import re
 from typing import Any, Callable
 
-from homeassistant.const import EVENT_STATE_CHANGED, STATE_ON
+from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_call_later
@@ -156,6 +156,8 @@ class Drive:
         self._same = 0  # looks in a row that found nothing new
         self.skipped = 0  # looks saved because the picture hadn't changed
         self._triggers: set[str] = set()
+        self._occupancy_triggers: set[str] = set()
+        self._occupancy_changed = False
 
     async def async_start(self) -> None:
         self.state = (await self._store.async_load() or {}).get("state", {})
@@ -169,6 +171,12 @@ class Drive:
         self._triggers = set(self.triggers())
         if not self._triggers:
             return
+        registry = er.async_get(self.hass)
+        self._occupancy_triggers = {
+            entity_id for entity_id in self._triggers
+            if (entry := registry.async_get(entity_id)) is not None and entry.platform == "frigate"
+            and (entry.unique_id.split(":", 2)[1:2] == ["occupancy_sensor"] or entity_id.endswith("_occupancy"))
+        }
 
         @callback
         def _wanted(data) -> bool:
@@ -178,6 +186,7 @@ class Drive:
 
     @callback
     def async_stop(self) -> None:
+        self._occupancy_changed = False
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -217,22 +226,39 @@ class Drive:
         ]
 
     # ----- watching ---------------------------------------------------------------------
+    def _moving(self) -> bool:
+        return any((state := self.hass.states.get(entity_id)) is not None and state.state == STATE_ON
+                   for entity_id in self._triggers - self._occupancy_triggers)
+
     @callback
     def _changed(self, event: Event[EventStateChangedData]) -> None:
-        new = event.data["new_state"]
-        if new is None:
+        old, new = event.data["old_state"], event.data["new_state"]
+        if old is None or new is None or old.state == new.state:
+            return  # new entities, reconnections and attribute edits aren't driveway changes
+        if old.state not in (STATE_OFF, STATE_ON) or new.state not in (STATE_OFF, STATE_ON):
             return
         if self._pending:
             self._pending()
             self._pending = None
-        if new.state == STATE_ON:
-            return  # still moving: wait for it to settle
-        if any((s := self.hass.states.get(t)) is not None and s.state == STATE_ON for t in self._triggers):
+        if new.entity_id in self._occupancy_triggers:
+            # A stationary car keeps occupancy on. A real occupancy edge is
+            # useful, but only movement should stop the camera looking.
+            self._occupancy_changed = True
+            self._same = 0
+        if self._moving():
             return
 
         @callback
-        def _go(_now) -> None:
+        def _go(now) -> None:
             self._pending = None
+            if self._moving():
+                return
+            if self._occupancy_changed and self._last_look and self._last_source == _source(self.spot()):
+                remaining = (self.cooldown() - (dt_util.as_utc(now) - self._last_look)).total_seconds()
+                if remaining > 0:
+                    self._pending = async_call_later(self.hass, remaining, _go)
+                    return
+            self._occupancy_changed = False
             self.hass.async_create_task(self.async_check(), eager_start=False)
 
         self._pending = async_call_later(self.hass, SETTLE_SECONDS, _go)

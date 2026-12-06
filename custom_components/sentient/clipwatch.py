@@ -526,7 +526,7 @@ class ClipWatch:
             rt = self._rt()
             seen = rt.faces.recent(2) if rt is not None else []
             if seen:
-                instructions += " Recently recognised elsewhere: " + "; ".join(
+                instructions += " Earlier camera sightings are context, not evidence of who's in this clip: " + "; ".join(
                     f"{s['name']} at the {s['camera'].lower()} {s['time']}" for s in seen[:4]) + "."
             instructions += (" Set 'whose' to one of " + ", ".join(names) + " only if the person is clearly them "
                              "(face, or that look together with how they arrive or leave); otherwise leave it empty. "

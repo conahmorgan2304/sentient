@@ -13,7 +13,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.focus import Focus
-from custom_components.sentient.llm_api import CalendarClashesTool
+from custom_components.sentient.llm_api import CalendarClashesTool, CalendarTool
 from custom_components.sentient.skills import describe_when
 
 OPTIONS = {"persona": "Nova", "quiet_start": "00:00:00", "quiet_end": "00:00:00"}
@@ -49,7 +49,7 @@ def test_when_is_worked_out_in_words() -> None:
     assert describe_when(timed, begins.date()) == f"today at {begins:%H:%M} until {begins + timedelta(minutes=45):%H:%M}"
 
 
-async def _setup(hass: HomeAssistant, freezer):
+async def _setup(hass: HomeAssistant, freezer, *, timeline=False):
     freezer.move_to("2026-11-16T08:00:00+00:00")
     await hass.config.async_set_time_zone("Europe/London")
     assert await async_setup_component(hass, "homeassistant", {})
@@ -57,6 +57,15 @@ async def _setup(hass: HomeAssistant, freezer):
                                 {"start": "2026-11-17T18:00:00+00:00", "end": "2026-11-17T19:00:00+00:00",
                                  "summary": "Dentist", "location": "Ormskirk"}],
               "calendar.private": [{"start": "2026-11-18", "end": "2026-11-19", "summary": "Secret"}]}
+    if timeline:
+        events["calendar.llm_vision_timeline"] = [
+            {"start": "2026-11-15T23:59:00+00:00", "summary": "Yesterday"},
+            {"start": "2026-11-16T00:00:00+00:00", "summary": "At midnight"},
+            {"start": "2026-11-16T07:15:00+00:00", "summary": "Visitor"},
+            {"start": "2026-11-16T08:00:00+00:00", "summary": "Now"},
+            {"start": "2026-11-16T20:00:00+00:00", "summary": "Later"},
+            {"start": "2026-11-17T00:00:00+00:00", "summary": "Tomorrow"},
+        ]
     asked: list[dict] = []
 
     async def get_events(call) -> ServiceResponse:
@@ -69,6 +78,9 @@ async def _setup(hass: HomeAssistant, freezer):
     hass.states.async_set("calendar.private", "off", {"friendly_name": "Private"})
     async_expose_entity(hass, "conversation", "calendar.mine", True)
     async_expose_entity(hass, "conversation", "calendar.private", False)
+    if timeline:
+        hass.states.async_set("calendar.llm_vision_timeline", "off", {"friendly_name": "LLM Vision Timeline"})
+        async_expose_entity(hass, "conversation", "calendar.llm_vision_timeline", True)
     entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data=OPTIONS)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -90,6 +102,42 @@ async def test_the_voice_reads_only_shared_calendars_with_days_worked_out(hass: 
     assert "say each event's 'when' exactly" in api.api_prompt
 
 
+async def test_voice_reads_a_named_calendar_for_all_or_only_earlier_today(hass: HomeAssistant, freezer) -> None:
+    api, asked = await _setup(hass, freezer, timeline=True)
+
+    async def events(window: str, calendar: str):
+        return await api.async_call_tool(llm.ToolInput(tool_name="sentient_calendar", tool_args={
+            "calendar": calendar, "window": window, "days": 7,
+        }))
+
+    earlier = await events("earlier_today", "llm vision timeline calendar")
+    assert asked[-1] == {
+        "entity_id": ["calendar.llm_vision_timeline"],
+        "start_date_time": "2026-11-16T00:00:00+00:00", "end_date_time": "2026-11-16T08:00:00+00:00",
+    }
+    assert [e["what"] for e in earlier["events"]] == ["At midnight", "Visitor"]
+    assert earlier["events"][1]["when"] == "today at 07:15"
+
+    today = await events("today", "calendar.llm_vision_timeline")
+    assert asked[-1]["end_date_time"] == "2026-11-17T00:00:00+00:00"
+    assert [e["what"] for e in today["events"]] == ["At midnight", "Visitor", "Now", "Later"]
+    assert len(asked) == 2
+    for name in ("Private", "calendar.private", "Unknown calendar"):
+        result = await events("earlier_today", name)
+        assert not result["events"] and "error" in result
+    hass.states.async_set("calendar.mine", "off", {"friendly_name": "LLM Vision Timeline"})
+    result = await events("today", "LLM Vision Timeline")
+    assert not result["events"] and "error" in result
+    assert len(asked) == 2
+
+
+def test_calendar_tool_window_schema_is_optional_and_bounded() -> None:
+    assert CalendarTool.parameters({}) == {"days": 7, "window": "upcoming"}
+    assert CalendarTool.parameters({"window": "today"})["window"] == "today"
+    with pytest.raises(Exception, match="value must be one of"):
+        CalendarTool.parameters({"window": "yesterday"})
+
+
 async def test_no_shared_calendar_no_tool(hass: HomeAssistant, freezer) -> None:
     api, _ = await _setup(hass, freezer)
     async_expose_entity(hass, "conversation", "calendar.mine", False)
@@ -100,7 +148,9 @@ async def test_no_shared_calendar_no_tool(hass: HomeAssistant, freezer) -> None:
 
 def test_calendar_questions_get_the_calendar_tool() -> None:
     focus = Focus()
-    for asked in ("what's on my calendar this week", "what's on tomorrow", "any plans this weekend"):
+    for asked in ("what's on my calendar this week", "what's on tomorrow", "any plans this weekend",
+                  "what is on my LLM Vision Timeline calendar today?",
+                  "check my LLM Vision Timeline calendar from midnight this morning until tonight for past events"):
         assert "sentient_calendar" in (focus.tools_for(asked, asked) or []), asked
 
 

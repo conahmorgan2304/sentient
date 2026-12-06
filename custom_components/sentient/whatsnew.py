@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.22": [
+        "You can ask about calendar events from earlier today.",
+        "Parked cars no longer block driveway checks.",
+        "Dashboard text keeps its size in the Home Assistant Mac app.",
+    ],
     "1.35.21": [
         "More dashboard labels now appear in your language.",
         "The dashboard is sharper in Safari and the Home Assistant Mac app.",

@@ -4,7 +4,7 @@ optional stronger AI — each working when on and doing nothing when off."""
 from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers import llm
+from homeassistant.helpers import entity_registry as er, llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
@@ -108,8 +108,6 @@ async def test_faces_off(hass: HomeAssistant) -> None:
 
 
 async def test_frigate_camera_face_sensor_is_recognised_after_entity_rename(hass):
-    from homeassistant.helpers import entity_registry as er
-
     frigate = MockConfigEntry(domain="frigate")
     frigate.add_to_hass(hass)
     other = MockConfigEntry(domain="frigate")
@@ -134,6 +132,32 @@ async def test_frigate_camera_face_sensor_is_recognised_after_entity_rename(hass
     await hass.async_block_till_done()
     assert [(row["name"], row["camera"].lower()) for row in rt.faces.recent()] == [("Sam", "drive cam")]
     assert len([row for row in rt.timeline.items if row["text"] == "Sam seen at the drive cam"]) == 1
+    assert "don't establish anyone's current location" in rt.faces.prompt_line()
+    # The Frigate sensor reset must not erase a historical sighting.
+    hass.states.async_set(source.entity_id, "None")
+    await hass.async_block_till_done()
+    assert [(row["name"], row["camera"].lower()) for row in rt.faces.recent()] == [("Sam", "drive cam")]
+    assert len([row for row in rt.timeline.items if row["text"] == "Sam seen at the drive cam"]) == 1
+
+
+async def test_frigate_last_camera_objects_and_plates_are_not_faces(hass: HomeAssistant) -> None:
+    frigate = MockConfigEntry(domain="frigate")
+    frigate.add_to_hass(hass)
+    registry = er.async_get(hass)
+    plate = registry.async_get_or_create("sensor", "frigate", f"{frigate.entry_id}:sensor_global_plate:car1",
+                                         config_entry=frigate, suggested_object_id="frigate_car1_last_camera")
+    category = registry.async_get_or_create("sensor", "frigate", f"{frigate.entry_id}:sensor_global_object_classification:work_van",
+                                            config_entry=frigate, suggested_object_id="frigate_work_van_last_camera")
+    rt = (await _setup(hass, faces=True)).runtime_data
+    for entity_id in (plate.entity_id, category.entity_id, "sensor.frigate_car_last_camera"):
+        hass.states.async_set(entity_id, "drive")
+    await hass.async_block_till_done()
+    assert rt.faces.recent() == []
+
+    # Legacy name-only face sensors still work when they identify someone.
+    hass.states.async_set("sensor.frigate_sam_last_camera", "drive", {"friendly_name": "Frigate Sam Last Camera"})
+    await hass.async_block_till_done()
+    assert [(sighting["name"], sighting["camera"]) for sighting in rt.faces.recent()] == [("Sam", "drive")]
 
 
 async def test_stronger_ai_for_security_only_when_chosen(hass: HomeAssistant) -> None:

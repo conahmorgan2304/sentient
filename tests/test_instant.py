@@ -107,7 +107,8 @@ async def test_whats_on_the_calendar(hass: HomeAssistant, freezer) -> None:
     rt = await _house(hass)
     hass.states.async_set("calendar.family", "off", {"friendly_name": "Family"})
     async_expose_entity(hass, "conversation", "calendar.family", True)
-    events = [{"summary": "Dentist", "start": "2026-11-23T09:30:00+00:00", "end": "2026-11-23T10:00:00+00:00"},
+    events = [{"summary": "Recorded visit", "start": "2026-11-22T07:00:00+00:00", "end": "2026-11-22T07:05:00+00:00"},
+              {"summary": "Dentist", "start": "2026-11-23T09:30:00+00:00", "end": "2026-11-23T10:00:00+00:00"},
               {"summary": "Football", "start": "2026-11-25T18:00:00+00:00", "end": "2026-11-25T19:00:00+00:00"}]
 
     async def get_events(call):
@@ -119,10 +120,12 @@ async def test_whats_on_the_calendar(hass: HomeAssistant, freezer) -> None:
 
     hass.services.async_register("calendar", "get_events", get_events, supports_response=SupportsResponse.ONLY)
     ask = lambda t: async_answer(hass, rt, t, None)  # noqa: E731
-    assert await ask("What's on my calendar today?") == "There's nothing on your calendar today."
+    assert await ask("What's on my calendar today?") == "On your calendar today: Recorded visit, today at 07:00 until 07:05."
+    assert "Recorded visit" in (await ask("What was on my calendar earlier today?") or "")
+    assert await ask("What's on my calendar for the rest of today?") == "There's nothing on your calendar for the rest of today."
     assert (await ask("Have I got anything on tomorrow?")).startswith("On your calendar tomorrow: Dentist, tomorrow")
     week = await ask("What's on my calendar this week?")
-    assert "Dentist" in week and "Football" in week
+    assert "Dentist" in week and "Football" in week and "Recorded visit" not in week
     rt.speech.guest_mode = True
     assert await ask("What's on my calendar this week?") is None
 
