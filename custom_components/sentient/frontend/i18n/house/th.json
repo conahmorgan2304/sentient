@@ -207,6 +207,7 @@
  "Daily digest": "สรุปรายวัน",
  "Daily history is unavailable; no new reading was recorded": "ไม่มีประวัติรายวัน ไม่มีการบันทึกการอ่านใหม่",
  "Daily statistics are awaiting refresh": "สถิติรายวันกำลังรอการรีเฟรช",
+ "Dashboard labels fit better in the Mac app.": "ป้ายข้อความบนแดชบอร์ดพอดีกับพื้นที่มากขึ้นในแอป Mac",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "ข้อความในแดชบอร์ดคงขนาดเดิมในแอป Home Assistant สำหรับ Mac",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "ตอนนี้เปลี่ยนชื่อ จัดลำดับใหม่ ซ่อน หรือเพิ่มไทล์บนแดชบอร์ดได้แล้ว",
  "Default speaker": "ลำโพงเริ่มต้น",

@@ -30,8 +30,9 @@ export const PANES_CSS = `
   .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .pc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;min-width:0;text-align:center}
   .pc ha-icon{--mdc-icon-size:19px;color:var(--cyan)}
-  .pc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--sentient-dash-text-scale,1));letter-spacing:.06em;color:#e6ffff}
-  .pc span{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:.14em;color:var(--muted);text-transform:uppercase}
+  .pc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--sentient-dash-text-scale,1));letter-spacing:0.54px;color:#e6ffff}
+  .pc span{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.12px;color:var(--muted);text-transform:uppercase}
+  .stage.text-compensated .pc b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
   .pc.o{border-color:#ffbe5580;background:#ffbe5512}.pc.o ha-icon,.pc.o span{color:var(--amber)}
   .pc.r{border-color:#ff4b5c99;background:#ff4b5c14}.pc.r ha-icon,.pc.r span{color:var(--red)}
   .pc.x{opacity:.45}
@@ -114,9 +115,11 @@ export const PANES_CSS = `
   .strip{display:flex;flex:1;min-width:0;margin:0 12px;border:1px solid #00fff724;border-radius:11px;background:#00fff706;overflow:hidden}
   .strip .si{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:4px 6px;border:0;border-left:1px solid #00fff71f;background:none}
   .strip .si:first-child{border-left:0}
+  .stage.text-compensated .strip .si > div{min-width:0}
+  .stage.text-compensated .strip .si :is(b,span){overflow:hidden;text-overflow:ellipsis}
   .strip .si ha-icon{--mdc-icon-size:16px;color:var(--cyan);flex:none}
-  .strip .si b{display:block;font-size:calc(10px * var(--sentient-dash-text-scale,1));color:#eaffff;letter-spacing:.04em;white-space:nowrap}
-  .strip .si span{display:block;font-size:calc(6.5px * var(--sentient-dash-text-scale,1));letter-spacing:.18em;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+  .strip .si b{display:block;font-size:calc(10px * var(--sentient-dash-text-scale,1));color:#eaffff;letter-spacing:0.4px;white-space:nowrap}
+  .strip .si span{display:block;font-size:calc(6.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.17px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
   .strip .si.a ha-icon,.strip .si.a b{color:var(--amber)}
   .strip .si.r ha-icon,.strip .si.r b{color:var(--red)}
   .strip .si.b ha-icon,.strip .si.b b{color:#7fd8ff}

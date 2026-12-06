@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.23
+
+- Keep the corrected Mac Companion dashboard font size, but stop letter spacing increasing with the font compensation. Contain long status labels within their pills and let perimeter sensor names wrap in the affected app (#340).
+
 ## 1.35.22
 
 - Voice can read events from earlier today or the whole local day, including from a named calendar already shared with and readable by Assist. Ordinary upcoming queries and Briefing still only read their existing windows.
