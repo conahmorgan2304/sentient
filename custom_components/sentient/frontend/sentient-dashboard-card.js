@@ -217,12 +217,13 @@
     button{font:inherit;color:inherit;cursor:pointer}
     button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
     .top{position:absolute;top:19px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between}
-    .brand{display:flex;align-items:center;gap:12px;color:#c9faff;font-size:calc(14px * var(--sentient-dash-text-scale,1));font-weight:800;letter-spacing:.28em;text-transform:uppercase}
+    /* Keep tracking in design pixels: WebKit can resolve em spacing from the pre-compensated declaration. */
+    .brand{display:flex;align-items:center;gap:12px;color:#c9faff;font-size:calc(14px * var(--sentient-dash-text-scale,1));font-weight:800;letter-spacing:3.92px;text-transform:uppercase}
     .brand ha-icon{color:var(--cyan);filter:drop-shadow(0 0 7px #0ff9);--mdc-icon-size:28px}
     :host(:not([panel])) ha-menu-button{display:none}
-    .top time{font-size:calc(24px * var(--sentient-dash-text-scale,1));letter-spacing:.09em;font-variant-numeric:tabular-nums}
+    .top time{font-size:calc(24px * var(--sentient-dash-text-scale,1));letter-spacing:2.16px;font-variant-numeric:tabular-nums}
     .navs{display:flex;gap:6px;margin-right:auto;margin-left:12px}
-    .navs button,.dock button{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#081521;border:1px solid #1a4451;border-radius:9px;font-weight:750;letter-spacing:.12em;text-transform:uppercase;font-size:calc(10px * var(--sentient-dash-text-scale,1))}
+    .navs button,.dock button{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#081521;border:1px solid #1a4451;border-radius:9px;font-weight:750;letter-spacing:1.2px;text-transform:uppercase;font-size:calc(10px * var(--sentient-dash-text-scale,1))}
     .navs button[aria-current=page],.dock button:hover{border-color:var(--cyan);color:var(--cyan)}
     .navs ha-icon,.dock ha-icon{color:var(--cyan);--mdc-icon-size:16px}
     .top .chips{display:flex;gap:6px;margin-right:14px}
@@ -231,19 +232,19 @@
     .tile{position:absolute;width:152px;height:106px;padding:11px;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;align-items:stretch}
     .tile:hover,.tile[aria-expanded=true]{background-color:#0e2633;border-color:#26faffc0}
     .tile.held{border-color:#ffbe558f;box-shadow:0 0 17px #ffbe551f}
-    .tile strong{display:flex;align-items:center;gap:8px;color:#d4eeff;text-transform:uppercase;letter-spacing:.19em;font-size:calc(10px * var(--sentient-dash-text-scale,1));white-space:nowrap}
+    .tile strong{display:flex;align-items:center;gap:8px;color:#d4eeff;text-transform:uppercase;letter-spacing:1.9px;font-size:calc(10px * var(--sentient-dash-text-scale,1));white-space:nowrap}
     .tile ha-icon{color:var(--cyan);--mdc-icon-size:19px;filter:drop-shadow(0 0 5px #0ff8)}
     .tile.held ha-icon,.tile.held output{color:var(--amber)}
     .tile output{color:var(--cyan);display:block;font-size:calc(17px * var(--sentient-dash-text-scale,1));text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .tile small{font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:650;text-transform:uppercase;color:var(--muted);letter-spacing:.075em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tile small{font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:650;text-transform:uppercase;color:var(--muted);letter-spacing:0.675px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .bars{display:flex;gap:3px;margin-top:auto}
     .bars i{height:4px;width:13px;border-radius:4px;background:#12323b}
     .bars i.on{background:var(--cyan);box-shadow:0 0 7px #00fff78f}
     .bars i.alert{background:var(--amber);box-shadow:0 0 7px #ffbe557f}
     .core{position:absolute;left:640px;top:360px;transform:translate(-50%,-50%);width:155px;height:155px;border:0;border-radius:50%;background:none}
     .status{position:absolute;left:50%;top:525px;transform:translateX(-50%);text-align:center;text-transform:uppercase;pointer-events:none;white-space:nowrap}
-    .status b{display:block;color:var(--cyan);font-size:calc(16px * var(--sentient-dash-text-scale,1));font-weight:800;letter-spacing:.36em;text-shadow:0 0 10px #00fff799}
-    .status small{display:block;margin-top:5px;color:var(--muted);font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:.26em}
+    .status b{display:block;color:var(--cyan);font-size:calc(16px * var(--sentient-dash-text-scale,1));font-weight:800;letter-spacing:5.76px;text-shadow:0 0 10px #00fff799}
+    .status small{display:block;margin-top:5px;color:var(--muted);font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:2.34px}
     .status small.countdown{color:var(--amber);transform:translateY(7px)}
     .rail{position:absolute;width:290px;top:68px;bottom:72px;display:flex;flex-direction:column;gap:10px}
     .left{left:20px}.right{right:20px}
@@ -537,7 +538,10 @@
           probe.remove();
         }
       }
-      if (this._needsTextCompensation) this._stage.style.setProperty("--sentient-dash-text-scale", scale);
+      if (this._needsTextCompensation) {
+        this._stage.classList.add("text-compensated");
+        this._stage.style.setProperty("--sentient-dash-text-scale", scale);
+      }
     }
     async _loadSettings() {
       const cycle = ++this._loadCycle;

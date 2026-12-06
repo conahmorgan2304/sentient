@@ -236,7 +236,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await root(".deep-page").getByText("Degradato", {exact:true}).waitFor({state:"attached"});
     await tap('.navs [data-page="home"]');
     await root('.tile[data-group="security"]').getByText("Disattivo", {exact:true}).waitFor({state:"attached"});
-    await page.setViewportSize({width:1920, height:1120});
+    await page.setViewportSize({width:3840, height:2090});
     const sizing = () => page.evaluate(() => {
       const stage = card._stage;
       const label = stage.querySelector(".tile output");
@@ -245,9 +245,14 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
         compensation:stage.style.getPropertyValue("--sentient-dash-text-scale"),
         font:parseFloat(getComputedStyle(label).fontSize),
         probeLeft:!!stage.querySelector(".sentient-text-zoom-probe"),
+        tracking:Object.fromEntries([".navs button", ".dock button", ".strip .si b", ".strip .si span",
+          ".pc b", ".status b", ".status small"].map(selector =>
+          [selector, parseFloat(getComputedStyle(stage.querySelector(selector)).letterSpacing)])),
+        perimeterWrap:getComputedStyle(stage.querySelector(".pc b")).whiteSpace,
+        stripOverflow:getComputedStyle(stage.querySelector(".strip .si b")).textOverflow,
       };
     });
-    await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) > 1.15);
+    await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) > 2.5);
     const regular = await sizing();
     assert.equal(regular.compensation, "");
     assert.equal(regular.font, 17);
@@ -270,11 +275,20 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.equal(Number(embedded.compensation), embedded.zoom);
     assert.ok(Math.abs(embedded.font / embedded.zoom - 17) < .05);
     assert.equal(embedded.probeLeft, false);
+    // A high zoom magnifies font-relative spacing a second time in the
+    // affected path. Restored glyph height must not expand the tracking.
+    assert.deepEqual(embedded.tracking, regular.tracking);
+    assert.equal(embedded.tracking[".status b"], 5.76);
+    assert.equal(regular.perimeterWrap, "nowrap");
+    assert.equal(embedded.perimeterWrap, "normal");
+    assert.equal(regular.stripOverflow, "clip");
+    assert.equal(embedded.stripOverflow, "ellipsis");
     await page.setViewportSize({width:1000, height:625});
     await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) < .95);
     const compact = await sizing();
     assert.equal(Number(compact.compensation), compact.zoom);
     assert.ok(Math.abs(compact.font / compact.zoom - 17) < .05);
+    assert.deepEqual(compact.tracking, regular.tracking);
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();
