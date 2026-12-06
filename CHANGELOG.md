@@ -3,7 +3,7 @@
 ## 1.35.22
 
 - Voice can read events from earlier today or the whole local day, including from a named calendar already shared with and readable by Assist. Ordinary upcoming queries and Briefing still only read their existing windows.
-- A parked car no longer holds the driveway watcher open forever. Frigate occupancy changes request a settled check without overriding motion, the cooldown or the daily AI budget. Historical camera sightings aren't proof of who's present now.
+- A parked car no longer holds the driveway watcher open forever. Frigate occupancy changes request a settled check without overriding motion, the cooldown or the daily AI budget. Vehicle and plate last-camera sensors no longer count as faces, and historical sightings are not proof of who is present now.
 - Preserve readable dashboard text in embedded WebKit when it divides text size by the stage zoom (#340). Keep the sharper layout and wire rendering from 1.35.21, and leave unaffected browsers alone.
 
 ## 1.35.21
