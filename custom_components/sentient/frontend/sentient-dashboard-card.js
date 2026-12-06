@@ -202,9 +202,9 @@
     :host([panel]){height:100dvh;--sat:var(--safe-area-inset-top, env(safe-area-inset-top, 0px));--sal:var(--safe-area-inset-left, env(safe-area-inset-left, 0px));--sar:var(--safe-area-inset-right, env(safe-area-inset-right, 0px));--sab:var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px))}
     .safe{position:absolute;inset:0;visibility:hidden;pointer-events:none}
     :host([panel]) .safe{inset:var(--sat) var(--sar) var(--sab) var(--sal)}
-    :host([panel]) .stage{left:calc(50% + (var(--sal) - var(--sar)) / 2);top:calc(50% + (var(--sat) - var(--sab)) / 2)}
+    :host([panel]) .stage{left:calc(50% + (var(--sal) - var(--sar)) / 2 / var(--scale,1));top:calc(50% + (var(--sat) - var(--sab)) / 2 / var(--scale,1))}
     *{box-sizing:border-box}
-    .stage{position:absolute;left:50%;top:50%;width:1280px;height:768px;transform:translate(-50%,-50%) scale(var(--scale,1));overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#0a1a21 0%,#091019 51%,#05090f 100%)}
+    .stage{position:absolute;left:50%;top:50%;width:1280px;height:768px;zoom:var(--scale,1);transform:translate(-50%,-50%);overflow:hidden;background:radial-gradient(ellipse at 50% 49%,#0a1a21 0%,#091019 51%,#05090f 100%)}
     .stars{position:absolute;inset:0;pointer-events:none}
     .cluster{position:absolute;left:0;top:0;width:1280px;height:768px;pointer-events:none}
     .cluster :is(.tile,.core){pointer-events:auto}
@@ -506,7 +506,15 @@
       const portrait = height > width;
       this._stage.classList.toggle("portrait", portrait);
       const [w, h] = portrait ? [STAGE.height, STAGE.width] : [STAGE.width, STAGE.height];
-      this._stage.style.setProperty("--scale", Math.min(width/w, height/h));
+      const scale = Math.min(width/w, height/h);
+      this._stage.style.setProperty("--scale", scale);
+      // The wires are drawn on a canvas, so give it one pixel per screen pixel instead of 1280x768 stretched up.
+      const wires = this._wires?.canvas;
+      if (wires) {
+        const density = Math.min(3, scale * (window.devicePixelRatio || 1));
+        const [cw, ch] = [Math.round(w * density), Math.round(h * density)];
+        if (wires.width !== cw || wires.height !== ch) {wires.width = cw; wires.height = ch;}
+      }
     }
     async _loadSettings() {
       const cycle = ++this._loadCycle;
@@ -985,7 +993,9 @@
     _drawWires(time) {
       const ctx = this._wires;
       if (!ctx) return;
-      ctx.clearRect(0, 0, STAGE.width, STAGE.height);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+      ctx.setTransform(ctx.canvas.width / STAGE.width, 0, 0, ctx.canvas.height / STAGE.height, 0, 0);
       if (this._open) return;
       this._drawTimers(ctx);
       if (!this._rays) {
