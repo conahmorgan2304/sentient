@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.21": [
+        "More dashboard labels now appear in your language.",
+    ],
     "1.35.20": [
         "Speakers that don't answer, such as a tablet with its screen off, are now given up on sooner, so announcements aren't held up.",
         "When a reminder or alarm can't be set, the voice now says so instead of claiming it was done.",

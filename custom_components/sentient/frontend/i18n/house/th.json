@@ -456,6 +456,7 @@
  "Merged {a} duplicate memor{b}": "รวมความทรงจำที่ซ้ำกันของ {a}",
  "Met Office": "พบสำนักงาน",
  "Met Office and Environment Agency": "พบสำนักงานและสำนักงานสิ่งแวดล้อม",
+ "More dashboard labels now appear in your language.": "ตอนนี้ป้ายกำกับบนแดชบอร์ดแสดงเป็นภาษาของคุณมากขึ้น",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient ส่วนอื่น ๆ ใช้ภาษาตาม Home Assistant ของคุณแล้ว: ตัวแก้ไขกลุ่มของแดชบอร์ด การ์ดหน้าจอและโชว์ไฟ ตัวช่วยตั้งค่า รวมถึงคำตอบด้วยเสียง บรรทัดไทม์ไลน์ และข้อความในการตั้งค่าอีกมากมาย",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "ถูกระงับมากกว่าที่กล่าวไว้: {a} จัดขึ้นส่วนใหญ่สำหรับ {b} ({c}) เทียบกับ {d} กล่าว",
  "Motion sensors inside the house — how it knows which room people are in, and when the house has gone to bed. Ticked for you from the rooms your speakers are in.": "เซนเซอร์ตรวจจับการเคลื่อนไหวในบ้าน — ทำให้รู้ว่าผู้คนอยู่ห้องไหนและบ้านเข้านอนเมื่อไร เลือกไว้ให้ตามห้องที่มีลำโพงของคุณ",

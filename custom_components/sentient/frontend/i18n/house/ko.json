@@ -456,6 +456,7 @@
  "Merged {a} duplicate memor{b}": "병합된 {a} 중복 메모리",
  "Met Office": "기상청",
  "Met Office and Environment Agency": "기상청 및 환경청",
+ "More dashboard labels now appear in your language.": "이제 더 많은 대시보드 항목이 설정한 언어로 표시돼요.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient의 더 많은 부분이 이제 Home Assistant 언어를 따릅니다: 대시보드 그룹 편집기, 화면 및 라이트 쇼 카드, 설정 마법사, 그리고 많은 음성 답변, 타임라인 항목, 설정 메시지.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "말한 것보다 더 많은 것이 보류되었습니다. {d}에 대해 주로 {b}({c})를 위해 {a}가 개최되었습니다",
  "Motion sensors inside the house — how it knows which room people are in, and when the house has gone to bed. Ticked for you from the rooms your speakers are in.": "집 안의 동작 센서 — 사람이 어느 방에 있는지, 집이 언제 잠들었는지 알 수 있게 합니다. 스피커가 있는 방을 기준으로 미리 선택했습니다.",

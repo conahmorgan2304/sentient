@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.21
+
+- Translate the remaining reported dashboard labels on the Thermal, Weather, Vision and Mind pages, including the Knowledge Graph and voice quality rings. Alarm state wording still comes directly from Home Assistant.
+
 ## 1.35.20
 
 - A speaker that never answers (live 5 Dec: the upstairs tablet, screen off overnight) is now given up on after the time the line takes to read plus about twelve seconds, at most the old minute, instead of always waiting a full minute. This stops a dead speaker holding the delivery, its Timeline entry and the hold on that speaker; the other speakers were already served in parallel.

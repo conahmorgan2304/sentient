@@ -207,6 +207,35 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await tap('.navs [data-page="cameras"]');
     await page.waitForFunction(() => card._page === "cameras");
     assert.match(await root(".deep-page").textContent(), /Incident Review/);
+    // #322: render the reported Italian labels, including SVG text and both Mind states.
+    await page.evaluate(() => {
+      const hass = card._hass, id = "sensor.aisent_mind", mind = hass.states[id];
+      card.hass = {...hass, language:"it", locale:{language:"it"},
+        formatEntityState:(state) => state.entity_id === "alarm_control_panel.home" ? "Disattivo" : undefined,
+        states:{...hass.states, [id]:{...mind, attributes:{...mind.attributes, thoughts:[], recent_conversations:[{}]}}}};
+    });
+    const checkLabels = async (view, labels) => {
+      await tap(`.navs [data-page="${view}"]`);
+      for (const text of labels) {
+        await root(".deep-page").getByText(text, {exact:true}).waitFor({state:"attached", timeout:5000});
+      }
+    };
+    await checkLabels("climate", ["Media della casa", "Variazione", "Profilo"]);
+    await checkLabels("weather", ["Note sulle previsioni", "Note di Sentient", "Nulla di rilevante nelle previsioni."]);
+    await checkLabels("cameras", ["Revisione degli incidenti"]);
+    await checkLabels("mind", ["Senza errori", "Compreso", "Normale", "Pensieri e lezioni"]);
+    const graph = await root(".deep-page svg.graph text:not(.cnt)").allTextContents();
+    for (const label of ["Lezioni", "Conversazioni", "Incidenti", "Visite", "Domande", "Elettrodomestici"]) {
+      assert.ok(graph.includes(label), `missing Italian graph label: ${label}`);
+    }
+    await page.evaluate(() => {
+      const hass = card._hass, id = "sensor.aisent_mind", mind = hass.states[id];
+      card.hass = {...hass, states:{...hass.states, [id]:{...mind,
+        attributes:{...mind.attributes, ai:{...mind.attributes.ai, failing:true}}}}};
+    });
+    await root(".deep-page").getByText("Degradato", {exact:true}).waitFor({state:"attached"});
+    await tap('.navs [data-page="home"]');
+    await root('.tile[data-group="security"]').getByText("Disattivo", {exact:true}).waitFor({state:"attached"});
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

@@ -456,6 +456,7 @@
  "Merged {a} duplicate memor{b}": "Slog ihop {a} dubbla minnen",
  "Met Office": "Met Office",
  "Met Office and Environment Agency": "Met Office och miljöbyrån",
+ "More dashboard labels now appear in your language.": "Fler etiketter på instrumentpanelen visas nu på ditt språk.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Mer av Sentient följer nu språket i din Home Assistant: instrumentpanelens gruppredigerare, skärm- och ljusshowkorten, installationsguiden och många talade svar, tidslinjerader och meddelanden i Inställningar.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Mer hölls tillbaka än sagt: {a} höll, mest för {b} ({c}), mot {d} sagt",
  "Motion sensors inside the house — how it knows which room people are in, and when the house has gone to bed. Ticked for you from the rooms your speakers are in.": "Rörelsesensorer i huset — så vet det vilket rum folk är i och när huset har gått och lagt sig. Ikryssade utifrån rummen där dina högtalare står.",
