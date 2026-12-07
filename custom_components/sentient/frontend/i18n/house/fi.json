@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Tee vähemmän huomautuksia: jopa {a} tunnissa {b}:n sijaan",
  "Manuals": "Käyttöohjeet",
  "Manuals page by page": "Ohjeet sivu sivulta",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Merkitse laite Home Assistantissa \"kysy ensin\" -tunnisteella, niin Sentient varmistaa aina ennen sen muuttamista (Asetukset, oletuksena pois).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Vastaavia viestejä pidäteltiin; niiden tallennetut syyt koskevat vain näitä viestejä.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Vastaava puhe kirjattiin lähetettynä; tämä ei todista, että se oli kuultavissa.",
  "Memory database": "Muistitietokanta",

@@ -3487,6 +3487,20 @@ class SentientAPI(llm.API):
                 "to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything else, leave it. "
                 "Turning things off, stopping them or lowering the heating never needs asking."
             )
+        from .ask_label import labelled
+
+        if marked := sorted(labelled(self.hass, opts)):
+            names = []
+            for eid in marked:
+                st = self.hass.states.get(eid)
+                if st is not None and _exposed(self.hass, eid) and (readable is None or readable(eid)):
+                    names.append(st.name)
+            if names:
+                lines.append(
+                    "Ask first: before you change " + ", ".join(names[:30]) + ", say in a few words exactly what "
+                    "you're about to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything "
+                    "else, leave it. This holds for switching them off too."
+                )
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "

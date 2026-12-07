@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "발언 수 줄이기: {b} 대신 시간당 최대 {a}",
  "Manuals": "설명서",
  "Manuals page by page": "페이지별로 매뉴얼",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Home Assistant 라벨로 기기에 '먼저 묻기'를 표시하면 Sentient가 바꾸기 전에 항상 확인합니다(설정, 기본값 꺼짐).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "일치하는 메시지가 보류되었습니다. 녹음된 이유는 해당 메시지에만 적용됩니다.",
  "Matching speech was logged as sent; this does not prove it was audible.": "일치하는 음성이 전송된 것으로 기록되었습니다. 이것이 들을 수 있었다는 것을 증명하지는 않습니다.",
  "Memory database": "메모리 데이터베이스",

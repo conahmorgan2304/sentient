@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Đưa ra ít nhận xét hơn: tối đa {a} một giờ thay vì {b}",
  "Manuals": "Sách hướng dẫn",
  "Manuals page by page": "Hướng dẫn từng trang",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Gắn nhãn \"hỏi trước\" cho thiết bị trong Home Assistant và Sentient luôn hỏi lại trước khi thay đổi nó (Cài đặt, mặc định tắt).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Các tin nhắn phù hợp đã được giữ lại; lý do được ghi lại của họ chỉ áp dụng cho những tin nhắn đó.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Lời nói phù hợp đã được ghi lại là đã gửi; điều này không chứng tỏ nó có thể nghe được.",
  "Memory database": "Cơ sở dữ liệu bộ nhớ",

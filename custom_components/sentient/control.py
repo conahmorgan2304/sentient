@@ -204,6 +204,11 @@ class Control:
                     raise ValueError('Temperature is outside the thermostat limits')
 
     def needs_confirmation(self, actions):
+        from .ask_label import labelled
+
+        marked = labelled(self.hass, getattr(self, "options", None) or {})
+        if any(a['entity_id'] in marked for a in actions):
+            return True  # labelled "ask first" in Home Assistant
         for a in actions:
             domain = a['entity_id'].split('.')[0]
             st = self.hass.states.get(a['entity_id'])

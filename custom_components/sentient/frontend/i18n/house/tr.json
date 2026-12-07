@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Daha az açıklama yapın: saatte {b} yerine {a}'ye kadar",
  "Manuals": "Kılavuzlar",
  "Manuals page by page": "Kılavuzlar sayfa sayfa",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Home Assistant'ta bir cihaza \"önce sor\" etiketi koyun, Sentient değiştirmeden önce her zaman sorsun (Ayarlar, varsayılan olarak kapalı).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Eşleşen mesajlar ertelendi; kayıtlı nedenleri yalnızca bu mesajlar için geçerlidir.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Eşleşen konuşma gönderildiği gibi günlüğe kaydedildi; bu duyulabildiğini kanıtlamaz.",
  "Memory database": "Bellek veritabanı",

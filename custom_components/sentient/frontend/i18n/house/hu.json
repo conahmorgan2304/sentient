@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Kevesebb megjegyzés: óránként legfeljebb {a} a(z) {b} helyett",
  "Manuals": "Kézikönyvek",
  "Manuals page by page": "Kézikönyvek oldalanként",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Jelölj meg egy eszközt „előbb kérdezz” címkével a Home Assistantban, és a Sentient mindig rákérdez, mielőtt megváltoztatja (Beállítások, alapból ki).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Az egyező üzeneteket visszatartották; a rögzített okok csak ezekre az üzenetekre vonatkoznak.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Az egyező beszéd elküldöttként lett naplózva; ez nem bizonyítja, hogy hallható volt.",
  "Memory database": "Memóriaadatbázis",

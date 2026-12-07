@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "少备注：每小时最多 {a}，而不是 {b}",
  "Manuals": "说明书",
  "Manuals page by page": "一页一页的手册",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "在 Home Assistant 中给设备加上“先询问”标签，Sentient 在更改它之前总会先确认（设置，默认关闭）。",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "匹配的消息被阻止；他们记录的原因仅适用于这些消息。",
  "Matching speech was logged as sent; this does not prove it was audible.": "匹配的语音被记录为已发送；这并不能证明它是可听见的。",
  "Memory database": "内存数据库",

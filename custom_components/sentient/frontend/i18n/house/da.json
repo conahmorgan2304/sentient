@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Lav færre bemærkninger: op til {a} en time i stedet for {b}",
  "Manuals": "Manualer",
  "Manuals page by page": "Manualer side for side",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Giv en enhed mærkaten \"spørg først\" i Home Assistant, så tjekker Sentient altid, før den ændrer den (Indstillinger, slået fra som standard).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Matchende beskeder blev holdt tilbage; deres registrerede årsager gælder kun for disse meddelelser.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Matchende tale blev logget som sendt; dette beviser ikke, at det var hørbart.",
  "Memory database": "Hukommelsesdatabase",

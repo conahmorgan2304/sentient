@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "พูดน้อยลง: สูงสุด {a} ต่อชั่วโมงแทนที่จะเป็น {b}",
  "Manuals": "คู่มือ",
  "Manuals page by page": "คู่มือทีละหน้า",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "ติดป้าย \"ถามก่อน\" ให้อุปกรณ์ใน Home Assistant แล้ว Sentient จะถามก่อนเปลี่ยนเสมอ (การตั้งค่า ปิดเป็นค่าเริ่มต้น)",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "ข้อความที่ตรงกันถูกระงับ เหตุผลที่บันทึกไว้ใช้กับข้อความเหล่านั้นเท่านั้น.",
  "Matching speech was logged as sent; this does not prove it was audible.": "คำพูดที่ตรงกันถูกบันทึกเมื่อส่งแล้ว นี่ไม่ได้พิสูจน์ว่ามันได้ยิน.",
  "Memory database": "ฐานข้อมูลหน่วยความจำ",

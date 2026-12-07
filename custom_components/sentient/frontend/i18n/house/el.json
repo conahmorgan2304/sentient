@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Κάντε λιγότερες παρατηρήσεις: έως και {a} την ώρα αντί για {b}",
  "Manuals": "Εγχειρίδια",
  "Manuals page by page": "Εγχειρίδια σελίδα προς σελίδα",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Βάλτε σε μια συσκευή την ετικέτα «ρώτα πρώτα» στο Home Assistant και το Sentient θα ρωτά πάντα πριν την αλλάξει (Ρυθμίσεις, ανενεργό από προεπιλογή).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Τα αντίστοιχα μηνύματα κρατήθηκαν πίσω. Οι λόγοι που έχουν καταγραφεί ισχύουν μόνο για αυτά τα μηνύματα.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Η αντίστοιχη ομιλία καταγράφηκε ως απεσταλμένη. αυτό δεν αποδεικνύει ότι ήταν ακουστό.",
  "Memory database": "Βάση δεδομένων μνήμης",

@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Berikan lebih sedikit komentar: hingga {a} satu jam, bukan {b}",
  "Manuals": "Manual",
  "Manuals page by page": "Manual halaman demi halaman",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Tandai perangkat dengan label \"tanya dulu\" di Home Assistant dan Sentient selalu memastikan sebelum mengubahnya (Pengaturan, nonaktif secara bawaan).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Pesan yang cocok ditahan; alasan mereka yang terekam hanya berlaku untuk pesan-pesan itu.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Ucapan yang cocok dicatat saat terkirim; ini tidak membuktikan bahwa itu terdengar.",
  "Memory database": "Basis data memori",

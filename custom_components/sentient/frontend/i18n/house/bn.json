@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "কম মন্তব্য করো: {b} এর পরিবর্তে {a} এক ঘন্টা পর্যন্ত",
  "Manuals": "ম্যানুয়াল",
  "Manuals page by page": "পৃষ্ঠায় ম্যাওুয়াল পৃষ্ঠা",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Home Assistant লেবেল দিয়ে কোনো ডিভাইসে \"আগে জিজ্ঞেস করুন\" চিহ্ন দিন, Sentient বদলানোর আগে সবসময় জিজ্ঞেস করবে (সেটিংস, ডিফল্টে বন্ধ)।",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "ম্যাচিং বার্তাগুলি আটকে রাখা হয়েছিল; তাদের রেকর্ড করা কারণগুলি শুধুমাত্র সেই বার্তাগুলির জন্য প্রযোজ্য.",
  "Matching speech was logged as sent; this does not prove it was audible.": "মিলিত বক্তৃতা পাঠানো হিসাবে লগ করা হয়েছে; এটি প্রমাণ করে না যে এটি শ্রবণযোগ্য ছিল.",
  "Memory database": "মেমরি ডাটাবেস",

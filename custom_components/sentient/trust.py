@@ -143,6 +143,10 @@ class Trust:
         st = self.hass.states.get(entity_id)
         if entity_id.startswith("cover.") and st is not None and st.attributes.get("device_class") in ALWAYS_ASK:
             return "ask"
+        from .ask_label import asks_first
+
+        if asks_first(self.hass, self.options, entity_id):
+            return "ask"  # labelled "ask first" in Home Assistant
         value = self.options.get(KINDS[kind_of(self.hass, entity_id)], "do")
         return value if value in LEVELS else "do"
 

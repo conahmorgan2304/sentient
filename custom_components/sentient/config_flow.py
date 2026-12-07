@@ -31,6 +31,7 @@ from .room_trackers import CONF_ROOM_TRACKERS, CONF_ROOM_TRACKING
 from .heating_schedule import MAX_TEMP, MIN_TEMP
 from .temperature import (CELSIUS, FAHRENHEIT, display_unit, setting_in_unit, settings_in_unit,
                           settings_to_celsius)
+from .ask_label import CONF_ASK_FIRST_LABEL, CONF_ASK_FIRST_LABEL_ON, DEFAULT_ASK_FIRST_LABEL
 from .const import (
     ACCOUNT_MEMORY_DEFAULT_LIMIT,
     ACCOUNT_MEMORY_MAX_LIMIT,
@@ -1017,6 +1018,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.SelectSelectorConfig(options=list(CONFIRM_KINDS), multiple=True,
                                               mode=selector.SelectSelectorMode.LIST, translation_key="confirm_kinds")
             ),
+            vol.Required(CONF_ASK_FIRST_LABEL_ON, **d(CONF_ASK_FIRST_LABEL_ON, False)): selector.BooleanSelector(),
+            vol.Optional(CONF_ASK_FIRST_LABEL, **d(CONF_ASK_FIRST_LABEL, DEFAULT_ASK_FIRST_LABEL)): selector.TextSelector(),
             vol.Required(CONF_LOOK_CACHE, **d(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=30, step=1, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
             ),

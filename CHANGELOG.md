@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.40.0
+
+- New, off by default: **Ask first for labelled devices** (Settings → Voice). Put a Home Assistant label on any device's entity (default label name "Sentient: ask first", changeable) and Sentient always asks before changing it, including switching it off: the voice is told to say what it's about to do and wait for a clear yes, guarded control always asks, and what the house does by itself (routines it has taken over, warming the heating) treats it as "ask" whatever the trust level, so nothing happens if nobody answers. The voice only hears names of labelled entities that are exposed to voice assistants and readable by that person. Off, or with no such label, nothing changes. Nothing is stored; the label lives in Home Assistant.
+
 ## 1.39.0
 
 - New, off by default: **Is the room warming? by voice** (Settings → Heating). The voice can answer "is the lounge warming up?" from the thermostat's own readings over the last hour in Home Assistant's history: how much it rose, over how long, how old the newest reading is and whether the thermostat reports heating. It says "slow" or "normal" only when the zone has a measured warm-up rate from at least two learned warm-ups and the room started well below its target, as the rate was learned. Otherwise it says there isn't enough comparable history. It says it can't tell when readings are too few, more than 30 minutes old or too coarse to show a change, or the thermostat isn't reporting, and it never gives a cause. Read-only, with no AI calls of its own and nothing stored. Only thermostats exposed to voice assistants and readable by that person; not in guest mode or for private history.

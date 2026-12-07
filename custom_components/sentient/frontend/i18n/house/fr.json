@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Moins de remarques : au plus {a} par heure au lieu de {b}",
  "Manuals": "Manuels",
  "Manuals page by page": "Notices page par page",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Mettez l'étiquette « demander d'abord » sur un appareil dans Home Assistant et Sentient vérifiera toujours avant de le modifier (Paramètres, désactivé par défaut).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Les messages correspondants ont été retenus ; leurs raisons enregistrées ne valent que pour ces messages.",
  "Matching speech was logged as sent; this does not prove it was audible.": "La parole correspondante a été enregistrée comme envoyée ; cela ne prouve pas qu'elle était audible.",
  "Memory database": "Base de données de la mémoire",

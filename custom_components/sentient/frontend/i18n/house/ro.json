@@ -466,6 +466,7 @@
  "Make fewer remarks: up to {a} an hour instead of {b}": "Faceți mai puține observații: până la {a} o oră în loc de {b}",
  "Manuals": "Manuale",
  "Manuals page by page": "Manuale pagină cu pagină",
+ "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).": "Marchează un dispozitiv cu eticheta „întreabă mai întâi” în Home Assistant și Sentient verifică mereu înainte să-l schimbe (Setări, oprit implicit).",
  "Matching messages were held back; their recorded reasons apply to those messages only.": "Mesajele potrivite au fost reținute; motivele lor înregistrate se aplică numai mesajelor respective.",
  "Matching speech was logged as sent; this does not prove it was audible.": "Discursul potrivit a fost înregistrat ca trimis; acest lucru nu dovedește că a fost audibil.",
  "Memory database": "Baza de date de memorie",
