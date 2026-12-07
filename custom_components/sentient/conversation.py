@@ -698,7 +698,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 and result.response.response_type == intent.IntentResponseType.ACTION_DONE
                 and not result.response.failed_results and not result.response.reprompt
                 and (spoken := spoken_text(result.response))
-                and spoken == meta.get("verified_power_confirmation"))
+                and spoken in (meta.get("verified_power_confirmation"), meta.get("accepted_track_confirmation")))
 
     def _is_selftest(self, user_input) -> bool:
         """Synthetic turns must not inflate household conversation statistics."""
@@ -1511,6 +1511,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
                     if (meta := TURN.get(None)) is not None:
                         meta.pop("verified_power_confirmation", None)
+                        meta.pop("accepted_track_confirmation", None)
                 if (result.response.response_type == intent.IntentResponseType.ERROR
                         or not spoken_text(result.response).strip()):
                     session.request_evidence = None
@@ -1732,8 +1733,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         text, verified = reply
         if (flags := turn_flags.get()) is not None:
             flags["local_action_reply"] = True
-        if verified and (meta := TURN.get(None)) is not None and meta.get("quiet_power"):
-            meta["verified_power_confirmation"] = text
+        if (meta := TURN.get(None)) is not None and meta.get("quiet_power"):
+            key = "verified_power_confirmation" if verified else "accepted_track_confirmation"
+            meta[key] = text
         return self._plain_reply(user_input, text)
 
     async def _async_process_with_fallback(self, user_input, attempt):

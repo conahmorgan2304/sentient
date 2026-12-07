@@ -432,11 +432,15 @@ async def native_skip(hass, assist, speaker):
     ('Next song', 'en', 'HassMediaNext', 'media_next_track',
      "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."),
 ])
-async def test_native_skip_receipt_recovers_assist_reply(assist, native_skip, asked, language, intent_type, service, expected):
-    _, _, calls, _, _, _ = assist
+@pytest.mark.parametrize(('quiet', 'satellite'), [(True, 'assist_satellite.desk'), (False, 'assist_satellite.desk'), (True, None)])
+async def test_native_skip_receipt_recovers_assist_reply(
+    assist, native_skip, asked, language, intent_type, service, expected, quiet, satellite,
+):
+    _, _, calls, _, _, rt = assist
+    rt.options['quiet_verified_power'] = quiet
     tts = Mock(supports_streaming_input=True)
     (speech, listen, _), receipts = await native_skip(
-        asked, intent_type, language=language, satellite='assist_satellite.desk', tts=tts,
+        asked, intent_type, language=language, satellite=satellite, tts=tts,
     )
     assert receipts and receipts[0]['result'] == {
         'data': {'speech': {}, 'response_type': 'action_done', 'data': {
@@ -445,13 +449,19 @@ async def test_native_skip_receipt_recovers_assist_reply(assist, native_skip, as
         'error': False,
     }
     assert [(call.service, call.data['entity_id']) for call in calls] == [(service, SPEAKER)]
-    assert speech == expected and not listen
-    tts.async_set_message.assert_called_once_with(expected)
+    assert not listen
+    if quiet and satellite:
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == expected
+        tts.async_set_message.assert_called_once_with(expected)
 
 
 @pytest.mark.parametrize('evidence', ['untagged', 'late', 'two_active', 'superseded', 'verified'])
 async def test_native_skip_distinguishes_acceptance_from_verified_playback(hass, assist, native_skip, evidence):
-    _, _, calls, behaviour, expose, _ = assist
+    _, _, calls, behaviour, expose, rt = assist
+    rt.options['quiet_verified_power'] = False
     if evidence in ('verified', 'superseded'):
         behaviour['speaker'] = 'apply'
     elif evidence == 'untagged':
@@ -478,12 +488,9 @@ async def test_native_skip_distinguishes_acceptance_from_verified_playback(hass,
     if evidence == 'late':
         report()
     assert len(calls) == 1 and not listen
-    if evidence == 'verified':
-        assert speech == ''
-        tts.async_set_message.assert_not_called()
-    else:
-        assert speech == "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."
-        tts.async_set_message.assert_called_once_with(speech)
+    confirmed = 'Home Assistant sent the next-track command to Kitchen Speaker.'
+    assert speech == (confirmed if evidence == 'verified' else confirmed + " I couldn't verify playback.")
+    tts.async_set_message.assert_called_once_with(speech)
 
 
 @pytest.mark.parametrize('case', [
@@ -537,6 +544,21 @@ async def test_native_skip_requires_one_matching_intent_receipt_and_dispatch(has
         assert speech == "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."
     else:
         assert speech == "I couldn't confirm the whole request."
+
+
+async def test_quiet_assist_still_speaks_when_the_skip_reports_failure(assist, native_skip):
+    _, _, calls, _, _, _ = assist
+
+    def failed_receipt(content):
+        return {**content, 'result': {'data': {}, 'error': True}}
+
+    tts = Mock(supports_streaming_input=True)
+    (speech, listen, _), _ = await native_skip(
+        'Next song', satellite='assist_satellite.desk', tts=tts, alter=failed_receipt,
+    )
+    assert len(calls) == 1 and not listen
+    assert speech == "I couldn't confirm the whole request."
+    tts.async_set_message.assert_called_once_with(speech)
 
 
 @pytest.mark.parametrize('restriction', ['unexposed', 'never_touch', 'guest', 'read_only'])

@@ -2,7 +2,7 @@
 
 ## 1.43.2
 
-- If the voice agent loses its reply after Home Assistant accepts a next- or previous-track request for one player, Sentient says the command was sent and whether it could verify playback. Verified skips can still stay quiet on eligible Assist speakers (#360).
+- If the voice agent loses its reply after Home Assistant accepts a next- or previous-track request for one player, Sentient says the command was sent and whether it could verify playback. With quiet confirmations enabled, eligible Assist speakers stay silent after a verified skip or when Home Assistant confirms that it sent exactly one skip. Failed or ambiguous commands still speak (#360).
 
 ## 1.43.0
 
