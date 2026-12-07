@@ -2408,7 +2408,7 @@ class AlarmTool(_Tool):
                 service = "turn_on"
             elif domain == "climate" and fields and fields <= {"temperature", "hvac_mode"}:
                 service = "set_temperature" if "temperature" in fields else "set_hvac_mode"
-                if "temperature" in fields and not float(state.attributes.get("min_temp", to_ha(self.hass, 7))) <= data["temperature"] <= float(state.attributes.get("max_temp", to_ha(self.hass, 35))):
+                if "temperature" in fields and not float(state.attributes.get("min_temp", to_ha(hass, 7))) <= data["temperature"] <= float(state.attributes.get("max_temp", to_ha(hass, 35))):
                     return {"error": "Temperature is outside this device's range."}
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
@@ -3262,6 +3262,8 @@ class SentientAPI(llm.API):
             pass
         from .voice_id import private_history
 
+        if (ft := getattr(_runtime(self.hass), "followthrough", None)) is not None:
+            ft.note_turn(llm_context.context)  # an agent using these tools is answering a real conversation turn
         if conversation_id and (rt := _runtime(self.hass)) is not None and not private_history(rt, llm_context.device_id):
             rt.conversations.attach(conversation_id, llm_context.device_id, llm_context.platform)
         from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool

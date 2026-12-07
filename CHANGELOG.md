@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.35.25
+
+- A heater that is off is now switched on for a temperature request only when the command came from that voice or conversation turn. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on. The satellite's pipeline context and the conversation turn's context are matched to the command instead.
+- A newer command to the same heater, such as an "off", now cancels a pending voice switch-on, so the newer request always wins.
+- Scheduling a thermostat temperature by voice ("set the lounge to 21 tomorrow at 7") reaches the confirmation question again instead of failing: the alarm tool's range check used the wrong Home Assistant reference.
+
 ## 1.35.24
 
 - Fix the Termico, Meteo, Mente and Visione pages and the side panels in the Mac Companion app when its text fix is on (#340). Letter spacing everywhere on the dashboard now uses design pixels, so headers no longer spread out and card titles fit again. SVG text, such as the thermal dial number, chart labels and the knowledge graph, is no longer enlarged, so the dial reading stays inside its arc. Safari, Dia and other browsers look the same as before.

@@ -208,3 +208,28 @@ def test_spoken_durations_route_to_scheduled_actions():
     assert future_device_request("Turn the lamp on at midnight")
     assert not future_device_request("Switch the lamp off now")
     assert not future_device_request("Remind me to switch the lamp off in five minutes")
+
+
+@pytest.mark.parametrize(("unit", "value"), [("°C", 21), ("°F", 70)])
+async def test_scheduled_thermostat_reaches_confirmation(hass, unit, value):
+    """Vesper audit: the range check read the tool object's (missing) hass, so a supported thermostat
+    temperature scheduled by voice failed before the confirmation question. Nothing may be sent before a yes."""
+    from homeassistant.util.unit_system import METRIC_SYSTEM, US_CUSTOMARY_SYSTEM
+
+    hass.config.units = METRIC_SYSTEM if unit == "°C" else US_CUSTOMARY_SYSTEM
+    entry, api = await _setup(hass)
+    hass.states.async_set("climate.lounge", "heat", {"friendly_name": "Lounge", "hvac_modes": ["off", "heat"],
+                                                     "min_temp": 7 if unit == "°C" else 45,
+                                                     "max_temp": 30 if unit == "°C" else 86, "temperature": value - 2})
+    async_expose_entity(hass, "conversation", "climate.lounge", True)
+    sent = async_mock_service(hass, "climate", "set_temperature")
+    settings = [{"entity_id": "climate.lounge", "temperature": value}]
+    with chat_session.async_get_chat_session(hass) as session, async_get_chat_log(hass, session) as chat:
+        chat.async_add_user_content(UserContent(f"Set the lounge to {value} degrees tomorrow at 7"))
+        first = await _alarm(api, device_actions=settings)
+    assert "error" not in first, first
+    assert "read_back" in first
+    assert not sent
+    assert entry.runtime_data.lists["alarms"].find("Test") is None
+    out_of_range = await _alarm(api, device_actions=[{"entity_id": "climate.lounge", "temperature": value + 200}])
+    assert out_of_range["error"] == "Temperature is outside this device's range."

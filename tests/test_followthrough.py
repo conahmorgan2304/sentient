@@ -147,12 +147,13 @@ async def _voice_sets_heater(hass, freezer, state: str, *, spoken: bool = True):
     temps = async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.living_room_heater", state, {
         "friendly_name": "Living room heater", "hvac_modes": ["off", "heat", "fan_only"], "temperature": 24})
+    turn = Context()  # the satellite's pipeline run: its state changes and its commands share this context
     if spoken:
-        hass.states.async_set("assist_satellite.kitchen", "listening")
+        hass.states.async_set("assist_satellite.kitchen", "listening", context=turn)
         hass.states.async_set("assist_satellite.kitchen", "idle")
     await hass.services.async_call("climate", "set_temperature",
                                    {"entity_id": "climate.living_room_heater", "temperature": 20},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=turn)
     freezer.tick(timedelta(seconds=2))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
@@ -177,3 +178,81 @@ async def test_heater_already_on_or_no_voice_is_left_alone(hass: HomeAssistant, 
 async def test_temperature_by_automation_or_hand_never_switches_on(hass: HomeAssistant, freezer) -> None:
     _, modes, temps = await _voice_sets_heater(hass, freezer, "off", spoken=False)
     assert not modes and len(temps) == 1
+
+
+async def test_hand_setpoint_while_a_satellite_listens_never_starts_the_heater(hass: HomeAssistant, freezer) -> None:
+    """Vesper audit: a setpoint changed on the dashboard within 90 s of any satellite listening switched an off heater on."""
+    await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    modes = async_mock_service(hass, "climate", "set_hvac_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.living_room_heater", "off", {
+        "friendly_name": "Living room heater", "hvac_modes": ["off", "heat"], "temperature": 18})
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=Context())  # someone else's voice turn
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature",
+                                   {"entity_id": "climate.living_room_heater", "temperature": 21},
+                                   blocking=True, context=Context(user_id="dashboard-user"))
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert not modes and len(temps) == 1
+
+
+async def test_newer_off_cancels_the_voice_switch_on(hass: HomeAssistant, freezer) -> None:
+    """Vesper audit: "set it to 20", then "turn it off" a moment later, and the delayed switch-on still started it."""
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    modes = async_mock_service(hass, "climate", "set_hvac_mode")
+    temps = async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.living_room_heater", "off", {
+        "friendly_name": "Living room heater", "hvac_modes": ["off", "heat"], "temperature": 18})
+    turn = Context()
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=turn)
+    await hass.services.async_call("climate", "set_temperature",
+                                   {"entity_id": "climate.living_room_heater", "temperature": 20},
+                                   blocking=True, context=turn)
+    await hass.services.async_call("climate", "set_hvac_mode",
+                                   {"entity_id": "climate.living_room_heater", "hvac_mode": "off"},
+                                   blocking=True, context=Context())
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [c.data["hvac_mode"] for c in modes] == ["off"]  # only the newer off: nothing switched it back on
+    assert len(temps) == 1
+    assert not any(i["text"].startswith("Switched") for i in entry.runtime_data.timeline.items)
+    assert not entry.runtime_data.followthrough._switching
+
+
+async def test_conversation_turn_without_a_satellite_still_switches_on(hass: HomeAssistant, freezer) -> None:
+    """A typed or phone conversation turn is a real request too: its context is noted by the agent and the API."""
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    modes = async_mock_service(hass, "climate", "set_hvac_mode")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.living_room_heater", "off", {
+        "friendly_name": "Living room heater", "hvac_modes": ["off", "heat"], "temperature": 18})
+    turn = Context(user_id="someone")
+    hass.states.async_set("assist_satellite.kitchen", "processing")  # recent voice, as the follow-through check needs
+    entry.runtime_data.followthrough.note_turn(turn)
+    await hass.services.async_call("climate", "set_temperature",
+                                   {"entity_id": "climate.living_room_heater", "temperature": 20},
+                                   blocking=True, context=turn)
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [c.data["hvac_mode"] for c in modes] == ["heat"]
+
+
+async def test_voice_turn_memory_expires_and_clears(hass: HomeAssistant, freezer) -> None:
+    entry = await _setup(hass)
+    ft = entry.runtime_data.followthrough
+    turn = Context()
+    ft.note_turn(turn)
+    assert ft.voice_turn(turn) and ft.voice_turn(Context(parent_id=turn.id))
+    assert not ft.voice_turn(Context())
+    freezer.tick(timedelta(minutes=3))
+    assert not ft.voice_turn(turn)
+    ft.note_turn(turn)
+    ft.clear()  # forget recent / privacy change
+    assert not ft.voice_turn(turn)
