@@ -52,8 +52,7 @@
 
 ## 1.35.25
 
-- A heater that is off is now switched on for a temperature request only when the command came from that voice or conversation turn. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on. The satellite's pipeline context and the conversation turn's context are matched to the command instead.
-- A newer command to the same heater, such as an "off", now wins over a voice switch-on. A switch-on still waiting is cancelled; one already sent is followed by the newer command again, so a slow heater that acts on the switch-on late still ends up as last asked.
+- Sentient no longer switches a heater on by itself after its temperature is changed. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on, and a start Sentient had already sent could reach a slow heater after a newer "off". Sentient can't know when a heater has acted on a command it has acknowledged, so the automatic start is gone rather than patched: setting a temperature only sets the temperature, and Sentient sends nothing after it. The voice is told instead that a thermostat that's off stays off when only its temperature is set, so for "turn the heater up to 20" it switches it to heat as part of the request, or says it's off and asks.
 - Scheduling a thermostat temperature by voice ("set the lounge to 21 tomorrow at 7") reaches the confirmation question again instead of failing: the alarm tool's range check used the wrong Home Assistant reference.
 
 ## 1.35.24
