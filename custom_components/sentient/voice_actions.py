@@ -6,6 +6,8 @@ import json
 import re
 import unicodedata
 
+from homeassistant.core import State
+
 from .control import PLAYBACK_AFTER, PLAYBACK_FROM, TRACK_FEATURES, TRACK_STATES as PLAYING
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
@@ -96,6 +98,7 @@ _LIGHT_SETTINGS = (
     re.compile(rf"(?:set|change|make|turn) (?P<article>the )?{_TARGET} (?:to )?(?P<colour>{'|'.join(COLOURS)})"),
 )
 _TRACK = r"(?:song|track|tune)"
+TRACK_ACTIONS = frozenset(('media_next_track', 'media_previous_track'))
 _TRACK_PL = r"(?:utwór|utwor|piosenkę|piosenke|kawałek|kawalek)"
 _ON = rf"(?: (?:on|in) (?P<article>the )?{_TARGET})?"
 _ON_PL = rf"(?: na {_TARGET})?"
@@ -108,10 +111,10 @@ _TRACK_COMMANDS = (
     ('media_previous_track', re.compile(rf"(?:włącz |wlacz |puść |pusc )?poprzedni {_TRACK_PL}{_ON_PL}")),
     # The feminine form ("piosenka") has different adjective endings than "utwór".
     ('media_next_track', re.compile(
-        rf"(?:(?:następna|nastepna|kolejna) piosenka|"
-        rf"(?:włącz |wlacz |puść |pusc )?(?:następną|nastepna|kolejną|kolejna) piosenk[ęe]){_ON_PL}")),
+        rf"(?:(?:następna|nastepna|kolejna) (?:piosenka|ścieżka|sciezka)|"
+        rf"(?:włącz |wlacz |puść |pusc )?(?:następną|nastepna|kolejną|kolejna) (?:piosenk[ęe]|ścieżkę|sciezke)){_ON_PL}")),
     ('media_previous_track', re.compile(
-        rf"(?:poprzednia piosenka|(?:włącz |wlacz |puść |pusc )?poprzedni[ąa] piosenk[ęe]){_ON_PL}")),
+        rf"(?:poprzednia (?:piosenka|ścieżka|sciezka)|(?:włącz |wlacz |puść |pusc )?poprzedni[ąa] (?:piosenk[ęe]|ścieżkę|sciezke)){_ON_PL}")),
 )
 _MUSIC = r"(?:music|song|track|tune|playback)"
 _MUSIC_PL = r"(?:muzykę|muzyke|odtwarzanie)"
@@ -238,8 +241,9 @@ def playback_request(text):
 
 
 def quiet_candidate(text, *, guarded=False):
-    """Whether this request could end in a verified, silent confirmation (power on any path; the rest only guarded)."""
-    return bool(power_request(text, after_dispatch=True) or (guarded and (light_requests(text) or track_request(text) or playback_request(text) or run_request(text))))
+    """Whether this request could end in a verified, silent confirmation."""
+    return bool(power_request(text, after_dispatch=True) or track_request(text)
+                or (guarded and (light_requests(text) or playback_request(text) or run_request(text))))
 
 
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
@@ -294,6 +298,65 @@ async def verified_power_report(hass, request, attempt, *, quiet=False):
             and _exposed(hass, eid) and not blocked(hass, eid)):
         return state.name, power, requested == eid
     return None
+
+
+@dataclass
+class TrackEvidence:
+    """Only a single explicit dispatch and a matching player report can recover a lost agent reply."""
+
+    action: str
+    entity_id: str | None
+    service_context: str | None = None
+    dispatch_count: int = 0
+    changed_state: State | None = None
+    mixed: bool = False
+
+    @classmethod
+    def start(cls, hass, parsed):
+        action, match = parsed
+        target = _power_target(hass, match, allow_alias=True) if match['target'] else _only_active_player(hass, action)
+        if target is not None and not _usable(hass, target, ('media_player',), action, ''):
+            target = None
+        return cls(action, target)
+
+    def dispatch(self, event):
+        self.dispatch_count += 1
+        data = event.data['service_data']
+        if (self.dispatch_count == 1 and self.entity_id is not None and event.data['service'] == self.action
+                and set(data) == {'entity_id'}
+                and data['entity_id'] in (self.entity_id, [self.entity_id], (self.entity_id,))):
+            self.service_context = event.context.id
+
+    def observe(self, event):
+        if (self.service_context is None or event.context.id != self.service_context
+                or event.data['entity_id'] != self.entity_id):
+            return
+        old, new = event.data['old_state'], event.data['new_state']
+        if (old is not None and new is not None and old.state in PLAYING and new.state in PLAYING
+                and any(old.attributes.get(key) not in (None, '') and new.attributes.get(key) not in (None, '')
+                        and old.attributes[key] != new.attributes[key]
+                        for key in ('media_content_id', 'media_title', 'media_track'))):
+            self.changed_state = new
+
+    async def reply(self, hass, request, language):
+        """A fresh, attributable player report, not mere acceptance of a media service."""
+        from homeassistant.auth.permissions.const import POLICY_READ
+
+        from . import phrases
+
+        if self.mixed or self.dispatch_count != 1 or self.changed_state is None:
+            return None
+        if user_id := request.context.user_id:
+            user = await hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or not user.permissions.check_entity(self.entity_id, POLICY_READ):
+                return None
+        await phrases.async_load(hass, language)
+        state = hass.states.get(self.entity_id)
+        if (state is self.changed_state and not state.attributes.get('entity_id')
+                and not state.attributes.get('group_members')
+                and _usable(hass, self.entity_id, ('media_player',), self.action, '')):
+            return phrases.label(TRACK_REPLIES[self.action], language).format(a=state.name)
+        return None
 
 
 def pure_power_confirmation(text, name, power):

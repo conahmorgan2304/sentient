@@ -43,6 +43,9 @@ export const PANES_CSS = `
   .att b,.att span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .att b{font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:1.2px;color:#e6ffff;text-transform:uppercase}
   .att span{font-size:calc(10px * var(--sentient-dash-text-scale,1));color:var(--muted);margin-top:2px}
+  /* The box already has fixed padding. Keep its text lines from growing with
+     the compensated font declaration in the affected embedded WebKit build. */
+  .stage.text-compensated .att :is(b,span){line-height:12px}
   .att.a{border-color:#ffbe5575}.att.a>ha-icon{color:var(--amber)}
   .att.r{border-color:#ff4b5c99;background:#ff4b5c12}.att.r>ha-icon{color:var(--red)}
   .clear{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:1.4px;color:var(--green);text-transform:uppercase}
@@ -55,6 +58,9 @@ export const PANES_CSS = `
   .ev.b .nd ha-icon{color:#7fd8ff}
   .ev .x{min-width:0;font-size:calc(10.5px * var(--sentient-dash-text-scale,1));line-height:1.35;color:#dff9fb;overflow-wrap:anywhere}
   .ev .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
+  /* Keep the quote and its smaller label at their original line heights. */
+  .stage.text-compensated .ev .x{line-height:14.175px}
+  .stage.text-compensated .ev .k{line-height:10.125px}
   .sit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #23404e;min-width:0}
   .sit>ha-icon{--mdc-icon-size:18px;color:var(--cyan);flex:none;margin-top:1px}
   .sit.a>ha-icon{color:var(--amber)}.sit.b>ha-icon{color:#7fd8ff}

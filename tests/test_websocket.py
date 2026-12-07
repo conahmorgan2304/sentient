@@ -164,7 +164,7 @@ async def test_alarms_speak_and_automated_routines_just_happen(hass: HomeAssista
         chat.async_add_user_content(UserContent("Schedule the blanket"))
         out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_alarm", tool_args=args))
         out = getattr(out, "data", out)
-        assert out["read_back"] == "'Blanket on': at 21:00 every day, switch on the Heated blanket."
+        assert out["read_back"] == "At 21:00 every day, I'll switch on the heated blanket."
         assert rt.lists["alarms"].find("Blanket on") is None  # nothing saved until they say yes
         chat.async_add_user_content(UserContent("Yes please"))
         out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_alarm", tool_args={**args, "confirmed": True}))

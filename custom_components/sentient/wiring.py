@@ -83,6 +83,20 @@ def _integration_starting(hass: HomeAssistant, eid: str) -> bool:
     return config is not None and config.state is not ConfigEntryState.LOADED
 
 
+def _integration_changing(hass: HomeAssistant, eid: str) -> bool:
+    """Its integration is being set up, unloaded or reloaded right now. A setup that failed or is waiting to
+    retry is not 'changing': its devices really are gone until someone looks."""
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.helpers import entity_registry as er
+
+    entry = er.async_get(hass).async_get(eid)
+    if entry is None or entry.disabled_by is not None or not entry.config_entry_id:
+        return False
+    config = hass.config_entries.async_get_entry(entry.config_entry_id)
+    return config is not None and config.state in (
+        ConfigEntryState.SETUP_IN_PROGRESS, ConfigEntryState.UNLOAD_IN_PROGRESS, ConfigEntryState.NOT_LOADED)
+
+
 def _ids(value: Any) -> list[str]:
     items = [value] if isinstance(value, str) else list(value) if isinstance(value, (list, tuple, set)) else []
     return [i for i in items if isinstance(i, str) and ENTITY_ID.match(i)]
@@ -114,10 +128,12 @@ def broken(hass: HomeAssistant, options: dict[str, Any]) -> list[dict[str, Any]]
                 if now - missing.setdefault(eid, now) < MISSING_FOR:
                     continue
                 out.append({"kind": "wiring", "name": eid, "entity_id": eid, "setting": label, "gone": True})
-            elif st.state == STATE_UNAVAILABLE and (st.attributes.get("restored") or (
-                    key not in ONLY_WHEN_GONE and now - st.last_changed > deadline)):
+            elif st.state == STATE_UNAVAILABLE and ((st.attributes.get("restored") and not _integration_changing(hass, eid))
+                                                    or (key not in ONLY_WHEN_GONE and now - st.last_changed > deadline)):
                 # "restored" means the integration no longer provides it at all (and every restart resets
-                # last_changed, so a long-dead entity would otherwise never look old enough)
+                # last_changed, so a long-dead entity would otherwise never look old enough) - unless that
+                # integration is part way through loading or reloading (live 7 Dec: reloading Sentient phoned
+                # "Sentinel With backup ... has been unavailable for a while" 0.2 s after its own voice agent went)
                 out.append({"kind": "wiring", "name": st.name or eid, "entity_id": eid, "setting": label,
                             "gone": False, "since": st.last_changed.isoformat()})
     for eid in set(missing) - still_missing:

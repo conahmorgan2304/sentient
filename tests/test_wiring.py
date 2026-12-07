@@ -81,3 +81,25 @@ async def test_an_entity_whose_integration_is_still_starting_is_not_gone(hass: H
     broken(hass, options)
     freezer.tick(timedelta(hours=2))
     assert broken(hass, options) == []
+
+
+async def test_an_entity_restored_while_its_own_integration_reloads_is_not_dead(hass: HomeAssistant) -> None:
+    """Live 7 Dec: reloading Sentient phoned "Sentinel With backup is chosen in Sentient's settings (voice agent) but
+    has been unavailable for a while" 0.2 s after its own voice agent was taken down for the reload."""
+    from homeassistant.config_entries import ConfigEntryState
+    from homeassistant.helpers import entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(domain="sentient")
+    entry.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("conversation", "sentient", "agent", config_entry=entry,
+                                           suggested_object_id="sentinel_with_backup")
+    hass.states.async_set("conversation.sentinel_with_backup", "unavailable", {"restored": True})
+    options = {"voice_agent": "conversation.sentinel_with_backup"}
+    for state in (ConfigEntryState.SETUP_IN_PROGRESS, ConfigEntryState.UNLOAD_IN_PROGRESS, ConfigEntryState.NOT_LOADED):
+        entry.mock_state(hass, state)
+        assert broken(hass, options) == [], state
+    entry.mock_state(hass, ConfigEntryState.LOADED)  # loaded, and still not provided: really gone
+    assert [i["entity_id"] for i in broken(hass, options)] == ["conversation.sentinel_with_backup"]
+    entry.mock_state(hass, ConfigEntryState.SETUP_RETRY)  # stuck: worth saying
+    assert [i["entity_id"] for i in broken(hass, options)] == ["conversation.sentinel_with_backup"]

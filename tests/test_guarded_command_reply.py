@@ -15,6 +15,7 @@ from homeassistant.helpers import area_registry, chat_session, entity_registry, 
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.sentient.conversation import BackedUpAgent
 from custom_components.sentient.sessions import GUARDED_API
 from custom_components.sentient.voice_actions import (
     GuardedPowerReply, light_requests, playback_request, quiet_candidate, run_request, track_request,
@@ -474,6 +475,83 @@ async def test_verified_track_change_reply_uses_one_provider_round(hass, assist,
     assert session.task_state == 'completed' and session.entities == [SPEAKER] and not session.undo
 
 
+@pytest.mark.parametrize(('asked', 'operation', 'label'), [
+    ('następna piosenka', 'media_next_track', 'następnego'),
+    ('następna ścieżka', 'media_next_track', 'następnego'),
+    ('poprzednia ścieżka', 'media_previous_track', 'poprzedniego'),
+])
+@pytest.mark.parametrize(('quiet', 'satellite'), [(False, None), (True, None), (True, 'assist_satellite.desk')])
+async def test_recovers_verified_polish_skip_after_provider_failure(
+    hass, assist, speaker, asked, operation, label, quiet, satellite,
+):
+    turn, _, calls, _, _, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=quiet)
+
+    async def dispatch_then_fail(_agent, request):
+        await hass.services.async_call('media_player', operation, {'entity_id': SPEAKER},
+                                       blocking=True, context=request.context)
+        raise HomeAssistantError('Provider failed after dispatch')
+
+    tts = Mock(supports_streaming_input=True)
+    with patch.object(BackedUpAgent, '_converse', side_effect=dispatch_then_fail) as converse:
+        speech, listen, _ = await turn(asked, language='pl-PL', satellite=satellite, tts=tts)
+    converse.assert_awaited_once()
+    assert [call.service for call in calls] == [operation]
+    assert not listen
+    if quiet and satellite:
+        assert not speech
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == f'Home Assistant wysłał polecenie {label} utworu do urządzenia Kitchen Speaker.'
+
+
+@pytest.mark.parametrize('evidence', [
+    'unlinked', 'wrong_action', 'position', 'missing', 'no_dispatch', 'ambiguous', 'mixed', 'double_skip',
+])
+async def test_uncertain_track_skip_keeps_warning_and_never_replays(hass, assist, speaker, evidence):
+    turn, _, calls, behaviour, expose, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=True)
+    if evidence in ('position', 'unlinked', 'missing'):
+        behaviour['speaker'] = 'silent'
+    if evidence == 'ambiguous':
+        other = 'media_player.bedroom'
+        expose(other, 'Bedroom')
+        set_speaker(hass, 'playing', entity_id=other, name='Bedroom')
+
+    async def partial(_agent, request):
+        if evidence != 'no_dispatch':
+            await hass.services.async_call(
+                'media_player', 'media_previous_track' if evidence == 'wrong_action' else 'media_next_track',
+                {'entity_id': SPEAKER}, blocking=True, context=request.context,
+            )
+        if evidence == 'mixed':
+            await hass.services.async_call('light', 'turn_on', {'entity_id': LAMP},
+                                           blocking=True, context=request.context)
+        if evidence == 'double_skip':
+            await hass.services.async_call('media_player', 'media_next_track', {'entity_id': SPEAKER},
+                                           blocking=True, context=request.context)
+        if evidence in ('position', 'unlinked', 'missing', 'no_dispatch'):
+            before = hass.states.get(SPEAKER)
+            attrs = dict(before.attributes)
+            if evidence == 'position':
+                attrs['media_position'] = 12
+            elif evidence == 'missing':
+                attrs.pop('media_content_id')
+                attrs.pop('media_title')
+            else:
+                attrs.update(media_content_id='new', media_title='New track')
+            hass.states.async_set(SPEAKER, before.state, attrs,
+                                  context=Context() if evidence == 'unlinked' else request.context)
+        raise HomeAssistantError('Provider failed')
+
+    with patch.object(BackedUpAgent, '_converse', side_effect=partial) as converse:
+        speech, listen, _ = await turn('następna piosenka', language='pl-PL', satellite='assist_satellite.desk')
+    converse.assert_awaited_once()
+    assert len(calls) == (0 if evidence == 'no_dispatch' else 2 if evidence in ('mixed', 'double_skip') else 1)
+    assert speech == 'Nie mogę potwierdzić wykonania całego polecenia.'
+    assert not listen
+
+
 @pytest.mark.parametrize(('behave', 'expected'), [
     ('silent', 'result not yet confirmed'),  # the player never reported a different track
     ('failed', 'request failed'),
@@ -626,9 +704,10 @@ def test_track_requests_ignore_everything_else(asked):
     assert track_request(asked) is None
 
 
-def test_quiet_turns_cover_settings_and_tracks_only_for_guarded_control():
+def test_quiet_turns_cover_power_and_track_recovery_in_either_mode():
     assert quiet_candidate('Turn on the Desk Lamp') and quiet_candidate('Turn on the Desk Lamp', guarded=True)
-    for asked in ('Set the Desk Lamp to 40%', 'Make the Desk Lamp red', 'Next song'):
+    assert quiet_candidate('Next song') and quiet_candidate('Next song', guarded=True)
+    for asked in ('Set the Desk Lamp to 40%', 'Make the Desk Lamp red'):
         assert not quiet_candidate(asked) and quiet_candidate(asked, guarded=True)
     assert not quiet_candidate('How bright is the Desk Lamp?', guarded=True)
 

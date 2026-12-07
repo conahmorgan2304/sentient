@@ -59,7 +59,7 @@ async def test_read_back_first_then_saved(hass: HomeAssistant) -> None:
     with chat_session.async_get_chat_session(hass) as session, async_get_chat_log(hass, session) as chat:
         chat.async_add_user_content(UserContent("Schedule the heated blanket"))
         out = await _alarm(api, turn_on="heated blanket")
-    assert out["read_back"].startswith("'Test': at 21:00 every day, switch on the Heated blanket")
+    assert out["read_back"] == "At 21:00 every day, I'll switch on the heated blanket."
     assert entry.runtime_data.lists["alarms"].find("Test") is None
     with chat_session.async_get_chat_session(hass, session.conversation_id) as session, async_get_chat_log(hass, session) as chat:
         chat.async_add_user_content(UserContent("Yes please"))
@@ -136,7 +136,7 @@ async def test_device_schedule_persists_and_cancels(hass, language, request_text
     assert future_device_request(request_text)
     with chat_session.async_get_chat_session(hass) as session, async_get_chat_log(hass, session) as chat:
         chat.async_add_user_content(UserContent(request_text))
-        assert "brightness pct: 35" in (await _alarm(api, device_actions=settings))["read_back"]
+        assert "at 35%" in (await _alarm(api, device_actions=settings))["read_back"]
         assert not calls
         chat.async_add_user_content(UserContent(consent))
         saved = await _alarm(api, device_actions=settings, confirmed=True)
@@ -233,3 +233,25 @@ async def test_scheduled_thermostat_reaches_confirmation(hass, unit, value):
     assert entry.runtime_data.lists["alarms"].find("Test") is None
     out_of_range = await _alarm(api, device_actions=[{"entity_id": "climate.lounge", "temperature": value + 200}])
     assert out_of_range["error"] == "Temperature is outside this device's range."
+
+
+async def test_read_back_is_said_as_a_person_would(hass: HomeAssistant, freezer) -> None:
+    """Live 7 Dec: "'Heating to 19 degrees': at 07:00 on 2026-12-08, set temperature the Heating (temperature: 19.0),
+    and say it out loud." was read out as written."""
+    from custom_components.sentient.alarms import describe_schedule
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-07 18:50:00+00:00")
+    hass.states.async_set("climate.heating", "off", {"friendly_name": "Heating"})
+    heat = [{"action": "climate.set_temperature", "target": {"entity_id": "climate.heating"},
+             "data": {"temperature": 19.0}}]
+    assert describe_schedule(hass, "Heating to 19 degrees", "07:00:00", [], "2026-12-08", heat, None, False) == (
+        "At 07:00 tomorrow, I'll set the heating to 19 degrees and announce it.")
+    assert describe_schedule(hass, "Heat", "07:00", [], "2026-12-07", heat, None, True) == (
+        "At 07:00 today, I'll set the heating to 19 degrees.")
+    assert describe_schedule(hass, "Heat", "07:00", [], "2026-12-09", heat, None, True) == (
+        "At 07:00 on Wednesday 9 December, I'll set the heating to 19 degrees.")
+    assert describe_schedule(hass, "Heat", "06:30", ["mon", "fri"], None, heat, None, True) == (
+        "At 06:30 every Monday and Friday, I'll set the heating to 19 degrees.")
+    assert describe_schedule(hass, "Bins", "19:00", ["thu"], None, [], None, False) == (
+        "At 19:00 every Thursday, I'll say 'Bins'.")

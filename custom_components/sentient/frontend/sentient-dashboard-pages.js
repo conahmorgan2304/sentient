@@ -117,6 +117,9 @@ export const PAGES_CSS = `
   .li ha-icon{--mdc-icon-size:18px;color:var(--cyan);flex:none}
   .li b{flex:1;min-width:0;font-weight:600;color:#e6ffff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .li em{font-style:normal;color:var(--muted);font-size:calc(10px * var(--sentient-dash-text-scale,1));white-space:nowrap}
+  /* Mind self-check rows: restore the glyphs, not taller row boxes. */
+  .stage.text-compensated .self .li{line-height:13px}
+  .stage.text-compensated .self .li em{line-height:12px}
   .li.a ha-icon,.li.a em{color:var(--amber)}.li.r ha-icon,.li.r em{color:#ff4b5c}.li.g ha-icon,.li.g em{color:#3dffa8}
   .note{padding:8px 10px;margin:0 0 7px;border-left:2px solid var(--cyan);background:#00fff708;border-radius:0 9px 9px 0;font-size:calc(11px * var(--sentient-dash-text-scale,1));line-height:1.45;color:#dff9fb;overflow-wrap:anywhere}
   .sec{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.92px;color:var(--muted);text-transform:uppercase;margin:12px 0 6px}
