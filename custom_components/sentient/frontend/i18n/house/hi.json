@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "{a} के साथ ख़ुद कुछ करने से पहले पूछो",
  "Ask me if I need anything else.": "मुझसे पूछो कि क्या मुझे किसी और चीज़ की ज़रूरत है.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "टाइमलाइन में दर्ज फ़ैसले सुनने के लिए पूछें कि घर किन बातों पर चुप रहा।",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "पूछिए कि कोई कमरा गर्म हो रहा है या नहीं: Sentient थर्मोस्टैट के पिछले एक घंटे से जवाब देता है (सेटिंग्स, डिफ़ॉल्ट रूप से बंद)।",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "पूछिए कि कोई लाइट क्यों बदली, और Sentient अब बता सकता है कि आपके हाल के अनुरोध का क्या हुआ।",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "आवाज़ से हीटर का तापमान माँगने पर अगर वह बंद है तो पहले उसे चालू किया जाता है, और ‘हाँ, हीटिंग बढ़ा दो’ अब हीटिंग वाले प्रस्ताव पर हाँ माना जाता है।",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient की सेटिंग्स में Alexa से पूछना बंद है।",

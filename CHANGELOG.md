@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.39.0
+
+- New, off by default: **Is the room warming? by voice** (Settings → Heating). The voice can answer "is the lounge warming up?" from the thermostat's own readings over the last hour in Home Assistant's history: how much it rose, over how long, how old the newest reading is and whether the thermostat reports heating. It says "slow" or "normal" only when the zone has a measured warm-up rate from at least two learned warm-ups and the room started well below its target, as the rate was learned. Otherwise it says there isn't enough comparable history. It says it can't tell when readings are too few, more than 30 minutes old or too coarse to show a change, or the thermostat isn't reporting, and it never gives a cause. Read-only, with no AI calls of its own and nothing stored. Only thermostats exposed to voice assistants and readable by that person; not in guest mode or for private history.
+
 ## 1.38.2
 
 - Follow-through now keeps a record of each voice request to a device, linked by the request's context (the job), the device and the step within that job: confirmed, unconfirmed, superseded (by a newer request, or by a later step of the same request, which is then "not separately verified"), when it got there, and whether it then moved again and who moved it (Sentient, a person, a parent context, unknown). Records hold no request words, satellite or user. A late failure updates one record and adds one Timeline entry, which now carries the device and the request's evidence. `sentient_why` returns the recent records for a device ("How do you know?"), only for devices exposed to Assist and readable by that person, never in guest mode. Successes are kept in memory only (the last 30): a restart, "forget recent" or guest mode clears them. Nothing new is said aloud, and the reliability counts are unchanged. Reliability fix: always on.

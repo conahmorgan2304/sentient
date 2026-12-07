@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "{a} で自分から何かする前に確認する",
  "Ask me if I need anything else.": "他に何か必要かどうか聞いてください。",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "家が何について何も言わなかったかを尋ねると、タイムラインに記録された判断を聞けます。",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "部屋が暖まっているか尋ねられます。Sentient がサーモスタットの直近1時間から答えます（設定、既定はオフ）。",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "照明が変わった理由を尋ねると、最近のリクエストがどうなったかを Sentient が答えられるようになりました。",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "音声でヒーターに温度を頼むと、オフの場合はまずオンにします。また「うん、暖房上げて」は暖房の提案への「はい」として扱われます。",
  "Asking through Alexa is switched off in Sentient's settings.": "Alexa からの質問は Sentient の設定でオフになっています。",

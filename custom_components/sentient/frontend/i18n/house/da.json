@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "Spørg, før jeg selv gør noget med {a}",
  "Ask me if I need anything else.": "Spørg mig, hvis jeg har brug for andet.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Spørg, hvad huset forholdt sig tavst om, for at høre de beslutninger, der er registreret på tidslinjen.",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "Spørg, om et rum bliver varmere: Sentient svarer ud fra termostatens seneste time (Indstillinger, slået fra som standard).",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Spørg, hvorfor et lys ændrede sig, og Sentient kan nu sige, hvad der blev af din seneste anmodning til det.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Når du med stemmen beder en varmer om en temperatur, tændes den først, hvis den er slukket, og ‘ja, skru op for varmen’ tæller nu som et ja til varmetilbuddet.",
  "Asking through Alexa is switched off in Sentient's settings.": "At spørge via Alexa er slået fra i Sentients indstillinger.",

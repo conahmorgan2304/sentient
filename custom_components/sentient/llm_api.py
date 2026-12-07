@@ -2211,6 +2211,48 @@ class HeatingTool(_Tool):
         return rt.heating.report() if rt is not None else {"error": "Sentient is not loaded"}
 
 
+class RoomWarmingTool(_Tool):
+    name = "sentient_room_warming"
+    description = (
+        "Is a room warming up? For 'is the lounge warming up?' or 'is the heating doing anything?'. From the "
+        "thermostat's own readings over the last hour: how much it rose, over how long, how old the last reading is, "
+        "and whether the thermostat reports heating. 'slow' or 'normal' only when there's comparable history; "
+        "otherwise say there isn't enough to judge. Say 'can't tell' exactly when it says so. Never give a cause "
+        "(not a window, not the boiler). Read-only."
+    )
+    parameters = vol.Schema({vol.Optional("zone"): cv.string})
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        if not rt.options.get("warming_check"):
+            return {"error": "The room warming check is switched off in Settings."}
+        if rt.speech.guest_mode:
+            return {"error": "Household details aren't shared while guests are here."}
+        from .voice_id import private_history
+        from .watches import resolve_entity
+
+        if private_history(rt, llm_context.device_id):
+            return {"error": "Household history is private for this request."}
+        readable = await _entity_read_permission(hass, llm_context.context)
+        zone = str(tool_input.tool_args.get("zone") or "").strip()
+        if zone:
+            found = zone if hass.states.get(zone) else resolve_entity(hass, zone, "climate")
+            ids = [found] if found and found.startswith("climate.") else []
+            if not ids:
+                return {"error": f"I can't find a thermostat called '{zone}'"}
+        else:
+            ids = list(rt.heating.entities)
+        ids = [e for e in ids if readable(e) and _exposed(hass, e)]
+        if not ids:
+            return {"error": "No thermostat this request may read is exposed to voice assistants."}
+        return {"zones": [await rt.heating.async_warming(e) for e in ids[:6]]}
+
+
 class NightWatchTool(_Tool):
     name = "sentient_night_watch"
     description = (
@@ -3286,7 +3328,7 @@ class SentientAPI(llm.API):
                                          and backend(self.hass, rt0.options) == "ma"))
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),

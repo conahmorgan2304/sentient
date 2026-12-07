@@ -147,6 +147,7 @@ from .const import (
     CONF_KNOWLEDGE,
     CONF_DAY_CHART,
     CONF_PREHEAT,
+    CONF_WARMING_CHECK,
     CONF_WEEKLY_REPORT,
     DEFAULT_NIGHT_WATCH,
     DEFAULT_WEEKLY_REPORT,
@@ -657,6 +658,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.NumberSelectorConfig(min=0, max=10, step=.001, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HEATING_SCHEDULE, **d(CONF_HEATING_SCHEDULE, False)): selector.BooleanSelector(),
             vol.Required(CONF_HEATING_GRAPH, **d(CONF_HEATING_GRAPH, True)): selector.BooleanSelector(),
+            vol.Required(CONF_WARMING_CHECK, **d(CONF_WARMING_CHECK, False)): selector.BooleanSelector(),
             vol.Required(CONF_HEATING_NIGHT_TEMP, **degrees(CONF_HEATING_NIGHT_TEMP, DEFAULT_HEATING_NIGHT_TEMP)):
                 temperature(MIN_TEMP, MAX_TEMP),
             vol.Required(CONF_HEATING_REVERT, **d(CONF_HEATING_REVERT, True)): selector.BooleanSelector(),

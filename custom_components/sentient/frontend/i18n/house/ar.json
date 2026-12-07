@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "اسأل قبل أن أفعل أي شيء بـ {a} من تلقاء نفسي",
  "Ask me if I need anything else.": "اسألني إذا كنت بحاجة إلى أي شيء آخر.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "اسأل عما التزم المنزل الصمت بشأنه لسماع القرارات المسجلة في المخطط الزمني.",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "اسأل إن كانت غرفة تدفأ: يجيب Sentient من آخر ساعة لمنظم الحرارة (الإعدادات، متوقف افتراضيًا).",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "اسأل لماذا تغيّر ضوء، ويمكن لـ Sentient الآن أن يقول ماذا حدث لطلبك الأخير له.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "طلب درجة حرارة من مدفأة بالصوت يشغّلها أولًا إذا كانت مطفأة، وأصبحت عبارة ‘نعم، ارفع التدفئة’ تُعد موافقة على عرض التدفئة.",
  "Asking through Alexa is switched off in Sentient's settings.": "السؤال عبر Alexa متوقف في إعدادات Sentient.",

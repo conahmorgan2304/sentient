@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "Pytać, zanim sam coś zrobię z {a}",
  "Ask me if I need anything else.": "Zapytaj mnie, czy potrzebuję czegoś jeszcze.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Zapytaj, o czym dom milczał, aby usłyszeć decyzje zapisane na osi czasu.",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "Zapytaj, czy pokój się nagrzewa: Sentient odpowie na podstawie ostatniej godziny termostatu (Ustawienia, domyślnie wyłączone).",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Zapytaj, dlaczego światło się zmieniło, a Sentient powie teraz, co się stało z twoją ostatnią prośbą.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Prośba głosowa o temperaturę włącza najpierw grzejnik, jeśli jest wyłączony, a „tak, podkręć ogrzewanie” liczy się teraz jako „tak” na propozycję ogrzewania.",
  "Asking through Alexa is switched off in Sentient's settings.": "Pytanie przez Alexę jest wyłączone w ustawieniach Sentient.",

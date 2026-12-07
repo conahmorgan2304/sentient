@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.39.0": [
+        "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).",
+    ],
     "1.38.2": [
         "Ask why a light changed and Sentient can now say what became of your recent request to it.",
     ],

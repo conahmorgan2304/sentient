@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "Kérdezzek, mielőtt magamtól bármit tennék ezzel: {a}",
  "Ask me if I need anything else.": "Kérdezd meg, kell-e még valami.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Kérdezze meg, miről hallgatott a ház, hogy hallja az idővonalon rögzített döntéseket.",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "Kérdezd meg, melegszik-e egy szoba: a Sentient a termosztát utolsó órája alapján válaszol (Beállítások, alapból ki).",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Kérdezd meg, miért változott egy lámpa, és a Sentient most elmondja, mi lett a legutóbbi kérésed sorsa.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Ha hanggal hőmérsékletet kérsz egy fűtőtesttől, előbb bekapcsolja, ha ki van kapcsolva, és az „igen, tekerd fel a fűtést” most igennek számít a fűtési ajánlatra.",
  "Asking through Alexa is switched off in Sentient's settings.": "Az Alexán keresztüli kérdezés ki van kapcsolva a Sentient beállításaiban.",

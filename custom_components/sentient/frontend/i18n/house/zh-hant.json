@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "自行對{a}做任何事之前先詢問",
  "Ask me if I need anything else.": "問我是否還需要什麼。",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "詢問住家選擇對哪些事保持安靜，即可聽到時間軸上記錄的決定。",
+ "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).": "可以問房間是否在變暖：Sentient 根據溫控器最近一小時回答（設定，預設關閉）。",
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "問燈為什麼變了，Sentient 現在能說出你最近的請求結果如何。",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "用語音替暖氣機設定溫度時，如果它關著會先打開；「好，把暖氣調高」現在也算是對暖氣建議的同意。",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient 的設定中已關閉透過 Alexa 提問。",
