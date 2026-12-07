@@ -197,6 +197,7 @@
  "Completed": "הושלם",
  "Confirm that the person agreed to enrol their voice.": "אשר שהאדם הסכים לרשום את קולו.",
  "Confirmed later: {a}": "אושר מאוחר יותר: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "דילוג מאומת בין שירים כבר לא קוטע את המוזיקה באזהרה. באפליקציית Mac Companion תוקן הריווח העודף בדפי הליבה והתודעה בחלונות גדולים.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "התנגשות עם {a} ב-{b}: לזמנים החופפים יש טמפרטורות שונות",
  "Corrected: {a}": "תוקן: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "לא ניתן לאשר חזרה ל-{a}. אנא בדוק את התרמוסטט. הבקשה לא נוסתה מחדש.",

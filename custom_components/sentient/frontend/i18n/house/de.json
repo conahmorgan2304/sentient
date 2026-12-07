@@ -197,6 +197,7 @@
  "Completed": "Erledigt",
  "Confirm that the person agreed to enrol their voice.": "Bestätige, dass die Person der Aufnahme ihrer Stimme zugestimmt hat.",
  "Confirmed later: {a}": "Später bestätigt: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Bestätigte Titelwechsel unterbrechen deine Musik nicht mehr mit einer Warnung. In der Mac Companion-App wurden übergroße Abstände auf den Seiten Kern und Verstand bei großen Fenstern korrigiert.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Konflikt mit {a} am {b}: überlappende Zeiten haben unterschiedliche Temperaturen",
  "Corrected: {a}": "Korrigiert: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Die Rückkehr zu {a} konnte nicht bestätigt werden. Bitte prüfe das Thermostat. Die Anfrage wurde nicht wiederholt.",

@@ -197,6 +197,7 @@
  "Completed": "Готово",
  "Confirm that the person agreed to enrol their voice.": "Подтверди, что человек согласился записать свой голос.",
  "Confirmed later: {a}": "Подтверждено позже: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Подтверждённое переключение трека больше не прерывает музыку предупреждением. В больших окнах приложения Mac Companion исправлены лишние отступы на страницах «Ядро» и «Разум».",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Конфликт с {a} в {b}: пересекающиеся интервалы имеют разные температуры",
  "Corrected: {a}": "Исправлено: {a}.",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Не удалось подтвердить возврат в {a}. Пожалуйста, проверь термостат. Запрос не был повторен.",

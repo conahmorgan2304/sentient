@@ -197,6 +197,7 @@
  "Completed": "Đã hoàn thành",
  "Confirm that the person agreed to enrol their voice.": "Hãy xác nhận người đó đã đồng ý đăng ký giọng nói.",
  "Confirmed later: {a}": "Xác nhận sau: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Khi đã xác nhận chuyển bài, cảnh báo sẽ không còn làm gián đoạn nhạc. Đã sửa khoảng cách thừa trên các trang Lõi và Tâm trí trong cửa sổ lớn của ứng dụng Mac Companion.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Xung đột với {a} vào {b}: các giờ chồng nhau có nhiệt độ khác nhau",
  "Corrected: {a}": "Đã sửa: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Không thể xác nhận việc quay lại {a}. Vui lòng kiểm tra bộ điều nhiệt. Yêu cầu chưa được thử lại.",

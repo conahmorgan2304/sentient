@@ -197,6 +197,7 @@
  "Completed": "เสร็จแล้ว",
  "Confirm that the person agreed to enrol their voice.": "ยืนยันว่าบุคคลนั้นยินยอมให้ลงทะเบียนเสียง",
  "Confirmed later: {a}": "ยืนยันภายหลัง: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "เมื่อยืนยันว่าเปลี่ยนเพลงสำเร็จแล้ว จะไม่มีเสียงเตือนมาขัดจังหวะเพลงอีก แก้ไขระยะห่างที่มากเกินไปในหน้า Core และ Mind เมื่อเปิดแอป Mac Companion ในหน้าต่างขนาดใหญ่แล้ว",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "ขัดกับ {a} ใน {b}: เวลาที่ซ้อนกันมีอุณหภูมิต่างกัน",
  "Corrected: {a}": "แก้ไขแล้ว: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "ไม่สามารถยืนยันการส่งคืนไปยัง {a} กรุณาตรวจสอบเทอร์โมสตัท ยังไม่ได้ลองส่งคำขออีกครั้ง.",

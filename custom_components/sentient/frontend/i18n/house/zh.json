@@ -197,6 +197,7 @@
  "Completed": "已完成",
  "Confirm that the person agreed to enrol their voice.": "请确认此人已同意录入自己的声音。",
  "Confirmed later: {a}": "稍后确认：{a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "确认切歌成功后，不再用警告打断音乐。Mac Companion 应用在大窗口中的核心与心智页面已修正多余的间距。",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "与 {b} 的 {a} 冲突：重叠时段的温度不同",
  "Corrected: {a}": "更正：{a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "无法确认返回 {a}。请检查恒温器。该请求尚未重试。",

@@ -197,6 +197,7 @@
  "Completed": "Kész",
  "Confirm that the person agreed to enrol their voice.": "Erősítsd meg, hogy a személy beleegyezett a hangja rögzítésébe.",
  "Confirmed later: {a}": "Később megerősítve: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "A megerősített számváltás többé nem szakítja meg a zenét figyelmeztetéssel. A Mac Companion alkalmazás nagy ablakaiban javítottuk a Mag és az Elme oldal túl nagy térközeit.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Ütközik ezzel: {a}, {b}: az átfedő időpontoknak eltér a hőmérséklete",
  "Corrected: {a}": "Javítva: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Nem sikerült megerősíteni a visszatérést erre: {a}. Ellenőrizd a termosztátot. A kérést nem ismételtem meg.",

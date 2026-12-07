@@ -197,6 +197,7 @@
  "Completed": "Valmiit",
  "Confirm that the person agreed to enrol their voice.": "Vahvista, että henkilö suostui äänensä tallentamiseen.",
  "Confirmed later: {a}": "Vahvistettu myöhemmin: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Vahvistettu kappaleen vaihto ei enää keskeytä musiikkia varoituksella. Mac Companion -sovelluksen Ydin- ja Mieli-sivujen ylimääräiset välit suurissa ikkunoissa on korjattu.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Ristiriita: {a}, {b}: päällekkäisillä ajoilla on eri lämpötilat",
  "Corrected: {a}": "Korjattu: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Paluuta {a}:ään ei voitu vahvistaa. Tarkista termostaatti. Pyyntöä ei ole yritetty uudelleen.",

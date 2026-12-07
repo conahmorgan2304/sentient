@@ -197,6 +197,7 @@
  "Completed": "완료",
  "Confirm that the person agreed to enrol their voice.": "본인이 목소리 등록에 동의했는지 확인하세요.",
  "Confirmed later: {a}": "나중에 확인됨: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "곡이 바뀐 것이 확인되면 더 이상 경고가 음악을 방해하지 않습니다. Mac Companion 앱의 큰 창에서 코어와 마인드 페이지의 과도한 간격을 수정했습니다.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "{b}의 {a}과(와) 충돌: 겹치는 시간의 온도가 다릅니다",
  "Corrected: {a}": "수정됨: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "{a}로의 복귀를 확인할 수 없습니다. 온도조절기를 확인해 주세요. 요청이 재시도되지 않았습니다.",

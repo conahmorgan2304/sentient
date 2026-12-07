@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.42.2
+
+- Confirmed next- and previous-track requests no longer interrupt music with a warning about an unconfirmed action (#360).
+- Reduced excess spacing at large window sizes in Mac Companion in Core Activity, Core Attention and Mind Self-awareness (#340).
+
 ## 1.42.1
 
 - Fixed, found live on 1.42.0: with "Only the tools that fit the request" on, some of Sentient's own voice tools were never offered to the AI because no topic listed them. "Anyone upstairs?" got a guess from the AI with no caveat, and "is the hallway warming up?" got a non-answer. Music by asking, holiday mode, "ready for tonight" and scenes (listed under a misspelt name) had the same gap. Each now has a topic, and a test fails if any future Sentient tool can't be reached.

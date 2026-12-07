@@ -197,6 +197,7 @@
  "Completed": "完了",
  "Confirm that the person agreed to enrol their voice.": "本人が声の登録に同意したことを確認してください。",
  "Confirmed later: {a}": "後で確認：{a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "曲の切り替えが確認できた場合、警告で音楽を中断しなくなりました。Mac Companion アプリの大きなウィンドウで、コアとマインドのページにできる余分な間隔を修正しました。",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "{b} の {a} と競合: 重なった時間帯で温度が異なります",
  "Corrected: {a}": "修正済み: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "{a}への復帰は確認できませんでした。サーモスタットを確認してください。リクエストは再試行されていません。",

@@ -197,6 +197,7 @@
  "Completed": "Klart",
  "Confirm that the person agreed to enrol their voice.": "Bekräfta att personen gick med på att registrera sin röst.",
  "Confirmed later: {a}": "Bekräftad senare: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Bekräftade låtbyten avbryter inte längre musiken med en varning. Mac Companion-appen har fått rätt avstånd på sidorna Kärna och Sinne i stora fönster.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Krockar med {a} på {b}: överlappande tider har olika temperaturer",
  "Corrected: {a}": "Rättad: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Kunde inte bekräfta en återgång till {a}. Kontrollera termostaten. Begäran har inte prövats igen.",

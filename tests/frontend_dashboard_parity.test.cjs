@@ -256,6 +256,32 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     const regular = await sizing();
     assert.equal(regular.compensation, "");
     assert.equal(regular.font, 17);
+    const spacing = async () => {
+      const streamAndAttention = await page.evaluate(() => {
+        const stage = card._stage;
+        const label = stage.querySelector('.ev .x:has([aria-hidden="true"]) .k');
+        const item = stage.querySelector(".att");
+        return {
+          activityLabel:label.offsetHeight,
+          activityLine:parseFloat(getComputedStyle(label.parentElement).lineHeight),
+          attentionBox:item.offsetHeight,
+        };
+      });
+      await tap('.navs [data-page="mind"]');
+      await page.waitForFunction(() => card._stage.querySelector(".self .li"));
+      const selfCheckRow = await page.evaluate(() => card._stage.querySelector(".self .li").offsetHeight);
+      await tap('.navs [data-page="home"]');
+      return {...streamAndAttention, selfCheckRow};
+    };
+    const regularSpacing = await spacing();
+    const checkSpacing = (actual) => {
+      for (const [name, expected] of Object.entries(regularSpacing)) {
+        // Native "normal" line metrics vary by the available fallback font.
+        const tolerance = name.startsWith("activity") ? 2 : 4;
+        assert.ok(expected > 0 && Math.abs(actual[name] - expected) <= tolerance,
+          `${name} is ${actual[name]} design px; normal layout is ${expected}`);
+      }
+    };
     // #340: every page's text, not just Nucleo's, must keep its tracking when
     // the text fix is on, and SVG text (the thermal dial, charts, graph) must not be enlarged.
     const pageViews = ["home", "climate", "weather", "mind", "cameras"];
@@ -291,6 +317,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
       }
     });
     const embedded = await sizing();
+    checkSpacing(await spacing());
     const embeddedType = await typography();
     for (const view of pageViews) {
       const before = regularType[view], after = embeddedType[view];
@@ -322,6 +349,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.equal(Number(compact.compensation), compact.zoom);
     assert.ok(Math.abs(compact.font / compact.zoom - 17) < .05);
     assert.deepEqual(compact.tracking, regular.tracking);
+    checkSpacing(await spacing());
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

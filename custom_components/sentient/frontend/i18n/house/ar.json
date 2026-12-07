@@ -197,6 +197,7 @@
  "Completed": "مكتمل",
  "Confirm that the person agreed to enrol their voice.": "أكّد أن الشخص وافق على تسجيل صوته.",
  "Confirmed later: {a}": "تم التأكيد لاحقًا: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "لن تقاطع تحذيرات تخطي المقطوعات المؤكد موسيقاك بعد الآن. يصحح تطبيق Mac Companion المسافات الزائدة في صفحتي Core وMind في النوافذ الكبيرة.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "تعارض مع {a} في {b}: الأوقات المتداخلة لها درجات حرارة مختلفة",
  "Corrected: {a}": "صُحّح: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "لا يمكن تأكيد العودة إلى {a}. يرجى التحقق من منظم الحرارة. لم تتم إعادة محاولة الطلب.",

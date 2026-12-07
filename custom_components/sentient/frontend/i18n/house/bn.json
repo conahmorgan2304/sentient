@@ -197,6 +197,7 @@
  "Completed": "সম্পন্ন",
  "Confirm that the person agreed to enrol their voice.": "নিশ্চিত করুন যে ওই ব্যক্তি নিজের কণ্ঠ নথিভুক্ত করতে রাজি হয়েছেন।",
  "Confirmed later: {a}": "পরে নিশ্চিত করা হয়েছে: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "গান বদলানো নিশ্চিত হলে আর সতর্কবার্তা দিয়ে আপনার সঙ্গীত থামানো হবে না। বড় উইন্ডোতে Mac Companion অ্যাপের Core ও Mind পাতার অতিরিক্ত ফাঁক ঠিক করা হয়েছে।",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "{b}-এ {a}-এর সঙ্গে সংঘাত: ওভারল্যাপিং সময়ের তাপমাত্রা আলাদা",
  "Corrected: {a}": "সংশোধন করা হয়েছে: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "{a} এ ফেরত নিশ্চিত করা যায়নি। থার্মোস্ট্যাট চেক করো. অনুরোধটি পুনরায় চেষ্টা করা হয়নি.",

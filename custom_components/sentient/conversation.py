@@ -17,7 +17,7 @@ import json
 from typing import Any, Literal
 
 from homeassistant.components import conversation
-from homeassistant.const import ATTR_SUPPORTED_FEATURES, EVENT_STATE_CHANGED
+from homeassistant.const import ATTR_SUPPORTED_FEATURES, EVENT_CALL_SERVICE, EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers import intent
 from homeassistant.helpers.device_registry import DeviceEntryType, DeviceInfo
@@ -265,7 +265,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
         from .security_voice import camera_history_request
-        from .voice_actions import POWER_INTENTS, acting_results
+        from .voice_actions import POWER_INTENTS, TRACK_ACTIONS, acting_results
         from .voice_id import private_history
 
         history_results = [] if camera_history_request(user_input.text) else None
@@ -275,6 +275,18 @@ class BackedUpAgent(conversation.ConversationEntity):
         changed = []  # devices that changed state while the agent worked
         turn_id = getattr(user_input.context, "id", None)
         attempt = speech_attempt.get()
+        track = attempt.get("track") if attempt is not None else None
+
+        @callback
+        def dispatched(event: Event) -> None:
+            if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
+                return
+            domain = event.data["domain"]
+            if domain == "media_player" and event.data["service"] in TRACK_ACTIONS:
+                attempt["action_started"] = True  # a skip is not safe to replay
+                track.dispatch(event)
+            elif domain in ACTION_DOMAINS or domain == "homeassistant":
+                track.mixed = True
 
         @callback
         def watch(event: Event) -> None:
@@ -282,6 +294,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             # Home Assistant's chat log. Its devices still change, and that is the only evidence of what it did.
             if event.data.get("entity_id", "").partition(".")[0] not in ACTION_DOMAINS:
                 return
+            if track is not None:
+                track.observe(event)
             if not acted_on(event.data.get("old_state"), event.data.get("new_state")):
                 return  # a thermostat's room reading, a player's position or a device reconnecting isn't an action
             context = event.context
@@ -319,19 +333,20 @@ class BackedUpAgent(conversation.ConversationEntity):
                     results.append((intent_name, tool_payload(content)))
                 if name in POWER_INTENTS:
                     attempt['action_started'] = True  # even a failed call can have acted before reporting an error
-            if action_succeeded(content):
+            if action_succeeded(content) or (isinstance(tool, getattr(llm, "ActionTool", ()))
+                                              and action_succeeded(content, acting=True)):
                 completed.append(name)
-                return
-            if isinstance(tool, getattr(llm, "ActionTool", ())) and action_succeeded(content, acting=True):
-                completed.append(str(content.get("tool_name") or "").split("__")[-1])
 
-        unsubscribe = unwatch = None
+        unsubscribe = unwatch = unservice = None
         try:
             # HA 2025.10 and 2025.11 lack the subscription API. Sentient tools
             # still record their own results through acting_results on those versions.
             if subscribe := getattr(chat_log, "async_subscribe_chat_logs", None):
                 unsubscribe = subscribe(self.hass, observe)
+            if unsubscribe is not None or track is not None:
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
+            if track is not None:
+                unservice = self.hass.bus.async_listen(EVENT_CALL_SERVICE, dispatched)
             scope = nullcontext()
             if guarded_reply:
                 options = self._options()
@@ -342,8 +357,14 @@ class BackedUpAgent(conversation.ConversationEntity):
             with scope:
                 result = await self._converse(agent_id, user_input)
         finally:
+            if track is not None:
+                expected_intent = "HassMediaNext" if track.action == "media_next_track" else "HassMediaPrevious"
+                if any(name not in (expected_intent, "sentient_control") for name in completed):
+                    track.mixed = True
             if unsubscribe is not None:
                 unsubscribe()
+            if unservice is not None:
+                unservice()
             if unwatch is not None:
                 unwatch()
                 if changed and not logged_tools:
@@ -1664,6 +1685,23 @@ class BackedUpAgent(conversation.ConversationEntity):
         if report and report[2] and pure_power_confirmation(spoken_text(result.response), *report[:2]):
             meta["verified_power_confirmation"] = spoken_text(result.response)
 
+    async def _recover_track_reply(self, user_input, attempt):
+        """Repair the reply after a provider failure; never send the track command again."""
+        from .conversation_quality import TURN
+        from .focus import turn_flags
+
+        track = attempt.get("track")
+        if track is None or (session := current_session.get()) is not None and (session.pending or session.clarification):
+            return None
+        lang = self._reply_language(user_input) or user_input.language
+        if not (text := await track.reply(self.hass, user_input, lang)):
+            return None
+        if (flags := turn_flags.get()) is not None:
+            flags["local_action_reply"] = True
+        if (meta := TURN.get(None)) is not None and meta.get("quiet_power"):
+            meta["verified_power_confirmation"] = text
+        return self._plain_reply(user_input, text)
+
     async def _async_process_with_fallback(self, user_input, attempt):
         gate = getattr(getattr(self._entry, "runtime_data", None), "ai", None)
         why = "no main agent chosen in Sentient's settings"
@@ -1672,10 +1710,14 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .focus import future_device_request
         from .lists import LIST_WORDS, SHOW
+        from .voice_actions import TrackEvidence, track_request
 
+        track = track_request(user_input.text)
+        if track is not None and not self._is_selftest(user_input):
+            attempt["track"] = TrackEvidence.start(self.hass, track)
         language = (user_input.language or "en").lower().split("-")[0]
         future_device = future_device_request(user_input.text)
-        may_change = bool(COMMAND.search(user_input.text) or classify(user_input.text) in ('adjustment', 'correction')
+        may_change = bool(track or COMMAND.search(user_input.text) or classify(user_input.text) in ('adjustment', 'correction')
                           or (LIST_WORDS.search(user_input.text) and not SHOW.fullmatch(user_input.text))
                           or language != "en" or future_device)
         if self.main_agent:
@@ -1702,7 +1744,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if completed or (response.as_dict().get("data") or {}).get("success"):
                         attempt["action_started"] = True
                     why = spoken_text(response) or NO_AGENT_REPLY
-                if not self._is_selftest(user_input) and tries_left and EMPTY_TURN in why.lower() and not attempt.get('started') \
+                if track is None and not self._is_selftest(user_input) and tries_left and EMPTY_TURN in why.lower() and not attempt.get('started') \
                         and not attempt.get('action_started') and repair_chat_log(self.hass, user_input.conversation_id):
                     # 19 Nov 18:31: an earlier reply with nothing in it was left in the conversation, and Google
                     # refuses the whole conversation then ("content parts are required"). Mended: ask again.
@@ -1734,6 +1776,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             response = intent.IntentResponse(language=user_input.language)
             response.async_set_speech(text)
             return conversation.ConversationResult(response=response, conversation_id=user_input.conversation_id)
+        if (reply := await self._recover_track_reply(user_input, attempt)) is not None:
+            return reply
         if attempt.get('action_started') or future_device or (self.main_agent and may_change and not _definitely_offline(why)):
             from . import phrases
             from .action_recovery import POWER_REPLIES
@@ -1809,6 +1853,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if completed or (result.response.as_dict().get("data") or {}).get("success"):
                         attempt["action_started"] = True
                 backup_failure = spoken_text(result.response) or NO_AGENT_REPLY
+            if (reply := await self._recover_track_reply(user_input, attempt)) is not None:
+                return reply
             if may_change and (attempt.get("started") or attempt.get("action_started") or not _definitely_offline(backup_failure)):
                 break  # a backup may have performed the action before failing
         response = intent.IntentResponse(language=user_input.language)

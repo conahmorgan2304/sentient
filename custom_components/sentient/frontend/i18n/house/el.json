@@ -197,6 +197,7 @@
  "Completed": "Ολοκληρώθηκαν",
  "Confirm that the person agreed to enrol their voice.": "Επιβεβαίωσε ότι το άτομο συμφώνησε να καταχωριστεί η φωνή του.",
  "Confirmed later: {a}": "Επιβεβαιώθηκε αργότερα: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Η επιβεβαιωμένη αλλαγή κομματιού δεν διακόπτει πλέον τη μουσική με προειδοποίηση. Στην εφαρμογή Mac Companion διορθώθηκαν τα περιττά κενά στις σελίδες Πυρήνας και Νους σε μεγάλα παράθυρα.",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Σύγκρουση με {a} στις {b}: οι επικαλυπτόμενες ώρες έχουν διαφορετικές θερμοκρασίες",
  "Corrected: {a}": "Διορθώθηκε: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Δεν ήταν δυνατή η επιβεβαίωση επιστροφής στο {a}. Έλεγξε τον θερμοστάτη. Το αίτημα δεν έχει ξαναδοκιμαστεί.",

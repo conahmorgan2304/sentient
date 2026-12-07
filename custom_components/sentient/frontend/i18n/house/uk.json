@@ -197,6 +197,7 @@
  "Completed": "Виконано",
  "Confirm that the person agreed to enrol their voice.": "Підтверди, що людина погодилася записати свій голос.",
  "Confirmed later: {a}": "Пізніше підтверджено: {a}",
+ "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.": "Підтверджене перемикання композиції більше не перериває музику попередженням. У великих вікнах застосунку Mac Companion виправлено зайві відступи на сторінках «Ядро» та «Розум».",
  "Conflicts with {a} on {b}: overlapping times have different temperatures": "Конфлікт із {a} у {b}: інтервали, що перекриваються, мають різні температури",
  "Corrected: {a}": "Виправлено: {a}",
  "Could not confirm a return to {a}. Please check the thermostat. The request has not been retried.": "Не вдалося підтвердити повернення до {a}. Будь ласка, перевір термостат. Запит не розглядався повторно.",
