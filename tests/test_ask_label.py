@@ -103,3 +103,18 @@ async def test_no_prompt_line_when_off(hass: HomeAssistant) -> None:
     assert "before you change Lamp" not in await _prompt(hass)
 
 
+
+
+async def test_ask_first_and_the_off_thermostat_rule_both_reach_the_voice(hass: HomeAssistant) -> None:
+    """A labelled thermostat that's off: the voice gets the ask-first line and the temperature-only rule, unchanged."""
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    hass.states.async_set("climate.lounge", "off", {"friendly_name": "Lounge heater", "hvac_modes": ["off", "heat"]})
+    await _setup(hass, **ON)
+    _label(hass, "climate.lounge")
+    async_expose_entity(hass, "conversation", "climate.lounge", True)
+    prompt = await _prompt(hass)
+    assert "Ask first: before you change Lounge heater," in prompt
+    assert ("A temperature-only request must leave an off thermostat off. Only switch it to heat if the user "
+            "explicitly asks to start heating or confirms that's what they want.") in prompt
