@@ -335,6 +335,7 @@
  "House health": "สุขภาพบ้าน",
  "House health alerts now translate the reason a device is offline.": "ตอนนี้การแจ้งเตือนสถานะบ้านจะแปลเหตุผลที่อุปกรณ์ออฟไลน์ด้วย",
  "House health detects unavailable entry contacts sooner.": "การตรวจสุขภาพบ้านพบเซ็นเซอร์ทางเข้าที่ไม่พร้อมใช้งานเร็วขึ้น",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "สุขภาพบ้านมีคะแนนเต็ม 100 แบบเลือกได้ที่อธิบายทุกคะแนนที่หักและวิธีแก้ (การตั้งค่า ปิดเป็นค่าเริ่มต้น)",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "สถานะบ้านจะลืมอุปกรณ์ที่ถูกถอดออกแล้ว ทำให้คำเตือน «ออฟไลน์» เก่าของอุปกรณ์นั้นหายไป",
  "How to do it (optional; the manuals are used too)": "วิธีทำ (ไม่บังคับ ใช้คู่มือด้วย)",
  "Hush now also holds messages already waiting for a speaker.": "โหมดเงียบจะพักข้อความที่กำลังรอลำโพงอยู่ด้วย",

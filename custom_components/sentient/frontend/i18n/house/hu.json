@@ -335,6 +335,7 @@
  "House health": "A ház állapota",
  "House health alerts now translate the reason a device is offline.": "Az otthon állapotáról szóló értesítések most már azt is lefordítják, miért nem érhető el egy eszköz.",
  "House health detects unavailable entry contacts sooner.": "Az otthon állapotfigyelése hamarabb észleli az elérhetetlen bejárati érzékelőket.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "A Ház egészségének van egy választható 100-as pontszáma, amely minden levont pontot és javítását megmagyarázza (Beállítások, alapból ki).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "A ház állapota mostantól elfelejti az eltávolított eszközt, így a régi „offline lett” figyelmeztetése eltűnik.",
  "How to do it (optional; the manuals are used too)": "Hogyan kell (nem kötelező; a kézikönyveket is használja)",
  "Hush now also holds messages already waiting for a speaker.": "A Csend most már a hangszóróra váró üzeneteket is visszatartja.",

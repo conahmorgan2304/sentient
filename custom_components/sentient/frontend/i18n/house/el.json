@@ -335,6 +335,7 @@
  "House health": "Υγεία σπιτιού",
  "House health alerts now translate the reason a device is offline.": "Οι ειδοποιήσεις για την κατάσταση του σπιτιού μεταφράζουν πλέον τον λόγο που μια συσκευή είναι εκτός σύνδεσης.",
  "House health detects unavailable entry contacts sooner.": "Η υγεία του σπιτιού εντοπίζει νωρίτερα μη διαθέσιμες επαφές εισόδου.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Η Υγεία σπιτιού έχει προαιρετικό βαθμό στα 100 που εξηγεί κάθε πόντο που αφαιρεί και πώς διορθώνεται (Ρυθμίσεις, ανενεργό από προεπιλογή).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Η υγεία του σπιτιού ξεχνά πλέον μια συσκευή που αφαιρέθηκε, οπότε η παλιά προειδοποίηση «αποσυνδέθηκε» εξαφανίζεται.",
  "How to do it (optional; the manuals are used too)": "Πώς γίνεται (προαιρετικό· χρησιμοποιούνται και τα εγχειρίδια)",
  "Hush now also holds messages already waiting for a speaker.": "Η σίγαση κρατά πλέον και τα μηνύματα που ήδη περιμένουν ηχείο.",

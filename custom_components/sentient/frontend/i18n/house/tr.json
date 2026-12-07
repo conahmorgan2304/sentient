@@ -335,6 +335,7 @@
  "House health": "Ev sağlığı",
  "House health alerts now translate the reason a device is offline.": "Ev durumu uyarıları artık bir cihazın neden çevrimdışı olduğunu da çeviriyor.",
  "House health detects unavailable entry contacts sooner.": "Ev sağlığı kullanılamayan giriş sensörlerini daha erken algılar.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Ev sağlığında, düşülen her puanı ve nasıl düzeltileceğini açıklayan isteğe bağlı 100 üzerinden bir puan var (Ayarlar, varsayılan olarak kapalı).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Ev sağlığı artık kaldırılan bir cihazı unutuyor, böylece eski «çevrimdışı oldu» uyarısı kayboluyor.",
  "How to do it (optional; the manuals are used too)": "Nasıl yapılır (isteğe bağlı; kılavuzlar da kullanılır)",
  "Hush now also holds messages already waiting for a speaker.": "Sessiz mod artık hoparlör bekleyen mesajları da bekletiyor.",

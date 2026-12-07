@@ -335,6 +335,7 @@
  "House health": "家の健康",
  "House health alerts now translate the reason a device is offline.": "家の状態に関する通知で、機器がオフラインになっている理由も翻訳されるようになりました。",
  "House health detects unavailable entry contacts sooner.": "利用できない出入口センサーをより早く検知します。",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "家の健康状態に、差し引いた点ごとに原因と直し方を説明する 100 点満点のスコアを追加できます（設定、既定ではオフ）。",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "取り外したデバイスをハウスヘルスが忘れるようになり、古い「オフラインになりました」の警告が消えます。",
  "How to do it (optional; the manuals are used too)": "やり方(任意。マニュアルも使います)",
  "Hush now also holds messages already waiting for a speaker.": "静かにモードは、スピーカー待ちのメッセージも保留するようになりました。",

@@ -335,6 +335,7 @@
  "House health": "בריאות הבית",
  "House health alerts now translate the reason a device is offline.": "ההתראות על מצב הבית מתרגמות עכשיו גם את הסיבה לכך שמכשיר לא מחובר.",
  "House health detects unavailable entry contacts sooner.": "ניטור הבית מזהה מוקדם יותר חיישני כניסה שאינם זמינים.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "לבריאות הבית יש ציון אופציונלי מתוך 100 שמסביר כל נקודה שירדה ואיך לתקן (הגדרות, כבוי כברירת מחדל).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "בריאות הבית שוכחת כעת מכשיר שהוסר, ולכן אזהרת «התנתק» הישנה שלו נעלמת.",
  "How to do it (optional; the manuals are used too)": "איך עושים את זה (לא חובה; גם במדריכים נעשה שימוש)",
  "Hush now also holds messages already waiting for a speaker.": "השתקה עוצרת כעת גם הודעות שכבר ממתינות לרמקול.",

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.42.0": [
+        "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).",
+    ],
     "1.41.0": [
         "Ask \"anyone upstairs?\" or \"is the house empty?\": Sentient answers by floor from your presence sensors (Settings, off by default).",
     ],

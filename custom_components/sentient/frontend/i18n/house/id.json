@@ -335,6 +335,7 @@
  "House health": "Kesehatan rumah",
  "House health alerts now translate the reason a device is offline.": "Peringatan kondisi rumah kini menerjemahkan alasan perangkat tidak terhubung.",
  "House health detects unavailable entry contacts sooner.": "Pemantauan rumah lebih cepat mendeteksi sensor pintu masuk yang tidak tersedia.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Kesehatan rumah punya skor opsional dari 100 yang menjelaskan setiap poin yang dikurangi dan cara memperbaikinya (Pengaturan, nonaktif secara bawaan).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Kesehatan rumah kini melupakan perangkat yang sudah dihapus, sehingga peringatan lamanya «terputus» hilang.",
  "How to do it (optional; the manuals are used too)": "Cara melakukannya (opsional; manual juga digunakan)",
  "Hush now also holds messages already waiting for a speaker.": "Senyap kini juga menahan pesan yang sudah menunggu speaker.",

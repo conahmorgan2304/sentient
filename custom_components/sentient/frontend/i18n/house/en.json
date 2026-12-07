@@ -335,6 +335,7 @@
  "House health",
  "House health alerts now translate the reason a device is offline.",
  "House health detects unavailable entry contacts sooner.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.",
  "How to do it (optional; the manuals are used too)",
  "Hush now also holds messages already waiting for a speaker.",

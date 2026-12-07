@@ -335,6 +335,7 @@
  "House health": "Gezondheid van het huis",
  "House health alerts now translate the reason a device is offline.": "Meldingen over de toestand van je huis vertalen nu ook waarom een apparaat offline is.",
  "House health detects unavailable entry contacts sooner.": "Huisstatus ontdekt onbeschikbare toegangscontacten sneller.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Huisgezondheid heeft een optionele score op 100 die elk afgetrokken punt en de oplossing uitlegt (Instellingen, standaard uit).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Huisstatus vergeet nu een verwijderd apparaat, zodat de oude waarschuwing „offline gegaan” verdwijnt.",
  "How to do it (optional; the manuals are used too)": "Hoe het moet (optioneel; de handleidingen worden ook gebruikt)",
  "Hush now also holds messages already waiting for a speaker.": "Stil houdt nu ook berichten tegen die al op een speaker wachten.",

@@ -335,6 +335,7 @@
  "House health": "Zdraví domu",
  "House health alerts now translate the reason a device is offline.": "Upozornění na stav domácnosti teď překládají důvod, proč je zařízení offline.",
  "House health detects unavailable entry contacts sooner.": "Stav domácnosti dříve zjistí nedostupné vstupní kontakty.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Zdraví domu má volitelné skóre ze 100, které vysvětlí každý stržený bod a jak ho opravit (Nastavení, ve výchozím stavu vypnuto).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Stav domácnosti nyní zapomene odebrané zařízení, takže jeho staré upozornění „přerušilo spojení“ zmizí.",
  "How to do it (optional; the manuals are used too)": "Jak na to (volitelné; použijí se i návody)",
  "Hush now also holds messages already waiting for a speaker.": "Ztišení teď zadrží i zprávy, které už čekají na reproduktor.",

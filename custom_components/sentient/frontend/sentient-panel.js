@@ -688,8 +688,12 @@
         : i.kind === "stuck" ? `<div class="r warn"><ha-icon icon="mdi:motion-sensor-off"></ha-icon><b>${esc(i.name)}</b><u>${i.on ? "STUCK ON" : "NOTHING SINCE " + ago(i.since)}</u></div>`
         : `<div class="r warn"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon><b>${esc(i.name)}</b><u>${i.level == null ? "LOW" : i.level + "%"}</u></div>`).replace(/<\/div>$/, `${clear(i)}</div>`)).join("")
         + (updates.length ? `<div class="r"><ha-icon icon="mdi:package-up"></ha-icon><b>${updates.length} update${updates.length > 1 ? "s" : ""} waiting · ${esc(updates.slice(0, 3).join(", "))}</b></div>` : "");
+      // the explained score (Settings → House health), when it's on: every point taken off names its cause and fix
+      const sc = this._attr("health", "score", null);
+      const taken = sc ? [...(sc.neglect || []), ...(sc.load || [])] : [];
+      const scoreBlock = sc ? `<details class="hscore"><summary>${esc(sentence("Health score {a}", sc.score))} · ${esc(sentence("neglect −{a}", sc.neglect_points || 0))} · ${esc(sentence("load right now −{a}", sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${(sc.not_measured || []).length ? `<small class="hsn">${esc(sentence("Not measured: {a}", sc.not_measured.join(", ")))}</small>` : ""}</details>` : "";
       R("health").innerHTML = this._h("HOUSE HEALTH", issues.length ? `${issues.length} PROBLEM${issues.length > 1 ? "S" : ""}` : "ALL GOOD")
-        + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>');
+        + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>');
 
       // mind: what it's thinking, wondering, waiting to check and pass on
       const mindState = this._st("mind");
@@ -4039,6 +4043,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
   .r{flex-wrap:wrap} .r b{white-space:normal} .formwrap ha-form{max-width:100%} .spotgrid{gap:12px} .digest{flex-wrap:wrap;align-items:flex-start} .digest .dt{flex:1 1 calc(100% - 40px)} .digest .dt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer} .digest.open .dt b{-webkit-line-clamp:unset;display:block} .digest .btn{flex:1 1 100%;text-align:center;justify-content:center} .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .filters button{flex:none} .modes{justify-content:center} .tli{grid-template-columns:40px 28px minmax(0,1fr)} .tli s{display:none} .add .when{width:84px}  .cols{grid-template-columns:1fr} .head{flex-direction:column;text-align:center} .head img{width:120px;height:120px} .ti{font-size:22px} .st{justify-content:center;flex-wrap:wrap} .st .s{flex:1 1 calc(33.3% - 8px)}
   .set{grid-template-columns:1fr} .side{position:static;padding:8px 0} .sh{display:none} .nav i{display:none} .nav{padding:8px 10px} .tabs span{display:none} }
 .frigatehealth summary{cursor:pointer;font-size:11px;color:#9be4e9}
+.hscore summary{cursor:pointer;font-size:11px;color:#9be4e9;margin:4px 0} .hscore .hsn{display:block;font-size:10px;color:#a8bccb;margin-top:4px}
 .frigatehealth small{display:block;flex-basis:100%;font-size:10px;color:#a8bccb;overflow-wrap:anywhere}
 .frigatehealth .r:first-of-type{margin-top:8px}
 /* Tablet and up: Overview, House, Mind and Security fit the screen. The cards share the height with no gaps,

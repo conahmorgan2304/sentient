@@ -335,6 +335,7 @@
  "House health": "Zdrowie domu",
  "House health alerts now translate the reason a device is offline.": "Powiadomienia o stanie domu tłumaczą teraz również powód, dla którego urządzenie jest offline.",
  "House health detects unavailable entry contacts sooner.": "Monitor stanu domu szybciej wykrywa niedostępne czujniki wejściowe.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Zdrowie domu ma opcjonalny wynik na 100, który wyjaśnia każdy odjęty punkt i jak go naprawić (Ustawienia, domyślnie wyłączone).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Stan domu zapomina teraz usunięte urządzenie, więc jego stare ostrzeżenie „przeszło w tryb offline” znika.",
  "How to do it (optional; the manuals are used too)": "Jak to zrobić (opcjonalnie; instrukcje też są używane)",
  "Hush now also holds messages already waiting for a speaker.": "Wyciszenie wstrzymuje teraz także wiadomości czekające już na głośnik.",

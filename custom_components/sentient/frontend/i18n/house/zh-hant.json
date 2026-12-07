@@ -335,6 +335,7 @@
  "House health": "房屋健康",
  "House health alerts now translate the reason a device is offline.": "家庭健康提醒現在也會翻譯裝置離線的原因。",
  "House health detects unavailable entry contacts sooner.": "居家健康狀態可更快偵測無法使用的出入口感測器。",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "住家健康新增可選的滿分 100 評分，解釋每一處扣分及解決辦法（設定，預設關閉）。",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "住家健康現在會忘記已移除的裝置，因此它先前的「已離線」警告會消失。",
  "How to do it (optional; the manuals are used too)": "操作方法（可選；也會參考說明書）",
  "Hush now also holds messages already waiting for a speaker.": "安靜模式現在也會暫緩已在等待喇叭的訊息。",

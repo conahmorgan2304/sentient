@@ -61,6 +61,8 @@ class HouseHealth:
         self.issues: list[dict[str, Any]] = []
         self._raw: list[dict[str, Any]] = []  # before anything cleared by hand is taken out
         self.updates: list[str] = []
+        self.score: dict[str, Any] | None = None  # the explained health score, when it's switched on
+        self._fired_issues: list[dict[str, Any]] = []
         self._unsub = None
         self._never: dict[str, datetime] = {}  # entity -> until when it counts as "never has a reading"
         self._checked: dict[str, datetime] = {}  # entity -> when its history was last looked at
@@ -270,9 +272,20 @@ class HouseHealth:
                 self.dismissed.pop(k)
             self._store.async_delay_save(lambda: {"dismissed": self.dismissed}, 1)
         issues = [i for i in issues if self.key(i) not in self.dismissed]
-        if issues != self.issues or updates != self.updates:
+        score = None
+        if self.options.get("health_score"):
+            from .health_score import house_score
+
+            self.issues = issues  # the score counts what's listed now
+            try:
+                score = house_score(self.hass, self, self.options, now)
+            except Exception:  # noqa: BLE001 - the score is an extra: House health carries on without it
+                score = None
+        if issues != self._fired_issues or updates != self.updates or score != self.score:
             self.issues = issues
             self.updates = updates
+            self.score = score
+            self._fired_issues = list(issues)
             self.hass.bus.async_fire(
                 EVENT_HEALTH_CHANGED, {
                     "count": len(issues),

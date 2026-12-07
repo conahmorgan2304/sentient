@@ -287,7 +287,10 @@ class HealthSensor(_Base):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         health = self._entry.runtime_data.health
-        return {"issues": health.issues[:30], "problems": health.describe()[:30], "updates": health.updates}
+        out = {"issues": health.issues[:30], "problems": health.describe()[:30], "updates": health.updates}
+        if health.score is not None and self._entry.runtime_data.options.get("health_score"):
+            out["score"] = health.score
+        return out
 
 
 class DriveSensor(_Base):

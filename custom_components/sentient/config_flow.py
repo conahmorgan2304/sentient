@@ -1045,6 +1045,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required("say_numbers_as_words", **d("say_numbers_as_words", True)): selector.BooleanSelector(),
             vol.Required("health_duplicates", **d("health_duplicates", True)): selector.BooleanSelector(),
+            vol.Required("health_score", **d("health_score", False)): selector.BooleanSelector(),
             # memory and learning (brain.py)
             vol.Required("house_ledger", **d("house_ledger", True)): selector.BooleanSelector(),
             vol.Required("unexplained_changes", **d("unexplained_changes", True)): selector.BooleanSelector(),

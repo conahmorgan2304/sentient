@@ -335,6 +335,7 @@
  "House health": "Домашнє здоров'я",
  "House health alerts now translate the reason a device is offline.": "Сповіщення про стан дому тепер також перекладають причину, з якої пристрій не в мережі.",
  "House health detects unavailable entry contacts sooner.": "Стан будинку раніше виявляє недоступні датчики входу.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "У «Здоров'ї дому» є необов'язкова оцінка зі 100, що пояснює кожен знятий бал і як це виправити (Налаштування, типово вимк.).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "«Здоров'я дому» тепер забуває видалений пристрій, тож його старе попередження «був офлайн» зникає.",
  "How to do it (optional; the manuals are used too)": "Як це зробити (необов'язково; інструкції теж використовуються)",
  "Hush now also holds messages already waiting for a speaker.": "Режим тиші тепер затримує й повідомлення, що вже чекають на динамік.",

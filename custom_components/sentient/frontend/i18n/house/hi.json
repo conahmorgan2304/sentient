@@ -335,6 +335,7 @@
  "House health": "घर का स्वास्थ्य",
  "House health alerts now translate the reason a device is offline.": "घर की स्थिति की सूचनाओं में अब डिवाइस के ऑफ़लाइन होने की वजह का भी अनुवाद होता है।",
  "House health detects unavailable entry contacts sooner.": "घर की स्थिति की निगरानी प्रवेश सेंसर की अनुपलब्धता पहले पहचानती है।",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "घर के स्वास्थ्य में 100 में से एक वैकल्पिक स्कोर है जो हर कटे अंक और उसके समाधान की व्याख्या करता है (सेटिंग्स, डिफ़ॉल्ट रूप से बंद)।",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "हाउस हेल्थ अब हटाए गए डिवाइस को भूल जाता है, इसलिए उसकी पुरानी «ऑफ़लाइन हो गया» चेतावनी हट जाती है।",
  "How to do it (optional; the manuals are used too)": "कैसे करें (वैकल्पिक; मैनुअल भी इस्तेमाल होते हैं)",
  "Hush now also holds messages already waiting for a speaker.": "चुप मोड अब उन संदेशों को भी रोकता है जो पहले से स्पीकर की प्रतीक्षा में हैं।",

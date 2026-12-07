@@ -335,6 +335,7 @@
  "House health": "Talon terveys",
  "House health alerts now translate the reason a device is offline.": "Kodin tilailmoitukset kääntävät nyt myös syyn, miksi laite ei ole yhteydessä.",
  "House health detects unavailable entry contacts sooner.": "Kodin kunnon seuranta havaitsee poissa käytöstä olevat sisääntuloanturit aiemmin.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Talon terveydellä on valinnaiset pisteet sadasta, jotka selittävät jokaisen vähennyksen ja sen korjauksen (Asetukset, oletuksena pois).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Talon kunto unohtaa nyt poistetun laitteen, joten sen vanha „katkesi verkosta“ -varoitus poistuu.",
  "How to do it (optional; the manuals are used too)": "Miten se tehdään (valinnainen; myös käyttöohjeita käytetään)",
  "Hush now also holds messages already waiting for a speaker.": "Hiljennys pidättää nyt myös viestit, jotka jo odottavat kaiutinta.",

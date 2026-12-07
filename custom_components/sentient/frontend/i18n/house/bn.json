@@ -335,6 +335,7 @@
  "House health": "ঘরের স্বাস্থ্য",
  "House health alerts now translate the reason a device is offline.": "বাড়ির স্বাস্থ্য সতর্কতায় এখন ডিভাইস অফলাইনে থাকার কারণ অনুবাদ করা হয়।",
  "House health detects unavailable entry contacts sooner.": "বাড়ির স্বাস্থ্য দ্রুত অপ্রাপ্য প্রবেশ সেন্সর শনাক্ত করে।",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "বাড়ির স্বাস্থ্যে ১০০-এর মধ্যে একটি ঐচ্ছিক স্কোর আছে যা প্রতিটি কাটা পয়েন্ট ও তার সমাধান ব্যাখ্যা করে (সেটিংস, ডিফল্টে বন্ধ)।",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "হাউস হেলথ এখন সরিয়ে ফেলা ডিভাইস ভুলে যায়, তাই তার পুরনো «অফলাইন হয়ে গেছে» সতর্কতা সরে যায়।",
  "How to do it (optional; the manuals are used too)": "কীভাবে করবেন (ঐচ্ছিক; ম্যানুয়ালও ব্যবহার হয়)",
  "Hush now also holds messages already waiting for a speaker.": "চুপ মোড এখন স্পিকারের অপেক্ষায় থাকা বার্তাগুলোকেও আটকে রাখে।",

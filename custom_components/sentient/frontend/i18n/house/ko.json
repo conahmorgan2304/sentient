@@ -335,6 +335,7 @@
  "House health": "집 건강",
  "House health alerts now translate the reason a device is offline.": "이제 집 상태 알림에서 기기가 오프라인인 이유도 번역됩니다.",
  "House health detects unavailable entry contacts sooner.": "집 상태가 사용할 수 없는 출입구 센서를 더 빨리 감지합니다.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "집 건강에 깎인 점수마다 원인과 해결 방법을 설명하는 100점 만점 점수를 선택적으로 켤 수 있습니다(설정, 기본값 꺼짐).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "하우스 헬스가 제거된 기기를 잊어버려, 해당 기기의 예전 «오프라인 됨» 경고가 사라집니다.",
  "How to do it (optional; the manuals are used too)": "하는 방법(선택, 설명서도 사용)",
  "Hush now also holds messages already waiting for a speaker.": "조용히 모드는 이제 스피커를 기다리던 메시지도 보류합니다.",

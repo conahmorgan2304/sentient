@@ -335,6 +335,7 @@
  "House health": "Husets helse",
  "House health alerts now translate the reason a device is offline.": "Varsler om tilstanden i huset oversetter nå også hvorfor en enhet er frakoblet.",
  "House health detects unavailable entry contacts sooner.": "Husets helse oppdager utilgjengelige inngangskontakter tidligere.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Husets helse har en valgfri poengsum av 100 som forklarer hvert trekk og hvordan det løses (Innstillinger, av som standard).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Husets helse glemmer nå en fjernet enhet, så den gamle advarselen om «gikk offline» forsvinner.",
  "How to do it (optional; the manuals are used too)": "Slik gjør du det (valgfritt; bruksanvisningene brukes også)",
  "Hush now also holds messages already waiting for a speaker.": "Stille holder nå også tilbake meldinger som allerede venter på en høyttaler.",

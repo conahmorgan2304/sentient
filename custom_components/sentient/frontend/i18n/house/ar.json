@@ -335,6 +335,7 @@
  "House health": "صحة البيت",
  "House health alerts now translate the reason a device is offline.": "تترجم تنبيهات صحة المنزل الآن سبب عدم اتصال الجهاز.",
  "House health detects unavailable entry contacts sooner.": "ترصد صحة المنزل حساسات المداخل غير المتاحة بسرعة أكبر.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "لصحة المنزل درجة اختيارية من 100 تشرح كل نقطة مخصومة وكيفية إصلاحها (الإعدادات، متوقفة افتراضياً).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "تنسى صحة المنزل الآن الجهاز الذي أُزيل، فيختفي تحذير «انقطاع الاتصال» القديم الخاص به.",
  "How to do it (optional; the manuals are used too)": "طريقة القيام به (اختياري؛ تُستخدم الأدلة أيضًا)",
  "Hush now also holds messages already waiting for a speaker.": "وضع الصمت يوقف الآن أيضًا الرسائل التي تنتظر سماعة.",

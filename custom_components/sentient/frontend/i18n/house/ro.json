@@ -335,6 +335,7 @@
  "House health": "Sănătatea casei",
  "House health alerts now translate the reason a device is offline.": "Alertele despre starea casei traduc acum și motivul pentru care un dispozitiv este offline.",
  "House health detects unavailable entry contacts sooner.": "Starea locuinței detectează mai repede senzorii de intrare indisponibili.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Sănătatea casei are un scor opțional din 100 care explică fiecare punct scăzut și cum se rezolvă (Setări, oprit implicit).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Starea casei uită acum un dispozitiv eliminat, așa că vechiul avertisment „a căzut offline” dispare.",
  "How to do it (optional; the manuals are used too)": "Cum se face (opțional; se folosesc și manualele)",
  "Hush now also holds messages already waiting for a speaker.": "Liniștea reține acum și mesajele care așteaptă deja un difuzor.",

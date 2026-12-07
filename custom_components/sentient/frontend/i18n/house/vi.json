@@ -335,6 +335,7 @@
  "House health": "Sức khỏe ngôi nhà",
  "House health alerts now translate the reason a device is offline.": "Cảnh báo về tình trạng ngôi nhà giờ cũng dịch lý do thiết bị ngoại tuyến.",
  "House health detects unavailable entry contacts sooner.": "Theo dõi tình trạng nhà phát hiện cảm biến lối vào không khả dụng sớm hơn.",
+ "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Sức khỏe ngôi nhà có điểm tùy chọn trên 100, giải thích từng điểm bị trừ và cách khắc phục (Cài đặt, mặc định tắt).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Sức khỏe ngôi nhà giờ đây quên thiết bị đã gỡ bỏ, nên cảnh báo «đã ngoại tuyến» cũ của nó biến mất.",
  "How to do it (optional; the manuals are used too)": "Cách làm (tùy chọn; sách hướng dẫn cũng được dùng)",
  "Hush now also holds messages already waiting for a speaker.": "Chế độ im lặng giờ cũng giữ lại tin nhắn đang chờ loa.",
