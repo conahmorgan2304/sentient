@@ -62,6 +62,12 @@ REVERT_NOTE_SECONDS = 600  # the same thing put back again within this is one re
 ACTED_SECONDS = 600
 GATING_WATCH_DAYS = 7
 GATING_WORTH = 20  # calls a week before it's worth suggesting
+GATING_QUIET_SHARE = 0.95  # of would-skip changes the AI was asked about anyway, it stayed quiet at least this often
+GATING_MIN_SAMPLES = 50  # ... over at least this many, before it suggests switching on
+GATING_SAMPLE_EVERY = 20  # when on, one would-skip change in this many still goes to the AI, to check
+GATING_SAMPLE_DAYS = 14
+GATING_SAMPLE_MIN = 10  # samples in a fortnight before their speak rate is trusted
+GATING_SAMPLE_SPEAK_LIMIT = 0.10  # samples the AI wanted to speak about: above this, back to watching
 CASE_HOURS = 6
 CASE_MAX = 200
 # jobs whose answer only depends on what they're given: wording a remark, reading a manual or recipe, translating
@@ -92,6 +98,7 @@ class Brain:
         self.hass = hass
         self.options = options
         self._rt = rt_getter
+        self._entry_id = entry_id
         self.db = Database(hass, entry_id, db_path)
         self.ledger: Ledger | None = None
         self.expect = Expectations()
@@ -481,9 +488,58 @@ class Brain:
             record["would_skip"] = "usual for this time"
             self.count("would_gate")
             return False
+        meta = self.counters.setdefault("_meta", {})
+        meta["gate_seen"] = int(meta.get("gate_seen", 0)) + 1
+        if meta["gate_seen"] % GATING_SAMPLE_EVERY == 0:
+            record["gate_sample"] = True  # asked anyway, to check that skipping the usual still holds
+            self.count("gate_sample")
+            return False
         record["result"] = "skipped: usual for this time"
         self.count("gated")
         return True
+
+    def gate_outcome(self, record: dict[str, Any], spoke: bool) -> None:
+        """What the AI made of a change gating would have skipped (watch) or a sample (on): the evidence for both."""
+        if record.get("would_skip"):
+            self.count("would_gate_spoke" if spoke else "would_gate_quiet")
+        if record.get("gate_sample"):
+            self.count("sample_spoke" if spoke else "sample_quiet")
+            self._check_samples()
+
+    def _sum(self, keys: tuple[str, ...], days: int | None = None) -> int:
+        kept = sorted(k for k in self.counters if k[:1].isdigit())
+        if days is not None:
+            since = (dt_util.now().date() - timedelta(days=days - 1)).isoformat()
+            kept = [d for d in kept if d >= since]
+        return sum(self.counters[d].get(k, 0) for d in kept for k in keys)
+
+    def gating_evidence(self) -> dict[str, Any]:
+        """Watch mode: of the changes it would have skipped, how often the AI stayed quiet anyway (all days kept)."""
+        quiet, spoke = self._sum(("would_gate_quiet",)), self._sum(("would_gate_spoke",))
+        s_quiet = self._sum(("sample_quiet",), GATING_SAMPLE_DAYS)
+        s_spoke = self._sum(("sample_spoke",), GATING_SAMPLE_DAYS)
+        return {"quiet": quiet, "spoke": spoke,
+                "quiet_percent": round(100 * quiet / (quiet + spoke)) if quiet + spoke else None,
+                "samples": s_quiet + s_spoke,
+                "sample_speak_percent": round(100 * s_spoke / (s_quiet + s_spoke)) if s_quiet + s_spoke else None}
+
+    def _check_samples(self) -> None:
+        """Switched on, but the samples show the AI often wanted to say something: back to watching, and say why."""
+        if self.gating != "on":
+            return
+        quiet = self._sum(("sample_quiet",), GATING_SAMPLE_DAYS)
+        spoke = self._sum(("sample_spoke",), GATING_SAMPLE_DAYS)
+        if quiet + spoke < GATING_SAMPLE_MIN or spoke / (quiet + spoke) <= GATING_SAMPLE_SPEAK_LIMIT:
+            return
+        entry = self.hass.config_entries.async_get_entry(self._entry_id)
+        if entry is None:
+            return
+        rt = self._rt()
+        if rt is not None:
+            rt.timeline.add("mind", f"Back to only watching before skipping remarks: of {quiet + spoke} usual changes "
+                            f"I checked with the AI anyway, it wanted to say something about {spoke}",
+                            "skipping the usual was missing things", decision={"kind": "gating_back_to_watch", "ai_used": False})
+        self.hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_SURPRISE_GATING: "watch"})
 
     def count(self, what: str) -> None:
         day = dt_util.now().date().isoformat()
@@ -898,10 +954,15 @@ class Brain:
         saved = sum(self.counters[d].get("would_gate", 0) for d in days[-GATING_WATCH_DAYS:])
         if saved < GATING_WORTH:
             return
+        evidence = self.gating_evidence()
+        if evidence["quiet"] + evidence["spoke"] < GATING_MIN_SAMPLES \
+                or evidence["quiet"] < GATING_QUIET_SHARE * (evidence["quiet"] + evidence["spoke"]):
+            return  # saving calls is not enough: the AI must have stayed quiet about nearly all of them
         self.counters.setdefault("_meta", {})["gating_suggested"] = dt_util.utcnow().isoformat()
         rt.timeline.add("mind", f"Over the last week, skipping remarks about what's usual for the time would have saved "
                         f"{saved} AI calls. Switch it on in Settings → Memory & learning → Skip remarks about what's usual.",
-                        "a suggestion", decision={"kind": "gating_suggestion", "would_save": saved, "ai_used": False})
+                        f"a suggestion: the AI stayed quiet about {evidence['quiet_percent']}% of them", decision={"kind": "gating_suggestion", "would_save": saved,
+                                  "quiet_percent": evidence["quiet_percent"], "ai_used": False})
 
     # ----- what the Mind tab shows ------------------------------------------------------------
     @staticmethod
@@ -963,7 +1024,8 @@ class Brain:
             "outcome": {"good": good, "bad": bad, "percent": round(100 * good / (good + bad)) if good + bad else None},
             "independence": {"ai_calls": calls, "without_ai": saved,
                              "percent": round(100 * saved / (saved + calls)) if calls is not None and saved + calls else None},
-            "recall_misses": counts.get("recall_miss", 0), "would_skip": counts.get("would_gate", 0), "disk_mb": await self.hass.async_add_executor_job(self.db.size_mb),
+            "recall_misses": counts.get("recall_miss", 0), "would_skip": counts.get("would_gate", 0),
+            "gating_evidence": self.gating_evidence(), "disk_mb": await self.hass.async_add_executor_job(self.db.size_mb),
             "voice": self.voice_issues(), "trust": self.trust(), "situations": self.situations(),
             "situation_book": self.book.listing() if self.on(CONF_SITUATIONS) else [], **stored,
         }

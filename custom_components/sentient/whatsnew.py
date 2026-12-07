@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.38.0": [
+        "Skipping the usual is now only suggested if the AI stayed quiet about nearly all of it, and switches back by itself if it starts missing things.",
+    ],
     "1.37.1": [
         "Urgent messages sent while Sentient starts, reloads or saves its settings are no longer lost.",
     ],

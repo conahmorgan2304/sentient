@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.38.0
+
+- Surprise gating ("Skip remarks about what's usual", default watch) now measures whether skipping would be safe. In watch mode it counts, for each change it would have skipped, whether the AI then stayed quiet or spoke; the Mind tab shows the quiet share beside "skipping the usual would save". The once-only suggestion to switch it on now also needs at least 50 such changes with the AI quiet about 95% or more, not only calls saved.
+- When it is switched on, one would-skip change in 20 still goes to the AI as a sample. If more than 10% of a fortnight's samples (at least 10) are ones the AI wanted to speak about, it goes back to watch by itself and says why on the Timeline.
+- What an automation passes in with `sentient.notice` (decide on) is never gated.
+
 ## 1.37.1
 
 - Startup speech check (new tests in `tests/test_startup_speech.py`) found two ways an urgent message was lost, and both are fixed. An urgent `sentient.say` (a doorbell or gate automation, say) that was part way through when settings were saved was dropped as "cancelled"; it is now tried once more. One that arrived while Sentient was starting or reloading failed with "Sentient is not set up"; it is now kept (the newest five) and said in order once Sentient is ready, unless it is more than five minutes old. Ordinary speech behaves as before, and anything cancelled by "forget recent" stays cancelled. Safety alarms that are still active were already said again after a reload; that is now covered by a test. Reliability fix: always on.

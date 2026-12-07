@@ -326,7 +326,8 @@ class Noticer:
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
             return record
-        if self.brain is not None and self.brain.gate_remark(record, [(c.entity_id, c.new) for c in changes]):
+        if self.brain is not None and not any(isinstance(c, Told) for c in changes) \
+                and self.brain.gate_remark(record, [(c.entity_id, c.new) for c in changes]):
             return record  # usual for this time: not worth an AI call (surprise gating on)
         if not self.watches.spend("noticing"):
             record["result"] = "skipped: daily AI limit reached"
@@ -354,6 +355,8 @@ class Noticer:
         raw_message = decision.get("message")
         message = raw_message.strip() if isinstance(raw_message, str) else ''
         speak = decision.get("speak") is True and bool(message)
+        if self.brain is not None:
+            self.brain.gate_outcome(record, speak)  # evidence for whether skipping the usual is safe
         if speak and contradicts(message, changes):
             record["result"] = "held: said something had finished, but it had only just started"
             record["message"] = decision.get("message")
