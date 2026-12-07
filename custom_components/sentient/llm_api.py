@@ -3032,6 +3032,15 @@ class WhyTool(_Tool):
 
         a = tool_input.tool_args
         result = await async_explain(hass, rt, a["what"], float(a.get("hours") or 12))
+        # what became of recent requests to that device, linked by request (only for a device this person may read)
+        ft = getattr(rt, "followthrough", None)
+        if ft is not None and not rt.speech.guest_mode:
+            from .watches import resolve_entity
+
+            eid = a["what"] if hass.states.get(a["what"]) else resolve_entity(hass, a["what"])
+            readable = await _entity_read_permission(hass, llm_context.context)
+            if eid and readable(eid) and _exposed(hass, eid) and (records := ft.evidence_for(eid)):
+                result["requests"] = records
         from .sessions import current_session
         session = current_session.get()
         if session is not None and session.running and not session.closed:

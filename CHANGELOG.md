@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.38.2
+
+- Follow-through now keeps a record of each voice request to a device, linked by the request's context (the job), the device and the step within that job: confirmed, unconfirmed, superseded (by a newer request, or by a later step of the same request, which is then "not separately verified"), when it got there, and whether it then moved again and who moved it (Sentient, a person, a parent context, unknown). Records hold no request words, satellite or user. A late failure updates one record and adds one Timeline entry, which now carries the device and the request's evidence. `sentient_why` returns the recent records for a device ("How do you know?"), only for devices exposed to Assist and readable by that person, never in guest mode. Successes are kept in memory only (the last 30): a restart, "forget recent" or guest mode clears them. Nothing new is said aloud, and the reliability counts are unchanged. Reliability fix: always on.
+
 ## 1.38.1
 
 - Watches that act (and confirmed plans) now report one clause per device and claim only what the evidence shows. "I've turned off the hall light" only when the light's change carries Sentient's own request; "The hall light is now off" when it got there with nothing linking it to the request; "was already reporting off" when it already was (no command is sent); "something else changed it too, so I can't tell which request did it" when a person or an automation also changed it; "switched off, but it's on now" when it changed back within the check; "I sent the request, but couldn't confirm…" when it never reported; "is still on" when it reported something else. When a step fails, the rest are reported as not attempted and nothing is replayed. Reliability fix: always on.

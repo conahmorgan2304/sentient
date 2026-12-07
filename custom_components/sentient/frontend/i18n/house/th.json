@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "ถามก่อนที่ฉันจะทำอะไรกับ{a}เอง",
  "Ask me if I need anything else.": "ถามฉันว่าฉันต้องการอะไรอีกไหม.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "ถามว่าบ้านเลือกเงียบเรื่องอะไรเพื่อฟังการตัดสินใจที่บันทึกไว้ในไทม์ไลน์",
+ "Ask why a light changed and Sentient can now say what became of your recent request to it.": "ถามว่าทำไมไฟเปลี่ยน แล้ว Sentient จะบอกได้ว่าคำขอล่าสุดของคุณเป็นอย่างไร",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "การขออุณหภูมิจากฮีตเตอร์ด้วยเสียงจะเปิดเครื่องก่อนหากปิดอยู่ และ ‘ใช่ เร่งฮีตเตอร์ขึ้น’ ตอนนี้นับเป็นการตอบรับข้อเสนอเปิดฮีตเตอร์",
  "Asking through Alexa is switched off in Sentient's settings.": "การถามผ่าน Alexa ปิดอยู่ในการตั้งค่าของ Sentient",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "ลำโพง Assist สามารถเงียบได้หลังจากตรวจสอบแล้วว่าเปิดหรือปิดไฟ หรือปิดสวิตช์สำเร็จ",

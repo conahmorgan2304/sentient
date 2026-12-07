@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "Питати, перш ніж самому щось робити з {a}",
  "Ask me if I need anything else.": "Запитай мене, чи потрібно мені ще щось.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Запитайте, про що дім промовчав, щоб почути рішення, записані на часовій шкалі.",
+ "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Запитайте, чому змінилося світло, і Sentient тепер скаже, що сталося з вашим нещодавнім запитом.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Голосове прохання виставити температуру обігрівача спершу вмикає його, якщо він вимкнений, а «так, зроби опалення сильніше» тепер вважається згодою на пропозицію опалення.",
  "Asking through Alexa is switched off in Sentient's settings.": "Запитання через Alexa вимкнено в налаштуваннях Sentient.",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Колонки Assist можуть не відповідати голосом після перевіреного ввімкнення чи вимкнення світла або вимкнення перемикача.",

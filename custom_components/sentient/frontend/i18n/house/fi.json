@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "Kysy ennen kuin teen itse mitään: {a}",
  "Ask me if I need anything else.": "Kysy jos tarvitsen jotain muuta.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Kysy, mistä talo pysyi hiljaa, niin kuulet aikajanalle kirjatut päätökset.",
+ "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Kysy, miksi valo muuttui, niin Sentient kertoo nyt, mitä tuoreelle pyynnöllesi tapahtui.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Kun pyydät lämmittimeltä äänellä lämpötilaa, se kytketään ensin päälle, jos se on pois päältä, ja ‘joo, laita lämmitystä isommalle’ lasketaan nyt kyllä-vastaukseksi lämmitystarjoukseen.",
  "Asking through Alexa is switched off in Sentient's settings.": "Kysyminen Alexan kautta on pois päältä Sentientin asetuksissa.",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Assist-kaiuttimet voivat pysyä hiljaa, kun valon sytytys tai sammutus tai kytkimen sammutus on vahvistettu.",

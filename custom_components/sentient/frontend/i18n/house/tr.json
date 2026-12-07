@@ -136,6 +136,7 @@
  "Ask before doing anything with the {a} by myself": "{a} ile kendi başıma bir şey yapmadan önce sor",
  "Ask me if I need anything else.": "Başka bir şeye ihtiyacım olup olmadığını sor.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "Zaman çizelgesine kaydedilen kararları duymak için evin hangi konularda sessiz kaldığını sorun.",
+ "Ask why a light changed and Sentient can now say what became of your recent request to it.": "Bir ışığın neden değiştiğini sor; Sentient artık son isteğine ne olduğunu söyleyebilir.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "Sesle bir ısıtıcıdan sıcaklık istemek, kapalıysa önce onu açar ve ‘evet, ısıtmayı aç’ artık ısıtma teklifine evet sayılır.",
  "Asking through Alexa is switched off in Sentient's settings.": "Alexa üzerinden sorma, Sentient ayarlarında kapalı.",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Assist hoparlörleri, ışığın açıldığı veya kapandığı ya da anahtarın kapandığı doğrulandığında sessiz kalabilir.",
