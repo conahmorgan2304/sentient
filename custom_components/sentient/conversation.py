@@ -597,9 +597,6 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         rt = self._entry.runtime_data
         synthetic = self._is_selftest(user_input)
-        if not synthetic and (followthrough := getattr(rt, 'followthrough', None)) is not None:
-            # this turn's commands carry its context: lets a heater asked for a temperature be told from a hand edit
-            followthrough.note_turn(user_input.context)
         if not synthetic and (brain := getattr(rt, 'brain', None)) is not None:
             try:
                 where = self.hass.states.get(user_input.satellite_id) if user_input.satellite_id else None
