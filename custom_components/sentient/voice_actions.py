@@ -6,7 +6,7 @@ import json
 import re
 import unicodedata
 
-from homeassistant.core import State
+from homeassistant.core import State, valid_entity_id
 
 from .control import PLAYBACK_AFTER, PLAYBACK_FROM, TRACK_FEATURES, TRACK_STATES as PLAYING
 
@@ -98,7 +98,7 @@ _LIGHT_SETTINGS = (
     re.compile(rf"(?:set|change|make|turn) (?P<article>the )?{_TARGET} (?:to )?(?P<colour>{'|'.join(COLOURS)})"),
 )
 _TRACK = r"(?:song|track|tune)"
-TRACK_ACTIONS = frozenset(('media_next_track', 'media_previous_track'))
+TRACK_INTENTS = {'media_next_track': 'HassMediaNext', 'media_previous_track': 'HassMediaPrevious'}
 _TRACK_PL = r"(?:utwór|utwor|piosenkę|piosenke|kawałek|kawalek)"
 _ON = rf"(?: (?:on|in) (?P<article>the )?{_TARGET})?"
 _ON_PL = rf"(?: na {_TARGET})?"
@@ -302,14 +302,19 @@ async def verified_power_report(hass, request, attempt, *, quiet=False):
 
 @dataclass
 class TrackEvidence:
-    """Only a single explicit dispatch and a matching player report can recover a lost agent reply."""
+    """Evidence of one skip dispatch and, when available, its playback result."""
 
     action: str
     entity_id: str | None
+    named: bool
+    dispatched_target: str | None = None
     service_context: str | None = None
     dispatch_count: int = 0
     changed_state: State | None = None
     mixed: bool = False
+    acknowledged_target: str | None = None
+    tool_count: int = 0
+    sentient_completed: bool = False
 
     @classmethod
     def start(cls, hass, parsed):
@@ -317,18 +322,54 @@ class TrackEvidence:
         target = _power_target(hass, match, allow_alias=True) if match['target'] else _only_active_player(hass, action)
         if target is not None and not _usable(hass, target, ('media_player',), action, ''):
             target = None
-        return cls(action, target)
+        return cls(action, target, bool(match['target']))
 
     def dispatch(self, event):
         self.dispatch_count += 1
         data = event.data['service_data']
-        if (self.dispatch_count == 1 and self.entity_id is not None and event.data['service'] == self.action
-                and set(data) == {'entity_id'}
-                and data['entity_id'] in (self.entity_id, [self.entity_id], (self.entity_id,))):
+        if self.dispatch_count != 1 or event.data['service'] != self.action or set(data) != {'entity_id'}:
+            return
+        target = data['entity_id']
+        if isinstance(target, (list, tuple)) and len(target) == 1:
+            target = target[0]
+        if isinstance(target, str) and target.startswith('media_player.') and valid_entity_id(target):
+            self.dispatched_target = target
             self.service_context = event.context.id
 
+    def tool_result(self, intent_name, content, log):
+        """Accept a receipt only for an executed native intent in this call's chat log."""
+        self.tool_count += 1
+        if self.tool_count != 1 or intent_name != TRACK_INTENTS[self.action] or log is None:
+            return
+        if not any(
+            len(calls) == 1 and calls[0].id == content['tool_call_id'] and calls[0].tool_name == content['tool_name']
+            and not calls[0].external
+            for message in reversed(log.content) if getattr(message, 'agent_id', None) == content['agent_id']
+            if (calls := getattr(message, 'tool_calls', None))
+        ):
+            return
+        if 'result' in content:
+            envelope = content['result']
+            if not isinstance(envelope, dict) or envelope.get('error') is not False:
+                return
+            payload = envelope.get('data')
+        else:
+            payload = content.get('tool_result')
+        if (not isinstance(payload, dict) or payload.get('response_type') != 'action_done'
+                or payload.get('error', False) is not False):
+            return
+        data = payload.get('data')
+        if (not isinstance(data, dict) or data.get('failed') != []
+                or not isinstance(success := data.get('success'), list) or len(success) != 1
+                or data.get('targets', []) not in ([], success)):
+            return
+        target = success[0]
+        if isinstance(target, dict) and target.get('type') == 'entity' and isinstance(target.get('id'), str):
+            self.acknowledged_target = target['id']
+
     def observe(self, event):
-        if (self.service_context is None or event.context.id != self.service_context
+        if (self.service_context is None or self.dispatched_target != self.entity_id
+                or event.context.id != self.service_context
                 or event.data['entity_id'] != self.entity_id):
             return
         old, new = event.data['old_state'], event.data['new_state']
@@ -339,24 +380,38 @@ class TrackEvidence:
             self.changed_state = new
 
     async def reply(self, hass, request, language):
-        """A fresh, attributable player report, not mere acceptance of a media service."""
-        from homeassistant.auth.permissions.const import POLICY_READ
+        """Report a verified skip or the native intent's acknowledgement of its dispatch."""
+        from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 
         from . import phrases
+        from .llm_api import _exposed
+        from .never import blocked
 
-        if self.mixed or self.dispatch_count != 1 or self.changed_state is None:
+        target = self.dispatched_target
+        if self.mixed or self.dispatch_count != 1 or target is None or self.tool_count > 1:
+            return None
+        if (self.named or self.entity_id is not None) and self.entity_id != target:
+            return None
+        acknowledged = self.acknowledged_target == target
+        if not acknowledged and (self.changed_state is None or (self.tool_count and not self.sentient_completed)):
             return None
         if user_id := request.context.user_id:
             user = await hass.auth.async_get_user(user_id)
-            if user is None or not user.is_active or not user.permissions.check_entity(self.entity_id, POLICY_READ):
+            if (user is None or not user.is_active or not user.permissions.check_entity(target, POLICY_READ)
+                    or not user.permissions.check_entity(target, POLICY_CONTROL)):
                 return None
         await phrases.async_load(hass, language)
-        state = hass.states.get(self.entity_id)
-        if (state is self.changed_state and not state.attributes.get('entity_id')
-                and not state.attributes.get('group_members')
-                and _usable(hass, self.entity_id, ('media_player',), self.action, '')):
-            return phrases.label(TRACK_REPLIES[self.action], language).format(a=state.name)
-        return None
+        state = hass.states.get(target)
+        if (state is None or state.attributes.get('entity_id') or state.attributes.get('group_members')
+                or not _exposed(hass, target) or blocked(hass, target)):
+            return None
+        verified = state is self.changed_state and _usable(hass, target, ('media_player',), self.action, '')
+        if not verified and not acknowledged:
+            return None
+        text = phrases.label(TRACK_REPLIES[self.action], language).format(a=state.name)
+        if not verified:
+            text += ' ' + phrases.label("I couldn't verify playback.", language)
+        return text, verified
 
 
 def pure_power_confirmation(text, name, power):

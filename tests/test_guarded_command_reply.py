@@ -6,12 +6,15 @@ import pytest
 from homeassistant.components.assist_pipeline.pipeline import (
     Pipeline, PipelineEventType, PipelineInput, PipelineRun, PipelineStage,
 )
-from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS
+from homeassistant.components.conversation.chat_log import (
+    DATA_CHAT_LOGS, AssistantContent, ToolResultContent, current_chat_log,
+)
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.components.media_player.intent import async_setup_intents
 from homeassistant.config_entries import ConfigSubentry
 from homeassistant.core import Context, State
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import area_registry, chat_session, entity_registry, llm
+from homeassistant.helpers import area_registry, chat_session, entity_registry, intent, llm
 from homeassistant.setup import async_setup_component
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -346,9 +349,10 @@ def speaker(hass, assist):
         if how == 'failed':
             raise HomeAssistantError('Synthetic dispatch error')
         entity = hass.states.get(call.data['entity_id'])
-        if how == 'apply':
+        if how in ('apply', 'untagged'):
             attributes = {**entity.attributes, 'media_title': f'Track {len(calls)}', 'media_content_id': f'track-{len(calls)}'}
-            hass.states.async_set(entity.entity_id, entity.state, attributes, context=call.context)
+            hass.states.async_set(entity.entity_id, entity.state, attributes,
+                                  context=call.context if how == 'apply' else None)
 
     hass.services.async_register('media_player', 'media_next_track', change)
     hass.services.async_register('media_player', 'media_previous_track', change)
@@ -358,6 +362,199 @@ def speaker(hass, assist):
 def set_speaker(hass, state, features=SKIP, entity_id=SPEAKER, name=SPEAKER_NAME):
     hass.states.async_set(entity_id, state, {'friendly_name': name, 'supported_features': features,
                                              'media_title': 'First track', 'media_content_id': 'first'})
+
+
+@pytest.fixture
+async def native_skip(hass, assist, speaker):
+    """Run HA's actual media intent and chat tool loop with a scripted Google-shaped provider."""
+    await async_setup_intents(hass)
+    turn, _, _, behaviour, _, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=True)
+    behaviour['speaker'] = 'silent'
+
+    async def run(asked, intent_type='HassMediaNext', args=None, *, alter=None, lookalike=False,
+                  twice=False, after_tool=None, **kwargs):
+        full_name = f'homecontrol__media_player__{intent_type}'
+        receipts = []
+
+        def serialise(result):
+            content = original_as_dict(result)
+            # The pinned HA harness predates the result envelope in the Google trace.
+            if 'result' not in content:
+                payload = content['tool_result']
+                data = payload.get('data', {})
+                if data.get('targets') == []:
+                    payload = {**payload, 'data': {key: value for key, value in data.items() if key != 'targets'}}
+                content.update(tool_result=payload, result={'data': payload, 'error': bool(payload.get('error'))})
+            if alter:
+                content = alter(content)
+            receipts.append(content)
+            return content
+
+        async def provider(agent, request):
+            log = current_chat_log.get()
+            context = request.as_llm_context('google_generative_ai_conversation')
+            api = await llm.async_get_api(hass, llm.LLM_API_ASSIST, context)
+            handler = next(handler for handler in intent.async_get(hass) if handler.intent_type == intent_type)
+            tool = llm.NamespacedTool('homecontrol__media_player', llm.IntentTool(intent_type, handler))
+            if lookalike:
+                tool = Mock(spec=llm.Tool, async_call=AsyncMock(side_effect=tool.async_call))
+                tool.name = full_name
+            api.tools = [tool]
+            log.llm_api = api
+            tool_args = {'domain': ['media_player']} if args is None else args
+            calls = [llm.ToolInput(full_name, tool_args) for _ in range(2 if twice else 1)]
+            async for _ in log.async_add_assistant_content(AssistantContent(agent_id=agent, tool_calls=calls)):
+                pass
+            if after_tool:
+                await after_tool(request)
+            raise HomeAssistantError('Google failed after the native tool result')
+
+        original_as_dict = ToolResultContent.as_dict
+        with (
+            patch.object(ToolResultContent, 'as_dict', serialise),
+            patch.object(BackedUpAgent, '_converse', side_effect=provider) as converse,
+        ):
+            reply = await turn(asked, **kwargs)
+        converse.assert_awaited_once()
+        return reply, [content for content in receipts if content['tool_name'] == full_name]
+
+    return run
+
+
+@pytest.mark.parametrize(('asked', 'language', 'intent_type', 'service', 'expected'), [
+    ('następna piosenka', 'pl-PL', 'HassMediaNext', 'media_next_track',
+     'Home Assistant wysłał polecenie następnego utworu do urządzenia Kitchen Speaker. '
+     'Nie udało mi się potwierdzić odtwarzania.'),
+    ('poprzednia piosenka', 'pl-PL', 'HassMediaPrevious', 'media_previous_track',
+     'Home Assistant wysłał polecenie poprzedniego utworu do urządzenia Kitchen Speaker. '
+     'Nie udało mi się potwierdzić odtwarzania.'),
+    ('Next song', 'en', 'HassMediaNext', 'media_next_track',
+     "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."),
+])
+async def test_native_skip_receipt_recovers_assist_reply(assist, native_skip, asked, language, intent_type, service, expected):
+    _, _, calls, _, _, _ = assist
+    tts = Mock(supports_streaming_input=True)
+    (speech, listen, _), receipts = await native_skip(
+        asked, intent_type, language=language, satellite='assist_satellite.desk', tts=tts,
+    )
+    assert receipts and receipts[0]['result'] == {
+        'data': {'speech': {}, 'response_type': 'action_done', 'data': {
+            'success': [{'name': SPEAKER_NAME, 'type': 'entity', 'id': SPEAKER}], 'failed': [],
+        }},
+        'error': False,
+    }
+    assert [(call.service, call.data['entity_id']) for call in calls] == [(service, SPEAKER)]
+    assert speech == expected and not listen
+    tts.async_set_message.assert_called_once_with(expected)
+
+
+@pytest.mark.parametrize('evidence', ['untagged', 'late', 'two_active', 'superseded', 'verified'])
+async def test_native_skip_distinguishes_acceptance_from_verified_playback(hass, assist, native_skip, evidence):
+    _, _, calls, behaviour, expose, _ = assist
+    if evidence in ('verified', 'superseded'):
+        behaviour['speaker'] = 'apply'
+    elif evidence == 'untagged':
+        behaviour['speaker'] = 'untagged'
+    if evidence == 'two_active':
+        other = 'media_player.bedroom'
+        expose(other, 'Bedroom')
+        set_speaker(hass, 'playing', entity_id=other, name='Bedroom')
+
+    def report():
+        before = hass.states.get(SPEAKER)
+        hass.states.async_set(SPEAKER, before.state, {**before.attributes, 'media_title': 'Later track'},
+                              context=calls[0].context)
+
+    async def supersede(_request):
+        if evidence == 'superseded':
+            set_speaker(hass, 'playing')
+
+    tts = Mock(supports_streaming_input=True)
+    (speech, listen, _), _ = await native_skip(
+        'Next song', args={'name': SPEAKER_NAME}, after_tool=supersede,
+        satellite='assist_satellite.desk', tts=tts,
+    )
+    if evidence == 'late':
+        report()
+    assert len(calls) == 1 and not listen
+    if evidence == 'verified':
+        assert speech == ''
+        tts.async_set_message.assert_not_called()
+    else:
+        assert speech == "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."
+        tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize('case', [
+    'empty', 'malformed', 'failed', 'partial', 'multiple_targets', 'wrong_result_target', 'wrong_named_target',
+    'wrong_direction', 'unknown_tool', 'unmatched_call', 'twice', 'mixed', 'non_skip', 'legacy_response',
+])
+async def test_native_skip_requires_one_matching_intent_receipt_and_dispatch(hass, assist, native_skip, case):
+    _, _, calls, behaviour, expose, _ = assist
+    behaviour['speaker'] = 'apply' if case != 'legacy_response' else 'silent'
+    other = 'media_player.bedroom'
+    if case == 'wrong_named_target':
+        expose(other, 'Bedroom')
+        set_speaker(hass, 'playing', entity_id=other, name='Bedroom')
+
+    def alter(content):
+        if case == 'unmatched_call':
+            return {**content, 'tool_call_id': 'not-the-executed-call'}
+        if case == 'legacy_response':
+            return {key: value for key, value in content.items() if key != 'result'}
+        result = content['result']
+        payload = result['data']
+        details = payload['data']
+        wrong = {'type': 'entity', 'id': other, 'name': 'Bedroom'}
+        if case == 'malformed':
+            return {**content, 'result': {'data': [], 'error': False}}
+        if case == 'failed':
+            return {**content, 'result': {**result, 'error': True}}
+        if case == 'empty':
+            details = {**details, 'success': []}
+        if case == 'partial':
+            details = {**details, 'failed': [wrong]}
+        if case == 'multiple_targets':
+            details = {**details, 'success': [*details['success'], wrong]}
+        if case == 'wrong_result_target':
+            details = {**details, 'success': [wrong]}
+        return {**content, 'result': {**result, 'data': {**payload, 'data': details}}}
+
+    async def mixed(request):
+        if case == 'mixed':
+            await hass.services.async_call('light', 'turn_on', {'entity_id': LAMP},
+                                           blocking=True, context=request.context)
+
+    asked = {'wrong_named_target': 'Next track on the Bedroom', 'non_skip': 'Pause music'}.get(case, 'Next song')
+    intent_type = 'HassMediaPrevious' if case == 'wrong_direction' else 'HassMediaNext'
+    (speech, listen, _), _ = await native_skip(
+        asked, intent_type, {'name': SPEAKER_NAME}, alter=alter, lookalike=case == 'unknown_tool',
+        twice=case == 'twice', after_tool=mixed,
+    )
+    assert len(calls) == (2 if case in ('twice', 'mixed') else 1) and not listen
+    if case == 'legacy_response':
+        assert speech == "Home Assistant sent the next-track command to Kitchen Speaker. I couldn't verify playback."
+    else:
+        assert speech == "I couldn't confirm the whole request."
+
+
+@pytest.mark.parametrize('restriction', ['unexposed', 'never_touch', 'guest', 'read_only'])
+async def test_native_skip_rechecks_access_before_acknowledging(hass, hass_read_only_user, assist, native_skip, restriction):
+    _, _, calls, _, _, rt = assist
+
+    async def restrict(_request):
+        if restriction == 'unexposed':
+            async_expose_entity(hass, 'conversation', SPEAKER, False)
+        elif restriction == 'never_touch':
+            rt.options['never_entities'] = [SPEAKER]
+        elif restriction == 'guest':
+            rt.speech.guest_mode = True
+
+    context = Context(user_id=hass_read_only_user.id if restriction == 'read_only' else None)
+    (speech, listen, _), _ = await native_skip('Next song', after_tool=restrict, context=context)
+    assert len(calls) <= 1 and not listen
+    assert speech == "I couldn't confirm the whole request."
 
 
 @pytest.mark.parametrize(('asked', 'language', 'settings', 'expected', 'spoken'), [

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.43.2
+
+- If the voice agent loses its reply after Home Assistant accepts a next- or previous-track request for one player, Sentient says the command was sent and whether it could verify playback. Verified skips can still stay quiet on eligible Assist speakers (#360).
+
 ## 1.43.0
 
 - The existing Timeline distinguishes a fresh driveway crop, an earlier cached answer and a crop failure. Speaker evidence distinguishes a delivery service accepting a request from confirmed playback. Ask “How do you know?” immediately after an eligible request to explain the same evidence without another camera look or AI call.

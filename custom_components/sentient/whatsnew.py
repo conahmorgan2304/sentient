@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.43.2": [
+        "Sentient can now say a track skip was sent even if it can't verify playback.",
+    ],
     "1.43.0": [
         "The Timeline shows the evidence behind driveway checks and speaker announcements. Frigate labels can stay with the object that was actually tracked.",
     ],
