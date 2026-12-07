@@ -188,25 +188,31 @@ class Spots:
     async def async_attachment(self, camera: str, spot_key: str | None) -> dict[str, str]:
         """An AI-task attachment: the whole camera picture, or just the spot (a sleepy camera is woken first).
 
-        With a spot, only pixels inside its drawn outline ever reach the AI. A failed snapshot is tried once
+        The whole picture only when no spot was asked for. With a spot, only pixels inside its drawn outline ever
+        reach the AI; a spot that no longer exists on this camera raises SpotUnavailable. A failed snapshot is tried once
         more with the same outline; if no masked picture can be made, SpotUnavailable is raised and the caller
         says it couldn't check, never sending the whole frame instead.
         """
         from .camwake import async_wake
 
-        await async_wake(self.hass, self.options, camera)
-        whole = {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
-        spot = self.spots.get(spot_key or "")
-        if spot is None or spot["camera"] != camera:
-            return whole
+        if not spot_key:  # no outline asked for: the whole picture is what was wanted
+            await async_wake(self.hass, self.options, camera)
+            return {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
+        # an outline was asked for: take it as it is now, before the camera wakes. If it has gone, or is on another
+        # camera, nothing is sent at all (never the whole frame instead).
+        spot = self.spots.get(spot_key)
+        if spot is None or spot.get("camera") != camera or not spot.get("box"):
+            raise SpotUnavailable("That spot isn't drawn on this camera any more, so I couldn't check it.")
+        spot = {**spot, "box": list(spot["box"]), "points": [list(p) for p in spot.get("points") or []]}
         name = spot.get("name") or spot_key
         couldnt = f"I couldn't get a picture of just {name} from the camera, so I couldn't check it."
+        await async_wake(self.hass, self.options, camera)
         media = self._media_dir()
         if media is None:
             _LOGGER.warning("Can't check %s: Home Assistant has no local media folder for the cropped picture", name)
             raise SpotUnavailable(couldnt)
-        # the outline as it is now: a retry uses the same one even if it is redrawn meanwhile
-        box, points = list(spot["box"]), [list(p) for p in spot.get("points") or []] or None
+        # the outline as it was asked for: it is used even if it is redrawn, moved or deleted while the camera wakes
+        box, points = spot["box"], spot["points"] or None
         stem = f"{re.sub(r'[^a-z0-9]+', '_', spot_key)}_{camera.split('.', 1)[1]}"
         last: Exception | None = None
         for _attempt in range(2):

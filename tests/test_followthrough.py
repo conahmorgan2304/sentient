@@ -224,6 +224,49 @@ async def test_newer_off_cancels_the_voice_switch_on(hass: HomeAssistant, freeze
     assert not entry.runtime_data.followthrough._switching
 
 
+async def test_newer_off_wins_when_the_switch_on_is_already_in_flight(hass: HomeAssistant, freezer) -> None:
+    """Vesper review of #345: a slow heater still processing the switch-on must not end up on after a newer off."""
+    import asyncio
+
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    heater = "climate.living_room_heater"
+    attrs = {"friendly_name": "Living room heater", "hvac_modes": ["off", "heat"], "temperature": 18}
+    hass.states.async_set(heater, "off", attrs)
+    received: list[tuple[str, str]] = []
+    release = asyncio.Event()
+
+    async def set_mode(call):
+        mode = call.data["hvac_mode"]
+        received.append((mode, call.context.id))
+        if mode == "heat":
+            await release.wait()  # the radio is slow: the heater acts on this later
+        hass.states.async_set(heater, mode, attrs)
+
+    hass.services.async_register("climate", "set_hvac_mode", set_mode)
+    turn = Context()
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=turn)
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": heater, "temperature": 20},
+                                   blocking=True, context=turn)
+    freezer.tick(timedelta(seconds=2))
+    async_fire_time_changed(hass)
+    for _ in range(20):
+        await asyncio.sleep(0)
+        if received:
+            break
+    assert [m for m, _ in received] == ["heat"]  # the switch-on is in flight
+    off = Context()
+    await hass.services.async_call("climate", "set_hvac_mode", {"entity_id": heater, "hvac_mode": "off"},
+                                   blocking=True, context=off)
+    release.set()  # only now does the heater act on the earlier switch-on
+    await hass.async_block_till_done()
+    assert [m for m, _ in received] == ["heat", "off", "off"]  # the off is sent again after the switch-on
+    assert hass.states.get(heater).state == "off"
+    assert not any(i["text"].startswith("Switched") for i in entry.runtime_data.timeline.items)
+    assert not entry.runtime_data.followthrough._switching
+
+
 async def test_conversation_turn_without_a_satellite_still_switches_on(hass: HomeAssistant, freezer) -> None:
     """A typed or phone conversation turn is a real request too: its context is noted by the agent and the API."""
     entry = await _setup(hass)
