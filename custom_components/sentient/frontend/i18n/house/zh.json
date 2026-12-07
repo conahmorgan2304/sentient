@@ -142,6 +142,7 @@
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "问灯为什么变了，Sentient 现在能说出你最近的请求结果如何。",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "用语音给取暖器设定温度时，如果它关着会先打开；“好，把暖气调高”现在也算是对暖气建议的同意。",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient 的设置中已关闭通过 Alexa 提问。",
+ "Asking when an appliance finished is answered straight from Sentient's record, a voice schedule is read back in plain words (“At 07:00 tomorrow, I'll set the heating to 19 degrees”), and reloading Sentient no longer reports its own voice agent as unavailable.": "询问电器何时完成时，会直接根据 Sentient 的记录回答；用语音创建的日程会用平常的话读出来（“明天 07:00 我会把暖气设为 19 度”）；重新加载 Sentient 时也不再报告它自己的语音代理不可用。",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "Assist 扬声器可在确认灯已开启或关闭、或开关已关闭后保持安静。",
  "At the door": "在门口",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "自动化也可以重复提醒：sentient.remind 新增 repeat、repeat_seconds 和 duration_seconds，sentient.dismiss_reminders 可将其停止。",

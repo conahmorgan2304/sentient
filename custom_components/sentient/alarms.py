@@ -113,9 +113,60 @@ async def voice_control_allowed(hass: HomeAssistant, user_id: str | None, action
     ))
 
 
+def _day_words(on: str | None) -> str:
+    """'today', 'tomorrow' or 'on Wednesday 9 December' (live 7 Dec it read "on 2026-12-08" aloud)."""
+    from datetime import date
+
+    try:
+        day = date.fromisoformat(str(on))
+    except ValueError:
+        return f"on {on}"
+    today = dt_util.now().date()
+    if day == today:
+        return "today"
+    if (day - today).days == 1:
+        return "tomorrow"
+    return f"on {day.strftime('%A')} {day.day} {day.strftime('%B')}"
+
+
+def _number(value: Any) -> str:
+    return f"{value:g}" if isinstance(value, float) else str(value)
+
+
+def _doing(hass: HomeAssistant, action: dict[str, Any]) -> str:
+    """'set the heating to 19 degrees', 'switch on the heated blanket', 'switch on the lamp at 35%'."""
+    eid = (action.get("target") or {}).get("entity_id")
+    st = hass.states.get(eid) if isinstance(eid, str) else None
+    service = str(action.get("action") or "").split(".")[-1]
+    verb = {"turn_on": "switch on", "turn_off": "switch off", "set_temperature": "set", "set_hvac_mode": "set",
+            "select_option": "set", "set_value": "set", "set_percentage": "set", "open_cover": "open",
+            "close_cover": "close", "media_pause": "pause", "media_play": "play", "return_to_base": "send back",
+            }.get(service, service.replace("_", " "))
+    name = (st.name if st else str(eid)).lower()
+    data = dict(action.get("data") or {})
+    extra = []
+    if "temperature" in data:
+        extra.append(f"to {_number(data.pop('temperature'))} degrees")
+    if "hvac_mode" in data:
+        extra.append(f"to {str(data.pop('hvac_mode')).replace('_', ' ')}")
+    if "brightness_pct" in data:
+        extra.append(f"at {_number(data.pop('brightness_pct'))}%")
+    if "percentage" in data:
+        extra.append(f"to {_number(data.pop('percentage'))}%")
+    if "option" in data:
+        extra.append(f"to {data.pop('option')}")
+    rest = ", ".join(f"{key.replace('_', ' ')}: {value}" for key, value in data.items())
+    text = f"send the {name} back" if verb == "send back" else f"{verb} the {name}"
+    return " ".join([text, *extra]) + (f" ({rest})" if rest else "")
+
+
 def describe_schedule(hass: HomeAssistant, name: str, at: str, days: list[str], on: str | None,
                       actions: list[dict[str, Any]], routine: str | None, silent: bool) -> str:
-    """What's read back before an alarm made by voice is saved."""
+    """What's read back before an alarm made by voice is saved, as a person would say it.
+
+    Live 7 Dec: "'Heating to 19 degrees': at 07:00 on 2026-12-08, set temperature the Heating (temperature: 19.0),
+    and say it out loud." Now: "At 07:00 tomorrow, I'll set the heating to 19 degrees and announce it."
+    """
     names = {"mon": "Monday", "tue": "Tuesday", "wed": "Wednesday", "thu": "Thursday", "fri": "Friday",
              "sat": "Saturday", "sun": "Sunday"}
     if days and len(days) == 7:
@@ -125,21 +176,20 @@ def describe_schedule(hass: HomeAssistant, name: str, at: str, days: list[str], 
     elif days == DAYS[5:]:
         when = "at weekends"
     elif days:
-        when = "every " + ", ".join(names[d] for d in days if d in names)
+        listed = [names[d] for d in days if d in names]
+        when = "every " + (listed[0] if len(listed) == 1 else ", ".join(listed[:-1]) + " and " + listed[-1])
     else:
-        when = f"on {on}" if on else "once, the next time it comes round"
-    doing = []
-    for action in actions:
-        eid = (action.get("target") or {}).get("entity_id")
-        st = hass.states.get(eid) if isinstance(eid, str) else None
-        verb = {"turn_on": "switch on", "turn_off": "switch off"}.get(
-            service := action["action"].split(".")[-1], service.replace("_", " "))
-        details = ", ".join(f"{key.replace('_', ' ')}: {value}" for key, value in (action.get("data") or {}).items())
-        doing.append(f"{verb} the {st.name if st else eid}" + (f" ({details})" if details else ""))
+        when = _day_words(on) if on else "just once"
+    doing = [_doing(hass, action) for action in actions]
     if routine:
         doing.append(f"run the routine '{routine}'")
-    what = " and ".join(doing) or ("say it out loud" if not silent else "nothing")
-    return f"'{name}': at {str(at)[:5]} {when}, {what}" + ("" if silent else ", and say it out loud") + "."
+    if not doing:
+        what = "do nothing" if silent else f"say '{name}'"
+    else:
+        what = (", ".join(doing[:-1]) + " and " + doing[-1]) if len(doing) > 1 else doing[0]
+        if not silent:
+            what += " and announce it"
+    return f"At {str(at)[:5]} {when}, I'll {what}."
 
 
 class Alarms:

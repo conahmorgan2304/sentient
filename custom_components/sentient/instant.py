@@ -247,6 +247,9 @@ BINS = re.compile(r"^\s*(?:(?:which|what) bins? (?:is |are |goes |go |gets |get 
 LIST = re.compile(r"^\s*what(?:['’]s| is) on (?:the |my |our )?(?:(?P<name>[\w' -]{1,30}?) )?list\s*[?.!]*\s*$", re.I)
 APPLIANCE = re.compile(r"^\s*(?:has|is) (?:the )?(?P<name>[\w' -]{2,30}?) (?:finished|done|still (?:on|going|running)|"
                        r"running|on)(?: yet)?\s*[?.!]*\s*$", re.I)
+# Live 7 Dec: "when did the kettle finish?" went to the AI, which said "ten past six" (it was 18:40).
+APPLIANCE_WHEN = re.compile(r"^\s*when (?:did|has) (?:the )?(?P<name>[\w' -]{2,30}?) (?:last )?(?:finish|finished|stop|"
+                            r"stopped|end|ended|get done)(?: last)?\s*[?.!]*\s*$", re.I)
 WATCHING = re.compile(r"^\s*what (?:are you|is sentient|things are you) (?:keeping an eye on|watching(?: out)?(?: for)?|"
                       r"monitoring|looking out for)(?: (?:right )?now| at the moment)?\s*[?.!]*\s*$", re.I)
 LIST_LIMIT = 10
@@ -335,7 +338,7 @@ async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Con
         return await _list(hass, m.group("name"), context, readable)
     if WATCHING.match(text):
         return _watching(rt)
-    if m := APPLIANCE.match(text):
+    if m := APPLIANCE.match(text) or APPLIANCE_WHEN.match(text):
         return _appliance(rt, m.group("name"), readable)
     return None
 

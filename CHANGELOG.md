@@ -4,6 +4,9 @@
 
 - Confirmed next- and previous-track requests no longer interrupt music with a warning about an unconfirmed action (#360).
 - Reduced excess spacing at large window sizes in Mac Companion in Core Activity, Core Attention and Mind Self-awareness (#340).
+- Fixed, found testing 1.42.1 live: reloading Sentient made House health report (and send to the phone) "Sentinel With backup … has been unavailable for a while" 0.2 seconds after Sentient's own voice agent was taken down for the reload. An entity Home Assistant has restored as unavailable is no longer called dead while its integration is setting up, unloading or reloading; one whose integration is loaded, or has failed to set up, still is.
+- Fixed: "When did the kettle finish?" went to the AI, which said "ten past six" when the kettle had finished at 18:40. "When did/has the … finish/stop/end" is now answered straight from Sentient's appliance record, like "has the kettle finished?".
+- The read-back before a voice schedule is saved is said as a person would: "At 07:00 tomorrow, I'll set the heating to 19 degrees and announce it." rather than "'Heating to 19 degrees': at 07:00 on 2026-12-08, set temperature the Heating (temperature: 19.0), and say it out loud." Dates are today, tomorrow or "on Wednesday 9 December"; temperatures, brightness and modes are said in words.
 
 ## 1.42.1
 

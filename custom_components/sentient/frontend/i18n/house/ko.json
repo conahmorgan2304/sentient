@@ -142,6 +142,7 @@
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "조명이 왜 바뀌었는지 물으면 이제 Sentient가 최근 요청이 어떻게 되었는지 말할 수 있습니다.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "음성으로 히터 온도를 요청하면 꺼져 있을 때 먼저 켭니다. 또 ‘응, 난방 올려 줘’는 이제 난방 제안에 대한 ‘예’로 처리됩니다.",
  "Asking through Alexa is switched off in Sentient's settings.": "Sentient 설정에서 Alexa를 통한 질문이 꺼져 있습니다.",
+ "Asking when an appliance finished is answered straight from Sentient's record, a voice schedule is read back in plain words (“At 07:00 tomorrow, I'll set the heating to 19 degrees”), and reloading Sentient no longer reports its own voice agent as unavailable.": "가전이 언제 끝났는지 물으면 Sentient 기록에서 바로 답하고, 음성으로 만든 일정은 쉬운 말로 다시 읽어 주며(“내일 07:00에 난방을 19도로 설정할게요”), Sentient를 다시 불러와도 자체 음성 에이전트를 사용할 수 없다고 보고하지 않습니다.",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "조명을 켜거나 끄거나 스위치를 끈 결과가 확인되면 Assist 스피커가 응답하지 않도록 할 수 있습니다.",
  "At the door": "문에서",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "자동화도 리마인더를 반복할 수 있습니다. sentient.remind에 repeat, repeat_seconds, duration_seconds가 있고 sentient.dismiss_reminders로 멈춥니다.",

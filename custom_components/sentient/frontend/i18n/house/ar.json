@@ -142,6 +142,7 @@
  "Ask why a light changed and Sentient can now say what became of your recent request to it.": "اسأل لماذا تغيّر ضوء، ويمكن لـ Sentient الآن أن يقول ماذا حدث لطلبك الأخير له.",
  "Asking a heater for a temperature by voice switches it on first if it's off, and \"yeah, stick the heating up\" now counts as a yes to the heating offer.": "طلب درجة حرارة من مدفأة بالصوت يشغّلها أولًا إذا كانت مطفأة، وأصبحت عبارة ‘نعم، ارفع التدفئة’ تُعد موافقة على عرض التدفئة.",
  "Asking through Alexa is switched off in Sentient's settings.": "السؤال عبر Alexa متوقف في إعدادات Sentient.",
+ "Asking when an appliance finished is answered straight from Sentient's record, a voice schedule is read back in plain words (“At 07:00 tomorrow, I'll set the heating to 19 degrees”), and reloading Sentient no longer reports its own voice agent as unavailable.": "يُجاب عن سؤال متى انتهى جهاز ما مباشرة من سجل Sentient، وتُقرأ الجداول الصوتية بكلمات بسيطة (“في الساعة 07:00 غدًا سأضبط التدفئة على 19 درجة”)، ولم تعد إعادة تحميل Sentient تُبلغ عن مساعده الصوتي على أنه غير متاح.",
  "Assist speakers can stay quiet after verified light on/off and switch-off commands.": "يمكن لأجهزة Assist أن تظل صامتة بعد التحقق من تشغيل الأضواء أو إطفائها أو إيقاف المفاتيح.",
  "At the door": "عند الباب",
  "Automations can repeat reminders too: sentient.remind has repeat, repeat_seconds and duration_seconds, and sentient.dismiss_reminders stops them.": "يمكن للأتمتة أيضًا تكرار التذكيرات: يحتوي sentient.remind على repeat وrepeat_seconds وduration_seconds، ويوقفها sentient.dismiss_reminders.",

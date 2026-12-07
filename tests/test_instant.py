@@ -280,3 +280,22 @@ async def test_appliance_finish_time_is_said_as_a_person_would(hass: HomeAssista
     for _when, name, said in runs:
         assert await async_answer(hass, rt, f"Has the {name.lower()} finished?", None) == (
             f"The {name.lower()} isn't running. It last finished {said}.")
+
+
+async def test_when_did_an_appliance_finish_is_answered_from_the_record(hass: HomeAssistant, freezer) -> None:
+    """Live 7 Dec: "When did the kettle finish?" went to the AI, which said "ten past six"; it finished at 18:40."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-07 18:50:00+00:00")
+    ended = dt_util.now() - timedelta(minutes=10)
+    rt = _families(hass, await _house(hass), bins=None, items=[], appliances=[
+        {"entity_id": "sensor.kettle_status", "name": "Kettle", "running": False,
+         "last_finished": "Mon 18:40", "last_finished_at": ended.isoformat()}])
+    for question in ("When did the kettle finish?", "when did the kettle last finish", "When has the kettle finished?",
+                     "When did the kettle stop?"):
+        assert await async_answer(hass, rt, question, None) == (
+            "The kettle isn't running. It last finished at 18:40 today."), question
+    assert await async_answer(hass, rt, "When did the film finish?", None) is None  # not a watched appliance
