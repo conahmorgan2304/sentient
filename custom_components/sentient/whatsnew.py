@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.37.0": [
+        "If you keep putting back what the house did by itself, Sentient suggests it says or asks first.",
+    ],
     "1.36.1": [
         "If the AI stops answering, a Repair notice says so and clears itself.",
     ],

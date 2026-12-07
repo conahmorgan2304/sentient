@@ -8,7 +8,9 @@ the heating before people get up — each kind of device has a level:
 * **ask** — ask first, and only do it on a yes (nothing happens if nobody answers).
 
 Garage doors and gates always ask; locks and the alarm are never done by the house at all. After a run of
-yeses, the self-check suggests it stops asking — on the Mind page, changed only on a yes.
+yeses, the self-check suggests it stops asking — on the Mind page, changed only on a yes. The other way too:
+when people keep putting back what it did on its own (three times, on two different days, in a fortnight), the
+self-check suggests one rung more caution. It never changes a level by itself.
 """
 
 from __future__ import annotations
@@ -19,7 +21,8 @@ import logging
 from datetime import timedelta
 from typing import Any
 
-from homeassistant.core import HomeAssistant
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -33,6 +36,10 @@ KINDS = {"lights": CONF_TRUST_LIGHTS, "switches": CONF_TRUST_SWITCHES, "blinds":
 ALWAYS_ASK = {"garage", "gate", "door"}  # cover device classes
 _UNCERTAIN = object()
 YES_RUN = 5  # yeses in a row before it offers to stop asking
+UNDO_WINDOW = timedelta(minutes=2)  # put back within this long after it acted by itself counts as a reversal
+REVERSAL_DAYS = 14
+REVERSALS_MIN, REVERSAL_DAYS_MIN = 3, 2  # reversals, on at least this many different days, before it suggests
+STEP_DOWN_KINDS = {"lights", "switches", "heating"}  # blinds already ask for doors; locks and the alarm are never done
 
 
 def kind_of(hass: HomeAssistant, entity_id: str) -> str:
@@ -47,18 +54,90 @@ class Trust:
         self._rt = rt_getter
         self._store: Store[dict[str, Any]] = Store(hass, 1, f"{DOMAIN}.{entry_id}.trust")
         self.yes_run: dict[str, int] = {}
+        # kind -> [UTC timestamp, the level it was at] each time someone put back what the house had just done
+        self.reversals: dict[str, list[list[Any]]] = {}
+        # entity -> what it did by itself at do/tell: kind, level, how it looked before, when, and whether it landed
+        self._acted: dict[str, dict[str, Any]] = {}
         self._stopped = False
         self._busy: set[str] = set()
+        self._unsub = None
 
     async def async_start(self) -> None:
         self._stopped = False
-        self.yes_run = dict((await self._store.async_load() or {}).get("yes_run") or {})
+        data = await self._store.async_load() or {}
+        self.yes_run = dict(data.get("yes_run") or {})
+        self.reversals = {k: [[float(r[0]), r[1]] for r in v if isinstance(r, list) and len(r) == 2
+                              and isinstance(r[0], (int, float)) and r[1] in LEVELS]
+                          for k, v in (data.get("reversals") or {}).items() if k in KINDS and isinstance(v, list)}
+        self._trim()
+        if self._unsub is None:
+            self._unsub = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed)
 
     def async_stop(self) -> None:
         self._stopped = True
+        self._acted.clear()
+        if self._unsub is not None:
+            self._unsub()
+            self._unsub = None
 
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"yes_run": self.yes_run}, 5)
+        # an extra key in the same store: no storage version change
+        self._store.async_delay_save(lambda: {"yes_run": self.yes_run, "reversals": self.reversals}, 5)
+
+    def _trim(self) -> None:
+        cutoff = dt_util.utcnow().timestamp() - REVERSAL_DAYS * 86400
+        self.reversals = {k: [r for r in v if r[0] >= cutoff] for k, v in self.reversals.items()}
+        self.reversals = {k: v for k, v in self.reversals.items() if v}
+
+    @staticmethod
+    def _look(state: Any) -> tuple[Any, ...]:
+        """What a person would put back: on/off, and the setpoints for heating (not the room temperature)."""
+        a = state.attributes
+        return (state.state, a.get("temperature"), a.get("target_temp_low"), a.get("target_temp_high"))
+
+    def _remember_acted(self, entity_id: str, level: str, before: Any) -> None:
+        if before is None:
+            return
+        kind = kind_of(self.hass, entity_id)
+        if kind not in STEP_DOWN_KINDS:
+            return
+        now = self.hass.states.get(entity_id)
+        landed = now is not None and self._look(now) != self._look(before)
+        self._acted[entity_id] = {"kind": kind, "level": level, "before": self._look(before),
+                                  "at": dt_util.utcnow(), "landed": landed}
+
+    @callback
+    def _changed(self, event: Event) -> None:
+        """Someone put back what the house had just done by itself: one reversal for that kind."""
+        entity_id = event.data.get("entity_id")
+        acted = self._acted.get(entity_id) if entity_id else None
+        if acted is None or self._stopped:
+            return
+        if dt_util.utcnow() - acted["at"] > UNDO_WINDOW:
+            self._acted.pop(entity_id, None)
+            return
+        new = event.data.get("new_state")
+        if new is None or new.state in ("unknown", "unavailable"):
+            return
+        if self._look(new) != acted["before"]:
+            acted["landed"] = True  # what it did has shown up
+            return
+        if not acted["landed"]:
+            return  # nothing had changed yet: an attribute update, not a reversal
+        context = event.context
+        from .own import is_own
+
+        self._acted.pop(entity_id, None)
+        if context.parent_id is not None or is_own(self.hass, context):
+            return  # an automation, a script or the house itself: not a person undoing it
+        self.reversals.setdefault(acted["kind"], []).append([dt_util.utcnow().timestamp(), acted["level"]])
+        self._trim()
+        self._save()
+
+    def answered_step_down(self, kind: str) -> None:
+        """The suggestion was answered (or the level changed): start counting afresh for that kind."""
+        if self.reversals.pop(kind, None) is not None:
+            self._save()
 
     def level(self, entity_id: str) -> str:
         st = self.hass.states.get(entity_id)
@@ -108,11 +187,15 @@ class Trust:
             return "not asked"
         if level == "do":
             sent = await submit()
+            if sent is True:
+                self._remember_acted(entity_id, level, before)
             return "unconfirmed" if sent is _UNCERTAIN else "done" if sent else "not asked"
         if level == "tell":
             with because(why):
                 await speech.async_say(f"{doing}.", "low", None, source="trust")
             sent = await submit()
+            if sent is True:
+                self._remember_acted(entity_id, level, before)
             return "unconfirmed" if sent is _UNCERTAIN else "done" if sent else "not asked"
         kind = kind_of(self.hass, entity_id)
         async def answered(answer: str) -> str:
@@ -153,4 +236,17 @@ class Trust:
             if n >= YES_RUN and self.options.get(KINDS.get(kind, ""), "do") == "ask":
                 out.append({"kind": "trust", "about": kind,
                             "text": f"You've said yes the last {n} times I asked before doing something with the {kind}"})
+        self._trim()
+        for kind, found in self.reversals.items():
+            level = self.options.get(KINDS.get(kind, ""), "do")
+            if kind not in STEP_DOWN_KINDS or level not in ("do", "tell"):
+                continue  # already asks: nothing more cautious to suggest
+            times = [r[0] for r in found if r[1] == level]  # only what was put back at the level it's at now
+            days = {dt_util.as_local(dt_util.utc_from_timestamp(t)).date() for t in times}
+            if len(times) >= REVERSALS_MIN and len(days) >= REVERSAL_DAYS_MIN:
+                more = LEVELS[LEVELS.index(level) + 1]  # one rung only, never two
+                out.append({"kind": "trust_down", "about": kind, "suggest": more,
+                            "evidence": {"reversals": len(times), "days": len(days)},
+                            "text": (f"What I did by myself with the {kind} was put back {len(times)} times on "
+                                     f"{len(days)} different days in the last fortnight")})
         return out

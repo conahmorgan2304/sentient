@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.37.0
+
+- Trust can now step back down. When people put back something the house did by itself (lights, switches or heating at "just do it" or "say then do") within two minutes, three times on at least two different days in a fortnight, the self-check suggests one rung more caution on the Mind page: "say what I'm doing first", or "ask first". Nothing changes without a yes, and either answer starts the count afresh. Automations, scripts and Sentient's own changes don't count, nor do attribute updates; only reversals made at the current level count. Covered by the existing self-check suggestions switch.
+
 ## 1.36.1
 
 - When three AI requests in a row fail, Sentient now raises a Home Assistant Repair, "Sentient can't reach its AI", under Settings → Repairs. It carries no provider error text, clears itself on the first successful request and when Sentient unloads, and is never raised by the nightly self-test.

@@ -107,6 +107,12 @@ class Proposals:
             elif kind == "trust" and (key := TRUST_KINDS.get(str(f.get("about")))) and opts.get(key) == "ask":
                 out.append(self._make(f"trust:{f['about']}", f["text"], key, "ask", "tell",
                                       f"Stop asking before the {f['about']} — just say what I'm doing"))
+            elif kind == "trust_down" and (key := TRUST_KINDS.get(str(f.get("about")))) \
+                    and (now := opts.get(key, "do")) in ("do", "tell") and f.get("suggest") == {"do": "tell", "tell": "ask"}[now]:
+                more = f["suggest"]
+                out.append(self._make(f"trust_down:{f['about']}", f["text"], key, now, more,
+                                      f"Say what I'm doing with the {f['about']} before I do it" if more == "tell"
+                                      else f"Ask before doing anything with the {f['about']} by myself"))
             elif kind == "ai" and f.get("about") == "limit":
                 now = int(opts.get(CONF_DAILY_AI_LIMIT, DEFAULT_DAILY_AI_LIMIT) or 0)
                 if now > 0:
@@ -177,7 +183,8 @@ class Proposals:
             return {'error': 'That suggestion is out of date; no setting was changed'}
         from .numeric import finite_float
         key, value = p['option'], p['value']
-        valid_value = (value == 'tell' and p['was'] == 'ask') if key in TRUST_KINDS.values() else (
+        valid_value = ((p['was'], value) in (("do", "tell"), ("tell", "ask")) if p['id'].startswith('trust_down:')
+                       else value == 'tell' and p['was'] == 'ask') if key in TRUST_KINDS.values() else (
             value == _QUIETER.get(p['was']) if key == CONF_CHATTINESS else
             isinstance(value, list) and all(isinstance(s, str) for s in value) if key == CONF_BRIEFING_SECTIONS else
             type(value) in (int, float) and finite_float(value) is not None and finite_float(p['was']) is not None
@@ -189,6 +196,8 @@ class Proposals:
         self.answered[p["id"]] = {"answer": "yes" if yes else "no", "time": dt_util.utcnow().isoformat()}
         self._save()
         rt = self._rt()
+        if p["id"].startswith("trust_down:") and rt is not None and getattr(rt, "trust", None) is not None:
+            rt.trust.answered_step_down(p["id"].split(":", 1)[1])  # either way, count afresh
         if not yes:
             if rt is not None:
                 rt.timeline.add("mind", f"Left as it is: {p['change'][0].lower()}{p['change'][1:]}", "you said no")
