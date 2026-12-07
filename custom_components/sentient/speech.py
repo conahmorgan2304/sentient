@@ -691,6 +691,14 @@ class SpeechRouter:
         now = dt_util.utcnow()
         self._delivered_recent = {k: v for k, v in self._delivered_recent.items() if now - v < _DUPLICATE_WINDOW}
 
+        hushed_late: list[str] = []
+
+        def hush_now() -> bool:
+            """Hush switched on while this waited for its speaker: only urgent and replies still go."""
+            if priority == PRIORITY_URGENT or source == "critical" or str(source or "").startswith(REPLY_SOURCES):
+                return False
+            return self.hush_until is not None and dt_util.utcnow() < self.hush_until
+
         @asynccontextmanager
         async def prepare(eid):
             async with self._speaker_resources(eid) as duck_targets:
@@ -706,6 +714,10 @@ class SpeechRouter:
                 if not current():
                     yield cancel_reason()
                     return
+                if hush_now():
+                    hushed_late.append(eid)
+                    yield "hushed"
+                    return
                 volume = await self._volumes([eid])
                 async with delivered(self.hass, [eid], volume, self.duck_level, duck_targets=duck_targets):
                     yield None if current() else cancel_reason()
@@ -720,6 +732,9 @@ class SpeechRouter:
         if not receipts:
             if not current():
                 return SpeechResult(False, "cancelled", "", [])
+            if hushed_late:
+                # held exactly as if Hush had been on when it was asked for
+                return self._held("hushed", text, source, priority if notify_unheard else None, written=written)
             return self._held("duplicate", text, source, written=written)
         accepted = [r["entity_id"] for r in receipts if r["status"] == "accepted"]
         if generation != self._privacy_generation:
@@ -991,7 +1006,7 @@ class SpeechRouter:
             if generation == self._privacy_generation:
                 self._record_deliveries(text, list(rows.values()))
             raise
-        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled")]
+        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled", "hushed")]
         if not receipts:
             return []
         if generation == self._privacy_generation:

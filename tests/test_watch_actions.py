@@ -241,3 +241,36 @@ async def test_failed_watch_action_does_not_announce_success(hass: HomeAssistant
     message = said[-1].data["message"]
     assert "no longer one the voice can control" in message
     assert "I've turned off" not in message
+
+
+async def test_unavailable_condition_says_couldnt_check_once(hass: HomeAssistant) -> None:
+    """Vesper audit: an unavailable condition was treated as "not met" and the one-shot watch vanished silently."""
+    entry, api, switched, said = await _setup(hass)
+    args = {"at": "23:00", "only_if": "back door", "only_if_is": "on", "then_do": STEP,
+            "message": "The back door's still open.", "confirmed": True}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_remind", tool_args=args))
+    watches = entry.runtime_data.watches
+    hass.states.async_set("binary_sensor.back_door", "unavailable", {"friendly_name": "Back door"})
+    watch = watches.watches[0]
+    await watches._async_fire(watch, None, None)
+    await hass.async_block_till_done()
+    assert not switched  # no action on an unknown condition
+    assert [c.data["message"] for c in said] == [
+        "I couldn't check whether the back door is open, because Back door isn't reporting, so I didn't do anything."]
+    assert not watches.watches  # no retry
+    texts = [(i["text"], i.get("detail")) for i in entry.runtime_data.timeline.items]
+    assert ("Couldn't check: " + watch.what, "Back door wasn't reporting, so nothing was done") in texts
+    assert not any("wasn't met" in (d or "") for _t, d in texts)  # never logged as "not met"
+
+
+async def test_unknown_condition_on_a_repeating_watch_only_notes_it(hass: HomeAssistant) -> None:
+    entry, _api, switched, said = await _setup(hass)
+    watches = entry.runtime_data.watches
+    hass.states.async_set("binary_sensor.back_door", "unknown", {"friendly_name": "Back door"})
+    watch = watches.add("hall light on", "light.hall", to_state="on", repeat=True,
+                        only_if="binary_sensor.back_door", only_if_state="on")
+    await watches._async_fire(watch, None, None)
+    await hass.async_block_till_done()
+    assert not said and not switched
+    assert watches.watches  # a repeating watch carries on
+    assert entry.runtime_data.timeline.items[0]["text"] == "Couldn't check: hall light on"

@@ -710,16 +710,20 @@ class WatchManager:
         if watch.only_if:
             watch.only_if_words = f"{thing(self.hass, watch.only_if)} is {state_phrase(self.hass, watch.only_if, watch.only_if_state or 'on')}"
 
-    def _condition_met(self, watch: Watch) -> bool:
+    def _condition(self, watch: Watch) -> bool | None:
+        """Is the watch's condition met: True, False, or None when it can't be told (missing or not reporting)."""
         if not watch.only_if:
             return True
         from .rules import state_word
 
         state = self.hass.states.get(watch.only_if)
         if state is None or state.state in _IGNORED:
-            return False
+            return None
         want = state_word(watch.only_if_state or "on")
         return state.state.lower() == want.lower()
+
+    def _condition_met(self, watch: Watch) -> bool:
+        return self._condition(watch) is True
 
     @property
     def runtime(self) -> Any:
@@ -1018,13 +1022,32 @@ class WatchManager:
         if watch.kind != KIND_REMINDER and watch.until_dt <= dt_util.utcnow():
             self._expire()
             return
-        if watch.only_if and not self._condition_met(watch):
-            # "at 11, if the back door's still open…": it isn't, so there's nothing to say or do
-            if not watch.repeat or watch.kind == KIND_REMINDER:
+        condition = self._condition(watch) if watch.only_if else True
+        if condition is not True:
+            # "at 11, if the back door's still open…": it isn't (or it can't be told), so nothing is done — and
+            # nothing is retried. A sensor that isn't reporting is never taken to mean "not met".
+            one_shot = not watch.repeat or watch.kind == KIND_REMINDER
+            if one_shot:
                 self._watches.pop(watch.id, None)
                 self._save()
-            if (rt := getattr(self, "runtime", None)) is not None and getattr(rt, "timeline", None) is not None:
-                rt.timeline.add("watch", f"Checked: {watch.what}", "the condition wasn't met, so nothing was done")
+            rt = getattr(self, "runtime", None)
+            timeline = getattr(rt, "timeline", None) if rt is not None else None
+            if condition is False:
+                if timeline is not None:
+                    timeline.add("watch", f"Checked: {watch.what}", "the condition wasn't met, so nothing was done")
+                return
+            sensor = self.hass.states.get(watch.only_if)
+            name = sensor.name if sensor is not None else watch.only_if
+            if timeline is not None:
+                timeline.add("watch", f"Couldn't check: {watch.what}",
+                             f"{name} wasn't reporting, so nothing was done")
+            if one_shot:
+                # said once, through the watch's own priority, speaker and quiet-hours rules
+                words = watch.only_if_words or f"{name} is {watch.only_if_state or 'on'}"
+                message = (f"I couldn't check whether {words}, because {name} isn't reporting"
+                           + (", so I didn't do anything." if watch.do else "."))
+                await self.speech.async_say(message, watch.priority, self._targets(watch),
+                                            source=f"watch:{watch.what}")
             return
         watch.fired += 1
         if not watch.repeat:

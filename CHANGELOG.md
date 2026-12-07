@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.27
+
+- A watch or reminder with a condition ("at 11, if the back door's still open, turn off the hall light and tell me") no longer treats a sensor that is missing, unknown or unavailable as "not met". It does nothing and does not retry, says once that it couldn't check (through the watch's own priority, speaker and quiet-hours rules), and the Timeline records "Couldn't check" instead of "the condition wasn't met". A repeating watch only notes it on the Timeline.
+- Hush switched on while an ordinary message was waiting for its speaker now holds that message, exactly as if Hush had been on when it was asked for. Urgent messages, safety alerts and replies still speak.
+
 ## 1.35.26
 
 - A camera check of a drawn spot (the drive, the bins, the hutch, or a spot named in a look or a camera watch) never sends the whole picture to the AI any more. If the snapshot or the crop fails, it is tried once more with the same outline; if a masked picture still can't be made, or Home Assistant has no local media folder, Sentient says it couldn't check and logs why. Before, it fell back to the full frame while still labelling the answer as the spot. A drive check that couldn't be made is reported as not checked, never as empty.
