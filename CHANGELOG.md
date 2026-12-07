@@ -18,6 +18,7 @@
 ## 1.35.26
 
 - A camera check of a drawn spot (the drive, the bins, the hutch, or a spot named in a look or a camera watch) never sends the whole picture to the AI any more. If the snapshot or the crop fails, it is tried once more with the same outline; if a masked picture still can't be made, or Home Assistant has no local media folder, Sentient says it couldn't check and logs why. Before, it fell back to the full frame while still labelling the answer as the spot. A drive check that couldn't be made is reported as not checked, never as empty.
+- The whole picture is sent only when no spot was asked for. A spot that has been deleted or moved to another camera is reported as couldn't check, and the outline is taken before a sleepy camera is woken, so changing the spot while it wakes can't turn the check into a whole-frame one.
 - A spot drawn as a rectangle is masked like a shape: the context margin around it is black, so no real pixels from outside the rectangle reach the AI.
 - Each check writes its own cropped picture, so two overlapping checks of the same spot can no longer read each other's image. Cropped pictures older than ten minutes are tidied from the media folder.
 - A cached camera answer is tied to the spot's outline: redrawing a spot means the next question looks again instead of reusing an answer about the old outline.
@@ -26,7 +27,7 @@
 ## 1.35.25
 
 - A heater that is off is now switched on for a temperature request only when the command came from that voice or conversation turn. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on. The satellite's pipeline context and the conversation turn's context are matched to the command instead.
-- A newer command to the same heater, such as an "off", now cancels a pending voice switch-on, so the newer request always wins.
+- A newer command to the same heater, such as an "off", now wins over a voice switch-on. A switch-on still waiting is cancelled; one already sent is followed by the newer command again, so a slow heater that acts on the switch-on late still ends up as last asked.
 - Scheduling a thermostat temperature by voice ("set the lounge to 21 tomorrow at 7") reaches the confirmation question again instead of failing: the alarm tool's range check used the wrong Home Assistant reference.
 
 ## 1.35.24
