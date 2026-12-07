@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.43.0
+
+- The existing Timeline distinguishes a fresh driveway crop, an earlier cached answer and a crop failure. Speaker evidence distinguishes a delivery service accepting a request from confirmed playback. Ask “How do you know?” immediately after an eligible request to explain the same evidence without another camera look or AI call.
+- New, off by default: **Keep current Frigate labels**. The existing Security page can show confirmed labels for current tracks on readable, exposed Frigate cameras to an administrator on request. Each track ends independently; stale or disconnected tracks are not treated as still present. No images or label history are stored by this feature, and raw labels are not sent to the AI.
+
 ## 1.42.2
 
 - Confirmed next- and previous-track requests no longer interrupt music with a warning about an unconfirmed action (#360).

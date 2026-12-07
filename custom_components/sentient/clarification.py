@@ -48,11 +48,14 @@ def _camera_names(hass, spots):
         for spot in spots.listing():
             for label in [spot['name'], *spot['also_called'].split(',')]:
                 if label.strip():
-                    names.setdefault(clean(label), {})[(spot['camera'], spot['name'])] = spot['name']
+                    name = clean(label)
+                    for key in {name, name.removeprefix("the ")}:
+                        if key:
+                            names.setdefault(key, {})[(spot['camera'], spot['name'])] = spot['name']
     return names
 
 
-async def camera_turn(hass, session, watches, text, context, language, *, affirmative=False):
+async def camera_turn(hass, session, watches, text, context, language, *, affirmative=False, device_id=None):
     """Resolve exact inspections and offer a single likely transcription correction."""
     item = session.clarification
     prior = session.camera_topic
@@ -76,6 +79,19 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
         choices = {key: name for key, name in choices.items() if key == item['camera']}
         if len(choices) != 1:
             return {'text': 'That camera or spot is no longer available.'}
+    if target in ("drive", "driveway"):
+        # An exact driveway request needs an outline; a camera called Drive is not a substitute.
+        rt = getattr(watches, "runtime", None)
+        drive = getattr(rt, "drive", None)
+        if drive is not None and (saved := drive.spot()) is not None:
+            choices = {(saved["camera"], saved["name"]): saved["name"]}
+        elif not any(spot for _, spot in choices):
+            from .request_evidence import CROP_FAILED, log_drive, privacy_stamp
+            from .voice_id import private_history
+
+            if rt is not None and not private_history(rt, device_id):
+                log_drive(rt, CROP_FAILED, privacy_stamp(rt))
+            return {"text": CROP_FAILED}
     if not choices and prior:
         old_target, camera, label = prior
         # A known subject is never a transcription correction. Require a close
@@ -117,12 +133,23 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     from homeassistant.exceptions import HomeAssistantError
     from .language import language_name
     from .voice_timing import measure
+    from .request_evidence import privacy_stamp, remember
+    from .voice_id import private_history
+
+    rt = getattr(watches, "runtime", None)
+    stamp = privacy_stamp(rt)
+
+    def evidence(entity_id, sentence):
+        if rt is None or private_history(rt, device_id) or not async_should_expose(hass, "conversation", entity_id):
+            return False
+        remember(rt, device_id, "drive", sentence, (entity_id,), stamp)
+        return True
 
     try:
         with measure("camera_read"):
             result = await watches.async_look(
                 entity_id, f"What is visible in this image? Reply in {language_name(language)}.",
-                spot, target_entity=entity_id, fresh=True,
+                spot, target_entity=entity_id, fresh=True, evidence=evidence,
             )
     except HomeAssistantError:
         return {'text': "I couldn't check that camera."}

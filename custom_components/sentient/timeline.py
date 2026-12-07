@@ -33,7 +33,7 @@ from .presence import area_of
 STORAGE_VERSION = 1
 KEEP = 400
 EVENT_TIMELINE = f"{DOMAIN}_timeline"
-KINDS = ["said", "held", "noticed", "visitor", "watch", "light", "health", "mode", "digest", "critical", "energy", "security", "mind", "loop", "drive", "appliance", "animal", "voice", "clip"]
+KINDS = ["said", "held", "noticed", "visitor", "watch", "light", "health", "mode", "digest", "critical", "energy", "security", "mind", "loop", "drive", "drive_check", "appliance", "animal", "voice", "clip"]
 
 
 HELD_REASONS = {
@@ -132,6 +132,8 @@ class Timeline:
         d = event.data
         if d.get("reminder_repeat"):
             return  # the reminder already has a timeline entry and repeats are for the speakers
+        from .request_evidence import speech_evidence
+
         rooms = []
         for sp in d.get("speakers") or []:
             area = area_of(self.hass, sp)
@@ -139,11 +141,15 @@ class Timeline:
             st = self.hass.states.get(sp)
             rooms.append(area_entry.name if area_entry else (st.name if st else sp))
         self.add("said", d.get("written") or d.get("message", ""), ", ".join(rooms) or ("asked on the phones" if d.get("phone") else None), priority=d.get("priority"), source=d.get("source"),
-                 deliveries=d.get("deliveries"), why=d.get("why"), question=d.get("question"))
+                 deliveries=d.get("deliveries"), why=d.get("why"), question=d.get("question"),
+                 evidence_detail=speech_evidence(d) if d.get("deliveries") else None)
 
     @callback
     def _held(self, event: Event) -> None:
         d = event.data
+        from .request_evidence import speech_evidence
+
+        proof = speech_evidence(d) if d.get("deliveries") else None
         why = held_reason(self.hass, str(d.get("reason") or ""))
         # live 17 Nov: one rain warning, held for quiet hours and retried every 10 minutes, was logged 48 times
         # overnight (pushing older entries out of the timeline). The same thing held again for the same reason,
@@ -160,10 +166,12 @@ class Timeline:
                 item["last"] = dt_util.utcnow().isoformat()
                 item["detail"] = (f"held back: {why} · {item['times']} times, "
                                   f"last at {dt_util.as_local(dt_util.utcnow()):%H:%M}" if why else item.get("detail"))
+                if proof:
+                    item["evidence_detail"] = proof
                 self._save()
                 return
         self.add("held", d.get("message", ""), f"held back: {why}" if why else None, reason=d.get("reason"), source=d.get("source"),
-                 why=d.get("why"), **({"priority": d["priority"]} if d.get("priority") else {}))
+                 why=d.get("why"), evidence_detail=proof, **({"priority": d["priority"]} if d.get("priority") else {}))
 
     @callback
     def _noticed(self, event: Event) -> None:

@@ -776,7 +776,8 @@ class SpeechRouter:
             # 30 Nov: three announcements to a tablet that never answered left no trace on the timeline
             if all(r.get("dispatched") for r in receipts):
                 self.hass.bus.async_fire(EVENT_HELD, {"message": written or text, "reason": reason, "source": source,
-                                                      "why": reason_for(source), "priority": priority})
+                                                      "why": reason_for(source), "priority": priority,
+                                                      "deliveries": receipts})
             return SpeechResult(False, reason, spoken, [], receipts)
         speakers = accepted
         reason = "spoken" if len(accepted) == len(receipts) else "partial"
