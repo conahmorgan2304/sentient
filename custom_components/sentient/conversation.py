@@ -265,7 +265,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
         from .security_voice import camera_history_request
-        from .voice_actions import POWER_INTENTS, TRACK_ACTIONS, acting_results
+        from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
         history_results = [] if camera_history_request(user_input.text) else None
@@ -282,7 +282,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
                 return
             domain = event.data["domain"]
-            if domain == "media_player" and event.data["service"] in TRACK_ACTIONS:
+            if domain == "media_player" and event.data["service"] in TRACK_INTENTS:
                 attempt["action_started"] = True  # a skip is not safe to replay
                 track.dispatch(event)
             elif domain in ACTION_DOMAINS or domain == "homeassistant":
@@ -324,9 +324,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             while isinstance(tool, getattr(llm, "NamespacedTool", ())):
                 tool = tool.tool
             if attempt is not None:
+                intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
+                if track is not None:
+                    track.tool_result(intent_name, content, log)
                 results = attempt.setdefault('tool_results', [])
                 if len(results) < 2:  # a second result rules out a single-tool completion
-                    intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
                     result = content.get('result')
                     if isinstance(result, dict) and result.get('error'):
                         intent_name = None
@@ -336,6 +338,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             if action_succeeded(content) or (isinstance(tool, getattr(llm, "ActionTool", ()))
                                               and action_succeeded(content, acting=True)):
                 completed.append(name)
+                if track is not None and name == "sentient_control":
+                    from .voice_api import ControlTool
+
+                    track.sentient_completed = isinstance(tool, ControlTool)
 
         unsubscribe = unwatch = unservice = None
         try:
@@ -358,7 +364,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 result = await self._converse(agent_id, user_input)
         finally:
             if track is not None:
-                expected_intent = "HassMediaNext" if track.action == "media_next_track" else "HassMediaPrevious"
+                expected_intent = TRACK_INTENTS[track.action]
                 if any(name not in (expected_intent, "sentient_control") for name in completed):
                     track.mixed = True
             if unsubscribe is not None:
@@ -692,7 +698,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 and result.response.response_type == intent.IntentResponseType.ACTION_DONE
                 and not result.response.failed_results and not result.response.reprompt
                 and (spoken := spoken_text(result.response))
-                and spoken == meta.get("verified_power_confirmation"))
+                and spoken in (meta.get("verified_power_confirmation"), meta.get("accepted_track_confirmation")))
 
     def _is_selftest(self, user_input) -> bool:
         """Synthetic turns must not inflate household conversation statistics."""
@@ -1505,6 +1511,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
                     if (meta := TURN.get(None)) is not None:
                         meta.pop("verified_power_confirmation", None)
+                        meta.pop("accepted_track_confirmation", None)
                 if (result.response.response_type == intent.IntentResponseType.ERROR
                         or not spoken_text(result.response).strip()):
                     session.request_evidence = None
@@ -1714,17 +1721,21 @@ class BackedUpAgent(conversation.ConversationEntity):
         """Repair the reply after a provider failure; never send the track command again."""
         from .conversation_quality import TURN
         from .focus import turn_flags
+        from .voice_id import private_history
 
         track = attempt.get("track")
         if track is None or (session := current_session.get()) is not None and (session.pending or session.clarification):
             return None
         lang = self._reply_language(user_input) or user_input.language
-        if not (text := await track.reply(self.hass, user_input, lang)):
+        if (not (reply := await track.reply(self.hass, user_input, lang))
+                or private_history(self._entry.runtime_data, user_input.device_id)):
             return None
+        text, verified = reply
         if (flags := turn_flags.get()) is not None:
             flags["local_action_reply"] = True
         if (meta := TURN.get(None)) is not None and meta.get("quiet_power"):
-            meta["verified_power_confirmation"] = text
+            key = "verified_power_confirmation" if verified else "accepted_track_confirmation"
+            meta[key] = text
         return self._plain_reply(user_input, text)
 
     async def _async_process_with_fallback(self, user_input, attempt):
