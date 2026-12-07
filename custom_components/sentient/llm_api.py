@@ -3262,8 +3262,6 @@ class SentientAPI(llm.API):
             pass
         from .voice_id import private_history
 
-        if (ft := getattr(_runtime(self.hass), "followthrough", None)) is not None:
-            ft.note_turn(llm_context.context)  # an agent using these tools is answering a real conversation turn
         if conversation_id and (rt := _runtime(self.hass)) is not None and not private_history(rt, llm_context.device_id):
             rt.conversations.attach(conversation_id, llm_context.device_id, llm_context.platform)
         from .voice_api import SessionTool, IncidentsTool, ClarifyTool, DevicesTool
@@ -3436,6 +3434,9 @@ class SentientAPI(llm.API):
                 "to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything else, leave it. "
                 "Turning things off, stopping them or lowering the heating never needs asking."
             )
+        if any(st.state == "off" for st in self.hass.states.async_all("climate")):
+            lines.append("A thermostat that's off stays off when only its temperature is set: for a temperature on one "
+                         "that's off, also switch it to heat, or say it's off and ask.")
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
