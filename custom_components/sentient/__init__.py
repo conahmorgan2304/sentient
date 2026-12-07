@@ -520,6 +520,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     await suggestions.async_load()
     noticer = Noticer(hass, options, speech, memory, watches)
     noticer.feedback = feedback
+    noticer.timeline = timeline
+    ai.recovery_listeners.append(noticer.ai_recovered)
     noticer.async_start()
     entry.async_on_unload(noticer.async_stop)
     learner = Learner(hass, entry.entry_id, options, speech, tracker)
@@ -895,6 +897,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
 
     clear_camera_wakes(hass)
     entry.runtime_data.ai.invalidate_requests()
+    entry.runtime_data.ai.clear_repair()
     entry.runtime_data.watches.clear_camera_cache()
     await entry.runtime_data.watches.async_flush()
     clear_translations(entry.runtime_data.ai, keep_pack=bool(entry.runtime_data.options.get("remember_language_phrases")))

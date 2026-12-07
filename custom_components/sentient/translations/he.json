@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} זמין",
       "description": "יש לך {installed}. התקן אותו מהגדרות ← עדכונים (Sentient מגיע מה-Marketplace ב-Home Assistant 2026.11 ואילך; בגרסאות ישנות יותר, פתח את Sentient ב-HACS ובחר הורד), ואז הפעל מחדש את Home Assistant. אם Sentient הועתק ביד במקום הותקן מ-Marketplace או HACS, הוא לעולם לא יתעדכן מעצמו: התקן אותו מ-Marketplace במקום זאת."
+    },
+    "ai_unreachable": {
+      "title": "Sentient לא מצליח להגיע לבינה המלאכותית שלו",
+      "description": "הבקשות האחרונות לבינה המלאכותית ש-Sentient משתמש בה נכשלו. Sentient עדיין עונה על מה שהוא יכול מהבית, וההבחנה נשארת שקטה עד שהבינה המלאכותית תענה שוב. בדקו את ישות משימות הבינה המלאכותית ואת סוכן השיחה שנבחרו בהגדרות Sentient, ואת השילוב של הספק. ההודעה תיעלם מעצמה בבקשה המוצלחת הבאה."
     }
   }
 }

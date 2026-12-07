@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "O Sentient {latest} está disponível",
       "description": "Tens a {installed}. Instala-a em Definições → Atualizações (o Sentient vem do Marketplace a partir do Home Assistant 2026.11; em versões anteriores, abre o Sentient no HACS e escolhe Transferir) e depois reinicia o Home Assistant. Se o Sentient foi copiado à mão em vez de instalado a partir do Marketplace ou do HACS, nunca se atualiza sozinho: instala-o antes a partir do Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "O Sentient não consegue chegar à IA",
+      "description": "Os últimos pedidos à IA que o Sentient usa falharam. O Sentient continua a responder ao que pode a partir da casa, e as observações ficam em silêncio até a IA voltar a responder. Verifique a entidade de tarefas de IA e o agente de conversação escolhidos nas definições do Sentient e a integração do fornecedor. Este aviso desaparece sozinho no próximo pedido bem-sucedido."
     }
   }
 }

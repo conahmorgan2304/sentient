@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} は利用可能です",
       "description": "{installed} があります。[設定] → [アップデート] からインストールし (Sentient は、Home Assistant 2026.11 以降ではマーケットプレイスから取得されます。古いバージョンでは、HACS で Sentient を開いて [ダウンロード] を選択します)、Home Assistant を再起動します。Sentient がマーケットプレイスまたは HACS からインストールされずに手動でコピーされた場合、自動的に更新されることはありません。代わりにマーケットプレイスからインストールしてください。"
+    },
+    "ai_unreachable": {
+      "title": "Sentient が AI に接続できません",
+      "description": "Sentient が使う AI への直近のリクエストが失敗しています。Sentient は家の情報で答えられることには引き続き答え、AI が再び応答するまで気づきは静かなままです。Sentient の設定で選んだ AI タスクエンティティと会話エージェント、プロバイダーの統合を確認してください。この通知は次にリクエストが成功すると自動で消えます。"
     }
   }
 }

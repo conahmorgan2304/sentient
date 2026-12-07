@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.36.1
+
+- When three AI requests in a row fail, Sentient now raises a Home Assistant Repair, "Sentient can't reach its AI", under Settings → Repairs. It carries no provider error text, clears itself on the first successful request and when Sentient unloads, and is never raised by the nightly self-test.
+- Remarks stay silent during an outage, as before. The changes noticing couldn't put to the AI meanwhile (the last 20) are now summed up in one Timeline line once the AI answers again: how long it was down, how many changes, and the two most unusual. Nothing is replayed. Guests' changes aren't kept, and "forget recent" clears the list.
+
 ## 1.36.0
 
 - Instant answers (Settings, off by default) now also answer four everyday household questions straight from the house, with no AI: which bin goes out tomorrow (from the bin calendar), what's on a to-do list (only lists exposed to voice and readable by that person), whether a watched appliance has finished, and what Sentient is keeping an eye on. Each answers only when it knows: several possible lists or appliances, a list or appliance that doesn't exist, no bin calendar, or an appliance never seen running all go to the AI as before. Questions only, never commands; English phrasing for now; not for guests or private rooms.

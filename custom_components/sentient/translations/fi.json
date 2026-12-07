@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} on saatavana",
       "description": "Sinulla on {installed}. Asenna se kohdasta Asetukset → Päivitykset (Sentient tulee Marketplacesta Home Assistant 2026.11:ssä ja uudemmissa versioissa; vanhemmissa versioissa avaa Sentient HACS:ssä ja valitse Lataa) ja käynnistä sitten Home Assistant uudelleen. Jos Sentient kopioitiin käsin sen sijaan, että se olisi asennettu Marketplacesta tai HACS:stä, se ei koskaan päivity itsestään: asenna se Marketplacesta."
+    },
+    "ai_unreachable": {
+      "title": "Sentient ei tavoita tekoälyään",
+      "description": "Viimeisimmät pyynnöt Sentientin käyttämälle tekoälylle ovat epäonnistuneet. Sentient vastaa yhä siihen, mihin pystyy kodin tiedoista, ja huomiointi pysyy hiljaa, kunnes tekoäly vastaa taas. Tarkista Sentientin asetuksissa valittu tekoälytehtäväentiteetti ja keskusteluagentti sekä palveluntarjoajan integraatio. Ilmoitus poistuu itsestään seuraavan onnistuneen pyynnön jälkeen."
     }
   }
 }

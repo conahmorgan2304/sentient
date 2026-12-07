@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} mevcut",
       "description": "{installed}'niz var. Ayarlar → Güncellemeler'den yükle (Sentient, Home Assistant 2026.11 ve sonraki sürümlerde Marketplace'ten gelir; daha eski sürümlerde, HACS'de Sentient'yi aç ve İndir'i seç), ardından Home Assistant'yi yeniden başlat. Sentient, Marketplace'ten veya HACS'den yüklenmek yerine elle kopyalandıysa hiçbir zaman kendi kendine güncellenmez: bunun yerine Marketplace'ten yükle."
+    },
+    "ai_unreachable": {
+      "title": "Sentient yapay zekâsına ulaşamıyor",
+      "description": "Sentient'ın kullandığı yapay zekâya yapılan son istekler başarısız oldu. Sentient evden yanıtlayabildiklerini yanıtlamaya devam ediyor; fark etme ise yapay zekâ yeniden yanıt verene kadar sessiz kalıyor. Sentient ayarlarında seçilen yapay zekâ görev varlığını ve konuşma aracısını, ayrıca sağlayıcının kendi entegrasyonunu kontrol edin. Bu bildirim bir sonraki başarılı istekte kendiliğinden kalkar."
     }
   }
 }

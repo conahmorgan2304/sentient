@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Elérhető a Sentient {latest}",
       "description": "Neked a {installed} van meg. Telepítsd a Beállítások → Frissítések alatt (Home Assistant 2026.11-től a Sentient a Marketplace-ből jön; régebbi verziókon nyisd meg a Sentientet a HACS-ban, és válaszd a Letöltés gombot), majd indítsd újra a Home Assistantot. Ha a Sentientet kézzel másoltad be, és nem a Marketplace-ből vagy a HACS-ból telepítetted, magától soha nem frissül: telepítsd inkább a Marketplace-ből."
+    },
+    "ai_unreachable": {
+      "title": "A Sentient nem éri el a mesterséges intelligenciáját",
+      "description": "A Sentient által használt MI felé küldött utolsó kérések nem sikerültek. A Sentient továbbra is megválaszolja, amit a házból tud, a figyelés pedig csendben marad, amíg az MI újra nem válaszol. Ellenőrizd a Sentient beállításaiban kiválasztott MI-feladat entitást és beszélgetési ügynököt, valamint a szolgáltató integrációját. Ez az értesítés a következő sikeres kérésnél magától eltűnik."
     }
   }
 }

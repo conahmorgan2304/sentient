@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} je k dispozici",
       "description": "Máš {installed}. Nainstaluj jej z Nastavení → Aktualizace (Sentient pochází z Marketplace na Home Assistant 2026.11 a novějších; na starších verzích otevři Sentient v HACS a zvol Stáhnout), poté restartuj Home Assistant. Pokud byl Sentient zkopírován ručně a nikoli nainstalován z Marketplace nebo HACS, nikdy se sám neaktualizuje: místo toho jej nainstaluj z Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "Sentient se nemůže spojit se svou AI",
+      "description": "Posledních několik požadavků na AI, kterou Sentient používá, selhalo. Sentient dál odpovídá, co může z domu, a všímání zůstává potichu, dokud AI znovu neodpoví. Zkontrolujte entitu AI úloh a konverzačního agenta zvolené v nastavení Sentientu a integraci poskytovatele. Toto upozornění samo zmizí po příštím úspěšném požadavku."
     }
   }
 }

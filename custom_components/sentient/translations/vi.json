@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} có sẵn",
       "description": "Bạn có {installed}. Cài đặt nó từ Cài đặt → Cập nhật (Sentient đến từ Marketplace trên Home Assistant 2026.11 trở lên; trên các phiên bản cũ hơn, hãy mở Sentient trong HACS và chọn Tải xuống), sau đó khởi động lại Home Assistant. Nếu Sentient được sao chép thủ công thay vì cài đặt từ Marketplace hoặc HACS, nó sẽ không bao giờ tự cập nhật: thay vào đó hãy cài đặt nó từ Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "Sentient không kết nối được AI",
+      "description": "Các yêu cầu gần đây tới AI mà Sentient dùng đã thất bại. Sentient vẫn trả lời những gì có thể từ dữ liệu trong nhà, và phần nhận xét sẽ im lặng cho đến khi AI trả lời lại. Hãy kiểm tra thực thể tác vụ AI và tác tử hội thoại đã chọn trong cài đặt Sentient, cùng tích hợp của nhà cung cấp. Thông báo này tự biến mất ở lần yêu cầu thành công tiếp theo."
     }
   }
 }

@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} est disponible",
       "description": "Vous avez la version {installed}. Installez-la depuis Paramètres → Mises à jour (Sentient vient du Marketplace à partir de Home Assistant 2026.11 ; avant, ouvrez Sentient dans HACS et choisissez « Télécharger »), puis redémarrez Home Assistant. Si Sentient a été copié à la main plutôt qu'installé depuis le Marketplace ou HACS, il ne se mettra jamais à jour seul : installez-le depuis le Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "Sentient ne parvient pas à joindre son IA",
+      "description": "Les dernières requêtes vers l'IA utilisée par Sentient ont échoué. Sentient répond toujours à ce qu'il peut à partir de la maison, et les remarques restent silencieuses jusqu'à ce que l'IA réponde de nouveau. Vérifiez l'entité de tâches IA et l'agent de conversation choisis dans les réglages de Sentient, ainsi que l'intégration du fournisseur. Cet avis disparaît de lui-même à la prochaine requête réussie."
     }
   }
 }

@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} este disponibil",
       "description": "Ai {installed}. Instalează-l din Setări → Actualizări (Sentient e în Marketplace pe Home Assistant 2026.11 și versiunile mai noi; pe versiunile mai vechi, deschide Sentient în HACS și alege Descarcă), apoi repornește Home Assistant. Dacă ai copiat Sentient manual în loc să-l instalezi din Marketplace sau HACS, nu se va actualiza automat: instalează-l din Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "Sentient nu își poate contacta AI-ul",
+      "description": "Ultimele cereri către AI-ul folosit de Sentient au eșuat. Sentient răspunde în continuare la ce poate din datele casei, iar observarea rămâne tăcută până când AI-ul răspunde din nou. Verifică entitatea de sarcini AI și agentul de conversație alese în setările Sentient, precum și integrarea furnizorului. Notificarea dispare singură la următoarea cerere reușită."
     }
   }
 }

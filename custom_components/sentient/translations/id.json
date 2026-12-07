@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} tersedia",
       "description": "Anda memiliki {installed}. Instal dari Pengaturan → Pembaruan (Sentient berasal dari Marketplace pada Home Assistant 2026.11 dan yang lebih baru; pada versi yang lebih lama, buka Sentient di ​​HACS dan pilih Unduh), lalu mulai ulang Home Assistant. Jika Sentient disalin dengan tangan dan bukan diinstal dari Marketplace atau HACS, maka tidak akan pernah diperbarui dengan sendirinya: instal dari Marketplace saja."
+    },
+    "ai_unreachable": {
+      "title": "Sentient tidak dapat menjangkau AI-nya",
+      "description": "Beberapa permintaan terakhir ke AI yang dipakai Sentient gagal. Sentient tetap menjawab apa yang bisa dari rumah, dan pengamatan tetap diam sampai AI menjawab lagi. Periksa entitas tugas AI dan agen percakapan yang dipilih di pengaturan Sentient, serta integrasi penyedianya. Pemberitahuan ini hilang sendiri pada permintaan berhasil berikutnya."
     }
   }
 }

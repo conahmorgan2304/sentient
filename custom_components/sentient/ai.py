@@ -24,6 +24,7 @@ from typing import Any
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
+from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -46,6 +47,7 @@ _LOGGER = logging.getLogger(__name__)
 
 TIMEOUT = 90  # seconds; picture questions can be slow
 FAILING_AFTER = 3  # failures in a row
+ISSUE_UNREACHABLE = "ai_unreachable"  # a Home Assistant Repair while the AI keeps failing
 HISTORY_DAYS = 14
 SENT_DAYS = 14
 SENT_KEEP = 2000
@@ -71,6 +73,8 @@ class AIGate:
         self.history: dict[str, int] = {}
         self.failed_today = 0
         self.fails_in_row = 0
+        self.outage_started = None  # when the current run of failures began (not kept over a restart)
+        self.recovery_listeners: list = []  # called with when the outage began, on the first success after failures
         self.last_error: str | None = None
         self.last_error_at: str | None = None
         self.last_ok_at: str | None = None
@@ -103,6 +107,7 @@ class AIGate:
             self._save()  # remove disabled, stale or invalid saved phrases
         self.history = dict(data.get("history") or {})
         self.fails_in_row = int(data.get("fails_in_row") or 0)
+        self._repair()  # still failing when it stopped: show it again (or clear one left from before)
         self.last_error, self.last_error_at = data.get("last_error"), data.get("last_error_at")
         self.last_ok_at = data.get("last_ok_at")
         loaded_sent = list(data.get("sent") or [])
@@ -272,8 +277,10 @@ class AIGate:
 
     def reset_provider_health(self):
         self.fails_in_row = 0
+        self.outage_started = None
         self.last_error = self.last_error_at = self.last_ok_at = None
         self._save()
+        self._repair()
 
     def forget_sent(self, since: str | None = None, until: str | None = None) -> int:
         self.invalidate_requests()
@@ -394,19 +401,49 @@ class AIGate:
         self._roll()
         self.fails_in_row += 1
         self.failed_today += 1
+        if self.fails_in_row == 1:
+            self.outage_started = dt_util.utcnow()
         self.last_error = (str(err) or type(err).__name__)[:200]
         self.last_error_at = dt_util.utcnow().isoformat()
         _LOGGER.debug("Sentient AI call failed (%s in a row): %s", self.fails_in_row, self.last_error)
         self._save()
+        self._repair()
+
+    def _repair(self) -> None:
+        """Show the outage where Home Assistant users look: Settings → Repairs. No provider detail in the text."""
+        try:
+            if self.failing:
+                ir.async_create_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE, is_fixable=False, is_persistent=False,
+                                      severity=ir.IssueSeverity.WARNING, translation_key=ISSUE_UNREACHABLE)
+            else:
+                ir.async_delete_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE)
+        except Exception as err:  # noqa: BLE001 - the notice is a courtesy; the AI meter still shows it
+            _LOGGER.debug("Could not update the AI repair notice: %s", err)
+
+    def clear_repair(self) -> None:
+        """Unloading: the notice belongs to the running integration."""
+        try:
+            ir.async_delete_issue(self.hass, DOMAIN, ISSUE_UNREACHABLE)
+        except Exception:  # noqa: BLE001
+            pass
 
     def ok(self) -> None:
         from .selftest import ACTIVE
 
         if ACTIVE.get():
             return
+        was_down, started = self.fails_in_row > 0, self.outage_started
         self.fails_in_row = 0
+        self.outage_started = None
         self.last_ok_at = dt_util.utcnow().isoformat()
         self._save()
+        self._repair()
+        if was_down:
+            for listener in list(self.recovery_listeners):
+                try:
+                    listener(started)
+                except Exception as err:  # noqa: BLE001 - a recovery note must never break an answer
+                    _LOGGER.debug("AI recovery listener failed: %s", err)
 
     def _record_outcome(self, data: dict[str, Any], success: bool, elapsed_ms: int) -> None:
         """Outcome labels and timing only; no prompts, images or personal history."""

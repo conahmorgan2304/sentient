@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Sentient {latest} 可用",
       "description": "你有{installed}。从“设置”→“更新”安装（Sentient 来自 Home Assistant 2026.11 及更高版本的市场；在旧版本上，在 HACS 中打开 Sentient 并选择“下载”），然后重新启动 Home Assistant。如果 Sentient 是手动复制而不是从 Marketplace 或 HACS 安装，则它永远不会自行更新：而是从 Marketplace 安装它。"
+    },
+    "ai_unreachable": {
+      "title": "Sentient 无法连接到其 AI",
+      "description": "Sentient 使用的 AI 最近几次请求都失败了。Sentient 仍会根据家里的数据回答能回答的问题，在 AI 恢复响应之前，“留意”功能保持安静。请检查 Sentient 设置中选择的 AI 任务实体和对话代理，以及服务提供方自身的集成。下一次请求成功后，此通知会自动消失。"
     }
   }
 }

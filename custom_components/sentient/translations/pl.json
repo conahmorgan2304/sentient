@@ -2065,6 +2065,10 @@
     "update_available": {
       "title": "Dostępny jest Sentient {latest}",
       "description": "Masz {installed}. Zainstaluj go w Ustawienia → Aktualizacje (Sentient pochodzi z Marketplace w Home Assistant 2026.11 i nowszych; w starszych wersjach otwórz Sentient w HACS i wybierz Pobierz), a potem uruchom ponownie Home Assistant. Jeśli Sentient został skopiowany ręcznie, a nie zainstalowany z Marketplace lub HACS, nigdy nie zaktualizuje się sam: zainstaluj go zamiast tego z Marketplace."
+    },
+    "ai_unreachable": {
+      "title": "Sentient nie może połączyć się ze swoją AI",
+      "description": "Ostatnie żądania do AI używanej przez Sentient nie powiodły się. Sentient nadal odpowiada na to, co może z danych domu, a zauważanie milczy, dopóki AI znowu nie odpowie. Sprawdź encję zadań AI i agenta rozmów wybranych w ustawieniach Sentient oraz integrację dostawcy. To powiadomienie zniknie samo przy następnym udanym żądaniu."
     }
   }
 }
