@@ -628,7 +628,8 @@ async def test_watch_action_rechecks_exposure_after_validation(hass):
     with patch("custom_components.sentient.acting.exposed", side_effect=exposed), \
             patch("custom_components.sentient.shortcuts.async_run_actions", side_effect=run):
         result = await async_carry_out(hass, actions, "test watch")
-    assert result["not_done"] == actions and not result["done"]
+    assert [m["entity_id"] for m in result["not_done"]] == ["light.hall"] and not result["done"]
+    assert result["said"] == "I tried to turn off the hall, but it didn't work."
 
 
 async def test_a_repeat_with_no_start_time_starts_after_the_first_interval(hass, freezer):
@@ -689,3 +690,33 @@ async def test_any_tool_error_is_flagged_as_a_failure() -> None:
     failed = _result({"error": "Which alarm?", "alarms": []})
     assert getattr(failed, "error", True) is True
     assert getattr(_result({"reminder": {"id": "1"}}), "error", False) is False
+
+
+async def test_hush_switched_on_while_waiting_for_the_speaker_holds_normal_speech(hass):
+    """Vesper audit: a normal message waiting for a busy speaker still played after Hush was switched on."""
+    import asyncio
+
+    entry = await _setup(hass)
+    speech = entry.runtime_data.speech
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    held: list = []
+    hass.bus.async_listen("sentient_held", lambda e: held.append(e.data))
+    started, release = asyncio.Event(), asyncio.Event()
+
+    async def wait_idle(_speakers):
+        started.set()
+        await release.wait()
+
+    with patch.object(speech, "_wait_idle", side_effect=wait_idle):
+        normal = hass.async_create_task(speech.async_say("The post has arrived.", "normal", source="notice"))
+        await started.wait()
+        speech.hush_until = dt_util.utcnow() + timedelta(hours=1)  # "be quiet for an hour"
+        release.set()
+        result = await normal
+        assert not result.spoken and result.reason == "hushed"
+        await hass.async_block_till_done()
+        assert not said
+        assert any(h["reason"] == "hushed" for h in held)
+        # urgent still speaks straight through a Hush
+        urgent = await speech.async_say("The back gate is open.", "urgent", source="security")
+    assert urgent.spoken and [c.data["message"] for c in said] == ["The back gate is open."]

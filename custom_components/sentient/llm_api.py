@@ -2211,6 +2211,76 @@ class HeatingTool(_Tool):
         return rt.heating.report() if rt is not None else {"error": "Sentient is not loaded"}
 
 
+class RoomWarmingTool(_Tool):
+    name = "sentient_room_warming"
+    description = (
+        "Is a room warming up? For 'is the lounge warming up?' or 'is the heating doing anything?'. From the "
+        "thermostat's own readings over the last hour: how much it rose, over how long, how old the last reading is, "
+        "and whether the thermostat reports heating. 'slow' or 'normal' only when there's comparable history; "
+        "otherwise say there isn't enough to judge. Say 'can't tell' exactly when it says so. Never give a cause "
+        "(not a window, not the boiler). Read-only."
+    )
+    parameters = vol.Schema({vol.Optional("zone"): cv.string})
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        if not rt.options.get("warming_check"):
+            return {"error": "The room warming check is switched off in Settings."}
+        if rt.speech.guest_mode:
+            return {"error": "Household details aren't shared while guests are here."}
+        from .voice_id import private_history
+        from .watches import resolve_entity
+
+        if private_history(rt, llm_context.device_id):
+            return {"error": "Household history is private for this request."}
+        readable = await _entity_read_permission(hass, llm_context.context)
+        zone = str(tool_input.tool_args.get("zone") or "").strip()
+        if zone:
+            found = zone if hass.states.get(zone) else resolve_entity(hass, zone, "climate")
+            ids = [found] if found and found.startswith("climate.") else []
+            if not ids:
+                return {"error": f"I can't find a thermostat called '{zone}'"}
+        else:
+            ids = list(rt.heating.entities)
+        ids = [e for e in ids if readable(e) and _exposed(hass, e)]
+        if not ids:
+            return {"error": "No thermostat this request may read is exposed to voice assistants."}
+        return {"zones": [await rt.heating.async_warming(e) for e in ids[:6]]}
+
+
+class FloorPresenceTool(_Tool):
+    name = "sentient_floor_presence"
+    description = (
+        "Is anyone on a floor, or is the house empty, and since when? For 'anyone upstairs?', 'is anyone "
+        "downstairs?' or 'is the house empty?'. From the presence and motion sensors in Home Assistant's floors and "
+        "areas, with a short hold so a sensor flicking off doesn't count as empty. Give 'someone' as it says, with "
+        "the rooms and how long; when it is null, say you can't tell. Always mention the caveat when you say nobody "
+        "is there. Read-only."
+    )
+    parameters = vol.Schema({vol.Optional("floor"): cv.string})
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        from .floors import CONF_FLOOR_PRESENCE, presence_by_floor
+
+        if not rt.options.get(CONF_FLOOR_PRESENCE):
+            return {"error": "Anyone upstairs? is switched off in Settings."}
+        if rt.speech.guest_mode:
+            return {"error": "Household details aren't shared while guests are here."}
+        readable = await _entity_read_permission(hass, llm_context.context)
+        return presence_by_floor(hass, rt.tracker, rt.options, readable, str(tool_input.tool_args.get("floor") or ""))
+
+
 class NightWatchTool(_Tool):
     name = "sentient_night_watch"
     description = (
@@ -3032,6 +3102,15 @@ class WhyTool(_Tool):
 
         a = tool_input.tool_args
         result = await async_explain(hass, rt, a["what"], float(a.get("hours") or 12))
+        # what became of recent requests to that device, linked by request (only for a device this person may read)
+        ft = getattr(rt, "followthrough", None)
+        if ft is not None and not rt.speech.guest_mode:
+            from .watches import resolve_entity
+
+            eid = a["what"] if hass.states.get(a["what"]) else resolve_entity(hass, a["what"])
+            readable = await _entity_read_permission(hass, llm_context.context)
+            if eid and readable(eid) and _exposed(hass, eid) and (records := ft.evidence_for(eid)):
+                result["requests"] = records
         from .sessions import current_session
         session = current_session.get()
         if session is not None and session.running and not session.closed:
@@ -3275,7 +3354,7 @@ class SentientAPI(llm.API):
                                          and backend(self.hass, rt0.options) == "ma"))
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),
@@ -3434,6 +3513,20 @@ class SentientAPI(llm.API):
                 "to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything else, leave it. "
                 "Turning things off, stopping them or lowering the heating never needs asking."
             )
+        from .ask_label import labelled
+
+        if marked := sorted(labelled(self.hass, opts)):
+            names = []
+            for eid in marked:
+                st = self.hass.states.get(eid)
+                if st is not None and _exposed(self.hass, eid) and (readable is None or readable(eid)):
+                    names.append(st.name)
+            if names:
+                lines.append(
+                    "Ask first: before you change " + ", ".join(names[:30]) + ", say in a few words exactly what "
+                    "you're about to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything "
+                    "else, leave it. This holds for switching them off too."
+                )
         if any(st.state == "off" for st in self.hass.states.async_all("climate")):
             lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
                          "user explicitly asks to start heating or confirms that's what they want.")

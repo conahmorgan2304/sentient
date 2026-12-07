@@ -60,8 +60,8 @@ async def test_teach_spot_then_crop(hass: HomeAssistant, tmp_path) -> None:
             tool_name="sentient_look", tool_args={"camera": "garden", "question": "what are the cats doing near the rabbit pen?"}))
     assert out["answer"] == "Two cats are sitting by the pen."
     media_id = calls[-1].data["attachments"][0]["media_content_id"]
-    assert media_id == "media-source://media_source/local/sentient/rabbit_pen_garden.jpg"
-    cropped = Image.open(tmp_path / "sentient" / "rabbit_pen_garden.jpg")
+    assert media_id.startswith("media-source://media_source/local/sentient/rabbit_pen_garden_")
+    cropped = Image.open(tmp_path / "sentient" / media_id.rsplit("/", 1)[1])
     assert cropped.size == (124, 112)  # 25% x 50% of 400x200, plus a 12% margin (clipped at the bottom edge)
 
     # a watch whose question names the spot uses it automatically
@@ -96,11 +96,195 @@ async def test_spot_by_another_name_picks_its_camera_and_masks_the_shape(hass: H
     with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", white.getvalue())):
         out = await entry.runtime_data.watches.async_look("front", "is there a car on the driveway?")
     assert out["camera"] == "Gate" and out["spot"] == "the drive"
-    assert calls[0].data["attachments"][0]["media_content_id"].startswith("media-source://media_source/local/sentient/")
-    saved = Image.open(tmp_path / "sentient" / "drive_gate.jpg")
+    media_id = calls[0].data["attachments"][0]["media_content_id"]
+    assert media_id.startswith("media-source://media_source/local/sentient/drive_gate_")
+    saved = Image.open(tmp_path / "sentient" / media_id.rsplit("/", 1)[1])
     assert saved.getpixel((2, 2))[0] < 40  # outside the shape: blacked out
     w, h = saved.size
     assert saved.getpixel((w - 3, h - 3))[0] > 200  # inside: kept
     ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
     api = await llm.async_get_api(hass, "sentient", ctx)
     assert "the drive (on the Gate camera; also called driveway, parking space)" in api.api_prompt
+
+
+
+# ----- Vesper audit, 6 Dec: nothing outside the drawn outline ever reaches the AI ---------------------------------
+async def _spots_entry(hass, tmp_path, media=True):
+    if media:
+        hass.config.media_dirs = {"local": str(tmp_path)}
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data=OPTIONS, unique_id=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    return entry
+
+
+def _ai_calls(hass, answer="A white van is parked there."):
+    calls: list[ServiceCall] = []
+
+    async def generate(call: ServiceCall):
+        calls.append(call)
+        return {"conversation_id": "x", "data": answer}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    return calls
+
+
+def test_rectangle_margin_is_blacked_out() -> None:
+    """A drawn rectangle kept a margin of real pixels outside it; the margin is now context only, in black."""
+    from custom_components.sentient.spots import Spots
+
+    white = io.BytesIO()
+    Image.new("RGB", (400, 200), (255, 255, 255)).save(white, "JPEG")
+    crop = Spots._crop(white.getvalue(), [0.25, 0.25, 0.75, 0.75])
+    w, h = crop.size
+    assert (w, h) == (248, 124)  # the box plus a 12% margin each side
+    assert crop.getpixel((2, 2))[0] < 40 and crop.getpixel((w - 3, h - 3))[0] < 40  # margin: black
+    assert crop.getpixel((w // 2, h // 2))[0] > 200  # inside the box: kept
+
+
+async def test_failed_snapshot_never_sends_the_whole_frame(hass: HomeAssistant, tmp_path) -> None:
+    entry = await _spots_entry(hass, tmp_path)
+    entry.runtime_data.spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+    calls = _ai_calls(hass)
+    with patch("homeassistant.components.camera.async_get_image", side_effect=OSError("timed out")) as grab:
+        try:
+            await entry.runtime_data.watches.async_look("gate", "is there a car on the drive?")
+        except Exception as err:  # noqa: BLE001
+            assert "couldn't check" in str(err)
+        else:
+            raise AssertionError("a failed snapshot must not produce an answer")
+    assert grab.call_count == 2  # tried once more with the same outline
+    assert not calls  # nothing at all went to the AI, least of all the whole frame
+
+
+async def test_failed_crop_retried_once_then_succeeds(hass: HomeAssistant, tmp_path) -> None:
+    entry = await _spots_entry(hass, tmp_path)
+    entry.runtime_data.spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+    calls = _ai_calls(hass)
+    good = CameraImage("image/jpeg", _jpeg())
+    with patch("homeassistant.components.camera.async_get_image", side_effect=[OSError("busy"), good]):
+        out = await entry.runtime_data.watches.async_look("gate", "is there a car on the drive?")
+    assert out["answer"] == "A white van is parked there."
+    assert calls[0].data["attachments"][0]["media_content_id"].startswith("media-source://media_source/local/sentient/")
+
+
+async def test_missing_media_folder_says_couldnt_check(hass: HomeAssistant, tmp_path) -> None:
+    from custom_components.sentient.spots import SpotUnavailable
+
+    entry = await _spots_entry(hass, tmp_path, media=False)
+    hass.config.media_dirs = {}
+    entry.runtime_data.spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+    try:
+        await entry.runtime_data.spots.async_attachment("camera.gate", "drive")
+    except SpotUnavailable as err:
+        assert "couldn't check" in str(err)
+    else:
+        raise AssertionError("no media folder must not fall back to the whole frame")
+    # no spot at all: the whole picture is still the right thing to send
+    whole = await entry.runtime_data.spots.async_attachment("camera.gate", None)
+    assert whole["media_content_id"] == "media-source://camera/camera.gate"
+
+
+async def test_drive_check_that_cannot_crop_is_not_empty(hass: HomeAssistant, tmp_path) -> None:
+    entry = await _spots_entry(hass, tmp_path)
+    rt = entry.runtime_data
+    rt.spots.set("camera.gate", "Drive", [0.5, 0.5, 1, 1])
+    calls = _ai_calls(hass, {"cars": 0, "description": ""})
+    with patch("homeassistant.components.camera.async_get_image", side_effect=OSError("offline")):
+        out = await rt.drive.async_check(force=True)
+    assert "couldn't check" in out["error"] and out["checked_now"] is False
+    assert out["cars"] is None  # never "the drive is empty"
+    assert not calls
+
+
+async def test_overlapping_checks_use_separate_pictures(hass: HomeAssistant, tmp_path) -> None:
+    import asyncio
+
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())):
+        first, second = await asyncio.gather(spots.async_attachment("camera.gate", "drive"),
+                                             spots.async_attachment("camera.gate", "drive"))
+    assert first["media_content_id"] != second["media_content_id"]
+    assert len(list((tmp_path / "sentient").glob("drive_gate_*.jpg"))) == 2
+
+
+def test_old_cropped_pictures_are_tidied(tmp_path) -> None:
+    import os
+    import time
+
+    from custom_components.sentient.spots import CROP_KEEP_SECONDS, Spots
+
+    folder = tmp_path / "sentient"
+    folder.mkdir()
+    old, recent, legacy, other = (folder / n for n in ("drive_gate_aaaaaaaaaaaa.jpg", "drive_gate_bbbbbbbbbbbb.jpg",
+                                                       "drive_gate.jpg", "driveway_gate_cccccccccccc.jpg"))
+    for path in (old, recent, legacy, other):
+        path.write_bytes(b"x")
+    stale = time.time() - CROP_KEEP_SECONDS - 60
+    for path in (old, legacy, other):
+        os.utime(path, (stale, stale))
+    Spots._crop_to(_jpeg(), [0.5, 0.5, 1, 1], folder / "drive_gate_dddddddddddd.jpg")
+    assert not old.exists() and not legacy.exists()
+    assert recent.exists() and other.exists()  # still fresh / another spot's picture
+
+
+async def test_redrawn_spot_never_reuses_an_old_answer(hass: HomeAssistant, tmp_path) -> None:
+    entry = await _spots_entry(hass, tmp_path)
+    spots, watches = entry.runtime_data.spots, entry.runtime_data.watches
+    spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+    calls = _ai_calls(hass)
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())):
+        await watches.async_look("gate", "is there a car on the drive?")
+        again = await watches.async_look("gate", "is there a car on the drive?")
+        assert again["source"] == "cached camera interpretation" and len(calls) == 1
+        spots.set("camera.gate", "the drive", [0.0, 0.5, 0.5, 1])  # redrawn
+        fresh = await watches.async_look("gate", "is there a car on the drive?")
+    assert fresh["source"] != "cached camera interpretation"
+    assert len(calls) == 2
+
+
+async def test_spot_deleted_or_moved_while_the_camera_wakes_never_sends_the_whole_frame(hass: HomeAssistant, tmp_path) -> None:
+    """Vesper review of #346: the outline asked for is the one used, even if it changes during the wake."""
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    good = CameraImage("image/jpeg", _jpeg())
+    for change in ("deleted", "moved"):
+        spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+
+        async def wake(hass_, options, camera, change=change):
+            if change == "deleted":
+                spots.forget("the drive")
+            else:
+                spots.set("camera.other", "the drive", [0.0, 0.0, 0.2, 0.2])
+
+        with patch("custom_components.sentient.camwake.async_wake", side_effect=wake), \
+                patch("homeassistant.components.camera.async_get_image", return_value=good):
+            out = await spots.async_attachment("camera.gate", "drive")
+        assert out["media_content_id"].startswith("media-source://media_source/local/sentient/drive_gate_"), change
+        # the picture sent is the masked crop of the original outline: its top-left quarter is blacked out
+        name = out["media_content_id"].rsplit("/", 1)[1]
+        img = Image.open(tmp_path / "sentient" / name)
+        assert img.size != (400, 200), change
+
+
+async def test_a_requested_spot_that_has_gone_sends_nothing(hass: HomeAssistant, tmp_path) -> None:
+    from custom_components.sentient.spots import SpotUnavailable
+
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    spots.set("camera.other", "the drive", [0.5, 0.5, 1, 1])  # the outline is on another camera now
+    for key in ("drive", "never_drawn"):
+        with patch("custom_components.sentient.camwake.async_wake") as wake:
+            try:
+                await spots.async_attachment("camera.gate", key)
+            except SpotUnavailable as err:
+                assert "couldn't check" in str(err)
+            else:
+                raise AssertionError("a requested outline that has gone must never become the whole frame")
+        assert not wake.called  # not even the camera is woken
+    whole = await spots.async_attachment("camera.gate", None)
+    assert whole["media_content_id"] == "media-source://camera/camera.gate"

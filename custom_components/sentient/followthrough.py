@@ -10,6 +10,7 @@ Silent when it worked. No AI.
 from __future__ import annotations
 
 import asyncio
+from collections import deque
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
@@ -37,6 +38,29 @@ DOMAINS = {"light", "switch", "fan", "climate", "cover", "lock", "media_player",
 # someone speaking to it — not "responding", which is also the satellite reading out an announcement
 VOICE_STATES = {"listening", "processing"}
 _OFF = {"off", "closed", "locked", "idle", "standby", "docked", "paused"}
+RECORDS_KEEP = 30  # recent request records (in memory only: a restart or "forget recent" clears them)
+
+
+def cause_of(hass: HomeAssistant, context) -> str:
+    """Who a state change came from, as far as its context shows: ours, a person, a parent context, or unknown."""
+    from .own import is_own
+
+    if context is None:
+        return "unknown"
+    if is_own(hass, context):
+        return "ours"
+    if context.user_id:
+        return "a person"
+    if context.parent_id:
+        return "a parent context (an automation or script, not confirmed)"
+    return "unknown"
+
+
+def _seen(state) -> dict[str, Any]:
+    if state is None:
+        return {"observed": None, "report_age_s": None}
+    age = (dt_util.utcnow() - state.last_reported).total_seconds() if getattr(state, "last_reported", None) else None
+    return {"observed": state.state, "report_age_s": round(age) if age is not None else None}
 
 
 def expected(domain: str, service: str, data: dict[str, Any]) -> tuple[str, Any] | None:
@@ -97,6 +121,10 @@ class FollowThrough:
         self._unsubs: list = []
         # entity -> what the latest voice request wants from it, whether it has got there yet, and its check
         self._pending: dict[str, dict[str, Any]] = {}
+        # what became of recent requests, linked by the request's context (the job) and step — never its words
+        self.records: deque[dict[str, Any]] = deque(maxlen=RECORDS_KEEP)
+        self._records_stamp: Any = None
+        self._steps: dict[tuple[str, str], int] = {}
         self._stopped = False
 
     @callback
@@ -129,6 +157,28 @@ class FollowThrough:
             self._cancel(pending)
         self._pending.clear()
         self._voice = None
+        self.records.clear()
+        self._steps.clear()
+
+    def _close(self, pending: dict[str, Any], status: str, state=None, **extra: Any) -> None:
+        """A request's record is finished: it goes into the recent records once, never twice."""
+        record = pending.get("record")
+        if record is None or record.get("status") != "sent":
+            return
+        record.update(status=status, closed=dt_util.utcnow().isoformat(), **_seen(state), **extra)
+        if self._records_stamp != self._stamp():
+            self.records.clear()  # guests or a privacy change since: nothing from before comes back
+            self._records_stamp = self._stamp()
+        self.records.append(record)
+
+    def evidence_for(self, entity_id: str) -> list[dict[str, Any]]:
+        """Recent request records for one device, newest first (none in guest mode or after a privacy change)."""
+        if getattr(self.speech, "guest_mode", False) or self._records_stamp != self._stamp():
+            return []
+        keep = ("service", "wanted", "job", "step", "status", "sent", "closed", "observed", "report_age_s",
+                "reached_at", "moved_again", "superseded_by")
+        return [{k: r[k] for k in keep if r.get(k) is not None}
+                for r in reversed(self.records) if r.get("entity_id") == entity_id][:5]
 
     def _current(self, entity_id, pending):
         return not self._stopped and self._pending.get(entity_id) is pending and pending.get('stamp') == self._stamp()
@@ -140,10 +190,15 @@ class FollowThrough:
         new = event.data.get("new_state")
         if new is not None and new.domain == "assist_satellite" and new.state in VOICE_STATES:
             self._voice = (new.entity_id, dt_util.utcnow())
-        if new is not None and (pending := self._pending.get(new.entity_id)) and worked(new, pending["want"]):
-            # it got there — even if someone changes it again afterwards (switching the light back by hand),
-            # the request worked
-            pending["reached"] = True
+        if new is not None and (pending := self._pending.get(new.entity_id)):
+            if worked(new, pending["want"]):
+                # it got there — even if someone changes it again afterwards (switching the light back by hand),
+                # the request worked
+                if not pending["reached"] and (record := pending.get("record")) is not None:
+                    record["reached_at"] = dt_util.utcnow().isoformat()
+                pending["reached"] = True
+            elif pending["reached"] and (record := pending.get("record")) is not None:
+                record["moved_again"] = {"to": new.state, "cause": cause_of(self.hass, new.context)}
 
     def recent_voice(self) -> str | None:
         if self._voice and dt_util.utcnow() - self._voice[1] <= VOICE_RECENT:
@@ -178,13 +233,24 @@ class FollowThrough:
         if not targets or len(targets) > 6:
             return  # whole-house commands are too broad to judge sensibly
 
+        job = event.context.id
         for entity_id in targets:
+            step = self._steps.get((job, entity_id), 0) + 1
+            self._steps[(job, entity_id)] = step
+            while len(self._steps) > 200:
+                self._steps.pop(next(iter(self._steps)))
             # the newest request for a device is the one that counts: "20 degrees… actually make it 21"
             if old := self._pending.pop(entity_id, None):
                 self._cancel(old)
+                same_job = (old.get("record") or {}).get("job") == job
+                self._close(old, "superseded", self.hass.states.get(entity_id),
+                            superseded_by=f"step {step}, not separately verified" if same_job else "a newer request")
             state = self.hass.states.get(entity_id)
+            record = {"entity_id": entity_id, "service": f"{domain}.{service}", "wanted": "/".join(
+                str(v) for v in want if v is not None), "job": job, "step": step, "status": "sent",
+                "sent": dt_util.utcnow().isoformat()}
             pending = {"want": want, "satellite": satellite, "reached": False, 'stamp': self._stamp(),
-                       'name': state.name if state else entity_id}
+                       'name': state.name if state else entity_id, "record": record}
             self._pending[entity_id] = pending
             pending["cancel"] = async_call_later(self.hass, CHECK_AFTER, self._later(entity_id, pending, late=False))
 
@@ -207,6 +273,7 @@ class FollowThrough:
         status = worked(st, pending['want'])
         if pending["reached"] or status is True or (status is None and st is not None):
             self._pending.pop(entity_id, None)
+            self._close(pending, "confirmed" if pending["reached"] or status is True else "can't tell", st)
             return
         offline = st is None or st.state in ("unavailable", "unknown")
         if not late and not offline:
@@ -223,7 +290,9 @@ class FollowThrough:
             current = self.hass.states.get(entity_id)
             if pending['reached'] or worked(current, want) is True:
                 self._pending.pop(entity_id, None)
+                self._close(pending, "confirmed", current)
                 return
+            self._close(pending, "unconfirmed", current)
             failed = [current] if current is not None else []
         failed = [s for s in failed if s is not None]
         if not failed and pending is None:
@@ -238,7 +307,13 @@ class FollowThrough:
             else " It may not have received the command."
         )
         message = f"I couldn't confirm the {what.lower()} was {verb} after the request.{why}"
-        self.timeline.add("health", f"Unconfirmed voice request: {what} {verb}", "asked by voice; the requested state was not confirmed")
+        record = (pending or {}).get("record") or {}
+        self.timeline.add("health", f"Unconfirmed voice request: {what} {verb}", "asked by voice; the requested state was not confirmed",
+                          entity_id=entity_id, decision={
+                              "kind": "request_evidence", "ai_used": False,
+                              "evidence": {k: record.get(k) for k in ("service", "wanted", "job", "step", "observed",
+                                                                         "report_age_s") if record.get(k) is not None},
+                              "gaps": ["an unconfirmed request is not proof the device failed"]})
         try:
             with because(f"you asked for the {what.lower()} to be {verb} and it still wasn't after I checked"):
                 await self.speech.async_say(message, "urgent", [satellite], source="followthrough")

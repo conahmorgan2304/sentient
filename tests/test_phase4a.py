@@ -111,7 +111,7 @@ async def test_rain_off_or_dry_or_shut(hass: HomeAssistant) -> None:
     assert not said
 
 
-async def test_hutch_check_and_cat_watch(hass: HomeAssistant) -> None:
+async def test_hutch_check_and_cat_watch(hass: HomeAssistant, spot_camera) -> None:
     hass.states.async_set("camera.garden", "idle", {"friendly_name": "Garden"})
     hass.states.async_set("sun.sun", "below_horizon")
     hass.states.async_set("binary_sensor.garden_cat_occupancy", "off")

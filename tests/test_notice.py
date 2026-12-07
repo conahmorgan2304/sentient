@@ -253,3 +253,82 @@ def test_a_remark_never_claims_the_house_did_something() -> None:
     assert not claims_it_acted("I've noticed the kettle has boiled.")
     assert not claims_it_acted("It's turned chilly. Shall I put the heating on?")
     assert claims_it_acted("I just switched the lamp off.")
+
+
+# ----- Friday plan step 2: AI-down Repair and the missed-while-down note ---------------------------------------------
+async def test_ai_outage_shows_a_repair_and_clears_it_on_the_first_success(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.sentient.ai import FAILING_AFTER, ISSUE_UNREACHABLE
+
+    entry = await _setup(hass)
+    gate = entry.runtime_data.ai
+    issues = ir.async_get(hass)
+    for n in range(FAILING_AFTER):
+        assert issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None, n
+        gate.failed(RuntimeError("provider said: secret detail 123"))
+    issue = issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE)
+    assert issue is not None and issue.translation_key == ISSUE_UNREACHABLE and not issue.translation_placeholders
+    gate.ok()
+    assert issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None
+    for _ in range(FAILING_AFTER):
+        gate.failed(RuntimeError("down"))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    assert issues.async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None  # gone with the integration
+
+
+async def test_selftest_failures_never_raise_the_repair(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import issue_registry as ir
+
+    from custom_components.sentient.ai import FAILING_AFTER, ISSUE_UNREACHABLE
+    from custom_components.sentient.selftest import ACTIVE
+
+    entry = await _setup(hass)
+    token = ACTIVE.set(True)
+    try:
+        for _ in range(FAILING_AFTER + 2):
+            entry.runtime_data.ai.failed(RuntimeError("down"))
+    finally:
+        ACTIVE.reset(token)
+    assert ir.async_get(hass).async_get_issue(DOMAIN, ISSUE_UNREACHABLE) is None
+
+
+async def test_changes_missed_while_the_ai_was_down_get_one_timeline_line(hass: HomeAssistant, freezer) -> None:
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    async def down(call: ServiceCall):
+        raise RuntimeError("provider unreachable")
+
+    hass.services.async_register("ai_task", "generate_data", down, supports_response=SupportsResponse.ONLY)
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    await hass.async_block_till_done()
+    await _settle(hass, freezer)
+    freezer.tick(timedelta(minutes=12))
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await hass.async_block_till_done()
+    await _settle(hass, freezer)
+    assert not said  # remarks stay silent during an outage
+    assert rt.ai.fails_in_row >= 2
+    assert not any(i["text"].startswith("While the AI was unreachable") for i in rt.timeline.items)
+    _ai(hass, {"speak": False, "message": ""})
+    hass.states.async_set("sensor.outside_temp", "13", {"friendly_name": "Outside", "unit_of_measurement": "°C"})
+    await hass.async_block_till_done()
+    await _settle(hass, freezer)
+    notes = [i for i in rt.timeline.items if i["text"].startswith("While the AI was unreachable")]
+    assert len(notes) == 1
+    assert "couldn't consider 2 changes" in notes[0]["text"] and "minutes" in notes[0]["text"]
+    assert "Washing machine" in notes[0]["detail"] and "Back door" in notes[0]["detail"]
+    assert not rt.noticer._held_down  # said once, then forgotten; nothing replayed
+    assert not said
+
+
+async def test_a_malformed_answer_is_not_an_outage(hass: HomeAssistant) -> None:
+    from custom_components.sentient.notice import Change
+    from homeassistant.util import dt as dt_util
+
+    entry = await _setup(hass)
+    noticer = entry.runtime_data.noticer
+    noticer._hold_while_down([Change("sensor.washer", "Washing machine", None, "running", "finished", "", dt_util.utcnow())])
+    assert not noticer._held_down  # the AI gate has no failures: nothing to report later

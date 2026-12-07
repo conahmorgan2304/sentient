@@ -140,6 +140,9 @@ def _number(value: str | None) -> float | None:
     return finite_float(value)
 
 
+HELD_KEEP = 20  # changes kept while the AI is down, for the note afterwards
+
+
 class Noticer:
     """Turns chosen state changes into the occasional well-judged remark."""
 
@@ -169,7 +172,11 @@ class Noticer:
         self._unsub = None
         self.feedback = None  # set by the runtime
         self.brain = None  # expectations: skip remarks about what's usual for this time (set by the runtime)
+        self.timeline = None  # set by the runtime: where the "while the AI was down" note goes
         self._generation = 0
+        # changes the AI couldn't be asked about during an outage (the last 20), and how many in all
+        self._held_down: deque[tuple[float, str]] = deque(maxlen=HELD_KEEP)
+        self._held_total = 0
 
     # ----- settings -------------------------------------------------------------
     @property
@@ -188,6 +195,8 @@ class Noticer:
     @callback
     def async_stop(self) -> None:
         self._generation += 1
+        self._held_down.clear()
+        self._held_total = 0
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -317,7 +326,8 @@ class Noticer:
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
             return record
-        if self.brain is not None and self.brain.gate_remark(record, [(c.entity_id, c.new) for c in changes]):
+        if self.brain is not None and not any(isinstance(c, Told) for c in changes) \
+                and self.brain.gate_remark(record, [(c.entity_id, c.new) for c in changes]):
             return record  # usual for this time: not worth an AI call (surprise gating on)
         if not self.watches.spend("noticing"):
             record["result"] = "skipped: daily AI limit reached"
@@ -331,6 +341,7 @@ class Noticer:
                 return record
             record["result"] = f"error: {err}"
             _LOGGER.warning("Sentient could not decide about %s: %s", record["changes"], err)
+            self._hold_while_down(changes)
             return record
         if generation != (getattr(self.speech, "_privacy_generation", 0), self._generation):
             record.clear()
@@ -344,6 +355,8 @@ class Noticer:
         raw_message = decision.get("message")
         message = raw_message.strip() if isinstance(raw_message, str) else ''
         speak = decision.get("speak") is True and bool(message)
+        if self.brain is not None:
+            self.brain.gate_outcome(record, speak)  # evidence for whether skipping the usual is safe
         if speak and contradicts(message, changes):
             record["result"] = "held: said something had finished, but it had only just started"
             record["message"] = decision.get("message")
@@ -374,6 +387,38 @@ class Noticer:
                 for c in changes:
                     self._said_about[(c.entity_id, str(c.new).lower())] = now
         return record
+
+    def _hold_while_down(self, changes: list[Change]) -> None:
+        """Remember what the AI couldn't consider, so the household hears afterwards. Never replayed."""
+        gate = getattr(self.watches, "gate", None)
+        if self.speech.guest_mode or gate is None or not getattr(gate, "fails_in_row", 0):
+            return  # not an outage (a malformed answer, say): nothing to report later
+        for change in changes:
+            score = None
+            if self.brain is not None:
+                try:
+                    score = self.brain.surprise_now(change.entity_id, change.new)
+                except Exception:  # noqa: BLE001 - ranking is a nicety
+                    score = None
+            self._held_down.append((float(score) if score is not None else 0.0, change.describe()))
+            self._held_total += 1
+
+    def ai_recovered(self, started: datetime | None) -> None:
+        """The AI answered again: one Timeline line on what noticing couldn't consider meanwhile."""
+        held, total = list(self._held_down), self._held_total
+        self._held_down.clear()
+        self._held_total = 0
+        if not total or self.timeline is None or self.speech.guest_mode:
+            return
+        minutes = round((dt_util.utcnow() - started).total_seconds() / 60) if started else None
+        top = [text for _score, text in sorted(held, key=lambda h: -h[0])[:2]]
+        detail = f"the most unusual: {'; '.join(top)}" if top else "noticing was paused"
+        if minutes is not None and minutes >= 1:
+            self.timeline.add("health", f"While the AI was unreachable for about {minutes} minute{'s' if minutes != 1 else ''}, "
+                                        f"I couldn't consider {total} change{'s' if total != 1 else ''}", detail)
+        else:
+            self.timeline.add("health", f"While the AI was unreachable for a short while, "
+                                        f"I couldn't consider {total} change{'s' if total != 1 else ''}", detail)
 
     def _context(self) -> str:
         persona = self.options.get(CONF_PERSONA) or DEFAULT_PERSONA

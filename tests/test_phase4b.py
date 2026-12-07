@@ -41,7 +41,7 @@ def _bin_calendar(hass: HomeAssistant, summary: str | None):
     hass.services.async_register("calendar", "get_events", get, supports_response=SupportsResponse.ONLY)
 
 
-async def test_bins_not_out(hass: HomeAssistant) -> None:
+async def test_bins_not_out(hass: HomeAssistant, spot_camera) -> None:
     hass.states.async_set("camera.front", "idle")
     hass.states.async_set("calendar.waste_collection", "off")
     entry = await _setup(hass, bins_check=True, briefing_calendars=["calendar.waste_collection"], camera_prefilter=False)

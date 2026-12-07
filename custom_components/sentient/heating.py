@@ -122,6 +122,60 @@ def warmup_validation(states: list[State]) -> dict[str, Any]:
     }
 
 
+WARMING_WINDOW = timedelta(hours=1)
+WARMING_STALE = timedelta(minutes=30)  # a newest reading older than this is too old to say what's happening now
+WARMING_MIN_SPAN = timedelta(minutes=10)
+WARMING_SLOW = 0.5  # below half the learned rate counts as slow
+
+
+def warming_from(states: list[State], now: datetime, zone: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Is the room warming? From the thermostat's own readings over the last hour: how much, over how long, with
+    the report age. 'slow' or 'normal' only against a measured warm-up rate learned the same way; never a cause."""
+    zone = zone or {}
+    if not states:
+        return {"status": "can't tell", "why": "no readings from the thermostat in the last hour"}
+    latest = states[-1]
+    if latest.state in ("unavailable", "unknown"):
+        return {"status": "can't tell", "why": "the thermostat isn't reporting"}
+    if latest.state == "off":
+        return {"status": "off", "why": "the thermostat is off"}
+    start = now - WARMING_WINDOW
+    # the reading in force when the hour began counts from the start of the hour
+    points = [(max(st.last_updated, start), t) for st in states if st.state not in ("unavailable", "unknown", "off")
+              and (t := _num(st.attributes.get("current_temperature"))) is not None]
+    reported = getattr(latest, "last_reported", None) or latest.last_updated
+    age = now - reported
+    if age > WARMING_STALE:
+        return {"status": "can't tell", "why": f"its last reading is {round(age.total_seconds() / 60)} minutes old"}
+    if len(points) < 2 or now - points[0][0] < WARMING_MIN_SPAN:
+        return {"status": "can't tell", "why": "too few readings in the last hour to measure a change"}
+    (t0, first), last = points[0], points[-1][1]
+    minutes = max(1, round((now - t0).total_seconds() / 60))
+    rise = round(last - first, 1)
+    action = latest.attributes.get("hvac_action")
+    out: dict[str, Any] = {
+        "status": "measured", "from": first, "to": last, "rise": rise, "over_minutes": minutes,
+        "report_age_minutes": round(age.total_seconds() / 60),
+        "thermostat_reports": action if isinstance(action, str) else None,
+    }
+    if rise == 0 and len({t for _, t in points}) == 1:
+        out.update(status="can't tell", why="no change it can show at the thermostat's resolution")
+        return out
+    rate = _num(zone.get("rate"))
+    validation = zone.get("validation") or {}
+    target = _num(latest.attributes.get("temperature"))
+    comparable = (rate is not None and rate > 0 and validation.get("status") == "measured"
+                  and int(zone.get("episodes") or 0) >= 2 and target is not None and target - first >= MIN_GAP)
+    if comparable:
+        per_hour = rise / (minutes / 60)
+        out["usual_per_hour"] = rate
+        out["label"] = "slow" if per_hour < WARMING_SLOW * rate else "normal"
+    else:
+        out["label"] = None
+        out["note"] = "not enough comparable history to say whether that's slow"
+    return out
+
+
 def comfort_target(states: list[State]) -> float | None:
     """The daytime target it spends longest at."""
     held: dict[float, float] = {}
@@ -401,6 +455,24 @@ class Heating:
                 out["needs_to_start"] = clock((wake - minutes) % 1440)
                 out["minutes_to_warm"] = minutes
         return out
+
+    async def async_warming(self, entity_id: str) -> dict[str, Any]:
+        """Read-only: is this zone warming, from the last hour of its own readings (no model, nothing changed)."""
+        st = self.hass.states.get(entity_id)
+        name = st.name if st is not None else entity_id
+        if "recorder" not in self.hass.config.components:
+            return {"zone": name, "status": "can't tell", "why": "Home Assistant's history isn't available"}
+        from homeassistant.components.recorder import get_instance, history
+
+        now = dt_util.utcnow()
+        try:
+            data = await get_instance(self.hass).async_add_executor_job(
+                lambda: history.get_significant_states(
+                    self.hass, now - WARMING_WINDOW, None, [entity_id], significant_changes_only=False,
+                    minimal_response=False, include_start_time_state=True))
+        except Exception:  # noqa: BLE001 - missing history is "can't tell", never a guess
+            return {"zone": name, "status": "can't tell", "why": "its history couldn't be read"}
+        return {"zone": name, **warming_from(list(data.get(entity_id, [])), now, self.zones.get(entity_id))}
 
     async def async_energy_comparison(self) -> dict[str, Any]:
         """On-demand, read-only energy comparison; never touches climate."""

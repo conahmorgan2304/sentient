@@ -356,6 +356,83 @@ async def test_surprise_gating_watches_before_it_skips(hass: HomeAssistant, free
     assert brain.gate_remark({}, [("switch.unknown", "on")]) is False  # still learning: never skipped
 
 
+async def test_saving_calls_is_not_enough_the_ai_must_have_stayed_quiet(hass: HomeAssistant):
+    entry = await _setup(hass, surprise_gating="watch")
+    rt, brain = entry.runtime_data, entry.runtime_data.brain
+    today = dt_util.now().date()
+    for d in range(7):  # 28 calls saved, but the AI spoke about 2 of every 10 it was asked about anyway
+        brain.counters[(today - timedelta(days=d)).isoformat()] = {"would_gate": 4, "would_gate_quiet": 8, "would_gate_spoke": 2}
+    brain._suggest_gating(rt)
+    assert not [e for e in rt.timeline.items if "would have saved" in (e.get("text") or "")]
+    assert brain.gating_evidence()["quiet_percent"] == 80
+    for d in range(7):  # too few to judge, even at 100%
+        brain.counters[(today - timedelta(days=d)).isoformat()] = {"would_gate": 4, "would_gate_quiet": 7 if d == 0 else 0}
+    brain._suggest_gating(rt)
+    assert not [e for e in rt.timeline.items if "would have saved" in (e.get("text") or "")]
+    for d in range(7):  # 95% of 60
+        brain.counters[(today - timedelta(days=d)).isoformat()] = {"would_gate": 4, "would_gate_quiet": 57 if d == 0 else 0,
+                                                                   "would_gate_spoke": 3 if d == 0 else 0}
+    brain._suggest_gating(rt)
+    [note] = [e for e in rt.timeline.items if "would have saved" in (e.get("text") or "")]
+    assert note["detail"] == "a suggestion: the AI stayed quiet about 95% of them"
+    assert (await brain.async_status())["gating_evidence"]["quiet"] == 57
+
+
+async def test_watch_mode_records_what_the_ai_made_of_would_skip_changes(hass: HomeAssistant):
+    brain = (await _setup(hass, surprise_gating="watch")).runtime_data.brain
+    brain.gate_outcome({"would_skip": "usual for this time"}, False)
+    brain.gate_outcome({"would_skip": "usual for this time"}, True)
+    brain.gate_outcome({}, True)  # not a would-skip change: not evidence
+    ev = brain.gating_evidence()
+    assert (ev["quiet"], ev["spoke"], ev["quiet_percent"]) == (1, 1, 50)
+
+
+async def test_switched_on_it_samples_and_goes_back_to_watching_by_itself(hass: HomeAssistant, freezer):
+    freezer.move_to("2026-06-15 20:00:00+00:00")
+    entry = await _setup(hass, surprise_gating="on")
+    rt, brain = entry.runtime_data, entry.runtime_data.brain
+    for day in range(1, 10):
+        brain.expect.learn("switch.kettle", "off", dt_util.utcnow().timestamp() - day * 86400)
+    brain.expect.days = [9, 9]
+    samples = []
+    for _ in range(200):
+        record: dict = {}
+        if brain.gate_remark(record, [("switch.kettle", "off")]) is False:
+            samples.append(record)
+    assert len(samples) == 10 and all(r.get("gate_sample") for r in samples)  # one in twenty
+    for r in samples[:8]:
+        brain.gate_outcome(r, False)
+    brain.gate_outcome(samples[8], True)  # 1 of 9: not enough samples yet
+    await hass.async_block_till_done()
+    assert entry.options.get("surprise_gating", entry.data.get("surprise_gating")) == "on"
+    brain.gate_outcome(samples[9], True)  # 2 of 10 wanted to speak: over 10%
+    await hass.async_block_till_done()
+    assert entry.options["surprise_gating"] == "watch"
+    assert any("Back to only watching" in (e.get("text") or "") for e in rt.timeline.items)
+
+
+async def test_samples_that_stay_quiet_keep_it_on(hass: HomeAssistant):
+    entry = await _setup(hass, surprise_gating="on")
+    brain = entry.runtime_data.brain
+    for n in range(30):
+        brain.gate_outcome({"gate_sample": True}, n == 0)  # 1 of 30
+    await hass.async_block_till_done()
+    assert entry.options.get("surprise_gating", entry.data.get("surprise_gating")) == "on"
+
+
+async def test_what_an_automation_passes_in_is_never_gated(hass: HomeAssistant, freezer):
+    freezer.move_to("2026-06-15 20:00:00+00:00")
+    entry = await _setup(hass, surprise_gating="on")
+    rt = entry.runtime_data
+    hass.states.async_set("switch.kettle", "off")
+    for day in range(1, 10):
+        rt.brain.expect.learn("switch.kettle", "off", dt_util.utcnow().timestamp() - day * 86400)
+    rt.brain.expect.days = [9, 9]
+    with patch.object(rt.noticer, "_async_ask_ai", AsyncMock(return_value={"speak": False})) as ask:
+        record = await rt.noticer.async_notice("The kettle has boiled", "switch.kettle")
+    assert ask.called and not str(record.get("result", "")).startswith("skipped: usual")
+
+
 # ----- voice speed ------------------------------------------------------------------------------
 async def test_a_speaker_that_hears_slowly_is_flagged(hass: HomeAssistant, freezer):
     entry = await _setup(hass)
@@ -1122,7 +1199,7 @@ async def test_a_week_of_watching_suggests_skipping_the_usual_once(hass: HomeAss
     brain = rt.brain
     today = dt_util.now().date()
     for d in range(7):
-        brain.counters[(today - timedelta(days=d)).isoformat()] = {"would_gate": 4}
+        brain.counters[(today - timedelta(days=d)).isoformat()] = {"would_gate": 4, "would_gate_quiet": 8}
     brain._suggest_gating(rt)
     brain._suggest_gating(rt)
     notes = [e for e in rt.timeline.items if "would have saved 28 AI calls" in (e.get("text") or "")]

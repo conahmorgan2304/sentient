@@ -240,3 +240,117 @@ async def test_the_voice_is_told_a_temperature_alone_leaves_an_off_thermostat_of
     assert rule in text
     # nothing in the prompt invites switching an off thermostat on for a temperature alone
     assert "also switch it to heat" not in text and "stays off when only its temperature" not in text
+
+
+# ----- linked evidence for requests (Marketplace plan item 7, slice 1) ------------------------------------------
+async def _lights_voice(hass: HomeAssistant):
+    entry = await _setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    for eid, name in (("light.a", "Lamp A"), ("light.b", "Lamp B")):
+        hass.states.async_set(eid, "off", {"friendly_name": name})
+    async_mock_service(hass, "light", "turn_on")
+    async_mock_service(hass, "light", "turn_off")
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    return entry, said
+
+
+async def _tick(hass, freezer, seconds):
+    freezer.tick(timedelta(seconds=seconds))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+
+
+async def test_two_lights_one_job_each_has_its_own_record(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _lights_voice(hass)
+    ft = entry.runtime_data.followthrough
+    job = Context()
+    await hass.services.async_call("light", "turn_on", {"entity_id": ["light.a", "light.b"]}, blocking=True, context=job)
+    hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})  # A comes on; B never does
+    await _tick(hass, freezer, 21)
+    [a] = ft.evidence_for("light.a")
+    assert (a["status"], a["job"], a["step"], a["observed"]) == ("confirmed", job.id, 1, "on") and a.get("reached_at")
+    assert ft.evidence_for("light.b") == []  # still waiting for its late check
+    await _tick(hass, freezer, 91)
+    [b] = ft.evidence_for("light.b")
+    assert b["status"] == "unconfirmed" and b["job"] == job.id
+    assert ft.evidence_for("light.a")[0]["status"] == "confirmed"  # untouched by B's late failure
+    [item] = [i for i in entry.runtime_data.timeline.items if i.get("entity_id") == "light.b"]
+    assert item["decision"]["evidence"]["job"] == job.id and item["decision"]["evidence"]["observed"] == "off"
+    assert len([i for i in entry.runtime_data.timeline.items if "Unconfirmed voice request" in i["text"]]) == 1
+
+
+async def test_same_light_twice_in_one_job_first_step_is_superseded(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _lights_voice(hass)
+    ft = entry.runtime_data.followthrough
+    job = Context()
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=job)
+    await hass.services.async_call("light", "turn_off", {"entity_id": "light.a"}, blocking=True, context=job)
+    first, = ft.evidence_for("light.a")
+    assert (first["step"], first["status"], first["superseded_by"]) == (1, "superseded", "step 2, not separately verified")
+    await _tick(hass, freezer, 21)  # off is where it already is: step 2 confirmed
+    second, first_again = ft.evidence_for("light.a")
+    assert (second["step"], second["status"]) == (2, "confirmed") and first_again == first
+    assert not said
+
+
+async def test_off_then_on_from_two_requests_only_the_newer_is_checked(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _lights_voice(hass)
+    ft = entry.runtime_data.followthrough
+    await hass.services.async_call("light", "turn_off", {"entity_id": "light.a"}, blocking=True, context=Context())
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
+    await _tick(hass, freezer, 21)
+    newer, older = ft.evidence_for("light.a")
+    assert older["status"] == "superseded" and older["superseded_by"] == "a newer request"
+    assert newer["status"] == "confirmed" and not said
+
+
+async def test_reached_then_changed_back_records_who(hass: HomeAssistant, freezer) -> None:
+    entry, said = await _lights_voice(hass)
+    ft = entry.runtime_data.followthrough
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
+    hass.states.async_set("light.a", "off", {"friendly_name": "Lamp A"}, context=Context(user_id="someone"))
+    await _tick(hass, freezer, 21)
+    [r] = ft.evidence_for("light.a")
+    assert r["status"] == "confirmed" and r["moved_again"] == {"to": "off", "cause": "a person"}
+    assert not said  # the request worked: nothing spoken about it
+
+
+async def test_records_keep_no_words_and_go_with_forget_recent_and_guests(hass: HomeAssistant, freezer) -> None:
+    entry, _ = await _lights_voice(hass)
+    rt = entry.runtime_data
+    ft = rt.followthrough
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
+    await _tick(hass, freezer, 21)
+    assert ft.evidence_for("light.a")
+    assert "Lamp A" not in str(list(ft.records)) and "kitchen" not in str(list(ft.records))  # no names, no satellite
+    rt.speech._privacy_generation += 1  # what "forget recent" does
+    assert ft.evidence_for("light.a") == []
+    ft.clear()
+    assert not ft.records
+
+
+async def test_why_returns_request_records_only_for_readable_exposed_devices(hass: HomeAssistant, freezer) -> None:
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.helpers import llm
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry, _ = await _lights_voice(hass)
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.a"}, blocking=True, context=Context())
+    hass.states.async_set("light.a", "on", {"friendly_name": "Lamp A"})
+    await _tick(hass, freezer, 21)
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    async_expose_entity(hass, "conversation", "light.a", False)
+    out = await api.async_call_tool(llm.ToolInput("sentient_why", {"what": "light.a"}))
+    assert "requests" not in out  # not exposed to Assist
+    async_expose_entity(hass, "conversation", "light.a", True)
+    out = await api.async_call_tool(llm.ToolInput("sentient_why", {"what": "light.a"}))
+    assert out["requests"][0]["status"] == "confirmed"
+    entry.runtime_data.speech.guest_mode = True
+    out = await api.async_call_tool(llm.ToolInput("sentient_why", {"what": "light.a"}))
+    assert "requests" not in out

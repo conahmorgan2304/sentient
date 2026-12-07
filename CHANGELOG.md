@@ -1,5 +1,71 @@
 # Changelog
 
+## 1.42.0
+
+- New, off by default: **Health score** (Settings → House health). House health shows a score out of 100, and every point taken off names its cause and what fixes it (open it on the House health card). It counts devices offline for over an hour (a day if the device has a battery) 3 each up to 15, low batteries 1 each up to 5, updates waiting over a week 1 each up to 5, open repairs 2 (error 4, critical 8) up to 16, the last automatic backup over 3 days old 8 (over 7 days 15, none 10), and a disk over 85% full 8 (over 95% 15). Processor use over 80% and memory over 90% right now cost up to 5 each and are shown apart as load, so a busy minute isn't mistaken for neglect. House health's ignore list, problems cleared by hand and repairs ignored in Home Assistant cost nothing; anything it can't measure (no System Monitor or Backup sensor, database size) is listed and costs nothing; and the score rounds down, so 100 means nothing at all. Plain rules, no AI calls, nothing stored.
+
+## 1.41.0
+
+- New, off by default: **Anyone upstairs? by voice** (Settings → Quiet & rooms). The voice can answer "anyone upstairs?", "is anyone downstairs?" or "is the house empty?" by rolling the presence, occupancy and motion sensors in your Home Assistant areas up to their floors and the whole house: which rooms, for how long, or how long since the last movement. Floors and their levels come from Home Assistant; "upstairs" means floors above the lowest level, and floor names and aliases work too. A floor stays occupied for a hold time after its last sensor clears (5 minutes by default, 0 to switch it off), so a sensor flicking off and on doesn't make it look empty; a restart never counts as movement, and a last-movement time taken from a sensor's own last change is given as "at least". Outdoor areas never count as the house, sensors that aren't reporting are named, and it says it can't tell when no sensor on a floor is working. The answer always carries the caveat that motion sensors only see movement. Read-only, with no AI calls of its own and nothing stored; not in guest mode. It doesn't yet feed away or arrival logic.
+
+## 1.40.1
+
+- The Mind page's AI meter now shows **who answered in the last 7 days**: voice turns answered by Sentient's own rules (instant and local answers, no AI), by the main voice agent, or by the backup agent; and background jobs sent to the usual AI or to the stronger AI (the optional "smart" AI Task). Counts only, never what was asked; turns are counted only when the Assist pipeline uses the Sentient-with-backup agent, and the nightly self-test isn't counted. This is a measurement, so it's always on: the numbers are there to decide later whether automatic escalation to a stronger model is worth building. Nothing is escalated automatically, and no model is ever polled on a timer.
+
+## 1.40.0
+
+- New, off by default: **Ask first for labelled devices** (Settings → Voice). Put a Home Assistant label on any device's entity (default label name "Sentient: ask first", changeable) and Sentient always asks before changing it, including switching it off: the voice is told to say what it's about to do and wait for a clear yes, guarded control always asks, and what the house does by itself (routines it has taken over, warming the heating) treats it as "ask" whatever the trust level, so nothing happens if nobody answers. The voice only hears names of labelled entities that are exposed to voice assistants and readable by that person. Off, or with no such label, nothing changes. Nothing is stored; the label lives in Home Assistant.
+
+## 1.39.0
+
+- New, off by default: **Is the room warming? by voice** (Settings → Heating). The voice can answer "is the lounge warming up?" from the thermostat's own readings over the last hour in Home Assistant's history: how much it rose, over how long, how old the newest reading is and whether the thermostat reports heating. It says "slow" or "normal" only when the zone has a measured warm-up rate from at least two learned warm-ups and the room started well below its target, as the rate was learned. Otherwise it says there isn't enough comparable history. It says it can't tell when readings are too few, more than 30 minutes old or too coarse to show a change, or the thermostat isn't reporting, and it never gives a cause. Read-only, with no AI calls of its own and nothing stored. Only thermostats exposed to voice assistants and readable by that person; not in guest mode or for private history.
+
+## 1.38.2
+
+- Follow-through now keeps a record of each voice request to a device, linked by the request's context (the job), the device and the step within that job: confirmed, unconfirmed, superseded (by a newer request, or by a later step of the same request, which is then "not separately verified"), when it got there, and whether it then moved again and who moved it (Sentient, a person, a parent context, unknown). Records hold no request words, satellite or user. A late failure updates one record and adds one Timeline entry, which now carries the device and the request's evidence. `sentient_why` returns the recent records for a device ("How do you know?"), only for devices exposed to Assist and readable by that person, never in guest mode. Successes are kept in memory only (the last 30): a restart, "forget recent" or guest mode clears them. Nothing new is said aloud, and the reliability counts are unchanged. Reliability fix: always on.
+
+## 1.38.1
+
+- Watches that act (and confirmed plans) now report one clause per device and claim only what the evidence shows. "I've turned off the hall light" only when the light's change carries Sentient's own request; "The hall light is now off" when it got there with nothing linking it to the request; "was already reporting off" when it already was (no command is sent); "something else changed it too, so I can't tell which request did it" when a person or an automation also changed it; "switched off, but it's on now" when it changed back within the check; "I sent the request, but couldn't confirm…" when it never reported; "is still on" when it reported something else. When a step fails, the rest are reported as not attempted and nothing is replayed. Reliability fix: always on.
+
+## 1.38.0
+
+- Surprise gating ("Skip remarks about what's usual", default watch) now measures whether skipping would be safe. In watch mode it counts, for each change it would have skipped, whether the AI then stayed quiet or spoke; the Mind tab shows the quiet share beside "skipping the usual would save". The once-only suggestion to switch it on now also needs at least 50 such changes with the AI quiet about 95% or more, not only calls saved.
+- When it is switched on, one would-skip change in 20 still goes to the AI as a sample. If more than 10% of a fortnight's samples (at least 10) are ones the AI wanted to speak about, it goes back to watch by itself and says why on the Timeline.
+- What an automation passes in with `sentient.notice` (decide on) is never gated.
+
+## 1.37.1
+
+- Startup speech check (new tests in `tests/test_startup_speech.py`) found two ways an urgent message was lost, and both are fixed. An urgent `sentient.say` (a doorbell or gate automation, say) that was part way through when settings were saved was dropped as "cancelled"; it is now tried once more. One that arrived while Sentient was starting or reloading failed with "Sentient is not set up"; it is now kept (the newest five) and said in order once Sentient is ready, unless it is more than five minutes old. Ordinary speech behaves as before, and anything cancelled by "forget recent" stays cancelled. Safety alarms that are still active were already said again after a reload; that is now covered by a test. Reliability fix: always on.
+
+## 1.37.0
+
+- Trust can now step back down. When people put back something the house did by itself (lights, switches or heating at "just do it" or "say then do") within two minutes, three times on at least two different days in a fortnight, the self-check suggests one rung more caution on the Mind page: "say what I'm doing first", or "ask first". Nothing changes without a yes, and either answer starts the count afresh. Automations, scripts and Sentient's own changes don't count, nor do attribute updates; only reversals made at the current level count. Covered by the existing self-check suggestions switch.
+
+## 1.36.1
+
+- When three AI requests in a row fail, Sentient now raises a Home Assistant Repair, "Sentient can't reach its AI", under Settings → Repairs. It carries no provider error text, clears itself on the first successful request and when Sentient unloads, and is never raised by the nightly self-test.
+- Remarks stay silent during an outage, as before. The changes noticing couldn't put to the AI meanwhile (the last 20) are now summed up in one Timeline line once the AI answers again: how long it was down, how many changes, and the two most unusual. Nothing is replayed. Guests' changes aren't kept, and "forget recent" clears the list.
+
+## 1.36.0
+
+- Instant answers (Settings, off by default) now also answer four everyday household questions straight from the house, with no AI: which bin goes out tomorrow (from the bin calendar), what's on a to-do list (only lists exposed to voice and readable by that person), whether a watched appliance has finished, and what Sentient is keeping an eye on. Each answers only when it knows: several possible lists or appliances, a list or appliance that doesn't exist, no bin calendar, or an appliance never seen running all go to the AI as before. Questions only, never commands; English phrasing for now; not for guests or private rooms.
+- The "Answer common questions without the AI" backup uses the same matchers when the voice agent has failed, so the two can't drift apart.
+
+## 1.35.27
+
+- A watch or reminder with a condition ("at 11, if the back door's still open, turn off the hall light and tell me") no longer treats a sensor that is missing, unknown or unavailable as "not met". It does nothing and does not retry, says once that it couldn't check (through the watch's own priority, speaker and quiet-hours rules), and the Timeline records "Couldn't check" instead of "the condition wasn't met". A repeating watch only notes it on the Timeline.
+- Hush switched on while an ordinary message was waiting for its speaker now holds that message, exactly as if Hush had been on when it was asked for. Urgent messages, safety alerts and replies still speak.
+
+## 1.35.26
+
+- A camera check of a drawn spot (the drive, the bins, the hutch, or a spot named in a look or a camera watch) never sends the whole picture to the AI any more. If the snapshot or the crop fails, it is tried once more with the same outline; if a masked picture still can't be made, or Home Assistant has no local media folder, Sentient says it couldn't check and logs why. Before, it fell back to the full frame while still labelling the answer as the spot. A drive check that couldn't be made is reported as not checked, never as empty.
+- The whole picture is sent only when no spot was asked for. A spot that has been deleted or moved to another camera is reported as couldn't check, and the outline is taken before a sleepy camera is woken, so changing the spot while it wakes can't turn the check into a whole-frame one.
+- A spot drawn as a rectangle is masked like a shape: the context margin around it is black, so no real pixels from outside the rectangle reach the AI.
+- Each check writes its own cropped picture, so two overlapping checks of the same spot can no longer read each other's image. Cropped pictures older than ten minutes are tidied from the media folder.
+- A cached camera answer is tied to the spot's outline: redrawing a spot means the next question looks again instead of reusing an answer about the old outline.
+- The drive check counts a partly visible vehicle only when enough of it is visible inside the outline to recognise it and tell its colour.
+
 ## 1.35.25
 
 - Sentient no longer switches a heater on by itself after its temperature is changed. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on, and a start Sentient had already sent could reach a slow heater after a newer "off". Sentient can't know when a heater has acted on a command it has acknowledged, so the automatic start is gone rather than patched: setting a temperature only sets the temperature, and Sentient sends nothing after it. The voice is told that a temperature-only request must leave an off thermostat off: it only switches one to heat when someone explicitly asks to start heating or confirms that's what they want.

@@ -173,13 +173,18 @@ class Pets:
 
     async def _ask(self, spot: dict[str, Any], instructions: str, structure: dict[str, Any]) -> dict[str, Any]:
         rt = self._rt()
-        from .spots import _key
+        from .spots import SpotUnavailable, _key
 
+        try:
+            attachment = await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))
+        except SpotUnavailable as err:
+            _LOGGER.debug("Hutch look skipped: %s", err)
+            return {}
         data: dict[str, Any] = {
             "task_name": "Sentient: the hutch",
             "instructions": instructions,
             "structure": structure,
-            "attachments": [await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))],
+            "attachments": [attachment],
         }
         if ai := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai

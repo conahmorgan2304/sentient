@@ -138,6 +138,9 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         noticer.decisions = deque(retained, maxlen=decisions.maxlen)
         noticer._pending = [change for change in noticer._pending if _outside(change.when, since)]
         noticer._last_seen = {eid: stamp for eid, stamp in noticer._last_seen.items() if _outside(stamp, since)}
+        if getattr(noticer, "_held_down", None):
+            noticer._held_down.clear()  # what the AI missed during an outage: gone with the rest of recent history
+            noticer._held_total = 0
         if not noticer._pending and noticer._flush_unsub:
             noticer._flush_unsub()
             noticer._flush_unsub = None

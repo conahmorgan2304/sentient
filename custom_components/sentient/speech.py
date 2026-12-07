@@ -282,6 +282,7 @@ class SpeechRouter:
         self._remark_store: Store[dict[str, str]] | None = None
         self.failures: dict[str, tuple[datetime, str]] = {}  # destination -> (when it last failed, why)
         self._privacy_generation = 0
+        self._settings_bumps: set[int] = set()  # generations moved on only because settings were saved
         self._said: deque[tuple[datetime, str]] = deque(maxlen=20)
         self.reading_fallbacks: deque[tuple[datetime, str, str]] = deque(maxlen=50)  # the reading voice failing
         self._questions: dict[str, dict[str, Any]] = {}  # satellite -> the house's open question and what to do with the answer
@@ -630,7 +631,33 @@ class SpeechRouter:
         self._recent[_remark_key(text)] = now
         self._said.appendleft((now, spoken if spoken is not None else text))
 
+    def settings_changed(self) -> None:
+        """Settings were saved: cancel what is in flight, but let urgent speech try once more (not a privacy change)."""
+        self._privacy_generation += 1
+        self._settings_bumps = {g for g in self._settings_bumps if g > self._privacy_generation - 50}
+        self._settings_bumps.add(self._privacy_generation)
+
     async def async_say(
+        self,
+        message: str,
+        priority: str = "normal",
+        targets: list[str] | None = None,
+        source: str | None = None,
+        **kwargs: Any,
+    ) -> SpeechResult:
+        """Say *message* (see _async_say). An urgent or safety message cut off only by settings being saved part
+        way through is tried once more; one cancelled by a privacy change ("forget recent") stays cancelled."""
+        generation = self._privacy_generation
+        result = await self._async_say(message, priority, targets, source, **kwargs)
+        if (result.reason == "cancelled" and not result.speakers
+                and (priority == PRIORITY_URGENT or source == "critical") and kwargs.get("reminder_active") is None
+                and generation < self._privacy_generation
+                and all(g in self._settings_bumps for g in range(generation + 1, self._privacy_generation + 1))):
+            _LOGGER.debug("Urgent message cut off by a settings change; trying once more")
+            result = await self._async_say(message, priority, targets, source, **kwargs)
+        return result
+
+    async def _async_say(
         self,
         message: str,
         priority: str = "normal",
@@ -691,6 +718,14 @@ class SpeechRouter:
         now = dt_util.utcnow()
         self._delivered_recent = {k: v for k, v in self._delivered_recent.items() if now - v < _DUPLICATE_WINDOW}
 
+        hushed_late: list[str] = []
+
+        def hush_now() -> bool:
+            """Hush switched on while this waited for its speaker: only urgent and replies still go."""
+            if priority == PRIORITY_URGENT or source == "critical" or str(source or "").startswith(REPLY_SOURCES):
+                return False
+            return self.hush_until is not None and dt_util.utcnow() < self.hush_until
+
         @asynccontextmanager
         async def prepare(eid):
             async with self._speaker_resources(eid) as duck_targets:
@@ -706,6 +741,10 @@ class SpeechRouter:
                 if not current():
                     yield cancel_reason()
                     return
+                if hush_now():
+                    hushed_late.append(eid)
+                    yield "hushed"
+                    return
                 volume = await self._volumes([eid])
                 async with delivered(self.hass, [eid], volume, self.duck_level, duck_targets=duck_targets):
                     yield None if current() else cancel_reason()
@@ -720,6 +759,9 @@ class SpeechRouter:
         if not receipts:
             if not current():
                 return SpeechResult(False, "cancelled", "", [])
+            if hushed_late:
+                # held exactly as if Hush had been on when it was asked for
+                return self._held("hushed", text, source, priority if notify_unheard else None, written=written)
             return self._held("duplicate", text, source, written=written)
         accepted = [r["entity_id"] for r in receipts if r["status"] == "accepted"]
         if generation != self._privacy_generation:
@@ -991,7 +1033,7 @@ class SpeechRouter:
             if generation == self._privacy_generation:
                 self._record_deliveries(text, list(rows.values()))
             raise
-        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled")]
+        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled", "hushed")]
         if not receipts:
             return []
         if generation == self._privacy_generation:

@@ -1,5 +1,6 @@
 """Watches and reminders that act: read back, a yes on a later turn, carried out, checked."""
 
+import asyncio
 from datetime import timedelta
 from types import SimpleNamespace
 
@@ -35,7 +36,7 @@ async def _setup(hass: HomeAssistant, on: bool = True):
     async def turn_off(call: ServiceCall) -> None:
         switched.append(call)
         for eid in call.data["entity_id"]:
-            hass.states.async_set(eid, "off", {"friendly_name": "Hall light"})
+            hass.states.async_set(eid, "off", {"friendly_name": "Hall light"}, context=call.context)
 
     hass.services.async_register("light", "turn_off", turn_off)
     said = async_mock_service(hass, "assist_satellite", "announce")
@@ -241,3 +242,199 @@ async def test_failed_watch_action_does_not_announce_success(hass: HomeAssistant
     message = said[-1].data["message"]
     assert "no longer one the voice can control" in message
     assert "I've turned off" not in message
+
+
+async def test_unavailable_condition_says_couldnt_check_once(hass: HomeAssistant) -> None:
+    """Vesper audit: an unavailable condition was treated as "not met" and the one-shot watch vanished silently."""
+    entry, api, switched, said = await _setup(hass)
+    args = {"at": "23:00", "only_if": "back door", "only_if_is": "on", "then_do": STEP,
+            "message": "The back door's still open.", "confirmed": True}
+    await api.async_call_tool(llm.ToolInput(tool_name="sentient_remind", tool_args=args))
+    watches = entry.runtime_data.watches
+    hass.states.async_set("binary_sensor.back_door", "unavailable", {"friendly_name": "Back door"})
+    watch = watches.watches[0]
+    await watches._async_fire(watch, None, None)
+    await hass.async_block_till_done()
+    assert not switched  # no action on an unknown condition
+    assert [c.data["message"] for c in said] == [
+        "I couldn't check whether the back door is open, because Back door isn't reporting, so I didn't do anything."]
+    assert not watches.watches  # no retry
+    texts = [(i["text"], i.get("detail")) for i in entry.runtime_data.timeline.items]
+    assert ("Couldn't check: " + watch.what, "Back door wasn't reporting, so nothing was done") in texts
+    assert not any("wasn't met" in (d or "") for _t, d in texts)  # never logged as "not met"
+
+
+async def test_unknown_condition_on_a_repeating_watch_only_notes_it(hass: HomeAssistant) -> None:
+    entry, _api, switched, said = await _setup(hass)
+    watches = entry.runtime_data.watches
+    hass.states.async_set("binary_sensor.back_door", "unknown", {"friendly_name": "Back door"})
+    watch = watches.add("hall light on", "light.hall", to_state="on", repeat=True,
+                        only_if="binary_sensor.back_door", only_if_state="on")
+    await watches._async_fire(watch, None, None)
+    await hass.async_block_till_done()
+    assert not said and not switched
+    assert watches.watches  # a repeating watch carries on
+    assert entry.runtime_data.timeline.items[0]["text"] == "Couldn't check: hall light on"
+
+
+# ----- what a watch says it did: only what the evidence shows (Marketplace plan item 6) -------------------------
+OFF = [{"action": "light.turn_off", "target": {"entity_id": "light.hall"}}]
+
+
+async def _lights(hass: HomeAssistant, handler) -> list[ServiceCall]:
+    assert await async_setup_component(hass, "homeassistant", {})
+    calls: list[ServiceCall] = []
+    for eid, name in (("light.hall", "Hall light"), ("light.porch", "Porch light")):
+        hass.states.async_set(eid, "on", {"friendly_name": name})
+        async_expose_entity(hass, "conversation", eid, True)
+
+    async def run(call: ServiceCall) -> None:
+        calls.append(call)
+        await handler(call)
+
+    hass.services.async_register("light", "turn_off", run)
+    hass.services.async_register("light", "turn_on", run)
+    return calls
+
+
+async def _carry(hass, actions=OFF, seconds=1.0):
+    from unittest.mock import patch
+
+    from custom_components.sentient import acting
+
+    with patch.object(acting, "SETTLE_SECONDS", 0.2):
+        return await acting.async_carry_out(hass, actions, "test", verify_seconds=seconds)
+
+
+async def test_a_real_script_writes_state_under_our_context(hass: HomeAssistant) -> None:
+    """The wording depends on this: a state written by the service a Script calls carries the Script's context."""
+    from homeassistant.core import Context
+    from homeassistant.helpers.script import Script
+
+    assert await async_setup_component(hass, "input_boolean", {"input_boolean": {"porch": {"initial": True}}})
+    ctx = Context()
+    script = Script(hass, [{"action": "input_boolean.turn_off", "target": {"entity_id": "input_boolean.porch"}}],
+                    "test", DOMAIN)
+    await script.async_run(context=ctx)
+    await hass.async_block_till_done()
+    state = hass.states.get("input_boolean.porch")
+    assert state.state == "off" and state.context.id == ctx.id
+
+
+async def test_our_own_change_is_claimed(hass: HomeAssistant) -> None:
+    async def handler(call):
+        for eid in call.data["entity_id"]:
+            hass.states.async_set(eid, "off", {"friendly_name": "Hall light"}, context=call.context)
+
+    await _lights(hass, handler)
+    out = await _carry(hass)
+    assert out["said"] == "I've turned off the hall light." and out["done"] == ["light.hall"] and not out["not_done"]
+
+
+async def test_a_parentless_device_report_is_not_claimed(hass: HomeAssistant) -> None:
+    async def handler(call):
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"})  # no link to the request
+
+    await _lights(hass, handler)
+    out = await _carry(hass)
+    assert out["said"] == "The hall light is now off." and "I've" not in out["said"]
+
+
+async def test_already_off_sends_nothing(hass: HomeAssistant) -> None:
+    async def handler(call):
+        raise AssertionError("no command should be sent")
+
+    calls = await _lights(hass, handler)
+    hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"})
+    out = await _carry(hass)
+    assert not calls and out["said"] == "The hall light was already reporting off."
+    assert out["already_satisfied"] == ["light.hall"] and not out["not_done"]
+
+
+async def test_every_step_failing_never_says_it_was_done(hass: HomeAssistant) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    async def handler(call):
+        raise HomeAssistantError("device offline")
+
+    await _lights(hass, handler)
+    out = await _carry(hass, OFF + [{"action": "light.turn_off", "target": {"entity_id": "light.porch"}}])
+    assert out["said"] == ("I tried to turn off the hall light, but it didn't work. "
+                           "I didn't try to turn off the porch light, because an earlier step didn't work.")
+    assert "I've" not in out["said"] and not out["done"]
+
+
+async def test_partial_success_one_clause_per_step(hass: HomeAssistant) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    async def handler(call):
+        if "light.porch" in call.data["entity_id"]:
+            raise HomeAssistantError("porch offline")
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"}, context=call.context)
+
+    calls = await _lights(hass, handler)
+    hass.states.async_set("light.landing", "off", {"friendly_name": "Landing light"})
+    async_expose_entity(hass, "conversation", "light.landing", True)
+    out = await _carry(hass, OFF + [{"action": "light.turn_off", "target": {"entity_id": "light.porch"}},
+                                    {"action": "light.turn_on", "target": {"entity_id": "light.landing"}}])
+    assert out["said"] == ("I've turned off the hall light. I tried to turn off the porch light, but it didn't work. "
+                           "I didn't try to turn on the landing light, because an earlier step didn't work.")
+    assert len(calls) == 2  # nothing replayed, nothing after the failure
+    assert out["done"] == ["light.hall"] and {m["entity_id"] for m in out["not_done"]} == {"light.porch", "light.landing"}
+
+
+async def test_an_unrelated_change_gets_no_credit(hass: HomeAssistant) -> None:
+    from homeassistant.core import Context
+
+    async def handler(call):  # the request does nothing; an automation switches it off meanwhile
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"}, context=Context(parent_id="automation"))
+
+    await _lights(hass, handler)
+    out = await _carry(hass)
+    assert out["said"] == "The hall light is now off."
+
+
+async def test_both_acting_cannot_tell_which_did_it(hass: HomeAssistant) -> None:
+    from homeassistant.core import Context
+
+    async def handler(call):
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"}, context=Context(user_id="person"))
+        hass.states.async_set("light.hall", "on", {"friendly_name": "Hall light"})
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"}, context=call.context)
+
+    await _lights(hass, handler)
+    out = await _carry(hass)
+    assert out["said"] == "The hall light is off, but something else changed it too, so I can't tell which request did it."
+
+
+async def test_switched_off_then_back_on_is_reported(hass: HomeAssistant) -> None:
+    async def handler(call):
+        hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"}, context=call.context)
+
+        async def back():
+            await asyncio.sleep(0.05)
+            hass.states.async_set("light.hall", "on", {"friendly_name": "Hall light"})
+
+        hass.async_create_task(back())
+
+    await _lights(hass, handler)
+    out = await _carry(hass)
+    assert out["said"] == "The hall light switched off, but it's on now."
+    assert out["not_done"][0]["status"] == "back"
+
+
+async def test_accepted_but_no_report_and_still_on(hass: HomeAssistant) -> None:
+    async def silent(call):
+        return None
+
+    await _lights(hass, silent)
+    out = await _carry(hass, seconds=0.6)
+    assert out["said"] == "I sent the request, but couldn't confirm the hall light turned off."
+
+    async def reports_on(call):
+        hass.states.async_set("light.hall", "on", {"friendly_name": "Hall light", "brightness": 80})
+
+    hass.services.async_remove("light", "turn_off")
+    hass.services.async_register("light", "turn_off", reports_on)
+    out = await _carry(hass, seconds=0.6)
+    assert out["said"] == "The hall light is still on."

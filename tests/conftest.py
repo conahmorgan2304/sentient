@@ -32,3 +32,30 @@ def formatted_document(request, tmp_path):
             rb"Twist the cover anticlockwise and lift it out.\par}"
         )
     return path
+
+
+@pytest.fixture
+def spot_camera(hass, tmp_path):
+    """A camera that returns a picture and a local media folder, so a spot can be cropped and masked.
+
+    Without both, a check of a drawn spot now says it couldn't check instead of sending the whole frame.
+    """
+    import io
+    from unittest.mock import patch
+
+    from homeassistant.components.camera import Image as CameraImage
+    from PIL import Image
+
+    import random
+
+    def picture(*_args, **_kwargs):
+        # a different scene each time, so the "picture hasn't changed" shortcut never hides a look
+        img = Image.new("RGB", (64, 48))
+        img.putdata([tuple(random.randrange(256) for _ in range(3)) for _ in range(64 * 48)])
+        buf = io.BytesIO()
+        img.save(buf, "JPEG")
+        return CameraImage("image/jpeg", buf.getvalue())
+
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    with patch("homeassistant.components.camera.async_get_image", side_effect=picture):
+        yield tmp_path

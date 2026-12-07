@@ -13,7 +13,9 @@ import io
 import logging
 from pathlib import Path
 import re
+import time
 from typing import Any
+from uuid import uuid4
 
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
@@ -28,6 +30,19 @@ STORAGE_VERSION = 1
 MARGIN = 0.12  # extra context around a spot, as a share of its size
 MIN_SIZE = 0.08  # never crop smaller than this share of the frame
 FINGERPRINT_SIZE = (32, 24)
+CROP_KEEP_SECONDS = 600  # a cropped picture is kept this long for the AI task to read, then tidied away
+
+
+class SpotUnavailable(HomeAssistantError):
+    """No picture limited to the drawn spot could be made, so nothing was sent to the AI."""
+
+
+def outline_of(spot: dict[str, Any] | None) -> tuple:
+    """What was drawn: a change to the box or the shape makes earlier answers about the spot stale."""
+    if not spot:
+        return ()
+    return (tuple(round(float(v), 4) for v in spot.get("box") or ()),
+            tuple((round(float(x), 4), round(float(y), 4)) for x, y in spot.get("points") or ()))
 
 
 def _key(name: str) -> str:
@@ -171,30 +186,54 @@ class Spots:
         return Path(local) if local else None
 
     async def async_attachment(self, camera: str, spot_key: str | None) -> dict[str, str]:
-        """An AI-task attachment: the whole camera picture, or just the spot (a sleepy camera is woken first)."""
+        """An AI-task attachment: the whole camera picture, or just the spot (a sleepy camera is woken first).
+
+        The whole picture only when no spot was asked for. With a spot, only pixels inside its drawn outline ever
+        reach the AI; a spot that no longer exists on this camera raises SpotUnavailable. A failed snapshot is tried once
+        more with the same outline; if no masked picture can be made, SpotUnavailable is raised and the caller
+        says it couldn't check, never sending the whole frame instead.
+        """
         from .camwake import async_wake
 
+        if not spot_key:  # no outline asked for: the whole picture is what was wanted
+            await async_wake(self.hass, self.options, camera)
+            return {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
+        # an outline was asked for: take it as it is now, before the camera wakes. If it has gone, or is on another
+        # camera, nothing is sent at all (never the whole frame instead).
+        spot = self.spots.get(spot_key)
+        if spot is None or spot.get("camera") != camera or not spot.get("box"):
+            raise SpotUnavailable("That spot isn't drawn on this camera any more, so I couldn't check it.")
+        spot = {**spot, "box": list(spot["box"]), "points": [list(p) for p in spot.get("points") or []]}
+        name = spot.get("name") or spot_key
+        couldnt = f"I couldn't get a picture of just {name} from the camera, so I couldn't check it."
         await async_wake(self.hass, self.options, camera)
-        whole = {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
-        spot = self.spots.get(spot_key or "")
         media = self._media_dir()
-        if spot is None or spot["camera"] != camera or media is None:
-            return whole
-        try:
-            from homeassistant.components.camera import async_get_image
+        if media is None:
+            _LOGGER.warning("Can't check %s: Home Assistant has no local media folder for the cropped picture", name)
+            raise SpotUnavailable(couldnt)
+        # the outline as it was asked for: it is used even if it is redrawn, moved or deleted while the camera wakes
+        box, points = spot["box"], spot["points"] or None
+        stem = f"{re.sub(r'[^a-z0-9]+', '_', spot_key)}_{camera.split('.', 1)[1]}"
+        last: Exception | None = None
+        for _attempt in range(2):
+            filename = f"{stem}_{uuid4().hex[:12]}.jpg"  # one file per check: overlapping checks never share
+            try:
+                from homeassistant.components.camera import async_get_image
 
-            image = await async_get_image(self.hass, camera)
-            filename = f"{re.sub(r'[^a-z0-9]+', '_', spot_key)}_{camera.split('.', 1)[1]}.jpg"
-            await self.hass.async_add_executor_job(
-                self._crop_to, image.content, spot["box"], media / "sentient" / filename, spot.get("points")
-            )
-        except Exception as err:  # noqa: BLE001 - a whole picture is a fine fallback
-            _LOGGER.debug("Could not crop %s to %s: %s", camera, spot_key, err)
-            return whole
-        return {
-            "media_content_id": f"media-source://media_source/local/sentient/{filename}",
-            "media_content_type": "image/jpeg",
-        }
+                image = await async_get_image(self.hass, camera)
+                await self.hass.async_add_executor_job(
+                    self._crop_to, image.content, box, media / "sentient" / filename, points
+                )
+            except Exception as err:  # noqa: BLE001 - tried twice, then reported as couldn't check
+                last = err
+                _LOGGER.debug("Could not crop %s to %s: %s", camera, spot_key, err)
+                continue
+            return {
+                "media_content_id": f"media-source://media_source/local/sentient/{filename}",
+                "media_content_type": "image/jpeg",
+            }
+        _LOGGER.warning("Couldn't check %s on %s: no picture limited to the spot could be made (%s)", name, camera, last)
+        raise SpotUnavailable(couldnt) from last
 
     @staticmethod
     def _crop(content: bytes, box: list[float], points: list[list[float]] | None = None):
@@ -202,11 +241,14 @@ class Spots:
 
         img = Image.open(io.BytesIO(content)).convert("RGB")
         w, h = img.size
-        if points and len(points) >= 3:
-            # black out everything outside the shape, so cars next door don't count
-            mask = Image.new("L", (w, h), 0)
-            ImageDraw.Draw(mask).polygon([(x * w, y * h) for x, y in points], fill=255)
-            img = Image.composite(img, Image.new("RGB", (w, h), (0, 0, 0)), mask)
+        if not (points and len(points) >= 3):
+            # a drawn rectangle is a shape too: the context margin below is black, never real pixels
+            left, top, right, bottom = box
+            points = [[left, top], [right, top], [right, bottom], [left, bottom]]
+        # black out everything outside the shape, so cars next door don't count
+        mask = Image.new("L", (w, h), 0)
+        ImageDraw.Draw(mask).polygon([(x * w, y * h) for x, y in points], fill=255)
+        img = Image.composite(img, Image.new("RGB", (w, h), (0, 0, 0)), mask)
         left, top, right, bottom = box
         mw, mh = (right - left) * MARGIN, (bottom - top) * MARGIN
         left, top = max(0.0, left - mw), max(0.0, top - mh)
@@ -224,6 +266,21 @@ class Spots:
         crop = cls._crop(content, box, points)
         path.parent.mkdir(parents=True, exist_ok=True)
         crop.save(path, "JPEG", quality=90)
+        cls._tidy(path)
+
+    @staticmethod
+    def _tidy(path: Path) -> None:
+        """Remove this spot's older cropped pictures, which the AI has long since read."""
+        stem = path.stem.rsplit("_", 1)[0]
+        cutoff = time.time() - CROP_KEEP_SECONDS
+        for old in path.parent.glob(f"{stem}*.jpg"):
+            if old == path or not (old.stem == stem or old.stem.rsplit("_", 1)[0] == stem):
+                continue
+            try:
+                if old.stat().st_mtime < cutoff:
+                    old.unlink()
+            except OSError:
+                pass
 
     @classmethod
     def fingerprint_of(cls, content: bytes, box: list[float], points: list[list[float]] | None = None) -> list[int]:

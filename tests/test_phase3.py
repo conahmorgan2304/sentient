@@ -209,7 +209,7 @@ async def test_relevant_memories_when_there_are_many(hass: HomeAssistant) -> Non
     assert api.api._memories(rt, 4, False) == old  # off: exactly as before
 
 
-async def test_known_cars_named_from_the_same_look(hass: HomeAssistant) -> None:
+async def test_known_cars_named_from_the_same_look(hass: HomeAssistant, spot_camera) -> None:
     from homeassistant.core import ServiceCall, SupportsResponse
 
     hass.states.async_set("camera.gate", "idle")
@@ -232,7 +232,7 @@ async def test_known_cars_named_from_the_same_look(hass: HomeAssistant) -> None:
     assert "(Sam's)" in rt.drive.prompt_line()
 
 
-async def test_no_known_cars_no_names(hass: HomeAssistant) -> None:
+async def test_no_known_cars_no_names(hass: HomeAssistant, spot_camera) -> None:
     from homeassistant.core import ServiceCall, SupportsResponse
 
     hass.states.async_set("camera.gate", "idle")

@@ -15,6 +15,50 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.42.0": [
+        "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).",
+    ],
+    "1.41.0": [
+        "Ask \"anyone upstairs?\" or \"is the house empty?\": Sentient answers by floor from your presence sensors (Settings, off by default).",
+    ],
+    "1.40.1": [
+        "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.",
+    ],
+    "1.40.0": [
+        "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).",
+    ],
+    "1.39.0": [
+        "Ask whether a room is warming up: Sentient answers from the thermostat's last hour (Settings, off by default).",
+    ],
+    "1.38.2": [
+        "Ask why a light changed and Sentient can now say what became of your recent request to it.",
+    ],
+    "1.38.1": [
+        "Watches and plans that act now say only what each device shows, step by step.",
+    ],
+    "1.38.0": [
+        "Skipping the usual is now only suggested if the AI stayed quiet about nearly all of it, and switches back by itself if it starts missing things.",
+    ],
+    "1.37.1": [
+        "Urgent messages sent while Sentient starts, reloads or saves its settings are no longer lost.",
+    ],
+    "1.37.0": [
+        "If you keep putting back what the house did by itself, Sentient suggests it says or asks first.",
+    ],
+    "1.36.1": [
+        "If the AI stops answering, a Repair notice says so and clears itself.",
+    ],
+    "1.36.0": [
+        "Instant answers now cover bins, lists, appliances and what Sentient is watching.",
+    ],
+    "1.35.27": [
+        "A watch that can't read its sensor now says it couldn't check.",
+        "Hush now also holds messages already waiting for a speaker.",
+    ],
+    "1.35.26": [
+        "Camera checks of a drawn spot only ever send what's inside it.",
+        "If the drive can't be checked, Sentient says so instead of guessing.",
+    ],
     "1.35.25": [
         "Changing a heater's temperature by hand no longer switches it on.",
         "Scheduling a thermostat temperature by voice works again.",
