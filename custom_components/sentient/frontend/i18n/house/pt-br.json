@@ -960,6 +960,7 @@
  "Warming the {a} to {b} degrees": "Aquecendo o {a} em graus {b}",
  "Warning in force: ": "Aviso em vigor: ",
  "Watch acted: {a}": "Assistir a atuação: {a}",
+ "Watches and plans that act now say only what each device shows, step by step.": "Vigilâncias e planos que agem agora dizem só o que cada dispositivo mostra, passo a passo.",
  "Watches and reminders": "Relógios e lembretes",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Os monitoramentos e lembretes criados por voz estão mais confiáveis: um monitoramento que diz “desligue” não precisa mais do nome completo do serviço, e um lembrete repetido sem horário de início agora começa depois do primeiro intervalo. Uma lista que ainda não tem nada não é mais informada como desativada, e os grupos de ajustes sem interruptor mostram quantas páginas têm em vez de “0 ON”.",
  "Watches report when an action fails without claiming it worked.": "Os monitoramentos avisam quando uma ação falha, sem afirmar que ela foi concluída.",

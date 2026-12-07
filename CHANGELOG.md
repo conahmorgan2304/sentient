@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.38.1
+
+- Watches that act (and confirmed plans) now report one clause per device and claim only what the evidence shows. "I've turned off the hall light" only when the light's change carries Sentient's own request; "The hall light is now off" when it got there with nothing linking it to the request; "was already reporting off" when it already was (no command is sent); "something else changed it too, so I can't tell which request did it" when a person or an automation also changed it; "switched off, but it's on now" when it changed back within the check; "I sent the request, but couldn't confirm…" when it never reported; "is still on" when it reported something else. When a step fails, the rest are reported as not attempted and nothing is replayed. Reliability fix: always on.
+
 ## 1.38.0
 
 - Surprise gating ("Skip remarks about what's usual", default watch) now measures whether skipping would be safe. In watch mode it counts, for each change it would have skipped, whether the AI then stayed quiet or spoke; the Mind tab shows the quiet share beside "skipping the usual would save". The once-only suggestion to switch it on now also needs at least 50 such changes with the AI quiet about 95% or more, not only calls saved.

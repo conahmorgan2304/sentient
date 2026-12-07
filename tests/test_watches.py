@@ -628,7 +628,8 @@ async def test_watch_action_rechecks_exposure_after_validation(hass):
     with patch("custom_components.sentient.acting.exposed", side_effect=exposed), \
             patch("custom_components.sentient.shortcuts.async_run_actions", side_effect=run):
         result = await async_carry_out(hass, actions, "test watch")
-    assert result["not_done"] == actions and not result["done"]
+    assert [m["entity_id"] for m in result["not_done"]] == ["light.hall"] and not result["done"]
+    assert result["said"] == "I tried to turn off the hall, but it didn't work."
 
 
 async def test_a_repeat_with_no_start_time_starts_after_the_first_interval(hass, freezer):

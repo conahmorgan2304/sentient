@@ -960,6 +960,7 @@
  "Warming the {a} to {b} degrees": "{a} を {b} 度に温めます",
  "Warning in force: ": "警告発令中: ",
  "Watch acted: {a}": "出演作品を見る: {a}",
+ "Watches and plans that act now say only what each device shows, step by step.": "動作する見守りとプランは、各デバイスが示す内容だけを一つずつ伝えるようになりました。",
  "Watches and reminders": "時計とリマインダー",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "音声で作成したウォッチとリマインダーの信頼性が上がりました。「消して」と言うウォッチにサービス名をすべて指定する必要はなくなり、開始時刻のない繰り返しリマインダーは最初の間隔のあとに始まります。まだ何も入っていないリストはオフとして報告されなくなり、オン/オフのスイッチがない設定グループには「0 ON」ではなくページ数が表示されます。",
  "Watches report when an action fails without claiming it worked.": "監視は操作が失敗した場合に、成功したと言わずに失敗を伝えます。",

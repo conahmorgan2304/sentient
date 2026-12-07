@@ -76,7 +76,7 @@ async def _plan_setup(hass: HomeAssistant, on: bool = True):
         calls.append(call)
         if call.service == "turn_on":
             for eid in call.data["entity_id"]:
-                hass.states.async_set(eid, "on", {"friendly_name": "Living room lamp"})
+                hass.states.async_set(eid, "on", {"friendly_name": "Living room lamp"}, context=call.context)
         # the kitchen light ignores turn_off: a device that didn't respond
 
     hass.services.async_register("light", "turn_on", switch)
@@ -100,7 +100,9 @@ async def test_a_plan_is_read_back_then_done_and_checked(hass: HomeAssistant) ->
             "goal": "film night", "steps": STEPS, "confirmed": True}))
     assert [c.service for c in calls] == ["turn_on", "turn_off"]
     assert calls[0].data["brightness_pct"] == 30
-    assert out["said"] == "Done, except the kitchen light is still on."
+    # the kitchen light never reported back: not "still on", which would be a claim about a fresh report
+    assert out["said"] == ("I've turned on the living room lamp at 30%. "
+                           "I sent the request, but couldn't confirm the kitchen light turned off.")
     assert out["not_done"] == ["light.kitchen"]
 
 

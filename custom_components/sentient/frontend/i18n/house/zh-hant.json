@@ -960,6 +960,7 @@
  "Warming the {a} to {b} degrees": "將 {a} 升溫至 {b} 度",
  "Warning in force: ": "警告生效: ",
  "Watch acted: {a}": "觀賞表演：{a}",
+ "Watches and plans that act now say only what each device shows, step by step.": "會動作的監看與計畫，現在只逐步說出每個裝置顯示的內容。",
  "Watches and reminders": "手錶和提醒",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "以語音建立的監看與提醒更可靠了：說「把它關掉」的監看不再需要完整的服務名稱，沒有開始時間的重複提醒現在會在第一個間隔後開始。尚無內容的清單不再被回報為已關閉，沒有開關的設定群組會顯示頁面數量，而不是「0 ON」。",
  "Watches report when an action fails without claiming it worked.": "監看會回報操作失敗，不會聲稱操作成功。",

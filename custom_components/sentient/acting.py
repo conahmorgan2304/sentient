@@ -6,6 +6,13 @@ touches what the house already lets the voice control). Steps are built from wha
 back from the device itself so the answer can say what didn't happen.
 
 Never: alarms, locks, scripts, scenes, templates, device actions, or anything on the never-touch list.
+
+What it says is never stronger than the evidence, one clause per device: "I've turned off …" only when the change
+carries Sentient's own context; "… is now off" when it got there with nothing linking it to the request; "… was
+already reporting off" (no command sent); "… but something else changed it too" when a person or an automation
+also did; "… switched off, but it's on now" when it changed back; "I sent the request, but couldn't confirm …"
+when nothing reported; "… is still on" when it reported something else; failed and not-attempted steps by name.
+Nothing is retried or replayed.
 """
 from __future__ import annotations
 
@@ -116,11 +123,48 @@ def words(hass: HomeAssistant, actions: list[dict[str, Any]], past: bool = False
     return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
 
 
+SETTLE_SECONDS = 2.0  # after every device reports, watch a moment longer for a change back
+
+
+def _name(hass: HomeAssistant, entity_id: str) -> str:
+    st = hass.states.get(entity_id)
+    return f"the {(st.name if st is not None else entity_id).lower()}"
+
+
+def _cap(text: str) -> str:
+    return text[:1].upper() + text[1:]
+
+
+def _clause(hass: HomeAssistant, step: dict[str, Any]) -> str:
+    """One sentence per device, never claiming more than the evidence shows (see the module notes)."""
+    name, want, status = _name(hass, step["entity_id"]), step.get("expect"), step["status"]
+    now = str(step.get("now") or "").replace("_", " ")
+    return {
+        "ours": f"I've {step['phrase_past']}.",
+        "now": f"{_cap(name)} is now {want}.",
+        "already": f"{_cap(name)} was already reporting {want}.",
+        "competing": f"{_cap(name)} is {want}, but something else changed it too, so I can't tell which request did it.",
+        "back": f"{_cap(name)} switched {want}, but it's {now} now.",
+        "unconfirmed": f"I sent the request, but couldn't confirm {name} turned {want}." if want in ("on", "off")
+        else f"I sent the request, but couldn't confirm {name} is {want}.",
+        "still": f"{_cap(name)} is still {now}.",
+        "failed": f"I tried to {step['phrase']}, but it didn't work.",
+        "not_attempted": f"I didn't try to {step['phrase']}, because an earlier step didn't work.",
+        "unchecked": f"I sent the request to {step['phrase']}, but can't check it.",
+    }[status]
+
+
 async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], name: str,
                           verify_seconds: float | None = None, *, before_run=None) -> dict[str, Any]:
-    """Run the actions, then check each device. Returns {'said': sentence, 'not_done': [...], 'done': [...]}."""
+    """Run the actions under Sentient's own context, then say what each device shows — and only claim what the
+    evidence supports. Returns {'said', 'not_done', 'done', 'already_satisfied', 'steps'}."""
+    import asyncio
+
+    from homeassistant.const import EVENT_STATE_CHANGED
+
     from .never import touches
-    from .plans import async_verify, describe, plan
+    from .own import own_context
+    from .plans import DEAD, VERIFY_SECONDS, _reached, _targets, plan
     from .rules import safe_actions
     from .shortcuts import async_run_actions
 
@@ -140,17 +184,117 @@ async def async_carry_out(hass: HomeAssistant, actions: list[dict[str, Any]], na
     if not targets_exposed():
         return {"said": "I didn't do it: one of those devices is no longer one the voice can control.",
                 "not_done": actions, "done": [], "error": "not exposed"}
-    planned = plan(hass, actions)
+    flat = all(isinstance(a, dict) and isinstance(a.get("action") or a.get("service"), str) for a in actions)
+    groups = [[a] for a in actions] if flat else [list(actions)]  # one step per action; anything else runs whole
+    context = own_context(hass, name)
+    steps: list[dict[str, Any]] = []
+    sends: list[tuple[list[dict[str, Any]], list[dict[str, Any]]]] = []
+    for group in groups:
+        planned = plan(hass, group)
+        mine = []
+        phrase, phrase_past = words(hass, group), words(hass, group, past=True)
+        data = (group[0].get("data") or {}) if len(group) == 1 else {}
+        for p in planned.get("steps") or []:
+            at_target = _reached(p.get("before"), p["expect"]) and not planned.get("conditional")
+            # at its target already: nothing to send, unless a level or temperature was asked for, which the
+            # on/off state can't show, so that is sent and reported as not checked
+            status = ("unchecked_pending" if data else "already") if at_target else "pending"
+            mine.append({"entity_id": p["entity_id"], "expect": p["expect"], "phrase": phrase,
+                         "phrase_past": phrase_past, "status": status})
+        if not planned.get("steps") or planned.get("unchecked") or planned.get("conditional"):
+            for eid in [e for a in group for e in _targets(a)] or ["?"]:
+                if not any(m["entity_id"] == eid for m in mine):
+                    mine.append({"entity_id": eid, "expect": None, "phrase": phrase, "phrase_past": phrase_past,
+                                 "status": "unchecked_pending"})
+        steps += mine
+        if any(m["status"] != "already" for m in mine) or not mine:
+            sends.append((group, mine))
+        # nothing to send for a device already where it was asked to be: no command at all
+
+    seen: dict[str, list[tuple[str, Any]]] = {}
+    wanted = {s["entity_id"] for s in steps}
+
+    def _changed(event) -> None:
+        eid = event.data.get("entity_id")
+        new = event.data.get("new_state")
+        if eid in wanted and new is not None:
+            seen.setdefault(eid, []).append((new.state, new.context))
+
+    unsub = hass.bus.async_listen(EVENT_STATE_CHANGED, _changed)
+    error = None
     try:
-        await async_run_actions(hass, actions, name, before_run=lambda: (
-            (before_run is None or before_run()) and not touches(hass, actions) and targets_exposed()))
-    except Exception as err:  # noqa: BLE001 - a failed device is reported, not raised
-        return {"said": f"I tried to {words(hass, actions)}, but it didn't work.", "not_done": actions, "done": [],
-                "error": type(err).__name__}
-    outcome = await async_verify(hass, planned, verify_seconds)
-    missed = describe(hass, outcome)
-    if missed:
-        said = missed
-    else:
-        said = f"I've {words(hass, actions, past=True)}."
-    return {"said": said, "not_done": outcome.get("not_done") or [], "done": outcome.get("done") or []}
+        failed = False
+        for group, mine in sends:
+            if failed:
+                for m in mine:
+                    if m["status"] != "already":
+                        m["status"] = "not_attempted"
+                continue
+            try:
+                await async_run_actions(hass, group, name, context=context, before_run=lambda: (
+                    (before_run is None or before_run()) and not touches(hass, actions) and targets_exposed()))
+            except Exception as err:  # noqa: BLE001 - a failed device is reported, not raised
+                failed, error = True, type(err).__name__
+                for m in mine:
+                    if m["status"] != "already":
+                        m["failed"] = True
+        # wait for the devices, then a moment longer to see whether anything changes straight back
+        checking = [s for s in steps if s["status"] == "pending" and not s.get("failed")]
+        seconds = VERIFY_SECONDS if verify_seconds is None else verify_seconds
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + seconds
+        while checking and loop.time() < deadline:
+            if all(_reached(getattr(hass.states.get(s["entity_id"]), "state", None), s["expect"]) for s in checking):
+                await asyncio.sleep(min(SETTLE_SECONDS, max(0.0, deadline - loop.time())))
+                break
+            await asyncio.sleep(0.5)
+    finally:
+        unsub()
+
+    def ours(ctx) -> bool:
+        return ctx is not None and (ctx.id == context.id or ctx.parent_id == context.id)
+
+    def competing(ctx) -> bool:
+        return ctx is not None and not ours(ctx) and bool(ctx.user_id or ctx.parent_id)
+
+    for s in steps:
+        status = s["status"]
+        if status == "unchecked_pending":
+            s["status"] = "failed" if s.get("failed") else "unchecked"
+            continue
+        if status != "pending":
+            continue
+        now = getattr(hass.states.get(s["entity_id"]), "state", None)
+        s["now"] = now
+        history = seen.get(s["entity_id"], [])
+        reached_by = [ctx for state, ctx in history if _reached(state, s["expect"])]
+        if _reached(now, s["expect"]):
+            if any(ours(c) for c in reached_by) and any(competing(c) for c in reached_by):
+                s["status"] = "competing"
+            elif any(ours(c) for c in reached_by):
+                s["status"] = "ours"
+            else:
+                s["status"] = "now"  # it got there, but nothing shows the request did it
+        elif s.get("failed"):
+            s["status"] = "failed"
+        elif reached_by:
+            s["status"] = "back"
+        elif now in DEAD or now is None or not history:
+            s["status"] = "unconfirmed"
+        else:
+            s["status"] = "still"
+    good = ("ours", "now", "already", "competing")
+    clauses = list(dict.fromkeys(_clause(hass, s) for s in steps))  # one action on several devices: said once
+    said = " ".join(clauses[:6]) + (f" And {len(clauses) - 6} more." if len(clauses) > 6 else "")
+    if not steps:
+        said = f"I tried to {words(hass, actions)}, but it didn't work." if error else f"I sent the request to {words(hass, actions)}."
+    return {
+        "said": said,
+        "done": [s["entity_id"] for s in steps if s["status"] in ("ours", "now", "competing")],
+        "already_satisfied": [s["entity_id"] for s in steps if s["status"] == "already"],
+        "not_done": [{"entity_id": s["entity_id"], "expect": s.get("expect"), "now": s.get("now"), "status": s["status"]}
+                     for s in steps if s["status"] not in good + ("unchecked",)]
+        + ([] if steps or not error else list(actions)),
+        "steps": [{k: s.get(k) for k in ("entity_id", "expect", "now", "status")} for s in steps],
+        **({"error": error} if error else {}),
+    }

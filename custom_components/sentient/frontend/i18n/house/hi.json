@@ -960,6 +960,7 @@
  "Warming the {a} to {b} degrees": "{a} को {b} डिग्री तक गर्म करना",
  "Warning in force: ": "चेतावनी प्रभावी है: ",
  "Watch acted: {a}": "अभिनय देखो: {a}",
+ "Watches and plans that act now say only what each device shows, step by step.": "काम करने वाली निगरानियाँ और योजनाएँ अब कदम-दर-कदम सिर्फ़ वही बताती हैं जो हर डिवाइस दिखाता है।",
  "Watches and reminders": "घड़ियाँ और अनुस्मारक",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "आवाज़ से बनाई गई निगरानियाँ और रिमाइंडर अब ज़्यादा भरोसेमंद हैं: \"इसे बंद करो\" कहने वाली निगरानी को अब पूरा सेवा-नाम नहीं चाहिए, और शुरू होने का समय बताए बिना दोहराया जाने वाला रिमाइंडर अब पहले अंतराल के बाद शुरू होता है। जिस सूची में अभी कुछ नहीं है उसे अब बंद नहीं बताया जाता, और ऑन/ऑफ़ स्विच के बिना सेटिंग समूह \"0 ON\" की जगह अपने पन्नों की संख्या दिखाते हैं।",
  "Watches report when an action fails without claiming it worked.": "निगरानी किसी कार्रवाई के विफल होने की सूचना देती है और उसकी सफलता का दावा नहीं करती।",

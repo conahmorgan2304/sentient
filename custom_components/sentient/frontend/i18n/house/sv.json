@@ -960,6 +960,7 @@
  "Warming the {a} to {b} degrees": "Värmer upp {a} till {b} grader",
  "Warning in force: ": "Varning i kraft: ",
  "Watch acted: {a}": "Titta på skådespel: {a}",
+ "Watches and plans that act now say only what each device shows, step by step.": "Bevakningar och planer som agerar säger nu bara vad varje enhet visar, steg för steg.",
  "Watches and reminders": "Klockor och påminnelser",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "Bevakningar och påminnelser som skapas med rösten är pålitligare: en bevakning som säger ”stäng av den” behöver inte längre hela tjänstens namn, och en upprepad påminnelse utan starttid börjar nu efter det första intervallet. En lista som ännu är tom rapporteras inte längre som avstängd, och inställningsgrupper utan av/på-knapp visar hur många sidor de har i stället för ”0 ON”.",
  "Watches report when an action fails without claiming it worked.": "Bevakningar meddelar när en åtgärd misslyckas utan att påstå att den lyckades.",
