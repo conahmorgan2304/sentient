@@ -256,6 +256,10 @@ class FollowThrough:
             switching["cancelled"] = True
             if switching.get("phase") != "sending":
                 self._cancel(switching)  # still waiting: stop before anything is sent
+            else:
+                # already on its way: a slow heater may still act on the switch-on after this newer command, so
+                # once the switch-on's own call returns, this newer one is sent again and has the last word
+                switching["newer"] = (str(event.data.get("service")), data, event.context)
 
     async def _async_switch_on(self, entity_id: str, data: dict[str, Any], context, switching=None) -> None:
         """Switch a heater that was asked for a temperature on, then give it the temperature again.
@@ -290,6 +294,7 @@ class FollowThrough:
             child = Context(parent_id=context.id, user_id=context.user_id)
             switching["child"] = child.id
             try:
+                switching["sent"] = True
                 await self.hass.services.async_call("climate", service, {"entity_id": entity_id, **extra},
                                                     blocking=True, context=child)
                 if temperature and not switching.get("cancelled"):
@@ -297,9 +302,12 @@ class FollowThrough:
                                                         blocking=True, context=child)
             except Exception as err:  # noqa: BLE001
                 _LOGGER.debug("Could not switch %s on for a temperature change: %s", entity_id, err)
+                await self._async_resend_newer(entity_id, switching)
                 return
             if switching.get("cancelled"):
-                return  # a newer command arrived while it was switching on; that command has the last word
+                # a newer command arrived while it was switching on; that command has the last word
+                await self._async_resend_newer(entity_id, switching)
+                return
             value = finite_float(temperature.get("temperature"))
             self.timeline.add("voice", f"Switched {st.name} on to heat" + (f" to {value:g}°" if value is not None else ""),
                               "it was off when it was asked for a temperature")
@@ -308,6 +316,22 @@ class FollowThrough:
         finally:
             if self._switching.get(entity_id) is switching:
                 self._switching.pop(entity_id, None)
+
+    async def _async_resend_newer(self, entity_id: str, switching: dict[str, Any]) -> None:
+        """The switch-on was already sent when a newer command (an "off") came: send that command again, for this
+        heater only, so it lands after the switch-on even on a slow heater."""
+        newer = switching.pop("newer", None)
+        if newer is None or not switching.get("sent") or self._stopped:
+            return
+        from homeassistant.core import Context
+
+        service, data, context = newer
+        data = {k: v for k, v in data.items() if k not in ("entity_id", "area_id", "device_id", "floor_id", "label_id")}
+        try:
+            await self.hass.services.async_call("climate", service, {**data, "entity_id": entity_id}, blocking=True,
+                                                context=Context(parent_id=context.id, user_id=context.user_id))
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Could not resend the newer command to %s after its switch-on: %s", entity_id, err)
 
     def _later(self, entity_id: str, pending: dict[str, Any], late: bool):
         @callback
