@@ -2563,8 +2563,8 @@
 
     _drawFrigateHealth(health) {
       const labels = this._$("frigatelabels");
-      const scope = this._innerScope();
-      if (!health.live_labels_enabled || !this._hass.user?.is_admin || scope.guest) {
+      const scope = health.live_labels_enabled && this._hass?.user?.is_admin ? this._innerScope() : null;
+      if (!scope || scope.guest) {
         this._clearFrigateLabels();
       } else if (labels) {
         if (this._labelScope && this._labelScope !== scope.key) this._clearFrigateLabels();
