@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "ה-AI לא עונה כרגע, אז אני יכול לעשות רק דברים פשוטים כמו אורות וחימום.",
  "The AI isn't answering: {a}": "ה-AI לא עונה: {a}",
  "The AI meter shows how many requests have unknown costs.": "מד הבינה המלאכותית מציג כמה בקשות הן בעלות לא ידועה.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "מד ה־AI מראה מי ענה השבוע: הכללים של Sentient, הסוכן הראשי או הגיבוי, וה־AI הרגיל או החזק יותר.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "ה-AI שכבר יש לך ב-Home Assistant. משימות רקע (מצלמות, סיכומים, החשיבה הלילית) משתמשות במשימת AI; הקולות בסוכן שיחה, עם זה של Home Assistant כגיבוי.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "ה-Marketplace יכול כעת להציג כמה פעמים Sentient הורד.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "דף Mind טוען אבחון קול בנפרד. פרטי מסירת הרמקולים האחרונים שורדים הפעלה מחדש.",

@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "Tekoäly ei vastaa nyt, joten osaan tehdä vain yksinkertaisia asioita, kuten valot ja lämmitys.",
  "The AI isn't answering: {a}": "Tekoäly ei vastaa: {a}",
  "The AI meter shows how many requests have unknown costs.": "Tekoälymittari näyttää, kuinka monen pyynnön kustannus on tuntematon.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "AI-mittari näyttää, kuka vastasi tällä viikolla: Sentientin omat säännöt, pääagenttisi tai vara-agentti sekä tavallinen tai vahvempi AI.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Tekoäly, joka sinulla jo on Home Assistantissa. Taustatyöt (kamerat, yhteenvedot, öinen pohdinta) käyttävät tekoälytehtävää; äänet keskusteluagenttia, varalla Home Assistantin oma.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace voi nyt näyttää, kuinka monta kertaa Sentient on ladattu.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mieli-sivu lataa puhediagnostiikan erikseen. Tuoreet kaiuttimien toimitustiedot säilyvät uudelleenkäynnistyksen jälkeen.",

@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI अभी जवाब नहीं दे रहा, इसलिए मैं सिर्फ़ लाइट और हीटिंग जैसे आसान काम कर सकता हूँ।",
  "The AI isn't answering: {a}": "AI उत्तर नहीं दे रहा है: {a}",
  "The AI meter shows how many requests have unknown costs.": "एआई मीटर अज्ञात लागत वाले अनुरोधों की संख्या दिखाता है।",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "AI मीटर दिखाता है कि इस हफ़्ते किसने जवाब दिया: Sentient के अपने नियम, आपका मुख्य एजेंट या बैकअप, और सामान्य या अधिक सक्षम AI।",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "वह AI जो आपके Home Assistant में पहले से है। पृष्ठभूमि के काम (कैमरे, ब्रीफ़िंग, रात का सोच-विचार) AI टास्क इस्तेमाल करते हैं; आवाज़ें बातचीत एजेंट, और बैकअप के तौर पर Home Assistant का अपना।",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace अब दिखा सकता है कि Sentient कितनी बार डाउनलोड हुआ है।",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "माइंड पेज वॉयस डायग्नोस्टिक्स को अलग से लोड करता है। हाल के स्पीकर डिलीवरी विवरण पुनः आरंभ होने से बचे हैं।",

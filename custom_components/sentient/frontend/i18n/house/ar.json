@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "الذكاء الاصطناعي لا يجيب الآن، لذا لا يمكنني سوى فعل أشياء بسيطة مثل الأضواء والتدفئة.",
  "The AI isn't answering: {a}": "الذكاء الاصطناعي لا يجيب: {a}",
  "The AI meter shows how many requests have unknown costs.": "يعرض عداد الذكاء الاصطناعي عدد الطلبات مجهولة التكلفة.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "يعرض عداد الذكاء الاصطناعي من أجاب هذا الأسبوع: قواعد Sentient نفسه أو وكيلك الرئيسي أو الاحتياطي، والذكاء الاصطناعي المعتاد أو الأقوى.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "الذكاء الاصطناعي الموجود لديك في Home Assistant. المهام الخلفية (الكاميرات والملخصات والتفكير الليلي) تستخدم مهمة ذكاء اصطناعي؛ والأصوات تستخدم وكيل محادثة، مع وكيل Home Assistant احتياطيًا.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "يمكن للمتجر الآن عرض عدد مرات تنزيل Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "تقوم صفحة العقل بتحميل التشخيص الصوتي بشكل منفصل. تظل تفاصيل تسليم المتحدث الأخيرة سارية بعد إعادة التشغيل.",

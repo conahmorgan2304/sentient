@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI 目前沒有回應，所以我只能做燈光和暖氣這類簡單的事。",
  "The AI isn't answering: {a}": "AI 沒有回答：{a}",
  "The AI meter shows how many requests have unknown costs.": "AI 用量表會顯示費用未知的請求數。",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "AI 用量表顯示本週由誰回答：Sentient 自己的規則、主要代理或備用代理，以及平常的 AI 或較強的 AI。",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "你在 Home Assistant 中已有的 AI。後臺任務（攝像頭、簡報、夜間思考）使用 AI 任務；語音使用對話代理，並以 Home Assistant 自帶的作為備用。",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace 現在可以顯示 Sentient 的下載次數。",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind頁面單獨載入語音診斷。最近的演講者交付細節在重新啟動後仍然存在。",

@@ -513,6 +513,13 @@ class Brain:
             kept = [d for d in kept if d >= since]
         return sum(self.counters[d].get(k, 0) for d in kept for k in keys)
 
+    def answered_by(self, days: int = 7) -> dict[str, Any]:
+        """Who answered over the last week: voice turns by Sentient's own rules, the main agent or the backup;
+        background jobs by the usual AI or the stronger one. Counts only, never what was asked."""
+        turns = {k: self._sum((f"turn_{k}",), days) for k in ("rules", "main", "backup")}
+        jobs = {k: self._sum((f"job_{k}",), days) for k in ("usual", "strong")}
+        return {"days": days, "turns": turns, "jobs": jobs}
+
     def gating_evidence(self) -> dict[str, Any]:
         """Watch mode: of the changes it would have skipped, how often the AI stayed quiet anyway (all days kept)."""
         quiet, spoke = self._sum(("would_gate_quiet",)), self._sum(("would_gate_spoke",))
@@ -1025,7 +1032,7 @@ class Brain:
             "independence": {"ai_calls": calls, "without_ai": saved,
                              "percent": round(100 * saved / (saved + calls)) if calls is not None and saved + calls else None},
             "recall_misses": counts.get("recall_miss", 0), "would_skip": counts.get("would_gate", 0),
-            "gating_evidence": self.gating_evidence(), "disk_mb": await self.hass.async_add_executor_job(self.db.size_mb),
+            "gating_evidence": self.gating_evidence(), "answered_by": self.answered_by(), "disk_mb": await self.hass.async_add_executor_job(self.db.size_mb),
             "voice": self.voice_issues(), "trust": self.trust(), "situations": self.situations(),
             "situation_book": self.book.listing() if self.on(CONF_SITUATIONS) else [], **stored,
         }

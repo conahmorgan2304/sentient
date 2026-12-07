@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI가 지금 응답하지 않아서 조명이나 난방 같은 간단한 일만 할 수 있어요.",
  "The AI isn't answering: {a}": "AI가 응답하지 않습니다: {a}",
  "The AI meter shows how many requests have unknown costs.": "AI 사용량 표시에서 비용을 알 수 없는 요청 수를 확인할 수 있습니다.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "AI 미터에 이번 주 누가 답했는지 표시됩니다: Sentient 자체 규칙, 기본 에이전트 또는 백업, 평소 AI 또는 더 강한 AI.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Home Assistant에 이미 있는 AI. 백그라운드 작업(카메라, 브리핑, 밤의 생각)은 AI 작업을, 목소리는 대화 에이전트를 쓰며 Home Assistant 자체 에이전트를 예비로 둡니다.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "이제 Marketplace에서 Sentient가 몇 번 다운로드되었는지 표시할 수 있습니다.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "마인드 페이지는 음성 진단을 별도로 로드합니다. 최근 스피커 제공 세부정보는 다시 시작해도 유지됩니다.",

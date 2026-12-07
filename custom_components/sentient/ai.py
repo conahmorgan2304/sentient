@@ -39,6 +39,7 @@ from .const import (
     CONF_BUDGET_NOTICING,
     CONF_DAILY_AI_LIMIT,
     CONF_PRIVACY_LOG,
+    CONF_SMART_AI,
     DEFAULT_DAILY_AI_LIMIT,
     DOMAIN,
 )
@@ -341,6 +342,10 @@ class AIGate:
         cases = None if synthetic else self.cases
         if cases is not None and (remembered := cases.case_get(data)) is not None:
             return remembered  # the same job, asked moments ago: case memory answers without another call
+        if cases is not None and callable(count := getattr(cases, "count", None)):
+            strong = self.options.get(CONF_SMART_AI)
+            count("job_strong" if strong and strong != self.options.get(CONF_AI_TASK_ENTITY)
+                  and data.get("entity_id") == strong else "job_usual")
 
         async def attempt(retry=False):
             price = None

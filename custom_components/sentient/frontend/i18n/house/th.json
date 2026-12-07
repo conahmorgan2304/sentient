@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI ไม่ตอบในตอนนี้ ฉันจึงทำได้เฉพาะเรื่องง่ายๆ เช่น ไฟและเครื่องทำความร้อน",
  "The AI isn't answering: {a}": "AI ไม่ตอบสนอง: {a}",
  "The AI meter shows how many requests have unknown costs.": "มาตรวัด AI แสดงจำนวนคำขอที่ไม่ทราบค่าใช้จ่าย",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "มาตรวัด AI แสดงว่าใครตอบในสัปดาห์นี้: กฎของ Sentient เอง เอเจนต์หลักหรือตัวสำรอง และ AI ปกติหรือ AI ที่แรงกว่า",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI ที่คุณมีอยู่แล้วใน Home Assistant งานเบื้องหลัง (กล้อง สรุป การคิดตอนกลางคืน) ใช้งาน AI ส่วนเสียงใช้ผู้ช่วยสนทนา โดยมีของ Home Assistant เป็นตัวสำรอง",
  "The Marketplace can now show how many times Sentient has been downloaded.": "ตอนนี้ Marketplace สามารถแสดงจำนวนครั้งที่ดาวน์โหลด Sentient ได้แล้ว",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "หน้า Mind จะโหลดการวินิจฉัยด้วยเสียงแยกกัน รายละเอียดการจัดส่งลำโพงล่าสุดยังคงอยู่แม้จะรีสตาร์ทแล้ว",

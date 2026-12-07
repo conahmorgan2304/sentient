@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "Το AI δεν απαντά αυτή τη στιγμή, οπότε μπορώ να κάνω μόνο απλά πράγματα όπως φώτα και θέρμανση.",
  "The AI isn't answering: {a}": "Το AI δεν απαντά: {a}",
  "The AI meter shows how many requests have unknown costs.": "Ο μετρητής ΤΝ δείχνει πόσα αιτήματα έχουν άγνωστο κόστος.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "Ο μετρητής AI δείχνει ποιος απάντησε αυτή την εβδομάδα: οι κανόνες του Sentient, ο κύριος πράκτοράς σας ή ο εφεδρικός, και η συνηθισμένη ή ισχυρότερη AI.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Η ΤΝ που ήδη έχεις στο Home Assistant. Οι εργασίες παρασκηνίου (κάμερες, ενημερώσεις, η νυχτερινή σκέψη) χρησιμοποιούν εργασία ΤΝ· οι φωνές έναν πράκτορα συνομιλίας, με του Home Assistant ως εφεδρικό.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Το Marketplace μπορεί πλέον να εμφανίζει πόσες φορές έχει γίνει λήψη του Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Η σελίδα Mind φορτώνει τα φωνητικά διαγνωστικά ξεχωριστά. Οι πρόσφατες λεπτομέρειες παράδοσης ηχείων επιβιώνουν από την επανεκκίνηση.",

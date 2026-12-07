@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "De AI antwoordt nu niet, dus ik kan alleen simpele dingen doen zoals lampen en verwarming.",
  "The AI isn't answering: {a}": "De AI antwoordt niet: {a}",
  "The AI meter shows how many requests have unknown costs.": "De AI-meter toont hoeveel verzoeken onbekende kosten hebben.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "De AI-meter toont wie deze week antwoordde: Sentients eigen regels, je hoofdagent of de reserve, en de gewone of sterkere AI.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "De AI die je al in Home Assistant hebt. Achtergrondtaken (camera's, briefings, het nachtelijke nadenken) gebruiken een AI-taak; stemmen een gespreksagent, met die van Home Assistant als reserve.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "De Marketplace kan nu tonen hoe vaak Sentient is gedownload.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "De Mind-pagina laadt stemdiagnostiek afzonderlijk. Recente leveringsgegevens voor sprekers overleven een herstart.",

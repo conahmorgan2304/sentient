@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "Az MI most nem válaszol, ezért csak egyszerű dolgokat tudok, például lámpákat és fűtést.",
  "The AI isn't answering: {a}": "Az AI nem válaszol: {a}",
  "The AI meter shows how many requests have unknown costs.": "Az MI-mérő megmutatja az ismeretlen költségű kérések számát.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "Az MI-mérő megmutatja, ki válaszolt a héten: a Sentient saját szabályai, a fő ügynököd vagy a tartalék, és a szokásos vagy az erősebb MI.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Az MI, ami már megvan a Home Assistantben. A háttérfeladatok (kamerák, összefoglalók, az éjszakai gondolkodás) MI-feladatot használnak; a hangok beszélgetési ügynököt, tartaléknak a Home Assistant sajátjával.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "A Marketplace mostantól meg tudja mutatni, hányszor töltötték le a Sentientet.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "A Mind oldal külön tölti be a hangdiagnosztikát. A legújabb hangszóró-szállítási részletek túlélik az újraindítást.",

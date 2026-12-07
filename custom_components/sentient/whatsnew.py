@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.40.1": [
+        "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.",
+    ],
     "1.40.0": [
         "Mark a device \"ask first\" with a Home Assistant label and Sentient always checks before changing it (Settings, off by default).",
     ],

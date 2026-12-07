@@ -245,6 +245,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         prompt = (user_input.extra_system_prompt or "") + "\n" + language_prompt(self.hass, self._options())
         from .voice_timing import measure
 
+        from .conversation_quality import TURN
+
+        if (meta := TURN.get(None)) is not None:  # who answered this turn: the main agent, or the backup
+            meta.setdefault("agents", []).append("backup" if agent_id == self.backup_agent else "main")
         with measure('backup_agent' if agent_id == self.backup_agent else 'main_agent'):
             return await conversation.async_converse(
                 self.hass, user_input.text, user_input.conversation_id, user_input.context,
@@ -646,6 +650,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             if not synthetic and not self._guest() and checks is not None and checks.generation == check_generation:
                 checks.observe(user_input, result)
             self._note_quality(user_input, result, turn_meta, round((monotonic() - started) * 1000))
+            if not synthetic and (brain := getattr(rt, 'brain', None)) is not None:
+                agents = turn_meta.get("agents") or []
+                brain.count("turn_backup" if "backup" in agents else "turn_main" if agents else "turn_rules")
             if self._can_mute_power(result, turn_meta):
                 # Only the outgoing Assist response is silent. The provider chat log and
                 # Sentient's conversation record keep the non-empty confirmation.

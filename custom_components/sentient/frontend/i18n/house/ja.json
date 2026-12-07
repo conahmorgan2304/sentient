@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AIが今応答していないため、照明や暖房のような簡単なことしかできません。",
  "The AI isn't answering: {a}": "AI は応答しません: {a}",
  "The AI meter shows how many requests have unknown costs.": "AIメーターに費用が不明なリクエストの件数が表示されます。",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "AI メーターに今週誰が答えたかが表示されます: Sentient 自身のルール、メインのエージェントか予備、いつもの AI かより強力な AI か。",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "Home Assistant にすでにある AI。バックグラウンドの作業(カメラ、ブリーフィング、夜の振り返り)は AI タスクを、声は会話エージェントを使い、Home Assistant のものを予備にします。",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplaceに、Sentientのダウンロード回数が表示されるようになりました。",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Mind ページでは、音声診断を個別に読み込みます。最近のスピーカー配信の詳細は再起動後も残ります。",

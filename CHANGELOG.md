@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.40.1
+
+- The Mind page's AI meter now shows **who answered in the last 7 days**: voice turns answered by Sentient's own rules (instant and local answers, no AI), by the main voice agent, or by the backup agent; and background jobs sent to the usual AI or to the stronger AI (the optional "smart" AI Task). Counts only, never what was asked; turns are counted only when the Assist pipeline uses the Sentient-with-backup agent, and the nightly self-test isn't counted. This is a measurement, so it's always on: the numbers are there to decide later whether automatic escalation to a stronger model is worth building. Nothing is escalated automatically, and no model is ever polled on a timer.
+
 ## 1.40.0
 
 - New, off by default: **Ask first for labelled devices** (Settings → Voice). Put a Home Assistant label on any device's entity (default label name "Sentient: ask first", changeable) and Sentient always asks before changing it, including switching it off: the voice is told to say what it's about to do and wait for a clear yes, guarded control always asks, and what the house does by itself (routines it has taken over, warming the heating) treats it as "ask" whatever the trust level, so nothing happens if nobody answers. The voice only hears names of labelled entities that are exposed to voice assistants and readable by that person. Off, or with no such label, nothing changes. Nothing is stored; the label lives in Home Assistant.

@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI sedang tidak menjawab, jadi saya hanya bisa melakukan hal sederhana seperti lampu dan pemanas.",
  "The AI isn't answering: {a}": "AI tidak menjawab: {a}",
  "The AI meter shows how many requests have unknown costs.": "Meter AI menunjukkan jumlah permintaan dengan biaya yang tidak diketahui.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "Meteran AI menunjukkan siapa yang menjawab minggu ini: aturan Sentient sendiri, agen utama Anda atau cadangan, dan AI biasa atau yang lebih kuat.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI yang sudah Anda punya di Home Assistant. Pekerjaan latar belakang (kamera, ringkasan, pemikiran malam) memakai tugas AI; suara memakai agen percakapan, dengan milik Home Assistant sebagai cadangan.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace kini dapat menampilkan berapa kali Sentient telah diunduh.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Halaman Pikiran memuat diagnostik suara secara terpisah. Detail pengiriman speaker terbaru akan bertahan jika dimulai ulang.",

@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI-ul nu răspunde acum, așa că pot face doar lucruri simple, cum ar fi luminile și încălzirea.",
  "The AI isn't answering: {a}": "AI nu răspunde: {a}",
  "The AI meter shows how many requests have unknown costs.": "Contorul IA arată câte cereri au cost necunoscut.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "Contorul AI arată cine a răspuns săptămâna aceasta: regulile proprii Sentient, agentul principal sau cel de rezervă, și AI-ul obișnuit sau cel mai puternic.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI-ul pe care îl ai deja în Home Assistant. Sarcinile din fundal (camere, rezumate, gândirea de noapte) folosesc o sarcină AI; vocile un agent de conversație, cu cel al Home Assistant ca rezervă.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace poate afișa acum de câte ori a fost descărcat Sentient.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Pagina Mind încarcă separat diagnosticarea vocală. Detaliile recente despre livrarea difuzoarelor supraviețuiesc unei reporniri.",

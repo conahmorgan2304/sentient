@@ -815,6 +815,7 @@
  "The AI isn't answering right now, so I can only do simple things like lights and heating.": "AI hiện không trả lời, nên tôi chỉ làm được những việc đơn giản như đèn và sưởi.",
  "The AI isn't answering: {a}": "AI không trả lời: {a}",
  "The AI meter shows how many requests have unknown costs.": "Đồng hồ AI hiển thị số yêu cầu chưa rõ chi phí.",
+ "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.": "Đồng hồ AI cho biết ai đã trả lời tuần này: quy tắc riêng của Sentient, tác tử chính hay dự phòng, và AI thường dùng hay mạnh hơn.",
  "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.": "AI bạn đã có trong Home Assistant. Công việc chạy nền (camera, bản tóm tắt, suy nghĩ ban đêm) dùng một tác vụ AI; giọng nói dùng một trợ lý hội thoại, với trợ lý của Home Assistant làm dự phòng.",
  "The Marketplace can now show how many times Sentient has been downloaded.": "Marketplace nay có thể hiển thị số lần Sentient đã được tải xuống.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.": "Trang Tâm trí tải chẩn đoán giọng nói riêng biệt. Chi tiết phân phối loa gần đây vẫn tồn tại khi khởi động lại.",
