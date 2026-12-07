@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.37.1
+
+- Startup speech check (new tests in `tests/test_startup_speech.py`) found two ways an urgent message was lost, and both are fixed. An urgent `sentient.say` (a doorbell or gate automation, say) that was part way through when settings were saved was dropped as "cancelled"; it is now tried once more. One that arrived while Sentient was starting or reloading failed with "Sentient is not set up"; it is now kept (the newest five) and said in order once Sentient is ready, unless it is more than five minutes old. Ordinary speech behaves as before, and anything cancelled by "forget recent" stays cancelled. Safety alarms that are still active were already said again after a reload; that is now covered by a test. Reliability fix: always on.
+
 ## 1.37.0
 
 - Trust can now step back down. When people put back something the house did by itself (lights, switches or heating at "just do it" or "say then do") within two minutes, three times on at least two different days in a fortnight, the self-check suggests one rung more caution on the Mind page: "say what I'm doing first", or "ask first". Nothing changes without a yes, and either answer starts the count afresh. Automations, scripts and Sentient's own changes don't count, nor do attribute updates; only reversals made at the current level count. Covered by the existing self-check suggestions switch.

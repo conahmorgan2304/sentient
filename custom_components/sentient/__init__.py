@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections import deque
 from dataclasses import dataclass, field
+from datetime import timedelta
 import logging
 from pathlib import Path
 import time
@@ -18,8 +20,9 @@ from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import llm
 from homeassistant.helpers.service import async_register_admin_service
 from homeassistant.exceptions import ServiceValidationError
+from homeassistant.util import dt as dt_util
 
-from .const import CONF_ASK_LATER, CONF_SPEECH_DELIVERY_HISTORY, CONF_AI_TASK_ENTITY
+from .const import CONF_ASK_LATER, CONF_SPEECH_DELIVERY_HISTORY, CONF_AI_TASK_ENTITY, PRIORITY_URGENT
 from .voice_checks import VoiceChecks
 from .updates import UpdateChecker
 from .sessions import Sessions
@@ -888,6 +891,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
         "slowest_parts": {k: round(v, 2) for k, v in sorted(timings.items(), key=lambda kv: -kv[1])[:5]},
         "not_started_while_off": sorted(entry.runtime_data.dormant),
     }
+    if hass.data.get(PENDING_URGENT):
+        entry.async_create_background_task(hass, _async_replay_pending(hass, entry.runtime_data), "sentient held speech")
     return True
 
 
@@ -1007,7 +1012,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.alarm_confirmations.clear()
     entry.runtime_data.notifier.invalidate_questions()
     entry.runtime_data.speech._questions.clear()
-    entry.runtime_data.speech._privacy_generation += 1
+    entry.runtime_data.speech.settings_changed()
     entry.runtime_data.options = options
     entry.runtime_data.automation_pending.clear()
     entry.runtime_data.telegram_pending.clear()
@@ -1095,19 +1100,46 @@ def _runtime(hass: HomeAssistant) -> SentientRuntime:
     return entries[0].runtime_data
 
 
+PENDING_URGENT = f"{DOMAIN}_pending_urgent"
+PENDING_KEEP = 5  # urgent messages kept while Sentient starts or reloads (newest kept)
+PENDING_MAX_AGE = timedelta(minutes=5)
+
+
+async def _async_say_from_service(rt: SentientRuntime, data: dict[str, Any]) -> Any:
+    speaker = data.get("speaker")
+    targets: list[str] | None = None
+    if isinstance(speaker, list):
+        targets = speaker
+    elif isinstance(speaker, str) and speaker:
+        found = rt.speech.find_speaker(speaker)
+        targets = [found] if found else None
+    return await rt.speech.async_say(data["message"], data["priority"], targets, source="service")
+
+
+async def _async_replay_pending(hass: HomeAssistant, rt: SentientRuntime) -> None:
+    """Urgent messages asked for while Sentient was starting or reloading: said now, in order, unless stale."""
+    pending = hass.data.pop(PENDING_URGENT, None)
+    if not pending:
+        return
+    now = dt_util.utcnow()
+    for at, data in list(pending):
+        if now - at > PENDING_MAX_AGE:
+            continue  # too old to be useful now
+        try:
+            await _async_say_from_service(rt, data)
+        except Exception:  # noqa: BLE001 - one bad message mustn't stop the rest
+            _LOGGER.warning("A message held during start-up could not be said", exc_info=True)
+
+
 def _register_services(hass: HomeAssistant) -> None:
     async def say(call: ServiceCall) -> ServiceResponse:
-        rt = _runtime(hass)
-        speaker = call.data.get("speaker")
-        targets: list[str] | None = None
-        if isinstance(speaker, list):
-            targets = speaker
-        elif isinstance(speaker, str) and speaker:
-            found = rt.speech.find_speaker(speaker)
-            targets = [found] if found else None
-        result = await rt.speech.async_say(
-            call.data["message"], call.data["priority"], targets, source="service"
-        )
+        if not hass.config_entries.async_loaded_entries(DOMAIN) and call.data.get("priority") == PRIORITY_URGENT \
+                and hass.config_entries.async_entries(DOMAIN):
+            # starting or reloading: an urgent message (a doorbell, a gate) is kept and said once ready
+            pending = hass.data.setdefault(PENDING_URGENT, deque(maxlen=PENDING_KEEP))
+            pending.append((dt_util.utcnow(), dict(call.data)))
+            return {"spoken": False, "reason": "held_until_ready", "message": call.data["message"], "speakers": []}
+        result = await _async_say_from_service(_runtime(hass), call.data)
         return result.as_dict()
 
     async def remember(call: ServiceCall) -> ServiceResponse:

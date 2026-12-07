@@ -282,6 +282,7 @@ class SpeechRouter:
         self._remark_store: Store[dict[str, str]] | None = None
         self.failures: dict[str, tuple[datetime, str]] = {}  # destination -> (when it last failed, why)
         self._privacy_generation = 0
+        self._settings_bumps: set[int] = set()  # generations moved on only because settings were saved
         self._said: deque[tuple[datetime, str]] = deque(maxlen=20)
         self.reading_fallbacks: deque[tuple[datetime, str, str]] = deque(maxlen=50)  # the reading voice failing
         self._questions: dict[str, dict[str, Any]] = {}  # satellite -> the house's open question and what to do with the answer
@@ -630,7 +631,33 @@ class SpeechRouter:
         self._recent[_remark_key(text)] = now
         self._said.appendleft((now, spoken if spoken is not None else text))
 
+    def settings_changed(self) -> None:
+        """Settings were saved: cancel what is in flight, but let urgent speech try once more (not a privacy change)."""
+        self._privacy_generation += 1
+        self._settings_bumps = {g for g in self._settings_bumps if g > self._privacy_generation - 50}
+        self._settings_bumps.add(self._privacy_generation)
+
     async def async_say(
+        self,
+        message: str,
+        priority: str = "normal",
+        targets: list[str] | None = None,
+        source: str | None = None,
+        **kwargs: Any,
+    ) -> SpeechResult:
+        """Say *message* (see _async_say). An urgent or safety message cut off only by settings being saved part
+        way through is tried once more; one cancelled by a privacy change ("forget recent") stays cancelled."""
+        generation = self._privacy_generation
+        result = await self._async_say(message, priority, targets, source, **kwargs)
+        if (result.reason == "cancelled" and not result.speakers
+                and (priority == PRIORITY_URGENT or source == "critical") and kwargs.get("reminder_active") is None
+                and generation < self._privacy_generation
+                and all(g in self._settings_bumps for g in range(generation + 1, self._privacy_generation + 1))):
+            _LOGGER.debug("Urgent message cut off by a settings change; trying once more")
+            result = await self._async_say(message, priority, targets, source, **kwargs)
+        return result
+
+    async def _async_say(
         self,
         message: str,
         priority: str = "normal",
