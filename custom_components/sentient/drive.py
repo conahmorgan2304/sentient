@@ -264,9 +264,18 @@ class Drive:
         self._pending = async_call_later(self.hass, SETTLE_SECONDS, _go)
 
     async def async_check(self, force: bool = False) -> dict[str, Any]:
+        from .request_evidence import CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp
+
         rt = self._rt()
+        stamp = privacy_stamp(rt)
+
+        def record(sentence):
+            if force and self._rt() is rt:  # ordinary automatic updates are already logged when something changes
+                log_drive(rt, sentence, stamp)
+
         spot = self.spot()
         if rt is None or spot is None:
+            record(CROP_FAILED)
             return {"error": "No drive spot: draw one called 'drive' on the camera that can see it"}
         source = _source(spot)
         same_source = source == self.state.get("source")
@@ -285,6 +294,7 @@ class Drive:
         try:
             attachment = await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))
         except SpotUnavailable as err:
+            record(CROP_FAILED)
             # never the whole frame instead, and never "empty": the drive simply wasn't checked this time
             return {**self.describe(), "error": str(err), "checked_now": False}
         self._last_look = now
@@ -321,16 +331,20 @@ class Drive:
             response = await async_generate(self.hass, data)
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Drive look failed: %s", err)
+            record(CROP_NO_ANSWER)
             return {"error": str(err)}
         result = (response or {}).get("data") or {}
         if _source(self.spot()) != source or not isinstance(result, dict):
+            record(CROP_NO_ANSWER)
             return self.describe()
         unsure = result.get("unsure") in (True, "true", "yes")
         try:
             cars = None if unsure else max(0, int(float(result.get("cars"))))
         except (TypeError, ValueError, OverflowError):
+            record(CROP_NO_ANSWER)
             return self.describe()
         description = " ".join(str(result.get("description") or "").split()).strip(" .")
+        recorded_change = False
         before = self.state.get("cars") if same_source else None
         if unsure:
             self.state["unclear"] = True
@@ -351,7 +365,12 @@ class Drive:
                     name = f"{gone.pop()}'s car" if len(gone) == 1 else "A car"
                     text = f"{name} left the drive" + (
                         f" — {description} still there" if cars and description else " — it's clear now" if not cars else "")
-                rt.timeline.add("drive", text, f"{cars} on the drive")
+                proof = (CROP_FRESH if self._rt() is rt and privacy_stamp(rt) == stamp
+                         and not rt.speech.guest_mode else None)
+                rt.timeline.add("drive", text, f"{cars} on the drive", evidence_detail=proof)
+                recorded_change = True
+        if not recorded_change:
+            record(CROP_FRESH)
         if fingerprint and not unsure:
             self.state["fingerprint"] = fingerprint
         self._store.async_delay_save(lambda: {"state": self.state}, 2)

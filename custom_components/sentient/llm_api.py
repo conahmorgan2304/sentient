@@ -595,6 +595,15 @@ class AnnounceTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .request_evidence import privacy_stamp, remember, speech_evidence
+
+        stamp = privacy_stamp(rt)
+
+        def record(outcome):
+            ids = tuple(r["entity_id"] for r in outcome.get("deliveries", ()) if r.get("entity_id"))
+            remember(rt, getattr(llm_context, "device_id", None), "speech", speech_evidence(outcome),
+                     ids or tuple(outcome.get("speakers") or ()), stamp)
+
         args = tool_input.tool_args
         targets = None
         if wanted := (args.get("speaker") or "").strip():
@@ -625,6 +634,7 @@ class AnnounceTool(_Tool):
                        "note": "It will be said on " + ", ".join(busy) + " as soon as your reply has finished. Tell them that."}
             if attempt is not None:
                 attempt['result'] = outcome
+            record(outcome)
             return outcome
         try:
             async with asyncio.timeout(ANNOUNCE_TIMEOUT):
@@ -640,6 +650,7 @@ class AnnounceTool(_Tool):
                        "error": str(err)[:300] or "Speaker delivery failed"}
         if attempt is not None:
             attempt['result'] = outcome
+        record(outcome)
         return outcome
 
 
@@ -2071,7 +2082,9 @@ class LookTool(_Tool):
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
             from .focus import current_request
+            from .request_evidence import privacy_stamp, remember
             from .security_voice import camera_history_request
+            from .voice_id import private_history
             from .watches import asks_for_fresh_image
 
             asked = current_request.get() or SentientAPI._asked()
@@ -2081,9 +2094,26 @@ class LookTool(_Tool):
                     or (camera_history_request(asked) and not asks_for_fresh_image(asked))):
                 return {"error": "A live image cannot answer a question about an earlier sighting. "
                                  "Use sentient_camera_activity or sentient_security_event for the recorded event."}
+            stamp = privacy_stamp(rt)
             readable = await _entity_read_permission(hass, llm_context.context)
-            return await rt.watches.async_look(args["camera"], args["question"], args.get("spot"),
-                                               readable=readable, fresh=asks_for_fresh_image(asked))
+            spot = args.get("spot")
+            if (drive_request := re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?(drive|driveway)[.?!]*",
+                                             " ".join(asked.casefold().split()))):
+                # The user's explicit driveway request takes precedence over a broad camera argument.
+                driveway = rt.drive.spot() if getattr(rt, "drive", None) is not None else None
+                spot = driveway["name"] if driveway else drive_request[1]
+
+            def evidence(entity_id, sentence):
+                if private_history(rt, llm_context.device_id) or not readable(entity_id) or not _exposed(hass, entity_id):
+                    return False
+                remember(rt, llm_context.device_id, "drive", sentence, (entity_id,), stamp)
+                return True
+
+            def can_look(entity_id):
+                return readable(entity_id) and (not drive_request or _exposed(hass, entity_id))
+
+            return await rt.watches.async_look(args["camera"], args["question"], spot,
+                                               readable=can_look, fresh=asks_for_fresh_image(asked), evidence=evidence)
         except HomeAssistantError as err:
             return {"error": str(err)}
 
@@ -2712,11 +2742,13 @@ class TimelineTool(_Tool):
         "motion lights, devices going offline. Use for 'what happened while I was out?', 'did anything happen "
         "overnight?', 'what time did someone get back?' (their car arriving on the drive). "
         "For 'what did the house stay quiet about?', use kinds=['held', 'noticed']. "
+        "For recorded driveway check evidence, use kinds=['drive_check']. "
+        "In a speech event, speaker acceptance does not establish playback. "
         "A held event was suppressed. A noticed event was recorded without an announcement."
     )
     parameters = vol.Schema({
         vol.Optional("hours", default=12): vol.Coerce(float),
-        vol.Optional("kinds"): [vol.In([*_default_kinds, "held", "noticed"])],
+        vol.Optional("kinds"): [vol.In([*_default_kinds, "held", "noticed", "drive_check"])],
     })
 
     async def async_call(
@@ -2738,7 +2770,8 @@ class TimelineTool(_Tool):
             "hours": hours,
             "events": [
                 {"when": local_when(dt_util.parse_datetime(i.get("last") or i["time"])),
-                 "what": i["text"], "kind": i["kind"], **({"detail": i["detail"]} if i.get("detail") else {})}
+                 "what": i["text"], "kind": i["kind"], **({"detail": i["detail"]} if i.get("detail") else {}),
+                 **({"evidence": i["evidence_detail"]} if i.get("evidence_detail") else {})}
                 for i in items
             ],
         }

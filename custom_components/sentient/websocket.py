@@ -35,6 +35,7 @@ from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
 from .incidents import CONF_COVERAGE
 from .frigate_health import CONF_FRIGATE_HEALTH
+from .frigate_labels import CONF_FRIGATE_LABELS
 from .topics import CONF_ROOM_HANDOFF
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
@@ -363,7 +364,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
         CONF_CAMSEC, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
-        CONF_FRIGATE_HEALTH,
+        CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
@@ -1454,6 +1455,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_energy)
     websocket_api.async_register_command(hass, ws_security)
     websocket_api.async_register_command(hass, ws_frigate_health)
+    websocket_api.async_register_command(hass, ws_frigate_labels)
     websocket_api.async_register_command(hass, ws_critical_test)
     websocket_api.async_register_command(hass, ws_reading_try)
     websocket_api.async_register_command(hass, ws_reading_stop)
@@ -2610,7 +2612,19 @@ def ws_frigate_health(hass: HomeAssistant, connection, msg: dict[str, Any]) -> N
         return
     rt = entry.runtime_data
     result = {"enabled": False} if rt.speech.guest_mode else rt.frigate_health.report(connection.user)
+    if connection.user.is_admin and not rt.speech.guest_mode and rt.frigate_labels.enabled:
+        result["live_labels_enabled"] = True
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/security/frigate_labels"})
+@websocket_api.require_admin
+@callback
+def ws_frigate_labels(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    connection.send_result(msg["id"], entry.runtime_data.frigate_labels.report(connection.user))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/critical/test"})

@@ -145,6 +145,7 @@
 
     connectedCallback() { this._tick = setInterval(() => this._render(), 30000); }
     disconnectedCallback() {
+      this._clearFrigateLabels();
       clearInterval(this._tick);
       this._clearLive();
       if (this._tlSub) { this._tlSub.then((unsub) => unsub()).catch(() => {}); this._tlSub = null; }
@@ -222,7 +223,7 @@
           <div class="lanes ov3">
             <section class="lane" aria-label="Live"><div class="lt">LIVE</div><div id="camc" class="card"></div><div id="live" class="card"></div><div id="sec2" class="card"></div></section>
             <section class="lane" aria-label="Linked events"><div class="lt">LINKED EVENTS</div><div id="sectl" class="card"></div><div id="snaps" class="card" hidden></div></section>
-            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
+            <section class="lane" aria-label="Around the house"><div class="lt">AROUND THE HOUSE</div><div id="frigatehealth" class="card" hidden></div><div id="frigatelabels" class="card" hidden></div><div id="visit" class="card"></div><div id="smg" class="card mg" hidden></div><div id="minc" class="card" hidden></div><div id="clipc" class="card" hidden></div></section>
           </div></div>
         <div class="page tlp" id="tl" hidden><div class="card"><div class="h"><span class="t">TIMELINE</span><i></i><em id="tlcount"></em></div>
           <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
@@ -273,7 +274,7 @@
     }
 
     _show(view, push) {
-      if (this._view === "security" && view !== "security") { this._clearLive(); this._frigateHealthAt = 0; }
+      if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
       if (view !== this._view) this._closeTabPage();
@@ -836,6 +837,9 @@
       R("minc").innerHTML = incidentList ? this._h("EVENT DETAILS", "") + incidentList : "";
       if (this._view === "security") {
         this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind);
+        const scope = this._innerScope();
+        if (scope.guest || !this._hass.user?.is_admin
+            || (this._labelScope && scope.key !== this._labelScope)) this._clearFrigateLabels();
         if (Date.now() - (this._frigateHealthAt || 0) > 15000) this._loadFrigateHealth();
       }
       R("mupd").hidden = !updateRow;
@@ -2558,6 +2562,16 @@
     }
 
     _drawFrigateHealth(health) {
+      const labels = this._$("frigatelabels");
+      const scope = health.live_labels_enabled && this._hass?.user?.is_admin ? this._innerScope() : null;
+      if (!scope || scope.guest) {
+        this._clearFrigateLabels();
+      } else if (labels) {
+        if (this._labelScope && this._labelScope !== scope.key) this._clearFrigateLabels();
+        this._labelScope = scope.key;
+        labels.hidden = false;
+        if (!labels.firstElementChild) labels.innerHTML = '<button class="btn sm ghost" data-act="frigatelabels">SHOW CURRENT FRIGATE LABELS</button><div class="frigatehealth" role="status"></div>';
+      }
       const el = this._$("frigatehealth");
       if (!el) return;
       el.hidden = !health.enabled;
@@ -2574,6 +2588,39 @@
       el.innerHTML = `<details class="frigatehealth"${open ? " open" : ""}><summary>FRIGATE PIPELINE · ${esc(availability + last)} · ${health.stats_fresh ? "FRESH STATS" : "NO FRESH STATS"}</summary>
         ${rows.join("") || '<div class="e">NO CONFIGURED CAMERA TELEMETRY</div>'}
         <small>Processing and event receipts do not verify recordings. Quiet cameras may have no recent events.</small></details>`;
+    }
+
+    _clearFrigateLabels() {
+      clearTimeout(this._labelTimer);
+      this._labelRequest = null;
+      this._labelScope = null;
+      const el = this.shadowRoot?.getElementById("frigatelabels");
+      if (el) { el.hidden = true; el.replaceChildren(); }
+    }
+
+    async _loadFrigateLabels() {
+      const el = this._$("frigatelabels");
+      const status = el?.querySelector("[role=status]");
+      const scope = this._innerScope();
+      if (!status || !this._hass.user?.is_admin || scope.guest || this._view !== "security") return;
+      const request = this._labelRequest = {};
+      const current = () => this.isConnected && request === this._labelRequest && this._view === "security"
+        && this._innerScope().key === scope.key && status.isConnected;
+      clearTimeout(this._labelTimer);
+      status.replaceChildren();
+      let result;
+      try { result = await this._hass.callWS({ type: "sentient/security/frigate_labels" }); } catch { /* unavailable */ }
+      if (!current()) return;
+      if (!result?.enabled) {
+        status.textContent = T("FRIGATE LABELS UNAVAILABLE");
+      } else {
+        const rows = result.cameras.flatMap(camera => camera.tracks.map(track => {
+          const label = [track.kind, track.label, track.plate].filter(Boolean).join(" · ");
+          return `<div class="r"><b class="wrap">${esc(camera.name)}</b><small>${esc(label)} · ${esc(hm(new Date(track.frame * 1000)))}</small></div>`;
+        }));
+        status.innerHTML = rows.join("") || '<div class="e">NO FRESH FRIGATE LABELS</div>';
+      }
+      this._labelTimer = setTimeout(() => { if (current()) status.replaceChildren(); }, 15000);
     }
 
     _drawSecTimeline(mind) {
@@ -2836,7 +2883,7 @@
       const KIND = {
         said: ["mdi:account-voice", "SAID"], held: ["mdi:volume-off", "HELD BACK"], mode: ["mdi:tune-variant", "MODE"], noticed: ["mdi:radar", "NOTICED"],
         visitor: ["mdi:doorbell-video", "VISITOR"], watch: ["mdi:bell-ring-outline", "WATCH"],
-        light: ["mdi:motion-sensor", "LIGHT"], health: ["mdi:home-heart", "HEALTH"], digest: ["mdi:creation-outline", "DIGEST"], critical: ["mdi:fire-alert", "ALERT"], energy: ["mdi:lightning-bolt", "ENERGY"], security: ["mdi:shield-alert-outline", "SECURITY"], mind: ["mdi:head-lightbulb-outline", "MIND"], loop: ["mdi:sync", "FOLLOW-UP"], drive: ["mdi:car", "DRIVE"], appliance: ["mdi:washing-machine", "APPLIANCE"], animal: ["mdi:rabbit", "ANIMALS"], voice: ["mdi:gesture-tap-button", "VOICE ACTION"], clip: ["mdi:filmstrip-box", "CLIP"],
+        light: ["mdi:motion-sensor", "LIGHT"], health: ["mdi:home-heart", "HEALTH"], digest: ["mdi:creation-outline", "DIGEST"], critical: ["mdi:fire-alert", "ALERT"], energy: ["mdi:lightning-bolt", "ENERGY"], security: ["mdi:shield-alert-outline", "SECURITY"], mind: ["mdi:head-lightbulb-outline", "MIND"], loop: ["mdi:sync", "FOLLOW-UP"], drive: ["mdi:car", "DRIVE"], drive_check: ["mdi:camera", "DRIVEWAY CHECK"], appliance: ["mdi:washing-machine", "APPLIANCE"], animal: ["mdi:rabbit", "ANIMALS"], voice: ["mdi:gesture-tap-button", "VOICE ACTION"], clip: ["mdi:filmstrip-box", "CLIP"],
         heating: ["mdi:radiator", "HEATING"], learned: ["mdi:school-outline", "THIS WEEK"],
       };
       const dig = (this._tlItems || []).find((i) => i.kind === "digest");
@@ -2866,7 +2913,7 @@
         const [icon, label] = KIND[i.kind] || ["mdi:circle-small", i.kind.toUpperCase()];
         const focus = i.time === (this._tlFocus || this._tlFocusDone);
         html += `<div class="tli k-${esc(i.kind)}${focus ? " focus" : ""}"${focus ? ' id="tlfocus"' : ""}><span class="tm">${hm(i.time)}</span><span class="dot"><ha-icon icon="${esc(icon)}"></ha-icon></span>
-          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><s>${esc(label)}</s></div>`;
+          <div class="tx"><b>${esc(i.text)}</b>${i.detail ? `<i>${esc(i.detail)}</i>` : ""}${i.evidence_detail ? `<i>${esc(i.evidence_detail)}</i>` : ""}${i.analysis ? `<i>AI review: ${esc(i.analysis)}</i>` : ""}${i.why ? `<i>Why: ${esc(i.why)}</i>` : ""}${i.phoned ? `<i>Sent to phones: ${esc(i.phoned)}</i>` : ""}</div><s>${esc(label)}</s></div>`;
       }
       this._$("tllist").innerHTML = html || (want === "phones" ? '<div class="e">NOTHING SENT TO PHONES IN THE LAST 3 DAYS</div>' : '<div class="e">NOTHING YET · THE TIMELINE FILLS AS THE HOUSE SPEAKS, NOTICES AND ACTS</div>');
       const spot = this._$("tlfocus");
@@ -3117,6 +3164,7 @@
       }
       if (act.startsWith("layout")) { this._layoutAction(act, id, el.dataset.dir); return; }
       if (act === "checkupdates") this._checkUpdates();
+      else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
       else if (act === "reliabilityclear") this._reliabilityClear();

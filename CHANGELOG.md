@@ -1,8 +1,13 @@
 # Changelog
 
-## 1.42.3
+## 1.43.1
 
 - Fixed, found live on 1.42.2: with "Only the tools that fit the request" on, agreeing to an offer with more words than a bare "yes" ("Yes, check for me please.") lost the tools the previous question needed. "Check" matched only the general house topic, so the camera history tool was no longer offered, the AI called it anyway from the conversation so far, and Home Assistant refused the call ("tool not found"). The voice then said it couldn't check. A reply that starts by agreeing ("yes", "yeah", "OK", "sure", "go on", "please do", "do it") now keeps the previous turn's tools, and passes them on to the turn after. A new, fully named request still gets only its own tools. This is one cause of the "A tool failed" count on the Mind page.
+
+## 1.43.0
+
+- The existing Timeline distinguishes a fresh driveway crop, an earlier cached answer and a crop failure. Speaker evidence distinguishes a delivery service accepting a request from confirmed playback. Ask “How do you know?” immediately after an eligible request to explain the same evidence without another camera look or AI call.
+- New, off by default: **Keep current Frigate labels**. The existing Security page can show confirmed labels for current tracks on readable, exposed Frigate cameras to an administrator on request. Each track ends independently; stale or disconnected tracks are not treated as still present. No images or label history are stored by this feature, and raw labels are not sent to the AI.
 
 ## 1.42.2
 

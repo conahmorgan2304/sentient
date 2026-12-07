@@ -15,8 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.42.3": [
+    "1.43.1": [
         "Saying \u201cYes, check for me please\u201d after the voice offers to look at a camera now gets the camera check, instead of a failed lookup.",
+    ],
+    "1.43.0": [
+        "The Timeline shows the evidence behind driveway checks and speaker announcements. Frigate labels can stay with the object that was actually tracked.",
     ],
     "1.42.2": [
         "Confirmed track skips no longer interrupt your music with a warning. The Mac Companion app fixes extra spacing on the Core and Mind pages in large windows.",

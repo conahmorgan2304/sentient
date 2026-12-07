@@ -930,6 +930,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                            and any(key[0] == user_input.conversation_id and key[1:] != owner for key in sessions.items))
         retired_session = (scoped_session is not None and not scoped_session.running
                            and (scoped_session.closed or (now - scoped_session.touched).total_seconds() > sessions.seconds))
+        from .request_evidence import evidence_question
+
+        if scoped_session is not None and not scoped_session.running and not evidence_question(user_input.text):
+            scoped_session.request_evidence = None  # a different request must not inherit the old proof
         if cautious or changed_speaker or foreign_session or retired_session:
             # A new scope cannot reuse another speaker's provider history or confirmation.
             user_input = replace(user_input, conversation_id=None)
@@ -1256,6 +1260,20 @@ class BackedUpAgent(conversation.ConversationEntity):
                                   or session.clarification or session.resume_context)
 
                 explanation = None
+                if not (task or handoff or self._is_selftest(user_input)):
+                    from .request_evidence import explanation as explain_request
+
+                    said = await explain_request(self.hass, rt, session, user_input,
+                                                 self._reply_language(user_input) or user_input.language)
+                    if said is not None:
+                        from .focus import turn_flags
+
+                        question = await repeat_question(
+                            self.hass, session, user_input.context,
+                            lambda: not private_history(rt, user_input.device_id))
+                        if (flags := turn_flags.get()) is not None:
+                            flags["local_action_reply"] = True  # already looked up locally; never call a translator
+                        return self._reply(user_input, session, said + (" " + question if question else ""), bool(question))
                 if not (task or handoff):
                     explanation = await explain_behaviour(self.hass, rt.sessions, session, user_input.text, user_input.context,
                                                           lambda: not self._guest() and not cautious_turn(opts))
@@ -1296,6 +1314,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     camera = await camera_turn(
                         self.hass, session, watches, user_input.text, user_input.context, language,
                         affirmative=self._is_affirmative(user_input) or answer(user_input.text, language) == "yes",
+                        device_id=user_input.device_id,
                     )
                     if camera:
                         from .conversation_quality import TURN
@@ -1432,6 +1451,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                         async with asyncio.timeout(MAIN_TIMEOUT):
                             result, completed = await self._call_agent(self.main_agent, request, guarded_reply)
                     except Exception as err:  # no action replay on errors/timeouts
+                        session.request_evidence = None
                         session.pending = None
                         rt.ai.failed(err)
                         return self._reply(user_input, session, "The AI did not finish. I haven't retried any actions; please check the devices.")
@@ -1440,8 +1460,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                     result = await self._async_process_legacy(request)
                 result.conversation_id = session.id
                 if clarification_enabled(opts) and session.clarification:
+                    session.request_evidence = None
                     return self._reply(user_input, session, session.clarification['question'], True)
                 if session.pending:
+                    session.request_evidence = None
                     session.question = session.pending.get("question") or f"Shall I {session.pending['summary']}?"
                     return self._reply(user_input, session, session.question, True)
                 if not local_reply and (guarded or opts.get('action_recovery')) and session.last_action is not prior_action_result and session.last_action and session.last_action.get('actions'):
@@ -1483,6 +1505,9 @@ class BackedUpAgent(conversation.ConversationEntity):
 
                     if (meta := TURN.get(None)) is not None:
                         meta.pop("verified_power_confirmation", None)
+                if (result.response.response_type == intent.IntentResponseType.ERROR
+                        or not spoken_text(result.response).strip()):
+                    session.request_evidence = None
                 session.waiting = result.continue_conversation
                 self._record(user_input, session, result)
                 return result
