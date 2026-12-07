@@ -127,6 +127,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         gone['ledger_waiting'] = brain.forget_since(since, registered=_registered, until=_until)
     if cache := getattr(rt, "clip_analysis", None):
         cache.clear()
+    if labels := getattr(rt, "frigate_labels", None):
+        gone["frigate_live_labels"] = labels.clear()
     if events := getattr(rt, "security_events", None):
         gone["security_events"] = events.forget(since, until=_until)
 

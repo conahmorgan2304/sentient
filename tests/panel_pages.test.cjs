@@ -71,3 +71,32 @@ for (const file of FIXTURES) {
     }
   });
 }
+
+test("Timeline shows driveway and speaker evidence without replacing the room", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[0], "utf8"));
+  const result = fixture.answers.find((row) => row.request.type === "sentient/timeline" && row.request.hours === 72).result;
+  const crop = "A fresh snapshot was checked inside the drawn outline.";
+  const voice = "The speaker accepted the announcement. Playback wasn't verified.";
+  result.items = [
+    { time: new Date().toISOString(), kind: "drive_check", text: "Driveway check", evidence_detail: crop },
+    { time: new Date().toISOString(), kind: "said", text: "Test announcement", detail: "Kitchen speaker", evidence_detail: voice },
+  ];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("timeline", true));
+    const drive = page.locator(".tli.k-drive_check");
+    const speech = page.locator(".tli.k-said");
+    await drive.waitFor({ timeout: 5000 });
+    assert.ok((await drive.innerText()).includes(crop));
+    const line = await speech.innerText();
+    assert.ok(line.includes("Kitchen speaker") && line.includes(voice));
+    await page.locator('[data-act="tlkind"][data-id="drive_check"]').click();
+    await settle(page);
+    assert.equal(await speech.count(), 0);
+    assert.equal(await drive.count(), 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

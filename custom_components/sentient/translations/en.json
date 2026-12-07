@@ -210,6 +210,7 @@
           "security_event_hidden_zones": "Zones whose events aren't listed",
           "security_coverage": "Explain camera coverage gaps",
           "frigate_pipeline_health": "Show Frigate pipeline health",
+          "frigate_live_labels": "Keep current Frigate labels",
           "security_conversation_context": "Keep the security event in the conversation",
           "security_event_feedback": "Record feedback on camera events",
           "share_clip_analysis": "Reuse matching clip analyses"
@@ -401,6 +402,7 @@
           "security_event_hidden_zones": "One per line as camera/zone, for example gate/driveway. Events that are only ever in these zones aren't listed and don't start security incidents. Use HIDE THIS ZONE on the Security page after a few 'not a person' corrections there, or remove a line to list that zone again. Frigate isn't changed.",
           "security_coverage": "Show which configured cameras contributed retained evidence and any unavailable reports recorded alongside live incidents. Current camera reports are shown separately. Turning this off clears retained coverage gaps.",
           "frigate_pipeline_health": "Read Frigate MQTT availability, per-camera processing rates and when Sentient last received an event. Missing data is shown as unknown. No camera settings are changed.",
+          "frigate_live_labels": "Keep labels reported by Frigate for an active camera track in memory only. Labels are cleared when the track ends or becomes stale. No images or label history are saved.",
           "security_conversation_context": "Remember the selected event for up to five minutes within the same conversation, device and user. Follow-up questions use that event and fresh occupancy reports; no identity or continued presence is assumed. Tracks configured camera events. Off by default. Disabling clears conversation references; event records retain their normal expiry.",
           "security_event_feedback": "Admins can mark a visit a good catch, not a person, or one to ignore. Reviewed visits move into a folded Reviewed list, and 'not a person' also counts as a reviewed false detection for a security incident made only of that visit. Corrections stay for seven days. No automatic detector, alarm or notification-rule changes. Disabling hides feedback and stops new corrections; use Forget recent data to erase retained records.",
           "share_clip_analysis": "Share compatible generic analyses of the same finished Frigate event across automatic clip watching and event-clip questions. Provider, footage coverage and identity settings must match. Custom questions are analysed separately. Keep at most 100 results in memory for six hours. Off by default. Disabling, changing settings or forgetting clears the cache."
@@ -741,6 +743,7 @@
           "security_event_hidden_zones": "Zones whose events aren't listed",
           "security_coverage": "Explain camera coverage gaps",
           "frigate_pipeline_health": "Show Frigate pipeline health",
+          "frigate_live_labels": "Keep current Frigate labels",
           "security_conversation_context": "Keep the security event in the conversation",
           "security_event_feedback": "Record feedback on camera events",
           "share_clip_analysis": "Reuse matching clip analyses",
@@ -1142,6 +1145,7 @@
           "security_event_hidden_zones": "One per line as camera/zone, for example gate/driveway. Events that are only ever in these zones aren't listed and don't start security incidents. Use HIDE THIS ZONE on the Security page after a few 'not a person' corrections there, or remove a line to list that zone again. Frigate isn't changed.",
           "security_coverage": "Show which configured cameras contributed retained evidence and any unavailable reports recorded alongside live incidents. Current camera reports are shown separately. Turning this off clears retained coverage gaps.",
           "frigate_pipeline_health": "Read Frigate MQTT availability, per-camera processing rates and when Sentient last received an event. Missing data is shown as unknown. No camera settings are changed.",
+          "frigate_live_labels": "Keep labels reported by Frigate for an active camera track in memory only. Labels are cleared when the track ends or becomes stale. No images or label history are saved.",
           "security_conversation_context": "Remember the selected event for up to five minutes within the same conversation, device and user. Follow-up questions use that event and fresh occupancy reports; no identity or continued presence is assumed. Tracks configured camera events. Off by default. Disabling clears conversation references; event records retain their normal expiry.",
           "security_event_feedback": "Admins can mark a visit a good catch, not a person, or one to ignore. Reviewed visits move into a folded Reviewed list, and 'not a person' also counts as a reviewed false detection for a security incident made only of that visit. Corrections stay for seven days. No automatic detector, alarm or notification-rule changes. Disabling hides feedback and stops new corrections; use Forget recent data to erase retained records.",
           "share_clip_analysis": "Share compatible generic analyses of the same finished Frigate event across automatic clip watching and event-clip questions. Provider, footage coverage and identity settings must match. Custom questions are analysed separately. Keep at most 100 results in memory for six hours. Off by default. Disabling, changing settings or forgetting clears the cache.",

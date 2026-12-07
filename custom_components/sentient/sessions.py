@@ -8,7 +8,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from datetime import timedelta
 import re
-from typing import Any
+from typing import Any, TYPE_CHECKING
 import uuid
 
 from homeassistant.util import dt as dt_util
@@ -136,6 +136,10 @@ NO = re.compile(r'^(?:no|no thanks|cancel|cancel that|don\'t|do not)[.! ]*$', re
 UNDO = re.compile(r"^(?:undo|undo that|undo what you just did|put it back|actually[,]? put it back)[.! ]*$", re.I)
 
 
+if TYPE_CHECKING:
+    from .request_evidence import RequestEvidence
+
+
 @dataclass
 class VoiceSession:
     id: str
@@ -173,6 +177,7 @@ class VoiceSession:
     follow_up_context: dict | None = None
     correction: dict | None = None
     investigation: dict | None = None
+    request_evidence: RequestEvidence | None = None
     working_context: dict | None = None
     resume_choices: list[str] = field(default_factory=list)
     resumed_from: str | None = None
@@ -237,6 +242,7 @@ class Sessions:
     def begin(self, session, text, language=None):
         session.specific_clarification = bool(self.options.get("specific_clarification") and self.options.get(CONF_SESSIONS))
         session.turn_text = text[:300]
+        session.request_evidence = None
         session.clarification_resolution = None
         session.language = language
         session.turn += 1
@@ -398,6 +404,7 @@ class Sessions:
         session.clarification_resolution = None
         session.recovery_record = None
         session.investigation = None
+        session.request_evidence = None
         session.working_context = None
 
     def rekey(self, session):

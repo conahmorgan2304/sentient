@@ -924,6 +924,10 @@ class WatchManager:
 
     async def _attachment(self, camera: str, spot: str | None) -> dict[str, str]:
         if self.spots is None:
+            if spot:
+                from .spots import SpotUnavailable
+
+                raise SpotUnavailable("That spot isn't drawn on this camera any more, so I couldn't check it.")
             from .camwake import async_wake
 
             await async_wake(self.hass, self.options, camera)
@@ -936,7 +940,8 @@ class WatchManager:
         return await self.spots.async_attachment(camera, key)
 
     async def async_look(self, camera: str, question: str, spot: str | None = None, *,
-                         readable=None, target_entity: str | None = None, fresh: bool = False) -> dict[str, Any]:
+                         readable=None, target_entity: str | None = None, fresh: bool = False,
+                         evidence=None) -> dict[str, Any]:
         """One on-demand look through a camera: 'what's going on in the garden?'.
 
         A spot named in the question (or by another name for it — "the drive", "the driveway")
@@ -945,8 +950,8 @@ class WatchManager:
         generation, options = self._cache_generation, self.options
         spot_key = None
         if target_entity is None and self.spots is not None:
-            spot_key = self.spots.find_any(spot) if spot else None
-            spot_key = spot_key or self.spots.find_any(question) or self.spots.find_any(camera)
+            spot_key = (self.spots.find_any(spot) if spot else
+                        self.spots.find_any(question) or self.spots.find_any(camera))
         if target_entity is not None:
             entity_id = target_entity
         elif spot_key:
@@ -958,18 +963,44 @@ class WatchManager:
             raise HomeAssistantError(f"I can't find a camera called '{camera}'")
         if readable is not None and not readable(entity_id):
             raise HomeAssistantError("That camera is not available to this conversation")
-        from .spots import outline_of
+        from .request_evidence import (CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp)
+        from .spots import SpotUnavailable, _key, outline_of
 
         look_spot = spot or (self.spots.find_in(entity_id, question) if self.spots else None)
         drawn = outline_of(self.spots.get(entity_id, look_spot)) if self.spots is not None and look_spot else ()
+        rt = self.runtime
+        stamp = privacy_stamp(rt)
+        drive = getattr(rt, "drive", None)
+        drive_spot = drive.spot() if drive is not None else None
+        is_drive = bool(look_spot and (_key(look_spot) in ("drive", "driveway")
+                        or (drive_spot and drive_spot["camera"] == entity_id
+                            and _key(drive_spot["name"]) == _key(look_spot))))
+
+        def record(sentence):
+            if (not is_drive or generation != self._cache_generation or self.options is not options
+                    or rt is None or privacy_stamp(rt) != stamp or self.speech.guest_mode):
+                return
+            if evidence is not None and not evidence(entity_id, sentence):
+                return
+            log_drive(rt, sentence, stamp)
+
         # the outline is part of the question: a redrawn spot never reuses an answer about the old one
         key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
         if (not (fresh or asks_for_fresh_image(question)) and minutes > 0
                 and (hit := self._looks.get(key)) and dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)):
+            record(CROP_CACHED)
             return {**hit[1], "source": "cached camera interpretation",
                     "seen_minutes_ago": round((dt_util.utcnow() - hit[0]).total_seconds() / 60, 1)}
         requested_at = dt_util.utcnow()
+        try:
+            attachment = await self._attachment(entity_id, look_spot)
+            if look_spot and not str(attachment.get("media_content_id", "")).startswith(
+                    "media-source://media_source/local/sentient/"):
+                raise SpotUnavailable("I couldn't get a picture limited to that spot, so I couldn't check it.")
+        except SpotUnavailable:
+            record(CROP_FAILED)
+            raise
         data: dict[str, Any] = {
             "task_name": f"Sentient look: {question}"[:100],
             "instructions": (
@@ -983,7 +1014,7 @@ class WatchManager:
                 "or a connection to any appointment or reminder. No camera names, IDs or timestamps."
                 + cars_context(self.options, question)
             ),
-            "attachments": [await self._attachment(entity_id, look_spot)],
+            "attachments": [attachment],
         }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
@@ -991,7 +1022,11 @@ class WatchManager:
             raise HomeAssistantError('Camera request changed while preparing; please ask again')
         self.spend("question", force=True)  # someone asked, so always look; it still counts towards today's total
         self._save()
-        response = await async_generate(self.hass, data)
+        try:
+            response = await async_generate(self.hass, data)
+        except HomeAssistantError:
+            record(CROP_NO_ANSWER)
+            raise
         if generation != self._cache_generation or self.options is not options:
             raise HomeAssistantError('Camera request was invalidated; please ask again')
         state = self.hass.states.get(entity_id)
@@ -1003,6 +1038,7 @@ class WatchManager:
                "image_requested_at": requested_at.isoformat()}
         if spot:
             out["spot"] = spot
+        record(CROP_FRESH if out["answer"] else CROP_NO_ANSWER)
         if out["answer"]:
             now = dt_util.utcnow()
             self._looks = {k: v for k, v in self._looks.items() if now - v[0] < timedelta(minutes=30)}

@@ -18,6 +18,7 @@ from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
 from .incidents import CONF_COVERAGE
 from .frigate_health import CONF_FRIGATE_HEALTH
+from .frigate_labels import CONF_FRIGATE_LABELS
 from .ground_control import MIN_SCORE as GROUND_CONTROL_MIN_SCORE
 from .ground_control import CONF_MEMORY_MIN_SCORE, default_memory_min_score
 from .topics import CONF_ROOM_HANDOFF
@@ -591,6 +592,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required(CONF_COVERAGE, **d(CONF_COVERAGE, False)): selector.BooleanSelector(),
             vol.Required(CONF_FRIGATE_HEALTH, **d(CONF_FRIGATE_HEALTH, False)): selector.BooleanSelector(),
+            vol.Required(CONF_FRIGATE_LABELS, **d(CONF_FRIGATE_LABELS, False)): selector.BooleanSelector(),
             vol.Required(CONF_EVENT_CONTEXT, **d(CONF_EVENT_CONTEXT, False)): selector.BooleanSelector(),
             vol.Required(CONF_EVENT_FEEDBACK, **d(CONF_EVENT_FEEDBACK, False)): selector.BooleanSelector(),
             vol.Required(CONF_SHARED_CLIPS, **d(CONF_SHARED_CLIPS, False)): selector.BooleanSelector(),
