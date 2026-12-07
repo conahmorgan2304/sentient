@@ -245,3 +245,46 @@ async def test_redrawn_spot_never_reuses_an_old_answer(hass: HomeAssistant, tmp_
         fresh = await watches.async_look("gate", "is there a car on the drive?")
     assert fresh["source"] != "cached camera interpretation"
     assert len(calls) == 2
+
+
+async def test_spot_deleted_or_moved_while_the_camera_wakes_never_sends_the_whole_frame(hass: HomeAssistant, tmp_path) -> None:
+    """Vesper review of #346: the outline asked for is the one used, even if it changes during the wake."""
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    good = CameraImage("image/jpeg", _jpeg())
+    for change in ("deleted", "moved"):
+        spots.set("camera.gate", "the drive", [0.5, 0.5, 1, 1])
+
+        async def wake(hass_, options, camera, change=change):
+            if change == "deleted":
+                spots.forget("the drive")
+            else:
+                spots.set("camera.other", "the drive", [0.0, 0.0, 0.2, 0.2])
+
+        with patch("custom_components.sentient.camwake.async_wake", side_effect=wake), \
+                patch("homeassistant.components.camera.async_get_image", return_value=good):
+            out = await spots.async_attachment("camera.gate", "drive")
+        assert out["media_content_id"].startswith("media-source://media_source/local/sentient/drive_gate_"), change
+        # the picture sent is the masked crop of the original outline: its top-left quarter is blacked out
+        name = out["media_content_id"].rsplit("/", 1)[1]
+        img = Image.open(tmp_path / "sentient" / name)
+        assert img.size != (400, 200), change
+
+
+async def test_a_requested_spot_that_has_gone_sends_nothing(hass: HomeAssistant, tmp_path) -> None:
+    from custom_components.sentient.spots import SpotUnavailable
+
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    spots.set("camera.other", "the drive", [0.5, 0.5, 1, 1])  # the outline is on another camera now
+    for key in ("drive", "never_drawn"):
+        with patch("custom_components.sentient.camwake.async_wake") as wake:
+            try:
+                await spots.async_attachment("camera.gate", key)
+            except SpotUnavailable as err:
+                assert "couldn't check" in str(err)
+            else:
+                raise AssertionError("a requested outline that has gone must never become the whole frame")
+        assert not wake.called  # not even the camera is woken
+    whole = await spots.async_attachment("camera.gate", None)
+    assert whole["media_content_id"] == "media-source://camera/camera.gate"
