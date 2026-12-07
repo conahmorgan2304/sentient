@@ -28,7 +28,7 @@ def test_known_car_identity_requires_distinctive_visible_details(description, co
     assert not _owners(1, "black Mercedes", [*known, ("Sam", "black Mercedes")])
 
 
-async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass, freezer):
+async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass, freezer, spot_camera):
     from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
     from homeassistant.setup import async_setup_component
     from custom_components.sentient.conversation import BackedUpAgent
@@ -84,7 +84,7 @@ async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass,
         provider.assert_not_awaited()
 
 
-async def test_the_voice_hears_when_a_car_came_and_can_look_it_up(hass: HomeAssistant) -> None:
+async def test_the_voice_hears_when_a_car_came_and_can_look_it_up(hass: HomeAssistant, spot_camera) -> None:
     hass.states.async_set("camera.gate", "idle")
     entry = await _setup(hass, known_cars="Sam: dark grey hatchback")
     rt = entry.runtime_data

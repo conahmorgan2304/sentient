@@ -113,8 +113,12 @@ class Bins:
             return {"collection": what, "error": "No 'bins' spot: draw one on the Spots tab where the bins go out"}
         if not rt.watches.spend("bins", force=force):
             return {"collection": what, "skipped": "daily AI limit reached"}
-        from .spots import _key
+        from .spots import SpotUnavailable, _key
 
+        try:
+            attachment = await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))
+        except SpotUnavailable as err:
+            return {"collection": what, "error": str(err), "unsure": True}
         data: dict[str, Any] = {
             "task_name": "Sentient: are the bins out?",
             "instructions": ("This picture shows where a house puts its wheelie bins out for collection. Are the "
@@ -124,7 +128,7 @@ class Bins:
                 "out": {"description": "Bins are out", "required": True, "selector": {"boolean": {}}},
                 "unsure": {"description": "Too dark or unclear", "required": False, "selector": {"boolean": {}}},
             },
-            "attachments": [await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))],
+            "attachments": [attachment],
         }
         if ai := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai

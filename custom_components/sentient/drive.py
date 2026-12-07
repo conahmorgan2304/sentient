@@ -280,6 +280,13 @@ class Drive:
                 and changed_share(fingerprint, self.state["fingerprint"]) < CHANGED):
             self.skipped += 1
             return self.describe()  # the drive looks just as it did last time: no need to ask the AI
+        from .spots import SpotUnavailable
+
+        try:
+            attachment = await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))
+        except SpotUnavailable as err:
+            # never the whole frame instead, and never "empty": the drive simply wasn't checked this time
+            return {**self.describe(), "error": str(err), "checked_now": False}
         self._last_look = now
         self._last_source = source
 
@@ -289,6 +296,8 @@ class Drive:
                 "This picture shows only the drive of a house. Count the cars or vans parked on it (ignore "
                 "anything on the road beyond). Give one comma-separated description per parked vehicle, "
                 "including visible colour, body type and a make or model only if clearly identifiable. "
+                "Everything outside the drive is blacked out: count a vehicle that is only partly visible only "
+                "if enough of it shows to recognise it as a vehicle and tell its colour. "
                 "Describe visual details only; do not infer an owner. If it's too dark or unclear to tell — "
                 "or the picture is black, grey, frozen, "
                 "a 'camera asleep/offline' screen or otherwise doesn't clearly show the drive — set unsure rather than "
@@ -302,7 +311,7 @@ class Drive:
                 "unsure": {"description": "Too dark, unclear, or not a real live view of the drive", "required": False,
                            "selector": {"boolean": {}}},
             },
-            "attachments": [await rt.spots.async_attachment(spot["camera"], _key(spot["name"]))],
+            "attachments": [attachment],
         }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity

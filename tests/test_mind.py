@@ -202,7 +202,7 @@ async def test_curiosity_asks_once_and_says_to_remember(hass: HomeAssistant) -> 
     assert not cur.wonder("What is the garage light for at 7pm?")  # asked: never again
 
 
-async def test_cars_on_the_drive(hass: HomeAssistant, freezer) -> None:
+async def test_cars_on_the_drive(hass: HomeAssistant, freezer, spot_camera) -> None:
     ents = er.async_get(hass)
     other = MockConfigEntry(domain="frigate")
     other.add_to_hass(hass)
@@ -234,7 +234,7 @@ async def test_cars_on_the_drive(hass: HomeAssistant, freezer) -> None:
     assert "On the drive" in api.api_prompt and "white van" in api.api_prompt
 
 
-async def test_parked_frigate_occupancy_does_not_block_drive_checks(hass: HomeAssistant, freezer) -> None:
+async def test_parked_frigate_occupancy_does_not_block_drive_checks(hass: HomeAssistant, freezer, spot_camera) -> None:
     frigate = MockConfigEntry(domain="frigate")
     frigate.add_to_hass(hass)
     dev = dr.async_get(hass).async_get_or_create(config_entry_id=frigate.entry_id, identifiers={("frigate", "drive")})
@@ -696,7 +696,7 @@ def test_card_addresses_follow_the_files() -> None:
     assert len(_card_tags(("sentient-panel",))["sentient-panel"]) == 10
 
 
-async def test_drive_only_asks_the_ai_when_the_picture_changes(hass: HomeAssistant, freezer) -> None:
+async def test_drive_only_asks_the_ai_when_the_picture_changes(hass: HomeAssistant, freezer, spot_camera) -> None:
     import io
 
     from PIL import Image, ImageDraw

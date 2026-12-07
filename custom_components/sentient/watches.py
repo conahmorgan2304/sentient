@@ -336,7 +336,7 @@ class WatchManager:
 
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], speech: SpeechRouter) -> None:
         self.hass = hass
-        self._looks: dict[tuple[str, str, str], tuple[datetime, dict[str, Any]]] = {}  # recent camera answers
+        self._looks: dict[tuple, tuple[datetime, dict[str, Any]]] = {}  # recent camera answers
         self._cache_generation = 0
         self._stopped = False
         self._prints: dict[str, list[int]] = {}  # check/watch -> thumbnail at its last AI look
@@ -954,7 +954,12 @@ class WatchManager:
             raise HomeAssistantError(f"I can't find a camera called '{camera}'")
         if readable is not None and not readable(entity_id):
             raise HomeAssistantError("That camera is not available to this conversation")
-        key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"))
+        from .spots import outline_of
+
+        look_spot = spot or (self.spots.find_in(entity_id, question) if self.spots else None)
+        drawn = outline_of(self.spots.get(entity_id, look_spot)) if self.spots is not None and look_spot else ()
+        # the outline is part of the question: a redrawn spot never reuses an answer about the old one
+        key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
         if (not (fresh or asks_for_fresh_image(question)) and minutes > 0
                 and (hit := self._looks.get(key)) and dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)):
@@ -974,11 +979,7 @@ class WatchManager:
                 "or a connection to any appointment or reminder. No camera names, IDs or timestamps."
                 + cars_context(self.options, question)
             ),
-            "attachments": [
-                await self._attachment(
-                    entity_id, spot or (self.spots.find_in(entity_id, question) if self.spots else None)
-                )
-            ],
+            "attachments": [await self._attachment(entity_id, look_spot)],
         }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
