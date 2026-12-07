@@ -221,7 +221,7 @@ async def test_heat_then_off_while_a_slow_start_is_in_flight_ends_off(hass: Home
     assert not any(i["text"].startswith("Switched") for i in entry.runtime_data.timeline.items)
 
 
-async def test_the_voice_is_told_an_off_thermostat_needs_switching_on_only_when_one_is_off(hass: HomeAssistant) -> None:
+async def test_the_voice_is_told_a_temperature_alone_leaves_an_off_thermostat_off(hass: HomeAssistant) -> None:
     from homeassistant.helpers import llm
 
     await _setup(hass)
@@ -231,7 +231,12 @@ async def test_the_voice_is_told_an_off_thermostat_needs_switching_on_only_when_
                                                                    assistant=None, device_id=None))
         return api.api_prompt
 
+    rule = ("A temperature-only request must leave an off thermostat off. Only switch it to heat if the user "
+            "explicitly asks to start heating or confirms that's what they want.")
     hass.states.async_set("climate.living_room_heater", "heat", {"friendly_name": "Living room heater"})
-    assert "stays off when only its temperature is set" not in await prompt()
+    assert rule not in await prompt()
     hass.states.async_set("climate.living_room_heater", "off", {"friendly_name": "Living room heater"})
-    assert "stays off when only its temperature is set" in await prompt()
+    text = await prompt()
+    assert rule in text
+    # nothing in the prompt invites switching an off thermostat on for a temperature alone
+    assert "also switch it to heat" not in text and "stays off when only its temperature" not in text
