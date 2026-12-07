@@ -3486,8 +3486,8 @@ class SentientAPI(llm.API):
                 "Turning things off, stopping them or lowering the heating never needs asking."
             )
         if any(st.state == "off" for st in self.hass.states.async_all("climate")):
-            lines.append("A thermostat that's off stays off when only its temperature is set: for a temperature on one "
-                         "that's off, also switch it to heat, or say it's off and ask.")
+            lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
+                         "user explicitly asks to start heating or confirms that's what they want.")
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
