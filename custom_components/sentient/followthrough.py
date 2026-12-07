@@ -178,13 +178,6 @@ class FollowThrough:
         if not targets or len(targets) > 6:
             return  # whole-house commands are too broad to judge sensibly
 
-        if domain == "climate" and service == "set_temperature" and "hvac_mode" not in data:
-            # "turn the heater up to 20" on a heater that's off: Home Assistant's temperature command leaves it
-            # off, so switch it on first and send the temperature again (some heaters reset it when they start)
-            for entity_id in targets:
-                if (st := self.hass.states.get(entity_id)) is not None and st.state == "off":
-                    self.hass.async_create_task(self._async_switch_on(entity_id, data, event.context))
-
         for entity_id in targets:
             # the newest request for a device is the one that counts: "20 degrees… actually make it 21"
             if old := self._pending.pop(entity_id, None):
@@ -194,41 +187,6 @@ class FollowThrough:
                        'name': state.name if state else entity_id}
             self._pending[entity_id] = pending
             pending["cancel"] = async_call_later(self.hass, CHECK_AFTER, self._later(entity_id, pending, late=False))
-
-    async def _async_switch_on(self, entity_id: str, data: dict[str, Any], context) -> None:
-        """Switch a heater that was asked for a temperature on, then give it the temperature again."""
-        from homeassistant.core import Context
-
-        from .never import blocked
-
-        await asyncio.sleep(1)  # let the temperature command itself land first
-        st = self.hass.states.get(entity_id)
-        if self._stopped or st is None or st.state != "off" or blocked(self.hass, entity_id):
-            return
-        modes = list(st.attributes.get("hvac_modes") or [])
-        mode = next((m for m in ("heat", "heat_cool", "auto") if m in modes), None)
-        if mode is not None:
-            service, extra = "set_hvac_mode", {"hvac_mode": mode}
-        elif int(st.attributes.get("supported_features") or 0) & 128:  # ClimateEntityFeature.TURN_ON
-            service, extra = "turn_on", {}
-        else:
-            return
-        temperature = {key: data[key] for key in ("temperature", "target_temp_low", "target_temp_high") if key in data}
-        # a child of the voice request: the follow-through check already covers it, and the heating module
-        # sees it as the person's own request, not the house's
-        child = Context(parent_id=context.id, user_id=context.user_id)
-        try:
-            await self.hass.services.async_call("climate", service, {"entity_id": entity_id, **extra},
-                                                blocking=True, context=child)
-            if temperature:
-                await self.hass.services.async_call("climate", "set_temperature", {"entity_id": entity_id, **temperature},
-                                                    blocking=True, context=child)
-        except Exception as err:  # noqa: BLE001
-            _LOGGER.debug("Could not switch %s on for a temperature change: %s", entity_id, err)
-            return
-        value = finite_float(temperature.get("temperature"))
-        self.timeline.add("voice", f"Switched {st.name} on to heat" + (f" to {value:g}°" if value is not None else ""),
-                          "it was off when it was asked for a temperature")
 
     def _later(self, entity_id: str, pending: dict[str, Any], late: bool):
         @callback

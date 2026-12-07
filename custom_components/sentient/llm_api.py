@@ -2408,7 +2408,7 @@ class AlarmTool(_Tool):
                 service = "turn_on"
             elif domain == "climate" and fields and fields <= {"temperature", "hvac_mode"}:
                 service = "set_temperature" if "temperature" in fields else "set_hvac_mode"
-                if "temperature" in fields and not float(state.attributes.get("min_temp", to_ha(self.hass, 7))) <= data["temperature"] <= float(state.attributes.get("max_temp", to_ha(self.hass, 35))):
+                if "temperature" in fields and not float(state.attributes.get("min_temp", to_ha(hass, 7))) <= data["temperature"] <= float(state.attributes.get("max_temp", to_ha(hass, 35))):
                     return {"error": "Temperature is outside this device's range."}
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
@@ -3434,6 +3434,9 @@ class SentientAPI(llm.API):
                 "to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything else, leave it. "
                 "Turning things off, stopping them or lowering the heating never needs asking."
             )
+        if any(st.state == "off" for st in self.hass.states.async_all("climate")):
+            lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
+                         "user explicitly asks to start heating or confirms that's what they want.")
         lines.append(
             "When someone asks you to keep an eye on something, or to tell them when something "
             "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "

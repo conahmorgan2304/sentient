@@ -147,33 +147,96 @@ async def _voice_sets_heater(hass, freezer, state: str, *, spoken: bool = True):
     temps = async_mock_service(hass, "climate", "set_temperature")
     hass.states.async_set("climate.living_room_heater", state, {
         "friendly_name": "Living room heater", "hvac_modes": ["off", "heat", "fan_only"], "temperature": 24})
+    turn = Context()  # the satellite's pipeline run: its state changes and its commands share this context
     if spoken:
-        hass.states.async_set("assist_satellite.kitchen", "listening")
+        hass.states.async_set("assist_satellite.kitchen", "listening", context=turn)
         hass.states.async_set("assist_satellite.kitchen", "idle")
     await hass.services.async_call("climate", "set_temperature",
                                    {"entity_id": "climate.living_room_heater", "temperature": 20},
-                                   blocking=True, context=Context())
+                                   blocking=True, context=turn)
     freezer.tick(timedelta(seconds=2))
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     return entry, modes, temps
 
 
-async def test_voice_temperature_switches_an_off_heater_on_first(hass: HomeAssistant, freezer) -> None:
-    """30 Nov: "turn it up to 20" set the living room heater's target but left it off."""
-    entry, modes, temps = await _voice_sets_heater(hass, freezer, "off")
-    assert [c.data for c in modes] == [{"entity_id": "climate.living_room_heater", "hvac_mode": "heat"}]
-    assert [c.data for c in temps][-1] == {"entity_id": "climate.living_room_heater", "temperature": 20}
-    assert len(temps) == 2  # the request, then again once it's on
-    assert modes[0].context.parent_id is not None  # the person's request, not the house's own
-    assert any(i["text"] == "Switched Living room heater on to heat to 20°" for i in entry.runtime_data.timeline.items)
+async def test_a_temperature_never_switches_an_off_heater_on_by_itself(hass: HomeAssistant, freezer) -> None:
+    """Vesper review of #345: Sentient no longer starts a heater on its own after a setpoint change. Only the
+    request itself is sent; switching it on is an explicit command (the voice is told to send it, or ask)."""
+    for spoken in (True, False):
+        hass.states.async_remove("climate.living_room_heater")
+        _, modes, temps = await _voice_sets_heater(hass, freezer, "off", spoken=spoken)
+        freezer.tick(timedelta(minutes=2))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+        assert not modes and len(temps) == 1
+        assert hass.states.get("climate.living_room_heater").state == "off"
+        await hass.config_entries.async_unload(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
+        await hass.config_entries.async_remove(hass.config_entries.async_entries(DOMAIN)[0].entry_id)
 
 
-async def test_heater_already_on_or_no_voice_is_left_alone(hass: HomeAssistant, freezer) -> None:
-    _, modes, temps = await _voice_sets_heater(hass, freezer, "heat")
-    assert not modes and len(temps) == 1
+async def test_heat_then_off_while_a_slow_start_is_in_flight_ends_off(hass: HomeAssistant, freezer) -> None:
+    """Vesper review of #345: while a start is still in flight, someone sends HEAT and then OFF. OFF must stay last,
+    and nothing stale (no HEAT) may be sent again afterwards."""
+    import asyncio
+
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    heater = "climate.living_room_heater"
+    attrs = {"friendly_name": "Living room heater", "hvac_modes": ["off", "heat"], "temperature": 18}
+    hass.states.async_set(heater, "off", attrs)
+    received: list[str] = []
+    release = asyncio.Event()
+
+    async def set_mode(call):
+        mode = call.data["hvac_mode"]
+        received.append(mode)
+        if len(received) == 1:
+            await release.wait()  # the original start: the radio is slow and the heater acts on it later
+        hass.states.async_set(heater, mode, attrs)
+
+    hass.services.async_register("climate", "set_hvac_mode", set_mode)
+    turn = Context()
+    hass.states.async_set("assist_satellite.kitchen", "listening", context=turn)
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": heater, "temperature": 20},
+                                   blocking=True, context=turn)
+    start = hass.async_create_task(hass.services.async_call(
+        "climate", "set_hvac_mode", {"entity_id": heater, "hvac_mode": "heat"}, blocking=True, context=turn))
+    for _ in range(20):
+        await asyncio.sleep(0)
+        if received:
+            break
+    assert received == ["heat"]  # the original start is in flight
+    for mode in ("heat", "off"):  # then HEAT, then OFF
+        await hass.services.async_call("climate", "set_hvac_mode", {"entity_id": heater, "hvac_mode": mode},
+                                       blocking=True, context=Context())
+    release.set()
+    await start
+    for _ in range(3):  # give anything Sentient might replay every chance to run
+        freezer.tick(timedelta(seconds=30))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert received == ["heat", "heat", "off"]  # OFF is last; nothing is sent after it
+    assert not any(i["text"].startswith("Switched") for i in entry.runtime_data.timeline.items)
 
 
-async def test_temperature_by_automation_or_hand_never_switches_on(hass: HomeAssistant, freezer) -> None:
-    _, modes, temps = await _voice_sets_heater(hass, freezer, "off", spoken=False)
-    assert not modes and len(temps) == 1
+async def test_the_voice_is_told_a_temperature_alone_leaves_an_off_thermostat_off(hass: HomeAssistant) -> None:
+    from homeassistant.helpers import llm
+
+    await _setup(hass)
+
+    async def prompt():
+        api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="t", context=None, language="en",
+                                                                   assistant=None, device_id=None))
+        return api.api_prompt
+
+    rule = ("A temperature-only request must leave an off thermostat off. Only switch it to heat if the user "
+            "explicitly asks to start heating or confirms that's what they want.")
+    hass.states.async_set("climate.living_room_heater", "heat", {"friendly_name": "Living room heater"})
+    assert rule not in await prompt()
+    hass.states.async_set("climate.living_room_heater", "off", {"friendly_name": "Living room heater"})
+    text = await prompt()
+    assert rule in text
+    # nothing in the prompt invites switching an off thermostat on for a temperature alone
+    assert "also switch it to heat" not in text and "stays off when only its temperature" not in text

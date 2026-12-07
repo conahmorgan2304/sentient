@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.35.25": [
+        "Changing a heater's temperature by hand no longer switches it on.",
+        "Scheduling a thermostat temperature by voice works again.",
+    ],
     "1.35.24": [
         "Dashboard pages and dials display correctly in the Mac app.",
     ],

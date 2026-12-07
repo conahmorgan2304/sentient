@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.35.25
+
+- Sentient no longer switches a heater on by itself after its temperature is changed. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on, and a start Sentient had already sent could reach a slow heater after a newer "off". Sentient can't know when a heater has acted on a command it has acknowledged, so the automatic start is gone rather than patched: setting a temperature only sets the temperature, and Sentient sends nothing after it. The voice is told that a temperature-only request must leave an off thermostat off: it only switches one to heat when someone explicitly asks to start heating or confirms that's what they want.
+- Scheduling a thermostat temperature by voice ("set the lounge to 21 tomorrow at 7") reaches the confirmation question again instead of failing: the alarm tool's range check used the wrong Home Assistant reference.
+
 ## 1.35.24
 
 - Fix the Termico, Meteo, Mente and Visione pages and the side panels in the Mac Companion app when its text fix is on (#340). Letter spacing everywhere on the dashboard now uses design pixels, so headers no longer spread out and card titles fit again. SVG text, such as the thermal dial number, chart labels and the knowledge graph, is no longer enlarged, so the dial reading stays inside its arc. Safari, Dia and other browsers look the same as before.
