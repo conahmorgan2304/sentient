@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "Ежедневная история недоступна; новых показаний не зафиксировано",
  "Daily statistics are awaiting refresh": "Ежедневная статистика ожидает обновления",
  "Dashboard labels fit better in the Mac app.": "Подписи на панели управления лучше помещаются в приложении для Mac.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Страницы и шкалы панели управления правильно отображаются в приложении для Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Текст на панели сохраняет размер в приложении Home Assistant для Mac.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Плитки на панели теперь можно переименовывать, переставлять, скрывать и добавлять.",
  "Default speaker": "Динамик по умолчанию",

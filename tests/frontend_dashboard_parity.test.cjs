@@ -256,6 +256,26 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     const regular = await sizing();
     assert.equal(regular.compensation, "");
     assert.equal(regular.font, 17);
+    // #340: every page's text, not just Nucleo's, must keep its tracking when
+    // the text fix is on, and SVG text (the thermal dial, charts, graph) must not be enlarged.
+    const pageViews = ["home", "climate", "weather", "mind", "cameras"];
+    const typography = async () => {
+      const result = {};
+      for (const view of pageViews) {
+        await tap(`.navs [data-page="${view}"]`);
+        await page.waitForFunction(v => card._page === v && (v === "home" || card.shadowRoot.querySelector(".deep-page .pane")), view);
+        result[view] = await page.evaluate(() => [...card._stage.querySelectorAll("*")]
+          .filter(el => el.getClientRects().length && [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
+          .map(el => {
+            const style = getComputedStyle(el);
+            return {name:`${el.tagName.toLowerCase()}.${el.getAttribute("class") || ""}`, svg:el instanceof SVGElement,
+              tracking:parseFloat(style.letterSpacing) || 0, font:parseFloat(style.fontSize)};
+          }));
+      }
+      await tap('.navs [data-page="home"]');
+      return result;
+    };
+    const regularType = await typography();
     // Model the embedded WebKit report: its computed font is divided by the
     // ancestor's zoom. Test both detection and the CSS declarations it drives.
     await page.evaluate(() => {
@@ -271,6 +291,19 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
       }
     });
     const embedded = await sizing();
+    const embeddedType = await typography();
+    for (const view of pageViews) {
+      const before = regularType[view], after = embeddedType[view];
+      assert.ok(before.length > 5, `${view}: too little text measured`);
+      assert.deepEqual(after.map(x => x.name), before.map(x => x.name), `${view}: page changed while measuring`);
+      before.forEach((was, i) => {
+        const now = after[i];
+        assert.ok(Math.abs(now.tracking - was.tracking) < .01, `${view} ${was.name}: tracking ${was.tracking} became ${now.tracking}`);
+        const expected = was.svg ? was.font : was.font * embedded.zoom;
+        assert.ok(Math.abs(now.font - expected) < .05, `${view} ${was.name}: font ${now.font}, expected ${expected}`);
+      });
+      if (view === "climate") assert.ok(before.some(x => x.svg && x.name === "text.big"), "thermal dial number not measured");
+    }
     assert.equal(embedded.zoom, regular.zoom);
     assert.equal(Number(embedded.compensation), embedded.zoom);
     assert.ok(Math.abs(embedded.font / embedded.zoom - 17) < .05);
@@ -293,5 +326,15 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
   } finally {
     await browser?.close();
     server.close();
+  }
+});
+// #340: the embedded WebKit text fix enlarges declared font sizes, and font-relative letter spacing would be enlarged
+// with them. Keep dashboard tracking in design pixels so it scales only with the stage.
+test("dashboard letter spacing stays in design pixels", async () => {
+  const files = (await fs.readdir(root)).filter(name => /^sentient-dashboard-.*\.js$/.test(name));
+  assert.ok(files.includes("sentient-dashboard-pages.js"));
+  for (const name of files) {
+    const source = await fs.readFile(join(root, name), "utf8");
+    assert.doesNotMatch(source, /letter-spacing:\s*-?\d*\.?\d+em\b/, `${name} uses em letter spacing`);
   }
 });

@@ -43,7 +43,7 @@
         .row span{overflow-wrap:anywhere}
         .actions{flex-wrap:wrap;margin-top:12px}
         .hint{color:#8cabb8;margin:0 0 10px}
-        h3{color:var(--cyan,#00fff7);font-size:11px;font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin:14px 0 6px}
+        h3{color:var(--cyan,#00fff7);font-size:11px;font-weight:750;letter-spacing:1.54px;text-transform:uppercase;margin:14px 0 6px}
         [data-action=save]{border-color:var(--cyan,#00fff7);color:var(--cyan,#00fff7)}
         [role=status]{color:#ffbe55;margin-bottom:0}
       </style>

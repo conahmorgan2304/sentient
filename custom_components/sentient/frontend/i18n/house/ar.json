@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "التاريخ اليومي غير متوفر. ولم يتم تسجيل أي قراءة جديدة",
  "Daily statistics are awaiting refresh": "الإحصائيات اليومية تنتظر التحديث",
  "Dashboard labels fit better in the Mac app.": "أصبحت تسميات لوحة التحكم تتلاءم بصورة أفضل في تطبيق Mac.",
+ "Dashboard pages and dials display correctly in the Mac app.": "تظهر صفحات لوحة التحكم ومؤشراتها بشكل صحيح في تطبيق Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "يحافظ نص لوحة المعلومات على حجمه في تطبيق Home Assistant على Mac.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "يمكن الآن إعادة تسمية بلاطات اللوحة وترتيبها وإخفاؤها وإضافتها.",
  "Default speaker": "المتحدث الافتراضي",

@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "L'historique quotidien n'est pas disponible ; aucune nouvelle mesure n'a été enregistrée",
  "Daily statistics are awaiting refresh": "Les statistiques quotidiennes attendent une mise à jour",
  "Dashboard labels fit better in the Mac app.": "Les libellés du tableau de bord tiennent mieux dans l’application Mac.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Les pages et les cadrans du tableau de bord s’affichent correctement dans l’application Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Le texte du tableau de bord garde sa taille dans l’application Home Assistant pour Mac.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Les tuiles du tableau de bord peuvent désormais être renommées, réorganisées, masquées ou ajoutées.",
  "Default speaker": "Haut-parleur par défaut",

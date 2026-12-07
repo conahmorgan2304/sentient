@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded",
  "Daily statistics are awaiting refresh",
  "Dashboard labels fit better in the Mac app.",
+ "Dashboard pages and dials display correctly in the Mac app.",
  "Dashboard text keeps its size in the Home Assistant Mac app.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.",
  "Default speaker",

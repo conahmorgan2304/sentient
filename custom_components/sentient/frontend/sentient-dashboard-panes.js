@@ -24,7 +24,7 @@ const degrees = (value) => Number.isFinite(value) ? value.toFixed(1) + "Â°" : "â
 /* The whole of this module's look; the card adds it to its own style. */
 export const PANES_CSS = `
   :host{--red:#ff4b5c;--green:#3dffa8;--blue:#2f9bff}
-  .pane h2 .tag{margin-left:auto;order:3;font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:700;letter-spacing:.14em;color:var(--cyan);white-space:nowrap}
+  .pane h2 .tag{margin-left:auto;order:3;font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:700;letter-spacing:1.26px;color:var(--cyan);white-space:nowrap}
   .pane h2 .tag.warn{color:var(--amber)}
   .pane h2::after{order:2}
   .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -41,11 +41,11 @@ export const PANES_CSS = `
   .att>ha-icon{--mdc-icon-size:20px;color:var(--cyan);flex:none}
   .att>div{min-width:0}
   .att b,.att span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .att b{font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:.12em;color:#e6ffff;text-transform:uppercase}
+  .att b{font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:1.2px;color:#e6ffff;text-transform:uppercase}
   .att span{font-size:calc(10px * var(--sentient-dash-text-scale,1));color:var(--muted);margin-top:2px}
   .att.a{border-color:#ffbe5575}.att.a>ha-icon{color:var(--amber)}
   .att.r{border-color:#ff4b5c99;background:#ff4b5c12}.att.r>ha-icon{color:var(--red)}
-  .clear{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:.14em;color:var(--green);text-transform:uppercase}
+  .clear{display:flex;align-items:center;gap:9px;padding:8px 4px;font-size:calc(10px * var(--sentient-dash-text-scale,1));letter-spacing:1.4px;color:var(--green);text-transform:uppercase}
   .clear ha-icon{--mdc-icon-size:20px}
   .ev{display:flex;gap:8px;align-items:flex-start;padding:5px 0;min-width:0}
   .ev .tm{width:38px;flex:none;font-size:calc(9px * var(--sentient-dash-text-scale,1));color:var(--cyan);font-variant-numeric:tabular-nums;padding-top:3px}
@@ -54,12 +54,12 @@ export const PANES_CSS = `
   .ev.a .nd{border-color:#ffbe5570}.ev.a .nd ha-icon{color:var(--amber)}
   .ev.b .nd ha-icon{color:#7fd8ff}
   .ev .x{min-width:0;font-size:calc(10.5px * var(--sentient-dash-text-scale,1));line-height:1.35;color:#dff9fb;overflow-wrap:anywhere}
-  .ev .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:.2em;color:var(--muted);text-transform:uppercase}
+  .ev .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.5px;color:var(--muted);text-transform:uppercase}
   .sit{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid #23404e;min-width:0}
   .sit>ha-icon{--mdc-icon-size:18px;color:var(--cyan);flex:none;margin-top:1px}
   .sit.a>ha-icon{color:var(--amber)}.sit.b>ha-icon{color:#7fd8ff}
   .sit div{min-width:0;font-size:calc(10.5px * var(--sentient-dash-text-scale,1));line-height:1.4;color:#dff9fb;overflow-wrap:anywhere}
-  .sit .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:.2em;color:var(--muted);text-transform:uppercase;margin-bottom:1px}
+  .sit .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:1px}
   .vit{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
   .vr{position:relative;text-align:center;min-width:0}
   .vr svg{width:100%;max-width:52px;display:block;margin:0 auto}
@@ -67,10 +67,10 @@ export const PANES_CSS = `
   .vr .pr{fill:none;stroke:var(--cyan);stroke-width:4;stroke-linecap:round;transform:rotate(-90deg);transform-origin:center;filter:drop-shadow(0 0 3px var(--cyan))}
   .vr.a .pr{stroke:var(--amber);filter:drop-shadow(0 0 3px var(--amber))}
   .vr .n{position:absolute;left:0;right:0;top:15px;font-size:calc(10px * var(--sentient-dash-text-scale,1));font-weight:700;color:#eaffff}
-  .vr .l{margin-top:2px;font-size:calc(6.5px * var(--sentient-dash-text-scale,1));letter-spacing:.14em;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vr .l{margin-top:2px;font-size:calc(6.5px * var(--sentient-dash-text-scale,1));letter-spacing:0.91px;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .scope{display:block;width:100%;height:58px;border-radius:9px;background:#00fff706;border:1px solid #00fff718}
   .scope polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
-  .sleg{display:flex;gap:9px;margin-top:6px;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:.12em;color:var(--muted);text-transform:uppercase;flex-wrap:wrap}
+  .sleg{display:flex;gap:9px;margin-top:6px;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:0.9px;color:var(--muted);text-transform:uppercase;flex-wrap:wrap}
   .sleg span{display:flex;align-items:center;gap:4px}
   .sleg i{width:7px;height:3px;border-radius:2px}
   .sleg b{color:#eaffff;font-size:calc(9px * var(--sentient-dash-text-scale,1))}
@@ -79,7 +79,7 @@ export const PANES_CSS = `
   .sat b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(10.5px * var(--sentient-dash-text-scale,1));color:#e6ffff;font-weight:600}
   .sat em{display:flex;gap:2px;align-items:flex-end;height:14px}
   .sat em i{width:3px;height:3px;border-radius:1px;background:#00fff74d}
-  .sat span{font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:.16em;color:var(--muted);text-transform:uppercase;min-width:52px;text-align:right}
+  .sat span{font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;min-width:52px;text-align:right}
   .sat.l,.sat.s{border-color:#00fff78a}
   .sat.l span,.sat.s span{color:var(--cyan)}
   .sat.p{border-color:#2f9bff99}.sat.p>i{background:var(--blue);box-shadow:0 0 7px var(--blue)}.sat.p span{color:var(--blue)}
@@ -93,15 +93,15 @@ export const PANES_CSS = `
   .np .npa img,.np .npz{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;border:1px solid #00fff759;box-shadow:0 0 20px #00fff72e;background:#071018}
   .np .npt{font-size:calc(13px * var(--sentient-dash-text-scale,1));font-weight:700;color:#eaffff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .np .npr{font-size:calc(10.5px * var(--sentient-dash-text-scale,1));color:var(--cyan);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .np .npv{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:.18em;color:var(--muted);margin-top:6px;text-transform:uppercase}
+  .np .npv{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.44px;color:var(--muted);margin-top:6px;text-transform:uppercase}
   .np .npb{height:4px;border-radius:2px;background:#00fff71f;overflow:hidden}
   .np .npb i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 9px var(--cyan)}
-  .np .nptt{display:flex;justify-content:space-between;font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:.12em;color:var(--muted);margin-top:-4px}
+  .np .nptt{display:flex;justify-content:space-between;font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:0.96px;color:var(--muted);margin-top:-4px}
   .np .npc{display:flex;gap:6px}
   .np .npc button{flex:1;height:32px;display:grid;place-items:center;padding:0;background:#081521;border:1px solid #1a4451;border-radius:9px}
   .np .npc button.pp{flex:1.5;border-color:#00fff78a}
   .np .npc ha-icon{--mdc-icon-size:20px;color:var(--cyan)}
-  .np .npm{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:.14em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+  .np .npm{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
   .np .npq{display:flex;align-items:flex-end;gap:3px;height:20px}
   .np .npq i{flex:1;border-radius:2px;background:linear-gradient(0deg,#00fff71a,var(--cyan));animation:npq 1s ease-in-out infinite}
   ${Array.from({length:24}, (_, n) => `.np .npq i:nth-child(${n + 1}){animation-delay:-${((n * 37) % 100) / 100}s;animation-duration:${(0.6 + ((n * 53) % 70) / 100).toFixed(2)}s}`).join("\n  ")}

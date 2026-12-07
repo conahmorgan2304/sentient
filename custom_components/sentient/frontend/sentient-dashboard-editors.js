@@ -62,7 +62,7 @@ export async function openEditor(hass, what, host) {
   box.setAttribute("aria-modal", "true");
   box.style.cssText = "width:min(640px,100%);max-height:90vh;overflow:auto;background:#081521;border:1px solid #00fff74d;border-radius:16px;padding:18px;color:#dffaff;font:13px Roboto,system-ui,sans-serif";
   const head = document.createElement("div");
-  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:12px";
+  head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800;letter-spacing:1.92px;text-transform:uppercase;font-size:12px";
   const title = document.createElement("span");
   title.textContent = tiles ? "Edit tiles" : what === "lights" ? "Edit light groups" : "Edit device groups";
   head.append(title);
