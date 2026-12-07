@@ -3,7 +3,7 @@
 ## 1.35.25
 
 - A heater that is off is now switched on for a temperature request only when the command came from that voice or conversation turn. Before, any setpoint change made within 90 seconds of any satellite listening (for example a dashboard edit while someone else spoke to a speaker) switched an off heater on. The satellite's pipeline context and the conversation turn's context are matched to the command instead.
-- A newer command to the same heater, such as an "off", now cancels a pending voice switch-on, so the newer request always wins.
+- A newer command to the same heater, such as an "off", now wins over a voice switch-on. A switch-on still waiting is cancelled; one already sent is followed by the newer command again, so a slow heater that acts on the switch-on late still ends up as last asked.
 - Scheduling a thermostat temperature by voice ("set the lounge to 21 tomorrow at 7") reaches the confirmation question again instead of failing: the alarm tool's range check used the wrong Home Assistant reference.
 
 ## 1.35.24
