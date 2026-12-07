@@ -3,6 +3,7 @@
 ## 1.35.26
 
 - A camera check of a drawn spot (the drive, the bins, the hutch, or a spot named in a look or a camera watch) never sends the whole picture to the AI any more. If the snapshot or the crop fails, it is tried once more with the same outline; if a masked picture still can't be made, or Home Assistant has no local media folder, Sentient says it couldn't check and logs why. Before, it fell back to the full frame while still labelling the answer as the spot. A drive check that couldn't be made is reported as not checked, never as empty.
+- The whole picture is sent only when no spot was asked for. A spot that has been deleted or moved to another camera is reported as couldn't check, and the outline is taken before a sleepy camera is woken, so changing the spot while it wakes can't turn the check into a whole-frame one.
 - A spot drawn as a rectangle is masked like a shape: the context margin around it is black, so no real pixels from outside the rectangle reach the AI.
 - Each check writes its own cropped picture, so two overlapping checks of the same spot can no longer read each other's image. Cropped pictures older than ten minutes are tidied from the media folder.
 - A cached camera answer is tied to the spot's outline: redrawing a spot means the next question looks again instead of reusing an answer about the old outline.
