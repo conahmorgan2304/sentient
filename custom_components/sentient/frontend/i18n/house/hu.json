@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "A napi előzmények nem érhetők el; nem rögzült új érték",
  "Daily statistics are awaiting refresh": "A napi statisztikák frissítésre várnak",
  "Dashboard labels fit better in the Mac app.": "Az irányítópult feliratai jobban elférnek a Mac alkalmazásban.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Az irányítópult oldalai és mérői helyesen jelennek meg a Mac alkalmazásban.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "A kezelőfelület szövege megtartja a méretét a Home Assistant Mac-alkalmazásban.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Az irányítópult csempéi mostantól átnevezhetők, átrendezhetők, elrejthetők és hozzáadhatók.",
  "Default speaker": "Alapértelmezett hangszóró",

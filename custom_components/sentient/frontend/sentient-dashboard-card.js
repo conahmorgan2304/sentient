@@ -214,6 +214,8 @@
     .fallback{position:absolute;left:488px;top:208px;width:304px;height:304px;border-radius:50%;border:1px solid #00fff777;box-shadow:0 0 30px #00fff717;display:grid;place-items:center}
     .fallback::before{content:"";width:115px;height:115px;border-radius:50%;background:radial-gradient(circle at 45% 45%,#a6ffff,#12c4f6 22%,#004470 56%,transparent 73%);box-shadow:0 0 45px #008bb67a}
     .stage.has-holo .fallback{visibility:hidden}
+    /* SVG text follows its viewBox, not the stage's font sizing, so the embedded WebKit text fix must not enlarge it. */
+    .stage svg{--sentient-dash-text-scale:1}
     button{font:inherit;color:inherit;cursor:pointer}
     button:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
     .top{position:absolute;top:19px;left:24px;right:24px;display:flex;align-items:center;justify-content:space-between}
@@ -250,7 +252,7 @@
     .left{left:20px}.right{right:20px}
     .pane{padding:14px;min-height:0;overflow:auto;scrollbar-width:thin;border-color:#00fff735}
     .rail .pane{flex:1}
-    .pane h2,.drawer h2{margin:0 0 10px;color:#d7fcff;letter-spacing:.18em;font-size:calc(11px * var(--sentient-dash-text-scale,1));text-transform:uppercase;display:flex;align-items:center;gap:8px}
+    .pane h2,.drawer h2{margin:0 0 10px;color:#d7fcff;letter-spacing:1.98px;font-size:calc(11px * var(--sentient-dash-text-scale,1));text-transform:uppercase;display:flex;align-items:center;gap:8px}
     .pane h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#00fff74f,transparent)}
     .pane p{line-height:1.55;color:var(--muted);margin:5px 0 8px;overflow-wrap:anywhere}
     .rows{display:grid;gap:4px}
@@ -276,7 +278,7 @@
     .drawer-actions{display:flex;gap:7px}
     .drawer button,.native-action{padding:7px 10px;border:1px solid #255462;border-radius:8px;background:#0d202b}
     .entity-group + .entity-group{margin-top:15px}
-    .entity-group h3{color:var(--cyan);font-size:calc(11px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:.14em;text-transform:uppercase;margin:4px 0 7px}
+    .entity-group h3{color:var(--cyan);font-size:calc(11px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:1.54px;text-transform:uppercase;margin:4px 0 7px}
     .details,.camera-deck{max-height:calc(100% - 64px);overflow:auto}
     .detail-row{width:100%;display:flex;justify-content:space-between;gap:15px;align-items:center;text-align:left;margin:4px 0;min-height:42px}
     .detail-row span:last-child{color:#9edbe1}

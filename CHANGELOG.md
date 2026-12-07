@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.35.24
+
+- Fix the Termico, Meteo, Mente and Visione pages and the side panels in the Mac Companion app when its text fix is on (#340). Letter spacing everywhere on the dashboard now uses design pixels, so headers no longer spread out and card titles fit again. SVG text, such as the thermal dial number, chart labels and the knowledge graph, is no longer enlarged, so the dial reading stays inside its arc. Safari, Dia and other browsers look the same as before.
+
 ## 1.35.23
 
 - Keep the corrected Mac Companion dashboard font size, but stop letter spacing increasing with the font compensation. Contain long status labels within their pills and let perimeter sensor names wrap in the affected app (#340).

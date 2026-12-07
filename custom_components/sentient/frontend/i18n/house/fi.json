@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "Päivittäinen historia ei ole käytettävissä; uutta lukemaa ei tallennettu",
  "Daily statistics are awaiting refresh": "Päivittäiset tilastot odottavat päivitystä",
  "Dashboard labels fit better in the Mac app.": "Kojelaudan tekstit mahtuvat paremmin Mac-sovelluksessa.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Kojelaudan sivut ja mittarit näkyvät oikein Mac-sovelluksessa.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Kojelaudan teksti säilyttää kokonsa Macin Home Assistant -sovelluksessa.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Kojetaulun ruutuja voi nyt nimetä uudelleen, järjestää, piilottaa tai lisätä.",
  "Default speaker": "Oletuskaiutin",

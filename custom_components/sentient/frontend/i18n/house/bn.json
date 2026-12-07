@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "দৈনিক ইতিহাস অনুপলব্ধ; কোন নতুন পড়া রেকর্ড করা হয়নি",
  "Daily statistics are awaiting refresh": "দৈনিক পরিসংখ্যাও রিফ্রেশের জন্য অপেক্ষা করছে",
  "Dashboard labels fit better in the Mac app.": "Mac অ্যাপে ড্যাশবোর্ডের লেবেলগুলো এখন আরও ভালোভাবে ফিট হয়।",
+ "Dashboard pages and dials display correctly in the Mac app.": "Mac অ্যাপে ড্যাশবোর্ডের পৃষ্ঠা ও ডায়াল এখন ঠিকভাবে দেখা যায়।",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Mac-এর Home Assistant অ্যাপে ড্যাশবোর্ডের লেখার আকার ঠিক থাকে।",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "ড্যাশবোর্ডের টাইল এখন নাম বদলানো, সাজানো, লুকানো বা যোগ করা যায়।",
  "Default speaker": "ডিফল্ট স্পিকার",

@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "毎日の履歴は利用できません。新しい読み取り値は記録されませんでした",
  "Daily statistics are awaiting refresh": "毎日の統計は更新を待っています",
  "Dashboard labels fit better in the Mac app.": "Macアプリでダッシュボードのラベルが収まりやすくなりました。",
+ "Dashboard pages and dials display correctly in the Mac app.": "Macアプリでダッシュボードのページとダイヤルが正しく表示されるようになりました。",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Mac向けHome Assistantアプリでダッシュボードの文字が適切な大きさで表示されます。",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "ダッシュボードのタイルの名前変更、並べ替え、非表示、追加ができるようになりました。",
  "Default speaker": "デフォルトのスピーカー",

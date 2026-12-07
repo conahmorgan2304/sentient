@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "每日历史记录不可用；没有记录新的读数",
  "Daily statistics are awaiting refresh": "每日统计数据等待刷新",
  "Dashboard labels fit better in the Mac app.": "Mac 应用中的仪表盘标签更贴合可用空间。",
+ "Dashboard pages and dials display correctly in the Mac app.": "Mac 应用中的仪表盘页面和表盘可正确显示。",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Home Assistant 的 Mac 应用会保留仪表盘文字的大小。",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "仪表板磁贴现在可以重命名、重新排序、隐藏或添加。",
  "Default speaker": "默认发言人",

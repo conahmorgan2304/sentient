@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "La cronologia giornaliera non è disponibile; nessuna nuova lettura registrata",
  "Daily statistics are awaiting refresh": "Le statistiche giornaliere sono in attesa di aggiornamento",
  "Dashboard labels fit better in the Mac app.": "Le etichette della dashboard trovano più spazio nell’app per Mac.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Le pagine e gli indicatori della dashboard si vedono correttamente nell’app per Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Il testo della dashboard mantiene le dimensioni corrette nell'app Home Assistant per Mac.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "I riquadri della dashboard ora si possono rinominare, riordinare, nascondere o aggiungere.",
  "Default speaker": "Altoparlante predefinito",

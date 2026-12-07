@@ -208,6 +208,7 @@
  "Daily history is unavailable; no new reading was recorded": "Lịch sử hàng ngày không có sẵn; không có bài đọc mới nào được ghi lại",
  "Daily statistics are awaiting refresh": "Số liệu thống kê hàng ngày đang chờ làm mới",
  "Dashboard labels fit better in the Mac app.": "Nhãn trên bảng điều khiển hiển thị vừa vặn hơn trong ứng dụng Mac.",
+ "Dashboard pages and dials display correctly in the Mac app.": "Các trang và đồng hồ trên bảng điều khiển hiển thị đúng trong ứng dụng Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Chữ trên bảng điều khiển giữ đúng kích thước trong ứng dụng Home Assistant cho Mac.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Các ô trên bảng điều khiển giờ có thể đổi tên, sắp xếp lại, ẩn hoặc thêm.",
  "Default speaker": "Loa mặc định",
