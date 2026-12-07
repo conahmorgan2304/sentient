@@ -251,6 +251,8 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await page.waitForFunction(() => card._page === "cameras" && card._cameraDeck.classList.contains("page-feeds"));
     assert.equal(await page.evaluate(() => players.length), 2);
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
+    // the pages module loads on the first page visit, so its text can arrive after the page is chosen
+    await page.waitForFunction(() => /Vision Intel/.test(card.shadowRoot.querySelector(".deep-page")?.textContent || ""));
     assert(await page.locator(".deep-page").textContent().then((text) => text.includes("Vision Intel") && text.includes("Incident Review")));
     await page.locator('.navs [data-page="climate"]').click();
     await page.waitForFunction(() => card._page === "climate");
