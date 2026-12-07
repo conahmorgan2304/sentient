@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.42.3
+
+- Fixed, found live on 1.42.2: with "Only the tools that fit the request" on, agreeing to an offer with more words than a bare "yes" ("Yes, check for me please.") lost the tools the previous question needed. "Check" matched only the general house topic, so the camera history tool was no longer offered, the AI called it anyway from the conversation so far, and Home Assistant refused the call ("tool not found"). The voice then said it couldn't check. A reply that starts by agreeing ("yes", "yeah", "OK", "sure", "go on", "please do", "do it") now keeps the previous turn's tools, and passes them on to the turn after. A new, fully named request still gets only its own tools. This is one cause of the "A tool failed" count on the Mind page.
+
 ## 1.42.2
 
 - Confirmed next- and previous-track requests no longer interrupt music with a warning about an unconfirmed action (#360).
