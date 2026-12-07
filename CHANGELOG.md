@@ -4,6 +4,10 @@
 
 - If the voice agent loses its reply after Home Assistant accepts a next- or previous-track request for one player, Sentient says the command was sent and whether it could verify playback. With quiet confirmations enabled, eligible Assist speakers stay silent after a verified skip or when Home Assistant confirms that it sent exactly one skip. Failed or ambiguous commands still speak (#360).
 
+## 1.43.1
+
+- Fixed, found live on 1.42.2: with "Only the tools that fit the request" on, agreeing to an offer with more words than a bare "yes" ("Yes, check for me please.") lost the tools the previous question needed. "Check" matched only the general house topic, so the camera history tool was no longer offered, the AI called it anyway from the conversation so far, and Home Assistant refused the call ("tool not found"). The voice then said it couldn't check. A reply that starts by agreeing ("yes", "yeah", "OK", "sure", "go on", "please do", "do it") now keeps the previous turn's tools, and passes them on to the turn after. A new, fully named request still gets only its own tools. This is one cause of the "A tool failed" count on the Mind page.
+
 ## 1.43.0
 
 - The existing Timeline distinguishes a fresh driveway crop, an earlier cached answer and a crop failure. Speaker evidence distinguishes a delivery service accepting a request from confirmed playback. Ask “How do you know?” immediately after an eligible request to explain the same evidence without another camera look or AI call.

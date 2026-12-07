@@ -159,6 +159,10 @@ def future_device_request(text: str | None) -> bool:
     return bool(command and future and not reminder)
 
 
+# A reply that agrees to what was just offered, even with more words after it ("Yes, check for me please").
+AGREEING = re.compile(r"^\s*(?:yes|yeah|yep|yup|ok(?:ay)?|sure|alright|all right|please do|go on|go ahead|do (?:it|that))\b", re.I)
+
+
 class Focus:
     """Remembers each conversation's last topics, so short follow-ups keep their tools."""
 
@@ -183,13 +187,13 @@ class Focus:
         from .followups import classify
         from .sessions import COMMAND, YES
 
-        reference = bool(classify(text) or YES.fullmatch(text.strip()))
+        reference = bool(classify(text) or YES.fullmatch(text.strip()) or AGREEING.match(text))
         if not topics and not (before and (reference or investigating)):
             if COMMAND.search(text):
                 return set(ALWAYS)  # "turn the kitchen light off": Home Assistant's own tools do that
             return None  # nothing clearly matched: don't guess, offer everything
         if conversation_id:
-            self._last[conversation_id] = topics or before
+            self._last[conversation_id] = (topics | before) if reference else (topics or before)
             self._last.move_to_end(conversation_id)
             while len(self._last) > 200:
                 self._last.popitem(last=False)

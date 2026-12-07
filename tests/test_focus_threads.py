@@ -164,3 +164,21 @@ async def test_floor_and_warming_tools_offered_through_focused_voice(hass: HomeA
     await _setup(hass, focused_tools=True, floor_presence=True, warming_check=True)
     assert "sentient_floor_presence" in {t.name for t in (await _api(hass, "Is anyone upstairs?")).tools}
     assert "sentient_room_warming" in {t.name for t in (await _api(hass, "Is the hallway warming up?")).tools}
+
+
+def test_a_yes_with_more_words_keeps_the_last_topics_tools() -> None:
+    """Live 7 Dec 2026: "Yes, check for me please." after a drive/camera question matched only the
+    general "house" topic, so sentient_camera_activity was dropped and the model's call to it failed."""
+    focus = Focus()
+    assert "sentient_camera_activity" in focus.tools_for("Is Kayleigh's car on the drive?", "c1")
+    for reply in ("Yes, check for me please.", "Yeah go on, have a look", "Ok, do that", "Please do"):
+        assert "sentient_camera_activity" in focus.tools_for(reply, "c1"), reply
+    # the topic still carries to the turn after
+    assert "sentient_camera_activity" in focus.tools_for("yes please", "c1")
+
+
+def test_a_new_named_topic_after_yes_does_not_inherit_everything() -> None:
+    focus = Focus()
+    focus.tools_for("Is anyone at the gate?", "c1")
+    # a fresh, fully named request on another topic still narrows, as before
+    assert "sentient_camera_activity" not in focus.tools_for("Turn the heating up to 20 degrees", "c1")

@@ -677,6 +677,7 @@
  "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "תשובת ‘כן’ לשאלה של הקול כבר לא מובילה ל‘נא להגיש בקשה חדשה’ כשזיהוי הקול לא מזהה את ה‘כן’ הקצר שלכם. רק קול אחר שזוהה נחשב לאדם אחר.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "סירוב להצעה כבר לא מעכב לזמן רב את ההצעות שהגדרתם (כוס תה, החימום): הן חוזרות בתוך יום.",
  "Saying yes to confirm a Telegram message or voice note you asked the voice to send now works. Before, it answered that there was no prepared action to confirm. Telegram messages are also sent the way Home Assistant now asks, which clears its \"target is being removed\" repair.": "אמירת \"כן\" לאישור הודעת Telegram או הודעה קולית שביקשתם מהקול לשלוח עובדת שוב. קודם נענתם שאין פעולה מוכנה לאישור. הודעות Telegram נשלחות גם כפי ש-Home Assistant מבקש עכשיו, מה שמסיר את התיקון \"target יוסר\".",
+ "Saying “Yes, check for me please” after the voice offers to look at a camera now gets the camera check, instead of a failed lookup.": "אמירת „כן, תבדוק בבקשה” אחרי שהקול מציע להסתכל במצלמה מפעילה עכשיו בדיקת מצלמה במקום חיפוש שנכשל.",
  "Schedule: {a}": "לוח זמנים: {a}",
  "Scheduling a thermostat temperature by voice works again.": "תזמון טמפרטורת תרמוסטט בקול עובד שוב.",
  "Security event feedback is disabled": "משוב על אירועי אבטחה כבוי",

@@ -677,6 +677,7 @@
  "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "음성 인식이 짧은 ‘응’을 알아보지 못해도, 음성의 질문에 ‘응’이라고 답했을 때 더 이상 ‘새로 요청해 주세요’라는 답이 나오지 않습니다. 다른 사람으로 보는 것은 인식된 다른 목소리뿐입니다.",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "제안을 거절해도 직접 설정한 제안(차 한 잔, 난방)이 더 이상 오래 막히지 않습니다. 하루 안에 다시 나옵니다.",
  "Saying yes to confirm a Telegram message or voice note you asked the voice to send now works. Before, it answered that there was no prepared action to confirm. Telegram messages are also sent the way Home Assistant now asks, which clears its \"target is being removed\" repair.": "음성에 보내 달라고 한 Telegram 메시지나 음성 메모를 \"예\"라고 말해 확인하는 기능이 다시 작동합니다. 이전에는 확인할 준비된 작업이 없다고 답했습니다. Telegram 메시지도 이제 Home Assistant가 요구하는 방식으로 전송되어 \"target이 제거됩니다\" 수리 항목이 사라집니다.",
+ "Saying “Yes, check for me please” after the voice offers to look at a camera now gets the camera check, instead of a failed lookup.": "음성이 카메라를 확인해 주겠다고 한 뒤 “네, 확인해 주세요”라고 하면 이제 조회 실패 대신 카메라를 확인합니다.",
  "Schedule: {a}": "일정: {a}",
  "Scheduling a thermostat temperature by voice works again.": "음성으로 온도 조절기 온도를 예약하는 기능이 다시 작동합니다.",
  "Security event feedback is disabled": "보안 이벤트 피드백이 꺼져 있습니다",
