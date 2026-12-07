@@ -260,3 +260,23 @@ async def test_backup_answers_reuse_the_household_families(hass: HomeAssistant) 
     assert out == local_answers.LEAD + "The Shopping list has milk."
     rt.speech.guest_mode = True
     assert await local_answers.async_answer(hass, rt, "What's on the shopping list?", None) is None
+
+
+async def test_appliance_finish_time_is_said_as_a_person_would(hass: HomeAssistant, freezer) -> None:
+    """Live 7 Dec: "The kettle isn't running. It last finished Mon 17:13." was read out as written."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-07 18:00:00+00:00")
+    now = dt_util.now()
+    runs = [(now - timedelta(minutes=47), "Kettle", "at 17:13 today"),
+            (now - timedelta(days=1, hours=2), "Toaster", "at 16:00 yesterday"),
+            (now - timedelta(days=3), "Dishwasher", "on Friday at 18:00")]
+    rt = _families(hass, await _house(hass), bins=None, items=[], appliances=[
+        {"entity_id": f"sensor.{name.lower()}_power", "name": name, "running": False,
+         "last_finished": "Mon 00:00", "last_finished_at": when.isoformat()} for when, name, _said in runs])
+    for _when, name, said in runs:
+        assert await async_answer(hass, rt, f"Has the {name.lower()} finished?", None) == (
+            f"The {name.lower()} isn't running. It last finished {said}.")

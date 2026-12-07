@@ -57,7 +57,15 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("tidy", r"\btid(?:y|ied|ying)|\buntidy|\bmess(?:y|ed)?\b|clean(?:ed)? up|\bclutter",
          ["sentient_tidy"]),
         ("heating", r"warm|cold|heat|temperature|degrees|radiator|boiler|thermostat|energy|electric|power|cost|bill|usage",
-         ["sentient_heating", "sentient_energy"]),
+         ["sentient_heating", "sentient_energy", "sentient_room_warming"]),
+        ("floors", r"upstairs|downstairs|\bfloors?\b|house (?:is )?empty|empty house|\b(?:any ?one|any ?body|no ?one|no ?body) "
+                   r"(?:in|home|about|around|up)\b",
+         ["sentient_floor_presence"]),
+        ("music", r"\bmusic\b|\bsongs?\b|playlist|\bradio\b|spotify|\balbum|\bartist|\bput (?:some|on)\b|"
+                  r"what'?s playing|\bplay (?:some|something|me)\b|(?:next|previous|skip (?:this|the)) (?:song|track)",
+         ["sentient_music"]),
+        ("holiday", r"holiday|vacation|going away|\bwe'?re back\b|\baway (?:until|till|for)\b",
+         ["sentient_holiday"]),
         ("later", r"remind|przypomni|watch|keep an eye|tell me when|let me know|\bwake|alarm|appointment|later|tomorrow|tonight|"
                   r"\bin (?:a|an|\d+)\b|minutes?|hours?|cancel|o'?clock|\bat (?:\d{1,2}(?:[:.]\d{2})?|midnight|noon)\b|"
                   r"\bstill (?:open|on|running)\b|\bwhen (?:the|it|my)\b[^?]*\b(?:finish|finishes|done|stops|opens|closes)\b",
@@ -81,7 +89,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("routines", r"good ?night|morning|\bbed\b|routine|hoover|vacuum|party|disco|light show|scene|briefing|"
                      r"motion light|\brule\b|every time|whenever|automat|\btrigger (?:time|schedule)\b",
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
-          "sentient_briefing", "sentient_party", "sentient_scenes", "sentient_motion_lights", "sentient_make_rule",
+          "sentient_briefing", "sentient_party", "sentient_scene", "sentient_ready_tonight", "sentient_motion_lights", "sentient_make_rule",
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",
          ["sentient_quiet", "sentient_shush"]),
@@ -102,8 +110,9 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                  r"what did (?:we|i|you)|what happened (?:on|yesterday|last)|\bon (?:mon|tues|wednes|thurs|fri|satur|sun)day\b",
          ["sentient_past_days", "sentient_timeline", "sentient_conversations"]),
         ("plans", r"get (?:the )?(?:house|home|place|everything) ready|ready for|film night|movie night|going away|"
-                  r"sort (?:the house|the place|everything) out|set (?:the house |things )?up for|\bplan\b|bedtime for everyone",
-         ["sentient_plan"]),
+                  r"sort (?:the house|the place|everything) out|set (?:the house |things )?up for|\bplan\b|bedtime for everyone|"
+                  r"sorted for (?:the night|tonight)",
+         ["sentient_plan", "sentient_ready_tonight"]),
         ("house", r"\bhouse\b|\bhome\b|happen|while i was|today|this week|check|anything|how'?s|status|announce|"
                   r"tell (?:the|every)|learn|(?:get|got|gets|come|came|comes) (?:back|in)\b|arriv|\bleft (?:home|the house|for|at)\b|went out|go(?:ne)? out",
          ["sentient_house_check", "sentient_weekly_report", "sentient_timeline", "sentient_announce",

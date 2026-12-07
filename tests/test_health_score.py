@@ -108,3 +108,16 @@ async def test_the_sensor_carries_the_score_only_when_switched_on(hass: HomeAssi
     hass.config_entries.async_entries(DOMAIN)[0].runtime_data.health.async_check()
     await hass.async_block_till_done()
     assert hass.states.get(health_entity).attributes["score"]["score"] == 100
+
+
+async def test_a_repair_is_named_as_a_person_would_read_it(hass: HomeAssistant) -> None:
+    """Live 7 Dec: the score said "Repair from homeassistant: config_entry_reauth"."""
+    now = dt_util.utcnow()
+    _backup(hass, now - timedelta(hours=20))
+    ir.async_create_issue(hass, "homeassistant", "config_entry_reauth_vac", is_fixable=False,
+                          issue_domain="xiaomi_cloud_map_extractor", severity=ir.IssueSeverity.ERROR,
+                          translation_key="config_entry_reauth", translation_placeholders={"name": "vacuum"})
+    ir.async_create_issue(hass, "zha", "radio", is_fixable=False, severity=ir.IssueSeverity.WARNING,
+                          translation_key="radio_slow")
+    causes = sorted(d["cause"] for d in house_score(hass, _health(), {}, now)["neglect"] if d["kind"] == "repair")
+    assert causes == ["A repair for zha: radio slow", "vacuum needs you to sign in again"]

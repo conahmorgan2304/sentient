@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.42.1
+
+- Fixed, found live on 1.42.0: with "Only the tools that fit the request" on, some of Sentient's own voice tools were never offered to the AI because no topic listed them. "Anyone upstairs?" got a guess from the AI with no caveat, and "is the hallway warming up?" got a non-answer. Music by asking, holiday mode, "ready for tonight" and scenes (listed under a misspelt name) had the same gap. Each now has a topic, and a test fails if any future Sentient tool can't be reached.
+- Fixed, found live: "Set the heating to 19 tomorrow at 7am" through the Sentient-with-backup agent never asked "Shall I set that up?". The main agent's scheduling tool prepared the read-back inside its own conversation log, which had closed by the time Sentient checked the reply, so the question was dropped and the voice said "I couldn't confirm that an action was completed". The read-back is now also found by the turn's own context, and is never put into a different turn's reply. Nothing is set until the person says yes, as before.
+- Ask first for labelled devices now says plainly in Settings that, without "Enforced voice confirmation" (guarded control), it is only an instruction to the AI, which can still skip the question. Live on 1.42.0 the AI did skip it. Behaviour is unchanged.
+- Instant answers say when an appliance finished as a person would ("at 17:13 today", "yesterday", "on Friday"), not "Mon 17:13". The health score names a repair as you'd read it ("vacuum needs you to sign in again"), not by its internal key.
+
 ## 1.42.0
 
 - New, off by default: **Health score** (Settings → House health). House health shows a score out of 100, and every point taken off names its cause and what fixes it (open it on the House health card). It counts devices offline for over an hour (a day if the device has a battery) 3 each up to 15, low batteries 1 each up to 5, updates waiting over a week 1 each up to 5, open repairs 2 (error 4, critical 8) up to 16, the last automatic backup over 3 days old 8 (over 7 days 15, none 10), and a disk over 85% full 8 (over 95% 15). Processor use over 80% and memory over 90% right now cost up to 5 each and are shown apart as load, so a busy minute isn't mistaken for neglect. House health's ignore list, problems cleared by hand and repairs ignored in Home Assistant cost nothing; anything it can't measure (no System Monitor or Backup sensor, database size) is listed and costs nothing; and the score rounds down, so 100 means nothing at all. Plain rules, no AI calls, nothing stored.

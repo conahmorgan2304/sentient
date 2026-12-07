@@ -468,3 +468,54 @@ async def test_bare_yes_without_sessions_needs_a_question_or_pending_action(hass
             assert "last reading" in (await obj.async_process(replace(yes, conversation_id=session.conversation_id))
                                       ).response.speech["plain"]["speech"]
         provider.assert_awaited_once()
+
+
+async def test_schedule_read_back_survives_the_hand_over_to_the_main_agent(hass):
+    """Live 7 Dec (1.42.0): 'set the heating to 19 tomorrow at 7am' through the Sentient-with-backup agent. The main
+    agent's sentient_alarm prepared the read-back inside its own chat log, but by the time Sentient checked the reply
+    that chat log had closed, so the question was dropped and the voice said "I couldn't confirm…"."""
+    from homeassistant.components.conversation import async_get_chat_log
+    from homeassistant.helpers import chat_session
+
+    from custom_components.sentient.alarm_confirmation import approved
+
+    options = {"conversation_sessions": True, "conversation_style": "natural", "voice_agent": "conversation.primary"}
+    obj, rt = agent(hass, options)
+    rt.alarm_confirmations = {}
+    schedule = {"name": "Heating 19", "time": "07:00", "days": [], "date": "2026-12-08", "description": "",
+                "routine": None, "routine_details": None, "silent": True, "id": None, "user_id": None,
+                "actions": [{"action": "climate.set_temperature", "target": {"entity_id": "climate.heating"},
+                             "data": {"temperature": 19}}]}
+    seen = {}
+
+    async def model(_agent_id, user_input):
+        # what the main agent does: its own chat session and chat log, with the tool called inside them
+        with chat_session.async_get_chat_session(hass, user_input.conversation_id) as session, \
+                async_get_chat_log(hass, session, user_input):
+            llm_context = llm.LLMContext(platform=DOMAIN, context=user_input.context, language="en",
+                                         assistant=None, device_id=user_input.device_id)
+            assert approved(rt, llm_context, schedule, False) is False
+            seen["cid"] = session.conversation_id
+        out = response("Okay, I'll set the heating to 19 at 7.")
+        out.conversation_id = seen["cid"]
+        return out
+
+    with patch.object(obj, "_converse", side_effect=model), \
+            patch("custom_components.sentient.alarms.describe_schedule", return_value="At 7am tomorrow, set Heating to 19°C."):
+        offer = await obj.async_process(request("Set the heating to 19 degrees tomorrow at 7am", cid=None))
+    said = offer.response.speech["plain"]["speech"]
+    assert said.endswith("Shall I set that up?"), said
+    assert offer.continue_conversation
+    assert len(rt.alarm_confirmations) == 1  # still waiting for the person's yes; nothing was set
+
+
+async def test_another_turns_read_back_is_not_claimed(hass):
+    """The context check: a read-back prepared for an earlier turn is never put in this turn's mouth."""
+    obj, rt = agent(hass, {"conversation_sessions": True, "voice_agent": "conversation.primary"})
+    from homeassistant.util import dt as dt_util
+
+    rt.alarm_confirmations = {("one", "kitchen", None): {
+        "schedule": {}, "turn": 1, "until": dt_util.utcnow() + timedelta(minutes=2), "context_id": "someone-else"}}
+    with patch.object(obj, "_converse", AsyncMock(return_value=response("The heating is at 21."))):
+        result = await obj.async_process(request("What's the heating at?"))
+    assert "Shall I set that up?" not in result.response.speech["plain"]["speech"]

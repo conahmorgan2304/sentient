@@ -72,6 +72,23 @@ def _has_battery(hass: HomeAssistant, device_id: str | None) -> bool:
     return False
 
 
+def _repair_title(hass: HomeAssistant, issue: Any) -> str:
+    """A repair as a person would read it: Home Assistant keeps only keys here, its title lives in the frontend
+    (live 7 Dec the score said "Repair from homeassistant: config_entry_reauth")."""
+    from homeassistant.loader import async_get_loaded_integration
+
+    domain = getattr(issue, "issue_domain", None) or issue.domain
+    try:
+        owner = async_get_loaded_integration(hass, domain).name
+    except Exception:  # noqa: BLE001 - not loaded (or gone): its domain is the best name there is
+        owner = domain
+    names = getattr(issue, "translation_placeholders", None) or {}
+    key = issue.translation_key or issue.issue_id
+    if key == "config_entry_reauth":
+        return f"{names.get('name') or owner} needs you to sign in again"
+    return f"A repair for {owner}: {str(key).replace('_', ' ')}"
+
+
 def house_score(hass: HomeAssistant, health: Any, options: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
     now = now or dt_util.utcnow()
     ignore = set(options.get("health_ignore") or [])
@@ -116,7 +133,7 @@ def house_score(hass: HomeAssistant, health: Any, options: dict[str, Any], now: 
         if not issue.active or issue.dismissed_version is not None:
             continue  # ignored in Home Assistant: the user's own exception
         sev = str(getattr(issue.severity, "value", issue.severity) or "warning")
-        take(neglect, "repair", weight.get(sev, 2), f"Repair from {issue.domain}: {issue.translation_key or issue.issue_id}",
+        take(neglect, "repair", weight.get(sev, 2), _repair_title(hass, issue),
              "Open Settings, Repairs and follow it, or ignore it there if it doesn't matter.")
 
     reporting, last = _last_backup(hass)

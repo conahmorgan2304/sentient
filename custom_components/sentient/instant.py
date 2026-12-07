@@ -280,6 +280,23 @@ async def _list(hass: HomeAssistant, name: str | None, context: Context | None,
     return f"The {title} has {_and(shown)}{more}."
 
 
+def _said_when(item: dict[str, Any]) -> str:
+    """'at 17:13 today', 'at 07:40 yesterday' or 'on Friday at 21:05': how a person says it (live 7 Dec it read
+    "It last finished Mon 17:13" aloud)."""
+    from homeassistant.util import dt as dt_util
+
+    ended = dt_util.parse_datetime(str(item.get("last_finished_at") or ""))
+    if ended is None:
+        return str(item["last_finished"])
+    local, today = dt_util.as_local(ended), dt_util.now().date()
+    clock = local.strftime("%H:%M")
+    if local.date() == today:
+        return f"at {clock} today"
+    if (today - local.date()).days == 1:
+        return f"at {clock} yesterday"
+    return f"on {local.strftime('%A')} at {clock}"
+
+
 def _appliance(rt: Any, name: str, readable: Callable[[str], bool]) -> str | None:
     appliances = getattr(rt, "appliances", None)
     if appliances is None:
@@ -294,7 +311,7 @@ def _appliance(rt: Any, name: str, readable: Callable[[str], bool]) -> str | Non
         return (f"The {item['name'].lower()} is still running, since {item['started']}"
                 + (f", and is usually done about {item['done_about']}." if item.get("done_about") else "."))
     if item.get("last_finished"):
-        return f"The {item['name'].lower()} isn't running. It last finished {item['last_finished']}."
+        return f"The {item['name'].lower()} isn't running. It last finished {_said_when(item)}."
     return None  # never seen a run: can't say it has finished
 
 
