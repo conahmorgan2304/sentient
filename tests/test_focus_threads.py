@@ -107,3 +107,60 @@ async def test_a_game_request_is_told_to_start_and_ask_so_the_conversation_stays
     asked = (await _api(hass, "Let's play a quick game of twenty questions")).api_prompt
     assert "start it straight away" in asked and "never just say it sounds fun" in asked
     assert "start it straight away" not in (await _api(hass, "What's the weather like?")).api_prompt
+
+
+def _all_sentient_tools() -> set[str]:
+    """Every Sentient tool class's name, from the classes themselves (so a new tool can't be forgotten)."""
+    import importlib
+    import pkgutil
+
+    import custom_components.sentient as pkg
+
+    for mod in pkgutil.iter_modules(pkg.__path__):
+        importlib.import_module(f"{pkg.__name__}.{mod.name}")
+    seen: set[str] = set()
+    todo = list(llm.Tool.__subclasses__())
+    while todo:
+        cls = todo.pop()
+        todo.extend(cls.__subclasses__())
+        name = getattr(cls, "name", None)
+        if (cls.__module__.startswith(pkg.__name__) and isinstance(name, str) and name.startswith("sentient_")):
+            seen.add(name)
+    return seen
+
+
+def test_every_tool_is_reachable_when_focused() -> None:
+    """Live 7 Dec (1.42.0): with focused tools on, 'anyone upstairs?' and 'is the hallway warming up?' never reached
+    their tools, and neither could music, holiday mode, ready-tonight or scenes, because no topic listed them."""
+    from custom_components.sentient.focus import ALWAYS, TOPICS
+
+    reachable = set(ALWAYS).union(*(tools for _words, tools in TOPICS.values()))
+    tools = _all_sentient_tools() - {"sentient_control"}  # guarded control adds it after focusing, every time
+    assert len(tools) > 50
+    assert not tools - reachable, f"tools no focused request can reach: {sorted(tools - reachable)}"
+    assert not reachable - tools, f"topic names with no such tool: {sorted(reachable - tools)}"
+
+
+def test_live_questions_get_their_tools() -> None:
+    focus = Focus()
+    for asked, tool in [
+        ("Is anyone upstairs?", "sentient_floor_presence"),
+        ("is anybody downstairs", "sentient_floor_presence"),
+        ("Is the house empty?", "sentient_floor_presence"),
+        ("Is the hallway warming up?", "sentient_room_warming"),
+        ("is the lounge getting any warmer", "sentient_room_warming"),
+        ("put some Coldplay on in the kitchen", "sentient_music"),
+        ("play something calm", "sentient_music"),
+        ("we're going on holiday until Sunday", "sentient_holiday"),
+        ("is everything sorted for the night?", "sentient_ready_tonight"),
+        ("make sure everything's ready for tonight", "sentient_ready_tonight"),
+        ("something cosy for movie night, set a scene", "sentient_scene"),
+    ]:
+        tools = focus.tools_for(asked)
+        assert tools is not None and tool in tools, asked
+
+
+async def test_floor_and_warming_tools_offered_through_focused_voice(hass: HomeAssistant) -> None:
+    await _setup(hass, focused_tools=True, floor_presence=True, warming_check=True)
+    assert "sentient_floor_presence" in {t.name for t in (await _api(hass, "Is anyone upstairs?")).tools}
+    assert "sentient_room_warming" in {t.name for t in (await _api(hass, "Is the hallway warming up?")).tools}

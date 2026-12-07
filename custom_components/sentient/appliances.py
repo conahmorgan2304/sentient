@@ -305,6 +305,7 @@ class Appliances:
                     item["done_about"] = dt_util.as_local(start + timedelta(minutes=usual)).strftime("%H:%M")
             if last := self.last.get(entity_id):
                 item["last_finished"] = dt_util.as_local(dt_util.parse_datetime(last["ended"])).strftime("%a %H:%M")
+                item["last_finished_at"] = last["ended"]
             out.append(item)
         return out
 

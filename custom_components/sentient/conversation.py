@@ -1582,10 +1582,22 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .outside import _turn
 
         approvals = getattr(self._entry.runtime_data, "alarm_confirmations", {})
-        if approvals and (turn := _turn()) is not None:
-            scope = (turn[0], user_input.device_id, getattr(user_input.context, "user_id", None))
-            pending = approvals.get(scope)
-            if pending and pending["turn"] == turn[1]:
+        if approvals:
+            pending = None
+            if (turn := _turn()) is not None:
+                scope = (turn[0], user_input.device_id, getattr(user_input.context, "user_id", None))
+                pending = approvals.get(scope)
+                if pending and pending["turn"] != turn[1]:
+                    pending = None
+            if pending is None and turn_id:
+                # Handed on to the main agent (live 7 Dec): this agent has no chat log of its own by now, so find the
+                # read-back the main agent's tool prepared for this very turn by its context
+                scope = (result.conversation_id or user_input.conversation_id, user_input.device_id,
+                         getattr(user_input.context, "user_id", None))
+                pending = approvals.get(scope)
+                if pending and pending.get("context_id") != turn_id:
+                    pending = None
+            if pending:
                 from .alarms import describe_schedule
                 from homeassistant.util import dt as dt_util
 
