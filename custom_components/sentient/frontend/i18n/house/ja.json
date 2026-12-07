@@ -670,6 +670,7 @@
  "Saying \"yes\" to the voice's question no longer gets \"Please make a fresh request\" when your short yes isn't recognised by voice recognition. Only a different recognised voice is treated as someone else.": "音声認識が短い「はい」を認識できなかったときでも、音声の質問に「はい」と答えて「新しくリクエストしてください」と返されることはなくなりました。別人とみなすのは、認識された別の声だけです。",
  "Saying no to an offer no longer holds back your own set offers (a brew, the heating) for long: they come back within a day.": "提案を断っても、自分で設定した提案（お茶、暖房）が長く止まらなくなりました。1 日以内に戻ります。",
  "Saying yes to confirm a Telegram message or voice note you asked the voice to send now works. Before, it answered that there was no prepared action to confirm. Telegram messages are also sent the way Home Assistant now asks, which clears its \"target is being removed\" repair.": "音声に送信を頼んだ Telegram のメッセージやボイスメモを「はい」で確認できるようになりました。以前は「確認する準備済みの操作がありません」と答えていました。Telegram メッセージは Home Assistant が現在求める方法で送信されるようになり、「target は廃止されます」という修復も解消されます。",
+ "Saying “Yes, check for me please” after the voice offers to look at a camera now gets the camera check, instead of a failed lookup.": "音声がカメラを確認しましょうかと尋ねた後に「はい、確認してください」と答えると、検索の失敗ではなくカメラの確認が行われるようになりました。",
  "Schedule: {a}": "スケジュール：{a}",
  "Scheduling a thermostat temperature by voice works again.": "音声によるサーモスタット温度の予約が再び使えるようになりました。",
  "Security event feedback is disabled": "セキュリティイベントへのフィードバックはオフです",
