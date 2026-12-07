@@ -175,3 +175,88 @@ async def test_follow_up_after_instant_answer_keeps_the_subject(hass):
         second = await obj.async_process(request("And tomorrow?", cid=first.conversation_id, device=None))
     assert second.response.speech["plain"]["speech"].startswith("The kitchen is 19°C.")
     assert "What's the weather?" in ai.call_args.args[0].extra_system_prompt
+
+
+# ----- Friday plan step 6, stage A: bins, lists, appliances and watches ---------------------------------------------
+def _families(hass, rt, *, bins=None, items=None, appliances=(), watches=()):
+    from homeassistant.core import ServiceCall, SupportsResponse
+
+    rt.bins = SimpleNamespace(calendars=lambda: ["calendar.bins"] if bins is not ... else [],
+                              async_collection_tomorrow=AsyncMock(return_value=bins if bins is not ... else None))
+    rt.appliances = SimpleNamespace(listing=lambda: list(appliances))
+    rt.watches = SimpleNamespace(watches=lambda: list(watches))
+    if items is not None:
+        hass.states.async_set("todo.shopping_list", "2", {"friendly_name": "Shopping list"})
+        async_expose_entity(hass, "conversation", "todo.shopping_list", True)
+
+        async def get_items(call: ServiceCall):
+            return {"todo.shopping_list": {"items": items}}
+
+        hass.services.async_register("todo", "get_items", get_items, supports_response=SupportsResponse.ONLY)
+    return rt
+
+
+async def test_household_families_answer_from_the_house(hass: HomeAssistant) -> None:
+    rt = _families(hass, await _house(hass), bins="Recycling",
+                   items=[{"summary": "milk", "status": "needs_action"}, {"summary": "eggs", "status": "needs_action"},
+                          {"summary": "flour", "status": "completed"}],
+                   appliances=[{"entity_id": "sensor.washer_power", "name": "Washing machine", "running": True,
+                                "started": "14:10", "done_about": "15:20"},
+                               {"entity_id": "sensor.dishwasher_power", "name": "Dishwasher", "running": False,
+                                "last_finished": "Mon 21:40"}],
+                   watches=[SimpleNamespace(what="the back door left open", kind="watch"),
+                            SimpleNamespace(what="pizza", kind="reminder")])
+    ask = lambda t: async_answer(hass, rt, t, None)  # noqa: E731
+    assert await ask("Which bin goes out tomorrow?") == "Tomorrow's collection is Recycling."
+    assert await ask("What's on the shopping list?") == "The Shopping list has milk and eggs."
+    assert await ask("Has the washing machine finished?") == (
+        "The washing machine is still running, since 14:10, and is usually done about 15:20.")
+    assert await ask("Is the dishwasher done?") == "The dishwasher isn't running. It last finished Mon 21:40."
+    assert await ask("What are you keeping an eye on?") == "I'm keeping an eye on the back door left open."
+
+
+async def test_household_families_only_answer_when_they_know(hass: HomeAssistant) -> None:
+    rt = _families(hass, await _house(hass), bins=None, items=[], appliances=[
+        {"entity_id": "sensor.washer_power", "name": "Washer", "running": False},
+        {"entity_id": "sensor.dryer_power", "name": "Washer dryer", "running": False, "last_finished": "Sun 10:00"},
+        {"entity_id": "sensor.oven_power", "name": "Oven", "running": False}])
+    ask = lambda t: async_answer(hass, rt, t, None)  # noqa: E731
+    assert await ask("Which bin goes out tomorrow?") == "There's no bin collection on the calendar for tomorrow."
+    assert await ask("What's on the shopping list?") == "The Shopping list is empty."
+    assert await ask("Has the oven finished?") is None  # never seen a run: can't say
+    assert await ask("Has the washer finished?") is None  # two could be meant
+    assert await ask("Has the kettle finished?") is None  # not a watched appliance
+    assert await ask("What's on the garden list?") is None  # no such list: the AI can ask
+    assert await ask("What are you keeping an eye on?") == "I'm not keeping an eye on anything at the moment."
+    rt.bins = SimpleNamespace(calendars=lambda: [], async_collection_tomorrow=AsyncMock(return_value=None))
+    assert await ask("Which bin goes out tomorrow?") is None  # no bin calendar at all
+
+
+async def test_household_families_respect_guests_commands_permissions_and_the_switch(hass: HomeAssistant) -> None:
+    rt = _families(hass, await _house(hass), bins="Recycling", items=[{"summary": "milk", "status": "needs_action"}],
+                   watches=[SimpleNamespace(what="the gate", kind="watch")])
+    ask = lambda t, **kw: async_answer(hass, rt, t, None, **kw)  # noqa: E731
+    assert await ask("Add milk to the shopping list") is None  # a command never matches
+    assert await ask("Put the bins out tomorrow") is None
+    assert await ask("What's on the shopping list?", language="pl") is None  # English phrasing only for now
+    async_expose_entity(hass, "conversation", "todo.shopping_list", False)
+    assert await ask("What's on the shopping list?") is None  # not exposed to voice
+    async_expose_entity(hass, "conversation", "todo.shopping_list", True)
+    rt.speech.guest_mode = True
+    for question in ("Which bin goes out tomorrow?", "What's on the shopping list?", "What are you keeping an eye on?"):
+        assert await ask(question) is None, question
+    rt.speech.guest_mode = False
+    rt.options["instant_answers"] = False
+    assert await ask("What are you keeping an eye on?") is None
+
+
+async def test_backup_answers_reuse_the_household_families(hass: HomeAssistant) -> None:
+    from custom_components.sentient import local_answers
+
+    rt = _families(hass, await _house(hass), items=[{"summary": "milk", "status": "needs_action"}])
+    rt.options = {"offline_answers": True}
+    rt.brain = None
+    out = await local_answers.async_answer(hass, rt, "What's on the shopping list?", None)
+    assert out == local_answers.LEAD + "The Shopping list has milk."
+    rt.speech.guest_mode = True
+    assert await local_answers.async_answer(hass, rt, "What's on the shopping list?", None) is None

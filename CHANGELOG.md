@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.36.0
+
+- Instant answers (Settings, off by default) now also answer four everyday household questions straight from the house, with no AI: which bin goes out tomorrow (from the bin calendar), what's on a to-do list (only lists exposed to voice and readable by that person), whether a watched appliance has finished, and what Sentient is keeping an eye on. Each answers only when it knows: several possible lists or appliances, a list or appliance that doesn't exist, no bin calendar, or an appliance never seen running all go to the AI as before. Questions only, never commands; English phrasing for now; not for guests or private rooms.
+- The "Answer common questions without the AI" backup uses the same matchers when the voice agent has failed, so the two can't drift apart.
+
 ## 1.35.27
 
 - A watch or reminder with a condition ("at 11, if the back door's still open, turn off the hall light and tell me") no longer treats a sensor that is missing, unknown or unavailable as "not met". It does nothing and does not retry, says once that it couldn't check (through the watch's own priority, speaker and quiet-hours rules), and the Timeline records "Couldn't check" instead of "the condition wasn't met". A repeating watch only notes it on the Timeline.

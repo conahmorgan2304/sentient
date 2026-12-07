@@ -109,7 +109,14 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         elif VISITORS.search(text):
             body = _visitors(rt)
         else:
-            return None
+            # the same household matchers as instant answers, so the two never drift apart
+            from .instant import household_answer
+            from .llm_api import _entity_read_permission
+
+            body = await household_answer(hass, rt, " ".join(text.split()), context,
+                                          await _entity_read_permission(hass, context))
+            if not body:
+                return None
     except Exception:  # noqa: BLE001 - a local answer is a bonus; never stop the backup agent from trying
         return None
     if not body:

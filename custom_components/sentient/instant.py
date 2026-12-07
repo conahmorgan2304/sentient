@@ -240,6 +240,89 @@ def _no_lock_reply(hass: HomeAssistant, what: str, guest: bool, readable: Callab
     return f"There's no smart lock I can use, so that one needs doing by hand — the {door.name} is {state}."
 
 
+# ----- household families (Friday plan, step 6 stage A): read-only, each answers only when it knows ---------------
+BINS = re.compile(r"^\s*(?:(?:which|what) bins? (?:is |are |goes |go |gets |get )?(?:out|going out|put out|collected|"
+                  r"being collected|due)? ?tomorrow|is (?:it|tomorrow) (?:a )?bin day(?: tomorrow)?|"
+                  r"(?:what|which) bins? (?:is it|are they) tomorrow)\s*[?.!]*\s*$", re.I)
+LIST = re.compile(r"^\s*what(?:['’]s| is) on (?:the |my |our )?(?:(?P<name>[\w' -]{1,30}?) )?list\s*[?.!]*\s*$", re.I)
+APPLIANCE = re.compile(r"^\s*(?:has|is) (?:the )?(?P<name>[\w' -]{2,30}?) (?:finished|done|still (?:on|going|running)|"
+                       r"running|on)(?: yet)?\s*[?.!]*\s*$", re.I)
+WATCHING = re.compile(r"^\s*what (?:are you|is sentient|things are you) (?:keeping an eye on|watching(?: out)?(?: for)?|"
+                      r"monitoring|looking out for)(?: (?:right )?now| at the moment)?\s*[?.!]*\s*$", re.I)
+LIST_LIMIT = 10
+
+
+def _and(parts: list[str]) -> str:
+    return parts[0] if len(parts) == 1 else ", ".join(parts[:-1]) + " and " + parts[-1]
+
+
+async def _bins(rt: Any) -> str | None:
+    bins = getattr(rt, "bins", None)
+    if bins is None or not bins.calendars():
+        return None  # no bin calendar: nothing definite to say
+    what = await bins.async_collection_tomorrow()
+    return f"Tomorrow's collection is {what}." if what else "There's no bin collection on the calendar for tomorrow."
+
+
+async def _list(hass: HomeAssistant, name: str | None, context: Context | None,
+                readable: Callable[[str], bool]) -> str | None:
+    from .lists import _items, pick_list
+
+    chosen, _choices = pick_list(hass, (name or "").strip() or None, allowed=readable)
+    if chosen is None:
+        return None  # several lists, or none by that name: the AI can ask which
+    items = [i["summary"] for i in await _items(hass, chosen.entity_id, context) if i.get("status") == "needs_action"]
+    title = chosen.name if chosen.name.casefold().endswith("list") else f"{chosen.name} list"
+    if not items:
+        return f"The {title} is empty."
+    shown = items[:LIST_LIMIT]
+    more = f", and {len(items) - LIST_LIMIT} more" if len(items) > LIST_LIMIT else ""
+    return f"The {title} has {_and(shown)}{more}."
+
+
+def _appliance(rt: Any, name: str, readable: Callable[[str], bool]) -> str | None:
+    appliances = getattr(rt, "appliances", None)
+    if appliances is None:
+        return None
+    want = " ".join(name.casefold().split())
+    found = [a for a in appliances.listing() if readable(a["entity_id"]) and want and (
+        want == a["name"].casefold() or want in a["name"].casefold())]
+    if len(found) != 1:
+        return None  # none, or more than one could be meant
+    item = found[0]
+    if item["running"]:
+        return (f"The {item['name'].lower()} is still running, since {item['started']}"
+                + (f", and is usually done about {item['done_about']}." if item.get("done_about") else "."))
+    if item.get("last_finished"):
+        return f"The {item['name'].lower()} isn't running. It last finished {item['last_finished']}."
+    return None  # never seen a run: can't say it has finished
+
+
+def _watching(rt: Any) -> str | None:
+    watches = getattr(rt, "watches", None)
+    if watches is None:
+        return None
+    current = watches.watches() if callable(watches.watches) else watches.watches
+    things = [w.what for w in current if w.kind != "reminder"]
+    if not things:
+        return "I'm not keeping an eye on anything at the moment."
+    return f"I'm keeping an eye on {_and(things[:8])}" + (f", and {len(things) - 8} more." if len(things) > 8 else ".")
+
+
+async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
+                           readable: Callable[[str], bool]) -> str | None:
+    """Bins, lists, appliances and watches from Sentient's own records, or None. Never for guests (callers check)."""
+    if BINS.match(text):
+        return await _bins(rt)
+    if m := LIST.match(text):
+        return await _list(hass, m.group("name"), context, readable)
+    if WATCHING.match(text):
+        return _watching(rt)
+    if m := APPLIANCE.match(text):
+        return _appliance(rt, m.group("name"), readable)
+    return None
+
+
 async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
                        device_id: str | None = None, *, public_only: bool = False,
                        language: str | None = None) -> str | None:
@@ -330,6 +413,9 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
             return _coming_up(rt, text)
         if VISITORS.search(text):
             return _visitors(rt)
+        if (language or "en").lower().partition("-")[0] == "en" and (
+                household := await household_answer(hass, rt, text, context, readable)):
+            return household
     except Exception:  # noqa: BLE001 - an instant answer is a bonus; the AI is always there behind it
         return None
     return None
