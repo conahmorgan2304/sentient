@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.41.0
+
+- New, off by default: **Anyone upstairs? by voice** (Settings → Quiet & rooms). The voice can answer "anyone upstairs?", "is anyone downstairs?" or "is the house empty?" by rolling the presence, occupancy and motion sensors in your Home Assistant areas up to their floors and the whole house: which rooms, for how long, or how long since the last movement. Floors and their levels come from Home Assistant; "upstairs" means floors above the lowest level, and floor names and aliases work too. A floor stays occupied for a hold time after its last sensor clears (5 minutes by default, 0 to switch it off), so a sensor flicking off and on doesn't make it look empty; a restart never counts as movement, and a last-movement time taken from a sensor's own last change is given as "at least". Outdoor areas never count as the house, sensors that aren't reporting are named, and it says it can't tell when no sensor on a floor is working. The answer always carries the caveat that motion sensors only see movement. Read-only, with no AI calls of its own and nothing stored; not in guest mode. It doesn't yet feed away or arrival logic.
+
 ## 1.40.1
 
 - The Mind page's AI meter now shows **who answered in the last 7 days**: voice turns answered by Sentient's own rules (instant and local answers, no AI), by the main voice agent, or by the backup agent; and background jobs sent to the usual AI or to the stronger AI (the optional "smart" AI Task). Counts only, never what was asked; turns are counted only when the Assist pipeline uses the Sentient-with-backup agent, and the nightly self-test isn't counted. This is a measurement, so it's always on: the numbers are there to decide later whether automatic escalation to a stronger model is worth building. Nothing is escalated automatically, and no model is ever polled on a timer.

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.41.0": [
+        "Ask \"anyone upstairs?\" or \"is the house empty?\": Sentient answers by floor from your presence sensors (Settings, off by default).",
+    ],
     "1.40.1": [
         "The AI meter shows who answered this week: Sentient's own rules, your main agent or the backup, and the usual or stronger AI.",
     ],

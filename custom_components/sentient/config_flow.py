@@ -31,6 +31,7 @@ from .room_trackers import CONF_ROOM_TRACKERS, CONF_ROOM_TRACKING
 from .heating_schedule import MAX_TEMP, MIN_TEMP
 from .temperature import (CELSIUS, FAHRENHEIT, display_unit, setting_in_unit, settings_in_unit,
                           settings_to_celsius)
+from .floors import CONF_FLOOR_HOLD, CONF_FLOOR_PRESENCE, DEFAULT_FLOOR_HOLD
 from .ask_label import CONF_ASK_FIRST_LABEL, CONF_ASK_FIRST_LABEL_ON, DEFAULT_ASK_FIRST_LABEL
 from .const import (
     ACCOUNT_MEMORY_DEFAULT_LIMIT,
@@ -766,6 +767,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_ROOMS_VIEW, **d(CONF_ROOMS_VIEW, True)): selector.BooleanSelector(),
             vol.Optional(CONF_OUTDOOR_AREAS, **d(CONF_OUTDOOR_AREAS, [])): selector.AreaSelector(
                 selector.AreaSelectorConfig(multiple=True)
+            ),
+            vol.Required(CONF_FLOOR_PRESENCE, **d(CONF_FLOOR_PRESENCE, False)): selector.BooleanSelector(),
+            vol.Required(CONF_FLOOR_HOLD, **d(CONF_FLOOR_HOLD, DEFAULT_FLOOR_HOLD)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=60, step=1, unit_of_measurement="min", mode=selector.NumberSelectorMode.BOX)
             ),
             vol.Optional(CONF_PASS_THROUGH_AREAS, **d(CONF_PASS_THROUGH_AREAS, [])): selector.AreaSelector(
                 selector.AreaSelectorConfig(multiple=True)

@@ -133,6 +133,7 @@
  "Anything else?": "더 있으세요?",
  "Anything more on that, or something else?": "그것에 대해 더, 아니면 다른 것?",
  "Appliances finishing": "가전제품 마감",
+ "Ask \"anyone upstairs?\" or \"is the house empty?\": Sentient answers by floor from your presence sensors (Settings, off by default).": "\"위층에 누구 있어?\" 또는 \"집이 비었어?\"라고 물으면 Sentient가 재실 센서로 층별로 답합니다(설정, 기본값 꺼짐).",
  "Ask before doing anything with the {a} by myself": "{a}에 대해 스스로 무언가 하기 전에 묻기",
  "Ask me if I need anything else.": "더 필요한 것이 있는지 물어보세요.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.": "집이 어떤 일에 대해 조용히 있었는지 물으면 타임라인에 기록된 결정을 들을 수 있습니다.",

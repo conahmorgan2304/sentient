@@ -342,7 +342,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("quiet", "Quiet & rooms", "mdi:weather-night", "When to keep it down, knowing when the house has gone to bed and woken up, and how rooms are worked out.", [
         CONF_QUIET_START, CONF_QUIET_END, CONF_BUSY_ENTITIES, CONF_SLEEP, CONF_SLEEP_MINUTES, CONF_SLEEP_IGNORE, CONF_BEDTIME_ROUTINES, CONF_SLEEP_ACTIONS,
-        CONF_WAKE_ACTIONS, CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS,
+        CONF_WAKE_ACTIONS, CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS, "floor_presence", "floor_hold_minutes",
         CONF_SUPPRESS_ENTITIES, CONF_SUPPRESS_SECONDS,
         CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS,
     ]),
@@ -1713,6 +1713,7 @@ DEPENDS: dict[str, str] = {
                                     "ground_control_share_name", "ground_control_personal_memories")},
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "ask_first_label": "ask_first_by_label",
+    "floor_hold_minutes": "floor_presence",
     "personal_phone_rooms": "personal_find_phone",
     "personal_android_timer_phones": "personal_find_phone",
     "personal_android_alarm_volume": "personal_find_phone",

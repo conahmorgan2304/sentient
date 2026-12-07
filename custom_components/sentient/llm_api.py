@@ -2253,6 +2253,34 @@ class RoomWarmingTool(_Tool):
         return {"zones": [await rt.heating.async_warming(e) for e in ids[:6]]}
 
 
+class FloorPresenceTool(_Tool):
+    name = "sentient_floor_presence"
+    description = (
+        "Is anyone on a floor, or is the house empty, and since when? For 'anyone upstairs?', 'is anyone "
+        "downstairs?' or 'is the house empty?'. From the presence and motion sensors in Home Assistant's floors and "
+        "areas, with a short hold so a sensor flicking off doesn't count as empty. Give 'someone' as it says, with "
+        "the rooms and how long; when it is null, say you can't tell. Always mention the caveat when you say nobody "
+        "is there. Read-only."
+    )
+    parameters = vol.Schema({vol.Optional("floor"): cv.string})
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        from .floors import CONF_FLOOR_PRESENCE, presence_by_floor
+
+        if not rt.options.get(CONF_FLOOR_PRESENCE):
+            return {"error": "Anyone upstairs? is switched off in Settings."}
+        if rt.speech.guest_mode:
+            return {"error": "Household details aren't shared while guests are here."}
+        readable = await _entity_read_permission(hass, llm_context.context)
+        return presence_by_floor(hass, rt.tracker, rt.options, readable, str(tool_input.tool_args.get("floor") or ""))
+
+
 class NightWatchTool(_Tool):
     name = "sentient_night_watch"
     description = (
@@ -3328,7 +3356,7 @@ class SentientAPI(llm.API):
                                          and backend(self.hass, rt0.options) == "ma"))
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),
