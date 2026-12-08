@@ -72,6 +72,51 @@ for (const file of FIXTURES) {
   });
 }
 
+test("House health bell opens the device exclusion in Settings and allows undo", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[0], "utf8"));
+  const health = Object.values(fixture.states).find((state) => state.entity_id.endsWith("_house_health"));
+  health.attributes.issues = [{kind:"wear", name:"switch.plug dropping", device:"switch.plug",
+    device_id:"test-device", text:"The plug keeps dropping offline"}];
+  const settings = fixture.answers.find((row) => row.request.type === "sentient/settings").result;
+  settings.data.health_ignore = [];
+  fixture.answers.push({request:{type:"sentient/health/ignore", device_id:"test-device"},
+    result:{ignored:["switch.plug"], health_ignore:["switch.plug"]}});
+  fixture.answers.push({request:{type:"sentient/settings/save", group:"health"}, result:settings});
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      window.confirm = () => true;
+      customElements.define("ha-form", class extends HTMLElement {});
+      const hass = window.__hass;
+      const call = hass.callWS.bind(hass);
+      hass.callWS = (msg) => {
+        if (msg.type === "sentient/settings/save") window.__healthSave = msg;
+        return call(msg);
+      };
+    });
+    await page.evaluate(() => window.__panel._show("settings", true));
+    await page.waitForFunction(() => window.__panel._settings);
+    await page.evaluate(() => window.__panel._show("overview", true));
+    const bell = page.getByRole("button", {name:"Stop flagging switch.plug"});
+    await bell.click();
+    await bell.waitFor({state:"detached"});
+    await act(page, "goto", "health");
+    const form = page.locator("ha-form").first();
+    await form.waitFor({state:"attached"});
+    assert.deepEqual(await form.evaluate((el) => el.data.health_ignore), ["switch.plug"]);
+    await form.evaluate((el) => el.dispatchEvent(new CustomEvent("value-changed", {detail:{value:{health_ignore:[]}}})));
+    await page.locator('[data-act="save"]').click();
+    await page.waitForFunction(() => window.__healthSave);
+    const submitted = await page.evaluate(() => window.__healthSave);
+    assert.deepEqual(submitted.health_ignore_baseline, ["switch.plug"]);
+    assert.deepEqual(submitted.data.health_ignore, []);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
 test("Timeline shows driveway and speaker evidence without replacing the room", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
   const fixture = JSON.parse(fs.readFileSync(FIXTURES[0], "utf8"));
   const result = fixture.answers.find((row) => row.request.type === "sentient/timeline" && row.request.hours === 72).result;

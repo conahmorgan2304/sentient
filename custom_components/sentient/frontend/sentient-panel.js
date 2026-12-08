@@ -1156,6 +1156,7 @@
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
         <div class="bar"><span id="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset">UNDO CHANGES</button><button class="btn" data-act="save">SAVE</button></div>`;
       this._draft = { ...this._settings.data };
+      this._healthIgnoreBaseline = [...(this._draft.health_ignore || [])];
       this._dirty = false;
       this._status("");
       if (g.id === "games") this._loadGames();
@@ -1357,6 +1358,7 @@
       try {
         const res = await this._hass.callWS({
           type: "sentient/settings/save", group: g.id, data, temperature_unit: this._settings.temperature_unit,
+          ...(g.id === "health" && { health_ignore_baseline: this._healthIgnoreBaseline }),
         });
         this._applySettingsSave(res);
         this._enAt = 0; this._en = null;  // energy card follows its on/off setting
@@ -1365,6 +1367,7 @@
         if (res.temperature_fields) this._drawBody();
         else {
           this._draft = { ...res.data };
+          this._healthIgnoreBaseline = [...(this._draft.health_ignore || [])];
           for (const f of (this._forms && this._forms.length ? this._forms : [this._form])) if (f) f.data = this._draft;
         }
         this._dirty = false;
@@ -3322,7 +3325,11 @@
         if (!confirmT(`Stop flagging ${name}? It goes on House health's ignore list; take it off again in Settings → House health.`)) return;
         el.disabled = true;
         this._hass.callWS({ type: "sentient/health/ignore", device_id: id }).then(
-          () => { const row = el.closest(".r"); if (row) row.remove(); },
+          (res) => {
+            if (this._settings && res.health_ignore) this._settings.data.health_ignore = res.health_ignore;
+            const row = el.closest(".r");
+            if (row) row.remove();
+          },
           (e) => { el.disabled = false; window.alert(e.message || String(e)); });
       }
       else if (act === "homemenu") {

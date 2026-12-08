@@ -312,6 +312,7 @@ CONF_TEMPERATURE_UNIT = "temperature_unit"  # auto (follow Home Assistant) / cel
 TEMPERATURE_UNITS = ["auto", "celsius", "fahrenheit"]
 CONF_BATTERY_THRESHOLD = "battery_threshold"
 CONF_HEALTH_IGNORE = "health_ignore"
+CONF_HEALTH_IGNORE_DEVICES = "health_ignore_devices"
 CONF_IGNORE_CAMERAS = "ignore_cameras"
 CONF_HIDE_SUBSTREAMS = "hide_substreams"
 DEFAULT_BATTERY_THRESHOLD = 20
