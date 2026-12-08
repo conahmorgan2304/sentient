@@ -92,7 +92,7 @@ def _chosen(hass: HomeAssistant, key: str) -> list[str]:
     return [str(e) for e in (options.get(key) or [])]
 
 
-def _flow_alerts(hass: HomeAssistant, now: datetime) -> list[dict[str, Any]]:
+def _flow_alerts(hass: HomeAssistant, now: datetime, stopped: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Water running fast right now: a burst, seen through a flow sensor."""
     out: list[dict[str, Any]] = []
     for entity_id in _flow_sensors(hass):
@@ -110,6 +110,9 @@ def _flow_alerts(hass: HomeAssistant, now: datetime) -> list[dict[str, Any]]:
         except Exception as err:  # noqa: BLE001 - a unit we can't read is not a burst
             _LOGGER.debug("Cannot read the flow of %s: %s", entity_id, err)
             continue
+        if (stopped is not None and per_minute == 0 and not state.attributes.get("restored")
+                and timedelta(0) <= now - state.last_reported <= timedelta(minutes=CHECK_MINUTES)):
+            stopped[f"flow:{entity_id}"] = state.last_reported.isoformat()
         if per_minute >= BURST_RATE:
             out.append({"id": f"flow:{entity_id}", "name": state.name or entity_id, "medium": "water",
                         "reason": "flow", "litres_per_hour": round(per_minute * 60, 1),
@@ -214,13 +217,22 @@ def _convert_rows(rows: list[dict[str, Any]], unit: str | None, medium: str) -> 
 
 
 def _read_rows(hass: HomeAssistant, stats: set[str], start: datetime, end: datetime,
-               period: str) -> dict[str, list[dict[str, Any]]]:
-    """Statistics rows for the given meters (called in the recorder's executor)."""
+               period: str, recorded_units: dict[str, str | None]) -> dict[str, list[dict[str, Any]]]:
+    """Ask Recorder to keep its native units, rather than converting to current display units."""
     from homeassistant.components.recorder.statistics import statistics_during_period
+    from homeassistant.util.unit_conversion import EnergyConverter, VolumeConverter
 
-    if not stats:
-        return {}
-    return statistics_during_period(hass, start, end, stats, period, None, {"change"})
+    groups: dict[str | None, set[str]] = {}
+    for stat in stats:
+        groups.setdefault(recorded_units.get(stat), set()).add(stat)
+    result = {}
+    for unit, ids in groups.items():
+        # The API takes requested units by class. Grouping by native unit also
+        # avoids applying an energy/volume conversion to a meter of another unit.
+        units = {converter.UNIT_CLASS: unit for converter in (EnergyConverter, VolumeConverter)
+                 if unit in converter.VALID_UNITS}
+        result.update(statistics_during_period(hass, start, end, ids, period, units or None, {"change"}))
+    return result
 
 
 def _recorder_units(hass: HomeAssistant, stats: set[str]) -> dict[str, str | None]:
@@ -374,7 +386,8 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
                 "note": "Utility meters are switched off in Sentient's settings"}
     meters = await _meters(hass)
     now = dt_util.now()
-    flow = _flow_alerts(hass, now) if leaks_enabled(hass) else []
+    stopped: dict[str, str] = {}
+    flow = _flow_alerts(hass, now, stopped) if leaks_enabled(hass) else []
     if not meters and not flow:
         return {"enabled": True, "media": [], "alerts": [],
                 "note": "No water, gas or heat meter is set up"}
@@ -391,18 +404,23 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
 
         instance = get_instance(hass)
         start = dt_util.as_utc(midnight - timedelta(days=DAYS))
-        rows = await instance.async_add_executor_job(
-            _read_rows, hass, stats, start, dt_util.as_utc(upto), "hour")
         recorded_units = await instance.async_add_executor_job(_recorder_units, hass, stats)
+        rows = await instance.async_add_executor_job(
+            _read_rows, hass, stats, start, dt_util.as_utc(upto), "hour", recorded_units)
         water = {m["id"] for m in meters if m["medium"] == "water"}
         if water:
             recent = await instance.async_add_executor_job(
                 _read_rows, hass, water, dt_util.as_utc(now - timedelta(hours=RECENT_HOURS)),
-                dt_util.as_utc(now), "5minute")
+                dt_util.as_utc(now), "5minute", recorded_units)
     sections: dict[str, dict[str, Any]] = {}
     alerts: list[dict[str, Any]] = list(flow)
     for meter in meters:
         meter_rows = rows.get(meter["id"]) or []
+        recent_rows = recent.get(meter["id"]) or []
+        live_unit = meter.get("unit") or _unit_of(hass, meter["id"])
+        recorded_unit = recorded_units.get(meter["id"])
+        # Recorder rows are in the recorder's unit, not today's sensor display unit.
+        unit = recorded_unit if meter_rows else live_unit
         if meter_rows:
             hours = meter_stats.hourly(meter_rows)
         elif instance is not None:
@@ -412,15 +430,29 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
         else:
             hours = {}
         today, usual = meter_stats.from_hours(hours, midnight, hours_in, DAYS)
-        unit = meter.get("unit") or _unit_of(hass, meter["id"]) or recorded_units.get(meter["id"])
         medium = meter["medium"]
-        unusual, times_usual = _unusual(medium, today, usual)
+        converted_today = _convert(today, unit, medium)
+        converted_usual = _convert(usual, unit, medium)
+        unusual, times_usual = (
+            _unusual(medium, converted_today, converted_usual)
+            if converted_today is not None and converted_usual is not None else (False, None)
+        )
         alert = None
         if medium == "water" and leaks_enabled(hass):
             litres = _convert_series(hours, unit, medium)
             if litres is not None:
-                alert = _leak(litres, _convert_rows(recent.get(meter["id"]) or [], unit, medium),
+                alert = _leak(litres, _convert_rows(recent_rows, recorded_unit, medium),
                               midnight, now, away, meter_stats.days_of_data(hours))
+                last_full = upto - timedelta(hours=1)
+                state = hass.states.get(meter["id"])
+                # A missing bucket, an offline sensor, and movement below an alert threshold
+                # are not evidence that the water stopped. Raw history is not a complete bucket.
+                if (meter_rows and litres.get(last_full) == 0 and (
+                    (state is None and ":" in meter["id"])
+                    or (state is not None and state.state not in ("unknown", "unavailable")
+                        and not state.attributes.get("restored"))
+                )):
+                    stopped[meter["id"]] = upto.isoformat()
         item = {"name": meter["name"], "id": meter["id"], "medium": medium, "unit": unit,
                 "today": round(today, 3), "usual": round(usual, 3),
                 "unusual": unusual, "times_usual": times_usual, "alert": alert}
@@ -428,8 +460,6 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
         section = sections.setdefault(key, {"medium": medium, "unit": CANONICAL.get(medium) or unit,
                                             "today": 0.0, "usual": 0.0, "meters": [], "unconverted": []})
         section["meters"].append(item)
-        converted_today = _convert(today, unit, medium)
-        converted_usual = _convert(usual, unit, medium)
         if converted_today is None or converted_usual is None:
             section["unconverted"].append(meter["name"])
         else:
@@ -455,7 +485,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
             section["note"] = "One meter is in a unit that can't be compared with the others."
         out.append(section)
     return {"enabled": True, "media": out, "alerts": alerts, "note": None,
-            "up_to": upto.strftime("%H:%M")}
+            "up_to": upto.strftime("%H:%M"), "stopped": stopped}
 
 
 def _unit_of(hass: HomeAssistant, stat: str) -> str | None:
@@ -553,10 +583,17 @@ class MeterWatch:
                                          "since": alert.get("since")}
             else:
                 self.alerts[meter_id] = {**previous, "since": alert.get("since")}
-        for meter_id, previous in list(self.alerts.items()):
-            if any(alert["id"] == meter_id for alert in report.get("alerts") or []):
+        active_ids = {alert["id"] for alert in report.get("alerts") or []}
+        for meter_id, confirmed in (report.get("stopped") or {}).items():
+            previous = self.alerts.get(meter_id)
+            if not previous or meter_id in active_ids:
                 continue
-            self.alerts.pop(meter_id, None)
+            since = previous.get("since") or previous.get("last_said")
+            started = dt_util.parse_datetime(since) if since else None
+            ended = dt_util.parse_datetime(confirmed)
+            if started is None or ended is None or dt_util.as_utc(ended) <= dt_util.as_utc(started):
+                continue
+            self.alerts.pop(meter_id)
             await self._cleared(rt, previous)
         self._note_unusual(rt, report, now)
         self._save()

@@ -74,7 +74,8 @@ async def report(hass: HomeAssistant, meters_list: list[dict], rows_for: dict[st
                  away: dict | None = None, recent: dict[str, list[dict]] | None = None,
                  units: dict[str, str] | None = None) -> dict:
     """The report for these meters, with these readings."""
-    instance_patch, stats_patch, meta_patch = recorder(rows_for, recent, units)
+    recorded = {m["id"]: m["unit"] for m in meters_list if m.get("unit")}
+    instance_patch, stats_patch, meta_patch = recorder(rows_for, recent, {**recorded, **(units or {})})
     hass.config.components.add("recorder")
     with patch.object(meters, "_meters", return_value=meters_list), instance_patch, stats_patch, meta_patch:
         return await meters.async_report(hass, away=away)
@@ -326,9 +327,70 @@ async def test_the_watch_says_when_the_water_stops(hass: HomeAssistant) -> None:
     rt = SimpleNamespace(speech=speech, timeline=Mock(), away=None)
     watch = meters.MeterWatch(hass, "entry", {}, lambda: rt)
     watch._save = Mock()
-    watch.alerts = {WATER: {"reason": "night", "last_said": dt_util.utcnow().isoformat()}}
+    now = dt_util.utcnow()
+    watch.alerts = {WATER: {"reason": "night", "last_said": (now - timedelta(hours=2)).isoformat()}}
     with patch.object(meters, "async_report", return_value={"enabled": True, "media": [], "alerts": []}):
+        await watch._async_check()
+    assert WATER in watch.alerts
+    rt.timeline.add.assert_not_called()
+    with patch.object(meters, "async_report", return_value={
+        "enabled": True, "media": [], "alerts": [], "stopped": {WATER: now.isoformat()},
+    }):
         await watch._async_check()
     assert WATER not in watch.alerts
     assert rt.timeline.add.call_count == 1
     assert "stopped" in rt.timeline.add.call_args.args[1]
+
+
+
+async def test_recorder_unit_beats_current_sensor_unit(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(23))
+    hass.states.async_set(WATER, "700", {"unit_of_measurement": "L"})
+    calls = []
+
+    def convert_like_recorder(_hass, _start, _end, _ids, period, units, _types):
+        calls.append(units)
+        change = .25 if units and units.get("volume") == "m³" else 250
+        return {WATER: rows({22: change})} if period == "hour" else {}
+
+    with (
+        patch.object(meters, "_meters", return_value=[meter(unit="L")]),
+        patch("homeassistant.components.recorder.get_instance", return_value=SimpleNamespace(
+            async_add_executor_job=AsyncMock(side_effect=lambda fn, *args: fn(*args)),
+        )),
+        patch.object(meters, "_recorder_units", return_value={WATER: "m³"}),
+        patch("homeassistant.components.recorder.statistics.statistics_during_period",
+              side_effect=convert_like_recorder),
+    ):
+        hass.config.components.add("recorder")
+        result = await meters.async_report(hass)
+    assert calls == [{"volume": "m³"}, {"volume": "m³"}]
+    assert result["media"][0]["today"] == 250
+    assert result["alerts"][0]["reason"] == "burst"
+
+
+async def test_only_explicit_zero_bucket_reports_stopped(hass: HomeAssistant, freezer) -> None:
+    freezer.move_to(at(23))
+    for reading in ({21: 0}, {22: .001}):
+        result = await report(hass, [meter()], {WATER: rows(reading)})
+        assert result["stopped"] == {}
+    hass.states.async_set(WATER, "unavailable")
+    result = await report(hass, [meter()], {WATER: rows({22: 0})})
+    assert result["stopped"] == {}
+    hass.states.async_set(WATER, "1")
+    result = await report(hass, [meter()], {WATER: rows({22: 0})})
+    assert WATER in result["stopped"]
+
+
+
+async def test_flow_clearance_requires_fresh_non_restored_zero(hass: HomeAssistant) -> None:
+    with patch.object(meters, "_flow_sensors", return_value=["sensor.flow"]):
+        hass.states.async_set("sensor.flow", "0", {"unit_of_measurement": "L/min", "restored": True})
+        stopped = {}
+        meters._flow_alerts(hass, dt_util.now(), stopped)
+        assert stopped == {}
+        hass.states.async_set("sensor.flow", "0", {"unit_of_measurement": "L/min"})
+        meters._flow_alerts(hass, dt_util.now() + timedelta(minutes=11), stopped)
+        assert stopped == {}
+        meters._flow_alerts(hass, dt_util.now(), stopped)
+        assert "flow:sensor.flow" in stopped
