@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.44.1
+
+- The House health bell hides that device's problems, including warnings from its other entities. A Settings form opened before the bell was pressed keeps the exclusion. Remove the listed entity in Settings → House health to resume reporting (#366).
+- The dashboard translates the empty messages in Mind. With written house language enabled, new Recent Visits captions follow the house language while previously saved descriptions stay as recorded (#369).
+
 ## 1.43.3
 
 - With quiet confirmations enabled, an unambiguous next- or previous-track request on an Assist speaker goes directly to Home Assistant instead of waiting for the AI. Sentient sends it once, stays silent when the service accepts it, and speaks if the result is uncertain. Groups and unresolved targets use the existing route (#360).

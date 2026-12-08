@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.44.1": [
+        "The House health bell hides problems for that device. You can undo it in Settings.",
+        "New visit captions and empty messages on the Mind tab follow the house language.",
+    ],
     "1.44.0": [
         "Sentient now watches the water, gas and heat meters: it says what the house used today, and warns you when the water looks like a leak or a burst pipe.",
     ],
