@@ -95,6 +95,11 @@ def _rules_on(hass: HomeAssistant) -> bool:
     return rt is not None and bool(rt.options.get("rules", False))
 
 
+def _meters_on(hass: HomeAssistant) -> bool:
+    rt = _runtime(hass)
+    return rt is not None and bool(rt.options.get("utility_insight", True))
+
+
 _ONES = ["", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
          "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"]
 _TENS = {2: "twenty", 3: "thirty", 4: "forty", 5: "fifty"}
@@ -2935,6 +2940,31 @@ class EnergyTool(_Tool):
         }
 
 
+class MetersTool(_Tool):
+    annotations = _read_only()
+    name = "sentient_meters"
+    description = (
+        "Water, gas or heat used today by the meters on the Energy dashboard (or chosen in the settings), "
+        "compared with the same time over the past week, and anything that looks like a leak or a burst pipe. "
+        "For 'how much water have we used?', 'is the water meter running?', 'is there a leak?', 'how much gas?'."
+    )
+    parameters = vol.Schema({})
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        from .meters import async_report, describe
+
+        report = await async_report(hass)
+        if not report.get("enabled", True):
+            return {"error": report["note"]}
+        return {
+            "media": report.get("media"),
+            "unusual": describe(report),
+            "note": report.get("note"),
+        }
+
+
 class BatteryTool(_Tool):
     annotations = _read_only()
     name = "sentient_batteries"
@@ -3387,7 +3417,7 @@ class SentientAPI(llm.API):
                                          and backend(self.hass, rt0.options) == "ma"))
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),

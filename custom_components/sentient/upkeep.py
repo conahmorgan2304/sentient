@@ -161,6 +161,17 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Energy section skipped: %s", err)
 
+    if "meters" in want:
+        from .meters import async_report, describe
+
+        try:
+            report = await async_report(hass)
+            lines = describe(report)
+            if lines:
+                out["meters_today"] = lines[:3]
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Meters section skipped: %s", err)
+
     if "system" in want:
         system: dict[str, Any] = {}
         if problems := rt.health.describe():
@@ -547,7 +558,7 @@ class Upkeep:
         current = self._work_guard(rt)
         if not current():
             return {'skipped': 'digest is no longer active'}
-        items = list(reversed(rt.timeline.since(hours, ["said", "held", "visitor", "watch", "light", "health", "mode", "energy", "critical"], 150)))
+        items = list(reversed(rt.timeline.since(hours, ["said", "held", "visitor", "watch", "light", "health", "mode", "energy", "meter", "critical"], 150)))
         if not items:
             text = "A quiet day — nothing to report."
         else:

@@ -53,6 +53,7 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "cheap_power": ("Cheap-electricity nudges", None, "energy", (), ("cheap electricity",)),
     "rules": ("Rules", "rules", "mind", ("sentient_make_rule",), ("rule",)),
     "energy": ("Energy", "energy_insight", "energy", ("sentient_energy",), ()),
+    "meters": ("Water, gas and heat", "utility_insight", "energy", ("sentient_meters",), ()),
 }
 
 

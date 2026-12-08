@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.44.0": [
+        "Sentient now watches the water, gas and heat meters: it says what the house used today, and warns you when the water looks like a leak or a burst pipe.",
+    ],
     "1.43.3": [
         "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.",
     ],

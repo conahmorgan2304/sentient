@@ -336,6 +336,10 @@ from .const import (
     DEFAULT_REFLECTION_TIME,
     CONF_CRITICAL,
     CONF_ENERGY,
+    CONF_UTILITY,
+    CONF_UTILITY_LEAK,
+    CONF_UTILITY_METERS,
+    CONF_UTILITY_FLOWS,
     CONF_LEFT_OPEN_MINUTES,
     CONF_LEFT_OPEN_IGNORE,
     CONF_LEAVING_CHECK,
@@ -736,6 +740,14 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Optional(CONF_PRICE_ENTITY, **d(CONF_PRICE_ENTITY)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["sensor", "event", "input_number"])
+            ),
+            vol.Required(CONF_UTILITY, **d(CONF_UTILITY, True)): selector.BooleanSelector(),
+            vol.Required(CONF_UTILITY_LEAK, **d(CONF_UTILITY_LEAK, True)): selector.BooleanSelector(),
+            vol.Optional(CONF_UTILITY_METERS, **d(CONF_UTILITY_METERS, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", multiple=True)
+            ),
+            vol.Optional(CONF_UTILITY_FLOWS, **d(CONF_UTILITY_FLOWS, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", multiple=True)
             ),
             vol.Required(CONF_SEARCH_HINTS, **d(CONF_SEARCH_HINTS, True)): selector.BooleanSelector(),
             vol.Required(CONF_WEB_SEARCH, **d(CONF_WEB_SEARCH, False)): selector.BooleanSelector(),

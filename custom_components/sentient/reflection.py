@@ -45,7 +45,7 @@ from .followyou import next_quiet_end
 
 _LOGGER = logging.getLogger(__name__)
 
-KINDS = ["said", "visitor", "watch", "health", "security", "critical", "energy", "noticed", "loop", "drive", "mode", "light"]
+KINDS = ["said", "visitor", "watch", "health", "security", "critical", "energy", "meter", "noticed", "loop", "drive", "mode", "light"]
 MAX_MEMORIES = 3
 MAX_THOUGHTS = 2
 MAX_FIXES = 3

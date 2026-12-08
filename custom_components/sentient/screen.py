@@ -154,7 +154,7 @@ class Screen:
             _LOGGER.debug("Morning card skipped: %s", err)
             return None
         keep = ("weather", "reminders_today", "calendar_next_24h", "to_do", "open_now", "overnight_thoughts", "visitors_today",
-                "unusual_overnight", "animals_outside", "security")
+                "unusual_overnight", "animals_outside", "security", "meters_today")
         self.morning = {k: v for k, v in facts.items() if k in keep and v}
         problems = (facts.get("system") or {}).get("problems")
         if problems:

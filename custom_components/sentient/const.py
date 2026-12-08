@@ -32,6 +32,10 @@ CONF_NIGHT_VOLUME = "night_volume"
 CONF_DUCK_MEDIA = "duck_media"
 CONF_CRITICAL = "critical_alerts"
 CONF_ENERGY = "energy_insight"
+CONF_UTILITY = "utility_insight"  # water, gas and heat meters
+CONF_UTILITY_LEAK = "utility_leak_alerts"
+CONF_UTILITY_METERS = "utility_meters"
+CONF_UTILITY_FLOWS = "utility_flow_sensors"
 CONF_LEFT_OPEN_MINUTES = "left_open_minutes"
 CONF_LEFT_OPEN_IGNORE = "left_open_ignore"
 CONF_LEAVING_CHECK = "leaving_check"
@@ -148,7 +152,7 @@ CONF_PARCEL_TRACKERS = "parcel_trackers"  # "out for delivery" sets a door watch
 CONF_BRIEFING_TIME = "briefing_time"
 BRIEFING_SECTIONS = [
     "time", "weather", "reminders", "watches", "routines", "open",
-    "visitors", "said", "system", "todo", "calendar", "energy", "security",
+    "visitors", "said", "system", "todo", "calendar", "energy", "meters", "security",
 ]
 DEFAULT_BRIEFING_SECTIONS = ["time", "weather", "reminders", "watches", "routines", "open", "visitors"]
 

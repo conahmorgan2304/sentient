@@ -14,6 +14,8 @@ from typing import Any
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
+from . import meter_stats
+
 _LOGGER = logging.getLogger(__name__)
 DAYS = 7
 UNUSUAL = 2.0  # at least this many times the usual
@@ -91,19 +93,8 @@ def money(hass: HomeAssistant, amount: float) -> str:
 
 def _usage(rows: dict[str, Any], stats: set[str], midnight, hours_in: float) -> dict[str, Any]:
     """What the selected meters recorded today up to the last full hour, against the same window last week."""
-    today = 0.0
-    past = [0.0] * DAYS
-    for row in (row for stat in sorted(stats) for row in rows.get(stat, [])):
-        change = row.get("change") or 0.0
-        when = dt_util.as_local(dt_util.utc_from_timestamp(row["start"]) if isinstance(row["start"], (int, float)) else row["start"])
-        day_start = when.replace(hour=0, minute=0, second=0, microsecond=0)
-        if day_start == midnight:
-            today += change
-        else:
-            ago = (midnight - day_start).days
-            if 1 <= ago <= DAYS and (when - day_start).total_seconds() / 3600 < hours_in:
-                past[ago - 1] += change
-    usual = sorted(past)[DAYS // 2]  # median: one odd day doesn't skew it
+    today, usual = meter_stats.today_and_usual(
+        (rows.get(stat, []) for stat in sorted(stats)), midnight, hours_in, DAYS)
     item: dict[str, Any] = {"kwh": round(today, 2), "usual": round(usual, 2)}
     if today >= MIN_KWH and today >= UNUSUAL * max(usual, 0.05):
         item["unusual"] = True

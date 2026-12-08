@@ -216,7 +216,7 @@
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Heating"><div class="lt">HEATING</div><div id="heat" class="card"></div></section>
-            <section class="lane" aria-label="Energy, appliances and routines"><div class="lt">ROUTINES &amp; APPLIANCES</div><div id="rout" class="card"></div><div id="hmg1" class="card mg" hidden></div><div id="energy" class="card" hidden></div><div id="apl" class="card" hidden></div></section>
+            <section class="lane" aria-label="Energy, appliances and routines"><div class="lt">ROUTINES &amp; APPLIANCES</div><div id="rout" class="card"></div><div id="hmg1" class="card mg" hidden></div><div id="energy" class="card" hidden></div><div id="mtr" class="card" hidden></div><div id="apl" class="card" hidden></div></section>
             <section class="lane" aria-label="Comfort"><div class="lt">COMFORT &amp; LIGHTS</div><div id="ins" class="card" hidden></div><div id="mlc" class="card" hidden></div><div id="hmg2" class="card mg" hidden></div></section>
           </div></div>
         <div class="page" id="scp" hidden>
@@ -655,6 +655,13 @@
         this._hass.callWS({ type: "sentient/energy" }).then((r) => { this._en = r; this._drawEnergy(); }, () => {});
       }
       this._drawEnergy();
+
+      // water, gas and heat (every 10 minutes)
+      if (Date.now() - (this._mtrAt || 0) > 600000) {
+        this._mtrAt = Date.now();
+        this._hass.callWS({ type: "sentient/meters" }).then((r) => { this._mtr = r; this._drawMeters(); }, () => {});
+      }
+      this._drawMeters();
 
       // heating & night watch (every 5 minutes)
       if (Date.now() - (this._insAt || 0) > 300000) {
@@ -1353,6 +1360,7 @@
         });
         this._applySettingsSave(res);
         this._enAt = 0; this._en = null;  // energy card follows its on/off setting
+        this._mtrAt = 0; this._mtr = null;  // the meters card does too
         if (this._group !== g.id) return;
         if (res.temperature_fields) this._drawBody();
         else {
@@ -1916,6 +1924,30 @@
             <div class="bar2"><i style="width:${Math.round((d.kwh / max) * 100)}%"></i><b style="left:${Math.min(100, Math.round((d.usual / max) * 100))}%" title="Usual by now"></b></div>
             <u>${d.kwh}${d.unusual ? " ↑" : ""}</u></div>`).join("")
         + `<div class="hint" title="Energy: grid imports are not total household consumption. Without a grid meter, the total is tracked devices only. Estimated cost uses the displayed total and the configured rate.">UP TO ${esc(en.up_to)} · MARKER = USUAL BY NOW · ${pct != null ? "% AGAINST A NORMAL DAY SO FAR" : ""}</div>`;
+    }
+
+    _drawMeters() {
+      const el = this._$("mtr"), m = this._mtr;
+      if (!el) return;
+      const media = (m && m.enabled !== false) ? (m.media || []) : [];
+      const alerts = (m && m.alerts) || [];
+      if (!media.length && !alerts.length) { el.hidden = true; return; }
+      el.hidden = false;
+      const rows = media.map((sec) => {
+        const max = Math.max(0.01, sec.today, sec.usual);
+        const medium = (sec.medium || "").toUpperCase();
+        const head = ["WATER", "GAS", "HEAT"].includes(medium)
+          ? `<div class="h"><span class="t">${esc(medium)} TODAY</span><i></i><em>${sec.today} ${esc(sec.unit || "")}</em></div>` : "";
+        const meters = (sec.meters || []).map((x) => `<div class="en${x.unusual || x.alert ? " hot" : ""}"><span>${esc(x.name)}</span>
+            <div class="bar2"><i style="width:${Math.round((x.today / max) * 100)}%"></i><b style="left:${Math.min(100, Math.round((x.usual / max) * 100))}%" title="Usual by now"></b></div>
+            <u>${x.today}${x.unusual ? " ↑" : ""}</u></div>`).join("");
+        const alert = alerts.find((a) => (sec.meters || []).some((x) => x.id === a.id));
+        const line = alert ? `<div class="en hot"><span>LEAK?</span><u>${esc(alert.litres || alert.litres_per_hour || "")}</u></div>` : "";
+        return `${head}${meters}${line}`;
+      }).join("");
+      const only = alerts.filter((a) => !media.some((sec) => (sec.meters || []).some((x) => x.id === a.id)))
+        .map((a) => `<div class="en hot"><span>LEAK?</span><u>${esc(a.litres || a.litres_per_hour || "")}</u></div>`).join("");
+      el.innerHTML = rows + only + `<div class="hint" title="Water, gas and heat from the Energy dashboard, compared with the same time over the past week. A marker shows the usual amount by now.">UP TO ${esc((m && m.up_to) || "")}</div>`;
     }
 
     _drawAppliances(list) {
@@ -2884,7 +2916,7 @@
         said: ["mdi:account-voice", "SAID"], held: ["mdi:volume-off", "HELD BACK"], mode: ["mdi:tune-variant", "MODE"], noticed: ["mdi:radar", "NOTICED"],
         visitor: ["mdi:doorbell-video", "VISITOR"], watch: ["mdi:bell-ring-outline", "WATCH"],
         light: ["mdi:motion-sensor", "LIGHT"], health: ["mdi:home-heart", "HEALTH"], digest: ["mdi:creation-outline", "DIGEST"], critical: ["mdi:fire-alert", "ALERT"], energy: ["mdi:lightning-bolt", "ENERGY"], security: ["mdi:shield-alert-outline", "SECURITY"], mind: ["mdi:head-lightbulb-outline", "MIND"], loop: ["mdi:sync", "FOLLOW-UP"], drive: ["mdi:car", "DRIVE"], drive_check: ["mdi:camera", "DRIVEWAY CHECK"], appliance: ["mdi:washing-machine", "APPLIANCE"], animal: ["mdi:rabbit", "ANIMALS"], voice: ["mdi:gesture-tap-button", "VOICE ACTION"], clip: ["mdi:filmstrip-box", "CLIP"],
-        heating: ["mdi:radiator", "HEATING"], learned: ["mdi:school-outline", "THIS WEEK"],
+        heating: ["mdi:radiator", "HEATING"], learned: ["mdi:school-outline", "THIS WEEK"], meter: ["mdi:water", "WATER"],
       };
       const dig = (this._tlItems || []).find((i) => i.kind === "digest");
       const digEl = this._$("tldig");
