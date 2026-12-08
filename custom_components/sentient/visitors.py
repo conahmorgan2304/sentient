@@ -46,6 +46,7 @@ from .const import (
     DOMAIN,
     EVENT_VISITOR,
 )
+from .language import language_name, written_language
 from .watches import local_when
 
 if TYPE_CHECKING:
@@ -225,6 +226,7 @@ class Visitors:
         visit["household"] = True
         visit["kind"] = "household"
         visit["description"] = "someone from the house going out the front door"
+        visit.pop("written_caption", None)
         self._save()
         if self.on_household is not None:
             self.on_household(visit)
@@ -270,6 +272,7 @@ class Visitors:
             return None
         self._doorstep_last = dt_util.utcnow()
         self._busy = True
+        language = written_language(self.hass, self.options)
         try:
             result = await self._look(
                 "Sentient: anything left on the doorstep?",
@@ -282,6 +285,7 @@ class Visitors:
                     "description": {"description": "What was left, a few plain words", "required": False,
                                     "selector": {"text": {}}},
                 },
+                caption_language=language,
             )
         except HomeAssistantError as err:
             _LOGGER.warning("Sentient could not check the doorstep: %s", err)
@@ -293,7 +297,7 @@ class Visitors:
         self.parcel_waiting = there
         if there and not was:
             what = (result.get("description") or "a parcel").strip().rstrip(".")
-            self.log.appendleft({
+            visit = {
                 "name": None,
                 "time": dt_util.now().isoformat(),
                 "kind": "delivery",
@@ -301,7 +305,9 @@ class Visitors:
                 "parcel": True,
                 "parcel_left": True,
                 "trigger": "doorstep",
-            })
+            }
+            self._add_written_caption(visit, result, language)
+            self.log.appendleft(visit)
             await self.speech.async_say("A parcel's been left at the front door.", "normal", None, source="visitors")
         self._save()
         return there
@@ -331,7 +337,19 @@ class Visitors:
         await self.hass.async_add_executor_job(write)
         return f"media-source://media_source/local/sentient/{path.name}", path
 
-    async def _look(self, task: str, instructions: str, structure: dict, picture: str | None = None) -> dict[str, Any]:
+    async def _look(self, task: str, instructions: str, structure: dict, picture: str | None = None, *,
+                    caption_language: str | None = None) -> dict[str, Any]:
+        if caption_language:
+            language = language_name(caption_language)
+            instructions += (
+                f" Also give a short, standalone caption in {language} in written_description when there is "
+                "something to describe. Keep description in British English and fixed answers as requested. "
+                "Keep names as they are."
+            )
+            structure = {**structure, "written_description": {
+                "description": f"Standalone dashboard caption in {language}",
+                "required": False, "selector": {"text": {}},
+            }}
         data: dict[str, Any] = {
             "task_name": task,
             "instructions": instructions,
@@ -346,11 +364,29 @@ class Visitors:
         result = (response or {}).get("data")
         return result if isinstance(result, dict) else {}
 
+    @staticmethod
+    def _add_written_caption(visit: dict[str, Any], result: dict[str, Any], language: str | None) -> None:
+        caption = result.get("written_description")
+        if language and isinstance(caption, str) and (caption := caption.strip()):
+            visit["written_caption"] = {"language": language, "text": caption}
+
+    def recent(self, limit: int) -> list[dict[str, Any]]:
+        language = written_language(self.hass, self.options)
+        rows = []
+        for visit in list(self.log)[:limit]:
+            row = dict(visit)
+            caption = row.pop("written_caption", None)
+            if language and caption and caption["language"] == language:
+                row["written_description"] = caption["text"]
+            rows.append(row)
+        return rows
+
     async def async_visit(self, trigger: str | None = None, via_zone: bool = False) -> dict[str, Any] | None:
         if self._busy:
             return None
         look = self.watches.spend("doorbell")  # today's limit used up: still logged and said, in plain words
         self._busy = True
+        language = written_language(self.hass, self.options)
         shot = None
         try:
             shot = await self._grab() if look else None  # straight away, before a quick caller has gone
@@ -370,6 +406,7 @@ class Visitors:
                                "selector": {"boolean": {}}},
                 },
                 shot[0] if shot else None,
+                caption_language=language,
             )
         except HomeAssistantError as err:
             _LOGGER.info("Sentient couldn't look at the door, so it's plain: %s", err)
@@ -392,6 +429,8 @@ class Visitors:
         if via_zone and self._door_opened is not None and self._from_inside(self._door_opened):
             # the door opened while it was looking: someone from the house, not a visitor
             visit.update(household=True, kind="household", description="someone from the house going out the front door")
+        else:
+            self._add_written_caption(visit, result, language)
         self.log.appendleft(visit)
         self._save()
         if self.on_visit is not None and self.camera:

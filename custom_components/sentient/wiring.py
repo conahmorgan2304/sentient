@@ -102,9 +102,10 @@ def _ids(value: Any) -> list[str]:
     return [i for i in items if isinstance(i, str) and ENTITY_ID.match(i)]
 
 
-def broken(hass: HomeAssistant, options: dict[str, Any]) -> list[dict[str, Any]]:
+def broken(hass: HomeAssistant, options: dict[str, Any], *, ignore: set[str] | None = None) -> list[dict[str, Any]]:
     """Chosen entities that no longer exist, or that have been unavailable for a while."""
-    ignore = set(options.get(CONF_HEALTH_IGNORE) or [])
+    if ignore is None:
+        ignore = set(options.get(CONF_HEALTH_IGNORE) or [])
     now = dt_util.utcnow()
     out: list[dict[str, Any]] = []
     seen: set[tuple[str, str]] = set()

@@ -3,7 +3,9 @@
 from datetime import timedelta
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from pytest_homeassistant_custom_component.common import (
     MockConfigEntry,
@@ -12,6 +14,7 @@ from pytest_homeassistant_custom_component.common import (
 )
 
 from custom_components.sentient.const import DOMAIN
+from custom_components.sentient.visitors import STORAGE_VERSION
 
 OPTIONS = {
     "persona": "Nova",
@@ -24,8 +27,9 @@ OPTIONS = {
 }
 
 
-async def _setup(hass: HomeAssistant, **extra) -> MockConfigEntry:
-    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data={**OPTIONS, **extra}, unique_id=DOMAIN)
+async def _setup(hass: HomeAssistant, *, entry_id=None, **extra) -> MockConfigEntry:
+    ids = {"entry_id": entry_id} if entry_id else {}
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data={**OPTIONS, **extra}, unique_id=DOMAIN, **ids)
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -86,6 +90,71 @@ async def test_event_entity_trigger_cooldown_and_announce_option(hass: HomeAssis
         await hass.async_block_till_done()
     assert len(ai) == 1  # second ring inside a minute isn't looked at again
     assert said[-1].data["message"] == "Someone's at the door: A man in a red coat."
+
+
+@pytest.mark.parametrize(("language", "enabled", "written"), [("it", True, True), ("it", False, False), ("en", True, False)])
+async def test_fresh_doorbell_caption_uses_house_language_in_the_same_request(
+    hass, hass_storage, hass_ws_client, language, enabled, written,
+):
+    hass.config.language = language
+    key = "sentient.visitor-caption.visitors"
+    old = {"description": "Saved English caption", "kind": "visitor", "time": "2026-10-21T09:00:00+00:00"}
+    hass_storage[key] = {"version": STORAGE_VERSION, "key": key, "data": {"visits": [old]}}
+    entry = await _setup(hass, entry_id="visitor-caption", house_language_text=enabled,
+                         announce_visitors=True, parcel_alerts=False, speak_house_language=False)
+    sensor = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_visitors")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    response = {"kind": "visitor", "description": "A person holding a bag.", "parcel": False,
+                "written_description": "Una persona con una borsa."}
+    calls = _ai(hass, [response])
+    with patch("custom_components.sentient.visitors.asyncio.sleep"):
+        hass.states.async_set("binary_sensor.doorbell", "on")
+        await hass.async_block_till_done()
+    assert len(calls) == 1
+    assert ("Italian" in calls[0].data["instructions"]) is written
+    assert ("written_description" in calls[0].data["structure"]) is written
+    assert calls[0].data["structure"]["kind"]["selector"]["select"]["options"]
+    assert [call.data["message"] for call in said] == ["Someone's at the door: A person holding a bag."]
+    fresh, saved = hass.states.get(sensor).attributes["recent"]
+    assert fresh["kind"] == "visitor" and not fresh["parcel"]
+    assert fresh["description"] == "A person holding a bag" and saved == old
+    assert fresh.get("written_description") == (response["written_description"] if written else None)
+    if written:
+        ws = await hass_ws_client(hass)
+        await ws.send_json({"id": 1, "type": "sentient/settings/save", "group": "voice",
+                            "data": {"house_language_text": False}})
+        assert (await ws.receive_json())["success"]
+        await hass.async_block_till_done()
+        assert "written_description" not in hass.states.get(sensor).attributes["recent"][0]
+        assert entry.runtime_data.visitors.log[0]["written_caption"]["text"] == response["written_description"]
+        assert len(calls) == 1
+
+
+async def test_written_doorstep_caption_preserves_parcel_bools_and_falls_back(hass):
+    hass.config.language = "it"
+    entry = await _setup(hass)
+    visitors = entry.runtime_data.visitors
+    sensor = er.async_get(hass).async_get_entity_id("sensor", DOMAIN, f"{entry.entry_id}_visitors")
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls = _ai(hass, [
+        {"parcel_left": True, "description": "a small box", "written_description": "Qualcuno ha lasciato un pacco."},
+        {"kind": "visitor", "written_description": "   "},
+    ])
+    assert await visitors.async_doorstep_check() is True
+    await hass.async_block_till_done()
+    fresh = hass.states.get(sensor).attributes["recent"][0]
+    assert fresh["kind"] == "delivery" and fresh["parcel"] and fresh["parcel_left"]
+    assert fresh["description"] == "someone left a small box without ringing"
+    assert fresh["written_description"] == "Qualcuno ha lasciato un pacco."
+    assert [call.data["message"] for call in said] == ["A parcel's been left at the front door."]
+    visitors._mark_household(visitors.log[0])
+    await hass.async_block_till_done()
+    assert "written_description" not in hass.states.get(sensor).attributes["recent"][0]
+    await visitors.async_visit()
+    await hass.async_block_till_done()
+    fresh = hass.states.get(sensor).attributes["recent"][0]
+    assert fresh["description"] == "someone at the door" and "written_description" not in fresh
+    assert len(calls) == 2
 
 
 async def test_recognised_name_is_used_when_fresh(hass: HomeAssistant) -> None:

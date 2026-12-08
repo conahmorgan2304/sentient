@@ -1,6 +1,7 @@
 """House health: offline devices, low batteries, updates."""
 
 from datetime import timedelta
+from unittest.mock import patch
 
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
@@ -9,6 +10,78 @@ from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
+
+
+async def test_health_bell_hides_siblings_and_cached_rows_until_settings_undo(hass, hass_ws_client, hass_admin_user, freezer):
+    other = MockConfigEntry(domain="test")
+    other.add_to_hass(hass)
+    devices, entities = dr.async_get(hass), er.async_get(hass)
+    muted = devices.async_get_or_create(config_entry_id=other.entry_id, identifiers={("test", "plug")})
+    devices.async_update_device(muted.id, name=None)  # newer Home Assistant initially gives it the entry's title
+    manual = devices.async_get_or_create(config_entry_id=other.entry_id, identifiers={("test", "lamp")}, name="Lamp")
+    for domain, obj, device in (
+        ("switch", "plug", muted), ("sensor", "plug_battery", muted), ("update", "plug_firmware", muted),
+        ("binary_sensor", "plug_link", muted),
+        ("switch", "lamp", manual), ("sensor", "lamp_battery", manual),
+    ):
+        entities.async_get_or_create(domain, "test", obj, config_entry=other, device_id=device.id, suggested_object_id=obj)
+    for eid in ("switch.plug", "switch.lamp", "update.plug_firmware"):
+        hass.states.async_set(eid, "on")
+    for eid in ("sensor.plug_battery", "sensor.lamp_battery"):
+        hass.states.async_set(eid, "10", {"device_class": "battery"})
+    freezer.tick(timedelta(days=8))
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data={"persona": "Nova"},
+                            options={"health_ignore": ["switch.lamp"], "health_score": True})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    rt = entry.runtime_data
+    assert {i.get("entity_id") for i in rt.health.issues if i["kind"] == "battery"} == {
+        "sensor.plug_battery", "sensor.lamp_battery",
+    }  # a manual switch selection retains its existing scope
+    hass.states.async_set("sensor.plug_battery", "unavailable", {"device_class": "battery"})
+    now = dt_util.utcnow().isoformat()
+    rt.watchdog.drops["switch.plug"] = [now] * 4
+    rt.watchdog.fights["A|B|switch.plug"] = [now] * 3
+    rt.health.async_check()
+    assert any(i.get("entity_id") == "sensor.plug_battery" for i in rt.health.issues)  # cached
+    assert next(i for i in rt.health.issues if i.get("device") == "switch.plug")["device_id"] == muted.id
+    assert any(i["kind"] == "update" for i in rt.health.score["neglect"])
+    refresh = await hass.auth.async_create_refresh_token(hass_admin_user, client_id="https://test.example")
+    ws = await hass_ws_client(hass, access_token=hass.auth.async_create_access_token(refresh))
+
+    async def call(number, command, **fields):
+        await ws.send_json({"id": number, "type": f"sentient/{command}", **fields})
+        response = await ws.receive_json()
+        assert response["success"], response
+        await hass.async_block_till_done()
+        return response["result"]
+
+    async def save(number, selected, **fields):
+        return (await call(number, "settings/save", group="health", data={"health_ignore": selected},
+                           **fields))["data"]["health_ignore"]
+
+    before = (await call(1, "settings"))["data"]["health_ignore"]
+    with patch.object(rt.speech, "settings_changed") as speech_settings:
+        assert (await call(2, "health/ignore", device_id=muted.id))["health_ignore"] == ["switch.lamp", "switch.plug"]
+        health = hass.states.get("sensor.nova_house_health").attributes
+        assert {i.get("entity_id") for i in health["issues"]} == {"sensor.lamp_battery"}
+        assert not health["updates"] and not any(i["kind"] == "update" for i in health["score"]["neglect"])
+        assert not [i for i in rt.timeline.since(kinds=["health"]) if i.get("recovered")]
+        assert await save(3, before, health_ignore_baseline=before) == ["switch.lamp", "switch.plug"]
+        assert await save(4, before) == ["switch.lamp", "switch.plug"]  # a cached pre-upgrade page
+        seen = (await call(5, "settings"))["data"]["health_ignore"]
+        hass.states.async_set("sensor.plug_battery", "10", {"device_class": "battery"})
+        hass.states.async_set("binary_sensor.plug_link", "off", {"device_class": "connectivity"})
+        freezer.tick(timedelta(minutes=11))
+        assert await save(6, before, health_ignore_baseline=seen) == before
+        assert await save(7, seen, health_ignore_baseline=seen) == before  # stale page cannot recreate the mute
+        speech_settings.assert_not_called()
+    health = hass.states.get("sensor.nova_house_health").attributes
+    assert any(i.get("entity_id") == "sensor.plug_battery" for i in health["issues"])
+    assert any(i["kind"] == "offline" and i["device_id"] == muted.id for i in health["issues"])
+    assert health["updates"] and any(i["kind"] == "update" for i in health["score"]["neglect"])
+    assert "switch.plug" not in rt.watchdog.drops  # undo only resumes reporting
 
 
 async def test_offline_battery_updates(hass: HomeAssistant, freezer) -> None:

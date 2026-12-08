@@ -26,6 +26,8 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
+from .health import health_ignore_entities
+
 CONF_HEALTH_SCORE = "health_score"
 OFFLINE_GRACE = timedelta(hours=1)
 BATTERY_DEVICE_GRACE = timedelta(days=1)
@@ -91,7 +93,7 @@ def _repair_title(hass: HomeAssistant, issue: Any) -> str:
 
 def house_score(hass: HomeAssistant, health: Any, options: dict[str, Any], now: datetime | None = None) -> dict[str, Any]:
     now = now or dt_util.utcnow()
-    ignore = set(options.get("health_ignore") or [])
+    ignore = health_ignore_entities(hass, options)
     neglect: list[dict[str, Any]] = []
     load: list[dict[str, Any]] = []
     not_measured: list[str] = []

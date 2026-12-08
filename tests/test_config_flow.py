@@ -90,3 +90,23 @@ async def test_options_flow_clears_the_speaker_set_at_installation(hass):
     assert result["type"] is FlowResultType.CREATE_ENTRY
     await hass.async_block_till_done()
     assert entry.runtime_data.options["default_speaker"] is None
+
+
+async def test_stale_options_form_keeps_a_health_bell_exclusion(hass, hass_ws_client):
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data={"persona": "Nova"})
+    entry.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=entry.entry_id, identifiers={("test", "plug")})
+    er.async_get(hass).async_get_or_create("switch", "test", "plug", device_id=device.id, suggested_object_id="plug")
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    form = await hass.config_entries.options.async_init(entry.entry_id)
+    form = await hass.config_entries.options.async_configure(form["flow_id"], {"next_step_id": "settings"})
+
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/health/ignore", "device_id": device.id})
+    assert (await ws.receive_json())["success"]
+    result = await hass.config_entries.options.async_configure(form["flow_id"], {"persona": "Nova", "health_ignore": []})
+    assert result["type"] is FlowResultType.CREATE_ENTRY
+    assert entry.options["health_ignore"] == ["switch.plug"]

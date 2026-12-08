@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from .const import (
     CONF_BATTERY_THRESHOLD,
     CONF_HEALTH_IGNORE,
+    CONF_HEALTH_IGNORE_DEVICES,
     DEFAULT_BATTERY_THRESHOLD,
     DOMAIN,
     EVENT_HEALTH_CHANGED,
@@ -40,6 +41,38 @@ STUCK_QUIET = timedelta(days=3)  # ...or one that's seen nothing this long while
 # a device is judged by these when it has any: they are what it does, not what it reports about itself
 PRIMARY_DOMAINS = frozenset({"fan", "light", "switch", "climate", "cover", "lock", "media_player", "vacuum", "humidifier", "water_heater"})
 _PERSONAL = re.compile(r"\b(phone|iphone|smartphone|mobile|pixel|galaxy|ipad|watch)\b", re.I)
+
+
+def health_ignore_devices(options: dict[str, Any]) -> dict[str, str]:
+    """Read the device-wide exclusions explicitly set with the bell."""
+    selected = set(options.get(CONF_HEALTH_IGNORE) or [])
+    return {device: entity for device, entity in (options.get(CONF_HEALTH_IGNORE_DEVICES) or {}).items()
+            if entity in selected}
+
+
+def health_ignore_entities(hass: HomeAssistant, options: dict[str, Any]) -> set[str]:
+    ignored = set(options.get(CONF_HEALTH_IGNORE) or [])
+    if devices := health_ignore_devices(options):
+        registry = er.async_get(hass)
+        ignored.update(entry.entity_id for device in devices
+                       for entry in er.async_entries_for_device(registry, device, include_disabled_entities=True))
+    return ignored
+
+
+def merge_health_ignores(options: dict[str, Any], before: list[str] | None, after: list[str]) -> None:
+    """Apply edits to the list the form showed, including when a bell action saved since then."""
+    current = options.get(CONF_HEALTH_IGNORE) or []
+    devices = health_ignore_devices(options)
+    if before is None:  # older clients submit the whole field without a snapshot
+        before = [entity for entity in current if entity not in devices.values()]
+    removed = set(before) - set(after)
+    options[CONF_HEALTH_IGNORE] = list(dict.fromkeys(
+        [entity for entity in current if entity not in removed]
+        + [entity for entity in after if entity not in before]
+    ))
+    if CONF_HEALTH_IGNORE_DEVICES in options:
+        options[CONF_HEALTH_IGNORE_DEVICES] = {device: entity for device, entity in devices.items()
+                                              if entity not in removed}
 
 
 def _personal_device(hass, state, entry, ent_reg) -> bool:
@@ -63,6 +96,7 @@ class HouseHealth:
         self.updates: list[str] = []
         self.score: dict[str, Any] | None = None  # the explained health score, when it's switched on
         self._fired_issues: list[dict[str, Any]] = []
+        self._ignored_devices: set[str] = set()
         self._unsub = None
         self._never: dict[str, datetime] = {}  # entity -> until when it counts as "never has a reading"
         self._checked: dict[str, datetime] = {}  # entity -> when its history was last looked at
@@ -120,7 +154,10 @@ class HouseHealth:
 
     @callback
     def async_check(self) -> list[dict[str, Any]]:
-        ignore = set(self.options.get(CONF_HEALTH_IGNORE) or [])
+        ignore = health_ignore_entities(self.hass, self.options)
+        ignored_devices = set(health_ignore_devices(self.options))
+        resumed_devices = self._ignored_devices - ignored_devices
+        self._ignored_devices = ignored_devices
         from .cameras import hidden as hidden_cameras
 
         hidden_views = set(hidden_cameras(self.hass, self.options))
@@ -144,7 +181,7 @@ class HouseHealth:
         unverified: list[str] = []
         was_offline = {i.get("device_id") for i in self.issues if i["kind"] == "offline"}
         for device_id, entity_ids in by_device.items():
-            if device_id in ignore or any(e in ignore for e in entity_ids):
+            if device_id in ignored_devices or device_id in ignore or any(e in ignore for e in entity_ids):
                 continue
             # entities that are always unavailable (e.g. a "last seen" sensor that never got a value) aren't evidence
             entity_ids = [e for e in entity_ids if not (e in self._never and self._never[e] > now)]
@@ -251,7 +288,8 @@ class HouseHealth:
                 low_by_device[key] = item
         # a battery sensor that's briefly unavailable (e.g. just after a restart) keeps its last reading
         for old in self.issues:
-            if old["kind"] != "battery" or any(i["name"] == old["name"] for i in low_by_device.values()):
+            if (old["kind"] != "battery" or old["entity_id"] in ignore
+                    or any(i["name"] == old["name"] for i in low_by_device.values())):
                 continue
             st = self.hass.states.get(old["entity_id"])
             if st is None or st.state in ("unavailable", "unknown"):
@@ -282,6 +320,15 @@ class HouseHealth:
             except Exception:  # noqa: BLE001 - the score is an extra: House health carries on without it
                 score = None
         if issues != self._fired_issues or updates != self.updates or score != self.score:
+            reported = {self.key(i) for i in issues}
+            suppressed = []
+            if ignored_devices:
+                for issue in self._fired_issues:
+                    device_id = issue.get("device_id")
+                    if not device_id and (entity := ent_reg.async_get(issue.get("entity_id") or "")) is not None:
+                        device_id = entity.device_id
+                    if device_id in ignored_devices and (key := self.key(issue)) not in reported:
+                        suppressed.append(key)
             self.issues = issues
             self.updates = updates
             self.score = score
@@ -291,6 +338,9 @@ class HouseHealth:
                     "count": len(issues),
                     "problems": {f"{i['kind']}:{i['name']}": line for i, line in zip(issues, self.describe())},
                     "updates": updates,
+                    "suppressed": suppressed,
+                    "offline_resumed": [i["name"] for i in issues
+                                        if i["kind"] == "offline" and i["device_id"] in resumed_devices],
                 }
             )
         return issues
@@ -365,7 +415,7 @@ class HouseHealth:
             out += test.issues()
         from .wiring import broken, unexposed_cameras
 
-        out += broken(self.hass, self.options)
+        out += broken(self.hass, self.options, ignore=ignore)
         out += unexposed_cameras(self.hass, rt, ignore)
         from .presence import inside_sensors
 

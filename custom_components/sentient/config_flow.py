@@ -13,6 +13,7 @@ from homeassistant.helpers import selector
 from .const import CONF_UPDATE_CHECKER
 from .const import CONF_ALEXA_TTS_ONLY
 from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY
+from .health import merge_health_ignores
 from .followups import CONF_CONTEXTUAL_FOLLOWUPS
 from .const import CONF_RECOVERY
 from .household_tasks import CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS
@@ -1269,6 +1270,7 @@ class SentientOptionsFlow(OptionsFlow):
     def __init__(self) -> None:
         self._editing: str | None = None
         self._temperature_unit: str | None = None
+        self._health_ignore_baseline: list[str] | None = None
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         return self.async_show_menu(step_id="init", menu_options=["settings", "briefing", "memories"])
@@ -1278,7 +1280,9 @@ class SentientOptionsFlow(OptionsFlow):
         options = {**self.config_entry.data, **self.config_entry.options}
         for marker in schema.schema:
             key = str(marker)
-            if key in user_input and user_input[key] not in (None, ""):
+            if key == CONF_HEALTH_IGNORE:
+                merge_health_ignores(options, self._health_ignore_baseline, user_input.get(key) or [])
+            elif key in user_input and user_input[key] not in (None, ""):
                 options[key] = user_input[key]
             elif key in self.config_entry.data and isinstance(marker, vol.Optional):
                 options[key] = None
@@ -1313,6 +1317,7 @@ class SentientOptionsFlow(OptionsFlow):
         if user_input is not None:
             return self._save_page(schema, settings_to_celsius(user_input, unit, current))
         self._temperature_unit = unit
+        self._health_ignore_baseline = list(current.get(CONF_HEALTH_IGNORE) or [])
         return self.async_show_form(step_id="settings", data_schema=schema,
                                     description_placeholders={"night_temperature_range": night_temperature_range(unit)})
 

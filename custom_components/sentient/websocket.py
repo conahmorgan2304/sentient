@@ -41,6 +41,7 @@ from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UN
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
                               CONF_HIDDEN_ZONES, FEEDBACK)
 from .clip_analysis import CONF_SHARED_CLIPS
+from .health import health_ignore_devices, merge_health_ignores
 
 from .const import (
     CONF_COMFORT_TEMP,
@@ -91,6 +92,7 @@ from .const import (
     CONF_BINS_CALENDAR,
     CONF_BINS_TIME,
     CONF_BATTERY_FORECAST,
+    CONF_HEALTH_IGNORE_DEVICES,
     CONF_AUTO_BACKUP,
     CONF_NEVER_ENTITIES,
     CONF_SELF_CHECK,
@@ -554,8 +556,8 @@ def page_access(func):
 def ws_health_ignore(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     """"Stop flagging this": the device goes on House health's ignore list (undo in Settings → House health).
 
-    One entity stands for the whole device (House health skips a device when any of its entities is on the list), so
-    the list stays one entry per device and is easy to take off again."""
+    One entity represents the device in the selector. Keep the device ID so other settings selections
+    and older exclusions retain their existing scope."""
     from homeassistant.helpers import device_registry as dr, entity_registry as er
 
     from .health import PRIMARY_DOMAINS
@@ -569,14 +571,22 @@ def ws_health_ignore(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     if not ents:
         connection.send_error(msg["id"], "no_entities", "That device has nothing House health can ignore")
         return
-    current = list(entry.options.get(CONF_HEALTH_IGNORE) or [])
-    if not any(e.entity_id in current for e in ents):
-        # what the device is for (its switch, light…) reads best in the list; otherwise any entity it has
-        pick = min(ents, key=lambda e: (e.entity_category is not None, e.domain not in PRIMARY_DOMAINS, e.entity_id))
-        hass.config_entries.async_update_entry(entry, options={**entry.data, **entry.options,
-                                                               CONF_HEALTH_IGNORE: current + [pick.entity_id]})
-    ignored = [e.entity_id for e in ents if e.entity_id in (entry.options.get(CONF_HEALTH_IGNORE) or [])]
-    connection.send_result(msg["id"], {"device": device.name_by_user or device.name, "ignored": ignored})
+    options = _current(entry)
+    current = list(options.get(CONF_HEALTH_IGNORE) or [])
+    devices = health_ignore_devices(options)
+    if device.id not in devices:
+        # Reuse a selection for this device if there is one; otherwise prefer its main entity.
+        pick = min(ents, key=lambda e: (e.entity_id not in current, e.entity_category is not None,
+                                        e.domain not in PRIMARY_DOMAINS, e.entity_id))
+        devices[device.id] = pick.entity_id
+        if pick.entity_id not in current:
+            current.append(pick.entity_id)
+        hass.config_entries.async_update_entry(entry, options={
+            **options, CONF_HEALTH_IGNORE: current, CONF_HEALTH_IGNORE_DEVICES: devices,
+        })
+    ignored = [e.entity_id for e in ents if e.entity_id in current]
+    connection.send_result(msg["id"], {"device": device.name_by_user or device.name, "ignored": ignored,
+                                       CONF_HEALTH_IGNORE: current})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/voice/prompt", vol.Optional("device_id"): str})
@@ -2095,7 +2105,7 @@ _SYSTEM = _System()
 
 @websocket_api.websocket_command(
     {vol.Required("type"): "sentient/settings/save", vol.Required("group"): str, vol.Required("data"): dict,
-     vol.Optional("temperature_unit"): vol.In((CELSIUS, FAHRENHEIT))}
+     vol.Optional("temperature_unit"): vol.In((CELSIUS, FAHRENHEIT)), vol.Optional("health_ignore_baseline"): [str]}
 )
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -2122,7 +2132,9 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
         key = str(marker)
         if key not in msg["data"]:
             continue
-        if key in clean:
+        if key == CONF_HEALTH_IGNORE:
+            merge_health_ignores(options, msg.get("health_ignore_baseline"), clean.get(key) or [])
+        elif key in clean:
             options[key] = clean[key]
         elif key in entry.data:
             options[key] = None  # mask the value saved during first-time setup

@@ -134,7 +134,7 @@ const manyAll = {
   options:{persona:"Orbit", sentient_dashboard_cameras:9},
 };
 
-test("dashboard follows Sentient settings in different homes and keeps native feeds mounted", async () => {
+async function dashboardServer() {
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     if (path === "/") {
@@ -148,12 +148,22 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     catch {res.end();}
   });
   await new Promise((ready) => server.listen(0,"127.0.0.1",ready));
+  return server;
+}
+
+function launchDashboardBrowser() {
+  const executablePath = process.env.SENTIENT_DASHBOARD_CHROMIUM;
+  return chromium.launch({
+    ...(executablePath && {executablePath}),
+    args:["--no-sandbox","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"],
+  });
+}
+
+test("dashboard follows Sentient settings in different homes and keeps native feeds mounted", async () => {
+  const server = await dashboardServer();
   let browser;
   try {
-    browser = await chromium.launch(process.env.SENTIENT_DASHBOARD_CHROMIUM ? {
-      executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM,
-      args:["--no-sandbox","--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"],
-    } : {args:["--use-angle=swiftshader","--enable-unsafe-swiftshader","--disable-dev-shm-usage"]});
+    browser = await launchDashboardBrowser();
     const url = `http://127.0.0.1:${server.address().port}`;
     const page = await browser.newPage({viewport:{width:1280,height:820}});
     const errors = [];
@@ -324,6 +334,41 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     await polish.getByRole("button",{name:"Dodaj grupę", exact:true}).waitFor();
     await polish.getByRole("button",{name:"Usuń grupę 1", exact:true}).waitFor();
     assert.deepEqual(errors,[]);
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});
+
+test("Italian Mind empty states and Recent Visits captions render on the dashboard", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage({viewport:{width:1280,height:820}});
+    // The page must render its text even on a device without WebGL.
+    await page.route("**/sentient-dashboard-holo.js", (route) => route.abort());
+    await page.goto(`http://127.0.0.1:${server.address().port}`);
+    await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+    const italian = structuredClone(flat);
+    const caption = "Una persona con <una borsa> & un pacco.";
+    italian.states["sensor.synthetic_visits"] = state("sensor.synthetic_visits", "3", {recent:[
+      {description:"A person with a bag", written_description:caption, time:"2026-12-04T10:00:00Z"},
+      {description:"Saved English caption", time:"2026-12-04T09:00:00Z"},
+      {time:"2026-12-04T08:00:00Z"},
+    ]});
+    italian.entities["sensor.synthetic_visits"] = {entity_id:"sensor.synthetic_visits", platform:"sentient", translation_key:"visitors"};
+    await page.evaluate((home) => connectHome(home, undefined, "it"), italian);
+    await page.locator('.navs [data-page="mind"]').dispatchEvent("click");
+    await page.getByText("Nessuna novità durante la notte.", {exact:true}).waitFor({timeout:10000});
+    await page.getByText("Niente al momento.", {exact:true}).waitFor({timeout:10000});
+    await page.locator('.navs [data-page="cameras"]').dispatchEvent("click");
+    const visits = page.locator(".inc");
+    const freshCaption = visits.getByText(caption, {exact:true});
+    await freshCaption.waitFor({timeout:10000});
+    assert.equal(await freshCaption.locator("*").count(), 0);
+    await visits.getByText("Saved English caption", {exact:true}).waitFor({timeout:10000});
+    await visits.getByText("Attività alla porta", {exact:true}).waitFor({timeout:10000});
   } finally {
     await browser?.close();
     server.close();

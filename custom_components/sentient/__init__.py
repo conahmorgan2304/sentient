@@ -63,6 +63,8 @@ from .const import (
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TILES,
+    CONF_HEALTH_IGNORE,
+    CONF_HEALTH_IGNORE_DEVICES,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     DEFAULT_SIDEBAR,
@@ -969,6 +971,14 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     changed = {k for k in old.keys() | options.keys() if old.get(k) != options.get(k)}
     if not changed:
         return  # a no-op save must not interrupt active work
+    if changed <= {CONF_HEALTH_IGNORE, CONF_HEALTH_IGNORE_DEVICES}:
+        for key in changed:
+            if key in options:
+                old[key] = options[key]
+            else:
+                old.pop(key, None)
+        entry.runtime_data.health.async_check()
+        return
     from .dashboard import CHANGE_EVENT, async_register_dashboard
 
     if changed & {CONF_DASHBOARD, CONF_PAGE_ADMIN_ONLY}:

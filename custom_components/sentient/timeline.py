@@ -238,9 +238,10 @@ class Timeline:
     @callback
     def _health(self, event: Event) -> None:
         now: dict[str, str] = event.data.get("problems") or {}
+        suppressed = set(event.data.get("suppressed") or [])
         if self._starting(event):
             # just after a restart sensors are still coming back; don't log anything as recovered
-            now = {**(self._problems or {}), **now}
+            now = {**{k: v for k, v in (self._problems or {}).items() if k not in suppressed}, **now}
         before, self._problems = self._problems, dict(now)
         self._save()
         if before is None:
@@ -249,7 +250,7 @@ class Timeline:
             if key not in before:
                 self.add("health", line)
         for key, line in before.items():
-            if key not in now:
+            if key not in now and key not in suppressed:
                 kind, name = key.split(":", 1)
                 back = {
                     "offline": f"{name} is back to normal", "battery": f"{name}: battery fine again",

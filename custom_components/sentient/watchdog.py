@@ -173,7 +173,7 @@ class Watchdog:
         if self._offline is None:
             self._offline = now_names  # the first look after a start: nothing has "just" dropped
             return
-        new = now_names - self._offline
+        new = now_names - self._offline - set(event.data.get("offline_resumed") or [])
         self._offline = now_names
         if not new:
             return
@@ -286,6 +286,10 @@ class Watchdog:
 
         reg = dr.async_get(self.hass)
         ents = er.async_get(self.hass)
+        if (entity := ents.async_get(name)) is not None and entity.device_id:
+            device = reg.async_get(entity.device_id)
+            if device is not None and not (device.name_by_user or device.name):
+                return device.id  # House health uses the registry entity ID for an unnamed device
         best: tuple[int, str] | None = None
         for item in reg.devices:  # newer Home Assistant iterates the devices themselves, older ones their ids
             device = item if hasattr(item, "name_by_user") else reg.async_get(item)
@@ -310,16 +314,18 @@ class Watchdog:
         from homeassistant.helpers import entity_registry as er
 
         from .const import CONF_HEALTH_IGNORE
+        from .health import health_ignore_devices
 
         ignore = set(self.options.get(CONF_HEALTH_IGNORE) or [])
         if not ignore:
             return set()
         ents = er.async_get(self.hass)
+        ignored_devices = health_ignore_devices(self.options)
         out = set()
         for name in self.drops:
             device_id = self._device_id(name)
             entities = [e.entity_id for e in er.async_entries_for_device(ents, device_id)] if device_id else []
-            if device_id in ignore or any(e in ignore for e in entities):
+            if device_id in ignored_devices or device_id in ignore or any(e in ignore for e in entities):
                 out.add(name)
         return out
 
