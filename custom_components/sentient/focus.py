@@ -101,6 +101,8 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_manual"]),
         ("goals", r"\bgoals?\b|\baim\b|target|use less|cut (?:down|back)|reduce|save (?:energy|money)|how are we doing",
          ["sentient_goal", "sentient_energy", "sentient_heating"]),
+        ("meters", r"\bwater\b|\bgas\b|\bleak\b|burst|\bmeter\b|\bpipes?\b|\btaps?\b|\btoilet\b|\bheating (?:use|cost)\b",
+         ["sentient_meters"]),
         ("books", r"\bbook|read (?:to me|me|my|the|some|for|it|on)|carry on (?:reading|with)|keep reading|chapter|audiobook|"
                   r"stor(?:y|ies)|bedtime|\bpause\b|\bresume\b|where (?:was i|were we|did we)|play (?:the|my|a)\b",
          ["sentient_book"]),
