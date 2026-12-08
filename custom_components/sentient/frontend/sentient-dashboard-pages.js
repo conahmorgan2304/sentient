@@ -440,8 +440,10 @@ export function vision(ctx) {
     const names = [...new Set(list(row.sources).filter((name) => !/zone\d/.test(name)).map((name) => String(ctx.state(name)?.attributes?.friendly_name || name).replace(/ (person )?occupancy$/i, "")))].slice(0, 3).join(" · ");
     return `<div class="inc ${row.stage === "resolved" ? "" : "a"}"><ha-icon icon="mdi:shield-search"></ha-icon><div><span>${esc(word(row.stage || "incident"))} · ${hm(row.start, ctx.locale)}</span>${esc(names || "Camera activity")}</div></div>`;
   }).join("");
-  const visits = list(ctx.sensor("visitors")?.attributes?.recent).slice(0, 6).map((row) =>
-    `<div class="inc ${row.parcel ? "a" : ""}"><ha-icon icon="${row.parcel ? "mdi:package-variant-closed" : "mdi:doorbell-video"}"></ha-icon><div><span>${row.parcel ? "Parcel" : "Visitor"} · ${hm(row.time, ctx.locale)}</span>${esc(row.description || "Activity at the door")}</div></div>`).join("");
+  const visits = list(ctx.sensor("visitors")?.attributes?.recent).slice(0, 6).map((row) => {
+    const caption = row.written_description || row.description;
+    return `<div class="inc ${row.parcel ? "a" : ""}"><ha-icon icon="${row.parcel ? "mdi:package-variant-closed" : "mdi:doorbell-video"}"></ha-icon><div><span>${row.parcel ? "Parcel" : "Visitor"} · ${hm(row.time, ctx.locale)}</span><div${caption ? " data-no-i18n" : ""}>${esc(caption || "Activity at the door")}</div></div></div>`;
+  }).join("");
   return [
     section("cameras", "cams", "Vision Intel", cameras ? `<div class="vc">${cameras}</div>` : "<p>No cameras available.</p>", `${p.cameras.filter((id) => ok(ctx.state(id))).length}/${p.cameras.length}`),
     section("detect", "detect", "Person Detection", detectors ? `<div class="vc">${detectors}</div>` : "<p>No detector entities selected.</p>"),

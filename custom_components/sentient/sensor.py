@@ -14,6 +14,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
+from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
 
 from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, EVENT_MODE_CHANGED
 from . import SentientConfigEntry
@@ -250,6 +251,8 @@ class VisitorsSensor(_Base):
 
     async def async_added_to_hass(self) -> None:
         self.async_on_remove(self.hass.bus.async_listen(EVENT_VISITOR, self._changed))
+        self.async_on_remove(self.hass.bus.async_listen(EVENT_MODE_CHANGED, self._changed))
+        self.async_on_remove(self.hass.bus.async_listen(EVENT_CORE_CONFIG_UPDATE, self._changed))
 
     @callback
     def _changed(self, _event: Event) -> None:
@@ -261,7 +264,7 @@ class VisitorsSensor(_Base):
 
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
-        return {"recent": list(self._entry.runtime_data.visitors.log)[:10]}
+        return {"recent": self._entry.runtime_data.visitors.recent(10)}
 
 
 class HealthSensor(_Base):
