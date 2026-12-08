@@ -1050,6 +1050,7 @@
  "Will ask later: {a}": "Zeptá se později: {a}",
  "Will retry every five minutes: ": "Bude to opakovat každých pět minut: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "Při chráněném hlasovém ovládání může odpověď přijít rychleji, když zapnete či vypnete světlo nebo vypnete vypínač.",
+ "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "Se zapnutým tichým potvrzováním provede reproduktor Assist jednoznačné přeskočení skladby bez AI a po přijetí příkazu nic neřekne.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "U streamovaných odpovědí se odpověď, kterou Sentient zkrátí až po začátku mluvení (odebraná nabídka), už neřekne podruhé; přidají se jen věty, které ještě nezazněly.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Slova, která AI píše pro Sentient (myšlenky, výtah, briefingy, úvodní řádky, popisy kamer), jsou psána ve vašem jazyce: jazyk Home Assistant pro čtení a jazyk hlasu pro cokoli vyslovené nahlas.",
  "Yes": "Ano",

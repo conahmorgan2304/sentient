@@ -1050,6 +1050,7 @@
  "Will ask later: {a}": "Vraag het later: {a}",
  "Will retry every five minutes: ": "Probeert het elke vijf minuten opnieuw: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "Met beveiligde spraakbediening kun je sneller antwoord krijgen als je een lamp aan of uit zet of een schakelaar uit zet.",
+ "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "Met stille bevestigingen aan voeren Assist-speakers duidelijke opdrachten om van nummer te wisselen zonder AI uit en blijven ze stil als de opdracht is geaccepteerd.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Bij gestreamde antwoorden wordt een antwoord dat Sentient inkort nadat het al wordt uitgesproken (een verwijderd aanbod) niet meer een tweede keer gezegd; alleen zinnen die nog niet gehoord zijn worden toegevoegd.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Woorden die de AI schrijft voor Sentient (gedachten, de samenvatting, briefings, welkomstregels, camerabeschrijvingen) zijn geschreven in jouw taal: de taal van Home Assistant voor lezen en de taal van de stem voor alles wat hardop wordt gezegd.",
  "Yes": "Ja",

@@ -1050,6 +1050,7 @@
  "Will ask later: {a}": "बाद में पूछेंगे: {a}",
  "Will retry every five minutes: ": "हर पांच मिनट में पुनः प्रयास करेंगे: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "सुरक्षित वॉइस नियंत्रण में लाइट चालू या बंद करने या स्विच बंद करने पर जवाब जल्दी मिल सकता है।",
+ "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "मौन पुष्टियाँ चालू होने पर Assist स्पीकर ट्रैक बदलने के स्पष्ट आदेश AI के बिना चलाते हैं और आदेश स्वीकार होने पर कुछ नहीं बोलते।",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "स्ट्रीम किए गए जवाबों में, बोलना शुरू होने के बाद Sentient जिस जवाब को छोटा करता है (हटाया गया प्रस्ताव), वह अब दोबारा नहीं बोला जाता; केवल वे वाक्य जोड़े जाते हैं जो अभी सुने नहीं गए।",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI Sentient के लिए जो शब्द लिखता है (विचार, डाइजेस्ट, ब्रीफिंग, वेलकम-होम लाइन्स, कैमरा विवरण) आपकी भाषा में लिखे गए हैं: पढ़ने के लिए Home Assistant की भाषा, और ज़ोर से कही गई किसी भी चीज़ के लिए आवाज़ की भाषा।.",
  "Yes": "हाँ",
