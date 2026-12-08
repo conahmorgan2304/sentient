@@ -994,6 +994,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             if self._history_generation() != privacy:
                 said = "I can't verify whose vehicles are on the drive."
             return await self._localise_result(self._instant_reply(user_input, said), user_input)
+        # Keep pending read-backs, active conversations and private/guest turns on their existing path.
+        busy = scoped_session is not None and not scoped_session.closed and (
+            scoped_session.running or scoped_session.active or scoped_session.waiting or scoped_session.question
+            or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
+        )
+        pending_alarm = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+        if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
+                or pending_alarm in getattr(rt, "alarm_confirmations", {})
+                or voice_id.private_history(rt, user_input.device_id)):
+            if (skip := await self._local_track_skip(user_input, options, privacy)) is not None:
+                self._carry.pop(owner, None)
+                return skip
         if not explicit and options.get(CONF_SESSIONS) and options.get('automatic_language'):
             session = self._entry.runtime_data.sessions.get(user_input)
             known_end = is_conversation_end(user_input.text, session.question, self._options().get(CONF_PERSONA) or DEFAULT_PERSONA,
@@ -1716,6 +1728,58 @@ class BackedUpAgent(conversation.ConversationEntity):
             return
         if report and report[2] and pure_power_confirmation(spoken_text(result.response), *report[:2]):
             meta["verified_power_confirmation"] = spoken_text(result.response)
+
+    async def _local_track_skip(self, user_input, options, privacy):
+        """An opt-in, unambiguous Assist skip does not need a provider or a playback poll."""
+        from homeassistant.auth.permissions.const import POLICY_READ
+        from homeassistant.core import Context
+
+        from . import phrases
+        from .conversation_quality import TURN
+        from .voice_actions import TRACK_REPLIES, local_track_target, track_request
+        from .voice_id import private_history
+
+        meta = TURN.get(None)
+        if not meta or not meta.get("quiet_power") or not (parsed := track_request(user_input.text)):
+            return None
+        action, match = parsed
+        if not (target := local_track_target(self.hass, action, match)):
+            return None
+        rt = self._entry.runtime_data
+        actions = [{"entity_id": target, "action": action}]
+        lang = self._reply_language(user_input) or user_input.language
+        await phrases.async_load(self.hass, lang)
+        if user_id := user_input.context.user_id:
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or not user.permissions.check_entity(target, POLICY_READ):
+                return None
+        try:
+            await rt.control.validate(actions, user_input.context)
+        except ValueError:
+            return None  # ineligible before dispatch: existing Assist routing may clarify or refuse
+        if (self._options() is not options or not options.get(CONF_QUIET_POWER)
+                or private_history(rt, user_input.device_id) or self._history_generation() != privacy
+                or local_track_target(self.hass, action, match) != target
+                or rt.control.needs_confirmation(actions)):
+            return None
+        try:
+            async with asyncio.timeout(10):
+                await self.hass.services.async_call(
+                    "media_player", action, {"entity_id": target}, blocking=True,
+                    context=Context(user_id=user_input.context.user_id, parent_id=user_input.context.id),
+                )
+        except Exception:  # noqa: BLE001 - a handler can raise after acting; never retry or fall back
+            _LOGGER.debug("Local media skip did not return successfully", exc_info=True)
+            return self._plain_reply(user_input, phrases.label("I couldn't verify playback.", lang), failed=True)
+        name = self.hass.states.get(target)
+        text = phrases.label(TRACK_REPLIES[action], lang).format(a=name.name if name is not None else target)
+        meta["instant"] = True
+        meta["accepted_track_confirmation"] = text
+        if private_history(rt, user_input.device_id) or self._history_generation() != privacy:
+            return self._plain_reply(user_input, text)  # do not write history after a privacy change
+        rt.timeline.add("voice", text, "Home Assistant accepted the command; playback was not checked.",
+                        evidence="attempted")
+        return self._instant_reply(user_input, text)
 
     async def _recover_track_reply(self, user_input, attempt):
         """Repair the reply after a provider failure; never send the track command again."""

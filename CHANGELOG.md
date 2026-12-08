@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.43.3
+
+- With quiet confirmations enabled, an unambiguous next- or previous-track request on an Assist speaker goes directly to Home Assistant instead of waiting for the AI. Sentient sends it once, stays silent when the service accepts it, and speaks if the result is uncertain. Groups and unresolved targets use the existing route (#360).
+
 ## 1.43.2
 
 - If the voice agent loses its reply after Home Assistant accepts a next- or previous-track request for one player, Sentient says the command was sent and whether it could verify playback. With quiet confirmations enabled, eligible Assist speakers stay silent after a verified skip or when Home Assistant confirms that it sent exactly one skip. Failed or ambiguous commands still speak (#360).

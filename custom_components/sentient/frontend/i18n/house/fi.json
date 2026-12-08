@@ -1050,6 +1050,7 @@
  "Will ask later: {a}": "Kysyn myöhemmin: {a}",
  "Will retry every five minutes: ": "Yritetään uudelleen viiden minuutin välein: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "Suojatussa puheohjauksessa vastaus voi tulla nopeammin, kun sytytät tai sammutat valon tai kytket kytkimen pois päältä.",
+ "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "Kun hiljaiset vahvistukset ovat käytössä, Assist-kaiuttimet suorittavat yksiselitteiset kappaleenvaihdot ilman tekoälyä eivätkä puhu, kun komento hyväksytään.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "Suoratoistetuissa vastauksissa vastausta, jota Sentient lyhentää puhumisen jo alettua (poistettu tarjous), ei enää sanota toiseen kertaan; vain vielä kuulemattomat lauseet lisätään.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "Sanat, jotka AI kirjoittaa Sentient:lle (ajatukset, tiivistelmä, tiedotustilaisuudet, tervetulotoivotukset, kamerakuvaukset) on kirjoitettu omalla kielelläsi: Home Assistant:n kieli lukemiseen ja äänen kieli kaikkeen ääneen sanottuun.",
  "Yes": "Kyllä",

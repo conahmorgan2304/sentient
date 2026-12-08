@@ -621,6 +621,17 @@ def _only_active_player(hass, action):
     return active[0] if len(active) == 1 else None
 
 
+def local_track_target(hass, action, match):
+    """Resolve one safe player. A room, multiple active players or a group needs the normal route."""
+    target = _power_target(hass, match) if match['target'] else _only_active_player(hass, action)
+    if not target or not _usable(hass, target, ('media_player',), action, ''):
+        return None
+    state = hass.states.get(target)
+    if state.attributes.get('entity_id') or state.attributes.get('group_members'):
+        return None
+    return target
+
+
 def _usable(hass, target, domains, action, power):
     """Exposed, not never-touch, and in a state that suits the command."""
     from .llm_api import _exposed

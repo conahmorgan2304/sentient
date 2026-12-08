@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.43.3": [
+        "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.",
+    ],
     "1.43.2": [
         "Sentient can now say a track skip was sent even if it can't verify playback.",
     ],

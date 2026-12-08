@@ -1050,6 +1050,7 @@
  "Will ask later: {a}": "سوف نسأل لاحقا: {a}",
  "Will retry every five minutes: ": "سيتم إعادة المحاولة كل خمس دقائق: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "مع التحكم الصوتي المحمي، قد تحصل على رد أسرع عند تشغيل مصباح أو إطفائه، أو عند إيقاف تشغيل مفتاح.",
+ "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "عند تفعيل التأكيدات الصامتة، تنفّذ سماعات Assist أوامر تخطّي المسارات الواضحة دون الذكاء الاصطناعي وتبقى صامتة عند قبولها.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "مع الردود المتدفقة، لم يعد الرد الذي يختصره Sentient بعد بدء نطقه (عرض تمت إزالته) يُقال مرة ثانية؛ تُضاف فقط الجمل التي لم تُسمع بعد.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "الكلمات التي يكتبها AI لـ Sentient (الأفكار، والملخص، والإحاطات، وعبارات الترحيب بالمنزل، وأوصاف الكاميرا) مكتوبة بلغتك: لغة Home Assistant للقراءة، ولغة الصوت لأي شيء يقال بصوت عالٍ.",
  "Yes": "نعم",

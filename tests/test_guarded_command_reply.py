@@ -412,6 +412,7 @@ async def native_skip(hass, assist, speaker):
 
         original_as_dict = ToolResultContent.as_dict
         with (
+            patch.object(BackedUpAgent, '_local_track_skip', new_callable=AsyncMock, return_value=None),
             patch.object(ToolResultContent, 'as_dict', serialise),
             patch.object(BackedUpAgent, '_converse', side_effect=provider) as converse,
         ):
@@ -712,7 +713,10 @@ async def test_recovers_verified_polish_skip_after_provider_failure(
         raise HomeAssistantError('Provider failed after dispatch')
 
     tts = Mock(supports_streaming_input=True)
-    with patch.object(BackedUpAgent, '_converse', side_effect=dispatch_then_fail) as converse:
+    with (
+        patch.object(BackedUpAgent, '_local_track_skip', new_callable=AsyncMock, return_value=None),
+        patch.object(BackedUpAgent, '_converse', side_effect=dispatch_then_fail) as converse,
+    ):
         speech, listen, _ = await turn(asked, language='pl-PL', satellite=satellite, tts=tts)
     converse.assert_awaited_once()
     assert [call.service for call in calls] == [operation]
@@ -763,7 +767,10 @@ async def test_uncertain_track_skip_keeps_warning_and_never_replays(hass, assist
                                   context=Context() if evidence == 'unlinked' else request.context)
         raise HomeAssistantError('Provider failed')
 
-    with patch.object(BackedUpAgent, '_converse', side_effect=partial) as converse:
+    with (
+        patch.object(BackedUpAgent, '_local_track_skip', new_callable=AsyncMock, return_value=None),
+        patch.object(BackedUpAgent, '_converse', side_effect=partial) as converse,
+    ):
         speech, listen, _ = await turn('następna piosenka', language='pl-PL', satellite='assist_satellite.desk')
     converse.assert_awaited_once()
     assert len(calls) == (0 if evidence == 'no_dispatch' else 2 if evidence in ('mixed', 'double_skip') else 1)
@@ -849,7 +856,10 @@ async def test_skip_spoken_confirmations_covers_settings_and_tracks(
     tts = Mock(supports_streaming_input=True)
     speech, listen, cid = await turn(asked, make_reply(), 'Done.', satellite=satellite, tts=tts)
     assert len(calls) == 1 and not listen
-    rounds.assert_awaited_once()
+    if enabled and satellite and track_request(asked):
+        rounds.assert_not_awaited()
+    else:
+        rounds.assert_awaited_once()
     log = hass.data[DATA_CHAT_LOGS][cid]
     assert log.content[-1].content.startswith('Home Assistant ')  # history keeps the plain confirmation
     if enabled and satellite:
@@ -873,7 +883,9 @@ async def test_skip_spoken_confirmations_never_hides_warnings_or_failures(assist
     behaviour['default'] = state
     behaviour['speaker'] = state if state != 'report' else 'apply'
     tts = Mock(supports_streaming_input=True)
-    speech, _, _ = await turn(asked, make_reply(), 'The action is complete.', satellite='assist_satellite.desk', tts=tts)
+    # Exercise the old guarded fallback for cases that cannot take the local shortcut.
+    with patch.object(BackedUpAgent, '_local_track_skip', new_callable=AsyncMock, return_value=None):
+        speech, _, _ = await turn(asked, make_reply(), 'The action is complete.', satellite='assist_satellite.desk', tts=tts)
     assert speech
     tts.async_set_message.assert_called_once_with(speech)
 
@@ -1359,3 +1371,56 @@ def test_a_run_reply_fits_the_state_the_entity_reports():
     assert not any(reply.state_ok(State(reply.entity_id, 'unavailable')) for reply in (script, automation))
     assert not script.state_ok(None) and not automation.state_ok(None)
     assert automation.expected == {'actions': [{'entity_id': PORCH, 'action': 'trigger'}]}
+
+@pytest.mark.parametrize(('asked', 'language', 'operation'), [
+    (' Poprzednia piosenka.', 'pl', 'media_previous_track'),
+    ('Next song on the Kitchen Speaker', 'en', 'media_next_track'),
+])
+@pytest.mark.parametrize('guarded', [True, False])
+async def test_quiet_local_skip_needs_no_ai(assist, speaker, asked, language, operation, guarded):
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options.update(guarded_control=guarded, quiet_verified_power=True)
+    behaviour['speaker'] = 'silent'  # no playback update; only the service accepted the request
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, _ = await turn(asked, language=language, satellite='assist_satellite.desk', tts=tts)
+    rounds.assert_not_awaited()
+    tts.async_set_message.assert_not_called()
+    assert speech == '' and not listen
+    assert [(call.service, call.data['entity_id']) for call in calls] == [(operation, SPEAKER)]
+
+
+@pytest.mark.parametrize('error', [HomeAssistantError('synthetic failure'), TimeoutError()])
+async def test_quiet_local_skip_failure_speaks_without_retry(hass, assist, speaker, error):
+    turn, rounds, calls, _, _, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=True)
+
+    async def failed(call):
+        calls.append(call)
+        raise error
+
+    hass.services.async_register('media_player', 'media_previous_track', failed)
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, _ = await turn(' Poprzednia piosenka.', language='pl', satellite='assist_satellite.desk', tts=tts)
+    rounds.assert_not_awaited()
+    assert len(calls) == 1 and not listen and speech
+    tts.async_set_message.assert_called_once_with(speech)
+
+
+@pytest.mark.parametrize('case', ['group', 'two_players', 'quiet_off', 'text', 'ask_first'])
+async def test_local_skip_does_not_shortcut_other_routes(hass, assist, speaker, case):
+    turn, _, calls, _, expose, rt = assist
+    rt.options.update(guarded_control=False, quiet_verified_power=case != 'quiet_off')
+    if case == 'group':
+        st = hass.states.get(SPEAKER)
+        hass.states.async_set(SPEAKER, st.state, {**st.attributes, 'group_members': ['media_player.other']})
+    if case == 'two_players':
+        expose('media_player.other', 'Other speaker')
+        set_speaker(hass, 'playing', entity_id='media_player.other', name='Other speaker')
+    with (
+        patch.object(type(rt.control), 'needs_confirmation', return_value=case == 'ask_first'),
+        patch.object(BackedUpAgent, '_converse', new_callable=AsyncMock,
+                     side_effect=HomeAssistantError('synthetic provider failure')) as provider,
+    ):
+        await turn('Next song', satellite=None if case == 'text' else 'assist_satellite.desk')
+    provider.assert_awaited_once()
+    assert not calls
