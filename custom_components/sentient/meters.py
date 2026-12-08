@@ -28,11 +28,16 @@ MEDIA = ("water", "gas", "heat")
 CANONICAL = {"water": "L", "gas": "m³", "heat": "kWh"}
 UNUSUAL = 2.0  # at least this many times the usual
 MIN_TODAY = {"water": 50.0, "gas": 5.0, "heat": 5.0}  # litres, m³, kWh: below this it is too small to mention
-MIN_HOURLY = {"water": 18.0}  # litres an hour: a tap that drips, a toilet that runs
+LEAK_LITRES = 5.0  # litres an hour: a tap that drips, a toilet that runs
+SUSTAINED_LITRES = 8.0  # litres an hour over hour after hour
+EMPTY_LITRES = 3.0  # a household that normally uses nothing in that hour
+NIGHT_LITRES = 5.0  # litres an hour between one and five in the morning
+NIGHT_HOURS = frozenset({1, 2, 3, 4})
 BURST = {"water": 200.0}  # litres at once
 BURST_TIMES = 10.0  # or this many times the usual hour
 MIN_BURST = 50.0  # litres: below this it is ordinary use, however unusual it looks
 BURST_RATE = 5.0  # litres a minute: water running as fast as a tap
+LEAK_DAYS = 3  # days of history before "usually nothing in this hour" can be believed
 CHECK_MINUTES = 10
 REPEAT_HOURS = 6.0
 RECENT_HOURS = 3
@@ -218,6 +223,19 @@ def _read_rows(hass: HomeAssistant, stats: set[str], start: datetime, end: datet
     return statistics_during_period(hass, start, end, stats, period, None, {"change"})
 
 
+def _recorder_units(hass: HomeAssistant, stats: set[str]) -> dict[str, str | None]:
+    """The unit each meter is recorded in, which is sometimes all there is (called in the executor)."""
+    from homeassistant.components.recorder.statistics import get_metadata
+
+    metadata = get_metadata(hass, statistic_ids=stats) if stats else {}
+    out: dict[str, str | None] = {}
+    for stat in stats:
+        entry = metadata.get(stat)
+        meta = entry[1] if entry else None
+        out[stat] = (meta or {}).get("unit_of_measurement")
+    return out
+
+
 def _history_rows(hass: HomeAssistant, meter: dict[str, Any], start: datetime,
                   end: datetime) -> dict[datetime, float]:
     """Hourly changes from raw history, for a meter the recorder has no statistics for."""
@@ -229,37 +247,90 @@ def _history_rows(hass: HomeAssistant, meter: dict[str, Any], start: datetime,
     return meter_stats.from_history(rows.get(meter["id"], []), meter.get("state_class"), meter.get("unit"))
 
 
+def _usual(medians: dict[int, tuple[float, int]], hour: int) -> tuple[float, int]:
+    """What that hour of the day usually takes, and how many days say so."""
+    return medians.get(hour, (0.0, 0))
+
+
+def _usually_empty(medians: dict[int, tuple[float, int]], hour: int, days_known: int) -> bool:
+    """Whether the household normally uses nothing in that hour, and we know it.
+
+    An hour with no readings at all counts as empty, but only once the meter has a few
+    days of history: a meter that started yesterday has not shown what a day looks like.
+    """
+    if days_known < LEAK_DAYS:
+        return False
+    median, _days = _usual(medians, hour)
+    return median < EMPTY_LITRES
+
+
+def _consecutive(hours: dict[datetime, float], since: datetime, litres: float, count: int,
+                 wanted_hours: frozenset[int] | None = None) -> list[datetime] | None:
+    """`count` hours in a row with water running through them."""
+    ordered = [hour for hour in sorted(hours)
+               if hour >= since and hours[hour] >= litres
+               and (wanted_hours is None or hour.hour in wanted_hours)]
+    run: list[datetime] = []
+    for hour in ordered:
+        run = run + [hour] if run and hour - run[-1] == timedelta(hours=1) else [hour]
+        if len(run) == count:
+            return run
+    return None
+
+
 def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: datetime,
-          now: datetime, away: dict[str, Any] | None) -> dict[str, Any] | None:
-    """Whether the water looks like a leak, a burst, or use with nobody home."""
+          now: datetime, away: dict[str, Any] | None, days_known: int = 0) -> dict[str, Any] | None:
+    """Whether the water looks like a leak, a burst, or use with nobody home.
+
+    Ordinary use comes in bursts: a shower, a dishwasher, the laundry. What a leak looks
+    like is water that keeps running through the night, or through hours the household
+    normally leaves empty.
+    """
     last = meter_stats.last_full_hour(hours, now)
     if last is None:
         return None
-    change = hours.get(last, 0.0)
-    median = meter_stats.hour_of_day_median(hours, midnight).get(last.hour, 0.0)
-    if change >= BURST["water"] or (median > 0 and change >= BURST_TIMES * median and change >= MIN_BURST):
-        return {"reason": "burst", "litres": round(change, 1), "since": last.isoformat()}
+    medians = meter_stats.hour_of_day_median(hours, midnight)
+    # a lot of water in one of the last hours: a burst pipe
+    for hour in sorted(hours):
+        if hour > last or last - hour > timedelta(hours=2):
+            continue
+        change = hours[hour]
+        median, _days = _usual(medians, hour.hour)
+        if change >= BURST["water"] or (median > 0 and change >= BURST_TIMES * median and change >= MIN_BURST):
+            return {"reason": "burst", "litres": round(change, 1), "since": hour.isoformat()}
     half = meter_stats.since(recent, now - timedelta(minutes=30))
     if half >= BURST["water"]:
         return {"reason": "burst", "litres": round(half, 1), "since": (now - timedelta(minutes=30)).isoformat()}
-    previous = last - timedelta(hours=1)
-    if hours.get(previous, 0.0) >= MIN_HOURLY["water"] and change >= MIN_HOURLY["water"]:
-        return {"reason": "sustained", "litres_per_hour": round(change, 1), "since": previous.isoformat()}
+    # water through the night: nobody uses water then
+    night = _consecutive(hours, last - timedelta(hours=24), NIGHT_LITRES, 2, NIGHT_HOURS)
+    if night:
+        usual, days = _usual(medians, night[0].hour)
+        if not (days >= LEAK_DAYS and usual >= NIGHT_LITRES):
+            return {"reason": "night", "litres": round(hours[night[0]] + hours[night[1]], 1),
+                    "since": night[0].isoformat()}
+    # water hour after hour in hours the household normally leaves empty
+    sustained = _consecutive(hours, last - timedelta(hours=8), SUSTAINED_LITRES, 3)
+    if sustained and all(_usually_empty(medians, hour.hour, days_known) for hour in sustained):
+        return {"reason": "sustained", "litres_per_hour": round(hours[sustained[-1]], 1),
+                "since": sustained[0].isoformat()}
+    # water running with nobody home
     if away and away.get("away") and away.get("since"):
-        if dt_util.as_utc(away["since"]) <= dt_util.as_utc(last) and change >= MIN_HOURLY["water"]:
-            return {"reason": "away", "litres_per_hour": round(change, 1), "since": last.isoformat()}
+        if dt_util.as_utc(away["since"]) <= dt_util.as_utc(last) and hours.get(last, 0.0) >= SUSTAINED_LITRES:
+            return {"reason": "away", "litres_per_hour": round(hours[last], 1), "since": last.isoformat()}
     return None
 
 
 def _unusual(medium: str, today: float, usual: float) -> tuple[bool, float | None]:
-    """Whether today is far above the usual, and by how much."""
+    """Whether today is far above the usual, and by how much.
+
+    Without a baseline there is nothing to compare with: a meter that has only just started
+    is not "unusual", it is new.
+    """
     floor = MIN_TODAY.get(medium)
-    if floor is None:
+    if floor is None or usual <= 0:
         return False, None
     if today < floor:
         return False, None
-    if usual <= 0:
-        return True, None
     if today < UNUSUAL * max(usual, floor):
         return False, None
     return True, round(today / usual, 1)
@@ -287,6 +358,9 @@ def _text(alert: dict[str, Any]) -> str:
     if reason == "sustained":
         return (f"Water has been running hour after hour, about {litres} litres an hour. "
                 "That could be a tap or a toilet that will not stop.")
+    if reason == "night":
+        return (f"Water has been running through the night — about {litres} litres while everyone was asleep. "
+                "That is worth checking for a leak.")
     if reason == "away":
         return (f"Water is still running and everyone is out — about {litres} litres an hour. "
                 "That is worth checking for a leak.")
@@ -310,6 +384,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
     stats = {m["id"] for m in meters}
     rows: dict[str, list[dict[str, Any]]] = {}
     recent: dict[str, list[dict[str, Any]]] = {}
+    recorded_units: dict[str, str | None] = {}
     instance = None
     if "recorder" in hass.config.components:
         from homeassistant.components.recorder import get_instance
@@ -318,6 +393,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
         start = dt_util.as_utc(midnight - timedelta(days=DAYS))
         rows = await instance.async_add_executor_job(
             _read_rows, hass, stats, start, dt_util.as_utc(upto), "hour")
+        recorded_units = await instance.async_add_executor_job(_recorder_units, hass, stats)
         water = {m["id"] for m in meters if m["medium"] == "water"}
         if water:
             recent = await instance.async_add_executor_job(
@@ -336,7 +412,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
         else:
             hours = {}
         today, usual = meter_stats.from_hours(hours, midnight, hours_in, DAYS)
-        unit = meter.get("unit") or _unit_of(hass, meter["id"])
+        unit = meter.get("unit") or _unit_of(hass, meter["id"]) or recorded_units.get(meter["id"])
         medium = meter["medium"]
         unusual, times_usual = _unusual(medium, today, usual)
         alert = None
@@ -344,7 +420,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
             litres = _convert_series(hours, unit, medium)
             if litres is not None:
                 alert = _leak(litres, _convert_rows(recent.get(meter["id"]) or [], unit, medium),
-                              midnight, now, away)
+                              midnight, now, away, meter_stats.days_of_data(hours))
         item = {"name": meter["name"], "id": meter["id"], "medium": medium, "unit": unit,
                 "today": round(today, 3), "usual": round(usual, 3),
                 "unusual": unusual, "times_usual": times_usual, "alert": alert}
@@ -368,7 +444,7 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
         times_usual = None
         if section["medium"] in MIN_TODAY:
             floor = MIN_TODAY[section["medium"]]
-            if total >= floor and (usual_total <= 0 or total >= UNUSUAL * max(usual_total, floor)):
+            if usual_total > 0 and total >= floor and total >= UNUSUAL * max(usual_total, floor):
                 unusual = True
                 times_usual = round(total / usual_total, 1) if usual_total > 0 else None
         section["today"] = round(total, 3)

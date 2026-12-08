@@ -994,6 +994,7 @@
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "音声で作成したウォッチとリマインダーの信頼性が上がりました。「消して」と言うウォッチにサービス名をすべて指定する必要はなくなり、開始時刻のない繰り返しリマインダーは最初の間隔のあとに始まります。まだ何も入っていないリストはオフとして報告されなくなり、オン/オフのスイッチがない設定グループには「0 ON」ではなくページ数が表示されます。",
  "Watches report when an action fails without claiming it worked.": "監視は操作が失敗した場合に、成功したと言わずに失敗を伝えます。",
  "Water has been running hour after hour, about {a} litres an hour. That could be a tap or a toilet that will not stop.": "水は時間をつないで流れており、1 時間あたり約 {a} リットルです。止まらない蛇口かトイレのせいかもしれません。",
+ "Water has been running through the night — about {a} litres while everyone was asleep. That is worth checking for a leak.": "水は夜通し流れていました — みんな寝ている間に約 {a} リットル。漏水がないか確かめる価値がありそうです。",
  "Water is still running and everyone is out — about {a} litres an hour. That is worth checking for a leak.": "水は流れ続けていて、みんなが外出中です — 1 時間あたり約 {a} リットル。漏水がないか確かめる価値がありそうです。",
  "Water leak detected": "水漏れを検知",
  "We were discussing {a}. ": "{a}について話していました。",

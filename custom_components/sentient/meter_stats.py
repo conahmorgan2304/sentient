@@ -105,19 +105,24 @@ def hourly(rows: Iterable[dict[str, Any]]) -> dict[datetime, float]:
     return out
 
 
-def hour_of_day_median(hours: dict[datetime, float], midnight: datetime, days: int = DAYS) -> dict[int, float]:
-    """Median change for each hour of the day over the past days."""
+def hour_of_day_median(hours: dict[datetime, float], midnight: datetime, days: int = DAYS) -> dict[int, tuple[float, int]]:
+    """Median change and the number of days behind it, for each hour of the day over the past days."""
     per_hour: dict[int, list[float]] = {}
     for hour_start, change in hours.items():
         ago = (midnight - _day_of(hour_start)).days
         if not 1 <= ago <= days:
             continue
         per_hour.setdefault(hour_start.hour, []).append(change)
-    out: dict[int, float] = {}
+    out: dict[int, tuple[float, int]] = {}
     for hour, values in per_hour.items():
         values.sort()
-        out[hour] = values[len(values) // 2]
+        out[hour] = (values[len(values) // 2], len(values))
     return out
+
+
+def days_of_data(hours: dict[datetime, float]) -> int:
+    """How many different days the meter has readings for."""
+    return len({_day_of(hour) for hour in hours})
 
 
 def since(rows: Iterable[dict[str, Any]], moment: datetime) -> float:
