@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} có thể cảnh báo khi quá lạnh hoặc quá nóng cho vật nuôi",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…và chuyển sang (thường là \"on\"; bỏ qua với nút bấm và sự kiện chuông cửa)",
  "…changes to (e.g. on, open, home; empty = any change)": "…chuyển sang (vd. on, open, home; trống = mọi thay đổi)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…hoặc khi bất kỳ cái nào trong số này bật (vd. có người đến cửa). Cái nào đến trước thì được nói; những cái khác trong \"Bỏ qua lặp lại trong\" là cùng một lượt ghé"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…hoặc khi bất kỳ cái nào trong số này bật (vd. có người đến cửa). Cái nào đến trước thì được nói; những cái khác trong \"Bỏ qua lặp lại trong\" là cùng một lượt ghé",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Bạn có thể yêu cầu Sentient bỏ qua một phòng khi phát thông báo không khẩn cấp.",
+  "Allow room exclusions for this non-urgent announcement": "Cho phép bỏ qua phòng khi phát thông báo không khẩn cấp này",
+  "Announcement room exclusions": "Phòng không phát thông báo"
 }

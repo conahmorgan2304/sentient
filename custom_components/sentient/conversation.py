@@ -968,7 +968,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         take = getattr(speech, "async_take_answer", None)
         if explicit:
             getattr(speech, "_questions", {}).pop(user_input.satellite_id or "", None)
-        elif not (synthetic or cautious or changed_speaker) and take is not None and (said := await take(user_input.satellite_id, user_input.text or "")):
+        elif (not (synthetic or cautious or changed_speaker)
+              and not (scoped_session and (scoped_session.pending or {}).get("announcement_routing"))
+              and take is not None and (said := await take(user_input.satellite_id, user_input.text or ""))):
             # a plain answer to the house's own question: done without the AI
             return await self._localise_result(self._plain_reply(user_input, said), user_input)
         from .drive import OWNER_QUESTION, async_owner_answer
@@ -1238,6 +1240,107 @@ class BackedUpAgent(conversation.ConversationEntity):
         return bool(ends_in_question(last) and not (actionable_offer(last) or SECURITY_OFFER.search(last)
                     or GENERAL_FOLLOWUP.search(last) or generic_question(last, self._reply_language(user_input))))
 
+    async def _announcement_routing_turn(self, user_input, session):
+        """Use the guarded session for the read-back. The model cannot confirm or write rules."""
+        from datetime import timedelta
+
+        from homeassistant.util import dt as dt_util
+
+        from . import announcement_routing as routing
+        from .voice_id import private_history
+
+        rt = self._entry.runtime_data
+        announcement = routing.request(user_input.text)
+        pending = (session.pending or {}) if session is not None else {}
+        waiting = "announcement_routing" in pending
+        if not (announcement or waiting) or self._is_selftest(user_input):
+            return None
+        if waiting:
+            session.pending = None  # a new request or rejection consumes the old confirmation
+            session.question = ""
+            if not (announcement or self._is_affirmative(user_input)):
+                if (NO.fullmatch(user_input.text.strip())
+                        or answer(user_input.text, self._reply_language(user_input)) == "no"):
+                    return "Cancelled. No action was taken.", False
+                return None
+        if session is None or not self._options().get(CONF_GUARDED) or not self._guarded_configuration():
+            return "Use the guarded Sentient with backup agent to manage announcement rooms.", False
+
+        options = self._options()
+        generation = self._history_generation()
+
+        def allowed():
+            return (self._options() is options and self._history_generation() == generation
+                    and not session.closed and self._guarded_configuration()
+                    and not private_history(rt, user_input.device_id))
+
+        user_id = user_input.context.user_id
+        if user_id is not None:
+            user = await self.hass.auth.async_get_user(user_id)
+            permitted = bool(user and user.is_active and user.is_admin)
+        else:
+            satellite = user_input.satellite_id
+            # Unlike a device ID, an Assist satellite ID is supplied by the HA pipeline,
+            # not accepted from unauthenticated text or an ordinary conversation API call.
+            permitted = bool(satellite and satellite.startswith("assist_satellite.")
+                             and self.hass.states.get(satellite) is not None)
+        if not permitted or not allowed():
+            return "Announcement room rules are unavailable for this request.", False
+
+        from .focus import turn_flags
+
+        if (flags := turn_flags.get()) is not None:
+            flags["local_action_reply"] = True
+
+        try:
+            if waiting and announcement is None:
+                change = pending["announcement_routing"]
+
+                def still_confirmed():
+                    return (allowed() and session.turn == pending["turn"] + 1
+                            and pending["options"] is options and pending["privacy"] == generation
+                            and dt_util.utcnow() < pending["expires"])
+
+                saved = await routing.commit(self.hass, rt.announcements.items, options, change, still_confirmed)
+                if not saved:
+                    return "That room rule was already in the requested state.", False
+                detail = (f"Room excluded: {change.area_name}" if change.operation == "exclude"
+                          else f"Room exclusion removed: {change.area_name}")
+                if allowed():
+                    rt.timeline.add("mind", change.name, detail)
+                if change.operation == "exclude":
+                    return f"I'll leave {change.area_name} out of the {change.name} announcement.", False
+                return f"The {change.name} announcement can use {change.area_name} again.", False
+
+            change = routing.resolve(self.hass, rt.announcements.items, options, *announcement)
+            excluded = change.area_id in routing.exclusions(change.configuration)
+            if change.operation == "why":
+                if excluded:
+                    return f"{change.area_name} is excluded from the {change.name} announcement by a confirmed room rule.", False
+                return f"There is no active room exclusion for {change.area_name} on the {change.name} announcement.", False
+            if change.operation == "preview":
+                total, affected, uncertain = routing.preview(rt.timeline.items, change.item_id, change.area_id)
+                if not total:
+                    return "There are no retained speaker selections for that announcement in the last fortnight.", False
+                return (f"{affected} of {total} retained speaker selections included {change.area_name}. "
+                        f"{uncertain} had a speaker whose area was unknown. This checks recorded routes, and playback is unverified."), False
+
+            if session.pending or session.clarification:
+                return "Answer or cancel the pending request before changing an announcement.", False
+            if excluded == (change.operation == "exclude"):
+                return "That room rule is already in the requested state.", False
+            summary = (f"exclude {change.area_name} from the {change.name} announcement" if change.operation == "exclude"
+                       else f"remove the exclusion for {change.area_name} from the {change.name} announcement")
+            session.question = f"Shall I {summary}?"
+            session.pending = {"announcement_routing": change, "summary": summary, "question": session.question,
+                               "turn": session.turn, "expires": dt_util.utcnow() + timedelta(seconds=60),
+                               "options": options, "privacy": generation}
+            return session.question, True
+        except ValueError as err:
+            return str(err), False
+        except OSError:
+            return "I couldn't save the announcement room rule.", False
+
     async def _process_turn(self, user_input):
         from .household_tasks import requested as household_task
         from .topics import handoff_match
@@ -1246,6 +1349,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         rt = self._entry.runtime_data
         task = household_task(opts, user_input.text)
         handoff = opts.get(CONF_SESSIONS) and handoff_match(opts, normalise(user_input.text))
+        if not opts.get(CONF_GUARDED):
+            reply = await self._announcement_routing_turn(user_input, None)
+            if reply:
+                return self._plain_reply(user_input, reply[0])
         if task and not (opts.get(CONF_SESSIONS) or opts.get(CONF_GUARDED)):
             message = await rt.household_tasks.answer(
                 task, user_input, opts, lambda: not self._guest() and self._options() is opts
@@ -1307,6 +1414,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     await restore_recent(self.hass, rt.sessions, session, user_input.text, user_input.context,
                                          lambda: not self._guest() and not cautious_turn(opts))
                 rt.sessions.begin(session, user_input.text, self._reply_language(user_input))
+                if (reply := await self._announcement_routing_turn(user_input, session)) is not None:
+                    return self._reply(user_input, session, *reply)
                 if not user_input.text.strip() or is_conversation_end(user_input.text, session.question, opts.get(CONF_PERSONA) or DEFAULT_PERSONA, language=self._reply_language(user_input), cues=self._cues()):
                     rt.sessions.close(session)
                     return self._reply(user_input, session, "Okay.")

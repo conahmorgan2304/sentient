@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} может предупреждать, когда животным слишком холодно или жарко",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…и меняется на (обычно «on»; для кнопок и событий звонка игнорируется)",
  "…changes to (e.g. on, open, home; empty = any change)": "…меняется на (например, on, open, home; пусто = любое изменение)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Можно попросить Sentient не воспроизводить несрочное объявление в одной из комнат.",
+  "Allow room exclusions for this non-urgent announcement": "Разрешить исключать комнаты из этого несрочного объявления",
+  "Announcement room exclusions": "Комнаты, исключённые из объявлений"
 }

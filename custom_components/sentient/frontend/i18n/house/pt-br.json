@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} pode avisar quando estiver frio ou quente demais para os animais",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…e muda para (normalmente \"on\"; ignorado para botões e eventos da campainha)",
  "…changes to (e.g. on, open, home; empty = any change)": "…muda para (ex.: on, open, home; vazio = qualquer mudança)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…ou quando qualquer um destes ligar (ex.: alguém chegando à porta). O que vier primeiro é falado; os outros dentro de \"Ignorar repetições por\" são a mesma visita"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…ou quando qualquer um destes ligar (ex.: alguém chegando à porta). O que vier primeiro é falado; os outros dentro de \"Ignorar repetições por\" são a mesma visita",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Você pode pedir ao Sentient para excluir um cômodo de um anúncio não urgente.",
+  "Allow room exclusions for this non-urgent announcement": "Permitir excluir cômodos deste anúncio não urgente",
+  "Announcement room exclusions": "Cômodos excluídos dos anúncios"
 }

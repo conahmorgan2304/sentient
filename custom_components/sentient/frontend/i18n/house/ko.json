@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name}(으)로 동물에게 너무 춥거나 더울 때 경고할 수 있어요",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…그리고 다음으로 바뀔 때(보통 \"on\", 버튼과 초인종 이벤트에는 무시)",
  "…changes to (e.g. on, open, home; empty = any change)": "…다음으로 바뀔 때(예: on, open, home, 비우면 = 모든 변화)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…또는 이 중 하나가 켜질 때(예: 누군가 현관에 도착). 먼저 일어난 것을 말하고, \"반복 무시 시간\" 안의 나머지는 같은 방문으로 봅니다"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…또는 이 중 하나가 켜질 때(예: 누군가 현관에 도착). 먼저 일어난 것을 말하고, \"반복 무시 시간\" 안의 나머지는 같은 방문으로 봅니다",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Sentient에게 긴급하지 않은 안내 방송을 특정 방에서 재생하지 말라고 요청할 수 있습니다.",
+  "Allow room exclusions for this non-urgent announcement": "이 긴급하지 않은 안내 방송에서 방 제외 허용",
+  "Announcement room exclusions": "안내 방송에서 제외된 방"
 }

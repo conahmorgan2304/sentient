@@ -93,6 +93,7 @@ KINDS: dict[str, dict[str, Any]] = {
         "defaults": {
             "enabled": True, "entity": None, "event_type": "", "to_state": "on", "messages": "", "speakers": [],
             "through_quiet": True, "skip_entity": None, "skip_seconds": 90, "actions": [],
+            "room_exclusions_enabled": False, "room_exclusions": [],
             "also_entities": [],
             "cooldown_seconds": 15, "last": None,
         },
@@ -106,6 +107,7 @@ KINDS: dict[str, dict[str, Any]] = {
             _sel("messages", {"text": {"multiline": True}}),
             _sel("speakers", {"entity": {"domain": ["assist_satellite", "media_player"], "multiple": True}}),
             _sel("through_quiet", {"boolean": {}}),
+            _sel("room_exclusions_enabled", {"boolean": {}}),
             _sel("skip_entity", {"entity": {}}),
             _sel("skip_seconds", {"number": {"min": 0, "max": 600, "unit_of_measurement": "s", "mode": "box"}}),
             _sel("actions", {"action": {}}),
@@ -119,6 +121,7 @@ KINDS: dict[str, dict[str, Any]] = {
                              "said; the others within \"Ignore repeats for\" are the same visit",
             "messages": "What to say — one per line, picked at random",
             "speakers": "Say it on (empty = where people are)", "through_quiet": "Say it even in quiet hours",
+            "room_exclusions_enabled": "Allow room exclusions for this non-urgent announcement",
             "skip_entity": "Don't say it if this opened just before (e.g. the back door: someone going out; only when it opened counts, not whether it's open now). With doorstep sensors above, only those sightings are skipped: a doorbell press is always said",
             "skip_seconds": "…within",
             "actions": "Also do (e.g. show the camera on the tablets)",

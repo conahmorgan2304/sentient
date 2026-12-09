@@ -878,7 +878,10 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     if rt.speech.guest_mode or not connection.user.is_admin:
         connection.send_result(msg["id"], details)
         return
+    from .announcement_routing import listing as announcement_rules
+
     connection.send_result(msg["id"], {**details,
+        "announcement_room_rules": announcement_rules(hass, rt.announcements.items, rt.options),
         "recent_conversations": [rt.conversations.describe(e) for e in rt.conversations.recent(hours=12, limit=5)],
         "speech_deliveries": list(rt.speech.deliveries) if rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True) else [],
         "voice_timings": rt.ai.voice_timings.describe() if rt.options.get("voice_timing_diagnostics") else [],
@@ -1462,6 +1465,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_items_save)
     websocket_api.async_register_command(hass, ws_items_delete)
     websocket_api.async_register_command(hass, ws_items_test)
+    websocket_api.async_register_command(hass, ws_announcement_room_preview)
     websocket_api.async_register_command(hass, ws_weekly)
     websocket_api.async_register_command(hass, ws_shortcuts)
     websocket_api.async_register_command(hass, ws_shortcut_save)
@@ -2383,7 +2387,8 @@ def ws_timeline(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     items = entry.runtime_data.timeline.since(msg["hours"], msg.get("kinds"), msg["limit"])
-    connection.send_result(msg["id"], {"items": items})
+    connection.send_result(msg["id"], {"items": [
+        {key: value for key, value in item.items() if key != "announcement_route"} for item in items]})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/digest", vol.Optional("hours", default=24): vol.Coerce(float)})
@@ -2706,6 +2711,8 @@ def _items_payload(hass: HomeAssistant, entry, kind: str) -> dict[str, Any]:
     rt = entry.runtime_data
     items = [i for i in rt.lists[store_of(kind)].listing() if belongs(kind, i)]
     for item in items:
+        if kind == "announce":
+            item.pop("room_exclusions", None)
         item["_summary"] = summary(kind, item, hass)
     if store_of(kind) == "alarms":
         nexts = {a["id"]: a["next"] for a in rt.alarms.listing()}
@@ -2767,6 +2774,12 @@ async def ws_items_save(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
             alarms = entry.runtime_data.lists["alarms"]
             async with alarms.write_lock:
                 await alarms.async_commit(lambda: alarms.upsert(item))
+        elif msg["kind"] == "announce":
+            # Never overwrite a confirmed rule when an already-open Settings form saves.
+            item.pop("room_exclusions", None)
+            announcements = entry.runtime_data.lists["announce"]
+            async with announcements.write_lock:
+                announcements.upsert(item)
         else:
             entry.runtime_data.lists[store_of(msg["kind"])].upsert(item)
     except OSError:
@@ -2799,9 +2812,38 @@ async def ws_items_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
         except OSError:
             connection.send_error(msg["id"], "storage_error", "The schedule could not be deleted.")
             return
+    elif kind == "announce":
+        async with items.write_lock:
+            items.remove(msg["item_id"])
     else:
         items.remove(msg["item_id"])
     connection.send_result(msg["id"], _items_payload(hass, entry, msg["kind"]))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/announcement_room_preview",
+    vol.Required("announcement"): str,
+    vol.Required("area"): str,
+})
+@websocket_api.require_admin
+@callback
+def ws_announcement_room_preview(hass, connection, msg):
+    """Read historical speaker selections without executing an announcement."""
+    from .announcement_routing import HISTORY_DAYS, preview, resolve
+
+    entry = _entry(hass)
+    if entry is None or entry.runtime_data.speech.guest_mode:
+        connection.send_error(msg["id"], "unavailable", "Announcement room preview is unavailable.")
+        return
+    rt = entry.runtime_data
+    try:
+        change = resolve(hass, rt.announcements.items, rt.options, "preview", msg["announcement"], msg["area"])
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    total, affected, uncertain = preview(rt.timeline.items, change.item_id, change.area_id)
+    connection.send_result(msg["id"], {"days": HISTORY_DAYS, "recorded": total, "affected": affected,
+                                      "uncertain": uncertain, "playback_verified": False})
 
 
 @websocket_api.websocket_command(

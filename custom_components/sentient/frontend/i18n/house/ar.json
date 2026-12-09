@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "يمكن أن يحذّر {name} عندما يكون الجو باردًا جدًا أو حارًا جدًا للحيوانات",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ويتغير إلى (عادة \"on\"؛ يُتجاهل للأزرار وأحداث جرس الباب)",
  "…changes to (e.g. on, open, home; empty = any change)": "…يتغير إلى (مثلًا on, open, home؛ فارغ = أي تغيير)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…أو عندما يعمل أيٌّ من هذه (مثلًا وصول شخص إلى الباب). يُقال ما يحدث أولًا؛ والبقية ضمن \"تجاهل التكرار لمدة\" هي الزيارة نفسها"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…أو عندما يعمل أيٌّ من هذه (مثلًا وصول شخص إلى الباب). يُقال ما يحدث أولًا؛ والبقية ضمن \"تجاهل التكرار لمدة\" هي الزيارة نفسها",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "يمكنك أن تطلب من Sentient استثناء غرفة من إعلان غير عاجل.",
+  "Allow room exclusions for this non-urgent announcement": "السماح باستثناء غرف من هذا الإعلان غير العاجل",
+  "Announcement room exclusions": "الغرف المستثناة من الإعلانات"
 }

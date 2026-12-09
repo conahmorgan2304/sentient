@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} 可以在对动物来说太冷或太热时发出警告",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…并变为（通常为\"on\"；对按钮和门铃事件忽略）",
  "…changes to (e.g. on, open, home; empty = any change)": "…变为（例如 on、open、home；留空 = 任何变化）",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一个开启时（例如有人走到门口）。先发生的那个会被播报；\"重复忽略时长\"内的其他视为同一次来访"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一个开启时（例如有人走到门口）。先发生的那个会被播报；\"重复忽略时长\"内的其他视为同一次来访",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "你可以请 Sentient 跳过某个房间，不在那里播放非紧急广播。",
+  "Allow room exclusions for this non-urgent announcement": "允许将房间排除在这条非紧急广播之外",
+  "Announcement room exclusions": "广播跳过的房间"
 }

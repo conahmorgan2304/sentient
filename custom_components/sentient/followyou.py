@@ -127,7 +127,8 @@ class FollowYou:
 
     # ----- keeping -----------------------------------------------------------------
     @callback
-    def unheard(self, text: str, priority: str, source: str | None, held: str | None) -> None:
+    def unheard(self, text: str, priority: str, source: str | None, held: str | None, *,
+                announcement_id: str | None = None) -> None:
         """From the speech router: said where nobody was, or held back for quiet/hush."""
         if not self.enabled or not text or priority == PRIORITY_LOW:
             return
@@ -136,11 +137,13 @@ class FollowYou:
             return
         if held and not src.startswith(_KEEP_SOURCES):
             return  # a passing remark held back at night isn't worth repeating in the morning
-        self.keep(text, after_quiet=bool(held), source=source)
+        self.keep(text, after_quiet=bool(held), source=source, announcement_id=announcement_id,
+                  announcement_urgent=priority == "urgent" and bool(source and source.startswith("announce:")))
 
     @callback
     def keep(self, text: str, after_quiet: bool = False, source: str | None = None,
-             not_before: datetime | None = None, hours: float | None = None) -> None:
+             not_before: datetime | None = None, hours: float | None = None, *,
+             announcement_id: str | None = None, announcement_urgent: bool = False) -> None:
         now = dt_util.now()
         start = not_before or now
         if after_quiet:
@@ -155,6 +158,8 @@ class FollowYou:
             "id": uuid.uuid4().hex[:8], "text": text, "source": source, "quiet": quiet,
             "from": dt_util.as_utc(start).isoformat(), "expires": dt_util.as_utc(expires).isoformat(),
             "kept": dt_util.utcnow().isoformat(),
+            **({"announcement_id": announcement_id} if announcement_id else {}),
+            **({"announcement_urgent": True} if announcement_urgent else {}),
         })
         self.queue = self.queue[-MAX_QUEUE:]
         self._save()
@@ -220,12 +225,22 @@ class FollowYou:
             self.queue = [q for q in self.queue if q["id"] not in stale]
             self._save()
             live = [q for q in live if q["id"] not in stale]
-        live = live[:SAY_AT_ONCE]
+        announcements = getattr(rt, "announcements", None)
+        routing = {}
+        if announcements is not None and any(str(q.get("source") or "").startswith("announce:") for q in live):
+            def allowed(row, target):
+                return (row.get("announcement_urgent") or announcements.deferred_allows(
+                    row.get("source"), row.get("announcement_id"), target))
+
+            live = [q for q in live if allowed(q, speaker)][:SAY_AT_ONCE]
+            routing["speaker_allowed"] = lambda target: all(allowed(q, target) for q in live)
+        else:
+            live = live[:SAY_AT_ONCE]
         if not live:
             return False
         text = compose(live)
         try:
-            result = await rt.speech.async_say(text, "normal", [speaker], source="followyou")
+            result = await rt.speech.async_say(text, "normal", [speaker], source="followyou", **routing)
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Could not pass on: %s", err)
             return False

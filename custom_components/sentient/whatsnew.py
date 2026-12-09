@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.45.0": [
+        "You can ask Sentient to leave a room out of a non-urgent announcement.",
+    ],
     "1.44.3": [
         "The dashboard can recover its animation after repeated graphics interruptions.",
     ],

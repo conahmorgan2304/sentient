@@ -1761,5 +1761,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} で動物にとって寒すぎる・暑すぎるときに警告できます",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…次の状態に変わったとき(通常は「on」。ボタンやドアベルのイベントでは無視)",
  "…changes to (e.g. on, open, home; empty = any change)": "…次の状態に変わったとき(例: on, open, home。空欄 = どんな変化でも)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…またはこれらのどれかがオンになったとき(例: 誰かが玄関に来た)。先に起きたものを伝え、「繰り返しを無視する時間」内のほかのものは同じ訪問とみなします"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…またはこれらのどれかがオンになったとき(例: 誰かが玄関に来た)。先に起きたものを伝え、「繰り返しを無視する時間」内のほかのものは同じ訪問とみなします",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "緊急でないアナウンスを特定の部屋で流さないよう、Sentient に頼めます。",
+  "Allow room exclusions for this non-urgent announcement": "この緊急でないアナウンスから部屋を除外できるようにする",
+  "Announcement room exclusions": "アナウンスから除外した部屋"
 }
