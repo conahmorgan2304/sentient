@@ -4,13 +4,12 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 from homeassistant.core import Context
-from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.sentient.control import Control, snapshot, target_reached
 from custom_components.sentient.security import check
-from custom_components.sentient.speech import SpeechRouter
+from custom_components.sentient.speech import SpeechDeliveryError, SpeechRouter
 from custom_components.sentient.incidents import Incidents
 from tests.test_voice_sessions_control import active
 
@@ -56,8 +55,11 @@ async def test_missing_reading_does_not_hide_known_open_door(hass):
 async def test_speech_without_delivery_route_fails_instead_of_claiming_success(hass):
     speech = SpeechRouter(hass, {})
     with patch.object(speech, '_remember_said') as remember:
-        with pytest.raises(HomeAssistantError, match='No usable'):
+        with pytest.raises(SpeechDeliveryError, match='Voice for other speakers') as error:
             await speech._speak('Gate is open', ['media_player.kitchen'])
+    [receipt] = error.value.receipts
+    assert receipt['status'] == 'unroutable'
+    assert receipt['stage'] == 'routing' and receipt['dispatched'] is False
     remember.assert_not_called()
     assert speech.failures
 
