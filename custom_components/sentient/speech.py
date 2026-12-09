@@ -980,6 +980,9 @@ class SpeechRouter:
                             row.update(status='unroutable', error='Text-to-speech does not support the selected language')
                             return row
                         data['language'] = language
+                elif eid.startswith('media_player.'):
+                    row.update(status='unroutable', error='Choose Voice for other speakers in Sentient Settings → Voice & sound → Speakers & volume.')
+                    return row
                 else:
                     row.update(status='unroutable', error='No usable announcement or TTS service is configured')
                     return row

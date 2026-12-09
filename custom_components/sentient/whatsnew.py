@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.44.5": [
+        "The voice setting for media players is easier to find.",
+    ],
     "1.44.4": [
         "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.",
         "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.",

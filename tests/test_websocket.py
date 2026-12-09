@@ -211,3 +211,34 @@ async def test_sidebar_clears_the_speaker_set_at_installation(hass, hass_ws_clie
     assert entry.runtime_data.options["default_speaker"] is None
     await ws.send_json({"id": 2, "type": "sentient/settings"})
     assert "default_speaker" not in (await ws.receive_json())["result"]["data"]
+
+
+async def test_manual_say_uses_the_media_player_voice_saved_in_settings(hass, hass_ws_client):
+    from unittest.mock import AsyncMock, patch
+
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    entry = await _setup(hass)
+    player, voice = "media_player.heos_test", "tts.google_translate_nl_com"
+    hass.states.async_set(player, "idle")
+    hass.states.async_set(voice, "unknown")
+    tts = async_mock_service(hass, "tts", "speak")
+    data = {"message": "Dit is een test.", "speaker": player, "priority": "urgent"}
+    failure = await hass.services.async_call(DOMAIN, "say", data, blocking=True, return_response=True)
+    [row] = failure["deliveries"]
+    assert row["status"] == "unroutable" and not row["dispatched"]
+    assert "Voice for other speakers" in row["error"]
+    assert not tts
+
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings/save", "group": "voice",
+                        "data": {"tts_entity": voice}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.runtime_data.options["tts_entity"] == voice
+    with patch("custom_components.sentient.speech.asyncio.sleep", AsyncMock()):
+        result = await hass.services.async_call(DOMAIN, "say", data, blocking=True, return_response=True)
+    assert result["spoken"]
+    assert len(tts) == 1
+    assert tts[0].data["entity_id"] == voice
+    assert tts[0].data["media_player_entity_id"] == [player]
