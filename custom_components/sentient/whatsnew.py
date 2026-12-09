@@ -17,8 +17,8 @@ from .const import CONF_WHATS_NEW, DOMAIN
 NOTES: dict[str, list[str]] = {
     "1.44.4": [
         "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.",
-        "Sentient no longer counts a tablet coming back online as someone undoing its changes, so its learning score is fair.",
         "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.",
+        "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.",
     ],
     "1.44.3": [
         "The dashboard can recover its animation after repeated graphics interruptions.",

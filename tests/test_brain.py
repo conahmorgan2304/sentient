@@ -1341,7 +1341,7 @@ async def test_overnight_doesnt_report_testing_beliefs_when_there_were_none(hass
     with patch.object(brain.expect, "score", return_value={"percent": 94, "judged": 100}):
         await brain.async_think_overnight()
     line = next(i["text"] for i in entry.runtime_data.timeline.items if i["text"].startswith("Overnight:"))
-    assert line == "Overnight: I expected 94% of yesterday's 100 changes." and "tested beliefs" not in line
+    assert line == "Overnight: I expected 94% of yesterday's 100 household changes." and "tested beliefs" not in line
 
 
 async def test_household_history_filters_requesting_users_permissions(hass: HomeAssistant) -> None:
@@ -1399,3 +1399,55 @@ async def test_diagnostics_reads_committed_counts_without_flushing_or_exporting_
     with patch.object(rt.brain, "async_storage_status", side_effect=failure):
         data = await async_get_config_entry_diagnostics(hass, entry)
     assert data["brain"] == {"error": "storage_status_unavailable"}
+
+
+# ----- a prediction score that can move (9 Dec, live: 99% every day for three weeks) ------------
+def test_the_score_leaves_out_chatter_and_counts_a_burst_once():
+    """A screensaver switch flicking ~100 times a day by itself kept the score at 99%; it is still learned from."""
+    model = Expectations()
+    model.days = [10, 4]
+    for day in range(1, 15):
+        for minute in range(0, 1440, 14):
+            model.learn("switch.hall_screensaver", "on" if minute % 28 else "off", _at(day, minute // 60, minute % 60))
+        model.learn("light.lounge", "on", _at(day, 18))
+    model.observe(_row("switch.hall_screensaver", "on", _at(0, 9, 3), cause="device"), [])
+    model.observe(_row("light.lounge", "on", _at(0, 18, 0)), [])
+    model.observe(_row("light.lounge", "off", _at(0, 18, 0) + 5, old="on"), [])  # tapped twice: one event
+    score = model.score()
+    assert score["judged"] == 1 and score["percent"] == 100
+    assert model.surprise(_row("switch.hall_screensaver", "on", _at(0, 9, 3))) is not None  # still learned
+
+
+def test_day_scores_from_before_the_change_are_dropped():
+    old = Expectations()
+    old.load({"scores": {"2026-12-01": {"known": 17000, "expected": 16900, "surprises": []}}})
+    assert old.scores == {}
+    new = Expectations()
+    new.scores = {"2026-12-10": {"known": 40, "expected": 30, "surprises": []}}
+    again = Expectations()
+    again.load(new.dump())
+    assert again.scores == new.scores
+
+
+async def test_only_what_the_household_does_counts_towards_the_score(hass: HomeAssistant):
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    reg = er.async_get(hass)
+    reg.async_get_or_create("switch", "test", "cfg", suggested_object_id="heating_switch", entity_category=er.EntityCategory.CONFIG)
+    hass.states.async_set("binary_sensor.back_door", "off", {"device_class": "door"})
+    hass.states.async_set("binary_sensor.hall_motion", "off", {"device_class": "motion"})
+    rows = {
+        "light.lounge by a person": ({"entity": "light.lounge", "domain": "light", "cause": "person"}, True),
+        "light.lounge by its own switch": ({"entity": "light.lounge", "domain": "light", "cause": "device"}, True),
+        "the back door": ({"entity": "binary_sensor.back_door", "domain": "binary_sensor", "cause": "device"}, True),
+        "someone coming home": ({"entity": "person.alex", "domain": "person", "cause": "device"}, True),
+        "an automation": ({"entity": "light.lounge", "domain": "light", "cause": "home_assistant"}, False),
+        "Sentient itself": ({"entity": "light.lounge", "domain": "light", "cause": "sentient"}, False),
+        "motion": ({"entity": "binary_sensor.hall_motion", "domain": "binary_sensor", "cause": "device"}, False),
+        "a speaker": ({"entity": "media_player.kitchen", "domain": "media_player", "cause": "device"}, False),
+        "a satellite": ({"entity": "assist_satellite.hall", "domain": "assist_satellite", "cause": "device"}, False),
+        "a setting": ({"entity": "switch.heating_switch", "domain": "switch", "cause": "device"}, False),
+    }
+    assert {name: brain._household(row) for name, (row, _) in rows.items()} == {name: want for name, (_, want) in rows.items()}

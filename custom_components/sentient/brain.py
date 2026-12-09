@@ -60,6 +60,10 @@ UNEXPLAINED_GAP = 1800  # one mention per device per half hour
 REVERT_SECONDS = 60  # 'straight back': longer is more likely someone leaving the room
 REVERT_NOTE_SECONDS = 600  # the same thing put back again within this is one reaction, not several (a tablet resetting itself)
 ACTED_SECONDS = 600
+# what a person does, for the prediction score (binary sensors count only as doors and windows)
+SCORED_DOMAINS = ("light", "switch", "fan", "cover", "climate", "lock", "input_boolean", "humidifier", "water_heater",
+                  "valve", "vacuum", "alarm_control_panel", "lawn_mower", "person")
+OPENINGS = ("door", "garage_door", "opening", "window")
 OUTCOMES_VERSION = 3  # raised when the reaction tally was being filled by something that wasn't a reaction
 GATING_WATCH_DAYS = 7
 GATING_WORTH = 20  # calls a week before it's worth suggesting
@@ -344,7 +348,25 @@ class Brain:
         if not self.on(CONF_EXPECTATIONS) or self.ledger is None:
             return None
         before = self.ledger.recent_rows(row["ts"] - 120)
-        return self.expect.observe(row, before)
+        return self.expect.observe(row, before, scored=self._household(row))
+
+    def _household(self, row: dict[str, Any]) -> bool:
+        """Something the household did, so it counts towards the prediction score (everything is still learned from).
+
+        Not Home Assistant's automations or Sentient's own changes (they run to a timetable), not settings or
+        diagnostics, not motion, speakers or phones (they never stop), only what a person does: lights, switches,
+        the heating, doors and windows, comings and goings."""
+        if row.get("cause") in ("sentient", "home_assistant"):
+            return False
+        domain = row.get("domain")
+        if domain == "binary_sensor":
+            st = self.hass.states.get(row["entity"])
+            if st is None or st.attributes.get("device_class") not in OPENINGS:
+                return False
+        elif domain not in SCORED_DOMAINS:
+            return False
+        entry = er.async_get(self.hass).async_get(row["entity"])
+        return entry is None or entry.entity_category is None
 
     @callback
     def _after_change(self, row: dict[str, Any]) -> None:
@@ -950,7 +972,7 @@ class Brain:
         if rt is not None and (tested or score.get("judged")):
             parts = []
             if score.get("percent") is not None:
-                parts.append(f"I expected {score['percent']}% of yesterday's {score['judged']} changes")
+                parts.append(f"I expected {score['percent']}% of yesterday's {score['judged']} household changes")
             if tested:
                 parts.append(f"tested beliefs: {tested.get('held', 0)} held, {tested.get('missed', 0)} missed"
                              + (f", {tested['dropped']} dropped" if tested.get("dropped") else ""))
