@@ -301,6 +301,50 @@ async def test_a_chosen_sensor_is_used_when_there_is_no_dashboard(hass: HomeAssi
     assert found[0]["unit"] == "m³"
 
 
+async def test_a_slow_leak_is_found_in_the_background(hass: HomeAssistant, freezer) -> None:
+    """Water that goes missing quietly, night after night: the hard-to-see loss.
+
+    A leak runs in every hour of the night. Nobody showers every night, and a
+    household that is away uses nothing at all.
+    """
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    leaking = {**NORMAL, **litres({2: 2, 3: 2, 4: 2})}
+    result = await report(hass, [meter()], {WATER: week(leaking, leaking)})
+    assert [a["reason"] for a in result["alerts"]] == ["background"]
+    assert result["alerts"][0]["litres_per_hour"] == 2.0
+    assert result["alerts"][0]["nights"] == 8
+
+
+async def test_a_nightly_shower_is_not_a_background_loss(hass: HomeAssistant, freezer) -> None:
+    """Water in one night hour is somebody up, not a leak."""
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    showering = {**NORMAL, **litres({2: 12})}
+    result = await report(hass, [meter()], {WATER: week(showering, showering)})
+    assert result["alerts"] == []
+    assert result["media"][0]["meters"][0]["background"] is None
+
+
+async def test_a_tiny_drip_is_shown_without_being_an_alarm(hass: HomeAssistant, freezer) -> None:
+    """A little water every night is shown, but only a real loss is said out loud."""
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    dripping = {**NORMAL, **litres({2: 0.3, 3: 0.3, 4: 0.3})}
+    result = await report(hass, [meter()], {WATER: week(dripping, dripping)})
+    assert result["alerts"] == []
+    assert result["media"][0]["meters"][0]["background"]["litres_per_hour"] == 0.3
+
+
+async def test_two_nights_are_not_enough_to_call_a_leak(hass: HomeAssistant, freezer) -> None:
+    """A leak needs a few nights before it can be believed."""
+    freezer.move_to(at(21, 22) + timedelta(minutes=30))
+    leaking = {**NORMAL, **litres({2: 2, 3: 2, 4: 2})}
+    rows = week(leaking, leaking)
+    # only two nights of history
+    short = [row for row in rows if dt_util.as_local(
+        dt_util.utc_from_timestamp(row["start"])).date().isoformat() >= "2026-10-21"]
+    result = await report(hass, [meter()], {WATER: short})
+    assert result["alerts"] == []
+
+
 async def test_the_watch_says_a_leak_once_and_again_later(hass: HomeAssistant) -> None:
     """One alarm for a leak, another only after a few hours."""
     speech = SimpleNamespace(options={"speakers": ["speaker.kitchen"]}, async_say=AsyncMock())

@@ -995,6 +995,7 @@
  "Watches and reminders": "手錶和提醒",
  "Watches and reminders made by voice are more reliable: a watch that says \"turn it off\" no longer needs the full service name, and a repeating reminder with no start time now begins after its first interval. A list with nothing in it yet is no longer reported as switched off, and Settings groups with no on/off switch show how many pages they hold instead of \"0 ON\".": "以語音建立的監看與提醒更可靠了：說「把它關掉」的監看不再需要完整的服務名稱，沒有開始時間的重複提醒現在會在第一個間隔後開始。尚無內容的清單不再被回報為已關閉，沒有開關的設定群組會顯示頁面數量，而不是「0 ON」。",
  "Watches report when an action fails without claiming it worked.": "監看會回報操作失敗，不會聲稱操作成功。",
+ "Water has been going missing quietly, about {a} litres an hour, every night. That is often a toilet that will not stop or a pipe that leaks slowly — worth checking.": "水每晚都悄悄地流失，每小時約 {a} 公升。通常是水龍頭或馬桶一直沒關，或是管線慢慢漏水 — 值得檢查一下。",
  "Water has been running hour after hour, about {a} litres an hour. That could be a tap or a toilet that will not stop.": "水已經流了一小時又一小時，每小時約 {a} 公升。可能是水龍頭或馬桶一直沒關。",
  "Water has been running through the night — about {a} litres while everyone was asleep. That is worth checking for a leak.": "水整夜都在流 — 大家睡著時約 {a} 公升。值得檢查一下是不是漏水。",
  "Water is still running and everyone is out — about {a} litres an hour. That is worth checking for a leak.": "水還在流，而且大家都出去了 — 每小時約 {a} 公升。值得檢查一下是不是漏水。",
