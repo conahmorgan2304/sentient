@@ -60,7 +60,7 @@ const makeHome = () => ({
   options:{persona:"Orbit", briefing_weather:["weather.roof"]},
 });
 
-test("the dashboard's tiles can be chosen, and the built-in eight are unchanged until they are", async () => {
+test("the dashboard's tiles can be chosen, and the built-in eight keep their standard positions", async () => {
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
@@ -90,11 +90,11 @@ test("the dashboard's tiles can be chosen, and the built-in eight are unchanged 
     const text = (id, selector = "output") => page.locator(`[data-group="${id}"] ${selector}`).textContent();
     const dockButton = page.locator('.dock [data-edit-tiles]');  // the dashboard itself has no editing buttons any more
 
-    // nothing chosen: the built-in eight, in their old order and places
+    // nothing chosen: the built-in eight in their standard order, with clearance for the top tile
     await open();
     assert.deepEqual(await ids(), ["security", "cameras", "climate", "kitchen", "weather", "devices", "lights", "ai"]);
     const spots = await page.evaluate(() => [...card._tileElements.values()].map((t) => [Math.round(t.x), Math.round(t.y), t.ring]));
-    assert.deepEqual(spots, [[640, 98, 8], [817, 175, 5], [890, 360, 3], [817, 545, 1], [640, 622, 0], [463, 545, 2], [390, 360, 4], [463, 175, 6]]);
+    assert.deepEqual(spots, [[640, 116, 8], [817, 175, 5], [890, 360, 3], [817, 545, 1], [640, 622, 0], [463, 545, 2], [390, 360, 4], [463, 175, 6]]);
     assert.equal(await text("kitchen"), "1 on");  // the room called Kitchen
     assert.equal(await dockButton.count(), 0);
 

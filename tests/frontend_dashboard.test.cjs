@@ -497,7 +497,9 @@ test("dashboard soak probe measures real rendering and synthetic video through n
     }, house);
     await page.waitForFunction(() => card._holo?.filamentPlate.visible &&
       card._holo.r.info.render.calls > 0 && sentientDashboardSoak.snapshot(card).cameras.every((camera) => camera.decoded > 0));
-    const sampleMs = Number(process.env.SENTIENT_DASHBOARD_SAMPLE_MS || 1500);
+    // Use the standard capture window: software WebGL under parallel CI load
+    // may not submit three real frames in a 1.5-second window.
+    const sampleMs = Number(process.env.SENTIENT_DASHBOARD_SAMPLE_MS || 8000);
     const frames = await page.evaluate(async (ms) => {
       const timer = setInterval(() => {
         change("climate.downstairs", "heat", {current_temperature:19 + (Math.round(performance.now() / 200) % 9) / 10});
