@@ -423,13 +423,15 @@ class SpeechRouter:
     def _area_of(self, entity_id: str) -> str | None:
         return area_of(self.hass, entity_id)
 
-    def pick_speaker(self, important: bool = True) -> list[str]:
+    def pick_speaker(self, important: bool = True, *, allowed=None) -> list[str]:
         """Speakers where people are right now (busiest first), else the default.
 
         Backup-only speakers are used only when none of the main speakers' rooms
         has anyone in it.
         """
         speakers = self.usable(self.options.get(CONF_SPEAKERS), important)
+        if allowed is not None:
+            speakers = [speaker for speaker in speakers if allowed(speaker)]
         live = [
             s for s in speakers
             if (st := self.hass.states.get(s)) is not None and st.state != "unavailable"
@@ -451,7 +453,7 @@ class SpeechRouter:
                     return chosen
             self.nobody_about = True
         default = self.options.get(CONF_DEFAULT_SPEAKER)
-        if default and self.usable([default], important):
+        if default and self.usable([default], important) and (allowed is None or allowed(default)):
             return [default]
         return speakers[:1]
 
@@ -669,6 +671,9 @@ class SpeechRouter:
         reminder_repeat: bool = False,
         reminder_active: Callable[[], bool] | None = None,
         written: str | None = None,
+        speaker_allowed=None,
+        observe_route=None,
+        announcement_id: str | None = None,
     ) -> SpeechResult:
         """Say *message*. *written* is the same thing worded for reading (the Timeline, phone notifications) when
         that is a different language from the one being spoken; it never reaches a speaker."""
@@ -694,6 +699,21 @@ class SpeechRouter:
         if source != "critical":  # safety alerts always use every speaker
             targets = self.usable(targets, vital) or None  # Echos switched off: their messages go where people are
         speakers = targets or self.pick_speaker(vital)
+        # Only the named normal announcement path supplies this policy. Critical and urgent routes bypass it.
+        if priority == "normal" and source and (source.startswith("announce:") or source == "followyou"):
+            if observe_route is not None and speakers:
+                candidates = self.profiles.allowed(speakers, priority, source) if self.profiles else speakers
+                if candidates:
+                    observe_route(candidates)
+            if speaker_allowed is not None:
+                initial = speakers
+                speakers = [speaker for speaker in speakers if speaker_allowed(speaker)]
+                if not targets and len(speakers) != len(initial):
+                    speakers = self.pick_speaker(vital, allowed=speaker_allowed)
+                if initial and not speakers:
+                    return self._held("room_excluded", text, source, written=written)
+        else:
+            speaker_allowed = None
         if self.profiles is not None and speakers:
             allowed = self.profiles.allowed(speakers, priority, source)
             if not allowed:
@@ -719,6 +739,7 @@ class SpeechRouter:
         self._delivered_recent = {k: v for k, v in self._delivered_recent.items() if now - v < _DUPLICATE_WINDOW}
 
         hushed_late: list[str] = []
+        excluded_late: list[str] = []
 
         def hush_now() -> bool:
             """Hush switched on while this waited for its speaker: only urgent and replies still go."""
@@ -726,8 +747,17 @@ class SpeechRouter:
                 return False
             return self.hush_until is not None and dt_util.utcnow() < self.hush_until
 
+        def blocked_now(eid):
+            if speaker_allowed is not None and not speaker_allowed(eid):
+                excluded_late.append(eid)
+                return True
+            return False
+
         @asynccontextmanager
         async def prepare(eid):
+            if blocked_now(eid):
+                yield "room_excluded"
+                return
             async with self._speaker_resources(eid) as duck_targets:
                 if not current():
                     yield cancel_reason()
@@ -745,9 +775,17 @@ class SpeechRouter:
                     hushed_late.append(eid)
                     yield "hushed"
                     return
+                if blocked_now(eid):
+                    yield "room_excluded"
+                    return
                 volume = await self._volumes([eid])
                 async with delivered(self.hass, [eid], volume, self.duck_level, duck_targets=duck_targets):
-                    yield None if current() else cancel_reason()
+                    if not current():
+                        yield cancel_reason()
+                    elif blocked_now(eid):
+                        yield "room_excluded"
+                    else:
+                        yield None
 
         try:
             receipts = await self._speak(spoken, speakers, original=text, prepare=prepare)
@@ -759,6 +797,8 @@ class SpeechRouter:
         if not receipts:
             if not current():
                 return SpeechResult(False, "cancelled", "", [])
+            if excluded_late:
+                return self._held("room_excluded", text, source, written=written)
             if hushed_late:
                 # held exactly as if Hush had been on when it was asked for
                 return self._held("hushed", text, source, priority if notify_unheard else None, written=written)
@@ -788,7 +828,8 @@ class SpeechRouter:
              **({"written": written} if written else {})},
         )
         if unheard and notify_unheard and self.on_unheard is not None:
-            self.on_unheard(text, priority, source, None)
+            details = {"announcement_id": announcement_id} if announcement_id else {}
+            self.on_unheard(text, priority, source, None, **details)
         return SpeechResult(True, reason, spoken, speakers, receipts)
 
     @asynccontextmanager
@@ -1037,7 +1078,7 @@ class SpeechRouter:
             if generation == self._privacy_generation:
                 self._record_deliveries(text, list(rows.values()))
             raise
-        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled", "hushed")]
+        receipts = [row for row in receipts if row["status"] not in ("duplicate", "reminder_cancelled", "hushed", "room_excluded")]
         if not receipts:
             return []
         if generation == self._privacy_generation:

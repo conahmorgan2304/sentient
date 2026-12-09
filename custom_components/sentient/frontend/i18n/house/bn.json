@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "পশুদের জন্য খুব ঠান্ডা বা খুব গরম হলে {name} সতর্ক করতে পারে",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…এবং এতে বদলায় (সাধারণত \"on\"; বোতাম ও ডোরবেল ইভেন্টে উপেক্ষা করা হয়)",
  "…changes to (e.g. on, open, home; empty = any change)": "…এতে বদলায় (যেমন on, open, home; ফাঁকা = যেকোনো পরিবর্তন)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…অথবা এর যেকোনোটি চালু হলে (যেমন কেউ দরজায় এলে)। যেটা আগে ঘটে সেটাই বলা হয়; \"এতক্ষণ পুনরাবৃত্তি উপেক্ষা করো\"-এর মধ্যে বাকিগুলো একই আগমন"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…অথবা এর যেকোনোটি চালু হলে (যেমন কেউ দরজায় এলে)। যেটা আগে ঘটে সেটাই বলা হয়; \"এতক্ষণ পুনরাবৃত্তি উপেক্ষা করো\"-এর মধ্যে বাকিগুলো একই আগমন",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "জরুরি নয় এমন ঘোষণা থেকে কোনো ঘর বাদ দিতে আপনি Sentient-কে বলতে পারেন।",
+  "Allow room exclusions for this non-urgent announcement": "এই অজরুরি ঘোষণা থেকে ঘর বাদ দেওয়ার অনুমতি দিন",
+  "Announcement room exclusions": "ঘোষণা থেকে বাদ দেওয়া ঘর"
 }

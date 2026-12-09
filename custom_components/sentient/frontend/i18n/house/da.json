@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} kunne advare, når det er for koldt eller varmt for dyrene",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…og skifter til (normalt \"on\"; ignoreres for knapper og dørklokkehændelser)",
  "…changes to (e.g. on, open, home; empty = any change)": "…skifter til (f.eks. on, open, home; tom = enhver ændring)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en af disse tændes (f.eks. nogen når hen til døren). Det, der sker først, siges; de andre inden for \"Ignorer gentagelser i\" er samme besøg"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en af disse tændes (f.eks. nogen når hen til døren). Det, der sker først, siges; de andre inden for \"Ignorer gentagelser i\" er samme besøg",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan bede Sentient om at udelade et rum fra en meddelelse, der ikke haster.",
+  "Allow room exclusions for this non-urgent announcement": "Tillad at udelade rum fra denne meddelelse, der ikke haster",
+  "Announcement room exclusions": "Rum udeladt fra meddelelser"
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.45.0
+
+- In Settings → Announcements, opt a supported non-urgent announcement into room exclusions. On a guarded Assist pipeline, say “Don't announce the gate in the hallway” and confirm the read-back. “Restore the gate announcement in the hallway” asks to remove the saved rule. Mind shows active rules and the Timeline shows routing decisions.
+- “Preview the gate without the hallway” checks the speaker selections retained for up to a fortnight when speaker delivery history is on, without triggering the announcement. Switching room exclusions off suspends the rule and stops recording those selections. Saved exclusions are kept. Critical alerts and Home Assistant alarms use their usual routes.
+
 ## 1.44.5
 
 - Find **Voice for other speakers** next to the speaker selectors. If a media player such as HEOS needs a voice, the delivery result and Setup Doctor point to that setting. Sentient does not silently switch voice providers (#377).

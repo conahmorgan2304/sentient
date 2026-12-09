@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} by mohl varovat, když je pro zvířata moc zima nebo horko",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…a změní se na (obvykle „on“; u tlačítek a událostí zvonku se ignoruje)",
  "…changes to (e.g. on, open, home; empty = any change)": "…změní se na (např. on, open, home; prázdné = jakákoli změna)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…nebo když se kterékoli z nich zapne (např. někdo dojde ke dveřím). Řekne se to, co přijde první; ostatní během „Ignorovat opakování po“ jsou stejná návštěva"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…nebo když se kterékoli z nich zapne (např. někdo dojde ke dveřím). Řekne se to, co přijde první; ostatní během „Ignorovat opakování po“ jsou stejná návštěva",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Můžete požádat Sentient, aby vynechal jednu místnost z nenaléhavého oznámení.",
+  "Allow room exclusions for this non-urgent announcement": "Povolit vynechání místností z tohoto nenaléhavého oznámení",
+  "Announcement room exclusions": "Místnosti vynechané z oznámení"
 }

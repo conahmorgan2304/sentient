@@ -21,8 +21,11 @@ from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
+from .announcement_routing import eligible, exclusions, speaker_area
+from .const import CONF_SPEECH_DELIVERY_HISTORY
 from .items import Items
 from .kinds import variant
+from .request_evidence import privacy_stamp
 from .shortcuts import async_run_actions
 
 _LOGGER = logging.getLogger(__name__)
@@ -196,6 +199,25 @@ class Announcements:
         mutes = getattr(rt, "mutes", None)
         return mutes.announcement_muted(item) if mutes is not None else None
 
+    def _speaker_allowed(self, item: dict, speaker: str) -> bool:
+        excluded = exclusions(item)
+        if not excluded or not eligible(self.hass, item, self._rt().options):
+            return True
+        area_id = speaker_area(self.hass, speaker)
+        return area_id is not None and area_id not in excluded
+
+    def deferred_allows(self, source: str | None, item_id: str | None, speaker: str) -> bool:
+        """A deferred announcement does not get a second, unrestricted route."""
+        if not (source and source.startswith("announce:")):
+            return True
+        if item_id is not None:
+            item = self.items.items.get(item_id)
+            return item is None or self._speaker_allowed(item, speaker)
+        # Older entries only have a name. Preserve delivery unless it reliably
+        # identifies an announcement that is eligible for the room policy.
+        same_name = [item for item in self.items.items.values() if source == f"announce:{item['name']}"]
+        return len(same_name) != 1 or self._speaker_allowed(same_name[0], speaker)
+
     async def async_announce(self, item: dict[str, Any]) -> dict[str, Any]:
         rt = self._rt()
         message = variant(item.get("messages")) or item["name"]
@@ -204,9 +226,34 @@ class Announcements:
         tasks = []
         if item.get("actions"):
             tasks.append(self.hass.async_create_task(self._actions(item)))
+        routing = {}
+        if item.get("room_exclusions_enabled") is True and eligible(self.hass, item, rt.options):
+            history_stamp = privacy_stamp(rt)
+            item_id = item["id"]
+            seen: list[str | None] = []
+            blocked: set[str] = set()
+
+            def allowed(speaker: str) -> bool:
+                current = self.items.items.get(item_id)
+                if current is not None and not self._speaker_allowed(current, speaker):
+                    blocked.add(speaker)
+                    return False
+                return True
+
+            def observe_route(candidates: list[str]) -> None:
+                if not rt.speech.guest_mode and rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True):
+                    seen.extend(dict.fromkeys(speaker_area(self.hass, target) for target in candidates))
+
+            routing = {"speaker_allowed": allowed, "observe_route": observe_route}
         result = await rt.speech.async_say(
             message, priority, speakers, source=f"announce:{item['name']}", translate_urgent=True,
+            announcement_id=item["id"], **routing,
         )
+        if (routing and seen and not rt.speech.guest_mode
+                and rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True) and history_stamp == privacy_stamp(rt)):
+            detail = "Room exclusion applied" if blocked else "Speaker selection recorded"
+            rt.timeline.add("noticed", item["name"], detail,
+                            announcement_route={"id": item_id, "areas": seen})
         rt.speech.hold(HOLD_AFTER)  # nothing else chatters over it for a minute
         for t in tasks:
             await t

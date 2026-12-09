@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} kan varna när det är för kallt eller för varmt för djuren",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…och ändras till (oftast ”on”; ignoreras för knappar och dörrklockehändelser)",
  "…changes to (e.g. on, open, home; empty = any change)": "…ändras till (t.ex. on, open, home; tomt = alla ändringar)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller när någon av dessa slås på (t.ex. någon kommer fram till dörren). Det som händer först sägs; de andra inom ”Ignorera upprepningar i” räknas som samma besök"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller när någon av dessa slås på (t.ex. någon kommer fram till dörren). Det som händer först sägs; de andra inom ”Ignorera upprepningar i” räknas som samma besök",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient att hoppa över ett rum vid ett meddelande som inte är brådskande.",
+  "Allow room exclusions for this non-urgent announcement": "Tillåt att rum hoppas över vid detta meddelande som inte är brådskande",
+  "Announcement room exclusions": "Rum som hoppas över vid meddelanden"
 }

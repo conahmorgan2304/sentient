@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} ar putea avertiza când e prea frig sau prea cald pentru animale",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…și trece la (de obicei „on”; ignorat pentru butoane și evenimentele soneriei)",
  "…changes to (e.g. on, open, home; empty = any change)": "…trece la (de ex. on, open, home; gol = orice schimbare)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…sau când oricare dintre acestea pornește (de ex. cineva ajunge la ușă). Se spune ce vine primul; celelalte din „Ignoră repetările timp de” sunt aceeași vizită"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…sau când oricare dintre acestea pornește (de ex. cineva ajunge la ușă). Se spune ce vine primul; celelalte din „Ignoră repetările timp de” sunt aceeași vizită",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Îi poți cere lui Sentient să excludă o cameră dintr-un anunț care nu este urgent.",
+  "Allow room exclusions for this non-urgent announcement": "Permite excluderea camerelor din acest anunț care nu este urgent",
+  "Announcement room exclusions": "Camere excluse din anunțuri"
 }

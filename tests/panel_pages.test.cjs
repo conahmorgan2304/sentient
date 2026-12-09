@@ -35,6 +35,13 @@ for (const file of FIXTURES) {
                 return card && !card.hidden && card.textContent.trim().length > 0;
               }, id, { timeout: 5000 });
             }
+            if (admin) {
+              await page.waitForFunction(() => {
+                const card = window.__panel.shadowRoot.getElementById("mdeliv");
+                return card?.textContent.includes("Announcement room exclusions")
+                  && card.textContent.includes("Kitchen window");
+              }, {}, { timeout: 5000 });
+            }
           }
         }
         if (admin) {

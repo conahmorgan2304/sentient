@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} може попереджати, коли тваринам надто холодно чи спекотно",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…і змінюється на (зазвичай «on»; для кнопок і подій дзвінка ігнорується)",
  "…changes to (e.g. on, open, home; empty = any change)": "…змінюється на (наприклад, on, open, home; порожньо = будь-яка зміна)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…або коли будь-що з цього ввімкнеться (наприклад, хтось підійшов до дверей). Кажеться те, що станеться першим; решта в межах «Ігнорувати повтори протягом» — той самий візит"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…або коли будь-що з цього ввімкнеться (наприклад, хтось підійшов до дверей). Кажеться те, що станеться першим; решта в межах «Ігнорувати повтори протягом» — той самий візит",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Ви можете попросити Sentient не відтворювати нетермінове оголошення в певній кімнаті.",
+  "Allow room exclusions for this non-urgent announcement": "Дозволити виключати кімнати з цього нетермінового оголошення",
+  "Announcement room exclusions": "Кімнати, виключені з оголошень"
 }

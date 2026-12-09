@@ -1765,5 +1765,8 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} อาจเตือนเมื่อหนาวหรือร้อนเกินไปสำหรับสัตว์",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…และเปลี่ยนเป็น (มักเป็น \"on\" ไม่สนใจสำหรับปุ่มและเหตุการณ์กริ่งประตู)",
  "…changes to (e.g. on, open, home; empty = any change)": "…เปลี่ยนเป็น (เช่น on, open, home ว่าง = การเปลี่ยนแปลงใดก็ได้)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…หรือเมื่อสิ่งใดสิ่งหนึ่งเหล่านี้เปิด (เช่น มีคนมาถึงหน้าประตู) สิ่งที่เกิดก่อนจะถูกพูด ส่วนที่เหลือภายใน \"ไม่สนใจการซ้ำเป็นเวลา\" ถือเป็นการมาครั้งเดียวกัน"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…หรือเมื่อสิ่งใดสิ่งหนึ่งเหล่านี้เปิด (เช่น มีคนมาถึงหน้าประตู) สิ่งที่เกิดก่อนจะถูกพูด ส่วนที่เหลือภายใน \"ไม่สนใจการซ้ำเป็นเวลา\" ถือเป็นการมาครั้งเดียวกัน",
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "คุณขอให้ Sentient งดประกาศที่ไม่เร่งด่วนในบางห้องได้",
+  "Allow room exclusions for this non-urgent announcement": "อนุญาตให้เว้นบางห้องสำหรับประกาศที่ไม่เร่งด่วนนี้",
+  "Announcement room exclusions": "ห้องที่งดประกาศ"
 }
