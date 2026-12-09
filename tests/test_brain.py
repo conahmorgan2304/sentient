@@ -292,6 +292,47 @@ async def test_a_screen_that_puts_itself_back_again_and_again_is_noted_once(hass
     assert len([i for i in rt.timeline.items if "put back straight" in i["text"]]) == 1
 
 
+async def test_a_tablet_coming_back_online_is_not_put_straight_back(hass: HomeAssistant):
+    """Live 9 Dec: a tablet screen Sentient had just changed dropped off the network and came back "on". The Mind
+    page showed 68 "put straight back" and 0% gone well, and none of them was a person."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    hass.states.async_set("light.upstairs_screen", "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "off", context=rt.own.context("alarm: screen off"))
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "unavailable", context=Context())
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "on", context=Context())
+    await hass.async_block_till_done()
+    # and the dashboard's own camera-alert script putting the screen back isn't a reaction either
+    hass.states.async_set("light.hall_screen", "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("light.hall_screen", "off", context=rt.own.context("tablet screen"))
+    await hass.async_block_till_done()
+    hass.states.async_set("light.hall_screen", "on", context=Context(parent_id="script-run"))
+    await hass.async_block_till_done()
+    assert rt.brain.outcomes["bad"] == []
+    assert not [i for i in rt.timeline.items if "put back straight" in i["text"]]
+
+
+async def test_an_old_reaction_tally_is_started_again(hass: HomeAssistant):
+    """The tally filled by reconnecting tablets is cleared once, on the first start of this version."""
+    from custom_components.sentient.brain import OUTCOMES_VERSION
+
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    now = dt_util.utcnow().timestamp()
+    brain.outcomes = {"good": [], "bad": [now] * 68, "v": 2}
+    await brain.async_stop()
+    from custom_components.sentient.brain import Brain
+
+    again = Brain(hass, entry.entry_id, entry.options, lambda: entry.runtime_data, brain.db.path)
+    await again.async_start()
+    assert again.outcomes == {"good": [], "bad": [], "v": OUTCOMES_VERSION}
+    await again.async_stop()
+
+
 # ----- beliefs ---------------------------------------------------------------------------------
 def test_beliefs_form_from_repeats_and_are_tested():
     rows = [_row("climate.heating", "off", _at(d, 11, 10), cause="device") for d in (5, 4, 3)]

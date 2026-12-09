@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.44.4
+
+Fixes found on the Mind page of a live house on 9 December.
+
+- **Household questions:** an answer that gave the time as "at quarter past twelve" or "at half past three" was marked wrong, because the word before "quarter" or "half" was read as part of the minutes. The overnight "When was the back door last closed?" question failed this way although the answer was right.
+- **How I'm learning:** a tablet screen that dropped off the network after Sentient changed it, then came back on, was counted as someone putting Sentient's change straight back. On the live house all 68 "put straight back" were this, so "Reactions" read 0% and the evening "something I've learned" said the upstairs screen kept being changed back. Changes to or from unavailable, and an automation or script restoring things, no longer count. The reaction tally starts again once on update; nothing else learned is cleared.
+- **Memory check-up:** it now shows memories that disagree about a set time ("comes on by itself at ten o'clock" against "has no fixed schedule"), and the same fact in other words ("parks on the drive" / "usually parked on the drive"). Before, these sat side by side unseen, and the voice asked about the heater habit again. Nothing is changed automatically; a person chooses on the Mind page.
+
 ## 1.44.3
 
 - The dashboard can recover its central animation after repeated WebGL context losses. It also clears finished timer records and avoids rewriting the clock and timer label when the text stays the same.

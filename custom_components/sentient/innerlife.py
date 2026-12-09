@@ -137,6 +137,10 @@ class InnerLife:
     def _on_state(self, event: Event[EventStateChangedData]) -> None:
         new = event.data["new_state"]
         if new is None or new.state in ("unavailable", "unknown"):
+            if new is not None:
+                # 9 Dec (live): the upstairs tablet dropped off after an alarm turned its screen off and came back
+                # "on"; that is the device reconnecting, not someone changing it back
+                self._mine.pop(new.entity_id, None)
             return
         if self.learn_on:
             self._watch_corrections(new)

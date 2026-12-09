@@ -33,7 +33,7 @@ from homeassistant.util import dt as dt_util
 
 from .beliefs import CONF_BELIEFS, Beliefs, day_bounds, find_by_itself
 from .db import LEDGER_DAYS, MEMORY_DAYS, Database
-from .expectations import BURST_SECONDS, CONF_EXPECTATIONS, Expectations, async_warm_up, information
+from .expectations import BURST_SECONDS, CONF_EXPECTATIONS, DEAD, Expectations, async_warm_up, information
 from .ledger import CONF_LEDGER, CAUSE_WORDS, Ledger, describe, resolve_entities
 
 _LOGGER = logging.getLogger(__name__)
@@ -60,6 +60,7 @@ UNEXPLAINED_GAP = 1800  # one mention per device per half hour
 REVERT_SECONDS = 60  # 'straight back': longer is more likely someone leaving the room
 REVERT_NOTE_SECONDS = 600  # the same thing put back again within this is one reaction, not several (a tablet resetting itself)
 ACTED_SECONDS = 600
+OUTCOMES_VERSION = 3  # raised when the reaction tally was being filled by something that wasn't a reaction
 GATING_WATCH_DAYS = 7
 GATING_WORTH = 20  # calls a week before it's worth suggesting
 GATING_QUIET_SHARE = 0.95  # of would-skip changes the AI was asked about anyway, it stayed quiet at least this often
@@ -167,9 +168,10 @@ class Brain:
         saved = await self.db.call(lambda c: {k: self.db.get_kv(c, k) for k in ("expectations", "outcomes", "cases", "counters")})
         self.expect.load(saved.get("expectations"))
         self.outcomes = saved.get("outcomes") or {"good": [], "bad": []}
-        if not self.outcomes.get("v"):
-            # 1.5.0 counted a script finishing as being "put straight back": start the tally again
-            self.outcomes = {"good": [], "bad": [], "v": 2}
+        if (self.outcomes.get("v") or 0) < OUTCOMES_VERSION:
+            # 1.5.0 counted a script finishing as being "put straight back", and up to 1.44.3 a device coming back
+            # online after Sentient changed it was counted too: start the tally again
+            self.outcomes = {"good": [], "bad": [], "v": OUTCOMES_VERSION}
         self.cases = saved.get("cases") or {}
         self.counters = saved.get("counters") or {}
         rt = self._rt()
@@ -332,7 +334,7 @@ class Brain:
             self._cancel_warm()
             self.expect = Expectations()
             self.expect.warmed = True  # cleared on purpose: don't refill it from history
-            self.outcomes, self.cases, self.counters = {"good": [], "bad": [], "v": 2}, {}, {}
+            self.outcomes, self.cases, self.counters = {"good": [], "bad": [], "v": OUTCOMES_VERSION}, {}, {}
         if self.ledger is not None and what in ("ledger", "all"):
             self.ledger.recent.clear()
         await self.db.call(lambda c: self.db.clear(c, what))
@@ -427,9 +429,16 @@ class Brain:
         """Sentient's change switched straight back = bad; a remark followed by a person acting = good."""
         if self.ledger is None or row["cause"] == "sentient" or row["domain"] not in TOGGLES:
             return  # scripts, scenes, buttons and the like switch themselves back: that's not a reaction
+        if row["old"] in DEAD or row["new"] in DEAD:
+            # 9 Dec (live): a tablet screen Sentient had just changed dropped off the network and came back "on";
+            # 68 of those were counted as "put straight back" and none was a person
+            return
         now = row["ts"]
         for prev in reversed(self.ledger.recent_rows(now - REVERT_SECONDS, row["entity"])[:-1]):
-            if prev["cause"] == "sentient" and prev["old"] == row["new"]:
+            if prev["old"] in DEAD or prev["new"] in DEAD:
+                break  # it went offline in between: what came back is the device, not someone undoing it
+            if prev["cause"] == "sentient" and prev["old"] == row["new"] and row["cause"] != "home_assistant":
+                # an automation or script restoring things (a camera alert putting the screen back) isn't a reaction
                 if now - self._reverted.get(row["entity"], -REVERT_NOTE_SECONDS) < REVERT_NOTE_SECONDS:
                     break  # it keeps putting itself back (a tablet's own screen settings): learnt from once, not every time
                 self._reverted[row["entity"]] = now

@@ -222,7 +222,8 @@ def spoken_times(text: str) -> list[int]:
             out.append(int(h) % 12 * 60 + int(m))
     for mins, way, hour in PAST_TO.findall(text.lower()):
         hr = HOURS.get(hour) or (int(hour) if hour.isdigit() else None)
-        n = {"quarter": 15, "half": 30}.get(mins)
+        # "at quarter past twelve": the two-word group takes "at quarter" (9 Dec, live: marked wrong for 00:13)
+        n = {"quarter": 15, "half": 30}.get(mins.replace("-", " ").split(" ")[-1])
         if n is None:
             got = numbers(mins.replace("-", " "))
             n = int(got[0]) if got else None
