@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} zou kunnen waarschuwen als het te koud of te warm is voor de dieren",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…en verandert naar (meestal 'on'; genegeerd voor knoppen en deurbelgebeurtenissen)",
  "…changes to (e.g. on, open, home; empty = any change)": "…verandert naar (bijv. on, open, home; leeg = elke wijziging)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…of wanneer een van deze aangaat (bijv. iemand bij de voordeur). Wat het eerst gebeurt wordt gezegd; de rest binnen 'Herhalingen negeren gedurende' hoort bij hetzelfde bezoek"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…of wanneer een van deze aangaat (bijv. iemand bij de voordeur). Wat het eerst gebeurt wordt gezegd; de rest binnen 'Herhalingen negeren gedurende' hoort bij hetzelfde bezoek",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "De deurbel en één sensor bij de voordeur delen nu de controles van een bezoek, waardoor hetzelfde pakket minder vaak hoeft te worden bekeken."
 }

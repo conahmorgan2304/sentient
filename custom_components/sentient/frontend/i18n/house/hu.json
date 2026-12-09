@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} figyelmeztethetne, ha túl hideg vagy túl meleg van az állatoknak",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…és erre vált (általában „on”; gomboknál és csengőeseményeknél figyelmen kívül marad)",
  "…changes to (e.g. on, open, home; empty = any change)": "…erre vált (pl. on, open, home; üres = bármilyen változás)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…vagy amikor ezek bármelyike bekapcsol (pl. valaki az ajtóhoz ér). Ami előbb történik, azt mondja; a többi az „Ismétlések figyelmen kívül hagyása ennyi ideig” alatt ugyanaz a látogatás"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…vagy amikor ezek bármelyike bekapcsol (pl. valaki az ajtóhoz ér). Ami előbb történik, azt mondja; a többi az „Ismétlések figyelmen kívül hagyása ennyi ideig” alatt ugyanaz a látogatás",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "A csengő és egyetlen ajtó előtti érzékelő most közösen ellenőrzi a látogatást, így ugyanazt a csomagot ritkábban kell ellenőrizni."
 }

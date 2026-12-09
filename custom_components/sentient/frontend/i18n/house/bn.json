@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "পশুদের জন্য খুব ঠান্ডা বা খুব গরম হলে {name} সতর্ক করতে পারে",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…এবং এতে বদলায় (সাধারণত \"on\"; বোতাম ও ডোরবেল ইভেন্টে উপেক্ষা করা হয়)",
  "…changes to (e.g. on, open, home; empty = any change)": "…এতে বদলায় (যেমন on, open, home; ফাঁকা = যেকোনো পরিবর্তন)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…অথবা এর যেকোনোটি চালু হলে (যেমন কেউ দরজায় এলে)। যেটা আগে ঘটে সেটাই বলা হয়; \"এতক্ষণ পুনরাবৃত্তি উপেক্ষা করো\"-এর মধ্যে বাকিগুলো একই আগমন"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…অথবা এর যেকোনোটি চালু হলে (যেমন কেউ দরজায় এলে)। যেটা আগে ঘটে সেটাই বলা হয়; \"এতক্ষণ পুনরাবৃত্তি উপেক্ষা করো\"-এর মধ্যে বাকিগুলো একই আগমন",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "ডোরবেল ও দরজার বাইরের একটি সেন্সর এখন একই ভিজিটের যাচাই ভাগ করে নেয়, তাই একই পার্সেল কমবার দেখতে হয়।"
 }

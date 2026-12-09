@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} potrebbe avvisare quando fa troppo freddo o troppo caldo per gli animali",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…e passa a (di solito «on»; ignorato per pulsanti ed eventi del campanello)",
  "…changes to (e.g. on, open, home; empty = any change)": "…passa a (es. on, open, home; vuoto = qualsiasi cambiamento)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…o quando uno di questi si accende (es. qualcuno arriva alla porta). Viene detto il primo che succede; gli altri entro «Ignora ripetizioni per» sono la stessa visita"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…o quando uno di questi si accende (es. qualcuno arriva alla porta). Viene detto il primo che succede; gli altri entro «Ignora ripetizioni per» sono la stessa visita",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Il campanello e un singolo sensore davanti alla porta ora condividono i controlli della visita, così lo stesso pacco può essere controllato meno volte."
 }

@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} ar putea avertiza când e prea frig sau prea cald pentru animale",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…și trece la (de obicei „on”; ignorat pentru butoane și evenimentele soneriei)",
  "…changes to (e.g. on, open, home; empty = any change)": "…trece la (de ex. on, open, home; gol = orice schimbare)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…sau când oricare dintre acestea pornește (de ex. cineva ajunge la ușă). Se spune ce vine primul; celelalte din „Ignoră repetările timp de” sunt aceeași vizită"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…sau când oricare dintre acestea pornește (de ex. cineva ajunge la ușă). Se spune ce vine primul; celelalte din „Ignoră repetările timp de” sunt aceeași vizită",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Soneria și un singur senzor de la intrare folosesc acum aceleași verificări ale vizitei, astfel încât același colet poate fi verificat mai rar."
 }

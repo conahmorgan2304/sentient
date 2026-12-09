@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} voisi varoittaa, kun eläimille on liian kylmä tai kuuma",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ja muuttuu tilaan (yleensä ”on”; ohitetaan painikkeille ja ovikellotapahtumille)",
  "…changes to (e.g. on, open, home; empty = any change)": "…muuttuu tilaan (esim. on, open, home; tyhjä = mikä tahansa muutos)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…tai kun jokin näistä kytkeytyy päälle (esim. joku tulee ovelle). Ensimmäinen sanotaan; muut ”Ohita toistot ajaksi” -ajan sisällä ovat sama käynti"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…tai kun jokin näistä kytkeytyy päälle (esim. joku tulee ovelle). Ensimmäinen sanotaan; muut ”Ohita toistot ajaksi” -ajan sisällä ovat sama käynti",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Ovikello ja yksi ovialueen anturi käyttävät nyt samoja käyntitarkistuksia, joten samaa pakettia tarvitsee tarkistaa harvemmin."
 }

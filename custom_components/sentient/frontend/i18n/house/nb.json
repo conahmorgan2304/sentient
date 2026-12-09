@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} kan varsle når det er for kaldt eller for varmt for dyrene",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…og endres til (vanligvis «on»; ignoreres for knapper og ringeklokkehendelser)",
  "…changes to (e.g. on, open, home; empty = any change)": "…endres til (f.eks. on, open, home; tom = enhver endring)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en av disse slås på (f.eks. noen kommer til døra). Det som skjer først, blir sagt; de andre innenfor «Ignorer gjentakelser i» er samme besøk"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en av disse slås på (f.eks. noen kommer til døra). Det som skjer først, blir sagt; de andre innenfor «Ignorer gjentakelser i» er samme besøk",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Ringeklokken og én sensor ved døren deler nå besøkssjekker, slik at den samme pakken kan sjekkes færre ganger."
 }

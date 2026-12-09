@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} 可以在对动物来说太冷或太热时发出警告",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…并变为（通常为\"on\"；对按钮和门铃事件忽略）",
  "…changes to (e.g. on, open, home; empty = any change)": "…变为（例如 on、open、home；留空 = 任何变化）",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一个开启时（例如有人走到门口）。先发生的那个会被播报；\"重复忽略时长\"内的其他视为同一次来访"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一个开启时（例如有人走到门口）。先发生的那个会被播报；\"重复忽略时长\"内的其他视为同一次来访",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "门铃和单个门口传感器现在会共享来访检查结果，减少重复查看同一个包裹的次数。"
 }

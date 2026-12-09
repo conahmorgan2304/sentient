@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} hayvanlar için çok soğuk veya çok sıcak olduğunda uyarabilir",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ve şuna değişir (genellikle \"on\"; düğmeler ve kapı zili olayları için yok sayılır)",
  "…changes to (e.g. on, open, home; empty = any change)": "…şuna değişir (ör. on, open, home; boş = herhangi bir değişiklik)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…veya bunlardan biri açıldığında (ör. biri kapıya geldiğinde). Hangisi önce olursa o söylenir; \"Tekrarları şu süre yok say\" içindeki diğerleri aynı ziyarettir"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…veya bunlardan biri açıldığında (ör. biri kapıya geldiğinde). Hangisi önce olursa o söylenir; \"Tekrarları şu süre yok say\" içindeki diğerleri aynı ziyarettir",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Kapı zili ve kapı önündeki tek bir sensör artık ziyaret kontrollerini paylaşıyor, böylece aynı paket daha az kez kontrol ediliyor."
 }

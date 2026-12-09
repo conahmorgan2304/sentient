@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.46.0
+
+- With one doorstep sensor configured, the bell, sensor and camera checks share one visit. A new arrival or a lost sensor reading cancels old pending checks. A delivery can still be checked after the doorstep clears. An unusable camera result leaves the last parcel observation as it was. The bell announcement has its own immediate path.
+
 ## 1.44.3
 
 - The dashboard can recover its central animation after repeated WebGL context losses. It also clears finished timer records and avoids rewriting the clock and timer label when the text stays the same.

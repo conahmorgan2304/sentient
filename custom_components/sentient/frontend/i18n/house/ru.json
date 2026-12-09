@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} может предупреждать, когда животным слишком холодно или жарко",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…и меняется на (обычно «on»; для кнопок и событий звонка игнорируется)",
  "…changes to (e.g. on, open, home; empty = any change)": "…меняется на (например, on, open, home; пусто = любое изменение)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Дверной звонок и один датчик у порога теперь используют общие проверки визита, поэтому одну и ту же посылку можно проверять реже."
 }

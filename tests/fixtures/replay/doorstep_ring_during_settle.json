@@ -1,0 +1,41 @@
+{
+ "format": 1,
+ "from": "2026-11-10T12:00:00+00:00",
+ "to": "2026-11-10T12:10:00+00:00",
+ "time_zone": "Europe/London",
+ "about": "Synthetic doorstep replay. A ring follows a clear doorstep before its delayed unrung parcel check. The bell visit needs an initial look and one late parcel check. The older timer would produce an extra check and duplicate parcel announcement.",
+ "options": {
+  "persona": "Nova",
+  "speakers": ["assist_satellite.kitchen"],
+  "default_speaker": "assist_satellite.kitchen",
+  "quiet_start": "00:00:00",
+  "quiet_end": "00:00:00",
+  "door_camera": "camera.doorbell",
+  "door_triggers": ["binary_sensor.doorbell"],
+  "doorstep_sensors": ["binary_sensor.doorstep"],
+  "zone_visits": false,
+  "parcel_alerts": true
+ },
+ "states": {
+  "assist_satellite.kitchen": {"state": "idle"},
+  "camera.doorbell": {"state": "idle"},
+  "binary_sensor.doorbell": {"state": "off"},
+  "binary_sensor.doorstep": {"state": "off"}
+ },
+ "changes": [
+  {"ts": "2026-11-10T12:01:00+00:00", "entity": "binary_sensor.doorstep", "old": "off", "new": "on"},
+  {"ts": "2026-11-10T12:01:02+00:00", "entity": "binary_sensor.doorstep", "old": "on", "new": "off"},
+  {"ts": "2026-11-10T12:01:05+00:00", "entity": "binary_sensor.doorbell", "old": "off", "new": "on"}
+ ],
+ "ai": [
+  {"task": "who's at the door", "answer": {"kind": "delivery", "description": "A visitor carrying a box.", "parcel": true}},
+  {"task": "anything left on the doorstep", "answer": {"parcel_left": true, "description": "A small box."}},
+  {"task": "parcel left?", "answer": {"parcel_left": true}}
+ ],
+ "expect": {
+  "spoken": {"visitors": 1},
+  "ai_requests_at_most": 2,
+  "ai_answered": 2,
+  "device_actions": false
+ }
+}

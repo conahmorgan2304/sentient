@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} by mohl varovat, když je pro zvířata moc zima nebo horko",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…a změní se na (obvykle „on“; u tlačítek a událostí zvonku se ignoruje)",
  "…changes to (e.g. on, open, home; empty = any change)": "…změní se na (např. on, open, home; prázdné = jakákoli změna)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…nebo když se kterékoli z nich zapne (např. někdo dojde ke dveřím). Řekne se to, co přijde první; ostatní během „Ignorovat opakování po“ jsou stejná návštěva"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…nebo když se kterékoli z nich zapne (např. někdo dojde ke dveřím). Řekne se to, co přijde první; ostatní během „Ignorovat opakování po“ jsou stejná návštěva",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Domovní zvonek a jediný snímač u dveří nyní sdílejí kontroly návštěvy, takže stejnou zásilku stačí kontrolovat méně často."
 }

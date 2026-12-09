@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} יכול להזהיר כשקר מדי או חם מדי לבעלי החיים",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ומשתנה ל (בדרך כלל \"on\"; מתעלמים מזה בכפתורים ובאירועי פעמון)",
  "…changes to (e.g. on, open, home; empty = any change)": "…משתנה ל (למשל on, open, home; ריק = כל שינוי)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…או כשאחד מאלה נדלק (למשל מישהו מגיע לדלת). מה שקורה קודם נאמר; האחרים בתוך \"התעלם מחזרות במשך\" הם אותו ביקור"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…או כשאחד מאלה נדלק (למשל מישהו מגיע לדלת). מה שקורה קודם נאמר; האחרים בתוך \"התעלם מחזרות במשך\" הם אותו ביקור",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "פעמון הדלת וחיישן יחיד בכניסה חולקים כעת את בדיקות הביקור, כך שאפשר לבדוק את אותה חבילה פחות פעמים."
 }

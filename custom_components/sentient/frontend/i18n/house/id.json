@@ -1761,5 +1761,6 @@
  "{name} could warn when it's too cold or too hot for the animals": "{name} bisa memperingatkan saat terlalu dingin atau terlalu panas untuk hewan",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…dan berubah menjadi (biasanya \"on\"; diabaikan untuk tombol dan peristiwa bel pintu)",
  "…changes to (e.g. on, open, home; empty = any change)": "…berubah menjadi (mis. on, open, home; kosong = perubahan apa pun)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…atau saat salah satu dari ini menyala (mis. seseorang sampai di depan pintu). Yang terjadi lebih dulu diucapkan; yang lain dalam \"Abaikan pengulangan selama\" dianggap kunjungan yang sama"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…atau saat salah satu dari ini menyala (mis. seseorang sampai di depan pintu). Yang terjadi lebih dulu diucapkan; yang lain dalam \"Abaikan pengulangan selama\" dianggap kunjungan yang sama",
+  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Bel pintu dan satu sensor di depan pintu kini berbagi pemeriksaan kunjungan, sehingga paket yang sama tidak perlu diperiksa sesering sebelumnya."
 }
