@@ -33,6 +33,9 @@ SUSTAINED_LITRES = 8.0  # litres an hour over hour after hour
 EMPTY_LITRES = 3.0  # a household that normally uses nothing in that hour
 NIGHT_LITRES = 5.0  # litres an hour between one and five in the morning
 NIGHT_HOURS = frozenset({1, 2, 3, 4})
+QUIET_HOURS = frozenset({2, 3, 4})  # the hours between two and five, when the house is asleep
+BACKGROUND_LITRES = 0.5  # litres an hour, every night: water that goes missing quietly
+BACKGROUND_NIGHTS = 3  # nights needed before a background loss can be believed
 BURST = {"water": 200.0}  # litres at once
 BURST_TIMES = 10.0  # or this many times the usual hour
 MIN_BURST = 50.0  # litres: below this it is ordinary use, however unusual it looks
@@ -290,6 +293,36 @@ def _consecutive(hours: dict[datetime, float], since: datetime, litres: float, c
     return None
 
 
+def _background(hours: dict[datetime, float]) -> tuple[float, int]:
+    """The quietest hour of the night, night after night, and how many nights say so.
+
+    Water that goes missing quietly runs in every hour of the night. A shower at two in
+    the morning runs in one hour only, so the quietest hour of that night stays empty.
+    """
+    nights: dict[Any, dict[int, float]] = {}
+    for hour, change in hours.items():
+        if hour.hour in QUIET_HOURS:
+            nights.setdefault(hour.date(), {})[hour.hour] = change
+    floors: list[float] = []
+    for night in sorted(nights, reverse=True):
+        values = nights[night]
+        if len(values) < len(QUIET_HOURS):
+            continue  # a night the meter did not cover the whole of says nothing
+        floors.append(min(values.values()))
+    if not floors:
+        return 0.0, 0
+    floors.sort()
+    return floors[len(floors) // 2], len(floors)
+
+
+def _background_loss(hours: dict[datetime, float]) -> dict[str, Any] | None:
+    """Water that goes missing quietly, night after night: a slow, invisible loss."""
+    floor, nights = _background(hours)
+    if nights < BACKGROUND_NIGHTS or floor < BACKGROUND_LITRES:
+        return None
+    return {"litres_per_hour": round(floor, 2), "nights": nights}
+
+
 def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: datetime,
           now: datetime, away: dict[str, Any] | None, days_known: int = 0) -> dict[str, Any] | None:
     """Whether the water looks like a leak, a burst, or use with nobody home.
@@ -320,6 +353,10 @@ def _leak(hours: dict[datetime, float], recent: list[dict[str, Any]], midnight: 
         if not (days >= LEAK_DAYS and usual >= NIGHT_LITRES):
             return {"reason": "night", "litres": round(hours[night[0]] + hours[night[1]], 1),
                     "since": night[0].isoformat()}
+    # water that goes missing quietly, night after night
+    background = _background_loss(hours)
+    if background:
+        return {"reason": "background", **background}
     # water hour after hour in hours the household normally leaves empty
     sustained = _consecutive(hours, last - timedelta(hours=8), SUSTAINED_LITRES, 3)
     if sustained and all(_usually_empty(medians, hour.hour, days_known) for hour in sustained):
@@ -373,6 +410,9 @@ def _text(alert: dict[str, Any]) -> str:
     if reason == "night":
         return (f"Water has been running through the night — about {litres} litres while everyone was asleep. "
                 "That is worth checking for a leak.")
+    if reason == "background":
+        return (f"Water has been going missing quietly, about {litres} litres an hour, every night. "
+                "That is often a toilet that will not stop or a pipe that leaks slowly — worth checking.")
     if reason == "away":
         return (f"Water is still running and everyone is out — about {litres} litres an hour. "
                 "That is worth checking for a leak.")
@@ -438,11 +478,16 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
             if converted_today is not None and converted_usual is not None else (False, None)
         )
         alert = None
-        if medium == "water" and leaks_enabled(hass):
+        background = None
+        if medium == "water":
             litres = _convert_series(hours, unit, medium)
             if litres is not None:
-                alert = _leak(litres, _convert_rows(recent_rows, recorded_unit, medium),
-                              midnight, now, away, meter_stats.days_of_data(hours))
+                floor, nights = _background(litres)
+                if nights and floor > 0:
+                    background = {"litres_per_hour": round(floor, 2), "nights": nights}
+                if leaks_enabled(hass):
+                    alert = _leak(litres, _convert_rows(recent_rows, recorded_unit, medium),
+                                  midnight, now, away, meter_stats.days_of_data(hours))
                 last_full = upto - timedelta(hours=1)
                 state = hass.states.get(meter["id"])
                 # A missing bucket, an offline sensor, and movement below an alert threshold
@@ -455,7 +500,8 @@ async def async_report(hass: HomeAssistant, away: dict[str, Any] | None = None) 
                     stopped[meter["id"]] = upto.isoformat()
         item = {"name": meter["name"], "id": meter["id"], "medium": medium, "unit": unit,
                 "today": round(today, 3), "usual": round(usual, 3),
-                "unusual": unusual, "times_usual": times_usual, "alert": alert}
+                "unusual": unusual, "times_usual": times_usual, "alert": alert,
+                "background": background}
         key = medium if medium in CANONICAL else f"{medium}:{unit}"
         section = sections.setdefault(key, {"medium": medium, "unit": CANONICAL.get(medium) or unit,
                                             "today": 0.0, "usual": 0.0, "meters": [], "unconverted": []})

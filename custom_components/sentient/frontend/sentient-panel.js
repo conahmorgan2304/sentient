@@ -1946,7 +1946,9 @@
             <u>${x.today}${x.unusual ? " ↑" : ""}</u></div>`).join("");
         const alert = alerts.find((a) => (sec.meters || []).some((x) => x.id === a.id));
         const line = alert ? `<div class="en hot"><span>LEAK?</span><u>${esc(alert.litres || alert.litres_per_hour || "")}</u></div>` : "";
-        return `${head}${meters}${line}`;
+        const quiet = (sec.meters || []).filter((x) => x.background && !x.alert)
+          .map((x) => `<div class="en"><span>BACKGROUND</span><u>${esc(x.background.litres_per_hour)} L/H</u></div>`).join("");
+        return `${head}${meters}${quiet}${line}`;
       }).join("");
       const only = alerts.filter((a) => !media.some((sec) => (sec.meters || []).some((x) => x.id === a.id)))
         .map((a) => `<div class="en hot"><span>LEAK?</span><u>${esc(a.litres || a.litres_per_hour || "")}</u></div>`).join("");
