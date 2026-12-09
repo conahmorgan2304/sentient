@@ -77,6 +77,21 @@ async def test_motion_lights_and_automations_are_never_corrections(hass):
     assert inner.corrections == []
 
 
+async def test_a_tablet_reconnecting_is_not_a_correction(hass):
+    """Live 9 Dec: "The upstairs screen keeps being changed back after the house does it… I'm not sure what I'm
+    getting wrong" was the tablet dropping off the network after an alarm turned its screen off, then coming back."""
+    own, now = FakeOwn(), dt_util.utcnow()
+    inner = _inner(hass, SimpleNamespace(timeline=FakeTimeline()))
+    with patch("custom_components.sentient.innerlife.own_actions", return_value=own):
+        for i in range(3):
+            t = now - timedelta(hours=i + 1)
+            inner._on_state(_event(_state("light.upstairs_screen", "off", own.own_ctx("alarm: Upstairs tablet screen off"), t)))
+            inner._on_state(_event(_state("light.upstairs_screen", "unavailable", Context(), t + timedelta(seconds=5))))
+            inner._on_state(_event(_state("light.upstairs_screen", "on", Context(), t + timedelta(seconds=15))))
+    assert inner.corrections == []
+    assert inner.evaluate_lessons() == []
+
+
 async def test_switched_off_learning_does_nothing(hass):
     own, now = FakeOwn(), dt_util.utcnow()
     inner = _inner(hass, None, learn_corrections=False)

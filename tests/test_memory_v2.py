@@ -177,3 +177,27 @@ def test_personal_duplicates_and_replacements_keep_each_owner(hass):
     assert store.merge_duplicates() == []
     assert store.review() == []
     assert {m.id for m in store.items} == {first.id, change.id}
+
+
+async def test_check_up_catches_a_set_time_against_no_schedule_and_a_reworded_fact(hass: HomeAssistant):
+    """9 Dec (live): "The living room heater has no fixed schedule" sat beside "…is meant to come on by itself at
+    ten o'clock at night" and "…turns it off at seven o'clock", and two wordings of the same car, yet the check-up
+    was empty and the voice asked about the heater again."""
+    store = MemoryStore(hass, "t")
+    await store.async_load()
+    none = store.add("The living room heater has no fixed schedule. It only comes on when someone turns it on.", "correction")
+    ten = store.add("The living room heater is meant to come on by itself at ten o'clock at night.", "fact")
+    seven = store.add("Whether the living room heater goes off at seven depends on how warm the living room is.", "fact")
+    car = store.add("Kayleigh's car is a black Ford Kuga SUV that parks on the drive.", "fact")
+    again = store.add("Kayleigh drives a black Ford Kuga SUV, usually parked on the drive.", "fact")
+    # about other things, or about the same thing without a time: left alone
+    store.add("The kettle is switched on by hand when someone makes a drink, not by itself.", "correction")
+    store.add("The bedroom lamp goes on at seven o'clock.", "fact")
+    store.add("The living room heater is in the corner by the window.", "fact")
+    store.add("Never claim Kayleigh's car is on the drive without checking the camera first.", "correction")
+    found = {(p["kind"], frozenset((p["newer"]["id"], p["older"]["id"]))) for p in store.review()}
+    assert found == {
+        ("conflict", frozenset((none.id, ten.id))),
+        ("conflict", frozenset((none.id, seven.id))),
+        ("duplicate", frozenset((car.id, again.id))),
+    }

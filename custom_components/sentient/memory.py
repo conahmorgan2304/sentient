@@ -166,6 +166,43 @@ _ONE_DAY = re.compile(r"\b(?:this (?:morning|afternoon|evening)|last night|yeste
                       re.IGNORECASE)
 
 
+# 9 Dec (live): "The living room heater has no fixed schedule" sat beside "…is meant to come on by itself at ten
+# o'clock" and "…turns it off at seven o'clock", and the check-up showed nothing, so the voice asked about it again
+_AT_TIME = re.compile(_CLOCK.pattern + r"|\b(?:at|around|about|by) (?:one|two|three|four|five|six|seven|eight|nine|ten|"
+                      r"eleven|twelve|midnight|midday|noon|\d{1,2})\b", re.IGNORECASE)
+_NO_SCHEDULE = re.compile(r"\b(?:no (?:fixed |set |regular )?(?:schedule|timer|routine|set time)|"
+                          r"only (?:comes|goes|turns|switches) (?:on|off) when (?:someone|somebody|a person|we|you)|"
+                          r"(?:switched|turned) (?:on|off) by hand|not by itself|never (?:comes|goes) (?:on|off) by itself)\b",
+                          re.IGNORECASE)
+_GENERIC = {"comes", "come", "goes", "go", "turns", "turn", "switches", "on", "off", "by", "itself", "someone",
+            "only", "schedule", "fixed", "no", "not", "never", "it", "its", "at", "o'clock", "meant", "usually",
+            "sometimes", "always", "every", "day", "night", "morning", "evening", "seven", "ten", "conah"}
+
+
+def _habit_conflict(a: str, b: str) -> bool:
+    """One says a thing happens at a time of day, the other that it has no schedule: they can't both stand."""
+    for timed, untimed in ((a, b), (b, a)):
+        if _AT_TIME.search(timed) and not _NO_SCHEDULE.search(timed) and _NO_SCHEDULE.search(untimed):
+            shared = (_words(timed) & _words(untimed)) - _GENERIC
+            if len(shared) >= 2:
+                return True
+    return False
+
+
+def _stem(word: str) -> str:
+    word = word.removesuffix("'s")
+    for end in ("ing", "ed", "s"):
+        if len(word) > len(end) + 2 and word.endswith(end):
+            return word[: -len(end)]
+    return word
+
+
+def _near_same(a: str, b: str) -> bool:
+    """The same fact in other words ("parks on the drive" / "usually parked on the drive")."""
+    wa, wb = ({_stem(w) for w in _words(t) - _GENERIC} for t in (a, b))
+    return bool(wa and wb) and len(wa & wb) >= 5 and len(wa & wb) / len(wa | wb) >= 0.7
+
+
 def one_off_event(text: str) -> bool:
     """Something that happened once at a time on a day ("Kayleigh's car left the drive at nine thirty-four this
     morning"): the timeline's job, not a memory. A habit ("leaves for work about 7 every morning") isn't one."""
@@ -383,6 +420,10 @@ class MemoryStore:
                     len(wa & wb) >= 4 and len(wa & wb) / len(wa | wb) >= 0.3
                 ):
                     kind = "conflict"  # different words, same subject, and one says not to: worth a person's look
+                elif _habit_conflict(a.text, b.text):
+                    kind = "conflict"  # a time of day against "no fixed schedule"
+                elif a.category == b.category and _near_same(a.text, b.text):
+                    kind = "duplicate"
                 else:
                     continue
                 newer, older = (a, b) if a.created >= b.created else (b, a)
