@@ -88,6 +88,7 @@ async def test_rule_confirm_dispatch_repeat_restart_and_undo(hass, house, freeze
         previous_count = len(say)
         proposal = await voice.async_process(assist(EXCLUDE))
         assert proposal.continue_conversation and "Landing" in speech(proposal)
+        assert "1 of 1 recorded speaker selections" in speech(proposal)
         assert items.items[item["id"]]["room_exclusions"] == [] and len(say) == previous_count
         assert "leave Landing out" in speech(await voice.async_process(assist("Yes")))
         assert items.items[item["id"]]["room_exclusions"] == [hall.id]

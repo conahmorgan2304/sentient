@@ -185,3 +185,13 @@ async def test_self_test_sees_the_tools_the_voice_used(hass: HomeAssistant) -> N
     assert by_key["time"]["tools"] == ["sentient_clock"] and by_key["time"]["right"]
     assert conv.test_tools == {} and conv.testing is None
     assert entry.runtime_data.reliability.summary()["turns"] == 0  # still not counted as someone talking
+
+
+def test_spoken_times_after_a_word_like_at() -> None:
+    """9 Dec (live): "last closed at quarter past twelve this morning" was marked wrong for 00:13."""
+    from custom_components.sentient.selftest import spoken_times
+
+    assert spoken_times("The back door was last closed at quarter past twelve this morning.") == [15]
+    assert spoken_times("It shut at half past three.") == [3 * 60 + 30]
+    assert spoken_times("about quarter to nine") == [8 * 60 + 45]
+    assert spoken_times("at twenty past six") == [6 * 60 + 20]

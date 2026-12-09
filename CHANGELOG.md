@@ -5,6 +5,19 @@
 - In Settings → Announcements, opt a supported non-urgent announcement into room exclusions. On a guarded Assist pipeline, say “Don't announce the gate in the hallway” and confirm the read-back. “Restore the gate announcement in the hallway” asks to remove the saved rule. Mind shows active rules and the Timeline shows routing decisions.
 - “Preview the gate without the hallway” checks the speaker selections retained for up to a fortnight when speaker delivery history is on, without triggering the announcement. Switching room exclusions off suspends the rule and stops recording those selections. Saved exclusions are kept. Critical alerts and Home Assistant alarms use their usual routes.
 
+## 1.44.5
+
+- Find **Voice for other speakers** next to the speaker selectors. If a media player such as HEOS needs a voice, the delivery result and Setup Doctor point to that setting. Sentient does not silently switch voice providers (#377).
+
+## 1.44.4
+
+Fixes found on the Mind page of a live house on 9 December.
+
+- **Household questions:** an answer that gave the time as "at quarter past twelve" or "at half past three" was marked wrong, because the word before "quarter" or "half" was read as part of the minutes. The overnight "When was the back door last closed?" question failed this way although the answer was right.
+- **How I'm learning:** a tablet screen that dropped off the network after Sentient changed it, then came back on, was counted as someone putting Sentient's change straight back. On the live house all 68 "put straight back" were this, so "Reactions" read 0% and the evening "something I've learned" said the upstairs screen kept being changed back. Changes to or from unavailable, and an automation or script restoring things, no longer count. The reaction tally starts again once on update; nothing else learned is cleared.
+- **Expected … of today's changes:** the score now counts only what the household did: lights, switches, the heating, doors and windows, people coming and going. It leaves out Home Assistant's automations, Sentient's own changes, settings and diagnostics, motion sensors and speakers, devices that change more than about 20 times a day by themselves (a screensaver, a speaker's LED ring), and the second tap of a quick burst. On the live house it judged about 17,000 changes a day and read 99% every day for three weeks, so it could never show Sentient learning. Everything is still learned from for surprise and gating, which are unchanged. The day scores and trend start again on update. "Surprises today" follows the same rule.
+- **Memory check-up:** it now shows memories that disagree about a set time ("comes on by itself at ten o'clock" against "has no fixed schedule"), and the same fact in other words ("parks on the drive" / "usually parked on the drive"). Before, these sat side by side unseen, and the voice asked about the heater habit again. Nothing is changed automatically; a person chooses on the Mind page.
+
 ## 1.44.3
 
 - The dashboard can recover its central animation after repeated WebGL context losses. It also clears finished timer records and avoids rewriting the clock and timer label when the text stays the same.

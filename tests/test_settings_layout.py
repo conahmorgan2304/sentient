@@ -56,3 +56,9 @@ def test_no_two_elements_on_the_page_share_an_id():
     one_at_a_time = {"status", "rx"}  # in alternative templates (each sheet's bar, the reply's two endings): only one drawn
     dupes = sorted({i for i in ids if ids.count(i) > 1} - one_at_a_time)
     assert not dupes, dupes
+
+
+def test_media_player_voice_is_visible_without_expanding_settings():
+    voice = next(s for s in SECTIONS["voice"] if "tts_entity" in s["names"])
+    assert voice["open"]
+    assert "speakers" in voice["names"]

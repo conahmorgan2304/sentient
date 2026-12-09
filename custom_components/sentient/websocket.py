@@ -1667,11 +1667,11 @@ def _fine_tune(group_id: str) -> dict[str, Any]:
 SECTIONS: dict[str, list[dict[str, Any]]] = {
     "voice": [
         {"title": "Speakers & volume", "open": True, "names": [
-            "persona", "speakers", "default_speaker", "fallback_speakers", "speak_volume", "night_volume",
+            "persona", "speakers", "default_speaker", "fallback_speakers", "tts_entity", "speak_volume", "night_volume",
             "follow_you", "follow_minutes", "all_occupied", "room_tracking", "room_trackers"]},
         {"title": "Sound, Echo speakers & voices", "open": False, "names": [
             "chime", "duck_media", "room_volume", "full_volume_speakers",
-            "media_speakers", "media_important_only", "alexa_tts_only", "tts_entity"]},
+            "media_speakers", "media_important_only", "alexa_tts_only"]},
         {"title": "Personality & house rules", "open": False, "names": [
             "personality", "personality_notes", "style_feedback", "style_notes", "chattiness", "conversation_style",
             "banned_words", "house_rules", "no_security_offers", "confirm_kinds", "ask_first_by_label", "ask_first_label", "pronounce_names", "pronunciations",

@@ -1332,6 +1332,14 @@ class BackedUpAgent(conversation.ConversationEntity):
             summary = (f"exclude {change.area_name} from the {change.name} announcement" if change.operation == "exclude"
                        else f"remove the exclusion for {change.area_name} from the {change.name} announcement")
             session.question = f"Shall I {summary}?"
+            if change.operation == "exclude":
+                total, affected, uncertain = routing.preview(rt.timeline.items, change.item_id, change.area_id)
+                if total:
+                    scope = (f"{affected} of {total} recorded speaker selections included {change.area_name}. "
+                             f"{uncertain} had a speaker whose area was unknown.")
+                else:
+                    scope = "I have no recorded speaker selections for that announcement in the last fortnight."
+                session.question = f"{scope} {session.question}"
             session.pending = {"announcement_routing": change, "summary": summary, "question": session.question,
                                "turn": session.turn, "expires": dt_util.utcnow() + timedelta(seconds=60),
                                "options": options, "privacy": generation}
