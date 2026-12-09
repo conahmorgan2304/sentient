@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.5
+
+- Find **Voice for other speakers** next to the speaker selectors. If a media player such as HEOS needs a voice, the delivery result and Setup Doctor point to that setting. Sentient does not silently switch voice providers (#377).
+
 ## 1.44.4
 
 Fixes found on the Mind page of a live house on 9 December.

@@ -240,7 +240,7 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
         elif sp.startswith("media_player.") and (er.async_get(hass).async_get(sp) or None) and \
                 er.async_get(hass).async_get(sp).platform != "alexa_media" and not opts.get(CONF_TTS_ENTITY):
             out.append(_row("Speakers", st.name, "bad", "A media player needs a text-to-speech service to talk.",
-                            "Settings → Voice & sound → Text-to-speech."))
+                            "Settings → Voice & sound → Speakers & volume → Voice for other speakers."))
         else:
             out.append(_row("Speakers", st.name, "ok", "Ready."))
     default = opts.get(CONF_DEFAULT_SPEAKER)
