@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "La dashboard traduce gli stati dell’allarme, le modalità di riscaldamento e le condizioni meteo.",
  "The details changed since it was read back: read the new version back and ask again.": "I dettagli sono cambiati da quando sono stati riletti: rileggi la nuova versione e chiedi di nuovo.",
  "The device or value was still unclear.": "Il dispositivo o il valore non era ancora chiaro.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Il campanello e un singolo sensore davanti alla porta ora condividono i controlli della visita, così lo stesso pacco può essere controllato meno volte.",
  "The earlier request is still being checked. No second request was sent.": "La richiesta precedente è ancora in verifica. Non è stata inviata una seconda richiesta.",
  "The earlier request is still running; I do not have its final result yet.": "La richiesta precedente è ancora in corso; non ho ancora il risultato finale.",
  "The evening look-ahead skips AI work during quiet hours.": "L’anteprima serale evita l’IA durante le ore di silenzio.",

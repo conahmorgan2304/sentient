@@ -17,12 +17,13 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable
 
-from homeassistant.const import EVENT_STATE_CHANGED, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
+from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.event import async_call_later
@@ -47,6 +48,7 @@ from .const import (
     EVENT_VISITOR,
 )
 from .language import language_name, written_language
+from .request_evidence import privacy_stamp
 from .watches import local_when
 
 if TYPE_CHECKING:
@@ -65,9 +67,23 @@ DOOR_AFTER_ZONE = timedelta(seconds=15)  # the door opened this soon after the c
 ZONE_DOOR_WINDOW = timedelta(seconds=90)  # the front door opened this recently: the zone is someone coming or going
 GRAB_WITHIN = 5  # seconds to get the door camera's picture the moment the visit starts
 RANG_RECENTLY = timedelta(minutes=5)  # a doorbell visit already does its own parcel check
+VISIT_LIFETIME = timedelta(minutes=5)  # maximum age for scoped evidence and pending work
 FACE_FRESH = timedelta(minutes=2)
 _NO_NAME = {"", "none", "unknown", "unavailable", "no face", "no_face", "nobody", "null"}
 KINDS = ["delivery", "visitor", "neighbour", "child", "unknown", "nobody"]
+
+
+@dataclass
+class _DoorstepVisit:
+    started: datetime
+    before: tuple[int, int]
+    entered: datetime | None = None
+    left: datetime | None = None
+    rang: bool = False
+    looked: bool = False
+    late: bool = False
+    pending: tuple[str, bool] | None = None
+    row: dict[str, Any] | None = None
 
 
 class Visitors:
@@ -86,9 +102,13 @@ class Visitors:
         self._busy = False
         self._unsubs: list = []
         self._doorstep_last: datetime | None = None
-        self._doorstep_pending = False
+        self._doorstep_timer: Callable[[], None] | None = None
         self._zone_last: datetime | None = None
         self._door_opened: datetime | None = None
+        self._visit: _DoorstepVisit | None = None
+        self._visit_timer: Callable[[], None] | None = None
+        self._timers: set[Callable[[], None]] = set()
+        self._generation = 0
         self.parcel_waiting = False  # a parcel was there at the last look
         self.expecting: Callable[[], bool] = lambda: False  # set by the runtime: a parcel's out for delivery today
         self.on_household: Callable[[dict[str, Any]], Any] | None = None  # set by the runtime: a visit relabelled
@@ -104,6 +124,68 @@ class Visitors:
     def async_stop(self) -> None:
         while self._unsubs:
             self._unsubs.pop()()
+        self.invalidate()
+
+    @callback
+    def invalidate(self) -> None:
+        """Cancel queued work and prevent an old camera reply from recreating evidence."""
+        self._generation += 1
+        self._visit = None
+        self._visit_timer = None
+        self._last = self._zone_last = self._doorstep_last = self._door_opened = None
+        self._doorstep_timer = None
+        for cancel in self._timers:
+            cancel()
+        self._timers.clear()
+
+    @callback
+    def configure(self, options: dict[str, Any]) -> None:
+        self.invalidate()
+        self.options = options
+
+    def _stamp(self) -> tuple[int, int]:
+        return privacy_stamp(self)
+
+    def _current(self, visit: _DoorstepVisit) -> bool:
+        return (self._visit is visit and visit.before == self._stamp()
+                and dt_util.utcnow() - visit.started < VISIT_LIFETIME)
+
+    def _forget_scope(self) -> None:
+        self._cancel_visit_timer()
+        self._visit = self._zone_last = None
+
+    def _new_visit(self, now: datetime) -> _DoorstepVisit:
+        self._forget_scope()
+        self._visit = _DoorstepVisit(now, self._stamp())
+        return self._visit
+
+    def _cancel_visit_timer(self) -> None:
+        if cancel := self._visit_timer:
+            cancel()
+            self._timers.discard(cancel)
+        self._visit_timer = None
+
+    def _schedule(self, delay: int, run: Callable, *, visit: _DoorstepVisit | None = None) -> Callable[[], None]:
+        if visit is not None:
+            self._cancel_visit_timer()
+        generation, stamp = self._generation, self._stamp()
+
+        async def check() -> None:
+            if generation == self._generation and stamp == self._stamp() and (visit is None or self._current(visit)):
+                await run()
+
+        @callback
+        def due(_now: datetime) -> None:
+            self._timers.discard(cancel)
+            if self._visit_timer is cancel:
+                self._visit_timer = None
+            self.hass.async_create_task(check())
+
+        cancel = async_call_later(self.hass, delay, due)
+        self._timers.add(cancel)
+        if visit is not None:
+            self._visit_timer = cancel
+        return cancel
 
     @callback
     def _save(self) -> None:
@@ -156,19 +238,28 @@ class Visitors:
     # ----- trigger -------------------------------------------------------------
     @callback
     def _on_state_changed(self, event: Event[EventStateChangedData]) -> None:
-        new = event.data["new_state"]
-        if new is None or not self.camera:
+        new, old = event.data["new_state"], event.data["old_state"]
+        if old is None or not self.camera:
             return
-        old = event.data["old_state"]
-        if new.state in (STATE_UNAVAILABLE, STATE_UNKNOWN) or old is None or old.state == STATE_UNAVAILABLE:
+        doorstep = self.doorstep
+        single_zone = len(doorstep) == 1 and old.entity_id in doorstep
+        if (new is None or new.state in (STATE_UNAVAILABLE, STATE_UNKNOWN) or old.state == STATE_UNAVAILABLE
+                or (single_zone and old.state == STATE_UNKNOWN)):
+            if single_zone:
+                # A sensor losing contact does not show whether the visitor left.
+                self._forget_scope()
             return
         if new.entity_id in self.zone_doors:
             if new.state == STATE_ON and old.state != STATE_ON:
                 self._door_opened = dt_util.utcnow()
                 self._door_after_zone(self._door_opened)
-            if new.entity_id not in self.doorstep and new.entity_id not in self.triggers:
+            if new.entity_id not in doorstep and new.entity_id not in self.triggers:
                 return
-        if new.entity_id in self.doorstep:
+        if single_zone:
+            if new.state != old.state and STATE_ON in (new.state, old.state):
+                self._zone_changed(new.entity_id, new.state == STATE_ON)
+            return
+        if new.entity_id in doorstep:
             if new.state == STATE_ON and old.state != STATE_ON:
                 self._zone_entered(new.entity_id)
             elif old.state == STATE_ON and new.state != STATE_ON:
@@ -183,12 +274,76 @@ class Visitors:
         if not fired:
             return
         now = dt_util.utcnow()
+        if len(doorstep) == 1:
+            self._doorbell_seen(new.entity_id, now)
+            return
         if self._busy or (self._last and now - self._last < COOLDOWN):
             return
         if self.options.get(CONF_ZONE_VISITS, False) and self._zone_last and now - self._zone_last < RANG_RECENTLY:
             return  # the zone got there first: the bell is the same visit
         self._last = now
         self.hass.async_create_task(self.async_visit(new.entity_id))
+
+    @callback
+    def _doorbell_seen(self, trigger: str, now: datetime) -> None:
+        visit = self._visit
+        same = visit is not None and self._current(visit) and visit.left is None and (
+            visit.entered is not None or (visit.rang and now - visit.started < COOLDOWN))
+        if not same:
+            visit = self._new_visit(now)
+        visit.rang = True
+        if visit.row is not None and not visit.row.get("doorbell_pressed"):
+            visit.row["doorbell_pressed"] = True
+            self._save()
+        self._start_visit(trigger, visit)
+
+    @callback
+    def _zone_changed(self, trigger: str, present: bool) -> None:
+        now = dt_util.utcnow()
+        visit = self._visit
+        if present:
+            if (visit is None or not self._current(visit) or not visit.rang or visit.entered is not None
+                    or visit.left is not None or now - visit.started > timedelta(seconds=DOORSTEP_SETTLE)):
+                visit = self._new_visit(now)
+            visit.entered = now
+            if self.options.get(CONF_ZONE_VISITS, False) and not self.door_opened_first(now):
+                self._zone_last = now
+                self._start_visit(trigger, visit, via_zone=True)
+        else:
+            if visit is None or not self._current(visit):
+                visit = self._new_visit(now)
+            visit.left = now
+            if not self._parcel_alerts() or self._visit_timer:
+                return
+            if not visit.looked and not visit.rang:
+                self._schedule(DOORSTEP_SETTLE, lambda: self.async_doorstep_check(visit), visit=visit)
+            elif visit.late and visit.row is not None:
+                # The late check fell due while someone was still in the zone.
+                self._schedule(DOORSTEP_SETTLE, lambda: self._async_parcel_check(visit.row, visit), visit=visit)
+
+    def _start_visit(self, trigger: str, visit: _DoorstepVisit, *, via_zone: bool = False) -> None:
+        if visit.looked:
+            return
+        visit.looked = True
+        visit.pending = (trigger, via_zone)
+        self._resume_visit()
+
+    def _resume_visit(self) -> None:
+        visit = self._visit
+        if not self._busy and visit is not None and visit.pending is not None and self._current(visit):
+            (trigger, via_zone), visit.pending = visit.pending, None
+            self.hass.async_create_task(self.async_visit(trigger, via_zone=via_zone, scope=visit))
+
+    def _release_look(self) -> None:
+        self._busy = False
+        self._resume_visit()
+
+    def _parcel_alerts(self) -> bool:
+        return bool(self.options.get(CONF_PARCEL_ALERTS, DEFAULT_PARCEL_ALERTS) or self.expecting())
+
+    def _zone_clear(self) -> bool:
+        zone = self.hass.states.get(next(iter(self.doorstep), ""))
+        return zone is not None and zone.state == STATE_OFF
 
     # ----- someone in the door camera's zone, without the bell ----------------------
     def door_opened_first(self, now: datetime) -> bool:
@@ -201,6 +356,7 @@ class Visitors:
         """The front door opened just after the camera saw someone, with no ring: someone from the house
         stepping out (20 Nov 07:53: the camera saw them 0.2 seconds before the door sensor did)."""
         return (self._zone_last is not None and timedelta(0) <= now - self._zone_last <= DOOR_AFTER_ZONE
+                and not (self._visit and self._visit.rang)
                 and not self._rang_since(self._zone_last))
 
     def _rang_since(self, since: datetime) -> bool:
@@ -213,6 +369,12 @@ class Visitors:
     @callback
     def _door_after_zone(self, now: datetime) -> None:
         if not self._from_inside(now) or not self.log:
+            return
+        if len(self.doorstep) == 1:
+            if self._visit and self._current(self._visit) and self._visit.row is not None:
+                self._cancel_visit_timer()
+                self._visit.late = False
+                self._mark_household(self._visit.row)
             return
         visit = self.log[0]
         when = dt_util.parse_datetime(visit.get("time") or "")
@@ -248,7 +410,7 @@ class Visitors:
     # ----- doorstep visits without the bell -------------------------------------
     @callback
     def _doorstep_visit_ended(self) -> None:
-        if not (self.options.get(CONF_PARCEL_ALERTS, DEFAULT_PARCEL_ALERTS) or self.expecting()) or self._doorstep_pending:
+        if not self._parcel_alerts() or self._doorstep_timer in self._timers:
             return
         now = dt_util.utcnow()
         if self._doorstep_last and now - self._doorstep_last < DOORSTEP_COOLDOWN:
@@ -257,19 +419,17 @@ class Visitors:
             return  # the bell rang: that visit has its own parcel check
         if any((st := self.hass.states.get(e)) and st.state == STATE_ON for e in self.doorstep):
             return  # someone's still there
-        self._doorstep_pending = True
+        self._doorstep_timer = self._schedule(DOORSTEP_SETTLE, self.async_doorstep_check)
 
-        @callback
-        def _go(_now: datetime) -> None:
-            self.hass.async_create_task(self.async_doorstep_check())
-
-        async_call_later(self.hass, DOORSTEP_SETTLE, _go)
-
-    async def async_doorstep_check(self) -> bool | None:
-        """Look once for a parcel left by someone who didn't ring. Returns whether one is there."""
-        self._doorstep_pending = False
-        if self._busy or not self.camera or not self.watches.spend("doorbell"):
+    async def async_doorstep_check(self, visit: _DoorstepVisit | None = None) -> bool | None:
+        """Look once for an unrung parcel delivery; None means we have no fresh answer."""
+        if (self._busy or not self.camera or not self._parcel_alerts() or (visit is not None and (
+                not self._current(visit) or visit.rang or visit.looked or visit.left is None or not self._zone_clear()))
+                or not self.watches.spend("doorbell")):
             return None
+        if visit is not None:
+            visit.looked = True
+        generation, stamp = self._generation, self._stamp()
         self._doorstep_last = dt_util.utcnow()
         self._busy = True
         language = written_language(self.hass, self.options)
@@ -278,9 +438,10 @@ class Visitors:
                 "Sentient: anything left on the doorstep?",
                 "This is the doorstep just after someone walked up to the house and left without "
                 "ringing. Is a parcel, package, bag or post visibly left on the doorstep or by the "
-                "door? If so, describe it in a few plain words (e.g. 'a small brown box').",
+                "door? If so, describe it in a few plain words (e.g. 'a small brown box'). "
+                "Omit parcel_left if the doorstep cannot be seen clearly.",
                 {
-                    "parcel_left": {"description": "True if a parcel or post is visibly left", "required": True,
+                    "parcel_left": {"description": "True for a visible parcel, false for a clear empty doorstep", "required": False,
                                     "selector": {"boolean": {}}},
                     "description": {"description": "What was left, a few plain words", "required": False,
                                     "selector": {"text": {}}},
@@ -291,8 +452,12 @@ class Visitors:
             _LOGGER.warning("Sentient could not check the doorstep: %s", err)
             return None
         finally:
-            self._busy = False
-        there = bool(result.get("parcel_left"))
+            self._release_look()
+        there = result.get("parcel_left")
+        if (generation != self._generation or stamp != self._stamp() or not self._parcel_alerts()
+                or (visit is not None and (not self._current(visit) or not self._zone_clear()))
+                or not isinstance(there, bool)):
+            return None
         was = self.parcel_waiting
         self.parcel_waiting = there
         if there and not was:
@@ -381,15 +546,30 @@ class Visitors:
             rows.append(row)
         return rows
 
-    async def async_visit(self, trigger: str | None = None, via_zone: bool = False) -> dict[str, Any] | None:
-        if self._busy:
+    async def async_visit(self, trigger: str | None = None, via_zone: bool = False, *,
+                          scope: _DoorstepVisit | None = None) -> dict[str, Any] | None:
+        if scope is not None and not self._current(scope):
             return None
-        look = self.watches.spend("doorbell")  # today's limit used up: still logged and said, in plain words
+        if self._busy:
+            if scope is not None:
+                scope.pending = (trigger, via_zone)
+            return None
+        generation, stamp = self._generation, self._stamp()
+
+        def current() -> bool:
+            return (generation == self._generation and stamp == self._stamp()
+                    and (scope is None or self._current(scope)))
+
+        # A queued look cannot describe a visitor who may already have left.
+        fresh = scope is None or (scope.left is None and dt_util.utcnow() - scope.started <= timedelta(seconds=GRAB_WITHIN))
+        look = fresh and self.watches.spend("doorbell")
         self._busy = True
         language = written_language(self.hass, self.options)
         shot = None
         try:
             shot = await self._grab() if look else None  # straight away, before a quick caller has gone
+            if not current():
+                return None
             result = {} if not look else await self._look(
                 "Sentient: who's at the door",
                 ("This is a doorbell camera picture taken as someone reached the front door. " if via_zone else "This is a doorbell camera picture taken as the bell rang. ") + "Describe who is at the door "
@@ -412,17 +592,21 @@ class Visitors:
             _LOGGER.info("Sentient couldn't look at the door, so it's plain: %s", err)
             result = {}
         finally:
-            self._busy = False
-            if shot:
-                await self.hass.async_add_executor_job(lambda: shot[1].unlink(missing_ok=True))
+            try:
+                if shot:
+                    await self.hass.async_add_executor_job(lambda: shot[1].unlink(missing_ok=True))
+            finally:
+                self._release_look()
+        if not current():
+            return None
         kind = result.get("kind") if result.get("kind") in KINDS else "unknown"
-        name = self.recognised_name()
+        name = self.recognised_name() if fresh else None
         visit = {
             "name": name,
-            "time": dt_util.now().isoformat(),
+            "time": dt_util.as_local(scope.started).isoformat() if scope else dt_util.now().isoformat(),
             "kind": kind,
             "description": (result.get("description") or "someone at the door").strip().rstrip("."),
-            "parcel": bool(result.get("parcel")),
+            "parcel": result.get("parcel") is True,
             "parcel_left": False,
             "trigger": trigger,
         }
@@ -432,38 +616,67 @@ class Visitors:
         else:
             self._add_written_caption(visit, result, language)
         self.log.appendleft(visit)
+        if scope is not None:
+            scope.row = visit
+            if scope.rang:
+                visit["doorbell_pressed"] = True
         self._save()
         if self.on_visit is not None and self.camera:
-            how = "Someone reached the front door" if via_zone else "Doorbell pressed"
+            how = "Someone reached the front door" if via_zone and not (scope and scope.rang) else "Doorbell pressed"
             self.on_visit(self.camera, f"{how}: {visit['description']}")
         if self.options.get(CONF_ANNOUNCE_VISITORS, DEFAULT_ANNOUNCE_VISITORS) and kind != "nobody":
             line = (f"{name}'s at the door." if name else f"Someone's at the door: {visit['description']}."
                     if result.get("description") else "Someone's at the door.")
             await self.speech.async_say(line, "normal", None, source="visitors")
-        if (kind == "delivery" or visit["parcel"]) and (self.options.get(CONF_PARCEL_ALERTS, DEFAULT_PARCEL_ALERTS) or self.expecting()):
-            @callback
-            def _recheck(_now: datetime) -> None:
-                self.hass.async_create_task(self._async_parcel_check(visit))
-
-            async_call_later(self.hass, PARCEL_RECHECK, _recheck)
+        if (not visit.get("household") and (kind == "delivery" or visit["parcel"]) and self._parcel_alerts()
+                and current()):
+            if scope is not None:
+                scope.late = True
+            requested = self._last
+            self._schedule(PARCEL_RECHECK, lambda: self._async_parcel_check(visit, scope, requested), visit=scope)
         return visit
 
-    async def _async_parcel_check(self, visit: dict[str, Any]) -> None:
+    async def _async_parcel_check(self, visit: dict[str, Any], scope: _DoorstepVisit | None = None,
+                                  requested: datetime | None = None) -> None:
+        generation, stamp = self._generation, self._stamp()
+
+        def current() -> bool:
+            return (generation == self._generation and stamp == self._stamp() and self.log and self.log[0] is visit
+                    and not visit.get("household") and self._parcel_alerts() and (
+                        self._current(scope) if scope is not None else self._last == requested))
+
+        if not current() or self._busy:
+            return
+        if scope is not None:
+            if not self._zone_clear():
+                return  # a departure can schedule the check once the doorstep is clear
+            if scope.left is not None and dt_util.utcnow() - scope.left < timedelta(seconds=DOORSTEP_SETTLE):
+                self._schedule(DOORSTEP_SETTLE, lambda: self._async_parcel_check(visit, scope), visit=scope)
+                return
+            scope.late = False
         if not self.watches.spend("doorbell"):
             return
+        self._busy = True
         try:
             result = await self._look(
                 "Sentient: parcel left?",
-                "This is the doorstep a few minutes after a delivery. Is a parcel, package or bag left "
-                "on the doorstep or by the door?",
-                {"parcel_left": {"description": "True if a parcel is visibly left", "required": True,
-                                 "selector": {"boolean": {}}}},
+                "This is the doorstep after a possible delivery. Is a parcel, package or bag left on the doorstep "
+                "or by the door? Omit parcel_left if the doorstep cannot be seen clearly.",
+                {"parcel_left": {"description": "True for a visible parcel, false for a clear empty doorstep",
+                                 "required": False, "selector": {"boolean": {}}}},
             )
         except HomeAssistantError as err:
             _LOGGER.warning("Sentient could not check for a parcel: %s", err)
             return
-        if result.get("parcel_left"):
+        finally:
+            self._release_look()
+        there = result.get("parcel_left")
+        if not current() or (scope is not None and not self._zone_clear()) or not isinstance(there, bool):
+            return
+        was = self.parcel_waiting
+        self.parcel_waiting = there
+        if there and not was:
             visit["parcel_left"] = True
-            self.parcel_waiting = True
-            self._save()
+        self._save()
+        if there and not was:
             await self.speech.async_say("A parcel's been left at the front door.", "normal", None, source="visitors")

@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "대시보드에 경보 상태, 난방 모드, 기상 상태가 번역되어 표시됩니다.",
  "The details changed since it was read back: read the new version back and ask again.": "다시 읽은 이후 세부정보가 변경되었습니다. 새 버전을 다시 읽고 다시 질문하세요.",
  "The device or value was still unclear.": "기기나 값이 아직 불분명함.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "초인종과 현관 앞 센서 한 개가 이제 방문 확인을 공유하므로 같은 소포를 확인하는 횟수를 줄일 수 있습니다.",
  "The earlier request is still being checked. No second request was sent.": "이전 요청을 아직 확인 중입니다. 두 번째 요청은 보내지 않았습니다.",
  "The earlier request is still running; I do not have its final result yet.": "이전 요청이 아직 실행 중입니다. 아직 최종 결과가 나오지 않았습니다.",
  "The evening look-ahead skips AI work during quiet hours.": "저녁 전망은 조용한 시간에 AI 작업을 건너뜁니다.",

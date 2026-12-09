@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "डैशबोर्ड अलार्म की स्थिति, हीटिंग मोड और मौसम की दशाओं का अनुवाद करता है।",
  "The details changed since it was read back: read the new version back and ask again.": "इसे दोबारा पढ़ने के बाद से विवरण बदल गया है: नया संस्करण वापस पढ़ें और फिर से पूछो.",
  "The device or value was still unclear.": "उपकरण या मूल्य अभी भी अस्पष्ट था.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "दरवाज़े की घंटी और चौखट का एक सेंसर अब आगंतुक की जाँच साझा करते हैं, जिससे एक ही पार्सल की जाँच कम बार करनी पड़ती है।",
  "The earlier request is still being checked. No second request was sent.": "पिछले अनुरोध की जाँच अभी चल रही है। दूसरा अनुरोध नहीं भेजा गया।",
  "The earlier request is still running; I do not have its final result yet.": "पिछला अनुरोध अभी भी चल रहा है; इसका अंतिम परिणाम अभी तक मेरे पास नहीं है.",
  "The evening look-ahead skips AI work during quiet hours.": "शाम का पूर्वावलोकन शांत समय में एआई का उपयोग नहीं करता।",

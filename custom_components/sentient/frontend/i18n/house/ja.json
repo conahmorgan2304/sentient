@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "ダッシュボードで警報の状態、暖房モード、天気の状態が翻訳されます。",
  "The details changed since it was read back: read the new version back and ask again.": "読み返してから詳細が変更されました。新しいバージョンを読み返して、もう一度質問してください。",
  "The device or value was still unclear.": "デバイスまたは値がまだ不明瞭でした。",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "ドアベルと玄関先のセンサー1台が来訪時の確認結果を共有するようになり、同じ荷物を何度も確認する必要が減りました。",
  "The earlier request is still being checked. No second request was sent.": "前のリクエストはまだ確認中です。2回目のリクエストは送信していません。",
  "The earlier request is still running; I do not have its final result yet.": "以前のリクエストはまだ実行中です。最終的な結果はまだ出ていない。",
  "The evening look-ahead skips AI work during quiet hours.": "静かな時間帯には夕方の予告でAIを使用しません。",

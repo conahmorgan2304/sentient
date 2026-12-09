@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Gösterge paneli alarm durumlarını, ısıtma modlarını ve hava koşullarını çevirir.",
  "The details changed since it was read back: read the new version back and ask again.": "Tekrar okunduğundan beri ayrıntılar değişti: yeni versiyonu tekrar oku ve tekrar sorun.",
  "The device or value was still unclear.": "Cihaz veya değer hâlâ belirsizdi.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Kapı zili ve kapı önündeki tek bir sensör artık ziyaret kontrollerini paylaşıyor, böylece aynı paket daha az kez kontrol ediliyor.",
  "The earlier request is still being checked. No second request was sent.": "Önceki istek hâlâ kontrol ediliyor. İkinci bir istek gönderilmedi.",
  "The earlier request is still running; I do not have its final result yet.": "Önceki istek hâlâ çalışıyor; Nihai sonucunu henüz bilmiyorum.",
  "The evening look-ahead skips AI work during quiet hours.": "Akşam ön izlemesi sessiz saatlerde yapay zekâ kullanmaz.",

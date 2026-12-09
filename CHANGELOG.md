@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.46.0
+
+- With one doorstep sensor configured, the bell, sensor and camera checks share one visit. A new arrival or a lost sensor reading cancels old pending checks. A delivery can still be checked after the doorstep clears. An unusable camera result leaves the last parcel observation as it was. The bell announcement has its own immediate path.
+
 ## 1.45.0
 
 - In Settings → Announcements, opt a supported non-urgent announcement into room exclusions. On a guarded Assist pipeline, say “Don't announce the gate in the hallway” and confirm the read-back. “Restore the gate announcement in the hallway” asks to remove the saved rule. Mind shows active rules and the Timeline shows routing decisions.

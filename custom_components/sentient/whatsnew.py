@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.46.0": [
+        "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.",
+    ],
     "1.45.0": [
         "You can ask Sentient to leave a room out of a non-urgent announcement.",
     ],

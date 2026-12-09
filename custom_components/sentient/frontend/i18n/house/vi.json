@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Bảng điều khiển dịch trạng thái báo động, chế độ sưởi và điều kiện thời tiết.",
  "The details changed since it was read back: read the new version back and ask again.": "Các chi tiết đã thay đổi kể từ khi được đọc lại: đọc lại phiên bản mới và hỏi lại.",
  "The device or value was still unclear.": "Thiết bị hoặc giá trị vẫn chưa rõ ràng.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Chuông cửa và một cảm biến trước cửa giờ dùng chung kết quả kiểm tra lượt ghé, giúp giảm số lần kiểm tra cùng một kiện hàng.",
  "The earlier request is still being checked. No second request was sent.": "Yêu cầu trước vẫn đang được kiểm tra. Không gửi yêu cầu thứ hai.",
  "The earlier request is still running; I do not have its final result yet.": "Yêu cầu trước đó vẫn đang chạy; Tôi chưa có kết quả cuối cùng.",
  "The evening look-ahead skips AI work during quiet hours.": "Bản tin buổi tối bỏ qua công việc AI trong giờ yên tĩnh.",

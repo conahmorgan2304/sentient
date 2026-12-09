@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "儀表板會翻譯警報狀態、暖氣模式和天氣狀況。",
  "The details changed since it was read back: read the new version back and ask again.": "回讀後詳細資訊變更：回讀新版本並再次詢問。",
  "The device or value was still unclear.": "該設備或價值仍不清楚。",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "門鈴和單一門口感測器現在會共用訪客檢查結果，減少重複查看同一個包裹的次數。",
  "The earlier request is still being checked. No second request was sent.": "之前的請求仍在檢查中。未傳送第二個請求。",
  "The earlier request is still running; I do not have its final result yet.": "較早的請求仍在運行；我還沒有最終結果。",
  "The evening look-ahead skips AI work during quiet hours.": "晚間預告在安靜時段略過 AI 工作。",

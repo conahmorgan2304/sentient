@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Het dashboard vertaalt alarmstatussen, verwarmingsstanden en weersomstandigheden.",
  "The details changed since it was read back: read the new version back and ask again.": "De details zijn veranderd sinds het voorlezen: lees de nieuwe versie voor en vraag het opnieuw.",
  "The device or value was still unclear.": "Het apparaat of de waarde was nog onduidelijk.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "De deurbel en één sensor bij de voordeur delen nu de controles van een bezoek, waardoor hetzelfde pakket minder vaak hoeft te worden bekeken.",
  "The earlier request is still being checked. No second request was sent.": "Het eerdere verzoek wordt nog gecontroleerd. Er is geen tweede verzoek verstuurd.",
  "The earlier request is still running; I do not have its final result yet.": "Het eerdere verzoek loopt nog; ik heb het eindresultaat nog niet.",
  "The evening look-ahead skips AI work during quiet hours.": "De avondvooruitblik slaat AI-werk over tijdens stille uren.",

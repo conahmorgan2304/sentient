@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "แดชบอร์ดแปลสถานะสัญญาณเตือน โหมดทำความร้อน และสภาพอากาศ",
  "The details changed since it was read back: read the new version back and ask again.": "รายละเอียดเปลี่ยนไปตั้งแต่อ่านกลับ อ่านเวอร์ชั่นใหม่แล้วถามใหม่.",
  "The device or value was still unclear.": "อุปกรณ์หรือค่ายังไม่ชัดเจน.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "กริ่งประตูและเซ็นเซอร์หน้าประตูหนึ่งตัวใช้ผลตรวจการมาเยือนร่วมกันแล้ว จึงลดการตรวจพัสดุชิ้นเดิมซ้ำ",
  "The earlier request is still being checked. No second request was sent.": "ยังตรวจสอบคำขอก่อนหน้าอยู่ ไม่ได้ส่งคำขอที่สอง",
  "The earlier request is still running; I do not have its final result yet.": "คำขอก่อนหน้านี้ยังคงทำงานอยู่ ฉันยังไม่มีผลลัพธ์สุดท้าย.",
  "The evening look-ahead skips AI work during quiet hours.": "การสรุปช่วงเย็นงดงานของ AI ในช่วงเวลาเงียบ",

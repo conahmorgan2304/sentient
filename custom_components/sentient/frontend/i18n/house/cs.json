@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Přehled překládá stavy alarmu, režimy vytápění a povětrnostní podmínky.",
  "The details changed since it was read back: read the new version back and ask again.": "Podrobnosti se od přečtení změnily: přečti si znovu novou verzi a znovu se zeptej.",
  "The device or value was still unclear.": "Zařízení nebo hodnota byla stále nejasná.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Domovní zvonek a jediný snímač u dveří nyní sdílejí kontroly návštěvy, takže stejnou zásilku stačí kontrolovat méně často.",
  "The earlier request is still being checked. No second request was sent.": "Dřívější požadavek se ještě ověřuje. Druhý požadavek nebyl odeslán.",
  "The earlier request is still running; I do not have its final result yet.": "Starší požadavek stále běží; Jeho konečný výsledek ještě nemám.",
  "The evening look-ahead skips AI work during quiet hours.": "Večerní výhled v době klidu nepoužívá AI.",

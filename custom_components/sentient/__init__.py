@@ -1062,7 +1062,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.watches.configure_reminders(options)
     entry.runtime_data.noticer.options = options
     entry.runtime_data.learner.options = options
-    entry.runtime_data.visitors.options = options
+    entry.runtime_data.visitors.configure(options)
     entry.runtime_data.spots.options = options
     entry.runtime_data.health.options = options
     entry.runtime_data.watchdog.options = options

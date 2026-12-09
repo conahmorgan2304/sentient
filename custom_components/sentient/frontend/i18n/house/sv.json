@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Översikten översätter larmlägen, värmelägen och väderförhållanden.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaljerna har ändrats sedan den lästes tillbaka: läs tillbaka den nya versionen och fråga igen.",
  "The device or value was still unclear.": "Enheten eller värdet var fortfarande oklart.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Dörrklockan och en enda sensor vid dörren delar nu besökskontroller, så att samma paket kan kontrolleras färre gånger.",
  "The earlier request is still being checked. No second request was sent.": "Den tidigare begäran kontrolleras fortfarande. Ingen andra begäran skickades.",
  "The earlier request is still running; I do not have its final result yet.": "Den tidigare begäran körs fortfarande; Jag har inte det slutliga resultatet ännu.",
  "The evening look-ahead skips AI work during quiet hours.": "Kvällsöversikten hoppar över AI-arbete under tysta timmar.",

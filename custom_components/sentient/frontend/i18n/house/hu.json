@@ -870,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Az irányítópult lefordítja a riasztó állapotait, a fűtési módokat és az időjárási viszonyokat.",
  "The details changed since it was read back: read the new version back and ask again.": "A részletek megváltoztak a felolvasás óta: olvasd fel az új változatot, és kérdezz újra.",
  "The device or value was still unclear.": "Az eszköz vagy az érték még mindig nem volt egyértelmű.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "A csengő és egyetlen ajtó előtti érzékelő most közösen ellenőrzi a látogatást, így ugyanazt a csomagot ritkábban kell ellenőrizni.",
  "The earlier request is still being checked. No second request was sent.": "A korábbi kérés ellenőrzése még folyik. Második kérés nem ment el.",
  "The earlier request is still running; I do not have its final result yet.": "A korábbi kérés még fut; még nincs meg a végeredménye.",
  "The evening look-ahead skips AI work during quiet hours.": "Az esti előretekintés csendes órákban kihagyja az MI-t.",

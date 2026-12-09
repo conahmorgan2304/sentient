@@ -182,6 +182,7 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     conv._save()
 
     vis = rt.visitors
+    vis.invalidate()
     keep_v = [v for v in vis.log if not _after(v.get("time"), since)]
     gone["visitors"] = len(vis.log) - len(keep_v)
     vis.log.clear()
