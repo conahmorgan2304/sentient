@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Kodin kunnon seuranta havaitsee poissa käytöstä olevat sisääntuloanturit aiemmin.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Talon terveydellä on valinnaiset pisteet sadasta, jotka selittävät jokaisen vähennyksen ja sen korjauksen (Asetukset, oletuksena pois).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Talon kunto unohtaa nyt poistetun laitteen, joten sen vanha „katkesi verkosta“ -varoitus poistuu.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Kotitalouden kysymykset eivät enää merkitse oikeaa aikaa vääräksi, kun se sanotaan kuten varttia yli kaksitoista.",
  "How to do it (optional; the manuals are used too)": "Miten se tehdään (valinnainen; myös käyttöohjeita käytetään)",
  "Hush now also holds messages already waiting for a speaker.": "Hiljennys pidättää nyt myös viestit, jotka jo odottavat kaiutinta.",
  "Hushed until {a}": "Hiljainen {a} asti",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Kojelauta kääntää hälyttimen tilat, lämmitystilat ja sääolosuhteet.",
  "The details changed since it was read back: read the new version back and ask again.": "Tiedot muuttuivat sen jälkeen, kun se luettiin takaisin: lue uusi versio takaisin ja kysy uudelleen.",
  "The device or value was still unclear.": "Laite tai arvo oli edelleen epäselvä.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Ovikello ja yksi ovialueen anturi käyttävät nyt samoja käyntitarkistuksia, joten samaa pakettia tarvitsee tarkistaa harvemmin.",
  "The earlier request is still being checked. No second request was sent.": "Aiempaa pyyntöä tarkistetaan vielä. Toista pyyntöä ei lähetetty.",
  "The earlier request is still running; I do not have its final result yet.": "Aiempi pyyntö on edelleen käynnissä; Minulla ei ole vielä sen lopullista tulosta.",
  "The evening look-ahead skips AI work during quiet hours.": "Illan ennakko ei käytä tekoälyä hiljaisina tunteina.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Tietokeskustelu oli edelleen avoin ja vastauksessani esitettiin jatkokysymys.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Viimeiset {a}-äänet, jotka eivät täsmänneet, tekivät {b}:stä {c}:n vastaavuustason. Jos nämä olisivat ilmoittautuneita ihmisiä, sen alentaminen arvoon {d} vastaisi heitä. Alempi taso tekee väärästä nimestä hieman todennäköisemmän.",
  "The latest completed day has no comparable reading": "Viimeksi päättyneellä päivällä ei ole vertailukelpoista lukemaa",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Oppimispisteet laskevat nyt vain sen, mitä kotitalous tekee, joten ne voivat nousta Sentientin oppiessa eivätkä jää 99 prosenttiin.",
  "The list is empty.": "Lista on tyhjä.",
  "The list is unavailable.": "Lista ei ole käytettävissä.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Muistin tarkistus näyttää nyt muistot, jotka ovat eri mieltä siitä, milloin jokin tapahtuu, sekä saman tiedon kahteen kertaan.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "Valvotut turvalaitteet eivät ilmoita ongelmista juuri nyt. Tämä ei ole fyysinen tarkistus.",
  "The nightly self-test keeps its results separate from household usage.": "Yöllinen itsetesti pitää tulokset erillään kotitalouskäytöstä.",
  "The old one is kept at {a}; delete it once you don't need it.": "Vanha säilytetään osoitteessa {a}; poista se, kun et tarvitse sitä.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Seuraaja sanoo, että paketti on toimitettu — kannattaa katsoa ovelle.",
  "The voice agent returned no spoken reply.": "Puheagentti ei antanut puhuttua vastausta.",
  "The voice engine isn't answering, so voices can't be matched.": "Äänimoottori ei vastaa, joten ääniä ei voi tunnistaa.",
+ "The voice setting for media players is easier to find.": "Mediasoittimien ääniasetus löytyy nyt helpommin.",
  "The water has stopped running.": "Vesi on lakannut kulkemasta.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vesi kulkee nopeasti — noin {a} litraa tunnissa. Se näyttää vuotaneelta putkelta tai jolta, joka ei lopeta juoksemista — se kannattaa tarkistaa nyt.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vesimittari kertoo, että lyhyessä ajassa on kulunut {a} litraa. Se näyttää vuotaneelta putkelta tai jolta, joka ei lopeta juoksemista — se kannattaa tarkistaa nyt.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ja muuttuu tilaan (yleensä ”on”; ohitetaan painikkeille ja ovikellotapahtumille)",
  "…changes to (e.g. on, open, home; empty = any change)": "…muuttuu tilaan (esim. on, open, home; tyhjä = mikä tahansa muutos)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…tai kun jokin näistä kytkeytyy päälle (esim. joku tulee ovelle). Ensimmäinen sanotaan; muut ”Ohita toistot ajaksi” -ajan sisällä ovat sama käynti",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Ovikello ja yksi ovialueen anturi käyttävät nyt samoja käyntitarkistuksia, joten samaa pakettia tarvitsee tarkistaa harvemmin."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Voit pyytää Sentientiä jättämään huoneen pois kiireettömästä kuulutuksesta.",
+  "Allow room exclusions for this non-urgent announcement": "Salli huoneiden jättäminen pois tästä kiireettömästä kuulutuksesta",
+  "Announcement room exclusions": "Kuulutuksista pois jätetyt huoneet"
 }

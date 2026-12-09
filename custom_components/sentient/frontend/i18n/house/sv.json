@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Husets hälsa upptäcker otillgängliga ingångskontakter tidigare.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Husets hälsa har en valfri poäng av 100 som förklarar varje avdrag och hur det löses (Inställningar, av som standard).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Husets hälsa glömmer nu en borttagen enhet, så dess gamla varning om „gick offline“ försvinner.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Hushållsfrågorna markerar inte längre en rätt tid som fel när den sägs som kvart över tolv.",
  "How to do it (optional; the manuals are used too)": "Så här gör man (valfritt; manualerna används också)",
  "Hush now also holds messages already waiting for a speaker.": "Tyst håller nu även kvar meddelanden som redan väntar på en högtalare.",
  "Hushed until {a}": "Tysta tills {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Översikten översätter larmlägen, värmelägen och väderförhållanden.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaljerna har ändrats sedan den lästes tillbaka: läs tillbaka den nya versionen och fråga igen.",
  "The device or value was still unclear.": "Enheten eller värdet var fortfarande oklart.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Dörrklockan och en enda sensor vid dörren delar nu besökskontroller, så att samma paket kan kontrolleras färre gånger.",
  "The earlier request is still being checked. No second request was sent.": "Den tidigare begäran kontrolleras fortfarande. Ingen andra begäran skickades.",
  "The earlier request is still running; I do not have its final result yet.": "Den tidigare begäran körs fortfarande; Jag har inte det slutliga resultatet ännu.",
  "The evening look-ahead skips AI work during quiet hours.": "Kvällsöversikten hoppar över AI-arbete under tysta timmar.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Informationsdiskussionen var fortfarande öppen och mitt svar ställde en följdfråga.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "De senaste {a}-rösterna som inte matchades fick ungefär {b} mot en matchnivå på {c}. Om dessa var inskrivna personer skulle en sänkning till {d} matcha dem. En lägre nivå gör ett fel namn lite mer sannolikt.",
  "The latest completed day has no comparable reading": "Den senast avslutade dagen har ingen jämförbar läsning",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Inlärningspoängen räknar nu bara det hushållet gör, så den kan stiga när Sentient lär sig i stället för att stå still på 99 %.",
  "The list is empty.": "Listan är tom.",
  "The list is unavailable.": "Listan är inte tillgänglig.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Minneskontrollen visar nu minnen som inte stämmer överens om när något händer, och samma fakta sparad två gånger.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "De övervakade säkerhetsenheterna rapporterar inga problem just nu. Det är ingen fysisk kontroll.",
  "The nightly self-test keeps its results separate from household usage.": "Det nattliga självtestet håller sina resultat åtskilda från hushållsanvändning.",
  "The old one is kept at {a}; delete it once you don't need it.": "Den gamla förvaras på {a}; radera den när du inte behöver den.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Spåraren säger att ett paket har levererats — värt att titta på dörren.",
  "The voice agent returned no spoken reply.": "Röstagenten gav inget talat svar.",
  "The voice engine isn't answering, so voices can't be matched.": "Röstmotorn svarar inte, så röster kan inte matchas.",
+ "The voice setting for media players is easier to find.": "Röstinställningen för mediespelare är nu lättare att hitta.",
  "The water has stopped running.": "Vattnet har slutat rinna.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vattnet rinner snabbt — cirka {a} liter per timme. Det ser ut som en sprucken rör eller något som inte slutar rinna — det är värt att kontrollera nu.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vattenmätaren säger att {a} liter har gått igenom på kort tid. Det ser ut som en sprucken rör eller något som inte slutar rinna — det är värt att kontrollera nu.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…och ändras till (oftast ”on”; ignoreras för knappar och dörrklockehändelser)",
  "…changes to (e.g. on, open, home; empty = any change)": "…ändras till (t.ex. on, open, home; tomt = alla ändringar)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller när någon av dessa slås på (t.ex. någon kommer fram till dörren). Det som händer först sägs; de andra inom ”Ignorera upprepningar i” räknas som samma besök",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Dörrklockan och en enda sensor vid dörren delar nu besökskontroller, så att samma paket kan kontrolleras färre gånger."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient att hoppa över ett rum vid ett meddelande som inte är brådskande.",
+  "Allow room exclusions for this non-urgent announcement": "Tillåt att rum hoppas över vid detta meddelande som inte är brådskande",
+  "Announcement room exclusions": "Rum som hoppas över vid meddelanden"
 }

@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "집 상태가 사용할 수 없는 출입구 센서를 더 빨리 감지합니다.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "집 건강에 깎인 점수마다 원인과 해결 방법을 설명하는 100점 만점 점수를 선택적으로 켤 수 있습니다(설정, 기본값 꺼짐).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "하우스 헬스가 제거된 기기를 잊어버려, 해당 기기의 예전 «오프라인 됨» 경고가 사라집니다.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "가정 질문에서 12시 15분처럼 말한 올바른 시간을 더 이상 틀렸다고 표시하지 않습니다.",
  "How to do it (optional; the manuals are used too)": "하는 방법(선택, 설명서도 사용)",
  "Hush now also holds messages already waiting for a speaker.": "조용히 모드는 이제 스피커를 기다리던 메시지도 보류합니다.",
  "Hushed until {a}": "{a}까지 조용히",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "대시보드에 경보 상태, 난방 모드, 기상 상태가 번역되어 표시됩니다.",
  "The details changed since it was read back: read the new version back and ask again.": "다시 읽은 이후 세부정보가 변경되었습니다. 새 버전을 다시 읽고 다시 질문하세요.",
  "The device or value was still unclear.": "기기나 값이 아직 불분명함.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "초인종과 현관 앞 센서 한 개가 이제 방문 확인을 공유하므로 같은 소포를 확인하는 횟수를 줄일 수 있습니다.",
  "The earlier request is still being checked. No second request was sent.": "이전 요청을 아직 확인 중입니다. 두 번째 요청은 보내지 않았습니다.",
  "The earlier request is still running; I do not have its final result yet.": "이전 요청이 아직 실행 중입니다. 아직 최종 결과가 나오지 않았습니다.",
  "The evening look-ahead skips AI work during quiet hours.": "저녁 전망은 조용한 시간에 AI 작업을 건너뜁니다.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "정보 토론은 아직 열려 있었고 내 답변은 후속 질문이었습니다.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "일치하지 않은 마지막 {a} 음성은 {c} 일치 수준에 대해 {b}에 대해 점수를 매겼습니다. 등록된 사람이라면 {d}로 낮추면 일치합니다. 레벨이 낮을수록 이름이 잘못될 가능성이 조금 더 높아집니다.",
  "The latest completed day has no comparable reading": "가장 최근에 완료한 날짜에는 비교할 수 있는 판독값이 없습니다",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "학습 점수가 이제 가족이 하는 일만 세므로 99%에 머무르지 않고 Sentient가 배울수록 오를 수 있습니다.",
  "The list is empty.": "목록이 비어 있습니다.",
  "The list is unavailable.": "목록을 사용할 수 없습니다.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "메모리 점검에서 이제 언제 일이 일어나는지에 대해 서로 다른 기억과, 두 번 저장된 같은 사실을 보여 줍니다.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "감시 중인 보안 기기가 현재 문제를 보고하지 않습니다. 물리적 확인은 아닙니다.",
  "The nightly self-test keeps its results separate from household usage.": "야간 자체 테스트는 결과를 가정용 사용과 별도로 유지합니다.",
  "The old one is kept at {a}; delete it once you don't need it.": "오래된 것은 {a}에 보관되어 있습니다. 필요없으면 삭제하세요.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "추적기에 소포가 배달되었다고 표시됩니다. 문을 살펴보세요.",
  "The voice agent returned no spoken reply.": "음성 에이전트가 음성 답변을 주지 않았습니다.",
  "The voice engine isn't answering, so voices can't be matched.": "음성 엔진이 응답하지 않아 목소리를 맞출 수 없습니다.",
+ "The voice setting for media players is easier to find.": "미디어 플레이어의 음성 설정을 더 쉽게 찾을 수 있습니다.",
  "The water has stopped running.": "물 흐름이 멈췄습니다.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "물이 빠르게 흐릅니다 — 시간당 약 {a}리터. 파손된 파이프이거나 멈추지 않는 것이 있는 것 같습니다 — 지금 확인해 볼 만합니다.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "수도미터는 짧은 시간에 {a}리터가 흘렀다고 합니다. 파손된 파이프이거나 멈추지 않는 것이 있는 것 같습니다 — 지금 확인해 볼 만합니다.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…그리고 다음으로 바뀔 때(보통 \"on\", 버튼과 초인종 이벤트에는 무시)",
  "…changes to (e.g. on, open, home; empty = any change)": "…다음으로 바뀔 때(예: on, open, home, 비우면 = 모든 변화)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…또는 이 중 하나가 켜질 때(예: 누군가 현관에 도착). 먼저 일어난 것을 말하고, \"반복 무시 시간\" 안의 나머지는 같은 방문으로 봅니다",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "초인종과 현관 앞 센서 한 개가 이제 방문 확인을 공유하므로 같은 소포를 확인하는 횟수를 줄일 수 있습니다."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Sentient에게 긴급하지 않은 안내 방송을 특정 방에서 재생하지 말라고 요청할 수 있습니다.",
+  "Allow room exclusions for this non-urgent announcement": "이 긴급하지 않은 안내 방송에서 방 제외 허용",
+  "Announcement room exclusions": "안내 방송에서 제외된 방"
 }

@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "घर की स्थिति की निगरानी प्रवेश सेंसर की अनुपलब्धता पहले पहचानती है।",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "घर के स्वास्थ्य में 100 में से एक वैकल्पिक स्कोर है जो हर कटे अंक और उसके समाधान की व्याख्या करता है (सेटिंग्स, डिफ़ॉल्ट रूप से बंद)।",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "हाउस हेल्थ अब हटाए गए डिवाइस को भूल जाता है, इसलिए उसकी पुरानी «ऑफ़लाइन हो गया» चेतावनी हट जाती है।",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "घर के सवाल अब सही समय को गलत नहीं मानते जब उसे सवा बारह की तरह कहा जाता है।",
  "How to do it (optional; the manuals are used too)": "कैसे करें (वैकल्पिक; मैनुअल भी इस्तेमाल होते हैं)",
  "Hush now also holds messages already waiting for a speaker.": "चुप मोड अब उन संदेशों को भी रोकता है जो पहले से स्पीकर की प्रतीक्षा में हैं।",
  "Hushed until {a}": "{a} तक चुप रहा",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "डैशबोर्ड अलार्म की स्थिति, हीटिंग मोड और मौसम की दशाओं का अनुवाद करता है।",
  "The details changed since it was read back: read the new version back and ask again.": "इसे दोबारा पढ़ने के बाद से विवरण बदल गया है: नया संस्करण वापस पढ़ें और फिर से पूछो.",
  "The device or value was still unclear.": "उपकरण या मूल्य अभी भी अस्पष्ट था.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "दरवाज़े की घंटी और चौखट का एक सेंसर अब आगंतुक की जाँच साझा करते हैं, जिससे एक ही पार्सल की जाँच कम बार करनी पड़ती है।",
  "The earlier request is still being checked. No second request was sent.": "पिछले अनुरोध की जाँच अभी चल रही है। दूसरा अनुरोध नहीं भेजा गया।",
  "The earlier request is still running; I do not have its final result yet.": "पिछला अनुरोध अभी भी चल रहा है; इसका अंतिम परिणाम अभी तक मेरे पास नहीं है.",
  "The evening look-ahead skips AI work during quiet hours.": "शाम का पूर्वावलोकन शांत समय में एआई का उपयोग नहीं करता।",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "सूचना चर्चा अभी भी खुली थी और मेरे उत्तर में एक अनुवर्ती प्रश्न पूछा गया था.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "अंतिम {a} आवाजें जिनका मिलान नहीं हुआ था, उन्हें {c} के मैच स्तर के मुकाबले {b} के बराबर स्कोर मिला। यदि वे नामांकित लोग थे, तो इसे घटाकर {d} कर देना उनसे मेल खाएगा। निचला स्तर गलत नाम की संभावना को थोड़ा और बढ़ा देता है।.",
  "The latest completed day has no comparable reading": "नवीनतम पूर्ण दिन का कोई तुलनीय पाठन नहीं है",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "सीखने का स्कोर अब सिर्फ़ वही गिनता है जो घर के लोग करते हैं, इसलिए यह 99% पर अटके रहने के बजाय Sentient के सीखने के साथ बढ़ सकता है।",
  "The list is empty.": "सूची खाली है।",
  "The list is unavailable.": "सूची उपलब्ध नहीं है।",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "मेमोरी जाँच अब ऐसी यादें दिखाती है जो इस पर असहमत हैं कि कुछ कब होता है, और वही बात जो दो बार कही गई हो।",
  "The monitored security devices currently report no problems. This is not a physical verification.": "निगरानी वाले सुरक्षा डिवाइस अभी कोई समस्या नहीं बता रहे। यह भौतिक जाँच नहीं है।",
  "The nightly self-test keeps its results separate from household usage.": "रात्रिकालीन स्व-परीक्षण इसके परिणामों को घरेलू उपयोग से अलग रखता है।",
  "The old one is kept at {a}; delete it once you don't need it.": "पुराने को {a} पर रखा गया है; जब तुम्हें इसकी आवश्यकता न हो तो इसे हटा दें.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "ट्रैकर कहता है कि एक पार्सल डिलीवर हो गया है — दरवाज़े पर नज़र डालने लायक.",
  "The voice agent returned no spoken reply.": "वॉइस एजेंट ने कोई बोला गया जवाब नहीं दिया।",
  "The voice engine isn't answering, so voices can't be matched.": "वॉइस इंजन जवाब नहीं दे रहा, इसलिए आवाज़ों का मिलान नहीं हो सकता।",
+ "The voice setting for media players is easier to find.": "मीडिया प्लेयर के लिए आवाज़ की सेटिंग अब ढूँढना आसान है।",
  "The water has stopped running.": "पानी बहना रुक गया है।",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "पानी तेज़ी से बह रहा है — लगभग {a} लीटर प्रति घंटा। यह टूटे पाइप या ऐसी चीज़ लगती है जो रुकना नहीं जानती — अभी जाँच लेना उचित है।",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "पानी के मीटर के अनुसार थोड़े समय में {a} लीटर बह गए हैं। यह टूटे पाइप या ऐसी चीज़ लगती है जो रुकना नहीं जानती — अभी जाँच लेना उचित है।",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…और इसमें बदलता है (आम तौर पर \"on\"; बटन और डोरबेल इवेंट के लिए अनदेखा)",
  "…changes to (e.g. on, open, home; empty = any change)": "…इसमें बदलता है (जैसे on, open, home; ख़ाली = कोई भी बदलाव)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…या जब इनमें से कोई चालू हो (जैसे कोई दरवाज़े तक पहुँचे)। जो पहले हो वही बोला जाता है; \"दोहराव अनदेखा करें इतनी देर\" के भीतर बाक़ी उसी मुलाक़ात के माने जाते हैं",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "दरवाज़े की घंटी और चौखट का एक सेंसर अब आगंतुक की जाँच साझा करते हैं, जिससे एक ही पार्सल की जाँच कम बार करनी पड़ती है।"
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "आप Sentient से किसी गैर-ज़रूरी घोषणा को किसी कमरे में न चलाने के लिए कह सकते हैं।",
+  "Allow room exclusions for this non-urgent announcement": "इस गैर-ज़रूरी घोषणा से कमरे बाहर रखने की अनुमति दें",
+  "Announcement room exclusions": "घोषणाओं से बाहर रखे गए कमरे"
 }

@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "居家健康狀態可更快偵測無法使用的出入口感測器。",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "住家健康新增可選的滿分 100 評分，解釋每一處扣分及解決辦法（設定，預設關閉）。",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "住家健康現在會忘記已移除的裝置，因此它先前的「已離線」警告會消失。",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "家庭問題不再把像「十二點十五分」這樣說出的正確時間判為錯誤。",
  "How to do it (optional; the manuals are used too)": "操作方法（可選；也會參考說明書）",
  "Hush now also holds messages already waiting for a speaker.": "安靜模式現在也會暫緩已在等待喇叭的訊息。",
  "Hushed until {a}": "安靜直到{a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "儀表板會翻譯警報狀態、暖氣模式和天氣狀況。",
  "The details changed since it was read back: read the new version back and ask again.": "回讀後詳細資訊變更：回讀新版本並再次詢問。",
  "The device or value was still unclear.": "該設備或價值仍不清楚。",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "門鈴和單一門口感測器現在會共用訪客檢查結果，減少重複查看同一個包裹的次數。",
  "The earlier request is still being checked. No second request was sent.": "之前的請求仍在檢查中。未傳送第二個請求。",
  "The earlier request is still running; I do not have its final result yet.": "較早的請求仍在運行；我還沒有最終結果。",
  "The evening look-ahead skips AI work during quiet hours.": "晚間預告在安靜時段略過 AI 工作。",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "資訊討論仍然開放，我的回覆提出了後續問題。",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "最後未匹配的 {a} 聲音針對 {b} 與 {c} 的匹配等級進行評分。如果這些人是已註冊的人，則將其降低到 {d} 將與他們配對。等級越低，出現錯誤名稱的可能性就越大。",
  "The latest completed day has no comparable reading": "最近完成的一天沒有可比較的讀數",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "學習分數現在只計算家人做的事，因此能隨 Sentient 學習而上升，不再停在 99%。",
  "The list is empty.": "清單是空的。",
  "The list is unavailable.": "無法使用清單。",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "記憶檢查現在會顯示對某件事何時發生說法不一的記憶，以及重複儲存的同一件事。",
  "The monitored security devices currently report no problems. This is not a physical verification.": "受監控的安防裝置目前沒有報告問題。這不是實地核查。",
  "The nightly self-test keeps its results separate from household usage.": "夜間自我檢測將其結果與家庭使用分開。",
  "The old one is kept at {a}; delete it once you don't need it.": "舊的保存在{a}；一旦不需要就刪除它。",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "追蹤器顯示包裹已送達—值得在門口看看。",
  "The voice agent returned no spoken reply.": "語音助手沒有給出語音回答。",
  "The voice engine isn't answering, so voices can't be matched.": "語音引擎沒有響應，因此無法匹配聲音。",
+ "The voice setting for media players is easier to find.": "現在更容易找到媒體播放器的語音設定。",
  "The water has stopped running.": "水已經停止流動。",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "水流得很快 — 每小時約 {a} 公升。這看起來像是管線爆裂，或有東西一直流不停 — 現在值得去查看一下。",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "水表說短時間內已有 {a} 公升的水流過。這看起來像是管線爆裂，或有東西一直流不停 — 現在值得去查看一下。",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…並變為（通常為\"on\"；對按鈕和門鈴事件忽略）",
  "…changes to (e.g. on, open, home; empty = any change)": "…變為（例如 on、open、home；留空 = 任何變化）",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一個開啟時（例如有人走到門口）。先發生的那個會被播報；\"重複忽略時長\"內的其他視為同一次來訪",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "門鈴和單一門口感測器現在會共用訪客檢查結果，減少重複查看同一個包裹的次數。"
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "你可以請 Sentient 略過某個房間，不在那裡播放非緊急廣播。",
+  "Allow room exclusions for this non-urgent announcement": "允許將房間排除在這則非緊急廣播之外",
+  "Announcement room exclusions": "廣播略過的房間"
 }

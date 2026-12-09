@@ -17,6 +17,7 @@ from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from .announcement_routing import HISTORY_DAYS as ANNOUNCEMENT_HISTORY_DAYS
 from .const import (
     DOMAIN,
     EVENT_HEALTH_CHANGED,
@@ -42,6 +43,7 @@ HELD_REASONS = {
     "no_speaker": "no speaker to say it on", "busy": "already saying something", "hourly_limit": "enough said this hour",
     "empty": "nothing to say", "holiday": "holiday mode (sent to phones instead)",
     "room_quiet": "that room's own quiet time",
+    "room_excluded": "the announcement's room exclusion left no eligible speaker",
     "language_unavailable": "the selected speech language could not be verified",
     "delivery_timeout": "the speaker didn't answer in time", "delivery_failed": "the speaker couldn't play it",
 }
@@ -76,6 +78,8 @@ class Timeline:
         self._started = dt_util.utcnow()
         data = await self._store.async_load() or {}
         self.items.extend(data.get("items", [])[:KEEP])
+        if self._prune_announcement_routes():
+            self._save()
         self._problems = data.get("problems")
         listen = self.hass.bus.async_listen
         self._unsubs += [
@@ -123,9 +127,22 @@ class Timeline:
                 self._save()
                 return
 
+    def _prune_announcement_routes(self) -> bool:
+        cutoff = (dt_util.utcnow() - timedelta(days=ANNOUNCEMENT_HISTORY_DAYS)).isoformat()
+        removed = False
+        for item in self.items:
+            if item["time"] < cutoff and "announcement_route" in item:
+                item.pop("announcement_route")
+                removed = True
+        return removed
+
     @callback
     def _save(self) -> None:
-        self._store.async_delay_save(lambda: {"items": list(self.items), "problems": self._problems}, 10)
+        def snapshot() -> dict:
+            self._prune_announcement_routes()
+            return {"items": list(self.items), "problems": self._problems}
+
+        self._store.async_delay_save(snapshot, 10)
 
     @callback
     def _spoke(self, event: Event) -> None:

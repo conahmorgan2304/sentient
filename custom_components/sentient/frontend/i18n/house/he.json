@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "ניטור הבית מזהה מוקדם יותר חיישני כניסה שאינם זמינים.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "לבריאות הבית יש ציון אופציונלי מתוך 100 שמסביר כל נקודה שירדה ואיך לתקן (הגדרות, כבוי כברירת מחדל).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "בריאות הבית שוכחת כעת מכשיר שהוסר, ולכן אזהרת «התנתק» הישנה שלו נעלמת.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "שאלות הבית כבר לא מסמנות שעה נכונה כשגויה כשהיא נאמרת כמו שתים עשרה ורבע.",
  "How to do it (optional; the manuals are used too)": "איך עושים את זה (לא חובה; גם במדריכים נעשה שימוש)",
  "Hush now also holds messages already waiting for a speaker.": "השתקה עוצרת כעת גם הודעות שכבר ממתינות לרמקול.",
  "Hushed until {a}": "מושתק עד {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "לוח הבקרה מתרגם את מצבי האזעקה, מצבי החימום ותנאי מזג האוויר.",
  "The details changed since it was read back: read the new version back and ask again.": "הפרטים השתנו מאז הקריאה חזרה: קרא את הגרסה החדשה בחזרה ושאל שוב.",
  "The device or value was still unclear.": "המכשיר או הערך עדיין לא ברורים.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "פעמון הדלת וחיישן יחיד בכניסה חולקים כעת את בדיקות הביקור, כך שאפשר לבדוק את אותה חבילה פחות פעמים.",
  "The earlier request is still being checked. No second request was sent.": "הבקשה הקודמת עדיין נבדקת. לא נשלחה בקשה שנייה.",
  "The earlier request is still running; I do not have its final result yet.": "הבקשה הקודמת עדיין פועלת; אין לי עדיין את התוצאה הסופית שלו.",
  "The evening look-ahead skips AI work during quiet hours.": "התחזית הערבית מדלגת על פעילות בינה מלאכותית בשעות השקט.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "דיון המידע עדיין היה פתוח ותשובתי שאלה שאלת המשך.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "הקולות האחרונים של {a} שלא הותאמו קיבלו בערך {b} מול רמת התאמה של {c}. אם אלה היו אנשים רשומים, הורדת זה ל-{d} הייתה מתאימה להם. רמה נמוכה יותר הופכת שם שגוי לקצת יותר סביר.",
  "The latest completed day has no comparable reading": "ליום האחרון שהושלם אין קריאה דומה",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "ציון הלמידה סופר עכשיו רק את מה שבני הבית עושים, כך שהוא יכול לעלות ככל ש-Sentient לומד במקום להיתקע על 99%.",
  "The list is empty.": "הרשימה ריקה.",
  "The list is unavailable.": "הרשימה אינה זמינה.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "בדיקת הזיכרון מציגה עכשיו זיכרונות שחלוקים על מתי משהו קורה, ואת אותה עובדה שנאמרה פעמיים.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "מכשירי האבטחה המנוטרים לא מדווחים כרגע על בעיות. זו לא בדיקה פיזית.",
  "The nightly self-test keeps its results separate from household usage.": "המבחן העצמי הלילי שומר על תוצאותיו נפרדות מהשימוש הביתי.",
  "The old one is kept at {a}; delete it once you don't need it.": "הישן שמור ב-{a}; למחוק את זה ברגע שאתה לא צריך את זה.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "הגשש אומר שחבילה נמסרה — שווה להסתכל בדלת.",
  "The voice agent returned no spoken reply.": "הסוכן הקולי לא נתן תשובה מדוברת.",
  "The voice engine isn't answering, so voices can't be matched.": "מנוע הקול לא עונה, אז אי אפשר להתאים קולות.",
+ "The voice setting for media players is easier to find.": "קל יותר למצוא את הגדרת הקול לנגני מדיה.",
  "The water has stopped running.": "המים הפסיקו לזרום.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "המים זורמים מהר — כ-{a} ליטרים בשעה. זה נראה כמו צינור שקרע או משהו שלא מפסיק לזרום — כדאי לבדוק עכשיו.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "מד המים אומר שעברו {a} ליטרים בזמן קצר. זה נראה כמו צינור שקרע או משהו שלא מפסיק לזרום — כדאי לבדוק עכשיו.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ומשתנה ל (בדרך כלל \"on\"; מתעלמים מזה בכפתורים ובאירועי פעמון)",
  "…changes to (e.g. on, open, home; empty = any change)": "…משתנה ל (למשל on, open, home; ריק = כל שינוי)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…או כשאחד מאלה נדלק (למשל מישהו מגיע לדלת). מה שקורה קודם נאמר; האחרים בתוך \"התעלם מחזרות במשך\" הם אותו ביקור",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "פעמון הדלת וחיישן יחיד בכניסה חולקים כעת את בדיקות הביקור, כך שאפשר לבדוק את אותה חבילה פחות פעמים."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "אפשר לבקש מ־Sentient שלא להשמיע הודעה לא דחופה בחדר מסוים.",
+  "Allow room exclusions for this non-urgent announcement": "לאפשר החרגת חדרים מההודעה הלא דחופה הזאת",
+  "Announcement room exclusions": "חדרים שהוחרגו מהודעות"
 }

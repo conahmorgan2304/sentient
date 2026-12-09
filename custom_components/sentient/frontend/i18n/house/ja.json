@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "利用できない出入口センサーをより早く検知します。",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "家の健康状態に、差し引いた点ごとに原因と直し方を説明する 100 点満点のスコアを追加できます（設定、既定ではオフ）。",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "取り外したデバイスをハウスヘルスが忘れるようになり、古い「オフラインになりました」の警告が消えます。",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "家庭の質問で、正しい時刻が「12時15分」のような言い方でも誤りと判定されなくなりました。",
  "How to do it (optional; the manuals are used too)": "やり方(任意。マニュアルも使います)",
  "Hush now also holds messages already waiting for a speaker.": "静かにモードは、スピーカー待ちのメッセージも保留するようになりました。",
  "Hushed until {a}": "{a}まで黙ってください",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "ダッシュボードで警報の状態、暖房モード、天気の状態が翻訳されます。",
  "The details changed since it was read back: read the new version back and ask again.": "読み返してから詳細が変更されました。新しいバージョンを読み返して、もう一度質問してください。",
  "The device or value was still unclear.": "デバイスまたは値がまだ不明瞭でした。",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "ドアベルと玄関先のセンサー1台が来訪時の確認結果を共有するようになり、同じ荷物を何度も確認する必要が減りました。",
  "The earlier request is still being checked. No second request was sent.": "前のリクエストはまだ確認中です。2回目のリクエストは送信していません。",
  "The earlier request is still running; I do not have its final result yet.": "以前のリクエストはまだ実行中です。最終的な結果はまだ出ていない。",
  "The evening look-ahead skips AI work during quiet hours.": "静かな時間帯には夕方の予告でAIを使用しません。",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "情報に関する議論はまだ開かれており、私の返信には追加の質問が含まれていました。",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "一致しなかった最後の {a} 音声のスコアは、一致レベル {c} に対して約 {b} でした。これらが登録されている人々の場合、それを {d} に下げると一致します。レベルが低いと、名前が間違っている可能性が少し高くなります。",
  "The latest completed day has no comparable reading": "最後に完了した日には比較可能な読み取り値がありません",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "学習スコアは家族の行動だけを数えるようになり、99%で止まらず、Sentient の学習に合わせて上がるようになりました。",
  "The list is empty.": "リストは空です。",
  "The list is unavailable.": "リストを利用できません。",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "メモリーチェックで、いつ起きるかについて食い違う記憶や、同じ事実が二度登録されたものが表示されるようになりました。",
  "The monitored security devices currently report no problems. This is not a physical verification.": "監視中のセキュリティデバイスは現在問題を報告していません。これは物理的な確認ではありません。",
  "The nightly self-test keeps its results separate from household usage.": "夜間のセルフテストは、結果を家庭での使用とは切り離して保持します。",
  "The old one is kept at {a}; delete it once you don't need it.": "古いものは {a} に保管されます。不要になったら削除してください。",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "追跡者は荷物が配達されたと言っています — ドアを見てみる価値があります。",
  "The voice agent returned no spoken reply.": "音声エージェントから音声の返答がありませんでした。",
  "The voice engine isn't answering, so voices can't be matched.": "音声エンジンが応答しないため、声を照合できません。",
+ "The voice setting for media players is easier to find.": "メディアプレーヤーの音声設定が見つけやすくなりました。",
  "The water has stopped running.": "水の流れは止まりました。",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "水が速く流れています — 1 時間あたり約 {a} リットル。配管が破裂したか、止まらないものが続いているようです — 今すぐ確認する価値があります。",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "水道メーターでは、短時間に {a} リットルが流れたられています。配管が破裂したか、止まらないものが続いているようです — 今すぐ確認する価値があります。",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…次の状態に変わったとき(通常は「on」。ボタンやドアベルのイベントでは無視)",
  "…changes to (e.g. on, open, home; empty = any change)": "…次の状態に変わったとき(例: on, open, home。空欄 = どんな変化でも)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…またはこれらのどれかがオンになったとき(例: 誰かが玄関に来た)。先に起きたものを伝え、「繰り返しを無視する時間」内のほかのものは同じ訪問とみなします",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "ドアベルと玄関先のセンサー1台が来訪時の確認結果を共有するようになり、同じ荷物を何度も確認する必要が減りました。"
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "緊急でないアナウンスを特定の部屋で流さないよう、Sentient に頼めます。",
+  "Allow room exclusions for this non-urgent announcement": "この緊急でないアナウンスから部屋を除外できるようにする",
+  "Announcement room exclusions": "アナウンスから除外した部屋"
 }

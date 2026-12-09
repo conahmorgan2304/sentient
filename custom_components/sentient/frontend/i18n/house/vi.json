@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Theo dõi tình trạng nhà phát hiện cảm biến lối vào không khả dụng sớm hơn.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Sức khỏe ngôi nhà có điểm tùy chọn trên 100, giải thích từng điểm bị trừ và cách khắc phục (Cài đặt, mặc định tắt).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Sức khỏe ngôi nhà giờ đây quên thiết bị đã gỡ bỏ, nên cảnh báo «đã ngoại tuyến» cũ của nó biến mất.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Câu hỏi về nhà không còn chấm sai một giờ đúng khi được nói như mười hai giờ mười lăm.",
  "How to do it (optional; the manuals are used too)": "Cách làm (tùy chọn; sách hướng dẫn cũng được dùng)",
  "Hush now also holds messages already waiting for a speaker.": "Chế độ im lặng giờ cũng giữ lại tin nhắn đang chờ loa.",
  "Hushed until {a}": "Im lặng cho đến {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Bảng điều khiển dịch trạng thái báo động, chế độ sưởi và điều kiện thời tiết.",
  "The details changed since it was read back: read the new version back and ask again.": "Các chi tiết đã thay đổi kể từ khi được đọc lại: đọc lại phiên bản mới và hỏi lại.",
  "The device or value was still unclear.": "Thiết bị hoặc giá trị vẫn chưa rõ ràng.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Chuông cửa và một cảm biến trước cửa giờ dùng chung kết quả kiểm tra lượt ghé, giúp giảm số lần kiểm tra cùng một kiện hàng.",
  "The earlier request is still being checked. No second request was sent.": "Yêu cầu trước vẫn đang được kiểm tra. Không gửi yêu cầu thứ hai.",
  "The earlier request is still running; I do not have its final result yet.": "Yêu cầu trước đó vẫn đang chạy; Tôi chưa có kết quả cuối cùng.",
  "The evening look-ahead skips AI work during quiet hours.": "Bản tin buổi tối bỏ qua công việc AI trong giờ yên tĩnh.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Cuộc thảo luận thông tin vẫn đang diễn ra và câu trả lời của tôi đã đưa ra một câu hỏi tiếp theo.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Giọng {a} cuối cùng không khớp đã ghi điểm về {b} so với cấp độ phù hợp của {c}. Nếu đó là những người đã đăng ký, việc hạ nó xuống {d} sẽ phù hợp với họ. Cấp độ thấp hơn khiến khả năng đặt tên sai cao hơn một chút.",
  "The latest completed day has no comparable reading": "Ngày hoàn thành gần nhất không có kết quả nào có thể so sánh được",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Điểm học hỏi giờ chỉ tính những gì người trong nhà làm, nên có thể tăng khi Sentient học thay vì đứng yên ở 99%.",
  "The list is empty.": "Danh sách trống.",
  "The list is unavailable.": "Không thể truy cập danh sách.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Kiểm tra bộ nhớ giờ hiển thị các ký ức mâu thuẫn về thời điểm một việc xảy ra, và cùng một sự thật được lưu hai lần.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "Các thiết bị an ninh được giám sát hiện không báo vấn đề gì. Đây không phải là kiểm tra trực tiếp.",
  "The nightly self-test keeps its results separate from household usage.": "Việc tự kiểm tra hàng đêm giữ cho kết quả của nó tách biệt với việc sử dụng trong gia đình.",
  "The old one is kept at {a}; delete it once you don't need it.": "Cái cũ được lưu giữ tại {a}; xóa nó một khi bạn không cần nó.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Người theo dõi cho biết một bưu kiện đã được chuyển đến — đáng để xem qua cửa.",
  "The voice agent returned no spoken reply.": "Trợ lý giọng nói không trả lời bằng lời.",
  "The voice engine isn't answering, so voices can't be matched.": "Bộ máy giọng nói không trả lời, nên không thể nhận diện giọng.",
+ "The voice setting for media players is easier to find.": "Bạn có thể dễ dàng tìm thấy phần cài đặt giọng nói cho trình phát đa phương tiện.",
  "The water has stopped running.": "Nước đã ngừng chảy.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Nước đang chảy nhanh — khoảng {a} lít mỗi giờ. Trông như một ống nước vỡ hoặc có thứ gì đó không ngừng chảy — đáng để kiểm tra ngay.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Đồng hồ nước nói rằng trong thời gian ngắn đã có {a} lít nước chảy qua. Trông như một ống nước vỡ hoặc có thứ gì đó không ngừng chảy — đáng để kiểm tra ngay.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…và chuyển sang (thường là \"on\"; bỏ qua với nút bấm và sự kiện chuông cửa)",
  "…changes to (e.g. on, open, home; empty = any change)": "…chuyển sang (vd. on, open, home; trống = mọi thay đổi)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…hoặc khi bất kỳ cái nào trong số này bật (vd. có người đến cửa). Cái nào đến trước thì được nói; những cái khác trong \"Bỏ qua lặp lại trong\" là cùng một lượt ghé",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Chuông cửa và một cảm biến trước cửa giờ dùng chung kết quả kiểm tra lượt ghé, giúp giảm số lần kiểm tra cùng một kiện hàng."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Bạn có thể yêu cầu Sentient bỏ qua một phòng khi phát thông báo không khẩn cấp.",
+  "Allow room exclusions for this non-urgent announcement": "Cho phép bỏ qua phòng khi phát thông báo không khẩn cấp này",
+  "Announcement room exclusions": "Phòng không phát thông báo"
 }

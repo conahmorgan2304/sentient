@@ -838,8 +838,12 @@
       R("mquiz").innerHTML = quiz.total ? this._questionsCard(quiz) : "";
       R("mrel").hidden = !rel.enabled;
       R("mrel").innerHTML = rel.enabled ? this._reliabilityCard(rel) : "";
+      const roomRules = (mind.announcement_room_rules || []).filter((rule) => rule.areas.length);
       R("mdeliv").innerHTML = this._h("SPEAKER DELIVERIES", (mind.speech_deliveries || []).length ? `${mind.speech_deliveries.length} RECENT` : "")
-        + (deliveryRows || '<div class="e">NO RECENT ANNOUNCEMENTS · OR DELIVERY HISTORY IS OFF IN SETTINGS → VOICE</div>');
+        + (deliveryRows || '<div class="e">NO RECENT ANNOUNCEMENTS · OR DELIVERY HISTORY IS OFF IN SETTINGS → VOICE</div>')
+        + (roomRules.length ? this._h(esc(T("Announcement room exclusions")), "") + roomRules.map((rule) =>
+          `<div class="r"><ha-icon icon="mdi:volume-off"></ha-icon><b class="wrap">${esc(rule.announcement)}<small>${esc(rule.areas.join(", "))}</small></b></div>`
+        ).join("") : "");
       R("minc").hidden = !incidentList;
       R("minc").innerHTML = incidentList ? this._h("EVENT DETAILS", "") + incidentList : "";
       if (this._view === "security") {

@@ -292,6 +292,47 @@ async def test_a_screen_that_puts_itself_back_again_and_again_is_noted_once(hass
     assert len([i for i in rt.timeline.items if "put back straight" in i["text"]]) == 1
 
 
+async def test_a_tablet_coming_back_online_is_not_put_straight_back(hass: HomeAssistant):
+    """Live 9 Dec: a tablet screen Sentient had just changed dropped off the network and came back "on". The Mind
+    page showed 68 "put straight back" and 0% gone well, and none of them was a person."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    hass.states.async_set("light.upstairs_screen", "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "off", context=rt.own.context("alarm: screen off"))
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "unavailable", context=Context())
+    await hass.async_block_till_done()
+    hass.states.async_set("light.upstairs_screen", "on", context=Context())
+    await hass.async_block_till_done()
+    # and the dashboard's own camera-alert script putting the screen back isn't a reaction either
+    hass.states.async_set("light.hall_screen", "on")
+    await hass.async_block_till_done()
+    hass.states.async_set("light.hall_screen", "off", context=rt.own.context("tablet screen"))
+    await hass.async_block_till_done()
+    hass.states.async_set("light.hall_screen", "on", context=Context(parent_id="script-run"))
+    await hass.async_block_till_done()
+    assert rt.brain.outcomes["bad"] == []
+    assert not [i for i in rt.timeline.items if "put back straight" in i["text"]]
+
+
+async def test_an_old_reaction_tally_is_started_again(hass: HomeAssistant):
+    """The tally filled by reconnecting tablets is cleared once, on the first start of this version."""
+    from custom_components.sentient.brain import OUTCOMES_VERSION
+
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    now = dt_util.utcnow().timestamp()
+    brain.outcomes = {"good": [], "bad": [now] * 68, "v": 2}
+    await brain.async_stop()
+    from custom_components.sentient.brain import Brain
+
+    again = Brain(hass, entry.entry_id, entry.options, lambda: entry.runtime_data, brain.db.path)
+    await again.async_start()
+    assert again.outcomes == {"good": [], "bad": [], "v": OUTCOMES_VERSION}
+    await again.async_stop()
+
+
 # ----- beliefs ---------------------------------------------------------------------------------
 def test_beliefs_form_from_repeats_and_are_tested():
     rows = [_row("climate.heating", "off", _at(d, 11, 10), cause="device") for d in (5, 4, 3)]
@@ -1300,7 +1341,7 @@ async def test_overnight_doesnt_report_testing_beliefs_when_there_were_none(hass
     with patch.object(brain.expect, "score", return_value={"percent": 94, "judged": 100}):
         await brain.async_think_overnight()
     line = next(i["text"] for i in entry.runtime_data.timeline.items if i["text"].startswith("Overnight:"))
-    assert line == "Overnight: I expected 94% of yesterday's 100 changes." and "tested beliefs" not in line
+    assert line == "Overnight: I expected 94% of yesterday's 100 household changes." and "tested beliefs" not in line
 
 
 async def test_household_history_filters_requesting_users_permissions(hass: HomeAssistant) -> None:
@@ -1358,3 +1399,55 @@ async def test_diagnostics_reads_committed_counts_without_flushing_or_exporting_
     with patch.object(rt.brain, "async_storage_status", side_effect=failure):
         data = await async_get_config_entry_diagnostics(hass, entry)
     assert data["brain"] == {"error": "storage_status_unavailable"}
+
+
+# ----- a prediction score that can move (9 Dec, live: 99% every day for three weeks) ------------
+def test_the_score_leaves_out_chatter_and_counts_a_burst_once():
+    """A screensaver switch flicking ~100 times a day by itself kept the score at 99%; it is still learned from."""
+    model = Expectations()
+    model.days = [10, 4]
+    for day in range(1, 15):
+        for minute in range(0, 1440, 14):
+            model.learn("switch.hall_screensaver", "on" if minute % 28 else "off", _at(day, minute // 60, minute % 60))
+        model.learn("light.lounge", "on", _at(day, 18))
+    model.observe(_row("switch.hall_screensaver", "on", _at(0, 9, 3), cause="device"), [])
+    model.observe(_row("light.lounge", "on", _at(0, 18, 0)), [])
+    model.observe(_row("light.lounge", "off", _at(0, 18, 0) + 5, old="on"), [])  # tapped twice: one event
+    score = model.score()
+    assert score["judged"] == 1 and score["percent"] == 100
+    assert model.surprise(_row("switch.hall_screensaver", "on", _at(0, 9, 3))) is not None  # still learned
+
+
+def test_day_scores_from_before_the_change_are_dropped():
+    old = Expectations()
+    old.load({"scores": {"2026-12-01": {"known": 17000, "expected": 16900, "surprises": []}}})
+    assert old.scores == {}
+    new = Expectations()
+    new.scores = {"2026-12-10": {"known": 40, "expected": 30, "surprises": []}}
+    again = Expectations()
+    again.load(new.dump())
+    assert again.scores == new.scores
+
+
+async def test_only_what_the_household_does_counts_towards_the_score(hass: HomeAssistant):
+    from homeassistant.helpers import entity_registry as er
+
+    entry = await _setup(hass)
+    brain = entry.runtime_data.brain
+    reg = er.async_get(hass)
+    reg.async_get_or_create("switch", "test", "cfg", suggested_object_id="heating_switch", entity_category=er.EntityCategory.CONFIG)
+    hass.states.async_set("binary_sensor.back_door", "off", {"device_class": "door"})
+    hass.states.async_set("binary_sensor.hall_motion", "off", {"device_class": "motion"})
+    rows = {
+        "light.lounge by a person": ({"entity": "light.lounge", "domain": "light", "cause": "person"}, True),
+        "light.lounge by its own switch": ({"entity": "light.lounge", "domain": "light", "cause": "device"}, True),
+        "the back door": ({"entity": "binary_sensor.back_door", "domain": "binary_sensor", "cause": "device"}, True),
+        "someone coming home": ({"entity": "person.alex", "domain": "person", "cause": "device"}, True),
+        "an automation": ({"entity": "light.lounge", "domain": "light", "cause": "home_assistant"}, False),
+        "Sentient itself": ({"entity": "light.lounge", "domain": "light", "cause": "sentient"}, False),
+        "motion": ({"entity": "binary_sensor.hall_motion", "domain": "binary_sensor", "cause": "device"}, False),
+        "a speaker": ({"entity": "media_player.kitchen", "domain": "media_player", "cause": "device"}, False),
+        "a satellite": ({"entity": "assist_satellite.hall", "domain": "assist_satellite", "cause": "device"}, False),
+        "a setting": ({"entity": "switch.heating_switch", "domain": "switch", "cause": "device"}, False),
+    }
+    assert {name: brain._household(row) for name, (row, _) in rows.items()} == {name: want for name, (_, want) in rows.items()}

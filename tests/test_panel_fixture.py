@@ -158,6 +158,9 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
                    asked_back=False, error=False, ms=900, memories=["The bins go out on Thursday"])
     quality.record(text="what about the recycling?", reply="Which bin?", carried=True, asked_back=True, error=False)
     rt = entry.runtime_data
+    rt.announcements.items.upsert({"name": "Kitchen window", "entity": "binary_sensor.kitchen_window",
+                                   "through_quiet": False, "room_exclusions_enabled": True,
+                                   "room_exclusions": [ar.async_get(hass).async_get_area_by_name("Kitchen").id]})
     item = rt.incidents.add("camera.gate", "Person reported at Gate", "detection")
     if item is not None:
         rt.incidents.review(item["id"], "visitor")

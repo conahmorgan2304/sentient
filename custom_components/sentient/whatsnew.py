@@ -18,6 +18,17 @@ NOTES: dict[str, list[str]] = {
     "1.46.0": [
         "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.",
     ],
+    "1.45.0": [
+        "You can ask Sentient to leave a room out of a non-urgent announcement.",
+    ],
+    "1.44.5": [
+        "The voice setting for media players is easier to find.",
+    ],
+    "1.44.4": [
+        "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.",
+        "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.",
+        "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.",
+    ],
     "1.44.3": [
         "The dashboard can recover its animation after repeated graphics interruptions.",
     ],

@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Az otthon állapotfigyelése hamarabb észleli az elérhetetlen bejárati érzékelőket.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "A Ház egészségének van egy választható 100-as pontszáma, amely minden levont pontot és javítását megmagyarázza (Beállítások, alapból ki).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "A ház állapota mostantól elfelejti az eltávolított eszközt, így a régi „offline lett” figyelmeztetése eltűnik.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "A háztartási kérdések már nem jelölnek hibásnak egy helyes időpontot, ha úgy hangzik el, mint negyed egy.",
  "How to do it (optional; the manuals are used too)": "Hogyan kell (nem kötelező; a kézikönyveket is használja)",
  "Hush now also holds messages already waiting for a speaker.": "A Csend most már a hangszóróra váró üzeneteket is visszatartja.",
  "Hushed until {a}": "Némítva eddig: {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Az irányítópult lefordítja a riasztó állapotait, a fűtési módokat és az időjárási viszonyokat.",
  "The details changed since it was read back: read the new version back and ask again.": "A részletek megváltoztak a felolvasás óta: olvasd fel az új változatot, és kérdezz újra.",
  "The device or value was still unclear.": "Az eszköz vagy az érték még mindig nem volt egyértelmű.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "A csengő és egyetlen ajtó előtti érzékelő most közösen ellenőrzi a látogatást, így ugyanazt a csomagot ritkábban kell ellenőrizni.",
  "The earlier request is still being checked. No second request was sent.": "A korábbi kérés ellenőrzése még folyik. Második kérés nem ment el.",
  "The earlier request is still running; I do not have its final result yet.": "A korábbi kérés még fut; még nincs meg a végeredménye.",
  "The evening look-ahead skips AI work during quiet hours.": "Az esti előretekintés csendes órákban kihagyja az MI-t.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Az információs beszélgetés még nyitva volt, és a válaszom visszakérdezett.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Az utolsó {a} hangok, amelyek nem egyeztek meg, a {b}-ről szereztek pontot a {c} egyezési szintjével szemben. Ha ezek beiratkozott személyek lennének, a {d}-re való csökkentése megfelelne nekik. Az alacsonyabb szint kissé valószínűbbé teszi a rossz név használatát.",
  "The latest completed day has no comparable reading": "Az utolsó lezárt napnak nincs összehasonlítható értéke",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "A tanulási pontszám most csak azt számolja, amit a háztartás csinál, így nőhet, ahogy a Sentient tanul, ahelyett, hogy 99%-on ragadna.",
  "The list is empty.": "A lista üres.",
  "The list is unavailable.": "A lista nem érhető el.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "A memória-ellenőrzés most megmutatja azokat az emlékeket, amelyek nem értenek egyet abban, mikor történik valami, és ugyanazt a tényt kétszer.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "A figyelt biztonsági eszközök most nem jeleznek problémát. Ez nem fizikai ellenőrzés.",
  "The nightly self-test keeps its results separate from household usage.": "Az éjszakai önteszt eredményeit elkülönítve tartja a háztartási használattól.",
  "The old one is kept at {a}; delete it once you don't need it.": "A régi itt maradt: {a}; töröld, ha már nincs rá szükséged.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "A csomagkövető szerint kézbesítettek egy csomagot — érdemes megnézni az ajtót.",
  "The voice agent returned no spoken reply.": "A hangügynök nem adott kimondott választ.",
  "The voice engine isn't answering, so voices can't be matched.": "A hangmotor nem válaszol, így a hangokat nem lehet felismerni.",
+ "The voice setting for media players is easier to find.": "Most könnyebb megtalálni a médialejátszók hangbeállítását.",
  "The water has stopped running.": "A víz leállt.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "A víz gyorsan folyik — körülbelül {a} liter óránként. Ez csöppedő csőre vagy valamire utal, ami nem akar megállni — érdemes most megnézni.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "A vízmérő szerint rövid idő alatt {a} liter átment. Ez csöppedő csőre vagy valamire utal, ami nem akar megállni — érdemes most megnézni.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…és erre vált (általában „on”; gomboknál és csengőeseményeknél figyelmen kívül marad)",
  "…changes to (e.g. on, open, home; empty = any change)": "…erre vált (pl. on, open, home; üres = bármilyen változás)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…vagy amikor ezek bármelyike bekapcsol (pl. valaki az ajtóhoz ér). Ami előbb történik, azt mondja; a többi az „Ismétlések figyelmen kívül hagyása ennyi ideig” alatt ugyanaz a látogatás",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "A csengő és egyetlen ajtó előtti érzékelő most közösen ellenőrzi a látogatást, így ugyanazt a csomagot ritkábban kell ellenőrizni."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Megkérheted a Sentientet, hogy egy nem sürgős bejelentést hagyjon ki egy szobában.",
+  "Allow room exclusions for this non-urgent announcement": "Szobák kihagyásának engedélyezése ennél a nem sürgős bejelentésnél",
+  "Announcement room exclusions": "Bejelentésekből kihagyott szobák"
 }

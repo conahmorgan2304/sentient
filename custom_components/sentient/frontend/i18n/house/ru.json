@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Мониторинг дома раньше обнаруживает недоступные датчики входа.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "В «Здоровье дома» есть необязательная оценка из 100, объясняющая каждый снятый балл и как это исправить (Настройки, по умолчанию выкл.).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "«Здоровье дома» теперь забывает удалённое устройство, и его старое предупреждение «был офлайн» исчезает.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Вопросы о доме больше не считают верное время ошибкой, если оно сказано как четверть первого.",
  "How to do it (optional; the manuals are used too)": "Как это сделать (необязательно; инструкции тоже используются)",
  "Hush now also holds messages already waiting for a speaker.": "Режим тишины теперь задерживает и сообщения, уже ожидающие динамик.",
  "Hushed until {a}": "Тишина до {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Панель переводит состояния сигнализации, режимы отопления и погодные условия.",
  "The details changed since it was read back: read the new version back and ask again.": "Детали изменились с тех пор, как они были прочитаны: прочитайте новую версию и спроси еще раз.",
  "The device or value was still unclear.": "Устройство или значение все еще были неясны.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Дверной звонок и один датчик у порога теперь используют общие проверки визита, поэтому одну и ту же посылку можно проверять реже.",
  "The earlier request is still being checked. No second request was sent.": "Предыдущий запрос ещё проверяется. Второй запрос не отправлен.",
  "The earlier request is still running; I do not have its final result yet.": "Предыдущий запрос все еще выполняется; У меня еще нет окончательного результата.",
  "The evening look-ahead skips AI work during quiet hours.": "Вечерний прогноз не использует ИИ в тихие часы.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Информационное обсуждение все еще было открытым, и в моем ответе был задан дополнительный вопрос.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Последние голоса {a}, которые не были сопоставлены, получили оценку {b} против уровня соответствия {c}. Если бы это были зарегистрированные люди, понижение значения до {d} соответствовало бы им. Более низкий уровень делает неправильное имя немного более вероятным.",
  "The latest completed day has no comparable reading": "За последний завершенный день нет сопоставимых показаний",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Оценка обучения теперь учитывает только то, что делают домочадцы, поэтому она может расти по мере обучения Sentient, а не стоять на 99%.",
  "The list is empty.": "Список пуст.",
  "The list is unavailable.": "Список недоступен.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Проверка памяти теперь показывает воспоминания, которые расходятся в том, когда что-то происходит, и один и тот же факт, записанный дважды.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "Отслеживаемые устройства безопасности сейчас не сообщают о проблемах. Это не физическая проверка.",
  "The nightly self-test keeps its results separate from household usage.": "Результаты ночной самопроверки хранятся отдельно от результатов домашнего использования.",
  "The old one is kept at {a}; delete it once you don't need it.": "Старый хранится в {a}; удали его, как только он тебе не понадобится.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Трекер говорит, что посылка доставлена ​​— стоит посмотреть на дверь.",
  "The voice agent returned no spoken reply.": "Голосовой агент не дал устного ответа.",
  "The voice engine isn't answering, so voices can't be matched.": "Голосовой движок не отвечает, поэтому голоса нельзя распознать.",
+ "The voice setting for media players is easier to find.": "Настройку голоса для медиаплееров теперь проще найти.",
  "The water has stopped running.": "Вода перестала течь.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Вода течёт быстро — около {a} литров в час. Это похоже на прорвавшуюся трубу или на что-то, что не перестаёт течь — стоит проверить сейчас.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Счётчик воды говорит, что за короткое время прошло {a} литров. Это похоже на прорвавшуюся трубу или на что-то, что не перестаёт течь — стоит проверить сейчас.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…и меняется на (обычно «on»; для кнопок и событий звонка игнорируется)",
  "…changes to (e.g. on, open, home; empty = any change)": "…меняется на (например, on, open, home; пусто = любое изменение)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Дверной звонок и один датчик у порога теперь используют общие проверки визита, поэтому одну и ту же посылку можно проверять реже."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Можно попросить Sentient не воспроизводить несрочное объявление в одной из комнат.",
+  "Allow room exclusions for this non-urgent announcement": "Разрешить исключать комнаты из этого несрочного объявления",
+  "Announcement room exclusions": "Комнаты, исключённые из объявлений"
 }

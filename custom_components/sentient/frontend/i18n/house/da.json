@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Husets status opdager hurtigere utilgængelige indgangskontakter.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Husets sundhed har en valgfri score ud af 100, der forklarer hvert fratrukket point og hvordan det løses (Indstillinger, slået fra som standard).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Husets helbred glemmer nu en fjernet enhed, så dens gamle advarsel om „gået offline“ forsvinder.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Husstandsspørgsmål markerer ikke længere et rigtigt klokkeslæt som forkert, når det siges som kvart over tolv.",
  "How to do it (optional; the manuals are used too)": "Sådan gør man (valgfrit; manualerne bruges også)",
  "Hush now also holds messages already waiting for a speaker.": "Hys holder nu også beskeder tilbage, der allerede venter på en højttaler.",
  "Hushed until {a}": "Tysset indtil {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Dashboardet oversætter alarmtilstande, varmetilstande og vejrforhold.",
  "The details changed since it was read back: read the new version back and ask again.": "Detaljerne er ændret, siden den blev læst tilbage: læs den nye version tilbage og spørg igen.",
  "The device or value was still unclear.": "Enheden eller værdien var stadig uklar.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Dørklokken og en enkelt sensor ved døren deler nu tjek af besøg, så den samme pakke kan tjekkes færre gange.",
  "The earlier request is still being checked. No second request was sent.": "Den tidligere anmodning tjekkes stadig. Der blev ikke sendt en ny anmodning.",
  "The earlier request is still running; I do not have its final result yet.": "Den tidligere anmodning kører stadig; Jeg har ikke det endelige resultat endnu.",
  "The evening look-ahead skips AI work during quiet hours.": "Aftenudsigten springer AI over i stille timer.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Informationsdiskussionen var stadig åben, og mit svar stillede et opfølgende spørgsmål.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "De sidste {a}-stemmer, der ikke blev matchet, scorede omkring {b} mod et matchniveau på {c}. Hvis disse var tilmeldte, ville en sænkning til {d} matche dem. Et lavere niveau gør et forkert navn lidt mere sandsynligt.",
  "The latest completed day has no comparable reading": "Den senest afsluttede dag har ingen sammenlignelig læsning",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Læringsscoren tæller nu kun det, husstanden gør, så den kan stige, mens Sentient lærer, i stedet for at stå fast på 99 %.",
  "The list is empty.": "Listen er tom.",
  "The list is unavailable.": "Listen er ikke tilgængelig.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Hukommelsestjekket viser nu minder, der er uenige om, hvornår noget sker, og den samme oplysning sagt to gange.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "De overvågede sikkerhedsenheder melder ingen problemer lige nu. Det er ikke en fysisk kontrol.",
  "The nightly self-test keeps its results separate from household usage.": "Den natlige selvtest holder sine resultater adskilt fra husholdningsbrug.",
  "The old one is kept at {a}; delete it once you don't need it.": "Den gamle opbevares hos {a}; slet det, når du ikke har brug for det.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Trackeren siger, at en pakke er blevet leveret — værd at se på døren.",
  "The voice agent returned no spoken reply.": "Stemmeagenten gav intet talt svar.",
  "The voice engine isn't answering, so voices can't be matched.": "Stemmemotoren svarer ikke, så stemmer kan ikke genkendes.",
+ "The voice setting for media players is easier to find.": "Stemmeindstillingen til medieafspillere er nu nemmere at finde.",
  "The water has stopped running.": "Vandet er holdt op med at løbe.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vandet løber hurtigt — omkring {a} liter i timen. Det ligner et sprængt rør eller noget, der ikke holder op med at løbe — det er værd at tjekke nu.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Vandmåleren siger, at der er gået {a} liter igennem på kort tid. Det ligner et sprængt rør eller noget, der ikke holder op med at løbe — det er værd at tjekke nu.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…og skifter til (normalt \"on\"; ignoreres for knapper og dørklokkehændelser)",
  "…changes to (e.g. on, open, home; empty = any change)": "…skifter til (f.eks. on, open, home; tom = enhver ændring)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en af disse tændes (f.eks. nogen når hen til døren). Det, der sker først, siges; de andre inden for \"Ignorer gentagelser i\" er samme besøg",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Dørklokken og en enkelt sensor ved døren deler nu tjek af besøg, så den samme pakke kan tjekkes færre gange."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan bede Sentient om at udelade et rum fra en meddelelse, der ikke haster.",
+  "Allow room exclusions for this non-urgent announcement": "Tillad at udelade rum fra denne meddelelse, der ikke haster",
+  "Announcement room exclusions": "Rum udeladt fra meddelelser"
 }

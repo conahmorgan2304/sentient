@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "El estado del hogar detecta antes los contactos de entrada no disponibles.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Salud de la casa tiene una puntuación opcional sobre 100 que explica cada punto restado y cómo arreglarlo (Ajustes, desactivada por defecto).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "El estado de la casa ahora olvida un dispositivo eliminado, así que su antigua advertencia de «se ha desconectado» desaparece.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Las preguntas del hogar ya no marcan como incorrecta una hora correcta cuando se dice como las doce y cuarto.",
  "How to do it (optional; the manuals are used too)": "Cómo hacerlo (opcional; también se usan los manuales)",
  "Hush now also holds messages already waiting for a speaker.": "Silencio ahora también retiene los mensajes que ya esperan a un altavoz.",
  "Hushed until {a}": "En silencio hasta las {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "El panel traduce los estados de la alarma, los modos de calefacción y las condiciones meteorológicas.",
  "The details changed since it was read back: read the new version back and ask again.": "Los detalles cambiaron desde que se leyeron en voz alta: lee la versión nueva y vuelve a preguntar.",
  "The device or value was still unclear.": "El dispositivo o el valor seguía sin estar claro.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "El timbre y un único sensor de la entrada ahora comparten las comprobaciones de una visita, así se revisa menos veces el mismo paquete.",
  "The earlier request is still being checked. No second request was sent.": "La solicitud anterior aún se está comprobando. No se envió una segunda solicitud.",
  "The earlier request is still running; I do not have its final result yet.": "La petición anterior sigue en curso; todavía no tengo su resultado final.",
  "The evening look-ahead skips AI work during quiet hours.": "La previsión nocturna omite la IA durante las horas de silencio.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "La conversación informativa seguía abierta y mi respuesta hizo una pregunta de seguimiento.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Las últimas voces de {a} que no coincidieron puntuaron sobre {b} contra un nivel de coincidencia de {c}. Si fueran personas inscritas, bajarlo a {d} los igualaría. Un nivel más bajo hace que sea un poco más probable que se utilice un nombre equivocado.",
  "The latest completed day has no comparable reading": "El último día completado no tiene una lectura comparable",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "La puntuación de aprendizaje ahora cuenta solo lo que hace el hogar, así que puede subir a medida que Sentient aprende en lugar de quedarse en el 99 %.",
  "The list is empty.": "La lista está vacía.",
  "The list is unavailable.": "La lista no está disponible.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "La revisión de memoria ahora muestra recuerdos que no coinciden sobre cuándo ocurre algo y el mismo dato dicho dos veces.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "Los dispositivos de seguridad vigilados no indican problemas ahora mismo. Esto no es una comprobación física.",
  "The nightly self-test keeps its results separate from household usage.": "La autoprueba nocturna mantiene sus resultados separados del uso doméstico.",
  "The old one is kept at {a}; delete it once you don't need it.": "La antigua se guarda en {a}; bórrala cuando ya no la necesites.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "El seguimiento dice que se ha entregado un paquete — merece la pena mirar en la puerta.",
  "The voice agent returned no spoken reply.": "El agente de voz no devolvió ninguna respuesta hablada.",
  "The voice engine isn't answering, so voices can't be matched.": "El motor de voz no responde, así que no se pueden reconocer voces.",
+ "The voice setting for media players is easier to find.": "Ahora es más fácil encontrar el ajuste de voz para los reproductores multimedia.",
  "The water has stopped running.": "El agua ha dejado de correr.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "El agua corre rápido — unos {a} litros por hora. Parece una tubería rota o algo que no deja de correr — merece la pena comprobarlo ahora.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "El contador de agua dice que han pasado {a} litros en poco tiempo. Parece una tubería rota o algo que no deja de correr — merece la pena comprobarlo ahora.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…y cambia a (normalmente «on»; se ignora para botones y eventos del timbre)",
  "…changes to (e.g. on, open, home; empty = any change)": "…cambia a (p. ej. on, open, home; vacío = cualquier cambio)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…o cuando cualquiera de estos se encienda (p. ej. alguien llega a la puerta). Se anuncia lo primero que ocurra; los demás dentro de «Ignorar repeticiones durante» son la misma visita",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "El timbre y un único sensor de la entrada ahora comparten las comprobaciones de una visita, así se revisa menos veces el mismo paquete."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Puedes pedir a Sentient que excluya una habitación de un anuncio no urgente.",
+  "Allow room exclusions for this non-urgent announcement": "Permitir excluir habitaciones de este anuncio no urgente",
+  "Announcement room exclusions": "Habitaciones excluidas de los anuncios"
 }

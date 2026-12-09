@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Η υγεία του σπιτιού εντοπίζει νωρίτερα μη διαθέσιμες επαφές εισόδου.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Η Υγεία σπιτιού έχει προαιρετικό βαθμό στα 100 που εξηγεί κάθε πόντο που αφαιρεί και πώς διορθώνεται (Ρυθμίσεις, ανενεργό από προεπιλογή).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Η υγεία του σπιτιού ξεχνά πλέον μια συσκευή που αφαιρέθηκε, οπότε η παλιά προειδοποίηση «αποσυνδέθηκε» εξαφανίζεται.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Οι ερωτήσεις του σπιτιού δεν θεωρούν πλέον λάθος μια σωστή ώρα όταν λέγεται όπως δώδεκα και τέταρτο.",
  "How to do it (optional; the manuals are used too)": "Πώς γίνεται (προαιρετικό· χρησιμοποιούνται και τα εγχειρίδια)",
  "Hush now also holds messages already waiting for a speaker.": "Η σίγαση κρατά πλέον και τα μηνύματα που ήδη περιμένουν ηχείο.",
  "Hushed until {a}": "Σε σίγαση μέχρι {a}",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Ο πίνακας ελέγχου μεταφράζει τις καταστάσεις συναγερμού, τις λειτουργίες θέρμανσης και τις καιρικές συνθήκες.",
  "The details changed since it was read back: read the new version back and ask again.": "Οι λεπτομέρειες άλλαξαν από τότε που διαβάστηκε ξανά: διάβασε ξανά τη νέα έκδοση και ρώτησε ξανά.",
  "The device or value was still unclear.": "Η συσκευή ή η τιμή ήταν ακόμα ασαφής.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Το κουδούνι και ένας αισθητήρας στο κατώφλι μοιράζονται πλέον τους ελέγχους μιας επίσκεψης, ώστε το ίδιο δέμα να ελέγχεται λιγότερες φορές.",
  "The earlier request is still being checked. No second request was sent.": "Το προηγούμενο αίτημα ελέγχεται ακόμα. Δεν στάλθηκε δεύτερο αίτημα.",
  "The earlier request is still running; I do not have its final result yet.": "Το προηγούμενο αίτημα εξακολουθεί να εκτελείται. Δεν έχω ακόμα το τελικό αποτέλεσμα.",
  "The evening look-ahead skips AI work during quiet hours.": "Η βραδινή πρόβλεψη παραλείπει την ΤΝ στις ώρες ησυχίας.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Η συζήτηση για τις πληροφορίες ήταν ακόμα ανοιχτή και η απάντησή μου ζήτησε μια επόμενη ερώτηση.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Οι τελευταίες φωνές {a} που δεν ταιριάστηκαν σημείωσαν βαθμολογία σχετικά με το {b} έναντι ενός επιπέδου αγώνα {c}. Εάν αυτά ήταν εγγεγραμμένα άτομα, η μείωση του σε {d} θα ταίριαζε. Ένα χαμηλότερο επίπεδο κάνει ένα λάθος όνομα λίγο πιο πιθανό.",
  "The latest completed day has no comparable reading": "Η τελευταία συμπληρωμένη ημέρα δεν έχει συγκρίσιμη ένδειξη",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Η βαθμολογία μάθησης μετρά πλέον μόνο ό,τι κάνει το νοικοκυριό, ώστε να ανεβαίνει καθώς μαθαίνει το Sentient αντί να μένει στο 99%.",
  "The list is empty.": "Η λίστα είναι κενή.",
  "The list is unavailable.": "Η λίστα δεν είναι διαθέσιμη.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Ο έλεγχος μνήμης δείχνει πλέον αναμνήσεις που διαφωνούν για το πότε συμβαίνει κάτι, καθώς και το ίδιο γεγονός ειπωμένο δύο φορές.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "Οι παρακολουθούμενες συσκευές ασφαλείας δεν αναφέρουν προβλήματα αυτή τη στιγμή. Αυτό δεν είναι φυσικός έλεγχος.",
  "The nightly self-test keeps its results separate from household usage.": "Ο νυχτερινός αυτοδιαγνωστικός έλεγχος κρατά τα αποτελέσματά του ξεχωριστά από την οικιακή χρήση.",
  "The old one is kept at {a}; delete it once you don't need it.": "Το παλιό φυλάσσεται στο {a}. διέγραψε το μόλις δεν το χρειάζεσαι.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Ο ιχνηλάτης λέει ότι ένα δέμα έχει παραδοθεί — αξίζει μια ματιά στην πόρτα.",
  "The voice agent returned no spoken reply.": "Ο φωνητικός πράκτορας δεν έδωσε προφορική απάντηση.",
  "The voice engine isn't answering, so voices can't be matched.": "Η μηχανή φωνής δεν απαντά, οπότε οι φωνές δεν μπορούν να αναγνωριστούν.",
+ "The voice setting for media players is easier to find.": "Η ρύθμιση φωνής για συσκευές αναπαραγωγής πολυμέσων βρίσκεται πλέον πιο εύκολα.",
  "The water has stopped running.": "Το νερό σταμάτησε να τρέχει.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Το νερό τρέχει γρήγορα — περίπου {a} λίτρα την ώρα. Φαίνεται σαν σπασμένος σωλήνας ή κάτι που δεν σταματά να τρέχει — αξίζει να το δεις τώρα.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Ο μετρητής νερού λέει ότι πέρασαν {a} λίτρα σε μικρό χρόνο. Φαίνεται σαν σπασμένος σωλήνας ή κάτι που δεν σταματά να τρέχει — αξίζει να το δεις τώρα.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…και αλλάζει σε (συνήθως «on»· αγνοείται για κουμπιά και συμβάντα κουδουνιού)",
  "…changes to (e.g. on, open, home; empty = any change)": "…αλλάζει σε (π.χ. on, open, home· κενό = οποιαδήποτε αλλαγή)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…ή όταν ανάψει οποιοδήποτε από αυτά (π.χ. κάποιος φτάνει στην πόρτα). Λέγεται ό,τι συμβεί πρώτο· τα υπόλοιπα μέσα στο «Αγνόηση επαναλήψεων για» είναι η ίδια επίσκεψη",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Το κουδούνι και ένας αισθητήρας στο κατώφλι μοιράζονται πλέον τους ελέγχους μιας επίσκεψης, ώστε το ίδιο δέμα να ελέγχεται λιγότερες φορές."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Μπορείς να ζητήσεις από το Sentient να παραλείψει ένα δωμάτιο από μια μη επείγουσα ανακοίνωση.",
+  "Allow room exclusions for this non-urgent announcement": "Να επιτρέπεται η εξαίρεση δωματίων από αυτή τη μη επείγουσα ανακοίνωση",
+  "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις"
 }

@@ -343,6 +343,7 @@
  "House health detects unavailable entry contacts sooner.": "Ev sağlığı kullanılamayan giriş sensörlerini daha erken algılar.",
  "House health has an optional score out of 100 that explains every point it takes off and how to fix it (Settings, off by default).": "Ev sağlığında, düşülen her puanı ve nasıl düzeltileceğini açıklayan isteğe bağlı 100 üzerinden bir puan var (Ayarlar, varsayılan olarak kapalı).",
  "House health now forgets a removed device, so its old \"dropped offline\" warning clears.": "Ev sağlığı artık kaldırılan bir cihazı unutuyor, böylece eski «çevrimdışı oldu» uyarısı kayboluyor.",
+ "Household questions no longer mark a correct time wrong when it is said like quarter past twelve.": "Ev soruları artık doğru bir saati on ikiyi çeyrek geçe gibi söylendiğinde yanlış saymıyor.",
  "How to do it (optional; the manuals are used too)": "Nasıl yapılır (isteğe bağlı; kılavuzlar da kullanılır)",
  "Hush now also holds messages already waiting for a speaker.": "Sessiz mod artık hoparlör bekleyen mesajları da bekletiyor.",
  "Hushed until {a}": "{a}'e kadar sustum",
@@ -869,6 +870,7 @@
  "The dashboard translates alarm states, heating modes and weather conditions.": "Gösterge paneli alarm durumlarını, ısıtma modlarını ve hava koşullarını çevirir.",
  "The details changed since it was read back: read the new version back and ask again.": "Tekrar okunduğundan beri ayrıntılar değişti: yeni versiyonu tekrar oku ve tekrar sorun.",
  "The device or value was still unclear.": "Cihaz veya değer hâlâ belirsizdi.",
+ "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Kapı zili ve kapı önündeki tek bir sensör artık ziyaret kontrollerini paylaşıyor, böylece aynı paket daha az kez kontrol ediliyor.",
  "The earlier request is still being checked. No second request was sent.": "Önceki istek hâlâ kontrol ediliyor. İkinci bir istek gönderilmedi.",
  "The earlier request is still running; I do not have its final result yet.": "Önceki istek hâlâ çalışıyor; Nihai sonucunu henüz bilmiyorum.",
  "The evening look-ahead skips AI work during quiet hours.": "Akşam ön izlemesi sessiz saatlerde yapay zekâ kullanmaz.",
@@ -884,8 +886,10 @@
  "The information discussion was still open and my reply asked a follow-up question.": "Bilgilendirme tartışması hâlâ açıktı ve cevabım bir takip sorusu sordu.",
  "The last {a} voices that weren't matched scored about {b} against a match level of {c}. If those were enrolled people, lowering it to {d} would match them. A lower level makes a wrong name a little more likely.": "Eşleşmeyen son {a} sesleri, {c} eşleşme düzeyine karşı {b} hakkında puan aldı. Eğer bunlar kayıtlı kişilerse, bunu {d}'ye düşürmek onlarla eşleşecektir. Daha düşük bir seviye, yanlış isim olasılığını biraz daha artırır.",
  "The latest completed day has no comparable reading": "En son tamamlanan günde karşılaştırılabilir bir okuma yok",
+ "The learning score now counts only what the household does, so it can rise as Sentient learns instead of sitting at 99%.": "Öğrenme puanı artık yalnızca hane halkının yaptıklarını sayıyor; böylece %99'da takılı kalmak yerine Sentient öğrendikçe yükselebilir.",
  "The list is empty.": "Liste boş.",
  "The list is unavailable.": "Liste kullanılamıyor.",
+ "The memory check-up now shows memories that disagree about when something happens, and the same fact said twice.": "Hafıza kontrolü artık bir şeyin ne zaman olduğu konusunda çelişen anıları ve iki kez kaydedilmiş aynı bilgiyi gösteriyor.",
  "The monitored security devices currently report no problems. This is not a physical verification.": "İzlenen güvenlik cihazları şu anda sorun bildirmiyor. Bu fiziksel bir doğrulama değildir.",
  "The nightly self-test keeps its results separate from household usage.": "Gecelik kendi kendine test, sonuçlarını ev kullanımından ayrı tutar.",
  "The old one is kept at {a}; delete it once you don't need it.": "Eskisi {a}'de tutuluyor; ihtiyacınız kalmadığında sil.",
@@ -916,6 +920,7 @@
  "The tracker says a parcel's been delivered — worth a look at the door.": "Takipçi bir paketin teslim edildiğini söylüyor — kapıya bakmaya değer.",
  "The voice agent returned no spoken reply.": "Sesli asistan sesli bir yanıt vermedi.",
  "The voice engine isn't answering, so voices can't be matched.": "Ses motoru yanıt vermiyor, bu yüzden sesler eşleştirilemiyor.",
+ "The voice setting for media players is easier to find.": "Medya oynatıcıların ses ayarını bulmak artık daha kolay.",
  "The water has stopped running.": "Su akmayı bıraktı.",
  "The water is running fast — about {a} litres an hour. That looks like a burst pipe or something that will not stop running — worth checking now.": "Su hızlı akıyor — saatte yaklaşık {a} litre. Bu, patlamış bir boruya ya da durmaktan vazgeçmeyen bir şeye benziyor — şimdi bakmakta fayda var.",
  "The water meter says {a} litres have gone through in a short time. That looks like a burst pipe or something that will not stop running — worth checking now.": "Su sayacı, kısa sürede {a} litre geçtiğini söylüyor. Bu, patlamış bir boruya ya da durmaktan vazgeçmeyen bir şeye benziyor — şimdi bakmakta fayda var.",
@@ -1762,5 +1767,7 @@
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)": "…ve şuna değişir (genellikle \"on\"; düğmeler ve kapı zili olayları için yok sayılır)",
  "…changes to (e.g. on, open, home; empty = any change)": "…şuna değişir (ör. on, open, home; boş = herhangi bir değişiklik)",
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…veya bunlardan biri açıldığında (ör. biri kapıya geldiğinde). Hangisi önce olursa o söylenir; \"Tekrarları şu süre yok say\" içindeki diğerleri aynı ziyarettir",
-  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.": "Kapı zili ve kapı önündeki tek bir sensör artık ziyaret kontrollerini paylaşıyor, böylece aynı paket daha az kez kontrol ediliyor."
+  "You can ask Sentient to leave a room out of a non-urgent announcement.": "Sentient’ten acil olmayan bir duyuruyu belirli bir odada yapmamasını isteyebilirsiniz.",
+  "Allow room exclusions for this non-urgent announcement": "Bu acil olmayan duyuruda odaların hariç tutulmasına izin ver",
+  "Announcement room exclusions": "Duyuruların dışında tutulan odalar"
 }

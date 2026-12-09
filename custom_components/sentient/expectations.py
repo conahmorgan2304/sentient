@@ -8,8 +8,12 @@ half-life), so new habits take over and a holiday doesn't rewrite the house.
 It also learns what usually comes before what ("the back door, then the gate"), so it can tell when a
 familiar sequence is broken.
 
-Every change it was ready to judge counts towards the **prediction score**: the share of the day's changes it
-expected. That number rising week on week is how Sentient shows it understands the house better.
+The **prediction score** is the share of the day's household changes it expected: what people did (lights,
+switches, the heating, doors and windows, comings and goings), once per burst, leaving out Home Assistant's own
+automations, Sentient's changes, settings and diagnostics, and devices that change many times a day by themselves
+(a screensaver, a speaker's LED ring). Everything is still learned from for surprise. That number rising week on
+week is how Sentient shows it understands the house better. (Up to 1.44.3 it counted every change, about 17,000 a
+day in a real house, and sat at 99% whatever happened.)
 
 Warm-up reads the last three weeks from Home Assistant's own history once, so it is useful on day one. Plain
 counting, no AI. Switch: "Expectations and surprise" (Settings → Memory & learning).
@@ -38,6 +42,8 @@ BURST_SECONDS = 120  # quick changes to one device count as one event
 WARMUP_DAYS = 21
 WARMUP_ENTITIES = 400
 MAX_PAIRS = 6000
+SCORE_VERSION = 2  # 2: household changes only; older day scores counted everything and are dropped
+CHATTY_PER_DAY = 20.0  # a device that changes more often than this by itself is chatter, not the household
 
 
 def bucket(ts: float) -> tuple[int, int]:
@@ -59,11 +65,12 @@ class Expectations:
         self.scores: dict[str, dict[str, Any]] = {}  # day -> known, expected, surprises
         self.warmed = False
         self.last_day: str | None = None
+        self._scored_at: dict[str, float] = {}  # entity -> when it last counted towards today's score
 
     # ----- saving -----------------------------------------------------------------------------
     def dump(self) -> dict[str, Any]:
         return {"counts": self.counts, "days": self.days, "pairs": self.pairs, "singles": self.singles,
-                "scores": self.scores, "warmed": self.warmed, "last_day": self.last_day}
+                "scores": self.scores, "score_version": SCORE_VERSION, "warmed": self.warmed, "last_day": self.last_day}
 
     def load(self, data: dict[str, Any] | None) -> None:
         data = data or {}
@@ -71,7 +78,7 @@ class Expectations:
         self.days = list(data.get("days") or [0.0, 0.0])
         self.pairs = dict(data.get("pairs") or {})
         self.singles = dict(data.get("singles") or {})
-        self.scores = dict(data.get("scores") or {})
+        self.scores = dict(data.get("scores") or {}) if data.get("score_version") == SCORE_VERSION else {}
         self.warmed = bool(data.get("warmed"))
         self.last_day = data.get("last_day")
 
@@ -125,6 +132,11 @@ class Expectations:
         states = self.counts.get(entity)
         return bool(states) and sum(sum(v) for v in states.values()) >= KNOWN_AFTER and sum(self.days) >= 3
 
+    def per_day(self, entity: str) -> float:
+        """Roughly how many times a day this device changes at all."""
+        states = self.counts.get(entity) or {}
+        return sum(sum(v) for v in states.values()) / max(1.0, sum(self.days))
+
     def rate(self, entity: str, state: str, ts: float) -> float:
         """Roughly how many times a day this change happens around this hour."""
         values = (self.counts.get(entity) or {}).get(state)
@@ -159,14 +171,22 @@ class Expectations:
         happened = {f"{r['entity']}={r['new']}" for r in before if row["ts"] - r["ts"] <= SEQUENCE_SECONDS}
         return None if usual[0] in happened else usual[0]
 
-    def observe(self, row: dict[str, Any], before: list[dict[str, Any]]) -> float | None:
-        """Judge the change, then learn from it. Returns its surprise."""
+    def observe(self, row: dict[str, Any], before: list[dict[str, Any]], scored: bool = True) -> float | None:
+        """Judge the change, then learn from it. Returns its surprise.
+
+        scored=False: learned from, but not counted in the day's score (not something the household did)."""
         if not judged(row):
             return None
         surprise = self.surprise(row)
         day = dt_util.as_local(dt_util.utc_from_timestamp(row["ts"])).date().isoformat()
         score = self.scores.setdefault(day, {"known": 0, "expected": 0, "surprises": []})
-        if surprise is not None:
+        if scored and surprise is not None and self.per_day(row["entity"]) > CHATTY_PER_DAY and row.get("cause") == "device":
+            scored = False  # a screensaver or an LED ring flicking all day by itself
+        last = self._scored_at.get(row["entity"])
+        if scored and last is not None and 0 <= row["ts"] - last <= BURST_SECONDS:
+            scored = False  # quick changes to one device are one event (a light tapped twice)
+        if scored and surprise is not None:
+            self._scored_at[row["entity"]] = row["ts"]
             score["known"] += 1
             if surprise < 0.5:
                 score["expected"] += 1
