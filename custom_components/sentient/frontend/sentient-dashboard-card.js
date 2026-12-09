@@ -490,7 +490,9 @@
       for (const [index, {id:key, title:label, icon, ring}] of tiles.entries()) {
         const angle = (-90 + index * 360 / tiles.length) * Math.PI / 180;
         const x = STAGE.x + 250 * Math.cos(angle);
-        const y = STAGE.y + 262 * Math.sin(angle);
+        // Give the top tile clearance from the two-line Security/Doors strip.
+        // Use the same centre for the button and its animated wire.
+        const y = STAGE.y + 262 * Math.sin(angle) + (index === 0 ? 18 : 0);
         const button = document.createElement("button");
         button.className = "tile";
         button.type = "button";
