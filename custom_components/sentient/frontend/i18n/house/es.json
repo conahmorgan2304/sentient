@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "El núcleo cognitivo no silenciará los avisos nocturnos: ",
  "The configured actions completed; physical device results are not independently verified.": "Las acciones configuradas se completaron; los resultados físicos de los dispositivos no están verificados por separado.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "La entrada de la cronología del resumen diario y la notificación del móvil ahora siguen el idioma de Home Assistant, incluso cuando la voz habla en inglés.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "El panel puede recuperar su animación tras varias interrupciones gráficas.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "El panel tiene nuevos paneles laterales y páginas de clima, tiempo, mente y cámaras.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "El panel ahora se ve más nítido en Safari y en la app de Home Assistant para Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "El panel muestra los mensajes traducidos del flujo y las nuevas reflexiones en el idioma de la casa.",

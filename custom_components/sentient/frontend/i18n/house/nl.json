@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "De cognitieve kern zet nachtelijke meldingen niet stil: ",
  "The configured actions completed; physical device results are not independently verified.": "De ingestelde acties zijn voltooid; de fysieke resultaten van apparaten zijn niet onafhankelijk bevestigd.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Het dagelijkse overzicht op de tijdlijn en in de melding op je telefoon volgt nu de taal van Home Assistant, ook als de stem Engels spreekt.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "Het dashboard kan zijn animatie herstellen na herhaalde grafische onderbrekingen.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Het dashboard heeft nieuwe zijpanelen en pagina’s voor klimaat, weer, de geest en camera’s.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Het dashboard is nu scherper in Safari en in de Home Assistant-app voor Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Het dashboard toont vertaalde streamberichten en nieuwe gedachten in de taal van het huis.",

@@ -311,6 +311,7 @@
     _streams = new Map();
     _tileElements = new Map();
     _activationBursts = [];
+    _timerTotals = new Map();
     _held = [];
     _heldCategories = [];
     _raf = 0;
@@ -344,7 +345,7 @@
       this._hass = hass;
       if (!this.isConnected) return;
       this._language(hass);
-      if (!this._settings && !this._settingsLoading) this._loadSettings();
+      if (previous?.connection !== hass.connection || (!this._settings && !this._settingsLoading)) this._loadSettings();
       this._menu.hass = hass;
       if (this._conversation) this._conversation.hass = hass;
       for (const [id, stream] of this._streams) {
@@ -379,8 +380,7 @@
       this._loadCycle++;
       this._settingsLoading = false;
       this._cameraCycle++;
-      this._unsubscribe?.();
-      this._unsubscribe = null;
+      this._stopSettingsSubscription();
       this._settings = this._profile = null;
       this._stop();
     }
@@ -398,6 +398,9 @@
       this._held = [];
       this._heldCategories = [];
       this._activationBursts.length = 0;
+      this._timerTotals.clear();
+      this._timers = [];
+      this._timerActive = false;
       this._streams.clear();
       this._cameraDeck?.replaceChildren();
       this._native?.replaceChildren();
@@ -548,6 +551,7 @@
     async _loadSettings() {
       const cycle = ++this._loadCycle;
       this._settingsLoading = true;
+      this._syncSettingsSubscription();
       let result;
       try {
         result = await this._hass.callWS({type:"sentient/dashboard"});
@@ -573,14 +577,27 @@
         this._loadHolo();
         this._start();
       }
-      if (!this._unsubscribe && !this._subscribing && this._hass.connection?.subscribeEvents) {
-        this._subscribing = true;
-        this._hass.connection.subscribeEvents(() => this._loadSettings(), "sentient_dashboard_settings_changed")
-          .then((unsubscribe) => {
-            if (this.isConnected) this._unsubscribe = unsubscribe;
-            else unsubscribe();
-          }).catch(() => {}).finally(() => { this._subscribing = false; });
-      }
+    }
+    _stopSettingsSubscription() {
+      const subscription = this._settingsSubscription;
+      this._settingsSubscription = null;
+      subscription?.unsubscribe?.();
+    }
+    _syncSettingsSubscription() {
+      const connection = this._hass.connection;
+      if (connection === this._settingsSubscription?.connection) return;
+      this._stopSettingsSubscription();
+      if (!connection?.subscribeEvents) return;
+      const subscription = this._settingsSubscription = {connection};
+      const current = () => this._settingsSubscription === subscription;
+      connection.subscribeEvents(() => {
+        if (current()) this._loadSettings();
+      }, "sentient_dashboard_settings_changed").then((unsubscribe) => {
+        if (current()) subscription.unsubscribe = unsubscribe;
+        else unsubscribe();
+      }).catch(() => {
+        if (current()) this._settingsSubscription = null;
+      });
     }
     // Draw the tiles this house has chosen, but only start again when the list has changed.
     _applyTiles() {
@@ -626,7 +643,7 @@
         this._rays = null;
         this._lightsInitialised = false;
       } catch {
-        this._retryAt = performance.now() + 5000 * ++this._retries;
+        if (cycle === this._holoCycle) this._retryAt = performance.now() + 5000 * ++this._retries;
       } finally {
         if (cycle === this._holoCycle) this._holoLoading = false;
       }
@@ -653,6 +670,8 @@
           this._activationBursts.length = 0;
           if (!this._lightsInitialised) this._showRingStates();
           this._holo.render({mode:this._mode, boot:1, activity:this._timerActive, heldSynapses:this._held});
+          // Back off consecutive failures, and give a working renderer a fresh recovery budget.
+          this._retries = 0;
         } catch {
           this._holo.dispose();
           this._holo = null;
@@ -869,24 +888,39 @@
 
     _updateClock() {
       const now = Date.now();
-      this._time.textContent = new Date(now).toLocaleTimeString(this._hass.locale?.language, {hour:"2-digit", minute:"2-digit"});
-      this._timers = this._profile.timers.map((id) => ({id, time:Date.parse(this._state(id)?.state)}))
-        .filter((timer) => timer.time > now && timer.time - now <= 21600000).sort((a,b) => a.time - b.time)
-        .map((timer) => {
-          const left = Math.max(0, Math.ceil((timer.time - now) / 1000));
-          const totals = this._timerTotals ||= new Map();
-          const total = Math.max(totals.get(timer.id)?.end === timer.time ? totals.get(timer.id).total : 0, left);
-          totals.set(timer.id, {end:timer.time, total});
-          return {...timer, left, total, name:this._name(timer.id).replace(/\s+next[ _]timer.*$/i, "")};
-        });
+      const minute = Math.floor(now / 60000);
+      const locale = this._hass.locale?.language;
+      if (minute !== this._displayMinute || locale !== this._clockLocale) {
+        this._displayMinute = minute;
+        this._clockLocale = locale;
+        this._time.textContent = new Date(now).toLocaleTimeString(locale, {hour:"2-digit", minute:"2-digit"});
+      }
+      const totals = this._timerTotals;
+      const timers = [];
+      for (const id of this._profile.timers) {
+        const time = Date.parse(this._state(id)?.state);
+        const left = Math.ceil((time - now) / 1000);
+        if (!(left > 0 && time - now <= 21600000)) continue;
+        const previous = totals.get(id);
+        const total = previous?.end === time ? Math.max(previous.total, left) : left;
+        if (previous?.end !== time || previous.total !== total) totals.set(id, {end:time, total});
+        timers.push({id, time, left, total, name:this._name(id).replace(/\s+next[ _]timer.*$/i, "")});
+      }
+      // Retain the starting duration only for timers still being displayed.
+      if (totals.size > timers.length) {
+        const active = new Set(timers.map((timer) => timer.id));
+        for (const id of totals.keys()) if (!active.has(id)) totals.delete(id);
+      }
+      this._timers = timers.sort((a,b) => a.time - b.time);
       const next = this._timers[0];
       this._timerActive = Boolean(next);
       const badge = this._summary.querySelector("small");
       badge.classList.toggle("countdown", this._timerActive);
-      if (next) {
-        badge.textContent = `${next.name} ${Math.floor(next.left/60)}:${String(next.left%60).padStart(2,"0")}`;
-      } else {
-        badge.textContent = this._speaker ? this._name(this._speaker) : "Tap to talk";
+      const label = next ? `${next.name} ${Math.floor(next.left/60)}:${String(next.left%60).padStart(2,"0")}`
+        : this._speaker ? this._name(this._speaker) : "Tap to talk";
+      if (this._clockLabel !== label) {
+        this._clockLabel = label;
+        badge.textContent = label;
       }
       this._panes?.tick(this.shadowRoot, now);
       this._sampleScope();

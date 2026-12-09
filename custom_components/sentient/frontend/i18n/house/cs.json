@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "Kognitivní jádro neutiší noční heads-upy: ",
  "The configured actions completed; physical device results are not independently verified.": "Nakonfigurované akce byly dokončeny; výsledky fyzického zařízení nejsou nezávisle ověřeny.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Záznam denního briefingu na časové ose i oznámení v telefonu teď používají jazyk Home Assistantu, i když hlas mluví anglicky.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "Panel dokáže obnovit animaci i po opakovaných výpadcích grafiky.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Nástěnka má nové boční panely a stránky pro klima, počasí, mysl a kamery.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Přehled je teď ostřejší v Safari a v aplikaci Home Assistant pro Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Řídicí panel zobrazuje přeložené zprávy z přehledu a nové myšlenky v jazyce domácnosti.",

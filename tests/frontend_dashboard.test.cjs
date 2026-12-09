@@ -5,7 +5,7 @@ const {createServer} = require("node:http");
 const {join, resolve} = require("node:path");
 const {chromium} = require("playwright");
 
-const root = resolve(__dirname, "../custom_components/sentient/frontend");
+const root = process.env.SENTIENT_DASHBOARD_BASELINE || resolve(__dirname, "../custom_components/sentient/frontend");
 const fixture = `<!doctype html>
 <meta charset="utf-8">
 <style>body{margin:0;background:#04070c}</style>
@@ -18,8 +18,37 @@ window.forecasts = [];
 window.services = [];
 window.edit = async (what) => (await import("/sentient_frontend/sentient-dashboard-editors.js")).openEditor(card._hass, what, document.body);
 document.addEventListener("hass-more-info", (e) => moreInfo.push(e.detail.entityId));
+customElements.define("mock-dashboard-camera", class extends HTMLElement {
+  connectedCallback() {
+    const root = this.attachShadow({mode:"open"});
+    const video = root.appendChild(document.createElement("video"));
+    video.muted = video.autoplay = video.playsInline = true;
+    video.style.width = "100%";
+    const source = document.createElement("canvas");
+    source.width = 320;
+    source.height = 200;
+    const ctx = source.getContext("2d");
+    let frame = 0;
+    const draw = () => {
+      ctx.fillStyle = "#0b2433";
+      ctx.fillRect(0, 0, 320, 200);
+      ctx.fillStyle = "#53b8bd";
+      ctx.fillRect(frame++ % 280, 108, 40, 18);
+      ctx.font = "20px sans-serif";
+      ctx.fillText("Synthetic video", 80, 90);
+    };
+    draw();
+    this.timer = setInterval(draw, 100);
+    video.srcObject = source.captureStream(10);
+    this.video = video;
+  }
+  disconnectedCallback() {
+    clearInterval(this.timer);
+    this.video.srcObject.getTracks().forEach((track) => track.stop());
+  }
+});
 window.loadCardHelpers = async () => ({createCardElement(config) {
-  const node = document.createElement("div");
+  const node = document.createElement(config.type === "picture-entity" && window.useMockVideo ? "mock-dashboard-camera" : "div");
   node.dataset.native = config.type;
   if (config.type === "picture-entity") players.push(node);
   if (config.type === "button") {
@@ -137,7 +166,7 @@ const manyAll = {
 async function dashboardServer() {
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
-    if (path === "/") {
+    if (path === "/" || path === "/sentient-dashboard") {
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
@@ -369,6 +398,151 @@ test("Italian Mind empty states and Recent Visits captions render on the dashboa
     assert.equal(await freshCaption.locator("*").count(), 0);
     await visits.getByText("Saved English caption", {exact:true}).waitFor({timeout:10000});
     await visits.getByText("Attività alla porta", {exact:true}).waitFor({timeout:10000});
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});
+
+test("dashboard clears retired timers and ignores a subscription resolving after reconnect", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage({viewport:{width:1280,height:820}});
+    await page.goto(`http://127.0.0.1:${server.address().port}/sentient-dashboard`);
+    await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+    await page.evaluate((home) => connectHome(home), flat);
+    await page.waitForFunction(() => card._profile && mockSubscriptions.length === 1);
+    await page.waitForFunction(() => card._holo?.r.info.render.calls > 0);
+    // A renderer that has recovered from earlier losses must get a fresh retry budget.
+    await page.evaluate(() => { card._retries = 3; });
+    await page.waitForFunction(() => card._retries === 0, null, {timeout:5000});
+    const timers = await page.evaluate(() => {
+      const hass = card._hass;
+      const now = Date.now;
+      const wallTime = now();
+      Date.now = () => wallTime;
+      let prior;
+      let peak = 0;
+      try {
+        for (let i = 0; i < 30; i++) {
+          const id = `sensor.echo_${i}_next_timer`;
+          const state = new Date(wallTime + 120000).toISOString();
+          card.hass = {...hass, entities:{...hass.entities}, states:{...hass.states, [id]:{state}}};
+          peak = Math.max(peak, card._timerTotals.size);
+          prior = id;
+        }
+        Date.now = () => wallTime + 60000;
+        card._updateClock();
+        const [timer] = card._timers;
+        const clockNode = card._time.firstChild;
+        const badge = card._summary.querySelector("small");
+        const badgeNode = badge.firstChild;
+        card._updateClock();
+        const stableText = clockNode === card._time.firstChild && badgeNode === badge.firstChild;
+        card.hass = {...card._hass, states:{...card._hass.states, [prior]:{state:"unknown"}}};
+        card._updateClock();
+        return {peak, stableText, size:card._timerTotals.size, left:timer.left, total:timer.total};
+      } finally { Date.now = now; }
+    });
+    assert.deepEqual(timers, {peak:1, stableText:true, size:0, left:60, total:120});
+
+    const subscription = await page.evaluate(async () => {
+      let pending, oldListener, oldUnsubscribed = 0, oldLoads = 0, newCalls = 0, newUnsubscribed = 0;
+      const base = card._hass;
+      card.hass = {...base, callWS:async (...args) => {oldLoads++; return base.callWS(...args);},
+        connection:{subscribeEvents(listener) {
+          oldListener = listener;
+          return new Promise((resolve) => { pending = resolve; });
+        }}};
+      await Promise.resolve();
+      card.remove();
+      card.hass = {...base, connection:{async subscribeEvents() {
+        newCalls++;
+        return () => {newUnsubscribed++;};
+      }}};
+      document.body.append(card);
+      await Promise.resolve();
+      oldListener();
+      pending(() => {oldUnsubscribed++;});
+      await Promise.resolve();
+      card.remove();
+      return {oldUnsubscribed, oldLoads, newCalls, newUnsubscribed};
+    });
+    assert.deepEqual(subscription, {oldUnsubscribed:1, oldLoads:1, newCalls:1, newUnsubscribed:1});
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});
+
+test("dashboard soak probe measures real rendering and synthetic video through navigation and recovery", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage({
+      viewport:{width:1280,height:820}, deviceScaleFactor:1,
+      userAgent:"Mozilla/5.0 (Linux; Android 14; Tablet) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36 Fully Kiosk",
+    });
+    const errors = [];
+    page.on("pageerror", (error) => errors.push(error.message));
+    await page.goto(`http://127.0.0.1:${server.address().port}/sentient-dashboard`);
+    await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+    await page.addScriptTag({path:resolve(__dirname, "../scripts/dashboard-soak.js")});
+    await page.evaluate((home) => {
+      window.useMockVideo = true;
+      connectHome(home);
+    }, house);
+    await page.waitForFunction(() => card._holo?.filamentPlate.visible &&
+      card._holo.r.info.render.calls > 0 && sentientDashboardSoak.snapshot(card).cameras.every((camera) => camera.decoded > 0));
+    const sampleMs = Number(process.env.SENTIENT_DASHBOARD_SAMPLE_MS || 1500);
+    const frames = await page.evaluate(async (ms) => {
+      const timer = setInterval(() => {
+        change("climate.downstairs", "heat", {current_temperature:19 + (Math.round(performance.now() / 200) % 9) / 10});
+      }, 250);
+      try { return await sentientDashboardSoak.run(card, {minutes:[0], sampleMs:ms}); }
+      finally { clearInterval(timer); }
+    }, sampleMs);
+    const output = process.env.SENTIENT_DASHBOARD_SAMPLE_OUTPUT;
+    if (output) await fs.writeFile(output + "-window.json", JSON.stringify(frames, null, 2));
+    const [{sample, navigation}] = frames;
+    assert.ok(sample.calls.draws > 2);
+    assert.equal(sample.calls.gradients, 0);
+    assert.equal(sample.calls.rendererResize, 0);
+    assert.equal(sample.calls.bloomResize, 0);
+    assert.deepEqual(sample.before.gpu, sample.after.gpu);
+    const identity = ({card, player, source}) => [card, player, source];
+    for (const view of [navigation.vision, navigation.drawer]) {
+      assert.equal(view.frames.length, 2);
+      assert.ok(view.frames.every((frame) => frame.alreadyDecoded), JSON.stringify(view.frames));
+      assert.deepEqual(view.cameras.map(identity), navigation.before.map(identity));
+    }
+    const hidden = await page.evaluate(() => {
+      Object.defineProperty(document, "hidden", {configurable:true,value:true});
+      document.dispatchEvent(new Event("visibilitychange"));
+      const hidden = sentientDashboardSoak.snapshot(card);
+      delete document.hidden;
+      document.dispatchEvent(new Event("visibilitychange"));
+      return hidden;
+    });
+    await page.waitForFunction(() => card._lastDraw > 0);
+    const resumed = await page.evaluate(() => sentientDashboardSoak.snapshot(card));
+    assert.equal(hidden.rafPending, false);
+    assert.equal(resumed.rafPending, true);
+    assert.equal(resumed.renderer, hidden.renderer);
+    const recovery = await page.evaluate(() => sentientDashboardSoak.contextRecovery(card));
+    assert.ok(recovery.supported && recovery.recovered);
+    assert.deepEqual(recovery.after.cameras.map(identity), navigation.before.map(identity));
+    assert.deepEqual(errors, []);
+    if (output) {
+      await fs.writeFile(output + ".json", JSON.stringify({frames, hidden, resumed, recovery}, null, 2));
+      await page.screenshot({path:output + "-overview.png", scale:"css"});
+      await page.locator('.navs [data-page="cameras"]').click();
+      await page.waitForFunction(() => card._page === "cameras" && /Vision Intel/.test(card._pageElement.textContent));
+      await page.screenshot({path:output + "-vision.png", scale:"css"});
+    }
   } finally {
     await browser?.close();
     server.close();
