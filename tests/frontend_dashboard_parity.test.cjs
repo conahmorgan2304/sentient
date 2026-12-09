@@ -109,6 +109,30 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     }, [selector, which]);
     await page.waitForFunction(() => card._profile && card.shadowRoot.querySelector(".rail .per"));
 
+    // Keep the top Core tile clear of the full status strip, including the Doors shortcut.
+    await page.evaluate(() => card.setAttribute("panel", ""));
+    for (const [width, height] of [[1280, 768], [1280, 640]]) {
+      await page.setViewportSize({width, height});
+      await page.waitForFunction(([w, h]) => Math.abs(Number(card._stage.style.getPropertyValue("--scale")) -
+        Math.min(w / 1280, h / 768)) < .001, [width, height]);
+      const {gap, scale, hit} = await page.evaluate(() => {
+        const root = card.shadowRoot;
+        const tile = root.querySelector(".tile");
+        const strip = root.querySelector(".strip");
+        const doors = [...strip.querySelectorAll("button")].find((button) => button.querySelector("span")?.textContent === "Doors");
+        const box = doors.getBoundingClientRect();
+        return {
+          gap:tile.getBoundingClientRect().top - strip.getBoundingClientRect().bottom,
+          scale:Number(card._stage.style.getPropertyValue("--scale")),
+          hit:root.elementFromPoint(box.left + box.width / 2, box.bottom - 2)?.closest("button") === doors,
+        };
+      });
+      assert.ok(gap >= 6 * scale, `top tile clearance at ${width}×${height}: ${gap}px`);
+      assert.equal(hit, true, "Doors stays clickable at the bottom of its button");
+    }
+    await page.evaluate(() => card.removeAttribute("panel"));
+    await page.setViewportSize({width:1280, height:768});
+
     // the side panels carry the house at a glance
     assert.deepEqual(await root(".rail h2 .ttl").allTextContents(),
       ["Perimeter","Attention","Now Playing","Situation","Core Vitals","Voice Nodes"]);

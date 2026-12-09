@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.44.3": [
+        "The dashboard can recover its animation after repeated graphics interruptions.",
+    ],
     "1.44.2": [
         "Sentient now notices water that goes missing quietly — a slow leak, a toilet that will not stop, a tap that drips — by watching the quiet hours of the night, night after night.",
     ],

@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "Ο γνωστικός πυρήνας δεν θα ηρεμήσει τα νυχτερινά heads-ups: ",
  "The configured actions completed; physical device results are not independently verified.": "Οι διαμορφωμένες ενέργειες ολοκληρώθηκαν. τα αποτελέσματα της φυσικής συσκευής δεν επαληθεύονται ανεξάρτητα.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Η καταχώριση της καθημερινής ενημέρωσης στο χρονολόγιο και η ειδοποίηση στο τηλέφωνο ακολουθούν πλέον τη γλώσσα του Home Assistant, ακόμη και όταν η φωνή μιλά αγγλικά.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "Ο πίνακας ελέγχου μπορεί να επαναφέρει την κίνηση μετά από επανειλημμένες διακοπές των γραφικών.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Ο πίνακας ελέγχου έχει νέα πλαϊνά πάνελ και σελίδες για κλίμα, καιρό, τη σκέψη και κάμερες.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Ο πίνακας είναι πλέον πιο καθαρός στο Safari και στην εφαρμογή Home Assistant για Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Ο πίνακας εμφανίζει τα μεταφρασμένα μηνύματα ροής και τις νέες σκέψεις στη γλώσσα του σπιτιού.",

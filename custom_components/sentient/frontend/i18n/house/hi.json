@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "संज्ञानात्मक कोर रात की उलझनों को शांत नहीं करेगा: ",
  "The configured actions completed; physical device results are not independently verified.": "कॉन्फ़िगर की गई क्रियाएं पूर्ण हो गईं; भौतिक उपकरण परिणाम स्वतंत्र रूप से सत्यापित नहीं हैं.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "दैनिक ब्रीफ़िंग की टाइमलाइन प्रविष्टि और फ़ोन सूचना अब Home Assistant की भाषा में आती है, भले ही आवाज़ अंग्रेज़ी में बोलती हो।",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "ग्राफ़िक्स में बार-बार रुकावट आने के बाद भी डैशबोर्ड अपना ऐनिमेशन फिर से चला सकता है।",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "डैशबोर्ड में अब नए साइड पैनल और जलवायु, मौसम, दिमाग और कैमरों के पेज हैं।",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "डैशबोर्ड अब Safari और Home Assistant के Mac ऐप में ज़्यादा साफ़ दिखता है।",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "डैशबोर्ड पर स्ट्रीम के अनूदित संदेश और नए विचार घर की भाषा में दिखते हैं।",

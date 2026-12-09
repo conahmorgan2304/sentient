@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "Bilişsel çekirdek gece uyarılarını susturmayacak: ",
  "The configured actions completed; physical device results are not independently verified.": "Yapılandırılmış eylemler tamamlandı; fiziksel cihaz sonuçları bağımsız olarak doğrulanmadı.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Günlük brifingin zaman çizelgesi kaydı ve telefon bildirimi artık ses İngilizce konuşsa bile Home Assistant'ın dilini kullanıyor.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "Kontrol paneli, tekrarlanan grafik kesintilerinden sonra animasyonunu geri yükleyebilir.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Panoda yeni yan paneller ile iklim, hava durumu, zihin ve kameralar sayfaları var.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Pano artık Safari’de ve Home Assistant Mac uygulamasında daha net görünüyor.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Kontrol paneli çevrilmiş akış mesajlarını ve yeni düşünceleri evin dilinde gösterir.",

@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "认知核心不会让夜间的提醒安静下来: ",
  "The configured actions completed; physical device results are not independently verified.": "配置的动作完成；物理设备结果未经独立验证。",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "每日简报在时间轴上的记录和手机通知，现在会使用 Home Assistant 的语言，即使语音使用英语也一样。",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "图形显示多次中断后，仪表板可以恢复动画。",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "仪表板新增了侧边面板，以及空调、天气、思维和摄像头页面。",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "仪表板在 Safari 和 Home Assistant Mac 应用中现在更清晰了。",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "仪表板以家中使用的语言显示已翻译的动态消息和新的观察。",

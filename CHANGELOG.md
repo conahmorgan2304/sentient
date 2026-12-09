@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.44.3
+
+- The dashboard can recover its central animation after repeated WebGL context losses. It also clears finished timer records and avoids rewriting the clock and timer label when the text stays the same.
+
 ## 1.44.1
 
 - The House health bell hides that device's problems, including warnings from its other entities. A Settings form opened before the bell was pressed keeps the exclusion. Remove the listed entity in Settings → House health to resume reporting (#366).

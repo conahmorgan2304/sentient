@@ -862,6 +862,7 @@
  "The cognitive core won't quieten night heads-ups: ": "Inti kognitif tidak akan menenangkan pikiran di malam hari: ",
  "The configured actions completed; physical device results are not independently verified.": "Tindakan yang dikonfigurasi selesai; hasil perangkat fisik tidak diverifikasi secara independen.",
  "The daily Briefing's Timeline entry and phone notification now follow Home Assistant's language, even when the voice speaks English.": "Entri linimasa dan notifikasi ponsel untuk pengarahan harian kini mengikuti bahasa Home Assistant, meskipun suaranya berbahasa Inggris.",
+ "The dashboard can recover its animation after repeated graphics interruptions.": "Dasbor dapat memulihkan animasinya setelah gangguan grafis berulang.",
  "The dashboard has new side panels and pages for climate, weather, the mind and cameras.": "Dasbor kini punya panel samping baru serta halaman iklim, cuaca, pikiran, dan kamera.",
  "The dashboard is sharper in Safari and the Home Assistant Mac app.": "Dasbor kini lebih tajam di Safari dan aplikasi Home Assistant untuk Mac.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.": "Dasbor menampilkan pesan aliran yang diterjemahkan dan pemikiran baru dalam bahasa rumah.",
