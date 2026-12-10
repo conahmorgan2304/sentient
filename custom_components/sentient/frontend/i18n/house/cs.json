@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} tam stále je",
  " — {a} times, last {b}": " — {a} krát, naposledy {b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Se zapnutými okamžitými odpověďmi může přihlášený Assist říct, kdy se pojmenované dveře naposledy otevřely a kolik otevření dnes zaznamenal Recorder.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Se zapnutým sjednoceným vyhledáváním důkazů může přihlášený Assist v angličtině shrnout, co bylo zaznamenáno u konkrétních dveří nebo kamery.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "„Je někdo nahoře?“, „Ohřívá se místnost?“, hudba, režim dovolené a „připraveno na dnešní noc“ teď fungují, i když Sentient nabízí AI jen nástroje k danému požadavku.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "„Je to zapnuté?“ bez jakéhokoli vodítka teď dostane jednoduché „které?“ místo chyby nástroje.",
  "'Say it differently' is turned off in Sentient's settings": "„Řekni to jinak“ je v nastavení Sentient vypnuté",

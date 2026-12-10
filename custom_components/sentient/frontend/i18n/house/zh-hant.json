@@ -43,6 +43,7 @@
  " — {a} still there": " — {a}還在",
  " — {a} times, last {b}": " — {a}次，最後{b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "啟用即時回答後，登入 Assist 就能詢問指定的門上次何時打開，以及 Recorder 今天記錄到幾次開門。",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "啟用住家證據整合查詢後，登入的英語 Assist 可以摘要指定門口或攝影機的既有記錄。",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "「樓上有人嗎？」「房間在變暖嗎？」、音樂、假期模式和「今晚準備好」現在在 Sentient 只向 AI 提供符合請求的工具時也能使用。",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "沒有任何線索的「它開著嗎？」現在會得到簡單的「哪一個？」，而不是工具錯誤。",
  "'Say it differently' is turned off in Sentient's settings": "\"換個說法\"已在 Sentient 設定中關閉",

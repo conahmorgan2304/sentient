@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.53.0
+
+- With **Unified household evidence lookup** enabled, signed-in English Assist can answer “What happened with the back door in the last hour?” or “What happened on the Garden camera yesterday?” from retained records. Door replies report Recorder transitions and say when the ledger corroborates them or the Timeline added a note for that contact. Camera replies use retained detector metadata. Both distinguish record gaps from verified observations and require one exact, exposed device.
+
 ## 1.52.0
 
 - With **Instant answers** enabled, signed-in English Assist can read the time of the latest verified opening and today's recorded opening count for one named Home Assistant door contact. It checks existing Recorder history in the current Recorder run, says when evidence is missing or incomplete, and respects voice exposure, entity permissions, guest mode and private rooms. No new history is stored by the lookup.

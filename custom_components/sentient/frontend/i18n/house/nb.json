@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} fortsatt der",
  " — {a} times, last {b}": " — {a} ganger, siste {b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Med øyeblikkelige svar slått på kan innloggede brukere spørre Assist når en navngitt dør sist ble åpnet, og hvor mange åpninger Recorder viser i dag.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Når samlet oppslag i husets registreringer er slått på, kan en innlogget bruker be Assist på engelsk om et sammendrag for én navngitt dør eller ett kamera.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "«Er det noen ovenpå?», «blir rommet varmt?», musikk, feriemodus og «klar for i kveld» virker nå når Sentient bare gir AI-en verktøyene som passer forespørselen.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘Er den på?’ uten noe å gå etter får nå et enkelt ‘hvilken?’ i stedet for en verktøyfeil.",
  "'Say it differently' is turned off in Sentient's settings": "«Si det annerledes» er slått av i Sentient-innstillingene",

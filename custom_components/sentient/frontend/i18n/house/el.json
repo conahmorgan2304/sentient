@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} ακόμα εκεί",
  " — {a} times, last {b}": " — {a} φορές, τελευταία {b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Με ενεργές τις άμεσες απαντήσεις, το Assist μπορεί μετά τη σύνδεση να σας πει πότε άνοιξε για τελευταία φορά μια συγκεκριμένη πόρτα και πόσα ανοίγματα δείχνει σήμερα το Recorder.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Με ενεργή την ενοποιημένη αναζήτηση στοιχείων του σπιτιού, το Assist στα αγγλικά μπορεί μετά τη σύνδεση να συνοψίσει τι καταγράφηκε σε μια συγκεκριμένη πόρτα ή κάμερα.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "Τα «Είναι κανείς πάνω;», «Ζεσταίνεται το δωμάτιο;», η μουσική, η λειτουργία διακοπών και το «έτοιμο για απόψε» λειτουργούν πλέον όταν το Sentient δίνει στην ΤΝ μόνο τα εργαλεία που ταιριάζουν στο αίτημα.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "Το «Είναι αναμμένο;» χωρίς καμία ένδειξη παίρνει τώρα ένα απλό «ποιο;» αντί για σφάλμα εργαλείου.",
  "'Say it differently' is turned off in Sentient's settings": "Το «Πες το αλλιώς» είναι απενεργοποιημένο στις ρυθμίσεις του Sentient",

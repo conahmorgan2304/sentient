@@ -43,7 +43,7 @@ def _label(value: str) -> str:
     return clean(value).removeprefix("the ")
 
 
-def _target(hass, name: str):
+def contact_target(hass, name: str):
     # Resolve collisions before filtering on permissions. A hidden duplicate
     # must never silently select another door, or expose the duplicate's name.
     if any(name == _label(label)
@@ -81,13 +81,12 @@ class Observation:
     usable: bool
 
 
-def observed(rows, start: datetime, through: datetime, current, *, outside_run: bool) -> Observation:
+def transitions(rows, start: datetime, through: datetime, current=None, *, outside_run: bool = False):
     """Count adjacent usable closed→open changes only. The first row is a baseline."""
     previous = None
     before_window = False
     gaps = outside_run or len(rows) > MAX_ROWS
-    count = 0
-    latest = None
+    changes = []
     usable = False
     last_time = None
     for row in rows[:MAX_ROWS]:
@@ -106,20 +105,25 @@ def observed(rows, start: datetime, through: datetime, current, *, outside_run: 
         else:
             if not good or previous is None:
                 gaps = True
-            if (previous is not None and good and previous.state == "off" and row.state == "on"
+            if (previous is not None and good and previous.state != row.state
                     and when > previous.last_changed):
-                count += 1
-                latest = when
+                changes.append((when, row.state))
         usable |= good
         previous = row if good else None
     gaps |= not before_window or previous is None
-    if previous is not None:
+    if previous is not None and current is not None:
         gaps |= (current.state != previous.state or current.last_changed != previous.last_changed
                  or bool(current.attributes.get("restored")))
-    return Observation(count, latest, gaps, usable)
+    return changes, gaps, usable
 
 
-def _recorder(hass, entity):
+def observed(rows, start: datetime, through: datetime, current, *, outside_run: bool) -> Observation:
+    changes, gaps, usable = transitions(rows, start, through, current, outside_run=outside_run)
+    openings = [when for when, state in changes if state == "on"]
+    return Observation(len(openings), openings[-1] if openings else None, gaps, usable)
+
+
+def active_recorder(hass, entity):
     if "recorder" not in hass.config.components:
         return None
     from homeassistant.components.recorder import get_instance, is_entity_recorded
@@ -131,6 +135,20 @@ def _recorder(hass, entity):
     except (KeyError, RuntimeError):
         pass
     return None
+
+
+async def read_contact_history(hass, recorder, entity, start, end):
+    """Read at most one bounded slice of state history from Recorder."""
+    from homeassistant.components.recorder import history
+
+    query = partial(history.state_changes_during_period, hass, start, end, entity,
+                    limit=MAX_ROWS + 1, include_start_time_state=False)
+    try:
+        async with asyncio.timeout(TIMEOUT):
+            result = await recorder.async_add_executor_job(query)
+        return result.get(entity, ())
+    except Exception:  # Recorder may be starting, disconnected or busy.
+        return None
 
 
 async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
@@ -145,40 +163,32 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
     if not context.user_id or private():
         return PRIVATE
     readable = await _entity_read_permission(hass, context)
-    target = _target(hass, name)
+    target = contact_target(hass, name)
     if private():
         return PRIVATE
     if target is None or not readable(target.entity_id):
         return NO_ACCESS
     entity = target.entity_id
-    if (recorder := _recorder(hass, entity)) is None:
+    if (recorder := active_recorder(hass, entity)) is None:
         return NO_SOURCE
-    from homeassistant.components.recorder import history
-
     now = dt_util.utcnow()
     here = dt_util.as_local(now)
     day = dt_util.as_utc(datetime.combine(here.date(), time.min, tzinfo=here.tzinfo))
     run = recorder.recorder_runs_manager.recording_start
     lower = max(now - LOOKBACK, run)
     start = day if is_count else lower
-    query = partial(history.state_changes_during_period, hass, lower, now, entity,
-                    limit=MAX_ROWS + 1, include_start_time_state=False)
-    try:
-        async with asyncio.timeout(TIMEOUT):
-            result = await recorder.async_add_executor_job(query)
-    except Exception:  # Recorder may be starting, disconnected or busy.
-        result = None
+    rows = await read_contact_history(hass, recorder, entity, lower, now)
     # A permission, target, or privacy change during a read invalidates it.
     readable = await _entity_read_permission(hass, context)
-    current = _target(hass, name)
+    current = contact_target(hass, name)
     if private():
         return PRIVATE
     if current is None or current.entity_id != entity or not readable(entity):
         return NO_ACCESS
-    if (result is None or _recorder(hass, entity) is not recorder
+    if (rows is None or active_recorder(hass, entity) is not recorder
             or run != recorder.recorder_runs_manager.recording_start):
         return NO_SOURCE
-    proof = observed(result.get(entity, ()), start, now, current, outside_run=run >= day)
+    proof = observed(rows, start, now, current, outside_run=run >= day)
     if not proof.usable:
         return NO_SOURCE
     if is_count:

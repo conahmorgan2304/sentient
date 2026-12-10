@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} 아직 거기 있어요",
  " — {a} times, last {b}": " — {a} 횟수, 마지막 {b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "즉시 답변을 켜면 로그인한 Assist에서 지정한 문이 마지막으로 열린 때와 오늘 Recorder에 기록된 열림 횟수를 확인할 수 있습니다.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "집 기록 통합 조회를 켜면 로그인한 영어 Assist가 지정한 문이나 카메라의 기록을 요약할 수 있습니다.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“위층에 누구 있어?”, “방이 따뜻해지고 있어?”, 음악, 휴가 모드, “오늘 밤 준비”가 이제 Sentient가 요청에 맞는 도구만 AI에 제공할 때도 작동합니다.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "단서가 없는 ‘켜져 있어?’에 이제 도구 오류 대신 간단히 ‘어느 거요?’라고 묻습니다.",
  "'Say it differently' is turned off in Sentient's settings": "\"다르게 말해 줘\"가 Sentient 설정에서 꺼져 있습니다",

@@ -1095,6 +1095,7 @@
  "Will ask later: {a}",
  "Will retry every five minutes: ",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.",
  "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.",
  "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.",

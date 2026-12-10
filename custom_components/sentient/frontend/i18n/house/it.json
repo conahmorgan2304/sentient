@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} è ancora lì",
  " — {a} times, last {b}": " — {a} volte, l'ultima {b}",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Con le risposte istantanee attive, dopo l’accesso Assist può dirti quando una porta specifica si è aperta l’ultima volta e quante aperture mostra oggi Recorder.",
+ "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Con la ricerca unificata dei riscontri di casa attiva, Assist in inglese può riepilogare, dopo l’accesso, quanto registrato per una porta o una videocamera specifica.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "«C'è qualcuno di sopra?», «la stanza si sta scaldando?», la musica, la modalità vacanza e «pronto per stasera» ora funzionano quando Sentient offre all'IA solo gli strumenti adatti alla richiesta.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘È acceso?’ senza alcun riferimento ora riceve un semplice ‘quale?’ invece di un errore dello strumento.",
  "'Say it differently' is turned off in Sentient's settings": "«Dillo in un altro modo» è disattivato nelle impostazioni di Sentient",

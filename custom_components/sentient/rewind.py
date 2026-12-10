@@ -24,7 +24,7 @@ def requested(text):
     return _REQUEST.fullmatch(clean(text))
 
 
-def _named_camera(hass, name):
+def named_frigate_camera(hass, name):
     registry = er.async_get(hass)
     cameras = []
     for state in hass.states.async_all("camera"):
@@ -60,7 +60,7 @@ async def lookup(hass, rt, incoming, match):
         return _UNAVAILABLE
 
     name, day = match.groups()
-    camera = _named_camera(hass, name)
+    camera = named_frigate_camera(hass, name)
     if (camera is None or camera.entity_id in (options.get(CONF_IGNORE_CAMERAS) or ())
             or not _exposed(hass, camera.entity_id)
             or not user.permissions.check_entity(camera.entity_id, POLICY_READ)):
