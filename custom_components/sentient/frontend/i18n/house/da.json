@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ja eller nej på Mind-siden.",
  " — {a} still there": " — {a} er der stadig",
  " — {a} times, last {b}": " — {a} gange, sidste {b}",
+ "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Indloggede administratorer kan spørge Assist på engelsk om en konfigureret indgang ved hjælp af eksisterende kontakt- og kameraoptegnelser.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Med øjeblikkelige svar slået til kan Assist fortælle en bruger, der er logget ind, hvornår en bestemt dør sidst blev åbnet, og hvor mange åbninger Recorder viser i dag.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Når samlet opslag i hjemmets dokumentation er slået til, kan en indlogget bruger bede Assist på engelsk om et resumé af det, der blev registreret ved en bestemt dør eller et kamera.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“Er der nogen ovenpå?”, “bliver rummet varmt?”, musik, feriefunktion og “klar til i aften” virker nu, når Sentient kun giver AI'en de værktøjer, der passer til forespørgslen.",

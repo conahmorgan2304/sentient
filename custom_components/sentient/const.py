@@ -427,6 +427,8 @@ CONF_CAMSEC = "camera_security"
 CONF_CAMSEC_SENSORS = "camera_security_sensors"
 CONF_CAMSEC_INSIDE = "camera_security_inside"
 CONF_CAMSEC_ENTRIES = "camera_security_entries"
+CONF_ENTRY_INVESTIGATION_CONTACT = "entry_investigation_contact"
+CONF_ENTRY_INVESTIGATION_CAMERA = "entry_investigation_camera"
 CONF_CAMSEC_DESCRIBE = "camera_security_describe"
 
 # Disco mode

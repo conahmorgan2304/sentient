@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ya atau tidak di halaman Pikiran.",
  " — {a} still there": " — {a} masih ada",
  " — {a} times, last {b}": " — {a} kali, {b} terakhir",
+ "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Administrator yang sudah masuk dapat bertanya kepada Assist berbahasa Inggris tentang akses masuk yang dikonfigurasi menggunakan catatan kontak dan kamera yang sudah ada.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Dengan jawaban instan aktif, Assist dapat memberi tahu pengguna yang sudah masuk kapan sebuah pintu tertentu terakhir dibuka dan berapa kali pintu itu tercatat dibuka hari ini di Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Saat pencarian bukti rumah terpadu aktif, Assist berbahasa Inggris dapat merangkum catatan untuk pintu atau kamera tertentu setelah pengguna masuk.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“Ada orang di atas?”, “apakah ruangan menghangat?”, musik, mode liburan, dan “siap untuk malam ini” kini berfungsi saat Sentient hanya memberi AI alat yang sesuai dengan permintaan.",

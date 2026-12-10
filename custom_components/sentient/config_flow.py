@@ -42,6 +42,8 @@ from .const import (
     CONF_CAMSEC,
     CONF_CAMSEC_DESCRIBE,
     CONF_CAMSEC_ENTRIES,
+    CONF_ENTRY_INVESTIGATION_CONTACT,
+    CONF_ENTRY_INVESTIGATION_CAMERA,
     CONF_CAMSEC_INSIDE,
     CONF_CAMSEC_SENSORS,
     CONF_PARTY_EXCLUDE,
@@ -592,6 +594,12 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_INCIDENTS, **d(CONF_INCIDENTS, False)): selector.BooleanSelector(),
             vol.Optional("incident_front", **d("incident_front", [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["camera", "binary_sensor"], multiple=True)
+            ),
+            vol.Optional(CONF_ENTRY_INVESTIGATION_CONTACT, **d(CONF_ENTRY_INVESTIGATION_CONTACT)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["door", "garage_door", "opening"])
+            ),
+            vol.Optional(CONF_ENTRY_INVESTIGATION_CAMERA, **d(CONF_ENTRY_INVESTIGATION_CAMERA)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="camera")
             ),
             vol.Required(CONF_EVENT_EVIDENCE, **d(CONF_EVENT_EVIDENCE, False)): selector.BooleanSelector(),
             vol.Required(CONF_EVENT_ZONES, **d(CONF_EVENT_ZONES, "zones")): selector.SelectSelector(

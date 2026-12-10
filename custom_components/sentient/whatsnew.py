@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.54.0": [
+        "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.",
+    ],
     "1.53.0": [
         "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.",
     ],

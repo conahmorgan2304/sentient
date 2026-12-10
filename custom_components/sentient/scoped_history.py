@@ -73,7 +73,7 @@ def _inside(stamp, start, end):
     return stamp is not None and start <= stamp < end
 
 
-async def _ledger_rows(ledger, entity, start, end):
+async def ledger_rows(ledger, entity, start, end):
     """Read retained rows without flushing the ledger or writing on a voice request."""
     if ledger is None or not ledger.enabled:
         return None
@@ -150,21 +150,32 @@ def _merge_door(rows, current, run, start, end, ledger, timeline, entity, check_
     }, conflict
 
 
-def _detections(events, entity, start, end):
+def camera_history_available(events, entity):
+    return events.on(CONF_EVENT_EVIDENCE) and entity.removeprefix("camera.") in events.cameras()
+
+
+def retained_camera_rows(events, entity, start, end):
+    """Admit only already retained, visible detections for this exact camera and time."""
     slug = entity.removeprefix("camera.")
-    if not events.on(CONF_EVENT_EVIDENCE) or slug not in events.cameras():
-        return {"status": "unavailable", "detections": [], "available": False}
     earliest = max(start.timestamp(), (end - LOOKBACK).timestamp())
-    retained = {}
+    latest = end.timestamp()
     for row in events.items.values():
         stamp = finite_float(row.get("start"))
-        if row.get("camera") != slug or stamp is None or not earliest <= stamp < end.timestamp():
+        if row.get("camera") != slug or stamp is None or not earliest <= stamp < latest:
             continue
         feedback = row.get("feedback") or {}
         if row.get("parked") or not events.in_scope(row) or (
             isinstance(feedback, dict) and feedback.get("value") in NOT_PERSON
         ):
             continue
+        yield stamp, row
+
+
+def _detections(events, entity, start, end):
+    if not camera_history_available(events, entity):
+        return {"status": "unavailable", "detections": [], "available": False}
+    retained = {}
+    for stamp, row in retained_camera_rows(events, entity, start, end):
         # Only a fixed, anonymous detector category. Saved descriptions, zone
         # names, snapshot URLs, identities and arbitrary labels never leave here.
         label = "person detection" if row.get("label") == "person" else "detection"
@@ -205,9 +216,9 @@ async def collect(hass, rt, context, device_id, scope, name, window):
     brain = getattr(rt, "brain", None)
     ledger = getattr(brain, "ledger", None) if scope == "door" else None
     if scope == "door":
-        (recorder, run, rows), ledger_rows = await asyncio.gather(
+        (recorder, run, rows), stored_ledger = await asyncio.gather(
             _recorder_rows(hass, entity, end),
-            _ledger_rows(ledger, entity, start.timestamp(), end.timestamp()),
+            ledger_rows(ledger, entity, start.timestamp(), end.timestamp()),
         )
     readable = await _entity_read_permission(hass, context)
     if private():
@@ -222,8 +233,8 @@ async def collect(hass, rt, context, device_id, scope, name, window):
                 or run != recorder.recorder_runs_manager.recording_start):
             rows = None
         if ledger is not None and (not ledger.enabled or getattr(getattr(rt, "brain", None), "ledger", None) is not ledger):
-            ledger_rows = None
-        sources, conflict = _merge_door(rows, current, run, start, end, ledger_rows,
+            stored_ledger = None
+        sources, conflict = _merge_door(rows, current, run, start, end, stored_ledger,
                                         getattr(rt, "timeline", None), entity, end == now)
     else:
         camera_ok = camera is not None and rt.security_events is camera and camera.stamp() == camera_stamp

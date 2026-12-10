@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — igen vagy nem az Elme oldalon.",
  " — {a} still there": " — {a} még ott van",
  " — {a} times, last {b}": " — {a}-szor, utoljára {b}",
+ "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "A bejelentkezett rendszergazdák angolul kérdezhetik az Assistot egy beállított bejáratról a nyitásérzékelő és a kamera meglévő feljegyzései alapján.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Ha az azonnali válaszok be vannak kapcsolva, bejelentkezve megkérdezheted az Assisttól, mikor nyílt ki utoljára egy megnevezett ajtó, és hány nyitást mutat ma a Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Az egyesített otthoni bizonyítékkeresés bekapcsolása után a bejelentkezett Assist angolul összefoglalhatja egy megnevezett ajtó vagy kamera feljegyzéseit.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "A „Van valaki fent?”, „Melegszik a szoba?”, a zene, a szabadság mód és a „kész ma estére” most akkor is működik, ha a Sentient csak a kéréshez illő eszközöket adja az MI-nek.",
