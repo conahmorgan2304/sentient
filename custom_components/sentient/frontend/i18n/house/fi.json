@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…tai kun jokin näistä kytkeytyy päälle (esim. joku tulee ovelle). Ensimmäinen sanotaan; muut ”Ohita toistot ajaksi” -ajan sisällä ovat sama käynti",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Voit pyytää Sentientiä jättämään huoneen pois kiireettömästä kuulutuksesta.",
   "Allow room exclusions for this non-urgent announcement": "Salli huoneiden jättäminen pois tästä kiireettömästä kuulutuksesta",
-  "Announcement room exclusions": "Kuulutuksista pois jätetyt huoneet"
+  "Announcement room exclusions": "Kuulutuksista pois jätetyt huoneet",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Koontinäkymän Turvallisuus-, Ilmasto-, Valot-, Laitteet-, Ulkona- ja Sentient-ikkunat ovat nyt monipuolisemmin jäsenneltyjä ja vierittyvät sujuvasti kosketuksella."
 }

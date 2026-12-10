@@ -64,7 +64,7 @@ test("the dashboard's tiles can be chosen, and the built-in eight keep their sta
   const server = createServer(async (req, res) => {
     const path = req.url.split("?")[0];
     if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
-    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|groups|tiles|panes|pages|editors)|i18n)\.js)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|groups|tiles|panes|pages|popups|editors)|i18n)\.js)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     res.writeHead(200, {"content-type":"text/javascript"}).end(await fs.readFile(join(root, file)));
   });

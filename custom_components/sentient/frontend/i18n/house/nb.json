@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller når en av disse slås på (f.eks. noen kommer til døra). Det som skjer først, blir sagt; de andre innenfor «Ignorer gjentakelser i» er samme besøk",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient om å utelate et rom fra en kunngjøring som ikke haster.",
   "Allow room exclusions for this non-urgent announcement": "Tillat å utelate rom fra denne kunngjøringen som ikke haster",
-  "Announcement room exclusions": "Rom utelatt fra kunngjøringer"
+  "Announcement room exclusions": "Rom utelatt fra kunngjøringer",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Dashbordets popup-vinduer for Sikkerhet, Klima, Lys, Enheter, Ute og Sentient har fått en rikere utforming og ruller jevnt med berøring."
 }

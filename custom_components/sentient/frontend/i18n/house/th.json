@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…หรือเมื่อสิ่งใดสิ่งหนึ่งเหล่านี้เปิด (เช่น มีคนมาถึงหน้าประตู) สิ่งที่เกิดก่อนจะถูกพูด ส่วนที่เหลือภายใน \"ไม่สนใจการซ้ำเป็นเวลา\" ถือเป็นการมาครั้งเดียวกัน",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "คุณขอให้ Sentient งดประกาศที่ไม่เร่งด่วนในบางห้องได้",
   "Allow room exclusions for this non-urgent announcement": "อนุญาตให้เว้นบางห้องสำหรับประกาศที่ไม่เร่งด่วนนี้",
-  "Announcement room exclusions": "ห้องที่งดประกาศ"
+  "Announcement room exclusions": "ห้องที่งดประกาศ",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส"
 }

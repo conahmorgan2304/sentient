@@ -875,6 +875,7 @@
  "The dashboard is sharper in Safari and the Home Assistant Mac app.",
  "The dashboard shows translated Stream messages and new Mind thoughts in the house language.",
  "The dashboard translates alarm states, heating modes and weather conditions.",
+ "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.",
  "The details changed since it was read back: read the new version back and ask again.",
  "The device or value was still unclear.",
  "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.",

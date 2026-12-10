@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…或其中任何一个开启时（例如有人走到门口）。先发生的那个会被播报；\"重复忽略时长\"内的其他视为同一次来访",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "你可以请 Sentient 跳过某个房间，不在那里播放非紧急广播。",
   "Allow room exclusions for this non-urgent announcement": "允许将房间排除在这条非紧急广播之外",
-  "Announcement room exclusions": "广播跳过的房间"
+  "Announcement room exclusions": "广播跳过的房间",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "仪表板的安防、气候、灯光、设备、室外和 Sentient 弹出窗口布局更丰富，并且可以用触摸流畅滚动。"
 }

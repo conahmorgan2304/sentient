@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…또는 이 중 하나가 켜질 때(예: 누군가 현관에 도착). 먼저 일어난 것을 말하고, \"반복 무시 시간\" 안의 나머지는 같은 방문으로 봅니다",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Sentient에게 긴급하지 않은 안내 방송을 특정 방에서 재생하지 말라고 요청할 수 있습니다.",
   "Allow room exclusions for this non-urgent announcement": "이 긴급하지 않은 안내 방송에서 방 제외 허용",
-  "Announcement room exclusions": "안내 방송에서 제외된 방"
+  "Announcement room exclusions": "안내 방송에서 제외된 방",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "대시보드의 보안, 기후, 조명, 기기, 실외, Sentient 팝업이 더 풍부한 구성으로 바뀌었고 터치로 부드럽게 스크롤됩니다."
 }

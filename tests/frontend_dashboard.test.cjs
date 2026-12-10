@@ -170,7 +170,7 @@ async function dashboardServer() {
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
-    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|popups|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     const type = file.endsWith(".json") ? "application/json" : "text/javascript";
     try {res.writeHead(200, {"content-type":type}).end(await fs.readFile(join(root, file)));}
@@ -243,6 +243,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => players.every((node) => node.isConnected)), true);
     await page.getByRole("button",{name:"Close"}).click();
     await page.locator('[data-group="lights"]').click();
+    await page.locator(".entity-group h3").first().waitFor();   // the pop-up's layout loads with the page, a slow machine takes longer
     assert.deepEqual(await page.locator(".entity-group h3").allTextContents(), ["Kitchen","Study"]);
     assert.equal(await page.locator("[data-edit-groups], [data-edit-tiles]").count(), 0);  // editing lives in Sentient Settings now
     await page.evaluate(() => { edit("lights"); });

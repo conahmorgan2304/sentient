@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…nebo když se kterékoli z nich zapne (např. někdo dojde ke dveřím). Řekne se to, co přijde první; ostatní během „Ignorovat opakování po“ jsou stejná návštěva",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Můžete požádat Sentient, aby vynechal jednu místnost z nenaléhavého oznámení.",
   "Allow room exclusions for this non-urgent announcement": "Povolit vynechání místností z tohoto nenaléhavého oznámení",
-  "Announcement room exclusions": "Místnosti vynechané z oznámení"
+  "Announcement room exclusions": "Místnosti vynechané z oznámení",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Vyskakovací okna panelu pro Zabezpečení, Klima, Světla, Zařízení, Venku a Sentient mají bohatší rozvržení a plynule se posouvají dotykem."
 }

@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…или когда любое из этого включится (например, кто-то подошёл к двери). Говорится то, что случится первым; остальное в пределах «Игнорировать повторы в течение» — тот же визит",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Можно попросить Sentient не воспроизводить несрочное объявление в одной из комнат.",
   "Allow room exclusions for this non-urgent announcement": "Разрешить исключать комнаты из этого несрочного объявления",
-  "Announcement room exclusions": "Комнаты, исключённые из объявлений"
+  "Announcement room exclusions": "Комнаты, исключённые из объявлений",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Всплывающие окна панели «Безопасность», «Климат», «Свет», «Устройства», «На улице» и Sentient стали информативнее и плавно прокручиваются касанием."
 }
