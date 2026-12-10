@@ -32,7 +32,7 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "reflection", None), getattr(rt, "curiosity", None),
               getattr(rt, "followyou", None), getattr(rt, "incidents", None),
               getattr(rt, "security_events", None), getattr(rt, "threads", None),
-              getattr(rt, "lists", {}).get("checks"))
+              getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None))
     await async_flush_pending([
         *(getattr(owner, "_store", None) for owner in owners),
         rt.speech._remark_store, rt.speech._delivery_store, rt.sessions.memory.store,
@@ -169,6 +169,9 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
 
     if (rules := getattr(rt, "rules", None)) is not None:
         gone["rule_outcomes"] = rules.outcomes.forget(since, _until)
+    if (inbox := getattr(rt, "task_inbox", None)) is not None:
+        gone["task_receipts"] = inbox.forget(since, _until)
+
     tl = rt.timeline
     keep = [i for i in tl.items if not _after(i.get("time"), since)]
     gone["timeline"] = len(tl.items) - len(keep)

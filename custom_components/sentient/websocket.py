@@ -215,6 +215,7 @@ from .const import (
     CONF_REFLECTION_TIME,
     CONF_CRITICAL,
     CONF_ENERGY,
+    CONF_TASK_INBOX,
     CONF_UTILITY,
     CONF_UTILITY_LEAK,
     CONF_UTILITY_METERS,
@@ -377,7 +378,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
-        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh",
+        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", CONF_TASK_INBOX,
     ]),
     ("heating_zones", "Heating zones", "mdi:radiator", "Which thermostats Sentient looks after, the comfort temperature, the time limit and when the house should be warm by. Shown on the House tab.", [
         CONF_HEATING_ENTITIES, CONF_HEATING_NIGHT_TEMP, CONF_HEATING_REVERT_DAY, CONF_HEATING_REVERT_NIGHT, CONF_HEATING_LIMIT, CONF_COMFORT_TEMP, CONF_WARM_BY_WEEKDAYS, CONF_WARM_BY_WEEKENDS,
@@ -846,6 +847,35 @@ async def ws_heating_energy_comparison(hass: HomeAssistant, connection, msg: dic
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "sentient/tasks/inbox",
+    vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss")),
+    vol.Optional("receipt_id"): str,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    from homeassistant.exceptions import HomeAssistantError
+
+    entry = _entry(hass)
+    user = await hass.auth.async_get_user(connection.user.id)
+    if not user or not user.is_admin or not user.is_active or user.system_generated:
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only administrators can use the task inbox")
+        return
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    try:
+        receipts = await entry.runtime_data.task_inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"))
+    except HomeAssistantError as err:
+        connection.send_error(msg["id"], "unavailable", str(err))
+        return
+    except OSError:
+        connection.send_error(msg["id"], "storage_unavailable", "Couldn't save the task receipt")
+        return
+    connection.send_result(msg["id"], {"receipts": receipts})
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "sentient/mind/details",
     vol.Optional("snapshot_only"): bool,
 })
@@ -1118,6 +1148,7 @@ def ws_heating(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         "admin": connection.user.is_admin,
         # the energy comparison button only once a heating kWh meter and a date are chosen
         "energy_comparison": bool(rt.options.get("heating_energy_sensor") and rt.options.get("heating_measurement_date")),
+        "task_inbox": bool(connection.user.is_admin and not rt.speech.guest_mode and rt.options.get(CONF_TASK_INBOX)),
     })
 
 
@@ -1423,6 +1454,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_clips)
     websocket_api.async_register_command(hass, ws_heating)
     websocket_api.async_register_command(hass, ws_heating_energy_comparison)
+    websocket_api.async_register_command(hass, ws_task_inbox)
     websocket_api.async_register_command(hass, ws_ai_routing_calibrate)
     websocket_api.async_register_command(hass, ws_replay_export)
     websocket_api.async_register_command(hass, ws_heating_save)

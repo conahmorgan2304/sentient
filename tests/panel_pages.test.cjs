@@ -159,3 +159,40 @@ test("Timeline shows driveway and speaker evidence without replacing the room", 
     await browser.close();
   }
 });
+
+test("House task inbox starts, displays and dismisses a private heating comparison", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  Object.assign(fixture.answers.find((row) => row.request.type === "sentient/heating").result,
+    { task_inbox: true, energy_comparison: true });
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      const hass = window.__hass;
+      const call = hass.callWS.bind(hass);
+      window.__inboxOps = [];
+      let active = null;
+      hass.callWS = (msg) => {
+        if (msg.type !== "sentient/tasks/inbox") return call(msg);
+        window.__inboxOps.push(msg.operation);
+        if (msg.operation === "start") active = { id: "job", status: "pending", requested_at: "2026-12-10T09:00:00Z" };
+        if (msg.operation === "dismiss" && msg.receipt_id === "job") active = null;
+        const receipts = active ? [{ ...active }] : [];
+        if (active?.status === "pending") {
+          active = { ...active, status: "finished", matched_days: 5, observed_change_kwh_per_day: -2 };
+        }
+        return Promise.resolve({ receipts });
+      };
+      window.__panel._show("house", true);
+    });
+    assert.ok(await tap(page, "taskstart"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("Pending"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("-2 kWh/day change across 5 matched days."));
+    assert.ok(await tap(page, "taskdismiss"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("No task receipts yet."));
+    assert.deepEqual((await page.evaluate(() => window.__inboxOps)).filter((op) => op !== "list"), ["start", "dismiss"]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
