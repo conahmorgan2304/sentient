@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "การตรวจกล้องให้รายละเอียดมากขึ้นและดึงภาพใหม่เมื่อคุณถามว่าตอนนี้เห็นอะไร",
  "Camera checks of a drawn spot only ever send what's inside it.": "การตรวจกล้องในพื้นที่ที่วาดไว้จะส่งเฉพาะส่วนที่อยู่ข้างในเท่านั้น",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "คำถามเกี่ยวกับกล้องจะหากล้องที่ถูกต้องหรือถามว่ากล้องไหน และบอกเมื่อตรวจสอบไม่ได้ ประกาศบนลำโพงหลายตัวจะเล่นพร้อมกัน",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "คำตอบจากกล้องจะแจ้งเมื่อภาพเก่าหรือไม่พร้อมใช้งาน เมื่อเข้าสู่ระบบ Assist คุณเลือกเปิดการค้นหารายการคลิปที่เก็บไว้ตามกล้องและวันได้",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "กล้องที่ตั้งชื่อตามสตรีม (\"MainStream\", \"HD Stream\") กลับมาแสดงในแท็บความปลอดภัยเมื่อเป็นกล้องตัวเดียวของอุปกรณ์",
  "Cancel that.": "ยกเลิกสิ่งนั้น.",
  "Cancelled. No action was taken.": "ยกเลิกแล้ว. ยังไม่ได้ทำอะไร.",

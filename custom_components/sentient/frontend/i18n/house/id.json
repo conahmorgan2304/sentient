@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Pemeriksaan kamera memberi lebih banyak detail dan mengambil gambar baru saat kamu bertanya apa yang terlihat sekarang.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Pemeriksaan kamera pada area yang digambar hanya mengirim isi di dalamnya.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Pertanyaan kamera menemukan kamera yang tepat atau menanyakan yang mana, dan memberi tahu jika tidak bisa memeriksa. Pengumuman di beberapa speaker diputar bersamaan.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Jawaban kamera memberi tahu jika gambar lama atau tidak tersedia. Setelah masuk ke Assist, Anda dapat memilih untuk mencari catatan klip tersimpan berdasarkan kamera dan hari.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Kamera yang dinamai menurut stream-nya (\"MainStream\", \"HD Stream\") kembali tampil di tab Keamanan jika menjadi satu-satunya kamera di perangkatnya.",
  "Cancel that.": "Batalkan itu.",
  "Cancelled. No action was taken.": "Dibatalkan. Tidak ada tindakan yang dijalankan.",

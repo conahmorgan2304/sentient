@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Οι έλεγχοι κάμερας δίνουν περισσότερες λεπτομέρειες και παίρνουν νέα εικόνα όταν ρωτάς τι φαίνεται τώρα.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Οι έλεγχοι κάμερας μιας σχεδιασμένης περιοχής στέλνουν μόνο ό,τι βρίσκεται μέσα της.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Οι ερωτήσεις για κάμερες βρίσκουν τη σωστή κάμερα ή ρωτούν ποια, και λένε όταν δεν μπορούν να ελέγξουν. Οι ανακοινώσεις σε πολλά ηχεία παίζουν ταυτόχρονα.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Οι απαντήσεις της κάμερας σας ενημερώνουν αν η εικόνα είναι παλιά ή λείπει. Με σύνδεση στο Assist μπορείτε προαιρετικά να βρείτε μια αποθηκευμένη καταχώριση κλιπ ανά κάμερα και ημέρα.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Οι κάμερες που έχουν το όνομα της ροής τους («MainStream», «HD Stream») εμφανίζονται ξανά στην καρτέλα Ασφάλεια όταν είναι η μόνη κάμερα της συσκευής τους.",
  "Cancel that.": "Ακύρωσε το.",
  "Cancelled. No action was taken.": "Ακυρώθηκε. Δεν έγινε τίποτα.",

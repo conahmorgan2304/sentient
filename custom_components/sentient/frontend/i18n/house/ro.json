@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Verificările camerelor oferă mai multe detalii și preiau o imagine nouă când întrebi ce se vede acum.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Verificările camerei pentru o zonă desenată trimit doar ce se află în interior.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Întrebările despre camere găsesc camera potrivită sau întreabă care, și spun când nu pot verifica. Anunțurile pe mai multe difuzoare se aud simultan.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Răspunsurile camerei îți spun dacă imaginea este veche sau indisponibilă. Într-o sesiune Assist autentificată poți activa căutarea unui clip păstrat după cameră și zi.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Camerele denumite după fluxul lor („MainStream”, „HD Stream”) apar din nou în fila Securitate când sunt singura cameră a dispozitivului.",
  "Cancel that.": "Anulează asta.",
  "Cancelled. No action was taken.": "Am anulat. Nu am făcut nimic.",

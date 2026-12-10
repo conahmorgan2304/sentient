@@ -22,6 +22,15 @@ def spoken(result):
     return result.response.speech["plain"]["speech"]
 
 
+async def _gate_observation(*_args, receipt, **_kwargs):
+    """Give the clarification-only fixtures a camera receipt."""
+    from custom_components.sentient.camera_reply import CAMERA_FRESH
+
+    receipt.answer = "A gate is visible."
+    receipt.proof = CAMERA_FRESH
+    return {"answer": receipt.answer}
+
+
 async def test_chat_log_prompt_with_ask_later_uses_current_text(hass):
     from homeassistant.components.conversation.chat_log import UserContent, async_get_chat_log
     from homeassistant.helpers import chat_session
@@ -85,7 +94,7 @@ async def test_expired_camera_topic_and_known_new_target_do_not_trigger_clarific
                            "session_seconds": 15, "conversation_style": "natural", "voice_agent": "conversation.primary"})
     hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
     async_expose_entity(hass, "conversation", "camera.gate", True)
-    look = AsyncMock(return_value={"answer": "A gate is visible."})
+    look = AsyncMock(side_effect=_gate_observation)
     rt.watches = SimpleNamespace(spots=None, options=rt.options, async_look=look)
     with patch.object(obj, "_converse", AsyncMock(return_value=response("A different subject."))) as provider:
         await obj.async_process(request("Check the gate"))
@@ -251,7 +260,7 @@ async def test_recognised_speaker_change_drops_pending_camera_question(hass):
                            "voice_agent": "conversation.primary", "voice_id": True})
     hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
     async_expose_entity(hass, "conversation", "camera.gate", True)
-    look = AsyncMock(return_value={"answer": "A gate is visible."})
+    look = AsyncMock(side_effect=_gate_observation)
     rt.watches = SimpleNamespace(spots=None, async_look=look)
     first = SimpleNamespace(speaker_id="speaker-a", display_name="Alex")
     second = SimpleNamespace(speaker_id="speaker-b", display_name="Sam")
@@ -282,7 +291,7 @@ async def test_unmatched_yes_confirms_the_recognised_speakers_camera_offer(hass,
                            "voice_id_unknown": careful})
     hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
     async_expose_entity(hass, "conversation", "camera.gate", True)
-    look = AsyncMock(return_value={"answer": "A gate is visible."})
+    look = AsyncMock(side_effect=_gate_observation)
     rt.watches = SimpleNamespace(spots=None, async_look=look)
     conah = SimpleNamespace(speaker_id="speaker-a", display_name="Conah")
     unmatched = UNKNOWN_SPEAKER if careful else None

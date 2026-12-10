@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "בדיקות המצלמה מספקות יותר פרטים ומצלמות תמונה חדשה כששואלים מה רואים עכשיו.",
  "Camera checks of a drawn spot only ever send what's inside it.": "בדיקות מצלמה של אזור משורטט שולחות רק את מה שבתוכו.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "שאלות על מצלמות מוצאות את המצלמה הנכונה או שואלות איזו, ואומרות כשאי אפשר לבדוק. הודעות בכמה רמקולים מושמעות יחד.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "תשובות המצלמה מציינות אם תמונה ישנה או לא זמינה. ב־Assist מחובר אפשר להפעיל חיפוש רשומות של קטעים שמורים לפי מצלמה ויום.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "מצלמות שנקראות על שם הזרם שלהן (\"MainStream\", \"HD Stream\") מופיעות שוב בלשונית אבטחה כשהן המצלמה היחידה של המכשיר.",
  "Cancel that.": "בטל את זה.",
  "Cancelled. No action was taken.": "בוטל. לא בוצעה שום פעולה.",

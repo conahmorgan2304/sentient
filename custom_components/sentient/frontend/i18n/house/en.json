@@ -168,6 +168,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
  "Camera checks of a drawn spot only ever send what's inside it.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.",
  "Cancel that.",
  "Cancelled. No action was taken.",

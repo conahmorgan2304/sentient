@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "कैमरे की जाँच अब ज़्यादा जानकारी देती है और जब आप पूछते हैं कि अभी क्या दिख रहा है, तो नई तस्वीर लेती है।",
  "Camera checks of a drawn spot only ever send what's inside it.": "खींची गई जगह की कैमरा जाँच अब केवल उसके अंदर का हिस्सा भेजती है।",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "कैमरा सवाल सही कैमरा ढूँढते हैं या पूछते हैं कि कौन-सा, और जाँच न हो पाने पर बताते हैं। कई स्पीकर पर घोषणाएँ एक साथ बजती हैं।",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "कैमरे के उत्तर बताते हैं कि तस्वीर पुरानी है या उपलब्ध नहीं है। साइन इन किए हुए Assist में चाहें तो कैमरे और दिन के आधार पर सहेजी गई क्लिप का रिकॉर्ड खोज सकते हैं।",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "अपनी स्ट्रीम के नाम वाले कैमरे (\"MainStream\", \"HD Stream\") सुरक्षा टैब में फिर दिखते हैं, जब वे अपने डिवाइस के एकमात्र कैमरा हों।",
  "Cancel that.": "उसे रद्द करो.",
  "Cancelled. No action was taken.": "रद्द कर दिया। कोई कार्रवाई नहीं की.",

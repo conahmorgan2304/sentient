@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Kết quả kiểm tra camera chi tiết hơn và dùng ảnh mới khi bạn hỏi hiện giờ thấy gì.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Kiểm tra camera ở vùng đã vẽ chỉ gửi phần nằm bên trong.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Câu hỏi về camera tìm đúng camera hoặc hỏi camera nào, và cho biết khi không kiểm tra được. Thông báo trên nhiều loa phát cùng lúc.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Câu trả lời của camera cho biết khi ảnh đã cũ hoặc không có sẵn. Sau khi đăng nhập Assist, bạn có thể bật tính năng tìm mục ghi hình đã lưu theo camera và ngày.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Camera được đặt tên theo luồng (\"MainStream\", \"HD Stream\") lại hiện trong thẻ An ninh khi đó là camera duy nhất của thiết bị.",
  "Cancel that.": "Hủy việc đó.",
  "Cancelled. No action was taken.": "Đã hủy. Chưa thực hiện thao tác nào.",

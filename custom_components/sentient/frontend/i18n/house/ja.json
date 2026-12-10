@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "カメラ確認でより詳しい説明が得られ、今何が映っているか尋ねると新しい画像を取得します。",
  "Camera checks of a drawn spot only ever send what's inside it.": "描いたエリアのカメラ確認では、その内側だけが送信されます。",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "カメラの質問は正しいカメラを見つけるか、どれかを聞き返し、確認できないときはそう伝えます。複数のスピーカーへのアナウンスは同時に流れます。",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "画像が古い場合や取得できない場合は、カメラの応答で伝えます。サインインした Assist では、カメラ名と日で保存済みのクリップ記録を探す機能を有効にできます。",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "ストリーム名が付いたカメラ（「MainStream」「HD Stream」）が、その機器の唯一のカメラであれば、セキュリティタブに再び表示されます。",
  "Cancel that.": "それをキャンセルしてください。",
  "Cancelled. No action was taken.": "キャンセルしました。何も実行していません。",

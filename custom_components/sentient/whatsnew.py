@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "1.49.0": [
         "If you enable rule outcomes, Mind shows what Home Assistant reported after a light or switch rule ran.",
     ],
+    "1.48.0": [
+        "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
+    ],
     "1.47.0": [
         "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.",
     ],

@@ -130,35 +130,40 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     session.listen_reason = 'camera_inspection'
     session.goal = (item['request'] if item else text)[:200]
     session.entities = [entity_id]
-    from homeassistant.exceptions import HomeAssistantError
+    from .camera_reply import CameraCheck
     from .language import language_name
+    from .llm_api import _entity_read_permission, _exposed
     from .voice_timing import measure
     from .request_evidence import privacy_stamp, remember
     from .voice_id import private_history
 
     rt = getattr(watches, "runtime", None)
     stamp = privacy_stamp(rt)
+    receipt = CameraCheck()
 
-    def evidence(entity_id, sentence):
-        if rt is None or private_history(rt, device_id) or not async_should_expose(hass, "conversation", entity_id):
-            return False
-        remember(rt, device_id, "drive", sentence, (entity_id,), stamp)
-        return True
+    def allowed():
+        return (not session.closed and not session.forgotten
+                and privacy_stamp(rt) == stamp and not private_history(rt, device_id))
 
+    readable = await _entity_read_permission(hass, context)
     try:
         with measure("camera_read"):
-            result = await watches.async_look(
+            await watches.async_look(
                 entity_id, f"What is visible in this image? Reply in {language_name(language)}.",
-                spot, target_entity=entity_id, fresh=True, evidence=evidence,
+                spot, target_entity=entity_id, fresh=True, receipt=receipt, allowed=allowed,
+                readable=lambda eid: readable(eid) and _exposed(hass, eid),
             )
-    except HomeAssistantError:
-        return {'text': "I couldn't check that camera."}
-    if session.closed or session.forgotten:
-        return {'text': 'That conversation has ended. Please start again.'}
+    except Exception:  # noqa: BLE001 - the receipt says exactly how far the check got
+        pass
+    access = await candidates(hass, [entity_id], context)
+    usable = bool(access and allowed() and receipt.usable())
+    if rt is not None and usable:
+        remember(rt, device_id, "drive" if target in ("drive", "driveway") else "camera",
+                 receipt.proof, (entity_id,), stamp)
     session.task_state = 'completed'
-    if result.get('answer'):
+    if usable and receipt.answer:
         session.camera_topic = (target, (entity_id, spot), label)
-    return {'text': result.get('answer') or "I couldn't tell what was on that camera."}
+    return {'text': receipt.text(disclose=usable)}
 
 
 

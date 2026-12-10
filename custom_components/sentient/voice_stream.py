@@ -40,7 +40,7 @@ class StreamWatch:
     """Watches the chat log's deltas the way the pipeline does, to know whether speaking has begun early."""
 
     def __init__(self, log: Any, agent_id: str, pronouncer: Any = None, no_security_offers: bool = False,
-                 impossible: Any = None, blocked=None, defer=None) -> None:
+                 impossible: Any = None, blocked=None, defer=None, suppress=None) -> None:
         self.log = log
         self.agent_id = agent_id
         self._say = None
@@ -59,6 +59,7 @@ class StreamWatch:
         self.started = False
         self._role: str | None = None
         self._orig = None
+        self._suppress = suppress
         self._own = False  # Sentient's own words being added at the end: already checked, passed straight on
 
     def __enter__(self) -> "StreamWatch":
@@ -74,6 +75,10 @@ class StreamWatch:
     def _flush(self) -> None:
         if self._orig is None:
             return
+        if self._suppress and self._suppress():
+            # Discard any unsent provider fragments before writing the checked reply.
+            self._offers = self._say = None
+            return
         held = self._offers.flush() if self._offers is not None else ""
         if held:
             self._spoken.append(held)
@@ -86,6 +91,11 @@ class StreamWatch:
         if role := delta.get("role"):
             self._flush()  # a held word belongs to the message that just ended
             self._role = role
+        if (not self._own and self._suppress and self._suppress() and self._role == "assistant"
+                and isinstance(delta.get("content"), str)):
+            self._offers = self._say = None
+            self._forward(chat_log, {**delta, "content": ""})
+            return
         if self._offers is not None and not self._own and self._role == "assistant" and isinstance(delta.get("content"), str):
             delta = {**delta, "content": self._offers.feed(delta["content"])}
         if self._role == "assistant" and isinstance(content := delta.get("content"), str):

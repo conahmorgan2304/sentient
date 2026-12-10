@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Перевірки камер дають більше подробиць і отримують новий знімок, коли ти питаєш, що видно зараз.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Перевірки камери для намальованої зони надсилають лише те, що всередині.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Питання про камери знаходять потрібну камеру або уточнюють, яку, і кажуть, якщо перевірити не можна. Оголошення на кількох колонках звучать одночасно.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Відповіді камери повідомляють, коли знімок застарів або недоступний. Після входу в Assist можна ввімкнути пошук збережених записів про кліпи за камерою й днем.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Камери, названі за своїм потоком («MainStream», «HD Stream»), знову видно на вкладці Безпека, якщо це єдина камера пристрою.",
  "Cancel that.": "Скасуй це.",
  "Cancelled. No action was taken.": "Скасовано. Нічого не зроблено.",
