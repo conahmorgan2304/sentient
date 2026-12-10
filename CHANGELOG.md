@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.54.0
+
+- With **Unified household evidence lookup** on and one entry contact and inside camera chosen in Settings → Voice, signed-in administrators can ask English Assist whether the retained records fit an entry. The reply gives the contact report and camera detection separately, and says when timing is ambiguous or contact history is incomplete. It considers detections already under way at the start of the window while only reporting starts within the requested period. It uses existing Recorder, ledger and Frigate records without collecting images or changing security actions.
+
 ## 1.53.0
 
 - With **Unified household evidence lookup** enabled, signed-in English Assist can answer “What happened with the back door in the last hour?” or “What happened on the Garden camera yesterday?” from retained records. Door replies report Recorder transitions and say when the ledger corroborates them or the Timeline added a note for that contact. Camera replies use retained detector metadata. Both distinguish record gaps from verified observations and require one exact, exposed device.

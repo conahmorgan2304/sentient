@@ -113,7 +113,7 @@ async def test_missing_sources_and_empty_results_do_not_claim_nothing_happened(
     now = dt_util.utcnow().timestamp()
     ledger = [{"entity": METER, "ts": now - 2, "old": "off", "new": "on"}] if mode == "only_ledger" else None
     with (patch.object(scoped_history, "_recorder_rows", new_callable=AsyncMock, return_value=report),
-          patch.object(scoped_history, "_ledger_rows", new_callable=AsyncMock, return_value=ledger)):
+          patch.object(scoped_history, "ledger_rows", new_callable=AsyncMock, return_value=ledger)):
         spoken, _, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))
     assert "no openings" not in spoken and "nothing happened" not in spoken
     assert "couldn't verify" in spoken and "contact opened" not in spoken

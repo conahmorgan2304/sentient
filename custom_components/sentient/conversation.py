@@ -1095,12 +1095,20 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, "Please start a fresh conversation to look up a clip.")
                 return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, match))
         if options.get("unified_evidence") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .entry_investigation import PRIVATE as PRIVATE_ENTRY, configured as entry_configured, lookup as entry_lookup, requested as entry_requested
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and entry_configured(options) and (entry_query := entry_requested(user_input.text)):
+                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, "Start a fresh conversation before asking about an entry.")
+                if cautious:
+                    return self._plain_reply(user_input, PRIVATE_ENTRY)
+                return self._plain_reply(user_input, await entry_lookup(self.hass, rt, user_input, entry_query))
             from .llm_api import UnifiedEvidenceTool
             from .scoped_history import PRIVATE, requested as history_requested, spoken
 
-            language = user_input.language or "en"
-            if (all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
-                    and (history_query := history_requested(user_input.text))):
+            if english and (history_query := history_requested(user_input.text)):
                 if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
                     return self._plain_reply(user_input, "Start a fresh conversation before asking what happened.")
                 if cautious:

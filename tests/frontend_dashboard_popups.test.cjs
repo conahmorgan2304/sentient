@@ -139,6 +139,10 @@ test("press and hold opens the details, a moving finger does not, and a tap outs
   const {page, close} = await open();
   try {
     await show(page, "lights", ".pp-tl");
+    // Use the browser clock so rendering load cannot decide whether a hold completed.
+    const now = Date.now();
+    await page.clock.install({time: now});
+    await page.clock.pauseAt(now + 60_000);
     await page.evaluate(() => {
       window.infos = []; card.addEventListener("hass-more-info", (e) => infos.push(e.detail.entityId));
       calls.length = 0;
@@ -147,14 +151,17 @@ test("press and hold opens the details, a moving finger does not, and a tap outs
       window.press = press; window.tile = tile;
       press("pointerdown", 10, 10);
     });
-    await page.waitForFunction(() => infos.length > 0, null, {timeout:5000});   // the hold is half a second; a busy machine takes longer
+    await page.clock.fastForward(549);
+    assert.deepEqual(await page.evaluate(() => infos), [], "details stay closed before the hold threshold");
+    await page.clock.fastForward(1);
+    assert.deepEqual(await page.evaluate(() => infos), ["light.a"], "a completed hold opens the details");
     // the click that follows a long press does not also switch the light
     await page.evaluate(() => { press("pointerup", 10, 10); tile.click(); });
     assert.deepEqual(await page.evaluate(() => infos), ["light.a"]);
     assert.deepEqual(await calls(page), []);
     // a finger that moves is a scroll, not a hold
     await page.evaluate(() => { infos.length = 0; press("pointerdown", 10, 10); press("pointermove", 10, 60); });
-    await page.waitForTimeout(700);
+    await page.clock.fastForward(700);
     await page.evaluate(() => press("pointerup", 10, 60));
     assert.deepEqual(await page.evaluate(() => infos), []);
     // a tap on the dim area round the pop-up closes it; a tap inside does not
@@ -163,6 +170,7 @@ test("press and hold opens the details, a moving finger does not, and a tap outs
     await page.evaluate(() => card.shadowRoot.querySelector(".stage").click());
     assert.equal(await page.evaluate(() => card._open), "");
     // and the round close button
+    await page.clock.resume();
     await show(page, "security", ".pp-radar");
     await page.evaluate(() => card.shadowRoot.querySelector(".drawer-close").click());
     assert.equal(await page.evaluate(() => card._open), "");

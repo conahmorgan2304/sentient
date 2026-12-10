@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — да или нет на странице Mind.",
  " — {a} still there": " — {a} все еще там",
  " — {a} times, last {b}": " — {a} раз, последний {b}",
+ "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Вошедшие в систему администраторы могут спросить Assist на английском о настроенном входе, используя существующие записи датчика и камеры.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "С включёнными мгновенными ответами Assist после входа может сказать, когда указанная дверь открывалась в последний раз и сколько её открытий показывает Recorder за сегодня.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "При включённом поиске по записям дома Assist после входа может по-английски кратко рассказать, что было записано у указанной двери или на камере.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "«Есть кто-нибудь наверху?», «Комната прогревается?», музыка, режим отпуска и «готово к вечеру» теперь работают, когда Sentient даёт ИИ только подходящие к запросу инструменты.",
