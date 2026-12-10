@@ -185,12 +185,33 @@ test("House task inbox starts, displays and dismisses a private heating comparis
       };
       window.__panel._show("house", true);
     });
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("[data-act=taskstart]")?.disabled === false);
     assert.ok(await tap(page, "taskstart"));
     await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("Pending"));
     await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("-2 kWh/day change across 5 matched days."));
     assert.ok(await tap(page, "taskdismiss"));
     await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#taskinbox").textContent.includes("No task receipts yet."));
     assert.deepEqual((await page.evaluate(() => window.__inboxOps)).filter((op) => op !== "list"), ["start", "dismiss"]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("House inbox explains a too-short Recorder window before starting a comparison", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  Object.assign(fixture.answers.find((row) => row.request.type === "sentient/heating").result,
+    { task_inbox: true, energy_comparison: true });
+  fixture.answers.find((row) => row.request.type === "sentient/tasks/inbox").result = { receipts: [], prerequisite: "short_retention" };
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("house", true));
+    await page.waitForFunction(() => {
+      const inbox = window.__panel.shadowRoot.querySelector("#taskinbox");
+      return inbox?.textContent.includes("Recorder keeps too few raw-history days for this comparison.")
+        && inbox.querySelector("[data-act=taskstart]").disabled;
+    });
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

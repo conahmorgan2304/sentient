@@ -2,7 +2,7 @@
 
 ## 1.51.0
 
-- Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check reads the existing local Recorder history and reports when it cannot compare enough days. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.
+- Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check uses raw Recorder history. It needs five usable before-and-after day pairs 14 days apart, so Home Assistant’s standard 10-day Recorder retention is too short. The inbox explains the prerequisite before starting and distinguishes short retention, an unfinished comparison window, and missing or unreadable meter history. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.
 
 ## 1.50.0
 

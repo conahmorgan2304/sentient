@@ -5,18 +5,25 @@ from unittest.mock import Mock, patch
 
 import pytest
 from homeassistant.auth.const import GROUP_ID_ADMIN
-from homeassistant.components.recorder import history
+from homeassistant.components.recorder import get_instance, history
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.sentient.privacy import async_forget_recent
 from custom_components.sentient.switch import set_guest_mode
+from custom_components.sentient.task_inbox import TaskInbox
 from tests.test_phase3 import _setup
 
 METER = "sensor.heating_kwh"
 CHANGED = datetime(2026, 10, 5, tzinfo=timezone.utc)
 OPTIONS = {"task_inbox": True, "heating_energy_sensor": METER, "heating_measurement_date": CHANGED.date().isoformat()}
+
+
+@pytest.fixture
+def ready(monkeypatch):
+    """Focus lifecycle tests on an accepted request without requiring Recorder."""
+    monkeypatch.setattr(TaskInbox, "prerequisite", lambda self: None)
 
 
 async def _request(ws, operation="list", key=None):
@@ -49,7 +56,7 @@ def _samples(matched):
 
 
 @pytest.mark.parametrize(("matched", "status", "reason"), [
-    (5, "finished", None), (2, "failed", "insufficient_history"), (0, "failed", "insufficient_history"),
+    (5, "finished", None), (2, "failed", "insufficient_history"), (0, "failed", "meter_unreadable"),
 ])
 async def test_requested_comparison_uses_local_history_once_and_receipt_survives_reload(
     hass, hass_ws_client, matched, status, reason,
@@ -70,7 +77,7 @@ async def test_requested_comparison_uses_local_history_once_and_receipt_survives
     ai = async_mock_service(hass, "ai_task", "generate_data")
     control = async_mock_service(hass, "climate", "set_temperature")
     outreach = async_mock_service(hass, "notify", "notify")
-    with (patch("homeassistant.components.recorder.get_instance", return_value=Mock(async_add_executor_job=read)),
+    with (patch("homeassistant.components.recorder.get_instance", return_value=Mock(async_add_executor_job=read, entity_filter=None, auto_purge=False)),
           patch.object(history, "get_significant_states", return_value={METER: _samples(matched)}) as recorder):
         pending, = await _rows(ws, "start")
         assert pending["status"] == "pending"
@@ -95,7 +102,7 @@ async def test_requested_comparison_uses_local_history_once_and_receipt_survives
 
 
 async def test_private_to_owner_even_when_another_admin_knows_receipt_id(
-    hass, hass_ws_client, hass_read_only_access_token,
+    hass, hass_ws_client, hass_read_only_access_token, ready,
 ):
     entry = await _setup(hass, **OPTIONS)
     ws = await hass_ws_client(hass)
@@ -119,13 +126,13 @@ async def test_private_to_owner_even_when_another_admin_knows_receipt_id(
 
 
 @pytest.mark.parametrize("interrupt", ["cancel", "guest", "forget", "reload", "disable", "source"])
-async def test_interrupted_job_does_not_publish_late_data_or_restart(hass, hass_ws_client, monkeypatch, interrupt):
+async def test_interrupted_job_does_not_publish_late_data_or_restart(hass, hass_ws_client, monkeypatch, interrupt, ready):
     entry = await _setup(hass, **OPTIONS)
     ws = await hass_ws_client(hass)
     entered, left = asyncio.Event(), asyncio.Event()
     runs = []
 
-    async def slow_read(self):
+    async def slow_read(self, *, inbox):
         runs.append(True)
         entered.set()
         try:
@@ -165,11 +172,11 @@ async def test_interrupted_job_does_not_publish_late_data_or_restart(hass, hass_
     assert runs == [True]
 
 
-async def test_unavailable_or_invalid_result_never_claims_success(hass, hass_ws_client, monkeypatch):
+async def test_unavailable_or_invalid_result_never_claims_success(hass, hass_ws_client, monkeypatch, ready):
     entry = await _setup(hass, **OPTIONS)
     bad = {"status": "measured", "matched_days": 6, "observed_change_kwh_per_day": float("nan"), "note": "private"}
     ws = await hass_ws_client(hass)
-    async def unavailable(self):
+    async def unavailable(self, *, inbox):
         return bad
     monkeypatch.setattr(type(entry.runtime_data.heating), "async_energy_comparison", unavailable)
     await _rows(ws, "start")
@@ -196,7 +203,7 @@ async def test_restart_marks_saved_pending_job_interrupted_and_drops_old_and_bad
             {**row, "id": "bad", "requested_at": "2026-15-08T00:00:00Z"},
         ],
     })
-    async def no_retry(self):
+    async def no_retry(self, *, inbox):
         raise HomeAssistantError("must not restart the job")
     monkeypatch.setattr(type(entry.runtime_data.heating), "async_energy_comparison", no_retry)
     assert await hass.config_entries.async_reload(entry.entry_id)
@@ -219,6 +226,7 @@ async def test_receipt_reads_a_real_local_recorder_database(recorder_mock, hass,
         hass.states.async_set(METER, str(value), {"unit_of_measurement": "kWh"})
         value += 1
     await async_wait_recording_done(hass)
+    get_instance(hass).keep_days = 30  # This synthetic instance has enough raw history.
     freezer.move_to(changed + timedelta(days=6))
     entry = await _setup(hass, **{**OPTIONS, "heating_measurement_date": changed.date().isoformat()})
     refresh = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
@@ -280,3 +288,68 @@ async def test_full_inbox_keeps_existing_receipts(hass, hass_ws_client, monkeypa
     next_row, = await _rows(ws, "start")
     assert next_row["id"] != first["id"]
     await _settle(entry)
+
+
+@pytest.mark.parametrize("scenario", [
+    "short_retention", "not_configured", "meter_unreadable", "window_in_progress",
+])
+async def test_dashboard_reports_prerequisite_without_queuing(
+    recorder_mock, hass, hass_ws_client, hass_admin_user, freezer, scenario,
+):
+    from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+    now = dt_util.utcnow().replace(hour=23, minute=0, second=0, microsecond=0)
+    recorder = get_instance(hass)
+    assert recorder.auto_purge and recorder.keep_days == 10
+    for days in range(9, -1, -1):  # raw history remaining after a normal ten-day purge
+        recent = now - timedelta(days=days)
+        for report_at in (recent - timedelta(hours=20), recent):
+            freezer.move_to(report_at)
+            hass.states.async_set(METER, str(report_at.timestamp()), {"unit_of_measurement": "kWh"})
+    await async_wait_recording_done(hass)
+    options = {**OPTIONS, "heating_measurement_date": (now - timedelta(days=7)).date().isoformat()}
+    if scenario != "short_retention":
+        recorder.keep_days = 30
+    if scenario == "not_configured":
+        options.pop("heating_energy_sensor")
+    elif scenario == "meter_unreadable":
+        recorder.entity_filter = lambda eid: eid != METER
+    elif scenario == "window_in_progress":
+        options["heating_measurement_date"] = (now - timedelta(days=2)).date().isoformat()
+    entry = await _setup(hass, **options)
+    refresh = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
+    ws = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    response = await _request(ws)
+    assert response["success"] and response["result"] == {"receipts": [], "prerequisite": scenario}
+    with patch.object(entry.runtime_data.heating, "async_energy_comparison") as compare:
+        receipt, = await _rows(ws, "start")
+        assert receipt["status"] == "failed" and receipt["reason"] == scenario
+        assert not entry.runtime_data.task_inbox._tasks
+        compare.assert_not_called()
+    assert "observed_change_kwh_per_day" not in receipt
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert await _rows(ws) == [receipt]
+
+
+async def test_mature_enough_to_start_but_real_pairs_are_still_possible(hass, hass_ws_client, hass_admin_user, freezer):
+    freezer.move_to(CHANGED + timedelta(days=6, hours=23))
+    entry = await _setup(hass, **OPTIONS)
+    refresh = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
+    ws = await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+    start_rows = _samples(2) + [row for row in _samples(12)[8:] if row.last_updated < CHANGED]
+    recorder = Mock(entity_filter=None, auto_purge=True, keep_days=30)
+
+    async def read(job):
+        return job()
+
+    recorder.async_add_executor_job = read
+    with (patch("homeassistant.components.recorder.get_instance", return_value=recorder),
+          patch.object(history, "get_significant_states", return_value={METER: start_rows})):
+        hass.config.components.add("recorder")
+        try:
+            await _rows(ws, "start")
+            await _settle(entry)
+            receipt, = await _rows(ws)
+            assert receipt["status"] == "failed" and receipt["reason"] == "window_in_progress"
+        finally:
+            hass.config.components.remove("recorder")

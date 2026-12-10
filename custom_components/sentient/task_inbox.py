@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 import logging
 from uuid import uuid4
 
@@ -14,6 +14,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.file import WriteError
 
 from .const import CONF_TASK_INBOX, DOMAIN
+from .heating_energy import MIN_MATCHED_DAYS, PAIR_GAP_DAYS
 from .storage import async_flush_pending
 
 _LOGGER = logging.getLogger(__name__)
@@ -23,7 +24,12 @@ MAX_RECEIPTS = 40
 MAX_PENDING = 3
 TIMEOUT = 30
 _STATES = {"pending", "finished", "failed", "cancelled"}
-_REASONS = {"insufficient_history", "unavailable", "interrupted", "cancelled"}
+_REPORT_REASONS = {
+    "insufficient_comparable_days": "insufficient_history",
+    "meter_unreadable": "meter_unreadable",
+    "window_in_progress": "window_in_progress",
+}
+_REASONS = {"unavailable", "interrupted", "cancelled", "not_configured", "short_retention", *_REPORT_REASONS.values()}
 
 
 def source(options):
@@ -43,7 +49,8 @@ def _time(value):
 def _evidence(result):
     days = result.get("matched_days")
     value = result.get("observed_change_kwh_per_day")
-    if type(days) is int and 5 <= days <= 14 and type(value) in (int, float) and -1e9 <= value <= 1e9:
+    if (type(days) is int and MIN_MATCHED_DAYS <= days <= PAIR_GAP_DAYS
+            and type(value) in (int, float) and -1e9 <= value <= 1e9):
         return {"matched_days": days, "observed_change_kwh_per_day": value}
     return {}
 
@@ -64,6 +71,32 @@ class TaskInbox:
     def visible(self):
         rt = self.entry.runtime_data
         return not self._stopped and bool(rt.options.get(CONF_TASK_INBOX)) and not rt.speech.guest_mode
+
+    def prerequisite(self):
+        entity_id, day = source(self.entry.runtime_data.options)
+        if not isinstance(entity_id, str) or not entity_id.startswith("sensor."):
+            return "not_configured"
+        try:
+            changed = date.fromisoformat(str(day))
+        except ValueError:
+            return "not_configured"
+        if "recorder" not in self.hass.config.components:
+            return "unavailable"
+        from homeassistant.components.recorder import get_instance, is_entity_recorded
+
+        try:
+            recorder = get_instance(self.hass)
+            if not is_entity_recorded(self.hass, entity_id):
+                return "meter_unreadable"
+        except (KeyError, RuntimeError):
+            return "unavailable"
+        # Five pairs 14 days apart need at least 18 days plus most of one
+        # more day. Allow for the extra time between daily automatic purges.
+        if recorder.auto_purge and recorder.keep_days < PAIR_GAP_DAYS + MIN_MATCHED_DAYS - 1:
+            return "short_retention"
+        if changed > dt_util.utcnow().date() - timedelta(days=MIN_MATCHED_DAYS):
+            return "window_in_progress"
+        return None
 
     async def async_load(self):
         now = dt_util.utcnow()
@@ -194,8 +227,7 @@ class TaskInbox:
     async def _start(self, owner):
         rt = self.entry.runtime_data
         configured = source(rt.options)
-        if not all(configured):
-            raise HomeAssistantError("Set a heating energy meter and comparison date first")
+        blocker = self.prerequisite()
         now = dt_util.utcnow()
         if any(
             row["owner"] == owner and (
@@ -205,12 +237,14 @@ class TaskInbox:
             for row in self._rows.values()
         ):
             return
-        if sum(row["status"] == "pending" for row in self._rows.values()) >= MAX_PENDING:
+        if not blocker and sum(row["status"] == "pending" for row in self._rows.values()) >= MAX_PENDING:
             raise HomeAssistantError("Task inbox is busy")
         if len(self._rows) >= MAX_RECEIPTS:
             raise HomeAssistantError("Task inbox is full")
         key = uuid4().hex
         row = self._rows[key] = {"id": key, "owner": owner, "requested_at": now.isoformat(), "status": "pending"}
+        if blocker:
+            row.update(status="failed", reason=blocker, ended_at=now.isoformat())
         self._save()
         try:
             await self.async_flush()
@@ -219,7 +253,7 @@ class TaskInbox:
                 self._remove(key)
                 self._save()
             raise
-        if self._rows.get(key) is row and self.visible():
+        if not blocker and self._rows.get(key) is row and self.visible():
             self._tasks[key] = self.entry.async_create_background_task(
                 self.hass, self._run(row, configured), "Sentient heating energy receipt", eager_start=False,
             )
@@ -238,9 +272,12 @@ class TaskInbox:
         try:
             if not await allowed() or not current():
                 return
+            if blocker := self.prerequisite():
+                self._end(key, "failed", reason=blocker)
+                return
             try:
                 async with asyncio.timeout(TIMEOUT):
-                    result = await rt.heating.async_energy_comparison()
+                    result = await rt.heating.async_energy_comparison(inbox=True)
             except Exception:  # The read failed; never retain the exception or retry it.
                 result = None
             if not await allowed() or not current():
@@ -249,7 +286,8 @@ class TaskInbox:
             if status == "measured" and (proof := _evidence(result)):
                 self._end(key, "finished", **proof)
             else:
-                self._end(key, "failed", reason="insufficient_history" if status == "insufficient_comparable_days" else "unavailable")
+                reason = _REPORT_REASONS.get(status, "unavailable") if isinstance(status, str) else "unavailable"
+                self._end(key, "failed", reason=reason)
         finally:
             self._tasks.pop(key, None)
             if self._rows.get(key) is row:

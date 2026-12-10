@@ -2391,6 +2391,7 @@
         this._taskRows = [];
         this._taskAt = 0;
         this._taskError = false;
+        this._taskPrerequisite = null;
       }
       if (operation === "list" && (this._taskRequest || Date.now() - this._taskAt < 1000)) return;
       const request = this._taskRequest = {};
@@ -2399,6 +2400,7 @@
         (data) => {
           if (!current()) return;
           this._taskRows = data.receipts || [];
+          this._taskPrerequisite = data.prerequisite || null;
           this._taskError = false;
         },
         () => {
@@ -2428,11 +2430,19 @@
       const pending = rows.some((row) => row.status === "pending");
       const states = { pending: "Pending", finished: "Finished", failed: "Failed", cancelled: "Cancelled" };
       const details = {
+        not_configured: "Choose a cumulative heating kWh sensor and a comparison date.",
+        meter_unreadable: "No usable kWh history for the selected meter.",
+        short_retention: "Recorder keeps too few raw-history days for this comparison.",
+        window_in_progress: "The comparison window is still in progress.",
         insufficient_history: "Too few comparable days in Recorder.",
         unavailable: "Couldn't read enough valid Recorder data.",
         interrupted: "The check was interrupted. Start it again if you still need it.",
       };
-      el.innerHTML = `<div class="row"><b>${esc(T("Task inbox"))}</b>${this._heat.energy_comparison ? `<button class="btn sm ghost" data-act="taskstart"${pending ? " disabled" : ""}>${esc(T("Compare recorded kWh"))}</button>` : ""}</div>`
+      const loaded = this._taskKey === scope && this._taskAt;
+      const prerequisite = loaded && this._taskPrerequisite;
+      const disabled = !loaded || pending || prerequisite || this._taskError;
+      el.innerHTML = `<div class="row"><b>${esc(T("Task inbox"))}</b><button class="btn sm ghost" data-act="taskstart"${disabled ? " disabled" : ""}>${esc(T("Compare recorded kWh"))}</button></div>`
+        + `<div class="hint" data-no-i18n>${esc(T("The comparison needs five day pairs 14 days apart in Recorder's raw history."))}${prerequisite ? `<small>${esc(T(details[prerequisite]))}</small>` : ""}</div>`
         + `<div role="status" data-no-i18n>${(this._taskKey === scope && this._taskError) ? `<div class="hint">${esc(T("Couldn't open or update the task inbox."))}</div>` : ""}
           ${rows.map((row) => {
             const detail = row.status === "finished"

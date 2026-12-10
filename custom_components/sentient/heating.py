@@ -474,10 +474,10 @@ class Heating:
             return {"zone": name, "status": "can't tell", "why": "its history couldn't be read"}
         return {"zone": name, **warming_from(list(data.get(entity_id, [])), now, self.zones.get(entity_id))}
 
-    async def async_energy_comparison(self) -> dict[str, Any]:
+    async def async_energy_comparison(self, *, inbox: bool = False) -> dict[str, Any]:
         """On-demand, read-only energy comparison; never touches climate."""
         from datetime import date
-        from .heating_energy import compare_cumulative
+        from .heating_energy import MIN_MATCHED_DAYS, compare_cumulative
 
         entity_id = self.options.get("heating_energy_sensor")
         day = self.options.get("heating_measurement_date")
@@ -488,8 +488,9 @@ class Heating:
             changed = date.fromisoformat(str(day))
         except ValueError:
             return {"status": "invalid_start_date"}
-        if changed > dt_util.utcnow().date() - timedelta(days=5):
-            return {"status": "insufficient_comparable_days", "matched_days": 0,
+        now = dt_util.utcnow()
+        if changed > now.date() - timedelta(days=MIN_MATCHED_DAYS):
+            return {"status": "window_in_progress" if inbox else "insufficient_comparable_days", "matched_days": 0,
                     "note": "Allow enough recorded days after the comparison date."}
         if "recorder" not in self.hass.config.components:
             return {"status": "recorder_unavailable"}
@@ -509,7 +510,8 @@ class Heating:
         except Exception:  # noqa: BLE001 - missing Recorder data is not an energy saving
             return {"status": "recorder_history_unavailable"}
         tariff = _num(self.options.get("heating_energy_price_kwh"))
-        return compare_cumulative(source, changed, tariff_per_kwh=tariff)
+        return compare_cumulative(source, changed, tariff_per_kwh=tariff,
+                                  observation_date=now.date() if inbox else None)
 
     def report(self) -> dict[str, Any]:
         return {

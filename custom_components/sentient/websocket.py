@@ -865,14 +865,15 @@ async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     try:
-        receipts = await entry.runtime_data.task_inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"))
+        inbox = entry.runtime_data.task_inbox
+        receipts = await inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "unavailable", str(err))
         return
     except OSError:
         connection.send_error(msg["id"], "storage_unavailable", "Couldn't save the task receipt")
         return
-    connection.send_result(msg["id"], {"receipts": receipts})
+    connection.send_result(msg["id"], {"receipts": receipts, "prerequisite": inbox.prerequisite() if inbox.visible() else None})
 
 
 @websocket_api.websocket_command({
