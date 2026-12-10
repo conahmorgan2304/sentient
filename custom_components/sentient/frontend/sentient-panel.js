@@ -145,6 +145,7 @@
 
     connectedCallback() { this._tick = setInterval(() => this._render(), 30000); }
     disconnectedCallback() {
+      clearTimeout(this._taskPoll);
       this._clearFrigateLabels();
       clearInterval(this._tick);
       this._clearLive();
@@ -590,6 +591,12 @@
       // rooms at a glance (House tab) and the around-the-house card (overview), every 30 seconds while shown
       if ((this._view === "house" || this._view === "overview") && (!this._glAt || Date.now() - this._glAt > 30000)) this._loadGlance();
       // heating zones and schedule (refreshed every 30 seconds while the House tab is open)
+      if (this._taskKey && this._taskScope() !== this._taskKey) {
+        this._taskKey = this._taskRequest = null;
+        this._taskRows = [];
+        clearTimeout(this._taskPoll);
+        this._drawTaskInbox();
+      }
       if (this._view === "house" && (!this._heatAt || Date.now() - this._heatAt > 30000) && !this._heatEdit) this._loadHeat();
       // the real cameras (refreshed every minute)
       if (!this._camAt || Date.now() - this._camAt > 60000) {
@@ -2360,11 +2367,93 @@
         const observed = energy?.status === "measured"
           ? `OBSERVED ${esc(energy.observed_change_kwh_per_day)} KWH/DAY (${esc(energy.matched_days)} MATCHED DAYS) · NOT PROOF OF SAVINGS`
           : energy ? `ENERGY COMPARISON: ${esc(String(energy.status || "UNKNOWN").replaceAll("_", " ").toUpperCase())}` : "";
-        html += `<div class="row"><button class="btn sm ghost" data-act="heatzones">ZONE SETTINGS</button>${h.energy_comparison ? '<button class="btn sm ghost" data-act="heatenergy">COMPARE RECORDED KWH</button>' : ""}</div><div id="heatzones"></div>`
-          + (observed ? `<div class="hint">${observed}<small>Recorded before/after energy use; weather, occupancy and price can change independently.</small></div>` : "");
+        const guest = this._innerScope().guest;
+        html += `<div class="row"><button class="btn sm ghost" data-act="heatzones">ZONE SETTINGS</button>${h.energy_comparison && !guest && !h.task_inbox ? '<button class="btn sm ghost" data-act="heatenergy">COMPARE RECORDED KWH</button>' : ""}</div><div id="heatzones"></div>`
+          + (!guest && !h.task_inbox && observed ? `<div class="hint">${observed}<small>Recorded before/after energy use; weather, occupancy and price can change independently.</small></div>` : "")
+          + (h.task_inbox && !guest ? '<div id="taskinbox"></div>' : "");
       }
       el.innerHTML = html;
       if (this._heatZonesOpen) this._openHeatZones(true);
+      this._drawTaskInbox();
+      if (this._taskScope()) this._loadTaskInbox();
+    }
+
+    _taskScope() {
+      const { guest, key } = this._innerScope();
+      return this.isConnected && this._view === "house" && this._hass.user?.is_admin && !guest && this._heat?.task_inbox ? key : null;
+    }
+
+    _loadTaskInbox(operation = "list", id) {
+      const scope = this._taskScope();
+      if (!scope) return;
+      if (scope !== this._taskKey) {
+        this._taskKey = scope;
+        this._taskRows = [];
+        this._taskAt = 0;
+        this._taskError = false;
+        this._taskPrerequisite = null;
+      }
+      if (operation === "list" && (this._taskRequest || Date.now() - this._taskAt < 1000)) return;
+      const request = this._taskRequest = {};
+      const current = () => request === this._taskRequest && this._taskScope() === scope;
+      this._hass.callWS({ type: "sentient/tasks/inbox", operation, ...(id ? { receipt_id: id } : {}) }).then(
+        (data) => {
+          if (!current()) return;
+          this._taskRows = data.receipts || [];
+          this._taskPrerequisite = data.prerequisite || null;
+          this._taskError = false;
+        },
+        () => {
+          if (!current()) return;
+          this._taskRows = [];
+          this._taskError = true;
+        },
+      ).finally(() => {
+        if (request !== this._taskRequest) return;
+        this._taskRequest = null;
+        if (this._taskScope() !== scope) return;
+        this._taskAt = Date.now();
+        this._drawTaskInbox();
+        clearTimeout(this._taskPoll);
+        if (this._taskRows.some((row) => row.status === "pending")) {
+          this._taskPoll = setTimeout(() => this._loadTaskInbox(), 1100);
+        }
+      });
+    }
+
+    _drawTaskInbox() {
+      const el = this._$("taskinbox");
+      if (!el) return;
+      const scope = this._taskScope();
+      if (!scope) { el.replaceChildren(); return; }
+      const rows = this._taskKey === scope ? this._taskRows : [];
+      const pending = rows.some((row) => row.status === "pending");
+      const states = { pending: "Pending", finished: "Finished", failed: "Failed", cancelled: "Cancelled" };
+      const details = {
+        not_configured: "Choose a cumulative heating kWh sensor and a comparison date.",
+        meter_unreadable: "No usable kWh history for the selected meter.",
+        short_retention: "Recorder keeps too few raw-history days for this comparison.",
+        window_in_progress: "The comparison window is still in progress.",
+        insufficient_history: "Too few comparable days in Recorder.",
+        unavailable: "Couldn't read enough valid Recorder data.",
+        interrupted: "The check was interrupted. Start it again if you still need it.",
+      };
+      const loaded = this._taskKey === scope && this._taskAt;
+      const prerequisite = loaded && this._taskPrerequisite;
+      const disabled = !loaded || pending || prerequisite || this._taskError;
+      el.innerHTML = `<div class="row"><b>${esc(T("Task inbox"))}</b><button class="btn sm ghost" data-act="taskstart"${disabled ? " disabled" : ""}>${esc(T("Compare recorded kWh"))}</button></div>`
+        + `<div class="hint" data-no-i18n>${esc(T("The comparison needs five day pairs 14 days apart in Recorder's raw history."))}${prerequisite ? `<small>${esc(T(details[prerequisite]))}</small>` : ""}</div>`
+        + `<div role="status" data-no-i18n>${(this._taskKey === scope && this._taskError) ? `<div class="hint">${esc(T("Couldn't open or update the task inbox."))}</div>` : ""}
+          ${rows.map((row) => {
+            const detail = row.status === "finished"
+              ? sentence(T("{a} kWh/day change across {b} matched days."), row.observed_change_kwh_per_day, row.matched_days)
+              : details[row.reason] ? T(details[row.reason]) : "";
+            const timing = row.ended_at || row.requested_at;
+            return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
+              <button class="btn sm ghost" data-act="${row.status === "pending" ? "taskcancel" : "taskdismiss"}" data-id="${esc(row.id)}">${esc(T(row.status === "pending" ? "Cancel" : "Dismiss"))}</button></div>`;
+          }).join("") || `<div class="hint">${esc(T("No task receipts yet."))}</div>`}
+        </div>`
+        + (rows.some((row) => row.status === "finished") ? `<small class="hint" data-no-i18n>${esc(T("The comparison measures a change in use. It cannot prove savings."))}</small>` : "");
     }
 
     // what a programme did the last time it acted
@@ -3265,6 +3354,9 @@
       else if (act === "livefollow") { this._liveFollow = this._liveFollow === false ? true : false; this._render(); }
       else if (act === "sectlh") { this._tlHours = +id; this._render(); }
       else if (act === "secsnap") { this._secSnap = id || null; this._render(); }
+      else if (act === "taskstart") this._loadTaskInbox("start");
+      else if (act === "taskcancel") this._loadTaskInbox("cancel", id);
+      else if (act === "taskdismiss") this._loadTaskInbox("dismiss", id);
       else if (act === "heatenergy") {
         this._hass.callWS({ type: "sentient/heating/energy_comparison" }).then(
           (value) => { this._heatEnergy = value; this._drawHeat(); },

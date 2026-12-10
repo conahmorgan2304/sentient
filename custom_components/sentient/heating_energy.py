@@ -11,6 +11,9 @@ from datetime import date, datetime, timedelta
 import math
 from typing import Any
 
+PAIR_GAP_DAYS = 14
+MIN_MATCHED_DAYS = 5
+
 
 def _numeric(state: Any) -> float | None:
     try:
@@ -22,7 +25,8 @@ def _numeric(state: Any) -> float | None:
 
 def compare_cumulative(states: list[Any], changed: date, *,
                        tariff_per_kwh: float | None = None,
-                       minimum_days: int = 5) -> dict[str, Any]:
+                       minimum_days: int = MIN_MATCHED_DAYS,
+                       observation_date: date | None = None) -> dict[str, Any]:
     """Compare matched weekdays during 14 full calendar days either side."""
     if not isinstance(changed, date) or isinstance(changed, datetime):
         return {"status": "invalid_start_date"}
@@ -47,13 +51,25 @@ def compare_cumulative(states: list[Any], changed: date, *,
         if len(values) >= 2 and span >= 18 and delta >= 0:
             amounts[day] = round(delta, 3)
     pairs = []
-    for day in range(14):
-        earlier = changed - timedelta(days=14-day)
+    for day in range(PAIR_GAP_DAYS):
+        earlier = changed - timedelta(days=PAIR_GAP_DAYS-day)
         later = changed + timedelta(days=day)
         if earlier in amounts and later in amounts and earlier.weekday() == later.weekday():
             pairs.append((amounts[earlier], amounts[later]))
     if len(pairs) < minimum_days:
-        return {"status": "insufficient_comparable_days", "matched_days": len(pairs),
+        status = "insufficient_comparable_days"
+        if observation_date is not None:
+            if not groups:
+                status = "meter_unreadable"
+            else:
+                still_possible = sum(
+                    later >= observation_date and later not in amounts
+                    and later - timedelta(days=PAIR_GAP_DAYS) in amounts
+                    for later in (changed + timedelta(days=day) for day in range(PAIR_GAP_DAYS))
+                )
+                if len(pairs) + still_possible >= minimum_days:
+                    status = "window_in_progress"
+        return {"status": status, "matched_days": len(pairs),
                 "observed_change_kwh_per_day": None, "causal_savings_established": False}
     before = sum(x for x, _ in pairs) / len(pairs)
     after = sum(y for _, y in pairs) / len(pairs)

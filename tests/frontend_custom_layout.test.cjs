@@ -32,7 +32,10 @@ test("card drag-and-drop is editor-only and persists through admin websocket", (
 test("the layout toolbar only appears once switched on in Settings", () => {
   assert.doesNotMatch(panel, /ENABLE CUSTOM PAGES/);
   assert.match(panel, /const editing = admin && this\._layoutEnabled && this\._layoutEdit/);
-  assert.match(panel, /h\.energy_comparison \?/);  // no kWh button without a heating meter chosen
+});
+
+test("legacy heating comparison only appears when configured and the task inbox is off", () => {
+  assert.match(panel, /h\.energy_comparison && !guest && !h\.task_inbox \? '<button[^>]*data-act="heatenergy"/);
 });
 
 

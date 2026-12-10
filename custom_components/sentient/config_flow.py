@@ -340,6 +340,7 @@ from .const import (
     DEFAULT_REFLECTION_TIME,
     CONF_CRITICAL,
     CONF_ENERGY,
+    CONF_TASK_INBOX,
     CONF_UTILITY,
     CONF_UTILITY_LEAK,
     CONF_UTILITY_METERS,
@@ -667,6 +668,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("heating_energy_sensor", **d("heating_energy_sensor")): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
             vol.Optional("heating_measurement_date", **d("heating_measurement_date")): selector.DateSelector(),
+            vol.Required(CONF_TASK_INBOX, **d(CONF_TASK_INBOX, False)): selector.BooleanSelector(),
             vol.Optional("heating_energy_price_kwh", **d("heating_energy_price_kwh")): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=10, step=.001, mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HEATING_SCHEDULE, **d(CONF_HEATING_SCHEDULE, False)): selector.BooleanSelector(),

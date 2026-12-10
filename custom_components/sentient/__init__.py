@@ -780,8 +780,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .account_memory import AccountMemory
     from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
     from .personal import PersonalAssistance
+    from .task_inbox import TaskInbox
 
     runtime = entry.runtime_data
+    runtime.task_inbox = TaskInbox(hass, entry)
+    await runtime.task_inbox.async_load()
+    entry.async_on_unload(runtime.task_inbox.stop)
     runtime.account_memory = AccountMemory(hass, entry.entry_id, runtime)
     entry.async_on_unload(runtime.account_memory.stop)
     runtime.personal = PersonalAssistance(hass, entry.entry_id, runtime)
@@ -919,6 +923,11 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
     entry.runtime_data.ai.clear_repair()
     entry.runtime_data.watches.clear_camera_cache()
     await entry.runtime_data.watches.async_flush()
+    entry.runtime_data.task_inbox.stop()
+    try:
+        await entry.runtime_data.task_inbox.async_flush()
+    except OSError:
+        _LOGGER.warning("Sentient could not save task inbox receipts before unload")
     clear_translations(entry.runtime_data.ai, keep_pack=bool(entry.runtime_data.options.get("remember_language_phrases")))
     entry.runtime_data.control.clear_recovery()
     entry.runtime_data.household_tasks.clear()
@@ -1036,7 +1045,14 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._questions.clear()
     entry.runtime_data.speech.settings_changed()
     entry.runtime_data.options = options
-    from .const import CONF_RULE_OUTCOMES, CONF_RULES
+    from .const import CONF_RULE_OUTCOMES, CONF_RULES, CONF_TASK_INBOX
+
+    if changed & {CONF_TASK_INBOX, "heating_energy_sensor", "heating_measurement_date"}:
+        entry.runtime_data.task_inbox.clear()
+        try:
+            await entry.runtime_data.task_inbox.async_flush()
+        except OSError:
+            _LOGGER.warning("Sentient could not clear task inbox receipts on disk")
 
     if changed & {CONF_RULE_OUTCOMES, CONF_RULES}:
         entry.runtime_data.rules.outcomes.cancel()

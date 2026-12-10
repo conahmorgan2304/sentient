@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.51.0
+
+- Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check uses raw Recorder history. It needs five usable before-and-after day pairs 14 days apart, so Home Assistant’s standard 10-day Recorder retention is too short. The inbox explains the prerequisite before starting and distinguishes short retention, an unfinished comparison window, and missing or unreadable meter history. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.
+
 ## 1.50.0
 
 - The Sentient Dashboard's pop-ups now follow the layout of a full command centre. **Security** has a radar of windows and doors, a large alarm state, an arm/disarm keypad button and perimeter rows that say how long ago each opening changed, plus motion sensors. **Climate** shows the live and set temperatures with a thermal bar for every room. **Lights** and **Devices** are switch tiles: tap to switch, press and hold for more, and an "All off" button that only switches off what is on. **Outside** has the readings, rain radar and forecast buttons and the bin collections, and **Sentient** shows how it is, AI jobs over the last week and House health. The Perimeter pane matches in four columns. The Vision pop-up keeps its preloaded live pictures and gains a Grid button.
