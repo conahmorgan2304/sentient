@@ -147,7 +147,7 @@ test("press and hold opens the details, a moving finger does not, and a tap outs
       window.press = press; window.tile = tile;
       press("pointerdown", 10, 10);
     });
-    await page.waitForTimeout(700);
+    await page.waitForFunction(() => infos.length > 0, null, {timeout:5000});   // the hold is half a second; a busy machine takes longer
     // the click that follows a long press does not also switch the light
     await page.evaluate(() => { press("pointerup", 10, 10); tile.click(); });
     assert.deepEqual(await page.evaluate(() => infos), ["light.a"]);
