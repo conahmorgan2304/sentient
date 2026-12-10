@@ -274,6 +274,7 @@ CONF_FACE_TEACH = "face_teach"  # ask on the phone who an unnamed face was, and 
 CONF_FACE_TEACH_CAMERAS = "face_teach_cameras"
 CONF_FACE_CAMERAS = "face_cameras"  # only names from these cameras count (empty: all)
 CONF_FACE_FORGET_HOURS = "face_forget_hours"  # delete unnamed faces in Frigate after this many hours (0: leave to Frigate)
+CONF_REWIND_VOICE = "rewind_voice"  # find existing clip records through signed-in Assist
 CONF_CLIP_WATCH = "clip_watch"  # watch Frigate's clips on chosen cameras and write down what happened
 CONF_CLIP_CAMERAS = "clip_cameras"
 CONF_CLIP_SCOPE = "clip_scope"  # alerts / zones / all

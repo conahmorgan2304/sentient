@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.48.0": [
+        "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
+    ],
     "1.46.0": [
         "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.",
     ],

@@ -27,7 +27,7 @@ from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
-from .const import CONF_QUIET_POWER, CONF_RECOVERY
+from .const import CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
 
 from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
@@ -318,6 +318,12 @@ class BackedUpAgent(conversation.ConversationEntity):
             ):
                 history_results.append(content)
             name = str(content.get("tool_name") or "").split("__")[-1]
+            if name == "sentient_look" and history_results is None and (flags := turn_flags.get()) is not None:
+                if "camera_checks" not in flags and tool_payload(content).get("error"):
+                    from .camera_reply import CameraCheck, mark_voice_check
+
+                    mark_voice_check()
+                    flags["camera_checks"] = {"failed": CameraCheck()}
             log = chat_log.current_chat_log.get()
             tool = (next((item for item in log.llm_api.tools if item.name == content.get("tool_name")), None)
                     if log is not None and log.llm_api is not None else None)
@@ -382,7 +388,46 @@ class BackedUpAgent(conversation.ConversationEntity):
                 attempt["action_started"] = True  # the provider can fail after Home Assistant has acted
         if (flags := turn_flags.get()) is not None and history_results is not None:
             flags["camera_history_results"] = history_results
+        if (reply := await self._camera_agent_reply(user_input, result)) is not None:
+            result = reply
         return result, completed
+
+    async def _camera_agent_reply(self, user_input, result=None):
+        from .camera_reply import CAMERA_FAILED, camera_clarification, explicit_image_request, verified_reply
+        from .focus import turn_flags
+        from .security_voice import camera_history_request
+
+        flags = turn_flags.get()
+        if flags is None or self._is_selftest(user_input):
+            return None
+        rt = self._entry.runtime_data
+        if checks := flags.get("camera_checks"):
+            text = await verified_reply(self.hass, rt, user_input, tuple(checks.values()))
+        elif (explicit_image_request(user_input.text) and not camera_history_request(user_input.text)
+              and not (result and camera_clarification(spoken_text(result.response)))):
+            text = CAMERA_FAILED
+        else:
+            return None
+        flags["local_action_reply"] = True
+        flags["camera_reply_text"] = text
+        if result is None:
+            return self._plain_reply(user_input, text)
+
+        from homeassistant.components.conversation.chat_log import current_chat_log
+
+        plain = spoken_text(result.response)
+        log = current_chat_log.get()
+        if log is not None:
+            for index in range(len(log.content) - 1, -1, -1):
+                item = log.content[index]
+                if item.role == "tool_result" or item.role == "user":
+                    break
+                if item.role == "assistant" and item.content == plain:
+                    log.content[index] = replace(item, content=text)
+                    break
+        if plain and result.conversation_id and (records := getattr(rt, "conversations", None)):
+            records.amend_said(result.conversation_id, [plain], replacement=text)
+        return self._plain_reply(replace(user_input, conversation_id=result.conversation_id), text)
 
     def _guarded_configuration(self) -> bool:
         """Fail closed for unknown agents or combined/unrestricted control APIs."""
@@ -649,10 +694,12 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .voice_actions import quiet_candidate
 
+        from_assist = _from_assist()
         turn_meta: dict = {
+            "assist_pipeline": from_assist,
             "quiet_power": bool(
                 self._options().get(CONF_QUIET_POWER) and user_input.satellite_id
-                and not synthetic and _from_assist()
+                and not synthetic and from_assist
                 and quiet_candidate(user_input.text, guarded=self._guarded_configuration())
             ),
         }
@@ -760,6 +807,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         log = current_chat_log.get()
         from .security_voice import camera_history_request
+        from .camera_reply import camera_wording
 
         from .lists import LIST_WORDS
 
@@ -769,7 +817,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         # Long answers and all other requests keep their existing streaming behaviour.
         if (log is None or log.delta_listener is None or not self.supports_streaming
                 or (TURN.get(None) or {}).get("quiet_power")
-                or camera_history_request(user_input.text) or LIST_WORDS.search(user_input.text)):
+                or camera_history_request(user_input.text) or camera_wording(user_input.text)
+                or LIST_WORDS.search(user_input.text)):
             listener = log.delta_listener if log is not None else None
             if listener is not None:
                 log.delta_listener = None  # the Assist pipeline also receives provider deltas directly
@@ -788,7 +837,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                          impossible=impossible,
                          blocked=lambda text: (actionable_offer(text) or unsupported_self_explanation(text)
                                                or bool(SECURITY_OFFER.search(text))),
-                         defer=explicit_completion) as watch:
+                         defer=explicit_completion,
+                         suppress=lambda: bool((TURN.get(None) or {}).get("camera_checked"))) as watch:
             result = await self._async_process_impl(user_input)
             if offers:
                 self._drop_security_offers(result, log, security=security, extra=impossible)
@@ -1002,6 +1052,21 @@ class BackedUpAgent(conversation.ConversationEntity):
             or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
         )
         pending_alarm = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+        from .conversation_quality import TURN
+
+        if (options.get(CONF_REWIND_VOICE) and not (explicit or synthetic)
+                and (TURN.get(None) or {}).get("assist_pipeline")):
+            from .rewind import lookup, requested
+
+            language = user_input.language or "en"
+            reply_language = self._reply_language(user_input) or language
+            if (all(code.lower().split("-")[0] == "en" for code in (language, reply_language))
+                    and (match := requested(user_input.text))):
+                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, "Finish the current request before looking up a clip.")
+                if cautious or changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, "Please start a fresh conversation to look up a clip.")
+                return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, match))
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):
@@ -1586,6 +1651,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                         async with asyncio.timeout(MAIN_TIMEOUT):
                             result, completed = await self._call_agent(self.main_agent, request, guarded_reply)
                     except Exception as err:  # no action replay on errors/timeouts
+                        if (reply := await self._camera_agent_reply(request)) is not None and session.last_action is prior_action_result:
+                            return self._reply(user_input, session, spoken_text(reply.response))
                         session.request_evidence = None
                         session.pending = None
                         rt.ai.failed(err)
@@ -1604,7 +1671,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if not local_reply and (guarded or opts.get('action_recovery')) and session.last_action is not prior_action_result and session.last_action and session.last_action.get('actions'):
                     from .action_recovery import outcome_text
 
-                    result.response.async_set_speech(outcome_text(self.hass, session.last_action))
+                    from .focus import turn_flags
+
+                    receipt = outcome_text(self.hass, session.last_action)
+                    if camera_text := (turn_flags.get() or {}).get("camera_reply_text"):
+                        receipt = f"{receipt} {camera_text}"
+                    result.response.async_set_speech(receipt)
                 if guarded and session.last_action is prior_action_result:
                     result = self._checked_reply(user_input, result, completed)
                     if result.response.response_type != intent.IntentResponseType.ERROR and not self._has_agent_reply(result):
@@ -1925,7 +1997,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .sessions import COMMAND
         from .followups import classify
 
-        from .focus import future_device_request
+        from .focus import future_device_request, turn_flags
         from .lists import LIST_WORDS, SHOW
         from .voice_actions import TrackEvidence, track_request
 
@@ -1943,8 +2015,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                     async with asyncio.timeout(MAIN_TIMEOUT):
                         result, completed = await self._call_agent(self.main_agent, user_input)
                 except Exception as err:  # noqa: BLE001 - provider failure may allow a backup
+                    if (reply := await self._camera_agent_reply(user_input)) is not None:
+                        return reply
                     why = "timed out" if isinstance(err, TimeoutError) else str(err) or type(err).__name__
                 else:
+                    if (turn_flags.get() or {}).get("camera_reply_text"):
+                        return result
                     result, completed, final = await self._finish_ordered_steps(self.main_agent, user_input, result, completed)
                     if final:
                         return result  # it did some of the steps and couldn't do the rest: say so, don't hand it on

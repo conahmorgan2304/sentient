@@ -2086,9 +2086,11 @@ class LookTool(_Tool):
         try:
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
-            from .focus import current_request
-            from .request_evidence import privacy_stamp, remember
-            from .security_voice import camera_history_request
+            from .camera_reply import CAMERA_CHANGED, CAMERA_FAILED, CameraCheck, mark_voice_check
+            from .focus import current_request, turn_flags
+            from .request_evidence import privacy_stamp
+            from .security_voice import _camera_matches, camera_history_request
+            from .sessions import current_session
             from .voice_id import private_history
             from .watches import asks_for_fresh_image
 
@@ -2100,27 +2102,52 @@ class LookTool(_Tool):
                 return {"error": "A live image cannot answer a question about an earlier sighting. "
                                  "Use sentient_camera_activity or sentient_security_event for the recorded event."}
             stamp = privacy_stamp(rt)
-            readable = await _entity_read_permission(hass, llm_context.context)
+            session = current_session.get()
             spot = args.get("spot")
-            if (drive_request := re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?(drive|driveway)[.?!]*",
-                                             " ".join(asked.casefold().split()))):
-                # The user's explicit driveway request takes precedence over a broad camera argument.
+            camera = args["camera"]
+            # Bind a spot in the original words, even if the model leaves it out or picks another camera.
+            if rt.spots is not None and (key := rt.spots.find_any(asked)):
+                drawn = rt.spots.spots[key]
+                camera, spot = drawn["camera"], drawn["name"]
+            if drive_request := re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?(drive|driveway)[.?!]*",
+                                             " ".join(asked.casefold().split())):
                 driveway = rt.drive.spot() if getattr(rt, "drive", None) is not None else None
                 spot = driveway["name"] if driveway else drive_request[1]
+                if driveway:
+                    camera = driveway["camera"]
 
-            def evidence(entity_id, sentence):
-                if private_history(rt, llm_context.device_id) or not readable(entity_id) or not _exposed(hass, entity_id):
-                    return False
-                remember(rt, llm_context.device_id, "drive", sentence, (entity_id,), stamp)
-                return True
+            matches = _camera_matches(hass, camera)
+            target = matches[0] if len(matches) == 1 else camera.casefold().strip()
+            receipt = CameraCheck()
+            flags = turn_flags.get()
+            if flags is not None:
+                mark_voice_check()
+                checks = flags.setdefault("camera_checks", {})
+                checks.pop("failed", None)
+                if target in checks or any(check.camera == target for check in checks.values()):
+                    return {"error": "There is already a camera check for that view in this request."}
+                checks[target] = receipt
+
+            def allowed():
+                return (privacy_stamp(rt) == stamp and not private_history(rt, llm_context.device_id)
+                        and (session is None or not (session.closed or session.forgotten)))
+
+            readable = await _entity_read_permission(hass, llm_context.context)
 
             def can_look(entity_id):
-                return readable(entity_id) and (not drive_request or _exposed(hass, entity_id))
+                return readable(entity_id) and (not (flags is not None or drive_request) or _exposed(hass, entity_id))
 
-            return await rt.watches.async_look(args["camera"], args["question"], spot,
-                                               readable=can_look, fresh=asks_for_fresh_image(asked), evidence=evidence)
+            if len(matches) > 1:
+                return {"error": "Choose one unambiguous camera or drawn spot."}
+            if not allowed():
+                receipt.proof = CAMERA_CHANGED
+                return {"error": CAMERA_CHANGED}
+            return await rt.watches.async_look(target if matches else camera, args["question"], spot,
+                                               readable=can_look, fresh=asks_for_fresh_image(asked),
+                                               receipt=receipt, allowed=allowed)
         except HomeAssistantError as err:
-            return {"error": str(err)}
+            # Direct tools still return the known domain error. Assist uses the receipt to avoid invented reasons.
+            return {"error": str(err) or CAMERA_FAILED}
 
 
 class RoutinesTool(_Tool):

@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "摄像头检查会提供更多细节，询问现在能看到什么时会获取新图像。",
  "Camera checks of a drawn spot only ever send what's inside it.": "对已绘制区域的摄像头检查只会发送区域内的画面。",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "摄像头问题会找到正确的摄像头或询问是哪一个，无法检查时会说明。多个扬声器上的通知同时播放。",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "摄像头回复会说明图像是否过旧或无法获取。登录 Assist 后，可选择启用按摄像头和日期查找保留的片段记录。",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "以码流命名的摄像头（“MainStream”、“HD Stream”）如果是其设备唯一的摄像头，会重新显示在安全标签页中。",
  "Cancel that.": "取消那个。",
  "Cancelled. No action was taken.": "已取消。什么也没做。",

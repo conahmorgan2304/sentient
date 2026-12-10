@@ -67,6 +67,7 @@ from .const import (
     CONF_FACE_CAMERAS,
     CONF_FACE_FORGET_HOURS,
     CONF_CLIP_WATCH,
+    CONF_REWIND_VOICE,
     CONF_CLIP_CAMERAS,
     CONF_CLIP_SCOPE,
     CONF_CLIP_WHEN,
@@ -385,7 +386,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
     ("clips", "Event clips", "mdi:filmstrip-box-multiple", "Watches Frigate's recorded clips from chosen cameras and writes down what happened — on the timeline, the Sentient page and for the voice. Never spoken. The clip is deleted once watched.", [
-        CONF_CLIP_WATCH, CONF_CLIP_CAMERAS, CONF_CLIP_SCOPE, CONF_CLIP_WHEN, CONF_CLIP_NOTIFY, CONF_CLIP_SOURCE, CONF_CLIP_WHOSE, CONF_CLIP_LOOKS,
+        CONF_CLIP_WATCH, CONF_REWIND_VOICE, CONF_CLIP_CAMERAS, CONF_CLIP_SCOPE, CONF_CLIP_WHEN, CONF_CLIP_NOTIFY, CONF_CLIP_SOURCE, CONF_CLIP_WHOSE, CONF_CLIP_LOOKS,
         CONF_BUDGET_CLIPS, CONF_CLIP_DAYS, CONF_CLIP_KEEP, CONF_SHARED_CLIPS,
     ]),
     ("phone", "Phone notifications", "mdi:cellphone-message", "What also goes to people's phones.", [
@@ -1794,6 +1795,7 @@ DEPENDS: dict[str, str] = {
     **{k: "sleep_detection" for k in ("sleep_minutes", "sleep_ignore_sensors", "bedtime_routines", "sleep_actions", "wake_actions")},
     "zone_door_sensors": "zone_visits",
     **{k: "faces" for k in ("face_people", "face_cameras", "face_forget_hours")},
+    CONF_REWIND_VOICE: CONF_CLIP_WATCH,
     **{k: "clip_watch" for k in ("clip_cameras", "clip_scope", "clip_when", "clip_notify", "clip_source", "clip_whose", "clip_looks", "clip_days", "clip_keep", "budget_clips")},
     **{k: "energy_insight" for k in ("energy_price", "energy_currency")},
     **{k: "utility_insight" for k in ("utility_leak_alerts", "utility_meters", "utility_flow_sensors")},

@@ -941,7 +941,7 @@ class WatchManager:
 
     async def async_look(self, camera: str, question: str, spot: str | None = None, *,
                          readable=None, target_entity: str | None = None, fresh: bool = False,
-                         evidence=None) -> dict[str, Any]:
+                         receipt=None, allowed=None) -> dict[str, Any]:
         """One on-demand look through a camera: 'what's going on in the garden?'.
 
         A spot named in the question (or by another name for it — "the drive", "the driveway")
@@ -963,6 +963,7 @@ class WatchManager:
             raise HomeAssistantError(f"I can't find a camera called '{camera}'")
         if readable is not None and not readable(entity_id):
             raise HomeAssistantError("That camera is not available to this conversation")
+        from .camera_reply import CAMERA_CACHED, CAMERA_FRESH, CAMERA_NO_ANSWER, fresh_since, observation
         from .request_evidence import (CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER, log_drive, privacy_stamp)
         from .spots import SpotUnavailable, _key, outline_of
 
@@ -976,20 +977,47 @@ class WatchManager:
                         or (drive_spot and drive_spot["camera"] == entity_id
                             and _key(drive_spot["name"]) == _key(look_spot))))
 
+        from homeassistant.helpers import entity_registry
+
+        registry = entity_registry.async_get(self.hass)
+        registered = registry.async_get(entity_id)
+        registry_id = registered.id if registered is not None else None
+
+        def current():
+            entry = registry.async_get(entity_id)
+            return (generation == self._cache_generation and self.options is options and privacy_stamp(rt) == stamp
+                    and (allowed is None or allowed())
+                    and (readable is None or readable(entity_id))
+                    and self.hass.states.get(entity_id) is not None
+                    and (entry.id if entry is not None else None) == registry_id
+                    and (not look_spot or outline_of(self.spots.get(entity_id, look_spot)
+                                                     if self.spots is not None else None) == drawn))
+
         def record(sentence):
-            if (not is_drive or generation != self._cache_generation or self.options is not options
-                    or rt is None or privacy_stamp(rt) != stamp or self.speech.guest_mode):
+            if receipt is not None:
+                receipt.proof = sentence
+            if not current() or rt is None or self.speech.guest_mode:
                 return
-            if evidence is not None and not evidence(entity_id, sentence):
-                return
-            log_drive(rt, sentence, stamp)
+            if is_drive:
+                log_drive(rt, sentence, stamp)
+
+        if receipt is not None:
+            receipt.bind(entity_id, current, crop=bool(look_spot))
+            if is_drive:
+                receipt.kind = "drive"
+        if not current():
+            raise HomeAssistantError("Camera access or settings changed; please ask again")
 
         # the outline is part of the question: a redrawn spot never reuses an answer about the old one
         key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)
         if (not (fresh or asks_for_fresh_image(question)) and minutes > 0
-                and (hit := self._looks.get(key)) and dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)):
-            record(CROP_CACHED)
+                and (hit := self._looks.get(key)) and timedelta(0) <= dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)
+                and (answer := observation(hit[1].get("answer")))):
+            if receipt is not None:
+                receipt.current = lambda: current() and timedelta(0) <= dt_util.utcnow() - hit[0] < timedelta(minutes=minutes)
+                receipt.answer = answer
+            record(CROP_CACHED if look_spot else CAMERA_CACHED)
             return {**hit[1], "source": "cached camera interpretation",
                     "seen_minutes_ago": round((dt_util.utcnow() - hit[0]).total_seconds() / 60, 1)}
         requested_at = dt_util.utcnow()
@@ -1011,38 +1039,46 @@ class WatchManager:
                 "details only when clear. Mention darkness, blur or an obstruction if it limits the answer. "
                 "A still image cannot establish intent, direction of travel or continued presence. "
                 "Describe parcels only by visible details; do not infer contents, recipient, "
-                "or a connection to any appointment or reminder. No camera names, IDs or timestamps."
+                "or a connection to any appointment or reminder. No camera names, IDs or timestamps. "
+                "If the image cannot substantiate an observation, reply with just UNCONFIRMED. "
+                "Do not guess why the feed or image might be missing."
                 + cars_context(self.options, question)
             ),
             "attachments": [attachment],
         }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
-        if generation != self._cache_generation or self.options is not options:
+        if not current():
             raise HomeAssistantError('Camera request changed while preparing; please ask again')
+        if receipt is not None:
+            receipt.proof = CROP_NO_ANSWER if look_spot else CAMERA_NO_ANSWER
         self.spend("question", force=True)  # someone asked, so always look; it still counts towards today's total
         self._save()
         try:
-            response = await async_generate(self.hass, data)
+            response = await async_generate(self.hass, data, retry_busy=False) if receipt else await async_generate(self.hass, data)
         except HomeAssistantError:
-            record(CROP_NO_ANSWER)
+            record(CROP_NO_ANSWER if look_spot else CAMERA_NO_ANSWER)
             raise
-        if generation != self._cache_generation or self.options is not options:
+        if not current():
             raise HomeAssistantError('Camera request was invalidated; please ask again')
         state = self.hass.states.get(entity_id)
-        if state is None:
-            raise HomeAssistantError('The camera is no longer available')
-        answer = (response or {}).get("data")
-        out = {"camera": state.name, "answer": str(answer or "").strip(),
+        answer = observation(response.get("data")) if isinstance(response, dict) and fresh_since(requested_at) else ""
+        if receipt is not None and answer:
+            receipt.answer = answer
+            receipt.current = lambda: current() and fresh_since(requested_at)
+        out = {"camera": state.name, "answer": answer,
                "source": "interpretation of a newly requested camera image",
                "image_requested_at": requested_at.isoformat()}
         if spot:
             out["spot"] = spot
-        record(CROP_FRESH if out["answer"] else CROP_NO_ANSWER)
-        if out["answer"]:
+        if look_spot:
+            record(CROP_FRESH if answer else CROP_NO_ANSWER)
+        else:
+            record(CAMERA_FRESH if answer else CAMERA_NO_ANSWER)
+        if answer:
             now = dt_util.utcnow()
             self._looks = {k: v for k, v in self._looks.items() if now - v[0] < timedelta(minutes=30)}
-            self._looks[key] = (now, out)
+            self._looks[key] = (requested_at, out)
         return out
 
     async def _async_fire(self, watch: Watch, description: str | None, state: State | None) -> None:
