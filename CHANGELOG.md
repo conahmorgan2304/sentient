@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.47.0
+
+- Added **Local light and door requests** in Settings → Voice. With guarded Assist enabled, say “Turn off the reading lamp and tell me if the back door is open”. Sentient checks both targets, uses the normal light confirmation and delivery checks, and answers from the door sensor’s Home Assistant report without calling the AI. It says when the light result is unverified or the last door report is too old. Off by default, English only. The light must be a single registered Hue or ZHA light with a hardware identity, and both entities must be exposed to Assist.
+
 ## 1.46.0
 
 - With one doorstep sensor configured, the bell, sensor and camera checks share one visit. A new arrival or a lost sensor reading cancels old pending checks. A delivery can still be checked after the doorstep clears. An unusable camera result leaves the last parcel observation as it was. The bell announcement has its own immediate path.

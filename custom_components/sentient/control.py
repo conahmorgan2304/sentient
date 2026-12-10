@@ -260,7 +260,7 @@ class Control:
             text += "I have not restored the earlier devices. "
         return text
 
-    async def propose(self, session, actions, context):
+    async def propose(self, session, actions, context, *, before_dispatch=None):
         if session.clarification:
             return {'error': 'Choose a device or value before proposing an action'}
         if not session.authorised or not session.running or session.closed:
@@ -273,6 +273,8 @@ class Control:
             return {'error': 'Choose a device or value before proposing an action'}
         if session.pending:
             return {'error': 'Answer or cancel the pending action before requesting another'}
+        if before_dispatch is not None and not before_dispatch():
+            return {'error': 'The request is no longer authorised'}
         from .plan_review import review_plan
 
         # Separate planning from authorisation: validate above, then audit the
@@ -293,9 +295,9 @@ class Control:
             session.pending['question'] = session.question
             return {'status': 'awaiting_confirmation', 'question': session.question,
                     'instruction': 'Read this question exactly. Do not claim the action happened.'}
-        return await self.execute(session, actions, context)
+        return await self.execute(session, actions, context, before_dispatch=before_dispatch)
 
-    async def confirm(self, session, context):
+    async def confirm(self, session, context, *, before_dispatch=None):
         pending, session.pending = session.pending, None  # consume before awaiting; never execute twice
         recovery_stamp = (self.recovery_generation, self.recovery_turns.get(session.owner))
         if not pending or pending['turn'] >= session.turn or pending['expires'] < dt_util.utcnow():
@@ -316,14 +318,15 @@ class Control:
             for eid, before in pending['before'].items():
                 if snapshot(self.hass.states.get(eid)) != before:
                     return {'error': 'A device changed while waiting; please ask again'}
-            return await self._execute(session, pending['actions'], context, expected=pending['before'], recovery_stamp=recovery_stamp, deadline=pending['expires'])
+            return await self._execute(session, pending['actions'], context, expected=pending['before'],
+                                       recovery_stamp=recovery_stamp, deadline=pending['expires'], before_dispatch=before_dispatch)
 
-    async def execute(self, session, actions, context):
+    async def execute(self, session, actions, context, *, before_dispatch=None):
         recovery_stamp = (self.recovery_generation, self.recovery_turns.get(session.owner))
         async with self._lock:
-            return await self._execute(session, actions, context, recovery_stamp=recovery_stamp)
+            return await self._execute(session, actions, context, recovery_stamp=recovery_stamp, before_dispatch=before_dispatch)
 
-    async def _execute(self, session, actions, context, expected=None, recovery_stamp=None, deadline=None):
+    async def _execute(self, session, actions, context, expected=None, recovery_stamp=None, deadline=None, before_dispatch=None):
         from .voice_timing import measure
 
         generation, request_token = recovery_stamp or (self.recovery_generation, self.recovery_turns.get(session.owner))
@@ -332,7 +335,7 @@ class Control:
         result = None
         try:
             with measure("guarded_actions"):
-                result = await self._execute_timed(session, actions, context, expected, deadline)
+                result = await self._execute_timed(session, actions, context, expected, deadline, before_dispatch=before_dispatch)
             if self.on_result and not session.closed and not result.get("already_pending"):
                 self.on_result(session, actions, result, context)
             return result
@@ -358,7 +361,7 @@ class Control:
                 while len(self.recovery_records) > 20:
                     self.recovery_records.pop(next(iter(self.recovery_records)))
 
-    async def _execute_timed(self, session, actions, context, expected=None, deadline=None):
+    async def _execute_timed(self, session, actions, context, expected=None, deadline=None, *, before_dispatch=None):
         try:
             await self.validate(actions, context)
         except (ValueError, TypeError) as err:
@@ -392,6 +395,9 @@ class Control:
                     break
                 if session.closed or session.clarification or not session.authorised or not session.running:
                     outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'conversation no longer authorised'})
+                    break
+                if before_dispatch is not None and not before_dispatch():
+                    outcomes.append({'entity_id': eid, 'status': 'skipped', 'reason': 'request no longer authorised'})
                     break
                 prior_state = self.hass.states.get(eid)
                 before = snapshot(prior_state)

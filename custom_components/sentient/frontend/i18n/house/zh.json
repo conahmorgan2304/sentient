@@ -1067,6 +1067,7 @@
  "Will ask later: {a}": "稍后会问：{a}",
  "Will retry every five minutes: ": "每五分钟重试一次: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "使用受保护的语音控制时，开灯、关灯或关闭开关可能会更快收到回复。",
+ "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.": "启用本地处理灯光和门的请求后，你可以用一句英语要求关灯并检查门的状态。如果门传感器近期没有报告，Sentient 会告诉你。",
  "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "开启静默确认后，Assist 扬声器无需 AI 即可处理明确的切歌指令，指令被接受时不会播报。",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "使用流式回复时，Sentient 在开始播报后才缩短的回复（删掉了一个建议）不会再说第二遍；只补充还没听到的句子。",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI 为 Sentient 撰写的文字(想法、摘要、简报、欢迎回家台词、摄像机描述)均以您的语言编写：Home Assistant 的阅读语言，以及大声说出的任何内容的语音语言。",
