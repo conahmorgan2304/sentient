@@ -784,6 +784,7 @@
     _renderRails() {
       const p = this._profile;
       const panes = this._panes;
+      this._loadPopups();   // ready before the first tap, so a pop-up never opens empty
       if (!panes) {
         this._loadPanes();
         if (this._panesFailed) for (const element of this._rails.values()) this._replace(element, "<p>The side panels could not load.</p>");
