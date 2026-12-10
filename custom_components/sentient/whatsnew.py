@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.48.0": [
+        "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
+    ],
     "1.47.0": [
         "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.",
     ],

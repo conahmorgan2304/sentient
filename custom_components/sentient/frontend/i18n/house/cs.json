@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Kontroly kamer poskytují více podrobností a pořídí nový snímek, když se zeptáte, co je tam právě teď.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Kontroly kamery u nakresleného místa posílají jen to, co je uvnitř.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Dotazy na kamery najdou správnou kameru nebo se zeptají, kterou, a řeknou, když nemohou ověřit. Hlášení na více reproduktorech hrají současně.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Odpovědi kamery upozorní, pokud je snímek starý nebo není dostupný. V přihlášeném Assistu můžete volitelně vyhledat uložený záznam podle kamery a dne.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Kamery pojmenované podle svého streamu („MainStream“, „HD Stream“) se znovu zobrazují na kartě Zabezpečení, když jsou jedinou kamerou svého zařízení.",
  "Cancel that.": "Zruš to.",
  "Cancelled. No action was taken.": "Zrušeno. Nic se neprovedlo.",

@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "ক্যামেরা পরীক্ষা এখন আরও বিস্তারিত জানায় এবং এই মুহূর্তে কী দেখা যাচ্ছে জিজ্ঞেস করলে নতুন ছবি নেয়।",
  "Camera checks of a drawn spot only ever send what's inside it.": "আঁকা জায়গার ক্যামেরা চেক এখন শুধু তার ভেতরের অংশই পাঠায়।",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "ক্যামেরার প্রশ্ন সঠিক ক্যামেরা খুঁজে পায় বা কোনটা জিজ্ঞেস করে, আর যাচাই করতে না পারলে জানায়। একাধিক স্পিকারে ঘোষণা একসঙ্গে বাজে।",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "ছবি পুরোনো বা অনুপলব্ধ হলে ক্যামেরার উত্তর তা জানায়। Assist-এ সাইন ইন করে চাইলে ক্যামেরা ও দিন অনুযায়ী সংরক্ষিত ক্লিপের রেকর্ড খুঁজতে পারেন।",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "স্ট্রিমের নামে নাম দেওয়া ক্যামেরা (\"MainStream\", \"HD Stream\") আবার নিরাপত্তা ট্যাবে দেখা যায়, যখন সেটি ডিভাইসের একমাত্র ক্যামেরা।",
  "Cancel that.": "সেটা বাতিল করো.",
  "Cancelled. No action was taken.": "বাতিল করেছি. কোনো কাজ করা হয়নি.",

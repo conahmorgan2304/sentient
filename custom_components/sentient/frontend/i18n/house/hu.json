@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "A kameraellenőrzés több részletet ad, és friss képet kér le, ha azt kérdezed, mi látható éppen.",
  "Camera checks of a drawn spot only ever send what's inside it.": "A megrajzolt terület kamerás ellenőrzése csak azt küldi el, ami benne van.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "A kamerás kérdések megtalálják a megfelelő kamerát, vagy megkérdezik, melyiket, és szólnak, ha nem tudják ellenőrizni. A több hangszórón szóló bejelentések egyszerre hallatszanak.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "A kamerás válaszok jelzik, ha a kép régi vagy nem elérhető. Bejelentkezett Assistban bekapcsolható a megőrzött klipbejegyzések keresése kamera és nap szerint.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "A streamjükről elnevezett kamerák („MainStream”, „HD Stream”) újra megjelennek a Biztonság lapon, ha ezek az eszközük egyetlen kamerái.",
  "Cancel that.": "Töröld.",
  "Cancelled. No action was taken.": "Törölve. Semmi sem történt.",

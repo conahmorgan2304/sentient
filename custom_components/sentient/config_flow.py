@@ -73,6 +73,7 @@ from .const import (
     CONF_FACE_CAMERAS,
     CONF_FACE_FORGET_HOURS,
     CONF_CLIP_WATCH,
+    CONF_REWIND_VOICE,
     CONF_CLIP_CAMERAS,
     CONF_CLIP_SCOPE,
     CONF_CLIP_WHEN,
@@ -887,6 +888,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.NumberSelectorConfig(min=0, max=720, step=1, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX)
             ),
             vol.Required(CONF_CLIP_WATCH, **d(CONF_CLIP_WATCH, False)): selector.BooleanSelector(),
+            vol.Required(CONF_REWIND_VOICE, **d(CONF_REWIND_VOICE, False)): selector.BooleanSelector(),
             vol.Optional(CONF_CLIP_CAMERAS, **d(CONF_CLIP_CAMERAS, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="camera", multiple=True)
             ),

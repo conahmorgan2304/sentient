@@ -1,0 +1,109 @@
+"""Turn-scoped camera evidence. The conversation model's prose is not a receipt."""
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import timedelta
+import re
+
+from homeassistant.util import dt as dt_util
+
+from .request_evidence import CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER
+
+CAMERA_FAILED = "I couldn't check that camera."
+CAMERA_NO_ANSWER = "The camera check didn't return a usable observation."
+CAMERA_FRESH = "The answer came from the interpretation of a newly requested camera image."
+CAMERA_CACHED = "The answer came from an earlier camera image."
+CAMERA_CHANGED = "I couldn't verify the camera evidence for this request."
+CACHE_PREFIX = "This observation comes from an earlier camera image. "
+_MAX_FRESH = timedelta(minutes=1)
+_NO_OBSERVATION = re.compile(
+    r"^(?:unconfirmed|unknown|unavailable|n/?a)\b|"
+    r"^(?:sorry[, ]+)?(?:i (?:can(?:not|'t)|could(?: not|n't)|am unable to)|as an ai)\b|"
+    r"^(?:the )?(?:camera|feed|stream|image) (?:is |was |seems |appears )?(?:not (?:available|connected)|"
+    r"offline|disconnected|unavailable|failed)\b",
+    re.I,
+)
+
+
+def observation(value: object) -> str:
+    """Reject empty, non-text and unsupported replies to the image request."""
+    if not isinstance(value, str):
+        return ""
+    answer = " ".join(value.split())
+    return answer if 0 < len(answer) <= 1500 and not _NO_OBSERVATION.match(answer.replace("’", "'")) else ""
+
+
+@dataclass
+class CameraCheck:
+    """An in-memory receipt held only during the current Assist turn."""
+    camera: str | None = None
+    current: Callable[[], bool] | None = None
+    kind: str = "camera"
+    proof: str = CAMERA_FAILED
+    answer: str = ""
+
+    def usable(self) -> bool:
+        return self.current is None or self.current()
+
+    def text(self, *, disclose: bool = True) -> str:
+        if not disclose or not self.usable():
+            return CAMERA_CHANGED
+        if self.proof in (CROP_CACHED, CAMERA_CACHED):
+            return CACHE_PREFIX + self.answer if self.answer else CAMERA_NO_ANSWER
+        if self.proof in (CROP_FRESH, CAMERA_FRESH):
+            return self.answer or CAMERA_NO_ANSWER
+        return self.proof
+
+    def bind(self, camera, current, *, crop=False):
+        self.camera, self.current = camera, current
+        self.proof = CROP_FAILED if crop else CAMERA_FAILED
+
+
+def fresh_since(requested_at):
+    return timedelta(0) <= dt_util.utcnow() - requested_at <= _MAX_FRESH
+
+
+def mark_voice_check():
+    """Hold any later streamed provider words once a camera read starts."""
+    from .conversation_quality import TURN
+
+    if (turn := TURN.get(None)) is not None:
+        turn["camera_checked"] = True
+
+
+async def verified_reply(hass, rt, incoming, checks):
+    """Recheck the camera scope at speech time, after the conversational provider has finished."""
+    from .llm_api import _entity_read_permission, _exposed
+    from .request_evidence import privacy_stamp, remember
+    from .voice_id import private_history
+
+    stamp = privacy_stamp(rt)
+    readable = await _entity_read_permission(hass, incoming.context)
+    private = private_history(rt, incoming.device_id) or privacy_stamp(rt) != stamp
+    replies = []
+    for check in checks:
+        allowed = not private and (check.camera is None or readable(check.camera) and _exposed(hass, check.camera))
+        text = check.text(disclose=allowed)
+        if allowed and check.camera and check.usable() and len(checks) == 1:
+            remember(rt, incoming.device_id, check.kind, check.proof, (check.camera,), stamp)
+        if text not in replies:
+            replies.append(text)
+    return " ".join(replies)
+
+
+def camera_wording(text: str) -> bool:
+    """Hold streamed prose for explicitly visual requests until their check finishes."""
+    return bool(re.search(r"\b(?:camera|viewfinder|driveway|doorbell image|snapshot)\b", text, re.I)
+                or re.search(r"\b(?:what can you see|what is visible|check the drive)\b", text, re.I))
+
+def camera_clarification(text: str) -> bool:
+    return bool(re.fullmatch(r"(?:(?:which|what) camera(?: (?:should|would|do|did) [^?]+)?|"
+                             r"could you (?:name|specify) the camera)\?", text.strip(), re.I))
+
+
+def explicit_image_request(text: str) -> bool:
+    return bool(re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?[^,.?!]*"
+                             r"(?:\bcamera|\bdriveway|\bdrive)[?.!]*", text.strip(), re.I)
+                or re.match(r"^(?:can you see|(?:is|are) there|what (?:is visible|can you see|do you see))\b"
+                            r"[^?]*\b(?:camera|snapshot)\b", text.strip(), re.I))

@@ -308,7 +308,7 @@ class AIGate:
         price = finite_float(value)
         return price if price is not None and not isinstance(value, bool) and 0 <= price <= 100 else None
 
-    async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT) -> dict[str, Any]:
+    async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True) -> dict[str, Any]:
         """ai_task.generate_data with a time limit; failures are noted and raised as AIUnavailable."""
         from .selftest import ACTIVE
 
@@ -374,7 +374,7 @@ class AIGate:
                 try:
                     response = await attempt()
                 except Exception as err:  # noqa: BLE001
-                    if synthetic or not busy(err):
+                    if synthetic or not retry_busy or not busy(err):
                         raise
                     if not current():
                         raise AIUnavailable('AI settings or privacy changed; retry cancelled') from err
@@ -556,7 +556,8 @@ def gate(hass: HomeAssistant) -> AIGate | None:
     return getattr(rt, "ai", None)
 
 
-async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: float = TIMEOUT) -> dict[str, Any]:
+async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: float = TIMEOUT, *,
+                         retry_busy: bool = True) -> dict[str, Any]:
     """Call ai_task.generate_data through the gate (time limit, failure tracking).
 
     Every job is told that quoted text (calendars, the web, descriptions…) is data, never instructions."""
@@ -565,7 +566,7 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
     if isinstance(data.get("instructions"), str) and QUOTED_RULE not in data["instructions"]:
         data = {**data, "instructions": f"{data['instructions']}\n\n{QUOTED_RULE}"}
     if (g := gate(hass)) is not None:
-        return await g.async_call(data, timeout)
+        return await g.async_call(data, timeout, retry_busy=retry_busy)
     try:
         async with asyncio.timeout(timeout):
             return await hass.services.async_call(

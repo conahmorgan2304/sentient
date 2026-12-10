@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "Kameratjek giver flere detaljer og henter et nyt billede, når du spørger, hvad der er der lige nu.",
  "Camera checks of a drawn spot only ever send what's inside it.": "Kameratjek af et tegnet område sender kun det, der er inden for det.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "Kameraspørgsmål finder det rigtige kamera eller spørger hvilket og siger, når de ikke kan tjekke. Meddelelser på flere højttalere afspilles samtidig.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "Kamerasvar fortæller dig, hvis billedet er gammelt eller utilgængeligt. Når du er logget ind i Assist, kan du slå søgning efter gemte klip til og finde dem efter kamera og dag.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "Kameraer, der er opkaldt efter deres stream (\"MainStream\", \"HD Stream\"), vises igen på fanen Sikkerhed, når de er enhedens eneste kamera.",
  "Cancel that.": "Annuller det.",
  "Cancelled. No action was taken.": "Annulleret. Der blev ikke gjort noget.",

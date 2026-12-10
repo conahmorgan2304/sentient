@@ -166,6 +166,7 @@
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.": "تقدّم فحوص الكاميرا تفاصيل أكثر وتلتقط صورة جديدة عندما تسأل عمّا يظهر الآن.",
  "Camera checks of a drawn spot only ever send what's inside it.": "فحوص الكاميرا لمنطقة مرسومة لا ترسل إلا ما بداخلها.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.": "تجد أسئلة الكاميرات الكاميرا الصحيحة أو تسأل أيها، وتقول عندما لا يمكنها التحقق. تُشغل الإعلانات على عدة مكبرات صوت معًا.",
+ "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.": "تخبرك ردود الكاميرا إذا كانت الصورة قديمة أو غير متاحة. ويمكنك تفعيل البحث بالكاميرا واليوم عن سجل مقطع محفوظ بعد تسجيل الدخول إلى Assist.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.": "تظهر الكاميرات المسماة باسم بثها (\"MainStream\" و\"HD Stream\") مجددًا في علامة تبويب الأمان عندما تكون الكاميرا الوحيدة في جهازها.",
  "Cancel that.": "إلغاء ذلك.",
  "Cancelled. No action was taken.": "ألغيت الطلب. لم أنفذ أي إجراء.",
