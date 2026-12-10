@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.52.0": [
+        "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.",
+    ],
     "1.51.0": [
         "The House tab can keep the results of your requested heating energy comparisons in a private task inbox.",
     ],

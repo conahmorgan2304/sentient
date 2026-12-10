@@ -1070,6 +1070,17 @@ class BackedUpAgent(conversation.ConversationEntity):
         pending_alarm = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
         from .conversation_quality import TURN
 
+        if options.get("instant_answers") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .door_history import lookup as door_lookup, requested as door_requested
+
+            language = user_input.language or "en"
+            if (all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+                    and (door_query := door_requested(user_input.text))):
+                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, "Start a fresh conversation before asking for door history.")
+                if cautious:
+                    return self._plain_reply(user_input, "Door history is private for this request.")
+                return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
         if (options.get(CONF_REWIND_VOICE) and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .rewind import lookup, requested

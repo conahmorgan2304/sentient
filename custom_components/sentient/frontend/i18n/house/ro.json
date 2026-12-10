@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — da sau nu pe pagina Mind.",
  " — {a} still there": " — {a} încă acolo",
  " — {a} times, last {b}": " — {a} ori, ultimul {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Cu răspunsurile instantanee activate, Assist îi poate spune unui utilizator autentificat când s-a deschis ultima oară o anumită ușă și câte deschideri arată Recorder astăzi.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "„E cineva sus?”, „se încălzește camera?”, muzica, modul vacanță și „pregătit pentru diseară” funcționează acum când Sentient oferă IA doar instrumentele potrivite cererii.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "„E pornit?” fără niciun indiciu primește acum un simplu „care?” în loc de o eroare de instrument.",
  "'Say it differently' is turned off in Sentient's settings": "„Spune altfel” este oprit în setările Sentient",

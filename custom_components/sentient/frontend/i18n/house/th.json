@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ใช่หรือไม่ใช่ในหน้ามายด์.",
  " — {a} still there": " — {a} ยังอยู่ที่นั่น",
  " — {a} times, last {b}": " — {a} ครั้ง {b} ล่าสุด",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "เมื่อเปิดคำตอบทันที ผู้ใช้ที่ลงชื่อเข้าใช้ Assist สามารถถามได้ว่าประตูที่ระบุเปิดครั้งล่าสุดเมื่อใด และวันนี้ Recorder บันทึกการเปิดไว้กี่ครั้ง",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“มีใครอยู่ชั้นบนไหม”, “ห้องอุ่นขึ้นไหม”, เพลง, โหมดวันหยุด และ “พร้อมสำหรับคืนนี้” ใช้งานได้แล้วเมื่อ Sentient ให้ AI เฉพาะเครื่องมือที่ตรงกับคำขอ",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘เปิดอยู่ไหม?’ ที่ไม่มีอะไรให้อ้างอิง ตอนนี้จะได้คำถามง่ายๆ ว่า ‘อันไหน?’ แทนข้อผิดพลาดของเครื่องมือ",
  "'Say it differently' is turned off in Sentient's settings": "\"พูดแบบอื่น\" ปิดอยู่ในการตั้งค่า Sentient",

@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — có hoặc không trên trang Tâm trí.",
  " — {a} still there": " — {a} vẫn còn đó",
  " — {a} times, last {b}": " — {a} lần, {b} cuối cùng",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Khi bật trả lời tức thì, người dùng đã đăng nhập có thể hỏi Assist một cửa cụ thể mở lần cuối khi nào và hôm nay Recorder ghi nhận cửa đó mở bao nhiêu lần.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“Có ai ở trên lầu không?”, “phòng có đang ấm lên không?”, nhạc, chế độ nghỉ lễ và “sẵn sàng cho tối nay” giờ hoạt động khi Sentient chỉ đưa cho AI những công cụ phù hợp với yêu cầu.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘Nó đang bật à?’ không có gì để dựa vào giờ nhận câu hỏi ‘cái nào?’ đơn giản thay vì lỗi công cụ.",
  "'Say it differently' is turned off in Sentient's settings": "\"Nói theo cách khác\" đang tắt trong cài đặt Sentient",

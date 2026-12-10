@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — igen vagy nem az Elme oldalon.",
  " — {a} still there": " — {a} még ott van",
  " — {a} times, last {b}": " — {a}-szor, utoljára {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Ha az azonnali válaszok be vannak kapcsolva, bejelentkezve megkérdezheted az Assisttól, mikor nyílt ki utoljára egy megnevezett ajtó, és hány nyitást mutat ma a Recorder.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "A „Van valaki fent?”, „Melegszik a szoba?”, a zene, a szabadság mód és a „kész ma estére” most akkor is működik, ha a Sentient csak a kéréshez illő eszközöket adja az MI-nek.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "A semmire nem utaló „Be van kapcsolva?” most egyszerű „Melyik?” kérdést kap eszközhiba helyett.",
  "'Say it differently' is turned off in Sentient's settings": "A „Mondd másképp” ki van kapcsolva a Sentient beállításaiban",
