@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…অথবা এর যেকোনোটি চালু হলে (যেমন কেউ দরজায় এলে)। যেটা আগে ঘটে সেটাই বলা হয়; \"এতক্ষণ পুনরাবৃত্তি উপেক্ষা করো\"-এর মধ্যে বাকিগুলো একই আগমন",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "জরুরি নয় এমন ঘোষণা থেকে কোনো ঘর বাদ দিতে আপনি Sentient-কে বলতে পারেন।",
   "Allow room exclusions for this non-urgent announcement": "এই অজরুরি ঘোষণা থেকে ঘর বাদ দেওয়ার অনুমতি দিন",
-  "Announcement room exclusions": "ঘোষণা থেকে বাদ দেওয়া ঘর"
+  "Announcement room exclusions": "ঘোষণা থেকে বাদ দেওয়া ঘর",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "ড্যাশবোর্ডের নিরাপত্তা, জলবায়ু, আলো, ডিভাইস, বাইরে ও Sentient পপ-আপের বিন্যাস এখন আরও সমৃদ্ধ, আর স্পর্শে মসৃণভাবে স্ক্রল করে।"
 }

@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…ή όταν ανάψει οποιοδήποτε από αυτά (π.χ. κάποιος φτάνει στην πόρτα). Λέγεται ό,τι συμβεί πρώτο· τα υπόλοιπα μέσα στο «Αγνόηση επαναλήψεων για» είναι η ίδια επίσκεψη",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Μπορείς να ζητήσεις από το Sentient να παραλείψει ένα δωμάτιο από μια μη επείγουσα ανακοίνωση.",
   "Allow room exclusions for this non-urgent announcement": "Να επιτρέπεται η εξαίρεση δωματίων από αυτή τη μη επείγουσα ανακοίνωση",
-  "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις"
+  "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Τα αναδυόμενα παράθυρα του πίνακα για Ασφάλεια, Κλίμα, Φώτα, Συσκευές, Έξω και Sentient έχουν πλουσιότερη διάταξη και κυλούν ομαλά με το άγγιγμα."
 }

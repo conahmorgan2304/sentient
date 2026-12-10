@@ -170,7 +170,7 @@ async function dashboardServer() {
       res.writeHead(200, {"content-type":"text/html"}).end(fixture);
       return;
     }
-    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
+    const file = path.match(/^\/sentient_frontend\/(sentient-(?:dashboard-(?:card|holo|groups|tiles|panes|pages|popups|editors)|i18n)\.js|vendor\/three-r170\.js|i18n\/(?:house\/)?[a-z-]+\.json)$/)?.[1];
     if (!file) {res.writeHead(404).end(); return;}
     const type = file.endsWith(".json") ? "application/json" : "text/javascript";
     try {res.writeHead(200, {"content-type":type}).end(await fs.readFile(join(root, file)));}

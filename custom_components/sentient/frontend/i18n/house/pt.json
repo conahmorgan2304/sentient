@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…ou quando qualquer um destes ligar (p. ex. alguém chega à porta). Diz-se o que acontecer primeiro; os outros dentro de «Ignorar repetições durante» são a mesma visita",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Pode pedir ao Sentient para excluir uma divisão de um anúncio não urgente.",
   "Allow room exclusions for this non-urgent announcement": "Permitir excluir divisões deste anúncio não urgente",
-  "Announcement room exclusions": "Divisões excluídas dos anúncios"
+  "Announcement room exclusions": "Divisões excluídas dos anúncios",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "As janelas do painel para Segurança, Clima, Luzes, Dispositivos, Exterior e Sentient têm agora um esquema mais completo e deslizam suavemente ao toque."
 }

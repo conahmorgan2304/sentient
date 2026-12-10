@@ -1779,5 +1779,6 @@
  "{name} could warn when it's too cold or too hot for the animals",
  "…and changes to (usually 'on'; ignored for buttons and doorbell events)",
  "…changes to (e.g. on, open, home; empty = any change)",
- "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit"
+ "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit",
+ "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch."
 ]

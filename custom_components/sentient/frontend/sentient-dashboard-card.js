@@ -168,6 +168,10 @@
     if (system.mem && states[system.mem].attributes?.unit_of_measurement !== "%") system.mem = "";
     const collections = reading("sensor", (id) => /^sensor\.waste_collection_schedule/.test(id));
     const humidity = byDomain("sensor").filter((id) => species(id) === "humidity" && area(id)).slice(0, 24);
+    // Room motion for the Security pop-up: motion or presence sensors, or an occupancy sensor that says it is motion. Not the
+    // Frigate "person" sensors above, and not a speaker's "is speaking".
+    const motion = byDomain("binary_sensor").filter((id) => ["motion", "presence"].includes(species(id)) || (species(id) === "occupancy" && /motion/.test(id)))
+      .filter((id) => !/_(person|face|cat|dog|car|bird|animal|package)_occupancy$/.test(id)).slice(0, 12);
     const sensors = {};
     for (const entity of Object.values(registry)) {
       if (entity.platform === "sentient" && SENSOR_KEYS.includes(entity.translation_key) && states[entity.entity_id]) {
@@ -176,7 +180,7 @@
     }
     // Echo timers are optional and are matched by integration metadata or their entity convention.
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
-    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers, batteries, collections, humidity};
+    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers, batteries, collections, humidity, motion};
     // The tiles that follow a room or a chosen list of devices: what they switch, and what they read.
     const custom = {};
     for (const tile of tiles) {
@@ -271,16 +275,23 @@
     .deep-page .forecast .reading{display:grid;gap:8px}
     .stage.deeper :is(.rail,.tiles,.core,.status,.holo,.wires,.fallback){visibility:hidden;pointer-events:none}
     .stage.vision-page .deep-page{left:654px}
-    .drawer{z-index:3;position:absolute;left:50%;top:76px;bottom:74px;transform:translateX(-50%);width:610px;padding:20px;box-shadow:0 0 0 100vmax #02060b9c;overflow:hidden}
+    .drawer{z-index:3;position:absolute;left:50%;top:76px;bottom:74px;transform:translateX(-50%);width:610px;padding:20px;box-shadow:0 0 0 100vmax #02060b9c;overflow:hidden;display:flex;flex-direction:column;border-color:#00fff773;border-radius:22px}
     [hidden]{display:none!important}
-    .drawer header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-    .drawer h2{font-size:calc(14px * var(--sentient-dash-text-scale,1))}
-    .drawer-actions{display:flex;gap:7px}
+    .drawer header{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex:none;min-height:34px}
+    .drawer h2{font-size:calc(14px * var(--sentient-dash-text-scale,1));letter-spacing:4.2px;color:var(--cyan);margin:0}
+    .drawer h2::after{display:none}
+    .drawer-icon{--mdc-icon-size:22px;color:var(--cyan)}
+    .drawer-actions{display:flex;gap:7px;margin-left:auto}
+    .drawer .drawer-close{width:34px;height:34px;padding:0;border-radius:50%;border-color:#00fff759;background:none;display:flex;align-items:center;justify-content:center}
+    .drawer .drawer-close ha-icon{--mdc-icon-size:18px;color:#e6ffff}
     .drawer button,.native-action{padding:7px 10px;border:1px solid #255462;border-radius:8px;background:#0d202b}
     .entity-group + .entity-group{margin-top:15px}
     .entity-group h3{color:var(--cyan);font-size:calc(11px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:1.54px;text-transform:uppercase;margin:4px 0 7px}
-    .details,.camera-deck{max-height:calc(100% - 64px);overflow:auto}
-    .detail-row{width:100%;display:flex;justify-content:space-between;gap:15px;align-items:center;text-align:left;margin:4px 0;min-height:42px}
+    .camera-deck{max-height:calc(100% - 64px);overflow:auto}
+    /* the pop-up scrolls by touch as well as by wheel: it keeps the scroll to itself and is not redrawn under a finger */
+    .details{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+    .details::-webkit-scrollbar{display:none}
+    .detail-row{width:100%;display:flex;justify-content:space-between;gap:15px;align-items:center;text-align:left;margin:4px 0 5px;min-height:42px;padding:9px 12px;border-radius:11px;border:1px solid #00fff714;background:none}
     .detail-row span:last-child{color:#9edbe1}
     .camera-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .camera-frame{min-width:0;color:var(--muted);font-size:calc(11px * var(--sentient-dash-text-scale,1))}
@@ -373,6 +384,7 @@
       if (this._hass) { this._language(this._hass); this._loadSettings(); }
     }
     disconnectedCallback() {
+      clearTimeout(this._holdTimer); clearTimeout(this._touchEnd);
       this._resize?.disconnect();
       document.removeEventListener("visibilitychange", this._visibility);
       window.removeEventListener("sentient-dashboard-holo-ready", this._holoReady);
@@ -443,8 +455,9 @@
           <button type="button" data-action="security"><ha-icon icon="mdi:shield-key-outline"></ha-icon>Security</button>
           <button type="button" data-talk><ha-icon icon="mdi:microphone-outline"></ha-icon>Talk</button>
         </footer>
-        <section class="drawer" hidden aria-label="Device details"><header><h2></h2><div class="drawer-actions">
-          <button data-close type="button">Close</button>
+        <section class="drawer" hidden aria-label="Device details"><header><ha-icon class="drawer-icon"></ha-icon><h2></h2><div class="drawer-actions">
+          <button data-page="cameras" type="button" class="drawer-grid" hidden>Grid</button>
+          <button data-close type="button" class="drawer-close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button>
         </div></header><div class="details"></div></section>
         <div class="camera-deck parked" aria-hidden="true" inert></div><div class="native-actions" aria-hidden="true"></div>
         <div class="config-status" role="status">Connecting to Sentient…</div>
@@ -455,6 +468,7 @@
       this._canvas = root.querySelector(".holo");
       this._wires = root.querySelector(".wires").getContext("2d");
       this._drawer = root.querySelector(".drawer");
+      this._details = this._drawer.querySelector(".details");
       this._dock = root.querySelector(".dock");
       this._summary = root.querySelector(".status");
       this._time = root.querySelector("time");
@@ -475,6 +489,10 @@
         `radial-gradient(circle at ${(random()*100).toFixed(2)}% ${(random()*100).toFixed(2)}%, rgba(0,255,247,${(.10+random()*.26).toFixed(2)}) 0, transparent 2px)`
       ).join(",");
       root.addEventListener("click", (event) => this._click(event));
+      for (const type of ["pointerdown", "pointermove", "pointerup", "pointercancel"]) root.addEventListener(type, (event) => this._pointer(event), {passive:true});
+      // A finger on the pop-up is tracked by touch events: once the browser starts a scroll it cancels the pointer, which
+      // would look like the finger lifting while it is still down.
+      for (const type of ["touchstart", "touchend", "touchcancel"]) root.addEventListener(type, (event) => this._finger(event), {passive:true});
       root.addEventListener("keydown", (event) => {
         if (event.key !== "Escape") return;
         this._setDrawer("");
@@ -751,6 +769,17 @@
         this.shadowRoot.append(style);
         if (this._profile) this._renderRails();
       }, () => { this._panesFailed = true; if (this._profile) this._renderRails(); });
+    }
+    // The pop-ups' layouts load on first use; until they have, the pop-up shows its title only and is drawn again when they arrive.
+    _loadPopups() {
+      if (this._popups || this._popupsLoading) return;
+      this._popupsLoading = import("/sentient_frontend/sentient-dashboard-popups.js").then((module) => {
+        this._popups = module;
+        const style = document.createElement("style");
+        style.textContent = module.POPUPS_CSS;
+        this.shadowRoot.append(style);
+        if (this._open) this._renderDrawer();
+      }, () => { this._popupsFailed = true; if (this._open) this._renderDrawer(); });
     }
     _renderRails() {
       const p = this._profile;
@@ -1163,32 +1192,68 @@
       const key = this._open;
       const p = this._profile;
       if (!key || !p) return;
+      const title = this._tileMeta.get(key)?.title || BUILTIN_TILES[key]?.[0] || "";
+      this._drawer.querySelector("h2").textContent = title;
+      const symbol = this._tileMeta.get(key)?.icon || BUILTIN_TILES[key]?.[1] || "";
+      const icon = this._drawer.querySelector(".drawer-icon");
+      if (symbol && icon.getAttribute("icon") !== symbol) icon.setAttribute("icon", symbol);
+      this._drawer.querySelector(".drawer-grid").hidden = key !== "cameras";
+      // A pop-up is not redrawn under a finger: the touch would lose the list it is scrolling. It catches up when the finger lifts.
+      if (this._touching) { this._drawerStale = true; return; }
+      this._drawerStale = false;
       const grouped = key === "lights" || key === "devices";
-      this._drawer.querySelector("h2").textContent = this._tileMeta.get(key)?.title || BUILTIN_TILES[key]?.[0] || "";
+      const details = this._details;
       const ids = {
         security:[...p.alarm, ...p.contacts], climate:[...p.climate, ...p.roomSensors],
         weather:p.weather, lights:p.lights, kitchen:p.kitchen, devices:p.devices,
         ai:[...Object.values(p.sensors), ...p.speakers, ...p.media],
       }[key] || (p.custom?.[key] ? [...p.custom[key].controls, ...p.custom[key].readings] : []);
-      const details = this._drawer.querySelector(".details");
-      const rows = grouped
-        ? p.drawerGroups[key].filter((group) => group.entities.length).map((group) =>
-          `<section class="entity-group"><h3>${esc(group.title)}</h3>${this._entityRows(group.entities)}</section>`).join("")
-        : ids.map((id) => {
-          const state = this._state(id);
-          const unit = state?.attributes?.unit_of_measurement || "";
-          return `<button type="button" class="detail-row" data-entity="${esc(id)}"><span>${esc(this._name(id))}</span><span>${esc(available(state) ? state.state.replaceAll("_"," ") + (unit ? " " + unit : "") : dash)}</span></button>`;
-        }).join("");
-      const html = rows || (key === "cameras" && p.cameras.length ? "" : "<p>No devices selected for this view.</p>");
+      let html;
+      if (key === "cameras") {
+        html = p.cameras.length ? "" : "<p>No devices selected for this view.</p>";  // the live pictures are the camera deck
+      } else if (BUILTIN_TILES[key]) {  // custom tiles are plain lists; the built-in ones have their own layouts
+        if (!this._popups) {
+          this._loadPopups();
+          if (!this._popupsFailed) return;
+        } else {
+          html = grouped ? this._popups.grouped(key, this._popupContext()) : this._popups.POPUPS[key]?.(this._popupContext());
+        }
+      }
+      if (html === undefined) {
+        const rows = grouped
+          ? p.drawerGroups[key].filter((group) => group.entities.length).map((group) =>
+            `<section class="entity-group"><h3>${esc(group.title)}</h3>${this._entityRows(group.entities)}</section>`).join("")
+          : ids.map((id) => {
+            const state = this._state(id);
+            const unit = state?.attributes?.unit_of_measurement || "";
+            return `<button type="button" class="detail-row" data-entity="${esc(id)}"><span>${esc(this._name(id))}</span><span>${esc(available(state) ? state.state.replaceAll("_"," ") + (unit ? " " + unit : "") : dash)}</span></button>`;
+          }).join("");
+        html = rows || "<p>No devices selected for this view.</p>";
+      }
       if (this._drawerHTML !== html) {
+        const scroll = details.scrollTop;
         details.innerHTML = html;
         this._drawerHTML = html;
+        if (scroll && this._drawerKey === key) details.scrollTop = scroll;
       }
+      this._drawerKey = key;
+    }
+    _popupContext() {
+      return {...this._paneContext(), area:(id) => this._area(id)};
     }
     _click(event) {
+      if (this._pressHeld) { this._pressHeld = false; return; }  // the press-and-hold already opened the details
       const button = event.target.closest("button");
-      if (!button) return;
-      if (button.dataset.radar) { this._radar = button.dataset.radar === "on"; this._renderPage(); }
+      if (!button) {
+        // a tap anywhere outside an open pop-up closes it
+        if (this._open && !event.composedPath().some((node) => node.classList?.contains("drawer") || node.classList?.contains("camera-deck"))) this._setDrawer("");
+        return;
+      }
+      if (button.dataset.toggle) this._toggle(button.dataset.toggle);
+      else if (button.dataset.allOff) this._allOff(button.dataset.allOff);
+      else if (button.dataset.vacuum) this._vacuum(button.dataset.vacuum);
+      else if (button.hasAttribute("data-radar-open")) { this._radar = true; location.hash = "weather"; }
+      else if (button.dataset.radar) { this._radar = button.dataset.radar === "on"; this._renderPage(); }
       else if (button.dataset.call) this._call(button.dataset);
       else if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
@@ -1196,6 +1261,65 @@
       else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);
       else if (button.dataset.entity && this._state(button.dataset.entity)) this._moreInfo(button.dataset.entity);
+    }
+    // What a pop-up tile may switch: the lights, devices and kitchen things the dashboard shows, and Sentient's own Hush and Guest switches.
+    _switchable() {
+      const p = this._profile;
+      return new Set([...p.lights, ...p.devices, ...p.kitchen, ...Object.values(p.custom || {}).flatMap((tile) => tile.controls),
+        ...["hush", "guest_mode"].map((key) => p.sensors[key]).filter(Boolean)]);
+    }
+    _toggle(id) {
+      const service = this._popups?.TOGGLE[String(id).split(".", 1)[0]];
+      if (!service || !this._profile || !this._switchable().has(id) || !this._state(id)) return;
+      const [domain, name] = service.split(".");
+      this._hass.callService(domain, name, {entity_id:id});
+      if (navigator.vibrate) navigator.vibrate(15);
+    }
+    _vacuum(id) {
+      const state = this._state(id);
+      if (!state || !id.startsWith("vacuum.") || !this._switchable().has(id)) return;
+      this._hass.callService("vacuum", state.state === "cleaning" ? "return_to_base" : "start", {entity_id:id});
+    }
+    // "All off" on Lights or Devices: the ones that are on and have an off, a service for each kind.
+    _allOff(key) {
+      if (!this._popups || !this._profile || !["lights", "devices"].includes(key)) return;
+      const byService = new Map();
+      for (const id of this._profile[key]) {
+        const service = this._popups.OFF[id.split(".", 1)[0]];
+        const state = this._state(id);
+        if (!service || !available(state) || state.state === "off") continue;
+        byService.set(service, [...(byService.get(service) || []), id]);
+      }
+      for (const [service, ids] of byService) { const [domain, name] = service.split("."); this._hass.callService(domain, name, {entity_id:ids}); }
+    }
+    // Press and hold a pop-up tile for the details (brightness, colour…); a finger that moves is scrolling, not holding.
+    _pointer(event) {
+      const type = event.type;
+      if (type === "pointerdown") {
+        clearTimeout(this._holdTimer);
+        const hold = event.isPrimary && event.target.closest?.("[data-hold]");
+        if (hold) {
+          this._holdAt = [event.clientX, event.clientY];
+          this._holdTimer = setTimeout(() => {
+            this._holdTimer = 0; this._pressHeld = true;
+            hold.classList.add("held"); setTimeout(() => hold.classList.remove("held"), 300);
+            if (navigator.vibrate) navigator.vibrate(30);
+            if (this._state(hold.dataset.hold)) this._moreInfo(hold.dataset.hold);
+          }, 550);
+        }
+      } else if (type === "pointermove") {
+        if (this._holdTimer && Math.hypot(event.clientX - this._holdAt[0], event.clientY - this._holdAt[1]) > 10) { clearTimeout(this._holdTimer); this._holdTimer = 0; }
+      } else {
+        clearTimeout(this._holdTimer); this._holdTimer = 0;
+        if (type === "pointercancel") this._pressHeld = false;
+      }
+    }
+    _finger(event) {
+      clearTimeout(this._touchEnd);
+      if (event.type === "touchstart") { this._touching = Boolean(event.target.closest?.(".drawer")); return; }
+      if (event.touches?.length) return;   // another finger is still down
+      // let a fling finish before the pop-up is drawn again
+      this._touchEnd = setTimeout(() => { this._touching = false; if (this._drawerStale && this._open) this._renderDrawer(); }, 450);
     }
     // The few buttons the panels carry, each limited to one service on the kind of thing it was drawn for.
     _call({call:service, target, value, mode}) {

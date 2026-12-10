@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.50.0": [
+        "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.",
+    ],
     "1.49.0": [
         "If you enable rule outcomes, Mind shows what Home Assistant reported after a light or switch rule ran.",
     ],

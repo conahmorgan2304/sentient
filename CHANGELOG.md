@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.50.0
+
+- The Sentient Dashboard's pop-ups now follow the layout of a full command centre. **Security** has a radar of windows and doors, a large alarm state, an arm/disarm keypad button and perimeter rows that say how long ago each opening changed, plus motion sensors. **Climate** shows the live and set temperatures with a thermal bar for every room. **Lights** and **Devices** are switch tiles: tap to switch, press and hold for more, and an "All off" button that only switches off what is on. **Outside** has the readings, rain radar and forecast buttons and the bin collections, and **Sentient** shows how it is, AI jobs over the last week and House health. The Perimeter pane matches in four columns. The Vision pop-up keeps its preloaded live pictures and gains a Grid button.
+- Pop-ups scroll by touch. They are no longer redrawn while a finger is on them, and catch up with the house a moment after it lifts. A tap outside a pop-up closes it. Tiles only ever switch what the dashboard shows, and only with a light, switch, fan, humidifier, climate, cover, media player or input switch service.
+- New labels are translated into all 30 languages.
+
 ## 1.49.0
 
 - Added **Rule outcomes** in Settings → Mind. With the option enabled, Mind shows evidence per enabled rule with one explicit light or switch on/off command. Home Assistant reports linked to the exact rule dispatch are counted separately from reports linked to another action, unconfirmed or unavailable states, action errors and already satisfied targets. The view keeps up to 100 local checks for at most 14 days. Turning the option off stops checks and hides the view. Previously retained checks expire as usual, and Clear what it learned or Forget recent can remove them.

@@ -11,7 +11,7 @@ const path = require("node:path");
 const ROOT = path.join(__dirname, "..");
 const FRONT = path.join(ROOT, "custom_components/sentient/frontend");
 const CARDS = ["sentient-dashboard-card.js", "sentient-dashboard-groups.js",
- "sentient-dashboard-tiles.js", "sentient-dashboard-panes.js", "sentient-dashboard-pages.js", "sentient-dashboard-editors.js", "sentient-hub-card.js",
+ "sentient-dashboard-tiles.js", "sentient-dashboard-panes.js", "sentient-dashboard-pages.js", "sentient-dashboard-popups.js", "sentient-dashboard-editors.js", "sentient-hub-card.js",
   "sentient-screen-card.js", "sentient-shows-card.js"];
 // written by a card but not words to translate: product names
 const NOT_WORDS = new Set(["Sentient", "Sentient Dashboard", "Assist"]);

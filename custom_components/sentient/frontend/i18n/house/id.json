@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…atau saat salah satu dari ini menyala (mis. seseorang sampai di depan pintu). Yang terjadi lebih dulu diucapkan; yang lain dalam \"Abaikan pengulangan selama\" dianggap kunjungan yang sama",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Anda dapat meminta Sentient untuk tidak menyiarkan pengumuman yang tidak mendesak di suatu ruangan.",
   "Allow room exclusions for this non-urgent announcement": "Izinkan pengecualian ruangan untuk pengumuman yang tidak mendesak ini",
-  "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman"
+  "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Jendela pop-up dasbor untuk Keamanan, Iklim, Lampu, Perangkat, Luar, dan Sentient kini bertata letak lebih kaya dan bergulir mulus dengan sentuhan."
 }

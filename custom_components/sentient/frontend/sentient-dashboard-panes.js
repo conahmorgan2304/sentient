@@ -27,9 +27,9 @@ export const PANES_CSS = `
   .pane h2 .tag{margin-left:auto;order:3;font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:700;letter-spacing:1.26px;color:var(--cyan);white-space:nowrap}
   .pane h2 .tag.warn{color:var(--amber)}
   .pane h2::after{order:2}
-  .per{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-  .pc{display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 3px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;min-width:0;text-align:center}
-  .pc ha-icon{--mdc-icon-size:19px;color:var(--cyan)}
+  .per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+  .pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:7px 3px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;min-width:0;text-align:center}
+  .pc ha-icon{display:none}  /* the command centre's perimeter tiles carry a name and a state, no icon */
   .pc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--sentient-dash-text-scale,1));letter-spacing:0.54px;color:#e6ffff}
   .pc span{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.12px;color:var(--muted);text-transform:uppercase}
   .stage.text-compensated .pc b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}

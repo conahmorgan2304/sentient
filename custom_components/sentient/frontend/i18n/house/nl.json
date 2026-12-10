@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…of wanneer een van deze aangaat (bijv. iemand bij de voordeur). Wat het eerst gebeurt wordt gezegd; de rest binnen 'Herhalingen negeren gedurende' hoort bij hetzelfde bezoek",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Je kunt Sentient vragen om een kamer over te slaan bij een aankondiging die geen haast heeft.",
   "Allow room exclusions for this non-urgent announcement": "Toestaan dat kamers worden overgeslagen bij deze niet-dringende aankondiging",
-  "Announcement room exclusions": "Kamers uitgesloten van aankondigingen"
+  "Announcement room exclusions": "Kamers uitgesloten van aankondigingen",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking."
 }

@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…eller när någon av dessa slås på (t.ex. någon kommer fram till dörren). Det som händer först sägs; de andra inom ”Ignorera upprepningar i” räknas som samma besök",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient att hoppa över ett rum vid ett meddelande som inte är brådskande.",
   "Allow room exclusions for this non-urgent announcement": "Tillåt att rum hoppas över vid detta meddelande som inte är brådskande",
-  "Announcement room exclusions": "Rum som hoppas över vid meddelanden"
+  "Announcement room exclusions": "Rum som hoppas över vid meddelanden",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Instrumentpanelens popup-fönster för Säkerhet, Klimat, Ljus, Enheter, Utomhus och Sentient har fått en rikare layout och rullar mjukt med beröring."
 }

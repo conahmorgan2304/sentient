@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…أو عندما يعمل أيٌّ من هذه (مثلًا وصول شخص إلى الباب). يُقال ما يحدث أولًا؛ والبقية ضمن \"تجاهل التكرار لمدة\" هي الزيارة نفسها",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "يمكنك أن تطلب من Sentient استثناء غرفة من إعلان غير عاجل.",
   "Allow room exclusions for this non-urgent announcement": "السماح باستثناء غرف من هذا الإعلان غير العاجل",
-  "Announcement room exclusions": "الغرف المستثناة من الإعلانات"
+  "Announcement room exclusions": "الغرف المستثناة من الإعلانات",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "أصبحت نوافذ لوحة المعلومات المنبثقة للأمان والمناخ والإضاءة والأجهزة والخارج وSentient أكثر ثراءً في تخطيطها، وتتمرّر بسلاسة باللمس."
 }

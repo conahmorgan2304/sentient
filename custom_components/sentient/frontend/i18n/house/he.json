@@ -1779,5 +1779,6 @@
  "…or when any of these turn on (e.g. someone reaching the doorstep). Whichever comes first is said; the others within \"Ignore repeats for\" are the same visit": "…או כשאחד מאלה נדלק (למשל מישהו מגיע לדלת). מה שקורה קודם נאמר; האחרים בתוך \"התעלם מחזרות במשך\" הם אותו ביקור",
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "אפשר לבקש מ־Sentient שלא להשמיע הודעה לא דחופה בחדר מסוים.",
   "Allow room exclusions for this non-urgent announcement": "לאפשר החרגת חדרים מההודעה הלא דחופה הזאת",
-  "Announcement room exclusions": "חדרים שהוחרגו מהודעות"
+  "Announcement room exclusions": "חדרים שהוחרגו מהודעות",
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "החלונות הקופצים של לוח הבקרה עבור אבטחה, אקלים, תאורה, מכשירים, בחוץ ו-Sentient קיבלו פריסה עשירה יותר ונגללים בצורה חלקה במגע."
 }
