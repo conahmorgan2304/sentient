@@ -126,7 +126,7 @@ def _recorder(hass, entity):
 
     try:
         recorder = get_instance(hass)
-        if recorder.recording and is_entity_recorded(hass, entity):
+        if recorder.recording and recorder.enabled and is_entity_recorded(hass, entity):
             return recorder
     except (KeyError, RuntimeError):
         pass

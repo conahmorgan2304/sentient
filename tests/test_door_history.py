@@ -174,12 +174,19 @@ def test_civil_day_counts_with_dst_and_future_rows(date, hours):
     assert (result.count, result.latest, result.gaps) == (1, midnight, True)
 
 
-async def test_disabled_or_filtered_recorder_never_supplies_a_count(recorder_mock, hass, assist, hass_admin_user, monkeypatch):
+@pytest.mark.parametrize("disabled", [False, True])
+async def test_disabled_or_filtered_recorder_never_supplies_a_count(
+    recorder_mock, hass, assist, hass_admin_user, monkeypatch, disabled,
+):
     turn, provider, _, _, _, rt = assist
     rt.options["instant_answers"] = True
     contact(hass, "off")
     recorder = get_instance(hass)
-    monkeypatch.setattr(recorder, "entity_filter", lambda entity: entity != METER)
+    if disabled:
+        monkeypatch.setattr(recorder, "enabled", False)
+        assert recorder.recording  # a listener remains present while recording is disabled
+    else:
+        monkeypatch.setattr(recorder, "entity_filter", lambda entity: entity != METER)
     said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
     assert said == door_history.NO_SOURCE
     provider.assert_not_awaited()
@@ -296,3 +303,22 @@ async def test_unhandled_history_uses_the_existing_path_and_allowing_instant_ans
             await turn(text, "Please specify the time range.", context=ctx)
             read.assert_not_called()
         provider.assert_awaited_once()
+
+
+async def test_first_open_after_entity_reappears_is_not_an_opening(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    start = dt_util.utcnow()
+    freezer.move_to(start + timedelta(seconds=1))
+    contact(hass, "off")
+    freezer.move_to(start + timedelta(seconds=2))
+    hass.states.async_remove(METER)
+    freezer.move_to(start + timedelta(seconds=3))
+    contact(hass, "on")
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(seconds=5))
+    said, _, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
+    assert "couldn't verify any" in said and door_history.GAPS in said
+    provider.assert_not_awaited()
