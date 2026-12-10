@@ -327,6 +327,8 @@ GitHub checks show the software works under tested conditions; they can't show i
 
 The first slice adds explicit English Assist questions for the last recorded opening and today's recorded openings for a named door contact. With Instant answers enabled, it uses the signed-in account's current read permissions and Assist exposure. It checks a maximum of seven days, the current Recorder run and 4,096 state changes. It does not store a second copy of Recorder history. An open first reading, missing baseline or recovery from an unavailable reading cannot establish an opening. The results describe recordings and known gaps.
 
+With Unified household evidence lookup enabled, signed-in English Assist also answers scoped “what happened?” questions with an exact door or camera name and an explicit window. It correlates door records by exact entity and timestamp, and labels Timeline notes separately. Camera lookups use already retained detector records. Room-wide questions stay on the existing path because an entity’s current area cannot establish an earlier event’s location.
+
 - [ ] Describe coverage for each evidence source and agree on stable event identities before joining existing Recorder and Sentient evidence.
 - [ ] Compare authorised descriptions of the same recorded camera event using structured, non-biometric fields and explicit uncertainty.
 - [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.

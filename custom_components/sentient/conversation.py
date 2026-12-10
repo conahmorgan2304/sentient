@@ -1094,6 +1094,21 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if cautious or changed_speaker or foreign_session:
                     return self._plain_reply(user_input, "Please start a fresh conversation to look up a clip.")
                 return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, match))
+        if options.get("unified_evidence") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .llm_api import UnifiedEvidenceTool
+            from .scoped_history import PRIVATE, requested as history_requested, spoken
+
+            language = user_input.language or "en"
+            if (all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+                    and (history_query := history_requested(user_input.text))):
+                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, "Start a fresh conversation before asking what happened.")
+                if cautious:
+                    return self._plain_reply(user_input, PRIVATE)
+                receipt = await UnifiedEvidenceTool.async_scoped(
+                    self.hass, rt, user_input.context, user_input.device_id, history_query,
+                )
+                return self._plain_reply(user_input, spoken(receipt))
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):

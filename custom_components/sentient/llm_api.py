@@ -3294,6 +3294,7 @@ class UnifiedEvidenceTool(_Tool):
         "For a named device or room set 'what'; for cameras set 'camera'. "
         "For a specific diagnostic entity, Recorder can return the recorded readings even "
         "when the entity is outside Assist's control list. Check the Recorder source's time window. "
+        "For the current explicit what-happened request about an exact contact or camera and time, use scoped=true. "
         "Results label each source as available or unavailable; omitted cameras "
         "are NOT evidence that nobody was seen. Read-only, no actions."
     )
@@ -3302,12 +3303,28 @@ class UnifiedEvidenceTool(_Tool):
         vol.Optional("camera"): cv.string,
         vol.Optional("hours", default=12): vol.All(vol.Coerce(float), vol.Range(min=0.25, max=72)),
         vol.Optional("explain", default=False): cv.boolean,
+        vol.Optional("scoped", default=False): cv.boolean,
     })
+
+    @staticmethod
+    async def async_scoped(hass, rt, context, device_id, request):
+        from .scoped_history import collect
+
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        return await collect(hass, rt, context, device_id, *request)
 
     async def async_call(self, hass, tool_input, llm_context):
         from types import SimpleNamespace
 
         args = tool_input.tool_args
+        if args.get("scoped"):
+            from .focus import current_request
+            from .scoped_history import requested
+
+            if not (query := requested(current_request.get())):
+                return {"error": "Ask what happened at one exact device in an explicit time window."}
+            return await self.async_scoped(hass, _runtime(hass), llm_context.context, llm_context.device_id, query)
         hours = float(args["hours"])
         what = (args.get("what") or "").strip()
         camera = (args.get("camera") or "").strip()
