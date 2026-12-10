@@ -1036,6 +1036,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.speech._questions.clear()
     entry.runtime_data.speech.settings_changed()
     entry.runtime_data.options = options
+    from .const import CONF_RULE_OUTCOMES, CONF_RULES
+
+    if changed & {CONF_RULE_OUTCOMES, CONF_RULES}:
+        entry.runtime_data.rules.outcomes.cancel()
     entry.runtime_data.automation_pending.clear()
     entry.runtime_data.telegram_pending.clear()
     entry.runtime_data.personal.configure()

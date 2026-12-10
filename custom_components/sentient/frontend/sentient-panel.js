@@ -2146,6 +2146,26 @@
       (b.voice || []).forEach((v) => rows.push(`<div class="r warn"><ha-icon icon="mdi:microphone-off"></ha-icon><b class="wrap">${esc(sentence("{a} is slow to hear you", v.name))}<small>${esc(v.samples.map((s) => sentence("{a}s for {b} words", s.seconds, s.words)).join(" · "))}</small></b></div>`));
       (b.trust || []).slice(0, 3).forEach((t) => rows.push(`<div class="r dim"><ha-icon icon="mdi:shield-half-full"></ha-icon><b class="wrap">${esc(sentence("{a}: trusted {b}%", t.name, Math.round(t.trust * 100)))}<small>${esc(t.why)}</small></b></div>`));
       const admin = this._hass.user && this._hass.user.is_admin;
+      if (admin && !this._innerScope().guest && Array.isArray(b.rule_outcomes)) {
+        rows.push(`<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(T("Rule outcomes"))}<small>${esc(T("Up to 14 days of reports for rules with one light or switch command."))}</small></b></div>`);
+        if (!b.rule_outcomes.length) rows.push(`<div class="e">${esc(T("No rule outcome evidence yet."))}</div>`);
+        const names = new Map();
+        for (const rule of b.rule_outcomes) names.set(rule.name, (names.get(rule.name) || 0) + 1);
+        for (const rule of b.rule_outcomes) {
+          const name = names.get(rule.name) > 1 ? `${rule.name} (${rule.id})` : rule.name;
+          const counts = rule.outcomes || {};
+          const outcomes = [
+            sentence(T("{a} opportunities"), rule.opportunities || 0),
+            sentence(T("{a} target reported · {b} other state · {c} action errors"),
+              counts.reported_target || 0, counts.reported_other || 0, counts.action_error || 0),
+            sentence(T("{a} linked to another action · {b} unconfirmed · {c} unavailable · {d} already at target"),
+              counts.other_actor || 0, counts.unconfirmed || 0, counts.unavailable || 0, counts.already_target || 0),
+          ];
+          const details = !rule.supported ? [T("Outcome check unavailable for this rule.")]
+            : !Object.keys(counts).length ? [T("No rule outcome evidence yet.")] : outcomes;
+          rows.push(`<div class="r" data-rule-outcome="${esc(rule.id)}"><b class="wrap" data-no-i18n>${esc(name)}<small>${details.map(esc).join("<br>")}</small></b></div>`);
+        }
+      }
       el.innerHTML = this._h("HOW I'M LEARNING", b.gating === "on" ? "SKIPPING THE USUAL" : b.gating === "watch" ? "WATCHING" : "")
         + rows.join("")
         + (admin ? `<div class="r dim"><ha-icon icon="mdi:eraser"></ha-icon><b class="wrap">Start again<small><a class="lnk" data-act="brainclear" data-id="ledger">Clear the ledger</a> · <a class="lnk" data-act="brainclear" data-id="learning">Clear what it learned</a></small></b></div>` : "");

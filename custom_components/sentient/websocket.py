@@ -60,6 +60,7 @@ from .const import (
     CONF_KNOWN_CARS,
     CONF_RELEVANT_MEMORIES,
     CONF_RULES,
+    CONF_RULE_OUTCOMES,
     CONF_TIDY,
     CONF_FACES,
     CONF_FACE_PEOPLE,
@@ -403,7 +404,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
-        CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES,
+        CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
         CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, CONF_PRIVACY_LOG, CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
@@ -908,6 +909,9 @@ async def ws_brain(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
             "situations", "situation_book", "beliefs", "voice", "by_themselves", "trust",
         )}
         status["prediction"] = {k: v for k, v in status["prediction"].items() if k != "surprises"}
+    if connection.user.is_admin and (rules := getattr(entry.runtime_data, "rules", None)) is not None:
+        if (outcomes := rules.outcomes.summary()) is not None:
+            status["rule_outcomes"] = outcomes
     warnings = getattr(entry.runtime_data, "warnings", None)
     feedback = getattr(entry.runtime_data, "feedback", None)
     connection.send_result(msg["id"], {"on": True, **status, "warnings": warnings.listing() if warnings is not None else None,
@@ -1696,7 +1700,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "learn_corrections", "share_learning", "proposals", "self_adjust", "rules"]},
+            "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log"]},
@@ -1788,6 +1792,7 @@ DEPENDS: dict[str, str] = {
     "cognitive_decides": CONF_INCIDENTS,
     "cognitive_quiet_heads_up": "cognitive_decides",
     "security_reasoning": CONF_CAMSEC,
+    CONF_RULE_OUTCOMES: CONF_RULES,
     "recheck_unconfirmed": CONF_GUARDED,
     CONF_ROOM_HANDOFF: CONF_SESSIONS,
     CONF_BEDTIME_LIGHTS: CONF_BEDTIME,

@@ -168,6 +168,19 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     from homeassistant.util import dt as dt_util
 
     finished = dt_util.utcnow().isoformat()
+    from custom_components.sentient.rule_outcomes import target_of
+
+    evidence_rule = rt.rules.items.upsert({
+        "name": "Kitchen window light", "when_entity": "binary_sensor.kitchen_window",
+        "actions": [{"action": "light.turn_on", "target": {"entity_id": "light.lounge"}}],
+    })
+    rt.rules.items.upsert({
+        "name": "Evening switch check", "when_entity": "binary_sensor.kitchen_window",
+        "actions": [{"action": "switch.turn_off", "target": {"entity_id": "switch.kitchen"}}],
+    })
+    rt.timeline.add_rule_outcome({"time": finished, "rule": evidence_rule["id"],
+                                  "revision": target_of(evidence_rule).revision,
+                                  "opportunity": True, "outcome": "other_actor"})
     rt.selftest.options = {**rt.selftest.options, "self_test": "nightly"}
     rt.selftest.last = {
         "time": finished,

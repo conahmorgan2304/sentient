@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.49.0
+
+- Added **Rule outcomes** in Settings → Mind. With the option enabled, Mind shows evidence per enabled rule with one explicit light or switch on/off command. Home Assistant reports linked to the exact rule dispatch are counted separately from reports linked to another action, unconfirmed or unavailable states, action errors and already satisfied targets. The view keeps up to 100 local checks for at most 14 days. Turning the option off stops checks and hides the view. Previously retained checks expire as usual, and Clear what it learned or Forget recent can remove them.
+
 ## 1.47.0
 
 - Added **Local light and door requests** in Settings → Voice. With guarded Assist enabled, say “Turn off the reading lamp and tell me if the back door is open”. Sentient checks both targets, uses the normal light confirmation and delivery checks, and answers from the door sensor’s Home Assistant report without calling the AI. It says when the light result is unverified or the last door report is too old. Off by default, English only. The light must be a single registered Hue or ZHA light with a hardware identity, and both entities must be exposed to Assist.

@@ -44,6 +44,13 @@ for (const file of FIXTURES) {
             }
           }
         }
+        if (name === "all_on" && admin) {
+          await page.evaluate(() => window.__panel._show("mind", true));
+          await page.waitForFunction(() => window.__panel.shadowRoot.querySelectorAll("[data-rule-outcome]").length === 2);
+          const rows = await page.evaluate(() => Array.from(window.__panel.shadowRoot.querySelectorAll("[data-rule-outcome]"), (row) => row.textContent));
+          assert.ok(rows.some((row) => row.includes("Kitchen window light") && row.includes("1 linked to another action")));
+          assert.ok(rows.some((row) => row.includes("Evening switch check") && row.includes("No rule outcome evidence yet.")));
+        }
         if (admin) {
           const pages = await page.evaluate(() => Object.keys(window.__panel._pages()));
           assert.ok(pages.length > 30, `only ${pages.length} Settings pages found`);
