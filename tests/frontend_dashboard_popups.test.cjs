@@ -199,9 +199,9 @@ test("a pop-up taller than the screen scrolls by touch and is not redrawn under 
       const light = card._hass.states["light.a"];
       card.hass = {...card._hass, states:{...card._hass.states, "light.a":{...light, state:"off"}}};
     });
-    await page.waitForTimeout(200);
+    // the change is drawn on the next frame, which is held back while the finger is down (a slow machine takes longer)
+    await page.waitForFunction(() => card._drawerStale === true, null, {timeout:5000});
     assert.equal(await page.evaluate(() => card._details.querySelector(".pp-tl") === firstTile), true, "the tile under the finger is still there");
-    assert.equal(await page.evaluate(() => card._drawerStale), true);
     await touch("touchEnd");
     // once the finger is up (and a fling has had its moment) the list catches up with the house, where it was
     await page.waitForFunction(() => card._details.querySelector(".pp-tl") !== firstTile, null, {timeout:3000});
