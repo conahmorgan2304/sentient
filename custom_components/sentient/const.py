@@ -206,6 +206,7 @@ DEFAULT_DASHBOARD_CAMERAS = 4
 CONF_SIDEBAR = "sidebar_panel"
 CONF_PAGE_ADMIN_ONLY = "page_admin_only"  # only administrators can open the Sentient page
 CONF_VOICE_SCRIPTS = "voice_scripts"  # guarded voice control may start an exposed script or automation you name plainly
+CONF_LOCAL_COMPOSITION = "local_composed_requests"
 CONF_VOICE_UNLOCK = "voice_unlock"  # guarded voice control may unlock doors (off: it can still lock them)
 CONF_CHAT_AGENT = "chat_agent"
 CONF_VOICE_AGENT = "voice_agent"

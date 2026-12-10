@@ -1070,6 +1070,7 @@
  "Will ask later: {a}",
  "Will retry every five minutes: ",
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.",
+ "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.",
  "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.",

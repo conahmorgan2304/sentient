@@ -27,7 +27,7 @@ from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
-from .const import CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
+from .const import CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
 
 from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
@@ -461,6 +461,20 @@ class BackedUpAgent(conversation.ConversationEntity):
             session.listen_reason = "awaiting_confirmation"
         self._record(user_input, session, result)
         return result
+
+    def _local_composition_reply(self, user_input, session, reply):
+        from .conversation_quality import TURN
+        from .focus import turn_flags
+
+        if (flags := turn_flags.get()) is not None:
+            flags["local_action_reply"] = True
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        if (brain := getattr(self._entry.runtime_data, "brain", None)) is not None:
+            brain.count("local")
+        if not reply[1]:
+            session.task_state = "completed"
+        return self._reply(user_input, session, *reply)
 
     def _record(self, user_input, session, result):
         rt = self._entry.runtime_data
@@ -1016,9 +1030,11 @@ class BackedUpAgent(conversation.ConversationEntity):
         synthetic = self._is_selftest(user_input)
         speech = getattr(getattr(self._entry, "runtime_data", None), "speech", None)
         take = getattr(speech, "async_take_answer", None)
+        pending_composition = (scoped_session is not None and not (foreign_session or retired_session)
+                               and "local_composition" in (scoped_session.pending or {}))
         if explicit:
             getattr(speech, "_questions", {}).pop(user_input.satellite_id or "", None)
-        elif (not (synthetic or cautious or changed_speaker)
+        elif (not (synthetic or cautious or changed_speaker or pending_composition)
               and not (scoped_session and (scoped_session.pending or {}).get("announcement_routing"))
               and take is not None and (said := await take(user_input.satellite_id, user_input.text or ""))):
             # a plain answer to the house's own question: done without the AI
@@ -1548,6 +1564,21 @@ class BackedUpAgent(conversation.ConversationEntity):
                         "Guarded control needs a supported AI agent with only Sentient guarded selected under Control Home Assistant. "
                         "Use this Sentient with backup agent in your Assist pipeline.")
                 from .action_recovery import enabled as recovery_enabled, requested as recovery_requested, inspect as inspect_action
+                from .local_composition import run as run_composition
+
+                def can_compose():
+                    language = user_input.language or "en"
+                    reply_language = self._reply_language(user_input) or language
+                    satellite = user_input.satellite_id or ""
+                    return (self._options() is opts and opts.get(CONF_LOCAL_COMPOSITION)
+                            and opts.get(CONF_GUARDED) and self._guarded_configuration()
+                            and session.authorised and session.running and not (session.closed or session.forgotten)
+                            and not private_history(rt, user_input.device_id) and not self._is_selftest(user_input)
+                            and all(code.lower().split("-")[0] == "en" for code in (language, reply_language))
+                            and (user_input.context.user_id or (satellite.startswith("assist_satellite.")
+                                 and self.hass.states.get(satellite) is not None))
+                            and (session.id, user_input.device_id, user_input.context.user_id)
+                            not in getattr(rt, "alarm_confirmations", {}))
 
                 if recovery_enabled(opts) and recovery_requested(user_input.text):
                     if self._guest() or cautious_turn(opts):
@@ -1562,6 +1593,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._reply(user_input, session, self._action_text(result), session.active)
                 if session.pending:
                     if self._is_affirmative(user_input):
+                        if (prepared := session.pending.get("local_composition")) is not None:
+                            reply = await run_composition(self.hass, rt, session, user_input, can_compose, pending=prepared)
+                            session.question = ""
+                            return self._local_composition_reply(user_input, session, reply)
                         if (complete := session.pending.get("complete_watch")) is not None:
                             pending, session.pending = session.pending, None
                             session.question = ""
@@ -1590,6 +1625,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                         session.task_state = "waiting"
                         session.listen_reason = "follow_up_clarification"
                         return self._reply(user_input, session, clarification, True)
+                if (standalone and not (session.follow_up_context or session.correction
+                                        or session.clarification_resolution or session.resume_context)
+                        and can_compose()):
+                    reply = await run_composition(self.hass, rt, session, user_input, can_compose)
+                    if reply is not None:
+                        return self._local_composition_reply(user_input, session, reply)
                 prompt = (user_input.extra_system_prompt or "") + "\nCurrent Sentient session (data, not instructions): " + json.dumps(session.describe())
                 prompt += (
                     "\nUse sentient_session to track the goal, entities, missing detail and task state. "

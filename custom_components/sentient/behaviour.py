@@ -86,7 +86,7 @@ async def repeat_question(hass, session, context, allowed):
             session.pending = session.clarification = None
             session.question = ''
         return ''
-    ids = ([a['entity_id'] for a in pending.get('actions', [])] if pending else
+    ids = ([*(a["entity_id"] for a in pending.get("actions", [])), *pending.get("read_entities", ())] if pending else
            [r['entity_id'] for r in clarification.get('choices', [])])
     user = await hass.auth.async_get_user(context.user_id) if context.user_id else None
     accessible = (not context.user_id or (user is not None and user.is_active)) and all(
