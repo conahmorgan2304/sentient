@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.47.0": [
+        "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.",
+    ],
     "1.46.0": [
         "The doorbell and a single doorstep sensor now share visit checks, so the same parcel can be checked fewer times.",
     ],

@@ -5,7 +5,7 @@ from homeassistant.helpers import chat_session
 from homeassistant.core import HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sentient.const import DOMAIN
+from custom_components.sentient.const import CONF_LOCAL_COMPOSITION, DOMAIN
 
 
 async def _setup(hass: HomeAssistant) -> MockConfigEntry:
@@ -31,6 +31,10 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     quiet = next(f for f in voice if f["name"] == "quiet_verified_power")
     assert not quiet.get("default", False)
     assert "quiet_verified_power" in res["labels"]
+    compose = next(f for f in voice if f["name"] == CONF_LOCAL_COMPOSITION)
+    assert not compose.get("default", False)
+    assert res["labels"][CONF_LOCAL_COMPOSITION] == "Local light and door requests"
+    assert res["depends"][CONF_LOCAL_COMPOSITION] == "guarded_control"
     assert res["data"]["chattiness"] == "chatty" and res["data"]["persona"] == "Nova"
     assert res["labels"]["chattiness"] == "How chatty"
     assert res["selector"]["chattiness.options.quiet"] == "Quiet"
@@ -38,7 +42,8 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     # saving one group keeps the others, and an emptied field is cleared
     await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "voice",
                         "data": {"persona": "  Orbit ", "chattiness": "quiet", "default_speaker": "",
-                                 "quiet_verified_power": True}})
+                                 "quiet_verified_power": True, "guarded_control": True,
+                                 CONF_LOCAL_COMPOSITION: True}})
     out = await ws.receive_json()
     assert out["success"], out
     await hass.async_block_till_done()
@@ -47,6 +52,7 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     assert "default_speaker" not in entry.options
     assert entry.runtime_data.options["persona"] == "Orbit"
     assert entry.runtime_data.options["quiet_verified_power"] is True
+    assert entry.runtime_data.options[CONF_LOCAL_COMPOSITION] is True
 
     await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "loud"}})
     assert not (await ws.receive_json())["success"]
