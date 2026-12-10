@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "你可以请 Sentient 跳过某个房间，不在那里播放非紧急广播。",
   "Allow room exclusions for this non-urgent announcement": "允许将房间排除在这条非紧急广播之外",
   "Announcement room exclusions": "广播跳过的房间",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "仪表板的安防、气候、灯光、设备、室外和 Sentient 弹出窗口布局更丰富，并且可以用触摸流畅滚动。"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "仪表板的安防、气候、灯光、设备、室外和 Sentient 弹出窗口布局更丰富，并且可以用触摸流畅滚动。",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "当手机在几秒内于房间之间来回跳动时，每日自检不再把房间答案判为错误。",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "像“设为 21”这样的快速指令，不会再因为一个小的内部错误而变成多余的提问。"
 }

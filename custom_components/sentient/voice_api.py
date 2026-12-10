@@ -33,6 +33,19 @@ def _task_state(value) -> str | None:
     return _TASK_STATES.get(str(value or '').strip().lower().replace(' ', '_').replace('-', '_'))
 
 
+def _text(value) -> str:
+    """Text for a note field, taking what a model sends in its place (null, a number, a list) rather than failing.
+
+    10 Dec 12:36: "Set it to 21" called this tool with a null missing_detail ("nothing is missing"). The call failed
+    with "expected str", the heating wasn't set, and the voice asked "Shall I set the heating to 21 degrees?" instead.
+    """
+    if value is None or isinstance(value, bool):
+        return ''
+    if isinstance(value, (list, tuple, set)):
+        return ', '.join(str(v) for v in value if v is not None)
+    return str(value)
+
+
 class SessionTool(_Tool):
     name = 'sentient_session'
     description = ('Track the current goal, topic, selected entities, missing detail and task state. '
@@ -41,9 +54,9 @@ class SessionTool(_Tool):
                    'close a discussion: only the user ends it. For a single command, ask a question only '
                    'when clarification or confirmation is necessary; otherwise finish without a question. '
                    'On a correction, update the existing goal and entities; do not repeat a completed action.')
-    parameters = vol.Schema({vol.Optional('active'): bool, vol.Optional('topic'): str,
-                             vol.Optional('entities'): [str], vol.Optional('question'): str,
-                             vol.Optional('goal'): str, vol.Optional('missing_detail'): str,
+    parameters = vol.Schema({vol.Optional('active'): bool, vol.Optional('topic'): _text,
+                             vol.Optional('entities'): [str], vol.Optional('question'): _text,
+                             vol.Optional('goal'): _text, vol.Optional('missing_detail'): _text,
                              vol.Optional('task_state'): _task_state})
 
     async def async_call(self, hass, tool_input, llm_context):

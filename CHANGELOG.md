@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.51.1
+
+Fixes found on a live house on 10 December.
+
+- **Household questions:** "Which room is … phone in?" was marked wrong when a Bluetooth room tracker flickered. At 03:25 the phone read Bedroom, hallway, Bedroom within five seconds; the question was built on the bedroom, the voice said what the tracker said at that moment (the hallway) and was marked wrong, which put "AI 1 issue" on the dashboard. The check now accepts any room the tracker gave from just before the question until the answer was graded, and still marks a room it never gave as wrong. The room is also read again when the question is asked, not when the day's questions were built.
+- **Voice:** a command such as "Set it to 21" could fail before it started. The voice sent an empty note (a null `missing_detail`) to the session tool, Home Assistant rejected it ("expected str"), nothing was set and the voice asked "Shall I set the heating to 21 degrees?" instead. The session tool now takes an empty, numeric or list note for its goal, topic, question and missing-detail fields rather than failing, in the same way it already accepts "done" for a task state.
 ## 1.51.0
 
 - Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check uses raw Recorder history. It needs five usable before-and-after day pairs 14 days apart, so Home Assistant’s standard 10-day Recorder retention is too short. The inbox explains the prerequisite before starting and distinguishes short retention, an unfinished comparison window, and missing or unreadable meter history. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.

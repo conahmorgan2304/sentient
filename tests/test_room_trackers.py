@@ -163,3 +163,39 @@ async def test_the_voice_and_the_self_test_know_where_the_phone_is(hass: HomeAss
     # guests visiting: kept out of the prompt
     rt.speech.guest_mode = True
     assert "Room trackers" not in await prompt()
+
+
+async def test_the_self_test_accepts_a_room_the_tracker_gave_while_it_was_asked(hass: HomeAssistant, freezer) -> None:
+    """10 Dec 03:25: the phone read Bedroom, hallway, Bedroom within five seconds. The question was built on
+    Bedroom, the voice read the hallway in between and was marked wrong, although it had said what the tracker said."""
+    entry, ids, _ = await _house(hass, freezer)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    q = {q.key: q for q in rt.selftest.household_questions(rt)}["room tracker"]
+    assert q.watch == (PHONE,)
+    stop = rt.selftest._watch(q)
+    hass.states.async_set(PHONE, "Hallway", {"area_id": ids["Hallway"]})
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"]})
+    await hass.async_block_till_done()
+    stop()
+    assert q.check("It's in the hallway.")[0] and q.check("It's in the kitchen.")[0]
+    assert not q.check("It's in the living room.")[0]  # a room it never gave is still wrong
+    assert "or the" in q.check("x")[1]
+    # changes after the question was graded are not counted
+    hass.states.async_set(PHONE, "Living Room", {"area_id": ids["Living Room"]})
+    await hass.async_block_till_done()
+    assert not q.check("It's in the living room.")[0]
+
+
+async def test_the_self_test_forgets_the_room_from_when_the_question_was_built(hass: HomeAssistant, freezer) -> None:
+    """Built on the kitchen, but the phone has moved on before the question is asked: the kitchen is now wrong."""
+    entry, ids, _ = await _house(hass, freezer)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    q = {q.key: q for q in rt.selftest.household_questions(rt)}["room tracker"]
+    hass.states.async_set(PHONE, "Living Room", {"area_id": ids["Living Room"]})
+    stop = rt.selftest._watch(q)
+    await hass.async_block_till_done()
+    stop()
+    assert q.check("It's in the living room.")[0] and not q.check("It's in the kitchen.")[0]
+    assert q.check("x")[1] == "the Living Room"

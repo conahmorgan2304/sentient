@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "คุณขอให้ Sentient งดประกาศที่ไม่เร่งด่วนในบางห้องได้",
   "Allow room exclusions for this non-urgent announcement": "อนุญาตให้เว้นบางห้องสำหรับประกาศที่ไม่เร่งด่วนนี้",
   "Announcement room exclusions": "ห้องที่งดประกาศ",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "การตรวจสอบตัวเองประจำวันจะไม่ถือว่าคำตอบเรื่องห้องผิดอีกต่อไป เมื่อโทรศัพท์สลับไปมาระหว่างห้องเป็นเวลาไม่กี่วินาที",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "คำสั่งด่วนอย่าง “ตั้งเป็น 21” จะไม่กลายเป็นคำถามที่ไม่จำเป็นอีกหลังเกิดข้อผิดพลาดภายในเล็กน้อย"
 }

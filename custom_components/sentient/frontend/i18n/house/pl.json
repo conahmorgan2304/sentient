@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Możesz poprosić Sentient, by pomijał dany pokój przy niepilnym komunikacie.",
   "Allow room exclusions for this non-urgent announcement": "Zezwalaj na pomijanie pokoi przy tym niepilnym komunikacie",
   "Announcement room exclusions": "Pokoje pomijane przy komunikatach",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Wyskakujące okna panelu dla Bezpieczeństwa, Klimatu, Świateł, Urządzeń, Na zewnątrz i Sentient mają bogatszy układ i płynnie przewijają się dotykiem."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Wyskakujące okna panelu dla Bezpieczeństwa, Klimatu, Świateł, Urządzeń, Na zewnątrz i Sentient mają bogatszy układ i płynnie przewijają się dotykiem.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Codzienny autotest nie uznaje już odpowiedzi o pokoju za błędną, gdy telefon przez kilka sekund przeskakuje między pokojami.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Szybkie polecenie, takie jak „ustaw na 21”, nie zamienia się już w niepotrzebne pytanie po drobnym błędzie wewnętrznym."
 }

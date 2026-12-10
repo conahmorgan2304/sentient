@@ -28,7 +28,7 @@ from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Context, Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -264,6 +264,11 @@ class Question:
     kind: str = "everyday"  # everyday, history, camera, unknowable, impossible, vague
     refresh: Callable[[], Callable[[str], tuple[bool, str]]] | None = None
     camera_id: str | None = None
+    # 10 Dec: a Bluetooth room tracker can flicker for a few seconds (Bedroom, hallway, Bedroom). The test read the
+    # room before asking and the voice read it a moment later, so a right answer was marked wrong. The runner passes
+    # every state of these entities, from just before the question until it is graded, to observe()
+    watch: tuple[str, ...] = ()
+    observe: Callable[[Any], None] | None = None  # None means "asking now: start again"
 
 
 class SelfTest:
@@ -584,15 +589,23 @@ class SelfTest:
             break
 
         # where a room tracker puts a phone now (only when one says a room: "not seen" isn't a fair test)
-        from .room_trackers import describe, whose
+        from .room_trackers import describe, room_name, whose
 
         if placed := next((t for t in describe(hass, self.options) if t["room"]), None):
-            room = placed["room"]
+            rooms = {placed["room"]}  # every room the tracker gave while this was being asked (it can flicker)
 
-            def where(answer: str, want=room) -> tuple[bool, str]:
-                return want.casefold() in answer.casefold(), f"the {want}"
+            def where(answer: str, rooms=rooms) -> tuple[bool, str]:
+                return (any(r.casefold() in answer.casefold() for r in rooms),
+                        "the " + " or the ".join(sorted(rooms)) + (" (it moved while asking)" if len(rooms) > 1 else ""))
 
-            out.append(Question("room tracker", f"Which room is {whose(placed['tracker'])} in?", where, "room"))
+            def note(state: Any, rooms=rooms) -> None:
+                if state is None:  # the question is about to be asked: forget the room from when it was built
+                    rooms.clear()
+                elif (name := room_name(hass, state)) is not None:
+                    rooms.add(name)
+
+            out.append(Question("room tracker", f"Which room is {whose(placed['tracker'])} in?", where, "room",
+                                watch=(placed["entity_id"],), observe=note))
 
         # 22 Nov: a room's own temperature (instant answers and the voice should both get it from its one sensor)
         from .presence import area_of
@@ -700,6 +713,7 @@ class SelfTest:
             rt.conversations.testing = text
             results_seen: list[dict[str, Any]] = []
             conversation_failed = False
+            unwatch = self._watch(q)
             try:
                 if not rt.watches.spend("self-test", force=force):
                     break
@@ -724,6 +738,7 @@ class SelfTest:
                 conversation_failed = True
                 answer = ""
             finally:
+                unwatch()
                 if conversation_failed:
                     results_seen = [c for seen in rt.conversations.test_tools.values() for c in seen]
                     tools = sorted({_tool_name(c) for c in results_seen} | set(self._tools_used(cid)))
@@ -752,6 +767,21 @@ class SelfTest:
         )
         rt.health.async_check()
         return self.last
+
+    def _watch(self, q: Question) -> Callable[[], None]:
+        """Feed a question's chosen entities to it from now until it is graded; returns the way to stop."""
+        if not q.watch or q.observe is None:
+            return lambda: None
+        observe = q.observe
+        observe(None)
+        for entity_id in q.watch:
+            observe(self.hass.states.get(entity_id))
+
+        @callback
+        def changed(event: Event) -> None:
+            observe(event.data.get("new_state"))
+
+        return async_track_state_change_event(self.hass, list(q.watch), changed)
 
     def _grade(self, q, check, answer, tools, results_seen, conversation_failed):
         from .conversations import SENTIENT_ACTIONS

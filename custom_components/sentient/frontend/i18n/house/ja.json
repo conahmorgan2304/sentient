@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "緊急でないアナウンスを特定の部屋で流さないよう、Sentient に頼めます。",
   "Allow room exclusions for this non-urgent announcement": "この緊急でないアナウンスから部屋を除外できるようにする",
   "Announcement room exclusions": "アナウンスから除外した部屋",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "ダッシュボードのセキュリティ、空調、照明、デバイス、屋外、Sentientのポップアップのレイアウトを充実させ、タッチでなめらかにスクロールできるようになりました。"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "ダッシュボードのセキュリティ、空調、照明、デバイス、屋外、Sentientのポップアップのレイアウトを充実させ、タッチでなめらかにスクロールできるようになりました。",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "電話が数秒間だけ部屋の間を行き来しても、毎日の自己チェックで部屋の答えが誤りと判定されなくなりました。",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "「21にして」のような簡単な指示が、小さな内部エラーのあとで不要な質問に変わらなくなりました。"
 }

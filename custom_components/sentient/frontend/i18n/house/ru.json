@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Можно попросить Sentient не воспроизводить несрочное объявление в одной из комнат.",
   "Allow room exclusions for this non-urgent announcement": "Разрешить исключать комнаты из этого несрочного объявления",
   "Announcement room exclusions": "Комнаты, исключённые из объявлений",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Всплывающие окна панели «Безопасность», «Климат», «Свет», «Устройства», «На улице» и Sentient стали информативнее и плавно прокручиваются касанием."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Всплывающие окна панели «Безопасность», «Климат», «Свет», «Устройства», «На улице» и Sentient стали информативнее и плавно прокручиваются касанием.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Ежедневная самопроверка больше не считает ответ о комнате неверным, когда телефон несколько секунд «прыгает» между комнатами.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Быстрая команда вроде «поставь 21» больше не превращается в лишний вопрос после небольшой внутренней ошибки."
 }

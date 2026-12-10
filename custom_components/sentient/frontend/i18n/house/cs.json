@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Můžete požádat Sentient, aby vynechal jednu místnost z nenaléhavého oznámení.",
   "Allow room exclusions for this non-urgent announcement": "Povolit vynechání místností z tohoto nenaléhavého oznámení",
   "Announcement room exclusions": "Místnosti vynechané z oznámení",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Vyskakovací okna panelu pro Zabezpečení, Klima, Světla, Zařízení, Venku a Sentient mají bohatší rozvržení a plynule se posouvají dotykem."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Vyskakovací okna panelu pro Zabezpečení, Klima, Světla, Zařízení, Venku a Sentient mají bohatší rozvržení a plynule se posouvají dotykem.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Denní samokontrola už nepovažuje odpověď o místnosti za chybnou, když telefon na pár sekund přeskakuje mezi místnostmi.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Rychlý příkaz jako „nastav to na 21“ se už po drobné vnitřní chybě nemění v zbytečnou otázku."
 }

@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.51.1": [
+        "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.",
+        "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.",
+    ],
     "1.51.0": [
         "The House tab can keep the results of your requested heating energy comparisons in a private task inbox.",
     ],

@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "אפשר לבקש מ־Sentient שלא להשמיע הודעה לא דחופה בחדר מסוים.",
   "Allow room exclusions for this non-urgent announcement": "לאפשר החרגת חדרים מההודעה הלא דחופה הזאת",
   "Announcement room exclusions": "חדרים שהוחרגו מהודעות",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "החלונות הקופצים של לוח הבקרה עבור אבטחה, אקלים, תאורה, מכשירים, בחוץ ו-Sentient קיבלו פריסה עשירה יותר ונגללים בצורה חלקה במגע."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "החלונות הקופצים של לוח הבקרה עבור אבטחה, אקלים, תאורה, מכשירים, בחוץ ו-Sentient קיבלו פריסה עשירה יותר ונגללים בצורה חלקה במגע.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "הבדיקה העצמית היומית כבר לא מסמנת תשובה על חדר כשגויה כשטלפון קופץ בין חדרים למשך כמה שניות.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "פקודה מהירה כמו ״הגדר ל-21״ כבר לא הופכת לשאלה מיותרת אחרי תקלה פנימית קטנה."
 }

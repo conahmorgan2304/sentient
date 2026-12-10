@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Je kunt Sentient vragen om een kamer over te slaan bij een aankondiging die geen haast heeft.",
   "Allow room exclusions for this non-urgent announcement": "Toestaan dat kamers worden overgeslagen bij deze niet-dringende aankondiging",
   "Announcement room exclusions": "Kamers uitgesloten van aankondigingen",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "De dagelijkse zelftest rekent een antwoord over een kamer niet meer fout als een telefoon een paar seconden tussen kamers wisselt.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Een snel commando als “zet hem op 21” verandert na een kleine interne fout niet meer in een overbodige vraag."
 }

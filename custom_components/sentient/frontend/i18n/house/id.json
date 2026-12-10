@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Anda dapat meminta Sentient untuk tidak menyiarkan pengumuman yang tidak mendesak di suatu ruangan.",
   "Allow room exclusions for this non-urgent announcement": "Izinkan pengecualian ruangan untuk pengumuman yang tidak mendesak ini",
   "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Jendela pop-up dasbor untuk Keamanan, Iklim, Lampu, Perangkat, Luar, dan Sentient kini bertata letak lebih kaya dan bergulir mulus dengan sentuhan."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Jendela pop-up dasbor untuk Keamanan, Iklim, Lampu, Perangkat, Luar, dan Sentient kini bertata letak lebih kaya dan bergulir mulus dengan sentuhan.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Pemeriksaan mandiri harian tidak lagi menganggap jawaban ruangan salah saat ponsel berpindah-pindah antarruangan selama beberapa detik.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Perintah cepat seperti “atur ke 21” tidak lagi berubah menjadi pertanyaan yang tidak perlu setelah kesalahan internal kecil."
 }

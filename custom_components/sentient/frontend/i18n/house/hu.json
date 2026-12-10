@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Megkérheted a Sentientet, hogy egy nem sürgős bejelentést hagyjon ki egy szobában.",
   "Allow room exclusions for this non-urgent announcement": "Szobák kihagyásának engedélyezése ennél a nem sürgős bejelentésnél",
   "Announcement room exclusions": "Bejelentésekből kihagyott szobák",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "A vezérlőpult Biztonság, Klíma, Világítás, Eszközök, Kint és Sentient felugró ablakai gazdagabb elrendezést kaptak, és érintésre gördülékenyen görgethetők."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "A vezérlőpult Biztonság, Klíma, Világítás, Eszközök, Kint és Sentient felugró ablakai gazdagabb elrendezést kaptak, és érintésre gördülékenyen görgethetők.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "A napi önellenőrzés már nem tekinti hibásnak a szobára adott választ, ha egy telefon néhány másodpercig szobák között ugrál.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Egy gyors parancs, például „állítsd 21-re”, kisebb belső hiba után már nem válik felesleges kérdéssé."
 }

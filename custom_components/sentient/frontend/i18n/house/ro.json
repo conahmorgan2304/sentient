@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Îi poți cere lui Sentient să excludă o cameră dintr-un anunț care nu este urgent.",
   "Allow room exclusions for this non-urgent announcement": "Permite excluderea camerelor din acest anunț care nu este urgent",
   "Announcement room exclusions": "Camere excluse din anunțuri",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Ferestrele pop-up ale panoului pentru Securitate, Climă, Lumini, Dispozitive, Exterior și Sentient au o structură mai bogată și derulează fluid la atingere."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Ferestrele pop-up ale panoului pentru Securitate, Climă, Lumini, Dispozitive, Exterior și Sentient au o structură mai bogată și derulează fluid la atingere.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Autoverificarea zilnică nu mai consideră greșit un răspuns despre cameră atunci când un telefon sare între camere câteva secunde.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "O comandă rapidă precum „setează la 21” nu se mai transformă într-o întrebare inutilă după o mică eroare internă."
 }

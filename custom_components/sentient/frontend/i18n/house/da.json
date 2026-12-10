@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan bede Sentient om at udelade et rum fra en meddelelse, der ikke haster.",
   "Allow room exclusions for this non-urgent announcement": "Tillad at udelade rum fra denne meddelelse, der ikke haster",
   "Announcement room exclusions": "Rum udeladt fra meddelelser",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Betjeningspanelets pop-ups til Sikkerhed, Klima, Lys, Enheder, Udenfor og Sentient har nu et rigere layout og ruller jævnt med berøring."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Betjeningspanelets pop-ups til Sikkerhed, Klima, Lys, Enheder, Udenfor og Sentient har nu et rigere layout og ruller jævnt med berøring.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Den daglige selvtest tæller ikke længere et rumsvar som forkert, når en telefon i få sekunder hopper mellem rum.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "En hurtig kommando som “sæt den til 21” bliver ikke længere til et unødvendigt spørgsmål efter en lille intern fejl."
 }

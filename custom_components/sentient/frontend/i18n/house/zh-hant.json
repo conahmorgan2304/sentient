@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "你可以請 Sentient 略過某個房間，不在那裡播放非緊急廣播。",
   "Allow room exclusions for this non-urgent announcement": "允許將房間排除在這則非緊急廣播之外",
   "Announcement room exclusions": "廣播略過的房間",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "儀表板的安全、氣候、燈光、裝置、戶外與 Sentient 彈出視窗版面更豐富，並可用觸控流暢捲動。"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "儀表板的安全、氣候、燈光、裝置、戶外與 Sentient 彈出視窗版面更豐富，並可用觸控流暢捲動。",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "當手機在幾秒內於房間之間來回跳動時，每日自我檢查不再將房間答案判為錯誤。",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "像「設為 21」這樣的快速指令，不會再因為一個小的內部錯誤而變成多餘的提問。"
 }

@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "आप Sentient से किसी गैर-ज़रूरी घोषणा को किसी कमरे में न चलाने के लिए कह सकते हैं।",
   "Allow room exclusions for this non-urgent announcement": "इस गैर-ज़रूरी घोषणा से कमरे बाहर रखने की अनुमति दें",
   "Announcement room exclusions": "घोषणाओं से बाहर रखे गए कमरे",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "डैशबोर्ड के सुरक्षा, जलवायु, लाइट, उपकरण, बाहर और Sentient पॉप-अप का लेआउट अब अधिक समृद्ध है और छूने पर आसानी से स्क्रॉल होते हैं।"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "डैशबोर्ड के सुरक्षा, जलवायु, लाइट, उपकरण, बाहर और Sentient पॉप-अप का लेआउट अब अधिक समृद्ध है और छूने पर आसानी से स्क्रॉल होते हैं।",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "जब कोई फ़ोन कुछ सेकंड के लिए कमरों के बीच बदलता रहता है, तो दैनिक स्व-जाँच अब कमरे के उत्तर को ग़लत नहीं मानती।",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "“इसे 21 पर सेट करो” जैसा तुरंत वाला आदेश अब किसी छोटी आंतरिक त्रुटि के बाद अनावश्यक सवाल नहीं बनता।"
 }

@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient att hoppa över ett rum vid ett meddelande som inte är brådskande.",
   "Allow room exclusions for this non-urgent announcement": "Tillåt att rum hoppas över vid detta meddelande som inte är brådskande",
   "Announcement room exclusions": "Rum som hoppas över vid meddelanden",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Instrumentpanelens popup-fönster för Säkerhet, Klimat, Ljus, Enheter, Utomhus och Sentient har fått en rikare layout och rullar mjukt med beröring."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Instrumentpanelens popup-fönster för Säkerhet, Klimat, Ljus, Enheter, Utomhus och Sentient har fått en rikare layout och rullar mjukt med beröring.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "Det dagliga självtestet räknar inte längre ett rumssvar som fel när en telefon hoppar mellan rum i några sekunder.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Ett snabbt kommando som ”ställ in på 21” blir inte längre en onödig fråga efter ett litet internt fel."
 }

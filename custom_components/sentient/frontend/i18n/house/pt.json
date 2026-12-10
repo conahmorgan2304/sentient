@@ -1800,5 +1800,7 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Pode pedir ao Sentient para excluir uma divisão de um anúncio não urgente.",
   "Allow room exclusions for this non-urgent announcement": "Permitir excluir divisões deste anúncio não urgente",
   "Announcement room exclusions": "Divisões excluídas dos anúncios",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "As janelas do painel para Segurança, Clima, Luzes, Dispositivos, Exterior e Sentient têm agora um esquema mais completo e deslizam suavemente ao toque."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "As janelas do painel para Segurança, Clima, Luzes, Dispositivos, Exterior e Sentient têm agora um esquema mais completo e deslizam suavemente ao toque.",
+  "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.": "A autoverificação diária já não considera errada uma resposta sobre a divisão quando um telemóvel oscila entre divisões durante alguns segundos.",
+  "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.": "Um comando rápido como “põe nos 21” já não se transforma numa pergunta desnecessária após um pequeno erro interno."
 }
