@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.49.0
+
+- Added **Rule outcomes** in Settings → Mind. With the option enabled, Mind shows evidence per enabled rule with one explicit light or switch on/off command. Home Assistant reports linked to the exact rule dispatch are counted separately from reports linked to another action, unconfirmed or unavailable states, action errors and already satisfied targets. The view keeps up to 100 local checks for at most 14 days. Turning the option off stops checks and hides the view. Previously retained checks expire as usual, and Clear what it learned or Forget recent can remove them.
+
 ## 1.48.0
 
 - Camera replies now use the camera check's own result. They say when the image could not be checked, when the check produced no usable observation and when the answer comes from the cache. Assist keeps the existing crop and checks access again before replying.

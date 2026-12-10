@@ -334,7 +334,11 @@ class Brain:
             self.db.forget_window(0, dt_util.utcnow().timestamp(), "ledger")
             self.ledger._buffer = []
             self.ledger._last_number.clear()
+        outcome_store = None
         if what in ("learning", "all"):
+            rt = self._rt()
+            if (rules := getattr(rt, "rules", None)) is not None and rules.outcomes.forget():
+                outcome_store = rt.timeline._store
             self._cancel_warm()
             self.expect = Expectations()
             self.expect.warmed = True  # cleared on purpose: don't refill it from history
@@ -342,6 +346,10 @@ class Brain:
         if self.ledger is not None and what in ("ledger", "all"):
             self.ledger.recent.clear()
         await self.db.call(lambda c: self.db.clear(c, what))
+        if outcome_store is not None:
+            from .storage import async_flush_pending
+
+            await async_flush_pending([outcome_store])
 
     # ----- every change -----------------------------------------------------------------------
     def _score(self, row: dict[str, Any]) -> float | None:

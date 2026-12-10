@@ -288,6 +288,7 @@ CONF_CLIP_DAYS = "clip_days"
 CONF_CLIP_KEEP = "clip_keep"
 CONF_BUDGET_CLIPS = "budget_clips"
 DEFAULT_BUDGET_CLIPS = 30
+CONF_RULE_OUTCOMES = "rule_outcomes"
 CONF_RULES = "rules"  # "when this, do that" rules, and making them by voice
 CONF_TIDY = "tidy_checks"  # tidy checks: cameras that notice mess (Security › Camera set-up)
 CONF_RELEVANT_MEMORIES = "relevant_memories"  # pick memories that match what was asked, not just the newest

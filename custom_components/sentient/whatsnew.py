@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.49.0": [
+        "If you enable rule outcomes, Mind shows what Home Assistant reported after a light or switch rule ran.",
+    ],
     "1.48.0": [
         "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
     ],

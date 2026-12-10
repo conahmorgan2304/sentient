@@ -310,6 +310,8 @@ def set_guest_mode(hass: HomeAssistant, entry, on: bool) -> None:
     rt = entry.runtime_data
     speech = rt.speech
     if on:
+        if (rules := getattr(rt, "rules", None)) is not None:
+            rules.outcomes.cancel()
         if (questions := getattr(speech, "_questions", None)) is not None:
             questions.clear()
         if getattr(rt, "sessions", None) is not None:

@@ -167,6 +167,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
                 cleared += 1
         gone['standing_camera_results'] = cleared
 
+    if (rules := getattr(rt, "rules", None)) is not None:
+        gone["rule_outcomes"] = rules.outcomes.forget(since, _until)
     tl = rt.timeline
     keep = [i for i in tl.items if not _after(i.get("time"), since)]
     gone["timeline"] = len(tl.items) - len(keep)

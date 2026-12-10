@@ -30,6 +30,7 @@ from .const import (
 )
 from .motion_lights import EVENT_MOTION_LIGHT
 from .presence import area_of
+from .rule_outcomes import KEEP_ROWS as KEEP_RULE_OUTCOMES, retained as retained_rule_outcomes
 
 STORAGE_VERSION = 1
 KEEP = 400
@@ -69,6 +70,7 @@ class Timeline:
         self.hass = hass
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.timeline")
         self.items: deque[dict[str, Any]] = deque(maxlen=KEEP)
+        self.rule_outcomes: list[dict[str, Any]] = []
         self._visitors_log = None
         self._seen_visit: str | None = None
         self._problems: dict[str, str] | None = None
@@ -78,6 +80,7 @@ class Timeline:
         self._started = dt_util.utcnow()
         data = await self._store.async_load() or {}
         self.items.extend(data.get("items", [])[:KEEP])
+        self.rule_outcomes = retained_rule_outcomes(data.get("rule_outcomes") or [])
         if self._prune_announcement_routes():
             self._save()
         self._problems = data.get("problems")
@@ -137,10 +140,27 @@ class Timeline:
         return removed
 
     @callback
+    def add_rule_outcome(self, row: dict[str, Any]) -> None:
+        # Part of the existing local store, without a Timeline event or ledger entry.
+        self.rule_outcomes = retained_rule_outcomes([row, *self.rule_outcomes[:KEEP_RULE_OUTCOMES - 1]])
+        self._save()
+
+    @callback
+    def remove_rule_outcomes(self, remove) -> int:
+        keep = [row for row in self.rule_outcomes if not remove(row)]
+        gone = len(self.rule_outcomes) - len(keep)
+        if gone:
+            self.rule_outcomes = keep
+            self._save()
+        return gone
+
+    @callback
     def _save(self) -> None:
         def snapshot() -> dict:
             self._prune_announcement_routes()
-            return {"items": list(self.items), "problems": self._problems}
+            self.rule_outcomes = retained_rule_outcomes(self.rule_outcomes)
+            return {"items": list(self.items), "problems": self._problems,
+                    **({"rule_outcomes": self.rule_outcomes} if self.rule_outcomes else {})}
 
         self._store.async_delay_save(snapshot, 10)
 

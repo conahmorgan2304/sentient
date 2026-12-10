@@ -23,6 +23,7 @@ from homeassistant.util import dt as dt_util
 from .own import LastingContext
 from .const import CONF_RULES
 from .items import Items
+from .rule_outcomes import RuleOutcomes
 from .kinds import in_windows
 
 _LOGGER = logging.getLogger(__name__)
@@ -118,6 +119,7 @@ class Rules:
         self.hass = hass
         self.items = items
         self._rt = runtime
+        self.outcomes = RuleOutcomes(hass, items, runtime)
         self._unsub = None
         self._lasting = LastingContext(hass, "rule")  # the house did this, not a person
 
@@ -128,12 +130,16 @@ class Rules:
     @callback
     def async_start(self) -> None:
         self._unsub = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed)
+        self.items.listeners.append(self.outcomes.remove_deleted)
+        self.outcomes.remove_deleted()
 
     @callback
     def async_stop(self) -> None:
         if self._unsub:
             self._unsub()
             self._unsub = None
+            self.items.listeners.remove(self.outcomes.remove_deleted)
+        self.outcomes.cancel()
 
     def on(self) -> bool:
         rt = self._rt()
@@ -153,7 +159,7 @@ class Rules:
             if want and new.state != want:
                 continue
             if self.allowed(rule):
-                self.hass.async_create_task(self.async_run(rule), eager_start=False)
+                self.hass.async_create_task(self.async_run(rule, trigger=new), eager_start=False)
 
     def allowed(self, rule: dict[str, Any]) -> bool:
         now = dt_util.utcnow()
@@ -172,7 +178,7 @@ class Rules:
                 return False
         return True
 
-    async def async_run(self, rule: dict[str, Any]) -> None:
+    async def async_run(self, rule: dict[str, Any], *, trigger=None) -> None:
         rt = self._rt()
         self.items.update(rule["id"], last=dt_util.utcnow().isoformat())
         if why := safe_actions(rule.get("actions") or []):
@@ -182,8 +188,18 @@ class Rules:
             if rule.get("actions"):
                 from .shortcuts import async_run_actions
 
-                await async_run_actions(self.hass, rule["actions"], f"rule: {rule.get('name')}",
-                                        Context(parent_id=self.context.id))  # the house did it, not a person
+                context = Context(parent_id=self.context.id)  # the house did it, not a person
+                check = self.outcomes.prepare(rule, trigger, context)
+                try:
+                    await async_run_actions(self.hass, rule["actions"], f"rule: {rule.get('name')}", context,
+                                            **({"before_run": check.start} if check else {}))
+                except Exception:
+                    if check:
+                        check.finish(failed=True)
+                    raise
+                else:
+                    if check:
+                        check.complete()
                 # Compare only directly specified, completed dispatch requests.
                 # Nested/templated actions are intentionally excluded because
                 # their actual target cannot be safely inferred from the plan.
