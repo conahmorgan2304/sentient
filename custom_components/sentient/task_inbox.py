@@ -53,9 +53,9 @@ class TaskInbox:
 
     def __init__(self, hass, entry) -> None:
         self.hass, self.entry = hass, entry
-        self._store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.task_inbox", private=True,
-                            atomic_writes=True, serialize_in_event_loop=True)
+        self._store = Store(hass, 1, f"{DOMAIN}.{entry.entry_id}.task_inbox", private=True, atomic_writes=True)
         self._rows = {}
+        self._snapshot = {"receipts": []}
         self._tasks = {}
         self._lock = asyncio.Lock()
         self._expiry = None
@@ -99,7 +99,10 @@ class TaskInbox:
                 if row["owner"] == owner and _time(row["requested_at"]) > cutoff]
 
     def _save(self):
-        self._store.async_delay_save(lambda: {"receipts": list(self._rows.values())}, 1)
+        # Older Home Assistant versions call the save function from a thread.
+        # Prepare an immutable-by-replacement snapshot on the event loop.
+        self._snapshot = {"receipts": list(self._rows.values())}
+        self._store.async_delay_save(lambda: self._snapshot, 1)
         if self._expiry:
             self._expiry()
             self._expiry = None
