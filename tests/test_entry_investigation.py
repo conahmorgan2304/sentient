@@ -7,6 +7,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from freezegun import api as frozen_time
 from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+from homeassistant.components.recorder import get_instance
 from homeassistant.core import Context, EVENT_CALL_SERVICE
 from homeassistant.helpers import entity_registry
 from homeassistant.util import dt as dt_util
@@ -42,14 +43,20 @@ def _detection(start, seconds, *, label="person", camera="garden", end=10, **met
             "label": label, "zones": [], **metadata}
 
 
-async def _opening(hass, freezer):
-    now = dt_util.utcnow()
-    freezer.move_to(now + timedelta(seconds=1))
+async def _opening(hass, freezer, *, gap=None):
+    now = dt_util.utcnow() + timedelta(hours=1)
+    baseline = 1 if gap in {"missing_baseline", "partial_run"} else -1
+    freezer.move_to(now + timedelta(seconds=baseline))
     _contact(hass, "off")
     freezer.move_to(now + timedelta(seconds=10))
     _contact(hass, "on")
+    if gap == "outage":
+        freezer.move_to(now + timedelta(seconds=11))
+        _contact(hass, "unavailable")
+        freezer.move_to(now + timedelta(seconds=12))
+        _contact(hass, "on")
     await async_wait_recording_done(hass)
-    freezer.move_to(now + timedelta(minutes=5))
+    freezer.move_to(now + timedelta(hours=1))
     return now
 
 
@@ -105,7 +112,7 @@ async def test_labelled_episodes_in_real_assist(
         "hidden_zone": [{**near, "zones": ["private"]}],
         "distant": [_detection(start, 180)],
         "stale": [_detection(start, -3700)],
-        "future": [_detection(start, 400)],
+        "future": [_detection(start, 3610)],
     }[scenario]
     rt.options["security_event_hidden_zones"] = ["garden/private"]
     rt.security_events.items = {f"retained-{i}": row for i, row in enumerate(rows)}
@@ -302,4 +309,61 @@ async def test_no_sources_never_claims_no_entry(hass, camera_home, hass_admin_us
     assert "couldn't verify a contact opening" in said and "couldn't verify a person detection" in said
     assert entry.UNVERIFIED in said
     assert "nobody" not in said and "nothing happened" not in said
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("gap", ["missing_baseline", "partial_run", "outage", "tail"])
+async def test_signed_in_assist_keeps_observations_but_withholds_timing_if_contact_coverage_is_incomplete(
+    recorder_mock, hass, camera_home, hass_admin_user, freezer, monkeypatch, gap,
+):
+    turn, provider, rt = camera_home
+    _configure(rt)
+    start = await _opening(hass, freezer, gap=gap)
+    rt.security_events.items = {"in-window": _detection(start, 20)}
+    if gap == "partial_run":
+        run = get_instance(hass).recorder_runs_manager
+        monkeypatch.setattr(run, "_recording_start", start + timedelta(seconds=0.5))
+    elif gap == "tail":
+        original = entry.read_contact_history
+
+        async def changed_after_read(*args):
+            rows = await original(*args)
+            _contact(hass, "off")
+            return rows
+
+        monkeypatch.setattr(entry, "read_contact_history", changed_after_read)
+    spoken, _, _ = await turn(ASK, context=Context(user_id=hass_admin_user.id))
+    assert "Recorder shows the contact opened" in spoken
+    assert "retained camera record shows a person detection" in spoken
+    assert "contact history is incomplete for this window" in spoken
+    assert "That order could fit" not in spoken and entry.UNVERIFIED in spoken
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("prior_duration", "hidden", "blocks"), [
+    (16, False, True), (None, False, True), (5, False, False), (10, False, False), (16, True, False),
+])
+async def test_signed_in_assist_uses_a_cross_boundary_detection_only_as_a_competing_signal(
+    recorder_mock, hass, camera_home, hass_admin_user, freezer, prior_duration, hidden, blocks,
+):
+    turn, provider, rt = camera_home
+    _configure(rt)
+    start = await _opening(hass, freezer)
+    earlier = _detection(start, -10, end=prior_duration or 0)
+    if prior_duration is None:
+        earlier.pop("end")
+    if hidden:
+        rt.options["security_event_hidden_zones"] = ["garden/private"]
+        earlier["zones"] = ["private"]
+    rt.security_events.items = {"earlier": earlier, "in-window": _detection(start, 20)}
+    spoken, _, _ = await turn(ASK, context=Context(user_id=hass_admin_user.id))
+
+    def clock(seconds):
+        return dt_util.as_local(start + timedelta(seconds=seconds)).strftime("%H:%M:%S %Z")
+
+    assert f"contact opened at {clock(10)}" in spoken
+    assert f"person detection at {clock(20)}" in spoken
+    assert clock(-10) not in spoken and spoken.count("person detection at") == 1
+    assert ("earlier camera detection may overlap" in spoken) is blocks
+    assert ("That order could fit" in spoken) is not blocks
     provider.assert_not_awaited()

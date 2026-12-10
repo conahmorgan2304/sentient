@@ -2,7 +2,7 @@
 
 ## 1.54.0
 
-- With **Unified household evidence lookup** on and one entry contact and inside camera chosen in Settings → Voice, signed-in administrators can ask English Assist whether the retained records fit an entry. The reply gives the contact report and camera detection separately, and says when timing is ambiguous or evidence is missing. It uses existing Recorder, ledger and Frigate records without collecting images or changing security actions.
+- With **Unified household evidence lookup** on and one entry contact and inside camera chosen in Settings → Voice, signed-in administrators can ask English Assist whether the retained records fit an entry. The reply gives the contact report and camera detection separately, and says when timing is ambiguous or contact history is incomplete. It considers detections already under way at the start of the window while only reporting starts within the requested period. It uses existing Recorder, ledger and Frigate records without collecting images or changing security actions.
 
 ## 1.53.0
 

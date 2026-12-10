@@ -53,7 +53,7 @@ def configured(options):
     return None
 
 
-def timing(openings, detections):
+def timing(openings, detections, overlapping=()):
     """Compare time order without assigning a route, direction, or person to an observation."""
     possible = [(opened, index) for opened in openings for index, seen in enumerate(detections)
                 if opened < seen.start and opening_precedes_detection(opened, seen.start)]
@@ -72,6 +72,8 @@ def timing(openings, detections):
         competing_contact = any(other != opened and abs(other - seen.start) <= _NEARBY for other in openings)
         if competing_camera or competing_contact:
             return "ambiguous", None, None
+        if any((other.end or opened) >= opened - _NEARBY for other in overlapping):
+            return "boundary_overlap", None, None
         return "compatible", opened, seen.start
     reversed_pairs = [(opened, seen.start) for opened in openings for seen in detections
                       if seen.start <= opened <= seen.start + _NEARBY]
@@ -118,18 +120,23 @@ def _alternate(rows, contact, start, end):
 
 
 def _person_records(events, camera, start, end):
-    detections = []
-    for stamp, row in retained_camera_rows(events, camera, start, end):
+    detections, overlapping = [], []
+    boundary = start.timestamp()
+    # Inspect one nearby interval before the requested window for competing
+    # activity only. Those starts never become observations or candidate pairs.
+    for stamp, row in retained_camera_rows(events, camera, start - _NEARBY, end):
         if row.get("label") != "person":
             continue
         stopped = finite_float(row.get("end"))
         finish = dt_util.utc_from_timestamp(stopped) if stopped is not None and stamp <= stopped <= end.timestamp() else None
-        # A record ending outside this window may establish a start here, but
-        # cannot establish an end in the requested period.
-        detections.append(Detection(dt_util.utc_from_timestamp(stamp), finish))
-        if len(detections) > _MAX_SIGNALS:
+        person = Detection(dt_util.utc_from_timestamp(stamp), finish)
+        if stamp >= boundary:
+            detections.append(person)
+        elif finish is None or finish > start:
+            overlapping.append(person)
+        if len(detections) + len(overlapping) > _MAX_SIGNALS:
             break
-    return detections
+    return detections, overlapping
 
 
 async def lookup(hass, rt, incoming, request):
@@ -173,8 +180,11 @@ async def lookup(hass, rt, incoming, request):
                              or recorder.recorder_runs_manager.recording_start != run)):
         rows = None
     openings = []
+    contact_gaps = True
     if rows is not None:
-        changes, _, _ = transitions(rows, start, end, current if end == now else None, outside_run=run > start)
+        changes, contact_gaps, _ = transitions(
+            rows, start, end, current if end == now else None, outside_run=run > start,
+        )
         openings = [when for when, state in changes if state == "on" and start <= when < end]
 
     alternate = None
@@ -190,18 +200,21 @@ async def lookup(hass, rt, incoming, request):
             if ledger.enabled and getattr(getattr(rt, "brain", None), "ledger", None) is ledger:
                 alternate = _alternate(stored, contact, start, end)
 
-    records = []
+    records, overlapping = [], []
     if rt.security_events is events and events.stamp() == event_stamp and camera_history_available(events, camera):
-        records = _person_records(events, camera, start, end)
-    clipped = len(openings) > _MAX_SIGNALS or len(records) > _MAX_SIGNALS or rows is not None and len(rows) > MAX_ROWS
-    return _spoken(openings, records, alternate, clipped)
+        records, overlapping = _person_records(events, camera, start, end)
+    clipped = (len(openings) > _MAX_SIGNALS or len(records) + len(overlapping) > _MAX_SIGNALS
+               or rows is not None and len(rows) > MAX_ROWS)
+    return _spoken(openings, records, alternate, clipped, contact_gaps, overlapping)
 
 
-def _spoken(openings, detections, alternate, clipped):
+def _spoken(openings, detections, alternate, clipped, contact_gaps, overlapping):
     def clock(when):
         return dt_util.as_local(when).strftime("%H:%M:%S %Z")
 
-    assessment, opened, seen = ("insufficient", None, None) if clipped else timing(openings, detections)
+    assessment, opened, seen = ("insufficient", None, None) if clipped else timing(openings, detections, overlapping)
+    if contact_gaps and assessment == "compatible":
+        assessment, opened, seen = "insufficient", None, None
     parts = []
     if openings:
         parts.append(f"Recorder shows the contact opened at {clock(opened or max(openings))}.")
@@ -213,10 +226,14 @@ def _spoken(openings, detections, alternate, clipped):
         parts.append(f"The retained camera record shows a person detection at {clock(seen or max(r.start for r in detections))}.")
     else:
         parts.append("I couldn't verify a person detection in the available camera record.")
+    if contact_gaps:
+        parts.append("Recorder's contact history is incomplete for this window.")
     if assessment == "compatible":
         parts.append("That order could fit an entry, but timing can't establish passage, direction or identity.")
     elif assessment == "ambiguous":
         parts.append("Several nearby observations could fit different sequences. I can't link them to an entry.")
+    elif assessment == "boundary_overlap":
+        parts.append("An earlier camera detection may overlap the requested window, so I can't link these observations.")
     elif assessment == "reverse":
         parts.append("A detection preceded or coincided with an opening. That timing doesn't support an entry sequence.")
     elif clipped:
