@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — так чи ні на сторінці Mind.",
  " — {a} still there": " — {a} все ще там",
  " — {a} times, last {b}": " — {a} разів, останній {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Коли ввімкнено миттєві відповіді, користувачі після входу можуть запитати Assist, коли названі двері востаннє відчинилися та скільки відкриттів сьогодні показує Recorder.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "«Чи є хтось нагорі?», «Чи прогрівається кімната?», музика, режим відпустки й «готово на вечір» тепер працюють, коли Sentient дає ШІ лише відповідні до запиту інструменти.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "На «Воно увімкнене?» без жодної підказки тепер звучить просте «яке?» замість помилки інструмента.",
  "'Say it differently' is turned off in Sentient's settings": "«Скажи інакше» вимкнено в налаштуваннях Sentient",

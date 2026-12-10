@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — sim ou não na página Mente.",
  " — {a} still there": " — {a} ainda está lá",
  " — {a} times, last {b}": " — {a} vezes, último {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Com respostas instantâneas ativadas, Assist pode informar, após o login, quando uma porta específica foi aberta pela última vez e quantas aberturas o Recorder mostra hoje.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“Tem alguém lá em cima?”, “o cômodo está esquentando?”, música, modo férias e “pronto para hoje à noite” agora funcionam quando o Sentient oferece à IA só as ferramentas certas para o pedido.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘Está ligado?’ sem nada em que se basear agora recebe um simples ‘qual?’ em vez de um erro de ferramenta.",
  "'Say it differently' is turned off in Sentient's settings": "\"Diga de outro jeito\" está desligado nas configurações do Sentient",

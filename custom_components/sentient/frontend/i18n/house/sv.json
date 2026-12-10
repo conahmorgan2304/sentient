@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ja eller nej på Mind-sidan.",
  " — {a} still there": " — {a} finns kvar",
  " — {a} times, last {b}": " — {a} gånger, senaste {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "När direktsvar är på kan Assist berätta för inloggade användare när en namngiven dörr senast öppnades och hur många öppningar Recorder visar i dag.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "”Är det någon på övervåningen?”, ”blir rummet varmt?”, musik, semesterläge och ”redo för i kväll” fungerar nu när Sentient bara ger AI:n de verktyg som passar förfrågan.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘Är den på?’ utan något att gå på får nu ett enkelt ‘vilken?’ i stället för ett verktygsfel.",
  "'Say it differently' is turned off in Sentient's settings": "”Säg det annorlunda” är avstängt i Sentients inställningar",

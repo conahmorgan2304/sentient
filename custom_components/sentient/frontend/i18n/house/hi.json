@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — माइंड पेज पर हाँ या नहीं.",
  " — {a} still there": " — {a} अभी भी वहाँ है",
  " — {a} times, last {b}": " — {a} बार, अंतिम {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "तुरंत जवाब चालू होने पर, साइन इन किया हुआ Assist बता सकता है कि किसी नामित दरवाज़े को आखिरी बार कब खोला गया और Recorder में आज उसके खुलने की कितनी बार की जानकारी है।",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“ऊपर कोई है?”, “क्या कमरा गर्म हो रहा है?”, संगीत, छुट्टी मोड और “आज रात के लिए तैयार” अब काम करते हैं जब Sentient एआई को केवल अनुरोध से मेल खाने वाले टूल देता है।",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "बिना किसी संकेत के ‘क्या यह चालू है?’ पर अब टूल त्रुटि के बजाय सीधा ‘कौन-सा?’ पूछा जाता है।",
  "'Say it differently' is turned off in Sentient's settings": "\"दूसरे तरीक़े से कहो\" Sentient की सेटिंग्स में बंद है",

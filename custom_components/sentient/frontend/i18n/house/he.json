@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — כן או לא בדף Mind.",
  " — {a} still there": " — {a} עדיין שם",
  " — {a} times, last {b}": " — {a} פעמים, אחרון {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "כשתשובות מיידיות מופעלות, משתמשים מחוברים יכולים לשאול את Assist מתי דלת מסוימת נפתחה לאחרונה וכמה פתיחות Recorder מציג היום.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "„יש מישהו למעלה?”, „החדר מתחמם?”, מוזיקה, מצב חופשה ו„מוכן להלילה” עובדים עכשיו כש-Sentient מציע לבינה המלאכותית רק את הכלים שמתאימים לבקשה.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘זה דולק?’ בלי שום רמז מקבל עכשיו ‘איזה?’ פשוט במקום שגיאת כלי.",
  "'Say it differently' is turned off in Sentient's settings": "\"תגיד את זה אחרת\" כבוי בהגדרות Sentient",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.52.0
+
+- With **Instant answers** enabled, signed-in English Assist can read the time of the latest verified opening and today's recorded opening count for one named Home Assistant door contact. It checks existing Recorder history in the current Recorder run, says when evidence is missing or incomplete, and respects voice exposure, entity permissions, guest mode and private rooms. No new history is stored by the lookup.
+
 ## 1.51.0
 
 - Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check uses raw Recorder history. It needs five usable before-and-after day pairs 14 days apart, so Home Assistant’s standard 10-day Recorder retention is too short. The inbox explains the prerequisite before starting and distinguishes short retention, an unfinished comparison window, and missing or unreadable meter history. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.

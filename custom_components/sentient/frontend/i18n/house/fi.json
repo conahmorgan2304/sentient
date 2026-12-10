@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — kyllä ​​tai ei Mieli-sivulla.",
  " — {a} still there": " — {a} edelleen siellä",
  " — {a} times, last {b}": " — {a} kertaa, viimeinen {b}",
+ "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Kun pikavastaukset ovat käytössä, Assist voi kirjautuneelle käyttäjälle kertoa, milloin nimetty ovi viimeksi avattiin ja kuinka monta avausta Recorder näyttää tänään.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "”Onko yläkerrassa ketään?”, ”lämpeneekö huone?”, musiikki, lomatila ja ”valmis tälle illalle” toimivat nyt, kun Sentient tarjoaa tekoälylle vain pyyntöön sopivat työkalut.",
  "\"Is it on?\" with nothing to go on now gets a plain \"which one?\" instead of a tool error.": "‘Onko se päällä?’ ilman mitään vihjettä saa nyt yksinkertaisen ‘mikä?’-kysymyksen työkaluvirheen sijaan.",
  "'Say it differently' is turned off in Sentient's settings": "”Sano se toisin” on pois päältä Sentientin asetuksissa",
