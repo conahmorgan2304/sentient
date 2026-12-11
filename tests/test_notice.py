@@ -2,6 +2,8 @@
 
 from datetime import timedelta
 
+import pytest
+
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import llm
 from pytest_homeassistant_custom_component.common import (
@@ -332,3 +334,78 @@ async def test_a_malformed_answer_is_not_an_outage(hass: HomeAssistant) -> None:
     noticer = entry.runtime_data.noticer
     noticer._hold_while_down([Change("sensor.washer", "Washing machine", None, "running", "finished", "", dt_util.utcnow())])
     assert not noticer._held_down  # the AI gate has no failures: nothing to report later
+
+
+@pytest.mark.parametrize(("preset", "limit"), [("off", 0), ("quiet", 2), ("normal", 4), ("chatty", 8), ("very_chatty", 12)])
+async def test_proactive_preset_allowance_and_rolling_hour(hass, freezer, preset, limit):
+    entry = await _setup(hass, chattiness=preset)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    decisions = []
+
+    async def generate(call):
+        if call.data["task_name"] != "Sentient: worth saying?":
+            return {"data": {"speak": False}}
+        decisions.append(call)
+        return {"data": {"speak": True, "message": f"Reading {len(decisions)} has changed."}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    for i in range(limit + 1):
+        hass.states.async_set("sensor.washer", f"phase {i}", {"friendly_name": "Washing machine"})
+        await _settle(hass, freezer)
+        freezer.tick(timedelta(seconds=31))
+    assert entry.runtime_data.noticer.per_hour == limit
+    assert len(decisions) == len(said) == limit
+    if limit:
+        assert entry.runtime_data.noticer.decisions[0]["result"] == "skipped: hourly_limit"
+        freezer.tick(timedelta(hours=1))
+        hass.states.async_set("sensor.washer", "next phase", {"friendly_name": "Washing machine"})
+        await _settle(hass, freezer)
+        assert len(decisions) == len(said) == limit + 1
+    if preset == "very_chatty":
+        # Fill the same rolling budget again. Requested replies and urgent
+        # delivery do not use this allowance, even while Hush is active.
+        rt = entry.runtime_data
+        from homeassistant.util import dt as dt_util
+        rt.noticer._remarks.extend([dt_util.utcnow()] * limit)
+        await hass.services.async_call(DOMAIN, "hush", {"minutes": 30}, blocking=True)
+        assert (await rt.speech.async_say("Here is your answer.", source="alexa:reply")).spoken
+        urgent = await hass.services.async_call(DOMAIN, "say", {"message": "Smoke alarm in the kitchen", "priority": "urgent"}, blocking=True, return_response=True)
+        assert urgent["spoken"]
+        assert len(said) == limit + 3
+
+
+@pytest.mark.parametrize("restriction", ["quiet_hours", "hush", "guest", "repeat", "budget", "holiday"])
+async def test_very_chatty_still_uses_existing_notice_guards(hass, freezer, restriction):
+    settings = {"quiet_start": "00:00:00", "quiet_end": "23:59:59"} if restriction == "quiet_hours" else {}
+    if restriction == "budget":
+        settings["budget_noticing"] = 1
+    entry = await _setup(hass, chattiness="very_chatty", **settings)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    ai = _ai(hass, {"speak": True, "message": "The washing machine has finished."})
+    if restriction == "hush":
+        await hass.services.async_call(DOMAIN, "hush", {"minutes": 30}, blocking=True)
+    elif restriction == "guest":
+        rt.speech.guest_mode = True
+    elif restriction == "budget":
+        assert rt.watches.spend("noticing")
+    elif restriction == "holiday":
+        rt.holiday.on = True
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    await _settle(hass, freezer)
+    if restriction == "repeat":
+        assert len(said) == 1
+        freezer.tick(timedelta(minutes=2))
+        hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
+        await _settle(hass, freezer)
+        before = len(ai)
+        freezer.tick(timedelta(minutes=2))
+        hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+        await _settle(hass, freezer)
+        assert len(said) == 1 and len(ai) == before
+    else:
+        assert not said
+        if restriction == "holiday":
+            assert rt.noticer.decisions[0]["result"] == "holiday"
+        else:
+            assert not [call for call in ai if call.data["task_name"] == "Sentient: worth saying?"]

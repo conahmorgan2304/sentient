@@ -244,7 +244,7 @@
           "routine_evidence": "Le proposte di prendere in carico una routine dicono quanto spesso è successa, es. '4 degli ultimi 4 giorni del fine settimana'.",
           "notice_entities": "Quando questi cambiano, l'IA decide se vale la pena dire qualcosa (o chiedere). Es. lavatrice, porte, meteo, bidoni.",
           "remark_repeat_hours": "La stessa cosa notata (\"Il bollitore ha finito.\") non viene ripetuta per questo tempo. 0: nessun limite.",
-          "chattiness": "Limita le osservazioni all'ora: tranquillo 2, normale 4, chiacchierone 8. Spento smette di notare.",
+          "chattiness": "Commenti spontanei sui cambiamenti all'ora: Disattivato 0, Silenzioso 2, Normale 4, Chiacchierone 8, Molto loquace 12. Le regole del silenzio e i budget IA restano validi. Le risposte alle domande non cambiano.",
           "conversation_style": "Breve: risposte corte e dirette. Naturale: i comandi restano brevi, ma domande e chiacchiere ricevono qualche frase naturale e una domanda di ritorno quando una persona la farebbe, il che tiene il microfono in ascolto.",
           "carry_on_minutes": "Ridire la parola di attivazione così presto dopo aver parlato continua la stessa conversazione dallo stesso altoparlante, così \"e di sopra?\" ha ancora senso. 0 lo disattiva; Home Assistant dimentica una conversazione dopo cinque minuti di silenzio.",
           "focused_tools": "Dai alla voce solo gli strumenti di Sentient adatti alla richiesta (telecamere, riscaldamento, promemoria…), più memoria e sicurezza. Una scelta più ristretta rende i modelli economici più veloci e precisi. Ciò che non corrisponde chiaramente riceve comunque tutti gli strumenti.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Le proposte di prendere in carico una routine dicono quanto spesso è successa, es. '4 degli ultimi 4 giorni del fine settimana'.",
           "notice_entities": "Quando questi cambiano, l'IA decide se vale la pena dire qualcosa (o chiedere). Es. lavatrice, porte, meteo, bidoni.",
           "remark_repeat_hours": "La stessa cosa notata (\"Il bollitore ha finito.\") non viene ripetuta per questo tempo. 0: nessun limite.",
-          "chattiness": "Limita le osservazioni all'ora: tranquillo 2, normale 4, chiacchierone 8. Spento smette di notare.",
+          "chattiness": "Commenti spontanei sui cambiamenti all'ora: Disattivato 0, Silenzioso 2, Normale 4, Chiacchierone 8, Molto loquace 12. Le regole del silenzio e i budget IA restano validi. Le risposte alle domande non cambiano.",
           "conversation_style": "Breve: risposte corte e dirette. Naturale: i comandi restano brevi, ma domande e chiacchiere ricevono qualche frase naturale e una domanda di ritorno quando una persona la farebbe, il che tiene il microfono in ascolto.",
           "carry_on_minutes": "Ridire la parola di attivazione così presto dopo aver parlato continua la stessa conversazione dallo stesso altoparlante, così \"e di sopra?\" ha ancora senso. 0 lo disattiva; Home Assistant dimentica una conversazione dopo cinque minuti di silenzio.",
           "focused_tools": "Dai alla voce solo gli strumenti di Sentient adatti alla richiesta (telecamere, riscaldamento, promemoria…), più memoria e sicurezza. Una scelta più ristretta rende i modelli economici più veloci e precisi. Ciò che non corrisponde chiaramente riceve comunque tutti gli strumenti.",
@@ -1430,7 +1430,8 @@
         "off": "Disattivato",
         "quiet": "Silenzioso",
         "normal": "Normale",
-        "chatty": "Chiacchierone"
+        "chatty": "Chiacchierone",
+        "very_chatty": "Molto loquace"
       }
     },
     "briefing_section": {

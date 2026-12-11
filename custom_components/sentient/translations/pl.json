@@ -244,7 +244,7 @@
           "routine_evidence": "Propozycje przejęcia rutyny mówią, jak często się zdarzała, np. „4 z ostatnich 4 dni weekendowych”.",
           "notice_entities": "Gdy one się zmieniają, AI decyduje, czy warto coś powiedzieć (lub zapytać). Np. pralka, drzwi, pogoda, śmieci.",
           "remark_repeat_hours": "Ta sama zauważona rzecz („Czajnik się zagotował.”) nie jest powtarzana przez tyle czasu. 0: bez limitu.",
-          "chattiness": "Ogranicza uwagi na godzinę: cicho 2, normalnie 4, gadatliwie 8. Wył. — wyłącza zauważanie.",
+          "chattiness": "Proaktywne uwagi o zmianach na godzinę: Wył. 0, Cicho 2, Normalny 4, Gadatliwie 8, Bardzo gadatliwy 12. Zasady ciszy i budżety AI nadal obowiązują. Odpowiedzi na pytania się nie zmieniają.",
           "conversation_style": "Zwięźle: krótkie, rzeczowe odpowiedzi. Naturalnie: polecenia zostają krótkie, ale pytania i rozmowy dostają kilka naturalnych zdań i pytanie zwrotne, gdy zadałby je człowiek, co utrzymuje mikrofon w nasłuchu.",
           "carry_on_minutes": "Ponowne powiedzenie słowa wybudzającego tak szybko po rozmowie kontynuuje tę samą rozmowę z tego samego głośnika, więc „a na górze?” nadal ma sens. 0 to wyłącza; Home Assistant zapomina rozmowę po pięciu cichych minutach.",
           "focused_tools": "Dawaj głosowi tylko te narzędzia Sentient, które pasują do pytania (kamery, ogrzewanie, przypomnienia…), oraz pamięć i bezpieczeństwo. Mniejszy wybór sprawia, że tańsze modele są szybsze i dokładniejsze. Wszystko, co nie pasuje jednoznacznie, nadal dostaje wszystkie narzędzia.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Propozycje przejęcia rutyny mówią, jak często się zdarzała, np. „4 z ostatnich 4 dni weekendowych”.",
           "notice_entities": "Gdy one się zmieniają, AI decyduje, czy warto coś powiedzieć (lub zapytać). Np. pralka, drzwi, pogoda, śmieci.",
           "remark_repeat_hours": "Ta sama zauważona rzecz („Czajnik się zagotował.”) nie jest powtarzana przez tyle czasu. 0: bez limitu.",
-          "chattiness": "Ogranicza uwagi na godzinę: cicho 2, normalnie 4, gadatliwie 8. Wył. — wyłącza zauważanie.",
+          "chattiness": "Proaktywne uwagi o zmianach na godzinę: Wył. 0, Cicho 2, Normalny 4, Gadatliwie 8, Bardzo gadatliwy 12. Zasady ciszy i budżety AI nadal obowiązują. Odpowiedzi na pytania się nie zmieniają.",
           "conversation_style": "Zwięźle: krótkie, rzeczowe odpowiedzi. Naturalnie: polecenia zostają krótkie, ale pytania i rozmowy dostają kilka naturalnych zdań i pytanie zwrotne, gdy zadałby je człowiek, co utrzymuje mikrofon w nasłuchu.",
           "carry_on_minutes": "Ponowne powiedzenie słowa wybudzającego tak szybko po rozmowie kontynuuje tę samą rozmowę z tego samego głośnika, więc „a na górze?” nadal ma sens. 0 to wyłącza; Home Assistant zapomina rozmowę po pięciu cichych minutach.",
           "focused_tools": "Dawaj głosowi tylko te narzędzia Sentient, które pasują do pytania (kamery, ogrzewanie, przypomnienia…), oraz pamięć i bezpieczeństwo. Mniejszy wybór sprawia, że tańsze modele są szybsze i dokładniejsze. Wszystko, co nie pasuje jednoznacznie, nadal dostaje wszystkie narzędzia.",
@@ -1430,7 +1430,8 @@
         "off": "Wył.",
         "quiet": "Cicho",
         "normal": "Normalny",
-        "chatty": "Gadatliwie"
+        "chatty": "Gadatliwie",
+        "very_chatty": "Bardzo gadatliwy"
       }
     },
     "briefing_section": {

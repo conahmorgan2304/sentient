@@ -43,6 +43,7 @@
  " — {a} still there": " — {a}はまだあります",
  " — {a} times, last {b}": " — {a} 回、前回 {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "ログインした管理者は、既存の接点センサーとカメラの記録を使って、設定した出入口について英語の Assist に質問できます。",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "とてもおしゃべりは、1時間に最大12回自発的に話すためのオプションです。",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "即時回答をオンにすると、サインインした Assist で、名前を指定したドアが最後に開いた時刻と、今日 Recorder に記録された開閉のうち開いた回数を確認できます。",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "家庭の記録の統合検索をオンにすると、ログイン済みの英語版 Assist が、指定したドアやカメラで記録された内容を要約できます。",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "「上に誰かいる？」「部屋は暖まってきている？」、音楽、休暇モード、「今夜の準備」が、Sentientが依頼に合うツールだけをAIに渡すときにも使えるようになりました。",

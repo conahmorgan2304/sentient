@@ -244,7 +244,7 @@
           "routine_evidence": "Ofertele pentru a prelua o rutină spun cât de des s-a întâmplat, e.g. '4 din ultimele 4 zile de weekend'.",
           "notice_entities": "Când acestea se schimbă, AI decide dacă merită să spună ceva (sau să întrebe). e.g. masina de spalat rufe, usi, vreme, pubele.",
           "remark_repeat_hours": "Același lucru observat (\"Ibricul a terminat de fiert\") nu se mai spune de atâta vreme. 0: fără limită.",
-          "chattiness": "Limitează observațiile pe oră: liniștit 2, normal 4, vorbăreț 8. Oprit nu mai observă.",
+          "chattiness": "Comentarii proactive despre schimbări pe oră: Oprit 0, Linişti 2, Normal 4, Flecar 8, Foarte vorbăreț 12. Regulile de liniște și bugetele AI rămân valabile. Răspunsurile la întrebări nu se schimbă.",
           "conversation_style": "Scurt: răspunsuri scurte, la obiect. Natural: comenzile rămân scurte, dar întrebările și chatul primesc câteva propoziții naturale și o întrebare ulterioară atunci când o persoană ar pune una, ceea ce menține microfonul să asculte.",
           "carry_on_minutes": "A rosti din nou cuvântul de trezire la scurt timp după ce ai vorbit duce la aceeași conversație de la același vorbitor, deci \"și sus?\" încă mai are sens. 0 o dezactivează; Home Assistant uită o conversație după cinci minute de liniște.",
           "focused_tools": "Oferă vocii doar instrumentele lui Sentient care se potrivesc cu ceea ce a fost cerut (camere foto, încălzire, mementouri…), plus memorie și siguranță. O alegere mai mică face ca modelele mai ieftine să fie mai rapide și mai precise. Orice lucru care nu se potrivește clar primește totuși fiecare instrument.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Ofertele pentru a prelua o rutină spun cât de des s-a întâmplat, e.g. '4 din ultimele 4 zile de weekend'.",
           "notice_entities": "Când acestea se schimbă, AI decide dacă merită să spună ceva (sau să întrebe). e.g. masina de spalat rufe, usi, vreme, pubele.",
           "remark_repeat_hours": "Același lucru observat (\"Ibricul a terminat de fiert\") nu se mai spune de atâta vreme. 0: fără limită.",
-          "chattiness": "Limitează observațiile pe oră: liniștit 2, normal 4, vorbăreț 8. Oprit nu mai observă.",
+          "chattiness": "Comentarii proactive despre schimbări pe oră: Oprit 0, Linişti 2, Normal 4, Flecar 8, Foarte vorbăreț 12. Regulile de liniște și bugetele AI rămân valabile. Răspunsurile la întrebări nu se schimbă.",
           "conversation_style": "Scurt: răspunsuri scurte, la obiect. Natural: comenzile rămân scurte, dar întrebările și chatul primesc câteva propoziții naturale și o întrebare ulterioară atunci când o persoană ar pune una, ceea ce menține microfonul să asculte.",
           "carry_on_minutes": "A rosti din nou cuvântul de trezire la scurt timp după ce ai vorbit duce la aceeași conversație de la același vorbitor, deci \"și sus?\" încă mai are sens. 0 o dezactivează; Home Assistant uită o conversație după cinci minute de liniște.",
           "focused_tools": "Oferă vocii doar instrumentele lui Sentient care se potrivesc cu ceea ce a fost cerut (camere foto, încălzire, mementouri…), plus memorie și siguranță. O alegere mai mică face ca modelele mai ieftine să fie mai rapide și mai precise. Orice lucru care nu se potrivește clar primește totuși fiecare instrument.",
@@ -1430,7 +1430,8 @@
         "off": "Oprit",
         "quiet": "Linişti",
         "normal": "Normal",
-        "chatty": "Flecar"
+        "chatty": "Flecar",
+        "very_chatty": "Foarte vorbăreț"
       }
     },
     "briefing_section": {

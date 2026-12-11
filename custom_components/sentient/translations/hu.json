@@ -244,7 +244,7 @@
           "routine_evidence": "A rutinátvételi ajánlatok megmondják, milyen gyakran fordult elő, pl. „a legutóbbi 4 hétvégi napból 4-szer”.",
           "notice_entities": "Ha ezek változnak, az AI eldönti, érdemes-e szólni (vagy kérdezni). Pl. mosógép, ajtók, időjárás, kukák.",
           "remark_repeat_hours": "Ugyanazt az észrevételt („Felforrt a víz.”) ennyi ideig nem mondja el újra. 0 = nincs korlát.",
-          "chattiness": "Óránkénti megjegyzések korlátja: csendes 2, normál 4, beszédes 8. Ki: nem vesz észre semmit.",
+          "chattiness": "Proaktív megjegyzések változásokról óránként: Ki 0, Csendes 2, Normál 4, Beszédes 8, Nagyon beszédes 12. A csend szabályai és az AI-keretek továbbra is érvényesek. A kérdésekre adott válaszok nem változnak.",
           "conversation_style": "Tömör: rövid, lényegre törő válaszok. Természetes: a parancsok rövidek maradnak, de a kérdések és a csevegés néhány természetes mondatot kapnak, és egy visszakérdezést, ha egy ember is kérdezne, ami nyitva tartja a mikrofont.",
           "carry_on_minutes": "Ha ilyen hamar újra kimondod az ébresztőszót, ugyanazon a hangszórón folytatódik a beszélgetés, így az „és az emeleten?” is értelmes marad. 0 = kikapcsolva; a Home Assistant öt csendes perc után elfelejti a beszélgetést.",
           "focused_tools": "A hang csak a kérdéshez illő Sentient-eszközöket kapja meg (kamerák, fűtés, emlékeztetők…), plusz a memóriát és a biztonságot. A kisebb választék gyorsabbá és pontosabbá teszi az olcsóbb modelleket. Ami nem illik egyértelműen semmihez, az minden eszközt megkap.",
@@ -883,7 +883,7 @@
           "routine_evidence": "A rutinátvételi ajánlatok megmondják, milyen gyakran fordult elő, pl. „a legutóbbi 4 hétvégi napból 4-szer”.",
           "notice_entities": "Ha ezek változnak, az AI eldönti, érdemes-e szólni (vagy kérdezni). Pl. mosógép, ajtók, időjárás, kukák.",
           "remark_repeat_hours": "Ugyanazt az észrevételt („Felforrt a víz.”) ennyi ideig nem mondja el újra. 0 = nincs korlát.",
-          "chattiness": "Óránkénti megjegyzések korlátja: csendes 2, normál 4, beszédes 8. Ki: nem vesz észre semmit.",
+          "chattiness": "Proaktív megjegyzések változásokról óránként: Ki 0, Csendes 2, Normál 4, Beszédes 8, Nagyon beszédes 12. A csend szabályai és az AI-keretek továbbra is érvényesek. A kérdésekre adott válaszok nem változnak.",
           "conversation_style": "Tömör: rövid, lényegre törő válaszok. Természetes: a parancsok rövidek maradnak, de a kérdések és a csevegés néhány természetes mondatot kapnak, és egy visszakérdezést, ha egy ember is kérdezne, ami nyitva tartja a mikrofont.",
           "carry_on_minutes": "Ha ilyen hamar újra kimondod az ébresztőszót, ugyanazon a hangszórón folytatódik a beszélgetés, így az „és az emeleten?” is értelmes marad. 0 = kikapcsolva; a Home Assistant öt csendes perc után elfelejti a beszélgetést.",
           "focused_tools": "A hang csak a kérdéshez illő Sentient-eszközöket kapja meg (kamerák, fűtés, emlékeztetők…), plusz a memóriát és a biztonságot. A kisebb választék gyorsabbá és pontosabbá teszi az olcsóbb modelleket. Ami nem illik egyértelműen semmihez, az minden eszközt megkap.",
@@ -1430,7 +1430,8 @@
         "off": "Ki",
         "quiet": "Csendes",
         "normal": "Normál",
-        "chatty": "Beszédes"
+        "chatty": "Beszédes",
+        "very_chatty": "Nagyon beszédes"
       }
     },
     "briefing_section": {

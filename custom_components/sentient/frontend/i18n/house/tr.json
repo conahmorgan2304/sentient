@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} hala orada",
  " — {a} times, last {b}": " — {a} kez, son {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Oturum açan yöneticiler, mevcut kontak ve kamera kayıtlarıyla yapılandırılmış bir giriş hakkında İngilizce Assist’e soru sorabilir.",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Çok konuşkan, saatte en fazla 12 kendiliğinden yorum için isteğe bağlı bir ayardır.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Anında yanıtlar açıkken oturum açan kullanıcılar Assist'e belirli bir kapının en son ne zaman açıldığını ve Recorder'ın bugün kaç açılma gösterdiğini sorabilir.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Ev kanıtlarını birlikte arama açıkken oturum açan kullanıcılar İngilizce Assist’ten belirli bir kapıda veya kamerada kaydedilenleri özetlemesini isteyebilir.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“Üst katta kimse var mı?”, “oda ısınıyor mu?”, müzik, tatil modu ve “bu gece için hazır” artık Sentient yapay zekâya yalnızca isteğe uyan araçları sunduğunda da çalışıyor.",

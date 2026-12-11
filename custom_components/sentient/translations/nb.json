@@ -244,7 +244,7 @@
           "routine_evidence": "Tilbud om å overta en rutine sier hvor ofte det skjedde, e.g. '4 av de siste 4 helgedagene'.",
           "notice_entities": "Når disse endres, bestemmer AI om det er verdt å si noe (eller spørre). e.g. vaskemaskin, dører, vær, søppelkasser.",
           "remark_repeat_hours": "Det samme som ble lagt merke til (\"Kannen er ferdig med å koke.\") er ikke sagt igjen så lenge. 0: ingen grense.",
-          "chattiness": "Begrenser merknader per time: stille 2, normal 4, chatty 8. Av slutter å legge merke til.",
+          "chattiness": "Proaktive bemerkninger om endringer per time: Av 0, Stille 2, Normal 4, Pratsom 8, Svært pratsom 12. Stilleregler og AI-budsjetter gjelder fortsatt. Svar på spørsmål påvirkes ikke.",
           "conversation_style": "Kort: korte, konkrete svar. Naturlig: kommandoer forblir korte, men spørsmål og chat får noen få naturlige setninger og et oppfølgingsspørsmål når en person vil stille et, noe som holder mikrofonen til å lytte.",
           "carry_on_minutes": "Å si våkneordet igjen dette like etter å ha snakket, fører den samme samtalen fra samme høyttaler, så \"og oppe?\" gir fortsatt mening. 0 slår av dette; Home Assistant glemmer en samtale etter fem stille minutter.",
           "focused_tools": "Gi stemmen bare Sentients verktøy som passer til det som ble spurt (kameraer, oppvarming, påminnelser…), pluss minne og sikkerhet. Et mindre utvalg gjør billigere modeller raskere og mer nøyaktige. Alt som ikke stemmer helt klart, får fortsatt hvert verktøy.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Tilbud om å overta en rutine sier hvor ofte det skjedde, e.g. '4 av de siste 4 helgedagene'.",
           "notice_entities": "Når disse endres, bestemmer AI om det er verdt å si noe (eller spørre). e.g. vaskemaskin, dører, vær, søppelkasser.",
           "remark_repeat_hours": "Det samme som ble lagt merke til (\"Kannen er ferdig med å koke.\") er ikke sagt igjen så lenge. 0: ingen grense.",
-          "chattiness": "Begrenser merknader per time: stille 2, normal 4, chatty 8. Av slutter å legge merke til.",
+          "chattiness": "Proaktive bemerkninger om endringer per time: Av 0, Stille 2, Normal 4, Pratsom 8, Svært pratsom 12. Stilleregler og AI-budsjetter gjelder fortsatt. Svar på spørsmål påvirkes ikke.",
           "conversation_style": "Kort: korte, konkrete svar. Naturlig: kommandoer forblir korte, men spørsmål og chat får noen få naturlige setninger og et oppfølgingsspørsmål når en person vil stille et, noe som holder mikrofonen til å lytte.",
           "carry_on_minutes": "Å si våkneordet igjen dette like etter å ha snakket, fører den samme samtalen fra samme høyttaler, så \"og oppe?\" gir fortsatt mening. 0 slår av dette; Home Assistant glemmer en samtale etter fem stille minutter.",
           "focused_tools": "Gi stemmen bare Sentients verktøy som passer til det som ble spurt (kameraer, oppvarming, påminnelser…), pluss minne og sikkerhet. Et mindre utvalg gjør billigere modeller raskere og mer nøyaktige. Alt som ikke stemmer helt klart, får fortsatt hvert verktøy.",
@@ -1430,7 +1430,8 @@
         "off": "Av",
         "quiet": "Stille",
         "normal": "Normal",
-        "chatty": "Pratsom"
+        "chatty": "Pratsom",
+        "very_chatty": "Svært pratsom"
       }
     },
     "briefing_section": {

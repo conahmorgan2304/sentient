@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} अभी भी वहाँ है",
  " — {a} times, last {b}": " — {a} बार, अंतिम {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "साइन इन किए हुए व्यवस्थापक मौजूदा संपर्क सेंसर और कैमरे के रिकॉर्ड से किसी तय प्रवेश के बारे में अंग्रेज़ी Assist से पूछ सकते हैं।",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "बहुत बातूनी एक वैकल्पिक सेटिंग है, प्रति घंटे अधिकतम 12 स्वतः टिप्पणियों के लिए।",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "तुरंत जवाब चालू होने पर, साइन इन किया हुआ Assist बता सकता है कि किसी नामित दरवाज़े को आखिरी बार कब खोला गया और Recorder में आज उसके खुलने की कितनी बार की जानकारी है।",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "घर के साक्ष्य की एकीकृत खोज चालू होने पर साइन इन किया हुआ अंग्रेज़ी Assist किसी नामित दरवाज़े या कैमरे पर दर्ज जानकारी का सार बता सकता है।",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "“ऊपर कोई है?”, “क्या कमरा गर्म हो रहा है?”, संगीत, छुट्टी मोड और “आज रात के लिए तैयार” अब काम करते हैं जब Sentient एआई को केवल अनुरोध से मेल खाने वाले टूल देता है।",

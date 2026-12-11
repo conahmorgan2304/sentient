@@ -171,7 +171,7 @@ DEFAULT_CHATTINESS = "quiet"
 DEFAULT_SUGGEST_ROUTINES = True
 DEFAULT_ANNOUNCE_VISITORS = False
 DEFAULT_PARCEL_ALERTS = True
-CHATTINESS_LIMITS = {"off": 0, "quiet": 2, "normal": 4, "chatty": 8}  # remarks per hour
+CHATTINESS_LIMITS = {"off": 0, "quiet": 2, "normal": 4, "chatty": 8, "very_chatty": 12}  # remarks per hour
 DEFAULT_CAMERA_COOLDOWN = 60  # seconds between AI looks at the same camera watch
 
 # Speech priorities

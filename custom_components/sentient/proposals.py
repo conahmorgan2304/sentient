@@ -39,7 +39,7 @@ MAX_AGE = timedelta(days=7)
 ASK_AGAIN_AFTER = timedelta(days=30)
 # the only settings a proposal may touch
 ALLOWED = {CONF_REMARK_REPEAT_HOURS, CONF_CHATTINESS, CONF_BRIEFING_SECTIONS, CONF_DAILY_AI_LIMIT, *TRUST_KINDS.values()}
-_QUIETER = {"chatty": "normal", "normal": "quiet"}  # one step at a time, never to off
+_QUIETER = {"very_chatty": "chatty", "chatty": "normal", "normal": "quiet"}  # one step at a time, never to off
 # what a question is about → the briefing section that would answer it
 _SECTION_FOR = [
     (re.compile(r"\b(weather|rain|raining|temperature|cold|warm|hot|forecast|umbrella|coat)\b", re.I), "weather"),

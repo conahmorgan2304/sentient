@@ -244,7 +244,7 @@
           "routine_evidence": "Bir rutini devralma teklifleri, bunun ne sıklıkta gerçekleştiğini belirtir, e.g. 'Son 4 hafta sonu gününden 4'ü'.",
           "notice_entities": "Bunlar değiştiğinde yapay zeka bir şeyi söylemeye (veya sormaya) değip değmeyeceğine karar verir. e.g. çamaşır makinesi, kapılar, hava durumu, çöp kutuları.",
           "remark_repeat_hours": "Fark edilen aynı şey (\"Kaynanın kaynaması bitti.\") bu kadar uzun süre bir daha söylenmedi. 0: sınır yok.",
-          "chattiness": "Saat başına yapılan açıklamaları sınırlar: sessiz 2, normal 4, konuşkan 8. Kapalı fark etmeyi bırakır.",
+          "chattiness": "Saat başına değişikliklerle ilgili kendiliğinden yorum: Kapalı 0, Sessizlik 2, Normal 4, Konuşkan 8, Çok konuşkan 12. Sessizlik kuralları ve AI bütçeleri geçerliliğini korur. Soruların yanıtları değişmez.",
           "conversation_style": "Kısa: Kısa, konuya odaklı cevaplar. Doğal: komutlar kısa kalır, ancak sorular ve sohbette birkaç doğal cümle bulunur ve kişi bir soru sorduğunda, mikrofonun dinlemesini sağlayan bir takip sorusu bulunur.",
           "carry_on_minutes": "Konuşmadan kısa bir süre sonra uyandırma sözcüğünü tekrar söylemek, aynı konuşmacıdan aynı konuşmayı devam ettirir, yani \"ve üst katta?\" hala mantıklı. 0 bunu kapatır; Home Assistant, beş sessiz dakikanın ardından konuşmayı unutuyor.",
           "focused_tools": "Sese yalnızca Sentient'nin istenenlere uygun araçlarını (kameralar, ısıtma, hatırlatıcılar…), artı hafızayı ve güvenliği verin. Daha küçük bir seçim, daha ucuz modelleri daha hızlı ve daha doğru hale getirir. Açıkça eşleşmeyen her şey yine de tüm araçları alır.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Bir rutini devralma teklifleri, bunun ne sıklıkta gerçekleştiğini belirtir, e.g. 'Son 4 hafta sonu gününden 4'ü'.",
           "notice_entities": "Bunlar değiştiğinde yapay zeka bir şeyi söylemeye (veya sormaya) değip değmeyeceğine karar verir. e.g. çamaşır makinesi, kapılar, hava durumu, çöp kutuları.",
           "remark_repeat_hours": "Fark edilen aynı şey (\"Kaynanın kaynaması bitti.\") bu kadar uzun süre bir daha söylenmedi. 0: sınır yok.",
-          "chattiness": "Saat başına yapılan açıklamaları sınırlar: sessiz 2, normal 4, konuşkan 8. Kapalı fark etmeyi bırakır.",
+          "chattiness": "Saat başına değişikliklerle ilgili kendiliğinden yorum: Kapalı 0, Sessizlik 2, Normal 4, Konuşkan 8, Çok konuşkan 12. Sessizlik kuralları ve AI bütçeleri geçerliliğini korur. Soruların yanıtları değişmez.",
           "conversation_style": "Kısa: Kısa, konuya odaklı cevaplar. Doğal: komutlar kısa kalır, ancak sorular ve sohbette birkaç doğal cümle bulunur ve kişi bir soru sorduğunda, mikrofonun dinlemesini sağlayan bir takip sorusu bulunur.",
           "carry_on_minutes": "Konuşmadan kısa bir süre sonra uyandırma sözcüğünü tekrar söylemek, aynı konuşmacıdan aynı konuşmayı devam ettirir, yani \"ve üst katta?\" hala mantıklı. 0 bunu kapatır; Home Assistant, beş sessiz dakikanın ardından konuşmayı unutuyor.",
           "focused_tools": "Sese yalnızca Sentient'nin istenenlere uygun araçlarını (kameralar, ısıtma, hatırlatıcılar…), artı hafızayı ve güvenliği verin. Daha küçük bir seçim, daha ucuz modelleri daha hızlı ve daha doğru hale getirir. Açıkça eşleşmeyen her şey yine de tüm araçları alır.",
@@ -1430,7 +1430,8 @@
         "off": "Kapalı",
         "quiet": "Sessizlik",
         "normal": "Normal",
-        "chatty": "Konuşkan"
+        "chatty": "Konuşkan",
+        "very_chatty": "Çok konuşkan"
       }
     },
     "briefing_section": {

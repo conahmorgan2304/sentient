@@ -244,7 +244,7 @@
           "routine_evidence": "Aanbiedingen om een routine over te nemen zeggen hoe vaak die voorkwam, bijv. '4 van de laatste 4 weekenddagen'.",
           "notice_entities": "Als deze veranderen, beslist de AI of het de moeite is om iets te zeggen (of te vragen). Bijv. wasmachine, deuren, weer, containers.",
           "remark_repeat_hours": "Hetzelfde opgemerkte ding (\"Het water kookt.\") wordt zo lang niet nog eens gezegd. 0: geen limiet.",
-          "chattiness": "Beperkt opmerkingen per uur: rustig 2, normaal 4, spraakzaam 8. Uit stopt het opmerken.",
+          "chattiness": "Proactieve opmerkingen over veranderingen per uur: Uit 0, Rustig 2, Normaal 4, Spraakzaam 8, Zeer spraakzaam 12. Stilteregels en AI-budgetten blijven gelden. Antwoorden op vragen veranderen niet.",
           "conversation_style": "Kort: korte, zakelijke antwoorden. Natuurlijk: opdrachten blijven kort, maar vragen en gekeuvel krijgen een paar natuurlijke zinnen en een wedervraag als een mens die zou stellen, waardoor de microfoon blijft luisteren.",
           "carry_on_minutes": "Het wekwoord zo snel na het praten opnieuw zeggen zet hetzelfde gesprek voort vanaf dezelfde luidspreker, dus \"en boven?\" is nog logisch. 0 zet dit uit; Home Assistant vergeet een gesprek na vijf stille minuten.",
           "focused_tools": "Geef de stem alleen de Sentient-tools die passen bij de vraag (camera's, verwarming, herinneringen…), plus geheugen en veiligheid. Een kleinere keuze maakt goedkopere modellen sneller en nauwkeuriger. Alles wat niet duidelijk past, krijgt nog steeds alle tools.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Aanbiedingen om een routine over te nemen zeggen hoe vaak die voorkwam, bijv. '4 van de laatste 4 weekenddagen'.",
           "notice_entities": "Als deze veranderen, beslist de AI of het de moeite is om iets te zeggen (of te vragen). Bijv. wasmachine, deuren, weer, containers.",
           "remark_repeat_hours": "Hetzelfde opgemerkte ding (\"Het water kookt.\") wordt zo lang niet nog eens gezegd. 0: geen limiet.",
-          "chattiness": "Beperkt opmerkingen per uur: rustig 2, normaal 4, spraakzaam 8. Uit stopt het opmerken.",
+          "chattiness": "Proactieve opmerkingen over veranderingen per uur: Uit 0, Rustig 2, Normaal 4, Spraakzaam 8, Zeer spraakzaam 12. Stilteregels en AI-budgetten blijven gelden. Antwoorden op vragen veranderen niet.",
           "conversation_style": "Kort: korte, zakelijke antwoorden. Natuurlijk: opdrachten blijven kort, maar vragen en gekeuvel krijgen een paar natuurlijke zinnen en een wedervraag als een mens die zou stellen, waardoor de microfoon blijft luisteren.",
           "carry_on_minutes": "Het wekwoord zo snel na het praten opnieuw zeggen zet hetzelfde gesprek voort vanaf dezelfde luidspreker, dus \"en boven?\" is nog logisch. 0 zet dit uit; Home Assistant vergeet een gesprek na vijf stille minuten.",
           "focused_tools": "Geef de stem alleen de Sentient-tools die passen bij de vraag (camera's, verwarming, herinneringen…), plus geheugen en veiligheid. Een kleinere keuze maakt goedkopere modellen sneller en nauwkeuriger. Alles wat niet duidelijk past, krijgt nog steeds alle tools.",
@@ -1430,7 +1430,8 @@
         "off": "Uit",
         "quiet": "Rustig",
         "normal": "Normaal",
-        "chatty": "Spraakzaam"
+        "chatty": "Spraakzaam",
+        "very_chatty": "Zeer spraakzaam"
       }
     },
     "briefing_section": {

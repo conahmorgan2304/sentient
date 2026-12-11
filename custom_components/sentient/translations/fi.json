@@ -244,7 +244,7 @@
           "routine_evidence": "Rutiinin haltuunottotarjouksissa kerrotaan, kuinka usein se tapahtui, e.g. '4 viimeisestä 4 viikonloppupäivästä'.",
           "notice_entities": "Kun nämä muuttuvat, tekoäly päättää, kannattaako sanoa jotain (tai kysyä). e.g. pesukone, ovet, sää, roskakorit.",
           "remark_repeat_hours": "Samaa huomattua asiaa (\"Kattila on kiehunut.\") ei toisteta uudelleen näin pitkään. 0: ei rajaa.",
-          "chattiness": "Rajoittaa huomautuksia tunnissa: hiljainen 2, normaali 4, puhelias 8. Pois lakkaa huomaamasta.",
+          "chattiness": "Oma-aloitteiset huomiot muutoksista tunnissa: Pois 0, Hiljainen 2, Normaali 4, Puhelias 8, Erittäin puhelias 12. Hiljaisuussäännöt ja tekoälybudjetit ovat edelleen voimassa. Vastaukset kysymyksiin eivät muutu.",
           "conversation_style": "Lyhyesti: lyhyet, ytimekkäät vastaukset. Luonnollinen: komennot pysyvät lyhyinä, mutta kysymykset ja chat saavat muutaman luonnollisen lauseen ja jatkokysymyksen, kun joku kysyy sellaisen, mikä pitää mikrofonin kuuntelemassa.",
           "carry_on_minutes": "Herätyssanan sanominen uudelleen pian puhumisen jälkeen jatkaa samaa keskustelua samasta kaiuttimesta, joten \"ja yläkertaan?\" silti järkevää. 0 kytkee tämän pois päältä; Home Assistant unohtaa keskustelun viiden hiljaisen minuutin jälkeen.",
           "focused_tools": "Anna äänelle vain Sentient:n työkalut, jotka sopivat siihen, mitä pyydettiin (kamerat, lämmitys, muistutukset…) sekä muisti ja turvallisuus. Pienempi valikoima tekee halvemmista malleista nopeampia ja tarkempia. Kaikki, mikä ei täsmää, saa silti kaikki työkalut.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Rutiinin haltuunottotarjouksissa kerrotaan, kuinka usein se tapahtui, e.g. '4 viimeisestä 4 viikonloppupäivästä'.",
           "notice_entities": "Kun nämä muuttuvat, tekoäly päättää, kannattaako sanoa jotain (tai kysyä). e.g. pesukone, ovet, sää, roskakorit.",
           "remark_repeat_hours": "Samaa huomattua asiaa (\"Kattila on kiehunut.\") ei toisteta uudelleen näin pitkään. 0: ei rajaa.",
-          "chattiness": "Rajoittaa huomautuksia tunnissa: hiljainen 2, normaali 4, puhelias 8. Pois lakkaa huomaamasta.",
+          "chattiness": "Oma-aloitteiset huomiot muutoksista tunnissa: Pois 0, Hiljainen 2, Normaali 4, Puhelias 8, Erittäin puhelias 12. Hiljaisuussäännöt ja tekoälybudjetit ovat edelleen voimassa. Vastaukset kysymyksiin eivät muutu.",
           "conversation_style": "Lyhyesti: lyhyet, ytimekkäät vastaukset. Luonnollinen: komennot pysyvät lyhyinä, mutta kysymykset ja chat saavat muutaman luonnollisen lauseen ja jatkokysymyksen, kun joku kysyy sellaisen, mikä pitää mikrofonin kuuntelemassa.",
           "carry_on_minutes": "Herätyssanan sanominen uudelleen pian puhumisen jälkeen jatkaa samaa keskustelua samasta kaiuttimesta, joten \"ja yläkertaan?\" silti järkevää. 0 kytkee tämän pois päältä; Home Assistant unohtaa keskustelun viiden hiljaisen minuutin jälkeen.",
           "focused_tools": "Anna äänelle vain Sentient:n työkalut, jotka sopivat siihen, mitä pyydettiin (kamerat, lämmitys, muistutukset…) sekä muisti ja turvallisuus. Pienempi valikoima tekee halvemmista malleista nopeampia ja tarkempia. Kaikki, mikä ei täsmää, saa silti kaikki työkalut.",
@@ -1430,7 +1430,8 @@
         "off": "Pois",
         "quiet": "Hiljainen",
         "normal": "Normaali",
-        "chatty": "Puhelias"
+        "chatty": "Puhelias",
+        "very_chatty": "Erittäin puhelias"
       }
     },
     "briefing_section": {

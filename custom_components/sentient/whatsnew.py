@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.56.0": [
+        "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.",
+    ],
     "1.55.0": [
         "Administrators can review local timing examples for both directions of a configured route.",
     ],

@@ -244,7 +244,7 @@
           "routine_evidence": "Les propositions d’automatisation indiquent la fréquence observée, par exemple « 4 jours sur les 4 derniers jours de week-end ».",
           "notice_entities": "Lorsque ces éléments changent, l’IA décide s’il faut annoncer quelque chose ou poser une question : lave-linge, portes, météo, poubelles, etc.",
           "remark_repeat_hours": "La même remarque n'est pas répétée pendant cette durée. 0 : sans limite.",
-          "chattiness": "Limite les remarques par heure : discret 2, normal 4, bavard 8. Désactivé : aucune observation.",
+          "chattiness": "Remarques spontanées sur les changements par heure: Désactivé 0, Discret 2, Normale 4, Bavard 8, Très bavard 12. Les règles de silence et les budgets IA restent applicables. Les réponses aux questions ne changent pas.",
           "conversation_style": "Bref : des réponses courtes et directes. Naturel : les commandes restent courtes, mais les questions et la discussion ont quelques phrases naturelles et une question de relance quand une personne en poserait une, ce qui garde le micro à l'écoute.",
           "carry_on_minutes": "Redire le mot d'activation peu après avoir parlé poursuit la même conversation sur le même appareil, pour que « et à l'étage ? » ait encore un sens. 0 désactive ; Home Assistant oublie une conversation après cinq minutes sans échange.",
           "focused_tools": "Ne donner à la voix que les outils de Sentient adaptés à la demande (caméras, chauffage, rappels…), plus la mémoire et la sécurité. Un choix plus restreint rend les modèles économiques plus rapides et plus précis. Ce qui ne correspond clairement à rien reçoit tous les outils.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Les propositions d’automatisation indiquent la fréquence observée, par exemple « 4 jours sur les 4 derniers jours de week-end ».",
           "notice_entities": "Lorsque ces éléments changent, l’IA décide s’il faut annoncer quelque chose ou poser une question : lave-linge, portes, météo, poubelles, etc.",
           "remark_repeat_hours": "La même remarque n'est pas répétée pendant cette durée. 0 : sans limite.",
-          "chattiness": "Limite les remarques par heure : discret 2, normal 4, bavard 8. Désactivé : aucune observation.",
+          "chattiness": "Remarques spontanées sur les changements par heure: Désactivé 0, Discret 2, Normale 4, Bavard 8, Très bavard 12. Les règles de silence et les budgets IA restent applicables. Les réponses aux questions ne changent pas.",
           "conversation_style": "Bref : des réponses courtes et directes. Naturel : les commandes restent courtes, mais les questions et la discussion ont quelques phrases naturelles et une question de relance quand une personne en poserait une, ce qui garde le micro à l'écoute.",
           "carry_on_minutes": "Redire le mot d'activation peu après avoir parlé poursuit la même conversation sur le même appareil, pour que « et à l'étage ? » ait encore un sens. 0 désactive ; Home Assistant oublie une conversation après cinq minutes sans échange.",
           "focused_tools": "Ne donner à la voix que les outils de Sentient adaptés à la demande (caméras, chauffage, rappels…), plus la mémoire et la sécurité. Un choix plus restreint rend les modèles économiques plus rapides et plus précis. Ce qui ne correspond clairement à rien reçoit tous les outils.",
@@ -1430,7 +1430,8 @@
         "off": "Désactivé",
         "quiet": "Discret",
         "normal": "Normale",
-        "chatty": "Bavard"
+        "chatty": "Bavard",
+        "very_chatty": "Très bavard"
       }
     },
     "briefing_section": {

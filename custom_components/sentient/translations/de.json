@@ -244,7 +244,7 @@
           "routine_evidence": "Angebote, eine Routine zu übernehmen, sagen, wie oft sie vorkam, z. B. „an 4 der letzten 4 Wochenendtage“.",
           "notice_entities": "Wenn sich diese ändern, entscheidet die KI, ob es sich lohnt, etwas zu sagen (oder zu fragen). Z. B. Waschmaschine, Türen, Wetter, Mülltonnen.",
           "remark_repeat_hours": "Dieselbe Beobachtung („Das Wasser hat gekocht.“) wird so lange nicht wiederholt. 0: kein Limit.",
-          "chattiness": "Begrenzt Bemerkungen pro Stunde: ruhig 2, normal 4, gesprächig 8. Aus beendet das Bemerken.",
+          "chattiness": "Proaktive Bemerkungen zu Änderungen pro Stunde: Aus 0, Ruhig 2, Normal 4, Gesprächig 8, Sehr gesprächig 12. Ruhezeiten und KI-Budgets gelten weiterhin. Antworten auf Fragen bleiben unverändert.",
           "conversation_style": "Kurz: knappe, sachliche Antworten. Natürlich: Befehle bleiben kurz, aber Fragen und Plaudereien bekommen ein paar natürliche Sätze und eine Rückfrage, wenn ein Mensch eine stellen würde, wodurch das Mikrofon weiter zuhört.",
           "carry_on_minutes": "Wer das Aktivierungswort so bald nach dem Sprechen erneut sagt, setzt dasselbe Gespräch am selben Lautsprecher fort, sodass „und oben?“ noch Sinn ergibt. 0 schaltet das aus; Home Assistant vergisst ein Gespräch nach fünf ruhigen Minuten.",
           "focused_tools": "Gib der Stimme nur die Sentient-Werkzeuge, die zur Frage passen (Kameras, Heizung, Erinnerungen…), plus Gedächtnis und Sicherheit. Eine kleinere Auswahl macht günstigere Modelle schneller und genauer. Was nicht eindeutig passt, bekommt weiterhin alle Werkzeuge.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Angebote, eine Routine zu übernehmen, sagen, wie oft sie vorkam, z. B. „an 4 der letzten 4 Wochenendtage“.",
           "notice_entities": "Wenn sich diese ändern, entscheidet die KI, ob es sich lohnt, etwas zu sagen (oder zu fragen). Z. B. Waschmaschine, Türen, Wetter, Mülltonnen.",
           "remark_repeat_hours": "Dieselbe Beobachtung („Das Wasser hat gekocht.“) wird so lange nicht wiederholt. 0: kein Limit.",
-          "chattiness": "Begrenzt Bemerkungen pro Stunde: ruhig 2, normal 4, gesprächig 8. Aus beendet das Bemerken.",
+          "chattiness": "Proaktive Bemerkungen zu Änderungen pro Stunde: Aus 0, Ruhig 2, Normal 4, Gesprächig 8, Sehr gesprächig 12. Ruhezeiten und KI-Budgets gelten weiterhin. Antworten auf Fragen bleiben unverändert.",
           "conversation_style": "Kurz: knappe, sachliche Antworten. Natürlich: Befehle bleiben kurz, aber Fragen und Plaudereien bekommen ein paar natürliche Sätze und eine Rückfrage, wenn ein Mensch eine stellen würde, wodurch das Mikrofon weiter zuhört.",
           "carry_on_minutes": "Wer das Aktivierungswort so bald nach dem Sprechen erneut sagt, setzt dasselbe Gespräch am selben Lautsprecher fort, sodass „und oben?“ noch Sinn ergibt. 0 schaltet das aus; Home Assistant vergisst ein Gespräch nach fünf ruhigen Minuten.",
           "focused_tools": "Gib der Stimme nur die Sentient-Werkzeuge, die zur Frage passen (Kameras, Heizung, Erinnerungen…), plus Gedächtnis und Sicherheit. Eine kleinere Auswahl macht günstigere Modelle schneller und genauer. Was nicht eindeutig passt, bekommt weiterhin alle Werkzeuge.",
@@ -1430,7 +1430,8 @@
         "off": "Aus",
         "quiet": "Ruhig",
         "normal": "Normal",
-        "chatty": "Gesprächig"
+        "chatty": "Gesprächig",
+        "very_chatty": "Sehr gesprächig"
       }
     },
     "briefing_section": {
