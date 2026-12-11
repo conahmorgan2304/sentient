@@ -247,6 +247,7 @@
  "Dismiss": "ปิดรายการ",
  "Done, except {a}": "เสร็จแล้ว ยกเว้น {a}",
  "Done: {a}": "เสร็จสิ้น: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "ตอนนี้ประวัติประตูแยกช่วงที่ไม่มีการบันทึกการเปลี่ยนแปลงออกจากช่วงที่ข้อมูลขาดหายได้แล้ว",
  "Doorbell & drive": "กริ่งประตูและทางรถเข้า",
  "Doorbell pressed": "กดกริ่งประตูแล้ว",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "เวลานอนชั้นล่างเสร็จสิ้นแล้ว รายงานไฟที่กำหนดค่าไว้ทั้งหมดดับลง และปิดรายงานผู้ติดต่อที่กำหนดค่าไว้ทั้งหมดแล้ว.",

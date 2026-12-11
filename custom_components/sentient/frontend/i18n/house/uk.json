@@ -247,6 +247,7 @@
  "Dismiss": "Прибрати",
  "Done, except {a}": "Готово, крім {a}",
  "Done: {a}": "Виконано: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Історія дверей тепер відрізняє періоди без зафіксованих змін від періодів із відсутніми даними.",
  "Doorbell & drive": "Дзвінок і під'їзд",
  "Doorbell pressed": "Дверний дзвінок натиснуто",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Внизу спати закінчено. Усі налаштовані індикатори вимкнені, а всі налаштовані контакти закриті.",

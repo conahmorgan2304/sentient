@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.0
+
+- With **Unified household evidence lookup** enabled, a signed-in English Assist question such as “What happened with the back door in the last hour?” distinguishes a quiet retained Recorder window from missing evidence. It can explain a late Recorder run, missing starting state, unusable contact states or a last report it cannot reconcile. It does not infer complete coverage or change how openings are counted. Camera history, the separate instant door count and all access controls are unchanged. No additional reads, model calls or history are added.
+
 ## 1.58.0
 
 - Optional **Room heating history in Assist**, off by default in Settings → Heating: signed-in English Assist can answer, for example, “Why was the living room cold this morning?” or “Why was the bedroom cold yesterday morning?” The room must resolve to one Home Assistant area and one configured Heating zones thermostat. Choose the room temperature sensor in Home Assistant's area settings; it is optional and must be exposed and readable, as must the thermostat. Sentient reads bounded Recorder samples from local midnight to noon (or now, if earlier), using recorded Celsius/Fahrenheit units for the room sensor. It distinguishes reported heating action from heat mode, idle/off action and setpoints; since HA normally doesn't persist the thermostat temperature unit, only within-report setpoint comparisons are made, not absolute numeric targets. Missing, sparse, contradictory and unverified records can't prove why a room was cold or how long heat ran. Contacts, historical schedules and energy comparisons are not part of this lookup. It uses no model or control calls and stores no additional history; turning it off stops these lookups.

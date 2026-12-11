@@ -81,11 +81,15 @@ class Observation:
     usable: bool
 
 
-def transitions(rows, start: datetime, through: datetime, current=None, *, outside_run: bool = False):
+def transitions(rows, start: datetime, through: datetime, current=None, *, outside_run: bool = False, limitations: set[str] | None = None):
     """Count adjacent usable closed→open changes only. The first row is a baseline."""
     previous = None
     before_window = False
-    gaps = outside_run or len(rows) > MAX_ROWS
+    reasons = limitations if limitations is not None else set()
+    if outside_run:
+        reasons.add("recorder_run_started_late")
+    if len(rows) > MAX_ROWS:
+        reasons.add("read_limit")
     changes = []
     usable = False
     last_time = None
@@ -93,7 +97,7 @@ def transitions(rows, start: datetime, through: datetime, current=None, *, outsi
         when = row.last_changed
         if when.tzinfo is None or when > through or (last_time is not None and when < last_time):
             previous = None
-            gaps = True
+            reasons.add("invalid_order")
             continue
         last_time = when
         # Recorder can return repeated/attribute-only rows. A restored or
@@ -103,18 +107,24 @@ def transitions(rows, start: datetime, through: datetime, current=None, *, outsi
         if when < start:
             before_window = good
         else:
-            if not good or previous is None:
-                gaps = True
+            if not good:
+                reasons.add("unusable_contact_state")
+            elif previous is None:
+                reasons.add("unverified_transition")
             if (previous is not None and good and previous.state != row.state
                     and when > previous.last_changed):
                 changes.append((when, row.state))
         usable |= good
         previous = row if good else None
-    gaps |= not before_window or previous is None
-    if previous is not None and current is not None:
-        gaps |= (current.state != previous.state or current.last_changed != previous.last_changed
-                 or bool(current.attributes.get("restored")))
-    return changes, gaps, usable
+    if not before_window:
+        reasons.add("no_start_state")
+    if previous is None:
+        reasons.add("no_end_state")
+    elif current is not None and (current.state != previous.state
+                                  or current.last_changed != previous.last_changed
+                                  or current.attributes.get("restored")):
+        reasons.add("current_state_mismatch")
+    return changes, bool(reasons), usable
 
 
 def observed(rows, start: datetime, through: datetime, current, *, outside_run: bool) -> Observation:

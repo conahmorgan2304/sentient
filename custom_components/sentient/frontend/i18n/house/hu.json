@@ -247,6 +247,7 @@
  "Dismiss": "Eltávolítás",
  "Done, except {a}": "Kész, kivéve: {a}",
  "Done: {a}": "Kész: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Az ajtó előzményei most már megkülönböztetik a rögzített változás nélküli időszakokat a hiányzó adatoktól.",
  "Doorbell & drive": "Kapucsengő és felhajtó",
  "Doorbell pressed": "Megnyomták a csengőt",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "A földszinti lefekvés kész. Minden beállított lámpa kikapcsolva, minden beállított érintkező zárva.",

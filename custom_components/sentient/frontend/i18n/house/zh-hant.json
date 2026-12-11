@@ -247,6 +247,7 @@
  "Dismiss": "移除",
  "Done, except {a}": "完成，除了 {a}",
  "Done: {a}": "完成：{a}",
+ "Door history now distinguishes quiet records from missing evidence.": "門的歷史記錄現在會區分沒有記錄到變化的時段與缺少資料的時段。",
  "Doorbell & drive": "門鈴與車道",
  "Doorbell pressed": "按下門鈴",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "樓下的睡覺時間已經完成。所有配置的燈報告關閉，所有配置的聯絡人報告關閉。",

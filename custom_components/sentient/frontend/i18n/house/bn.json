@@ -247,6 +247,7 @@
  "Dismiss": "সরান",
  "Done, except {a}": "{a} ছাড়া হয়ে গেছে",
  "Done: {a}": "সম্পন্ন: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "দরজার ইতিহাস এখন কোনো পরিবর্তন রেকর্ড না হওয়া আর প্রমাণ না থাকার মধ্যে পার্থক্য করে।",
  "Doorbell & drive": "ডোরবেল ও ড্রাইভওয়ে",
  "Doorbell pressed": "ডোরবেল চাপলো",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "নিচে শোবার সময় সম্পূর্ণ। সমস্ত কনফিগার করা লাইট বন্ধ রিপোর্ট এবং সমস্ত কনফিগার করা পরিচিতি রিপোর্ট বন্ধ.",

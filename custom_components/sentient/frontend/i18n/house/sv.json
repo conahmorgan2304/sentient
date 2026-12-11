@@ -247,6 +247,7 @@
  "Dismiss": "Ta bort",
  "Done, except {a}": "Klar, förutom {a}",
  "Done: {a}": "Klart: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Dörrhistoriken skiljer nu perioder utan registrerade ändringar från perioder där uppgifter saknas.",
  "Doorbell & drive": "Dörrklocka och uppfart",
  "Doorbell pressed": "Dörrklockan tryckt",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Sängtiden nere är klar. Alla konfigurerade lampor rapporterar släckta och alla konfigurerade kontakter rapporterar stängda.",

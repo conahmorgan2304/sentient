@@ -247,6 +247,7 @@
  "Dismiss": "Poista",
  "Done, except {a}": "Valmis, paitsi {a}",
  "Done: {a}": "Valmis: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Oven historia erottaa nyt jaksot, joilla ei ole kirjattuja muutoksia, puuttuvista tiedoista.",
  "Doorbell & drive": "Ovikello ja pihatie",
  "Doorbell pressed": "Ovikelloa painettiin",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Alakerran nukkumaanmenoaika on päättynyt. Kaikki määritetyt valot sammuvat ja kaikki konfiguroidut yhteystiedot on suljettu.",

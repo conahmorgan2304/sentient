@@ -111,8 +111,15 @@ def _merge_door(rows, current, run, start, end, ledger, timeline, entity, check_
             if (row.get("entity") == entity and when is not None and begin <= when < finish
                     and old in ("on", "off") and new in ("on", "off") and old != new):
                 known[when].add(new)
-    changes, partial, usable = (transitions(rows, start, end, current if check_tail else None,
-                                            outside_run=run > start) if rows is not None else ([], True, False))
+    limitations: set[str] = set()
+    if rows is None:
+        changes, partial, usable = [], True, False
+        limitations.add("recorder_unreadable")
+    else:
+        changes, partial, usable = transitions(
+            rows, start, end, current if check_tail else None,
+            outside_run=run > start, limitations=limitations,
+        )
     # Two retained sources can disagree. Keep the conflict separate instead of
     # recasting it as two transitions or choosing the more convenient source.
     verified = []
@@ -139,10 +146,16 @@ def _merge_door(rows, current, run, start, end, ledger, timeline, entity, check_
                 continue
             if _inside(when := _timed(row.get("time")), start, end):
                 notes.add(when)
+    if conflict or known.keys() - seen:
+        limitations.add("retained_sources_disagree")
+    if len(verified) > _LIMIT:
+        limitations.add("display_limit")
     return {
         "recorder": {"status": ("unavailable" if rows is None else "unverified" if not usable or not verified else
                                "partial" if partial or conflict or len(verified) > _LIMIT else "records"),
-                     "changes": verified[-_LIMIT:], "available": bool(verified)},
+                     "changes": verified[-_LIMIT:], "available": bool(verified),
+                     "coverage": {"basis": "recorder", "limitations": sorted(limitations),
+                                  "quiet_in_records": usable and not limitations and not changes}},
         "ledger": {"status": "unavailable" if ledger is None else "records" if known else "unverified",
                    "unmatched": bool(known.keys() - seen), "available": any(row["ledger_agrees"] for row in verified)},
         "timeline": {"status": "unavailable" if timeline is None else "records" if notes else "unverified",
@@ -268,6 +281,25 @@ def spoken(receipt):
             parts.append("Recorder and the house ledger disagree about a change, so I left it out.")
         if sources["ledger"]["unmatched"]:
             parts.append("The house ledger has entries that Recorder couldn't verify.")
+        coverage = sources["recorder"].get("coverage", {})
+        limitations = set(coverage.get("limitations", ()))
+        if coverage.get("quiet_in_records"):
+            parts.append(f"Recorder shows no contact changes between {clock(receipt['from'])} and "
+                         f"{clock(receipt['to'])}.")
+        if limitations:
+            if not parts:
+                parts.append(UNVERIFIED)
+            messages = (
+                ({"recorder_unreadable"}, "I couldn't read the contact's Recorder history."),
+                ({"recorder_run_started_late"}, "The current Recorder run started after the requested time began."),
+                ({"no_start_state"}, "I couldn't establish the contact state at the start."),
+                ({"unusable_contact_state", "unverified_transition"},
+                 "Some reported contact states or transitions could not be verified."),
+                ({"no_end_state", "current_state_mismatch"}, "The last retained state couldn't be verified."),
+                ({"invalid_order", "read_limit"}, "The Recorder rows couldn't be checked in full."),
+                ({"display_limit"}, "Only the latest verified changes are shown."),
+            )
+            parts.extend(message for keys, message in messages if keys & limitations)
     if not parts:
         return UNVERIFIED
     return " ".join([*parts, "These records don't establish complete coverage."])
