@@ -283,6 +283,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         keep = [row for row in incidents.items if not _after(row.get("end"), since)]
         gone["incidents"] = len(incidents.items) - len(keep)
         incidents.items = keep
+        if (routes := getattr(incidents, "routes", None)) is not None:
+            gone["route_reviews"] = routes.forget(since, _until)
         incidents._save()
     if (threads := getattr(rt, "threads", None)) is not None:
         # Older entries have no creation timestamp: clear them conservatively.

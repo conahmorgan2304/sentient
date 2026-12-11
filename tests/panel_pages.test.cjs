@@ -41,6 +41,11 @@ for (const file of FIXTURES) {
                 return card?.textContent.includes("Announcement room exclusions")
                   && card.textContent.includes("Kitchen window");
               }, {}, { timeout: 5000 });
+              await page.waitForFunction(() => window.__panel.shadowRoot.querySelector('[data-act="routereview"][data-value="scan"]'));
+              await act(page, "routereview", "", {value:"scan"});
+              await page.waitForFunction(() => window.__panel.shadowRoot.getElementById("minc").textContent.includes("Route sources or coverage are unavailable."));
+            } else {
+              assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.querySelector('[data-act="routereview"]'))), false);
             }
           }
         }

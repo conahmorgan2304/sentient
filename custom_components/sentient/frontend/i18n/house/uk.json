@@ -112,6 +112,7 @@
  "Adjusted itself": "Налаштувався сам",
  "Administrator access is required": "Потрібен доступ адміністратора",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Адміністратори можуть дозволити іншим застосункам читати спільні спогади дому (типово вимкнено), а кількість особистих спогадів на обліковий запис можна задати.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Адміністратори можуть перевіряти локальні приклади часу для обох напрямків налаштованого маршруту.",
  "Ah, right — I'll leave that alone then.": "Ах, правильно — тоді я залишу це.",
  "Alarm": "Тривога",
  "Alarm skipped: {a}": "Будильник пропущено: {a}",

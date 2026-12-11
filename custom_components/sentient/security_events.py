@@ -268,11 +268,14 @@ class SecurityEvents:
         return name
 
     def _prune(self):
-        before = len(self.items)
+        before = set(self.items)
         cutoff = (dt_util.utcnow() - timedelta(days=7)).timestamp()
         rows = sorted((r for r in self.items.values() if r["start"] >= cutoff), key=lambda r: r["start"], reverse=True)[:MAX_EVENTS]
         self.items = {r["id"]: r for r in rows}
-        return len(self.items) != before
+        removed = before - self.items.keys()
+        if removed and (routes := getattr(getattr(self.runtime(), "incidents", None), "routes", None)) is not None:
+            routes.remove_events(removed)
+        return bool(removed)
 
     @callback
     def _expire(self, _now):
@@ -478,6 +481,9 @@ class SecurityEvents:
                 self.items[i]["feedback"] = {"value": value, "at": dt_util.utcnow().isoformat(),
                                              "source": "household correction; not independent verification"}
         self._save()
+        routes = getattr(getattr(self.runtime(), "incidents", None), "routes", None)
+        if routes is not None:
+            routes.remove_events(ids)
         reviewed = self._review_incidents(ids, value)
         return {"event_id": event_id, "event_ids": ids, "feedback": row.get("feedback"),
                 "incidents_reviewed": reviewed, "changed_detector_settings": False}
@@ -502,6 +508,8 @@ class SecurityEvents:
                 marked += 1
         if marked:
             self._save()
+            if (routes := getattr(incidents, "routes", None)) is not None:
+                routes.remove_events(ids)
         return marked
 
     def _review_incidents(self, ids, value):

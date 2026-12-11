@@ -112,6 +112,7 @@
  "Adjusted itself": "ปรับตัวเองแล้ว",
  "Administrator access is required": "ต้องมีสิทธิ์ผู้ดูแลระบบ",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "ผู้ดูแลระบบอนุญาตให้แอปอื่นอ่านความทรงจำร่วมของบ้านได้ (ปิดไว้เป็นค่าเริ่มต้น) และตั้งจำนวนความทรงจำส่วนตัวต่อบัญชีได้",
+ "Administrators can review local timing examples for both directions of a configured route.": "ผู้ดูแลระบบสามารถตรวจสอบตัวอย่างเวลาภายในเครื่องได้ทั้งสองทิศทางของเส้นทางที่กำหนด",
  "Ah, right — I'll leave that alone then.": "อ่าใช่ — ฉันจะทิ้งมันไว้คนเดียวแล้ว.",
  "Alarm": "สัญญาณเตือนภัย",
  "Alarm skipped: {a}": "ข้ามการปลุก: {a}",

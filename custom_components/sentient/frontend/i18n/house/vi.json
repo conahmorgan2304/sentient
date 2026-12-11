@@ -112,6 +112,7 @@
  "Adjusted itself": "Tự điều chỉnh",
  "Administrator access is required": "Cần quyền quản trị viên",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Quản trị viên có thể cho ứng dụng khác đọc ký ức chung của gia đình (tắt theo mặc định), và có thể đặt số ký ức cá nhân mỗi tài khoản.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Quản trị viên có thể xem xét các ví dụ thời gian cục bộ cho cả hai chiều của tuyến đã cấu hình.",
  "Ah, right — I'll leave that alone then.": "À, đúng rồi — tôi sẽ để nó yên vậy.",
  "Alarm": "Báo động",
  "Alarm skipped: {a}": "Đã bỏ qua báo thức: {a}",

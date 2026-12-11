@@ -400,7 +400,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_TELEGRAM_QUESTIONS, CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_WHEN, CONF_TELEGRAM_QUESTIONS_PERSON, CONF_TELEGRAM_QUESTIONS_SPEAK,
     ]),
     ("safety", "Safety & security", "mdi:shield-home", "Smoke, CO, gas and leaks; doors left open; a check when everyone goes out, and \"make sure everything's ready for tonight\".", [
-        CONF_INCIDENTS, "incident_front", "cognitive_shadow", "cognitive_decides", "cognitive_quiet_heads_up", "autooff_respect_recent_voice", CONF_CRITICAL, CONF_CRITICAL_EXTRA, CONF_CRITICAL_IGNORE, CONF_LEFT_OPEN_MINUTES, CONF_LEFT_OPEN_IGNORE, CONF_LEAVING_CHECK,
+        CONF_INCIDENTS, "incident_front", "cognitive_shadow", "cognitive_route_learning", "cognitive_route_second_contact", "cognitive_decides", "cognitive_quiet_heads_up", "autooff_respect_recent_voice", CONF_CRITICAL, CONF_CRITICAL_EXTRA, CONF_CRITICAL_IGNORE, CONF_LEFT_OPEN_MINUTES, CONF_LEFT_OPEN_IGNORE, CONF_LEAVING_CHECK,
         "ready_tonight", "ready_tonight_lights", "ready_tonight_follow",
     ]),
     ("party", "Light shows", "mdi:party-popper", "Disco, Halloween, Christmas and more: lights put on a show, can follow the music, then go back exactly as they were.", [
@@ -918,6 +918,7 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     from .announcement_routing import listing as announcement_rules
 
     connection.send_result(msg["id"], {**details,
+        "route_learning_enabled": bool(rt.options.get(CONF_INCIDENTS) and rt.options.get("cognitive_route_learning")),
         "announcement_room_rules": announcement_rules(hass, rt.announcements.items, rt.options),
         "recent_conversations": [rt.conversations.describe(e) for e in rt.conversations.recent(hours=12, limit=5)],
         "speech_deliveries": list(rt.speech.deliveries) if rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True) else [],
@@ -1285,6 +1286,26 @@ async def ws_privacy_forget(hass: HomeAssistant, connection, msg: dict[str, Any]
 
 
 @websocket_api.websocket_command({
+    vol.Required("type"): "sentient/security/route_review",
+    vol.Required("action"): vol.In(["scan", "confirm", "reject", "correct", "undo", "clear"]),
+    vol.Optional("id_or_token"): vol.All(str, vol.Length(max=128)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_route_review(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    rt = entry.runtime_data
+    result = await rt.incidents.routes.command(hass, rt, connection.user.id, msg["action"], msg.get("id_or_token"))
+    if result.get("error"):
+        connection.send_error(msg["id"], "not_available", result["error"])
+    else:
+        connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({
     vol.Required("type"): "sentient/security/incident/review",
     vol.Required("incident_id"): str,
     vol.Required("outcome"): vol.In(["household", "visitor", "concerning", "false_detection", "unresolved", "clear"]),
@@ -1436,6 +1457,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
     websocket_api.async_register_command(hass, ws_incident_review)
+    websocket_api.async_register_command(hass, ws_route_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
     websocket_api.async_register_command(hass, ws_security_zone_hide)
     websocket_api.async_register_command(hass, ws_reliability_clear)
@@ -1824,6 +1846,8 @@ DEPENDS: dict[str, str] = {
     **{k: "ai_routing_enabled" for k in ("ai_routing_alternative", "ai_routing_primary_cost",
                                            "ai_routing_alternative_cost", "ai_routing_max_p95_ms")},
     "cognitive_shadow": CONF_INCIDENTS,
+    "cognitive_route_learning": CONF_INCIDENTS,
+    "cognitive_route_second_contact": "cognitive_route_learning",
     "incident_front": CONF_INCIDENTS,
     CONF_EVENT_ZONES: CONF_EVENT_EVIDENCE,
     CONF_HIDDEN_ZONES: CONF_EVENT_EVIDENCE,

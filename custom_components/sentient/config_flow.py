@@ -1112,6 +1112,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("voice_speed_restart", **d("voice_speed_restart", False)): selector.BooleanSelector(),
             vol.Required("incident_stages", **d("incident_stages", True)): selector.BooleanSelector(),
             vol.Required("cognitive_shadow", **d("cognitive_shadow", False)): selector.BooleanSelector(),
+            vol.Required("cognitive_route_learning", **d("cognitive_route_learning", False)): selector.BooleanSelector(),
+            vol.Optional("cognitive_route_second_contact", **d("cognitive_route_second_contact")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["door", "garage_door", "opening"])
+            ),
             vol.Required("cognitive_decides", **d("cognitive_decides", False)): selector.BooleanSelector(),
             vol.Required("cognitive_quiet_heads_up", **d("cognitive_quiet_heads_up", False)): selector.BooleanSelector(),
             # weather and flood warnings (warnings_feed.py)

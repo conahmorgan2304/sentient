@@ -112,6 +112,7 @@
  "Adjusted itself": "Magától állt át",
  "Administrator access is required": "Rendszergazdai hozzáférés szükséges",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "A rendszergazdák engedélyezhetik más alkalmazásoknak a közös háztartási emlékek olvasását (alapból kikapcsolva), és beállítható a fiókonkénti személyes emlékek száma.",
+ "Administrators can review local timing examples for both directions of a configured route.": "A rendszergazdák ellenőrizhetik egy beállított útvonal mindkét irányának helyi időzítési példáit.",
  "Ah, right — I'll leave that alone then.": "Ó, értem — akkor békén hagyom.",
  "Alarm": "Riasztás",
  "Alarm skipped: {a}": "Kihagyott ébresztő: {a}",

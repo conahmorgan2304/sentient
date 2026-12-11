@@ -112,6 +112,7 @@
  "Adjusted itself": "התאים את עצמו",
  "Administrator access is required": "נדרשת גישת מנהל",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "מנהלים יכולים לאפשר לאפליקציות אחרות לקרוא את הזיכרונות המשותפים של הבית (כבוי כברירת מחדל), ואפשר לקבוע את מספר הזיכרונות האישיים לכל חשבון.",
+ "Administrators can review local timing examples for both directions of a configured route.": "מנהלים יכולים לסקור דוגמאות תזמון מקומיות בשני הכיוונים של מסלול מוגדר.",
  "Ah, right — I'll leave that alone then.": "אה, נכון — אז אני אשאיר את זה לבד.",
  "Alarm": "אזעקה",
  "Alarm skipped: {a}": "אזעקה דילגה: {a}",

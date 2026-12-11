@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.55.0
+
+- Opt-in **Review route timing (testing)** in Settings → Safety & security uses the configured entry contact and inside camera from Voice settings plus one other contact. Administrators can check Mind for a single, completed observation set in the last ten minutes, with Recorder history for both contacts, camera availability, and the camera's Frigate person-count sensor and detection switch. Incomplete, competing or inconsistent records cannot teach a route. Confirm or reject the exact observations; forward and reverse examples have separate counts and timings, with undo and clear. Reviews are kept for up to seven days, at most 30 per direction, and are cleared when the route is disabled or reconfigured. The feature is local and never establishes identity or passage or changes alerts, classifications or device actions.
+
 ## 1.54.0
 
 - With **Unified household evidence lookup** on and one entry contact and inside camera chosen in Settings → Voice, signed-in administrators can ask English Assist whether the retained records fit an entry. The reply gives the contact report and camera detection separately, and says when timing is ambiguous or contact history is incomplete. It considers detections already under way at the start of the window while only reporting starts within the requested period. It uses existing Recorder, ledger and Frigate records without collecting images or changing security actions.

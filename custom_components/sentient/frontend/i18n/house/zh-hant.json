@@ -112,6 +112,7 @@
  "Adjusted itself": "自行調整",
  "Administrator access is required": "需要管理員許可權",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "管理員可以允許其他應用程式讀取家庭共享記憶（預設關閉），每個帳號的個人記憶數量也可以設定。",
+ "Administrators can review local timing examples for both directions of a configured route.": "管理員可以檢視已設定路線雙向的本機時間範例。",
  "Ah, right — I'll leave that alone then.": "啊，對了——那我就不去管它了。",
  "Alarm": "警報",
  "Alarm skipped: {a}": "跳過警報：{a}",
