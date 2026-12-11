@@ -3317,10 +3317,14 @@
     // the overnight question set: last night's score, each question, and how the score has moved
     _questionsCard(quiz) {
       const when = (t) => t ? new Date(t).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      const notVerified = (count) => sentence("{a} not verified", count);
       const trend = (quiz.history || []).slice(-14).map((h) => h.total ? Math.round(h.right / h.total * 100) + "%" : "").filter(Boolean).join(" · ");
-      const rows = (quiz.results || []).map((r) => `<div class="r${r.right ? "" : " warn"}"><ha-icon icon="${r.right ? "mdi:check" : "mdi:close"}"></ha-icon><b class="wrap">${esc(r.question)}<details><summary>${r.right ? "All good" : "CHECK FAILED"}</summary><small>SAID · ${esc(r.answer)}</small><small>EXPECTED · ${esc(r.expected)}</small>${r.outcome ? `<small>Why · ${esc(r.outcome.replaceAll("_", " "))}</small>` : ""}${Object.entries(r.tool_errors || {}).map(([tool, reason]) => `<small>${esc(tool)} · ${esc(String(reason).replaceAll("_", " "))}</small>`).join("")}<small>TOOLS · ${esc((r.tools || []).join(", ") || "none")}${r.ms != null ? " · " + esc(r.ms) + " ms" : ""}</small></details></b><u>${esc(String(r.kind || "").toUpperCase())}</u></div>`).join("");
+      const rows = (quiz.results || []).map((r) => {
+        const unverified = !r.right && r.outcome === "unverified_evidence";
+        return `<div class="r${r.right || unverified ? "" : " warn"}"><ha-icon icon="${r.right ? "mdi:check" : unverified ? "mdi:help-circle-outline" : "mdi:close"}"></ha-icon><b class="wrap">${esc(r.question)}<details><summary>${r.right ? "All good" : unverified ? "Not verified" : "CHECK FAILED"}</summary><small>SAID · ${esc(r.answer)}</small><small>EXPECTED · ${esc(r.expected)}</small>${r.outcome ? `<small>Why · ${esc(r.outcome.replaceAll("_", " "))}</small>` : ""}${Object.entries(r.tool_errors || {}).map(([tool, reason]) => `<small>${esc(tool)} · ${esc(String(reason).replaceAll("_", " "))}</small>`).join("")}<small>TOOLS · ${esc((r.tools || []).join(", ") || "none")}${r.ms != null ? " · " + esc(r.ms) + " ms" : ""}</small></details></b><u>${esc(String(r.kind || "").toUpperCase())}</u></div>`;
+      }).join("");
       return this._h("HOUSEHOLD QUESTIONS", `${quiz.right} OF ${quiz.total}`)
-        + `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(quiz.right)} of ${esc(quiz.total)} right${trend ? `<small>RECENT RUNS · ${esc(trend)}</small>` : ""}</b><u>${when(quiz.time)}</u></div>`
+        + `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(quiz.right)} of ${esc(quiz.total)} right${quiz.unverified ? `<small>${esc(notVerified(quiz.unverified))}</small>` : ""}${trend ? `<small>RECENT RUNS · ${esc(trend)}</small>` : ""}</b><u>${when(quiz.time)}</u></div>`
         + this._fold("quiz", `EACH QUESTION (${(quiz.results || []).length})`, rows);
     }
 

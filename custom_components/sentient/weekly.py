@@ -73,8 +73,14 @@ def build(rt: Any, days: int = 7) -> dict[str, Any]:
     if fell_back:
         wrong.append(f"the AI didn't answer {len(fell_back)} time{'s' if len(fell_back) != 1 else ''}")
     test = getattr(getattr(rt, "selftest", None), "last", None) or {}
-    if _since(test.get("time"), cutoff) and (bad := [r for r in test.get("results", []) if not r.get("right")]):
-        wrong.append(f"the self-test got {len(bad)} answer{'s' if len(bad) != 1 else ''} wrong")
+    if _since(test.get("time"), cutoff):
+        from .selftest import failed_result, unverified_result
+
+        results = test.get("results", [])
+        if bad := sum(failed_result(r) for r in results):
+            wrong.append(f"the self-test got {bad} answer{'s' if bad != 1 else ''} wrong")
+        if unverified := sum(unverified_result(r) for r in results):
+            out["self_test_unverified"] = unverified
     inner = getattr(rt, "inner", None)
     if inner is not None and inner.learn_on:
         undone = sum(1 for c in inner.corrections if c["t"] >= cutoff.timestamp())
@@ -107,6 +113,8 @@ def summary(report: dict[str, Any]) -> str:
         parts.append(f"{len(mem)} new thing{'s' if len(mem) != 1 else ''} remembered.")
     if count := report.get('unconfirmed_requests'):
         parts.append(f"Unconfirmed: {count} voice request{'s' if count != 1 else ''}; the final device state could not be verified.")
+    if count := report.get("self_test_unverified"):
+        parts.append(f"Self-test: {count} answer{'s' if count != 1 else ''} not verified.")
     if wrong := report.get("got_wrong"):
         parts.append("Got wrong: " + "; ".join(wrong[:3]) + ".")
     if change := report.get("would_change"):

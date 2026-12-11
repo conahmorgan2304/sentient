@@ -67,6 +67,13 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await page.evaluate(() => card.removeAttribute("panel"));
     await page.setViewportSize({width:1280, height:768});
 
+    // Keep unverified tests visibly separate while retaining the original score.
+    await page.evaluate(() => {
+      const hass = card._hass, id = "sensor.aisent_mind", mind = hass.states[id];
+      card.hass = {...hass, states:{...hass.states, [id]:{...mind,
+        attributes:{...mind.attributes, self_test:{right:1, total:3, unverified:1, failed:1}}}}};
+    });
+    await page.waitForFunction(() => card.shadowRoot.querySelector(".vit")?.textContent.includes("1 not verified"));
     // the side panels carry the house at a glance
     assert.deepEqual(await root(".rail h2 .ttl").allTextContents(),
       ["Perimeter","Attention","Now Playing","Situation","Core Vitals","Voice Nodes"]);
@@ -75,6 +82,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.match(left, /Radiohead/);
     assert.match(right, /CPU23%Mem61%Temp52°/);  // system_monitor
     assert.match(right, /Kitchen/);
+    assert.match(right, /1\/3Self-test1 not verified/);
 
     // the music buttons call one media_player service each, on the player that is playing
     await tap('[data-call="media_player.media_play_pause"]');
@@ -162,6 +170,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await page.waitForFunction(() => card._page === "mind" && card.shadowRoot.querySelector(".graph"));
     const mind = await root(".deep-page").textContent();
     for (const word of ["Self-awareness","Reasoning quality","Autonomy earned","Learned overnight","Curious about","Rain is likely after 4pm"]) assert.match(mind, new RegExp(word));
+    assert.match(mind, /1\/3Self-test1 not verified/);
     await tap('.navs [data-page="cameras"]');
     await page.waitForFunction(() => card._page === "cameras");
     assert.match(await root(".deep-page").textContent(), /Incident Review/);

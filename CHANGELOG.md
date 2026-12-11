@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.5
+
+- **Camera self-test grading:** a matching, definite camera-history reply after a credible lookup attempt, but without validated camera/time/person evidence, is now marked **Not verified** rather than a confirmed error or a pass. Wrong-scope or contradictory receipts, failed retrievals, incorrect answers and unsupported actions still fail as appropriate. A valid scoped empty history is distinct from an empty or malformed tool result. Mind and the dashboard show the unverified count separately; it stays in the denominator of the score and out of the confirmed-failure health and weekly summaries. Older results retain their original grade because their transient receipts were not saved. No new camera, AI or image-storage work is done.
+
 ## 1.59.4
 
 - Polish typed Assist light commands (issue #394): when an unambiguous multi-word light name differs by one letter, a failed provider reply can report the state Home Assistant actually recorded. This needs exactly one successful native power intent, matching dispatch to one light and a fresh linked state change, with signed-in access and privacy rechecked. It is not confirmation of the entire request or of physical light output. Unmatched, missing or mixed evidence remains unconfirmed; the command is not repeated, and existing exact-name, guarded-control and quiet-confirmation behaviour is unchanged.

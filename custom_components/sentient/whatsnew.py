@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.59.5": [
+        "Camera self-tests now separate unverified replies from confirmed failures and passes.",
+    ],
     "1.59.4": [
         "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.",
     ],
