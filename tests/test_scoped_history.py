@@ -145,8 +145,12 @@ async def test_signed_in_required_and_foreign_place_does_not_fall_through(hass, 
     turn, provider, _, _, _, rt = assist
     rt.options["unified_evidence"] = True
     contact(hass, "off")
+    spoken, _, _ = await turn(QUESTION, device=None)
+    assert spoken == scoped_history.SIGNED_OUT
+    provider.assert_not_awaited()
+    # A household speaker has no user but is not refused as signed out (11 Dec).
     spoken, _, _ = await turn(QUESTION)
-    assert spoken == scoped_history.PRIVATE
+    assert spoken not in (scoped_history.SIGNED_OUT, scoped_history.PRIVATE)
     provider.assert_not_awaited()
     contact(hass, "off", entity="binary_sensor.unexposed_twin", exposed=False)
     spoken, _, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))

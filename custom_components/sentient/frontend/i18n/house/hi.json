@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "हीटिंग: {b} पर {a}",
  "Held back for quiet hours": "शांत घंटों तक रोके रखा",
  "Hello, I'm {a}. This is how I'll sound in this room.": "नमस्ते, मैं {a} हूं। मैं इस कमरे में इसी तरह आवाज लगाऊंगा।.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "इतिहास से जुड़े सवाल अब आपके वॉइस स्पीकर से काम करते हैं, और कमरे का नाम बताए बिना ठंडे कमरे का सवाल पूछने पर अंदाज़ा लगाने के बजाय बताया जाता है कि क्या जाँचा जा सकता है।",
  "Holiday heating recovery pending": "हॉलिडे हीटिंग पुनर्प्राप्ति लंबित है",
  "Holiday mode": "अवकाश मोड",
  "Holiday mode is turned off in Sentient's settings": "Sentient की सेटिंग में हॉलिडे मोड बंद है",

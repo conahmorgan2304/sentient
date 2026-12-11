@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Fűtés: {a}, {b}",
  "Held back for quiet hours": "Visszatartva a csendes idő miatt",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Hello, {a} vagyok. Így fogok szólni ebben a szobában.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Az előzményekkel kapcsolatos kérdések mostantól a hangszóróidról is működnek, és a szoba megnevezése nélküli hideg szobás kérdésre a rendszer megmondja, mit tud ellenőrizni, ahelyett hogy találgatna.",
  "Holiday heating recovery pending": "A szabadság utáni fűtés-visszaállítás függőben",
  "Holiday mode": "Szabadság mód",
  "Holiday mode is turned off in Sentient's settings": "A szabadság mód ki van kapcsolva a Sentient beállításaiban",

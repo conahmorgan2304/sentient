@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "난방: {b}에 {a}",
  "Held back for quiet hours": "조용한 시간 동안 보류됨",
  "Hello, I'm {a}. This is how I'll sound in this room.": "안녕하세요 {a} 입니다. 이것이 제가 이 방에서 소리를 내는 방식입니다.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "기록 관련 질문이 이제 음성 스피커에서도 작동하며, 방 이름 없이 추운 방을 물으면 추측하는 대신 확인할 수 있는 내용을 알려 줍니다.",
  "Holiday heating recovery pending": "휴일 난방 복구 보류 중",
  "Holiday mode": "휴일 모드",
  "Holiday mode is turned off in Sentient's settings": "Sentient 설정에서 휴일 모드가 꺼져 있습니다",

@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "暖房: {b} に {a}",
  "Held back for quiet hours": "静かな時間は抑制される",
  "Hello, I'm {a}. This is how I'll sound in this room.": "こんにちは、{a}です。この部屋ではこんな感じで鳴らします。",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "履歴に関する質問が音声スピーカーから使えるようになりました。部屋名のない「寒い部屋」の質問には、推測せずに確認できる内容をお伝えします。",
  "Holiday heating recovery pending": "休日の暖房復旧は保留中",
  "Holiday mode": "ホリデーモード",
  "Holiday mode is turned off in Sentient's settings": "Sentientの設定でホリデーモードがオフになっています",

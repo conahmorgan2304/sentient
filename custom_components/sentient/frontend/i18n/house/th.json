@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "การทำความร้อน: {a} เวลา {b}",
  "Held back for quiet hours": "ถูกระงับไว้เป็นเวลาหลายชั่วโมงอันเงียบสงบ",
  "Hello, I'm {a}. This is how I'll sound in this room.": "สวัสดี ฉันชื่อ {a} นี่คือวิธีที่ฉันจะเสียงในห้องนี้.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "คำถามเกี่ยวกับประวัติใช้งานได้จากลำโพงเสียงของคุณแล้ว และเมื่อถามเรื่องห้องที่หนาวโดยไม่บอกชื่อห้อง ระบบจะบอกว่าตรวจสอบอะไรได้แทนการเดา",
  "Holiday heating recovery pending": "อยู่ระหว่างดำเนินการกู้คืนระบบทำความร้อนช่วงวันหยุด",
  "Holiday mode": "โหมดวันหยุด",
  "Holiday mode is turned off in Sentient's settings": "โหมดวันหยุดปิดอยู่ในการตั้งค่าของ Sentient",

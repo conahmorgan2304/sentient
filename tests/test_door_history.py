@@ -107,9 +107,11 @@ async def test_assist_does_not_read_or_guess_when_scope_is_invalid(
     if problem == "guest":
         rt.speech.guest_mode = True
         expected = door_history.PRIVATE
+    device = "test_speaker"
     if problem == "anonymous":
-        context = Context()
-        expected = door_history.PRIVATE
+        # No Home Assistant user and no speaker (a script, Alexa, a chat bot) is still refused, and says why.
+        context, device = Context(), None
+        expected = door_history.SIGNED_OUT
     if problem == "duplicate":
         contact(hass, "off", entity="binary_sensor.duplicate_door", exposed=False)
     if problem == "ambiguous_room":
@@ -117,10 +119,30 @@ async def test_assist_does_not_read_or_guess_when_scope_is_invalid(
     if problem == "no_source":
         expected = door_history.NO_SOURCE
     with patch.object(history, "state_changes_during_period") as read:
-        said, _, _ = await turn(COUNT, context=context)
+        said, _, _ = await turn(COUNT, context=context, device=device)
         assert said == expected
         read.assert_not_called()
     provider.assert_not_awaited()
+
+
+async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, hass, assist, freezer):
+    """Voice satellites run without a Home Assistant user. 11 Dec: every spoken history question was refused."""
+    turn, provider, _, _, _, rt = assist
+    rt.options["instant_answers"] = True
+    now = dt_util.utcnow()
+    for offset, value in [(1, "off"), (2, "on"), (3, "off")]:
+        freezer.move_to(now + timedelta(seconds=offset))
+        contact(hass, value)
+    await async_wait_recording_done(hass)
+    freezer.move_to(now + timedelta(seconds=30))
+    said, listen, _ = await turn(COUNT, context=Context())
+    assert said.startswith("Home Assistant recorded 1 verified opening today")
+    assert not listen
+    provider.assert_not_awaited()
+    # Guest mode still wins over the speaker, and says it is private, not that sign-in is needed.
+    rt.speech.guest_mode = True
+    said, _, _ = await turn(COUNT, context=Context())
+    assert said == door_history.PRIVATE
 
 
 @pytest.mark.parametrize("change", ["exposure", "privacy"])

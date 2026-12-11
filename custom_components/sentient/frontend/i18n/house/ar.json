@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "التدفئة: {a} عند {b}",
  "Held back for quiet hours": "عقد مرة أخرى لساعات هادئة",
  "Hello, I'm {a}. This is how I'll sound in this room.": "مرحبًا، أنا {a}. هكذا سأبدو في هذه الغرفة.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "أسئلة السجل تعمل الآن من مكبرات الصوت لديك، وعند السؤال عن غرفة باردة دون ذكر اسم الغرفة يوضح ما يمكنه التحقق منه بدل التخمين.",
  "Holiday heating recovery pending": "انتعاش التدفئة أثناء العطلة معلق",
  "Holiday mode": "وضع العطلة",
  "Holiday mode is turned off in Sentient's settings": "تم إيقاف وضع العطلة في إعدادات Sentient",

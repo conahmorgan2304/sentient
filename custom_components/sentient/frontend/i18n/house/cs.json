@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Topení: {a} v {b}",
  "Held back for quiet hours": "Zadrženo na klidné hodiny",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Ahoj, jsem {a}. Takhle budu znít v této místnosti.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Dotazy na historii nyní fungují z vašich hlasových reproduktorů a dotaz na studenou místnost bez jejího názvu řekne, co může ověřit, místo aby hádal.",
  "Holiday heating recovery pending": "Čeká se na zotavení vytápění o prázdninách",
  "Holiday mode": "Prázdninový režim",
  "Holiday mode is turned off in Sentient's settings": "Režim dovolené je vypnutý v nastavení Sentient",

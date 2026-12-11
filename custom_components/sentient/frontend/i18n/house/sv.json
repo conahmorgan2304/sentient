@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Värme: {a} kl. {b}",
  "Held back for quiet hours": "Höll tillbaka för lugna timmar",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Hej, jag heter {a}. Så här kommer jag att låta i det här rummet.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Frågor om historik fungerar nu från dina talhögtalare, och en fråga om ett kallt rum utan rumsnamn säger vad som kan kontrolleras i stället för att gissa.",
  "Holiday heating recovery pending": "Semestervärmeåtervinning väntar",
  "Holiday mode": "Semesterläge",
  "Holiday mode is turned off in Sentient's settings": "Semesterläget är avstängt i Sentients inställningar",

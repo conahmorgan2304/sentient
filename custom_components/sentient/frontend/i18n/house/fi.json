@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Lämmitys: {a} klo {b}",
  "Held back for quiet hours": "Pysyi hiljaisina tunteina",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Hei, olen {a}. Tältä kuulostan tässä huoneessa.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Historiakysymykset toimivat nyt puhekaiuttimistasi, ja kylmää huonetta koskeva kysymys ilman huoneen nimeä kertoo, mitä voi tarkistaa, sen sijaan että arvaisi.",
  "Holiday heating recovery pending": "Lomalämmityksen talteenotto vireillä",
  "Holiday mode": "Lomatila",
  "Holiday mode is turned off in Sentient's settings": "Lomatila on kytketty pois päältä Sentient:n asetuksista",

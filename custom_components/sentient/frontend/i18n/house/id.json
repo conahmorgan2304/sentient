@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Pemanas: {a} pukul {b}",
  "Held back for quiet hours": "Ditahan selama jam-jam tenang",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Halo, saya {a}. Beginilah suaraku di ruangan ini.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Pertanyaan riwayat kini berfungsi dari speaker suara Anda, dan pertanyaan tentang ruangan dingin tanpa menyebut nama ruangan akan menjelaskan apa yang bisa diperiksa, bukan menebak.",
  "Holiday heating recovery pending": "Pemulihan pemanasan saat liburan tertunda",
  "Holiday mode": "Modus liburan",
  "Holiday mode is turned off in Sentient's settings": "Mode liburan dinonaktifkan di pengaturan Sentient",
