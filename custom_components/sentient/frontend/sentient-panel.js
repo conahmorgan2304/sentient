@@ -795,7 +795,11 @@
       const authRow = auth.switched_on && incidentRows ? `<div class="r"><ha-icon icon="mdi:head-cog-outline"></ha-icon><b class="wrap">${auth.deciding
         ? "The cognitive core decides incident stages"
         : "The cognitive core isn't deciding yet"}<small>${esc(auth.deciding ? "Your reviews show it gets each kind of incident right. It never changes an alert." : (auth.why || []).join(" · "))}</small>${authScores}${hu.switched_on ? `<small>NIGHT HEADS-UPS: ${esc(hu.deciding ? "left unsaid when it's sure it's someone from the house" : "said as usual — " + (hu.why || []).join(" · "))}</small>` : ""}</b><u>${auth.deciding ? "DECIDING" : "LEARNING"}</u></div>` : "";
-      const incidentList = incidentRows ? authRow + incidentRows + this._securityEventRows(mind) : this._securityEventRows(mind);
+      if (!privateDetails || !mind.route_learning_enabled || this._routeReviewUser !== this._hass.user?.id) {
+        this._routeReview = this._routeReviewError = null;
+      }
+      const routeRows = privateDetails && mind.route_learning_enabled ? this._routeReviewRows() : "";
+      const incidentList = routeRows + (incidentRows ? authRow + incidentRows + this._securityEventRows(mind) : this._securityEventRows(mind));
       const thinkList = [
         ...(fresh ? (mind.thoughts || []) : []).map((t) => `<div class="r"><ha-icon icon="mdi:lightbulb-on-outline"></ha-icon><b>${esc(t)}</b><u>OVERNIGHT</u></div>`),
         ...(mind.wondering || []).map((q) => `<div class="r"><ha-icon icon="mdi:help-circle-outline"></ha-icon><b>${esc(q)}</b>
@@ -892,8 +896,14 @@
           ${styleOn && this._restyle === l.said ? `<div class="r restyle">${["Shorter", "Plainer", "Less cheeky", "More detail"].map((n) => `<button class="btn sm ghost" data-act="restyleset" data-id="${esc(n)}" data-text="${esc(l.said)}">${n.toUpperCase()}</button>`).join("")}
             <form data-form="restyle" data-text="${esc(l.said)}"><input name="note" placeholder="Or say how…" autocomplete="off"><button class="btn sm" type="submit">SAVE</button></form><a class="x" data-act="restylex" title="Close">✕</a></div>` : ""}`
         : `<div class="r dim"><ha-icon icon="mdi:volume-off"></ha-icon><b>${esc(l.held)}</b><u>${esc(heldWhy(l.reason))}${l.n > 1 ? ` · ×${l.n}` : ""}</u></div>`).join("");
-      const noticed = fold(this._attr("last_spoken", "noticed", []), (d) => (d.changes || []).join("; ").replace(/^\d\d:\d\d /, "") + "|" + d.result).slice(0, 6).map((d) =>
-        `<div class="r dim"><ha-icon icon="mdi:radar"></ha-icon><b>${esc((d.changes || []).join("; "))}</b><u>${esc(d.result).toUpperCase()}${d.n > 1 ? ` · ×${d.n}` : ""}</u></div>`).join("");
+      // A grouped decision describes all the candidates for compatibility. Once
+      // a subject was selected, the result belongs only to those observations.
+      const noticedText = (d) => {
+        const changes = d.changes || [];
+        return (Array.isArray(d.selected_change_indices) ? d.selected_change_indices.map((i) => changes[i]).filter(Boolean) : changes).join("; ");
+      };
+      const noticed = fold(this._attr("last_spoken", "noticed", []), (d) => noticedText(d).replace(/^\d\d:\d\d /, "") + "|" + d.result).slice(0, 6).map((d) =>
+        `<div class="r dim"><ha-icon icon="mdi:radar"></ha-icon><b>${esc(noticedText(d))}</b><u>${esc(d.result).toUpperCase()}${d.n > 1 ? ` · ×${d.n}` : ""}</u></div>`).join("");
       R("said").innerHTML = this._h("SAID &amp; NOTICED", "") + (log + noticed || '<div class="e">QUIET SO FAR</div>');
       this._applyLayouts();
     }
@@ -3209,6 +3219,54 @@
       }
     }
 
+    _routeReviewRows() {
+      const result = this._routeReview;
+      const button = (action, label, id = "") => `<button class="btn sm ghost" ${this._routeReviewBusy ? "disabled" : ""} data-act="routereview" data-value="${action}" data-id="${esc(id)}">${label}</button>`;
+      const names = (route, direction) => (direction === "reverse" ? [...route].reverse() : route)
+        .map(id => this._hass.states?.[id]?.attributes?.friendly_name || id);
+      const stamp = value => new Date(value).toLocaleString(this._hass.locale?.language, {timeZone:this._hass.config?.time_zone, timeZoneName:"short"});
+      const observations = row => `<small>${names(result.route, row.direction).map((name, index) => `${esc(name)} · ${esc(stamp(row.times[index]))}`).join(" → ")}</small>
+        <small>${esc(row.seconds.join(" s / "))} s</small><small>${esc(sentence("Camera detection ended {a} · Count changed {b}", stamp(row.event_end), row.count_times.map(stamp).join(" / ")))}</small>
+        <small>${esc(sentence("Checked window {a}", row.window.map(stamp).join(" – ")))}</small>`;
+      const candidate = result?.candidate;
+      return `<div class="r"><ha-icon icon="mdi:map-marker-path"></ha-icon><b class="wrap">Route timing review
+        <small>Review one configured route using retained records from the last ten minutes. Requires Recorder history for both exposed contacts, the camera, its person-count sensor and detection switch. Timing cannot establish passage or identity. Reviews do not change alerts.</small>
+        ${button("scan", "CHECK ROUTE")} ${button("clear", "CLEAR REVIEWS")}
+        ${result?.reason ? `<small role="status">${esc(result.reason)}</small>` : ""}
+        ${candidate ? `<small>Detection was enabled and the recorded person count matched.</small>${observations(candidate)}${button("confirm", "CONFIRM OBSERVATIONS", candidate.token)} ${button("reject", "REJECT", candidate.token)}` : ""}
+        ${result?.directions ? Object.entries(result.directions).map(([direction, data]) => `<details><summary>${esc(names(result.route, direction).join(" → "))} · ${esc(sentence("Reviewed examples: {a}", data.count))}</summary>
+          ${data.median_seconds ? `<small>${esc(sentence("Median reviewed timing: {a}", data.median_seconds.join(" s / ") + " s"))}</small>` : ""}${data.examples.map(row => `<small>${row.accepted ? "Confirmed" : "Rejected"}</small>${observations(row)}${row.accepted ? button("correct", "REJECT", row.id) : ""} ${button("undo", "UNDO", row.id)}`).join("")}</details>`).join("") : ""}
+        ${this._routeReviewError ? `<small role="status">${esc(this._routeReviewError)}</small>` : ""}</b></div>`;
+    }
+
+    async _routeReviewAction(action, id) {
+      if (!this._hass.user?.is_admin || this._routeReviewBusy) return;
+      if (this._st("mind")?.attributes?.guest_mode || this._st("guest_mode")?.state === "on") return;
+      if (action === "clear" && !window.confirm("Clear all route timing reviews?")) return;
+      const user = this._hass.user.id;
+      this._routeReviewUser = user;
+      this._routeReviewBusy = true;
+      this._routeReviewError = null;
+      this._render();
+      const call = (action, id) => this._hass.callWS({type:"sentient/security/route_review", action, ...(id ? {id_or_token:id} : {})});
+      let saved = false;
+      try {
+        if (action !== "scan") { await call(action, id); saved = true; }
+        if (action === "clear") {
+          this._routeReview = {reason:"Route reviews cleared."};
+          return;
+        }
+        const result = await call("scan");
+        if (this._hass.user?.id === user) this._routeReview = result;
+      } catch (error) {
+        this._routeReview = null;
+        this._routeReviewError = (saved ? "Review saved. Refresh failed. " : "") + String(error.message || error);
+      } finally {
+        this._routeReviewBusy = false;
+        this._render();
+      }
+    }
+
     async _incidentReview(id, outcome) {
       if (!this._hass.user?.is_admin || !id || this._incidentReviewSaving) return;
       this._incidentReviewSaving = id;
@@ -3259,10 +3317,14 @@
     // the overnight question set: last night's score, each question, and how the score has moved
     _questionsCard(quiz) {
       const when = (t) => t ? new Date(t).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" }) : "";
+      const notVerified = (count) => sentence("{a} not verified", count);
       const trend = (quiz.history || []).slice(-14).map((h) => h.total ? Math.round(h.right / h.total * 100) + "%" : "").filter(Boolean).join(" · ");
-      const rows = (quiz.results || []).map((r) => `<div class="r${r.right ? "" : " warn"}"><ha-icon icon="${r.right ? "mdi:check" : "mdi:close"}"></ha-icon><b class="wrap">${esc(r.question)}<details><summary>${r.right ? "All good" : "CHECK FAILED"}</summary><small>SAID · ${esc(r.answer)}</small><small>EXPECTED · ${esc(r.expected)}</small>${r.outcome ? `<small>Why · ${esc(r.outcome.replaceAll("_", " "))}</small>` : ""}${Object.entries(r.tool_errors || {}).map(([tool, reason]) => `<small>${esc(tool)} · ${esc(String(reason).replaceAll("_", " "))}</small>`).join("")}<small>TOOLS · ${esc((r.tools || []).join(", ") || "none")}${r.ms != null ? " · " + esc(r.ms) + " ms" : ""}</small></details></b><u>${esc(String(r.kind || "").toUpperCase())}</u></div>`).join("");
+      const rows = (quiz.results || []).map((r) => {
+        const unverified = !r.right && r.outcome === "unverified_evidence";
+        return `<div class="r${r.right || unverified ? "" : " warn"}"><ha-icon icon="${r.right ? "mdi:check" : unverified ? "mdi:help-circle-outline" : "mdi:close"}"></ha-icon><b class="wrap">${esc(r.question)}<details><summary>${r.right ? "All good" : unverified ? "Not verified" : "CHECK FAILED"}</summary><small>SAID · ${esc(r.answer)}</small><small>EXPECTED · ${esc(r.expected)}</small>${r.outcome ? `<small>Why · ${esc(r.outcome.replaceAll("_", " "))}</small>` : ""}${Object.entries(r.tool_errors || {}).map(([tool, reason]) => `<small>${esc(tool)} · ${esc(String(reason).replaceAll("_", " "))}</small>`).join("")}<small>TOOLS · ${esc((r.tools || []).join(", ") || "none")}${r.ms != null ? " · " + esc(r.ms) + " ms" : ""}</small></details></b><u>${esc(String(r.kind || "").toUpperCase())}</u></div>`;
+      }).join("");
       return this._h("HOUSEHOLD QUESTIONS", `${quiz.right} OF ${quiz.total}`)
-        + `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(quiz.right)} of ${esc(quiz.total)} right${trend ? `<small>RECENT RUNS · ${esc(trend)}</small>` : ""}</b><u>${when(quiz.time)}</u></div>`
+        + `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(quiz.right)} of ${esc(quiz.total)} right${quiz.unverified ? `<small>${esc(notVerified(quiz.unverified))}</small>` : ""}${trend ? `<small>RECENT RUNS · ${esc(trend)}</small>` : ""}</b><u>${when(quiz.time)}</u></div>`
         + this._fold("quiz", `EACH QUESTION (${(quiz.results || []).length})`, rows);
     }
 
@@ -3323,6 +3385,7 @@
         if (el.parentElement?.open) open.delete(id); else open.add(id);
       }
       else if (act === "incidentreview") this._incidentReview(id, el.dataset.value);
+      else if (act === "routereview") this._routeReviewAction(el.dataset.value, id);
       else if (act === "routecal" || act === "routecalstatus" || act === "routecalreset")
         this._routeCalibration(act === "routecal" ? "run" : act === "routecalreset" ? "reset_jobs" : "status", el.dataset.provider || "alternative");
       else if (act === "refreshpanel") window.location.reload();

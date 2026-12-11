@@ -131,3 +131,15 @@ async def test_commands_and_test_phrases_are_not_questions_asked_often(hass: Hom
     rt.conversations.episodes = [{"id": str(n), "start": now, "turns": [{"who": "them", "text": text}]}
                                  for n, text in enumerate(texts)]
     assert asked_often(rt) == [("Is it going to rain later?", 3)]
+
+
+async def test_very_chatty_can_be_reduced_only_with_explicit_review(hass):
+    entry = await _setup(hass, chattiness="very_chatty")
+    props = entry.runtime_data.proposals
+    added = props.refresh([{"kind": "chatty", "about": "remarks", "text": "Too many remarks"}])
+    assert len(added) == 1 and "8 an hour instead of 12" in added[0]["change"]
+    assert entry.runtime_data.noticer.per_hour == 12
+    assert props.answer("chatty", True) == {"changed": True}
+    await hass.async_block_till_done()
+    assert entry.options["chattiness"] == "chatty"
+    assert entry.runtime_data.noticer.per_hour == 8

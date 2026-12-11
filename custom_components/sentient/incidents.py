@@ -118,6 +118,8 @@ class Incidents:
         self._earned = None
         self._pending_alerts = {}
         self.cognitive = CognitiveCoordinator()  # bounded, read-only shadow comparisons
+        from .route_learning import RouteLearning
+        self.routes = RouteLearning(self)  # separate evidence reviews; never feed authority scores
         self.faces = None  # Faces, when set up: names Frigate put to a face
         self._unsub = None
 
@@ -129,6 +131,7 @@ class Incidents:
         data = await self._store.async_load() or {}
         self.items = data.get('items', [])
         self.reviews = data.get('reviews', [])[-MAX_REVIEWS:]
+        self.routes.examples = data.get('route_reviews', [])
         self._earned = authority(self.reviews)["earned"]
         self._prune()
         self.configure(self.options)
@@ -136,6 +139,7 @@ class Incidents:
 
     @callback
     def async_stop(self):
+        self.routes.invalidate()
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -149,7 +153,9 @@ class Incidents:
 
     def _save(self):
         self._prune()
-        self._store.async_delay_save(lambda: {'items': self.items, 'reviews': self.reviews[-MAX_REVIEWS:]}, 5)
+        self.routes.expire()
+        self._store.async_delay_save(lambda: {'items': self.items, 'reviews': self.reviews[-MAX_REVIEWS:],
+                                            'route_reviews': self.routes.examples}, 5)
 
     @callback
     def _changed(self, event):
@@ -453,6 +459,7 @@ class Incidents:
             self.cognitive.reset()
         switched = bool(options.get(CONF_COGNITIVE_DECIDES)) != bool(self.options.get(CONF_COGNITIVE_DECIDES))
         self.options = options
+        self.routes.configure(options)
         if switched and options.get(CONF_COGNITIVE_DECIDES) and self.on_authority is not None:
             status = self.authority()
             self.on_authority("The cognitive core now decides the stage of security incidents." if status["earned"] else

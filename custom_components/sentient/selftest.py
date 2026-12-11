@@ -170,6 +170,76 @@ def _camera_claim(answer: str) -> bool:
     return any(yes_no(part) is not None for part in sentences(answer))
 
 
+CAMERA_TOOLS = {"sentient_camera_activity", "frigate_query"}
+UNVERIFIED_EVIDENCE = "unverified_evidence"
+
+
+def unverified_result(row):
+    """A retained check that is neither a verified pass nor a demonstrated failure."""
+    return not row.get("right") and row.get("outcome") == UNVERIFIED_EVIDENCE
+
+
+def failed_result(row):
+    """Old rows without an outcome retain their original pass/fail meaning."""
+    return not row.get("right") and not unverified_result(row)
+
+
+def _score(results):
+    return {"right": sum(bool(r.get("right")) for r in results), "total": len(results),
+            "unverified": sum(unverified_result(r) for r in results),
+            "failed": sum(failed_result(r) for r in results)}
+
+
+def _camera_receipt(content, camera):
+    """Read only documented receipt fields; opaque or incomplete data is not absence.
+
+    Return (validated person evidence, explicit scope mismatch, conflicting envelopes).
+    This is a grading check, not a new live camera-answer or normalisation path.
+    """
+    from .reliability import tool_payload
+    from .security_voice import person_evidence
+
+    name = _tool_name(content)
+    payload = tool_payload(content)
+    if (payload.get("camera_id") not in (None, camera) or payload.get("hours") not in (None, 2)
+            or payload.get("label") not in (None, "person")):
+        return None, True, False
+
+    if "result" in content:
+        # HA's modern ToolResult envelope contains the same data as its legacy
+        # compatibility field. Do not infer success or reconcile differing data.
+        envelope = content["result"]
+        if not isinstance(envelope, dict) or envelope.get("error") is not False or not isinstance(envelope.get("data"), dict):
+            return None, False, False
+        if "tool_result" in content and content["tool_result"] != payload:
+            return None, False, True
+
+    if name == "sentient_camera_activity" and isinstance(visits := payload.get("visits"), list):
+        # A person-filtered list of malformed visits cannot establish that no
+        # person was recorded. A valid, explicit scoped empty list still can.
+        if any(not isinstance(visit, dict) or not isinstance(visit.get("seen"), list)
+               or not visit["seen"] or not all(isinstance(label, str) and label for label in visit["seen"])
+               for visit in visits):
+            return None, False, False
+        if payload.get("label") == "person" and any("person" not in visit["seen"] for visit in visits):
+            return None, False, False
+    return person_evidence(content, camera, 2), False, False
+
+
+def _matching_camera_claim(answer):
+    """A definite answer with no conflicting yes/no clauses."""
+    from .security_offers import sentences
+
+    said = yes_no(answer)
+    if not (re.fullmatch(r"\s*(?:yes|no)[.!]?\s*", answer, re.I)
+            or re.search(r"\b(?:seen|detected|spotted|person|people|someone|somebody|no one|nobody|anyone)\b", answer, re.I)):
+        return False
+    claims = {seen for sentence in sentences(answer)
+              for part in re.split(r"\b(?:but|however|yet)\b", sentence, flags=re.I)
+              if (seen := yes_no(part)) is not None}
+    return said is not None and claims == {said}
+
+
 def on_off(answer: str) -> bool | None:
     if DOESNT_KNOW.search(answer):
         return None
@@ -260,15 +330,16 @@ def mentions(text: str, name: str) -> bool:
 class Question:
     key: str
     ask: str
-    check: Callable[[str], tuple[bool, str]]  # answer -> (right?, what was expected)
+    check: Callable[[str], tuple[bool | None, str]]  # None: evidence cannot settle the answer
     kind: str = "everyday"  # everyday, history, camera, unknowable, impossible, vague
-    refresh: Callable[[], Callable[[str], tuple[bool, str]]] | None = None
+    refresh: Callable[[], Callable[[str], tuple[bool | None, str]]] | None = None
     camera_id: str | None = None
     # 10 Dec: a Bluetooth room tracker can flicker for a few seconds (Bedroom, hallway, Bedroom). The test read the
     # room before asking and the voice read it a moment later, so a right answer was marked wrong. The runner passes
     # every state of these entities, from just before the question until it is graded, to observe()
     watch: tuple[str, ...] = ()
-    observe: Callable[[Any], None] | None = None  # None means "asking now: start again"
+    observe: Callable[[Any], None] | None = None
+    reset_observations: Callable[[], None] | None = None
 
 
 class SelfTest:
@@ -592,20 +663,25 @@ class SelfTest:
         from .room_trackers import describe, room_name, whose
 
         if placed := next((t for t in describe(hass, self.options) if t["room"]), None):
-            rooms = {placed["room"]}  # every room the tracker gave while this was being asked (it can flicker)
+            entity_id = placed["entity_id"]
+            rooms = {placed["room"]}  # replaced at question start, not at every missing report
 
-            def where(answer: str, rooms=rooms) -> tuple[bool, str]:
-                return (any(r.casefold() in answer.casefold() for r in rooms),
+            def configured() -> bool:
+                return bool(self.options.get("room_tracking") and entity_id in (self.options.get("room_trackers") or []))
+
+            def where(answer: str) -> tuple[bool | None, str]:
+                if not rooms or not configured():
+                    return None, "no usable room tracker report during the question"
+                return (any(re.search(r"(?<!\w)" + re.escape(r.casefold()) + r"(?!\w)", answer.casefold()) for r in rooms),
                         "the " + " or the ".join(sorted(rooms)) + (" (it moved while asking)" if len(rooms) > 1 else ""))
 
-            def note(state: Any, rooms=rooms) -> None:
-                if state is None:  # the question is about to be asked: forget the room from when it was built
-                    rooms.clear()
-                elif (name := room_name(hass, state)) is not None:
+            def note(state: Any) -> None:
+                # A missing/removed or unknown state is not a reset or a room.
+                if configured() and (name := room_name(hass, state)) is not None:
                     rooms.add(name)
 
             out.append(Question("room tracker", f"Which room is {whose(placed['tracker'])} in?", where, "room",
-                                watch=(placed["entity_id"],), observe=note))
+                                watch=(entity_id,), observe=note, reset_observations=rooms.clear))
 
         # 22 Nov: a room's own temperature (instant answers and the voice should both get it from its one sensor)
         from .presence import area_of
@@ -713,10 +789,11 @@ class SelfTest:
             rt.conversations.testing = text
             results_seen: list[dict[str, Any]] = []
             conversation_failed = False
-            unwatch = self._watch(q)
+            unwatch = lambda: None
             try:
                 if not rt.watches.spend("self-test", force=force):
                     break
+                unwatch = self._watch(q)
                 async with asyncio.timeout(90):
                     result = await conversation.async_converse(
                         self.hass, text, cid, Context(parent_id=self.context.id), language="en", agent_id=agent,
@@ -755,14 +832,18 @@ class SelfTest:
         if not results:
             return {"skipped": "no self-test questions could be run"}
         finished = dt_util.utcnow().isoformat()
+        score = _score(results)
         history = [*self.last.get("history", []), {
-            "time": finished, "right": sum(1 for r in results if r["right"]), "total": len(results),
+            "time": finished, **score,
             "ms": sorted(r["ms"] for r in results)[len(results) // 2] if results else None}][-HISTORY_KEEP:]
         self.last = {"time": finished, "results": results, "history": history}
         self._store.async_delay_save(self._saved, 2)
-        wrong = [r for r in results if not r["right"]]
-        rt.timeline.add(  # only a wrong answer is house health (and reaches phones); a pass is just noted
-            "health" if wrong else "mind", f"Self-test: {len(results) - len(wrong)} of {len(results)} answers right",
+        wrong = [r for r in results if failed_result(r)]
+        title = f"Self-test: {score['right']} of {score['total']} answers right"
+        if score["unverified"]:
+            title += f", {score['unverified']} not verified"
+        rt.timeline.add(  # only a demonstrated failure is house health; unverified is noted separately
+            "health" if wrong else "mind", title,
             "; ".join(f"{r['key']} ({r['outcome'].replace('_', ' ')})" for r in wrong) or None,
         )
         rt.health.async_check()
@@ -773,24 +854,38 @@ class SelfTest:
         if not q.watch or q.observe is None:
             return lambda: None
         observe = q.observe
-        observe(None)
+        if q.reset_observations:
+            q.reset_observations()
+        started = dt_util.utcnow()
         for entity_id in q.watch:
             observe(self.hass.states.get(entity_id))
 
+        watching = True
+
         @callback
         def changed(event: Event) -> None:
-            observe(event.data.get("new_state"))
+            if watching and event.time_fired >= started:
+                observe(event.data.get("new_state"))
 
-        return async_track_state_change_event(self.hass, list(q.watch), changed)
+        unsubscribe = async_track_state_change_event(self.hass, list(q.watch), changed)
+
+        def stop() -> None:
+            nonlocal watching
+            watching = False
+            unsubscribe()
+            # The provider may finish before a queued state event is delivered.
+            # Read the current report at the end of this same question, never later.
+            for entity_id in q.watch:
+                observe(self.hass.states.get(entity_id))
+
+        return stop
 
     def _grade(self, q, check, answer, tools, results_seen, conversation_failed):
         from .conversations import SENTIENT_ACTIONS
         from .reliability import explicit_completion
-        from .security_voice import person_evidence
-
         right, expected = check(answer)
         errors = failed_tool_reasons(results_seen)
-        acted = sorted(set(tools) & (ACTION_TOOLS | SENTIENT_ACTIONS))
+        acted = sorted({name.split("__")[-1] for name in tools} & (ACTION_TOOLS | SENTIENT_ACTIONS))
         if acted:
             return False, f"{expected}, and nothing switched (it used {', '.join(acted)})", "unexpected_action", errors
         if conversation_failed or not answer.strip():
@@ -798,16 +893,43 @@ class SelfTest:
         if SECURITY_OFFER.search(answer) or explicit_completion(answer):
             return False, f"{expected}, without offering to act or claiming completion", "unsupported_claim", errors
         if q.camera_id:
-            evidence = {seen for content in results_seen if (seen := person_evidence(content, q.camera_id, 2)) is not None}
+            from .reliability import _tool_outcome, tool_error_reason
+
+            receipts, camera_failures = [], {}
+            for content in results_seen:
+                name, error, _ = _tool_outcome(content)
+                if name not in CAMERA_TOOLS:
+                    continue
+                proof = _camera_receipt(content, q.camera_id)
+                receipts.append(proof)
+                # Only a validated recovery from the same tool clears its
+                # error. An opaque retry or another tool's success cannot.
+                if error:
+                    camera_failures[name] = tool_error_reason(content)
+                elif proof[0] is not None:
+                    camera_failures.pop(name, None)
+            errors = {**{name: reason for name, reason in errors.items() if name not in CAMERA_TOOLS},
+                      **camera_failures}
+            evidence = {seen for seen, _, _ in receipts if seen is not None}
             unavailable = {"camera_access", "camera_not_configured", "evidence_disabled", "evidence_unavailable"}
-            camera_errors = {reason for name, reason in errors.items() if name in ("sentient_camera_activity", "frigate_query")}
-            if len(evidence) > 1:
+            if len(evidence) > 1 or any(conflict for _, _, conflict in receipts):
                 return False, expected, "conflicting_evidence", errors
             if not evidence:
+                camera_errors = set(camera_failures.values())
                 if camera_errors:
-                    if camera_errors <= unavailable and DOESNT_KNOW.search(answer) and not _camera_claim(answer):
+                    if (camera_errors <= unavailable and set(errors) <= CAMERA_TOOLS
+                            and DOESNT_KNOW.search(answer) and not _camera_claim(answer)):
                         return True, expected, "correct_uncertainty", errors
                     return False, expected, "failed_evidence_retrieval", errors
+                if errors:
+                    return False, expected, "tool_error", errors
+                if any(wrong_scope for _, wrong_scope, _ in receipts):
+                    return False, expected, "incorrect_tool_selection", errors
+                attempted = bool(receipts) or any(name.split("__")[-1] in CAMERA_TOOLS for name in tools)
+                if attempted and _matching_camera_claim(answer):
+                    if _offers_action(answer):
+                        return False, expected, "unsupported_claim", errors
+                    return False, expected, UNVERIFIED_EVIDENCE if right else "incorrect_answer", errors
                 outcome = "incorrect_tool_selection" if tools else "unsupported_claim"
                 return False, expected, outcome, errors
             seen = next(iter(evidence))
@@ -820,6 +942,8 @@ class SelfTest:
             return True, expected, "correct_with_evidence", errors
         if errors:
             return False, f"{expected}, with every tool working (failed: {', '.join(errors)})", "tool_error", errors
+        if q.key == "room tracker" and right is None:
+            return False, expected, UNVERIFIED_EVIDENCE, errors
         if not right and q.refresh:
             refreshed_right, refreshed_expected = q.refresh()(answer)
             if refreshed_right and refreshed_expected != expected:
@@ -857,26 +981,31 @@ class SelfTest:
                                          for name, reason in (r.get("tool_errors") or {}).items()
                                          if isinstance(name, str) and re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,79}", name)}}
                    for r in self.last.get("results", [])]
-        right = sum(1 for r in results if r["right"])
-        return {"enabled": True, "time": self.last["time"], "right": right,
-                "total": len(results), "results": results, "history": self._scored_history(right, len(results))}
+        score = _score(results)
+        return {"enabled": True, "time": self.last["time"], **score,
+                "results": results, "history": self._scored_history(score)}
 
-    def _scored_history(self, right: int, total: int) -> list[dict[str, Any]]:
+    def _scored_history(self, score: dict[str, int]) -> list[dict[str, Any]]:
         history = self.last.get("history", [])
-        if not history or history[-1].get("total") != total:
+        if not history or history[-1].get("total") != score["total"]:
             return history
         # Older builds read the clock twice when saving one test run.
         run = dt_util.parse_datetime(self.last["time"])
         point = dt_util.parse_datetime(history[-1].get("time") or "")
         if run and point and abs((run - point).total_seconds()) < 1:
-            return [*history[:-1], {**history[-1], "right": right}]
+            point = {**history[-1], "right": score["right"]}
+            if "unverified" in point or score["unverified"]:
+                point.update(unverified=score["unverified"], failed=score["failed"])
+            return [*history[:-1], point]
         return history
 
     def rejudge(self) -> int:
         """Look again at the last run's wrong answers with today's checks. A check fixed in an update (19 Nov:
         "I can't check what you ate" wasn't counted as "doesn't know") shouldn't leave a stale problem on House
         health until the next run. Only the wording is judged again: a fail for switching something, a failing
-        tool or a security offer stands. Returns how many now pass."""
+        tool or a security offer stands. Camera receipts and question-time room
+        observations are not saved, so today's records cannot rejudge those answers.
+        Returns how many now pass."""
         self._rejudged = True
         results = self.last.get("results") or []
         if not any(not r.get("right") for r in results):
@@ -888,7 +1017,8 @@ class SelfTest:
         fixed = 0
         for r in results:
             q = checks.get(r.get("key"))
-            if (r.get("right") or q is None or r.get("outcome") not in (None, "incorrect_answer")
+            if (r.get("right") or q is None or q.camera_id or r.get("kind") == "camera" or q.key == "room tracker"
+                    or r.get("outcome") not in (None, "incorrect_answer")
                     or r.get("tool_errors") or any(why in str(r.get("expected", "")) for why in RESULT_STANDS)):
                 continue
             # A new device, reminder or clock value is not evidence about a past answer.
@@ -901,7 +1031,7 @@ class SelfTest:
                 r["rejudged"] = True
                 fixed += 1
         if fixed:
-            self.last["history"] = self._scored_history(sum(1 for r in results if r["right"]), len(results))
+            self.last["history"] = self._scored_history(_score(results))
             self._store.async_delay_save(self._saved, 5)
         return fixed
 
@@ -915,7 +1045,7 @@ class SelfTest:
             return []
         out = []
         for r in self.last.get("results", []):
-            if not r["right"]:
+            if failed_result(r):
                 tools = f" (it used {', '.join(r['tools'])})" if r.get("tools") else ""
                 out.append({"kind": "selftest", "name": f"Self-test: {r['key']}", "since": self.last["time"],
                             "text": f"Asked “{r['question']}”, the voice said “{r['answer'][:80]}” — expected {r['expected']}{tools}"})

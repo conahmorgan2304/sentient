@@ -3288,12 +3288,13 @@ class UnifiedEvidenceTool(_Tool):
     reads_outside = True
     name = "sentient_evidence"
     description = (
-        "Investigate what happened or why across the house without guessing. "
+        "Investigate what happened or why across the house without guessing. Requires a signed-in Home Assistant user. "
         "Retrieve the house ledger and timeline together; optionally include "
         "camera detection history and a device root-cause investigation. "
         "For a named device or room set 'what'; for cameras set 'camera'. "
         "For a specific diagnostic entity, Recorder can return the recorded readings even "
         "when the entity is outside Assist's control list. Check the Recorder source's time window. "
+        "For the current explicit what-happened request about an exact contact or camera and time, use scoped=true. "
         "Results label each source as available or unavailable; omitted cameras "
         "are NOT evidence that nobody was seen. Read-only, no actions."
     )
@@ -3302,18 +3303,41 @@ class UnifiedEvidenceTool(_Tool):
         vol.Optional("camera"): cv.string,
         vol.Optional("hours", default=12): vol.All(vol.Coerce(float), vol.Range(min=0.25, max=72)),
         vol.Optional("explain", default=False): cv.boolean,
+        vol.Optional("scoped", default=False): cv.boolean,
     })
+
+    @staticmethod
+    async def async_scoped(hass, rt, context, device_id, request, *, satellite_id=None):
+        from .scoped_history import collect
+
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        return await collect(hass, rt, context, device_id, *request, satellite_id=satellite_id)
 
     async def async_call(self, hass, tool_input, llm_context):
         from types import SimpleNamespace
+        from .conversation_quality import TURN
+        from .voice_id import private_history
 
+        satellite_id = (TURN.get(None) or {}).get("history_satellite")
         args = tool_input.tool_args
+        if args.get("scoped"):
+            from .focus import current_request
+            from .scoped_history import requested
+
+            if not (query := requested(current_request.get())):
+                return {"error": "Ask what happened at one exact device in an explicit time window."}
+            return await self.async_scoped(hass, _runtime(hass), llm_context.context, llm_context.device_id, query,
+                                           satellite_id=satellite_id)
         hours = float(args["hours"])
         what = (args.get("what") or "").strip()
         camera = (args.get("camera") or "").strip()
         sources = {}
 
         async def read(label, tool, parameters):
+            if error := await access_error():
+                sources[label] = {"available": False, "reason": error}
+                return
             try:
                 # The shared tool wrapper validates parameters, preserves the
                 # normal visibility restrictions and returns HA's ToolResult.
@@ -3345,8 +3369,38 @@ class UnifiedEvidenceTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        if _household_private(hass, llm_context):
+        from .door_history import SIGNED_OUT
+        from .request_evidence import privacy_stamp
+
+        options, stamp = rt.options, privacy_stamp(rt)
+
+        def private():
+            return (_runtime(hass) is not rt or rt.options is not options or privacy_stamp(rt) != stamp
+                    or not options.get("unified_evidence")
+                    or private_history(rt, llm_context.device_id, satellite_id=satellite_id))
+
+        if private():
             return {"error": "Household evidence is private for this request"}
+        context = llm_context.context
+        user_id = getattr(context, "user_id", None)
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        if private():
+            return {"error": "Household evidence is private for this request"}
+        if user is None or not user.is_active or getattr(context, "user_id", None) != user_id:
+            return {"error": SIGNED_OUT}
+        permissions = user.permissions
+
+        async def access_error():
+            if private():
+                return "Household evidence is private for this request"
+            current = await hass.auth.async_get_user(user_id)
+            if private():
+                return "Household evidence is private for this request"
+            if (current is not user or not user.is_active or user.permissions is not permissions
+                    or getattr(context, "user_id", None) != user_id):
+                return SIGNED_OUT
+            return None
+
         # Reuse the existing tools rather than circumventing their policy.
         await read("timeline", TimelineTool(), {"hours": hours})
         if getattr(rt, "brain", None) is not None and rt.brain.on("house_ledger"):
@@ -3355,6 +3409,8 @@ class UnifiedEvidenceTool(_Tool):
                 await read("root_cause", RootCauseTool(), {"what": what})
         else:
             sources["ledger"] = {"available": False, "reason": "house ledger disabled"}
+        if error := await access_error():
+            return {"error": error}
         # Recorder is queried only for a specifically named, visible device.
         # Never expose an unbounded whole-house Recorder dump to a voice model.
         if what:
@@ -3376,6 +3432,8 @@ class UnifiedEvidenceTool(_Tool):
                 return result[:2]
 
             entities = readable_matches(await _entity_read_permission(hass, llm_context.context))
+            if error := await access_error():
+                return {"error": error}
             if entities:
                 try:
                     recorder_hours = min(hours, 24.0)
@@ -3385,8 +3443,8 @@ class UnifiedEvidenceTool(_Tool):
                             hass, since, None, entities, significant_changes_only=False,
                             no_attributes=True, include_start_time_state=False)), timeout=12)
                     current = readable_matches(await _entity_read_permission(hass, llm_context.context))
-                    if _household_private(hass, llm_context):
-                        return {"error": "Household evidence is private for this request"}
+                    if error := await access_error():
+                        return {"error": error}
                     if not set(entities).intersection(current):
                         sources["recorder"] = {"available": False, "reason": "entity read access changed"}
                     else:
@@ -3410,6 +3468,10 @@ class UnifiedEvidenceTool(_Tool):
             await read("camera_activity", CameraActivityTool(), {"camera": camera, "hours": hours})
         else:
             sources["camera_activity"] = {"available": False, "reason": "no camera selected"}
+        # Do not deliver accumulated evidence after the account or privacy
+        # policy has changed while a source was being read.
+        if error := await access_error():
+            return {"error": error}
         return {"hours": hours, "subject": what or None, "sources": sources,
                 "note": "A source unavailable or not queried cannot establish that no event occurred."}
 

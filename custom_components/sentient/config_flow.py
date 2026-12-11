@@ -42,6 +42,8 @@ from .const import (
     CONF_CAMSEC,
     CONF_CAMSEC_DESCRIBE,
     CONF_CAMSEC_ENTRIES,
+    CONF_ENTRY_INVESTIGATION_CONTACT,
+    CONF_ENTRY_INVESTIGATION_CAMERA,
     CONF_CAMSEC_INSIDE,
     CONF_CAMSEC_SENSORS,
     CONF_PARTY_EXCLUDE,
@@ -132,6 +134,7 @@ from .const import (
     CONF_WARM_BY_WEEKDAYS,
     CONF_WARM_BY_WEEKENDS,
     CONF_HEATING_ENTITIES,
+    CONF_ROOM_HEATING_HISTORY,
     CONF_HEATING_LIMIT,
     CONF_HEATING_NIGHT_TEMP,
     CONF_HEATING_REVERT,
@@ -273,6 +276,7 @@ from .const import (
     CONF_MUSIC_TRANSFER,
     CONF_HOUSE_RULES,
     CONF_NOTICE_ENTITIES,
+    CONF_GROUPED_NOTICING,
     DEFAULT_CHATTINESS,
     CONF_DAILY_AI_LIMIT,
     CONF_APPLIANCES,
@@ -593,6 +597,12 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("incident_front", **d("incident_front", [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["camera", "binary_sensor"], multiple=True)
             ),
+            vol.Optional(CONF_ENTRY_INVESTIGATION_CONTACT, **d(CONF_ENTRY_INVESTIGATION_CONTACT)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["door", "garage_door", "opening"])
+            ),
+            vol.Optional(CONF_ENTRY_INVESTIGATION_CAMERA, **d(CONF_ENTRY_INVESTIGATION_CAMERA)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="camera")
+            ),
             vol.Required(CONF_EVENT_EVIDENCE, **d(CONF_EVENT_EVIDENCE, False)): selector.BooleanSelector(),
             vol.Required(CONF_EVENT_ZONES, **d(CONF_EVENT_ZONES, "zones")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=list(ZONE_MODES), translation_key="security_event_zones")
@@ -664,6 +674,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_HEATING_ENTITIES, **d(CONF_HEATING_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
+            vol.Required(CONF_ROOM_HEATING_HISTORY, **d(CONF_ROOM_HEATING_HISTORY, False)): selector.BooleanSelector(),
             vol.Required(CONF_PREHEAT, **d(CONF_PREHEAT, False)): selector.BooleanSelector(),
             vol.Optional("heating_energy_sensor", **d("heating_energy_sensor")): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="energy")),
@@ -806,6 +817,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_NOTICE_ENTITIES, **d(CONF_NOTICE_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(multiple=True)
             ),
+            vol.Required(CONF_GROUPED_NOTICING, **d(CONF_GROUPED_NOTICING, False)): selector.BooleanSelector(),
             vol.Required(CONF_REMARK_REPEAT_HOURS, **d(CONF_REMARK_REPEAT_HOURS, DEFAULT_REMARK_REPEAT_HOURS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=24, step=0.5, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX)
             ),
@@ -1104,6 +1116,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("voice_speed_restart", **d("voice_speed_restart", False)): selector.BooleanSelector(),
             vol.Required("incident_stages", **d("incident_stages", True)): selector.BooleanSelector(),
             vol.Required("cognitive_shadow", **d("cognitive_shadow", False)): selector.BooleanSelector(),
+            vol.Required("cognitive_route_learning", **d("cognitive_route_learning", False)): selector.BooleanSelector(),
+            vol.Optional("cognitive_route_second_contact", **d("cognitive_route_second_contact")): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["door", "garage_door", "opening"])
+            ),
             vol.Required("cognitive_decides", **d("cognitive_decides", False)): selector.BooleanSelector(),
             vol.Required("cognitive_quiet_heads_up", **d("cognitive_quiet_heads_up", False)): selector.BooleanSelector(),
             # weather and flood warnings (warnings_feed.py)

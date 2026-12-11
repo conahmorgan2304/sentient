@@ -249,9 +249,173 @@ def quiet_candidate(text, *, guarded=False):
 POWER_INTENTS = {'HassTurnOn': 'on', 'HassTurnOff': 'off'}
 
 
+def _one_letter_typo(asked, name):
+    """A single letter substitution in a multi-word name, never a target resolver."""
+    a, b = _fold_name(asked).split(), _fold_name(name).split()
+    if len(a) < 2 or len(a) != len(b) or not all(word.isalpha() for word in a + b):
+        return False
+    differences = [(x, y) for x, y in zip(a, b) if x != y]
+    if len(differences) != 1:
+        return False
+    x, y = differences[0]
+    return len(x) == len(y) >= 4 and sum(i != j for i, j in zip(x, y)) == 1
+
+
+def _unambiguous_typo(hass, asked, state):
+    """Only explain a reported light, without treating spelling similarity as intent."""
+    from homeassistant.helpers import area_registry, entity_registry, floor_registry
+
+    if not _one_letter_typo(asked, state.name):
+        return False
+
+    def competes(name):
+        return bool(name) and (_fold_name(name) == _fold_name(asked) or _one_letter_typo(asked, name))
+
+    rooms = (*area_registry.async_get(hass).async_list_areas(), *floor_registry.async_get(hass).async_list_floors())
+    if any(competes(name) for room in rooms for name in (room.name, *room.aliases)):
+        return False
+    # Include hidden/unexposed and unavailable names; ambiguity isn't permission to
+    # explain someone else's device. None of these competing names is returned.
+    if any(other.entity_id != state.entity_id and competes(other.name) for other in hass.states.async_all()):
+        return False
+    registry = entity_registry.async_get(hass)
+    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
+    for entry in registry.entities.values():
+        if entry.entity_id == state.entity_id:
+            continue
+        # Recent HA versions can store a computed-name sentinel in aliases.
+        aliases = resolve_aliases(hass, entry) if resolve_aliases else entry.aliases
+        if any(competes(name) for name in (entry.name, entry.original_name, *aliases)):
+            return False
+    return True
+
+
+@dataclass
+class NativeLightEvidence:
+    """One typed Polish request's native power receipt, not a new control path."""
+
+    rt: object
+    options: dict
+    stamp: tuple
+    power: str
+    user_id: str
+    dispatches: list = field(default_factory=list)
+    tool_count: int = 0
+    receipt_target: str | None = None
+    mixed: bool = False
+
+    @classmethod
+    def start(cls, hass, rt, request):
+        from .request_evidence import privacy_stamp
+        from .voice_id import private_history
+
+        if (rt is None or not request.context.user_id or request.device_id or request.satellite_id
+                or (request.language or '').lower().split('-')[0] != 'pl'
+                or private_history(rt, request.device_id)
+                or (match := power_request(request.text, after_dispatch=True)) is None
+                or match['power'] not in ('włącz', 'wyłącz')
+                or len(match['target'].split()) < 2
+                or _power_target(hass, match, allow_alias=True) is not None):
+            return None
+        if not cls.session_clear(request):
+            return None
+        return cls(rt, rt.options, privacy_stamp(rt), 'on' if match['power'] == 'włącz' else 'off',
+                   request.context.user_id)
+
+    @staticmethod
+    def session_clear(request):
+        from .sessions import current_session
+
+        session = current_session.get()
+        return session is None or (not (session.pending or session.clarification or session.closed or session.forgotten)
+                                   and session.owner == (request.device_id, request.satellite_id, request.context.user_id))
+
+    def dispatch(self, event, turn_id):
+        """Allow one native generic turn service forwarding to one light, or a direct light call."""
+        if self.mixed:
+            return
+        domain, service, data = (event.data[k] for k in ('domain', 'service', 'service_data'))
+        target = data.get('entity_id')
+        if isinstance(target, (list, tuple)) and len(target) == 1:
+            target = target[0]
+        if (event.context.id != turn_id or domain not in ('homeassistant', 'light')
+                or service != 'turn_' + self.power or set(data) != {'entity_id'}
+                or not isinstance(target, str) or not target.startswith('light.') or not valid_entity_id(target)
+                or len(self.dispatches) >= 2):
+            self.mixed = True
+        else:
+            self.dispatches.append((domain, target))
+
+    def observe(self, event, turn_id):
+        old, new = event.data['old_state'], event.data['new_state']
+        if (self.dispatches[-1:] != [('light', new.entity_id)] or event.context.id != turn_id
+                or old.state != ('off' if self.power == 'on' else 'on') or new.state != self.power):
+            self.mixed = True
+
+    def tool_result(self, intent_name, content, log):
+        self.tool_count += 1
+        if self.tool_count != 1 or POWER_INTENTS.get(intent_name) != self.power or log is None:
+            return
+        # Only a matching call in this turn, not a matching ID in past chat.
+        for message in reversed(log.content):
+            if getattr(message, 'role', None) == 'user':
+                return
+            if calls := getattr(message, 'tool_calls', None):
+                if (getattr(message, 'agent_id', None) != content.get('agent_id') or len(calls) != 1
+                        or calls[0].id != content.get('tool_call_id')
+                        or calls[0].tool_name != content.get('tool_name') or calls[0].external):
+                    return
+                break
+        else:
+            return
+        if 'result' in content:
+            envelope = content['result']
+            if not isinstance(envelope, dict) or envelope.get('error') is not False:
+                return
+            payload = envelope.get('data')
+            if 'tool_result' in content and content['tool_result'] != payload:
+                return
+        else:
+            payload = content.get('tool_result')
+        if (not isinstance(payload, dict) or payload.get('response_type') != 'action_done'
+                or payload.get('error', False) is not False):
+            return
+        data = payload.get('data')
+        if (not isinstance(data, dict) or data.get('failed') != []
+                or not isinstance(success := data.get('success'), list) or len(success) != 1
+                or data.get('targets', []) not in ([], success)):
+            return
+        target = success[0]
+        if isinstance(target, dict) and target.get('type') == 'entity':
+            self.receipt_target = target.get('id')
+
+    def verified(self, hass, request, state, asked):
+        from homeassistant.helpers import entity_registry
+
+        from .llm_api import _runtime
+        from .presence import area_of
+        from .request_evidence import privacy_stamp
+        from .voice_id import private_history
+
+        eid = state.entity_id
+        entry = entity_registry.async_get(hass).async_get(eid)
+        profiles = getattr(self.rt, 'profiles', None)
+        return (self.tool_count == 1 and not self.mixed and self.receipt_target == eid
+                and self.dispatches in ([('light', eid)], [('homeassistant', eid), ('light', eid)])
+                and _runtime(hass) is self.rt and self.rt.options is self.options
+                and privacy_stamp(self.rt) == self.stamp and not private_history(self.rt, request.device_id)
+                and request.context.user_id == self.user_id and not request.device_id and not request.satellite_id
+                and self.session_clear(request)
+                and not any(state.attributes.get(key) for key in ('group_members', 'is_group', 'assumed_state'))
+                and (entry is None or (not entry.hidden_by and not entry.disabled_by
+                                       and entry.platform not in ('group', 'template', 'light_group')))
+                and not (profiles and (profiles.for_area(area_of(hass, eid)) or {}).get('private'))
+                and _unambiguous_typo(hass, asked, state))
+
+
 async def verified_power_report(hass, request, attempt, *, quiet=False):
     """Return a verified power change and whether it confirms the requested target."""
-    from homeassistant.auth.permissions.const import POLICY_READ
+    from homeassistant.auth.permissions.const import POLICY_CONTROL, POLICY_READ
 
     from .llm_api import _exposed
     from .never import blocked
@@ -275,26 +439,38 @@ async def verified_power_report(hass, request, attempt, *, quiet=False):
     if quiet and eid.startswith('switch.') and power == 'on':
         return None  # turning switches on can have effects beyond the reported state
     requested = _power_target(hass, match, allow_alias=True)
+    # An initially unresolved native-light request cannot become a complete
+    # confirmation because a name or alias changed after dispatch.
+    if requested is not None and attempt.get('native_light') is not None:
+        return None
     changes = attempt.get('power_changes', {})
     if quiet and len(changes) != 1:
         return None
-    location = None
+    location = typo = None
     if requested != eid:
         # Report the actual light state only for a single, immediate descriptive request.
         # A different resolved target is a mismatch, even if this light genuinely changed.
         if (requested is not None or match['power'] not in ('włącz', 'wyłącz') or not eid.startswith('light.')
-                or len(changes) != 1 or not (location := _POLISH_LIGHT_LOCATION.fullmatch(_fold_name(match['target'])))):
+                or len(changes) != 1):
             return None
+        location = _POLISH_LIGHT_LOCATION.fullmatch(_fold_name(match['target']))
+        if location is None:
+            # A near spelling match is not proof of the intended target. Only
+            # the observed state may be reported, never a full or silent success.
+            if quiet or not (typo := attempt.get('native_light')) or not request.context.user_id:
+                return None
     if data.get('targets') and data['targets'] != success:
         return None
     if user_id := request.context.user_id:
         user = await hass.auth.async_get_user(user_id)
-        if user is None or not user.is_active or not user.permissions.check_entity(eid, POLICY_READ):
+        if (user is None or not user.is_active or not user.permissions.check_entity(eid, POLICY_READ)
+                or (typo is not None and not user.permissions.check_entity(eid, POLICY_CONTROL))):
             return None
     state = hass.states.get(eid)
     if (state is not None and state.state == power and state is changes.get(eid)
             and not state.attributes.get('entity_id')  # a group's aggregate power can hide failed members
             and (location is None or _fold_name(state.name).endswith(' ' + location['location']))
+            and (typo is None or typo.verified(hass, request, state, match['target']))
             and _exposed(hass, eid) and not blocked(hass, eid)):
         return state.name, power, requested == eid
     return None

@@ -77,6 +77,7 @@ CONF_APPLIANCE_ANNOUNCE = "appliance_announce"
 CONF_APPLIANCE_WATTS = "appliance_watts"
 CONF_APPLIANCE_NAMES = "appliance_names"  # extra words that mark a device as an appliance, for names in another language
 CONF_NOTICE_ENTITIES = "notice_entities"
+CONF_GROUPED_NOTICING = "grouped_noticing"
 CONF_CHATTINESS = "chattiness"
 CONF_TALK_STYLE = "conversation_style"  # brief / natural
 TALK_STYLES = ["brief", "natural"]
@@ -171,7 +172,7 @@ DEFAULT_CHATTINESS = "quiet"
 DEFAULT_SUGGEST_ROUTINES = True
 DEFAULT_ANNOUNCE_VISITORS = False
 DEFAULT_PARCEL_ALERTS = True
-CHATTINESS_LIMITS = {"off": 0, "quiet": 2, "normal": 4, "chatty": 8}  # remarks per hour
+CHATTINESS_LIMITS = {"off": 0, "quiet": 2, "normal": 4, "chatty": 8, "very_chatty": 12}  # remarks per hour
 DEFAULT_CAMERA_COOLDOWN = 60  # seconds between AI looks at the same camera watch
 
 # Speech priorities
@@ -345,6 +346,7 @@ LLM_API_ID = DOMAIN
 
 # heating that learns
 CONF_HEATING_ENTITIES = "heating_entities"
+CONF_ROOM_HEATING_HISTORY = "room_heating_history"
 CONF_PREHEAT = "preheat"
 CONF_COMFORT_TEMP = "comfort_temp"
 CONF_INSIDE_SENSORS = "inside_sensors"
@@ -427,6 +429,8 @@ CONF_CAMSEC = "camera_security"
 CONF_CAMSEC_SENSORS = "camera_security_sensors"
 CONF_CAMSEC_INSIDE = "camera_security_inside"
 CONF_CAMSEC_ENTRIES = "camera_security_entries"
+CONF_ENTRY_INVESTIGATION_CONTACT = "entry_investigation_contact"
+CONF_ENTRY_INVESTIGATION_CAMERA = "entry_investigation_camera"
 CONF_CAMSEC_DESCRIBE = "camera_security_describe"
 
 # Disco mode

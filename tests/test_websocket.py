@@ -38,6 +38,9 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     assert res["data"]["chattiness"] == "chatty" and res["data"]["persona"] == "Nova"
     assert res["labels"]["chattiness"] == "How chatty"
     assert res["selector"]["chattiness.options.quiet"] == "Quiet"
+    assert res["selector"]["chattiness.options.very_chatty"] == "Very chatty"
+    assert "Proactive noticing remarks per hour" in res["helpers"]["chattiness"]
+    assert "Very chatty 12" in res["helpers"]["chattiness"]
 
     # saving one group keeps the others, and an emptied field is cleared
     await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "voice",
@@ -56,6 +59,12 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
 
     await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "loud"}})
     assert not (await ws.receive_json())["success"]
+    await ws.send_json({"id": 4, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "very_chatty"}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.options["chattiness"] == "very_chatty" and entry.runtime_data.noticer.per_hour == 12
+    await ws.send_json({"id": 5, "type": "sentient/settings"})
+    assert (await ws.receive_json())["result"]["data"]["chattiness"] == "very_chatty"
 
 
 async def test_memories_list_and_edit(hass: HomeAssistant, hass_ws_client) -> None:
@@ -248,3 +257,41 @@ async def test_manual_say_uses_the_media_player_voice_saved_in_settings(hass, ha
     assert len(tts) == 1
     assert tts[0].data["entity_id"] == voice
     assert tts[0].data["media_player_entity_id"] == [player]
+
+
+async def test_grouped_noticing_default_and_opt_in(hass, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    res = (await ws.receive_json())["result"]
+    fields = next(g["schema"] for g in res["groups"] if g["id"] == "noticing")
+    field = next(f for f in fields if f["name"] == "grouped_noticing")
+    assert not field.get("default", False)
+    assert res["labels"]["grouped_noticing"] == "Group related noticing remarks"
+    assert "same device or entity" in res["helpers"]["grouped_noticing"]
+    assert not entry.runtime_data.noticer.options.get("grouped_noticing", False)
+    for value, ident in ((True, 2), (False, 3)):
+        await ws.send_json({"id": ident, "type": "sentient/settings/save", "group": "noticing",
+                            "data": {"grouped_noticing": value}})
+        assert (await ws.receive_json())["success"]
+        await hass.async_block_till_done()
+        assert entry.runtime_data.noticer.options["grouped_noticing"] is value
+
+
+async def test_room_heating_history_setting_roundtrip(hass, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    res = (await ws.receive_json())["result"]
+    heating = next(g["schema"] for g in res["groups"] if g["id"] == "heating")
+    field = next(f for f in heating if f["name"] == "room_heating_history")
+    assert not field.get("default", False)
+    assert res["labels"]["room_heating_history"] == "Room heating history in Assist"
+    assert "Home Assistant's area settings" in res["helpers"]["room_heating_history"]
+    assert not entry.runtime_data.options.get("room_heating_history", False)
+    for value, ident in ((True, 2), (False, 3)):
+        await ws.send_json({"id": ident, "type": "sentient/settings/save", "group": "heating",
+                            "data": {"room_heating_history": value}})
+        assert (await ws.receive_json())["success"]
+        await hass.async_block_till_done()
+        assert entry.runtime_data.options["room_heating_history"] is value

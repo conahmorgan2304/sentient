@@ -57,7 +57,12 @@ def _as_utc(now: datetime | None) -> datetime:
     return stamp.astimezone(timezone.utc)
 
 
-ENTRY_FIRST_SECONDS = 120  # an entry opening this soon before a camera report is "came in that way"
+ENTRY_FIRST_SECONDS = 120  # contact/camera timing compatibility, not passage or direction
+
+
+def opening_precedes_detection(opened: datetime, seen: datetime) -> bool:
+    """A shared timing test for independent contact and camera observations."""
+    return 0 <= (seen - opened).total_seconds() <= ENTRY_FIRST_SECONDS
 
 
 def arrival(incident: dict[str, Any]) -> tuple[bool, bool]:
@@ -74,7 +79,7 @@ def arrival(incident: dict[str, Any]) -> tuple[bool, bool]:
             and r.get("status") == "observed" and "person" in str(r.get("text", "")).lower()
             and isinstance(r.get("source"), str) and r.get("source")
             and (t := _time(r.get("time"))) is not None]
-    came_in = any(0 <= (camera - entry).total_seconds() <= ENTRY_FIRST_SECONDS and source != where
+    came_in = any(opening_precedes_detection(entry, camera) and source != where
                   for entry, source in opened for camera, where in seen)
     first_seen = min((t for t, _ in seen), default=None)
     if came_in and first_seen is not None and opened and min(t for t, _ in opened) > first_seen:

@@ -95,11 +95,14 @@ def cautious_turn(options: dict[str, Any]) -> bool:
     return cautious(options, current_speaker.get())
 
 
-def private_history(rt: Any, device_id: str | None) -> bool:
+def private_history(rt: Any, device_id: str | None, *, satellite_id: str | None = None) -> bool:
     """Keep household history out of guest and private-room responses."""
     profiles = getattr(rt, "profiles", None)
     profile = profiles.for_device(device_id) if profiles is not None else None
-    return (bool((profile or {}).get("private")) or cautious_turn(getattr(rt, "options", {}))
+    # A satellite's own area can differ from its device area. Use both only
+    # to restrict disclosure; neither establishes the caller's identity.
+    satellite = profiles.for_speaker(satellite_id) if satellite_id and profiles is not None else None
+    return (bool((profile or {}).get("private") or (satellite or {}).get("private")) or cautious_turn(getattr(rt, "options", {}))
             or bool(getattr(getattr(rt, "speech", None), "guest_mode", False)))
 
 

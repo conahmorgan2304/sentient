@@ -20,11 +20,12 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from typing import TYPE_CHECKING, Any
+from uuid import uuid4
 
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import area_registry as ar, entity_registry as er
+from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
@@ -35,6 +36,7 @@ from .const import (
     personality_line,
     CONF_AI_TASK_ENTITY,
     CONF_CHATTINESS,
+    CONF_GROUPED_NOTICING,
     CONF_HOUSE_RULES,
     CONF_NOTICE_ENTITIES,
     CONF_PERSONA,
@@ -55,6 +57,7 @@ if TYPE_CHECKING:
 _LOGGER = logging.getLogger(__name__)
 
 BATCH_SECONDS = 20
+MAX_TOPIC_CHANGES = 64  # decline oversized grouped batches rather than silently omit evidence
 NUMERIC_GAP = timedelta(minutes=15)
 OTHER_GAP = timedelta(seconds=30)
 _WET_WEATHER = {"rainy", "pouring", "snowy", "snowy-rainy", "hail", "lightning", "lightning-rainy", "fog", "exceptional"}
@@ -315,6 +318,21 @@ class Noticer:
         self.hass.bus.async_fire(EVENT_NOTICED, record)
         return record
 
+    def _topic_key(self, change: Change) -> tuple[str, str]:
+        """Only a registered device (or the exact entity) establishes a shared subject."""
+        entry = er.async_get(self.hass).async_get(change.entity_id)
+        if entry and entry.device_id and dr.async_get(self.hass).async_get(entry.device_id):
+            return ("device", entry.device_id)
+        return ("entity", change.entity_id)
+
+    def _topics(self, changes: list[Change]) -> dict[str, list[Change]]:
+        groups: dict[tuple[str, str], list[Change]] = {}
+        for change in changes:
+            groups.setdefault(self._topic_key(change), []).append(change)
+        # No device IDs, entity names or reusable identifiers are sent as choices.
+        batch_id = uuid4().hex
+        return {f"{batch_id}-{i}": group for i, group in enumerate(groups.values(), 1)}
+
     async def _async_decide(self, changes: list[Change]) -> dict[str, Any]:
         generation = (getattr(self.speech, "_privacy_generation", 0), self._generation)
         record: dict[str, Any] = {
@@ -322,9 +340,23 @@ class Noticer:
             "changes": [c.describe() for c in changes],
             "entities": sorted({c.entity_id for c in changes}),
         }
+        grouped = bool(self.options.get(CONF_GROUPED_NOTICING)) and not any(isinstance(c, Told) for c in changes)
+        guest_generation = getattr(self.speech, "_guest_generation", 0)
+
+        def invalidated() -> bool:
+            return (generation != (getattr(self.speech, "_privacy_generation", 0), self._generation)
+                    or (grouped and guest_generation != getattr(self.speech, "_guest_generation", 0)))
+
+        if grouped:
+            # The legacy entities/changes fields describe all candidates, not a speech receipt.
+            record["selected_entities"] = []
+            record["attributed_entities"] = []
         self.decisions.appendleft(record)
         if reason := self._free_rules():
             record["result"] = f"skipped: {reason}"
+            return record
+        if grouped and not 0 < len(changes) <= MAX_TOPIC_CHANGES:
+            record["result"] = "skipped: grouped batch outside change limit"
             return record
         if self.brain is not None and not any(isinstance(c, Told) for c in changes) \
                 and self.brain.gate_remark(record, [(c.entity_id, c.new) for c in changes]):
@@ -332,10 +364,12 @@ class Noticer:
         if not self.watches.spend("noticing"):
             record["result"] = "skipped: daily AI limit reached"
             return record
+        topics = self._topics(changes) if grouped else None
+        topic_keys = [self._topic_key(c) for c in changes] if grouped else []
         try:
-            decision = await self._async_ask_ai(changes)
+            decision = await self._async_ask_ai(changes, topics=topics) if grouped else await self._async_ask_ai(changes)
         except HomeAssistantError as err:
-            if generation != (getattr(self.speech, "_privacy_generation", 0), self._generation):
+            if invalidated():
                 record.clear()
                 record.update(time=dt_util.now().isoformat(), changes=[], result='cancelled')
                 return record
@@ -343,7 +377,7 @@ class Noticer:
             _LOGGER.warning("Sentient could not decide about %s: %s", record["changes"], err)
             self._hold_while_down(changes)
             return record
-        if generation != (getattr(self.speech, "_privacy_generation", 0), self._generation):
+        if invalidated():
             record.clear()
             record.update(time=dt_util.now().isoformat(), changes=[], result='cancelled')
             return record
@@ -352,12 +386,30 @@ class Noticer:
             if reason == 'guest_mode':
                 record['changes'] = []
             return record
+        if grouped and (not self.options.get(CONF_GROUPED_NOTICING)
+                        or topic_keys != [self._topic_key(c) for c in changes]
+                        or not set(record["entities"]).issubset(self.entities)):
+            record["result"] = "cancelled: noticing subjects or settings changed"
+            return record
         raw_message = decision.get("message")
         message = raw_message.strip() if isinstance(raw_message, str) else ''
         speak = decision.get("speak") is True and bool(message)
+        selected = changes
+        if speak and topics is not None:
+            choice = decision.get("topic_id")
+            if len(topics) == 1 and "topic_id" not in decision:
+                selected = next(iter(topics.values()))  # no ambiguity
+            elif isinstance(choice, str) and choice in topics:
+                selected = topics[choice]
+            else:
+                record["result"] = "held: no valid topic choice"
+                return record  # not evidence of a quiet decision; never retry
+            selected_ids = {c.entity_id for c in selected}
+            record["selected_entities"] = sorted(selected_ids)
+            record["selected_change_indices"] = [i for i, c in enumerate(changes) if c.entity_id in selected_ids]
         if self.brain is not None:
             self.brain.gate_outcome(record, speak)  # evidence for whether skipping the usual is safe
-        if speak and contradicts(message, changes):
+        if speak and contradicts(message, selected):
             record["result"] = "held: said something had finished, but it had only just started"
             record["message"] = decision.get("message")
             return record
@@ -365,26 +417,45 @@ class Noticer:
             record["result"] = "held: said it had done something itself, but a remark can't switch anything"
             record["message"] = message
             return record
-        if speak and (other := wrong_room(message, changes, [a.name for a in ar.async_get(self.hass).async_list_areas()])):
+        if speak and (other := wrong_room(message, selected, [a.name for a in ar.async_get(self.hass).async_list_areas()])):
             record["result"] = f"held: talked about the {other}, but nothing changed there"
             record["message"] = message
             return record
-        record["result"] = "spoke" if speak else "stayed quiet"
+        record["result"] = ("pending delivery" if grouped else "spoke") if speak else "stayed quiet"
         record["message"] = message
         if speak:
             self._remarks.append(dt_util.utcnow())
-            if self.feedback is not None:
+            if not grouped and self.feedback is not None:
                 self.feedback.remarked([c.entity_id for c in changes], message)
-            with because("I noticed " + "; ".join(record["changes"][:3]) + " and thought it worth mentioning"):
-                if decision.get("question") is True:
-                    result = await self.speech.async_ask(message, source="notice")
+            try:
+                with because("I noticed " + "; ".join(c.describe() for c in selected[:3]) + " and thought it worth mentioning"):
+                    if decision.get("question") is True:
+                        result = await self.speech.async_ask(message, source="notice")
+                    else:
+                        result = await self.speech.async_say(message, "normal", None, source="notice")
+            except HomeAssistantError:
+                if not grouped:
+                    raise  # explicit notices and opt-out retain their established service behaviour
+                if invalidated() or self.speech.guest_mode:
+                    record.clear()
+                    record.update(time=dt_util.now().isoformat(), changes=[], result="cancelled")
                 else:
-                    result = await self.speech.async_say(message, "normal", None, source="notice")
+                    record["result"] = "delivery_failed"
+                return record  # no qualifying receipt (including a failed start_conversation)
+            if grouped and (invalidated() or self.speech.guest_mode):
+                record.clear()
+                record.update(time=dt_util.now().isoformat(), changes=[], result="cancelled")
+                return record
             record["result"] = result.reason
             if getattr(result, "spoken", False):
+                if grouped:
+                    # A qualifying delivery receipt is not proof anyone heard the remark.
+                    record["attributed_entities"] = record["selected_entities"]
+                    if self.feedback is not None:
+                        self.feedback.remarked(list(record["attributed_entities"]), result.message or message)
                 now = dt_util.utcnow()
                 self._said_about = {k: t for k, t in self._said_about.items() if now - t < timedelta(hours=24)}
-                for c in changes:
+                for c in selected:
                     self._said_about[(c.entity_id, str(c.new).lower())] = now
         return record
 
@@ -466,11 +537,17 @@ class Noticer:
                          + "\n".join(f"- {s}" for s in said))
         return "\n".join(lines)
 
-    async def _async_ask_ai(self, changes: list[Change]) -> dict[str, Any]:
+    async def _async_ask_ai(self, changes: list[Change], *, topics: dict[str, list[Change]] | None = None) -> dict[str, Any]:
+        multi = topics is not None and len(topics) > 1
+        observations = (
+            "\n".join(f"Topic {topic_id}:\n" + "\n".join(f"- {c.describe()}" for c in group)
+                       for topic_id, group in topics.items())
+            if multi else "\n".join(f"- {c.describe()}" for c in changes)
+        )
         instructions = (
             self._context()
             + "\n\nThis just happened:\n"
-            + "\n".join(f"- {c.describe()}" for c in changes)
+            + observations
             + "\n\nDecide whether it's worth saying something out loud. Most changes are not: "
             "speak only when it is useful, timely or genuinely interesting to the people at home "
             "(something finished, something left open, a change that needs action, a helpful heads-up). "
@@ -491,6 +568,12 @@ class Noticer:
             "in code form, no forms of address. Set question to true only if you're offering to do "
             "something and need a yes or no (e.g. 'It's got chilly, shall I put the heating on?')."
         )
+        if multi:
+            instructions += (
+                "\nChoose at most ONE topic above. Related changes within that topic may be combined; "
+                "never combine different topics, even in the same room. If speaking, return its exact topic_id "
+                "and make the sentence only about that topic. If no clear choice, stay quiet and return an empty topic_id."
+            )
         data: dict[str, Any] = {
             "task_name": "Sentient: worth saying?",
             "instructions": instructions,
@@ -503,6 +586,11 @@ class Noticer:
                              "selector": {"boolean": {}}},
             },
         }
+        if multi:
+            data["structure"]["topic_id"] = {
+                "description": "Exact topic ID from this batch if speaking; empty when quiet",
+                "required": False, "selector": {"text": {}},
+            }
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
         response = await async_generate(self.hass, data)

@@ -27,7 +27,7 @@ from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
-from .const import CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
+from .const import CONF_ROOM_HEATING_HISTORY, CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
 
 from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
@@ -276,12 +276,19 @@ class BackedUpAgent(conversation.ConversationEntity):
         turn_id = getattr(user_input.context, "id", None)
         attempt = speech_attempt.get()
         track = attempt.get("track") if attempt is not None else None
+        native_light = attempt.get("native_light") if attempt is not None else None
 
         @callback
         def dispatched(event: Event) -> None:
             if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
                 return
             domain = event.data["domain"]
+            if native_light is not None:
+                native_light.dispatch(event, turn_id)
+                # Even an unexpected service could already have acted.
+                attempt["action_started"] = True
+            if track is None:
+                return
             if domain == "media_player" and event.data["service"] in TRACK_INTENTS:
                 attempt["action_started"] = True  # a skip is not safe to replay
                 track.dispatch(event)
@@ -303,6 +310,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             if turn_id is not None and turn_id in (context.id, context.parent_id):
                 eid = event.data["entity_id"]
                 changed.append(eid)
+                if native_light is not None:
+                    native_light.observe(event, turn_id)
                 if (turn_id == context.id and eid.partition('.')[0] in ('light', 'switch') and attempt is not None
                         and event.data['old_state'].state != event.data['new_state'].state):
                     attempt.setdefault('power_changes', {})[eid] = event.data['new_state']
@@ -333,6 +342,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
                 if track is not None:
                     track.tool_result(intent_name, content, log)
+                if native_light is not None:
+                    native_light.tool_result(intent_name, content, log)
                 results = attempt.setdefault('tool_results', [])
                 if len(results) < 2:  # a second result rules out a single-tool completion
                     result = content.get('result')
@@ -357,7 +368,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 unsubscribe = subscribe(self.hass, observe)
             if unsubscribe is not None or track is not None:
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
-            if track is not None:
+            if track is not None or (native_light is not None and unsubscribe is not None):
                 unservice = self.hass.bus.async_listen(EVENT_CALL_SERVICE, dispatched)
             scope = nullcontext()
             if guarded_reply:
@@ -445,6 +456,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         return apis == GUARDED_API or apis == [GUARDED_API]
 
     def _reply(self, user_input, session, text, listen=False):
+        from .clarification import DEVICE_NAME_QUESTION, UNRESOLVED_DEVICE, hold_unresolved_device
+
+        if (session.clarification or {}).get('kind') == UNRESOLVED_DEVICE:
+            # Stop listening. Keep only a short-lived refusal marker in the
+            # existing session so a bare answer cannot resume this request.
+            text, listen = DEVICE_NAME_QUESTION, False
+            hold_unresolved_device(session)
         session.waiting = listen
         response = intent.IntentResponse(language=user_input.language)
         response.async_set_speech(text)
@@ -711,6 +729,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         from_assist = _from_assist()
         turn_meta: dict = {
             "assist_pipeline": from_assist,
+            # The LLM context only carries a device ID. Retain the current
+            # satellite for history privacy checks in this turn, never for auth.
+            "history_satellite": user_input.satellite_id,
             "quiet_power": bool(
                 self._options().get(CONF_QUIET_POWER) and user_input.satellite_id
                 and not synthetic and from_assist
@@ -1000,6 +1021,18 @@ class BackedUpAgent(conversation.ConversationEntity):
                            and any(key[0] == user_input.conversation_id and key[1:] != owner for key in sessions.items))
         retired_session = (scoped_session is not None and not scoped_session.running
                            and (scoped_session.closed or (now - scoped_session.touched).total_seconds() > sessions.seconds))
+        from .clarification import UNRESOLVED_DEVICE
+        from .sessions import COMMAND, INFORMATION
+
+        if (scoped_session is not None and not scoped_session.running
+                and (scoped_session.clarification or {}).get('kind') == UNRESOLVED_DEVICE):
+            if not (COMMAND.search(user_input.text) or INFORMATION.search(user_input.text)):
+                return self._plain_reply(user_input, "Please repeat the full request with the device name.")
+            # A new command or question uses fresh provider history, not the
+            # failed candidate list or the earlier command.
+            sessions.close(scoped_session)
+            retired_session = True
+            scoped_session = None
         from .request_evidence import evidence_question
 
         if scoped_session is not None and not scoped_session.running and not evidence_question(user_input.text):
@@ -1068,8 +1101,28 @@ class BackedUpAgent(conversation.ConversationEntity):
             or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
         )
         pending_alarm = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+        # A history lookup is a complete question of its own. Only a turn mid-flight, an action waiting for yes/no,
+        # a clarification or a resumed task makes it unsafe to answer; an open "What would you like to ask?" does not.
+        history_busy = scoped_session is not None and not scoped_session.closed and bool(
+            scoped_session.running or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
+        )
+        history_wait = "Finish the current request first, then ask again."
+        history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
+        if options.get("instant_answers") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .door_history import lookup as door_lookup, requested as door_requested
+
+            language = user_input.language or "en"
+            if (all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+                    and (door_query := door_requested(user_input.text))):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, "Door history is private for this request.")
+                return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
         if (options.get(CONF_REWIND_VOICE) and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .rewind import lookup, requested
@@ -1083,6 +1136,52 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if cautious or changed_speaker or foreign_session:
                     return self._plain_reply(user_input, "Please start a fresh conversation to look up a clip.")
                 return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, match))
+        if options.get("unified_evidence") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .entry_investigation import PRIVATE as PRIVATE_ENTRY, configured as entry_configured, lookup as entry_lookup, requested as entry_requested
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and entry_configured(options) and (entry_query := entry_requested(user_input.text)):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, PRIVATE_ENTRY)
+                return self._plain_reply(user_input, await entry_lookup(self.hass, rt, user_input, entry_query))
+            from .llm_api import UnifiedEvidenceTool
+            from .scoped_history import PRIVATE, requested as history_requested, spoken
+
+            if english and (history_query := history_requested(user_input.text)):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, PRIVATE)
+                receipt = await UnifiedEvidenceTool.async_scoped(
+                    self.hass, rt, user_input.context, user_input.device_id, history_query,
+                    satellite_id=user_input.satellite_id,
+                )
+                return self._plain_reply(user_input, spoken(receipt))
+        if options.get(CONF_ROOM_HEATING_HISTORY) and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .room_heating_history import (INCOMPLETE as HEATING_INCOMPLETE, PRIVATE as HEATING_PRIVATE, incomplete as heating_incomplete,
+                                               lookup as heating_lookup, requested as heating_requested)
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and (query := heating_requested(user_input.text)):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, HEATING_PRIVATE)
+                return self._plain_reply(user_input, await heating_lookup(self.hass, rt, user_input, query))
+            if (english and not (cautious or changed_speaker or foreign_session or history_busy
+                                 or pending_alarm in getattr(rt, "alarm_confirmations", {}))
+                    and heating_incomplete(self.hass, user_input.text)):
+                return self._plain_reply(user_input, HEATING_INCOMPLETE)
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):
@@ -1704,7 +1803,29 @@ class BackedUpAgent(conversation.ConversationEntity):
                 result.conversation_id = session.id
                 if clarification_enabled(opts) and session.clarification:
                     session.request_evidence = None
-                    return self._reply(user_input, session, session.clarification['question'], True)
+                    from .clarification import UNRESOLVED_DEVICE
+
+                    question = session.clarification['question']
+                    if (session.clarification['kind'] == UNRESOLVED_DEVICE
+                            and (plain := spoken_text(result.response)) and plain != question):
+                        # Replace this provider draft (not an earlier local
+                        # reply) in the same conversation. Keep tool errors.
+                        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+                        log = current_chat_log.get()
+                        if log is None or log.conversation_id != session.id:
+                            log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(session.id)
+                        if log is not None:
+                            for index in range(len(log.content) - 1, -1, -1):
+                                item = log.content[index]
+                                if item.role in ('tool_result', 'user'):
+                                    break
+                                if item.role == 'assistant' and item.content == plain:
+                                    log.content[index] = replace(item, content=question)
+                                    break
+                        if records := getattr(rt, "conversations", None):
+                            records.amend_said(session.id, [plain], replacement=question)
+                    return self._reply(user_input, session, question, True)
                 if session.pending:
                     session.request_evidence = None
                     session.question = session.pending.get("question") or f"Shall I {session.pending['summary']}?"
@@ -2040,11 +2161,15 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .focus import future_device_request, turn_flags
         from .lists import LIST_WORDS, SHOW
-        from .voice_actions import TrackEvidence, track_request
+        from .voice_actions import NativeLightEvidence, TrackEvidence, track_request
 
         track = track_request(user_input.text)
         if track is not None and not self._is_selftest(user_input):
             attempt["track"] = TrackEvidence.start(self.hass, track)
+        if not self._is_selftest(user_input) and (native_light := NativeLightEvidence.start(
+            self.hass, getattr(self._entry, "runtime_data", None), user_input
+        )) is not None:
+            attempt["native_light"] = native_light
         language = (user_input.language or "en").lower().split("-")[0]
         future_device = future_device_request(user_input.text)
         may_change = bool(track or COMMAND.search(user_input.text) or classify(user_input.text) in ('adjustment', 'correction')
@@ -2118,9 +2243,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .focus import turn_flags
             from .voice_actions import verified_power_report
 
-            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
             lang = self._reply_language(user_input) or user_input.language
             await phrases.async_load(self.hass, lang)
+            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
             if (flags := turn_flags.get()) is not None:
                 flags['local_action_reply'] = True  # the provider failed; never ask a model to translate this reply
             if report:

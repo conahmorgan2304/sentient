@@ -15,9 +15,48 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.51.1": [
-        "The daily self-check no longer marks a room answer wrong when a phone flickers between rooms for a few seconds.",
-        "A quick command such as “set it to 21” no longer turns into a needless question after a small internal error.",
+    "1.59.7": [
+        "The room self-check uses readings during the question and marks missing room evidence as not verified.",
+        "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.",
+    ],
+    "1.59.6": [
+        "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.",
+    ],
+    "1.59.5": [
+        "Camera self-tests now separate unverified replies from confirmed failures and passes.",
+    ],
+    "1.59.4": [
+        "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.",
+    ],
+    "1.59.3": [
+        "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.",
+    ],
+    "1.59.1": [
+        "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.",
+    ],
+    "1.59.0": [
+        "Door history now distinguishes quiet records from missing evidence.",
+    ],
+    "1.58.0": [
+        "With room heating history enabled, signed-in English Assist can describe recorded temperatures and thermostat reports for one named room.",
+    ],
+    "1.57.0": [
+        "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.",
+    ],
+    "1.56.0": [
+        "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.",
+    ],
+    "1.55.0": [
+        "Administrators can review local timing examples for both directions of a configured route.",
+    ],
+    "1.54.0": [
+        "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.",
+    ],
+    "1.53.0": [
+        "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.",
+    ],
+    "1.52.0": [
+        "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.",
     ],
     "1.51.0": [
         "The House tab can keep the results of your requested heating energy comparisons in a private task inbox.",

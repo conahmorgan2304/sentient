@@ -78,7 +78,7 @@ def tracked_areas(hass: HomeAssistant, options: dict[str, Any]) -> list[str]:
 
 def room_name(hass: HomeAssistant, state: Any) -> str | None:
     """The name of the room one tracker state gives (None: not seen, away, or not a room we know)."""
-    if state is None or str(state.state).casefold() in NOT_A_ROOM:
+    if state is None or str(state.state or "").strip().casefold() in NOT_A_ROOM:
         return None
     area_id = _area_for(hass, state)
     area = ar.async_get(hass).async_get_area(area_id) if area_id else None

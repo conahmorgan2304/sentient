@@ -322,3 +322,14 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.17.1 — Situations with a start, evidence, certainty and end (said as over once over); faded adopted routines asked about once; ready-for-tonight follow-ups kept over a restart; repeated prompt rules said once.
 - [x] 1.32.0 — Tidy checks (optional): cameras or spots looked at when a room goes quiet, at set times or by voice ("is the house tidy?"); said out loud with up to three reminders and a thank-you. The Sentient Dashboard has an upright layout for portrait screens.
 - [x] 1.50.0 — Sentient Dashboard pop-ups follow the command-centre layout (Security radar and perimeter, Climate thermal map, Lights/Devices switch tiles with All off, Outside, Sentient status); touch scrolling that is not redrawn under a finger; tap outside closes.
+
+### Local household event retrieval
+
+The first slice adds explicit English Assist questions for the last recorded opening and today's recorded openings for a named door contact. With Instant answers enabled, it uses the signed-in account's current read permissions and Assist exposure. It checks a maximum of seven days, the current Recorder run and 4,096 state changes. It does not store a second copy of Recorder history. An open first reading, missing baseline or recovery from an unavailable reading cannot establish an opening. The results describe recordings and known gaps.
+
+With Unified household evidence lookup enabled, signed-in English Assist also answers scoped “what happened?” questions with an exact door or camera name and an explicit window. It correlates door records by exact entity and timestamp, and labels Timeline notes separately. Camera lookups use already retained detector records. Room-wide questions stay on the existing path because an entity’s current area cannot establish an earlier event’s location.
+
+- [ ] Describe coverage for each evidence source and agree on stable event identities before joining existing Recorder and Sentient evidence.
+- [ ] Compare authorised descriptions of the same recorded camera event using structured, non-biometric fields and explicit uncertainty.
+- [x] Optional on-demand investigation of one explicitly paired entry contact and inside camera. Compare retained observations and flag uncertain or competing sequences without activating a route.
+- [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.

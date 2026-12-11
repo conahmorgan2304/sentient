@@ -1,11 +1,64 @@
 # Changelog
 
-## 1.51.1
+## 1.59.7
 
-Fixes found on a live house on 10 December.
+- **Room tracker self-test:** grade against the selected configured tracker’s recorded room at question start and valid room changes while the question runs, not the room when the day's questions were built. A missing, removed or unknown report does not erase an earlier valid room. With no usable room evidence, mark the result **Not verified** (neither a pass nor a confirmed wrong answer); real wrong answers with evidence, tool errors and unexpected actions still fail. The existing Mind and health counts distinguish unverified results from failures.
+- **Voice session notes:** accept an explicit null in the optional goal, topic, question or missing-detail field as empty text. Other non-text values are still invalid and the advertised tool schema remains text. The ordinary device permissions, action checks and confirmation flow are unchanged.
 
-- **Household questions:** "Which room is … phone in?" was marked wrong when a Bluetooth room tracker flickered. At 03:25 the phone read Bedroom, hallway, Bedroom within five seconds; the question was built on the bedroom, the voice said what the tracker said at that moment (the hallway) and was marked wrong, which put "AI 1 issue" on the dashboard. The check now accepts any room the tracker gave from just before the question until the answer was graded, and still marks a room it never gave as wrong. The room is also read again when the question is asked, not when the day's questions were built.
-- **Voice:** a command such as "Set it to 21" could fail before it started. The voice sent an empty note (a null `missing_detail`) to the session tool, Home Assistant rejected it ("expected str"), nothing was set and the voice asked "Shall I set the heating to 21 degrees?" instead. The session tool now takes an empty, numeric or list note for its goal, topic, question and missing-detail fields rather than failing, in the same way it already accepts "done" for a task state.
+## 1.59.6
+
+- **Guarded voice clarification:** if any of two to five supplied device choices cannot be checked for existence, Assist exposure or read access, Sentient preserves the failed-tool diagnostic and asks a neutral device-name question instead of suggesting a subset. It stops listening, blocks further guarded action proposals on that turn and keeps no selectable targets or pending action. A short reply such as “yes”, a number or a name does not resume the command; an explicit fresh request uses normal resolution and confirmation. Valid device and temperature clarifications are unchanged. Unrestricted, non-guarded provider tools are not given new authority or a new fallback.
+
+## 1.59.5
+
+- **Camera self-test grading:** a matching, definite camera-history reply after a credible lookup attempt, but without validated camera/time/person evidence, is now marked **Not verified** rather than a confirmed error or a pass. Wrong-scope or contradictory receipts, failed retrievals, incorrect answers and unsupported actions still fail as appropriate. A valid scoped empty history is distinct from an empty or malformed tool result. Mind and the dashboard show the unverified count separately; it stays in the denominator of the score and out of the confirmed-failure health and weekly summaries. Older results retain their original grade because their transient receipts were not saved. No new camera, AI or image-storage work is done.
+
+## 1.59.4
+
+- Polish typed Assist light commands (issue #394): when an unambiguous multi-word light name differs by one letter, a failed provider reply can report the state Home Assistant actually recorded. This needs exactly one successful native power intent, matching dispatch to one light and a fresh linked state change, with signed-in access and privacy rechecked. It is not confirmation of the entire request or of physical light output. Unmatched, missing or mixed evidence remains unconfirmed; the command is not repeated, and existing exact-name, guarded-control and quiet-confirmation behaviour is unchanged.
+
+## 1.59.3
+
+- **History access:** exact door, scoped door/camera and room-heating history, and the unified evidence tool, require an active signed-in Home Assistant account and the existing opt-in. A speaker's registration identifies its location, not the requesting user, so signed-out speech receives a clear sign-in reply without reading history. Guest mode, unmatched-voice caution, private rooms (including the satellite area), and existing entity permissions and exposure checks still apply. The configured-entry check remains administrator-only. The improved handling of waiting questions and incomplete heating questions is unchanged.
+
+## 1.59.1
+
+- **History answers now work from voice speakers.** The 1.52–1.59 history lookups (last door opening and today's count, what happened at one door or camera, and "Why was the living room cold this morning?") refused every spoken request with "only available in signed-in Assist outside guest mode and private rooms", because a voice speaker has no Home Assistant user. A request that comes through one of the house's speakers is now answered; a request with neither a user nor a speaker (a script, Alexa or a chat bot) is still refused, and says "I can only look that up from a household speaker or a signed-in Assist session". Exposure, permissions, guest mode, private rooms and unmatched-voice caution are checked exactly as before, and a guest or private room is told so rather than asked to sign in. The configured-entry check stays administrator-only.
+- A history question is no longer answered "Start a fresh conversation" just because Sentient had asked "What would you like to ask?". Only a turn that is genuinely under way, an action waiting for yes or no, a clarification or a resumed task now holds a lookup back, with "Finish the current request first, then ask again." A different speaker or someone else's conversation still gets "Start a fresh conversation, then ask again."
+- With **Room heating history** on, "Why was it cold this morning?", "Why is it so cold?" and "Why was the living room cold last night?" (no named room, or a time the lookup does not read) are answered locally with what can be asked, instead of being passed to the voice model with no tool, which guessed a schedule from memory on 11 Dec. Questions about anything else being cold still go to the voice as before. No extra model calls.
+
+## 1.59.0
+
+- With **Unified household evidence lookup** enabled, a signed-in English Assist question such as “What happened with the back door in the last hour?” distinguishes a quiet retained Recorder window from missing evidence. It can explain a late Recorder run, missing starting state, unusable contact states or a last report it cannot reconcile. It does not infer complete coverage or change how openings are counted. Camera history, the separate instant door count and all access controls are unchanged. No additional reads, model calls or history are added.
+
+## 1.58.0
+
+- Optional **Room heating history in Assist**, off by default in Settings → Heating: signed-in English Assist can answer, for example, “Why was the living room cold this morning?” or “Why was the bedroom cold yesterday morning?” The room must resolve to one Home Assistant area and one configured Heating zones thermostat. Choose the room temperature sensor in Home Assistant's area settings; it is optional and must be exposed and readable, as must the thermostat. Sentient reads bounded Recorder samples from local midnight to noon (or now, if earlier), using recorded Celsius/Fahrenheit units for the room sensor. It distinguishes reported heating action from heat mode, idle/off action and setpoints; since HA normally doesn't persist the thermostat temperature unit, only within-report setpoint comparisons are made, not absolute numeric targets. Missing, sparse, contradictory and unverified records can't prove why a room was cold or how long heat ran. Contacts, historical schedules and energy comparisons are not part of this lookup. It uses no model or control calls and stores no additional history; turning it off stops these lookups.
+
+## 1.57.0
+
+- Optional **Group related noticing remarks** in Settings → Noticing & learning divides the existing short batch by registered device (or individual entity). Sentient can combine related observations into one proactive remark or offer and chooses at most one subject in the existing AI decision. Missing or invalid choices for multiple subjects stay quiet, with no additional call. Feedback, speech reasons, repeat filtering and Brain's remark tracking use the chosen subject rather than all candidates once the existing delivery receipt qualifies; an accepted dispatch does not establish that anyone heard it. Automation notices and existing quiet rules, hourly allowances and AI budgets are unchanged. Very large grouped batches are declined rather than partly considered. Turning the option off restores the existing batch behaviour; existing bounded history and repeat filtering expire as before, and grouping adds no persistent store.
+
+## 1.56.0
+
+- **Very chatty** in Settings → Voice lets the household opt into up to 12 proactive noticing remarks per rolling hour. Off, Quiet, Normal and Chatty retain their existing allowances. Quiet hours, Hush, repeat filtering, room and guest restrictions, and separate AI budgets still apply. Requested replies and urgent alerts use their existing delivery rules.
+
+## 1.55.0
+
+- Opt-in **Review route timing (testing)** in Settings → Safety & security uses the configured entry contact and inside camera from Voice settings plus one other contact. Administrators can check Mind for a single, completed observation set in the last ten minutes, with Recorder history for both contacts, camera availability, and the camera's Frigate person-count sensor and detection switch. Incomplete, competing or inconsistent records cannot teach a route. Confirm or reject the exact observations; forward and reverse examples have separate counts and timings, with undo and clear. Reviews are kept for up to seven days, at most 30 per direction, and are cleared when the route is disabled or reconfigured. The feature is local and never establishes identity or passage or changes alerts, classifications or device actions.
+
+## 1.54.0
+
+- With **Unified household evidence lookup** on and one entry contact and inside camera chosen in Settings → Voice, signed-in administrators can ask English Assist whether the retained records fit an entry. The reply gives the contact report and camera detection separately, and says when timing is ambiguous or contact history is incomplete. It considers detections already under way at the start of the window while only reporting starts within the requested period. It uses existing Recorder, ledger and Frigate records without collecting images or changing security actions.
+
+## 1.53.0
+
+- With **Unified household evidence lookup** enabled, signed-in English Assist can answer “What happened with the back door in the last hour?” or “What happened on the Garden camera yesterday?” from retained records. Door replies report Recorder transitions and say when the ledger corroborates them or the Timeline added a note for that contact. Camera replies use retained detector metadata. Both distinguish record gaps from verified observations and require one exact, exposed device.
+
+## 1.52.0
+
+- With **Instant answers** enabled, signed-in English Assist can read the time of the latest verified opening and today's recorded opening count for one named Home Assistant door contact. It checks existing Recorder history in the current Recorder run, says when evidence is missing or incomplete, and respects voice exposure, entity permissions, guest mode and private rooms. No new history is stored by the lookup.
+
 ## 1.51.0
 
 - Added **Task inbox** in Settings → Heating, off by default. The House tab can keep a private receipt when an administrator asks to compare recorded heating energy use. Receipts show pending, finished, failed or cancelled, and can be dismissed after the check. A check uses raw Recorder history. It needs five usable before-and-after day pairs 14 days apart, so Home Assistant’s standard 10-day Recorder retention is too short. The inbox explains the prerequisite before starting and distinguishes short retention, an unfinished comparison window, and missing or unreadable meter history. Receipts are kept for up to seven days, with at most 40 in the installation. Turning the option off clears receipts, and an interrupted check can be started again by hand.

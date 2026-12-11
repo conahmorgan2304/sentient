@@ -95,7 +95,7 @@ async def assist(hass):
     hass.services.async_register('switch', 'turn_on', change)
     hass.services.async_register('switch', 'turn_off', change)
 
-    async def turn(text, *replies, cid=None, language='en', context=None, satellite=None, tts=None):
+    async def turn(text, *replies, cid=None, language='en', context=None, satellite=None, tts=None, device='test_speaker'):
         rounds.reset_mock()
         rounds.side_effect = [completion(reply) for reply in replies]
         events = []
@@ -108,7 +108,7 @@ async def assist(hass):
         if tts:
             run.tts_stream = tts
         with chat_session.async_get_chat_session(hass, cid) as session:
-            request = PipelineInput(run=run, session=session, intent_input=text, device_id='test_speaker',
+            request = PipelineInput(run=run, session=session, intent_input=text, device_id=device,
                                     satellite_id=satellite)
             if tts:
                 with patch.object(PipelineRun, 'prepare_text_to_speech', new_callable=AsyncMock):
@@ -1387,6 +1387,25 @@ async def test_quiet_local_skip_needs_no_ai(assist, speaker, asked, language, op
     tts.async_set_message.assert_not_called()
     assert speech == '' and not listen
     assert [(call.service, call.data['entity_id']) for call in calls] == [(operation, SPEAKER)]
+
+
+async def test_very_chatty_at_its_limit_keeps_requested_answer_and_quiet_skip(assist, speaker):
+    from homeassistant.util import dt as dt_util
+
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options.update(chattiness="very_chatty", guarded_control=True, quiet_verified_power=True)
+    rt.noticer._remarks.extend([dt_util.utcnow()] * 12)
+    assert rt.noticer._free_rules() == "hourly_limit"
+    speech, _, _ = await turn("Tell me a short joke", "Why did the cat sit on the computer? It wanted to keep an eye on the mouse.")
+    assert speech and "mouse" in speech
+    rounds.assert_awaited_once()
+    behaviour["speaker"] = "silent"
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, _ = await turn("Next song on the Kitchen Speaker", satellite="assist_satellite.desk", tts=tts)
+    assert speech == "" and not listen
+    rounds.assert_not_awaited()
+    tts.async_set_message.assert_not_called()
+    assert [(call.service, call.data["entity_id"]) for call in calls] == [("media_next_track", SPEAKER)]
 
 
 @pytest.mark.parametrize('error', [HomeAssistantError('synthetic failure'), TimeoutError()])
