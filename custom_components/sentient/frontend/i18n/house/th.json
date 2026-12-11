@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "อนุญาตให้เว้นบางห้องสำหรับประกาศที่ไม่เร่งด่วนนี้",
   "Announcement room exclusions": "ห้องที่งดประกาศ",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "หากไม่สามารถตรวจสอบตัวเลือกอุปกรณ์ได้ การควบคุมด้วยเสียงแบบมีการป้องกันจะขอให้คุณพูดคำขอทั้งหมดอีกครั้งพร้อมชื่ออุปกรณ์"
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "หากไม่สามารถตรวจสอบตัวเลือกอุปกรณ์ได้ การควบคุมด้วยเสียงแบบมีการป้องกันจะขอให้คุณพูดคำขอทั้งหมดอีกครั้งพร้อมชื่ออุปกรณ์",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "การตรวจสอบห้องด้วยตนเองใช้ค่าที่อ่านได้ระหว่างคำถาม และระบุข้อมูลห้องที่ขาดหายว่าไม่ได้รับการยืนยัน",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "บันทึกเซสชันเสียงที่ว่างเปล่าไม่ขัดจังหวะคำสั่งอีกต่อไป การตรวจสอบอุปกรณ์และการยืนยันตามปกติยังมีผลอยู่"
 }

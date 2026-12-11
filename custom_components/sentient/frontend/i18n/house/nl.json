@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Toestaan dat kamers worden overgeslagen bij deze niet-dringende aankondiging",
   "Announcement room exclusions": "Kamers uitgesloten van aankondigingen",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Als de apparaatkeuzes niet kunnen worden gecontroleerd, vraagt beveiligde spraakbediening je het volledige verzoek met de apparaatnaam te herhalen."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Als de apparaatkeuzes niet kunnen worden gecontroleerd, vraagt beveiligde spraakbediening je het volledige verzoek met de apparaatnaam te herhalen.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "De kamerzelftest gebruikt metingen tijdens de vraag en markeert ontbrekende kamerinformatie als niet geverifieerd.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Een lege notitie in de spraaksessie onderbreekt geen opdracht meer; de gebruikelijke apparaatcontroles en bevestigingen blijven gelden."
 }

@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Räume für diese nicht dringende Durchsage ausschließen lassen",
   "Announcement room exclusions": "Von Durchsagen ausgeschlossene Räume",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Die Pop-ups des Dashboards für Sicherheit, Klima, Licht, Geräte, Draußen und Sentient sind jetzt umfangreicher gestaltet und lassen sich flüssig per Touch scrollen.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Wenn die Geräteauswahl nicht geprüft werden kann, bittet dich die abgesicherte Sprachsteuerung, die gesamte Anfrage mit dem Gerätenamen zu wiederholen."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Wenn die Geräteauswahl nicht geprüft werden kann, bittet dich die abgesicherte Sprachsteuerung, die gesamte Anfrage mit dem Gerätenamen zu wiederholen.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Der Raum-Selbsttest verwendet Messwerte während der Frage und kennzeichnet fehlende Raumnachweise als nicht verifiziert.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Eine leere Notiz in der Sprachsitzung unterbricht keinen Befehl mehr; die üblichen Geräteprüfungen und Bestätigungen gelten weiterhin."
 }

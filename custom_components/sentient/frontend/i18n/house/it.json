@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Consenti di escludere stanze da questo annuncio non urgente",
   "Announcement room exclusions": "Stanze escluse dagli annunci",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "I popup della dashboard per Sicurezza, Clima, Luci, Dispositivi, Esterno e Sentient hanno ora un aspetto più ricco e scorrono fluidamente al tocco.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Se non è possibile verificare le opzioni dei dispositivi, il controllo vocale protetto ti chiede di ripetere l’intera richiesta con il nome del dispositivo."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Se non è possibile verificare le opzioni dei dispositivi, il controllo vocale protetto ti chiede di ripetere l’intera richiesta con il nome del dispositivo.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "L’autoverifica della stanza usa le letture durante la domanda e contrassegna i dati mancanti sulla stanza come non verificati.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Una nota vuota della sessione vocale non interrompe più un comando; i normali controlli e le conferme dei dispositivi restano validi."
 }

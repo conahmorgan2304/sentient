@@ -25,12 +25,24 @@ _TASK_STATES = {'in_progress': 'in_progress', 'waiting': 'waiting', 'completed':
                 'active': 'in_progress', 'ongoing': 'in_progress', 'open': 'in_progress'}
 
 
-def _task_state(value) -> str | None:
+def _task_state(value: str) -> str | None:
     """The three task states, taking near-misses ('done', 'pending'…) rather than failing the call.
 
     17 Nov: a call with another word for one of them failed the whole tool and had to be put right on a retry.
     """
     return _TASK_STATES.get(str(value or '').strip().lower().replace(' ', '_').replace('-', '_'))
+
+
+class _SessionParameters(vol.Schema):
+    """Treat null notes as empty, while advertising and validating the same string fields."""
+
+    def __call__(self, data):
+        # HA passes raw tool arguments through to Sentient. A null note means
+        # that nothing is missing, not that a device action was authorised.
+        if isinstance(data, dict):
+            data = {key: "" if key in ("goal", "topic", "question", "missing_detail") and value is None else value
+                    for key, value in data.items()}
+        return super().__call__(data)
 
 
 class SessionTool(_Tool):
@@ -41,7 +53,7 @@ class SessionTool(_Tool):
                    'close a discussion: only the user ends it. For a single command, ask a question only '
                    'when clarification or confirmation is necessary; otherwise finish without a question. '
                    'On a correction, update the existing goal and entities; do not repeat a completed action.')
-    parameters = vol.Schema({vol.Optional('active'): bool, vol.Optional('topic'): str,
+    parameters = _SessionParameters({vol.Optional('active'): bool, vol.Optional('topic'): str,
                              vol.Optional('entities'): [str], vol.Optional('question'): str,
                              vol.Optional('goal'): str, vol.Optional('missing_detail'): str,
                              vol.Optional('task_state'): _task_state})

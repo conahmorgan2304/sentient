@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Bu acil olmayan duyuruda odaların hariç tutulmasına izin ver",
   "Announcement room exclusions": "Duyuruların dışında tutulan odalar",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Panelin Güvenlik, İklim, Işıklar, Cihazlar, Dışarısı ve Sentient açılır pencereleri artık daha zengin bir düzene sahip ve dokunmayla akıcı biçimde kayıyor.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Cihaz seçenekleri kontrol edilemiyorsa korumalı sesli kontrol, isteğin tamamını cihaz adıyla birlikte tekrarlamanızı ister."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Cihaz seçenekleri kontrol edilemiyorsa korumalı sesli kontrol, isteğin tamamını cihaz adıyla birlikte tekrarlamanızı ister.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Oda öz denetimi soru sırasında alınan okumaları kullanır ve eksik oda kanıtını doğrulanmamış olarak işaretler.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Boş bir sesli oturum notu artık komutu kesintiye uğratmaz; olağan cihaz kontrolleri ve onaylar geçerliliğini korur."
 }

@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Дозволити виключати кімнати з цього нетермінового оголошення",
   "Announcement room exclusions": "Кімнати, виключені з оголошень",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Спливні вікна панелі «Безпека», «Клімат», «Світло», «Пристрої», «Надворі» та Sentient стали змістовнішими й плавно прокручуються дотиком.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Якщо варіанти пристроїв неможливо перевірити, захищене голосове керування просить повторити весь запит із назвою пристрою."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Якщо варіанти пристроїв неможливо перевірити, захищене голосове керування просить повторити весь запит із назвою пристрою.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Самоперевірка кімнати використовує показники під час запитання й позначає відсутні дані про кімнату як неперевірені.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Порожня нотатка голосового сеансу більше не перериває команду; звичайні перевірки пристроїв і підтвердження залишаються чинними."
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.59.7
+
+- **Room tracker self-test:** grade against the selected configured tracker’s recorded room at question start and valid room changes while the question runs, not the room when the day's questions were built. A missing, removed or unknown report does not erase an earlier valid room. With no usable room evidence, mark the result **Not verified** (neither a pass nor a confirmed wrong answer); real wrong answers with evidence, tool errors and unexpected actions still fail. The existing Mind and health counts distinguish unverified results from failures.
+- **Voice session notes:** accept an explicit null in the optional goal, topic, question or missing-detail field as empty text. Other non-text values are still invalid and the advertised tool schema remains text. The ordinary device permissions, action checks and confirmation flow are unchanged.
+
 ## 1.59.6
 
 - **Guarded voice clarification:** if any of two to five supplied device choices cannot be checked for existence, Assist exposure or read access, Sentient preserves the failed-tool diagnostic and asks a neutral device-name question instead of suggesting a subset. It stops listening, blocks further guarded action proposals on that turn and keeps no selectable targets or pending action. A short reply such as “yes”, a number or a name does not resume the command; an explicit fresh request uses normal resolution and confirmation. Valid device and temperature clarifications are unchanged. Unrestricted, non-guarded provider tools are not given new authority or a new fallback.

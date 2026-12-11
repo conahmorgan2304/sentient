@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "السماح باستثناء غرف من هذا الإعلان غير العاجل",
   "Announcement room exclusions": "الغرف المستثناة من الإعلانات",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "أصبحت نوافذ لوحة المعلومات المنبثقة للأمان والمناخ والإضاءة والأجهزة والخارج وSentient أكثر ثراءً في تخطيطها، وتتمرّر بسلاسة باللمس.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "إذا تعذّر التحقق من خيارات الأجهزة، يطلب منك التحكم الصوتي المحمي تكرار الطلب كاملاً مع اسم الجهاز."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "إذا تعذّر التحقق من خيارات الأجهزة، يطلب منك التحكم الصوتي المحمي تكرار الطلب كاملاً مع اسم الجهاز.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "يستخدم الفحص الذاتي للغرفة القراءات أثناء السؤال ويصنّف غياب أدلة الغرفة على أنه غير متحقق منه.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "لم تعد ملاحظة الجلسة الصوتية الفارغة تقاطع الأمر؛ وما زالت فحوص الأجهزة والتأكيدات المعتادة سارية."
 }

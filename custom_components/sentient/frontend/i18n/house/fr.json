@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Autoriser l’exclusion de pièces pour cette annonce non urgente",
   "Announcement room exclusions": "Pièces exclues des annonces",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Les fenêtres du tableau de bord pour Sécurité, Climat, Lumières, Appareils, Extérieur et Sentient ont une présentation plus riche et défilent en douceur au toucher.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Si les choix d’appareils ne peuvent pas être vérifiés, la commande vocale protégée vous demande de répéter la demande complète avec le nom de l’appareil."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Si les choix d’appareils ne peuvent pas être vérifiés, la commande vocale protégée vous demande de répéter la demande complète avec le nom de l’appareil.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "L’autotest de pièce utilise les relevés pendant la question et signale les données de pièce manquantes comme non vérifiées.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Une note vide de session vocale n’interrompt plus une commande ; les vérifications et confirmations habituelles des appareils restent applicables."
 }

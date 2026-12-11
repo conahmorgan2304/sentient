@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Tillat å utelate rom fra denne kunngjøringen som ikke haster",
   "Announcement room exclusions": "Rom utelatt fra kunngjøringer",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Dashbordets popup-vinduer for Sikkerhet, Klima, Lys, Enheter, Ute og Sentient har fått en rikere utforming og ruller jevnt med berøring.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Hvis enhetsvalgene ikke kan kontrolleres, ber beskyttet talestyring deg om å gjenta hele forespørselen med enhetsnavnet."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Hvis enhetsvalgene ikke kan kontrolleres, ber beskyttet talestyring deg om å gjenta hele forespørselen med enhetsnavnet.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Rom-selvtesten bruker målinger under spørsmålet og merker manglende romdata som ikke verifisert.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Et tomt notat for talesesjonen avbryter ikke lenger en kommando; vanlige enhetskontroller og bekreftelser gjelder fortsatt."
 }

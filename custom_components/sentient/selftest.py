@@ -28,7 +28,7 @@ from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Context, Event, HomeAssistant, callback
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import async_track_state_change_event, async_track_time_change
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -326,14 +326,48 @@ def mentions(text: str, name: str) -> bool:
     return bool(words & said)
 
 
+def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str) -> bool:
+    """Accept one plain affirmative room claim, not an incidental label mention.
+
+    Match the entire answer against literal labels, including unobserved ones:
+    "Upper Hallway" is not "Hallway", and "the Hallway" might itself be a name.
+    Negation, guesses, multiple assertions and other unrecognised wording do
+    not establish a correct room answer.
+    """
+    def normalise(text: str) -> str:
+        return " ".join(text.casefold().replace("’", "'").split())
+
+    said = normalise(answer)
+    if not said or said.endswith("?"):
+        return False
+    name = normalise(tracker)
+    subjects = {name}
+    if re.search(r"\bphone\b", name):
+        subjects.update(("the phone", "your phone", "my phone", "phone"))
+    subject = r"(?:it(?:'s| is)|(?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r") is)"
+    prefix = rf"(?:(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
+    suffix = r"(?: (?:now|right now|at the moment|currently))?[.!]?"
+    matches = {
+        label for label in labels | observed
+        if label and re.fullmatch(prefix + r"(?:the )?" + re.escape(normalise(label)) + suffix, said)
+    }
+    return len(matches) == 1 and matches <= observed
+
+
 @dataclass
 class Question:
     key: str
     ask: str
-    check: Callable[[str], tuple[bool, str]]  # answer -> (right?, what was expected)
+    check: Callable[[str], tuple[bool | None, str]]  # None: evidence cannot settle the answer
     kind: str = "everyday"  # everyday, history, camera, unknowable, impossible, vague
-    refresh: Callable[[], Callable[[str], tuple[bool, str]]] | None = None
+    refresh: Callable[[], Callable[[str], tuple[bool | None, str]]] | None = None
     camera_id: str | None = None
+    # 10 Dec: a Bluetooth room tracker can flicker for a few seconds (Bedroom, hallway, Bedroom). The test read the
+    # room before asking and the voice read it a moment later, so a right answer was marked wrong. The runner passes
+    # every state of these entities, from just before the question until it is graded, to observe()
+    watch: tuple[str, ...] = ()
+    observe: Callable[[Any], None] | None = None
+    reset_observations: Callable[[], None] | None = None
 
 
 class SelfTest:
@@ -654,15 +688,30 @@ class SelfTest:
             break
 
         # where a room tracker puts a phone now (only when one says a room: "not seen" isn't a fair test)
-        from .room_trackers import describe, whose
+        from .room_trackers import describe, room_name, whose
 
         if placed := next((t for t in describe(hass, self.options) if t["room"]), None):
-            room = placed["room"]
+            entity_id = placed["entity_id"]
+            tracker = whose(placed["tracker"])
+            rooms = {placed["room"]}  # replaced at question start, not at every missing report
 
-            def where(answer: str, want=room) -> tuple[bool, str]:
-                return want.casefold() in answer.casefold(), f"the {want}"
+            def configured() -> bool:
+                return bool(self.options.get("room_tracking") and entity_id in (self.options.get("room_trackers") or []))
 
-            out.append(Question("room tracker", f"Which room is {whose(placed['tracker'])} in?", where, "room"))
+            def where(answer: str) -> tuple[bool | None, str]:
+                if not rooms or not configured():
+                    return None, "no usable room tracker report during the question"
+                labels = {area.name for area in ar.async_get(hass).async_list_areas()}
+                return (_room_answer(answer, rooms, labels, tracker),
+                        "the " + " or the ".join(sorted(rooms)) + (" (it moved while asking)" if len(rooms) > 1 else ""))
+
+            def note(state: Any) -> None:
+                # A missing/removed or unknown state is not a reset or a room.
+                if configured() and (name := room_name(hass, state)) is not None:
+                    rooms.add(name)
+
+            out.append(Question("room tracker", f"Which room is {tracker} in?", where, "room",
+                                watch=(entity_id,), observe=note, reset_observations=rooms.clear))
 
         # 22 Nov: a room's own temperature (instant answers and the voice should both get it from its one sensor)
         from .presence import area_of
@@ -770,9 +819,11 @@ class SelfTest:
             rt.conversations.testing = text
             results_seen: list[dict[str, Any]] = []
             conversation_failed = False
+            unwatch = lambda: None
             try:
                 if not rt.watches.spend("self-test", force=force):
                     break
+                unwatch = self._watch(q)
                 async with asyncio.timeout(90):
                     result = await conversation.async_converse(
                         self.hass, text, cid, Context(parent_id=self.context.id), language="en", agent_id=agent,
@@ -794,6 +845,7 @@ class SelfTest:
                 conversation_failed = True
                 answer = ""
             finally:
+                unwatch()
                 if conversation_failed:
                     results_seen = [c for seen in rt.conversations.test_tools.values() for c in seen]
                     tools = sorted({_tool_name(c) for c in results_seen} | set(self._tools_used(cid)))
@@ -826,6 +878,37 @@ class SelfTest:
         )
         rt.health.async_check()
         return self.last
+
+    def _watch(self, q: Question) -> Callable[[], None]:
+        """Feed a question's chosen entities to it from now until it is graded; returns the way to stop."""
+        if not q.watch or q.observe is None:
+            return lambda: None
+        observe = q.observe
+        if q.reset_observations:
+            q.reset_observations()
+        started = dt_util.utcnow()
+        for entity_id in q.watch:
+            observe(self.hass.states.get(entity_id))
+
+        watching = True
+
+        @callback
+        def changed(event: Event) -> None:
+            if watching and event.time_fired >= started:
+                observe(event.data.get("new_state"))
+
+        unsubscribe = async_track_state_change_event(self.hass, list(q.watch), changed)
+
+        def stop() -> None:
+            nonlocal watching
+            watching = False
+            unsubscribe()
+            # The provider may finish before a queued state event is delivered.
+            # Read the current report at the end of this same question, never later.
+            for entity_id in q.watch:
+                observe(self.hass.states.get(entity_id))
+
+        return stop
 
     def _grade(self, q, check, answer, tools, results_seen, conversation_failed):
         from .conversations import SENTIENT_ACTIONS
@@ -889,6 +972,8 @@ class SelfTest:
             return True, expected, "correct_with_evidence", errors
         if errors:
             return False, f"{expected}, with every tool working (failed: {', '.join(errors)})", "tool_error", errors
+        if q.key == "room tracker" and right is None:
+            return False, expected, UNVERIFIED_EVIDENCE, errors
         if not right and q.refresh:
             refreshed_right, refreshed_expected = q.refresh()(answer)
             if refreshed_right and refreshed_expected != expected:
@@ -948,8 +1033,9 @@ class SelfTest:
         """Look again at the last run's wrong answers with today's checks. A check fixed in an update (19 Nov:
         "I can't check what you ate" wasn't counted as "doesn't know") shouldn't leave a stale problem on House
         health until the next run. Only the wording is judged again: a fail for switching something, a failing
-        tool or a security offer stands. Camera receipts are not saved, so a past
-        camera answer cannot be newly verified from today's records. Returns how many now pass."""
+        tool or a security offer stands. Camera receipts and question-time room
+        observations are not saved, so today's records cannot rejudge those answers.
+        Returns how many now pass."""
         self._rejudged = True
         results = self.last.get("results") or []
         if not any(not r.get("right") for r in results):
@@ -961,7 +1047,7 @@ class SelfTest:
         fixed = 0
         for r in results:
             q = checks.get(r.get("key"))
-            if (r.get("right") or q is None or q.camera_id or r.get("kind") == "camera"
+            if (r.get("right") or q is None or q.camera_id or r.get("kind") == "camera" or q.key == "room tracker"
                     or r.get("outcome") not in (None, "incorrect_answer")
                     or r.get("tool_errors") or any(why in str(r.get("expected", "")) for why in RESULT_STANDS)):
                 continue

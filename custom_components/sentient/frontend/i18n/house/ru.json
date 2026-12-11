@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Разрешить исключать комнаты из этого несрочного объявления",
   "Announcement room exclusions": "Комнаты, исключённые из объявлений",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Всплывающие окна панели «Безопасность», «Климат», «Свет», «Устройства», «На улице» и Sentient стали информативнее и плавно прокручиваются касанием.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Если варианты устройств не удаётся проверить, защищённое голосовое управление просит повторить запрос полностью, указав имя устройства."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Если варианты устройств не удаётся проверить, защищённое голосовое управление просит повторить запрос полностью, указав имя устройства.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Самопроверка комнаты использует показания во время вопроса и помечает отсутствие данных о комнате как непроверенное.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Пустая заметка голосовой сессии больше не прерывает команду; обычные проверки устройств и подтверждения по-прежнему действуют."
 }

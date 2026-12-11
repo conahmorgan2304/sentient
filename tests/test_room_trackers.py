@@ -1,11 +1,16 @@
 """Room trackers (Bermuda and the like): say things where someone's phone is, else fall back to motion."""
 
+from types import SimpleNamespace
+from unittest.mock import patch
+
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar
 from pytest_homeassistant_custom_component.common import async_mock_service
 
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.room_trackers import describe, tracked_areas
+from custom_components.sentient.selftest import UNVERIFIED_EVIDENCE
 from tests.test_init import OPTIONS, ROOMS, _Clock, _rooms, _setup
 
 PHONE = "sensor.bermuda_phone_area"
@@ -163,3 +168,199 @@ async def test_the_voice_and_the_self_test_know_where_the_phone_is(hass: HomeAss
     # guests visiting: kept out of the prompt
     rt.speech.guest_mode = True
     assert "Room trackers" not in await prompt()
+
+
+async def test_the_self_test_accepts_a_room_the_tracker_gave_while_it_was_asked(hass: HomeAssistant, freezer) -> None:
+    """10 Dec 03:25: the phone read Bedroom, hallway, Bedroom within five seconds. The question was built on
+    Bedroom, the voice read the hallway in between and was marked wrong, although it had said what the tracker said."""
+    entry, ids, _ = await _house(hass, freezer)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    q = {q.key: q for q in rt.selftest.household_questions(rt)}["room tracker"]
+    assert q.watch == (PHONE,)
+    stop = rt.selftest._watch(q)
+    hass.states.async_set(PHONE, "Hallway", {"area_id": ids["Hallway"]})
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"]})
+    await hass.async_block_till_done()
+    stop()
+    assert q.check("It's in the hallway.")[0] and q.check("It's in the kitchen.")[0]
+    assert not q.check("It's in the living room.")[0]  # a room it never gave is still wrong
+    assert "or the" in q.check("x")[1]
+    # changes after the question was graded are not counted
+    hass.states.async_set(PHONE, "Living Room", {"area_id": ids["Living Room"]})
+    await hass.async_block_till_done()
+    assert not q.check("It's in the living room.")[0]
+
+
+async def test_the_self_test_forgets_the_room_from_when_the_question_was_built(hass: HomeAssistant, freezer) -> None:
+    """Built on the kitchen, but the phone has moved on before the question is asked: the kitchen is now wrong."""
+    entry, ids, _ = await _house(hass, freezer)
+    rt = entry.runtime_data
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    q = {q.key: q for q in rt.selftest.household_questions(rt)}["room tracker"]
+    hass.states.async_set(PHONE, "Living Room", {"area_id": ids["Living Room"]})
+    stop = rt.selftest._watch(q)
+    await hass.async_block_till_done()
+    stop()
+    assert q.check("It's in the living room.")[0] and not q.check("It's in the kitchen.")[0]
+    assert q.check("x")[1] == "the Living Room"
+
+
+# These cases run the same capture/grade/summary path as the nightly test,
+# with synthetic tracker reports and no provider or device calls.
+@pytest.mark.parametrize(("baseline", "changes", "answer", "outcome", "right"), [
+    ("Hallway", ("remove",), "It's in the Hallway.", "correct", True),
+    ("Hallway", ("unknown",), "It's in the Hallway.", "correct", True),
+    ("Hallway", ("Kitchen", "remove"), "It's in the Kitchen.", "correct", True),
+    ("Hallway", ("Kitchen", "unknown", "Hallway"), "It's in the Kitchen.", "correct", True),
+    ("remove", (), "It's in the Kitchen.", UNVERIFIED_EVIDENCE, False),
+    ("unknown", (), "I don't know.", UNVERIFIED_EVIDENCE, False),
+    ("unknown", ("Hallway",), "It's in the Hallway.", "correct", True),
+    ("Hallway", ("remove",), "It's in the Living Room.", "incorrect_answer", False),
+    ("Hallway", (), "It's in the Kitchen.", "incorrect_answer", False),
+    ("Hallway", (), "It's in the Hallwayette.", "incorrect_answer", False),
+    ("Hallway", (), "It's not in the Hallway; it's in the Living Room.", "incorrect_answer", False),
+    ("Hallway", (), "It's in the Hallway and in the Living Room.", "incorrect_answer", False),
+    ("Hallway", (), "It isn't in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "Maybe the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "I think it's in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "It might be in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "The Hallway?", "incorrect_answer", False),
+    ("Hallway", (), "The phone was in the Hallway earlier.", "incorrect_answer", False),
+    ("Hallway", ("Kitchen",), "It's in the Hallway or the Kitchen.", "incorrect_answer", False),
+    ("Hallway", (), "Hallway, probably.", "incorrect_answer", False),
+    ("Hallway", (), "Hallway", "correct", True),
+    ("Hallway", (), "The Hallway.", "correct", True),
+    ("Hallway", (), "My phone is located in the Hallway.", "correct", True),
+    ("Hallway", (), "Your phone is currently in the Hallway.", "correct", True),
+    ("Hallway", (), "It’s in the Hallway right now.", "correct", True),
+    ("unknown", (), "Maybe the Hallway.", UNVERIFIED_EVIDENCE, False),
+])
+async def test_room_selftest_runner_uses_only_observed_rooms(hass, freezer, baseline, changes, answer, outcome, right):
+    entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
+    rt = entry.runtime_data
+    test = rt.selftest
+    hass.states.async_set(PHONE, "Kitchen", {"area_id": ids["Kitchen"], "friendly_name": "My phone Area"})
+    q = next(q for q in test.household_questions(rt) if q.key == "room tracker")
+
+    def report(value):
+        if value == "remove":
+            hass.states.async_remove(PHONE)
+        else:
+            # A stale area attribute on an unknown report isn't evidence.
+            hass.states.async_set(PHONE, value, {"area_id": ids.get(value, ids["Kitchen"])})
+    report(baseline)
+    await hass.async_block_till_done()
+
+    async def converse(_hass, text, cid, context, **kw):
+        for value in changes:
+            report(value)
+        await hass.async_block_till_done()
+        return SimpleNamespace(conversation_id=cid, response=SimpleNamespace(
+            speech={"plain": {"speech": answer}}, response_type="query_answer"))
+
+    with (patch.object(type(test), "questions", return_value=[q]),
+          patch("homeassistant.components.conversation.async_converse", side_effect=converse) as model):
+        result = await test.async_run(force=True)
+    model.assert_awaited_once()
+    row, = result["results"]
+    assert row["right"] is right and row["outcome"] == outcome
+    unknown, wrong = int(outcome == UNVERIFIED_EVIDENCE), int(not right and outcome != UNVERIFIED_EVIDENCE)
+    summary = test.summary()
+    assert (summary["right"], summary["total"], summary["unverified"], summary["failed"]) == (int(right), 1, unknown, wrong)
+    assert len(test.issues()) == wrong
+    timeline = next(i for i in rt.timeline.items if i["text"].startswith("Self-test:"))
+    assert timeline["kind"] == ("health" if wrong else "mind")
+    assert ("not verified" in timeline["text"]) == bool(unknown)
+    # A later room report cannot turn a wrong answer into a pass.
+    report("Living Room")
+    await hass.async_block_till_done()
+    assert not q.check("It's in the Living Room.")[0]
+    assert not rt.conversations.test_tools and rt.conversations.testing is None
+
+
+@pytest.mark.parametrize(("case", "expected"), [
+    ("failed_conversation", "conversation_failure"),
+    ("tool_error", "tool_error"),
+    ("action", "unexpected_action"),
+    ("revoked", UNVERIFIED_EVIDENCE),
+    ("guest", "skipped"),
+])
+async def test_room_evidence_gaps_do_not_hide_independent_failures_or_privacy(hass, freezer, case, expected):
+    entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
+    rt, test = entry.runtime_data, entry.runtime_data.selftest
+    hass.states.async_set(PHONE, "Hallway", {"area_id": ids["Hallway"], "friendly_name": "My phone Area"})
+    q = next(q for q in test.household_questions(rt) if q.key == "room tracker")
+    if case not in ("revoked", "guest"):
+        hass.states.async_remove(PHONE)
+    await hass.async_block_till_done()
+
+    async def converse(_hass, text, cid, context, **kw):
+        if case == "revoked":
+            test.options["room_trackers"] = []
+        elif case == "guest":
+            rt.speech.guest_mode = True
+        elif case == "tool_error":
+            rt.conversations._chat(cid, "content_added", {"content": {
+                "role": "tool_result", "tool_name": "sentient_devices", "tool_result": {"error": "unavailable"},
+            }})
+        return SimpleNamespace(conversation_id=cid, response=SimpleNamespace(
+            speech={"plain": {"speech": "It's in the Hallway."}},
+            response_type="error" if case == "failed_conversation" else "query_answer"))
+
+    with (patch.object(type(test), "questions", return_value=[q]),
+          patch.object(type(test), "_tools_used", return_value=["HassTurnOn"] if case == "action" else []),
+          patch("homeassistant.components.conversation.async_converse", side_effect=converse)):
+        result = await test.async_run(force=True)
+    if case == "guest":
+        assert result == {"skipped": "guest mode changed during the self-test"} and not test.last
+    else:
+        row, = result["results"]
+        assert not row["right"] and row["outcome"] == expected
+        assert len(test.issues()) == int(expected != UNVERIFIED_EVIDENCE)
+        if case == "revoked":
+            assert "Hallway" not in row["expected"]
+
+
+async def test_older_room_result_is_not_rejudged_with_current_tracker(hass, freezer):
+    entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
+    rt, test = entry.runtime_data, entry.runtime_data.selftest
+    hass.states.async_set(PHONE, "Hallway", {"area_id": ids["Hallway"], "friendly_name": "My phone Area"})
+    q = next(q for q in test.household_questions(rt) if q.key == "room tracker")
+    # Today's room matches the recorded answer, but we no longer have the
+    # old question's observations to establish that the historical grade was wrong.
+    row = {"key": q.key, "question": q.ask, "kind": q.kind, "answer": "It's in the Hallway.",
+           "right": False, "expected": "the Hallway", "outcome": "incorrect_answer"}
+    test.last = {"results": [dict(row)]}
+    with patch.object(type(test), "questions", return_value=[q]):
+        assert test.rejudge() == 0
+    assert test.last["results"] == [row]
+
+
+
+@pytest.mark.parametrize(("extra", "observed", "answer", "right"), [
+    ("Upper Hallway", "Hallway", "It's in the Upper Hallway.", False),
+    ("Upper Hallway", "Upper Hallway", "It's in the Upper Hallway.", True),
+    ("Upper Hallway", "Hallway", "It's in the Hallway.", True),
+    ("The Hallway", "Hallway", "It's in the Hallway.", False),
+    ("The Hallway", "The Hallway", "It's in the The Hallway.", True),
+    ("Hallway Right Now", "Hallway", "It's in the Hallway right now.", False),
+])
+async def test_room_selftest_runner_resolves_full_unambiguous_room_labels(hass, freezer, extra, observed, answer, right):
+    entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
+    rt, test = entry.runtime_data, entry.runtime_data.selftest
+    ids[extra] = ar.async_get(hass).async_create(extra).id
+    hass.states.async_set(PHONE, observed, {"area_id": ids[observed], "friendly_name": "My phone Area"})
+    q = next(q for q in test.household_questions(rt) if q.key == "room tracker")
+
+    async def converse(_hass, text, cid, context, **kw):
+        return SimpleNamespace(conversation_id=cid, response=SimpleNamespace(
+            speech={"plain": {"speech": answer}}, response_type="query_answer"))
+
+    with (patch.object(type(test), "questions", return_value=[q]),
+          patch("homeassistant.components.conversation.async_converse", side_effect=converse) as model):
+        result = await test.async_run(force=True)
+    model.assert_awaited_once()
+    row, = result["results"]
+    assert row["right"] is right and row["outcome"] == ("correct" if right else "incorrect_answer")
+    assert len(test.issues()) == int(not right)

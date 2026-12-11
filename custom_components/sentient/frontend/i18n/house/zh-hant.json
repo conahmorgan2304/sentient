@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "允許將房間排除在這則非緊急廣播之外",
   "Announcement room exclusions": "廣播略過的房間",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "儀表板的安全、氣候、燈光、裝置、戶外與 Sentient 彈出視窗版面更豐富，並可用觸控流暢捲動。",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "如果無法確認裝置選項，受保護的語音控制會請你重述完整要求，並說出裝置名稱。"
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "如果無法確認裝置選項，受保護的語音控制會請你重述完整要求，並說出裝置名稱。",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "房間自我檢查使用提問期間的讀數，並將缺少房間證據的結果標記為未驗證。",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "空白的語音工作階段備註不再中斷指令；一般裝置檢查與確認仍然適用。"
 }

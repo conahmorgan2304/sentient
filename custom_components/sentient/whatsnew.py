@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.59.7": [
+        "The room self-check uses readings during the question and marks missing room evidence as not verified.",
+        "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.",
+    ],
     "1.59.6": [
         "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.",
     ],

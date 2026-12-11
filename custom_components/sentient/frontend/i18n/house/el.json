@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Να επιτρέπεται η εξαίρεση δωματίων από αυτή τη μη επείγουσα ανακοίνωση",
   "Announcement room exclusions": "Δωμάτια που εξαιρούνται από ανακοινώσεις",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Τα αναδυόμενα παράθυρα του πίνακα για Ασφάλεια, Κλίμα, Φώτα, Συσκευές, Έξω και Sentient έχουν πλουσιότερη διάταξη και κυλούν ομαλά με το άγγιγμα.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Αν δεν μπορούν να ελεγχθούν οι επιλογές συσκευών, ο προστατευμένος φωνητικός έλεγχος σάς ζητά να επαναλάβετε ολόκληρο το αίτημα με το όνομα της συσκευής."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Αν δεν μπορούν να ελεγχθούν οι επιλογές συσκευών, ο προστατευμένος φωνητικός έλεγχος σάς ζητά να επαναλάβετε ολόκληρο το αίτημα με το όνομα της συσκευής.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Ο αυτοέλεγχος δωματίου χρησιμοποιεί ενδείξεις κατά τη διάρκεια της ερώτησης και χαρακτηρίζει τα ελλιπή στοιχεία δωματίου ως μη επαληθευμένα.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Μια κενή σημείωση της φωνητικής συνεδρίας δεν διακόπτει πλέον μια εντολή· οι συνηθισμένοι έλεγχοι και επιβεβαιώσεις συσκευών εξακολουθούν να ισχύουν."
 }

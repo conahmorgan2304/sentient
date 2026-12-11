@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "この緊急でないアナウンスから部屋を除外できるようにする",
   "Announcement room exclusions": "アナウンスから除外した部屋",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "ダッシュボードのセキュリティ、空調、照明、デバイス、屋外、Sentientのポップアップのレイアウトを充実させ、タッチでなめらかにスクロールできるようになりました。",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "デバイスの候補を確認できない場合、保護付き音声操作はデバイス名を含めて依頼全体を言い直すよう求めます。"
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "デバイスの候補を確認できない場合、保護付き音声操作はデバイス名を含めて依頼全体を言い直すよう求めます。",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "部屋のセルフチェックは質問中の測定値を使用し、部屋の証拠がない場合は未確認と表示します。",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "音声セッションの空のメモでコマンドが中断されなくなりました。通常のデバイス確認と承認は引き続き必要です。"
 }

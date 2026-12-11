@@ -1816,5 +1816,7 @@
   "Allow room exclusions for this non-urgent announcement": "Tillåt att rum hoppas över vid detta meddelande som inte är brådskande",
   "Announcement room exclusions": "Rum som hoppas över vid meddelanden",
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Instrumentpanelens popup-fönster för Säkerhet, Klimat, Ljus, Enheter, Utomhus och Sentient har fått en rikare layout och rullar mjukt med beröring.",
-  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Om enhetsalternativen inte kan kontrolleras ber skyddad röststyrning dig att upprepa hela begäran med enhetens namn."
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Om enhetsalternativen inte kan kontrolleras ber skyddad röststyrning dig att upprepa hela begäran med enhetens namn.",
+  "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Rummets självtest använder avläsningar under frågan och markerar saknade rumsuppgifter som ej verifierade.",
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "En tom anteckning i röstsessionen avbryter inte längre ett kommando; vanliga enhetskontroller och bekräftelser gäller fortfarande."
 }
