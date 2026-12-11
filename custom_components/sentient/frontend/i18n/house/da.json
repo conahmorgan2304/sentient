@@ -247,6 +247,7 @@
  "Dismiss": "Fjern",
  "Done, except {a}": "Udført, undtagen {a}",
  "Done: {a}": "Udført: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Dørhistorikken skelner nu mellem perioder uden registrerede ændringer og manglende data.",
  "Doorbell & drive": "Dørklokke og indkørsel",
  "Doorbell pressed": "Dørklokke trykket",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Nedenunder sengetid er afsluttet. Alle konfigurerede lys rapporterer fra, og alle konfigurerede kontakter rapporterer lukket.",

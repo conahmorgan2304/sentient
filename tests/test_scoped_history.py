@@ -278,3 +278,42 @@ async def test_no_account_permission_means_no_dispatch_even_for_exposed_door(
         queried.assert_not_called()
     assert spoken == scoped_history.ACCESS
     provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("baseline", [True, False])
+async def test_real_assist_distinguishes_quiet_recorder_from_no_start(
+    recorder_mock, hass, assist, hass_admin_user, freezer, baseline,
+):
+    turn, provider, _, _, _, rt = assist
+    rt.options["unified_evidence"] = True
+    start = dt_util.utcnow()
+    freezer.move_to(start + timedelta(minutes=1 if baseline else 3))
+    contact(hass, "off")
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=62))
+    spoken, listen, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))
+    assert not listen
+    provider.assert_not_awaited()
+    assert ("shows no contact changes" in spoken) is baseline
+    assert ("couldn't establish the contact state at the start" in spoken) is not baseline
+
+
+def test_coverage_distinguishes_late_run_unavailable_and_stale_tail():
+    start = datetime(2026, 12, 11, 10, tzinfo=timezone.utc)
+    end = start + timedelta(hours=1)
+
+    def row(state, seconds):
+        return SimpleNamespace(state=state, last_changed=start + timedelta(seconds=seconds), attributes={})
+
+    sources, conflict = scoped_history._merge_door(
+        [row("off", 10), row("unavailable", 20), row("on", 30), row("off", 40), row("on", 50)],
+        row("off", 60), start + timedelta(seconds=5), start, end, None, None, METER, True,
+    )
+    recorder = sources["recorder"]
+    assert not conflict
+    assert [r["state"] for r in recorder["changes"]] == ["closed", "opened"]
+    assert set(recorder["coverage"]["limitations"]) == {
+        "recorder_run_started_late", "no_start_state", "unusable_contact_state",
+        "unverified_transition", "current_state_mismatch",
+    }
+    assert recorder["coverage"]["quiet_in_records"] is False

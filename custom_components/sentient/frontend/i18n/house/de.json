@@ -247,6 +247,7 @@
  "Dismiss": "Ausblenden",
  "Done, except {a}": "Erledigt, außer {a}",
  "Done: {a}": "Fertig: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Der Türverlauf unterscheidet jetzt zwischen Zeiträumen ohne aufgezeichnete Änderungen und fehlenden Daten.",
  "Doorbell & drive": "Türklingel & Einfahrt",
  "Doorbell pressed": "Klingel gedrückt",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Unten-Schlafenszeit ist abgeschlossen. Alle eingerichteten Lichter melden aus und alle eingerichteten Kontakte melden geschlossen.",

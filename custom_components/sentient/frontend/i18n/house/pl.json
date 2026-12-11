@@ -247,6 +247,7 @@
  "Dismiss": "Usuń",
  "Done, except {a}": "Gotowe, poza {a}",
  "Done: {a}": "Zrobione: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Historia drzwi odróżnia teraz okresy bez zarejestrowanych zmian od brakujących danych.",
  "Doorbell & drive": "Dzwonek i podjazd",
  "Doorbell pressed": "Naciśnięto dzwonek",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Dolne piętro na noc gotowe. Wszystkie skonfigurowane światła są wyłączone, a wszystkie skonfigurowane czujniki zamknięte.",

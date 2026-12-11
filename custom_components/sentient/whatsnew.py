@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.59.0": [
+        "Door history now distinguishes quiet records from missing evidence.",
+    ],
     "1.58.0": [
         "With room heating history enabled, signed-in English Assist can describe recorded temperatures and thermostat reports for one named room.",
     ],

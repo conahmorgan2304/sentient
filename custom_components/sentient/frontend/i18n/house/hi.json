@@ -247,6 +247,7 @@
  "Dismiss": "हटाएँ",
  "Done, except {a}": "{a} को छोड़कर, हो गया",
  "Done: {a}": "हो गया: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "दरवाज़े का इतिहास अब दर्ज बदलाव न होने और जानकारी उपलब्ध न होने के बीच अंतर बताता है।",
  "Doorbell & drive": "डोरबेल और ड्राइववे",
  "Doorbell pressed": "दरवाज़े की घंटी दबायी गयी",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "नीचे सोने का समय पूरा हो गया है। सभी कॉन्फ़िगर की गई लाइटें बंद हो जाती हैं और सभी कॉन्फ़िगर किए गए संपर्क बंद हो जाते हैं.",

@@ -247,6 +247,7 @@
  "Dismiss": "Kaldır",
  "Done, except {a}": "{a} hariç tamamlandı",
  "Done: {a}": "Bitti: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "Kapı geçmişi artık değişiklik kaydı olmayan dönemlerle verisi eksik dönemleri ayırıyor.",
  "Doorbell & drive": "Kapı zili ve garaj yolu",
  "Doorbell pressed": "Kapı ziline basıldı",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "Alt katta yatma vakti tamamlandı. Tüm yapılandırılmış ışıklar raporu kapalı ve tüm yapılandırılmış kişiler raporu kapatıldı.",

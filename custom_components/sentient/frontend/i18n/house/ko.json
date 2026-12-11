@@ -247,6 +247,7 @@
  "Dismiss": "숨기기",
  "Done, except {a}": "{a}를 제외하고 완료됨",
  "Done: {a}": "완료: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "이제 문 기록에서 변화가 기록되지 않은 기간과 데이터가 누락된 기간을 구분합니다.",
  "Doorbell & drive": "초인종과 진입로",
  "Doorbell pressed": "초인종 누르기",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "아래층 취침 시간이 완료되었습니다. 구성된 모든 조명이 꺼진 것으로 보고되고 구성된 모든 연락처가 닫힌 것으로 보고됩니다.",

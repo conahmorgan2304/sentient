@@ -247,6 +247,7 @@
  "Dismiss": "閉じる",
  "Done, except {a}": "完了（{a}を除く",
  "Done: {a}": "完了: {a}",
+ "Door history now distinguishes quiet records from missing evidence.": "ドアの履歴で、変化が記録されていない時間帯と、記録が不足している時間帯を区別できるようになりました。",
  "Doorbell & drive": "ドアベルと私道",
  "Doorbell pressed": "ドアベルが押されました",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.": "階下の就寝時間は完了です。設定されているすべてのライトが消灯していると報告され、設定されているすべての接点が閉じていると報告されます。",
