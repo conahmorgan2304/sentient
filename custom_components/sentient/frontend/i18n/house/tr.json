@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "Bir otomasyon değiştirdi: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "Yapay zekâdan gelen boş yanıt artık başarısız sayılır: sorular yedeğe gider, bir komut ise sessizlik yerine sesli bir hata alır.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "Kesintiye uğrayan bir 'unutuş' henüz tamamlanamadı; bir sonraki yeniden başlatmada bitecek ve bu süre zarfında o döneme ait hiçbir şey kaydedilemez.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "İsteğe bağlı ayar, kendiliğinden yapılan yorumlarda aynı cihazın ilgili değişikliklerini ilgisiz haberleri karıştırmadan birleştirir.",
  "And a thought from overnight: ": "Ve gece aklıma gelen bir düşünce: ",
  "Announcement volume here (0 = as usual)": "Buradaki duyuru ses düzeyi (0 = her zamanki gibi)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "Hiç yanıt vermeyen bir hoparlöre giden duyuru ve sorular bir dakika sonra bırakılır ve zaman çizelgesinde görünür; gece öz testi yanlış çağrılan bir araca takılmıyor ve yeniden başlatmadan hemen önceki değişiklikler artık kaybolmuyor.",

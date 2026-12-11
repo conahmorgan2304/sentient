@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "Це змінила автоматизація: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "Порожня відповідь ШІ тепер вважається невдалою: питання переходять до резервного агента, а команда отримує промовлену помилку замість тиші.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "Перерване \"забуття\" ще не може бути завершено; він завершиться під час наступного перезапуску, і тим часом нічого з цього періоду не можна зберегти.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "Необов’язкове налаштування дає змогу об’єднувати в ініціативних повідомленнях пов’язані зміни одного пристрою, не змішуючи непов’язані новини.",
  "And a thought from overnight: ": "І думка з ночі: ",
  "Announcement volume here (0 = as usual)": "Гучність оголошень тут (0 = як зазвичай)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "Оголошення й питання для колонки, яка не відповідає, припиняються через хвилину й видно у стрічці подій; нічний самотест більше не спотикається об неправильно викликаний інструмент, а зміни просто перед перезапуском більше не губляться.",

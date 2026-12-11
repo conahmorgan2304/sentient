@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "자동화가 바꿨습니다: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "AI의 빈 응답은 이제 실패로 처리됩니다. 질문은 백업으로 넘어가고, 명령에는 침묵 대신 음성 오류가 나옵니다.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "중단된 '잊기'는 아직 완료되지 않았습니다. 다음에 다시 시작할 때 완료되며 그 동안에는 해당 기간의 어떤 것도 저장할 수 없습니다.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "선택 설정으로 자발적인 알림에서 같은 기기의 관련 변화만 묶고 관계없는 소식은 섞지 않을 수 있습니다.",
  "And a thought from overnight: ": "그리고 하룻밤 사이에 든 생각: ",
  "Announcement volume here (0 = as usual)": "여기 안내 음량(0 = 평소대로)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "응답하지 않는 스피커로 보낸 안내와 질문은 1분 뒤 포기하고 타임라인에 표시됩니다. 야간 자체 테스트가 잘못 호출된 도구에 걸리지 않으며, 재시작 직전의 변경도 더 이상 사라지지 않습니다.",

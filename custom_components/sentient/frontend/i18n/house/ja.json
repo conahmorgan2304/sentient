@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "オートメーションが変更しました: {a}。",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "AI の空の返答は失敗として扱われるようになりました。質問は予備に回り、コマンドには無音ではなく音声でエラーを伝えます。",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "中断された「忘れる」はまだ完了できません。次回の再起動時に終了し、その間はその期間の何も保存できません。",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "自発的な発言で、無関係な話題を混ぜず同じデバイスの関連する変化をまとめる設定が追加されました（任意）。",
  "And a thought from overnight: ": "そして一晩の思いつき: ",
  "Announcement volume here (0 = as usual)": "ここでのアナウンス音量(0 = 通常どおり)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "応答しないスピーカーへのアナウンスや質問は 1 分で打ち切られ、タイムラインに表示されます。夜間のセルフテストは誤って呼ばれたツールでつまずかなくなり、再起動直前の変更も失われなくなりました。",

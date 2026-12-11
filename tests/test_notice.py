@@ -374,12 +374,13 @@ async def test_proactive_preset_allowance_and_rolling_hour(hass, freezer, preset
         assert len(said) == limit + 3
 
 
+@pytest.mark.parametrize("grouped", [False, True])
 @pytest.mark.parametrize("restriction", ["quiet_hours", "hush", "guest", "repeat", "budget", "holiday"])
-async def test_very_chatty_still_uses_existing_notice_guards(hass, freezer, restriction):
+async def test_very_chatty_still_uses_existing_notice_guards(hass, freezer, restriction, grouped):
     settings = {"quiet_start": "00:00:00", "quiet_end": "23:59:59"} if restriction == "quiet_hours" else {}
     if restriction == "budget":
         settings["budget_noticing"] = 1
-    entry = await _setup(hass, chattiness="very_chatty", **settings)
+    entry = await _setup(hass, chattiness="very_chatty", grouped_noticing=grouped, **settings)
     rt = entry.runtime_data
     said = async_mock_service(hass, "assist_satellite", "announce")
     ai = _ai(hass, {"speak": True, "message": "The washing machine has finished."})
@@ -409,3 +410,334 @@ async def test_very_chatty_still_uses_existing_notice_guards(hass, freezer, rest
             assert rt.noticer.decisions[0]["result"] == "holiday"
         else:
             assert not [call for call in ai if call.data["task_name"] == "Sentient: worth saying?"]
+
+
+async def _group_setup(hass: HomeAssistant, *, grouped=True):
+    """Two registered devices in the same area, two reporters for the washer."""
+    from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er
+
+    entry = await _setup(hass, grouped_noticing=grouped, chattiness="very_chatty",
+                         notice_entities=["sensor.washer", "sensor.washer_cycle", "binary_sensor.back_door"])
+    # Register after setup, but before seeding exact IDs (an existing state
+    # reserves that ID for the registry and would generate a _2 suffix).
+    hass.states.async_remove("sensor.washer")
+    hass.states.async_remove("binary_sensor.back_door")
+    await hass.async_block_till_done()
+    kitchen = ar.async_get(hass).async_get_or_create("Kitchen")
+    ents = er.async_get(hass)
+    for name, reporters in (
+        ("washer", [("sensor", "washer"), ("sensor", "washer_cycle")]),
+        ("door", [("binary_sensor", "back_door")]),
+    ):
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=entry.entry_id, identifiers={("test", name)})
+        dr.async_get(hass).async_update_device(device.id, area_id=kitchen.id)
+        for domain, oid in reporters:
+            registered = ents.async_get_or_create(domain, "test", oid, suggested_object_id=oid, device_id=device.id)
+            assert registered.entity_id == f"{domain}.{oid}"
+    hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
+    hass.states.async_set("binary_sensor.back_door", "off", {"friendly_name": "Back door"})
+    hass.states.async_set("sensor.washer_cycle", "washing", {"friendly_name": "Washer cycle"})
+    await hass.async_block_till_done()
+    return entry.runtime_data
+
+
+async def _group_changes(hass, freezer):
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    hass.states.async_set("sensor.washer_cycle", "complete", {"friendly_name": "Washer cycle"})
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await hass.async_block_till_done()
+    await _settle(hass, freezer)
+
+
+def _group_ai(hass, choose, *, message="The washing cycle has finished.", question=False):
+    import re
+
+    calls = []
+    batches = []
+
+    async def generate(call):
+        if call.data["task_name"] != "Sentient: worth saying?":
+            return {"data": {}}
+        calls.append(call)
+        observations = call.data["instructions"].split("This just happened:\n", 1)[1].split("\n\nDecide", 1)[0]
+        topics = dict(re.findall(r"^Topic ([a-f0-9]+-\d+):\n((?:- [^\n]+\n?)+)", observations, flags=re.M))
+        batches.append(topics)
+        return {"data": {"speak": True, "message": message, "question": question, **choose(topics)}}
+
+    hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
+    return calls, batches
+
+
+def _washer_choice(topics):
+    return {"topic_id": next(k for k, v in topics.items() if "Washing machine" in v)}
+
+
+async def test_grouped_notice_scope_through_state_events(hass, freezer):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, batches = _group_ai(hass, _washer_choice)
+    await _group_changes(hass, freezer)
+    assert len(calls) == len(said) == rt.ai.service_attempts == 1
+    assert "topic_id" in calls[0].data["structure"]
+    assert len(batches[0]) == 2
+    selected_text = batches[0][_washer_choice(batches[0])["topic_id"]]
+    assert "Washing machine (Kitchen)" in selected_text and "Washer cycle (Kitchen)" in selected_text
+    assert "Back door" not in selected_text
+    assert any("Back door (Kitchen)" in v for v in batches[0].values())
+    expected = ["sensor.washer", "sensor.washer_cycle"]
+    decision = hass.states.get("sensor.nova_last_spoken").attributes["noticed"][0]
+    assert decision["result"] == "spoken"
+    assert decision["entities"] == ["binary_sensor.back_door", *expected]
+    assert len(decision["changes"]) == 3
+    assert decision["selected_entities"] == decision["attributed_entities"] == expected
+    assert decision["selected_change_indices"] == [0, 1]
+    assert rt.feedback.about["The washing cycle has finished."] == expected
+    assert rt.feedback.last_remark[1] == expected
+    assert rt.brain._remarks[-1][1] == expected
+    assert set(rt.noticer._said_about) == {("sensor.washer", "finished"), ("sensor.washer_cycle", "complete")}
+    timeline = next(i for i in rt.timeline.items if i["kind"] == "said" and i["source"] == "notice")
+    assert "Washing machine" in timeline["why"] and "Washer cycle" in timeline["why"]
+    assert "Back door" not in timeline["why"]
+    # A later actual opening of the other subject isn't deduped as news already spoken.
+    freezer.tick(timedelta(seconds=31))
+    _ai(hass, {"speak": False})
+    hass.states.async_set("binary_sensor.back_door", "off", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    freezer.tick(timedelta(seconds=31))
+    later = _ai(hass, {"speak": True, "message": "The back door is open."})
+    hass.states.async_set("binary_sensor.back_door", "on", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    assert len([c for c in later if c.data["task_name"] == "Sentient: worth saying?"]) == 1
+    assert rt.noticer.decisions[0]["attributed_entities"] == ["binary_sensor.back_door"]
+
+
+@pytest.mark.parametrize("choice", [
+    {}, {"topic_id": None}, {"topic_id": ""}, {"topic_id": 1},
+    {"topic_id": ["1"]}, {"topic_id": {"id": 1}}, {"topic_id": "not from this batch"},
+])
+async def test_grouped_invalid_choice_never_retries_or_attributes(hass, freezer, choice):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, _ = _group_ai(hass, lambda _: choice)
+    await _group_changes(hass, freezer)
+    assert len(calls) == rt.ai.service_attempts == 1 and not said
+    record = rt.noticer.decisions[0]
+    assert record["result"] == "held: no valid topic choice"
+    assert record["selected_entities"] == record["attributed_entities"] == []
+    assert not rt.feedback.last_remark and not rt.brain._remarks and not rt.noticer._said_about
+
+
+async def test_grouped_old_batch_id_is_not_reusable(hass, freezer):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, batches = _group_ai(hass, _washer_choice)
+    await _group_changes(hass, freezer)
+    old_choice = _washer_choice(batches[0])
+    freezer.tick(timedelta(minutes=1))
+    calls2, batches2 = _group_ai(hass, lambda _: old_choice, message="There has been another change.")
+    hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
+    hass.states.async_set("binary_sensor.back_door", "off", {"friendly_name": "Back door"})
+    await _settle(hass, freezer)
+    assert len(calls) == len(calls2) == len(said) == 1
+    assert old_choice["topic_id"] not in batches2[0]
+    assert rt.noticer.decisions[0]["result"] == "held: no valid topic choice"
+    assert len(rt.brain._remarks) == 1
+
+
+@pytest.mark.parametrize("failure", ["guard", "no_speaker", "delivery_failed"])
+async def test_grouped_held_or_failed_receipt_no_attribution(hass, freezer, failure):
+    from homeassistant.exceptions import HomeAssistantError
+
+    rt = await _group_setup(hass)
+    if failure == "delivery_failed":
+        async def fail(_call):
+            raise HomeAssistantError("speaker failed")
+
+        hass.services.async_register("assist_satellite", "announce", fail)
+    else:
+        said = async_mock_service(hass, "assist_satellite", "announce")
+        if failure == "no_speaker":
+            rt.speech.options = {**rt.speech.options, "speakers": [], "default_speaker": ""}
+    message = "I've switched on the washing machine." if failure == "guard" else "The washing cycle has finished."
+    calls, _ = _group_ai(hass, _washer_choice, message=message)
+    await _group_changes(hass, freezer)
+    assert len(calls) == 1
+    record = rt.noticer.decisions[0]
+    if failure == "guard":
+        assert record["result"].startswith("held:")
+    else:
+        assert record["result"] == failure
+    assert record["selected_entities"] == ["sensor.washer", "sensor.washer_cycle"]
+    assert record["attributed_entities"] == []
+    assert not rt.feedback.last_remark and not rt.feedback.about
+    assert not rt.brain._remarks and not rt.noticer._said_about
+    if failure != "delivery_failed":
+        assert not said
+
+
+async def test_grouped_single_registered_topic_works_without_extra_choice(hass, freezer):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, _ = _group_ai(hass, lambda topics: {})
+    hass.states.async_set("sensor.washer", "finished", {"friendly_name": "Washing machine"})
+    hass.states.async_set("sensor.washer_cycle", "complete", {"friendly_name": "Washer cycle"})
+    await _settle(hass, freezer)
+    assert len(calls) == len(said) == 1
+    assert "topic_id" not in calls[0].data["structure"]
+    assert rt.noticer.decisions[0]["attributed_entities"] == ["sensor.washer", "sensor.washer_cycle"]
+
+
+async def test_grouped_unregistered_entities_are_distinct_even_in_same_room(hass, freezer):
+    from homeassistant.helpers import entity_registry as er
+
+    rt = await _group_setup(hass)
+    for entity in ("sensor.washer", "sensor.washer_cycle"):
+        er.async_get(hass).async_remove(entity)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, batches = _group_ai(hass, _washer_choice)
+    await _group_changes(hass, freezer)
+    assert len(calls) == len(said) == 1
+    assert len(batches[0]) == 3
+    assert rt.noticer.decisions[0]["attributed_entities"] == ["sensor.washer"]
+
+
+async def test_grouped_off_and_explicit_notice_keep_legacy_contract(hass, freezer):
+    rt = await _group_setup(hass, grouped=False)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, _ = _group_ai(hass, lambda topics: {})
+    await _group_changes(hass, freezer)
+    assert len(calls) == len(said) == 1
+    assert "topic_id" not in calls[0].data["structure"]
+    record = rt.noticer.decisions[0]
+    assert "selected_entities" not in record and "attributed_entities" not in record
+    assert set(rt.feedback.last_remark[1]) == set(record["entities"]) == set(rt.brain._remarks[-1][1])
+    rt.noticer.options = {**rt.noticer.options, "grouped_noticing": True}
+    freezer.tick(timedelta(minutes=2))
+    ai = _ai(hass, {"speak": True, "message": "The automation reported a new event."})
+    result = await hass.services.async_call(
+        DOMAIN, "notice", {"message": "The automation reported a new event.", "decide": True},
+        blocking=True, return_response=True)
+    assert result["result"] == "spoken"
+    assert len(ai) == 1 and "topic_id" not in ai[0].data["structure"]
+    assert "selected_entities" not in result and "attributed_entities" not in result
+
+
+async def test_grouped_offer_keeps_existing_yes_no_session(hass, freezer):
+    rt = await _group_setup(hass)
+    convo = async_mock_service(hass, "assist_satellite", "start_conversation")
+    calls, _ = _group_ai(hass, _washer_choice, message="The washing is done. Shall I turn on the fan?", question=True)
+    await _group_changes(hass, freezer)
+    assert len(calls) == len(convo) == 1
+    assert "shall i turn on the fan" in convo[0].data["extra_system_prompt"].lower()
+    record = rt.noticer.decisions[0]
+    assert record["result"] == "asked"
+    assert record["attributed_entities"] == ["sensor.washer", "sensor.washer_cycle"]
+    assert rt.feedback.last_remark[1] == record["attributed_entities"]
+    assert not rt.brain._remarks  # offers remain distinct from spoken-remark reaction evidence
+
+
+async def test_grouped_batch_cap_declines_before_provider(hass, freezer, monkeypatch):
+    rt = await _group_setup(hass)
+    monkeypatch.setattr("custom_components.sentient.notice.MAX_TOPIC_CHANGES", 2)
+    calls = _ai(hass, {"speak": True, "message": "Something happened."})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    await _group_changes(hass, freezer)
+    assert not calls and not said
+    assert rt.noticer.decisions[0]["result"] == "skipped: grouped batch outside change limit"
+    assert len(rt.noticer.decisions[0]["entities"]) == 3
+
+
+async def test_grouped_changed_registry_during_decision_cancels(hass, freezer):
+    from homeassistant.helpers import entity_registry as er
+
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+
+    def reconfigure(topics):
+        er.async_get(hass).async_update_entity("sensor.washer_cycle", device_id=None)
+        return _washer_choice(topics)
+
+    calls, _ = _group_ai(hass, reconfigure)
+    await _group_changes(hass, freezer)
+    assert len(calls) == 1 and not said
+    assert rt.noticer.decisions[0]["result"] == "cancelled: noticing subjects or settings changed"
+    assert not rt.feedback.last_remark and not rt.brain._remarks
+
+
+async def test_grouped_feedback_uses_actual_receipt_text_not_unspoken_model_text(hass, freezer):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, _ = _group_ai(hass, _washer_choice, message="Sir, the washing cycle has finished.")
+    await _group_changes(hass, freezer)
+    assert len(calls) == len(said) == 1
+    spoken = said[0].data["message"]
+    assert spoken == "The washing cycle has finished."
+    info = rt.feedback.thumb(spoken, "notice", False, sorted(rt.noticer.entities))
+    assert set(info["about"]) == {"Washing machine", "Washer cycle"}
+    assert rt.feedback.score("binary_sensor.back_door") == 0
+
+
+async def test_grouped_choice_not_saved_in_case_memory(hass, freezer):
+    rt = await _group_setup(hass)
+    rt.brain.options = {**rt.brain.options, "ai_case_memory": True}
+    calls, _ = _group_ai(hass, _washer_choice)
+    async_mock_service(hass, "assist_satellite", "announce")
+    await _group_changes(hass, freezer)
+    assert len(calls) == 1
+    assert rt.brain.case_key(calls[0].data) is None
+    assert rt.brain.case_key({"task_name": "Sentient: worth saying?", "structure": {"speak": {}}}) is not None
+    assert not rt.brain.cases
+
+
+async def test_grouped_failed_offer_never_records_spoke(hass, freezer):
+    from homeassistant.exceptions import HomeAssistantError
+
+    rt = await _group_setup(hass)
+    attempted = []
+
+    async def fail(call):
+        attempted.append(call)
+        raise HomeAssistantError("speaker could not start conversation")
+
+    hass.services.async_register("assist_satellite", "start_conversation", fail)
+    calls, _ = _group_ai(hass, _washer_choice, question=True,
+                         message="The washing has finished. Shall I turn on the fan?")
+    await _group_changes(hass, freezer)
+    assert len(attempted) == len(calls) == 1
+    record = rt.noticer.decisions[0]
+    assert record["result"] == "delivery_failed"
+    assert record["attributed_entities"] == []
+    assert not rt.feedback.last_remark and not rt.brain._remarks and not rt.noticer._said_about
+
+
+async def test_grouped_guest_change_during_delivery_does_not_recreate_attribution(hass, freezer):
+    rt = await _group_setup(hass)
+    from homeassistant.core import ServiceCall
+
+    async def guest_mode(_call: ServiceCall):
+        await hass.services.async_call("switch", "turn_on", {"entity_id": "switch.nova_guest_mode"}, blocking=True)
+
+    hass.services.async_register("assist_satellite", "announce", guest_mode)
+    calls, _ = _group_ai(hass, _washer_choice)
+    await _group_changes(hass, freezer)
+    assert len(calls) == 1
+    assert rt.speech.guest_mode
+    record = rt.noticer.decisions[0]
+    assert record["result"] == "cancelled" and record["changes"] == []
+    assert not rt.feedback.last_remark and not rt.brain._remarks and not rt.noticer._said_about
+
+
+async def test_grouped_unselected_finishing_state_cannot_justify_finished_remark(hass, freezer):
+    rt = await _group_setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    calls, _ = _group_ai(
+        hass, lambda topics: {"topic_id": next(k for k, v in topics.items() if "Back door" in v)}
+    )
+    await _group_changes(hass, freezer)
+    assert len(calls) == 1 and not said
+    record = rt.noticer.decisions[0]
+    assert record["selected_entities"] == ["binary_sensor.back_door"]
+    assert record["result"].startswith("held: said something had finished")
+    assert record["attributed_entities"] == []
+    assert not rt.feedback.last_remark and not rt.brain._remarks

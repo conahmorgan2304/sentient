@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.57.0": [
+        "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.",
+    ],
     "1.56.0": [
         "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.",
     ],

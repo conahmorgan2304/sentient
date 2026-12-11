@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "En automasjon endret det: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "Et tomt svar fra AI-en teller nå som mislykket: spørsmål går til reserven, og en kommando får en muntlig feil i stedet for stillhet.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "En avbrutt \"glem\" kunne ikke fullføres ennå; den avsluttes ved neste omstart, og ingenting fra den perioden kan lagres i mellomtiden.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "En valgfri innstilling lar proaktive bemerkninger samle relaterte endringer fra samme enhet uten å blande inn urelaterte nyheter.",
  "And a thought from overnight: ": "Og en tanke fra natten over: ",
  "Announcement volume here (0 = as usual)": "Volum for kunngjøringer her (0 = som vanlig)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "Kunngjøringer og spørsmål til en høyttaler som aldri svarer, gir opp etter et minutt og vises i tidslinjen; nattens selvtest snubler ikke lenger i et feil kalt verktøy, og endringer like før en omstart går ikke lenger tapt.",

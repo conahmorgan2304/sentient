@@ -275,6 +275,7 @@ from .const import (
     CONF_MUSIC_TRANSFER,
     CONF_HOUSE_RULES,
     CONF_NOTICE_ENTITIES,
+    CONF_GROUPED_NOTICING,
     DEFAULT_CHATTINESS,
     CONF_DAILY_AI_LIMIT,
     CONF_APPLIANCES,
@@ -814,6 +815,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_NOTICE_ENTITIES, **d(CONF_NOTICE_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(multiple=True)
             ),
+            vol.Required(CONF_GROUPED_NOTICING, **d(CONF_GROUPED_NOTICING, False)): selector.BooleanSelector(),
             vol.Required(CONF_REMARK_REPEAT_HOURS, **d(CONF_REMARK_REPEAT_HOURS, DEFAULT_REMARK_REPEAT_HOURS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=24, step=0.5, unit_of_measurement="h", mode=selector.NumberSelectorMode.BOX)
             ),

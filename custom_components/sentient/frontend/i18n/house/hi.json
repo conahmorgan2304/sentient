@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "एक ऑटोमेशन ने इसे बदला: {a}।",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "AI का खाली जवाब अब विफल माना जाता है: सवाल बैकअप के पास जाते हैं, और आदेश पर चुप्पी के बजाय बोली गई त्रुटि मिलती है।",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "एक बाधित 'भूलना' अभी तक समाप्त नहीं हो सका; यह अगले पुनरारंभ पर समाप्त हो जाएगा, और उस अवधि से कुछ भी इस बीच सहेजा नहीं जा सकेगा.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "एक वैकल्पिक सेटिंग स्वतः की जाने वाली टिप्पणियों में उसी डिवाइस के संबंधित बदलाव जोड़ती है, असंबंधित खबरें नहीं मिलाती।",
  "And a thought from overnight: ": "और रात भर का एक विचार: ",
  "Announcement volume here (0 = as usual)": "यहाँ घोषणाओं की आवाज़ (0 = सामान्य)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "कभी जवाब न देने वाले स्पीकर पर घोषणाएँ और सवाल एक मिनट बाद छोड़ दिए जाते हैं और टाइमलाइन पर दिखते हैं; रात का स्व-परीक्षण अब गलत तरीके से बुलाए गए टूल पर नहीं अटकता, और रीस्टार्ट से ठीक पहले के बदलाव अब नहीं खोते।",

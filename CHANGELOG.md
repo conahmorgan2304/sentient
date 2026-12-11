@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.57.0
+
+- Optional **Group related noticing remarks** in Settings → Noticing & learning divides the existing short batch by registered device (or individual entity). Sentient can combine related observations into one proactive remark or offer and chooses at most one subject in the existing AI decision. Missing or invalid choices for multiple subjects stay quiet, with no additional call. Feedback, speech reasons, repeat filtering and Brain's remark tracking use the chosen subject rather than all candidates once the existing delivery receipt qualifies; an accepted dispatch does not establish that anyone heard it. Automation notices and existing quiet rules, hourly allowances and AI budgets are unchanged. Very large grouped batches are declined rather than partly considered. Turning the option off restores the existing batch behaviour; existing bounded history and repeat filtering expire as before, and grouping adds no persistent store.
+
 ## 1.56.0
 
 - **Very chatty** in Settings → Voice lets the household opt into up to 12 proactive noticing remarks per rolling hour. Off, Quiet, Normal and Chatty retain their existing allowances. Quiet hours, Hush, repeat filtering, room and guest restrictions, and separate AI budgets still apply. Requested replies and urgent alerts use their existing delivery rules.
