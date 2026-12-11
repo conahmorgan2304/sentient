@@ -346,6 +346,7 @@ LLM_API_ID = DOMAIN
 
 # heating that learns
 CONF_HEATING_ENTITIES = "heating_entities"
+CONF_ROOM_HEATING_HISTORY = "room_heating_history"
 CONF_PREHEAT = "preheat"
 CONF_COMFORT_TEMP = "comfort_temp"
 CONF_INSIDE_SENSORS = "inside_sensors"

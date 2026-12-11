@@ -1,0 +1,364 @@
+"""On-demand, sampled Recorder evidence about one explicitly configured heating zone."""
+from __future__ import annotations
+
+import asyncio
+from dataclasses import dataclass
+from datetime import datetime, time, timedelta
+import json
+import re
+
+from homeassistant.helpers import area_registry, entity_registry, floor_registry
+from homeassistant.util import dt as dt_util
+
+from .const import CONF_HEATING_ENTITIES, CONF_ROOM_HEATING_HISTORY
+from .door_history import WRAPPERS, active_recorder
+from .evidence import visible_for_monitoring
+from .heating import WARMING_STALE
+from .llm_api import _entity_read_permission, _exposed
+from .numeric import finite_float
+from .presence import area_of
+from .request_evidence import privacy_stamp
+from .temperature import CELSIUS, FAHRENHEIT, display_unit, from_celsius, to_celsius
+from .voice_id import private_history
+from .voice_locale import clean
+
+_QUERY = re.compile(r"why was (?:the )?([\w ']{1,64}?) (?:cold|too cold|chilly) (this morning|yesterday morning)")
+_MULTIPLE = re.compile(r"\b(?:and|or|then)\b")
+_UNNAMED = {"here", "there", "it", "room", "this room", "that room", "house", "every room"}
+MAX_ROWS = 2048  # per source, one bounded morning; never silently truncate observations
+TIMEOUT = 1.5
+PRIVATE = "Room heating history is only available in signed-in Assist outside guest mode and private rooms."
+ACCESS = "Choose one named room with a single configured thermostat you have permission to read."
+# These are observations of reports, not interpolated intervals or physical measurements of heat delivery.
+LIMITATION = ("These are retained reports, not complete coverage or proof of why the room was cold. "
+              "Heat mode and setpoints do not measure runtime. Contacts and past schedules were not checked.")
+
+
+def requested(text):
+    if (match := _QUERY.fullmatch(clean(text))) and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
+        return match[1], match[2]
+    return None
+
+
+def window_bounds(window, now):
+    """Midnight to midday in HA's local zone, never beyond now."""
+    local = dt_util.as_local(now)
+    day = local.date() - timedelta(days=1 if window == "yesterday morning" else 0)
+    start = dt_util.as_utc(datetime.combine(day, time.min, local.tzinfo))
+    noon = dt_util.as_utc(datetime.combine(day, time(12), local.tzinfo))
+    return start, min(noon, now)
+
+
+def _named_area(hass, name):
+    def matches(item):
+        return any(clean(label).removeprefix("the ") == name for label in (item.name, *item.aliases))
+    if any(matches(floor) for floor in floor_registry.async_get(hass).async_list_floors()):
+        return None
+    rooms = [area for area in area_registry.async_get(hass).async_list_areas() if matches(area)]
+    return rooms[0] if len(rooms) == 1 else None
+
+
+def _private_area(rt, area):
+    profiles = getattr(rt, "profiles", None)
+    return bool(profiles is not None and (profiles.for_area(area) or {}).get("private"))
+
+
+@dataclass(frozen=True, slots=True)
+class Source:
+    entity: str
+    # Bind the read to the registry entry, not merely a reusable entity-id string.
+    binding: tuple
+    registered_at: datetime
+
+
+def _source(hass, entity, domain, readable):
+    entry = entity_registry.async_get(hass).async_get(entity)
+    state = hass.states.get(entity)
+    if (entry is None or entry.disabled_by or entry.hidden_by or entry.platform in WRAPPERS
+            or state is None or state.domain != domain
+            or any(state.attributes.get(k) for k in ("entity_id", "group_members", "is_group", "assumed_state"))
+            or (domain == "sensor" and state.attributes.get("device_class") != "temperature")
+            or not readable(entity) or not _exposed(hass, entity) or not visible_for_monitoring(state, True)):
+        return None
+    return Source(entity, (entry.id, entry.unique_id, entry.platform, entry.config_entry_id, entry.device_id),
+                  entry.created_at)
+
+
+@dataclass(frozen=True, slots=True)
+class Room:
+    area: str
+    thermostat: Source
+    temperature: Source | None
+
+
+def _room(hass, rt, name, readable):
+    area = _named_area(hass, name)
+    if area is None or _private_area(rt, area.id):
+        return None
+    # A configured heating zone is the explicit thermostat choice. Resolve
+    # ambiguity before filtering permissions so a hidden second zone is not
+    # silently dropped. Never fall back to all climate devices.
+    configured = rt.options.get(CONF_HEATING_ENTITIES) or ()
+    if not isinstance(configured, (list, tuple)) or not all(isinstance(eid, str) for eid in configured):
+        return None
+    candidates = {eid for eid in configured if area_of(hass, eid) == area.id}
+    if len(candidates) != 1:
+        return None
+    thermostat = _source(hass, next(iter(candidates)), "climate", readable)
+    if thermostat is None:
+        return None
+    # Reuse HA's explicit Area temperature-sensor setting, as the House card
+    # does. Don't infer an ambient sensor from its name or average all sensors.
+    chosen = getattr(area, "temperature_entity_id", None)
+    temperature = None
+    if (chosen and area_of(hass, chosen) in (None, area.id)
+            and not any(other.id != area.id and getattr(other, "temperature_entity_id", None) == chosen
+                        for other in area_registry.async_get(hass).async_list_areas())):
+        temperature = _source(hass, chosen, "sensor", readable)
+    return Room(area.id, thermostat, temperature)
+
+
+@dataclass(frozen=True, slots=True)
+class Report:
+    at: datetime
+    state: str
+    attrs: dict
+
+
+@dataclass(frozen=True, slots=True)
+class Read:
+    recorder: object | None
+    run: datetime | None
+    rows: tuple[Report, ...]
+    issue: str | None
+
+
+def _recorded_updates(hass, entity, start, end):
+    """Actual in-window rows, including attribute-only changes, with a hard SQL cap.
+
+    The contact state-changes API omits climate attribute-only updates;
+    significant-states history has no row limit. Use the same read-only mapped
+    Recorder schema as route_learning, without rewriting or injecting a baseline.
+    """
+    from sqlalchemy import select
+    from homeassistant.components.recorder.db_schema import (
+        SHARED_ATTR_OR_LEGACY_ATTRIBUTES, StateAttributes, States, StatesMeta,
+    )
+    from homeassistant.helpers.recorder import session_scope
+
+    query = (select(States.state, States.last_updated_ts, SHARED_ATTR_OR_LEGACY_ATTRIBUTES)
+             .select_from(States)
+             .join(StatesMeta, StatesMeta.metadata_id == States.metadata_id)
+             .outerjoin(StateAttributes, StateAttributes.attributes_id == States.attributes_id)
+             .where(StatesMeta.entity_id == entity,
+                    States.last_updated_ts >= start.timestamp(), States.last_updated_ts < end.timestamp())
+             .order_by(States.last_updated_ts, States.state_id).limit(MAX_ROWS + 1))
+    with session_scope(hass=hass, read_only=True) as session:
+        records = session.execute(query).all()
+    if len(records) > MAX_ROWS:
+        return (), "Too many records in the window to check safely."
+    rows = []
+    issue = None
+    previous = None
+    for raw_state, raw_at, raw_attrs in records:
+        if finite_float(raw_at) is None:
+            return (), "The retained records have invalid timestamps."
+        at = dt_util.utc_from_timestamp(raw_at)
+        if not start <= at < end or previous is not None and at <= previous:
+            # Do not choose between contradictory or indistinguishably timed rows.
+            return (), "The retained records have conflicting timestamps."
+        previous = at
+        try:
+            attrs = json.loads(raw_attrs) if raw_attrs is not None else {}
+        except (TypeError, ValueError):
+            issue = "Some recorded attributes were unreadable."
+            continue
+        if not isinstance(attrs, dict):
+            issue = "Some recorded attributes were unreadable."
+            continue
+        # Only the required fields leave this short-lived read.
+        keys = ("current_temperature", "temperature", "hvac_action", "unit_of_measurement",
+                "device_class", "restored", "assumed_state")
+        rows.append(Report(at, raw_state, {key: attrs[key] for key in keys if key in attrs}))
+    return tuple(rows), issue
+
+
+async def _read(hass, source, start, end):
+    recorder = active_recorder(hass, source.entity)
+    if recorder is None:
+        return Read(None, None, (), "Recorder is unavailable or this source is not recorded.")
+    run = recorder.recorder_runs_manager.recording_start
+    if run is None or run >= end:
+        return Read(recorder, run, (), "The active Recorder run does not cover this window.")
+    # A deleted and recreated entity ID may have old records for a different
+    # device. Only admit records after the current registry entry existed.
+    if source.registered_at >= end:
+        return Read(recorder, run, (), "The current source wasn't registered in the requested window.")
+    lower = max(start, run, source.registered_at)
+    try:
+        async with asyncio.timeout(TIMEOUT):
+            rows, issue = await recorder.async_add_executor_job(_recorded_updates, hass, source.entity, lower, end)
+    except Exception:  # busy, unavailable, or unsupported Recorder schema
+        return Read(recorder, run, (), "I couldn't read this source's Recorder history.")
+    if run > start:
+        issue = " ".join(filter(None, [issue, "The active Recorder run starts partway through the window."]))
+    if source.registered_at > start:
+        issue = " ".join(filter(None, [issue, "The current source was registered partway through the window."]))
+    return Read(recorder, run, rows, issue)
+
+
+def _recheck(hass, entity, read):
+    recorder = active_recorder(hass, entity)
+    if recorder is not read.recorder or (recorder is not None and recorder.recorder_runs_manager.recording_start != read.run):
+        return Read(None, None, (), "Recorder changed during the lookup.")
+    return read
+
+
+def _clock(at):
+    return dt_util.as_local(at).strftime("%H:%M:%S %Z")
+
+
+def _usable(row):
+    return (row.state not in (None, "", "unknown", "unavailable") and not row.attrs.get("restored")
+            and not row.attrs.get("assumed_state"))
+
+
+def _coverage(read, points, start, end):
+    notes = [read.issue] if read.issue else []
+    if not points:
+        notes.append("No usable observations for this source in the window.")
+    elif (len(points) < 2 or any(b - a > WARMING_STALE
+                                 for a, b in zip([start, *points], [*points, end]))):
+        notes.append("There are sparse or stale records; I can't fill the gaps.")
+    if len(points) < len(read.rows):
+        notes.append("Some rows were missing, invalid, unavailable or conflicting.")
+    return " ".join(notes)
+
+
+def _temperatures(read, start, end, unit):
+    points = []
+    for row in read.rows:
+        raw_unit = row.attrs.get("unit_of_measurement")
+        value = finite_float(row.state)
+        # Never infer a historic unit from current HA configuration.
+        if (_usable(row) and value is not None and raw_unit in (CELSIUS, FAHRENHEIT)
+                and row.attrs.get("device_class") == "temperature"):
+            celsius = to_celsius(value, raw_unit)
+            if finite_float(from_celsius(celsius, unit)) is not None:
+                points.append((row.at, celsius))
+    result = []
+    if points:
+        low = min(points, key=lambda point: point[1])
+        high = max(points, key=lambda point: point[1])
+        if low[1] == high[1]:
+            result.append(f"The room sensor recorded {from_celsius(low[1], unit):.1f}{unit} at {_clock(low[0])}.")
+        else:
+            result.append(f"The room sensor's recorded samples ranged from {from_celsius(low[1], unit):.1f}{unit} "
+                          f"at {_clock(low[0])} to {from_celsius(high[1], unit):.1f}{unit} at {_clock(high[0])}.")
+    result.append(_coverage(read, [at for at, _ in points], start, end))
+    return " ".join(filter(None, result))
+
+
+def _number(value):
+    return None if isinstance(value, bool) else finite_float(value)
+
+
+def _thermostat(read, start, end):
+    # HA climate temperatures and setpoints share a unit in the same row, but
+    # the historical unit is not normally persisted. Never aggregate or label
+    # those absolute numbers with today's unit. Compare only within a report.
+    actions = {}
+    latest_heat_mode = below = compared = target_seen = None
+    usable = []
+    conflict = False
+    action_missing = False
+    for row in read.rows:
+        if not _usable(row):
+            continue
+        action = row.attrs.get("hvac_action")
+        if action == "heating" and row.state not in ("heat", "heat_cool", "auto"):
+            conflict = True
+            continue
+        if row.state == "heat":
+            latest_heat_mode = row.at
+        if action in ("heating", "idle", "off"):
+            actions[action] = row.at
+        else:
+            action_missing = True
+        target = _number(row.attrs.get("temperature"))
+        current = _number(row.attrs.get("current_temperature"))
+        if target is not None:
+            target_seen = row.at
+            if current is not None:
+                compared = row.at
+                if current < target:
+                    below = row.at
+        if action in ("heating", "idle", "off") or target is not None or row.state == "heat":
+            usable.append(row.at)
+    result = []
+    if "heating" in actions:
+        result.append(f"The thermostat reported heating action at {_clock(actions['heating'])}.")
+    if idle := max((actions[key] for key in ("idle", "off") if key in actions), default=None):
+        result.append(f"It also reported idle or off action at {_clock(idle)}." if "heating" in actions
+                      else f"The thermostat reported idle or off action at {_clock(idle)}.")
+    if "heating" not in actions:
+        result.append("No explicit heating-action report was found; that doesn't establish that heating was off.")
+    if action_missing:
+        result.append("Some rows lack a usable heating action.")
+    if latest_heat_mode and "heating" not in actions:
+        result.append(f"Heat mode was recorded at {_clock(latest_heat_mode)}, not proof of heat delivery.")
+    if below:
+        result.append(f"The thermostat's reported temperature was below its setpoint at {_clock(below)}.")
+    elif compared:
+        result.append(f"I found a reading at or above its setpoint at {_clock(compared)}.")
+    elif target_seen:
+        result.append(f"A setpoint was recorded at {_clock(target_seen)}, but no comparable temperature reading.")
+    if target_seen:
+        result.append("The historical thermostat temperature unit is not verified, so I haven't stated absolute setpoints.")
+    if conflict:
+        result.append("I left out a contradictory heat-action and mode report.")
+    result.append(_coverage(read, usable, start, end))
+    return " ".join(filter(None, result))
+
+
+async def lookup(hass, rt, incoming, query):
+    name, window = query
+    options, stamp = rt.options, privacy_stamp(rt)
+    context = incoming.context
+
+    def private():
+        return (rt.options is not options or not options.get(CONF_ROOM_HEATING_HISTORY)
+                or privacy_stamp(rt) != stamp or private_history(rt, incoming.device_id)
+                or _private_area(rt, area_of(hass, incoming.satellite_id) if incoming.satellite_id else None))
+
+    if not context.user_id or private():
+        return PRIVATE
+    readable = await _entity_read_permission(hass, context)
+    room = _room(hass, rt, name, readable)
+    if private():
+        return PRIVATE
+    if room is None:
+        return ACCESS
+    start, end = window_bounds(window, dt_util.utcnow())
+    if start >= end:
+        return "There is no elapsed time in that morning window yet."
+    # At most two local reads of explicitly assigned entities. No polling,
+    # present-state substitution, schedules, derived energy or device calls.
+    sources = [room.thermostat]
+    if room.temperature:
+        sources.append(room.temperature)
+    reads = await asyncio.gather(*(_read(hass, source, start, end) for source in sources))
+    readable = await _entity_read_permission(hass, context)
+    if private():
+        return PRIVATE
+    if _room(hass, rt, name, readable) != room:
+        return ACCESS
+    reads = [_recheck(hass, source.entity, read) for source, read in zip(sources, reads)]
+    summary = [f"For the room's currently assigned sources, from {_clock(start)} to {_clock(end)} "
+               f"on {dt_util.as_local(start):%d %B}."]
+    if room.temperature:
+        summary.append("Room temperature: " + _temperatures(reads[1], start, end, display_unit(hass, options)))
+    else:
+        summary.append("No single configured, authorised room temperature sensor for this lookup.")
+    summary.append("Thermostat: " + _thermostat(reads[0], start, end))
+    return " ".join([*summary, LIMITATION])
