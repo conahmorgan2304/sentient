@@ -219,6 +219,22 @@ async def test_the_self_test_forgets_the_room_from_when_the_question_was_built(h
     ("Hallway", ("remove",), "It's in the Living Room.", "incorrect_answer", False),
     ("Hallway", (), "It's in the Kitchen.", "incorrect_answer", False),
     ("Hallway", (), "It's in the Hallwayette.", "incorrect_answer", False),
+    ("Hallway", (), "It's not in the Hallway; it's in the Living Room.", "incorrect_answer", False),
+    ("Hallway", (), "It's in the Hallway and in the Living Room.", "incorrect_answer", False),
+    ("Hallway", (), "It isn't in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "Maybe the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "I think it's in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "It might be in the Hallway.", "incorrect_answer", False),
+    ("Hallway", (), "The Hallway?", "incorrect_answer", False),
+    ("Hallway", (), "The phone was in the Hallway earlier.", "incorrect_answer", False),
+    ("Hallway", ("Kitchen",), "It's in the Hallway or the Kitchen.", "incorrect_answer", False),
+    ("Hallway", (), "Hallway, probably.", "incorrect_answer", False),
+    ("Hallway", (), "Hallway", "correct", True),
+    ("Hallway", (), "The Hallway.", "correct", True),
+    ("Hallway", (), "My phone is located in the Hallway.", "correct", True),
+    ("Hallway", (), "Your phone is currently in the Hallway.", "correct", True),
+    ("Hallway", (), "It’s in the Hallway right now.", "correct", True),
+    ("unknown", (), "Maybe the Hallway.", UNVERIFIED_EVIDENCE, False),
 ])
 async def test_room_selftest_runner_uses_only_observed_rooms(hass, freezer, baseline, changes, answer, outcome, right):
     entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
@@ -319,3 +335,32 @@ async def test_older_room_result_is_not_rejudged_with_current_tracker(hass, free
     with patch.object(type(test), "questions", return_value=[q]):
         assert test.rejudge() == 0
     assert test.last["results"] == [row]
+
+
+
+@pytest.mark.parametrize(("extra", "observed", "answer", "right"), [
+    ("Upper Hallway", "Hallway", "It's in the Upper Hallway.", False),
+    ("Upper Hallway", "Upper Hallway", "It's in the Upper Hallway.", True),
+    ("Upper Hallway", "Hallway", "It's in the Hallway.", True),
+    ("The Hallway", "Hallway", "It's in the Hallway.", False),
+    ("The Hallway", "The Hallway", "It's in the The Hallway.", True),
+    ("Hallway Right Now", "Hallway", "It's in the Hallway right now.", False),
+])
+async def test_room_selftest_runner_resolves_full_unambiguous_room_labels(hass, freezer, extra, observed, answer, right):
+    entry, ids, _ = await _house(hass, freezer, voice_agent="conversation.ai", self_test="nightly")
+    rt, test = entry.runtime_data, entry.runtime_data.selftest
+    ids[extra] = ar.async_get(hass).async_create(extra).id
+    hass.states.async_set(PHONE, observed, {"area_id": ids[observed], "friendly_name": "My phone Area"})
+    q = next(q for q in test.household_questions(rt) if q.key == "room tracker")
+
+    async def converse(_hass, text, cid, context, **kw):
+        return SimpleNamespace(conversation_id=cid, response=SimpleNamespace(
+            speech={"plain": {"speech": answer}}, response_type="query_answer"))
+
+    with (patch.object(type(test), "questions", return_value=[q]),
+          patch("homeassistant.components.conversation.async_converse", side_effect=converse) as model):
+        result = await test.async_run(force=True)
+    model.assert_awaited_once()
+    row, = result["results"]
+    assert row["right"] is right and row["outcome"] == ("correct" if right else "incorrect_answer")
+    assert len(test.issues()) == int(not right)

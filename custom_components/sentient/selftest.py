@@ -326,6 +326,34 @@ def mentions(text: str, name: str) -> bool:
     return bool(words & said)
 
 
+def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str) -> bool:
+    """Accept one plain affirmative room claim, not an incidental label mention.
+
+    Match the entire answer against literal labels, including unobserved ones:
+    "Upper Hallway" is not "Hallway", and "the Hallway" might itself be a name.
+    Negation, guesses, multiple assertions and other unrecognised wording do
+    not establish a correct room answer.
+    """
+    def normalise(text: str) -> str:
+        return " ".join(text.casefold().replace("’", "'").split())
+
+    said = normalise(answer)
+    if not said or said.endswith("?"):
+        return False
+    name = normalise(tracker)
+    subjects = {name}
+    if re.search(r"\bphone\b", name):
+        subjects.update(("the phone", "your phone", "my phone", "phone"))
+    subject = r"(?:it(?:'s| is)|(?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r") is)"
+    prefix = rf"(?:(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
+    suffix = r"(?: (?:now|right now|at the moment|currently))?[.!]?"
+    matches = {
+        label for label in labels | observed
+        if label and re.fullmatch(prefix + r"(?:the )?" + re.escape(normalise(label)) + suffix, said)
+    }
+    return len(matches) == 1 and matches <= observed
+
+
 @dataclass
 class Question:
     key: str
@@ -664,6 +692,7 @@ class SelfTest:
 
         if placed := next((t for t in describe(hass, self.options) if t["room"]), None):
             entity_id = placed["entity_id"]
+            tracker = whose(placed["tracker"])
             rooms = {placed["room"]}  # replaced at question start, not at every missing report
 
             def configured() -> bool:
@@ -672,7 +701,8 @@ class SelfTest:
             def where(answer: str) -> tuple[bool | None, str]:
                 if not rooms or not configured():
                     return None, "no usable room tracker report during the question"
-                return (any(re.search(r"(?<!\w)" + re.escape(r.casefold()) + r"(?!\w)", answer.casefold()) for r in rooms),
+                labels = {area.name for area in ar.async_get(hass).async_list_areas()}
+                return (_room_answer(answer, rooms, labels, tracker),
                         "the " + " or the ".join(sorted(rooms)) + (" (it moved while asking)" if len(rooms) > 1 else ""))
 
             def note(state: Any) -> None:
@@ -680,7 +710,7 @@ class SelfTest:
                 if configured() and (name := room_name(hass, state)) is not None:
                     rooms.add(name)
 
-            out.append(Question("room tracker", f"Which room is {whose(placed['tracker'])} in?", where, "room",
+            out.append(Question("room tracker", f"Which room is {tracker} in?", where, "room",
                                 watch=(entity_id,), observe=note, reset_observations=rooms.clear))
 
         # 22 Nov: a room's own temperature (instant answers and the voice should both get it from its one sensor)
