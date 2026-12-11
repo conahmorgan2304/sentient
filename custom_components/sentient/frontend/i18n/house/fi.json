@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Voit pyytää Sentientiä jättämään huoneen pois kiireettömästä kuulutuksesta.",
   "Allow room exclusions for this non-urgent announcement": "Salli huoneiden jättäminen pois tästä kiireettömästä kuulutuksesta",
   "Announcement room exclusions": "Kuulutuksista pois jätetyt huoneet",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Koontinäkymän Turvallisuus-, Ilmasto-, Valot-, Laitteet-, Ulkona- ja Sentient-ikkunat ovat nyt monipuolisemmin jäsenneltyjä ja vierittyvät sujuvasti kosketuksella."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Koontinäkymän Turvallisuus-, Ilmasto-, Valot-, Laitteet-, Ulkona- ja Sentient-ikkunat ovat nyt monipuolisemmin jäsenneltyjä ja vierittyvät sujuvasti kosketuksella.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Jos laitevaihtoehtoja ei voida tarkistaa, suojattu puheohjaus pyytää toistamaan koko pyynnön laitteen nimen kanssa."
 }

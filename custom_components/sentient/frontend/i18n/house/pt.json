@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Pode pedir ao Sentient para excluir uma divisão de um anúncio não urgente.",
   "Allow room exclusions for this non-urgent announcement": "Permitir excluir divisões deste anúncio não urgente",
   "Announcement room exclusions": "Divisões excluídas dos anúncios",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "As janelas do painel para Segurança, Clima, Luzes, Dispositivos, Exterior e Sentient têm agora um esquema mais completo e deslizam suavemente ao toque."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "As janelas do painel para Segurança, Clima, Luzes, Dispositivos, Exterior e Sentient têm agora um esquema mais completo e deslizam suavemente ao toque.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Se não for possível verificar as opções de dispositivos, o controlo por voz protegido pede-lhe que repita o pedido completo com o nome do dispositivo."
 }

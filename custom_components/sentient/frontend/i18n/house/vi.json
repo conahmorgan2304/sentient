@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Bạn có thể yêu cầu Sentient bỏ qua một phòng khi phát thông báo không khẩn cấp.",
   "Allow room exclusions for this non-urgent announcement": "Cho phép bỏ qua phòng khi phát thông báo không khẩn cấp này",
   "Announcement room exclusions": "Phòng không phát thông báo",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Các cửa sổ bật lên của bảng điều khiển cho An ninh, Khí hậu, Đèn, Thiết bị, Bên ngoài và Sentient có bố cục phong phú hơn và cuộn mượt khi chạm."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Các cửa sổ bật lên của bảng điều khiển cho An ninh, Khí hậu, Đèn, Thiết bị, Bên ngoài và Sentient có bố cục phong phú hơn và cuộn mượt khi chạm.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Nếu không thể kiểm tra các lựa chọn thiết bị, tính năng điều khiển bằng giọng nói có bảo vệ sẽ yêu cầu bạn lặp lại toàn bộ yêu cầu kèm theo tên thiết bị."
 }

@@ -13,6 +13,10 @@ from .presence import area_of
 from .voice_locale import clean
 
 CONF = 'specific_clarification'
+# A rejected list is not a smaller list of choices. In guarded Assist it
+# terminates this request; only a fresh, explicit request can start another.
+UNRESOLVED_DEVICE = 'unresolved_device'
+DEVICE_NAME_QUESTION = 'Which device do you mean? Please repeat the full request with its name.'
 
 # Deliberately accept only short, read-only inspection commands here. More
 # complex requests, including historical and cross-system questions, use Assist.
@@ -167,6 +171,20 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
 
 
 
+def hold_unresolved_device(session):
+    """A refusal marker, not a target/value selection or a resumable task."""
+    session.pending = session.clarification_resolution = None
+    session.entities.clear()
+    session.goal = session.topic = ''
+    session.correction = session.follow_up_context = session.working_context = None
+    session.resume_context = session.request_evidence = None
+    session.active = False
+    session.task_state = 'waiting'
+    session.question = DEVICE_NAME_QUESTION
+    session.listen_reason = 'specific_clarification'
+    session.clarification = {'kind': UNRESOLVED_DEVICE, 'question': DEVICE_NAME_QUESTION, 'turn': session.turn}
+
+
 def enabled(options):
     return bool(options.get(CONF) and options.get('conversation_sessions'))
 
@@ -192,11 +210,13 @@ async def candidates(hass, ids, context):
 
 async def offer(hass, session, ids, context, kind='device'):
     """Ask for a missing device name, a choice between real devices, or a temperature."""
-    if session.closed or not session.running:
+    if session.closed or session.forgotten or not session.running:
         return {'error': 'No active conversation'}
     if session.owner[2] != getattr(context, 'user_id', None):
         return {'error': 'This clarification belongs to a different user'}
     turn = session.turn
+    if (session.clarification or {}).get('kind') == UNRESOLVED_DEVICE:
+        return {'error': 'The device choices were not resolved. Wait for a fresh request.'}
     if kind not in ('device', 'temperature'):
         return {'error': 'Unsupported clarification kind'}
     resolution = session.clarification_resolution or {}
@@ -209,9 +229,18 @@ async def offer(hass, session, ids, context, kind='device'):
         if not 2 <= len(ids) <= 5 or len(set(ids)) != len(ids):
             return {'error': 'Provide two to five distinct candidate entity IDs; narrow the choices first'}
         rows = await candidates(hass, ids, context)
-        if session.closed or session.forgotten or not session.running or session.turn != turn:
+        if (session.closed or session.forgotten or not session.running or session.turn != turn
+                or session.owner[2] != getattr(context, 'user_id', None)):
             return {'error': 'Conversation ended'}
         if len(rows) != len(ids):
+            if session.authorised:
+                # Only the dedicated guarded API can block subsequent actions
+                # in the same provider turn. Retain no candidate or request to
+                # resolve; the marker also blocks a second clarification call.
+                hold_unresolved_device(session)
+                return {'error': 'Some choices are no longer accessible; resolve the devices again',
+                        'question': DEVICE_NAME_QUESTION,
+                        'note': 'Do not list or choose a subset or act. Wait for a fresh full request.'}
             return {'error': 'Some choices are no longer accessible; resolve the devices again'}
         if len({clean(row['label']) for row in rows}) != len(rows):
             return {'error': 'These devices have identical names and rooms. Ask for distinct names; do not guess'}
@@ -266,6 +295,8 @@ async def consume(hass, session, text, context):
         return None
     if session.owner[2] != getattr(context, 'user_id', None):
         return {'stop': 'This clarification belongs to a different user. Please start again.'}
+    if item['kind'] == UNRESOLVED_DEVICE:
+        return {'stop': DEVICE_NAME_QUESTION}
     from .sessions import COMMAND, INFORMATION
     if COMMAND.search(text) or INFORMATION.search(text):
         session.clarification = None  # a new explicit request supersedes the unanswered question

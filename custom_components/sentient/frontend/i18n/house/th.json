@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "คุณขอให้ Sentient งดประกาศที่ไม่เร่งด่วนในบางห้องได้",
   "Allow room exclusions for this non-urgent announcement": "อนุญาตให้เว้นบางห้องสำหรับประกาศที่ไม่เร่งด่วนนี้",
   "Announcement room exclusions": "ห้องที่งดประกาศ",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "หน้าต่างป๊อปอัปของแดชบอร์ดสำหรับความปลอดภัย สภาพอากาศในบ้าน ไฟ อุปกรณ์ ภายนอก และ Sentient มีรูปแบบที่สมบูรณ์ขึ้น และเลื่อนได้ลื่นไหลด้วยการสัมผัส",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "หากไม่สามารถตรวจสอบตัวเลือกอุปกรณ์ได้ การควบคุมด้วยเสียงแบบมีการป้องกันจะขอให้คุณพูดคำขอทั้งหมดอีกครั้งพร้อมชื่ออุปกรณ์"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.6
+
+- **Guarded voice clarification:** if any of two to five supplied device choices cannot be checked for existence, Assist exposure or read access, Sentient preserves the failed-tool diagnostic and asks a neutral device-name question instead of suggesting a subset. It stops listening, blocks further guarded action proposals on that turn and keeps no selectable targets or pending action. A short reply such as “yes”, a number or a name does not resume the command; an explicit fresh request uses normal resolution and confirmation. Valid device and temperature clarifications are unchanged. Unrestricted, non-guarded provider tools are not given new authority or a new fallback.
+
 ## 1.59.5
 
 - **Camera self-test grading:** a matching, definite camera-history reply after a credible lookup attempt, but without validated camera/time/person evidence, is now marked **Not verified** rather than a confirmed error or a pass. Wrong-scope or contradictory receipts, failed retrievals, incorrect answers and unsupported actions still fail as appropriate. A valid scoped empty history is distinct from an empty or malformed tool result. Mind and the dashboard show the unverified count separately; it stays in the denominator of the score and out of the confirmed-failure health and weekly summaries. Older results retain their original grade because their transient receipts were not saved. No new camera, AI or image-storage work is done.

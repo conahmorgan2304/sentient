@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Anda dapat meminta Sentient untuk tidak menyiarkan pengumuman yang tidak mendesak di suatu ruangan.",
   "Allow room exclusions for this non-urgent announcement": "Izinkan pengecualian ruangan untuk pengumuman yang tidak mendesak ini",
   "Announcement room exclusions": "Ruangan yang dikecualikan dari pengumuman",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Jendela pop-up dasbor untuk Keamanan, Iklim, Lampu, Perangkat, Luar, dan Sentient kini bertata letak lebih kaya dan bergulir mulus dengan sentuhan."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Jendela pop-up dasbor untuk Keamanan, Iklim, Lampu, Perangkat, Luar, dan Sentient kini bertata letak lebih kaya dan bergulir mulus dengan sentuhan.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Jika pilihan perangkat tidak dapat diperiksa, kontrol suara terlindungi meminta Anda mengulangi seluruh permintaan dengan nama perangkat."
 }
