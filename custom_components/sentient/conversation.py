@@ -276,12 +276,19 @@ class BackedUpAgent(conversation.ConversationEntity):
         turn_id = getattr(user_input.context, "id", None)
         attempt = speech_attempt.get()
         track = attempt.get("track") if attempt is not None else None
+        native_light = attempt.get("native_light") if attempt is not None else None
 
         @callback
         def dispatched(event: Event) -> None:
             if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
                 return
             domain = event.data["domain"]
+            if native_light is not None:
+                native_light.dispatch(event, turn_id)
+                # Even an unexpected service could already have acted.
+                attempt["action_started"] = True
+            if track is None:
+                return
             if domain == "media_player" and event.data["service"] in TRACK_INTENTS:
                 attempt["action_started"] = True  # a skip is not safe to replay
                 track.dispatch(event)
@@ -303,6 +310,8 @@ class BackedUpAgent(conversation.ConversationEntity):
             if turn_id is not None and turn_id in (context.id, context.parent_id):
                 eid = event.data["entity_id"]
                 changed.append(eid)
+                if native_light is not None:
+                    native_light.observe(event, turn_id)
                 if (turn_id == context.id and eid.partition('.')[0] in ('light', 'switch') and attempt is not None
                         and event.data['old_state'].state != event.data['new_state'].state):
                     attempt.setdefault('power_changes', {})[eid] = event.data['new_state']
@@ -333,6 +342,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 intent_name = getattr(tool, 'intent_type', tool.name) if isinstance(tool, llm.IntentTool) else None
                 if track is not None:
                     track.tool_result(intent_name, content, log)
+                if native_light is not None:
+                    native_light.tool_result(intent_name, content, log)
                 results = attempt.setdefault('tool_results', [])
                 if len(results) < 2:  # a second result rules out a single-tool completion
                     result = content.get('result')
@@ -357,7 +368,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 unsubscribe = subscribe(self.hass, observe)
             if unsubscribe is not None or track is not None:
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
-            if track is not None:
+            if track is not None or (native_light is not None and unsubscribe is not None):
                 unservice = self.hass.bus.async_listen(EVENT_CALL_SERVICE, dispatched)
             scope = nullcontext()
             if guarded_reply:
@@ -2109,11 +2120,15 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .focus import future_device_request, turn_flags
         from .lists import LIST_WORDS, SHOW
-        from .voice_actions import TrackEvidence, track_request
+        from .voice_actions import NativeLightEvidence, TrackEvidence, track_request
 
         track = track_request(user_input.text)
         if track is not None and not self._is_selftest(user_input):
             attempt["track"] = TrackEvidence.start(self.hass, track)
+        if not self._is_selftest(user_input) and (native_light := NativeLightEvidence.start(
+            self.hass, getattr(self._entry, "runtime_data", None), user_input
+        )) is not None:
+            attempt["native_light"] = native_light
         language = (user_input.language or "en").lower().split("-")[0]
         future_device = future_device_request(user_input.text)
         may_change = bool(track or COMMAND.search(user_input.text) or classify(user_input.text) in ('adjustment', 'correction')
@@ -2187,9 +2202,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .focus import turn_flags
             from .voice_actions import verified_power_report
 
-            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
             lang = self._reply_language(user_input) or user_input.language
             await phrases.async_load(self.hass, lang)
+            report = None if future_device else await verified_power_report(self.hass, user_input, attempt)
             if (flags := turn_flags.get()) is not None:
                 flags['local_action_reply'] = True  # the provider failed; never ask a model to translate this reply
             if report:

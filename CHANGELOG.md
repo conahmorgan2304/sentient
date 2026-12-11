@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.4
+
+- Polish typed Assist light commands (issue #394): when an unambiguous multi-word light name differs by one letter, a failed provider reply can report the state Home Assistant actually recorded. This needs exactly one successful native power intent, matching dispatch to one light and a fresh linked state change, with signed-in access and privacy rechecked. It is not confirmation of the entire request or of physical light output. Unmatched, missing or mixed evidence remains unconfirmed; the command is not repeated, and existing exact-name, guarded-control and quiet-confirmation behaviour is unchanged.
+
 ## 1.59.3
 
 - **History access:** exact door, scoped door/camera and room-heating history, and the unified evidence tool, require an active signed-in Home Assistant account and the existing opt-in. A speaker's registration identifies its location, not the requesting user, so signed-out speech receives a clear sign-in reply without reading history. Guest mode, unmatched-voice caution, private rooms (including the satellite area), and existing entity permissions and exposure checks still apply. The configured-entry check remains administrator-only. The improved handling of waiting questions and incomplete heating questions is unchanged.
