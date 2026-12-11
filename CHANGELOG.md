@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.59.3
+
+- **History access:** exact door, scoped door/camera and room-heating history, and the unified evidence tool, require an active signed-in Home Assistant account and the existing opt-in. A speaker's registration identifies its location, not the requesting user, so signed-out speech receives a clear sign-in reply without reading history. Guest mode, unmatched-voice caution, private rooms (including the satellite area), and existing entity permissions and exposure checks still apply. The configured-entry check remains administrator-only. The improved handling of waiting questions and incomplete heating questions is unchanged.
+
 ## 1.59.1
 
 - **History answers now work from voice speakers.** The 1.52–1.59 history lookups (last door opening and today's count, what happened at one door or camera, and "Why was the living room cold this morning?") refused every spoken request with "only available in signed-in Assist outside guest mode and private rooms", because a voice speaker has no Home Assistant user. A request that comes through one of the house's speakers is now answered; a request with neither a user nor a speaker (a script, Alexa or a chat bot) is still refused, and says "I can only look that up from a household speaker or a signed-in Assist session". Exposure, permissions, guest mode, private rooms and unmatched-voice caution are checked exactly as before, and a guest or private room is told so rather than asked to sign in. The configured-entry check stays administrator-only.

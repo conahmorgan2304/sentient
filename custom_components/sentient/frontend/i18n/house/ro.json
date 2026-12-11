@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — da sau nu pe pagina Mind.",
  " — {a} still there": " — {a} încă acolo",
  " — {a} times, last {b}": " — {a} ori, ultimul {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Consultarea istoricului ușilor, camerelor și încălzirii necesită autentificarea într-un cont Home Assistant. Un difuzor singur nu este suficient.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Administratorii autentificați pot întreba Assist în engleză despre o intrare configurată folosind înregistrările existente ale senzorului și camerei.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Foarte vorbăreț este o opțiune pentru până la 12 comentarii proactive pe oră.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Cu răspunsurile instantanee activate, Assist îi poate spune unui utilizator autentificat când s-a deschis ultima oară o anumită ușă și câte deschideri arată Recorder astăzi.",

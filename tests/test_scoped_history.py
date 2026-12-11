@@ -148,9 +148,11 @@ async def test_signed_in_required_and_foreign_place_does_not_fall_through(hass, 
     spoken, _, _ = await turn(QUESTION, device=None)
     assert spoken == scoped_history.SIGNED_OUT
     provider.assert_not_awaited()
-    # A household speaker has no user but is not refused as signed out (11 Dec).
-    spoken, _, _ = await turn(QUESTION)
-    assert spoken not in (scoped_history.SIGNED_OUT, scoped_history.PRIVATE)
+    # A speaker-shaped request does not grant permission to read historical records.
+    with patch.object(scoped_history, "_recorder_rows", new_callable=AsyncMock) as read:
+        spoken, _, _ = await turn(QUESTION)
+        assert spoken == scoped_history.SIGNED_OUT
+        read.assert_not_awaited()
     provider.assert_not_awaited()
     contact(hass, "off", entity="binary_sensor.unexposed_twin", exposed=False)
     spoken, _, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))

@@ -125,8 +125,8 @@ async def test_assist_does_not_read_or_guess_when_scope_is_invalid(
     provider.assert_not_awaited()
 
 
-async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, hass, assist, freezer):
-    """Voice satellites run without a Home Assistant user. 11 Dec: every spoken history question was refused."""
+async def test_history_requires_a_user_even_from_speaker_shaped_assist(recorder_mock, hass, assist, hass_admin_user, freezer):
+    """A speaker-shaped turn is not an authenticated user; the signed-in turn still reads Recorder."""
     turn, provider, _, _, _, rt = assist
     rt.options["instant_answers"] = True
     now = dt_util.utcnow()
@@ -135,7 +135,11 @@ async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, ha
         contact(hass, value)
     await async_wait_recording_done(hass)
     freezer.move_to(now + timedelta(seconds=30))
-    said, listen, _ = await turn(COUNT, context=Context())
+    with patch.object(door_history, "read_contact_history") as read:
+        said, listen, _ = await turn(COUNT, context=Context())
+        assert said == door_history.SIGNED_OUT and not listen
+        read.assert_not_called()
+    said, listen, _ = await turn(COUNT, context=Context(user_id=hass_admin_user.id))
     assert said.startswith("Home Assistant recorded 1 verified opening today")
     assert not listen
     provider.assert_not_awaited()

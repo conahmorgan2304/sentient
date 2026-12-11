@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ναι ή όχι στη σελίδα Mind.",
  " — {a} still there": " — {a} ακόμα εκεί",
  " — {a} times, last {b}": " — {a} φορές, τελευταία {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Η αναζήτηση στο ιστορικό θυρών, καμερών και θέρμανσης απαιτεί συνδεδεμένο λογαριασμό Home Assistant. Ένα ηχείο από μόνο του δεν αρκεί.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Οι συνδεδεμένοι διαχειριστές μπορούν να ρωτήσουν το Assist στα αγγλικά για μια ρυθμισμένη είσοδο, χρησιμοποιώντας υπάρχοντα αρχεία επαφής και κάμερας.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Το Πολύ ομιλητικός είναι προαιρετική προρύθμιση για έως 12 αυθόρμητα σχόλια ανά ώρα.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Με ενεργές τις άμεσες απαντήσεις, το Assist μπορεί μετά τη σύνδεση να σας πει πότε άνοιξε για τελευταία φορά μια συγκεκριμένη πόρτα και πόσα ανοίγματα δείχνει σήμερα το Recorder.",

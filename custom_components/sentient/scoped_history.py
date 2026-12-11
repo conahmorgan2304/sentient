@@ -8,7 +8,7 @@ import re
 
 from homeassistant.util import dt as dt_util
 
-from .door_history import LOOKBACK, SIGNED_OUT, active_recorder, contact_target, household_origin, read_contact_history, transitions
+from .door_history import LOOKBACK, SIGNED_OUT, active_recorder, contact_target, read_contact_history, transitions
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed
 from .numeric import finite_float
@@ -201,23 +201,26 @@ def _detections(events, entity, start, end):
     }
 
 
-async def collect(hass, rt, context, device_id, scope, name, window):
+async def collect(hass, rt, context, device_id, scope, name, window, *, satellite_id=None):
     options, stamp = rt.options, privacy_stamp(rt)
+    user_id = getattr(context, "user_id", None)
     name = clean(name).removeprefix("the ")
     if scope not in SCOPES or window not in WINDOWS.values() or not name or _MULTIPLE.search(name):
         return {"error": ACCESS}
 
     def private():
         return (rt.options is not options or not options.get(SETTING) or privacy_stamp(rt) != stamp
-                or private_history(rt, device_id))
+                or private_history(rt, device_id, satellite_id=satellite_id))
 
     if private():
         return {"error": PRIVATE}
-    if not household_origin(context, device_id):
+    if not user_id:
         return {"error": SIGNED_OUT}
     readable = await _entity_read_permission(hass, context)
     if private():
         return {"error": PRIVATE}
+    if getattr(context, "user_id", None) != user_id:
+        return {"error": SIGNED_OUT}
     target = _target(hass, scope, name)
     if target is None or not readable(target.entity_id):
         return {"error": ACCESS}
@@ -238,6 +241,8 @@ async def collect(hass, rt, context, device_id, scope, name, window):
     readable = await _entity_read_permission(hass, context)
     if private():
         return {"error": PRIVATE}
+    if getattr(context, "user_id", None) != user_id:
+        return {"error": SIGNED_OUT}
     current = _target(hass, scope, name)
     if current is None or current.entity_id != entity or not readable(entity):
         return {"error": ACCESS}

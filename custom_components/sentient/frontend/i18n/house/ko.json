@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — 예 또는 아니요 마인드 페이지에서.",
  " — {a} still there": " — {a} 아직 거기 있어요",
  " — {a} times, last {b}": " — {a} 횟수, 마지막 {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "문, 카메라 및 난방 기록을 조회하려면 Home Assistant 계정에 로그인해야 합니다. 스피커만으로는 충분하지 않습니다.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "로그인한 관리자라면 기존 접점 센서와 카메라 기록으로 설정된 출입구에 관해 영어 Assist에 물어볼 수 있습니다.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "매우 수다스러움은 시간당 최대 12회 자발적으로 언급하는 선택 설정입니다.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "즉시 답변을 켜면 로그인한 Assist에서 지정한 문이 마지막으로 열린 때와 오늘 Recorder에 기록된 열림 횟수를 확인할 수 있습니다.",
