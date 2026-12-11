@@ -27,7 +27,7 @@ from .voice_actions import speech_attempt, BACKUP_TIMEOUT
 from .voice_locale import answer, cancel
 from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speaker_identity_reply
 
-from .const import CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
+from .const import CONF_ROOM_HEATING_HISTORY, CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
 
 from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
@@ -1117,6 +1117,17 @@ class BackedUpAgent(conversation.ConversationEntity):
                     self.hass, rt, user_input.context, user_input.device_id, history_query,
                 )
                 return self._plain_reply(user_input, spoken(receipt))
+        if options.get(CONF_ROOM_HEATING_HISTORY) and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
+            from .room_heating_history import PRIVATE as HEATING_PRIVATE, lookup as heating_lookup, requested as heating_requested
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and (query := heating_requested(user_input.text)):
+                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, "Start a fresh conversation before asking for room heating history.")
+                if cautious:
+                    return self._plain_reply(user_input, HEATING_PRIVATE)
+                return self._plain_reply(user_input, await heating_lookup(self.hass, rt, user_input, query))
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):

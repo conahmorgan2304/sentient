@@ -1100,6 +1100,7 @@
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "使用受保護的語音控制時，開燈、關燈或關閉開關可能會更快收到回覆。",
  "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.": "啟用本機處理燈光和門的要求後，你可以用一句英文要求關燈並檢查門的狀態。如果門感應器沒有近期回報，Sentient 會告訴你。",
  "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "開啟靜音確認後，Assist 喇叭會在不使用 AI 的情況下處理明確的切歌指令，並在指令獲接受時保持安靜。",
+ "With room heating history enabled, signed-in English Assist can describe recorded temperatures and thermostat reports for one named room.": "啟用房間供暖歷史後，已登入的英語 Assist 可描述一個指定房間的已記錄溫度和恆溫器報告。",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "使用串流回覆時，Sentient 在開始播報後才縮短的回覆（刪掉了一個建議）不會再說第二遍；只補充還沒聽到的句子。",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI 為 Sentient 撰寫的文字(想法、摘要、簡報、歡迎回家台詞、攝影機描述)均以您的語言編寫：Home Assistant 的閱讀語言，以及大聲說出的任何內容的語音語言。",
  "Yes": "是",

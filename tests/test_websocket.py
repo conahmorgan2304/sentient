@@ -276,3 +276,22 @@ async def test_grouped_noticing_default_and_opt_in(hass, hass_ws_client):
         assert (await ws.receive_json())["success"]
         await hass.async_block_till_done()
         assert entry.runtime_data.noticer.options["grouped_noticing"] is value
+
+
+async def test_room_heating_history_setting_roundtrip(hass, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    res = (await ws.receive_json())["result"]
+    heating = next(g["schema"] for g in res["groups"] if g["id"] == "heating")
+    field = next(f for f in heating if f["name"] == "room_heating_history")
+    assert not field.get("default", False)
+    assert res["labels"]["room_heating_history"] == "Room heating history in Assist"
+    assert "Home Assistant's area settings" in res["helpers"]["room_heating_history"]
+    assert not entry.runtime_data.options.get("room_heating_history", False)
+    for value, ident in ((True, 2), (False, 3)):
+        await ws.send_json({"id": ident, "type": "sentient/settings/save", "group": "heating",
+                            "data": {"room_heating_history": value}})
+        assert (await ws.receive_json())["success"]
+        await hass.async_block_till_done()
+        assert entry.runtime_data.options["room_heating_history"] is value

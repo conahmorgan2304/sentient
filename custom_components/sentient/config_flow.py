@@ -134,6 +134,7 @@ from .const import (
     CONF_WARM_BY_WEEKDAYS,
     CONF_WARM_BY_WEEKENDS,
     CONF_HEATING_ENTITIES,
+    CONF_ROOM_HEATING_HISTORY,
     CONF_HEATING_LIMIT,
     CONF_HEATING_NIGHT_TEMP,
     CONF_HEATING_REVERT,
@@ -673,6 +674,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_HEATING_ENTITIES, **d(CONF_HEATING_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="climate", multiple=True)
             ),
+            vol.Required(CONF_ROOM_HEATING_HISTORY, **d(CONF_ROOM_HEATING_HISTORY, False)): selector.BooleanSelector(),
             vol.Required(CONF_PREHEAT, **d(CONF_PREHEAT, False)): selector.BooleanSelector(),
             vol.Optional("heating_energy_sensor", **d("heating_energy_sensor")): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="energy")),

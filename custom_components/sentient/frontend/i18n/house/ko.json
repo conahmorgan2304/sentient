@@ -1100,6 +1100,7 @@
  "With guarded voice control, replies can be faster when you turn a light on or off or turn a switch off.": "보호된 음성 제어로 조명을 켜거나 끄거나 스위치를 끌 때 더 빠르게 응답할 수 있습니다.",
  "With local light and door requests enabled, you can ask in English to switch off a light and check a door in one turn. Sentient tells you when the door sensor has no recent report.": "조명 및 문 로컬 요청을 켜면 영어로 한 번에 조명을 끄고 문을 확인해 달라고 할 수 있습니다. 문 센서의 최근 보고가 없으면 Sentient가 알려 줍니다.",
  "With quiet confirmations on, clear track skips on Assist speakers run without the AI and stay silent when accepted.": "무음 확인이 켜져 있으면 Assist 스피커의 명확한 곡 이동 명령은 AI 없이 처리되며, 명령이 수락되면 음성으로 응답하지 않습니다.",
+ "With room heating history enabled, signed-in English Assist can describe recorded temperatures and thermostat reports for one named room.": "방별 난방 기록을 켜면 로그인한 영어 Assist가 지정한 한 방의 기록된 온도와 온도조절기 보고를 설명할 수 있습니다.",
  "With streamed replies, a reply Sentient shortens after it has started being spoken (an offer taken out) is no longer said a second time; only sentences that haven't been heard yet are added.": "스트리밍 응답에서 말하기 시작한 뒤 Sentient가 줄인 응답(빠진 제안)을 더 이상 두 번 말하지 않습니다. 아직 듣지 않은 문장만 덧붙입니다.",
  "Words the AI writes for Sentient (thoughts, the digest, briefings, welcome-home lines, camera descriptions) are written in your language: Home Assistant's language for reading, and the voice's language for anything said out loud.": "AI가 Sentient를 위해 쓰는 단어(생각, 다이제스트, 브리핑, 환영 메시지, 카메라 설명)는 귀하의 언어로 작성됩니다. Home Assistant의 읽기 언어와 큰 소리로 말하는 모든 것에 대한 음성 언어입니다.",
  "Yes": "예",
