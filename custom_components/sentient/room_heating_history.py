@@ -11,7 +11,7 @@ from homeassistant.helpers import area_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_HEATING_ENTITIES, CONF_ROOM_HEATING_HISTORY
-from .door_history import WRAPPERS, active_recorder
+from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, household_origin
 from .evidence import visible_for_monitoring
 from .heating import WARMING_STALE
 from .llm_api import _entity_read_permission, _exposed
@@ -27,7 +27,7 @@ _MULTIPLE = re.compile(r"\b(?:and|or|then)\b")
 _UNNAMED = {"here", "there", "it", "room", "this room", "that room", "house", "every room"}
 MAX_ROWS = 2048  # per source, one bounded morning; never silently truncate observations
 TIMEOUT = 1.5
-PRIVATE = "Room heating history is only available in signed-in Assist outside guest mode and private rooms."
+PRIVATE = "Room heating history stays private in guest mode and private rooms."
 ACCESS = "Choose one named room with a single configured thermostat you have permission to read."
 # These are observations of reports, not interpolated intervals or physical measurements of heat delivery.
 LIMITATION = ("These are retained reports, not complete coverage or proof of why the room was cold. "
@@ -38,6 +38,23 @@ def requested(text):
     if (match := _QUERY.fullmatch(clean(text))) and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
         return match[1], match[2]
     return None
+
+
+_FEELING = re.compile(r"why (?:was|is|were|has been) (?:the |my )?([\w ']{1,64}?) (?:so |too |really |very )?"
+                      r"(?:cold|chilly|freezing)\b[\w ']{0,40}")
+INCOMPLETE = ("I can check why one named room was cold this morning or yesterday morning. "
+              "Ask, for example, “Why was the living room cold this morning?”")
+
+
+def incomplete(hass, text):
+    """A heating 'why' question the exact lookup can't take: no named room, or a different time.
+
+    The voice model has no tool in this path and guessed a schedule from memory, so say what can be checked.
+    Only phrasings about a room or the whole house qualify; "why is the oven hot?" is left to the voice."""
+    if requested(text) is not None or not (match := _FEELING.fullmatch(clean(text))):
+        return False
+    subject = match[1].removeprefix("the ")
+    return subject in _UNNAMED or _named_area(hass, subject) is not None
 
 
 def window_bounds(window, now):
@@ -331,8 +348,10 @@ async def lookup(hass, rt, incoming, query):
                 or privacy_stamp(rt) != stamp or private_history(rt, incoming.device_id)
                 or _private_area(rt, area_of(hass, incoming.satellite_id) if incoming.satellite_id else None))
 
-    if not context.user_id or private():
+    if private():
         return PRIVATE
+    if not household_origin(context, incoming.device_id, incoming.satellite_id):
+        return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     room = _room(hass, rt, name, readable)
     if private():

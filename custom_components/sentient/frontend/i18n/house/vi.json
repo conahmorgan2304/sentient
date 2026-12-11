@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Sưởi: {a} lúc {b}",
  "Held back for quiet hours": "Giữ lại trong những giờ yên tĩnh",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Xin chào, tôi là {a}. Đây là cách tôi sẽ phát âm trong phòng này.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Các câu hỏi về lịch sử giờ hoạt động từ loa giọng nói của bạn, và câu hỏi về phòng lạnh mà không nêu tên phòng sẽ cho biết có thể kiểm tra gì thay vì đoán.",
  "Holiday heating recovery pending": "Đang chờ phục hồi hệ thống sưởi ngày lễ",
  "Holiday mode": "Chế độ nghỉ lễ",
  "Holiday mode is turned off in Sentient's settings": "Chế độ nghỉ lễ bị tắt trong cài đặt của Sentient",

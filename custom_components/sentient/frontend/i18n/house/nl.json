@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Verwarming: {a} om {b}",
  "Held back for quiet hours": "Tegengehouden voor stille uren",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Hallo, ik ben {a}. Zo klink ik in deze kamer.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Vragen over de geschiedenis werken nu vanaf je spraakluidsprekers, en een vraag over een koude kamer zonder kamernaam zegt wat er gecontroleerd kan worden in plaats van te gokken.",
  "Holiday heating recovery pending": "Herstel van verwarming na vakantie staat open",
  "Holiday mode": "Vakantiemodus",
  "Holiday mode is turned off in Sentient's settings": "Vakantiemodus staat uit in de instellingen van Sentient",

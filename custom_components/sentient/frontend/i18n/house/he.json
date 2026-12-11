@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "חימום: {a} ב-{b}",
  "Held back for quiet hours": "התאפקו לשעות שקטות",
  "Hello, I'm {a}. This is how I'll sound in this room.": "שלום, אני {a}. ככה אני אשמע בחדר הזה.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "שאלות על ההיסטוריה פועלות עכשיו מרמקולי הקול שלכם, ושאלה על חדר קר בלי לציין את שם החדר מסבירה מה אפשר לבדוק במקום לנחש.",
  "Holiday heating recovery pending": "התאוששות חימום לחגים בהמתנה",
  "Holiday mode": "מצב חג",
  "Holiday mode is turned off in Sentient's settings": "מצב חג כבוי בהגדרות של Sentient",

@@ -8,7 +8,7 @@ import re
 
 from homeassistant.util import dt as dt_util
 
-from .door_history import LOOKBACK, active_recorder, contact_target, read_contact_history, transitions
+from .door_history import LOOKBACK, SIGNED_OUT, active_recorder, contact_target, household_origin, read_contact_history, transitions
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed
 from .numeric import finite_float
@@ -27,7 +27,7 @@ _DEVICE_WORD = {"with": re.compile(r"\b(?:door|gate|contact)\b"), "on": re.compi
 _LIMIT = 4
 _LEDGER_LIMIT = 80
 _LEDGER_TIMEOUT = 1.2
-PRIVATE = "Scoped history is only available in signed-in Assist outside guest mode and private rooms."
+PRIVATE = "That history stays private in guest mode and private rooms."
 ACCESS = "Choose one exact, exposed device you have permission to read."
 UNVERIFIED = "I couldn't verify what happened in the requested window."
 
@@ -211,8 +211,10 @@ async def collect(hass, rt, context, device_id, scope, name, window):
         return (rt.options is not options or not options.get(SETTING) or privacy_stamp(rt) != stamp
                 or private_history(rt, device_id))
 
-    if not getattr(context, "user_id", None) or private():
+    if private():
         return {"error": PRIVATE}
+    if not household_origin(context, device_id):
+        return {"error": SIGNED_OUT}
     readable = await _entity_read_permission(hass, context)
     if private():
         return {"error": PRIVATE}

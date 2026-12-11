@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.59.1
+
+- **History answers now work from voice speakers.** The 1.52–1.59 history lookups (last door opening and today's count, what happened at one door or camera, and "Why was the living room cold this morning?") refused every spoken request with "only available in signed-in Assist outside guest mode and private rooms", because a voice speaker has no Home Assistant user. A request that comes through one of the house's speakers is now answered; a request with neither a user nor a speaker (a script, Alexa or a chat bot) is still refused, and says "I can only look that up from a household speaker or a signed-in Assist session". Exposure, permissions, guest mode, private rooms and unmatched-voice caution are checked exactly as before, and a guest or private room is told so rather than asked to sign in. The configured-entry check stays administrator-only.
+- A history question is no longer answered "Start a fresh conversation" just because Sentient had asked "What would you like to ask?". Only a turn that is genuinely under way, an action waiting for yes or no, a clarification or a resumed task now holds a lookup back, with "Finish the current request first, then ask again." A different speaker or someone else's conversation still gets "Start a fresh conversation, then ask again."
+- With **Room heating history** on, "Why was it cold this morning?", "Why is it so cold?" and "Why was the living room cold last night?" (no named room, or a time the lookup does not read) are answered locally with what can be asked, instead of being passed to the voice model with no tool, which guessed a schedule from memory on 11 Dec. Questions about anything else being cold still go to the voice as before. No extra model calls.
+
 ## 1.59.0
 
 - With **Unified household evidence lookup** enabled, a signed-in English Assist question such as “What happened with the back door in the last hour?” distinguishes a quiet retained Recorder window from missing evidence. It can explain a late Recorder run, missing starting state, unusable contact states or a last report it cannot reconcile. It does not infer complete coverage or change how openings are counted. Camera history, the separate instant door count and all access controls are unchanged. No additional reads, model calls or history are added.

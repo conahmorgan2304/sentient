@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "供暖：{b} {a}",
  "Held back for quiet hours": "安静的几个小时",
  "Hello, I'm {a}. This is how I'll sound in this room.": "大家好，我是{a}。这就是我在这个房间里的声音。",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "历史记录问题现在可以通过语音音箱使用；询问寒冷房间但没有说明房间名称时，会说明可以核实的内容，而不是猜测。",
  "Holiday heating recovery pending": "假期供暖恢复待定",
  "Holiday mode": "假期模式",
  "Holiday mode is turned off in Sentient's settings": "Sentient的设置中关闭假期模式",

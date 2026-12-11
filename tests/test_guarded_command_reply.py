@@ -95,7 +95,7 @@ async def assist(hass):
     hass.services.async_register('switch', 'turn_on', change)
     hass.services.async_register('switch', 'turn_off', change)
 
-    async def turn(text, *replies, cid=None, language='en', context=None, satellite=None, tts=None):
+    async def turn(text, *replies, cid=None, language='en', context=None, satellite=None, tts=None, device='test_speaker'):
         rounds.reset_mock()
         rounds.side_effect = [completion(reply) for reply in replies]
         events = []
@@ -108,7 +108,7 @@ async def assist(hass):
         if tts:
             run.tts_stream = tts
         with chat_session.async_get_chat_session(hass, cid) as session:
-            request = PipelineInput(run=run, session=session, intent_input=text, device_id='test_speaker',
+            request = PipelineInput(run=run, session=session, intent_input=text, device_id=device,
                                     satellite_id=satellite)
             if tts:
                 with patch.object(PipelineRun, 'prepare_text_to_speech', new_callable=AsyncMock):

@@ -164,6 +164,7 @@ async def test_denied_or_ambiguous_room_is_not_queried(hass, assist, hass_admin_
     thermostat(hass, LIVING, 16, 20, "heating")
     temperature(hass, TEMP, 16)
     context = Context(user_id=hass_admin_user.id)
+    device = "test_speaker"
     expected = heating.ACCESS
     if problem == "no_configured_thermostat":
         rt.options["heating_entities"] = []
@@ -181,8 +182,9 @@ async def test_denied_or_ambiguous_room_is_not_queried(hass, assist, hass_admin_
     elif problem == "alias_collision":
         area_registry.async_get(hass).async_update(bedroom.id, aliases={"living room"})
     elif problem == "no_user":
-        context = Context()
-        expected = heating.PRIVATE
+        # No user and no speaker (a script, Alexa, a chat bot): refused, and told why. A speaker is covered below.
+        context, device = Context(), None
+        expected = heating.SIGNED_OUT
     elif problem == "guest":
         rt.speech.guest_mode = True
         expected = heating.PRIVATE
@@ -194,7 +196,7 @@ async def test_denied_or_ambiguous_room_is_not_queried(hass, assist, hass_admin_
             with patch.object(heating, "_entity_read_permission", new=AsyncMock(return_value=lambda eid: eid != LIVING)):
                 said, listen, _ = await turn(QUESTION, context=context)
         else:
-            said, listen, _ = await turn(QUESTION, context=context)
+            said, listen, _ = await turn(QUESTION, context=context, device=device)
         read.assert_not_awaited()
     assert said == expected and not listen
     provider.assert_not_awaited()
@@ -264,9 +266,10 @@ async def test_existing_session_owner_not_reused_opt_out_and_other_question(hass
         provider.assert_awaited_once()
         read.assert_not_awaited()
         rt.options["room_heating_history"] = True
+        # No named room: said locally and honestly, rather than left to the voice model to guess (11 Dec).
         said, _, _ = await turn("Why was it cold this morning?", "Which room do you mean?", context=alice)
-        assert "Which room do you mean" in said
-        provider.assert_awaited_once()
+        assert said == heating.INCOMPLETE
+        provider.assert_not_awaited()
         read.assert_not_awaited()
 
 
@@ -445,3 +448,74 @@ async def test_slow_recorder_has_a_bounded_local_reply_without_provider(
     assert "16.0°C" not in said and "reported heating action" not in said
     assert not listen and not actions
     provider.assert_not_awaited()
+
+
+async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, hass, assist, freezer):
+    """11 Dec: the Living Room speaker answered "only available in signed-in Assist" twice."""
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    start = morning(freezer)
+    thermostat(hass, LIVING, 16, 20, "idle")
+    temperature(hass, TEMP, 16)
+    freezer.move_to(start + timedelta(minutes=10))
+    thermostat(hass, LIVING, 16, 20, "heating")
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=30))
+    said, listen, _ = await turn(QUESTION, context=Context())
+    assert "Thermostat:" in said and "16.0°C" in said
+    assert said not in (heating.PRIVATE, heating.SIGNED_OUT) and not listen
+    provider.assert_not_awaited()
+    # Private rooms and guests still win over the speaker.
+    rt.speech.guest_mode = True
+    said, _, _ = await turn(QUESTION, context=Context())
+    assert said == heating.PRIVATE
+
+
+async def test_an_open_question_does_not_block_the_next_history_question(recorder_mock, hass, assist, freezer):
+    """11 Dec: after "What would you like to ask?" the same question got "Start a fresh conversation"."""
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    start = morning(freezer)
+    thermostat(hass, LIVING, 16, 20, "heating")
+    temperature(hass, TEMP, 16)
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=30))
+    said, listen, cid = await turn("I wanna ask you something", "What would you like to ask?", context=Context())
+    assert said == "What would you like to ask?" and listen
+    said, listen, _ = await turn(QUESTION, cid=cid, context=Context())
+    assert "Thermostat:" in said and "fresh conversation" not in said and not listen
+    # A turn that really is mid-way (an action waiting for yes or no) still comes first, with an accurate reason.
+    session, = [item for key, item in rt.sessions.items.items() if key[0] == cid]
+    session.pending = {"summary": "Turn the lamp on"}
+    said, _, _ = await turn(QUESTION, cid=cid, context=Context())
+    assert said == "Finish the current request first, then ask again." and "fresh conversation" not in said
+
+
+@pytest.mark.parametrize("text", [
+    "Why was it cold this morning?", "Why is it so cold?", "Why was the living room cold last night?",
+    "Why was the house freezing yesterday?", "Why is it cold here?",
+])
+async def test_heating_why_questions_the_lookup_cannot_take_are_not_guessed(hass, assist, text):
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    said, listen, _ = await turn(text, context=Context())
+    assert said == heating.INCOMPLETE and not listen
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("text", ["Why is the pool so cold?", "Why was the oven hot this morning?"])
+async def test_other_cold_questions_still_reach_the_voice(hass, assist, text):
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    said, _, _ = await turn(text, "Probably not heated.", context=Context())
+    assert said != heating.INCOMPLETE
+    provider.assert_awaited()
+
+
+async def test_the_guess_guard_is_part_of_the_opt_in_feature(hass, assist):
+    turn, provider, _, _, _, rt = assist
+    configure(hass, rt)
+    rt.options["room_heating_history"] = False
+    said, _, _ = await turn("Why was it cold this morning?", "I can't tell.", context=Context())
+    assert said != heating.INCOMPLETE
+    provider.assert_awaited()

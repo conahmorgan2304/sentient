@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Riscaldamento: {a} alle {b}",
  "Held back for quiet hours": "Trattenuto per le ore di silenzio",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Ciao, sono {a}. Ecco come suonerò in questa stanza.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Le domande sulla cronologia ora funzionano dai tuoi altoparlanti vocali, e una domanda su una stanza fredda senza il nome della stanza dice cosa può controllare invece di tirare a indovinare.",
  "Holiday heating recovery pending": "Ripristino del riscaldamento dopo la vacanza in sospeso",
  "Holiday mode": "Modalità vacanza",
  "Holiday mode is turned off in Sentient's settings": "La modalità vacanza è disattivata nelle impostazioni di Sentient",

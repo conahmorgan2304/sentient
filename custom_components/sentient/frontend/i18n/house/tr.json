@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Isıtma: {a}, saat {b}",
  "Held back for quiet hours": "Sessiz saatler boyunca geri tutuldu",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Merhaba, ben {a}. Bu odada sesimi böyle çıkaracağım.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Geçmiş soruları artık sesli hoparlörlerinizden çalışıyor; oda adı vermeden soğuk bir oda sorulduğunda tahmin yürütmek yerine nelerin kontrol edilebileceğini söylüyor.",
  "Holiday heating recovery pending": "Tatil ısıtmasının toparlanması bekleniyor",
  "Holiday mode": "Tatil modu",
  "Holiday mode is turned off in Sentient's settings": "Sentient'nin ayarlarında tatil modu kapatıldı",

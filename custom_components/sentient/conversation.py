@@ -1068,6 +1068,13 @@ class BackedUpAgent(conversation.ConversationEntity):
             or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
         )
         pending_alarm = (user_input.conversation_id, user_input.device_id, user_input.context.user_id)
+        # A history lookup is a complete question of its own. Only a turn mid-flight, an action waiting for yes/no,
+        # a clarification or a resumed task makes it unsafe to answer; an open "What would you like to ask?" does not.
+        history_busy = scoped_session is not None and not scoped_session.closed and bool(
+            scoped_session.running or scoped_session.pending or scoped_session.clarification or scoped_session.resume_context
+        )
+        history_wait = "Finish the current request first, then ask again."
+        history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
         if options.get("instant_answers") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
@@ -1076,8 +1083,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             language = user_input.language or "en"
             if (all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
                     and (door_query := door_requested(user_input.text))):
-                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
-                    return self._plain_reply(user_input, "Start a fresh conversation before asking for door history.")
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, "Door history is private for this request.")
                 return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
@@ -1100,8 +1109,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
             if english and entry_configured(options) and (entry_query := entry_requested(user_input.text)):
-                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
-                    return self._plain_reply(user_input, "Start a fresh conversation before asking about an entry.")
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, PRIVATE_ENTRY)
                 return self._plain_reply(user_input, await entry_lookup(self.hass, rt, user_input, entry_query))
@@ -1109,8 +1120,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             from .scoped_history import PRIVATE, requested as history_requested, spoken
 
             if english and (history_query := history_requested(user_input.text)):
-                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
-                    return self._plain_reply(user_input, "Start a fresh conversation before asking what happened.")
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, PRIVATE)
                 receipt = await UnifiedEvidenceTool.async_scoped(
@@ -1118,16 +1131,23 @@ class BackedUpAgent(conversation.ConversationEntity):
                 )
                 return self._plain_reply(user_input, spoken(receipt))
         if options.get(CONF_ROOM_HEATING_HISTORY) and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
-            from .room_heating_history import PRIVATE as HEATING_PRIVATE, lookup as heating_lookup, requested as heating_requested
+            from .room_heating_history import (INCOMPLETE as HEATING_INCOMPLETE, PRIVATE as HEATING_PRIVATE, incomplete as heating_incomplete,
+                                               lookup as heating_lookup, requested as heating_requested)
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
             if english and (query := heating_requested(user_input.text)):
-                if busy or pending_alarm in getattr(rt, "alarm_confirmations", {}) or changed_speaker or foreign_session:
-                    return self._plain_reply(user_input, "Start a fresh conversation before asking for room heating history.")
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, HEATING_PRIVATE)
                 return self._plain_reply(user_input, await heating_lookup(self.hass, rt, user_input, query))
+            if (english and not (cautious or changed_speaker or foreign_session or history_busy
+                                 or pending_alarm in getattr(rt, "alarm_confirmations", {}))
+                    and heating_incomplete(self.hass, user_input.text)):
+                return self._plain_reply(user_input, HEATING_INCOMPLETE)
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):

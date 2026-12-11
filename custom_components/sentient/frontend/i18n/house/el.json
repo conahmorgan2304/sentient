@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Θέρμανση: {a} στις {b}",
  "Held back for quiet hours": "Κρατήθηκε για ώρες ησυχίας",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Γεια σας, είμαι ο {a}. Έτσι θα ακούγομαι σε αυτό το δωμάτιο.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Οι ερωτήσεις για το ιστορικό λειτουργούν πλέον από τα ηχεία φωνής σας, και μια ερώτηση για κρύο δωμάτιο χωρίς όνομα δωματίου λέει τι μπορεί να ελεγχθεί αντί να μαντεύει.",
  "Holiday heating recovery pending": "Εκκρεμεί ανάκτηση θέρμανσης διακοπών",
  "Holiday mode": "Λειτουργία διακοπών",
  "Holiday mode is turned off in Sentient's settings": "Η λειτουργία διακοπών είναι απενεργοποιημένη στις ρυθμίσεις του Sentient",

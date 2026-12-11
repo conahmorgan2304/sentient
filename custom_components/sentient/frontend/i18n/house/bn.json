@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "হিটিং: {b}-এ {a}",
  "Held back for quiet hours": "চুপচাপ ঘন্টা ধরে আটকে রেখেছিল",
  "Hello, I'm {a}. This is how I'll sound in this room.": "হ্যালো, আমি {a}. এই ঘরে আমি এভাবেই শব্দ করব।.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "ইতিহাসের প্রশ্ন এখন আপনার ভয়েস স্পিকার থেকেই কাজ করে, আর ঘরের নাম ছাড়া ঠান্ডা ঘরের প্রশ্ন করলে অনুমান না করে কী যাচাই করা যায় তা জানায়।",
  "Holiday heating recovery pending": "হলিডে হিটিং পুনরুদ্ধার মুলতুবি",
  "Holiday mode": "ছুটির মোড",
  "Holiday mode is turned off in Sentient's settings": "Sentient এর সেটিংসে ছুটির মোড বন্ধ করা আছে",

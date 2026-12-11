@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Încălzire: {a} la {b}",
  "Held back for quiet hours": "Reținut ore de liniște",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Bună, sunt {a}. Așa voi suna în această cameră.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Întrebările despre istoric funcționează acum de la difuzoarele tale vocale, iar o întrebare despre o cameră rece fără numele camerei spune ce se poate verifica, în loc să ghicească.",
  "Holiday heating recovery pending": "Recuperarea căldurii de vacanță este în așteptare",
  "Holiday mode": "Modul vacanță",
  "Holiday mode is turned off in Sentient's settings": "Modul vacanță este dezactivat în setările lui Sentient",

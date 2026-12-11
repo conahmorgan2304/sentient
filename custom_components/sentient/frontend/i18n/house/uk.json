@@ -334,6 +334,7 @@
  "Heating: {a} at {b}": "Опалення: {a} о {b}",
  "Held back for quiet hours": "Стримували на тихі години",
  "Hello, I'm {a}. This is how I'll sound in this room.": "Привіт, я {a}. Ось як я буду звучати в цій кімнаті.",
+ "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.": "Запитання про історію тепер працюють із ваших голосових колонок, а запитання про холодну кімнату без назви кімнати повідомляє, що можна перевірити, замість того щоб гадати.",
  "Holiday heating recovery pending": "Очікується відновлення опалення у святкові дні",
  "Holiday mode": "Режим відпустки",
  "Holiday mode is turned off in Sentient's settings": "Режим відпустки вимкнено в налаштуваннях Sentient",
