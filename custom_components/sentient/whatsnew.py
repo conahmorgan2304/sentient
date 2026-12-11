@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.59.3": [
+        "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.",
+    ],
     "1.59.1": [
         "History questions now work from your voice speakers, and a cold-room question without a named room says what it can check instead of guessing.",
     ],

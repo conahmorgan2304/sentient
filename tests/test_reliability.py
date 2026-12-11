@@ -194,7 +194,7 @@ async def test_independent_identical_turns_are_not_deduplicated(hass: HomeAssist
     assert rt.reliability.summary()["turns"] == 2
 
 
-async def test_unified_evidence_is_optional_and_preserves_source_gaps(hass: HomeAssistant) -> None:
+async def test_unified_evidence_is_optional_and_preserves_source_gaps(hass: HomeAssistant, hass_admin_user) -> None:
     from types import SimpleNamespace
     from unittest.mock import AsyncMock, patch
     from custom_components.sentient.llm_api import SentientAPI, UnifiedEvidenceTool
@@ -203,7 +203,7 @@ async def test_unified_evidence_is_optional_and_preserves_source_gaps(hass: Home
 
     entry = await _setup(hass)
     rt = entry.runtime_data
-    ctx = llm.LLMContext(platform="test", context=Context(), language="en",
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id), language="en",
                          assistant="conversation", device_id=None)
     api = await SentientAPI(hass).async_get_api_instance(ctx)
     assert "sentient_evidence" not in {t.name for t in api.tools}
@@ -228,7 +228,7 @@ async def test_unified_evidence_is_optional_and_preserves_source_gaps(hass: Home
     camera.assert_awaited_once()
 
 
-async def test_unified_evidence_queries_a_named_diagnostic_with_the_actual_recorder_window(hass: HomeAssistant) -> None:
+async def test_unified_evidence_queries_a_named_diagnostic_with_the_actual_recorder_window(hass: HomeAssistant, hass_admin_user) -> None:
     from types import SimpleNamespace
     from unittest.mock import AsyncMock, patch
 
@@ -243,6 +243,7 @@ async def test_unified_evidence_queries_a_named_diagnostic_with_the_actual_recor
     assert await async_setup_component(hass, "homeassistant", {})
     entry = await _setup(hass)
     rt = entry.runtime_data
+    rt.options["unified_evidence"] = True
     diagnostic = "sensor.pump_signal_strength"
     token = "sensor.pump_access_token"
     hass.states.async_set(diagnostic, "-64", {"friendly_name": "Pump signal strength"})
@@ -255,7 +256,7 @@ async def test_unified_evidence_queries_a_named_diagnostic_with_the_actual_recor
 
     recorder = SimpleNamespace(async_add_executor_job=run)
     tool = UnifiedEvidenceTool()
-    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation", device_id=None)
+    ctx = llm.LLMContext(platform="test", context=Context(user_id=hass_admin_user.id), language="en", assistant="conversation", device_id=None)
     with patch("custom_components.sentient.llm_api.TimelineTool.async_call", new_callable=AsyncMock, return_value={}), \
             patch.object(rt.brain, "on", return_value=False), \
             patch("homeassistant.components.recorder.get_instance", return_value=recorder), \

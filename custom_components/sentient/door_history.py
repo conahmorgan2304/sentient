@@ -27,18 +27,7 @@ MAX_ROWS = 4096
 TIMEOUT = 1.5
 NO_ACCESS = "I can only share door history for one exposed contact you have permission to read."
 PRIVATE = "Door history stays private in guest mode and private rooms."
-SIGNED_OUT = "I can only look that up from a household speaker or a signed-in Assist session."
-
-
-def household_origin(context, device_id=None, satellite_id=None) -> bool:
-    """A signed-in user, or a request that came through one of the house's own speakers.
-
-    Voice satellites run without a Home Assistant user, so requiring one refused every spoken
-    history question. Exposure, guest mode, private rooms and unmatched voices are still checked
-    by each lookup. A request with neither a user nor a speaker (a script, Alexa, a chat bot)
-    stays refused.
-    """
-    return bool(getattr(context, "user_id", None) or device_id or satellite_id)
+SIGNED_OUT = "Please sign in to Home Assistant to look up that history."
 NO_SOURCE = "I couldn't verify that door's history from Home Assistant Recorder."
 GAPS = "Part of the history is missing or unverified."
 
@@ -177,19 +166,25 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
     is_count, name = request
     options, stamp = rt.options, privacy_stamp(rt)
     context = incoming.context
+    user_id = getattr(context, "user_id", None)
 
     def private():
         return (rt.options is not options or not options.get("instant_answers")
-                or privacy_stamp(rt) != stamp or private_history(rt, incoming.device_id))
+                or privacy_stamp(rt) != stamp
+                or private_history(rt, incoming.device_id, satellite_id=getattr(incoming, "satellite_id", None)))
 
     if private():
         return PRIVATE
-    if not household_origin(context, incoming.device_id, getattr(incoming, "satellite_id", None)):
+    # Device and satellite identifiers describe a request's room, not an
+    # authenticated user. A registered speaker alone cannot grant read access.
+    if not user_id:
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     target = contact_target(hass, name)
     if private():
         return PRIVATE
+    if getattr(context, "user_id", None) != user_id:
+        return SIGNED_OUT
     if target is None or not readable(target.entity_id):
         return NO_ACCESS
     entity = target.entity_id
@@ -207,6 +202,8 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
     current = contact_target(hass, name)
     if private():
         return PRIVATE
+    if getattr(context, "user_id", None) != user_id:
+        return SIGNED_OUT
     if current is None or current.entity_id != entity or not readable(entity):
         return NO_ACCESS
     if (rows is None or active_recorder(hass, entity) is not recorder

@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ja eller nej på Mind-siden.",
  " — {a} still there": " — {a} er der stadig",
  " — {a} times, last {b}": " — {a} gange, sidste {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Opslag i dør-, kamera- og varmehistorik kræver en logget ind Home Assistant-konto. En højttaler alene er ikke nok.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Indloggede administratorer kan spørge Assist på engelsk om en konfigureret indgang ved hjælp af eksisterende kontakt- og kameraoptegnelser.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Meget snakkesalig er et valgfrit niveau med op til 12 proaktive bemærkninger pr. time.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Med øjeblikkelige svar slået til kan Assist fortælle en bruger, der er logget ind, hvornår en bestemt dør sidst blev åbnet, og hvor mange åbninger Recorder viser i dag.",

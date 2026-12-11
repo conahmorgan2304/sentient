@@ -450,8 +450,8 @@ async def test_slow_recorder_has_a_bounded_local_reply_without_provider(
     provider.assert_not_awaited()
 
 
-async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, hass, assist, freezer):
-    """11 Dec: the Living Room speaker answered "only available in signed-in Assist" twice."""
+async def test_heating_history_requires_a_user_even_from_speaker_shaped_assist(recorder_mock, hass, assist, hass_admin_user, freezer):
+    """Signed-out speech remains private; signing in preserves the real Recorder answer."""
     turn, provider, _, _, _, rt = assist
     configure(hass, rt)
     start = morning(freezer)
@@ -461,7 +461,11 @@ async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, ha
     thermostat(hass, LIVING, 16, 20, "heating")
     await async_wait_recording_done(hass)
     freezer.move_to(start + timedelta(minutes=30))
-    said, listen, _ = await turn(QUESTION, context=Context())
+    with patch.object(heating, "_read", new_callable=AsyncMock) as read:
+        said, listen, _ = await turn(QUESTION, context=Context())
+        assert said == heating.SIGNED_OUT and not listen
+        read.assert_not_awaited()
+    said, listen, _ = await turn(QUESTION, context=Context(user_id=hass_admin_user.id))
     assert "Thermostat:" in said and "16.0°C" in said
     assert said not in (heating.PRIVATE, heating.SIGNED_OUT) and not listen
     provider.assert_not_awaited()
@@ -471,7 +475,7 @@ async def test_a_household_speaker_has_no_user_but_is_answered(recorder_mock, ha
     assert said == heating.PRIVATE
 
 
-async def test_an_open_question_does_not_block_the_next_history_question(recorder_mock, hass, assist, freezer):
+async def test_an_open_question_does_not_block_the_next_history_question(recorder_mock, hass, assist, hass_admin_user, freezer):
     """11 Dec: after "What would you like to ask?" the same question got "Start a fresh conversation"."""
     turn, provider, _, _, _, rt = assist
     configure(hass, rt)
@@ -480,14 +484,14 @@ async def test_an_open_question_does_not_block_the_next_history_question(recorde
     temperature(hass, TEMP, 16)
     await async_wait_recording_done(hass)
     freezer.move_to(start + timedelta(minutes=30))
-    said, listen, cid = await turn("I wanna ask you something", "What would you like to ask?", context=Context())
+    said, listen, cid = await turn("I wanna ask you something", "What would you like to ask?", context=Context(user_id=hass_admin_user.id))
     assert said == "What would you like to ask?" and listen
-    said, listen, _ = await turn(QUESTION, cid=cid, context=Context())
+    said, listen, _ = await turn(QUESTION, cid=cid, context=Context(user_id=hass_admin_user.id))
     assert "Thermostat:" in said and "fresh conversation" not in said and not listen
     # A turn that really is mid-way (an action waiting for yes or no) still comes first, with an accurate reason.
     session, = [item for key, item in rt.sessions.items.items() if key[0] == cid]
     session.pending = {"summary": "Turn the lamp on"}
-    said, _, _ = await turn(QUESTION, cid=cid, context=Context())
+    said, _, _ = await turn(QUESTION, cid=cid, context=Context(user_id=hass_admin_user.id))
     assert said == "Finish the current request first, then ask again." and "fresh conversation" not in said
 
 

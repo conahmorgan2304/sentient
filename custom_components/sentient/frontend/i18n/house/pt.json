@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — sim ou não na página Mente.",
  " — {a} still there": " — {a} ainda lá está",
  " — {a} times, last {b}": " — {a} vezes, a última {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "As consultas ao histórico de portas, câmaras e aquecimento exigem uma conta Home Assistant com sessão iniciada. Um altifalante por si só não basta.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Os administradores com sessão iniciada podem perguntar ao Assist em inglês sobre uma entrada configurada com os registos existentes do sensor e da câmara.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Muito falador é uma opção para até 12 comentários proativos por hora.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Com as respostas instantâneas ativas, Assist pode dizer-lhe, após iniciar sessão, quando uma porta específica abriu pela última vez e quantas aberturas o Recorder mostra hoje.",

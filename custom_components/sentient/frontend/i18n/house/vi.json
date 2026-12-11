@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — có hoặc không trên trang Tâm trí.",
  " — {a} still there": " — {a} vẫn còn đó",
  " — {a} times, last {b}": " — {a} lần, {b} cuối cùng",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Tra cứu lịch sử cửa, camera và sưởi ấm yêu cầu đăng nhập tài khoản Home Assistant. Chỉ có loa là chưa đủ.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Quản trị viên đã đăng nhập có thể hỏi Assist tiếng Anh về một lối vào đã cấu hình, dựa trên bản ghi cảm biến tiếp điểm và camera có sẵn.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Rất hay nói là tuỳ chọn cho tối đa 12 nhận xét chủ động mỗi giờ.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Khi bật trả lời tức thì, người dùng đã đăng nhập có thể hỏi Assist một cửa cụ thể mở lần cuối khi nào và hôm nay Recorder ghi nhận cửa đó mở bao nhiêu lần.",

@@ -246,6 +246,7 @@
  "Done, except {a}",
  "Done: {a}",
  "Door history now distinguishes quiet records from missing evidence.",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.",
  "Doorbell & drive",
  "Doorbell pressed",
  "Downstairs bedtime is complete. All configured lights report off and all configured contacts report closed.",

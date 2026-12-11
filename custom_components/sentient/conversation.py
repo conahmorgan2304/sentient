@@ -711,6 +711,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         from_assist = _from_assist()
         turn_meta: dict = {
             "assist_pipeline": from_assist,
+            # The LLM context only carries a device ID. Retain the current
+            # satellite for history privacy checks in this turn, never for auth.
+            "history_satellite": user_input.satellite_id,
             "quiet_power": bool(
                 self._options().get(CONF_QUIET_POWER) and user_input.satellite_id
                 and not synthetic and from_assist
@@ -1128,6 +1131,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return self._plain_reply(user_input, PRIVATE)
                 receipt = await UnifiedEvidenceTool.async_scoped(
                     self.hass, rt, user_input.context, user_input.device_id, history_query,
+                    satellite_id=user_input.satellite_id,
                 )
                 return self._plain_reply(user_input, spoken(receipt))
         if options.get(CONF_ROOM_HEATING_HISTORY) and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):

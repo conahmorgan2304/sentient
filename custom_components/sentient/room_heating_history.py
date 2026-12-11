@@ -11,7 +11,7 @@ from homeassistant.helpers import area_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_HEATING_ENTITIES, CONF_ROOM_HEATING_HISTORY
-from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, household_origin
+from .door_history import SIGNED_OUT, WRAPPERS, active_recorder
 from .evidence import visible_for_monitoring
 from .heating import WARMING_STALE
 from .llm_api import _entity_read_permission, _exposed
@@ -342,20 +342,23 @@ async def lookup(hass, rt, incoming, query):
     name, window = query
     options, stamp = rt.options, privacy_stamp(rt)
     context = incoming.context
+    user_id = getattr(context, "user_id", None)
 
     def private():
         return (rt.options is not options or not options.get(CONF_ROOM_HEATING_HISTORY)
-                or privacy_stamp(rt) != stamp or private_history(rt, incoming.device_id)
-                or _private_area(rt, area_of(hass, incoming.satellite_id) if incoming.satellite_id else None))
+                or privacy_stamp(rt) != stamp
+                or private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id))
 
     if private():
         return PRIVATE
-    if not household_origin(context, incoming.device_id, incoming.satellite_id):
+    if not user_id:
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     room = _room(hass, rt, name, readable)
     if private():
         return PRIVATE
+    if getattr(context, "user_id", None) != user_id:
+        return SIGNED_OUT
     if room is None:
         return ACCESS
     start, end = window_bounds(window, dt_util.utcnow())
@@ -370,6 +373,8 @@ async def lookup(hass, rt, incoming, query):
     readable = await _entity_read_permission(hass, context)
     if private():
         return PRIVATE
+    if getattr(context, "user_id", None) != user_id:
+        return SIGNED_OUT
     if _room(hass, rt, name, readable) != room:
         return ACCESS
     reads = [_recheck(hass, source.entity, read) for source, read in zip(sources, reads)]

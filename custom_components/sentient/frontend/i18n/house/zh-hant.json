@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — mind 頁面上的是或否。",
  " — {a} still there": " — {a}還在",
  " — {a} times, last {b}": " — {a}次，最後{b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "查詢門、攝影機和暖氣的歷史記錄需要登入 Home Assistant 帳戶。僅有喇叭並不足夠。",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "登入的管理員可以用英語詢問 Assist 已設定的入口，並使用既有的門磁與攝影機記錄。",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "非常健談是選用的預設項，每小時最多主動提醒 12 次。",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "啟用即時回答後，登入 Assist 就能詢問指定的門上次何時打開，以及 Recorder 今天記錄到幾次開門。",

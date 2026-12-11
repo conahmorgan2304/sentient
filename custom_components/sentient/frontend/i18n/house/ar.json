@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — نعم أو لا على صفحة العقل.",
  " — {a} still there": " — {a} لا يزال هناك",
  " — {a} times, last {b}": " — مرات {a}، آخر {b}",
+ "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "تتطلب عمليات البحث في سجل الأبواب والكاميرات والتدفئة حساب Home Assistant مسجّل الدخول. مكبر الصوت وحده لا يكفي.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "يمكن للمسؤولين بعد تسجيل الدخول سؤال Assist بالإنجليزية عن مدخل محدد بالاستناد إلى سجلات المستشعر والكاميرا الحالية.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "ثرثار جدًا إعداد اختياري يتيح حتى 12 ملاحظة استباقية في الساعة.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "عند تفعيل الإجابات الفورية، يمكن لـ Assist بعد تسجيل الدخول إخبارك بآخر مرة فُتح فيها باب محدد وعدد مرات فتحه التي سجّلها Recorder اليوم.",
