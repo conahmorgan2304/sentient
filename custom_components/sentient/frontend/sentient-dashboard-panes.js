@@ -334,7 +334,7 @@ export function vitals(ctx) {
   const memories = ctx.sensor("memories");
   const rings = [
     ring(clean, Number.isFinite(clean) ? Math.round(clean * 100) + "%" : "—", "Reliable", clean < 0.9 ? "a" : ""),
-    ring((test.right || 0) / (test.total || 1), Number.isFinite(test.total) ? `${test.right}/${test.total}` : "—", "Self-test", test.right !== test.total ? "a" : ""),
+    ring((test.right || 0) / (test.total || 1), Number.isFinite(test.total) ? `${test.right}/${test.total}` : "—", `Self-test${test.unverified ? `<br>${esc(test.unverified)} not verified` : ""}`, test.right !== test.total ? "a" : ""),
     ring((ai.today || 0) / Math.max(1, (ai.average_per_day || 50) * 1.5), String(ai.today ?? "—"), "AI jobs", ai.failing ? "a" : ""),
     ...(ok(memories) ? [ring(num(memories.state) / 100, String(memories.state), "Memory", "")] : []),
   ].join("");

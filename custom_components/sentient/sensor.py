@@ -468,7 +468,7 @@ class MindSensor(_Base):
             "self_test": {**self_test,
                           "results": [self._compact(row, ("key", "kind", "question", "right", "expected", "outcome", "ms"))
                                       for row in self_test.get("results", [])],
-                          "history": [self._compact(row, ("time", "right", "total"))
+                          "history": [self._compact(row, ("time", "right", "total", "unverified", "failed"))
                                       for row in self_test.get("history", [])]},
             "incident_review_quality": heavy["incident_review_quality"],
             "cognitive_authority": ({} if rt.speech.guest_mode or not rt.incidents.enabled else

@@ -401,7 +401,7 @@ export function mind(ctx) {
   const left = `<div class="sec">System self-check</div>${checks}
     <div class="sec">Reasoning quality</div><div class="rings">
       ${mindRing(clean, Number.isFinite(clean) ? Math.round(clean * 100) + "%" : "—", "Clean", clean < .9 ? "a" : "")}
-      ${mindRing(test.total ? test.right / test.total : NaN, test.total ? `${test.right}/${test.total}` : "—", "Self-test", test.total && test.right !== test.total ? "a" : "")}
+      ${mindRing(test.total ? test.right / test.total : NaN, test.total ? `${test.right}/${test.total}` : "—", `Self-test${test.unverified ? `<br>${esc(test.unverified)} not verified` : ""}`, test.total && test.right !== test.total ? "a" : "")}
       ${mindRing(understood, Number.isFinite(understood) ? Math.round(understood * 100) + "%" : "—", "Understood")}</div>
     ${authority ? `<div class="sec">Autonomy earned</div><div class="bar"><i style="width:${(Number.isFinite(trust) ? trust * 100 : 0).toFixed(0)}%"></i></div>
       <div class="why">${m.cognitive_authority.earned ? "Earned" : esc(list(m.cognitive_authority.why)[0] || "Learning from your reviews")}</div>` : ""}`;

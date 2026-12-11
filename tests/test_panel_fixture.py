@@ -189,8 +189,10 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
         "results": [{"key": "alarm", "kind": "everyday", "question": "Is the alarm on?", "answer": "No.",
                      "expected": "disarmed", "right": True, "outcome": "correct"},
                     {"key": "camera", "kind": "camera", "question": "Was anyone seen?", "answer": "No.",
-                     "expected": "no one", "right": False, "outcome": "failed_evidence_retrieval"}],
-        "history": [{"time": finished, "right": 1, "total": 2}],
+                     "expected": "no one", "right": False, "outcome": "failed_evidence_retrieval"},
+                    {"key": "camera unverified", "kind": "camera", "question": "Was anyone recorded on the porch?",
+                     "answer": "No.", "expected": "no one", "right": False, "outcome": "unverified_evidence"}],
+        "history": [{"time": finished, "right": 1, "total": 3, "unverified": 1, "failed": 1}],
     }
     rt.reliability.asked("fixture-turn", "Did anyone visit?")
     rt.reliability.answered("fixture-turn", "They did.")

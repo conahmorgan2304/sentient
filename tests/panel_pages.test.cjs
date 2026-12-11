@@ -35,6 +35,11 @@ for (const file of FIXTURES) {
                 return card && !card.hidden && card.textContent.trim().length > 0;
               }, id, { timeout: 5000 });
             }
+            await page.waitForFunction(() => {
+              const card = window.__panel.shadowRoot.getElementById("mquiz");
+              return card?.textContent.includes("1 not verified") && card.textContent.includes("1 of 3 right")
+                && card.textContent.includes("Not verified") && card.textContent.includes("CHECK FAILED");
+            }, {}, { timeout: 5000 });
             if (admin) {
               await page.waitForFunction(() => {
                 const card = window.__panel.shadowRoot.getElementById("mdeliv");
