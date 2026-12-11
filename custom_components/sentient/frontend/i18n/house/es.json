@@ -112,6 +112,7 @@
  "Adjusted itself": "Se ajustó solo",
  "Administrator access is required": "Se necesita acceso de administrador",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Los administradores pueden dejar que otras aplicaciones lean los recuerdos compartidos de la casa (desactivado por defecto) y se puede fijar el número de recuerdos personales por cuenta.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Los administradores pueden revisar ejemplos locales de tiempos en ambos sentidos de una ruta configurada.",
  "Ah, right — I'll leave that alone then.": "Ah, vale — entonces lo dejo estar.",
  "Alarm": "Alarma",
  "Alarm skipped: {a}": "Alarma omitida: {a}",

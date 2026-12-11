@@ -112,6 +112,7 @@
  "Adjusted itself": "عدلت نفسها",
  "Administrator access is required": "مطلوب وصول المسؤول",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "يمكن للمسؤولين السماح لتطبيقات أخرى بقراءة الذكريات المشتركة للمنزل (متوقف افتراضيًا)، ويمكن ضبط عدد الذكريات الشخصية لكل حساب.",
+ "Administrators can review local timing examples for both directions of a configured route.": "يمكن للمسؤولين مراجعة أمثلة التوقيت المحلية لكلا اتجاهي مسار محدد.",
  "Ah, right — I'll leave that alone then.": "آه، صحيح — سأترك ذلك وشأنه بعد ذلك.",
  "Alarm": "إنذار",
  "Alarm skipped: {a}": "تم تخطي المنبه: {a}",

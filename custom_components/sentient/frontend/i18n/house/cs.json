@@ -112,6 +112,7 @@
  "Adjusted itself": "Upraveno samo",
  "Administrator access is required": "Je vyžadován přístup správce",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Správci mohou povolit jiným aplikacím čtení sdílených vzpomínek domácnosti (ve výchozím stavu vypnuto) a lze nastavit počet osobních vzpomínek na účet.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Správci mohou zkontrolovat místní příklady časování obou směrů nastavené trasy.",
  "Ah, right — I'll leave that alone then.": "Aha, tak to nechám být.",
  "Alarm": "Poplach",
  "Alarm skipped: {a}": "Alarm přeskočen: {a}",

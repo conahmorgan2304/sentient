@@ -200,3 +200,28 @@ test('the screen card loads only the latest snapshot and supports older Mind sen
   assert.match(card._idle(), /new-snapshot\/thumbnail.jpg/);
   assert.doesNotMatch(card._idle(), /old-snapshot\/thumbnail.jpg/);
 });
+
+test('route reviews show exact observations and submit only the displayed token', async () => {
+  const sent = [];
+  const route = ['binary_sensor.door', 'camera.garden', 'binary_sensor.gate'];
+  const example = {id:'sample', token:'pending-token', direction:'reverse',
+    times:['2026-12-10T10:00:00Z','2026-12-10T10:00:20Z','2026-12-10T10:00:40Z'], seconds:[20,20],
+    event_end:'2026-12-10T10:01:00Z', count_times:['2026-12-10T10:00:20Z','2026-12-10T10:01:00Z'],
+    window:['2026-12-10T09:55:00Z','2026-12-10T10:05:00Z']};
+  const panel = setup(async msg => { sent.push(msg); return msg.action === 'scan' ? {
+    route, candidate:sent.some(m => m.action === 'confirm') ? null : example, reason:'Timing cannot establish passage or identity.',
+    directions:{forward:{count:0, examples:[]}, reverse:{count:0, examples:[]}},
+  } : {saved:true}; });
+  panel._hass.user.id = 'admin';
+  panel._render = () => { panel.html = panel._routeReviewRows(); };
+  await panel._routeReviewAction('scan');
+  assert.match(panel.html, /binary_sensor.gate.*camera.garden.*binary_sensor.door/);
+  assert.match(panel.html, /data-value="confirm" data-id="pending-token"/);
+  assert.match(panel.html, /Timing cannot establish passage or identity/);
+  await panel._routeReviewAction('confirm', 'pending-token');
+  assert.equal(JSON.stringify(sent[1]), JSON.stringify({type:'sentient/security/route_review', action:'confirm', id_or_token:'pending-token'}));
+  assert.doesNotMatch(panel.html, /data-value="confirm"/);
+  panel._hass.user.is_admin = false;
+  await panel._routeReviewAction('scan');
+  assert.equal(sent.length, 3);
+});

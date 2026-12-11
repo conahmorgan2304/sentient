@@ -112,6 +112,7 @@
  "Adjusted itself": "調整自体",
  "Administrator access is required": "管理者権限が必要です",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "管理者は、他のアプリに家の共有の記憶を読ませることができ（既定はオフ）、アカウントごとの個人の記憶の数も設定できます。",
+ "Administrators can review local timing examples for both directions of a configured route.": "管理者は設定した経路の両方向について、ローカルの時刻例を確認できます。",
  "Ah, right — I'll leave that alone then.": "ああ、そうですね — それなら放っておきます。",
  "Alarm": "警報",
  "Alarm skipped: {a}": "アラームがスキップされました: {a}",

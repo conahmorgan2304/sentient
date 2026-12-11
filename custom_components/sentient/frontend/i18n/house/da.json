@@ -112,6 +112,7 @@
  "Adjusted itself": "Justerede sig selv",
  "Administrator access is required": "Administratoradgang kræves",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Administratorer kan lade andre apps læse husstandens delte minder (slået fra som standard), og antallet af personlige minder pr. konto kan indstilles.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Administratorer kan gennemgå lokale tidseksempler for begge retninger på en konfigureret rute.",
  "Ah, right — I'll leave that alone then.": "Ah, rigtigt — så lader jeg det være.",
  "Alarm": "Alarm",
  "Alarm skipped: {a}": "Alarm sprunget over: {a}",

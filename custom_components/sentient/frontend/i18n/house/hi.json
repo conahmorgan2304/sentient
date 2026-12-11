@@ -112,6 +112,7 @@
  "Adjusted itself": "खुद को एडजस्ट किया",
  "Administrator access is required": "एडमिनिस्ट्रेटर एक्सेस चाहिए",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "व्यवस्थापक दूसरे ऐप को घर की साझा यादें पढ़ने दे सकते हैं (डिफ़ॉल्ट रूप से बंद), और प्रति खाता निजी यादों की संख्या तय की जा सकती है।",
+ "Administrators can review local timing examples for both directions of a configured route.": "प्रशासक तय मार्ग की दोनों दिशाओं के स्थानीय समय के उदाहरणों की समीक्षा कर सकते हैं।",
  "Ah, right — I'll leave that alone then.": "आह, ठीक है — फिर मैं इसे अकेला छोड़ दूँगा.",
  "Alarm": "अलार्म",
  "Alarm skipped: {a}": "अलार्म छोड़ दिया गया: {a}",

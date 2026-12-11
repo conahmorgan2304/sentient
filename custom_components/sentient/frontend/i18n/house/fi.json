@@ -112,6 +112,7 @@
  "Adjusted itself": "Säädettiin itse",
  "Administrator access is required": "Ylläpitäjän oikeudet vaaditaan",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Järjestelmänvalvojat voivat antaa muiden sovellusten lukea talouden jaettuja muistoja (oletuksena pois), ja henkilökohtaisten muistojen määrän tiliä kohden voi asettaa.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Ylläpitäjät voivat tarkistaa määritetyn reitin molempien suuntien paikallisia ajoitusesimerkkejä.",
  "Ah, right — I'll leave that alone then.": "Ah, niin — jätän sen sitten rauhaan.",
  "Alarm": "Hälytys",
  "Alarm skipped: {a}": "Hälytys ohitettu: {a}",

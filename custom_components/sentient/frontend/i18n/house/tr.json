@@ -112,6 +112,7 @@
  "Adjusted itself": "Kendini ayarladı",
  "Administrator access is required": "Yönetici erişimi gerekli",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.": "Yöneticiler diğer uygulamaların evin ortak anılarını okumasına izin verebilir (varsayılan olarak kapalı) ve hesap başına kişisel anı sayısı ayarlanabilir.",
+ "Administrators can review local timing examples for both directions of a configured route.": "Yöneticiler yapılandırılmış bir güzergâhın iki yönündeki yerel zamanlama örneklerini inceleyebilir.",
  "Ah, right — I'll leave that alone then.": "Ah, doğru — bunu yalnız bırakacağım o zaman.",
  "Alarm": "Alarm",
  "Alarm skipped: {a}": "Alarm atlandı: {a}",
