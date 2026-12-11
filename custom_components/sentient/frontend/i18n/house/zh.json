@@ -43,6 +43,7 @@
  " — {a} still there": " — {a}还在",
  " — {a} times, last {b}": " — {a}次，最后{b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "查询门、摄像头和供暖的历史记录需要登录 Home Assistant 账户。仅有扬声器并不足够。",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "波兰语灯光指令出现打字错误时，Sentient 可以报告 Home Assistant 提供的灯光状态，而不声称整个请求都已成功。",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "已登录的管理员可以用英语向 Assist 询问已配置的入口，使用现有的门磁和摄像头记录。",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "非常健谈是可选预设，每小时最多主动提醒 12 次。",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "开启即时回答后，登录 Assist 即可询问指定的门上次何时打开，以及 Recorder 今天记录了几次开门。",

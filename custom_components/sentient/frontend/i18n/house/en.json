@@ -286,6 +286,7 @@
  "Fixes: the voice backup on older Home Assistant versions, safety sensors already going off at start-up are announced, and privacy deletions are saved before they're confirmed.",
  "Flood alert",
  "Folders",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.",
  "For the last recorded guarded action in this session: ",
  "Forgot the learned bedtimes",
  "Forgot {a} out-of-date memor{b}",

@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} edelleen siellä",
  " — {a} times, last {b}": " — {a} kertaa, viimeinen {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Ovien, kameroiden ja lämmityksen historiatietojen haku edellyttää kirjautumista Home Assistant -tilille. Pelkkä kaiutin ei riitä.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Jos puolankielisessä valokomennossa on kirjoitusvirhe, Sentient voi kertoa Home Assistantin ilmoittaman valon tilan väittämättä koko pyynnön onnistuneen.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Kirjautuneet ylläpitäjät voivat kysyä Assistilta englanniksi määritetystä sisäänkäynnistä olemassa olevien kosketin- ja kameratietojen perusteella.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Erittäin puhelias on valinnainen asetus enintään 12 oma-aloitteiselle huomiolle tunnissa.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Kun pikavastaukset ovat käytössä, Assist voi kirjautuneelle käyttäjälle kertoa, milloin nimetty ovi viimeksi avattiin ja kuinka monta avausta Recorder näyttää tänään.",

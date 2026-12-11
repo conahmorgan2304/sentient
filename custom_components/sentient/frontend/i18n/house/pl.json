@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} wciąż tam stoi",
  " — {a} times, last {b}": " — {a} razy, ostatnio {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Wyszukiwanie historii drzwi, kamer i ogrzewania wymaga zalogowania na konto Home Assistant. Sam głośnik nie wystarczy.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "W przypadku literówki w polskim poleceniu dotyczącym oświetlenia Sentient może podać stan światła zgłoszony przez Home Assistant, nie twierdząc, że całe polecenie zostało wykonane.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Zalogowani administratorzy mogą pytać Assist po angielsku o skonfigurowane wejście, korzystając z istniejących zapisów czujnika i kamery.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Bardzo gadatliwy to opcjonalne ustawienie do 12 proaktywnych uwag na godzinę.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Po włączeniu szybkich odpowiedzi zalogowany Assist może podać, kiedy wskazane drzwi ostatnio się otworzyły i ile otwarć pokazuje dziś Recorder.",

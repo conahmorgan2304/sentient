@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} tam stále je",
  " — {a} times, last {b}": " — {a} krát, naposledy {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Pro vyhledávání v historii dveří, kamer a vytápění je nutné přihlášení k účtu Home Assistant. Samotný reproduktor nestačí.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Při překlepu v polském příkazu pro světlo může Sentient oznámit stav světla z Home Assistantu, aniž by tvrdil, že celý požadavek uspěl.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Přihlášení správci se mohou anglicky zeptat Assist na nastavený vstup s využitím stávajících záznamů kontaktu a kamery.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Velmi hovorný je volitelná předvolba až pro 12 proaktivních poznámek za hodinu.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Se zapnutými okamžitými odpověďmi může přihlášený Assist říct, kdy se pojmenované dveře naposledy otevřely a kolik otevření dnes zaznamenal Recorder.",

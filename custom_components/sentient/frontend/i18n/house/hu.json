@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} még ott van",
  " — {a} times, last {b}": " — {a}-szor, utoljára {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Az ajtók, kamerák és fűtés előzményeinek lekérdezéséhez bejelentkezett Home Assistant-fiók szükséges. Egy hangszóró önmagában nem elegendő.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Egy elgépelt lengyel világításvezérlési parancs esetén a Sentient közölheti a lámpa Home Assistant által jelentett állapotát anélkül, hogy a teljes kérés sikerét állítaná.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "A bejelentkezett rendszergazdák angolul kérdezhetik az Assistot egy beállított bejáratról a nyitásérzékelő és a kamera meglévő feljegyzései alapján.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "A Nagyon beszédes választható beállítás óránként legfeljebb 12 proaktív megjegyzéshez.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Ha az azonnali válaszok be vannak kapcsolva, bejelentkezve megkérdezheted az Assisttól, mikor nyílt ki utoljára egy megnevezett ajtó, és hány nyitást mutat ma a Recorder.",

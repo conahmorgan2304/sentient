@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} все еще там",
  " — {a} times, last {b}": " — {a} раз, последний {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Для просмотра истории дверей, камер и отопления требуется вход в учётную запись Home Assistant. Одной колонки недостаточно.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "При опечатке в польской команде управления светом Sentient может сообщить состояние света по данным Home Assistant, не утверждая, что весь запрос выполнен.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Вошедшие в систему администраторы могут спросить Assist на английском о настроенном входе, используя существующие записи датчика и камеры.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Очень разговорчивый — необязательная настройка до 12 инициативных замечаний в час.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "С включёнными мгновенными ответами Assist после входа может сказать, когда указанная дверь открывалась в последний раз и сколько её открытий показывает Recorder за сегодня.",

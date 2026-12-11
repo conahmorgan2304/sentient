@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} hala orada",
  " — {a} times, last {b}": " — {a} kez, son {b}",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Kapı, kamera ve ısıtma geçmişini sorgulamak için oturum açılmış bir Home Assistant hesabı gerekir. Hoparlör tek başına yeterli değildir.",
+ "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Lehçe ışık komutunda yazım hatası varsa Sentient, isteğin tamamının başarıyla yerine getirildiğini iddia etmeden Home Assistant'ın bildirdiği ışık durumunu aktarabilir.",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Oturum açan yöneticiler, mevcut kontak ve kamera kayıtlarıyla yapılandırılmış bir giriş hakkında İngilizce Assist’e soru sorabilir.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Çok konuşkan, saatte en fazla 12 kendiliğinden yorum için isteğe bağlı bir ayardır.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Anında yanıtlar açıkken oturum açan kullanıcılar Assist'e belirli bir kapının en son ne zaman açıldığını ve Recorder'ın bugün kaç açılma gösterdiğini sorabilir.",
