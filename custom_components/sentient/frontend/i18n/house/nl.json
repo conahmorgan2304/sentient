@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Je kunt Sentient vragen om een kamer over te slaan bij een aankondiging die geen haast heeft.",
   "Allow room exclusions for this non-urgent announcement": "Toestaan dat kamers worden overgeslagen bij deze niet-dringende aankondiging",
   "Announcement room exclusions": "Kamers uitgesloten van aankondigingen",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "De pop-ups van het dashboard voor Beveiliging, Klimaat, Lampen, Apparaten, Buiten en Sentient hebben een rijkere indeling en scrollen soepel met aanraking.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Als de apparaatkeuzes niet kunnen worden gecontroleerd, vraagt beveiligde spraakbediening je het volledige verzoek met de apparaatnaam te herhalen."
 }

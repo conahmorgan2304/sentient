@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "आप Sentient से किसी गैर-ज़रूरी घोषणा को किसी कमरे में न चलाने के लिए कह सकते हैं।",
   "Allow room exclusions for this non-urgent announcement": "इस गैर-ज़रूरी घोषणा से कमरे बाहर रखने की अनुमति दें",
   "Announcement room exclusions": "घोषणाओं से बाहर रखे गए कमरे",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "डैशबोर्ड के सुरक्षा, जलवायु, लाइट, उपकरण, बाहर और Sentient पॉप-अप का लेआउट अब अधिक समृद्ध है और छूने पर आसानी से स्क्रॉल होते हैं।"
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "डैशबोर्ड के सुरक्षा, जलवायु, लाइट, उपकरण, बाहर और Sentient पॉप-अप का लेआउट अब अधिक समृद्ध है और छूने पर आसानी से स्क्रॉल होते हैं।",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "अगर डिवाइस के विकल्पों की जाँच नहीं हो सकती, तो सुरक्षित आवाज़ नियंत्रण आपसे डिवाइस के नाम के साथ पूरा अनुरोध दोहराने को कहता है।"
 }

@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Du kan be Sentient om å utelate et rom fra en kunngjøring som ikke haster.",
   "Allow room exclusions for this non-urgent announcement": "Tillat å utelate rom fra denne kunngjøringen som ikke haster",
   "Announcement room exclusions": "Rom utelatt fra kunngjøringer",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Dashbordets popup-vinduer for Sikkerhet, Klima, Lys, Enheter, Ute og Sentient har fått en rikere utforming og ruller jevnt med berøring."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Dashbordets popup-vinduer for Sikkerhet, Klima, Lys, Enheter, Ute og Sentient har fått en rikere utforming og ruller jevnt med berøring.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Hvis enhetsvalgene ikke kan kontrolleres, ber beskyttet talestyring deg om å gjenta hele forespørselen med enhetsnavnet."
 }

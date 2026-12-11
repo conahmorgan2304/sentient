@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Megkérheted a Sentientet, hogy egy nem sürgős bejelentést hagyjon ki egy szobában.",
   "Allow room exclusions for this non-urgent announcement": "Szobák kihagyásának engedélyezése ennél a nem sürgős bejelentésnél",
   "Announcement room exclusions": "Bejelentésekből kihagyott szobák",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "A vezérlőpult Biztonság, Klíma, Világítás, Eszközök, Kint és Sentient felugró ablakai gazdagabb elrendezést kaptak, és érintésre gördülékenyen görgethetők."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "A vezérlőpult Biztonság, Klíma, Világítás, Eszközök, Kint és Sentient felugró ablakai gazdagabb elrendezést kaptak, és érintésre gördülékenyen görgethetők.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Ha az eszközválasztási lehetőségek nem ellenőrizhetők, a védett hangvezérlés a teljes kérés megismétlését kéri az eszköz nevével együtt."
 }

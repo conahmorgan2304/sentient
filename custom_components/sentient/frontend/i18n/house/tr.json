@@ -1815,5 +1815,6 @@
   "You can ask Sentient to leave a room out of a non-urgent announcement.": "Sentient’ten acil olmayan bir duyuruyu belirli bir odada yapmamasını isteyebilirsiniz.",
   "Allow room exclusions for this non-urgent announcement": "Bu acil olmayan duyuruda odaların hariç tutulmasına izin ver",
   "Announcement room exclusions": "Duyuruların dışında tutulan odalar",
-  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Panelin Güvenlik, İklim, Işıklar, Cihazlar, Dışarısı ve Sentient açılır pencereleri artık daha zengin bir düzene sahip ve dokunmayla akıcı biçimde kayıyor."
+  "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Panelin Güvenlik, İklim, Işıklar, Cihazlar, Dışarısı ve Sentient açılır pencereleri artık daha zengin bir düzene sahip ve dokunmayla akıcı biçimde kayıyor.",
+  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Cihaz seçenekleri kontrol edilemiyorsa korumalı sesli kontrol, isteğin tamamını cihaz adıyla birlikte tekrarlamanızı ister."
 }

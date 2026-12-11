@@ -456,6 +456,13 @@ class BackedUpAgent(conversation.ConversationEntity):
         return apis == GUARDED_API or apis == [GUARDED_API]
 
     def _reply(self, user_input, session, text, listen=False):
+        from .clarification import DEVICE_NAME_QUESTION, UNRESOLVED_DEVICE, hold_unresolved_device
+
+        if (session.clarification or {}).get('kind') == UNRESOLVED_DEVICE:
+            # Stop listening. Keep only a short-lived refusal marker in the
+            # existing session so a bare answer cannot resume this request.
+            text, listen = DEVICE_NAME_QUESTION, False
+            hold_unresolved_device(session)
         session.waiting = listen
         response = intent.IntentResponse(language=user_input.language)
         response.async_set_speech(text)
@@ -1014,6 +1021,18 @@ class BackedUpAgent(conversation.ConversationEntity):
                            and any(key[0] == user_input.conversation_id and key[1:] != owner for key in sessions.items))
         retired_session = (scoped_session is not None and not scoped_session.running
                            and (scoped_session.closed or (now - scoped_session.touched).total_seconds() > sessions.seconds))
+        from .clarification import UNRESOLVED_DEVICE
+        from .sessions import COMMAND, INFORMATION
+
+        if (scoped_session is not None and not scoped_session.running
+                and (scoped_session.clarification or {}).get('kind') == UNRESOLVED_DEVICE):
+            if not (COMMAND.search(user_input.text) or INFORMATION.search(user_input.text)):
+                return self._plain_reply(user_input, "Please repeat the full request with the device name.")
+            # A new command or question uses fresh provider history, not the
+            # failed candidate list or the earlier command.
+            sessions.close(scoped_session)
+            retired_session = True
+            scoped_session = None
         from .request_evidence import evidence_question
 
         if scoped_session is not None and not scoped_session.running and not evidence_question(user_input.text):
@@ -1784,7 +1803,29 @@ class BackedUpAgent(conversation.ConversationEntity):
                 result.conversation_id = session.id
                 if clarification_enabled(opts) and session.clarification:
                     session.request_evidence = None
-                    return self._reply(user_input, session, session.clarification['question'], True)
+                    from .clarification import UNRESOLVED_DEVICE
+
+                    question = session.clarification['question']
+                    if (session.clarification['kind'] == UNRESOLVED_DEVICE
+                            and (plain := spoken_text(result.response)) and plain != question):
+                        # Replace this provider draft (not an earlier local
+                        # reply) in the same conversation. Keep tool errors.
+                        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+                        log = current_chat_log.get()
+                        if log is None or log.conversation_id != session.id:
+                            log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(session.id)
+                        if log is not None:
+                            for index in range(len(log.content) - 1, -1, -1):
+                                item = log.content[index]
+                                if item.role in ('tool_result', 'user'):
+                                    break
+                                if item.role == 'assistant' and item.content == plain:
+                                    log.content[index] = replace(item, content=question)
+                                    break
+                        if records := getattr(rt, "conversations", None):
+                            records.amend_said(session.id, [plain], replacement=question)
+                    return self._reply(user_input, session, question, True)
                 if session.pending:
                     session.request_evidence = None
                     session.question = session.pending.get("question") or f"Shall I {session.pending['summary']}?"
