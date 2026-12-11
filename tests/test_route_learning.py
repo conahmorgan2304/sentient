@@ -1,6 +1,7 @@
 """Route examples are reviewed via the actual admin websocket and local Recorder."""
 from copy import deepcopy
 from datetime import timedelta
+from functools import partial
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -19,7 +20,7 @@ A, B, CAMERA = "binary_sensor.back_door", "binary_sensor.back_gate", "camera.gar
 COUNT, DETECT = "sensor.garden_person_count", "switch.garden_detect"
 
 
-async def home(hass, freezer):
+async def home(hass, freezer, *, detect_baseline="on"):
     assert await async_setup_component(hass, "homeassistant", {})
     entry = await _setup(hass)
     rt = entry.runtime_data
@@ -38,8 +39,9 @@ async def home(hass, freezer):
         registry.async_get_or_create("binary_sensor", "zha", entity, suggested_object_id=entity.split(".")[1])
     start = dt_util.utcnow() + timedelta(minutes=2)
     freezer.move_to(start - timedelta(seconds=30))
-    for entity, state in ((A, "off"), (B, "off"), (CAMERA, "idle"), (COUNT, "0"), (DETECT, "on")):
-        set_state(hass, entity, state)
+    for entity, state in ((A, "off"), (B, "off"), (CAMERA, "idle"), (COUNT, "0"), (DETECT, detect_baseline)):
+        if state is not None:
+            set_state(hass, entity, state)
         async_expose_entity(hass, "conversation", entity, True)
     await async_wait_recording_done(hass)
     return rt, config, start
@@ -280,8 +282,8 @@ async def test_source_access_is_rechecked_after_recorder_read(recorder_mock, has
     await episode(hass, freezer, rt, config, start)
     ws = await hass_ws_client(hass)
     original = routes._recorder_rows
-    async def revoke(hass, entity, end):
-        result = await original(hass, entity, end)
+    async def revoke(hass, entity, start, end):
+        result = await original(hass, entity, start, end)
         if entity == B:
             async_expose_entity(hass, "conversation", B, False)
         return result
@@ -304,3 +306,133 @@ async def test_review_cap_is_independent_per_direction(recorder_mock, hass, hass
     result = (await request(ws, "scan"))["result"]["directions"]
     assert [row["id"] for row in result["forward"]["examples"]] == [ids[2]]
     assert [row["id"] for row in result["reverse"]["examples"]] == [ids[1]]
+
+
+async def test_long_lived_detector_baseline_is_recorded_not_synthesised(recorder_mock, hass, hass_ws_client, freezer):
+    rt, config, start = await home(hass, freezer)
+    # Both the camera and continuously enabled detection switch last changed
+    # beyond the previous seven-day query, in the same running Recorder.
+    old_detect = hass.states.get(DETECT).last_changed
+    ws = await hass_ws_client(hass)
+    start += timedelta(days=8)
+    await episode(hass, freezer, rt, config, start)
+    assert hass.states.get(DETECT).last_changed == old_detect
+    result = (await request(ws, "scan"))["result"]
+    assert result["candidate"] is not None, result
+    assert (await request(ws, "confirm", result["candidate"]["token"]))["success"]
+
+
+async def test_busy_retained_history_before_window_does_not_exhaust_route_cap(recorder_mock, hass, hass_ws_client, freezer):
+    from homeassistant.components.recorder import get_instance, history
+    from custom_components.sentient import door_history
+
+    rt, config, start = await home(hass, freezer)
+    # Real Recorder rows exceed the production cap before the selected window.
+    cap = door_history.MAX_ROWS
+    for i in range(cap + 2):
+        freezer.move_to(start - timedelta(seconds=25) + timedelta(milliseconds=i))
+        set_state(hass, COUNT, "1" if i % 2 == 0 else "0")
+    await async_wait_recording_done(hass)
+    recorder = get_instance(hass)
+    query = partial(history.state_changes_during_period, hass, recorder.recorder_runs_manager.recording_start,
+                    start, COUNT, limit=cap + 1, include_start_time_state=False)
+    retained = await recorder.async_add_executor_job(query)
+    assert len(retained[COUNT]) > cap
+    await episode(hass, freezer, rt, config, start)
+    ws = await hass_ws_client(hass)
+    result = (await request(ws, "scan"))["result"]
+    assert result["candidate"] is not None, result
+    assert result["candidate"]["seconds"] == [20, 20]
+    assert (await request(ws, "confirm", result["candidate"]["token"]))["success"]
+
+
+@pytest.mark.parametrize("updates", [7, 8])
+async def test_route_window_cap_includes_its_baseline(recorder_mock, hass, hass_ws_client, freezer, monkeypatch, updates):
+    from custom_components.sentient import door_history
+
+    monkeypatch.setattr(door_history, "MAX_ROWS", 8)
+    monkeypatch.setattr(routes, "MAX_ROWS", 8)
+    rt, config, start = await home(hass, freezer)
+    # These normal camera state changes are all available after conversion.
+    # Only the retained-row limit distinguishes the two otherwise valid sets.
+    for i in range(updates):
+        freezer.move_to(start + timedelta(seconds=i+1))
+        set_state(hass, CAMERA, "streaming" if i % 2 == 0 else "idle")
+    await async_wait_recording_done(hass)
+    await episode(hass, freezer, rt, config, start)
+    ws = await hass_ws_client(hass)
+    result = (await request(ws, "scan"))["result"]
+    if updates == 7:
+        assert result["candidate"] is not None, result
+    else:
+        assert result["candidate"] is None and result["reason"] == routes.GAPS
+    assert rt.incidents.routes.examples == []
+
+
+@pytest.mark.parametrize("baseline", [None, "unavailable", "unknown", "assumed", "previous_run", "ambiguous"])
+async def test_missing_or_unsupported_detector_baseline_cannot_be_replaced_by_live_state(
+    recorder_mock, hass, hass_ws_client, freezer, monkeypatch, baseline,
+):
+    from homeassistant.components.recorder import get_instance
+
+    initial = "on" if baseline in ("assumed", "previous_run", "ambiguous") else baseline
+    rt, config, start = await home(hass, freezer, detect_baseline=initial)
+    if baseline == "assumed":
+        freezer.move_to(start - timedelta(seconds=10))
+        hass.states.async_set(DETECT, "on", {"assumed_state": True})
+    elif baseline == "ambiguous":
+        freezer.move_to(start - timedelta(seconds=10))
+        set_state(hass, DETECT, "off")
+        set_state(hass, DETECT, "on")
+    elif baseline == "previous_run":
+        run = get_instance(hass).recorder_runs_manager
+        monkeypatch.setattr(run, "_recording_start", start - timedelta(seconds=1))
+    freezer.move_to(start + timedelta(seconds=1))
+    set_state(hass, DETECT, "on")
+    await async_wait_recording_done(hass)
+    await episode(hass, freezer, rt, config, start)
+    assert hass.states.get(DETECT).state == "on"
+    ws = await hass_ws_client(hass)
+    result = (await request(ws, "scan"))["result"]
+    assert result["candidate"] is None and result["reason"] == routes.GAPS, result
+    assert rt.incidents.routes.examples == []
+
+
+async def test_route_history_rechecks_unchanged_live_value_with_new_timestamp(recorder_mock, hass, hass_ws_client, freezer, monkeypatch):
+    rt, config, start = await home(hass, freezer)
+    await episode(hass, freezer, rt, config, start)
+    ws = await hass_ws_client(hass)
+    original = routes._recorder_rows
+
+    async def change(hass, entity, start, end):
+        result = await original(hass, entity, start, end)
+        if entity == DETECT:
+            set_state(hass, DETECT, "off")
+            set_state(hass, DETECT, "on")
+        return result
+
+    monkeypatch.setattr(routes, "_recorder_rows", change)
+    result = (await request(ws, "scan"))["result"]
+    assert result["candidate"] is None and result["reason"] == routes.GAPS, result
+    assert rt.incidents.routes.examples == []
+
+
+@pytest.mark.parametrize("failure", ["unreadable", "timeout"])
+async def test_route_recorder_read_failure_never_uses_live_state(recorder_mock, hass, hass_ws_client, freezer, monkeypatch, failure):
+    rt, config, start = await home(hass, freezer)
+    await episode(hass, freezer, rt, config, start)
+    ws = await hass_ws_client(hass)
+    if failure == "unreadable":
+        original = routes._read_route_history
+
+        def unreadable(hass, entity, run, start, end):
+            if entity == DETECT:
+                raise RuntimeError("Unsupported Recorder schema")
+            return original(hass, entity, run, start, end)
+
+        monkeypatch.setattr(routes, "_read_route_history", unreadable)
+    else:
+        monkeypatch.setattr(routes, "TIMEOUT", 0)
+    result = (await request(ws, "scan"))["result"]
+    assert result["candidate"] is None and result["reason"] == routes.GAPS, result
+    assert rt.incidents.routes.examples == []

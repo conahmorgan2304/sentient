@@ -18,12 +18,12 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_IGNORE_CAMERAS
 from .cognitive_coordinator import opening_precedes_detection
-from .door_history import active_recorder, transitions
+from .door_history import MAX_ROWS, TIMEOUT, active_recorder, transitions
 from .entry_investigation import _admin, _permitted, configured as entry_pair
 from .evidence import visible_for_monitoring
 from .numeric import finite_float
 from .request_evidence import privacy_stamp
-from .scoped_history import _recorder_rows, camera_history_available
+from .scoped_history import camera_history_available
 from .security_events import MAX_EVENTS
 from .sessions import CONF_INCIDENTS
 from .storage import async_flush_pending
@@ -99,6 +99,70 @@ def _sources(hass, user, rt):
     binding = _digest([(entry.entity_id, entry.platform, entry.config_entry_id, entry.unique_id, entry.device_id)
                        for entity in (*route, *aux) if (entry := registry.async_get(entity))])
     return (*route, *aux, binding)
+
+
+def _read_route_history(hass, entity, run, start, end):
+    """An actual pre-window Recorder row and bounded updates in one read session.
+
+    Recorder's history API rewrites the start-state timestamp to the query
+    boundary. Use its mapped schema here to retain the real last_changed for
+    the live-tail check, even if a detector has been steady for many days.
+    """
+    from sqlalchemy import select
+    from homeassistant.components.recorder.db_schema import (
+        SHARED_ATTR_OR_LEGACY_ATTRIBUTES, StateAttributes, States, StatesMeta,
+    )
+    from homeassistant.helpers.recorder import session_scope
+
+    run_ts, start_ts, end_ts = run.timestamp(), start.timestamp(), end.timestamp()
+    query = (select(States.state, States.last_changed_ts, States.last_updated_ts,
+                    States.attributes_id, SHARED_ATTR_OR_LEGACY_ATTRIBUTES)
+             .select_from(States)
+             .join(StatesMeta, StatesMeta.metadata_id == States.metadata_id)
+             .outerjoin(StateAttributes, StateAttributes.attributes_id == States.attributes_id)
+             .where(StatesMeta.entity_id == entity, States.last_updated_ts >= run_ts))
+    with session_scope(hass=hass, read_only=True) as session:
+        baseline = session.execute(query.where(States.last_updated_ts < start_ts)
+                                   .order_by(States.last_updated_ts.desc(), States.state_id.desc()).limit(2)).all()
+        if not baseline or (len(baseline) == 2 and baseline[0].last_updated_ts == baseline[1].last_updated_ts):
+            return None
+        updates = session.execute(query.where(States.last_updated_ts >= start_ts,
+                                              States.last_updated_ts <= end_ts)
+                                  .order_by(States.last_updated_ts, States.state_id).limit(MAX_ROWS)).all()
+    # The baseline is part of the cap. A full updates result would exceed it,
+    # whether exactly that many rows were present or further rows were clipped.
+    if len(updates) >= MAX_ROWS:
+        return None
+    rows = []
+    previous_update = None
+    for row in [baseline[0], *updates]:
+        updated = finite_float(row.last_updated_ts)
+        changed = finite_float(row.last_changed_ts if row.last_changed_ts is not None else updated)
+        if (updated is None or changed is None or not run_ts <= changed <= updated <= end_ts
+                or previous_update is not None and updated <= previous_update
+                or row.attributes_id is not None and row.attributes is None):
+            return None
+        attributes = json.loads(row.attributes) if row.attributes is not None else {}
+        if not isinstance(attributes, dict) or attributes.get("restored") or attributes.get("assumed_state"):
+            return None
+        rows.append(SimpleNamespace(state=row.state or "", last_changed=dt_util.utc_from_timestamp(changed),
+                                    attributes=attributes))
+        previous_update = updated
+    return rows
+
+
+async def _recorder_rows(hass, entity, start, end):
+    if (recorder := active_recorder(hass, entity)) is None:
+        return None, None, None
+    run = recorder.recorder_runs_manager.recording_start
+    if run is None or run >= start:
+        return recorder, run, None
+    try:
+        async with asyncio.timeout(TIMEOUT):
+            rows = await recorder.async_add_executor_job(_read_route_history, hass, entity, run, start, end)
+    except Exception:  # Recorder unavailable, schema unsupported, or read timed out.
+        rows = None
+    return recorder, run, rows
 
 
 def _as_binary(row, state):
@@ -248,7 +312,7 @@ class RouteLearning:
         if end > now or now - end > REVIEW_TIME:
             return None, GAPS, None
         ids = (sources[0], sources[2], sources[3], sources[4], sources[1])
-        histories = await asyncio.gather(*(_recorder_rows(hass, entity, now) for entity in ids))
+        histories = await asyncio.gather(*(_recorder_rows(hass, entity, start, now) for entity in ids))
         user = await hass.auth.async_get_user(user_id)
         if (rt.options is not options or privacy_stamp(rt) != stamp or self.generation != generation
                 or rt.security_events is not events or events.stamp() != event_stamp
@@ -257,7 +321,8 @@ class RouteLearning:
         changes = []
         for index, (entity, (recorder, run, rows)) in enumerate(zip(ids, histories)):
             current = hass.states.get(entity)
-            if (rows is None or current is None or active_recorder(hass, entity) is not recorder
+            if (rows is None or current is None or current.attributes.get("assumed_state")
+                    or active_recorder(hass, entity) is not recorder
                     or recorder.recorder_runs_manager.recording_start != run):
                 return None, GAPS, sources
             if index in (2, 4):
