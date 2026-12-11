@@ -896,8 +896,14 @@
           ${styleOn && this._restyle === l.said ? `<div class="r restyle">${["Shorter", "Plainer", "Less cheeky", "More detail"].map((n) => `<button class="btn sm ghost" data-act="restyleset" data-id="${esc(n)}" data-text="${esc(l.said)}">${n.toUpperCase()}</button>`).join("")}
             <form data-form="restyle" data-text="${esc(l.said)}"><input name="note" placeholder="Or say how…" autocomplete="off"><button class="btn sm" type="submit">SAVE</button></form><a class="x" data-act="restylex" title="Close">✕</a></div>` : ""}`
         : `<div class="r dim"><ha-icon icon="mdi:volume-off"></ha-icon><b>${esc(l.held)}</b><u>${esc(heldWhy(l.reason))}${l.n > 1 ? ` · ×${l.n}` : ""}</u></div>`).join("");
-      const noticed = fold(this._attr("last_spoken", "noticed", []), (d) => (d.changes || []).join("; ").replace(/^\d\d:\d\d /, "") + "|" + d.result).slice(0, 6).map((d) =>
-        `<div class="r dim"><ha-icon icon="mdi:radar"></ha-icon><b>${esc((d.changes || []).join("; "))}</b><u>${esc(d.result).toUpperCase()}${d.n > 1 ? ` · ×${d.n}` : ""}</u></div>`).join("");
+      // A grouped decision describes all the candidates for compatibility. Once
+      // a subject was selected, the result belongs only to those observations.
+      const noticedText = (d) => {
+        const changes = d.changes || [];
+        return (Array.isArray(d.selected_change_indices) ? d.selected_change_indices.map((i) => changes[i]).filter(Boolean) : changes).join("; ");
+      };
+      const noticed = fold(this._attr("last_spoken", "noticed", []), (d) => noticedText(d).replace(/^\d\d:\d\d /, "") + "|" + d.result).slice(0, 6).map((d) =>
+        `<div class="r dim"><ha-icon icon="mdi:radar"></ha-icon><b>${esc(noticedText(d))}</b><u>${esc(d.result).toUpperCase()}${d.n > 1 ? ` · ×${d.n}` : ""}</u></div>`).join("");
       R("said").innerHTML = this._h("SAID &amp; NOTICED", "") + (log + noticed || '<div class="e">QUIET SO FAR</div>');
       this._applyLayouts();
     }

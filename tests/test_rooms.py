@@ -4,6 +4,7 @@ import pytest
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, llm
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
@@ -32,8 +33,10 @@ async def _setup(hass: HomeAssistant, **extra):
 
 
 @pytest.mark.parametrize("chattiness", ["quiet", "very_chatty"])
-async def test_room_quiet_volume_and_private(hass: HomeAssistant, chattiness) -> None:
+async def test_room_quiet_volume_and_private(hass: HomeAssistant, chattiness, freezer) -> None:
     entry, girls, girls_device = await _setup(hass, chattiness=chattiness)
+    # The quiet window ends at 23:59 local time (exclusive). Test well inside it.
+    freezer.move_to(dt_util.now().replace(hour=12, minute=0, second=0, microsecond=0))
     rt = entry.runtime_data
     rt.lists["rooms"].upsert({"name": "Girls", "areas": [girls], "private": True, "gentle": True, "volume": 30,
                               "quiet": "00:00-23:59", "offers": False})

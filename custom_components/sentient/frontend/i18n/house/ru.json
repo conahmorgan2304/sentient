@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "Это изменила автоматизация: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "Пустой ответ ИИ теперь считается неудачным: вопросы уходят резервному агенту, а команда получает произнесённую ошибку вместо тишины.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "Прерванное «забывание» еще не могло быть завершено; он завершится при следующем перезапуске, и при этом ничего из этого периода сохранить невозможно.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "Необязательная настройка позволяет объединять в инициативных сообщениях связанные изменения одного устройства, не смешивая несвязанные новости.",
  "And a thought from overnight: ": "И мысль из ночи: ",
  "Announcement volume here (0 = as usual)": "Громкость объявлений здесь (0 = как обычно)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "Объявления и вопросы для колонки, которая не отвечает, прекращаются через минуту и видны в ленте событий; ночной самотест больше не спотыкается о неверно вызванный инструмент, а изменения прямо перед перезапуском больше не теряются.",

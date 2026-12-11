@@ -77,6 +77,7 @@ CONF_APPLIANCE_ANNOUNCE = "appliance_announce"
 CONF_APPLIANCE_WATTS = "appliance_watts"
 CONF_APPLIANCE_NAMES = "appliance_names"  # extra words that mark a device as an appliance, for names in another language
 CONF_NOTICE_ENTITIES = "notice_entities"
+CONF_GROUPED_NOTICING = "grouped_noticing"
 CONF_CHATTINESS = "chattiness"
 CONF_TALK_STYLE = "conversation_style"  # brief / natural
 TALK_STYLES = ["brief", "natural"]

@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "غيّرته أتمتة: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "يُعد الرد الفارغ من الذكاء الاصطناعي الآن إجابة فاشلة: تنتقل الأسئلة إلى الاحتياطي، ويتلقى الأمر خطأً منطوقًا بدلًا من الصمت.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "لا يمكن الانتهاء من \"النسيان\" المتقطع بعد؛ وسوف تنتهي عند إعادة التشغيل التالية، ولا يمكن حفظ أي شيء من تلك الفترة في هذه الأثناء.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "يتيح إعداد اختياري للملاحظات الاستباقية جمع تغييرات الجهاز نفسه المرتبطة دون خلط أخبار غير مرتبطة.",
  "And a thought from overnight: ": "وفكر من بين عشية وضحاها: ",
  "Announcement volume here (0 = as usual)": "مستوى صوت الإعلانات هنا (0 = كالمعتاد)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "تتوقف الإعلانات والأسئلة الموجهة إلى مكبر صوت لا يرد أبدًا بعد دقيقة وتظهر في الخط الزمني؛ لم يعد الاختبار الذاتي الليلي يتعثر بأداة تُستدعى خطأً، ولم تعد التغييرات قبيل إعادة التشغيل تضيع.",

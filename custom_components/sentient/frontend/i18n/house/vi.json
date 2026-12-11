@@ -129,6 +129,7 @@
  "An automation changed it: {a}.": "Một tự động hóa đã thay đổi nó: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.": "Câu trả lời trống từ AI giờ được tính là thất bại: câu hỏi chuyển sang dự phòng, còn lệnh nhận lỗi bằng lời thay vì im lặng.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.": "Một tiếng 'quên' bị gián đoạn vẫn chưa thể kết thúc; nó sẽ kết thúc ở lần khởi động lại tiếp theo và không có gì có thể được lưu trong khoảng thời gian đó.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.": "Một tuỳ chọn cho phép nhận xét chủ động kết hợp các thay đổi liên quan từ cùng một thiết bị mà không trộn lẫn tin không liên quan.",
  "And a thought from overnight: ": "Và một ý nghĩ từ một đêm: ",
  "Announcement volume here (0 = as usual)": "Âm lượng thông báo ở đây (0 = như thường)",
  "Announcements and questions to a speaker that never answers give up after a minute and show on the timeline; the voice's nightly self-test no longer trips over a tool it was calling wrongly, and changes made just before a restart are no longer lost.": "Thông báo và câu hỏi gửi tới loa không bao giờ phản hồi sẽ dừng sau một phút và hiện trên dòng thời gian; bài tự kiểm tra ban đêm không còn vấp vì một công cụ bị gọi sai, và thay đổi ngay trước khi khởi động lại không còn bị mất.",

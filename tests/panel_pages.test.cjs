@@ -222,3 +222,27 @@ test("House inbox explains a too-short Recorder window before starting a compari
     await browser.close();
   }
 });
+
+
+test("grouped noticing shows the selected subject, not the whole candidate batch", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[0], "utf8"));
+  const spoken = fixture.states["sensor.nova_last_spoken"].attributes;
+  spoken.noticed = [
+    {time: new Date().toISOString(), changes: ["12:00 Washer finished", "12:00 Washer cycle complete", "12:00 Back door open"],
+      entities: ["sensor.washer", "sensor.washer_cycle", "binary_sensor.back_door"], selected_change_indices: [0, 1],
+      selected_entities: ["sensor.washer", "sensor.washer_cycle"], attributed_entities: ["sensor.washer", "sensor.washer_cycle"], result: "spoken"},
+    {time: new Date().toISOString(), changes: ["12:01 Legacy notice"], result: "stayed quiet"},
+  ];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    const card = page.locator("sentient-panel").locator("#said");
+    await card.getByText("12:00 Washer finished; 12:00 Washer cycle complete", {exact: true}).waitFor();
+    assert.equal(await card.getByText(/Back door open/).count(), 0);
+    assert.equal(await card.getByText("12:01 Legacy notice", {exact: true}).count(), 1);
+    assert.deepEqual(errors, []);
+    await page.close();
+  } finally {
+    await browser.close();
+  }
+});

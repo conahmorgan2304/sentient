@@ -126,6 +126,7 @@
  "An automation changed it: {a}.",
  "An empty reply from the AI now counts as a failed answer: questions go to the backup, and a command gets a spoken error instead of silence.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.",
+ "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.",
  "And a thought from overnight: ",
  "Announcement room exclusions",
  "Announcement volume here (0 = as usual)",

@@ -495,7 +495,9 @@ class Brain:
     def _noticed(self, event: Event) -> None:
         if str(event.data.get("result", "")).startswith("spoken") or event.data.get("result") == "spoke":
             self._remarks = [(t, e) for t, e in self._remarks if dt_util.utcnow().timestamp() - t < ACTED_SECONDS]
-            self._remarks.append((dt_util.utcnow().timestamp(), list(event.data.get("entities") or [])))
+            entities = event.data.get("attributed_entities", event.data.get("entities")) or []
+            if entities or "attributed_entities" not in event.data:
+                self._remarks.append((dt_util.utcnow().timestamp(), list(entities)))
 
     # ----- surprise for other features --------------------------------------------------------
     def surprise_now(self, entity_id: str, state: Any) -> float | None:
@@ -600,6 +602,8 @@ class Brain:
     def case_key(data: dict[str, Any]) -> str | None:
         if data.get("attachments"):
             return None  # pictures and clips are never the same twice
+        if data.get("task_name") == "Sentient: worth saying?" and "topic_id" in (data.get("structure") or {}):
+            return None  # a grouped choice is valid only for its own batch; never cache it
         if not str(data.get("task_name") or "").startswith(CASE_TASKS):
             return None  # looks ahead, reflections, camera checks and the like are always asked afresh
         body = {k: data.get(k) for k in ("task_name", "instructions", "structure", "entity_id")}
