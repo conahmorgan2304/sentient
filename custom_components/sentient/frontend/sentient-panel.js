@@ -3218,18 +3218,18 @@
       const button = (action, label, id = "") => `<button class="btn sm ghost" ${this._routeReviewBusy ? "disabled" : ""} data-act="routereview" data-value="${action}" data-id="${esc(id)}">${label}</button>`;
       const names = (route, direction) => (direction === "reverse" ? [...route].reverse() : route)
         .map(id => this._hass.states?.[id]?.attributes?.friendly_name || id);
-      const stamp = value => new Date(value).toLocaleString();
+      const stamp = value => new Date(value).toLocaleString(this._hass.locale?.language, {timeZone:this._hass.config?.time_zone, timeZoneName:"short"});
       const observations = row => `<small>${names(result.route, row.direction).map((name, index) => `${esc(name)} · ${esc(stamp(row.times[index]))}`).join(" → ")}</small>
-        <small>${esc(row.seconds.join(" s / "))} s</small><small>Camera detection ended ${esc(stamp(row.event_end))} · Count changed ${row.count_times.map(t => esc(stamp(t))).join(" / ")}</small>
-        <small>Checked window ${row.window.map(t => esc(stamp(t))).join(" – ")}</small>`;
+        <small>${esc(row.seconds.join(" s / "))} s</small><small>${esc(sentence("Camera detection ended {a} · Count changed {b}", stamp(row.event_end), row.count_times.map(stamp).join(" / ")))}</small>
+        <small>${esc(sentence("Checked window {a}", row.window.map(stamp).join(" – ")))}</small>`;
       const candidate = result?.candidate;
       return `<div class="r"><ha-icon icon="mdi:map-marker-path"></ha-icon><b class="wrap">Route timing review
         <small>Review one configured route using retained records from the last ten minutes. Requires Recorder history for both exposed contacts, the camera, its person-count sensor and detection switch. Timing cannot establish passage or identity. Reviews do not change alerts.</small>
         ${button("scan", "CHECK ROUTE")} ${button("clear", "CLEAR REVIEWS")}
         ${result?.reason ? `<small role="status">${esc(result.reason)}</small>` : ""}
         ${candidate ? `<small>Detection was enabled and the recorded person count matched.</small>${observations(candidate)}${button("confirm", "CONFIRM OBSERVATIONS", candidate.token)} ${button("reject", "REJECT", candidate.token)}` : ""}
-        ${result?.directions ? Object.entries(result.directions).map(([direction, data]) => `<details><summary>${esc(names(result.route, direction).join(" → "))} · ${data.count} ${data.count === 1 ? "example" : "examples"}</summary>
-          ${data.median_seconds ? `<small>Median reviewed timing: ${esc(data.median_seconds.join(" s / "))} s</small>` : ""}${data.examples.map(row => `<small>${row.accepted ? "Confirmed" : "Rejected"}</small>${observations(row)}${row.accepted ? button("correct", "REJECT", row.id) : ""} ${button("undo", "UNDO", row.id)}`).join("")}</details>`).join("") : ""}
+        ${result?.directions ? Object.entries(result.directions).map(([direction, data]) => `<details><summary>${esc(names(result.route, direction).join(" → "))} · ${esc(sentence("Reviewed examples: {a}", data.count))}</summary>
+          ${data.median_seconds ? `<small>${esc(sentence("Median reviewed timing: {a}", data.median_seconds.join(" s / ") + " s"))}</small>` : ""}${data.examples.map(row => `<small>${row.accepted ? "Confirmed" : "Rejected"}</small>${observations(row)}${row.accepted ? button("correct", "REJECT", row.id) : ""} ${button("undo", "UNDO", row.id)}`).join("")}</details>`).join("") : ""}
         ${this._routeReviewError ? `<small role="status">${esc(this._routeReviewError)}</small>` : ""}</b></div>`;
     }
 
