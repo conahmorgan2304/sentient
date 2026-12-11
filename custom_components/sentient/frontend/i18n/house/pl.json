@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} wciąż tam stoi",
  " — {a} times, last {b}": " — {a} razy, ostatnio {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Zalogowani administratorzy mogą pytać Assist po angielsku o skonfigurowane wejście, korzystając z istniejących zapisów czujnika i kamery.",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Bardzo gadatliwy to opcjonalne ustawienie do 12 proaktywnych uwag na godzinę.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Po włączeniu szybkich odpowiedzi zalogowany Assist może podać, kiedy wskazane drzwi ostatnio się otworzyły i ile otwarć pokazuje dziś Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Po włączeniu wspólnego wyszukiwania dowodów w domu zalogowany Assist może po angielsku podsumować zapisy z wybranych drzwi lub kamery.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "„Czy ktoś jest na górze?”, „czy pokój się nagrzewa?”, muzyka, tryb wakacyjny i „gotowe na dziś wieczór” działają teraz, gdy Sentient daje AI tylko narzędzia pasujące do prośby.",

@@ -244,7 +244,7 @@
           "routine_evidence": "Đề nghị tiếp quản một thói quen cho biết tần suất nó xảy ra, ví dụ: '4 trong 4 ngày cuối tuần vừa qua'.",
           "notice_entities": "Khi những điều này thay đổi, AI sẽ quyết định xem có đáng để nói điều gì đó (hoặc hỏi) hay không. ví dụ. máy giặt, cửa ra vào, thời tiết, thùng rác.",
           "remark_repeat_hours": "Điều tương tự được nhận thấy (\"Ấm đun nước đã sôi xong.\") đã không được nhắc lại trong thời gian dài như vậy. 0: không giới hạn.",
-          "chattiness": "Giới hạn nhận xét mỗi giờ: im lặng 2, bình thường 4, tán gẫu 8. Tắt không để ý.",
+          "chattiness": "Nhận xét chủ động về thay đổi mỗi giờ: Tắt 0, Im lặng 2, Bình thường 4, trò chuyện 8, Rất hay nói 12. Quy tắc im lặng và ngân sách AI vẫn áp dụng. Câu trả lời cho câu hỏi không thay đổi.",
           "conversation_style": "Tóm tắt: câu trả lời ngắn gọn, đúng trọng tâm. Tự nhiên: các lệnh vẫn ngắn gọn nhưng các câu hỏi và trò chuyện sẽ có một vài câu tự nhiên và một câu hỏi tiếp theo khi một người hỏi, điều này giúp micrô luôn lắng nghe.",
           "carry_on_minutes": "Việc nói lại từ đánh thức ngay sau khi nói chuyện sẽ tiếp tục cuộc trò chuyện tương tự từ cùng một người nói, vậy \"và trên lầu?\" vẫn có ý nghĩa. 0 tắt cái này đi; Home Assistant quên cuộc trò chuyện sau năm phút yên tĩnh.",
           "focused_tools": "Chỉ cung cấp giọng nói cho các công cụ của Sentient phù hợp với những gì được yêu cầu (máy ảnh, hệ thống sưởi, lời nhắc…), cùng với bộ nhớ và sự an toàn. Sự lựa chọn nhỏ hơn làm cho các mô hình rẻ hơn nhanh hơn và chính xác hơn. Bất cứ điều gì không khớp rõ ràng vẫn có được mọi công cụ.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Đề nghị tiếp quản một thói quen cho biết tần suất nó xảy ra, ví dụ: '4 trong 4 ngày cuối tuần vừa qua'.",
           "notice_entities": "Khi những điều này thay đổi, AI sẽ quyết định xem có đáng để nói điều gì đó (hoặc hỏi) hay không. ví dụ. máy giặt, cửa ra vào, thời tiết, thùng rác.",
           "remark_repeat_hours": "Điều tương tự được nhận thấy (\"Ấm đun nước đã sôi xong.\") đã không được nhắc lại trong thời gian dài như vậy. 0: không giới hạn.",
-          "chattiness": "Giới hạn nhận xét mỗi giờ: im lặng 2, bình thường 4, tán gẫu 8. Tắt không để ý.",
+          "chattiness": "Nhận xét chủ động về thay đổi mỗi giờ: Tắt 0, Im lặng 2, Bình thường 4, trò chuyện 8, Rất hay nói 12. Quy tắc im lặng và ngân sách AI vẫn áp dụng. Câu trả lời cho câu hỏi không thay đổi.",
           "conversation_style": "Tóm tắt: câu trả lời ngắn gọn, đúng trọng tâm. Tự nhiên: các lệnh vẫn ngắn gọn nhưng các câu hỏi và trò chuyện sẽ có một vài câu tự nhiên và một câu hỏi tiếp theo khi một người hỏi, điều này giúp micrô luôn lắng nghe.",
           "carry_on_minutes": "Việc nói lại từ đánh thức ngay sau khi nói chuyện sẽ tiếp tục cuộc trò chuyện tương tự từ cùng một người nói, vậy \"và trên lầu?\" vẫn có ý nghĩa. 0 tắt cái này đi; Home Assistant quên cuộc trò chuyện sau năm phút yên tĩnh.",
           "focused_tools": "Chỉ cung cấp giọng nói cho các công cụ của Sentient phù hợp với những gì được yêu cầu (máy ảnh, hệ thống sưởi, lời nhắc…), cùng với bộ nhớ và sự an toàn. Sự lựa chọn nhỏ hơn làm cho các mô hình rẻ hơn nhanh hơn và chính xác hơn. Bất cứ điều gì không khớp rõ ràng vẫn có được mọi công cụ.",
@@ -1430,7 +1430,8 @@
         "off": "Tắt",
         "quiet": "Im lặng",
         "normal": "Bình thường",
-        "chatty": "trò chuyện"
+        "chatty": "trò chuyện",
+        "very_chatty": "Rất hay nói"
       }
     },
     "briefing_section": {

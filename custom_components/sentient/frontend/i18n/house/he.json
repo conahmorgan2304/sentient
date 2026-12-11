@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} עדיין שם",
  " — {a} times, last {b}": " — {a} פעמים, אחרון {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "מנהלים מחוברים יכולים לשאול את Assist באנגלית על כניסה שהוגדרה, על סמך רישומים קיימים של חיישן המגע והמצלמה.",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "פטפטן מאוד הוא מצב אופציונלי לעד 12 הערות יזומות בשעה.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "כשתשובות מיידיות מופעלות, משתמשים מחוברים יכולים לשאול את Assist מתי דלת מסוימת נפתחה לאחרונה וכמה פתיחות Recorder מציג היום.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "כשהחיפוש המאוחד בראיות הבית מופעל, משתמשים מחוברים יכולים לבקש מ־Assist באנגלית לסכם מה נרשם בדלת או במצלמה מסוימת.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "„יש מישהו למעלה?”, „החדר מתחמם?”, מוזיקה, מצב חופשה ו„מוכן להלילה” עובדים עכשיו כש-Sentient מציע לבינה המלאכותית רק את הכלים שמתאימים לבקשה.",

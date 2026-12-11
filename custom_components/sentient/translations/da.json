@@ -244,7 +244,7 @@
           "routine_evidence": "Tilbud om at overtage en rutine siger, hvor ofte det skete, e.g. '4 af de sidste 4 weekenddage'.",
           "notice_entities": "Når disse ændrer sig, beslutter AI'en, om det er værd at sige noget (eller spørge). e.g. vaskemaskine, døre, vejr, skraldespande.",
           "remark_repeat_hours": "Det samme bemærket (\"Kedlen er færdig med at koge.\") siges ikke igen så længe. 0: ingen grænse.",
-          "chattiness": "Grænser bemærkninger pr. time: stille 2, normal 4, snakkende 8. Off holder op med at bemærke.",
+          "chattiness": "Proaktive bemærkninger om ændringer pr. time: Slukket 0, Stille 2, Normal 4, Snakkesalig 8, Meget snakkesalig 12. Regler for stilhed og AI-budgetter gælder stadig. Svar på spørgsmål påvirkes ikke.",
           "conversation_style": "Kort: korte, konkrete svar. Naturlig: kommandoer forbliver korte, men spørgsmål og chat får et par naturlige sætninger og et opfølgende spørgsmål, når en person ville stille et, hvilket får mikrofonen til at lytte.",
           "carry_on_minutes": "At sige det vågne ord igen kort efter at have talt, fortsætter den samme samtale fra den samme taler, så \"og ovenpå?\" stadig giver mening. 0 slår dette fra; Home Assistant glemmer en samtale efter fem stille minutter.",
           "focused_tools": "Giv kun stemmen Sentient's værktøjer, der passer til det, der blev bedt om (kameraer, opvarmning, påmindelser…), plus hukommelse og sikkerhed. Et mindre valg gør billigere modeller hurtigere og mere præcise. Alt, der ikke klart matcher, får stadig hvert værktøj.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Tilbud om at overtage en rutine siger, hvor ofte det skete, e.g. '4 af de sidste 4 weekenddage'.",
           "notice_entities": "Når disse ændrer sig, beslutter AI'en, om det er værd at sige noget (eller spørge). e.g. vaskemaskine, døre, vejr, skraldespande.",
           "remark_repeat_hours": "Det samme bemærket (\"Kedlen er færdig med at koge.\") siges ikke igen så længe. 0: ingen grænse.",
-          "chattiness": "Grænser bemærkninger pr. time: stille 2, normal 4, snakkende 8. Off holder op med at bemærke.",
+          "chattiness": "Proaktive bemærkninger om ændringer pr. time: Slukket 0, Stille 2, Normal 4, Snakkesalig 8, Meget snakkesalig 12. Regler for stilhed og AI-budgetter gælder stadig. Svar på spørgsmål påvirkes ikke.",
           "conversation_style": "Kort: korte, konkrete svar. Naturlig: kommandoer forbliver korte, men spørgsmål og chat får et par naturlige sætninger og et opfølgende spørgsmål, når en person ville stille et, hvilket får mikrofonen til at lytte.",
           "carry_on_minutes": "At sige det vågne ord igen kort efter at have talt, fortsætter den samme samtale fra den samme taler, så \"og ovenpå?\" stadig giver mening. 0 slår dette fra; Home Assistant glemmer en samtale efter fem stille minutter.",
           "focused_tools": "Giv kun stemmen Sentient's værktøjer, der passer til det, der blev bedt om (kameraer, opvarmning, påmindelser…), plus hukommelse og sikkerhed. Et mindre valg gør billigere modeller hurtigere og mere præcise. Alt, der ikke klart matcher, får stadig hvert værktøj.",
@@ -1430,7 +1430,8 @@
         "off": "Slukket",
         "quiet": "Stille",
         "normal": "Normal",
-        "chatty": "Snakkesalig"
+        "chatty": "Snakkesalig",
+        "very_chatty": "Meget snakkesalig"
       }
     },
     "briefing_section": {

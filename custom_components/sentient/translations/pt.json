@@ -244,7 +244,7 @@
           "routine_evidence": "As propostas para assumir uma rotina dizem quantas vezes aconteceu, p. ex. '4 dos últimos 4 dias de fim de semana'.",
           "notice_entities": "Quando estes mudam, a IA decide se vale a pena dizer algo (ou perguntar). P. ex. máquina de lavar, portas, tempo, lixo.",
           "remark_repeat_hours": "A mesma coisa notada (\"A chaleira acabou de ferver.\") não é dita outra vez durante este tempo. 0: sem limite.",
-          "chattiness": "Limita comentários por hora: calado 2, normal 4, conversador 8. Desligado para de notar.",
+          "chattiness": "Comentários proativos sobre alterações por hora: Desligado 0, Calado 2, Normal 4, Conversador 8, Muito falador 12. As regras de silêncio e os orçamentos de IA continuam a aplicar-se. As respostas a perguntas não mudam.",
           "conversation_style": "Breve: respostas curtas e diretas. Natural: os comandos continuam curtos, mas perguntas e conversa recebem algumas frases naturais e uma pergunta de volta quando uma pessoa a faria, o que mantém o microfone à escuta.",
           "carry_on_minutes": "Dizer de novo a palavra de ativação pouco depois de falar continua a mesma conversa no mesmo altifalante, para que \"e lá em cima?\" continue a fazer sentido. 0 desliga isto; o Home Assistant esquece uma conversa após cinco minutos de silêncio.",
           "focused_tools": "Dá à voz só as ferramentas do Sentient que se ajustam ao pedido (câmaras, aquecimento, lembretes…), mais memória e segurança. Uma escolha menor torna os modelos mais baratos mais rápidos e precisos. O que não corresponder claramente continua a receber todas as ferramentas.",
@@ -883,7 +883,7 @@
           "routine_evidence": "As propostas para assumir uma rotina dizem quantas vezes aconteceu, p. ex. '4 dos últimos 4 dias de fim de semana'.",
           "notice_entities": "Quando estes mudam, a IA decide se vale a pena dizer algo (ou perguntar). P. ex. máquina de lavar, portas, tempo, lixo.",
           "remark_repeat_hours": "A mesma coisa notada (\"A chaleira acabou de ferver.\") não é dita outra vez durante este tempo. 0: sem limite.",
-          "chattiness": "Limita comentários por hora: calado 2, normal 4, conversador 8. Desligado para de notar.",
+          "chattiness": "Comentários proativos sobre alterações por hora: Desligado 0, Calado 2, Normal 4, Conversador 8, Muito falador 12. As regras de silêncio e os orçamentos de IA continuam a aplicar-se. As respostas a perguntas não mudam.",
           "conversation_style": "Breve: respostas curtas e diretas. Natural: os comandos continuam curtos, mas perguntas e conversa recebem algumas frases naturais e uma pergunta de volta quando uma pessoa a faria, o que mantém o microfone à escuta.",
           "carry_on_minutes": "Dizer de novo a palavra de ativação pouco depois de falar continua a mesma conversa no mesmo altifalante, para que \"e lá em cima?\" continue a fazer sentido. 0 desliga isto; o Home Assistant esquece uma conversa após cinco minutos de silêncio.",
           "focused_tools": "Dá à voz só as ferramentas do Sentient que se ajustam ao pedido (câmaras, aquecimento, lembretes…), mais memória e segurança. Uma escolha menor torna os modelos mais baratos mais rápidos e precisos. O que não corresponder claramente continua a receber todas as ferramentas.",
@@ -1430,7 +1430,8 @@
         "off": "Desligado",
         "quiet": "Calado",
         "normal": "Normal",
-        "chatty": "Conversador"
+        "chatty": "Conversador",
+        "very_chatty": "Muito falador"
       }
     },
     "briefing_section": {

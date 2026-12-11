@@ -43,6 +43,7 @@
  " — {a} still there": " — {a} finns kvar",
  " — {a} times, last {b}": " — {a} gånger, senaste {b}",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Inloggade administratörer kan fråga Assist på engelska om en konfigurerad ingång med hjälp av befintliga kontakt- och kameraregistreringar.",
+ "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Mycket pratsam är ett valfritt läge med upp till 12 proaktiva kommentarer per timme.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "När direktsvar är på kan Assist berätta för inloggade användare när en namngiven dörr senast öppnades och hur många öppningar Recorder visar i dag.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "När samlad sökning i hemmets uppgifter är på kan inloggade användare be Assist sammanfatta på engelska vad som registrerats vid en namngiven dörr eller kamera.",
  "\"Anyone upstairs?\", \"is the room warming?\", music, holiday mode and \"ready for tonight\" now work when Sentient only offers the AI the tools that fit the request.": "”Är det någon på övervåningen?”, ”blir rummet varmt?”, musik, semesterläge och ”redo för i kväll” fungerar nu när Sentient bara ger AI:n de verktyg som passar förfrågan.",

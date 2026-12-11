@@ -1389,6 +1389,25 @@ async def test_quiet_local_skip_needs_no_ai(assist, speaker, asked, language, op
     assert [(call.service, call.data['entity_id']) for call in calls] == [(operation, SPEAKER)]
 
 
+async def test_very_chatty_at_its_limit_keeps_requested_answer_and_quiet_skip(assist, speaker):
+    from homeassistant.util import dt as dt_util
+
+    turn, rounds, calls, behaviour, _, rt = assist
+    rt.options.update(chattiness="very_chatty", guarded_control=True, quiet_verified_power=True)
+    rt.noticer._remarks.extend([dt_util.utcnow()] * 12)
+    assert rt.noticer._free_rules() == "hourly_limit"
+    speech, _, _ = await turn("Tell me a short joke", "Why did the cat sit on the computer? It wanted to keep an eye on the mouse.")
+    assert speech and "mouse" in speech
+    rounds.assert_awaited_once()
+    behaviour["speaker"] = "silent"
+    tts = Mock(supports_streaming_input=True)
+    speech, listen, _ = await turn("Next song on the Kitchen Speaker", satellite="assist_satellite.desk", tts=tts)
+    assert speech == "" and not listen
+    rounds.assert_not_awaited()
+    tts.async_set_message.assert_not_called()
+    assert [(call.service, call.data["entity_id"]) for call in calls] == [("media_next_track", SPEAKER)]
+
+
 @pytest.mark.parametrize('error', [HomeAssistantError('synthetic failure'), TimeoutError()])
 async def test_quiet_local_skip_failure_speaks_without_retry(hass, assist, speaker, error):
     turn, rounds, calls, _, _, rt = assist

@@ -1,5 +1,7 @@
 """Room profiles: private, gentle, own volume, own quiet time and no offers — rooms without one as before."""
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, device_registry as dr, entity_registry as er, llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
@@ -10,7 +12,7 @@ OPTIONS = {"persona": "Nova", "speakers": ["assist_satellite.girls", "assist_sat
            "default_speaker": "assist_satellite.kitchen", "quiet_start": "00:00:00", "quiet_end": "00:00:00"}
 
 
-async def _setup(hass: HomeAssistant):
+async def _setup(hass: HomeAssistant, **extra):
     areas = ar.async_get(hass)
     girls, kitchen = areas.async_create("Girls' room"), areas.async_create("Kitchen")
     other = MockConfigEntry(domain="test")
@@ -21,7 +23,7 @@ async def _setup(hass: HomeAssistant):
         devices.async_update_device(device.id, area_id=area.id)
         ents.async_get_or_create("assist_satellite", "test", name, suggested_object_id=name, device_id=device.id)
         hass.states.async_set(f"assist_satellite.{name}", "idle", {"friendly_name": name.title()})
-    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data=OPTIONS)
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={**OPTIONS, **extra})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
@@ -29,8 +31,9 @@ async def _setup(hass: HomeAssistant):
     return entry, girls.id, girls_device.id
 
 
-async def test_room_quiet_volume_and_private(hass: HomeAssistant) -> None:
-    entry, girls, girls_device = await _setup(hass)
+@pytest.mark.parametrize("chattiness", ["quiet", "very_chatty"])
+async def test_room_quiet_volume_and_private(hass: HomeAssistant, chattiness) -> None:
+    entry, girls, girls_device = await _setup(hass, chattiness=chattiness)
     rt = entry.runtime_data
     rt.lists["rooms"].upsert({"name": "Girls", "areas": [girls], "private": True, "gentle": True, "volume": 30,
                               "quiet": "00:00-23:59", "offers": False})

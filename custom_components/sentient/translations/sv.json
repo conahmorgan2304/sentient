@@ -244,7 +244,7 @@
           "routine_evidence": "Erbjudanden att ta över en rutin säger hur ofta det hände, e.g. '4 av de senaste 4 helgdagarna'.",
           "notice_entities": "När dessa ändras avgör AI om det är värt att säga något (eller fråga). e.g. tvättmaskin, dörrar, väder, papperskorgar.",
           "remark_repeat_hours": "Samma sak märkt (\"Kannalen har kokat färdigt.\") sägs inte igen så länge. 0: ingen gräns.",
-          "chattiness": "Begränsar anmärkningar per timme: tyst 2, normal 4, pratsam 8. Av slutar märka.",
+          "chattiness": "Proaktiva kommentarer om förändringar per timme: Av 0, Tyst 2, Normal 4, Pratsam 8, Mycket pratsam 12. Tystnadsregler och AI-budgetar gäller fortfarande. Svar på frågor påverkas inte.",
           "conversation_style": "Kortfattat: korta, raka svar. Naturligt: ​​kommandon förblir korta, men frågor och chatt får några naturliga meningar och en följdfråga när en person skulle ställa en, vilket gör att mikrofonen lyssnar.",
           "carry_on_minutes": "Att säga det vakna ordet igen kort efter att ha pratat fortsätter med samma konversation från samma talare, så \"och på övervåningen?\" fortfarande vettigt. 0 stänger av detta; Home Assistant glömmer en konversation efter fem tysta minuter.",
           "focused_tools": "Ge rösten endast Sentients verktyg som passar vad som efterfrågades (kameror, värme, påminnelser…), plus minne och säkerhet. Ett mindre urval gör billigare modeller snabbare och mer exakta. Allt som inte tydligt matchar får fortfarande alla verktyg.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Erbjudanden att ta över en rutin säger hur ofta det hände, e.g. '4 av de senaste 4 helgdagarna'.",
           "notice_entities": "När dessa ändras avgör AI om det är värt att säga något (eller fråga). e.g. tvättmaskin, dörrar, väder, papperskorgar.",
           "remark_repeat_hours": "Samma sak märkt (\"Kannalen har kokat färdigt.\") sägs inte igen så länge. 0: ingen gräns.",
-          "chattiness": "Begränsar anmärkningar per timme: tyst 2, normal 4, pratsam 8. Av slutar märka.",
+          "chattiness": "Proaktiva kommentarer om förändringar per timme: Av 0, Tyst 2, Normal 4, Pratsam 8, Mycket pratsam 12. Tystnadsregler och AI-budgetar gäller fortfarande. Svar på frågor påverkas inte.",
           "conversation_style": "Kortfattat: korta, raka svar. Naturligt: ​​kommandon förblir korta, men frågor och chatt får några naturliga meningar och en följdfråga när en person skulle ställa en, vilket gör att mikrofonen lyssnar.",
           "carry_on_minutes": "Att säga det vakna ordet igen kort efter att ha pratat fortsätter med samma konversation från samma talare, så \"och på övervåningen?\" fortfarande vettigt. 0 stänger av detta; Home Assistant glömmer en konversation efter fem tysta minuter.",
           "focused_tools": "Ge rösten endast Sentients verktyg som passar vad som efterfrågades (kameror, värme, påminnelser…), plus minne och säkerhet. Ett mindre urval gör billigare modeller snabbare och mer exakta. Allt som inte tydligt matchar får fortfarande alla verktyg.",
@@ -1430,7 +1430,8 @@
         "off": "Av",
         "quiet": "Tyst",
         "normal": "Normal",
-        "chatty": "Pratsam"
+        "chatty": "Pratsam",
+        "very_chatty": "Mycket pratsam"
       }
     },
     "briefing_section": {

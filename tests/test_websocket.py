@@ -38,6 +38,9 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
     assert res["data"]["chattiness"] == "chatty" and res["data"]["persona"] == "Nova"
     assert res["labels"]["chattiness"] == "How chatty"
     assert res["selector"]["chattiness.options.quiet"] == "Quiet"
+    assert res["selector"]["chattiness.options.very_chatty"] == "Very chatty"
+    assert "Proactive noticing remarks per hour" in res["helpers"]["chattiness"]
+    assert "Very chatty 12" in res["helpers"]["chattiness"]
 
     # saving one group keeps the others, and an emptied field is cleared
     await ws.send_json({"id": 2, "type": "sentient/settings/save", "group": "voice",
@@ -56,6 +59,12 @@ async def test_settings_roundtrip(hass: HomeAssistant, hass_ws_client) -> None:
 
     await ws.send_json({"id": 3, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "loud"}})
     assert not (await ws.receive_json())["success"]
+    await ws.send_json({"id": 4, "type": "sentient/settings/save", "group": "voice", "data": {"chattiness": "very_chatty"}})
+    assert (await ws.receive_json())["success"]
+    await hass.async_block_till_done()
+    assert entry.options["chattiness"] == "very_chatty" and entry.runtime_data.noticer.per_hour == 12
+    await ws.send_json({"id": 5, "type": "sentient/settings"})
+    assert (await ws.receive_json())["result"]["data"]["chattiness"] == "very_chatty"
 
 
 async def test_memories_list_and_edit(hass: HomeAssistant, hass_ws_client) -> None:

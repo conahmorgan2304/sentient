@@ -244,7 +244,7 @@
           "routine_evidence": "Nabídky na převzetí rutiny říkají, jak často se to stalo, e.g. '4 z posledních 4 víkendových dnů'.",
           "notice_entities": "Když se tyto změny změní, AI rozhodne, zda má cenu něco říkat (nebo se ptát). e.g. pračka, dveře, počasí, koše.",
           "remark_repeat_hours": "Totéž, co jsi si všimli (\"Konvice se uvařila.\"), se už tak dlouho neříká. 0: bez omezení.",
-          "chattiness": "Limity poznámek za hodinu: tichý 2, normální 4, upovídaný 8. Vypnuto přestane vnímat.",
+          "chattiness": "Proaktivní poznámky o změnách za hodinu: Vypnuto 0, Klid 2, Normální 4, Hovorný 8, Velmi hovorný 12. Pravidla klidu a rozpočet AI stále platí. Odpovědi na otázky se nemění.",
           "conversation_style": "Stručně: krátké, věcné odpovědi. Přirozené: příkazy zůstávají krátké, ale otázky a chat obsahují několik přirozených vět a doplňující otázku, když se na ni někdo zeptá, takže mikrofon poslouchá.",
           "carry_on_minutes": "Opětovné vyslovení budícího slova krátce po mluvení vede stejnou konverzaci od stejného mluvčího, takže \"a nahoře?\" stále dává smysl. 0 toto vypne; Home Assistant zapomene konverzaci po pěti minutách klidu.",
           "focused_tools": "Dejte hlasu pouze nástroje Sentient, které odpovídají tomu, co bylo požadováno (kamery, topení, připomenutí…), plus paměť a bezpečnost. Menší výběr dělá levnější modely rychlejší a přesnější. Cokoli, co se jasně neshoduje, stále dostane každý nástroj.",
@@ -883,7 +883,7 @@
           "routine_evidence": "Nabídky na převzetí rutiny říkají, jak často se to stalo, e.g. '4 z posledních 4 víkendových dnů'.",
           "notice_entities": "Když se tyto změny změní, AI rozhodne, zda má cenu něco říkat (nebo se ptát). e.g. pračka, dveře, počasí, koše.",
           "remark_repeat_hours": "Totéž, co jsi si všimli (\"Konvice se uvařila.\"), se už tak dlouho neříká. 0: bez omezení.",
-          "chattiness": "Limity poznámek za hodinu: tichý 2, normální 4, upovídaný 8. Vypnuto přestane vnímat.",
+          "chattiness": "Proaktivní poznámky o změnách za hodinu: Vypnuto 0, Klid 2, Normální 4, Hovorný 8, Velmi hovorný 12. Pravidla klidu a rozpočet AI stále platí. Odpovědi na otázky se nemění.",
           "conversation_style": "Stručně: krátké, věcné odpovědi. Přirozené: příkazy zůstávají krátké, ale otázky a chat obsahují několik přirozených vět a doplňující otázku, když se na ni někdo zeptá, takže mikrofon poslouchá.",
           "carry_on_minutes": "Opětovné vyslovení budícího slova krátce po mluvení vede stejnou konverzaci od stejného mluvčího, takže \"a nahoře?\" stále dává smysl. 0 toto vypne; Home Assistant zapomene konverzaci po pěti minutách klidu.",
           "focused_tools": "Dejte hlasu pouze nástroje Sentient, které odpovídají tomu, co bylo požadováno (kamery, topení, připomenutí…), plus paměť a bezpečnost. Menší výběr dělá levnější modely rychlejší a přesnější. Cokoli, co se jasně neshoduje, stále dostane každý nástroj.",
@@ -1430,7 +1430,8 @@
         "off": "Vypnuto",
         "quiet": "Klid",
         "normal": "Normální",
-        "chatty": "Hovorný"
+        "chatty": "Hovorný",
+        "very_chatty": "Velmi hovorný"
       }
     },
     "briefing_section": {
