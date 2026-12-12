@@ -2,6 +2,7 @@
 
 ## 1.60.1
 
+- **Live camera checks:** keep a clear “not visible in this snapshot” answer instead of rejecting it as an access failure. Unusable images still give an unverified result; checks of drawn areas never fall back to a full frame.
 - **Camera history:** collect the evidence from the current turn, including short follow-ups. Use recorded results for the spoken answer, distinguish an empty record from unavailable evidence, and keep replies private in guest mode and private rooms. Keep fresh camera checks separate.
 - **Speaker history:** the opt-in now checks an enabled, registered Assist satellite and requires device and satellite identifiers to agree when both are supplied. Registry membership identifies the speaker, not the person, and grants no control permissions.
 - **Voice and self-tests:** a response such as “Set it to 21” retains the chosen heating device while a temperature question is pending. Camera checks recognise explicit zero and reject contradictory answers; room checks recognise natural contractions.
