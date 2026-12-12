@@ -741,3 +741,66 @@ async def test_grouped_unselected_finishing_state_cannot_justify_finished_remark
     assert record["result"].startswith("held: said something had finished")
     assert record["attributed_entities"] == []
     assert not rt.feedback.last_remark and not rt.brain._remarks
+
+
+def _kitchen_purifier(hass: HomeAssistant, state: str):
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    kitchen = ar.async_get(hass).async_create("Kitchen")
+    living = ar.async_get(hass).async_create("Living Room")
+    reg = er.async_get(hass)
+    reg.async_get_or_create("fan", "test", "purifier", suggested_object_id="air_purifier", original_name="Kitchen air purifier").entity_id
+    reg.async_update_entity("fan.air_purifier", area_id=kitchen.id)
+    reg.async_get_or_create("fan", "test", "cooler", suggested_object_id="cooler", original_name="Living room cooler")
+    reg.async_update_entity("fan.cooler", area_id=living.id)
+    hass.states.async_set("fan.air_purifier", state, {"friendly_name": "Kitchen air purifier"})
+    hass.states.async_set("fan.cooler", "on", {"friendly_name": "Living room cooler"})
+    from custom_components.sentient.notice import Change
+    from homeassistant.util import dt as dt_util
+
+    return Change("sensor.kitchen_pm25", "Kitchen PM2.5", "Kitchen", "4", "31", "µg/m³", dt_util.utcnow())
+
+
+async def test_an_offer_to_switch_on_what_is_already_on_is_held(hass: HomeAssistant) -> None:
+    from custom_components.sentient.notice import offers_what_is_already_on
+
+    change = _kitchen_purifier(hass, "on")
+    assert offers_what_is_already_on(hass, "The air in the kitchen is poor, shall I turn on the air purifier?", [change]) \
+        == "Kitchen air purifier"
+    assert offers_what_is_already_on(hass, "Air quality dropped. Want me to switch the air purifier on?", [change])
+    # not an offer to switch anything on, or a different device, or something that really is off
+    assert offers_what_is_already_on(hass, "The air quality in the kitchen is poor.", [change]) is None
+    assert offers_what_is_already_on(hass, "It's chilly, shall I put the heating on?", [change]) is None
+    hass.states.async_set("fan.air_purifier", "off", {"friendly_name": "Kitchen air purifier"})
+    assert offers_what_is_already_on(hass, "Shall I turn on the air purifier?", [change]) is None
+
+
+async def test_a_device_in_another_room_is_not_mistaken_for_the_offer(hass: HomeAssistant) -> None:
+    from custom_components.sentient.notice import offers_what_is_already_on, switchables_in
+
+    change = _kitchen_purifier(hass, "off")
+    # the living room cooler is on, but the remark is about the kitchen and never names it
+    assert offers_what_is_already_on(hass, "Shall I turn the cooler on?", [change]) is None
+    assert offers_what_is_already_on(hass, "Shall I turn on the living room cooler?", [change]) == "Living room cooler"
+    assert switchables_in(hass, [change]) == [("Kitchen air purifier", "off", "Kitchen")]
+
+
+async def test_the_offer_to_switch_on_something_already_on_never_reaches_the_speaker(hass: HomeAssistant, freezer) -> None:
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    await _setup(hass)
+    _kitchen_purifier(hass, "on")
+    reg = er.async_get(hass)
+    hass.states.async_remove("sensor.washer")
+    reg.async_get_or_create("sensor", "test", "washer", suggested_object_id="washer")
+    hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
+    reg.async_update_entity("sensor.washer", area_id=ar.async_get(hass).async_get_area_by_name("Kitchen").id)
+    calls = _ai(hass, {"speak": True, "question": True, "message": "Shall I turn on the air purifier?"})
+    said = async_mock_service(hass, "assist_satellite", "start_conversation")
+    hass.states.async_set("sensor.washer", "done")
+    await _settle(hass, freezer)
+    assert len(calls) == 1 and not said
+    instructions = calls[0].data["instructions"]
+    assert "- Kitchen air purifier: on" in instructions
+    assert "Living room cooler" not in instructions  # another room
+    assert "never offer to switch on something that is already on" in instructions

@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Vyskakovací okna panelu pro Zabezpečení, Klima, Světla, Zařízení, Venku a Sentient mají bohatší rozvržení a plynule se posouvají dotykem.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Pokud nelze ověřit výběr zařízení, chráněné hlasové ovládání vás požádá o zopakování celého požadavku s názvem zařízení.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Samokontrola místnosti používá údaje během otázky a chybějící údaje označuje jako neověřené.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Prázdná poznámka hlasové relace již nepřeruší příkaz; běžné kontroly zařízení a potvrzení stále platí."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Prázdná poznámka hlasové relace již nepřeruší příkaz; běžné kontroly zařízení a potvrzení stále platí.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient už nenabízí zapnutí něčeho, co je již zapnuté.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nové nastavení: hlasové reproduktory mohou odpovídat na dotazy k historii dveří, kamer a vytápění místností. Ve výchozím stavu vypnuto."
 }

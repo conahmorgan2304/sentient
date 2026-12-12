@@ -137,6 +137,59 @@ def wrong_room(message: str, changes: list[Change], areas: list[str]) -> str | N
     return None
 
 
+_OFFER_ON = re.compile(
+    r"\b(?:turn|switch|put|pop|fire|start|set)\b[^.?!]{0,40}?\bon\b|\bturn(?:ing)?\s+(?:it|them|that)\s+on\b", re.I)
+_SWITCHABLE = ("fan", "humidifier", "switch", "light", "climate")
+_ON_STATES = {"on", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"}
+_FILLER = {"the", "a", "an", "and", "of", "my", "switch", "plug", "socket", "smart"}
+
+
+def _words(text: str) -> list[str]:
+    return [w for w in re.sub(r"[^a-z0-9 ]+", " ", (text or "").casefold()).split() if w]
+
+
+def _area_name(hass: HomeAssistant, entity_id: str) -> str | None:
+    area_id = area_of(hass, entity_id)
+    area = ar.async_get(hass).async_get_area(area_id) if area_id else None
+    return area.name if area else None
+
+
+def switchables_in(hass: HomeAssistant, changes: list[Change]) -> list[tuple[str, str, str | None]]:
+    """(name, state, area) of fans, purifiers, heaters and the like in the rooms the changes were in."""
+    rooms = {str(c.area).casefold() for c in changes if getattr(c, "area", None)}
+    found: list[tuple[str, str, str | None]] = []
+    for domain in _SWITCHABLE:
+        for state in hass.states.async_all(domain):
+            if state.state in _IGNORED:
+                continue
+            area = _area_name(hass, state.entity_id)
+            if rooms and (area or "").casefold() not in rooms:
+                continue
+            found.append((state.name, state.state, area))
+    return found[:12]
+
+
+def offers_what_is_already_on(hass: HomeAssistant, message: str, changes: list[Change]) -> str | None:
+    """An offer to switch on something that is already on. Live 11 Dec the noticer twice offered to turn on the
+    kitchen air purifier while it had been running for hours: it was given the air quality, never the purifier."""
+    if not _OFFER_ON.search(message or ""):
+        return None
+    text = set(_words(message))
+    rooms = {str(c.area).casefold() for c in changes if getattr(c, "area", None)}
+    for domain in _SWITCHABLE:
+        for state in hass.states.async_all(domain):
+            if state.state.casefold() not in _ON_STATES:
+                continue
+            area = _area_name(hass, state.entity_id) or ""
+            area_words = set(_words(area))
+            if area and area.casefold() not in rooms and not area_words <= text:
+                continue  # a device in another room that the remark doesn't name
+            needed = [w for w in _words(state.name) if w not in _FILLER and w not in area_words]
+            if needed and all(w in text or w.rstrip("s") in text or f"{w}s" in text for w in needed):
+                return state.name
+    return None
+
+
 def _number(value: str | None) -> float | None:
     from .numeric import finite_float
 
@@ -421,6 +474,10 @@ class Noticer:
             record["result"] = f"held: talked about the {other}, but nothing changed there"
             record["message"] = message
             return record
+        if speak and (name := offers_what_is_already_on(self.hass, message, selected)):
+            record["result"] = f"held: offered to switch on the {name}, which is already on"
+            record["message"] = message
+            return record
         record["result"] = ("pending delivery" if grouped else "spoke") if speak else "stayed quiet"
         record["message"] = message
         if speak:
@@ -537,6 +594,13 @@ class Noticer:
                          + "\n".join(f"- {s}" for s in said))
         return "\n".join(lines)
 
+    def _switchable_lines(self, changes: list[Change]) -> str:
+        found = switchables_in(self.hass, changes)
+        if not found:
+            return ""
+        return ("\n\nThings in those rooms you could offer to switch, and how they are right now:\n"
+                + "\n".join(f"- {name}: {state}" for name, state, _area in found))
+
     async def _async_ask_ai(self, changes: list[Change], *, topics: dict[str, list[Change]] | None = None) -> dict[str, Any]:
         multi = topics is not None and len(topics) > 1
         observations = (
@@ -546,6 +610,7 @@ class Noticer:
         )
         instructions = (
             self._context()
+            + self._switchable_lines(changes)
             + "\n\nThis just happened:\n"
             + observations
             + "\n\nDecide whether it's worth saying something out loud. Most changes are not: "
@@ -561,7 +626,7 @@ class Noticer:
             "Only offer to do something the house can actually do by switching a device: lights, plugs, fans, "
             "the air purifier, heating, media. Never offer to open or close doors or windows, make or prepare "
             "drinks or food, or anything else that needs hands — just say what happened. Don't offer to do "
-            "something with a device that's offline. "
+            "something with a device that's offline, and never offer to switch on something that is already on. "
             "You can't switch anything from here: never say you have done something (\"I've switched on the "
             "purifier\") — if a device changed by itself or someone changed it, just say what happened. "
             f"If you speak, write one short, natural sentence in {write_in(self.hass, self.options, spoken=True)}, no IDs or entity names "

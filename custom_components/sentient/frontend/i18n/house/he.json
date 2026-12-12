@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "החלונות הקופצים של לוח הבקרה עבור אבטחה, אקלים, תאורה, מכשירים, בחוץ ו-Sentient קיבלו פריסה עשירה יותר ונגללים בצורה חלקה במגע.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "אם לא ניתן לבדוק את אפשרויות המכשירים, השליטה הקולית המוגנת מבקשת לחזור על הבקשה המלאה עם שם המכשיר.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "הבדיקה העצמית של החדר משתמשת בקריאות בזמן השאלה ומסמנת נתוני חדר חסרים כלא מאומתים.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "הערה ריקה במפגש קולי כבר אינה קוטעת פקודה; בדיקות המכשירים והאישורים הרגילים עדיין חלים."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "הערה ריקה במפגש קולי כבר אינה קוטעת פקודה; בדיקות המכשירים והאישורים הרגילים עדיין חלים.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient כבר לא מציע להדליק משהו שכבר דולק.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "הגדרה חדשה: לאפשר לרמקולי הקול לענות על שאלות היסטוריה של דלתות, מצלמות וחימום חדרים. כבוי כברירת מחדל."
 }

@@ -28,6 +28,19 @@ TIMEOUT = 1.5
 NO_ACCESS = "I can only share door history for one exposed contact you have permission to read."
 PRIVATE = "Door history stays private in guest mode and private rooms."
 SIGNED_OUT = "Please sign in to Home Assistant to look up that history."
+
+
+def history_origin(options, context, device_id=None, satellite_id=None) -> bool:
+    """A signed-in user, or, only when the household has opted in, one of the house's own voice speakers.
+
+    A speaker's registration says where a request came from, not who asked, so by default history needs a
+    signed-in account (1.59.3). "Allow history answers from my voice speakers" lets a request that arrived
+    through a registered speaker stand in for one. Guest mode, private rooms, unmatched voices and entity
+    exposure are still checked by each lookup, and a script, Alexa or chat bot (no user, no speaker) stays refused.
+    """
+    if getattr(context, "user_id", None):
+        return True
+    return bool(options.get("history_from_speakers") and (device_id or satellite_id))
 NO_SOURCE = "I couldn't verify that door's history from Home Assistant Recorder."
 GAPS = "Part of the history is missing or unverified."
 
@@ -177,7 +190,7 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
         return PRIVATE
     # Device and satellite identifiers describe a request's room, not an
     # authenticated user. A registered speaker alone cannot grant read access.
-    if not user_id:
+    if not history_origin(options, context, incoming.device_id, getattr(incoming, "satellite_id", None)):
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     target = contact_target(hass, name)

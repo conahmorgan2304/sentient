@@ -236,3 +236,116 @@ async def test_private_satellite_area_is_retained_for_the_generic_assist_tool(
     results = [row.tool_result for row in hass.data[DATA_CHAT_LOGS][cid].content
                if getattr(row, "role", "") == "tool_result" and row.tool_name == "sentient_evidence"]
     assert results == [{"error": "Household evidence is private for this request"}]
+
+
+# --- Opt-in: history answers from the house's own voice speakers (1.60.0) --------------------------------
+
+def from_speakers(rt):
+    enabled(rt)
+    rt.options["history_from_speakers"] = True
+
+
+@pytest.mark.parametrize("question", [COUNT, SCOPED, HEAT])
+@pytest.mark.parametrize("origin", ["registered", "device_only", "satellite_only"])
+async def test_opted_in_speaker_answers_history_without_an_account(
+    hass, assist, registered_speaker, recorder_mock, freezer, question, origin,
+):
+    turn, provider, actions, _, _, rt = assist
+    from_speakers(rt)
+    configure(hass, rt)
+    start = morning(freezer)
+    contact(hass, "off")
+    thermostat(hass, LIVING, 16, 20, "idle")
+    temperature(hass, TEMP, 16)
+    freezer.move_to(start + timedelta(minutes=1))
+    contact(hass, "on")
+    thermostat(hass, LIVING, 16, 20, "heating")
+    await async_wait_recording_done(hass)
+    freezer.move_to(start + timedelta(minutes=2))
+    device, satellite, _ = registered_speaker
+    place = {"registered": (device, satellite), "device_only": (device, None), "satellite_only": (None, satellite)}[origin]
+    said, listen, _ = await turn(question, context=Context(), device=place[0], satellite=place[1])
+    if question == COUNT:
+        assert "1 verified opening" in said
+    elif question == SCOPED:
+        assert "contact opened" in said
+    else:
+        assert "reported heating action" in said and "16.0°C" in said
+    assert not listen and not actions
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("question,module,source", ROUTES)
+async def test_opted_in_history_still_refuses_requests_with_no_account_and_no_speaker(
+    hass, assist, question, module, source,
+):
+    turn, provider, actions, _, _, rt = assist
+    from_speakers(rt)
+    configure(hass, rt)
+    contact(hass, "off")
+    with patch.object(module, source) as read:
+        said, listen, _ = await turn(question, context=Context(), device=None, satellite=None)
+        assert said == door_history.SIGNED_OUT and not listen
+        read.assert_not_called()
+    assert not actions
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("question,module,source", ROUTES)
+@pytest.mark.parametrize("restriction", ["guest", "private_satellite", "unmatched_voice"])
+async def test_opted_in_speaker_history_respects_voice_privacy(
+    hass, assist, registered_speaker, question, module, source, restriction,
+):
+    turn, provider, actions, _, _, rt = assist
+    from_speakers(rt)
+    configure(hass, rt)
+    contact(hass, "off")
+    _, satellite, area = registered_speaker
+    if restriction == "guest":
+        rt.speech.guest_mode = True
+    elif restriction == "private_satellite":
+        rt.profiles.for_area = lambda area_id: {"private": True} if area_id == area else None
+    else:
+        rt.options.update(voice_id=True, voice_id_unknown=True)
+    with patch.object(module, source) as read:
+        said, listen, _ = await turn(question, context=Context(), device=None, satellite=satellite)
+        assert "private" in said.lower() and not listen
+        read.assert_not_called()
+    provider.assert_not_awaited()
+    assert not actions
+
+
+def test_history_origin_is_off_unless_the_setting_is_on():
+    ctx = Context()
+    assert not door_history.history_origin({}, ctx, "device", "satellite")
+    assert not door_history.history_origin({"history_from_speakers": False}, ctx, "device", "satellite")
+    assert door_history.history_origin({"history_from_speakers": True}, ctx, "device", None)
+    assert door_history.history_origin({"history_from_speakers": True}, ctx, None, "satellite")
+    assert not door_history.history_origin({"history_from_speakers": True}, ctx, None, None)
+    assert door_history.history_origin({}, Context(user_id="someone"), None, None)
+
+
+@pytest.mark.parametrize("speaker_option", [False, True])
+@pytest.mark.parametrize("has_speaker", [False, True])
+async def test_unified_tool_accepts_an_opted_in_speaker_only(hass, assist, registered_speaker, speaker_option, has_speaker):
+    _, _, _, _, _, rt = assist
+    enabled(rt)
+    rt.options["history_from_speakers"] = speaker_option
+    contact(hass, "off")
+    device, _, _ = registered_speaker
+    ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant="conversation",
+                         device_id=device if has_speaker else None)
+    token = current_request.set(SCOPED)
+    try:
+        with (patch.object(scoped_history, "_recorder_rows", new_callable=AsyncMock, return_value=(None, None, None)) as recorder,
+              patch("custom_components.sentient.llm_api.TimelineTool.async_call", new_callable=AsyncMock, return_value={}) as timeline):
+            result = await UnifiedEvidenceTool().async_call(hass, llm.ToolInput("sentient_evidence", {"scoped": False}), ctx)
+            data = getattr(result, "data", result)
+            if speaker_option and has_speaker:
+                assert "error" not in data and timeline.await_count == 1
+            else:
+                assert data == {"error": door_history.SIGNED_OUT}
+                timeline.assert_not_awaited()
+            recorder.assert_not_awaited()
+    finally:
+        current_request.reset(token)

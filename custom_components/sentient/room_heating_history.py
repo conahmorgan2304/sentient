@@ -11,7 +11,7 @@ from homeassistant.helpers import area_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_HEATING_ENTITIES, CONF_ROOM_HEATING_HISTORY
-from .door_history import SIGNED_OUT, WRAPPERS, active_recorder
+from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, history_origin
 from .evidence import visible_for_monitoring
 from .heating import WARMING_STALE
 from .llm_api import _entity_read_permission, _exposed
@@ -351,7 +351,7 @@ async def lookup(hass, rt, incoming, query):
 
     if private():
         return PRIVATE
-    if not user_id:
+    if not history_origin(options, context, incoming.device_id, incoming.satellite_id):
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     room = _room(hass, rt, name, readable)

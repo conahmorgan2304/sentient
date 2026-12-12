@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Betjeningspanelets pop-ups til Sikkerhed, Klima, Lys, Enheder, Udenfor og Sentient har nu et rigere layout og ruller jævnt med berøring.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Hvis enhedsvalgene ikke kan kontrolleres, beder beskyttet stemmestyring dig om at gentage hele anmodningen med enhedens navn.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Rumselvtesten bruger målinger under spørgsmålet og markerer manglende rumdata som ikke verificeret.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "En tom note i stemmesessionen afbryder ikke længere en kommando; de sædvanlige enhedskontroller og bekræftelser gælder stadig."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "En tom note i stemmesessionen afbryder ikke længere en kommando; de sædvanlige enhedskontroller og bekræftelser gælder stadig.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient tilbyder ikke længere at tænde noget, der allerede er tændt.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny indstilling: lad dine stemmehøjttalere besvare spørgsmål om dørenes, kameraernes og rummenes varmehistorik. Fra som standard."
 }

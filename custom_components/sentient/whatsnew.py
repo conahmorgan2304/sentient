@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.60.0": [
+        "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.",
+        "Sentient no longer offers to switch on something that is already on.",
+    ],
     "1.59.7": [
         "The room self-check uses readings during the question and marks missing room evidence as not verified.",
         "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.",
