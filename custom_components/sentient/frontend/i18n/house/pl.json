@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Wyskakujące okna panelu dla Bezpieczeństwa, Klimatu, Świateł, Urządzeń, Na zewnątrz i Sentient mają bogatszy układ i płynnie przewijają się dotykiem.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Jeśli nie można sprawdzić opcji urządzeń, chronione sterowanie głosowe prosi o powtórzenie całego polecenia z nazwą urządzenia.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Autotest pomieszczeń wykorzystuje odczyty z czasu zadawania pytania, a brak danych o pomieszczeniu oznacza jako niezweryfikowany.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Pusta notatka sesji głosowej nie przerywa już polecenia; nadal obowiązują zwykłe kontrole urządzeń i potwierdzenia."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Pusta notatka sesji głosowej nie przerywa już polecenia; nadal obowiązują zwykłe kontrole urządzeń i potwierdzenia.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient nie proponuje już włączenia czegoś, co jest już włączone.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nowe ustawienie: pozwól głośnikom głosowym odpowiadać na pytania o historię drzwi, kamer i ogrzewania pomieszczeń. Domyślnie wyłączone."
 }

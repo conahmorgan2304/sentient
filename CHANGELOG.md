@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.60.0
+
+- **History answers from voice speakers (new setting, off by default):** *Settings → Voice → Conversations → History answers from voice speakers.* Since 1.59.3 door, camera, room-heating and unified-evidence history needed a signed-in Home Assistant account, which a voice satellite never has, so speakers answered "Please sign in to Home Assistant". Switching this on lets a request that arrived through a registered speaker (device or satellite) stand in for the account. A speaker says where a request came from, not who asked, so anyone who can talk to it can ask. Guest mode, private rooms (including the speaker's own area), unmatched voices, the existing per-feature switches and entity exposure checks all still apply, and a request with neither an account nor a speaker (a script, Alexa, a chat bot) stays refused. The configured-entry investigation stays administrator-only. Switching it off restores the 1.59.3 behaviour immediately; nothing is stored.
+- **Noticing offers:** Sentient no longer offers to switch on a fan, purifier, heater or light that is already on. The noticing prompt now lists the switchable devices in the rooms involved with their current state, and a remark that offers to turn on a device already on in that room (or one it names) is held and recorded as such instead of spoken. Live 11 Dec the kitchen air purifier was offered twice while it had been running for hours.
+
 ## 1.59.7
 
 - **Room tracker self-test:** grade against the selected configured tracker’s recorded room at question start and valid room changes while the question runs, not the room when the day's questions were built. A missing, removed or unknown report does not erase an earlier valid room. With no usable room evidence, mark the result **Not verified** (neither a pass nor a confirmed wrong answer); real wrong answers with evidence, tool errors and unexpected actions still fail. The existing Mind and health counts distinguish unverified results from failures.

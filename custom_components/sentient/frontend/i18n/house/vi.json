@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Các cửa sổ bật lên của bảng điều khiển cho An ninh, Khí hậu, Đèn, Thiết bị, Bên ngoài và Sentient có bố cục phong phú hơn và cuộn mượt khi chạm.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Nếu không thể kiểm tra các lựa chọn thiết bị, tính năng điều khiển bằng giọng nói có bảo vệ sẽ yêu cầu bạn lặp lại toàn bộ yêu cầu kèm theo tên thiết bị.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Bài tự kiểm tra phòng sử dụng số đọc trong khi hỏi và đánh dấu dữ liệu phòng bị thiếu là chưa được xác minh.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Ghi chú trống của phiên thoại không còn làm gián đoạn lệnh; các bước kiểm tra và xác nhận thiết bị thông thường vẫn áp dụng."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Ghi chú trống của phiên thoại không còn làm gián đoạn lệnh; các bước kiểm tra và xác nhận thiết bị thông thường vẫn áp dụng.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient không còn đề nghị bật thứ đang bật sẵn.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Cài đặt mới: cho phép loa giọng nói trả lời các câu hỏi về lịch sử cửa, camera và sưởi phòng. Mặc định tắt."
 }

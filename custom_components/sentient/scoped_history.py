@@ -8,7 +8,7 @@ import re
 
 from homeassistant.util import dt as dt_util
 
-from .door_history import LOOKBACK, SIGNED_OUT, active_recorder, contact_target, read_contact_history, transitions
+from .door_history import LOOKBACK, SIGNED_OUT, active_recorder, history_origin, contact_target, read_contact_history, transitions
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed
 from .numeric import finite_float
@@ -214,7 +214,7 @@ async def collect(hass, rt, context, device_id, scope, name, window, *, satellit
 
     if private():
         return {"error": PRIVATE}
-    if not user_id:
+    if not history_origin(options, context, device_id, satellite_id):
         return {"error": SIGNED_OUT}
     readable = await _entity_read_permission(hass, context)
     if private():

@@ -3369,7 +3369,7 @@ class UnifiedEvidenceTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        from .door_history import SIGNED_OUT
+        from .door_history import SIGNED_OUT, history_origin
         from .request_evidence import privacy_stamp
 
         options, stamp = rt.options, privacy_stamp(rt)
@@ -3386,13 +3386,18 @@ class UnifiedEvidenceTool(_Tool):
         user = await hass.auth.async_get_user(user_id) if user_id else None
         if private():
             return {"error": "Household evidence is private for this request"}
-        if user is None or not user.is_active or getattr(context, "user_id", None) != user_id:
+        # Opted-in household speakers carry no account: the same exposure and privacy checks apply, but
+        # there is no user whose permissions could change mid-read.
+        speaker = (not user_id and history_origin(options, context, llm_context.device_id, satellite_id))
+        if not speaker and (user is None or not user.is_active or getattr(context, "user_id", None) != user_id):
             return {"error": SIGNED_OUT}
-        permissions = user.permissions
+        permissions = user.permissions if user is not None else None
 
         async def access_error():
             if private():
                 return "Household evidence is private for this request"
+            if speaker:
+                return None if getattr(context, "user_id", None) is None else SIGNED_OUT
             current = await hass.auth.async_get_user(user_id)
             if private():
                 return "Household evidence is private for this request"

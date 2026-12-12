@@ -1818,5 +1818,7 @@
   "The dashboard's pop-ups now have richer layouts for Security, Climate, Lights, Devices, Outside and Sentient, and scroll smoothly by touch.": "Ferestrele pop-up ale panoului pentru Securitate, Climă, Lumini, Dispozitive, Exterior și Sentient au o structură mai bogată și derulează fluid la atingere.",
   "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.": "Dacă opțiunile de dispozitive nu pot fi verificate, controlul vocal protejat îți cere să repeți întreaga solicitare cu numele dispozitivului.",
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Autotestul camerei folosește citirile din timpul întrebării și marchează lipsa dovezilor despre cameră ca neverificată.",
-  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "O notă goală a sesiunii vocale nu mai întrerupe o comandă; verificările și confirmările obișnuite ale dispozitivelor rămân valabile."
+  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "O notă goală a sesiunii vocale nu mai întrerupe o comandă; verificările și confirmările obișnuite ale dispozitivelor rămân valabile.",
+  "Sentient no longer offers to switch on something that is already on.": "Sentient nu se mai oferă să pornească ceva ce este deja pornit.",
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Setare nouă: lasă difuzoarele vocale să răspundă la întrebări despre istoricul ușilor, camerelor și încălzirii camerelor. Dezactivată implicit."
 }
