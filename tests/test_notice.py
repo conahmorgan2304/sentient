@@ -768,6 +768,10 @@ async def test_an_offer_to_switch_on_what_is_already_on_is_held(hass: HomeAssist
     assert offers_what_is_already_on(hass, "The air in the kitchen is poor, shall I turn on the air purifier?", [change]) \
         == "Kitchen air purifier"
     assert offers_what_is_already_on(hass, "Air quality dropped. Want me to switch the air purifier on?", [change])
+    assert offers_what_is_already_on(hass, "Shall I start the air purifier?", [change])
+    assert offers_what_is_already_on(hass, "Shall I switch on the purifier?", [change])
+    hass.states.async_set("fan.kitchen_fan", "off", {"friendly_name": "Kitchen fan"})
+    assert not offers_what_is_already_on(hass, "The air purifier is already on. Shall I turn on the fan?", [change])
     # not an offer to switch anything on, or a different device, or something that really is off
     assert offers_what_is_already_on(hass, "The air quality in the kitchen is poor.", [change]) is None
     assert offers_what_is_already_on(hass, "It's chilly, shall I put the heating on?", [change]) is None

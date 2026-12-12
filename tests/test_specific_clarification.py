@@ -192,7 +192,8 @@ async def test_close_discards_choices_and_resolutions(hass):
     assert session.clarification is None and session.clarification_resolution is None
 
 
-async def test_temperature_reply_keeps_previously_selected_target(hass):
+@pytest.mark.parametrize("text", ["20 degrees", "Set it to 20", "Set the temperature to 20 degrees"])
+async def test_temperature_reply_keeps_previously_selected_target(hass, text):
     obj, rt = agent(hass, OPTIONS)
     hass.states.async_set('climate.kitchen', 'heat', {'friendly_name': 'Kitchen heating'})
     session = rt.sessions.get(request(''))
@@ -201,8 +202,9 @@ async def test_temperature_reply_keeps_previously_selected_target(hass):
     session.running = True
     with patch('custom_components.sentient.clarification.async_should_expose', return_value=True):
         assert 'question' in await offer(hass, session, [], Context(), 'temperature')
-        assert await consume(hass, session, '20 degrees', Context()) == {'resolved': True}
+        assert await consume(hass, session, text, Context()) == {'resolved': True}
     assert session.entities == ['climate.kitchen']
+    assert session.clarification_resolution['temperature'] == 20
 
 
 async def test_tool_available_only_when_enabled_including_focused_and_guarded(hass):

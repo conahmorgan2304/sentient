@@ -170,6 +170,7 @@
  "Camera checks and questions about cars now know the household's saved cars.",
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
  "Camera checks of a drawn spot only ever send what's inside it.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.",
  "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.",

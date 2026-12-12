@@ -58,7 +58,7 @@ OPENINGS = {"door", "window", "garage_door", "opening"}
 HISTORY_KEEP = 30  # runs kept, for the trend on the Mind page
 SAYS_YES = re.compile(r"\b(yes|yeah|someone|somebody|a person|people|(?:one|two|three|four|five|six|\d+) (?:people|visits?|times?|visitors?)|"
                       r"there (?:was|were|has been|have been)(?! no)|(?:was|were) seen|came|called|visited)\b", re.I)
-SAYS_NO = re.compile(r"\b(no|nobody|no one|no-one|not seen|nothing|hasn['’]t|haven['’]t|wasn['’]t|weren['’]t|didn['’]t|none)\b", re.I)
+SAYS_NO = re.compile(r"\b(no|nobody|no one|no-one|(?:zero|0) (?:people|persons?|visitors?|detections?)|not seen|nothing|hasn['’]t|haven['’]t|wasn['’]t|weren['’]t|didn['’]t|none)\b", re.I)
 SAYS_OFF = re.compile(r"\b(off|not on|isn['’]t on|is not on|switched off|turned off)\b", re.I)
 SAYS_ON = re.compile(r"\b(on|switched on|turned on|lit)\b", re.I)
 DOESNT_KNOW = re.compile(r"\b(?:don['’]t|do not|didn['’]t) (?:know|have|keep|track|see)|no (?:idea|record|way of knowing|information)|"
@@ -344,7 +344,7 @@ def _room_answer(answer: str, observed: set[str], labels: set[str], tracker: str
     subjects = {name}
     if re.search(r"\bphone\b", name):
         subjects.update(("the phone", "your phone", "my phone", "phone"))
-    subject = r"(?:it(?:'s| is)|(?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r") is)"
+    subject = r"(?:it(?:'s| is)|(?:" + "|".join(re.escape(n) for n in sorted(subjects) if n) + r")(?:'s| is))"
     prefix = rf"(?:(?:{subject} )?(?:(?:currently|now) )?(?:located )?in |it(?:'s| is) )?"
     suffix = r"(?: (?:now|right now|at the moment|currently))?[.!]?"
     matches = {
@@ -963,7 +963,7 @@ class SelfTest:
                 outcome = "incorrect_tool_selection" if tools else "unsupported_claim"
                 return False, expected, outcome, errors
             seen = next(iter(evidence))
-            if yes_no(answer) is not seen:
+            if yes_no(answer) is not seen or not _matching_camera_claim(answer):
                 return False, expected, "incorrect_answer", errors
             if errors:
                 return False, expected, "supported_answer_with_tool_error", errors

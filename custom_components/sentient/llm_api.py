@@ -3388,7 +3388,7 @@ class UnifiedEvidenceTool(_Tool):
             return {"error": "Household evidence is private for this request"}
         # Opted-in household speakers carry no account: the same exposure and privacy checks apply, but
         # there is no user whose permissions could change mid-read.
-        speaker = (not user_id and history_origin(options, context, llm_context.device_id, satellite_id))
+        speaker = (not user_id and history_origin(options, context, llm_context.device_id, satellite_id, hass=hass))
         if not speaker and (user is None or not user.is_active or getattr(context, "user_id", None) != user_id):
             return {"error": SIGNED_OUT}
         permissions = user.permissions if user is not None else None
@@ -3397,7 +3397,9 @@ class UnifiedEvidenceTool(_Tool):
             if private():
                 return "Household evidence is private for this request"
             if speaker:
-                return None if getattr(context, "user_id", None) is None else SIGNED_OUT
+                return (None if getattr(context, "user_id", None) is None
+                        and history_origin(options, context, llm_context.device_id, satellite_id, hass=hass)
+                        else SIGNED_OUT)
             current = await hass.auth.async_get_user(user_id)
             if private():
                 return "Household evidence is private for this request"

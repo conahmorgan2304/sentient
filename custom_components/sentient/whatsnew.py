@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.60.1": [
+        "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.",
+    ],
     "1.60.0": [
         "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.",
         "Sentient no longer offers to switch on something that is already on.",

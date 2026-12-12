@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.60.1
+
+- **Camera history:** collect the evidence from the current turn, including short follow-ups. Use recorded results for the spoken answer, distinguish an empty record from unavailable evidence, and keep replies private in guest mode and private rooms. Keep fresh camera checks separate.
+- **Speaker history:** the opt-in now checks an enabled, registered Assist satellite and requires device and satellite identifiers to agree when both are supplied. Registry membership identifies the speaker, not the person, and grants no control permissions.
+- **Voice and self-tests:** a response such as “Set it to 21” retains the chosen heating device while a temperature question is pending. Camera checks recognise explicit zero and reject contradictory answers; room checks recognise natural contractions.
+- **Noticing:** already-on offers now resolve the device mentioned in the offer itself, not a different device mentioned elsewhere in the remark.
+
 ## 1.60.0
 
 - **History answers from voice speakers (new setting, off by default):** *Settings → Voice → Conversations → History answers from voice speakers.* Since 1.59.3 door, camera, room-heating and unified-evidence history needed a signed-in Home Assistant account, which a voice satellite never has, so speakers answered "Please sign in to Home Assistant". Switching this on lets a request that arrived through a registered speaker (device or satellite) stand in for the account. A speaker says where a request came from, not who asked, so anyone who can talk to it can ask. Guest mode, private rooms (including the speaker's own area), unmatched voices, the existing per-feature switches and entity exposure checks all still apply, and a request with neither an account nor a speaker (a script, Alexa, a chat bot) stays refused. The configured-entry investigation stays administrator-only. Switching it off restores the 1.59.3 behaviour immediately; nothing is stored.

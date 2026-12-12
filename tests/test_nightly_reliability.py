@@ -178,6 +178,8 @@ def test_camera_result_requires_matching_scope_and_keeps_redacted_errors():
         ("No one was seen.", [wrong_scope], ["frigate_query"], "incorrect_tool_selection"),
         ("No one was seen.", [alternate], ["frigate_query"], "correct_with_evidence"),
         ("Yes, someone was seen.", [alternate], ["frigate_query"], "incorrect_answer"),
+        ("Zero people were detected.", [alternate], ["frigate_query"], "correct_with_evidence"),
+        ("Nobody was seen. Someone was seen.", [alternate], ["frigate_query"], "incorrect_answer"),
     ):
         _right, _expected, reason, errors = test._grade(q, check, answer, tools, results, False)
         assert reason == outcome

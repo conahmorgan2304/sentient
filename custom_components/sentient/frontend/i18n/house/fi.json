@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Huoneen itsetesti käyttää kysymyksen aikana saatuja lukemia ja merkitsee puuttuvan huonetiedon vahvistamattomaksi.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Tyhjä puheistunnon muistiinpano ei enää keskeytä komentoa; tavalliset laitetarkistukset ja vahvistukset pysyvät voimassa.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient ei enää tarjoudu kytkemään päälle jotain, mikä on jo päällä.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Uusi asetus: anna puhekaiuttimien vastata ovien, kameroiden ja huoneiden lämmityksen historiakysymyksiin. Oletuksena pois päältä."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Uusi asetus: anna puhekaiuttimien vastata ovien, kameroiden ja huoneiden lämmityksen historiakysymyksiin. Oletuksena pois päältä.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Kamerahistoriaa koskevat vastaukset perustuvat nyt tallennettuihin tietoihin, ja lämmityksen jatkokysymyksissä säilyy valittu laite."
 }

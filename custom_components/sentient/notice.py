@@ -138,7 +138,10 @@ def wrong_room(message: str, changes: list[Change], areas: list[str]) -> str | N
 
 
 _OFFER_ON = re.compile(
-    r"\b(?:turn|switch|put|pop|fire|start|set)\b[^.?!]{0,40}?\bon\b|\bturn(?:ing)?\s+(?:it|them|that)\s+on\b", re.I)
+    r"\b(?:shall i|should i|can i|would you like me to|do you want me to|want me to|i can|i could)\s+"
+    r"(?:(?:turn|switch|put|pop)\s+on\s+(?P<before>[^.!?,;]+)|"
+    r"(?:turn|switch|put|pop)\s+(?P<after>[^.!?,;]{1,60}?)\s+on|"
+    r"(?:start|fire up)\s+(?P<start>[^.!?,;]+))\b", re.I)
 _SWITCHABLE = ("fan", "humidifier", "switch", "light", "climate")
 _ON_STATES = {"on", "heat", "cool", "heat_cool", "auto", "dry", "fan_only"}
 _FILLER = {"the", "a", "an", "and", "of", "my", "switch", "plug", "socket", "smart"}
@@ -172,21 +175,26 @@ def switchables_in(hass: HomeAssistant, changes: list[Change]) -> list[tuple[str
 def offers_what_is_already_on(hass: HomeAssistant, message: str, changes: list[Change]) -> str | None:
     """An offer to switch on something that is already on. Live 11 Dec the noticer twice offered to turn on the
     kitchen air purifier while it had been running for hours: it was given the air quality, never the purifier."""
-    if not _OFFER_ON.search(message or ""):
-        return None
-    text = set(_words(message))
     rooms = {str(c.area).casefold() for c in changes if getattr(c, "area", None)}
-    for domain in _SWITCHABLE:
-        for state in hass.states.async_all(domain):
-            if state.state.casefold() not in _ON_STATES:
-                continue
-            area = _area_name(hass, state.entity_id) or ""
-            area_words = set(_words(area))
-            if area and area.casefold() not in rooms and not area_words <= text:
-                continue  # a device in another room that the remark doesn't name
-            needed = [w for w in _words(state.name) if w not in _FILLER and w not in area_words]
-            if needed and all(w in text or w.rstrip("s") in text or f"{w}s" in text for w in needed):
-                return state.name
+    for match in _OFFER_ON.finditer(message or ""):
+        text = set(_words(next(part for part in match.groups() if part is not None)))
+        found = []
+        for domain in _SWITCHABLE:
+            for state in hass.states.async_all(domain):
+                if state.state in _IGNORED:
+                    continue
+                area = _area_name(hass, state.entity_id) or ""
+                area_words = set(_words(area))
+                if area and area.casefold() not in rooms and not area_words <= text:
+                    continue
+                needed = [w for w in _words(state.name) if w not in _FILLER and w not in area_words]
+                target = text - _FILLER - area_words
+                # An abbreviated name identifies a device only if no other
+                # device matches, including ones that are currently off.
+                if needed and target and (target <= set(needed) or (set(needed) <= target and target - set(needed) <= {"for", "you"})):
+                    found.append(state)
+        if len(found) == 1 and found[0].state.casefold() in _ON_STATES:
+            return found[0].name
     return None
 
 

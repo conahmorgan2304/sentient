@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Rom-selvtesten bruker målinger under spørsmålet og merker manglende romdata som ikke verifisert.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Et tomt notat for talesesjonen avbryter ikke lenger en kommando; vanlige enhetskontroller og bekreftelser gjelder fortsatt.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient tilbyr ikke lenger å slå på noe som allerede er på.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny innstilling: la talehøyttalerne svare på spørsmål om historikk for dører, kameraer og romoppvarming. Av som standard."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny innstilling: la talehøyttalerne svare på spørsmål om historikk for dører, kameraer og romoppvarming. Av som standard.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Svar om kamerahistorikk bygger nå på registrerte hendelser, og oppfølging om oppvarming beholder den valgte enheten."
 }

@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "การตรวจสอบห้องด้วยตนเองใช้ค่าที่อ่านได้ระหว่างคำถาม และระบุข้อมูลห้องที่ขาดหายว่าไม่ได้รับการยืนยัน",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "บันทึกเซสชันเสียงที่ว่างเปล่าไม่ขัดจังหวะคำสั่งอีกต่อไป การตรวจสอบอุปกรณ์และการยืนยันตามปกติยังมีผลอยู่",
   "Sentient no longer offers to switch on something that is already on.": "Sentient จะไม่เสนอเปิดสิ่งที่เปิดอยู่แล้วอีกต่อไป",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "การตั้งค่าใหม่: ให้ลำโพงเสียงตอบคำถามประวัติของประตู กล้อง และระบบทำความร้อนในห้อง ปิดไว้เป็นค่าเริ่มต้น"
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "การตั้งค่าใหม่: ให้ลำโพงเสียงตอบคำถามประวัติของประตู กล้อง และระบบทำความร้อนในห้อง ปิดไว้เป็นค่าเริ่มต้น",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "คำตอบเกี่ยวกับประวัติกล้องอ้างอิงหลักฐานที่บันทึกไว้ และคำขอต่อเนื่องเรื่องการทำความร้อนยังคงใช้อุปกรณ์ที่เลือกไว้"
 }

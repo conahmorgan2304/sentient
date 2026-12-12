@@ -315,15 +315,15 @@ async def test_opted_in_speaker_history_respects_voice_privacy(
     assert not actions
 
 
-def test_history_origin_is_off_unless_the_setting_is_on():
+async def test_history_origin_is_off_unless_the_setting_is_on(hass, registered_speaker):
     ctx = Context()
-    assert not door_history.history_origin({}, ctx, "device", "satellite")
-    assert not door_history.history_origin({"history_from_speakers": False}, ctx, "device", "satellite")
-    assert door_history.history_origin({"history_from_speakers": True}, ctx, "device", None)
-    assert door_history.history_origin({"history_from_speakers": True}, ctx, None, "satellite")
-    assert not door_history.history_origin({"history_from_speakers": True}, ctx, None, None)
-    assert door_history.history_origin({}, Context(user_id="someone"), None, None)
-
+    device, satellite, _ = registered_speaker
+    on = {"history_from_speakers": True}
+    assert not door_history.history_origin({}, ctx, device, satellite, hass=hass)
+    assert door_history.history_origin(on, ctx, device, None, hass=hass)
+    assert door_history.history_origin(on, ctx, None, satellite, hass=hass)
+    assert not door_history.history_origin(on, ctx, None, None, hass=hass)
+    assert door_history.history_origin({}, Context(user_id="someone"), hass=hass)
 
 @pytest.mark.parametrize("speaker_option", [False, True])
 @pytest.mark.parametrize("has_speaker", [False, True])

@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "ঘরের স্ব-পরীক্ষা প্রশ্নের সময়ের রিডিং ব্যবহার করে এবং ঘরের প্রমাণ না থাকলে যাচাই হয়নি হিসেবে চিহ্নিত করে।",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "ভয়েস সেশনের খালি নোট আর কমান্ডে বাধা দেয় না; ডিভাইসের স্বাভাবিক যাচাই ও নিশ্চিতকরণ এখনও প্রযোজ্য।",
   "Sentient no longer offers to switch on something that is already on.": "যা ইতিমধ্যে চালু আছে, Sentient আর তা চালু করার প্রস্তাব দেবে না।",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "নতুন সেটিং: আপনার ভয়েস স্পিকারকে দরজা, ক্যামেরা ও ঘরের হিটিংয়ের ইতিহাসের প্রশ্নের উত্তর দিতে দিন। ডিফল্টভাবে বন্ধ।"
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "নতুন সেটিং: আপনার ভয়েস স্পিকারকে দরজা, ক্যামেরা ও ঘরের হিটিংয়ের ইতিহাসের প্রশ্নের উত্তর দিতে দিন। ডিফল্টভাবে বন্ধ।",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "ক্যামেরার ইতিহাসের উত্তর এখন রেকর্ড করা প্রমাণের ওপর নির্ভর করে, আর হিটিংয়ের পরের প্রশ্নে বেছে নেওয়া ডিভাইসটি বজায় থাকে।"
 }

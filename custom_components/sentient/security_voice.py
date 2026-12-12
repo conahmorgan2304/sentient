@@ -383,31 +383,115 @@ def camera_history_request(text):
                 or (past and re.search(r"\b(camera|seen|detected|detections?|spotted)\b", text, re.I)))
 
 
-def checked_history_reply(answer, results):
-    """A failed lookup cannot substantiate a claim about who was seen."""
+def named_history_cameras(hass, text):
+    """Bind literal camera names, without guessing which camera covers an unnamed place."""
+    explicit = frozenset(re.findall(r"\bcamera\.[a-z0-9_]+\b", text.casefold()))
+    if explicit:
+        return explicit
+    clean = lambda name: " ".join(re.findall(r"[^\W_]+", name.casefold()))  # noqa: E731
+    asked = " " + clean(text) + " "
+    registry = er.async_get(hass)
+    matches = []
+    for state in hass.states.async_all("camera"):
+        entry = registry.async_get(state.entity_id)
+        if entry and entry.disabled_by:
+            continue
+        names = [state.name, state.object_id, *(entry.aliases if entry else ())]
+        for name in names:
+            name = clean(name)
+            if name:
+                phrase = name if name.endswith(" camera") else name + " camera"
+                if " " + phrase + " " in asked:
+                    matches.append((phrase, state.entity_id))
+    # A short name inside a longer named camera is not a second request.
+    return frozenset(camera for phrase, camera in matches if not any(
+        phrase != longer and f" {phrase} " in f" {longer} " for longer, _ in matches))
+
+
+def named_history_hours(text):
+    """Use an exact rolling window only when one was explicitly stated."""
+    match = re.search(r"\b(?:last|past) (\d{1,3}) hours?\b", text, re.I)
+    return int(match[1]) if match else None
+
+
+HISTORY_UNVERIFIED = "I couldn't verify the camera's detection history for that period."
+
+
+def checked_history_reply(answer, results, *, required=False, expected_cameras=(), expected_hours=None):
+    """Do not use provider prose as evidence, even after a successful lookup."""
+    from .camera_reply import camera_clarification
     from .reliability import _tool_outcome, tool_payload
-    from .selftest import yes_no
 
     latest = {}
+    descriptions = []
     for content in results:
         name, error, _ = _tool_outcome(content)
+        payload = tool_payload(content)
         if name in ("sentient_camera_activity", "frigate_query"):
-            latest[name] = (content, error)
-    failures = [tool_payload(content) for content, error in latest.values() if error]
-    if not failures:
+            scope = (payload.get("camera_id"), payload.get("hours"), payload.get("label"))
+            if not all(value is None or isinstance(value, (str, int, float)) for value in scope):
+                return HISTORY_UNVERIFIED
+            latest[name, scope] = (content, error)
+        elif (name == "sentient_security_event" and not error
+              and payload.get("source") in ("saved event analysis", "recorded event snapshot")
+              and isinstance(payload.get("camera_id"), str) and isinstance(payload.get("event_id"), str)
+              and (not expected_cameras or expected_cameras == {payload["camera_id"]})
+              and expected_hours is None  # the description alone has no verified time-window receipt
+              and isinstance(payload.get("description"), str) and payload["description"].strip()):
+            descriptions.append(payload)
+    if not latest and not required:
         return answer
-    fallback = "I couldn't verify the camera's detection history for that period."
-    if any(failure.get("reason") in ("camera_access", "evidence_disabled") for failure in failures):
-        return fallback
-    for failure in failures:
-        camera, hours = failure.get("camera_id"), failure.get("hours")
-        if not camera or not hours:
+    if len(descriptions) == 1 and not any(error for _, error in latest.values()):
+        return "The recorded snapshot description says: " + descriptions[0]["description"].strip()[:600]
+    if not latest and (camera_clarification(answer) or re.fullmatch(
+            r"(?:please (?:choose|select|name)|which) (?:a |the )?(?:recording|event|snapshot)[.?]?", answer.strip(), re.I)):
+        return answer
+
+    failures = [(scope, tool_payload(content)) for (_name, scope), (content, error) in latest.items() if error]
+    if any(payload.get("reason") != "evidence_unavailable" for _, payload in failures):
+        return HISTORY_UNVERIFIED
+    proofs = []
+    for (tool, scope), (content, error) in latest.items():
+        camera, hours, label = scope
+        if (error or not isinstance(camera, str) or not camera.startswith("camera.")
+                or (expected_cameras and expected_cameras != {camera})
+                or (expected_hours is not None and hours != expected_hours)
+                or type(hours) not in (int, float) or not 0.25 <= hours <= 168):
             continue
-        for tool, (content, error) in latest.items():
-            if not error and (seen := person_evidence(content, camera, hours)) is not None and yes_no(answer) is seen:
-                source = "Frigate's event history" if tool == "frigate_query" else "Sentient's camera history"
-                return f"According to {source}, {answer[0].lower() + answer[1:]}"
-    return fallback
+        if failures and any(failed_scope != scope for failed_scope, _ in failures):
+            continue
+        payload = tool_payload(content)
+        source = "Frigate's event history" if tool == "frigate_query" else "Sentient's camera history"
+        if label in (None, "person") and (seen := person_evidence(content, camera, hours)) is not None:
+            proofs.append((scope, seen, source, payload))
+        elif (tool == "sentient_camera_activity" and not failures
+              and payload.get("source") in ("Sentient's retained Frigate events", "Frigate event history")
+              and isinstance(visits := payload.get("visits"), list)
+              and all(isinstance(visit, dict) and isinstance(seen := visit.get("seen"), list)
+                      and seen and all(isinstance(item, str) and item for item in seen)
+                      and (label is None or label in seen) for visit in visits)):
+            proofs.append((scope, bool(visits), source, payload))
+    if not proofs or len({(scope, seen) for scope, seen, _, _ in proofs}) != 1:
+        return HISTORY_UNVERIFIED
+
+    (camera, hours, label), seen, source, payload = proofs[0]
+    camera_name = payload.get("camera") or camera.removeprefix("camera.").replace("_", " ")
+    if not isinstance(camera_name, str):
+        camera_name = camera
+    period = f"the last {hours:g} {'hour' if hours == 1 else 'hours'}"
+    if seen:
+        visits = payload.get("visits") or []
+        labels = "a person" if label == "person" or not visits else ", ".join(
+            sorted({item for visit in visits for item in visit["seen"]})[:8])
+        result = (f"According to {source}, {labels} {'was' if labels == 'a person' else 'were'} "
+                  f"detected on {camera_name} in {period}.")
+        # Visits are newest first; quote a recorded start, not when a person
+        # necessarily arrived. A bare external count doesn't carry a time.
+        if visits and isinstance(when := visits[0].get("from"), str) and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", when):
+            result += f" The latest recorded visit started at {when}."
+        return result
+    target = " " + label if label else ""
+    return f"According to {source}, there are no matching{target} detections on {camera_name} in {period}."
 
 
 def person_evidence(result, camera, hours):
@@ -420,7 +504,11 @@ def person_evidence(result, camera, hours):
         return None
     if (name == "sentient_camera_activity" and payload.get("source") in
             ("Sentient's retained Frigate events", "Frigate event history") and isinstance(visits := payload.get("visits"), list)):
-        if any(isinstance(visit, dict) and "person" in (visit.get("seen") or ()) for visit in visits):
+        if any(not isinstance(visit, dict) or not isinstance(visit.get("seen"), list)
+               or not visit["seen"] or not all(isinstance(label, str) and label for label in visit["seen"])
+               or (payload.get("label") == "person" and "person" not in visit["seen"]) for visit in visits):
+            return None
+        if any("person" in visit["seen"] for visit in visits):
             return True
         if payload.get("label") == "person" or (not visits and payload.get("label") is None
                                                  and payload["source"] == "Frigate event history"):
@@ -456,6 +544,23 @@ class CameraActivityTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .sessions import current_session
+        from .voice_id import private_history
+
+        from .conversation_quality import TURN
+
+        context = llm_context.context
+        session = current_session.get()
+        device = llm_context.device_id
+        satellite = session.owner[1] if (session and session.owner[0] == device
+                                          and session.owner[2] == getattr(context, "user_id", None)) else None
+        satellite = satellite or (TURN.get(None) or {}).get("history_satellite")
+
+        def private():
+            return _runtime(hass) is not rt or private_history(rt, device, satellite_id=satellite)
+
+        if private():
+            return {"error": "Camera history is private for this request", "reason": "camera_access"}
         events = rt.security_events
         if not events.tracking:
             return {"error": "Camera event records are switched off (Settings → Camera security)",
@@ -483,7 +588,7 @@ class CameraActivityTool(_Tool):
                         "reason": "camera_access", "note": couldnt}
             return {"error": "Choose an unambiguous exposed camera with event records",
                     "reason": "camera_unresolved", "cameras": readable, "note": couldnt}
-        if not await allowed(hass, llm_context, camera):
+        if not await allowed(hass, llm_context, camera) or private():
             return {"error": "That camera is not exposed to Assist or you don't have permission to read it",
                     "reason": "camera_access", "note": couldnt}
         name = camera.removeprefix("camera.")
@@ -494,7 +599,7 @@ class CameraActivityTool(_Tool):
         label = (args.get("label") or "").strip().casefold() or None
         stamp = events.stamp()
         visits, source = await events.async_activity(camera, since, label)
-        if (not await allowed(hass, llm_context, camera) or stamp != events.stamp()
+        if (not await allowed(hass, llm_context, camera) or private() or stamp != events.stamp()
                 or not events.tracking or name not in events.cameras()):
             return {"error": "Camera access or event configuration changed", "reason": "camera_access", "note": couldnt}
         if visits is None:

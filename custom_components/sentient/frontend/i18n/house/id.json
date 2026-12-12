@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Pemeriksaan mandiri ruangan menggunakan pembacaan selama pertanyaan dan menandai bukti ruangan yang tidak tersedia sebagai belum terverifikasi.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Catatan sesi suara yang kosong tidak lagi menyela perintah; pemeriksaan dan konfirmasi perangkat yang biasa tetap berlaku.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient tidak lagi menawarkan untuk menyalakan sesuatu yang sudah menyala.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Pengaturan baru: izinkan speaker suara menjawab pertanyaan riwayat pintu, kamera, dan pemanas ruangan. Nonaktif secara default."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Pengaturan baru: izinkan speaker suara menjawab pertanyaan riwayat pintu, kamera, dan pemanas ruangan. Nonaktif secara default.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Jawaban tentang riwayat kamera kini berdasarkan bukti yang tercatat, dan tindak lanjut tentang pemanas tetap menggunakan perangkat yang dipilih."
 }
