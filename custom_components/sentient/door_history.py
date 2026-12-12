@@ -7,7 +7,7 @@ from datetime import datetime, time, timedelta
 from functools import partial
 import re
 
-from homeassistant.helpers import area_registry, entity_registry, floor_registry
+from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
 from .evidence import visible_for_monitoring
@@ -30,17 +30,28 @@ PRIVATE = "Door history stays private in guest mode and private rooms."
 SIGNED_OUT = "Please sign in to Home Assistant to look up that history."
 
 
-def history_origin(options, context, device_id=None, satellite_id=None) -> bool:
-    """A signed-in user, or, only when the household has opted in, one of the house's own voice speakers.
+def history_origin(options, context, device_id=None, satellite_id=None, *, hass=None) -> bool:
+    """Allow an account or explicitly opted-in, registered Assist hardware.
 
-    A speaker's registration says where a request came from, not who asked, so by default history needs a
-    signed-in account (1.59.3). "Allow history answers from my voice speakers" lets a request that arrived
-    through a registered speaker stand in for one. Guest mode, private rooms, unmatched voices and entity
-    exposure are still checked by each lookup, and a script, Alexa or chat bot (no user, no speaker) stays refused.
+    Registry membership checks the route, not who's speaking. Never use it to
+    grant control, and have each caller enforce private-room and guest policy.
     """
     if getattr(context, "user_id", None):
         return True
-    return bool(options.get("history_from_speakers") and (device_id or satellite_id))
+    if hass is None or not options.get("history_from_speakers") or not (device_id or satellite_id):
+        return False
+    entities = entity_registry.async_get(hass)
+    devices = device_registry.async_get(hass)
+    if satellite_id:
+        entries = (entities.async_get(satellite_id),)
+    else:
+        entries = entity_registry.async_entries_for_device(entities, device_id)
+    return any(entry is not None and entry.domain == "assist_satellite" and not entry.disabled_by
+               and entry.device_id and devices.async_get(entry.device_id) is not None
+               and (not device_id or entry.device_id == device_id)
+               for entry in entries)
+
+
 NO_SOURCE = "I couldn't verify that door's history from Home Assistant Recorder."
 GAPS = "Part of the history is missing or unverified."
 
@@ -188,15 +199,17 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
 
     if private():
         return PRIVATE
-    # Device and satellite identifiers describe a request's room, not an
-    # authenticated user. A registered speaker alone cannot grant read access.
-    if not history_origin(options, context, incoming.device_id, getattr(incoming, "satellite_id", None)):
+    def origin_allowed():
+        return (getattr(context, "user_id", None) == user_id
+                and history_origin(options, context, incoming.device_id, getattr(incoming, "satellite_id", None), hass=hass))
+
+    if not origin_allowed():
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     target = contact_target(hass, name)
     if private():
         return PRIVATE
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return SIGNED_OUT
     if target is None or not readable(target.entity_id):
         return NO_ACCESS
@@ -215,7 +228,7 @@ async def lookup(hass, rt, incoming, request: tuple[bool, str]) -> str:
     current = contact_target(hass, name)
     if private():
         return PRIVATE
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return SIGNED_OUT
     if current is None or current.entity_id != entity or not readable(entity):
         return NO_ACCESS

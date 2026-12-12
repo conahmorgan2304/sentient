@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "L’autoverifica della stanza usa le letture durante la domanda e contrassegna i dati mancanti sulla stanza come non verificati.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Una nota vuota della sessione vocale non interrompe più un comando; i normali controlli e le conferme dei dispositivi restano validi.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient non si offre più di accendere qualcosa che è già acceso.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nuova impostazione: consenti agli altoparlanti vocali di rispondere alle domande sulla cronologia di porte, telecamere e riscaldamento delle stanze. Disattivata per impostazione predefinita."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nuova impostazione: consenti agli altoparlanti vocali di rispondere alle domande sulla cronologia di porte, telecamere e riscaldamento delle stanze. Disattivata per impostazione predefinita.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Le risposte sulla cronologia delle telecamere ora si basano sui dati registrati e, nelle richieste successive sul riscaldamento, resta selezionato lo stesso dispositivo."
 }

@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "कमरे की स्व-जाँच प्रश्न के दौरान की रीडिंग का उपयोग करती है और कमरे के प्रमाण न होने पर उसे असत्यापित चिह्नित करती है।",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "वॉइस सत्र का खाली नोट अब कमांड को नहीं रोकता; सामान्य डिवाइस जाँच और पुष्टियाँ अब भी लागू हैं।",
   "Sentient no longer offers to switch on something that is already on.": "Sentient अब ऐसी चीज़ चालू करने का प्रस्ताव नहीं देगा जो पहले से चालू है।",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "नई सेटिंग: अपने वॉयस स्पीकर को दरवाज़ों, कैमरों और कमरों की हीटिंग के इतिहास के सवालों के जवाब देने दें। डिफ़ॉल्ट रूप से बंद।"
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "नई सेटिंग: अपने वॉयस स्पीकर को दरवाज़ों, कैमरों और कमरों की हीटिंग के इतिहास के सवालों के जवाब देने दें। डिफ़ॉल्ट रूप से बंद।",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "कैमरे के इतिहास के जवाब अब रिकॉर्ड किए गए सबूतों पर आधारित हैं, और हीटिंग की अगली बात में चुना गया डिवाइस बना रहता है।"
 }

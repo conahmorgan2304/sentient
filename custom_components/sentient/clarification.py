@@ -298,7 +298,12 @@ async def consume(hass, session, text, context):
     if item['kind'] == UNRESOLVED_DEVICE:
         return {'stop': DEVICE_NAME_QUESTION}
     from .sessions import COMMAND, INFORMATION
-    if COMMAND.search(text) or INFORMATION.search(text):
+    temperature = None
+    if item["kind"] == "temperature":
+        temperature = re.fullmatch(
+            r"\s*(?:set (?:it|the temperature) to )?(-?\d{1,3}(?:[.,]\d{1,2})?)"
+            r"\s*(?:degrees?\s*)?(c|f|celsius|fahrenheit|°c|°f)?[.!? ]*", text, re.I)
+    if temperature is None and (COMMAND.search(text) or INFORMATION.search(text)):
         session.clarification = None  # a new explicit request supersedes the unanswered question
         session.question = ''
         session.missing_detail = ''
@@ -316,11 +321,9 @@ async def consume(hass, session, text, context):
         indices = selection(text, rows)
         if indices is not None:
             resolved = {'entities': [rows[i]['entity_id'] for i in indices]}
-    else:
-        match = re.fullmatch(r'\s*(-?\d{1,3}(?:[.,]\d{1,2})?)\s*(?:degrees?\s*)?(c|f|celsius|fahrenheit|°c|°f)?[.!? ]*', text, re.I)
-        if match:
-            resolved = {'temperature': float(match[1].replace(',', '.')), 'unit': match[2] or None,
-                        'entities': [row['entity_id'] for row in rows]}
+    elif temperature:
+        resolved = {'temperature': float(temperature[1].replace(',', '.')), 'unit': temperature[2] or None,
+                    'entities': [row['entity_id'] for row in rows]}
     if resolved is not None:
         session.clarification = None
         session.pending = None

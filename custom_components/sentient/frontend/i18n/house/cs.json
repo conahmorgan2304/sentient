@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Samokontrola místnosti používá údaje během otázky a chybějící údaje označuje jako neověřené.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Prázdná poznámka hlasové relace již nepřeruší příkaz; běžné kontroly zařízení a potvrzení stále platí.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient už nenabízí zapnutí něčeho, co je již zapnuté.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nové nastavení: hlasové reproduktory mohou odpovídat na dotazy k historii dveří, kamer a vytápění místností. Ve výchozím stavu vypnuto."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nové nastavení: hlasové reproduktory mohou odpovídat na dotazy k historii dveří, kamer a vytápění místností. Ve výchozím stavu vypnuto.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Odpovědi o historii kamer teď vycházejí ze záznamů a navazující dotazy k vytápění zachovávají zvolené zařízení."
 }

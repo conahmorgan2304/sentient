@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "De kamerzelftest gebruikt metingen tijdens de vraag en markeert ontbrekende kamerinformatie als niet geverifieerd.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Een lege notitie in de spraaksessie onderbreekt geen opdracht meer; de gebruikelijke apparaatcontroles en bevestigingen blijven gelden.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient biedt niet langer aan iets aan te zetten dat al aan staat.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nieuwe instelling: laat je spraakluidsprekers vragen over de geschiedenis van deuren, camera’s en kamerverwarming beantwoorden. Standaard uit."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nieuwe instelling: laat je spraakluidsprekers vragen over de geschiedenis van deuren, camera’s en kamerverwarming beantwoorden. Standaard uit.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Antwoorden over camerageschiedenis zijn nu gebaseerd op geregistreerde gebeurtenissen, en vervolgvragen over verwarming behouden het gekozen apparaat."
 }

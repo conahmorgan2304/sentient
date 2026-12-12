@@ -264,11 +264,22 @@ class BackedUpAgent(conversation.ConversationEntity):
         from homeassistant.helpers import llm
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import camera_history_request
+        from .security_voice import camera_history_request, named_history_cameras, named_history_hours
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
-        history_results = [] if camera_history_request(user_input.text) else None
+        flags = turn_flags.get()
+        history_required = camera_history_request(user_input.text) or bool((flags or {}).get("camera_history_required"))
+        history_results = []
+        if flags is not None:
+            flags["camera_history_required"] = history_required
+            flags["camera_history_results"] = history_results
+            if history_required and "camera_history_scope" not in flags:
+                question = flags.get("camera_history_question", user_input.text)
+                flags["camera_history_scope"] = {
+                    "expected_cameras": named_history_cameras(self.hass, question),
+                    "expected_hours": named_history_hours(question),
+                }
         completed = []
         token = acting_results.set(completed)
         logged_tools = []  # the chat log showed this agent's tools at work
@@ -322,12 +333,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             if acting_results.get() is not completed or content.get("role") != "tool_result":
                 return
             logged_tools.append(content.get("tool_name"))
-            if history_results is not None and str(content.get("tool_name") or "").split("__")[-1] in (
-                "sentient_camera_activity", "frigate_query",
-            ):
-                history_results.append(content)
             name = str(content.get("tool_name") or "").split("__")[-1]
-            if name == "sentient_look" and history_results is None and (flags := turn_flags.get()) is not None:
+            if name in ("sentient_camera_activity", "frigate_query", "sentient_security_event"):
+                history_results.append(content)
+            if name == "sentient_look" and not history_required and (flags := turn_flags.get()) is not None:
                 if "camera_checks" not in flags and tool_payload(content).get("error"):
                     from .camera_reply import CameraCheck, mark_voice_check
 
@@ -397,8 +406,6 @@ class BackedUpAgent(conversation.ConversationEntity):
             acting_results.reset(token)
             if completed and attempt is not None:
                 attempt["action_started"] = True  # the provider can fail after Home Assistant has acted
-        if (flags := turn_flags.get()) is not None and history_results is not None:
-            flags["camera_history_results"] = history_results
         if (reply := await self._camera_agent_reply(user_input, result)) is not None:
             result = reply
         return result, completed
@@ -409,8 +416,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .security_voice import camera_history_request
 
         flags = turn_flags.get()
-        if flags is None or self._is_selftest(user_input):
-            return None
+        if flags is None or self._is_selftest(user_input) or flags.get("camera_history_required"):
+            return None  # a fresh snapshot cannot answer a question about the past
         rt = self._entry.runtime_data
         if checks := flags.get("camera_checks"):
             text = await verified_reply(self.hass, rt, user_input, tuple(checks.values()))
@@ -843,6 +850,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         log = current_chat_log.get()
         from .security_voice import camera_history_request
         from .camera_reply import camera_wording
+        from .focus import AGREEING
 
         from .lists import LIST_WORDS
 
@@ -853,6 +861,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (log is None or log.delta_listener is None or not self.supports_streaming
                 or (TURN.get(None) or {}).get("quiet_power")
                 or camera_history_request(user_input.text) or camera_wording(user_input.text)
+                or AGREEING.match(user_input.text)
                 or LIST_WORDS.search(user_input.text)):
             listener = log.delta_listener if log is not None else None
             if listener is not None:
@@ -1601,6 +1610,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if not (task or handoff):
                     await restore_recent(self.hass, rt.sessions, session, user_input.text, user_input.context,
                                          lambda: not self._guest() and not cautious_turn(opts))
+                from .focus import AGREEING, turn_flags
+                from .security_voice import camera_history_request
+
+                flags = turn_flags.get()
+                if (flags is not None and session.waiting and not session.pending
+                        and AGREEING.match(user_input.text) and camera_history_request(session.turn_text)):
+                    flags["camera_history_required"] = True
+                    flags["camera_history_question"] = session.turn_text
                 rt.sessions.begin(session, user_input.text, self._reply_language(user_input))
                 if (reply := await self._announcement_routing_turn(user_input, session)) is not None:
                     return self._reply(user_input, session, *reply)
@@ -1951,8 +1968,18 @@ class BackedUpAgent(conversation.ConversationEntity):
     def _checked_reply(self, user_input, result, completed):
         try:
             return self._validated_agent_reply(user_input, result, completed=completed)
-        except Exception:  # noqa: BLE001 - keep the original reply without replaying any tool calls
+        except Exception:  # noqa: BLE001 - do not replay any tool calls
             _LOGGER.debug("Couldn't validate the voice reply", exc_info=True)
+            from .focus import turn_flags
+            from .security_voice import HISTORY_UNVERIFIED
+
+            flags = turn_flags.get() or {}
+            if flags.get("camera_history_required") or any(
+                str(row.get("tool_name") or "").split("__")[-1] in ("sentient_camera_activity", "frigate_query")
+                for row in flags.get("camera_history_results", ())
+            ):
+                result.response.async_set_speech(HISTORY_UNVERIFIED)
+                result.continue_conversation = False
             return result
 
     @staticmethod
@@ -2027,7 +2054,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .focus import turn_flags
         from .security_voice import checked_history_reply
 
-        history_reply = checked_history_reply(plain, (turn_flags.get() or {}).get("camera_history_results", ()))
+        flags = turn_flags.get() or {}
+        history_reply = checked_history_reply(plain, flags.get("camera_history_results", ()),
+                                              required=bool(flags.get("camera_history_required")),
+                                              **flags.get("camera_history_scope", {}))
         parts = sentences(history_reply)
         kept = []
         for part in parts:

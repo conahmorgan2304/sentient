@@ -351,13 +351,17 @@ async def lookup(hass, rt, incoming, query):
 
     if private():
         return PRIVATE
-    if not history_origin(options, context, incoming.device_id, incoming.satellite_id):
+    def origin_allowed():
+        return (getattr(context, "user_id", None) == user_id
+                and history_origin(options, context, incoming.device_id, incoming.satellite_id, hass=hass))
+
+    if not origin_allowed():
         return SIGNED_OUT
     readable = await _entity_read_permission(hass, context)
     room = _room(hass, rt, name, readable)
     if private():
         return PRIVATE
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return SIGNED_OUT
     if room is None:
         return ACCESS
@@ -373,7 +377,7 @@ async def lookup(hass, rt, incoming, query):
     readable = await _entity_read_permission(hass, context)
     if private():
         return PRIVATE
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return SIGNED_OUT
     if _room(hass, rt, name, readable) != room:
         return ACCESS

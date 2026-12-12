@@ -64,7 +64,10 @@ async def test_assist_uses_the_camera_receipt_even_if_provider_prose_is_wrong_or
     assert all(getattr(entry, "content", "") != FICTION for entry in log.content)
 
 
-@pytest.mark.parametrize("returned", ["", None, {}, ["parcel"], "UNCONFIRMED", "I can't access the camera.", "The camera is offline."])
+@pytest.mark.parametrize("returned", [
+    "", None, {}, ["parcel"], "UNCONFIRMED", "I can't access the camera.", "The camera is offline.",
+    "I can't see any detail in this image.", "I can't see any rabbits. The camera is offline.",
+])
 async def test_unconfirmed_vision_never_turns_into_an_explanation(hass, camera_home, returned):
     turn, provider, _ = camera_home
     worker = vision(hass, returned)
@@ -112,6 +115,24 @@ async def test_bad_provider_cannot_retry_or_change_a_failed_cropped_look(hass, c
     assert provider.await_count == 2
     assert snapshot.await_count == 2  # the existing two fetch attempts both stay inside the crop
     worker.assert_not_awaited()
+
+
+@pytest.mark.parametrize("answer", ["I can't see any rabbits in this image.", "I couldn’t see any rabbits in the cropped snapshot."])
+async def test_scoped_negative_crop_is_spoken_without_claiming_the_whole_area(hass, camera_home, tmp_path, answer):
+    turn, provider, rt = camera_home
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "Rabbit pen", [0.2, 0.2, 0.8, 0.8])
+    worker = vision(hass, answer)
+    with patch("homeassistant.components.camera.async_get_image", new_callable=AsyncMock) as snapshot:
+        snapshot.return_value = CameraImage("image/jpeg", _jpeg())
+        said, listen, _ = await turn("Can you check the rabbit pen for rabbits?", [look()], FICTION)
+    assert said == answer and not listen
+    assert provider.await_count == 2
+    snapshot.assert_awaited_once()
+    worker.assert_awaited_once()
+    attachment, = worker.call_args.args[0].data["attachments"]
+    assert attachment["media_content_id"].startswith("media-source://media_source/local/sentient/")
+    assert "not infer it is absent" in worker.call_args.args[0].data["instructions"]
 
 
 @pytest.mark.parametrize("change", ["access", "privacy", "outline", "age", "camera_removed"])

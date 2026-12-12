@@ -214,12 +214,16 @@ async def collect(hass, rt, context, device_id, scope, name, window, *, satellit
 
     if private():
         return {"error": PRIVATE}
-    if not history_origin(options, context, device_id, satellite_id):
+    def origin_allowed():
+        return (getattr(context, "user_id", None) == user_id
+                and history_origin(options, context, device_id, satellite_id, hass=hass))
+
+    if not origin_allowed():
         return {"error": SIGNED_OUT}
     readable = await _entity_read_permission(hass, context)
     if private():
         return {"error": PRIVATE}
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return {"error": SIGNED_OUT}
     target = _target(hass, scope, name)
     if target is None or not readable(target.entity_id):
@@ -241,7 +245,7 @@ async def collect(hass, rt, context, device_id, scope, name, window, *, satellit
     readable = await _entity_read_permission(hass, context)
     if private():
         return {"error": PRIVATE}
-    if getattr(context, "user_id", None) != user_id:
+    if not origin_allowed():
         return {"error": SIGNED_OUT}
     current = _target(hass, scope, name)
     if current is None or current.entity_id != entity or not readable(entity):

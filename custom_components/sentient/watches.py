@@ -1040,6 +1040,8 @@ class WatchManager:
                 "A still image cannot establish intent, direction of travel or continued presence. "
                 "Describe parcels only by visible details; do not infer contents, recipient, "
                 "or a connection to any appointment or reminder. No camera names, IDs or timestamps. "
+                "If the image is readable but the requested object is not visible, say that it is not visible "
+                "in this image; do not infer it is absent from the whole area. "
                 "If the image cannot substantiate an observation, reply with just UNCONFIRMED. "
                 "Do not guess why the feed or image might be missing."
                 + cars_context(self.options, question)

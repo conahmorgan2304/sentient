@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "Autotestul camerei folosește citirile din timpul întrebării și marchează lipsa dovezilor despre cameră ca neverificată.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "O notă goală a sesiunii vocale nu mai întrerupe o comandă; verificările și confirmările obișnuite ale dispozitivelor rămân valabile.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient nu se mai oferă să pornească ceva ce este deja pornit.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Setare nouă: lasă difuzoarele vocale să răspundă la întrebări despre istoricul ușilor, camerelor și încălzirii camerelor. Dezactivată implicit."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Setare nouă: lasă difuzoarele vocale să răspundă la întrebări despre istoricul ușilor, camerelor și încălzirii camerelor. Dezactivată implicit.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Răspunsurile despre istoricul camerelor se bazează acum pe datele înregistrate, iar cererile ulterioare despre încălzire păstrează dispozitivul ales."
 }

@@ -26,12 +26,27 @@ _NO_OBSERVATION = re.compile(
 )
 
 
+# A scoped negative is a visual observation, not a failure to access the
+# image. Accept only a single clause about visible objects in the delivered
+# still; "I can't see the image" and explanations of failures stay rejected.
+_SCOPED_NEGATIVE = re.compile(
+    r"i (?:can't|cannot|couldn't|could not) (?:see|spot) any "
+    r"(?:[a-z]+ ){0,3}(?:people|persons?|visitors?|animals?|rabbits?|cats?|dogs?|birds?|"
+    r"vehicles?|cars?|vans?|bicycles?|parcels?|packages?) "
+    r"(?:in|on) (?:this|the) (?:cropped )?(?:image|snapshot|frame|view)[.!]?",
+    re.I,
+)
+
+
 def observation(value: object) -> str:
     """Reject empty, non-text and unsupported replies to the image request."""
     if not isinstance(value, str):
         return ""
     answer = " ".join(value.split())
-    return answer if 0 < len(answer) <= 1500 and not _NO_OBSERVATION.match(answer.replace("’", "'")) else ""
+    plain = answer.replace("’", "'")
+    return answer if 0 < len(answer) <= 1500 and (
+        not _NO_OBSERVATION.match(plain) or _SCOPED_NEGATIVE.fullmatch(plain)
+    ) else ""
 
 
 @dataclass

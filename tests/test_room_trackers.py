@@ -233,6 +233,7 @@ async def test_the_self_test_forgets_the_room_from_when_the_question_was_built(h
     ("Hallway", (), "The Hallway.", "correct", True),
     ("Hallway", (), "My phone is located in the Hallway.", "correct", True),
     ("Hallway", (), "Your phone is currently in the Hallway.", "correct", True),
+    ("Hallway", (), "Your phone’s in the Hallway.", "correct", True),
     ("Hallway", (), "It’s in the Hallway right now.", "correct", True),
     ("unknown", (), "Maybe the Hallway.", UNVERIFIED_EVIDENCE, False),
 ])

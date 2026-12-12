@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "房間自我檢查使用提問期間的讀數，並將缺少房間證據的結果標記為未驗證。",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "空白的語音工作階段備註不再中斷指令；一般裝置檢查與確認仍然適用。",
   "Sentient no longer offers to switch on something that is already on.": "Sentient 不再提議開啟已經開著的裝置。",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新設定：讓語音喇叭回答有關門、攝影機和房間暖氣的歷史記錄問題。預設關閉。"
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新設定：讓語音喇叭回答有關門、攝影機和房間暖氣的歷史記錄問題。預設關閉。",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "攝影機歷史的回答現在以記錄為依據，暖氣的後續請求也會保留已選取的裝置。"
 }

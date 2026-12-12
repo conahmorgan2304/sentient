@@ -1820,5 +1820,6 @@
   "The room self-check uses readings during the question and marks missing room evidence as not verified.": "הבדיקה העצמית של החדר משתמשת בקריאות בזמן השאלה ומסמנת נתוני חדר חסרים כלא מאומתים.",
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "הערה ריקה במפגש קולי כבר אינה קוטעת פקודה; בדיקות המכשירים והאישורים הרגילים עדיין חלים.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient כבר לא מציע להדליק משהו שכבר דולק.",
-  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "הגדרה חדשה: לאפשר לרמקולי הקול לענות על שאלות היסטוריה של דלתות, מצלמות וחימום חדרים. כבוי כברירת מחדל."
+  "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "הגדרה חדשה: לאפשר לרמקולי הקול לענות על שאלות היסטוריה של דלתות, מצלמות וחימום חדרים. כבוי כברירת מחדל.",
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "תשובות על היסטוריית המצלמות מבוססות עכשיו על תיעוד, ובשאלות המשך על חימום נשמר המכשיר שנבחר."
 }
