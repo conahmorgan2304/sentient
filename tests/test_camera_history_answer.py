@@ -60,3 +60,101 @@ async def test_history_with_wrong_camera_or_time_is_not_spoken(assist, camera, h
     assert HISTORY_UNVERIFIED in reply
     assert "somebody was seen" not in reply
     assert not actions
+
+
+@pytest.mark.parametrize(("day", "count"), [("2026-03-30", 23), ("2026-10-26", 25)])
+def test_yesterday_window_uses_local_midnights_at_clock_change(day, count):
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+
+    from custom_components.sentient.security_voice import yesterday_window
+
+    london = ZoneInfo("Europe/London")
+    now = datetime.fromisoformat(day + "T12:41").replace(tzinfo=london)
+    since, before = yesterday_window(now)
+    assert (before - since) / 3600 == count
+    assert datetime.fromtimestamp(since, london).hour == datetime.fromtimestamp(before, london).hour == 0
+    assert datetime.fromtimestamp(before, london).date() == now.date()
+
+
+@pytest.mark.parametrize("wording", ["yesterday", "yesterday afternoon", "last night"])
+async def test_calendar_camera_answer_cannot_use_rolling_history(assist, wording):
+    turn, _, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = False  # deliberately test the provider path
+    rt.security_events.options["security_event_evidence"] = True
+    expose(CAMERA, "Garden camera")
+    tools = [llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})]
+    with patch.object(CameraActivityTool, "async_call", return_value={**EMPTY, "visits": [{"seen": ["person"]}]}) as called:
+        spoken, _, _ = await turn(f"Was anyone seen on the garden camera {wording}?", tools, "Someone was seen.")
+    called.assert_awaited_once()
+    assert spoken == HISTORY_UNVERIFIED
+    assert not actions
+
+
+@pytest.mark.parametrize("case", ["seen", "empty", "not_signed_in", "guest", "revoked"])
+async def test_assist_answers_yesterday_from_exact_day_without_provider(
+        hass, hass_admin_user, freezer, assist, case):
+    from datetime import timedelta
+    from unittest.mock import AsyncMock
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient.security_voice import yesterday_window
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = True
+    rt.security_events.options["security_event_evidence"] = True
+    expose(CAMERA, "Garden camera")
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}):
+        today = dt_util.now()
+        since, before = yesterday_window(today)
+        assert since < before < (today + timedelta(seconds=1)).timestamp()
+
+        async def activity(camera, start, label, *, before):
+            if case == "revoked":
+                async_expose_entity(hass, "conversation", CAMERA, False)
+            return ([{"labels": ["person"]}] if case in ("seen", "revoked") else []), "Frigate event history"
+
+        read = AsyncMock(side_effect=activity)
+        auth = None if case == "not_signed_in" else Context(user_id=hass_admin_user.id)
+        if case == "guest":
+            rt.speech.guest_mode = True
+        with patch.object(rt.security_events, "async_activity", read):
+            spoken, _, _ = await turn("Was anybody seen on the garden camera yesterday?", context=auth)
+    provider.assert_not_awaited()
+    assert not actions
+    if case == "seen":
+        assert spoken == "Garden camera recorded a person detection yesterday."
+    elif case == "empty":
+        assert spoken == "Frigate returned no person detections for Garden camera yesterday."
+    else:
+        assert spoken == HISTORY_UNVERIFIED
+    if case in ("seen", "empty", "revoked"):
+        read.assert_awaited_once_with(CAMERA, since, "person", before=before)
+    else:
+        read.assert_not_awaited()
+
+
+async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, assist):
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+
+    _, provider, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = True
+    rt.security_events.options["security_event_evidence"] = True
+    expose(CAMERA, "Garden camera")
+    agent, = [entry.entity_id for entry in er.async_get(hass).entities.values()
+              if entry.domain == "conversation" and entry.platform == "sentient" and entry.unique_id.endswith("_voice")]
+
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}), \
+            patch.object(rt.security_events, "async_activity", return_value=([], "Frigate event history")) as read:
+        result = await hass.services.async_call(
+            "conversation", "process", {"agent_id": agent, "text": "Was anybody seen on the garden camera yesterday?"},
+            blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id),
+        )
+    assert result["response"]["speech"]["plain"]["speech"] == "Frigate returned no person detections for Garden camera yesterday."
+    read.assert_awaited_once()
+    provider.assert_not_awaited()
+    assert not actions

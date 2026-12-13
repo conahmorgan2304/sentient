@@ -565,11 +565,12 @@ class SecurityEvents:
         groups.sort(key=lambda g: g[0]["start"], reverse=True)
         return [self._visit(g) for g in groups[:limit]]
 
-    def activity(self, camera, since, limit=20, label=None):
+    def activity(self, camera, since, limit=20, label=None, *, before=None):
         """Retained detections on one camera since a time, most recent visits first."""
         cutoff = (dt_util.utcnow() - timedelta(days=7)).timestamp()
         rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked")
-                and r["start"] >= cutoff and (r["end"] or r["start"]) >= since
+                and r["start"] >= cutoff
+                and (since <= r["start"] < before if before is not None else (r["end"] or r["start"]) >= since)
                 and (label is None or r["label"].casefold() == label))
         return self._activity_visits(rows, limit)
 
@@ -591,9 +592,9 @@ class SecurityEvents:
                 end = boundary
         return groups
 
-    async def async_activity(self, camera, since, label):
+    async def async_activity(self, camera, since, label, *, before=None):
         """Use retained detections, or check Frigate directly before reporting an empty record."""
-        if visits := self.activity(camera.removeprefix("camera."), since, label=label):
+        if visits := self.activity(camera.removeprefix("camera."), since, label=label, before=before):
             return visits, "Sentient's retained Frigate events"
         config_entry, name = self._frigate_camera(camera)
         if not config_entry:
@@ -602,7 +603,9 @@ class SecurityEvents:
         stamp = self.stamp()
         if not url or not safe_id(name):
             return None, None
-        params = {"cameras": name, "after": str(int(since)), "limit": "100"}
+        params = {"cameras": name, "after": str(int(since) - (1 if before is not None else 0)), "limit": "100"}
+        if before is not None:
+            params["before"] = str(int(before))
         if label:
             params["labels"] = label
         try:
@@ -618,8 +621,12 @@ class SecurityEvents:
             event = normal_event(raw)
             if not event or event["camera"] != name or (label and event["label"].casefold() != label):
                 return None, None  # never treat a malformed or mismatched response as an empty record
-            if (event["end"] or event["start"]) >= since:
-                rows.append({**event, "camera": camera.removeprefix("camera.")})
+            if before is not None:
+                if not since <= event["start"] < before:
+                    continue
+            elif (event["end"] or event["start"]) < since:
+                continue
+            rows.append({**event, "camera": camera.removeprefix("camera.")})
         return self._activity_visits(rows), "Frigate event history"
 
     def _visit(self, rows):

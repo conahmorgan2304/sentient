@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "คำขออุ่นเครื่องไม่ได้รับการยืนยันสำหรับ {a}",
  "Private rooms": "ห้องส่วนตัว",
  "Put back {a}": "ใส่ {a} กลับเข้าไป",
+ "Questions about people detected yesterday use the full local day.": "คำถามเกี่ยวกับบุคคลที่ตรวจพบเมื่อวานจะครอบคลุมทั้งวันตามเวลาท้องถิ่น",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "คำถามที่บ้านถามเมื่อมีคนเดินเข้ามา — \"ดื่มชาไหม?\", \"เปิดฮีตเตอร์ไหม?\" ตอบว่าใช่จะทำงานตามนั้น ตอบว่าไม่สักสองสามครั้งจะทำให้ถามน้อยลง",
  "Questions through Alexa go to ": "คำถามผ่าน Alexa ไปที่ ",
  "Questions through Alexa go to {a}.": "คำถามผ่าน Alexa ส่งไปที่ {a}",

@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Richiesta di preriscaldamento non confermata per {a}",
  "Private rooms": "Stanze private",
  "Put back {a}": "Rimesso com'era: {a}",
+ "Questions about people detected yesterday use the full local day.": "Le domande sulle persone rilevate ieri riguardano l’intera giornata in ora locale.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Domande che la casa fa quando qualcuno entra: «ti va un tè?», «accendo il riscaldamento?». Rispondere sì esegue le azioni; dire no qualche volta la fa chiedere meno.",
  "Questions through Alexa go to ": "Le domande tramite Alexa vanno a ",
  "Questions through Alexa go to {a}.": "Le domande tramite Alexa vanno a {a}.",

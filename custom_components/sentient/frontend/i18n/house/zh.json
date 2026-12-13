@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "{a} 的预热请求未确认",
  "Private rooms": "私密房间",
  "Put back {a}": "放回{a}",
+ "Questions about people detected yesterday use the full local day.": "询问昨天是否检测到人时，会查询当地时间的完整一天。",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "有人进门时家里会问的问题——\"来杯茶吗？\"\"要开暖气吗？\"。回答\"是\"会执行操作；回答几次\"不\"后会少问。",
  "Questions through Alexa go to ": "通过 Alexa 提问请前往 ",
  "Questions through Alexa go to {a}.": "通过 Alexa 的提问会转给 {a}。",

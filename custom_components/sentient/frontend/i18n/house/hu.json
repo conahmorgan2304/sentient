@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Előfűtési kérés nincs megerősítve: {a}",
  "Private rooms": "Privát szobák",
  "Put back {a}": "Visszaállítva: {a}",
+ "Questions about people detected yesterday use the full local day.": "A tegnap észlelt emberekre vonatkozó kérdések a teljes helyi napot lefedik.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Kérdések, amelyeket a ház feltesz, amikor valaki belép — „kérsz egy teát?”, „bekapcsoljam a fűtést?”. Az igen elvégzi a műveleteket; néhány nem után ritkábban kérdez.",
  "Questions through Alexa go to ": "Az Alexán keresztüli kérdések ide mennek: ",
  "Questions through Alexa go to {a}.": "Az Alexán keresztüli kérdések ide mennek: {a}.",
