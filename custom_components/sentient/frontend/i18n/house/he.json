@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "כשהבית עושה משהו בעצמו (שגרה שהפקדת בידיו, חימום לפני שאתה קם): פשוט לעשות, להודיע קודם או לשאול. דלתות מוסך ושערים תמיד שואלים. וחדרים שנשארים פרטיים — חדר ילדים, למשל — שבהם הוא לא יעלה זיכרונות אישיים.",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "כאשר ה-{a} {b}{c}, ה-{d} בדרך כלל {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "מתי להנמיך: בין השעות האלה רק הודעות דחופות.",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "כשמבקשים לבדוק אזור מסומן עכשיו, Sentient משתמש בתמונה חדשה במקום בהיסטוריית המצלמה.",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "איפה הוא מדבר. רמקולי הקול כבר מסומנים; הוסף Echo או רמקולים אחרים אם תרצה. ברירת המחדל משמשת כשלא ידוע איפה האנשים.",
  "Which device do you mean?": "לאיזה מכשיר התכוונת?",
  "Which device or announcement are you asking about?": "על איזה מכשיר או הודעה אתה שואל?",

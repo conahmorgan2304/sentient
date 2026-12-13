@@ -102,6 +102,27 @@ async def test_no_tool_means_no_visual_claim_but_camera_clarification_is_preserv
     worker.assert_not_awaited()
 
 
+@pytest.mark.parametrize("wording", [
+    "Check the back gate now.",
+    "Can you check the back gate now?",
+    "Could you look at the back gate right now?",
+])
+async def test_live_check_of_named_crop_does_not_ask_the_conversation_model(hass, camera_home, tmp_path, wording):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = True
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "Back gate", [0.2, 0.2, 0.8, 0.8])
+    worker = vision(hass, "A parcel is visible in this image.")
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())) as snapshot:
+        said, listen, _ = await turn(wording, "Someone was detected over the last hour.")
+    assert said == "A parcel is visible in this image." and not listen
+    provider.assert_not_awaited()
+    snapshot.assert_awaited_once()
+    worker.assert_awaited_once()
+    attachment, = worker.call_args.args[0].data["attachments"]
+    assert attachment["media_content_id"].startswith("media-source://media_source/local/sentient/")
+
+
 async def test_bad_provider_cannot_retry_or_change_a_failed_cropped_look(hass, camera_home, tmp_path):
     turn, provider, rt = camera_home
     hass.config.media_dirs = {"local": str(tmp_path)}

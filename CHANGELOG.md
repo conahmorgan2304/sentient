@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.60.2
+
+- **Camera voice checks:** English requests such as “Can you check the back gate now?” for an exactly named camera or drawn spot go through the existing fresh-image check. Drawn spots still use only the crop, with the same privacy and exposure checks.
+
 ## 1.60.1
 
 - **Live camera checks:** keep a clear “not visible in this snapshot” answer instead of rejecting it as an access failure. Unusable images still give an unverified result; checks of drawn areas never fall back to a full frame.

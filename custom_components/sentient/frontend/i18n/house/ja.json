@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "家が自分で何かをするとき(任せたルーティン、起きる前の暖房など): そのまま行う、先に伝える、または確認する。ガレージドアと門は必ず確認します。そして個人の記憶を話題にしないプライベートな部屋 — 子ども部屋など。",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "{a} {b}{c}、{d} の場合、通常は {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "静かにする時間: この時間帯は緊急のメッセージだけ。",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "今すぐ指定の範囲を確認するよう頼むと、Sentient はカメラの履歴ではなく新しい画像を使います。",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "話す場所。音声スピーカーは選択済みです。必要なら Echo やほかのスピーカーを追加してください。人の居場所がわからないときはデフォルトを使います。",
  "Which device do you mean?": "どのデバイスですか？",
  "Which device or announcement are you asking about?": "どのデバイスまたはお知らせについてお問い合わせですか?",

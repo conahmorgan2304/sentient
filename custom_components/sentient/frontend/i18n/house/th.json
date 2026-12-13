@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "เมื่อบ้านทำอะไรเอง (กิจวัตรที่คุณให้ดูแล การอุ่นบ้านก่อนคุณตื่น): ทำไปเลย บอกก่อน หรือถาม ประตูโรงรถและประตูรั้วถามเสมอ และห้องที่ต้องเป็นส่วนตัว — เช่น ห้องเด็ก — ที่จะไม่พูดถึงความทรงจำส่วนตัว",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "เมื่อ {a} {b}{c}, {d} มักจะ {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "เมื่อไรควรเบาเสียง: ระหว่างเวลาเหล่านี้มีเฉพาะข้อความเร่งด่วน",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "เมื่อคุณขอให้ตรวจดูพื้นที่ที่ทำเครื่องหมายไว้ตอนนี้ Sentient จะใช้ภาพใหม่แทนประวัติของกล้อง",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "พูดที่ไหน ลำโพงเสียงถูกเลือกไว้ให้แล้ว เพิ่ม Echo หรือลำโพงอื่นได้ตามต้องการ ลำโพงเริ่มต้นจะใช้เมื่อไม่รู้ว่าผู้คนอยู่ที่ไหน",
  "Which device do you mean?": "คุณหมายถึงอุปกรณ์ไหน",
  "Which device or announcement are you asking about?": "คุณกำลังถามถึงอุปกรณ์หรือประกาศใด?",

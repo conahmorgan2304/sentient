@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "Amikor a ház magától csinál valamit (egy rutint, amit rábízol, a fűtés előmelegítését felkelés előtt): egyszerűen megcsinálja, előbb szól, vagy kérdez. A garázskapuk és kapuk mindig kérdeznek. És a privát szobák — például egy gyerekszoba —, ahol nem hoz szóba személyes emlékeket.",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "Amikor {a} {b}{c}, {d} általában {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "Mikor legyen csendben: ezekben az időkben csak sürgős üzenetek.",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "Ha egy kijelölt terület azonnali ellenőrzését kéred, a Sentient új képet használ a kamera előzményei helyett.",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "Hol beszél. A hangszórók be vannak jelölve; adj hozzá Echót vagy más hangszórót, ha szeretnél. Az alapértelmezettet használja, ha nem tudja, hol vannak az emberek.",
  "Which device do you mean?": "Melyik eszközre gondolsz?",
  "Which device or announcement are you asking about?": "Melyik eszközről vagy bejelentésről kérdezel?",

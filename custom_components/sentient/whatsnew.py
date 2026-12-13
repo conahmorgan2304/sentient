@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.60.2": [
+        "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.",
+    ],
     "1.60.1": [
         "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.",
     ],
