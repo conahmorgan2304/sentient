@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "عندما يفعل المنزل شيئًا من تلقاء نفسه (روتين تتركه له، التدفئة قبل أن تستيقظ): يفعله فقط، أو يخبر أولًا، أو يسأل. أبواب المرآب والبوابات تسأل دائمًا. وأي غرف تبقى خاصة — غرفة طفل مثلًا — حيث لن يذكر الذكريات الشخصية.",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "عندما {a} {b}{c}، {d} عادة {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "متى يخفض صوته: لا شيء سوى الرسائل العاجلة بين هذه الأوقات.",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "عند طلب التحقق من مكان محدد الآن، يستخدم Sentient صورة جديدة، لا سجل الكاميرا.",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "أين يتحدث. سماعات الصوت محددة لك؛ أضف Echo أو سماعات أخرى إن أردت. تُستخدم الافتراضية عندما لا يعرف مكان الناس.",
  "Which device do you mean?": "أي جهاز تقصد؟",
  "Which device or announcement are you asking about?": "عن أي جهاز أو إعلان تسأل?",

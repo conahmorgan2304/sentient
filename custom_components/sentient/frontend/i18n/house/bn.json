@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "বাড়ি যখন নিজে কিছু করে (আপনার দেওয়া রুটিন, আপনি ওঠার আগে গরম করা): সরাসরি করবে, আগে বলবে, নাকি জিজ্ঞেস করবে। গ্যারেজের দরজা আর গেট সবসময় জিজ্ঞেস করে। আর যে ঘরগুলো ব্যক্তিগত রাখা হবে — যেমন শিশুর ঘর — সেখানে এটি ব্যক্তিগত স্মৃতি তুলবে না।",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "যখন {a} {b}{c}, {d} সাধারণত {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "কখন আস্তে থাকতে হবে: এই সময়ের মধ্যে শুধু জরুরি বার্তা।",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "এখনই কোনও চিহ্নিত জায়গা দেখতে বললে Sentient ক্যামেরার ইতিহাসের বদলে নতুন ছবি ব্যবহার করে।",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "কোথায় কথা বলে। ভয়েস স্পিকারগুলো আপনার জন্য টিক দেওয়া আছে; চাইলে Echo বা অন্য স্পিকার যোগ করুন। মানুষ কোথায় তা জানা না গেলে ডিফল্ট ব্যবহার হয়।",
  "Which device do you mean?": "কোন ডিভাইসের কথা বলছেন?",
  "Which device or announcement are you asking about?": "তুমি কোন ডিভাইস বা ঘোষণা সম্পর্কে জিজ্ঞাসা করছেন?",

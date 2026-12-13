@@ -21,7 +21,7 @@ DEVICE_NAME_QUESTION = 'Which device do you mean? Please repeat the full request
 # Deliberately accept only short, read-only inspection commands here. More
 # complex requests, including historical and cross-system questions, use Assist.
 _CAMERA_REQUESTS = {
-    'en': (r"(?:please )?(?:check|look at) (?:the )?(.+)", "Did you mean {name}?"),
+    'en': (r"(?:please )?(?:(?:can|could) you (?:please )?)?(?:check|look at) (?:the )?(.+?)(?: (?:right )?now)?", "Did you mean {name}?"),
     'fr': (r"(?:vérifie|regarde) (?:(?:le|la|les) |l')?(.+)", "Tu voulais dire {name} ?"),
     'fi': (r"(?:tarkista|katso) (.+)", "Tarkoititko kohdetta {name}?"),
 }

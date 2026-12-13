@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "집이 스스로 무언가를 할 때(맡긴 루틴, 일어나기 전 난방): 그냥 하기, 먼저 말하기, 또는 묻기. 차고 문과 대문은 항상 묻습니다. 그리고 개인 기억을 꺼내지 않을 비공개 방 — 예: 아이 방.",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "{a} {b}{c}, {d}가 일반적으로 {e} {f}인 경우.",
  "When to keep it down: nothing but urgent messages between these times.": "조용히 할 때: 이 시간에는 긴급 메시지만.",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "표시해 둔 구역을 지금 확인해 달라고 하면 Sentient는 카메라 기록 대신 새 이미지를 사용합니다.",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "말하는 곳. 음성 스피커는 미리 선택되어 있습니다. 원하면 Echo나 다른 스피커를 추가하세요. 사람이 어디 있는지 모를 때는 기본 스피커를 씁니다.",
  "Which device do you mean?": "어떤 기기를 말씀하시나요?",
  "Which device or announcement are you asking about?": "어떤 기기나 공지사항에 대해 문의하시나요?",

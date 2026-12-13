@@ -1087,6 +1087,7 @@
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.": "家里自行做事时（你交给它的日常、在你起床前预热）：直接做、先说一声，或先问。车库门和大门总是会先问。还有需要保持私密的房间——例如儿童房——在那里它不会提起个人记忆。",
  "When the {a} {b}{c}, the {d} usually {e} {f}.": "当{a} {b}{c}时，{d}通常为{e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.": "何时保持安静：这些时间内只有紧急消息。",
+ "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.": "当你要求立即查看标记区域时，Sentient 会使用新图像，而不是摄像头的历史记录。",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.": "在哪里说话。语音音箱已为你勾选；如需要可添加 Echo 或其他音箱。不知道人在哪里时使用默认音箱。",
  "Which device do you mean?": "您指的是哪个设备？",
  "Which device or announcement are you asking about?": "您询问的是哪个设备或公告?",
