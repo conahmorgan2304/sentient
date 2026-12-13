@@ -264,7 +264,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from homeassistant.helpers import llm
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
-        from .security_voice import camera_history_request, named_history_cameras, named_history_hours
+        from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, named_history_hours
         from .voice_actions import POWER_INTENTS, TRACK_INTENTS, acting_results
         from .voice_id import private_history
 
@@ -279,6 +279,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 flags["camera_history_scope"] = {
                     "expected_cameras": named_history_cameras(self.hass, question),
                     "expected_hours": named_history_hours(question),
+                    "requires_calendar_window": checked_calendar_period(question),
                 }
         completed = []
         token = acting_results.set(completed)
@@ -1132,6 +1133,21 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if cautious:
                     return self._plain_reply(user_input, "Door history is private for this request.")
                 return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
+        if (options.get("instant_answers") and not (explicit or synthetic)
+                and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
+            from .security_voice import HISTORY_UNVERIFIED, yesterday_person_reply, yesterday_person_request
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and yesterday_person_request(user_input.text):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, HISTORY_UNVERIFIED)
+                return self._plain_reply(user_input, await yesterday_person_reply(
+                    self.hass, rt, user_input, lambda: self._history_generation() == privacy))
         if (options.get(CONF_REWIND_VOICE) and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .rewind import lookup, requested

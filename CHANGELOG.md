@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.60.3
+
+- **Camera history:** a supported English question asking whether a named camera detected a person yesterday can use local records directly. The search uses local midnight to midnight, checks access again before speaking, and reports what the records returned, not whether a person was definitely absent. A rolling lookup cannot stand in for yesterday or last night.
+
 ## 1.60.2
 
 - **Camera voice checks:** English requests such as “Can you check the back gate now?” for an exactly named camera or drawn spot go through the existing fresh-image check. Drawn spots still use only the crop, with the same privacy and exposure checks.

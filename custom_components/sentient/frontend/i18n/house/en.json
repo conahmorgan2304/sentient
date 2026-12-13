@@ -654,6 +654,7 @@
  "Preheat request unconfirmed for {a}",
  "Private rooms",
  "Put back {a}",
+ "Questions about people detected yesterday use the full local day.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.",
  "Questions through Alexa go to ",
  "Questions through Alexa go to {a}.",

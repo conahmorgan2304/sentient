@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "{a}에 대한 예열 요청이 확인되지 않았습니다",
  "Private rooms": "비공개 방",
  "Put back {a}": "{a}를 다시 넣어",
+ "Questions about people detected yesterday use the full local day.": "어제 감지된 사람을 물으면 현지 시간 기준으로 하루 전체를 확인합니다.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "누군가 들어올 때 집이 하는 질문 — \"차 한잔할래요?\", \"난방 켤까요?\". 예라고 하면 동작을 실행하고, 몇 번 아니요라고 하면 덜 물어봅니다.",
  "Questions through Alexa go to ": "Alexa를 통한 질문은 다음으로 이동하세요 ",
  "Questions through Alexa go to {a}.": "Alexa를 통한 질문은 {a}(으)로 갑니다.",

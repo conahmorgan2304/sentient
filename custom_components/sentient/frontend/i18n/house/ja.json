@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "{a} の予熱リクエストは未確認です",
  "Private rooms": "プライベートな部屋",
  "Put back {a}": "{a}を元に戻します",
+ "Questions about people detected yesterday use the full local day.": "昨日の人物検知についての質問では、現地時間で昨日の一日全体を確認します。",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "誰かが入ってきたときに家がする質問 — 「お茶はいかが?」「暖房をつけましょうか?」。はいと答えると操作を実行し、何度かいいえと答えると聞く回数が減ります。",
  "Questions through Alexa go to ": "Alexa からの質問は次のとおりです ",
  "Questions through Alexa go to {a}.": "Alexa 経由の質問は {a} に送られます。",

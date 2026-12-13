@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "{a}-এর জন্য প্রিহিট অনুরোধ অনিশ্চিত",
  "Private rooms": "ব্যক্তিগত ঘর",
  "Put back {a}": "{a} পিছনে রাখুন",
+ "Questions about people detected yesterday use the full local day.": "গতকাল কাউকে দেখা গিয়েছিল কি না জানতে স্থানীয় সময়ের পুরো দিনটি দেখা হয়।",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "কেউ ঢুকলে বাড়ি যে প্রশ্ন করে — \"চা খাবেন?\", \"হিটিং চালাব?\"। হ্যাঁ বললে কাজগুলো হয়; কয়েকবার না বললে কম জিজ্ঞেস করে।",
  "Questions through Alexa go to ": "Alexa এর মাধ্যমে প্রশ্নগুলি যাও ",
  "Questions through Alexa go to {a}.": "Alexa-র মাধ্যমে প্রশ্ন {a}-এর কাছে যায়।",

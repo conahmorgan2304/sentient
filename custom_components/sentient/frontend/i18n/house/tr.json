@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "{a} için ön ısıtma talebi onaylanmadı",
  "Private rooms": "Özel odalar",
  "Put back {a}": "{a}'yi geri koy",
+ "Questions about people detected yesterday use the full local day.": "Dün tespit edilen kişilere ilişkin sorular, yerel saatle günün tamamını kapsar.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Biri içeri girdiğinde evin sorduğu sorular — \"çay ister misin?\", \"ısıtmayı açayım mı?\". Evet demek işlemleri yapar; birkaç kez hayır demek daha az sormasını sağlar.",
  "Questions through Alexa go to ": "Alexa aracılığıyla sorulan sorular şu adrese git ",
  "Questions through Alexa go to {a}.": "Alexa üzerinden gelen sorular şuraya gider: {a}.",

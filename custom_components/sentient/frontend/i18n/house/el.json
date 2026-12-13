@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Το αίτημα προθέρμανσης δεν επιβεβαιώθηκε για το {a}",
  "Private rooms": "Ιδιωτικά δωμάτια",
  "Put back {a}": "Βάλτε πίσω το {a}",
+ "Questions about people detected yesterday use the full local day.": "Οι ερωτήσεις για ανίχνευση ανθρώπων χθες καλύπτουν ολόκληρη την ημέρα σε τοπική ώρα.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Ερωτήσεις που κάνει το σπίτι όταν μπαίνει κάποιος — «θες ένα τσάι;», «να ανάψω τη θέρμανση;». Το ναι κάνει τις ενέργειες· μερικά όχι το κάνουν να ρωτά λιγότερο.",
  "Questions through Alexa go to ": "Οι ερωτήσεις μέσω του Alexa πηγαίνουν στο ",
  "Questions through Alexa go to {a}.": "Οι ερωτήσεις μέσω Alexa πηγαίνουν σε {a}.",

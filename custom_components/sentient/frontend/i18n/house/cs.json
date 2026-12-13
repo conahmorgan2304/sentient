@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Požadavek na předehřátí pro {a} nebyl potvrzen",
  "Private rooms": "Soukromé místnosti",
  "Put back {a}": "Vraťte zpět {a}",
+ "Questions about people detected yesterday use the full local day.": "Dotazy na záznamy osob ze včerejška pokrývají celý místní den.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Otázky, které dům klade, když někdo vejde — „dáš si čaj?“, „mám zapnout topení?“. Ano provede akce; několikrát ne a bude se ptát méně.",
  "Questions through Alexa go to ": "Dotazy prostřednictvím Alexa přejdi na ",
  "Questions through Alexa go to {a}.": "Otázky přes Alexu jdou na: {a}.",

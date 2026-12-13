@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Непідтверджений запит на попереднє нагрівання для {a}",
  "Private rooms": "Приватні кімнати",
  "Put back {a}": "Поставте назад {a}",
+ "Questions about people detected yesterday use the full local day.": "Запити про людей, яких виявили вчора, охоплюють увесь день за місцевим часом.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Запитання, які дім ставить, коли хтось заходить, — «чаю?», «увімкнути опалення?». «Так» виконує дії; кілька разів «ні» — і дім питатиме рідше.",
  "Questions through Alexa go to ": "Запитання через Alexa перейди до ",
  "Questions through Alexa go to {a}.": "Запитання через Alexa йдуть до: {a}.",

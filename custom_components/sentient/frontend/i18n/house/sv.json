@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "Förvärmningsbegäran obekräftad för {a}",
  "Private rooms": "Privata rum",
  "Put back {a}": "Lägg tillbaka {a}",
+ "Questions about people detected yesterday use the full local day.": "Frågor om personer som upptäcktes i går omfattar hela dygnet i lokal tid.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "Frågor som huset ställer när någon kommer in — ”sugen på te?”, ”ska jag sätta på värmen?”. Ja gör åtgärderna; nej några gånger gör att det frågar mer sällan.",
  "Questions through Alexa go to ": "Frågor via Alexa går till ",
  "Questions through Alexa go to {a}.": "Frågor via Alexa går till {a}.",

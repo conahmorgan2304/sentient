@@ -1,6 +1,7 @@
 """Read event evidence with exposure checks and an exact conversation owner."""
 from __future__ import annotations
 
+from datetime import datetime, time, timedelta
 import json
 import re
 import voluptuous as vol
@@ -35,6 +36,10 @@ def owner(context):
 
 
 async def allowed(hass, context, entity_id):
+    return await _camera_readable(hass, context.context, entity_id)
+
+
+async def _camera_readable(hass, context, entity_id):
     def exposed():
         try:
             return async_should_expose(hass, "conversation", entity_id)
@@ -43,7 +48,7 @@ async def allowed(hass, context, entity_id):
 
     if not exposed():
         return False
-    user_id = context.context.user_id if context.context else None
+    user_id = getattr(context, "user_id", None)
     if not user_id:
         return True
     user = await hass.auth.async_get_user(user_id)
@@ -417,11 +422,76 @@ def named_history_hours(text):
 HISTORY_UNVERIFIED = "I couldn't verify the camera's detection history for that period."
 
 
-def checked_history_reply(answer, results, *, required=False, expected_cameras=(), expected_hours=None):
+# Only a complete single-camera person question is answered without the AI.
+# Multi-part questions and narrower requests like "yesterday afternoon" cannot
+# use this whole-day lookup or a rolling receipt as a substitute.
+_YESTERDAY_PERSON = re.compile(
+    r"(?:was (?:anyone|anybody|someone|a person) (?:seen|detected|spotted)|"
+    r"did (?:you|the camera) (?:see|detect|spot) (?:anyone|anybody|someone|a person)) "
+    r"(?:on|at|by) (?:the )?([\w .'-]+) yesterday[?.!]*", re.I
+)
+
+
+def checked_calendar_period(text):
+    return bool(re.search(r"\b(?:yesterday|last night)\b", text, re.I))
+
+
+def yesterday_person_request(text):
+    return _YESTERDAY_PERSON.fullmatch(" ".join(text.split())) is not None
+
+
+def yesterday_window(now):
+    """Local midnights, so a clock change need not be a 24-hour day."""
+    today = now.date()
+    return (datetime.combine(today - timedelta(days=1), time.min, tzinfo=now.tzinfo).timestamp(),
+            datetime.combine(today, time.min, tzinfo=now.tzinfo).timestamp())
+
+
+async def yesterday_person_reply(hass, rt, incoming, current):
+    from .door_history import history_origin
+    from .voice_id import private_history
+
+    events = rt.security_events
+    context = incoming.context
+    camera_ids = named_history_cameras(hass, incoming.text)
+    if len(camera_ids) != 1 or not events.tracking:
+        return HISTORY_UNVERIFIED
+    camera = next(iter(camera_ids))
+    stamp = events.stamp()
+
+    def authorised():
+        return (_runtime(hass) is rt and current()
+                and events.stamp() == stamp and events.tracking
+                and camera.removeprefix("camera.") in events.cameras()
+                and not private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id)
+                and history_origin(rt.options, context, incoming.device_id, incoming.satellite_id, hass=hass))
+
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
+    since, before = yesterday_window(dt_util.now())
+    visits, source = await events.async_activity(camera, since, "person", before=before)
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
+    camera_state = hass.states.get(camera)
+    if visits is None or camera_state is None:
+        return HISTORY_UNVERIFIED
+    if visits:
+        return f"{camera_state.name} recorded a person detection yesterday."
+    if source == "Frigate event history":
+        return f"Frigate returned no person detections for {camera_state.name} yesterday."
+    return HISTORY_UNVERIFIED
+
+
+def checked_history_reply(answer, results, *, required=False, expected_cameras=(), expected_hours=None,
+                          requires_calendar_window=False):
     """Do not use provider prose as evidence, even after a successful lookup."""
     from .camera_reply import camera_clarification
     from .reliability import _tool_outcome, tool_payload
 
+    if requires_calendar_window:
+        # The provider's history tools currently prove rolling hours only.
+        # Never use one of those receipts or a standalone snapshot for a date.
+        return HISTORY_UNVERIFIED
     latest = {}
     descriptions = []
     for content in results:

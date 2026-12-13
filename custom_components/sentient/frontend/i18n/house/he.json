@@ -653,6 +653,7 @@
  "Preheat request unconfirmed for {a}": "בקשת חימום מוקדם לא אושרה עבור {a}",
  "Private rooms": "חדרים פרטיים",
  "Put back {a}": "החזר את {a}",
+ "Questions about people detected yesterday use the full local day.": "שאלות על אנשים שזוהו אתמול מתייחסות ליום המלא לפי השעה המקומית.",
  "Questions the house asks when someone walks in — 'fancy a brew?', 'shall I put the heating on?'. Saying yes does the actions; saying no a few times makes it ask less.": "שאלות שהבית שואל כשמישהו נכנס — \"בא לך תה?\", \"להדליק את החימום?\". אמירת כן מבצעת את הפעולות; אמירת לא כמה פעמים גורמת לו לשאול פחות.",
  "Questions through Alexa go to ": "שאלות דרך Alexa עוברות אל ",
  "Questions through Alexa go to {a}.": "שאלות דרך Alexa עוברות אל {a}.",

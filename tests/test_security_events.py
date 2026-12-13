@@ -771,3 +771,34 @@ async def test_camera_alert_can_attach_a_frigate_event_that_arrives_after_the_al
 
     rt.timeline.add.assert_called_once()
     assert rt.timeline.mark.call_args.kwargs["event_id"] == "123.event"
+
+
+async def test_calendar_day_history_excludes_other_dates_in_retained_and_frigate_records(hass, aioclient_mock):
+    obj, _, _ = setup(hass)
+    since = int(dt_util.utcnow().timestamp()) - 172800
+    before = since + 86400
+    previous = event(id="previous", start_time=since - 1, end_time=since + 3)
+    during = event(id="right-at-start", start_time=since, end_time=since + 2)
+    following = event(id="next-midnight", start_time=before, end_time=before + 20)
+    for row in (previous, during, following):
+        obj.ingest(row)
+    visits, source = await obj.async_activity("camera.garden", since, "person", before=before)
+    assert source == "Sentient's retained Frigate events"
+    assert [v["id"] for v in visits] == ["right-at-start"]
+
+    obj.items.clear()
+    from homeassistant.helpers import entity_registry as er
+
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    hass.states.async_remove("camera.garden")
+    er.async_get(hass).async_get_or_create(
+        "camera", "frigate", f"{config.entry_id}:camera:garden", config_entry=config,
+        suggested_object_id="garden",
+    )
+    aioclient_mock.get("http://frigate:5000/api/events", json=[previous, during, following])
+    visits, source = await obj.async_activity("camera.garden", since, "person", before=before)
+    assert source == "Frigate event history"
+    assert [v["id"] for v in visits] == ["right-at-start"]
+    only_request, = aioclient_mock.mock_calls
+    assert only_request[1].query["before"] == str(before)
