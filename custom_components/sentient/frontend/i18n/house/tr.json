@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Boş bir sesli oturum notu artık komutu kesintiye uğratmaz; olağan cihaz kontrolleri ve onaylar geçerliliğini korur.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient artık zaten açık olan bir şeyi açmayı önermiyor.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Yeni ayar: sesli hoparlörlerin kapı, kamera ve oda ısıtma geçmişi sorularını yanıtlamasına izin verin. Varsayılan olarak kapalı.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Kamera geçmişiyle ilgili yanıtlar artık kayıtlı kanıtlara dayanıyor ve ısıtmayla ilgili takip isteklerinde seçilen cihaz korunuyor."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Kamera geçmişiyle ilgili yanıtlar artık kayıtlı kanıtlara dayanıyor ve ısıtmayla ilgili takip isteklerinde seçilen cihaz korunuyor.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Bir kameranın görünen adı olmasa bile canlı kamera kontrolleri ve kamera geçmişi çalışmaya devam eder."
 }

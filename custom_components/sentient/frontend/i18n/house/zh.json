@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "空白的语音会话备注不再中断命令；常规设备检查和确认仍然适用。",
   "Sentient no longer offers to switch on something that is already on.": "Sentient 不再提议打开已经开着的设备。",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新设置：让语音音箱回答有关门、摄像头和房间供暖的历史记录问题。默认关闭。",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "摄像头历史的回答现在以记录为依据，供暖的后续请求也会保留已选设备。"
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "摄像头历史的回答现在以记录为依据，供暖的后续请求也会保留已选设备。",
+ "Live camera checks and camera history still work when a camera has no display name.": "即使有摄像头没有显示名称，仍可实时查看摄像头并查询历史记录。"
 }

@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Az üres hangmunkamenet-megjegyzés már nem szakítja meg a parancsot; a szokásos eszközellenőrzések és megerősítések továbbra is érvényesek.",
   "Sentient no longer offers to switch on something that is already on.": "A Sentient már nem ajánlja fel, hogy bekapcsol valamit, ami már be van kapcsolva.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Új beállítás: a hangszórók válaszolhatnak az ajtók, kamerák és a szobák fűtésének előzményeire. Alapértelmezés szerint ki van kapcsolva.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "A kamerák előzményeiről szóló válaszok most már a rögzített adatokon alapulnak, a fűtéssel kapcsolatos folytatás pedig megtartja a kiválasztott eszközt."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "A kamerák előzményeiről szóló válaszok most már a rögzített adatokon alapulnak, a fűtéssel kapcsolatos folytatás pedig megtartja a kiválasztott eszközt.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Az élő kameraellenőrzés és a kameraelőzmények akkor is működnek, ha egy kamerának nincs megjelenített neve."
 }

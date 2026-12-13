@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.60.4
+
+- **Camera questions:** live checks and camera history no longer fail when Home Assistant supplies a non-text camera name. Existing aliases, access checks and cropped snapshots are unchanged.
+
 ## 1.60.3
 
 - **Camera history:** a supported English question asking whether a named camera detected a person yesterday can use local records directly. The search uses local midnight to midnight, checks access again before speaking, and reports what the records returned, not whether a person was definitely absent. A rolling lookup cannot stand in for yesterday or last night.

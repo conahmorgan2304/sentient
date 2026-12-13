@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "音声セッションの空のメモでコマンドが中断されなくなりました。通常のデバイス確認と承認は引き続き必要です。",
   "Sentient no longer offers to switch on something that is already on.": "Sentient は、すでにオンになっているものをオンにしようと提案しなくなりました。",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新しい設定：音声スピーカーがドア、カメラ、部屋の暖房の履歴に関する質問に答えられるようにします。デフォルトではオフです。",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "カメラ履歴の回答は記録された証拠に基づき、暖房のやり取りを続けるときは選択した機器が維持されます。"
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "カメラ履歴の回答は記録された証拠に基づき、暖房のやり取りを続けるときは選択した機器が維持されます。",
+ "Live camera checks and camera history still work when a camera has no display name.": "カメラに表示名がなくても、ライブ映像の確認とカメラ履歴の確認ができます。"
 }

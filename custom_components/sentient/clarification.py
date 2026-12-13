@@ -47,7 +47,9 @@ def _camera_names(hass, spots):
         if area:
             labels.extend([area.name, *area.aliases])
         for label in labels:
-            names.setdefault(clean(label), {})[(state.entity_id, None)] = label
+            # HA can expose a non-text placeholder for a computed friendly name.
+            if isinstance(label, str) and (name := clean(label)):
+                names.setdefault(name, {})[(state.entity_id, None)] = label
     if spots is not None:
         for spot in spots.listing():
             for label in [spot['name'], *spot['also_called'].split(',')]:
@@ -100,8 +102,9 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
         old_target, camera, label = prior
         # A known subject is never a transcription correction. Require a close
         # spelling match with the same initial and bounded length.
-        known = any(target in (clean(state.name), clean(state.entity_id))
-                    for state in hass.states.async_all())
+        known = any(clean(label) == target
+                    for state in hass.states.async_all()
+                    for label in (state.name, state.entity_id) if isinstance(label, str))
         known = known or any(target in {clean(area.name), *(clean(a) for a in area.aliases)}
                              for area in ar.async_get(hass).async_list_areas())
         similar = (4 <= len(target) <= 30 and target[0] == old_target[0]

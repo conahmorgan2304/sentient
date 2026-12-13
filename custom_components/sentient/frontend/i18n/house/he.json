@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "הערה ריקה במפגש קולי כבר אינה קוטעת פקודה; בדיקות המכשירים והאישורים הרגילים עדיין חלים.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient כבר לא מציע להדליק משהו שכבר דולק.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "הגדרה חדשה: לאפשר לרמקולי הקול לענות על שאלות היסטוריה של דלתות, מצלמות וחימום חדרים. כבוי כברירת מחדל.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "תשובות על היסטוריית המצלמות מבוססות עכשיו על תיעוד, ובשאלות המשך על חימום נשמר המכשיר שנבחר."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "תשובות על היסטוריית המצלמות מבוססות עכשיו על תיעוד, ובשאלות המשך על חימום נשמר המכשיר שנבחר.",
+ "Live camera checks and camera history still work when a camera has no display name.": "בדיקות מצלמה בזמן אמת והיסטוריית המצלמות ממשיכות לעבוד גם כשלאחת המצלמות אין שם תצוגה."
 }

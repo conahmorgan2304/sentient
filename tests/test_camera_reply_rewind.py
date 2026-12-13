@@ -109,6 +109,7 @@ async def test_no_tool_means_no_visual_claim_but_camera_clarification_is_preserv
 ])
 async def test_live_check_of_named_crop_does_not_ask_the_conversation_model(hass, camera_home, tmp_path, wording):
     turn, provider, rt = camera_home
+    hass.states.async_set("camera.unnamed", "idle", {"friendly_name": object()})
     rt.options["specific_clarification"] = True
     hass.config.media_dirs = {"local": str(tmp_path)}
     rt.spots.set(CAMERA, "Back gate", [0.2, 0.2, 0.8, 0.8])

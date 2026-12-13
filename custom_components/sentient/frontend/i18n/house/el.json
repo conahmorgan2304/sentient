@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Μια κενή σημείωση της φωνητικής συνεδρίας δεν διακόπτει πλέον μια εντολή· οι συνηθισμένοι έλεγχοι και επιβεβαιώσεις συσκευών εξακολουθούν να ισχύουν.",
   "Sentient no longer offers to switch on something that is already on.": "Το Sentient δεν προσφέρεται πλέον να ανάψει κάτι που είναι ήδη αναμμένο.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Νέα ρύθμιση: επιτρέψτε στα φωνητικά ηχεία να απαντούν σε ερωτήσεις ιστορικού για πόρτες, κάμερες και θέρμανση δωματίων. Απενεργοποιημένο από προεπιλογή.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Οι απαντήσεις για το ιστορικό καμερών βασίζονται πλέον στα καταγεγραμμένα στοιχεία και οι επόμενες ερωτήσεις για τη θέρμανση διατηρούν την επιλεγμένη συσκευή."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Οι απαντήσεις για το ιστορικό καμερών βασίζονται πλέον στα καταγεγραμμένα στοιχεία και οι επόμενες ερωτήσεις για τη θέρμανση διατηρούν την επιλεγμένη συσκευή.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Ο ζωντανός έλεγχος και το ιστορικό καμερών λειτουργούν ακόμη κι αν μια κάμερα δεν έχει εμφανιζόμενο όνομα."
 }

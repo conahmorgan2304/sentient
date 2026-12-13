@@ -388,6 +388,11 @@ def camera_history_request(text):
                 or (past and re.search(r"\b(camera|seen|detected|detections?|spotted)\b", text, re.I)))
 
 
+def _camera_display_name(state, camera):
+    name = state.name if state is not None else None
+    return name if isinstance(name, str) and name.strip() else camera
+
+
 def named_history_cameras(hass, text):
     """Bind literal camera names, without guessing which camera covers an unnamed place."""
     explicit = frozenset(re.findall(r"\bcamera\.[a-z0-9_]+\b", text.casefold()))
@@ -403,6 +408,8 @@ def named_history_cameras(hass, text):
             continue
         names = [state.name, state.object_id, *(entry.aliases if entry else ())]
         for name in names:
+            if not isinstance(name, str):
+                continue
             name = clean(name)
             if name:
                 phrase = name if name.endswith(" camera") else name + " camera"
@@ -475,10 +482,11 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     camera_state = hass.states.get(camera)
     if visits is None or camera_state is None:
         return HISTORY_UNVERIFIED
+    name = _camera_display_name(camera_state, camera)
     if visits:
-        return f"{camera_state.name} recorded a person detection yesterday."
+        return f"{name} recorded a person detection yesterday."
     if source == "Frigate event history":
-        return f"Frigate returned no person detections for {camera_state.name} yesterday."
+        return f"Frigate returned no person detections for {name} yesterday."
     return HISTORY_UNVERIFIED
 
 
@@ -678,7 +686,7 @@ class CameraActivityTool(_Tool):
         local = lambda t: dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%H:%M") if t else None  # noqa: E731
         state = hass.states.get(camera)
         return {
-            "camera": state.name if state else camera, "camera_id": camera, "source": source, "label": label, "hours": args["hours"],
+            "camera": _camera_display_name(state, camera), "camera_id": camera, "source": source, "label": label, "hours": args["hours"],
             "spot": spot["name"] if spot else None,
             "since": dt_util.as_local(dt_util.utc_from_timestamp(since)).isoformat(timespec="minutes"),
             "visits": [{"event_id": v["snapshot_event_id"] or v["id"], "snapshot_available": bool(v["snapshot"]),

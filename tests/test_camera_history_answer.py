@@ -137,7 +137,8 @@ async def test_assist_answers_yesterday_from_exact_day_without_provider(
         read.assert_not_awaited()
 
 
-async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, assist):
+@pytest.mark.parametrize("named", [True, False])
+async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, assist, named):
     from homeassistant.core import Context
     from homeassistant.helpers import entity_registry as er
 
@@ -145,6 +146,9 @@ async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, a
     rt.options["instant_answers"] = True
     rt.security_events.options["security_event_evidence"] = True
     expose(CAMERA, "Garden camera")
+    hass.states.async_set("camera.unnamed", "idle", {"friendly_name": object()})
+    if not named:
+        hass.states.async_set(CAMERA, "idle", {"friendly_name": object()})
     agent, = [entry.entity_id for entry in er.async_get(hass).entities.values()
               if entry.domain == "conversation" and entry.platform == "sentient" and entry.unique_id.endswith("_voice")]
 
@@ -154,7 +158,8 @@ async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, a
             "conversation", "process", {"agent_id": agent, "text": "Was anybody seen on the garden camera yesterday?"},
             blocking=True, return_response=True, context=Context(user_id=hass_admin_user.id),
         )
-    assert result["response"]["speech"]["plain"]["speech"] == "Frigate returned no person detections for Garden camera yesterday."
+    name = "Garden camera" if named else CAMERA
+    assert result["response"]["speech"]["plain"]["speech"] == f"Frigate returned no person detections for {name} yesterday."
     read.assert_awaited_once()
     provider.assert_not_awaited()
     assert not actions

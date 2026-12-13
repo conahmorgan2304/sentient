@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "En tom anteckning i röstsessionen avbryter inte längre ett kommando; vanliga enhetskontroller och bekräftelser gäller fortfarande.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient erbjuder sig inte längre att slå på något som redan är på.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny inställning: låt dina röstenheter svara på frågor om historik för dörrar, kameror och rumsvärme. Av som standard.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Svar om kamerahistorik bygger nu på registrerade händelser, och följdfrågor om uppvärmning behåller den valda enheten."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Svar om kamerahistorik bygger nu på registrerade händelser, och följdfrågor om uppvärmning behåller den valda enheten.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Livekontroller och kamerahistorik fungerar även om en kamera saknar visningsnamn."
 }

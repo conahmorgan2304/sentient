@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "빈 음성 세션 메모가 더 이상 명령을 중단하지 않으며, 일반적인 기기 검사와 확인 절차는 그대로 적용됩니다.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient가 이미 켜져 있는 기기를 켜겠다고 제안하지 않습니다.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "새 설정: 음성 스피커가 문, 카메라, 방 난방 기록에 관한 질문에 답하도록 허용합니다. 기본값은 꺼짐입니다.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "카메라 기록에 관한 답변은 이제 저장된 근거를 바탕으로 하며, 난방 관련 후속 요청에는 선택한 기기가 유지됩니다."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "카메라 기록에 관한 답변은 이제 저장된 근거를 바탕으로 하며, 난방 관련 후속 요청에는 선택한 기기가 유지됩니다.",
+ "Live camera checks and camera history still work when a camera has no display name.": "카메라에 표시 이름이 없어도 실시간 확인과 카메라 기록 조회가 작동합니다."
 }
