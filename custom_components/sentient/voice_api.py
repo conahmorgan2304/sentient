@@ -202,7 +202,9 @@ class IncidentsTool(_Tool):
     name = 'sentient_incidents'
     description = ('Read grouped security evidence and coverage for a question about a route or incident. '
                    'Use observed timestamps and explain gaps. Report present availability separately. '
-                   'Nearby timestamps are a possible link; keep the route and identity unconfirmed.')
+                   'Nearby timestamps are a possible link; keep the route and identity unconfirmed. '
+                   'It holds the last 7 days, newest first: for "the last incident" give the newest one with its day, '
+                   'not only today\'s.')
 
     parameters = vol.Schema({vol.Optional('query', default=''): str})
 
