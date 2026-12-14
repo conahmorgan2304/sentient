@@ -60,6 +60,22 @@ _OPEN_STATES = {"on", "open", "opening", "unlocked"}
 _OPENABLE_CLASSES = {"window", "door", "garage_door", "opening", "lock"}
 
 
+def overtaken(hass: HomeAssistant, text: str, kept: str | None) -> bool:
+    """A thought that names a device which has changed since it was written is out of date: leave it out."""
+    since = dt_util.parse_datetime(kept or "")
+    if since is None:
+        return False
+    said = " " + " ".join(re.findall(r"[^\W_]+", text.casefold())) + " "
+    for st in hass.states.async_all():
+        if st.last_changed <= since:
+            continue
+        for name in (str(st.name or ""), st.object_id):
+            name = " ".join(re.findall(r"[^\W_]+", name.casefold()))
+            if len(name) >= 4 and f" {name} " in said:
+                return True
+    return False
+
+
 async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=None) -> dict[str, Any]:
     """Everything worth mentioning right now, as plain data — only the chosen sections."""
     opts = rt.options
@@ -118,8 +134,12 @@ async def gather_briefing(hass: HomeAssistant, rt: SentientRuntime, *, readable=
         if open_things:
             out["open_now"] = open_things
 
-    if (fy := getattr(rt, "followyou", None)) is not None and (thoughts := fy.pending_thoughts()):
+    if (fy := getattr(rt, "followyou", None)) is not None and (thoughts := [
+            q["text"] for q in fy.pending_thought_items() if not overtaken(hass, q["text"], q.get("kept"))]):
         out["overnight_thoughts"] = thoughts
+        # 14 Dec 08:01: "the purifier remains active" — off since 21:14; a thought is what was noticed, not now
+        out["overnight_thoughts_note"] = ("Noticed in the night; they may have changed. Say 'overnight' or 'earlier', "
+                                          "never 'still', 'remains' or 'now', unless open_now or security says so.")
 
     if "visitors" in want and (visits := rt.visitors.today()):
         out["visitors_today"] = [

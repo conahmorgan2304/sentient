@@ -185,7 +185,10 @@ class FollowYou:
         return [q["text"] for q in live]
 
     def pending_thoughts(self) -> list[str]:
-        return [q["text"] for q in self._live() if q.get("source") == "thought"]
+        return [q["text"] for q in self.pending_thought_items()]
+
+    def pending_thought_items(self) -> list[dict[str, Any]]:
+        return [q for q in self._live() if q.get("source") == "thought"]
 
     # ----- passing on ----------------------------------------------------------------
     @callback
