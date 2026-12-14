@@ -3774,7 +3774,9 @@ class SentientAPI(llm.API):
         now = dt_util.now()
         lines.append(
             f"Local time: {now.strftime('%A %d %B %Y, %H:%M')} ({clock_words(now)}). "
-            "For an event, say it to the minute; never say \"half past\" when it wasn't on the half hour.",
+            "For an event, say it to the minute; never say \"half past\" when it wasn't on the half hour. "
+            "Read a recorded time as written: 08:04 is \"eight oh four\" or \"four minutes past eight\", "
+            "never \"eight past eight\" or a time rounded to five minutes.",
         )
         weather_id = opts.get(CONF_BRIEFING_WEATHER)
         weather = self.hass.states.get(weather_id) if weather_id else next(

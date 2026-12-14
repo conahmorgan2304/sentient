@@ -189,7 +189,20 @@ def describe_schedule(hass: HomeAssistant, name: str, at: str, days: list[str], 
         what = (", ".join(doing[:-1]) + " and " + doing[-1]) if len(doing) > 1 else doing[0]
         if not silent:
             what += " and announce it"
-    return f"At {str(at)[:5]} {when}, I'll {what}."
+    return f"At {spoken_clock(at)} {when}, I'll {what}."
+
+
+def spoken_clock(at: Any) -> str:
+    """'15:00' -> '3 pm', '06:30' -> '6:30 am', '12:00' -> 'midday': how a person in the UK says it (live 14 Dec:
+    the read-back said "At 15:00 today")."""
+    try:
+        hour, minute = (int(part) for part in str(at)[:5].split(":"))
+    except ValueError:
+        return str(at)[:5]
+    if minute == 0 and hour in (0, 12):
+        return "midnight" if hour == 0 else "midday"
+    clock = str(hour % 12 or 12) + (f":{minute:02d}" if minute else "")
+    return f"{clock} {'am' if hour < 12 else 'pm'}"
 
 
 class Alarms:

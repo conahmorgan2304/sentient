@@ -59,7 +59,7 @@ async def test_read_back_first_then_saved(hass: HomeAssistant) -> None:
     with chat_session.async_get_chat_session(hass) as session, async_get_chat_log(hass, session) as chat:
         chat.async_add_user_content(UserContent("Schedule the heated blanket"))
         out = await _alarm(api, turn_on="heated blanket")
-    assert out["read_back"] == "At 21:00 every day, I'll switch on the heated blanket."
+    assert out["read_back"] == "At 9 pm every day, I'll switch on the heated blanket."
     assert entry.runtime_data.lists["alarms"].find("Test") is None
     with chat_session.async_get_chat_session(hass, session.conversation_id) as session, async_get_chat_log(hass, session) as chat:
         chat.async_add_user_content(UserContent("Yes please"))
@@ -246,15 +246,15 @@ async def test_read_back_is_said_as_a_person_would(hass: HomeAssistant, freezer)
     heat = [{"action": "climate.set_temperature", "target": {"entity_id": "climate.heating"},
              "data": {"temperature": 19.0}}]
     assert describe_schedule(hass, "Heating to 19 degrees", "07:00:00", [], "2026-12-08", heat, None, False) == (
-        "At 07:00 tomorrow, I'll set the heating to 19 degrees and announce it.")
+        "At 7 am tomorrow, I'll set the heating to 19 degrees and announce it.")
     assert describe_schedule(hass, "Heat", "07:00", [], "2026-12-07", heat, None, True) == (
-        "At 07:00 today, I'll set the heating to 19 degrees.")
+        "At 7 am today, I'll set the heating to 19 degrees.")
     assert describe_schedule(hass, "Heat", "07:00", [], "2026-12-09", heat, None, True) == (
-        "At 07:00 on Wednesday 9 December, I'll set the heating to 19 degrees.")
+        "At 7 am on Wednesday 9 December, I'll set the heating to 19 degrees.")
     assert describe_schedule(hass, "Heat", "06:30", ["mon", "fri"], None, heat, None, True) == (
-        "At 06:30 every Monday and Friday, I'll set the heating to 19 degrees.")
+        "At 6:30 am every Monday and Friday, I'll set the heating to 19 degrees.")
     assert describe_schedule(hass, "Bins", "19:00", ["thu"], None, [], None, False) == (
-        "At 19:00 every Thursday, I'll say 'Bins'.")
+        "At 7 pm every Thursday, I'll say 'Bins'.")
 
 
 async def test_a_device_named_with_no_settings_is_switched_on(hass):
@@ -266,3 +266,10 @@ async def test_a_device_named_with_no_settings_is_switched_on(hass):
     async_mock_service(hass, "light", "turn_on")
     out = await _alarm(api, device_actions=[{"entity_id": "light.landing"}])
     assert "error" not in out and "landing" in out["read_back"].lower()
+
+
+def test_read_back_times_are_said_as_people_say_them():
+    from custom_components.sentient.alarms import spoken_clock
+
+    assert [spoken_clock(t) for t in ("15:00", "06:30:00", "12:00", "00:00", "00:15", "12:45")] == [
+        "3 pm", "6:30 am", "midday", "midnight", "12:15 am", "12:45 pm"]
