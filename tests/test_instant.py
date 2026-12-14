@@ -213,6 +213,11 @@ async def test_household_families_answer_from_the_house(hass: HomeAssistant) -> 
         "The washing machine is still running, since 14:10, and is usually done about 15:20.")
     assert await ask("Is the dishwasher done?") == "The dishwasher isn't running. It last finished Mon 21:40."
     assert await ask("What are you keeping an eye on?") == "I'm keeping an eye on the back door left open."
+    rt.watches = SimpleNamespace(watches=[SimpleNamespace(what="tell me when the back door closes", kind="watch")])
+    assert await ask("What are you keeping an eye on?") == "I'll tell you when the back door closes."
+    rt.watches.watches.append(SimpleNamespace(what="the garage door", kind="watch"))
+    assert await ask("What are you keeping an eye on?") == (
+        "I'm keeping an eye on the garage door, and I'll tell you when the back door closes.")
 
 
 async def test_household_families_only_answer_when_they_know(hass: HomeAssistant) -> None:
