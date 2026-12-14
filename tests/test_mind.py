@@ -200,6 +200,9 @@ async def test_curiosity_asks_once_and_says_to_remember(hass: HomeAssistant) -> 
     assert out["asked"]
     assert "sentient_remember" in convo[-1].data["extra_system_prompt"]
     assert not cur.wonder("What is the garage light for at 7pm?")  # asked: never again
+    # 13–14 Dec: reworded, the same question came round again the next day
+    assert not cur.wonder("What was the garage light on for at 7pm yesterday?")
+    assert cur.wonder("Why does the hall heater switch off at 9pm?")
 
 
 async def test_cars_on_the_drive(hass: HomeAssistant, freezer, spot_camera) -> None:
