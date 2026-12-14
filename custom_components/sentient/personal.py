@@ -69,6 +69,7 @@ class PersonalAssistance:
         self.departures: dict[str, str] = {}
         self._lock = asyncio.Lock()
         self._ring_times: dict[str, float] = {}
+        self.ring_offers: dict[str, float] = {}  # user id -> when their phone was just found (a yes may ring it)
         self._unsub_zone = None
         self._unsub_departure = None
         self._departure_running = False

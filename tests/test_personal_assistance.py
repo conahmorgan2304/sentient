@@ -190,6 +190,33 @@ async def test_shared_zone_reminders_require_permission_and_notify_the_requester
     assert len(notifications) == 2
 
 
+async def test_find_phone_yes_to_its_ring_offer_rings(hass, hass_admin_user, mobile_phone):
+    """14 Dec live test: "Find my phone" ... "Shall I ring it?" ... "Yes please" was refused, yet reported as rung."""
+    phone = mobile_phone(hass_admin_user.id)
+    await setup_entry(hass, personal_find_phone=True, personal_phones=[phone])
+    context = Context(user_id=hass_admin_user.id)
+    rings = async_mock_service(hass, "notify", "mobile_app_my_pixel")
+    tool = FindPhoneTool()
+    token = current_request.set("Yes please")
+    try:
+        refused = await call(hass, tool, context, action="ring")  # no offer yet: a bare yes rings nothing
+        assert refused["ring_requested"] is False and "not been rung" in refused["say"] and not rings
+        token2 = current_request.set("Find my phone")
+        try:
+            await call(hass, tool, context)
+        finally:
+            current_request.reset(token2)
+        result = await call(hass, tool, context, action="ring")
+        assert result["ring_requested"] and len(rings) == 1
+    finally:
+        current_request.reset(token)
+    token = current_request.set("Yes please")
+    try:  # the offer is used up by that ring
+        assert (await call(hass, tool, context, action="ring"))["ring_requested"] is False
+    finally:
+        current_request.reset(token)
+
+
 async def test_find_phone_requires_owner_and_explicit_ring(hass, hass_admin_user, hass_read_only_user, mobile_phone):
     phone = mobile_phone(hass_admin_user.id)
     area = ar.async_get(hass).async_create("Kitchen")

@@ -1,15 +1,20 @@
 """Conversation tools for personal assistance and automation review."""
 
 import re
+from time import monotonic
 
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 import voluptuous as vol
 
+from .answers import PLAIN_YES
 from .llm_api import (
     SentientAPI, _Tool, _confirmed_automation, _household_private, _owner, _propose_automation, _read_only,
     _runtime, _signed_in_admin,
 )
+
+
+RING_OFFER_SECONDS = 120  # how long a "yes" can answer the offer to ring a phone just found
 
 
 async def _account(hass, llm_context):
@@ -42,9 +47,20 @@ class FindPhoneTool(_Tool):
         requested = current_request.get() or SentientAPI._asked()
         if ring and re.search(r"\btelegram\b", requested, re.I):
             return {"error": "Say 'ring my phone' to ring it through the Companion app, or ask to send a Telegram message."}
-        if ring and not re.search(r"\b(?:ring|ping|sound|make .{1,30} beep)\b", requested, re.I):
-            return {"error": "Ask the person to explicitly request a ring."}
-        return await rt.personal.async_phone(ctx.user_id, args.get("phone"), ring, context=ctx)
+        explicit = re.search(r"\b(?:ring|ping|sound|make .{1,30} beep)\b", requested, re.I)
+        offers = rt.personal.ring_offers
+        offered = offers.get(ctx.user_id)
+        if ring and not explicit and not (offered is not None and monotonic() - offered <= RING_OFFER_SECONDS
+                                          and PLAIN_YES.fullmatch(requested.strip().strip(".!,"))):
+            return {"error": "Ask the person to explicitly request a ring.", "ring_requested": False,
+                    "say": "The phone has not been rung. Don't say it was."}
+        if ring:
+            offers.pop(ctx.user_id, None)
+        result = await rt.personal.async_phone(ctx.user_id, args.get("phone"), ring, context=ctx)
+        if not ring:
+            # a yes to "shall I ring it?" in the next turn is an explicit request for that ring
+            offers[ctx.user_id] = monotonic()
+        return result
 
 
 class ZoneReminderTool(_Tool):
