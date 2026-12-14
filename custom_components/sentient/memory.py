@@ -237,6 +237,19 @@ def _identity(text: str) -> tuple[str, ...]:
     return tuple(w for w in _WORD.findall(_normalise(text)) if w not in {"the", "a", "an"})
 
 
+def event_day(text: str, now, *, overnight: bool = False):
+    """The day a one-off happened. Live 14 Dec: the 04:30 reflection saved a 13 Dec event as "(on 14 December)" —
+    overnight it is looking back over the day before, and "yesterday" / "last night" always mean the day before."""
+    from datetime import timedelta
+
+    low = text.casefold()
+    if re.search(r"\b(?:yesterday|last night)\b", low):
+        return now.date() - timedelta(days=1)
+    if re.search(r"\b(?:today|this (?:morning|afternoon|evening)|tonight)\b", low):
+        return now.date()
+    return now.date() - timedelta(days=1) if overnight and now.hour < 12 else now.date()
+
+
 @dataclass
 class Memory:
     """A single remembered item."""
@@ -360,7 +373,7 @@ class MemoryStore:
             if once and category not in ("fact", "note"):
                 expires, once = None, False  # "likes the lamp turned down low" is a preference, not something done once
             if once:  # "…turned the heating on" — say which day, so it isn't read as today's news later
-                day = dt_util.now().date()
+                day = event_day(text, dt_util.now(), overnight=source == "reflection")
                 text = f"{text.rstrip('.')} (on {day.day} {day:%B %Y})."
         if source == "reflection" and expires is None:
             expires = self._guess_until(dt_util.now().date())
