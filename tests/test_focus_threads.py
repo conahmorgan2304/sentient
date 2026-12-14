@@ -86,6 +86,13 @@ def test_focus_keeps_location_and_schedule_edit_tools_available() -> None:
     assert "sentient_edit_automation" in focus.tools_for("Change the trigger time to 2 pm")
 
 
+def test_focus_keeps_asked_sequence_watch_available() -> None:
+    tools = Focus().tools_for(
+        "Let me know if the back door opens, then the garden sensor turns on, but the gate doesn't open in two minutes."
+    )
+    assert tools is not None and "sentient_watch_sequence" in tools
+
+
 async def test_the_voice_knows_it_cant_do_physical_things(hass: HomeAssistant) -> None:
     """14 Nov 13:09: "Shall I pop out and feed them now?" about the rabbits."""
     await _setup(hass)
