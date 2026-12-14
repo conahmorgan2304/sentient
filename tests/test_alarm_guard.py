@@ -255,3 +255,14 @@ async def test_read_back_is_said_as_a_person_would(hass: HomeAssistant, freezer)
         "At 06:30 every Monday and Friday, I'll set the heating to 19 degrees.")
     assert describe_schedule(hass, "Bins", "19:00", ["thu"], None, [], None, False) == (
         "At 19:00 every Thursday, I'll say 'Bins'.")
+
+
+async def test_a_device_named_with_no_settings_is_switched_on(hass):
+    """The voice sent the landing light with no settings for 'switch it on at 3 pm' and was refused, then took four
+    more calls to get there."""
+    entry, api = await _setup(hass)
+    hass.states.async_set("light.landing", "off")
+    async_expose_entity(hass, "conversation", "light.landing", True)
+    async_mock_service(hass, "light", "turn_on")
+    out = await _alarm(api, device_actions=[{"entity_id": "light.landing"}])
+    assert "error" not in out and "landing" in out["read_back"].lower()

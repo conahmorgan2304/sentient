@@ -2587,6 +2587,13 @@ class AlarmTool(_Tool):
             if state is None:
                 return {"error": "The requested device is unavailable."}
             domain = state.domain
+            if not fields:
+                # a device named with no settings means "switch it on": the voice did this and then took four more
+                # calls to recover from the refusal
+                if not hass.services.has_service(domain, "turn_on"):
+                    return {"error": "The requested device service is unavailable."}
+                actions.append({"action": f"{domain}.turn_on", "target": {"entity_id": eid}})
+                continue
             colours = fields & {"color_name", "rgb_color", "color_temp_kelvin"}
             if domain == "light" and fields and fields <= {"brightness_pct", *colours}:
                 if len(colours) > 1:
@@ -2601,7 +2608,7 @@ class AlarmTool(_Tool):
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
             else:
-                return {"error": f"{eid} ({domain}) can't take {', '.join(sorted(fields)) or 'no settings'} together, "
+                return {"error": f"{eid} ({domain}) can't take {', '.join(sorted(fields))} together, "
                                  "so nothing was set. Lights take brightness_pct and one colour; climate takes "
                                  "temperature or hvac_mode; fans and climate take preset_mode on its own."}
             if any(data[key] not in state.attributes.get(key + "s", ()) for key in ("hvac_mode", "preset_mode") if key in data):
