@@ -1020,7 +1020,22 @@ class RemindTool(_Tool):
             if reminder.repeat:
                 summary += f" every {timing['repeat_seconds']:g} seconds for up to {timing['duration_seconds']:g} seconds"
             return _prepare_watch_offer(rt, reminder, summary)
-        return {"reminder": reminder.summary()}
+        out: JsonObjectType = {"reminder": reminder.summary()}
+        if reminder.repeat:
+            # the voice kept leaving this out, and then the repeats came as a surprise
+            out["repeats"] = (f"It repeats every {_span(reminder.repeat_seconds)} for up to "
+                              f"{_span(reminder.duration_seconds)}, until they say stop.")
+            out["say"] = "Give the time and say it repeats, in those words or close to them."
+        return out
+
+
+def _span(seconds: float) -> str:
+    """'minute', '2 minutes', '30 seconds', 'hour': for a spoken repeat interval or length."""
+    for size, unit in ((3600, "hour"), (60, "minute"), (1, "second")):
+        if seconds >= size and seconds % size == 0 or size == 1:
+            n = seconds / size
+            return unit if n == 1 else f"{n:g} {unit}s"
+    return f"{seconds:g} seconds"
 
 
 class ListWatchesTool(_Tool):

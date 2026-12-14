@@ -338,6 +338,9 @@ async def test_repeating_reminders_default_to_every_minute_for_ten(hass):
     api = await llm.async_get_api(hass, DOMAIN, ctx)
     out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the washing.", "minutes": 2}))
     assert out["reminder"]["repeat_seconds"] == 60 and out["reminder"]["max_minutes"] == 10
+    assert out["repeats"] == "It repeats every minute for up to 10 minutes, until they say stop."
+    once = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Bins.", "minutes": 5, "repeat": False}))
+    assert "repeats" not in once
 
 
 async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
