@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient nu se mai oferă să pornească ceva ce este deja pornit.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Setare nouă: lasă difuzoarele vocale să răspundă la întrebări despre istoricul ușilor, camerelor și încălzirii camerelor. Dezactivată implicit.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Răspunsurile despre istoricul camerelor se bazează acum pe datele înregistrate, iar cererile ulterioare despre încălzire păstrează dispozitivul ales.",
- "Live camera checks and camera history still work when a camera has no display name.": "Verificările în direct și istoricul camerelor funcționează chiar dacă o cameră nu are un nume afișat."
+ "Live camera checks and camera history still work when a camera has no display name.": "Verificările în direct și istoricul camerelor funcționează chiar dacă o cameră nu are un nume afișat.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Muzica, sunatul telefonului și anularea spun că au reușit doar când chiar au reușit.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Răspunsurile camerelor sună firesc, spun ce interval acoperă și pot spune ce purta cineva.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Ofertele de încălzire folosesc camera în care ești, iar planul de încălzire include scăderea la temperatura de noapte.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Rezumatul de dimineață omite notițele din timpul nopții care nu mai sunt adevărate, iar amintirile au data corectă.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Listele spun adăugat sau eliminat, orele sunt spuse firesc, iar testul difuzoarelor sare peste cele offline.",
+ "Added": "Adăugat",
+ "Removed": "Eliminat",
+ "Back on the list": "Din nou pe listă",
+ "Renamed": "Redenumit",
+ "taken over by someone": "preluat de cineva",
+ "stayed off: switched off by someone": "a rămas oprită: oprită de cineva"
 }

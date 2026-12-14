@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient bietet nicht mehr an, etwas einzuschalten, das schon an ist.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Neue Einstellung: Ihre Sprachlautsprecher dürfen Fragen zum Verlauf von Türen, Kameras und Raumheizung beantworten. Standardmäßig aus.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Antworten zum Kameraverlauf stützen sich jetzt auf aufgezeichnete Ereignisse, und bei Nachfragen zur Heizung bleibt das gewählte Gerät erhalten.",
- "Live camera checks and camera history still work when a camera has no display name.": "Live-Kameraprüfungen und der Kameraverlauf funktionieren auch dann, wenn eine Kamera keinen Anzeigenamen hat."
+ "Live camera checks and camera history still work when a camera has no display name.": "Live-Kameraprüfungen und der Kameraverlauf funktionieren auch dann, wenn eine Kamera keinen Anzeigenamen hat.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musik, das Klingeln Ihres Handys und Rückgängig melden nur dann Erfolg, wenn es wirklich geklappt hat.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Kamera-Antworten klingen natürlich, nennen den abgedeckten Zeitraum und können sagen, was jemand anhatte.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Heizungsangebote richten sich nach Ihrem Raum, und der Heizplan enthält die Absenkung auf die Nachttemperatur.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Die Morgenübersicht lässt nächtliche Notizen weg, die nicht mehr stimmen, und Erinnerungen tragen das richtige Datum.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Listen sagen hinzugefügt oder entfernt, Uhrzeiten klingen natürlich, und der Lautsprechertest überspringt Lautsprecher, die offline sind.",
+ "Added": "Hinzugefügt",
+ "Removed": "Entfernt",
+ "Back on the list": "Wieder auf der Liste",
+ "Renamed": "Umbenannt",
+ "taken over by someone": "von jemandem übernommen",
+ "stayed off: switched off by someone": "blieb aus: von jemandem ausgeschaltet"
 }

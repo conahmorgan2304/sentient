@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "لن يعرض Sentient بعد الآن تشغيل جهاز يعمل بالفعل.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "إعداد جديد: السماح لمكبرات الصوت لديك بالإجابة عن أسئلة سجل الأبواب والكاميرات وتدفئة الغرف. متوقف افتراضيًا.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "تستند إجابات سجل الكاميرا الآن إلى الأدلة المسجّلة، وتحافظ متابعة التدفئة على الجهاز المحدد.",
- "Live camera checks and camera history still work when a camera has no display name.": "تظل عمليات التحقق المباشر وسجل الكاميرات متاحة حتى إذا لم يكن لإحدى الكاميرات اسم عرض."
+ "Live camera checks and camera history still work when a camera has no display name.": "تظل عمليات التحقق المباشر وسجل الكاميرات متاحة حتى إذا لم يكن لإحدى الكاميرات اسم عرض.",
+ "Music, ringing your phone and undo only say they worked when they did.": "لا تؤكّد الموسيقى ورنين هاتفك والتراجع أنها نجحت إلا عندما تنجح فعلًا.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "إجابات الكاميرا أوضح، وتذكر الفترة التي تغطيها، ويمكنها قول ما كان يرتديه الشخص.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "عروض التدفئة تستخدم الغرفة التي أنت فيها، وخطة التدفئة تشمل الانخفاض إلى حرارة الليل.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "يتجاهل الملخّص الصباحي ملاحظات الليل التي لم تعد صحيحة، وتحمل الذكريات التاريخ الصحيح.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "تقول القوائم أُضيف أو حُذف، وتُقال الأوقات كما يقولها الناس، ويتخطى اختبار السماعات السماعات غير المتصلة.",
+ "Added": "أُضيف",
+ "Removed": "حُذف",
+ "Back on the list": "أُعيد إلى القائمة",
+ "Renamed": "أُعيدت تسميته",
+ "taken over by someone": "تولّاه شخص ما",
+ "stayed off: switched off by someone": "بقي مطفأً: أطفأه شخص ما"
 }

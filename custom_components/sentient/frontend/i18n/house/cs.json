@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient už nenabízí zapnutí něčeho, co je již zapnuté.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nové nastavení: hlasové reproduktory mohou odpovídat na dotazy k historii dveří, kamer a vytápění místností. Ve výchozím stavu vypnuto.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Odpovědi o historii kamer teď vycházejí ze záznamů a navazující dotazy k vytápění zachovávají zvolené zařízení.",
- "Live camera checks and camera history still work when a camera has no display name.": "Živá kontrola i historie kamer fungují, i když některá kamera nemá zobrazovaný název."
+ "Live camera checks and camera history still work when a camera has no display name.": "Živá kontrola i historie kamer fungují, i když některá kamera nemá zobrazovaný název.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Hudba, prozvonění telefonu a vrácení zpět hlásí úspěch jen tehdy, když opravdu proběhly.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Odpovědi kamer zní přirozeně, říkají, jaké období pokrývají, a umí říct, co měl člověk na sobě.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Nabídky topení vycházejí z místnosti, kde jste, a plán topení zahrnuje pokles na noční teplotu.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Ranní přehled vynechá noční poznámky, které už neplatí, a vzpomínky mají správné datum.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Seznamy říkají přidáno nebo odebráno, časy zní jako od člověka a test reproduktorů vynechá ty offline.",
+ "Added": "Přidáno",
+ "Removed": "Odebráno",
+ "Back on the list": "Zpět na seznamu",
+ "Renamed": "Přejmenováno",
+ "taken over by someone": "převzal někdo jiný",
+ "stayed off: switched off by someone": "zůstalo vypnuté: někdo ho vypnul"
 }

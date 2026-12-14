@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient tilbyr ikke lenger å slå på noe som allerede er på.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny innstilling: la talehøyttalerne svare på spørsmål om historikk for dører, kameraer og romoppvarming. Av som standard.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Svar om kamerahistorikk bygger nå på registrerte hendelser, og oppfølging om oppvarming beholder den valgte enheten.",
- "Live camera checks and camera history still work when a camera has no display name.": "Direktesjekk og kamerahistorikk virker fortsatt selv om et kamera mangler visningsnavn."
+ "Live camera checks and camera history still work when a camera has no display name.": "Direktesjekk og kamerahistorikk virker fortsatt selv om et kamera mangler visningsnavn.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musikk, ringing av telefonen din og angre sier bare at det virket når det faktisk gjorde det.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Kamerasvar høres naturlige ut, sier hvilket tidsrom de dekker og kan si hva noen hadde på seg.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Varmetilbud bruker rommet du er i, og varmeplanen tar med senkingen til nattemperaturen.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Morgenoversikten utelater nattens notater som ikke lenger stemmer, og minner har riktig dato.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Lister sier lagt til eller fjernet, klokkeslett sies slik folk sier dem, og høyttalertesten hopper over frakoblede høyttalere.",
+ "Added": "Lagt til",
+ "Removed": "Fjernet",
+ "Back on the list": "Tilbake på listen",
+ "Renamed": "Gitt nytt navn",
+ "taken over by someone": "overtatt av noen",
+ "stayed off: switched off by someone": "forble av: slått av av noen"
 }

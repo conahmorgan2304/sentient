@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Το Sentient δεν προσφέρεται πλέον να ανάψει κάτι που είναι ήδη αναμμένο.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Νέα ρύθμιση: επιτρέψτε στα φωνητικά ηχεία να απαντούν σε ερωτήσεις ιστορικού για πόρτες, κάμερες και θέρμανση δωματίων. Απενεργοποιημένο από προεπιλογή.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Οι απαντήσεις για το ιστορικό καμερών βασίζονται πλέον στα καταγεγραμμένα στοιχεία και οι επόμενες ερωτήσεις για τη θέρμανση διατηρούν την επιλεγμένη συσκευή.",
- "Live camera checks and camera history still work when a camera has no display name.": "Ο ζωντανός έλεγχος και το ιστορικό καμερών λειτουργούν ακόμη κι αν μια κάμερα δεν έχει εμφανιζόμενο όνομα."
+ "Live camera checks and camera history still work when a camera has no display name.": "Ο ζωντανός έλεγχος και το ιστορικό καμερών λειτουργούν ακόμη κι αν μια κάμερα δεν έχει εμφανιζόμενο όνομα.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Η μουσική, το κουδούνισμα του τηλεφώνου σας και η αναίρεση λένε ότι πέτυχαν μόνο όταν πέτυχαν.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Οι απαντήσεις των καμερών ακούγονται φυσικά, λένε ποιο διάστημα καλύπτουν και μπορούν να πουν τι φορούσε κάποιος.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Οι προτάσεις θέρμανσης βασίζονται στο δωμάτιο όπου βρίσκεστε, και το πρόγραμμα περιλαμβάνει την πτώση στη νυχτερινή θερμοκρασία.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Η πρωινή ενημέρωση παραλείπει νυχτερινές σημειώσεις που δεν ισχύουν πια, και οι αναμνήσεις έχουν τη σωστή ημερομηνία.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Οι λίστες λένε προστέθηκε ή αφαιρέθηκε, οι ώρες λέγονται όπως τις λέμε, και ο έλεγχος ηχείων παραλείπει τα ηχεία εκτός σύνδεσης.",
+ "Added": "Προστέθηκε",
+ "Removed": "Αφαιρέθηκε",
+ "Back on the list": "Ξανά στη λίστα",
+ "Renamed": "Μετονομάστηκε",
+ "taken over by someone": "το ανέλαβε κάποιος",
+ "stayed off: switched off by someone": "έμεινε σβηστό: το έσβησε κάποιος"
 }

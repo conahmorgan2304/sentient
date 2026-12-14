@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient больше не предлагает включить то, что уже включено.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Новая настройка: разрешите голосовым колонкам отвечать на вопросы об истории дверей, камер и отопления комнат. По умолчанию выключена.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Ответы об истории камер теперь основаны на записях, а в дальнейших запросах об отоплении сохраняется выбранное устройство.",
- "Live camera checks and camera history still work when a camera has no display name.": "Проверка камер в реальном времени и просмотр истории работают, даже если у одной из камер нет отображаемого имени."
+ "Live camera checks and camera history still work when a camera has no display name.": "Проверка камер в реальном времени и просмотр истории работают, даже если у одной из камер нет отображаемого имени.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Музыка, звонок на ваш телефон и отмена сообщают об успехе, только если всё действительно получилось.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Ответы камер звучат естественно, называют охваченный период и могут сказать, во что был одет человек.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Предложения отопления учитывают комнату, где вы находитесь, а план отопления включает снижение до ночной температуры.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Утренняя сводка пропускает ночные заметки, которые уже неверны, а воспоминания получают правильную дату.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Списки говорят «добавлено» или «удалено», время звучит естественно, а проверка колонок пропускает отключённые.",
+ "Added": "Добавлено",
+ "Removed": "Удалено",
+ "Back on the list": "Снова в списке",
+ "Renamed": "Переименовано",
+ "taken over by someone": "кто-то взял управление",
+ "stayed off: switched off by someone": "осталось выключенным: кто-то выключил"
 }

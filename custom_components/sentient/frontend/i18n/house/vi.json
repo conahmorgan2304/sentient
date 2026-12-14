@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient không còn đề nghị bật thứ đang bật sẵn.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Cài đặt mới: cho phép loa giọng nói trả lời các câu hỏi về lịch sử cửa, camera và sưởi phòng. Mặc định tắt.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Câu trả lời về lịch sử camera nay dựa trên dữ liệu đã ghi, và các yêu cầu tiếp theo về sưởi ấm vẫn giữ thiết bị đã chọn.",
- "Live camera checks and camera history still work when a camera has no display name.": "Kiểm tra camera trực tiếp và xem lịch sử vẫn hoạt động ngay cả khi camera không có tên hiển thị."
+ "Live camera checks and camera history still work when a camera has no display name.": "Kiểm tra camera trực tiếp và xem lịch sử vẫn hoạt động ngay cả khi camera không có tên hiển thị.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Nhạc, đổ chuông điện thoại và hoàn tác chỉ báo thành công khi thật sự thành công.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Câu trả lời từ camera tự nhiên hơn, nói rõ khoảng thời gian và có thể nói người đó đã mặc gì.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Gợi ý sưởi dựa trên phòng bạn đang ở, và lịch sưởi có cả lúc hạ xuống nhiệt độ ban đêm.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Bản tóm tắt buổi sáng bỏ các ghi chú ban đêm không còn đúng, và ký ức mang đúng ngày.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Danh sách nói đã thêm hoặc đã xóa, giờ được nói như người ta nói, và kiểm tra loa bỏ qua loa ngoại tuyến.",
+ "Added": "Đã thêm",
+ "Removed": "Đã xóa",
+ "Back on the list": "Trở lại danh sách",
+ "Renamed": "Đã đổi tên",
+ "taken over by someone": "có người tiếp quản",
+ "stayed off: switched off by someone": "vẫn tắt: có người đã tắt"
 }

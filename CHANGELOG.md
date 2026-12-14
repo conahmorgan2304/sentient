@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.61.0
+
+Fixes for everything that failed in the 14 December live test of 1.60.4.
+
+- **Honest confirmations:** music says it's playing only once the speaker reports it (otherwise "asked, not started yet"), and "stop" says when nothing was playing. "Yes please" to Sentient's own offer to ring your phone now rings it, instead of refusing while the voice said it had. "Undo that" with guarded control off goes to the normal undo instead of speaking an internal error, and a plain "switch back what you changed" no longer saves a junk correction lesson.
+- **Battery and name lookups:** a non-text entity name from Home Assistant no longer crashes "which batteries are low?", rewind, door history, local commands or voice actions.
+- **Camera answers:** "What was the person wearing?" is answered from the recorded event. Camera history reads naturally ("The Drive camera saw a person and a car since 6 am. The latest was at 10:42 am."), says the window it checked, and answers "who" honestly (a detection shows someone was there, not who). Live looks talk about the camera's view, not "this image". "When did … last" looks back a week, and a gate question checks the gate's own history too. An empty visitor log no longer answers "nobody has been to the door" when the cameras haven't been checked.
+- **Times:** schedule read-backs say "3 pm" rather than "15:00", and the voice is told never to round a recorded time ("eight past eight" for 08:04).
+- **Schedules, watches, reminders and lists:** a device named with no settings is scheduled as switching it on (live: one schedule took five tool calls). A new watch says when its condition is already true. A repeating reminder says that it repeats. The watch list reads "I'll tell you when the back door closes", and lists say Added / Removed / Back on the list / Renamed instead of "Updated".
+- **Heating:** an offer asked in a room with its own temperature sensor uses that room's reading (not the hallway thermostat's), and isn't made if that room is already warm enough; readings are said to one decimal place. The heating tool now lists every real change in the next 24 hours, including the drop to the night temperature, and skips boundaries where nothing changes.
+- **Morning briefing:** overnight thoughts about a device that has changed since are left out, and the rest are framed as overnight, never "still" or "now".
+- **Memory:** one-off memories are dated the day they happened ("yesterday", "last night", and the 04:30 reflection looking back at the day before). The check-up no longer flags a one-off "switched on by hand" against "no fixed schedule", and does compare a person's own note with the house's (Conah's "comes on at ten" against "no fixed schedule"). Curiosity doesn't ask a reworded copy of a question it has already asked.
+- **Speaker test:** offline speakers are skipped (no 30-second wait and no house-health alert to the phone), and names are read plainly ("livingroom speaker", not "livingroom speaker Assist satellite").
+- **Wording:** "Why did you say that?" for an appliance gives "an appliance looked to have finished", motion lights log "taken over by someone" rather than "by hand" for a voice change, incident questions use the week the house keeps, and "where is …" can use a memory that ties someone to a car on the drive, as a likely sign.
+
 ## 1.60.4
 
 - **Camera questions:** live checks and camera history no longer fail when Home Assistant supplies a non-text camera name. Existing aliases, access checks and cropped snapshots are unchanged.

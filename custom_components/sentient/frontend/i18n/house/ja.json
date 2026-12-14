@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient は、すでにオンになっているものをオンにしようと提案しなくなりました。",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新しい設定：音声スピーカーがドア、カメラ、部屋の暖房の履歴に関する質問に答えられるようにします。デフォルトではオフです。",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "カメラ履歴の回答は記録された証拠に基づき、暖房のやり取りを続けるときは選択した機器が維持されます。",
- "Live camera checks and camera history still work when a camera has no display name.": "カメラに表示名がなくても、ライブ映像の確認とカメラ履歴の確認ができます。"
+ "Live camera checks and camera history still work when a camera has no display name.": "カメラに表示名がなくても、ライブ映像の確認とカメラ履歴の確認ができます。",
+ "Music, ringing your phone and undo only say they worked when they did.": "音楽、スマホを鳴らす、元に戻す操作は、本当にうまくいったときだけ成功と伝えます。",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "カメラの回答が自然になり、対象の時間帯を伝え、人が何を着ていたかも答えられます。",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "暖房の提案はいる部屋を基準にし、暖房計画には夜間温度への切り替えも含まれます。",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "朝のまとめは、もう当てはまらない夜のメモを省き、記憶には正しい日付が付きます。",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "リストは追加・削除を伝え、時刻は自然な言い方になり、スピーカーテストはオフラインのスピーカーを飛ばします。",
+ "Added": "追加しました",
+ "Removed": "削除しました",
+ "Back on the list": "リストに戻しました",
+ "Renamed": "名前を変更しました",
+ "taken over by someone": "誰かが引き継いだ",
+ "stayed off: switched off by someone": "オフのまま: 誰かがオフにしました"
 }

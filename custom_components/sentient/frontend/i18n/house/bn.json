@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "যা ইতিমধ্যে চালু আছে, Sentient আর তা চালু করার প্রস্তাব দেবে না।",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "নতুন সেটিং: আপনার ভয়েস স্পিকারকে দরজা, ক্যামেরা ও ঘরের হিটিংয়ের ইতিহাসের প্রশ্নের উত্তর দিতে দিন। ডিফল্টভাবে বন্ধ।",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "ক্যামেরার ইতিহাসের উত্তর এখন রেকর্ড করা প্রমাণের ওপর নির্ভর করে, আর হিটিংয়ের পরের প্রশ্নে বেছে নেওয়া ডিভাইসটি বজায় থাকে।",
- "Live camera checks and camera history still work when a camera has no display name.": "কোনো ক্যামেরার প্রদর্শনের নাম না থাকলেও লাইভ ক্যামেরা পরীক্ষা ও ক্যামেরার ইতিহাস কাজ করে।"
+ "Live camera checks and camera history still work when a camera has no display name.": "কোনো ক্যামেরার প্রদর্শনের নাম না থাকলেও লাইভ ক্যামেরা পরীক্ষা ও ক্যামেরার ইতিহাস কাজ করে।",
+ "Music, ringing your phone and undo only say they worked when they did.": "গান, আপনার ফোনে রিং এবং আগের অবস্থায় ফেরানো কেবল সত্যিই কাজ করলে তবেই বলে যে কাজ হয়েছে।",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "ক্যামেরার উত্তর এখন স্বাভাবিক শোনায়, কোন সময়ের তা বলে, এবং কেউ কী পরে ছিল তা বলতে পারে।",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "হিটিংয়ের প্রস্তাব আপনি যে ঘরে আছেন সেটি ধরে, আর হিটিং পরিকল্পনায় রাতের তাপমাত্রায় নামাও থাকে।",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "সকালের সারাংশ রাতের যেসব নোট আর সত্য নয় সেগুলো বাদ দেয়, আর স্মৃতিতে সঠিক তারিখ থাকে।",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "তালিকা বলে যোগ হয়েছে না সরানো হয়েছে, সময় মানুষের মতো করে বলা হয়, আর স্পিকার পরীক্ষা অফলাইন স্পিকার বাদ দেয়।",
+ "Added": "যোগ হয়েছে",
+ "Removed": "সরানো হয়েছে",
+ "Back on the list": "আবার তালিকায়",
+ "Renamed": "নাম বদলানো হয়েছে",
+ "taken over by someone": "কেউ নিয়ন্ত্রণ নিয়েছে",
+ "stayed off: switched off by someone": "বন্ধ রইল: কেউ বন্ধ করেছে"
 }

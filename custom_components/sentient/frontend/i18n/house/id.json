@@ -1824,5 +1824,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient tidak lagi menawarkan untuk menyalakan sesuatu yang sudah menyala.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Pengaturan baru: izinkan speaker suara menjawab pertanyaan riwayat pintu, kamera, dan pemanas ruangan. Nonaktif secara default.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Jawaban tentang riwayat kamera kini berdasarkan bukti yang tercatat, dan tindak lanjut tentang pemanas tetap menggunakan perangkat yang dipilih.",
- "Live camera checks and camera history still work when a camera has no display name.": "Pemeriksaan kamera langsung dan riwayat kamera tetap berfungsi meskipun ada kamera tanpa nama tampilan."
+ "Live camera checks and camera history still work when a camera has no display name.": "Pemeriksaan kamera langsung dan riwayat kamera tetap berfungsi meskipun ada kamera tanpa nama tampilan.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musik, membunyikan ponsel Anda, dan urungkan hanya bilang berhasil jika memang berhasil.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Jawaban kamera terdengar alami, menyebut rentang waktu yang dicakup, dan bisa menyebut apa yang dipakai seseorang.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Tawaran pemanas memakai ruangan tempat Anda berada, dan rencana pemanas mencakup penurunan ke suhu malam.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Ringkasan pagi melewatkan catatan semalam yang sudah tidak benar, dan memori memakai tanggal yang tepat.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Daftar menyebut ditambahkan atau dihapus, waktu diucapkan seperti orang mengucapkannya, dan uji speaker melewati speaker yang offline.",
+ "Added": "Ditambahkan",
+ "Removed": "Dihapus",
+ "Back on the list": "Kembali di daftar",
+ "Renamed": "Diganti nama",
+ "taken over by someone": "diambil alih seseorang",
+ "stayed off: switched off by someone": "tetap mati: dimatikan seseorang"
 }
