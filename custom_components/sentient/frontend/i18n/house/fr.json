@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — oui ou non dans la page Esprit.",
  " — {a} still there": " — {a} toujours là",
  " — {a} times, last {b}": " — {a} fois, la dernière {b}",
+ "Battery questions still work when Home Assistant has no readable device name.": "Les questions sur les piles fonctionnent même sans nom d’appareil lisible.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "Les autotests des caméras distinguent désormais les réponses non vérifiées des échecs et réussites confirmés.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "La consultation de l’historique des portes, des caméras et du chauffage nécessite un compte Home Assistant connecté. Une enceinte seule ne suffit pas.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "En cas de faute de frappe dans une commande d'éclairage en polonais, Sentient peut indiquer l'état de la lumière rapporté par Home Assistant sans affirmer que toute la demande a abouti.",

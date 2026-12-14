@@ -160,6 +160,7 @@
  "Back to only watching before skipping remarks: of {a} usual changes I checked with the AI anyway, it wanted to say something about {b}",
  "Baseline is zero; a percentage comparison is not meaningful",
  "Batteries running down: ",
+ "Battery questions still work when Home Assistant has no readable device name.",
  "Bins check",
  "Books and stories",
  "Books folder",

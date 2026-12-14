@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ya atau tidak di halaman Pikiran.",
  " — {a} still there": " — {a} masih ada",
  " — {a} times, last {b}": " — {a} kali, {b} terakhir",
+ "Battery questions still work when Home Assistant has no readable device name.": "Pertanyaan tentang baterai tetap berfungsi tanpa nama perangkat yang dapat dibaca.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "Uji mandiri kamera kini membedakan jawaban yang belum terverifikasi dari kegagalan dan keberhasilan yang terkonfirmasi.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Pencarian riwayat pintu, kamera, dan pemanas memerlukan akun Home Assistant yang sudah masuk. Speaker saja tidak cukup.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Jika ada salah ketik pada perintah lampu dalam bahasa Polandia, Sentient dapat melaporkan status lampu dari Home Assistant tanpa mengklaim bahwa seluruh permintaan berhasil.",

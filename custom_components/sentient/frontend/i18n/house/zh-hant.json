@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — mind 頁面上的是或否。",
  " — {a} still there": " — {a}還在",
  " — {a} times, last {b}": " — {a}次，最後{b}",
+ "Battery questions still work when Home Assistant has no readable device name.": "即使沒有可讀取的裝置名稱，仍可詢問電池狀況。",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "攝影機自我測試現在會區分未核實的回答，以及已確認的失敗與通過結果。",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "查詢門、攝影機和暖氣的歷史記錄需要登入 Home Assistant 帳戶。僅有喇叭並不足夠。",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "波蘭語燈光指令出現打字錯誤時，Sentient 可以回報 Home Assistant 提供的燈光狀態，而不聲稱整個請求都已成功。",

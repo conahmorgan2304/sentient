@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — כן או לא בדף Mind.",
  " — {a} still there": " — {a} עדיין שם",
  " — {a} times, last {b}": " — {a} פעמים, אחרון {b}",
+ "Battery questions still work when Home Assistant has no readable device name.": "שאלות על סוללות עובדות גם ללא שם התקן קריא.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "בדיקות עצמיות של מצלמות מבדילות כעת בין תשובות שלא אומתו לבין כישלונות והצלחות שאומתו.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "חיפוש בהיסטוריית דלתות, מצלמות וחימום דורש כניסה לחשבון Home Assistant. רמקול לבדו אינו מספיק.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "במקרה של שגיאת הקלדה בפקודת תאורה בפולנית, Sentient יכול לדווח על מצב האור לפי Home Assistant בלי לטעון שכל הבקשה הצליחה.",

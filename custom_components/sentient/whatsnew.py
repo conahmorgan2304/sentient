@@ -22,6 +22,9 @@ NOTES: dict[str, list[str]] = {
         "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.",
         "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.",
     ],
+    "1.60.5": [
+        "Battery questions still work when Home Assistant has no readable device name.",
+    ],
     "1.60.4": [
         "Live camera checks and camera history still work when a camera has no display name.",
     ],

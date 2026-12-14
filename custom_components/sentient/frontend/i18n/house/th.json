@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ใช่หรือไม่ใช่ในหน้ามายด์.",
  " — {a} still there": " — {a} ยังอยู่ที่นั่น",
  " — {a} times, last {b}": " — {a} ครั้ง {b} ล่าสุด",
+ "Battery questions still work when Home Assistant has no readable device name.": "คำถามเกี่ยวกับแบตเตอรี่ยังใช้ได้แม้ไม่มีชื่ออุปกรณ์ที่อ่านได้",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "การทดสอบกล้องด้วยตนเองจะแยกคำตอบที่ยังไม่ได้ตรวจสอบออกจากคำตอบที่ยืนยันว่าผิดหรือถูกแล้ว",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "การดูประวัติประตู กล้อง และระบบทำความร้อนต้องลงชื่อเข้าใช้บัญชี Home Assistant ลำโพงเพียงอย่างเดียวไม่เพียงพอ",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "หากพิมพ์คำสั่งควบคุมไฟภาษาโปแลนด์ผิด Sentient สามารถรายงานสถานะไฟจาก Home Assistant โดยไม่กล่าวอ้างว่าดำเนินการตามคำขอทั้งหมดสำเร็จ",

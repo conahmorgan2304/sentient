@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — ja eller nej på Mind-sidan.",
  " — {a} still there": " — {a} finns kvar",
  " — {a} times, last {b}": " — {a} gånger, senaste {b}",
+ "Battery questions still work when Home Assistant has no readable device name.": "Batterifrågor fungerar även utan ett läsbart enhetsnamn.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "Kamerornas självtester skiljer nu mellan obekräftade svar och bekräftade fel och korrekta svar.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Sökningar i dörr-, kamera- och värmehistorik kräver ett inloggat Home Assistant-konto. En högtalare räcker inte i sig.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Vid ett skrivfel i ett polskt ljuskommando kan Sentient rapportera lampans tillstånd från Home Assistant utan att hävda att hela begäran lyckades.",

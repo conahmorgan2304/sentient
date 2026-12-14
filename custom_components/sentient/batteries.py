@@ -23,6 +23,11 @@ def _words(text):
     return set(re.findall(r"[^\W_]+", text)) - _GENERIC
 
 
+def _name_text(value):
+    """Home Assistant can expose internal markers in place of display names."""
+    return value.strip() if isinstance(value, str) else ""
+
+
 def readings(hass, readable, *, name="", forecasts=()):
     """Return distinct battery reports, including metadata and unknown levels."""
     entities, devices = er.async_get(hass), dr.async_get(hass)
@@ -39,16 +44,20 @@ def readings(hass, readable, *, name="", forecasts=()):
         battery_notes = bool(entry and entry.platform == "battery_notes")
         if type_only and not battery_notes:
             continue
-        label = _BATTERY_SUFFIX.sub("", state.name).strip()
+        label = _BATTERY_SUFFIX.sub("", _name_text(state.name)).strip()
+        has_display_label = bool(label)
+        if not has_display_label:
+            label = _BATTERY_SUFFIX.sub("", state.object_id.replace("_", " ")).strip() or state.entity_id
         device = devices.async_get(entry.device_id) if entry and entry.device_id else None
-        aliases = text_aliases(hass, entry)
+        candidates = text_aliases(hass, entry)
         if device:
-            aliases.extend(label for label in (device.name_by_user, device.name) if label)
+            candidates.extend((device.name_by_user, device.name))
+        aliases = [alias for candidate in candidates if (alias := _name_text(candidate))]
         raw_level = percentage(state.state, attrs.get("unit_of_measurement", "%")) if has_level else None
         level = round(raw_level) if raw_level is not None else None
         # Battery Notes can publish a companion Battery+ entity for the same
         # percentage sensor. Keep separate batteries on the same device distinct.
-        key = (device.id, label.casefold()) if device else state.entity_id
+        key = (device.id, label.casefold()) if device and has_display_label else state.entity_id
         groups.setdefault(key, []).append((state, label, level, aliases, battery_notes))
 
     results = []

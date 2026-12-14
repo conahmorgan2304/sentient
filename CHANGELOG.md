@@ -14,6 +14,9 @@ Fixes for everything that failed in the 14 December live test of 1.60.4.
 - **Memory:** one-off memories are dated the day they happened ("yesterday", "last night", and the 04:30 reflection looking back at the day before). The check-up no longer flags a one-off "switched on by hand" against "no fixed schedule", and does compare a person's own note with the house's ("comes on at ten" against "no fixed schedule"). Curiosity doesn't ask a reworded copy of a question it has already asked.
 - **Speaker test:** offline speakers are skipped (no 30-second wait and no house-health alert to the phone), and names are read plainly ("livingroom speaker", not "livingroom speaker Assist satellite").
 - **Wording:** "Why did you say that?" for an appliance gives "an appliance looked to have finished", motion lights log "taken over by someone" rather than "by hand" for a voice change, incident questions use the week the house keeps, and "where is …" can use a memory that ties someone to a car on the drive, as a likely sign.
+## 1.60.5
+
+- **Battery questions:** skip non-text entity and device names without losing valid aliases or readable levels. Separate batteries and existing permissions are preserved.
 
 ## 1.60.4
 
