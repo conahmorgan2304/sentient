@@ -6,6 +6,7 @@ import re
 from homeassistant.helpers import device_registry as dr, entity_registry as er
 
 from .numeric import percentage
+from .entity_names import text_aliases
 
 TYPE_QUESTION = re.compile(
     r"what (?:(?:type|kind|size) of )?batter(?:y|ies) (?:does|do) (?:the )?"
@@ -40,7 +41,7 @@ def readings(hass, readable, *, name="", forecasts=()):
             continue
         label = _BATTERY_SUFFIX.sub("", state.name).strip()
         device = devices.async_get(entry.device_id) if entry and entry.device_id else None
-        aliases = [alias for alias in (entry.aliases if entry else ()) if alias]
+        aliases = text_aliases(hass, entry)
         if device:
             aliases.extend(label for label in (device.name_by_user, device.name) if label)
         raw_level = percentage(state.state, attrs.get("unit_of_measurement", "%")) if has_level else None

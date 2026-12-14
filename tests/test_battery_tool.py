@@ -128,3 +128,41 @@ async def test_diagnostic_lookup_does_not_expose_a_device_to_control(hass: HomeA
     assert report["actions"] == [] and not report["assist_exposed"]
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_devices", tool_args={**settings, "mode": "control"}))
     assert out["devices"] == []
+
+
+class _ComputedName:
+    """Stands in for Home Assistant's non-text computed-name placeholder in an entity's aliases."""
+
+
+async def test_battery_list_survives_a_non_text_alias(hass: HomeAssistant, monkeypatch) -> None:
+    """14 Dec live test: 'which devices have low batteries?' crashed on a computed-name alias."""
+    import attr
+
+    api = await _api(hass)
+    registry = er.async_get(hass)
+    entry = registry.async_get_or_create("sensor", "test", "shed_battery", suggested_object_id="shed_sensor_battery")
+    hass.states.async_set(entry.entity_id, "40.0", {"device_class": "battery", "unit_of_measurement": "%",
+                                                    "friendly_name": "shed sensor Battery"})
+    registry.async_update_entity(entry.entity_id, aliases={"rear door"})
+    registry.entities[entry.entity_id] = attr.evolve(
+        registry.async_get(entry.entity_id), aliases={"rear door", _ComputedName()})
+    monkeypatch.delattr(er, "async_get_entity_aliases", raising=False)
+    every = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={}))
+    assert "error" not in every
+    assert "shed sensor" in [b["name"] for b in every["batteries"]]
+    by_alias = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "rear door"}))
+    assert by_alias["batteries"] == [{"name": "shed sensor", "level": "40%"}]
+    # the stand-in placeholder can't be saved to disk: put the real entry back before the registry writes
+    registry.entities[entry.entity_id] = attr.evolve(registry.async_get(entry.entity_id), aliases={"rear door"})
+
+
+def test_text_aliases_resolves_and_drops_placeholders(hass: HomeAssistant, monkeypatch) -> None:
+    from custom_components.sentient.entity_names import text_aliases
+
+    entry = SimpleNamespace(aliases={"lamp", _ComputedName(), " "})
+    monkeypatch.delattr(er, "async_get_entity_aliases", raising=False)
+    assert text_aliases(hass, entry) == ["lamp"]
+    monkeypatch.setattr(er, "async_get_entity_aliases", lambda _hass, _entry: ["Lamp", None, _ComputedName()],
+                        raising=False)
+    assert text_aliases(hass, entry) == ["Lamp"]
+    assert text_aliases(hass, None) == []

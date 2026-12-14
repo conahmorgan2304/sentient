@@ -9,6 +9,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_CLIP_DAYS, CONF_IGNORE_CAMERAS, CONF_PAGE_ADMIN_ONLY, CONF_REWIND_VOICE
+from .entity_names import text_aliases
 from .llm_api import _exposed
 from .numeric import finite_float
 from .request_evidence import privacy_stamp
@@ -31,7 +32,7 @@ def named_frigate_camera(hass, name):
         entry = registry.async_get(state.entity_id)
         if entry and entry.disabled_by:
             continue
-        labels = (state.name, state.entity_id, *(entry.aliases if entry else ()))
+        labels = (state.name, state.entity_id, *text_aliases(hass, entry))
         if any(name == clean(label).removeprefix("the ") for label in labels):
             cameras.append((state, entry))
     if len(cameras) != 1:

@@ -10,6 +10,7 @@ import re
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
+from .entity_names import text_aliases
 from .instant import STATE
 from .llm_api import _entity_read_permission, _exposed
 from .request_evidence import privacy_stamp, remember
@@ -72,11 +73,10 @@ def _resolve(hass, names: tuple[str, str]) -> Composition | None:
     if any(wanted & _names(name) for item in (*areas, *floors) for name in (item.name, *item.aliases)):
         return None
     registry = entity_registry.async_get(hass)
-    device_aliases = getattr(entity_registry, "async_get_entity_aliases", None)
     lights, contacts = [], []
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
-        aliases = (device_aliases(hass, entry) if device_aliases else entry.aliases) if entry else ()
+        aliases = text_aliases(hass, entry)
         candidates = {value for name in (state.name, *aliases) for value in _names(name)}
         if light_names & candidates:
             lights.append((state, entry))
