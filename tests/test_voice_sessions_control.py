@@ -519,3 +519,19 @@ async def test_another_turns_read_back_is_not_claimed(hass):
     with patch.object(obj, "_converse", AsyncMock(return_value=response("The heating is at 21."))):
         result = await obj.async_process(request("What's the heating at?"))
     assert "Shall I set that up?" not in result.response.speech["plain"]["speech"]
+
+
+async def test_undo_without_guarded_control_goes_to_the_ai_not_a_raw_refusal(hass):
+    obj, rt = agent(hass, {'conversation_sessions': True, 'voice_undo': True})
+    with patch.object(obj, '_async_process_legacy', AsyncMock(return_value=response('I put the lamp back on.'))) as process:
+        result = await obj.async_process(request('undo that'))
+    assert process.called
+    speech = result.response.speech['plain']['speech']
+    assert 'guarded' not in speech.lower() and speech == 'I put the lamp back on.'
+
+
+async def test_guarded_undo_with_nothing_to_undo_speaks_plainly(hass):
+    obj, rt = agent(hass, {'voice_unlock': True, 'guarded_control': True, 'voice_undo': True, 'voice_agent': 'conversation.ai'})
+    with patch.object(obj, '_guarded_configuration', return_value=True):
+        result = await obj.async_process(request('undo that'))
+    assert result.response.speech['plain']['speech'] == "There's nothing I changed recently that I can put back."

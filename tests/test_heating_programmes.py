@@ -228,3 +228,30 @@ async def test_conflicting_backup_programme_is_skipped(hass):
                                     "periods": [{"on": "07:00", "off": "08:00", "temp": 22}]}]
     assert import_all(hass, entry, backup)["skipped"] == 1
     assert items.listing() == [saved]
+
+
+def test_changes_ahead_skip_no_op_boundaries_and_include_the_night_drop():
+    """14 Dec: "no scheduled changes" though the heating dropped to the night 15 at 20:00, and 14:00 'on 18' was
+    shown as the next change while it was already at 18."""
+    from custom_components.sentient.heating_schedule import changes_ahead
+
+    prog = clean_programme(OPTS, {"name": "Days", "heaters": [LOUNGE], "days": WEEKDAYS, "enabled": True,
+                                  "periods": [{"on": "07:00", "off": "14:00", "temp": 18},
+                                              {"on": "14:00", "off": "20:00", "temp": 18}]})
+    ahead = changes_ahead([prog], at(0, 12, 17), 15)
+    assert [(c["at"], c["to"], c["night"], c["day"]) for c in ahead] == [("20:00", 15.0, True, "today"),
+                                                                          ("07:00", 18.0, False, "tomorrow")]
+
+
+async def test_heating_tool_lists_the_schedule_ahead(hass: HomeAssistant, freezer):
+    from homeassistant.helpers import llm
+
+    freezer.move_to(dt_util.as_utc(at(0, 12, 17)))
+    entry = await _setup(hass)
+    entry.runtime_data.heat_prog.items.upsert(clean_programme(OPTS, DAY))
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="test", context=None, language="en",
+                                                                 assistant="conversation", device_id=None))
+    out = await api.async_call_tool(llm.ToolInput("sentient_heating", {}))
+    out = getattr(out, "data", out)
+    assert [(c["at"], c["heater"], c["to"]) for c in out["schedule_next_24h"]][:2] == [
+        ("15:00", "Lounge", 20.0), ("17:00", "Lounge", 15.0)]

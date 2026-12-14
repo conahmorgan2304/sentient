@@ -15,6 +15,13 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.61.0": [
+        "Music, ringing your phone and undo only say they worked when they did.",
+        "Camera answers read naturally, say what time they cover, and can say what someone was wearing.",
+        "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.",
+        "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.",
+        "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.",
+    ],
     "1.60.5": [
         "Battery questions still work when Home Assistant has no readable device name.",
     ],

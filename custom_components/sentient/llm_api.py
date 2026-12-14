@@ -305,7 +305,8 @@ class MusicTool(_Tool):
         "(favourites marked) — pick the one whose name best fits and pass its uri; through the Echos it says "
         "which service plays it — pass what they asked for in their words (a playlist name, an artist, a song or a "
         "mood). Then action 'play' with 'media' and 'media_type' (playlist, radio, artist, album, track). 'room' is where to play it; leave it out for the room they're in. radio_mode true plays more like "
-        "it. action 'stop' stops it in that room. Quiet hours and room quiet times are applied for you."
+        "it. action 'stop' stops it in that room. Quiet hours and room quiet times are applied for you. "
+        "Only say music is playing when play returns status 'verified'; with 'attempted' it hasn't started."
     )
     _playback_parameters = {
         vol.Optional("media"): cv.string,
@@ -413,6 +414,17 @@ class HolidayTool(_Tool):
         return await rt.holiday.async_begin(until)
 
 
+PUT_BACK = re.compile(
+    r"^(?:please\s+)?(?:undo(?: that| it| what you (?:just )?(?:did|changed))?|(?:switch|turn|put|change|set) "
+    r"(?:it |that |them |those |everything )?back(?: (?:on|off))?(?: (?:what|everything) you (?:just )?(?:did|changed|switched))?"
+    r"|revert(?: that| it| what you (?:just )?(?:did|changed))?)(?:,? please)?[.!? ]*$", re.I)
+
+
+def plain_put_back(text: str) -> bool:
+    """A bare 'undo that' / 'switch back what you changed': it names no mistake, so there is no lesson in it."""
+    return bool(PUT_BACK.fullmatch(" ".join((text or "").split())))
+
+
 class CorrectionTool(_Tool):
     acts = True
     name = "sentient_correction"
@@ -422,7 +434,8 @@ class CorrectionTool(_Tool):
         "the corrected request), then call this with one short lesson so it never "
         "happens again, in any room or voice. Say what was meant, and where if it matters, e.g. "
         "'In the living room, \"the light\" means the lamp, not the ceiling light.' or "
-        "'\"The big light\" means the ceiling light.' Not for ordinary facts — use sentient_remember for those."
+        "'\"The big light\" means the ceiling light.' Not for ordinary facts — use sentient_remember for those. "
+        "A plain 'undo that' or 'switch back what you changed' names no mistake: put it back and save no lesson."
     )
     parameters = vol.Schema({vol.Required("lesson"): cv.string})
 
@@ -432,6 +445,10 @@ class CorrectionTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .focus import current_request
+
+        if plain_put_back(current_request.get() or SentientAPI._asked()):
+            return {"saved": False, "say": "Nothing was learned: they only asked to put it back. Don't mention a lesson."}
         memory = rt.memory.add(tool_input.tool_args["lesson"], "correction", source=llm_context.platform)
         rt.timeline.add("learned", f"Corrected: {memory.text}", "from a conversation")
         from .conversation_quality import TURN
@@ -861,7 +878,31 @@ class WatchTool(_Tool):
             if watch.message:
                 summary += f" and say “{watch.message}”"
             return _prepare_watch_offer(rt, watch, summary)
-        return {"watching": watch.summary()}
+        out: JsonObjectType = {"watching": watch.summary()}
+        if (already := _already_there(hass, watch)) is not None:
+            out["already"] = already
+            out["say"] = "Mention that it's already like that now, so it will speak up the next time it happens."
+        return out
+
+
+def _already_there(hass: HomeAssistant, watch) -> str | None:
+    """Whether a new state watch's condition is already true: 'tell me when the back door closes' on a closed door."""
+    st = hass.states.get(watch.entity_id)
+    if st is None or watch.kind != "state" or st.state in ("unknown", "unavailable"):
+        return None
+    if watch.to_state is not None:
+        if st.state.casefold() != str(watch.to_state).casefold():
+            return None
+        from .acting import state_phrase
+
+        return f"{st.name} is already {state_phrase(hass, watch.entity_id, st.state)}."
+    try:
+        value = float(st.state)
+    except ValueError:
+        return None
+    if watch.above is not None and value > watch.above or watch.below is not None and value < watch.below:
+        return f"{st.name} is already {value:g}."
+    return None
 
 
 _REPEAT_NUMBERS = {word: number for number, word in enumerate(
@@ -979,7 +1020,22 @@ class RemindTool(_Tool):
             if reminder.repeat:
                 summary += f" every {timing['repeat_seconds']:g} seconds for up to {timing['duration_seconds']:g} seconds"
             return _prepare_watch_offer(rt, reminder, summary)
-        return {"reminder": reminder.summary()}
+        out: JsonObjectType = {"reminder": reminder.summary()}
+        if reminder.repeat:
+            # the voice kept leaving this out, and then the repeats came as a surprise
+            out["repeats"] = (f"It repeats every {_span(reminder.repeat_seconds)} for up to "
+                              f"{_span(reminder.duration_seconds)}, until they say stop.")
+            out["say"] = "Give the time and say it repeats, in those words or close to them."
+        return out
+
+
+def _span(seconds: float) -> str:
+    """'minute', '2 minutes', '30 seconds', 'hour': for a spoken repeat interval or length."""
+    for size, unit in ((3600, "hour"), (60, "minute"), (1, "second")):
+        if seconds >= size and seconds % size == 0 or size == 1:
+            n = seconds / size
+            return unit if n == 1 else f"{n:g} {unit}s"
+    return f"{seconds:g} seconds"
 
 
 class ListWatchesTool(_Tool):
@@ -2259,7 +2315,8 @@ class HeatingTool(_Tool):
     description = (
         "What the house has learned about the heating: how fast each zone warms up, the temperature it's "
         "usually set to, when people usually get up, when it would need to start to be warm by then, and "
-        "whether it warms up early by itself. Read-only."
+        "whether it warms up early by itself. With a heating schedule, 'schedule_next_24h' lists every change it "
+        "will make (night drops included): use it for 'what's the heating doing later?'. Read-only."
     )
 
     # Older agents sometimes include a zone or a temperature in this read-only call.
@@ -2270,7 +2327,18 @@ class HeatingTool(_Tool):
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
     ) -> JsonObjectType:
         rt = _runtime(hass)
-        return rt.heating.report() if rt is not None else {"error": "Sentient is not loaded"}
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        out = rt.heating.report()
+        from .heating_schedule import changes_ahead, enabled as schedule_on, night_temp
+
+        if (prog := getattr(rt, "heat_prog", None)) is not None and schedule_on(rt.options) and isinstance(out, dict):
+            names = {e: (st.name if (st := hass.states.get(e)) else e) for p in prog.programmes() for e in p["heaters"]}
+            out["schedule_next_24h"] = [
+                {**c, "heater": names.get(c["heater"], c["heater"])}
+                for c in changes_ahead(prog.programmes(), dt_util.now(), night_temp(rt.options, hass))][:12] or (
+                "No changes in the next 24 hours.")
+        return out
 
 
 class RoomWarmingTool(_Tool):
@@ -2531,6 +2599,13 @@ class AlarmTool(_Tool):
             if state is None:
                 return {"error": "The requested device is unavailable."}
             domain = state.domain
+            if not fields:
+                # a device named with no settings means "switch it on": the voice did this and then took four more
+                # calls to recover from the refusal
+                if not hass.services.has_service(domain, "turn_on"):
+                    return {"error": "The requested device service is unavailable."}
+                actions.append({"action": f"{domain}.turn_on", "target": {"entity_id": eid}})
+                continue
             colours = fields & {"color_name", "rgb_color", "color_temp_kelvin"}
             if domain == "light" and fields and fields <= {"brightness_pct", *colours}:
                 if len(colours) > 1:
@@ -2545,7 +2620,7 @@ class AlarmTool(_Tool):
             elif domain in ("climate", "fan") and fields == {"preset_mode"}:
                 service = "set_preset_mode"
             else:
-                return {"error": f"{eid} ({domain}) can't take {', '.join(sorted(fields)) or 'no settings'} together, "
+                return {"error": f"{eid} ({domain}) can't take {', '.join(sorted(fields))} together, "
                                  "so nothing was set. Lights take brightness_pct and one colour; climate takes "
                                  "temperature or hvac_mode; fans and climate take preset_mode on its own."}
             if any(data[key] not in state.attributes.get(key + "s", ()) for key in ("hvac_mode", "preset_mode") if key in data):
@@ -3711,7 +3786,8 @@ class SentientAPI(llm.API):
         now = dt_util.now()
         lines.append(
             f"Local time: {now.strftime('%A %d %B %Y, %H:%M')} ({clock_words(now)}). "
-            "For an event, say it to the minute; never say \"half past\" when it wasn't on the half hour.",
+            "For an event, say it to the minute (08:04 is \"eight oh four\"); never round it or say \"half past\" "
+            "when it wasn't on the half hour.",
         )
         weather_id = opts.get(CONF_BRIEFING_WEATHER)
         weather = self.hass.states.get(weather_id) if weather_id else next(

@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient 不再提议打开已经开着的设备。",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新设置：让语音音箱回答有关门、摄像头和房间供暖的历史记录问题。默认关闭。",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "摄像头历史的回答现在以记录为依据，供暖的后续请求也会保留已选设备。",
- "Live camera checks and camera history still work when a camera has no display name.": "即使有摄像头没有显示名称，仍可实时查看摄像头并查询历史记录。"
+ "Live camera checks and camera history still work when a camera has no display name.": "即使有摄像头没有显示名称，仍可实时查看摄像头并查询历史记录。",
+ "Music, ringing your phone and undo only say they worked when they did.": "音乐、让手机响铃和撤销，只有真正成功时才会说成功。",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "摄像头的回答更自然，会说明涵盖的时间段，也能说出某人穿了什么。",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "暖气建议以你所在的房间为准，暖气计划也包含降到夜间温度的时间。",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "早晨简报会略过已不再成立的夜间记录，记忆也会标上正确日期。",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "清单会说已添加或已移除，时间按人们的说法读出，扬声器测试会跳过离线的扬声器。",
+ "Added": "已添加",
+ "Removed": "已移除",
+ "Back on the list": "重新加入清单",
+ "Renamed": "已重命名",
+ "taken over by someone": "有人接手",
+ "stayed off: switched off by someone": "保持关闭：有人关掉"
 }

@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient більше не пропонує вмикати те, що вже ввімкнено.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Нове налаштування: дозвольте голосовим колонкам відповідати на запитання про історію дверей, камер і опалення кімнат. За замовчуванням вимкнено.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Відповіді про історію камер тепер спираються на записи, а в подальших запитах про опалення зберігається вибраний пристрій.",
- "Live camera checks and camera history still work when a camera has no display name.": "Перевірки в реальному часі та історія камер працюють, навіть якщо камера не має відображуваного імені."
+ "Live camera checks and camera history still work when a camera has no display name.": "Перевірки в реальному часі та історія камер працюють, навіть якщо камера не має відображуваного імені.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Музика, дзвінок на ваш телефон і скасування повідомляють про успіх, лише коли все справді вдалося.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Відповіді камер звучать природно, називають охоплений період і можуть сказати, у що була вдягнена людина.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Пропозиції опалення враховують кімнату, де ви є, а план опалення містить зниження до нічної температури.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Ранкове зведення пропускає нічні нотатки, які вже не правдиві, а спогади мають правильну дату.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Списки кажуть «додано» або «видалено», час звучить природно, а перевірка динаміків пропускає ті, що не в мережі.",
+ "Added": "Додано",
+ "Removed": "Видалено",
+ "Back on the list": "Знову в списку",
+ "Renamed": "Перейменовано",
+ "taken over by someone": "хтось перебрав керування",
+ "stayed off: switched off by someone": "лишилося вимкненим: хтось вимкнув"
 }

@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient biedt niet langer aan iets aan te zetten dat al aan staat.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nieuwe instelling: laat je spraakluidsprekers vragen over de geschiedenis van deuren, camera’s en kamerverwarming beantwoorden. Standaard uit.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Antwoorden over camerageschiedenis zijn nu gebaseerd op geregistreerde gebeurtenissen, en vervolgvragen over verwarming behouden het gekozen apparaat.",
- "Live camera checks and camera history still work when a camera has no display name.": "Live cameracontroles en de camerageschiedenis werken ook als een camera geen weergavenaam heeft."
+ "Live camera checks and camera history still work when a camera has no display name.": "Live cameracontroles en de camerageschiedenis werken ook als een camera geen weergavenaam heeft.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Muziek, je telefoon laten overgaan en ongedaan maken zeggen alleen dat het lukte als het echt lukte.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Camera-antwoorden klinken natuurlijk, zeggen welke periode ze dekken en kunnen zeggen wat iemand droeg.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Verwarmingsaanbiedingen gaan uit van de kamer waar je bent, en het verwarmingsplan bevat de daling naar de nachttemperatuur.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Het ochtendoverzicht laat nachtelijke notities weg die niet meer kloppen, en herinneringen hebben de juiste datum.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Lijsten zeggen toegevoegd of verwijderd, tijden klinken zoals mensen ze zeggen en de speakertest slaat offline speakers over.",
+ "Added": "Toegevoegd",
+ "Removed": "Verwijderd",
+ "Back on the list": "Weer op de lijst",
+ "Renamed": "Hernoemd",
+ "taken over by someone": "door iemand overgenomen",
+ "stayed off: switched off by someone": "bleef uit: door iemand uitgezet"
 }

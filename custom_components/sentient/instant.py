@@ -326,7 +326,27 @@ def _watching(rt: Any) -> str | None:
     things = [w.what for w in current if w.kind != "reminder"]
     if not things:
         return "I'm not keeping an eye on anything at the moment."
-    return f"I'm keeping an eye on {_and(things[:8])}" + (f", and {len(things) - 8} more." if len(things) > 8 else ".")
+    more = len(things) - 8
+    eyes: list[str] = []
+    tells: list[str] = []
+    for what in things[:8]:
+        # a watch is often saved as it was asked ("tell me when the back door closes"): don't read that back as a noun
+        what = " ".join(what.split()).rstrip(".!?")
+        if m := ASKED_FOR.match(what):
+            tells.append(what[m.end():])
+        else:
+            eyes.append(what)
+    parts = []
+    if eyes:
+        parts.append(f"I'm keeping an eye on {_and(eyes)}")
+    if tells:
+        parts.append(("and I'll" if eyes else "I'll") + f" tell you {_and(tells)}")
+    return ", ".join(parts) + (f", and {more} more." if more > 0 else ".")
+
+
+ASKED_FOR = re.compile(
+    r"^(?:please\s+)?(?:(?:can|could|will) you\s+)?(?:tell|let|notify|warn|alert|ping|remind)(?:\s+(?:me|us))?"
+    r"(?:\s+know)?\s+(?=(?:when|if|once|as soon as)\b)", re.I)
 
 
 async def household_answer(hass: HomeAssistant, rt: Any, text: str, context: Context | None,
@@ -432,7 +452,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if COMING.search(text):
             return _coming_up(rt, text)
         if VISITORS.search(text):
-            return _visitors(rt)
+            return _visitors(rt, empty_ok=False)
         if (language or "en").lower().partition("-")[0] == "en" and (
                 household := await household_answer(hass, rt, text, context, readable)):
             return household

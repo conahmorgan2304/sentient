@@ -10,6 +10,7 @@ import re
 from homeassistant.helpers import area_registry, device_registry, entity_registry, floor_registry
 from homeassistant.util import dt as dt_util
 
+from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed
 from .request_evidence import privacy_stamp
@@ -77,11 +78,10 @@ def contact_target(hass, name: str):
            for label in (item.name, *item.aliases)):
         return None
     registry = entity_registry.async_get(hass)
-    entity_aliases = getattr(entity_registry, "async_get_entity_aliases", None)
     found = None
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
-        aliases = (entity_aliases(hass, entry) if entity_aliases else entry.aliases) if entry else ()
+        aliases = text_aliases(hass, entry)
         if not any(name == _label(label) for label in (state.name, state.entity_id, *aliases)):
             continue
         if found is not None:

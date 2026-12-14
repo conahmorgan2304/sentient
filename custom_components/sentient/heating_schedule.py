@@ -314,6 +314,33 @@ def next_change(programmes: list[dict[str, Any]], now: datetime) -> dict[str, An
     return None
 
 
+def changes_ahead(programmes: list[dict[str, Any]], now: datetime, night: float, hours: float = 24) -> list[dict[str, Any]]:
+    """Each real change in what a thermostat is asked for over the next hours, night drops included, and never a
+    boundary where nothing changes (live 14 Dec: "next: 14:00 on 18" while it was already at 18, and the voice
+    missed the 20:00 drop to the night 15)."""
+    base = now.replace(second=0, microsecond=0)
+    minute = _week_minute(base)
+    live = [p for p in programmes if p.get("enabled", True)]
+    offsets = sorted({
+        (boundary - minute) % WEEK_MINUTES or WEEK_MINUTES
+        for programme in live for start, end, _ in _weekly_periods(programme) for boundary in (start, end)
+    })
+    out = []
+    for offset in offsets:
+        if offset > hours * 60:
+            break
+        when = base + timedelta(minutes=offset)
+        for heater, what, temp, name in due(live, when):
+            before = wanted_on(live, heater, when - timedelta(minutes=1))
+            was = float(before["temp"]) if before else night
+            now_temp = float(temp) if what == "on" and temp is not None else night
+            if abs(was - now_temp) < 0.05:
+                continue
+            out.append({"at": when.strftime("%H:%M"), "day": "today" if when.date() == now.date() else "tomorrow",
+                        "heater": heater, "to": now_temp, "night": what != "on", "programme": name})
+    return out
+
+
 class HeatingProgrammes:
     """Runs the programmes each minute. Switched off in Settings (Heating → heating schedule), they stay
     saved and nothing runs."""

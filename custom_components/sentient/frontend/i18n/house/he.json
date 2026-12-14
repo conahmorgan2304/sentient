@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient כבר לא מציע להדליק משהו שכבר דולק.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "הגדרה חדשה: לאפשר לרמקולי הקול לענות על שאלות היסטוריה של דלתות, מצלמות וחימום חדרים. כבוי כברירת מחדל.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "תשובות על היסטוריית המצלמות מבוססות עכשיו על תיעוד, ובשאלות המשך על חימום נשמר המכשיר שנבחר.",
- "Live camera checks and camera history still work when a camera has no display name.": "בדיקות מצלמה בזמן אמת והיסטוריית המצלמות ממשיכות לעבוד גם כשלאחת המצלמות אין שם תצוגה."
+ "Live camera checks and camera history still work when a camera has no display name.": "בדיקות מצלמה בזמן אמת והיסטוריית המצלמות ממשיכות לעבוד גם כשלאחת המצלמות אין שם תצוגה.",
+ "Music, ringing your phone and undo only say they worked when they did.": "מוזיקה, צלצול לטלפון שלך וביטול אומרים שהצליחו רק כשבאמת הצליחו.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "תשובות המצלמות נשמעות טבעיות, אומרות איזה פרק זמן הן מכסות ויכולות לומר מה מישהו לבש.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "הצעות החימום מתבססות על החדר שבו אתם נמצאים, ותוכנית החימום כוללת את הירידה לטמפרטורת הלילה.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "סיכום הבוקר משמיט הערות לילה שכבר אינן נכונות, והזיכרונות נושאים את התאריך הנכון.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "הרשימות אומרות נוסף או הוסר, השעות נאמרות כמו שאנשים אומרים אותן, ובדיקת הרמקולים מדלגת על רמקולים מנותקים.",
+ "Added": "נוסף",
+ "Removed": "הוסר",
+ "Back on the list": "שוב ברשימה",
+ "Renamed": "שונה שם",
+ "taken over by someone": "מישהו השתלט",
+ "stayed off: switched off by someone": "נשאר כבוי: מישהו כיבה"
 }

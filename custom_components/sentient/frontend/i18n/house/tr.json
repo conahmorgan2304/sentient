@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient artık zaten açık olan bir şeyi açmayı önermiyor.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Yeni ayar: sesli hoparlörlerin kapı, kamera ve oda ısıtma geçmişi sorularını yanıtlamasına izin verin. Varsayılan olarak kapalı.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Kamera geçmişiyle ilgili yanıtlar artık kayıtlı kanıtlara dayanıyor ve ısıtmayla ilgili takip isteklerinde seçilen cihaz korunuyor.",
- "Live camera checks and camera history still work when a camera has no display name.": "Bir kameranın görünen adı olmasa bile canlı kamera kontrolleri ve kamera geçmişi çalışmaya devam eder."
+ "Live camera checks and camera history still work when a camera has no display name.": "Bir kameranın görünen adı olmasa bile canlı kamera kontrolleri ve kamera geçmişi çalışmaya devam eder.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Müzik, telefonunu çaldırma ve geri alma yalnızca gerçekten işe yaradığında başarılı olduğunu söyler.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Kamera yanıtları doğal duyulur, hangi zamanı kapsadığını söyler ve birinin ne giydiğini söyleyebilir.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Isıtma önerileri bulunduğun odayı esas alır ve ısıtma planı gece sıcaklığına düşüşü de içerir.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Sabah özeti artık doğru olmayan gece notlarını atlar ve anılar doğru tarihi taşır.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Listeler eklendi veya kaldırıldı der, saatler insanların söylediği gibi söylenir ve hoparlör testi çevrimdışı hoparlörleri atlar.",
+ "Added": "Eklendi",
+ "Removed": "Kaldırıldı",
+ "Back on the list": "Yeniden listede",
+ "Renamed": "Yeniden adlandırıldı",
+ "taken over by someone": "biri devraldı",
+ "stayed off: switched off by someone": "kapalı kaldı: biri kapattı"
 }

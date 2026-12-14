@@ -38,6 +38,7 @@ KINDS = ("playlist", "radio")
 ACTIVE_STATES = ("playing", "paused", "buffering")
 IDLE_STATES = ("idle", "off", "on", "standby")
 REPORT_GRACE = 10  # seconds to let the provider's updates catch up after a request
+PLAY_CONFIRM_SECONDS = 8  # how long a play request waits for the player to report it started
 # These releases capture the live queue position before stopping the source and forming the sync group.
 GROUP_TRANSFER_VERSIONS = {"2.10.14", "2.10.15"}
 SEEKABLE_TRACK_PROVIDERS = {"filesystem_local", "spotify", "ytmusic"}
@@ -257,6 +258,9 @@ class Music:
         if player is None:
             return {"error": "Which room?"}
         # an Echo pauses (Alexa has no stop that leaves it ready to resume); Music Assistant stops
+        state = self.hass.states.get(player)
+        if state is not None and state.state not in ACTIVE_STATES:
+            return {"nothing_playing": state.name, "say": "Nothing was playing there, so there was nothing to stop."}
         service = "media_pause" if backend(self.hass, self.rt.options) == "alexa" else "media_stop"
         await self.hass.services.async_call("media_player", service, {"entity_id": player}, blocking=True)
         return {"stopped": player}
@@ -613,6 +617,22 @@ class Music:
             if radio_mode:
                 data["radio_mode"] = True
             await self.hass.services.async_call(DOMAIN_MA, "play_media", data, target={"entity_id": player}, blocking=True)
+        started = await self._started(player)
         st = self.hass.states.get(player)
-        return {"playing": media, "on": st.name if st else player,
-                **({"quiet": "played at the night volume (quiet hours)"} if speech.quiet_now() else {})}
+        quiet = {"quiet": "played at the night volume (quiet hours)"} if speech.quiet_now() else {}
+        if not started:
+            return {"status": "attempted", "asked_for": media, "on": st.name if st else player, **quiet,
+                    "say": "The player hasn't started playing it. Say you've asked it to play but it hasn't "
+                           "started yet; never say it's playing."}
+        return {"status": "verified", "playing": media, "on": st.name if st else player, **quiet}
+
+    async def _started(self, player: str) -> bool:
+        """Wait briefly for the player to report playing: a request accepted isn't music heard."""
+        deadline = monotonic() + PLAY_CONFIRM_SECONDS
+        while True:
+            state = self.hass.states.get(player)
+            if state is not None and state.state in ("playing", "buffering"):
+                return True
+            if monotonic() >= deadline:
+                return False
+            await asyncio.sleep(0.25 if PLAY_CONFIRM_SECONDS >= 1 else 0.01)

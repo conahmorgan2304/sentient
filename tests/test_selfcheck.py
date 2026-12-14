@@ -144,6 +144,29 @@ async def test_correction_is_learned_and_in_every_prompt(hass: HomeAssistant) ->
     assert prompt.count('"the light" means the lamp') == 1  # not listed again among ordinary memories
 
 
+async def test_plain_put_back_saves_no_correction_lesson(hass: HomeAssistant) -> None:
+    from custom_components.sentient.focus import current_request
+
+    entry = await _setup(hass)
+    before = len(entry.runtime_data.memory.items)
+    api = await llm.async_get_api(hass, DOMAIN, llm.LLMContext(platform="test", context=None, language="en",
+                                                                 assistant="conversation", device_id=None))
+    token = current_request.set("Switch back what you just changed")
+    try:
+        out = await api.async_call_tool(llm.ToolInput(
+            tool_name="sentient_correction", tool_args={"lesson": "When asked to switch back, restore the previous state."}))
+    finally:
+        current_request.reset(token)
+    assert out["saved"] is False and len(entry.runtime_data.memory.items) == before
+    token = current_request.set("No, I meant the lamp")
+    try:
+        out = await api.async_call_tool(llm.ToolInput(
+            tool_name="sentient_correction", tool_args={"lesson": '"The light" means the lamp.'}))
+    finally:
+        current_request.reset(token)
+    assert out["learned"] == '"The light" means the lamp.'
+
+
 async def test_reflection_keeps_lessons(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     entry.runtime_data.timeline.add("light", "Living room light on")

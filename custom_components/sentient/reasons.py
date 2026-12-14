@@ -62,6 +62,9 @@ def because(why: str | None) -> Iterator[None]:
         _WHY.reset(token)
 
 
+_APPLIANCE_EVENTS = {"finished": "an appliance looked to have finished", "stuck": "an appliance was running much longer than usual"}
+
+
 def from_source(source: str | None) -> str | None:
     if not source:
         return None
@@ -69,6 +72,10 @@ def from_source(source: str | None) -> str | None:
     template = _BY_SOURCE.get(kind)
     if template is None:
         return None
+    if kind == "appliance" and name in _APPLIANCE_EVENTS:
+        # the appliance's source names what happened, not which one (live 14 Dec: "the finished looked to have
+        # finished")
+        return _APPLIANCE_EVENTS[name]
     if "{name}" in template and not name:
         return None
     return template.format(name=name)

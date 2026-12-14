@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient nie proponuje już włączenia czegoś, co jest już włączone.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nowe ustawienie: pozwól głośnikom głosowym odpowiadać na pytania o historię drzwi, kamer i ogrzewania pomieszczeń. Domyślnie wyłączone.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Odpowiedzi o historii kamer opierają się teraz na zapisanych zdarzeniach, a przy dalszych pytaniach o ogrzewanie pozostaje wybrane urządzenie.",
- "Live camera checks and camera history still work when a camera has no display name.": "Podgląd na żywo i historia kamer działają nawet wtedy, gdy jedna z kamer nie ma wyświetlanej nazwy."
+ "Live camera checks and camera history still work when a camera has no display name.": "Podgląd na żywo i historia kamer działają nawet wtedy, gdy jedna z kamer nie ma wyświetlanej nazwy.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Muzyka, dzwonienie telefonem i cofnięcie mówią, że się udało, tylko gdy naprawdę się udało.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Odpowiedzi z kamer brzmią naturalnie, podają, jaki okres obejmują, i potrafią powiedzieć, w co ktoś był ubrany.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Propozycje ogrzewania biorą pod uwagę pokój, w którym jesteś, a plan ogrzewania obejmuje spadek do temperatury nocnej.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Poranne podsumowanie pomija nocne notatki, które przestały być prawdziwe, a wspomnienia mają właściwą datę.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Listy mówią dodano lub usunięto, godziny brzmią naturalnie, a test głośników pomija głośniki offline.",
+ "Added": "Dodano",
+ "Removed": "Usunięto",
+ "Back on the list": "Z powrotem na liście",
+ "Renamed": "Zmieniono nazwę",
+ "taken over by someone": "ktoś przejął",
+ "stayed off: switched off by someone": "pozostało wyłączone: ktoś wyłączył"
 }

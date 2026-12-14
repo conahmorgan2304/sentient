@@ -196,3 +196,18 @@ async def test_voice_tool_only_with_the_setting(hass: HomeAssistant) -> None:
     api = await llm.async_get_api(hass, "sentient", ctx)
     assert "sentient_past_days" not in {t.name for t in api.tools}
     assert entry.runtime_data.reflection.days == []
+
+
+async def test_one_off_is_dated_the_day_it_happened(hass: HomeAssistant, freezer) -> None:
+    """14 Dec: the 04:30 reflection saved a 13 Dec heater event as "(on 14 December)"."""
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-14T04:30:00+00:00")
+    store = MemoryStore(hass, "time")
+    store._save = Mock()
+    store.time_aware = True
+    overnight = store.add("Conah switched the heater on at quarter past four.", source="reflection")
+    assert overnight.text.endswith("(on 13 December 2026).")
+    said = store.add("Kayleigh turned the heating up last night.", source="conversation")
+    assert said.text.endswith("(on 13 December 2026).")
+    today = store.add("Kayleigh turned the fan on.", source="conversation")
+    assert today.text.endswith("(on 14 December 2026).")

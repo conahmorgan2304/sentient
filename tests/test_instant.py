@@ -213,6 +213,11 @@ async def test_household_families_answer_from_the_house(hass: HomeAssistant) -> 
         "The washing machine is still running, since 14:10, and is usually done about 15:20.")
     assert await ask("Is the dishwasher done?") == "The dishwasher isn't running. It last finished Mon 21:40."
     assert await ask("What are you keeping an eye on?") == "I'm keeping an eye on the back door left open."
+    rt.watches = SimpleNamespace(watches=[SimpleNamespace(what="tell me when the back door closes", kind="watch")])
+    assert await ask("What are you keeping an eye on?") == "I'll tell you when the back door closes."
+    rt.watches.watches.append(SimpleNamespace(what="the garage door", kind="watch"))
+    assert await ask("What are you keeping an eye on?") == (
+        "I'm keeping an eye on the garage door, and I'll tell you when the back door closes.")
 
 
 async def test_household_families_only_answer_when_they_know(hass: HomeAssistant) -> None:
@@ -299,3 +304,12 @@ async def test_when_did_an_appliance_finish_is_answered_from_the_record(hass: Ho
         assert await async_answer(hass, rt, question, None) == (
             "The kettle isn't running. It last finished at 18:40 today."), question
     assert await async_answer(hass, rt, "When did the film finish?", None) is None  # not a watched appliance
+
+
+def test_an_empty_visitor_log_is_not_said_as_nobody():
+    """Live 14 Dec: "Has anyone been to the front door today?" got "Nobody" from an empty visitor log."""
+    from custom_components.sentient.local_answers import _visitors
+
+    rt = SimpleNamespace(visitors=SimpleNamespace(today=lambda: [], summary=lambda limit: []))
+    assert _visitors(rt, empty_ok=False) is None
+    assert _visitors(rt) == "nobody has been logged at the door today."

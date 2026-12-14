@@ -18,9 +18,9 @@ FAILURE = {**SCOPE, "error": "The source was unavailable", "reason": "evidence_u
     (None, "Nobody was seen.", HISTORY_UNVERIFIED),
     (FAILURE, "Nobody was seen.", HISTORY_UNVERIFIED),
     (EMPTY, "Someone in a red coat was seen.",
-     "According to Sentient's camera history, there are no matching person detections on Garden camera in the last 2 hours."),
+     "The Garden camera saw no people in the last 2 hours."),
     ({**EMPTY, "visits": [{"seen": ["person"]}]}, "Nobody was seen.",
-     "According to Sentient's camera history, a person was detected on Garden camera in the last 2 hours."),
+     "The Garden camera saw a person in the last 2 hours."),
     ({**EMPTY, "visits": [{"seen": "person"}]}, "Nobody was seen.", HISTORY_UNVERIFIED),
 ])
 def test_checked_reply_speaks_only_from_a_validated_receipt(payload, answer, expected):
@@ -163,3 +163,18 @@ async def test_signed_in_text_agent_can_check_yesterday(hass, hass_admin_user, a
     read.assert_awaited_once()
     provider.assert_not_awaited()
     assert not actions
+
+
+async def test_history_reply_reads_naturally_and_names_its_window(hass, freezer):
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-14 12:00:00+00:00")
+    visits = [{"seen": ["person", "car"], "from": "10:42"}, {"seen": ["cat"]}]
+    payload = {**EMPTY, "camera": "Drive", "hours": 6, "label": None, "visits": visits}
+    results = [{"tool_name": "sentient_camera_activity", "tool_result": {**payload, "hours": 6}}]
+    scope = {"camera_id": CAMERA, "hours": 6, "label": None}
+    results[0]["tool_result"].update(scope)
+    said = checked_history_reply("x", results, required=True, asked="What has the drive camera seen this morning?")
+    assert said == "The Drive camera saw a car, a cat and a person since 6 am. The latest was at 10:42 am."
+    who = checked_history_reply("x", results, required=True, asked="Who has the drive camera seen today?")
+    assert who == ("The Drive camera saw a person since 6 am. The latest was at 10:42 am. "
+                   "A detection shows someone was there, not who it was.")

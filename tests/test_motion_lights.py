@@ -97,7 +97,7 @@ async def test_hands_off_a_light_someone_controls(hass: HomeAssistant, freezer) 
     hass.states.async_set("light.landing", "on", {"brightness": 250, "color_temp_kelvin": 3000}, context=Context())
     hass.states.async_set("light.landing", "unavailable", context=Context())
     await hass.async_block_till_done()
-    assert ml.listing()["rules"][0]["last"] != "taken over by hand"
+    assert ml.listing()["rules"][0]["last"] != "taken over by someone"
     hass.states.async_set("light.landing", "off")
     await _motion(hass, False)
     await _motion(hass, True)
@@ -106,7 +106,7 @@ async def test_hands_off_a_light_someone_controls(hass: HomeAssistant, freezer) 
     freezer.tick(timedelta(seconds=40))
     hass.states.async_set("light.landing", "on", {"brightness": 252, "color_temp_kelvin": 2700}, context=Context())
     await hass.async_block_till_done()
-    assert ml.listing()["rules"][0]["last"] != "taken over by hand"
+    assert ml.listing()["rules"][0]["last"] != "taken over by someone"
     hass.states.async_set("light.landing", "on", {"brightness": 40}, context=Context())
     await hass.async_block_till_done()
     await _motion(hass, False)
@@ -114,7 +114,7 @@ async def test_hands_off_a_light_someone_controls(hass: HomeAssistant, freezer) 
     async_fire_time_changed(hass)
     await hass.async_block_till_done()
     assert not off
-    assert ml.listing()["rules"][0]["last"] == "taken over by hand"
+    assert ml.listing()["rules"][0]["last"] == "taken over by someone"
 
 
 async def test_websocket_crud(hass: HomeAssistant, hass_ws_client) -> None:
@@ -243,7 +243,7 @@ async def test_cutoff_respects_manual_control_and_delayed_own_reports(hass, free
     await hass.async_block_till_done()
     assert not off
     if manual_takeover:
-        assert rule.last == "taken over by hand"
+        assert rule.last == "taken over by someone"
     else:
         hass.states.async_set(rule.light, "on", context=on[0].context)
         await hass.async_block_till_done()
@@ -334,7 +334,7 @@ async def test_switched_off_by_hand_stays_off_while_the_room_is_in_use(hass: Hom
     await _motion(hass, False)
     freezer.tick(timedelta(seconds=5))
     await _motion(hass, True)
-    assert len(on) == 1 and rule.last == "stayed off: switched off by hand"
+    assert len(on) == 1 and rule.last == "stayed off: switched off by someone"
     # still moving about on and off for half an hour: stays off, as the still time counts from the last movement
     for _ in range(6):
         await _motion(hass, False)

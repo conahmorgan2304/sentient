@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient가 이미 켜져 있는 기기를 켜겠다고 제안하지 않습니다.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "새 설정: 음성 스피커가 문, 카메라, 방 난방 기록에 관한 질문에 답하도록 허용합니다. 기본값은 꺼짐입니다.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "카메라 기록에 관한 답변은 이제 저장된 근거를 바탕으로 하며, 난방 관련 후속 요청에는 선택한 기기가 유지됩니다.",
- "Live camera checks and camera history still work when a camera has no display name.": "카메라에 표시 이름이 없어도 실시간 확인과 카메라 기록 조회가 작동합니다."
+ "Live camera checks and camera history still work when a camera has no display name.": "카메라에 표시 이름이 없어도 실시간 확인과 카메라 기록 조회가 작동합니다.",
+ "Music, ringing your phone and undo only say they worked when they did.": "음악, 휴대폰 울리기, 되돌리기는 실제로 됐을 때만 성공했다고 말합니다.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "카메라 답변이 자연스러워지고, 어느 시간대인지 알려 주며, 사람이 무엇을 입었는지도 말할 수 있습니다.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "난방 제안은 지금 있는 방을 기준으로 하고, 난방 계획에 야간 온도로 내려가는 시점도 포함됩니다.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "아침 요약은 더 이상 맞지 않는 밤사이 메모를 빼고, 기억에는 올바른 날짜가 붙습니다.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "목록은 추가 또는 삭제를 말하고, 시간은 사람처럼 말하며, 스피커 테스트는 오프라인 스피커를 건너뜁니다.",
+ "Added": "추가됨",
+ "Removed": "삭제됨",
+ "Back on the list": "다시 목록에",
+ "Renamed": "이름 변경됨",
+ "taken over by someone": "누군가 넘겨받음",
+ "stayed off: switched off by someone": "꺼진 채 유지: 누군가 끔"
 }

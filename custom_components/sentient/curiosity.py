@@ -39,6 +39,20 @@ def _key(text: str) -> str:
     return hashlib.sha1(text.lower().encode()).hexdigest()[:8]
 
 
+_FILLER = {"the", "a", "an", "is", "was", "were", "did", "do", "does", "you", "your", "it", "its", "at", "on", "in",
+           "to", "of", "and", "or", "for", "this", "that", "there", "who", "what", "why", "when", "how", "any",
+           "anyone", "someone", "something", "about", "know", "happen", "happened", "just", "earlier", "today",
+           "yesterday", "morning", "night", "evening", "afternoon", "i", "me", "we", "us", "be", "been", "has", "have"}
+
+
+def _content(text: str) -> set[str]:
+    return {w.rstrip("s") for w in re.findall(r"[a-z0-9:']+", text.lower()) if w not in _FILLER}
+
+
+def _alike(a: set[str], b: set[str]) -> bool:
+    return bool(a and b) and len(a & b) / len(a | b) >= 0.6
+
+
 class Curiosity:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -87,6 +101,10 @@ class Curiosity:
         key = _key(question)
         if key in self.asked or any(q["key"] == key for q in self.queue):
             return False
+        words = _content(question)
+        if any(_alike(words, _content(a.get("question", ""))) for a in self.asked.values()) or any(
+                _alike(words, _content(q["question"])) for q in self.queue):
+            return False  # 13–14 Dec: the same 04:15 heater question, worded a little differently, two days running
         self.queue.append({"key": key, "question": question, "why": why, "source": source,
                            "added": dt_util.utcnow().isoformat(), **({"extra": extra} if extra else {})})
         del self.queue[:-5]  # only the freshest few

@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient 不再提議開啟已經開著的裝置。",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "新設定：讓語音喇叭回答有關門、攝影機和房間暖氣的歷史記錄問題。預設關閉。",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "攝影機歷史的回答現在以記錄為依據，暖氣的後續請求也會保留已選取的裝置。",
- "Live camera checks and camera history still work when a camera has no display name.": "即使有攝影機沒有顯示名稱，仍可即時查看攝影機並查詢歷史記錄。"
+ "Live camera checks and camera history still work when a camera has no display name.": "即使有攝影機沒有顯示名稱，仍可即時查看攝影機並查詢歷史記錄。",
+ "Music, ringing your phone and undo only say they worked when they did.": "音樂、讓手機響鈴和復原，只有真的成功時才會說成功。",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "攝影機的回答更自然，會說明涵蓋的時段，也能說出某人穿了什麼。",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "暖氣建議會以你所在的房間為準，暖氣計畫也包含降到夜間溫度的時間。",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "早晨摘要會略過已不再成立的夜間記事，記憶也會標上正確日期。",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "清單會說已新增或已移除，時間用一般人的說法，喇叭測試會略過離線的喇叭。",
+ "Added": "已新增",
+ "Removed": "已移除",
+ "Back on the list": "重新加入清單",
+ "Renamed": "已重新命名",
+ "taken over by someone": "有人接手",
+ "stayed off: switched off by someone": "保持關閉：有人關掉"
 }

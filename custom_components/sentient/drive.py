@@ -439,4 +439,6 @@ class Drive:
 
             line += f" Last change: {last[0]['text']}, at {local_when(when)}."
         return line + (" For when a car came or went, sentient_timeline lists the drive's arrivals and departures; "
-                       "for a fresh look, call sentient_look with the drive spot.")
+                       "for a fresh look, call sentient_look with the drive spot. Where is someone whose phone isn't "
+                       "tracked: if a memory ties them to a car, say whether that car is on the drive, as a likely "
+                       "sign rather than a fact.")

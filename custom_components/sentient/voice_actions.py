@@ -8,6 +8,7 @@ import unicodedata
 
 from homeassistant.core import State, valid_entity_id
 
+from .entity_names import text_aliases
 from .control import PLAYBACK_AFTER, PLAYBACK_FROM, TRACK_FEATURES, TRACK_STATES as PLAYING
 
 speech_attempt: ContextVar[dict | None] = ContextVar('sentient_speech_attempt', default=None)
@@ -71,11 +72,10 @@ def _power_target(hass, match, *, allow_alias=False):
     if any(names.intersection(key(name) for name in (item.name, *item.aliases)) for item in (*areas, *floors)):
         return None
     registry = entity_registry.async_get(hass)
-    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
     matches = []
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
-        aliases = (resolve_aliases(hass, entry) if resolve_aliases else entry.aliases) if entry else ()
+        aliases = text_aliases(hass, entry)
         if names.intersection(key(name) for name in (state.name, *aliases)) and _exposed(hass, state.entity_id):
             matches.append(state)
     if len(matches) == 1 and (allow_alias or matches[0].name.casefold() == target):
@@ -212,11 +212,10 @@ def _run_target(hass, match):
     if re.fullmatch(r'(?:script|automation)\.\w+', target):
         return target if (kind in (None, target.partition('.')[0])) and hass.states.get(target) else None
     registry = entity_registry.async_get(hass)
-    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
     matches = []
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
-        aliases = (resolve_aliases(hass, entry) if resolve_aliases else entry.aliases) if entry else ()
+        aliases = text_aliases(hass, entry)
         if target in {name.casefold() for name in (state.name, *aliases)} and _exposed(hass, state.entity_id):
             matches.append(state)
     if kind:
@@ -279,12 +278,11 @@ def _unambiguous_typo(hass, asked, state):
     if any(other.entity_id != state.entity_id and competes(other.name) for other in hass.states.async_all()):
         return False
     registry = entity_registry.async_get(hass)
-    resolve_aliases = getattr(entity_registry, 'async_get_entity_aliases', None)
     for entry in registry.entities.values():
         if entry.entity_id == state.entity_id:
             continue
         # Recent HA versions can store a computed-name sentinel in aliases.
-        aliases = resolve_aliases(hass, entry) if resolve_aliases else entry.aliases
+        aliases = text_aliases(hass, entry)
         if any(competes(name) for name in (entry.name, entry.original_name, *aliases)):
             return False
     return True

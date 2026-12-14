@@ -94,11 +94,12 @@ def test_recorded_camera_description_is_distinct_from_live():
 
     for asked in ("Who have you seen on the camera?", "What did the person look like?",
                   "Who did it see on camera?", "Who did the garden camera see?",
-                  "What has the doorbell camera seen?", "Who was on the camera earlier?"):
+                  "What has the doorbell camera seen?", "Who was on the camera earlier?",
+                  "What was the person wearing?", "What were they carrying?", "What did the driver have on?"):
         assert camera_description_request(asked), asked
         assert camera_history_request(asked), asked
     for asked in ("Describe the person on camera right now", "Who is on the camera right now?",
-                  "Who did it see in the film?"):
+                  "Who did it see in the film?", "What is the person wearing right now?"):
         assert not camera_description_request(asked), asked
         assert not camera_history_request(asked), asked
 

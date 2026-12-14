@@ -39,6 +39,9 @@ async def _setup(hass: HomeAssistant, monkeypatch, with_ma: bool = True, extra: 
             return {"items": [{"name": "Classic FM", "uri": "library://radio/2"}]}
 
         hass.services.async_register("music_assistant", "get_library", library, supports_response=SupportsResponse.ONLY)
+    import custom_components.sentient.music as music_module
+
+    monkeypatch.setattr(music_module, "PLAY_CONFIRM_SECONDS", 0.05)
     entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={**OPTIONS, **(extra or {})})
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
@@ -141,6 +144,7 @@ async def test_the_chosen_service_and_stopping_pauses_the_echo(hass: HomeAssista
         "action": "play", "media": "Coldplay", "media_type": "artist", "room": "kitchen"}))
     assert played[-1].data["media_content_type"] == "AMAZON_MUSIC"
     assert played[-1].data["media_content_id"] == "songs by Coldplay"
+    hass.states.async_set("media_player.kitchen_echo", "playing", {"friendly_name": "kitchen echo"})
     await api.async_call_tool(llm.ToolInput(tool_name="sentient_music", tool_args={"action": "stop", "room": "kitchen"}))
     assert paused[-1].data["entity_id"] == "media_player.kitchen_echo"
 
@@ -738,3 +742,26 @@ async def test_group_native_error_is_not_retried_or_replayed(hass, fixed_sync_gr
     assert second["status"] == "attempted" and "Waiting" in second["note"]
     assert len(calls) == 1
     assert not house.join and not house.play and not house.stop and not house.volume
+
+
+async def test_play_only_claims_playing_once_the_player_reports_it(hass: HomeAssistant, monkeypatch) -> None:
+    """14 Dec live test: 'Playing some relaxing acoustic music in the kitchen' while the Echo stayed idle."""
+    api = await _alexa(hass, monkeypatch)
+    async_mock_service(hass, "media_player", "play_media")
+    paused = async_mock_service(hass, "media_player", "media_pause")
+    request = llm.ToolInput(tool_name="sentient_music", tool_args={
+        "action": "play", "media": "relaxing acoustic", "room": "kitchen"})
+    idle = await api.async_call_tool(request)
+    idle = getattr(idle, "data", idle)
+    assert idle["status"] == "attempted" and "playing" not in idle and "never say it's playing" in idle["say"]
+    stop = await api.async_call_tool(llm.ToolInput(tool_name="sentient_music", tool_args={"action": "stop", "room": "kitchen"}))
+    stop = getattr(stop, "data", stop)
+    assert "nothing_playing" in stop and not paused
+
+    async def starts(*_args, **_kwargs):
+        hass.states.async_set("media_player.kitchen_echo", "playing", {"friendly_name": "kitchen echo"})
+
+    hass.services.async_register("media_player", "play_media", starts)
+    played = await api.async_call_tool(request)
+    played = getattr(played, "data", played)
+    assert played["status"] == "verified" and played["playing"] == "relaxing acoustic"

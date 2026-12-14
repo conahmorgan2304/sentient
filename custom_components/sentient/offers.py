@@ -159,6 +159,27 @@ class Offers:
                     continue
         return False
 
+    def _room_reading(self, entity_id: str | None, area_id: str) -> float | None:
+        """The room's own temperature, when the offer's reading is a thermostat in another room."""
+        from .presence import area_of
+
+        if not entity_id or area_of(self.hass, entity_id) == area_id:
+            return None
+        st = self.hass.states.get(entity_id)
+        if st is None or st.domain not in ("climate", "sensor") or (
+                st.domain == "sensor" and st.attributes.get("device_class") != "temperature"):
+            return None
+        a = ar.async_get(self.hass).async_get_area(area_id)
+        chosen = getattr(a, "temperature_entity_id", None) if a else None
+        found = []
+        for sensor in self.hass.states.async_all("sensor"):
+            if sensor.attributes.get("device_class") != "temperature":
+                continue
+            if (chosen and sensor.entity_id == chosen) or (not chosen and area_of(self.hass, sensor.entity_id) == area_id):
+                if (value := finite_float(sensor.state)) is not None:
+                    found.append(value)
+        return found[0] if len(found) == 1 else None
+
     def _turn_up_instead(self, offer: dict[str, Any], value: float | None) -> str | None:
         """When the heating it would set is already on, ask to turn it up rather than to put it on.
 
@@ -194,9 +215,18 @@ class Offers:
                     and (getattr(rt.speech, '_privacy_generation', 0), getattr(rt.speech, '_guest_generation', 0)) == privacy and not rt.speech.guest_mode
                     and self.items.items.get(offer['id']) is offer and version(offer) == expected
                     and dt_util.utcnow() <= until)
+        value = reading(self.hass, offer.get("value_entity") or offer.get("below_entity"))
+        room = (self._room_reading(offer.get("below_entity"), area)
+                if area and not offer.get("value_entity") else None)
+        # live 14 Dec: walking into the living room (18.4) heard "it's 19 degrees in here" from the hallway thermostat
+        if room is not None and not force and offer.get("below") is not None and room >= float(offer["below"]):
+            return {'error': 'That offer is no longer ready'}  # this room is warm enough: don't offer
         self._last_any = now
         self.items.update(offer["id"], last=now.isoformat())
-        value = reading(self.hass, offer.get("value_entity") or offer.get("below_entity"))
+        if room is not None:
+            value = room
+        if value is not None:
+            value = round(value, 1)
         question = variant(offer.get("questions"), value=f"{value:g}" if value is not None else "") or f"Shall I {offer['name'].lower()}?"
         if (up := self._turn_up_instead(offer, value)) is not None:
             question = up

@@ -299,3 +299,21 @@ async def test_optional_null_entity_selection_can_be_restored(hass):
     result = import_all(hass, entry, data, settings=True)
     assert result['settings'] == 1 and entry.options['ai_task_entity'] is None
     await hass.async_block_till_done()
+
+
+async def test_briefing_leaves_out_a_thought_the_house_has_moved_past(hass, freezer):
+    """14 Dec 08:01: "the air purifier remains active" from a thought noticed while it was on; off since 21:14."""
+    from datetime import timedelta
+
+    from custom_components.sentient.upkeep import gather_briefing
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    hass.states.async_set("fan.air_purifier", "on", {"friendly_name": "Kitchen air purifier"})
+    rt.followyou.keep("The air purifier has been running since this afternoon.", source="thought")
+    rt.followyou.keep("The bins go out tomorrow.", source="thought")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("fan.air_purifier", "off", {"friendly_name": "Kitchen air purifier"})
+    facts = await gather_briefing(hass, rt)
+    assert facts["overnight_thoughts"] == ["The bins go out tomorrow."]
+    assert "never 'still'" in facts["overnight_thoughts_note"]

@@ -159,6 +159,18 @@ async def test_expiry_and_cancel(hass: HomeAssistant, freezer) -> None:
     assert not entry.runtime_data.watches.watches
 
 
+async def test_watch_says_when_it_is_already_true(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    hass.states.async_set("binary_sensor.back_door", "off", {"friendly_name": "Back door", "device_class": "door"})
+    out = await api.async_call_tool(llm.ToolInput(
+        tool_name="sentient_watch",
+        tool_args={"what": "tell me when the back door closes", "entity": "binary_sensor.back_door", "to_state": "off"},
+    ))
+    assert out["already"] == "Back door is already closed." and "next time" in out["say"]
+
+
 async def test_voice_tools(hass: HomeAssistant) -> None:
     await _setup(hass)
     hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
@@ -169,6 +181,7 @@ async def test_voice_tools(hass: HomeAssistant) -> None:
         tool_args={"what": "washing machine finishing", "entity": "washing machine", "to_state": "off", "until": "6pm"},
     ))
     assert out["watching"]["until"] in ("6pm today", "6pm tomorrow")
+    assert "already" not in out
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args={"what": "x", "entity": "nothing here", "to_state": "on"}))
     assert "can't find" in out["error"]
     api = await llm.async_get_api(hass, "sentient", ctx)
@@ -325,6 +338,9 @@ async def test_repeating_reminders_default_to_every_minute_for_ten(hass):
     api = await llm.async_get_api(hass, DOMAIN, ctx)
     out = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Check the washing.", "minutes": 2}))
     assert out["reminder"]["repeat_seconds"] == 60 and out["reminder"]["max_minutes"] == 10
+    assert out["repeats"] == "It repeats every minute for up to 10 minutes, until they say stop."
+    once = await api.async_call_tool(llm.ToolInput("sentient_remind", {"message": "Bins.", "minutes": 5, "repeat": False}))
+    assert "repeats" not in once
 
 
 async def test_repeating_reminders_run_independently_and_expire(hass, freezer):
@@ -720,3 +736,12 @@ async def test_hush_switched_on_while_waiting_for_the_speaker_holds_normal_speec
         # urgent still speaks straight through a Hush
         urgent = await speech.async_say("The back gate is open.", "urgent", source="security")
     assert urgent.spoken and [c.data["message"] for c in said] == ["The back gate is open."]
+
+
+def test_live_look_speaks_about_the_place_not_the_image():
+    from custom_components.sentient.watches import camera_voice
+
+    assert camera_voice("I can't see any rabbits in this image.") == "I can't see any rabbits on the camera."
+    assert camera_voice("I couldn’t see any rabbits in the cropped snapshot.") == (
+        "I couldn’t see any rabbits on the camera.")
+    assert camera_voice("UNCONFIRMED") == "UNCONFIRMED"

@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient non si offre più di accendere qualcosa che è già acceso.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nuova impostazione: consenti agli altoparlanti vocali di rispondere alle domande sulla cronologia di porte, telecamere e riscaldamento delle stanze. Disattivata per impostazione predefinita.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Le risposte sulla cronologia delle telecamere ora si basano sui dati registrati e, nelle richieste successive sul riscaldamento, resta selezionato lo stesso dispositivo.",
- "Live camera checks and camera history still work when a camera has no display name.": "Le verifiche in diretta e la cronologia delle telecamere funzionano anche se una telecamera non ha un nome visualizzato."
+ "Live camera checks and camera history still work when a camera has no display name.": "Le verifiche in diretta e la cronologia delle telecamere funzionano anche se una telecamera non ha un nome visualizzato.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musica, squillo del telefono e annulla dicono di aver funzionato solo quando è davvero così.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Le risposte delle telecamere sono più naturali, dicono che periodo coprono e possono dire cosa indossava qualcuno.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Le proposte di riscaldamento usano la stanza in cui sei, e il programma include il calo alla temperatura notturna.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Il riepilogo del mattino omette le note della notte non più vere, e i ricordi hanno la data giusta.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Le liste dicono aggiunto o rimosso, gli orari si dicono come li diciamo e il test degli altoparlanti salta quelli offline.",
+ "Added": "Aggiunto",
+ "Removed": "Rimosso",
+ "Back on the list": "Di nuovo in lista",
+ "Renamed": "Rinominato",
+ "taken over by someone": "preso in carico da qualcuno",
+ "stayed off: switched off by someone": "rimasta spenta: spenta da qualcuno"
 }

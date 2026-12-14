@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient अब ऐसी चीज़ चालू करने का प्रस्ताव नहीं देगा जो पहले से चालू है।",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "नई सेटिंग: अपने वॉयस स्पीकर को दरवाज़ों, कैमरों और कमरों की हीटिंग के इतिहास के सवालों के जवाब देने दें। डिफ़ॉल्ट रूप से बंद।",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "कैमरे के इतिहास के जवाब अब रिकॉर्ड किए गए सबूतों पर आधारित हैं, और हीटिंग की अगली बात में चुना गया डिवाइस बना रहता है।",
- "Live camera checks and camera history still work when a camera has no display name.": "किसी कैमरे का प्रदर्शित नाम न होने पर भी लाइव कैमरा जाँच और कैमरे का इतिहास काम करते हैं।"
+ "Live camera checks and camera history still work when a camera has no display name.": "किसी कैमरे का प्रदर्शित नाम न होने पर भी लाइव कैमरा जाँच और कैमरे का इतिहास काम करते हैं।",
+ "Music, ringing your phone and undo only say they worked when they did.": "संगीत, आपके फ़ोन की घंटी और पहले जैसा करना तभी कहते हैं कि काम हुआ जब सच में हुआ हो।",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "कैमरे के जवाब स्वाभाविक लगते हैं, बताते हैं कि किस समय के हैं, और बता सकते हैं कि किसी ने क्या पहना था।",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "हीटिंग के सुझाव उस कमरे के हिसाब से होते हैं जहाँ आप हैं, और हीटिंग योजना में रात के तापमान पर गिरावट भी शामिल है।",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "सुबह का सारांश रात के वे नोट छोड़ देता है जो अब सही नहीं हैं, और यादों पर सही तारीख होती है।",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "सूचियाँ बताती हैं कि जोड़ा या हटाया गया, समय लोगों की तरह बोला जाता है, और स्पीकर परीक्षण ऑफ़लाइन स्पीकर छोड़ देता है।",
+ "Added": "जोड़ा गया",
+ "Removed": "हटाया गया",
+ "Back on the list": "फिर से सूची में",
+ "Renamed": "नाम बदला गया",
+ "taken over by someone": "किसी ने संभाल लिया",
+ "stayed off: switched off by someone": "बंद रहा: किसी ने बंद किया"
 }

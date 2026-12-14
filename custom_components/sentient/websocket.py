@@ -1998,6 +1998,13 @@ async def ws_voice_threshold(hass: HomeAssistant, connection, msg: dict[str, Any
 
 
 SPEAKER_TEST_TIMEOUT = 30
+_SPEAKER_SUFFIX = re.compile(r"\s+(?:assist satellite|media player|echo media player|satellite|assist)$", re.I)
+
+
+def _plain_speaker_name(name: str) -> str:
+    """'livingroom speaker Assist satellite' -> 'livingroom speaker': read out, the device type is noise."""
+    plain = _SPEAKER_SUFFIX.sub("", " ".join(str(name).split()))
+    return plain or str(name)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/doctor/speakers"})
@@ -2015,13 +2022,18 @@ async def ws_doctor_speakers(hass: HomeAssistant, connection, msg: dict[str, Any
 
     for sp in dict.fromkeys(rt.options.get("speakers") or []):
         st = hass.states.get(sp)
-        row = {"speaker": st.name if st else sp, "entity_id": sp, "ok": False}
+        name = _plain_speaker_name(st.name) if st else sp
+        row = {"speaker": name, "entity_id": sp, "ok": False}
         if st is None:
             row["error"] = "Speaker no longer exists"
+        elif st.state in ("unavailable", "unknown"):
+            # live 14 Dec: trying an offline Echo cost 30 s and raised a house-health alert on the phone
+            row["error"] = "Speaker is offline, so it wasn't tried."
+            row["skipped"] = True
         else:
             try:
                 async with asyncio.timeout(SPEAKER_TEST_TIMEOUT):
-                    row["ok"] = await rt.speech.async_read_aloud(f"Testing — this is the {st.name}.", sp)
+                    row["ok"] = await rt.speech.async_read_aloud(f"Testing. This is the {name}.", sp)
             except TimeoutError:
                 row["error"] = "Speaker test timed out; playback is unconfirmed. No retry was sent."
             except Exception as err:

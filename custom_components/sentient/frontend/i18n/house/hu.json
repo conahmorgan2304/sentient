@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "A Sentient már nem ajánlja fel, hogy bekapcsol valamit, ami már be van kapcsolva.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Új beállítás: a hangszórók válaszolhatnak az ajtók, kamerák és a szobák fűtésének előzményeire. Alapértelmezés szerint ki van kapcsolva.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "A kamerák előzményeiről szóló válaszok most már a rögzített adatokon alapulnak, a fűtéssel kapcsolatos folytatás pedig megtartja a kiválasztott eszközt.",
- "Live camera checks and camera history still work when a camera has no display name.": "Az élő kameraellenőrzés és a kameraelőzmények akkor is működnek, ha egy kamerának nincs megjelenített neve."
+ "Live camera checks and camera history still work when a camera has no display name.": "Az élő kameraellenőrzés és a kameraelőzmények akkor is működnek, ha egy kamerának nincs megjelenített neve.",
+ "Music, ringing your phone and undo only say they worked when they did.": "A zene, a telefon megcsörgetése és a visszavonás csak akkor jelez sikert, ha tényleg sikerült.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "A kamerák válaszai természetesebbek, megmondják, milyen időszakra vonatkoznak, és azt is, mit viselt valaki.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "A fűtési ajánlatok abból a szobából indulnak ki, ahol vagy, és a fűtési terv tartalmazza az éjszakai hőmérsékletre csökkentést.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "A reggeli összefoglaló kihagyja az éjszakai jegyzeteket, amelyek már nem igazak, és az emlékek helyes dátumot kapnak.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "A listák azt mondják, hozzáadva vagy eltávolítva, az időpontok természetesen hangzanak, és a hangszóróteszt kihagyja az offline hangszórókat.",
+ "Added": "Hozzáadva",
+ "Removed": "Eltávolítva",
+ "Back on the list": "Újra a listán",
+ "Renamed": "Átnevezve",
+ "taken over by someone": "valaki átvette",
+ "stayed off: switched off by someone": "kikapcsolva maradt: valaki kikapcsolta"
 }

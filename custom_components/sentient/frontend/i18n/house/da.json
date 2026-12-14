@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient tilbyder ikke længere at tænde noget, der allerede er tændt.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Ny indstilling: lad dine stemmehøjttalere besvare spørgsmål om dørenes, kameraernes og rummenes varmehistorik. Fra som standard.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Svar om kamerahistorik bygger nu på registrerede hændelser, og opfølgninger om varme beholder den valgte enhed.",
- "Live camera checks and camera history still work when a camera has no display name.": "Livekontrol og kamerahistorik virker stadig, selv om et kamera ikke har et visningsnavn."
+ "Live camera checks and camera history still work when a camera has no display name.": "Livekontrol og kamerahistorik virker stadig, selv om et kamera ikke har et visningsnavn.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musik, opringning af din telefon og fortryd siger kun, at det lykkedes, når det gjorde.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Kamerasvar lyder naturligt, siger hvilket tidsrum de dækker og kan sige, hvad en person havde på.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Varmetilbud bruger det rum, du er i, og varmeplanen tager faldet til nattemperaturen med.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Morgenoversigten udelader nattens noter, der ikke længere passer, og minder har den rigtige dato.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Lister siger tilføjet eller fjernet, tidspunkter siges som folk siger dem, og højttalertesten springer offline højttalere over.",
+ "Added": "Tilføjet",
+ "Removed": "Fjernet",
+ "Back on the list": "Tilbage på listen",
+ "Renamed": "Omdøbt",
+ "taken over by someone": "overtaget af nogen",
+ "stayed off: switched off by someone": "forblev slukket: slukket af nogen"
 }

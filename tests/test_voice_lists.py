@@ -187,3 +187,13 @@ def test_printer_and_appliance_temperatures_arent_the_rooms():
     assert _chip(st("sensor.fridge_temperature", "Fridge temperature"))
     assert not _chip(st("sensor.kitchen_temperature", "Kitchen Temperature"))
     assert not _chip(st("sensor.cupboard_temperature", "Cupboard temperature"))
+
+
+async def test_reply_says_added_or_removed_not_updated(hass):
+    from custom_components.sentient.lists import async_reply
+
+    _fake_list(hass, [{"summary": "Milk", "status": "needs_action"}])
+    added = await async_handle(hass, "add", ["test item"], "shopping list")
+    assert await async_reply(hass, added, "en") == "Shopping List. Added: test item"
+    removed = await async_handle(hass, "remove", ["test item"], "shopping list")
+    assert await async_reply(hass, removed, "en") == "Shopping List. Removed: test item"

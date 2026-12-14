@@ -199,3 +199,26 @@ async def test_queued_safety_speech_rechecks_disable_before_starting(hass, mode)
         await hass.async_block_till_done()
     say.assert_not_awaited()
     engine.async_stop()
+
+
+async def test_speaker_doctor_skips_offline_speakers_and_reads_plain_names(hass, hass_ws_client):
+    """14 Dec: the test tried an offline Echo (30 s, then a house-health alert on the phone) and read out
+    "livingroom speaker Assist satellite"."""
+    from tests.test_reasons import _setup
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.options['speakers'] = ['media_player.boys_echo', 'assist_satellite.lounge']
+    hass.states.async_set('media_player.boys_echo', 'unavailable', {'friendly_name': 'Boys Echo'})
+    hass.states.async_set('assist_satellite.lounge', 'idle', {'friendly_name': 'livingroom speaker Assist satellite'})
+    said = []
+
+    async def read(text, speaker):
+        said.append((text, speaker))
+        return True
+    ws = await hass_ws_client(hass)
+    with patch.object(rt.speech, 'async_read_aloud', side_effect=read):
+        await ws.send_json({'id': 1, 'type': 'sentient/doctor/speakers'})
+        rows = (await ws.receive_json())['result']['results']
+    assert said == [('Testing. This is the livingroom speaker.', 'assist_satellite.lounge')]
+    assert rows[0]['skipped'] and 'offline' in rows[0]['error'] and rows[1] == {
+        'speaker': 'livingroom speaker', 'entity_id': 'assist_satellite.lounge', 'ok': True}

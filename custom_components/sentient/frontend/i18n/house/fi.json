@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient ei enää tarjoudu kytkemään päälle jotain, mikä on jo päällä.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Uusi asetus: anna puhekaiuttimien vastata ovien, kameroiden ja huoneiden lämmityksen historiakysymyksiin. Oletuksena pois päältä.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Kamerahistoriaa koskevat vastaukset perustuvat nyt tallennettuihin tietoihin, ja lämmityksen jatkokysymyksissä säilyy valittu laite.",
- "Live camera checks and camera history still work when a camera has no display name.": "Kameran live-tarkistus ja historia toimivat, vaikka kameralta puuttuisi näyttönimi."
+ "Live camera checks and camera history still work when a camera has no display name.": "Kameran live-tarkistus ja historia toimivat, vaikka kameralta puuttuisi näyttönimi.",
+ "Music, ringing your phone and undo only say they worked when they did.": "Musiikki, puhelimesi soittaminen ja kumoaminen kertovat onnistuneensa vain, kun ne todella onnistuivat.",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "Kameravastaukset kuulostavat luontevilta, kertovat kattamansa ajan ja osaavat sanoa, mitä jollakulla oli päällä.",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "Lämmitystarjoukset käyttävät huonetta, jossa olet, ja lämmityssuunnitelmassa on pudotus yölämpötilaan.",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "Aamukatsaus jättää pois yön muistiinpanot, jotka eivät enää pidä paikkaansa, ja muistoissa on oikea päivämäärä.",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "Luettelot kertovat lisätyn tai poistetun, ajat sanotaan luontevasti ja kaiutintesti ohittaa offline-kaiuttimet.",
+ "Added": "Lisätty",
+ "Removed": "Poistettu",
+ "Back on the list": "Takaisin listalla",
+ "Renamed": "Nimetty uudelleen",
+ "taken over by someone": "joku otti hallintaansa",
+ "stayed off: switched off by someone": "jäi pois päältä: joku sammutti"
 }

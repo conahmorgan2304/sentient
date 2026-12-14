@@ -1825,5 +1825,16 @@
   "Sentient no longer offers to switch on something that is already on.": "Sentient จะไม่เสนอเปิดสิ่งที่เปิดอยู่แล้วอีกต่อไป",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "การตั้งค่าใหม่: ให้ลำโพงเสียงตอบคำถามประวัติของประตู กล้อง และระบบทำความร้อนในห้อง ปิดไว้เป็นค่าเริ่มต้น",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "คำตอบเกี่ยวกับประวัติกล้องอ้างอิงหลักฐานที่บันทึกไว้ และคำขอต่อเนื่องเรื่องการทำความร้อนยังคงใช้อุปกรณ์ที่เลือกไว้",
- "Live camera checks and camera history still work when a camera has no display name.": "การตรวจสอบกล้องแบบสดและการดูประวัติยังทำงานได้แม้กล้องจะไม่มีชื่อที่แสดง"
+ "Live camera checks and camera history still work when a camera has no display name.": "การตรวจสอบกล้องแบบสดและการดูประวัติยังทำงานได้แม้กล้องจะไม่มีชื่อที่แสดง",
+ "Music, ringing your phone and undo only say they worked when they did.": "เพลง การโทรให้โทรศัพท์ดัง และการเลิกทำ จะบอกว่าสำเร็จก็ต่อเมื่อสำเร็จจริงเท่านั้น",
+ "Camera answers read naturally, say what time they cover, and can say what someone was wearing.": "คำตอบจากกล้องฟังเป็นธรรมชาติ บอกช่วงเวลาที่ครอบคลุม และบอกได้ว่ามีคนสวมอะไรอยู่",
+ "Heating offers use the room you're in, and the heating plan includes the drop to the night temperature.": "ข้อเสนอเรื่องเครื่องทำความร้อนอิงห้องที่คุณอยู่ และแผนทำความร้อนรวมการลดลงสู่อุณหภูมิกลางคืน",
+ "The morning briefing leaves out overnight notes that are no longer true, and memories carry the right date.": "สรุปตอนเช้าจะตัดบันทึกช่วงกลางคืนที่ไม่จริงแล้วออก และความทรงจำมีวันที่ถูกต้อง",
+ "Lists say added or removed, times are said as people say them, and the speaker test skips offline speakers.": "รายการบอกว่าเพิ่มหรือลบ เวลาพูดแบบที่คนพูดกัน และการทดสอบลำโพงข้ามลำโพงที่ออฟไลน์",
+ "Added": "เพิ่มแล้ว",
+ "Removed": "ลบแล้ว",
+ "Back on the list": "กลับมาอยู่ในรายการ",
+ "Renamed": "เปลี่ยนชื่อแล้ว",
+ "taken over by someone": "มีคนเข้าควบคุม",
+ "stayed off: switched off by someone": "ยังปิดอยู่: มีคนปิด"
 }

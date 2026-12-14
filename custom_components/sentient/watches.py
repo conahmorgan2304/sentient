@@ -186,6 +186,18 @@ class Watch:
     only_if_words: str = ""  # the condition in plain words ("the back door is open")
 
 
+_IMAGE_WORDS = re.compile(r"\s*\b(?:in|from|within|on) (?:this|the) (?:current |still |cropped )?"
+                          r"(?:image|photo|picture|frame|snapshot)\b", re.I)
+
+
+def camera_voice(answer: str) -> str:
+    """A live look said "I can't see any rabbits in this image" (14 Dec): someone asked about the garden, not a
+    picture. Keep the answer scoped to the camera's view, without the image talk."""
+    if not answer:
+        return answer
+    return _IMAGE_WORDS.sub(" on the camera", answer).strip()
+
+
 _OBJECTS = {"car": "car", "cars": "car", "van": "van", "vans": "van", "person": "person", "people": "person",
             "someone": "person", "anyone": "person", "somebody": "person", "cat": "cat", "cats": "cat", "dog": "dog",
             "dogs": "dog", "fox": "fox", "foxes": "fox", "bike": "bike", "motorbike": "motorbike", "parcel": "parcel",
@@ -1040,8 +1052,9 @@ class WatchManager:
                 "A still image cannot establish intent, direction of travel or continued presence. "
                 "Describe parcels only by visible details; do not infer contents, recipient, "
                 "or a connection to any appointment or reminder. No camera names, IDs or timestamps. "
-                "If the image is readable but the requested object is not visible, say that it is not visible "
-                "in this image; do not infer it is absent from the whole area. "
+                "If the image is readable but the requested object is not visible, say you can't see it from "
+                "this camera right now; do not infer it is absent from the whole area. Speak as someone looking "
+                "through the camera: never say 'image', 'photo', 'picture' or 'frame'. "
                 "If the image cannot substantiate an observation, reply with just UNCONFIRMED. "
                 "Do not guess why the feed or image might be missing."
                 + cars_context(self.options, question)
@@ -1065,6 +1078,7 @@ class WatchManager:
             raise HomeAssistantError('Camera request was invalidated; please ask again')
         state = self.hass.states.get(entity_id)
         answer = observation(response.get("data")) if isinstance(response, dict) and fresh_since(requested_at) else ""
+        answer = camera_voice(answer)
         if receipt is not None and answer:
             receipt.answer = answer
             receipt.current = lambda: current() and fresh_since(requested_at)
