@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import time, timedelta
 import re
 from typing import Any
 
@@ -28,6 +28,59 @@ _REQUESTS = (
     ("preview", re.compile(r"(?:please )?(?:preview|replay) (.+?) (?:without|excluding) (.+)", re.I)),
     ("why", re.compile(r"why (?:wasn['’]t|was not) (.+?) announced in (.+)", re.I)),
 )
+
+
+_TIMED_PREVIEW = re.compile(
+    r"(?:please )?(?:preview|replay) (.+?) (?:without|excluding) (.+?) from (\d{2}:\d{2}) to (\d{2}:\d{2})"
+    r"(?: (?:last week|in the (?:last|past) seven days))?", re.I,
+)
+TIMED_PREVIEW_DAYS = 7
+
+
+def timed_request(text: str) -> tuple[str, str, str, str] | None:
+    match = _TIMED_PREVIEW.fullmatch(" ".join(text.split()).rstrip(".?!"))
+    return match.groups() if match else None
+
+
+def timed_preview(rows, item_id: str, area_id: str, start: str, end: str, *, now=None) -> dict:
+    """Compare exact retained candidates by local clock time, not inferred delivery."""
+    from .speech import in_quiet_hours
+
+    if not all(re.fullmatch(r"[0-9]{2}:[0-9]{2}", value) for value in (start, end)):
+        raise ValueError("Use start and end times like 21:00 and 07:00.")
+    try:
+        starts, ends = time.fromisoformat(start), time.fromisoformat(end)
+    except ValueError as err:
+        raise ValueError("Use valid start and end times in 24-hour format.") from err
+    if starts == ends:
+        raise ValueError("Choose different start and end times.")
+    now = now or dt_util.utcnow()
+    cutoff = now - timedelta(days=TIMED_PREVIEW_DAYS)
+    first = None
+    recorded = uncertain = 0
+    affected = []
+    for row in rows:
+        at = dt_util.parse_datetime(row.get("time") or "")
+        if at is None or at.tzinfo is None or at > now:
+            continue
+        if first is None or at < first:
+            first = at
+        if at < cutoff or not in_quiet_hours(local := dt_util.as_local(at), starts, ends):
+            continue
+        evidence = row.get("announcement_route")
+        if not isinstance(evidence, dict) or evidence.get("id") != item_id:
+            continue
+        areas = evidence.get("areas")
+        recorded += 1
+        if isinstance(areas, list) and area_id in areas:
+            affected.append(local.isoformat())
+        elif not areas or not isinstance(areas, list) or None in areas:
+            uncertain += 1
+    return {"days": TIMED_PREVIEW_DAYS, "recorded": recorded, "affected": len(affected),
+            "uncertain": uncertain, "occurrences": affected, "playback_verified": False,
+            "oldest_retained": dt_util.as_local(first).isoformat() if first else None,
+            "covers_window_start": bool(first is not None and first <= cutoff),
+            "coverage_note": "Only retained speaker selections count. Missing records do not prove nothing happened."}
 
 
 def request(text: str) -> tuple[str, str, str] | None:

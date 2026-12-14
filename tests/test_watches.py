@@ -745,3 +745,102 @@ def test_live_look_speaks_about_the_place_not_the_image():
     assert camera_voice("I couldn’t see any rabbits in the cropped snapshot.") == (
         "I couldn’t see any rabbits on the camera.")
     assert camera_voice("UNCONFIRMED") == "UNCONFIRMED"
+
+
+@pytest.mark.parametrize("final,gap,notice", [
+    (True, False, None),
+    (False, False, "did not record the last step"),
+    (False, True, "couldn't verify the last step"),
+])
+async def test_sequence_watch_deadline(hass, freezer, final, gap, notice):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    manager.configure_reminders({**manager.options, "sequence_watches": True})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    sensors = [f"binary_sensor.{name}" for name in ("back", "garden", "gate")]
+    for eid in sensors:
+        hass.states.async_set(eid, "off")
+    await hass.async_block_till_done()
+    res = await hass.services.async_call(
+        DOMAIN, "watch_sequence", {"what": "Garden route", "sequence": sensors, "seconds": 20},
+        blocking=True, return_response=True,
+    )
+    assert res["kind"] == "sequence"
+    for eid in sensors[:2]:
+        hass.states.async_set(eid, "on")
+    await hass.async_block_till_done()
+    if final:
+        hass.states.async_set(sensors[-1], "on")
+    if gap:
+        hass.states.async_set(sensors[-1], "unavailable")
+        hass.states.async_set(sensors[-1], "on")  # recovery isn't a recorded rising edge
+    await hass.async_block_till_done()
+    assert not said
+    freezer.tick(timedelta(seconds=21))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    if notice is None:
+        assert not said
+    else:
+        assert len(said) == 1
+        assert notice in said[0].data["message"]
+
+
+async def test_disabling_sequence_watch_cancels_pending_window(hass, freezer):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    options = manager.options
+    manager.configure_reminders({**options, "sequence_watches": True})
+    sensors = ["binary_sensor.trigger", "binary_sensor.next"]
+    for eid in sensors:
+        hass.states.async_set(eid, "off")
+    await hass.async_block_till_done()
+    manager.add_sequence("Two sensors", sensors, 10, 1)
+    hass.states.async_set(sensors[0], "on")
+    await hass.async_block_till_done()
+    assert manager._sequence_windows
+    manager.configure_reminders(options)
+    freezer.tick(timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert not manager._sequence_windows
+    assert not manager.watches
+
+
+async def test_sequence_watch_does_not_infer_steps_out_of_order(hass, freezer):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    manager.configure_reminders({**manager.options, "sequence_watches": True})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    sensors = [f"binary_sensor.step{n}" for n in range(3)]
+    for eid in sensors:
+        hass.states.async_set(eid, "off")
+    await hass.async_block_till_done()
+    manager.add_sequence("Ordered events", sensors, 10, 1)
+    hass.states.async_set(sensors[1], "on")
+    hass.states.async_set(sensors[0], "on")
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=11))
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert not said  # The observed prefix did not complete.
+
+
+async def test_sequence_watch_rechecks_exposure_before_speaking(hass, freezer, hass_admin_user):
+    entry = await _setup(hass)
+    manager = entry.runtime_data.watches
+    manager.configure_reminders({**manager.options, "sequence_watches": True})
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    sensors = ["binary_sensor.trigger", "binary_sensor.next"]
+    for eid in sensors:
+        hass.states.async_set(eid, "off")
+    await hass.async_block_till_done()
+    with patch("custom_components.sentient.llm_api._exposed", return_value=True) as exposed:
+        watch = manager.add_sequence("Two sensors", sensors, 10, 1, user=hass_admin_user, assist=True)
+        hass.states.async_set(sensors[0], "on")
+        await hass.async_block_till_done()
+        exposed.return_value = False
+        freezer.tick(timedelta(seconds=11))
+        async_fire_time_changed(hass, dt_util.utcnow())
+        await hass.async_block_till_done()
+    assert not said and watch not in manager.watches

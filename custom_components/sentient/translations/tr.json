@@ -785,6 +785,7 @@
           "ai_case_memory": "AI çağrılarını kaydet (vaka belleği)",
           "memory_tags": "Anlamına göre hatırla",
           "memory_upkeep": "Kendini saklayan bir hatıra",
+          "sequence_watches": "Olay dizilerini izle",
           "watch_actions": "Saatler ve hatırlatıcılar harekete geçebilir",
           "memory_time": "Zamanı anlayan hafıza",
           "who_where": "Kimin nerede olduğunu bil",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Açık: Son altı saattekinin aynısı olan bir arka plan yapay zeka işi, başka bir çağrı yerine bu yanıtı yeniden kullanır. Asla resim veya klip için kullanılmaz. Kapalı: her iş yapay zekayı arar ve kayıtlı yanıtlar temizlenir.",
           "memory_tags": "Her anı için bir kez, gece yapılan küçük bir yapay zeka çağrısı, bunun yerine insanların kullanabileceği birkaç ilgili kelimeyi ekler (“su ısıtıcısı” → demlemek, çay, fincan), yani “bir fincan kahve ister misin?” çaydanlık anılarını bulur. Bir gecede 40'a kadar anı; yerleştirme sunucusuna gerek yok. Kapatıldığında gece araması durdurulur ve geri çağırma sözcükleri yok sayar (bunlar saklanır, dolayısıyla tekrar açmak anında gerçekleşir). Varsayılan olarak kapalı.",
           "memory_upkeep": "Gece boyunca yapılan düşünmede (fazladan yapay zeka çağrısı yok), bir kişinin o günkü programlarda söylediği bir şeyin güncelliğini yitirdiğine dair anılar düzeltilir ve onaylanana kadar bir tahmin olarak saklanır. Günde bir kez sorularına bir tahmin (söylenmekten ziyade işe yarayan bir şey) eklenir, böylece doğru olup olmadığını sorabilir. Bir kişinin onayladığı veya sabitlediği anılar asla değişmez. Bir gecede düşünmeye ihtiyacı var. Kapalı: anılar yalnızca eklenir, asla düzeltilmez.",
+          "sequence_watches": "Önceki olaylar sırasıyla olduktan sonra son olay kaydedilmezse bildirir. Kapatmak izlemeleri iptal eder.",
           "watch_actions": "Saatler ve hatırlatıcılar bir şeyler yapabilir, bunu söyleyebilir, önce bir durumu kontrol edebilir ve bir şeyin sürmesini bekleyebilir: \"Eğer arka kapı on dakika boyunca açıksa koridorun ışığını kapat ve bana söyle\", \"çamaşır bittiğinde koridorun ışığını aç\", \"saat 11'de, arka kapı hala açıksa bana söyle\". Ses, her birini geri okur ve yalnızca bir sonraki dönüşte evet cevabından sonra kurulur. Yalnızca sesli asistanlara maruz kalan cihazlar; hiçbir zaman alarm, kilit, komut dosyası veya asla dokunulmayacaklar listesindeki herhangi bir şey; Daha sonra her cihaz kontrol edilir ve cevapta ne olmadığı belirtilir. Kapalı: saatler ve hatırlatıcılar daha önce olduğu gibi yalnızca konuşur ve önceden ayarlanmış olanlar harekete geçmez.",
           "memory_time": "Yalnızca bir süreliğine doğru olan ve kendi başlarına bir bitiş tarihi alan söylenen şeyler: \"şimdilik\", \"şu anda\", \"bu hafta\", \"Cuma'ya kadar\" ve tek seferlik şeyler (\"Isıtmayı açtım\"), kalıcı gerçekler haline gelmek yerine tarihin yazılı olduğu bir gün boyunca saklanır. Günde bir kez, üç aydır kimsenin onaylamadığı veya kullanmadığı bir gerçek sizinle kontrol ediliyor. Gecelik yansıma aynı zamanda her günün kısa bir öyküsünü de yazar (ekstra yapay zeka çağrısı yok), 60 gün boyunca saklanır, yani \"geçen Cumartesi ne yaptık?\" veya \"Kazan en son ne zaman çalıştı?\" cevaplanabilir. Hikayeler ve kontroller için bir gecede düşünmeye ihtiyaç var. Kapalı: anılar yalnızca adlandırdıkları tarihleri ​​tutar ve hiçbir hikaye saklanmaz (halihazırda saklananlar silinir).",
           "who_where": "Her kaynağın bildiklerini (telefon odası izleyicileri (Ses altında ayarlanmıştır), en son kimin konuştuğunu ve nerede olduğunu ve evde yalnızca bir kişi varken yapılan hareketleri) kişi başına en iyi tahminde bir araya getirir: hangi odadan, ne kadar emin ve ne zamandan beri. Ses, sade oda takip hattı yerine bu mesajı veriyor, bunun ne kadar emin olduğunu söylüyor ve evde olmayan biri hakkında asla bir şey söylemiyor. Hiçbir şey saklanmıyor. Kapalı: ses, daha önce olduğu gibi yalnızca oda takip hattını içerir.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Ne",
           "description": "Bellek kimliği veya ondan gelen kelimeler."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Olay dizilerini izle",
+      "description": "Önceki olaylar sırasıyla olduktan sonra son olay kaydedilmezse bildirir. Kapatmak izlemeleri iptal eder.",
+      "fields": {
+        "what": {
+          "name": "Ne"
+        },
+        "sequence": {
+          "name": "Varlık"
+        },
+        "seconds": {
+          "name": "Saniye"
+        },
+        "hours": {
+          "name": "Saat"
         }
       }
     },

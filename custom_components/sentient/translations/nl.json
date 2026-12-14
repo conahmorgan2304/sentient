@@ -785,6 +785,7 @@
           "ai_case_memory": "AI-aanroepen besparen (casusgeheugen)",
           "memory_tags": "Herinneren op betekenis",
           "memory_upkeep": "Een geheugen dat zichzelf bijhoudt",
+          "sequence_watches": "Reeksen bewaken",
           "watch_actions": "In de gaten houden en herinneringen kunnen handelen",
           "memory_time": "Een geheugen dat tijd begrijpt",
           "who_where": "Weten wie waar is",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Aan: een AI-achtergrondtaak die gelijk is aan een uit de laatste zes uur, hergebruikt dat antwoord in plaats van een nieuwe aanroep. Nooit gebruikt voor afbeeldingen of clips. Uit: elke taak roept de AI aan, en de opgeslagen antwoorden worden gewist.",
           "memory_tags": "Eén keer per herinnering voegt een kleine nachtelijke AI-aanroep een paar verwante woorden toe die mensen in plaats daarvan zouden kunnen gebruiken (\"waterkoker\" → thee, koffie, kopje), zodat \"zin in een kopje thee?\" de waterkokerherinneringen vindt. Tot 40 herinneringen per nacht; geen embeddingserver nodig. Uitzetten stopt de nachtelijke aanroep en het ophalen negeert de woorden (ze blijven bewaard, dus weer aanzetten werkt meteen). Standaard uit.",
           "memory_upkeep": "In de nachtelijke reflectie (geen extra AI-aanroep) worden herinneringen die volgens iets wat iemand die dag zei verouderd zijn, rechtgezet en als vermoeden bewaard tot ze bevestigd zijn. Eén keer per dag wordt één vermoeden (iets wat het zelf afleidde in plaats van te horen) aan de vragen toegevoegd, zodat het kan vragen of het klopt. Herinneringen die een persoon bevestigde of vastzette, worden nooit gewijzigd. Vereist de nachtelijke reflectie. Uit: herinneringen worden alleen toegevoegd, nooit door het rechtgezet.",
+          "sequence_watches": "Meldt het als de laatste gebeurtenis niet is vastgelegd nadat de eerdere in de juiste volgorde plaatsvonden. Uitschakelen annuleert de bewaking.",
           "watch_actions": "Waarnemingen en herinneringen kunnen iets doen in plaats van het alleen te zeggen, eerst een voorwaarde controleren en wachten tot iets aanhoudt: \"als de achterdeur tien minuten open staat, doe de lamp in de hal uit en zeg het me\", \"als de was klaar is, doe de ganglamp aan\", \"om 23 uur, als de achterdeur nog open staat, zeg het me\". De stem leest elk ervan voor en het wordt pas ingesteld na een ja bij de volgende beurt. Alleen apparaten die aan spraakassistenten zijn blootgesteld, nooit alarmen, sloten, scripts of iets op de lijst Nooit aanraken; elk apparaat wordt daarna gecontroleerd en het antwoord zegt wat er niet gebeurde. Uit: waarnemingen en herinneringen spreken alleen, zoals voorheen, en al ingestelde doen niets.",
           "memory_time": "Gezegde dingen die maar een tijdje waar zijn, krijgen vanzelf een einddatum: \"voorlopig\", \"op dit moment\", \"deze week\", \"tot vrijdag\", en eenmalige dingen (\"ik heb de verwarming aangezet\") worden een dag bewaard met de datum erbij, in plaats van permanente feiten te worden. Eén keer per dag wordt één feit dat al drie maanden niemand heeft bevestigd of gebruikt, met je gecontroleerd. De nachtelijke reflectie schrijft ook een kort verhaal van elke dag (geen extra AI-aanroep), 60 dagen bewaard, zodat \"wat deden we afgelopen zaterdag?\" of \"wanneer deed de ketel het laatst moeilijk?\" kan worden beantwoord. Verhalen en controles vereisen de nachtelijke reflectie. Uit: herinneringen houden alleen de datums die ze zelf noemen, en er worden geen verhalen bewaard (al bewaarde worden verwijderd).",
           "who_where": "Voegt samen wat elke bron weet — kamertrackers van telefoons (ingesteld onder Stem), wie het laatst herkend werd tijdens het praten en waar, en beweging als er maar één persoon thuis is — tot één beste gok per persoon: welke kamer, hoe zeker en sinds wanneer. De stem krijgt dit in plaats van de gewone regel van de kamertracker, zegt hoe zeker ze is en zegt nooit iets over iemand die niet thuis is. Er wordt niets opgeslagen. Uit: de stem heeft alleen de regel van de kamertrackers, zoals voorheen.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Wat",
           "description": "ID van de herinnering of woorden eruit."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Reeksen bewaken",
+      "description": "Meldt het als de laatste gebeurtenis niet is vastgelegd nadat de eerdere in de juiste volgorde plaatsvonden. Uitschakelen annuleert de bewaking.",
+      "fields": {
+        "what": {
+          "name": "Wat"
+        },
+        "sequence": {
+          "name": "Entiteit"
+        },
+        "seconds": {
+          "name": "Seconden"
+        },
+        "hours": {
+          "name": "Uren"
         }
       }
     },

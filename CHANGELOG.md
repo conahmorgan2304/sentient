@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.62.0
+
+- **Compare mornings:** the optional local room-heating history can compare today and yesterday on the same local-clock window. It reports retained readings and what they cannot prove.
+- **Watch a sequence:** an optional ordered binary-sensor watch can notify when an observed prefix is not followed by its final event in time. It does not treat an unavailable sensor as proof or change security alerts.
+- **Preview announcement routing:** replay a named, non-urgent announcement's retained room routing in a local time window without changing the rule or claiming playback.
+- **Investigate morning heating:** the admin Task Inbox can collect three future mornings of room and thermostat history, with coverage limits and no heater changes.
+- **Repair suggestions:** Setup Doctor distinguishes observed background AI failures, reported Frigate outages and a missing camera event feed. It suggests the next check without running a repair, calling AI or reporting raw provider errors.
+
 ## 1.61.0
 
 Fixes for everything that failed in the 14 December live test of 1.60.4.

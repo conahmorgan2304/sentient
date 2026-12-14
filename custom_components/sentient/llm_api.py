@@ -1038,6 +1038,41 @@ def _span(seconds: float) -> str:
     return f"{seconds:g} seconds"
 
 
+class SequenceWatchTool(_Tool):
+    acts = True
+    name = "sentient_watch_sequence"
+    description = (
+        "Set a local notification watch only when explicitly asked to watch an ordered sequence "
+        "of 2 to 5 binary sensors and report if the final step is not recorded. "
+        "Use exact Home Assistant binary_sensor IDs from exposed entities, in order; "
+        "the deadline starts when the first sensor turns on. "
+        "Ask for the deadline or any ambiguous sensor before calling. It never controls devices."
+    )
+    parameters = vol.Schema({
+        vol.Required("what"): cv.string,
+        vol.Required("sequence"): vol.All([cv.entity_id], vol.Length(min=2, max=5)),
+        vol.Required("seconds"): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
+        vol.Optional("hours", default=12): vol.All(vol.Coerce(int), vol.Range(min=1, max=24)),
+    })
+
+    async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput,
+                         llm_context: llm.LLMContext) -> JsonObjectType:
+        rt = _runtime(hass)
+        user_id = getattr(llm_context.context, "user_id", None)
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        if not user or not user.is_active or not user.is_admin:
+            return {"error": "Set up sequence watches from a signed-in Home Assistant administrator account."}
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        args = dict(tool_input.tool_args)
+        if not all(_exposed(hass, eid) for eid in args["sequence"]):
+            return {"error": "Each sequence sensor must be exposed to Assist."}
+        try:
+            return rt.watches.add_sequence(**args, user=user, assist=True).summary()
+        except HomeAssistantError as err:
+            return {"error": str(err)}
+
+
 class ListWatchesTool(_Tool):
     annotations = _read_only()
     name = "sentient_watches"
@@ -1050,7 +1085,10 @@ class ListWatchesTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        return {"watches": [w.summary() for w in rt.watches.watches]}
+        user_id = getattr(llm_context.context, "user_id", None)
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        return {"watches": [w.summary() for w in rt.watches.watches
+                            if w.kind != "sequence" or (w.sequence_assist and rt.watches.sequence_readable(w, user))]}
 
 
 class CancelWatchTool(_Tool):
@@ -1065,7 +1103,9 @@ class CancelWatchTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        removed = rt.watches.cancel(tool_input.tool_args["what"])
+        user_id = getattr(llm_context.context, "user_id", None)
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        removed = rt.watches.cancel(tool_input.tool_args["what"], sequence_user=user)
         return {"cancelled": removed.what if removed else None}
 
 
@@ -3587,7 +3627,8 @@ class SentientAPI(llm.API):
             music_tools.append(MusicTool(transfer=bool(rt0.options.get(CONF_MUSIC_TRANSFER))
                                          and backend(self.hass, rt0.options) == "ma"))
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
-                   WatchTool(), RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
+                   WatchTool(), *([SequenceWatchTool()] if rt0 is not None and rt0.options.get("sequence_watches") else []),
+                   RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
@@ -4057,7 +4098,7 @@ class SentientAPI(llm.API):
             lines.append("House health problems right now: " + "; ".join(problems[:6]) + ".")
         if not private and (visits := rt.visitors.today()):
             lines.append(f"Visitors to the door today: {len(visits)}. Use sentient_visitors for details.")
-        watches = rt.watches.watches
+        watches = [w for w in rt.watches.watches if w.kind != "sequence"]
         if watches and not private:
             lines.append("You are currently keeping an eye on (and reminders due):")
             lines.extend(

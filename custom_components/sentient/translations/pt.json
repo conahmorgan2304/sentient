@@ -785,6 +785,7 @@
           "ai_case_memory": "Poupar chamadas de IA (memória de casos)",
           "memory_tags": "Lembrar pelo significado",
           "memory_upkeep": "Uma memória que cuida de si",
+          "sequence_watches": "Monitorizar sequências",
           "watch_actions": "Vigias e lembretes podem agir",
           "memory_time": "Uma memória que entende o tempo",
           "who_where": "Saber quem está onde",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Ligado: uma tarefa de IA em segundo plano idêntica a uma das últimas seis horas reutiliza essa resposta em vez de outra chamada. Nunca usado para imagens ou clips. Desligado: cada tarefa chama a IA, e as respostas guardadas são apagadas.",
           "memory_tags": "Uma vez para cada memória, uma pequena chamada de IA noturna acrescenta algumas palavras relacionadas que as pessoas podem usar em vez disso (\"chaleira\" → chá, infusão, chávena), para que \"apetece-te um chá?\" encontre as memórias da chaleira. Até 40 memórias por noite; não é preciso servidor de embeddings. Desligar para a chamada noturna e a recordação ignora as palavras (ficam guardadas, por isso voltar a ligar é imediato). Desligado por predefinição.",
           "memory_upkeep": "Na reflexão noturna (sem chamada de IA extra), as memórias que, segundo algo que uma pessoa disse nesse dia, estão desatualizadas são corrigidas e mantidas como palpite até serem confirmadas. Uma vez por dia, um palpite (algo que deduziu em vez de lhe ter sido dito) é acrescentado às suas perguntas, para poder perguntar se está certo. As memórias que uma pessoa confirmou ou fixou nunca são alteradas. Requer a reflexão noturna. Desligado: as memórias só são acrescentadas, nunca corrigidas por ele.",
+          "sequence_watches": "Avisa se o último evento não for registado depois de os anteriores ocorrerem por ordem. Desativar cancela as monitorizações.",
           "watch_actions": "Vigilâncias e lembretes podem fazer algo além de o dizer, verificar primeiro uma condição e esperar que algo dure: \"se a porta das traseiras estiver aberta dez minutos, apaga a luz do hall e diz-me\", \"quando a roupa acabar, acende a luz do corredor\", \"às 23h, se a porta das traseiras ainda estiver aberta, diz-me\". A voz relê cada um e só é configurado depois de um sim na vez seguinte. Só dispositivos expostos aos assistentes de voz, nunca alarmes, fechaduras, scripts ou algo da lista Nunca tocar; cada dispositivo é verificado depois e a resposta diz o que não aconteceu. Desligado: vigilâncias e lembretes só falam, como antes, e os já configurados não agem.",
           "memory_time": "O que é dito e só é verdade durante algum tempo recebe sozinho uma data de fim: \"para já\", \"de momento\", \"esta semana\", \"até sexta\", e coisas pontuais (\"liguei o aquecimento\") ficam guardadas um dia com a data escrita, em vez de se tornarem factos permanentes. Uma vez por dia, um facto que ninguém confirmou nem usou em três meses é verificado contigo. A reflexão noturna também escreve uma pequena história de cada dia (sem chamada de IA extra), guardada 60 dias, para que se possa responder a \"o que fizemos no sábado passado?\" ou \"quando é que a caldeira deu problemas pela última vez?\". As histórias e as verificações requerem a reflexão noturna. Desligado: as memórias guardam só as datas que indicam, e não são guardadas histórias (as já guardadas são apagadas).",
           "who_where": "Junta o que cada fonte sabe — localizadores de divisão dos telemóveis (definidos em Voz), quem foi reconhecido a falar pela última vez e onde, e o movimento quando só há uma pessoa em casa — num único melhor palpite por pessoa: que divisão, com que certeza e desde quando. A voz recebe isto em vez da linha simples do localizador de divisão, diz com que certeza está e nunca diz nada sobre alguém que não esteja em casa. Nada é guardado. Desligado: a voz só tem a linha dos localizadores de divisão, como antes.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "O quê",
           "description": "ID da memória ou palavras dela."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Monitorizar sequências",
+      "description": "Avisa se o último evento não for registado depois de os anteriores ocorrerem por ordem. Desativar cancela as monitorizações.",
+      "fields": {
+        "what": {
+          "name": "O quê"
+        },
+        "sequence": {
+          "name": "Entidade"
+        },
+        "seconds": {
+          "name": "Segundos"
+        },
+        "hours": {
+          "name": "Horas"
         }
       }
     },

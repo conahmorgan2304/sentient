@@ -786,6 +786,7 @@
           "ai_case_memory": "KI-Aufrufe sparen (Fallgedächtnis)",
           "memory_tags": "Erinnern nach Bedeutung",
           "memory_upkeep": "Ein Gedächtnis, das sich selbst pflegt",
+          "sequence_watches": "Ereignisfolgen überwachen",
           "watch_actions": "Beobachtungen und Erinnerungen können handeln",
           "memory_time": "Ein Gedächtnis, das Zeit versteht",
           "who_where": "Wissen, wer wo ist",
@@ -1204,6 +1205,7 @@
           "ai_case_memory": "An: Ein KI-Hintergrundauftrag, der einem aus den letzten sechs Stunden gleicht, nutzt dessen Antwort erneut statt eines weiteren Aufrufs. Nie für Bilder oder Clips. Aus: Jeder Auftrag ruft die KI auf, und die gespeicherten Antworten werden gelöscht.",
           "memory_tags": "Einmal für jede Erinnerung fügt ein kleiner nächtlicher KI-Aufruf ein paar verwandte Wörter hinzu, die Leute stattdessen benutzen könnten („Wasserkocher“ → Tee, Kaffee, heißes Wasser), sodass „Lust auf einen Tee?“ die Wasserkocher-Erinnerungen findet. Bis zu 40 Erinnerungen pro Nacht; kein Embedding-Server nötig. Ausschalten stoppt den nächtlichen Aufruf, und das Abrufen ignoriert die Wörter (sie bleiben erhalten, Wiedereinschalten wirkt also sofort). Standardmäßig aus.",
           "memory_upkeep": "Bei der nächtlichen Reflexion (ohne zusätzlichen KI-Aufruf) werden Erinnerungen, die laut etwas, das jemand an dem Tag gesagt hat, veraltet sind, berichtigt und als Vermutung behalten, bis sie bestätigt sind. Einmal am Tag wird eine Vermutung (etwas, das es selbst erschlossen hat, statt es gesagt zu bekommen) zu seinen Fragen hinzugefügt, damit es fragen kann, ob es stimmt. Von einer Person bestätigte oder angeheftete Erinnerungen werden nie geändert. Benötigt die nächtliche Reflexion. Aus: Erinnerungen werden nur hinzugefügt, nie von ihm berichtigt.",
+          "sequence_watches": "Meldet, wenn nach den vorherigen Ereignissen in der richtigen Reihenfolge das letzte nicht erfasst wurde. Beim Ausschalten werden die Überwachungen gelöscht.",
           "watch_actions": "Beobachtungen und Erinnerungen können etwas tun und nicht nur sagen, zuerst eine Bedingung prüfen und warten, bis etwas andauert: „wenn die Hintertür zehn Minuten offen ist, schalte das Dielenlicht aus und sag es mir“, „wenn die Wäsche fertig ist, schalte das Flurlicht ein“, „um 23 Uhr, wenn die Hintertür noch offen ist, sag es mir“. Die Stimme liest jede vor, und sie wird erst nach einem Ja in der nächsten Runde eingerichtet. Nur Geräte, die Sprachassistenten freigegeben sind, nie Alarmanlagen, Schlösser, Skripte oder etwas von der Liste Niemals anfassen; jedes Gerät wird danach geprüft, und die Antwort sagt, was nicht passiert ist. Aus: Beobachtungen und Erinnerungen sprechen nur, wie bisher, und bereits eingerichtete handeln nicht.",
           "memory_time": "Gesagtes, das nur eine Zeit lang stimmt, bekommt von selbst ein Enddatum: „vorerst“, „im Moment“, „diese Woche“, „bis Freitag“, und Einmaliges („ich habe die Heizung angemacht“) wird einen Tag lang mit eingetragenem Datum behalten, statt zu einer dauerhaften Tatsache zu werden. Einmal am Tag wird eine Tatsache, die seit drei Monaten niemand bestätigt oder genutzt hat, mit dir überprüft. Die nächtliche Reflexion schreibt auch eine kurze Geschichte jedes Tages (ohne zusätzlichen KI-Aufruf), 60 Tage aufbewahrt, damit „was haben wir letzten Samstag gemacht?“ oder „wann hat der Kessel zuletzt Ärger gemacht?“ beantwortet werden kann. Für Geschichten und Überprüfungen ist die nächtliche Reflexion nötig. Aus: Erinnerungen behalten nur die Daten, die sie selbst nennen, und es werden keine Geschichten aufbewahrt (bereits aufbewahrte werden gelöscht).",
           "who_where": "Führt zusammen, was jede Quelle weiß — Raum-Tracker der Handys (unter Stimme eingestellt), wer zuletzt beim Sprechen erkannt wurde und wo, und Bewegung, wenn nur eine Person zu Hause ist — zu einer besten Vermutung pro Person: welcher Raum, wie sicher und seit wann. Die Stimme bekommt das statt der einfachen Raum-Tracker-Zeile, sagt, wie sicher sie ist, und sagt nie etwas über jemanden, der nicht zu Hause ist. Nichts wird gespeichert. Aus: Die Stimme hat nur die Zeile der Raum-Tracker, wie bisher.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Was",
           "description": "Erinnerungs-ID oder Wörter daraus."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Ereignisfolgen überwachen",
+      "description": "Meldet, wenn nach den vorherigen Ereignissen in der richtigen Reihenfolge das letzte nicht erfasst wurde. Beim Ausschalten werden die Überwachungen gelöscht.",
+      "fields": {
+        "what": {
+          "name": "Was"
+        },
+        "sequence": {
+          "name": "Entität"
+        },
+        "seconds": {
+          "name": "Sekunden"
+        },
+        "hours": {
+          "name": "Stunden"
         }
       }
     },

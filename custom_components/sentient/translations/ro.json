@@ -785,6 +785,7 @@
           "ai_case_memory": "Salvează apelurile AI (memoria cazului)",
           "memory_tags": "Caută amintiri după sens",
           "memory_upkeep": "O amintire care se păstrează singură",
+          "sequence_watches": "Urmărirea secvențelor",
           "watch_actions": "Ceasurile și mementourile pot acționa",
           "memory_time": "O memorie care înțelege timpul",
           "who_where": "Afla cine e unde",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Activat: o lucrare AI de fundal identică cu una din ultimele șase ore reutiliza acel răspuns în loc de un alt apel. Nu a fost folosit niciodată pentru poze sau clipuri. Dezactivat: fiecare job apelează AI, iar răspunsurile salvate sunt șterse.",
           "memory_tags": "O dată pentru fiecare amintire, un mic apel AI pe timp de noapte adaugă câteva cuvinte similare pe care oamenii le-ar putea folosi în schimb (“fierbător” → preparare, ceai, ceașcă), așa că “vreiesc o ceașcă?” găsește amintirile ibricului. Până la 40 de amintiri pe noapte; nu este nevoie de un server de încorporare. Oprirea acestuia oprește apelul de noapte și rechemarea ignoră cuvintele (sunt păstrate, așa că repornirea este instantanee). Oprit implicit.",
           "memory_upkeep": "În reflecția de peste noapte (fără apel AI suplimentar), amintirile despre care o persoană a spus că emisiunile din ziua respectivă sunt depășite sunt remediate și păstrate ca o presupunere până la confirmare. O dată pe zi, la întrebările sale se adaugă o ghicire (ceva care a reușit mai degrabă decât a fost spus) pentru a putea întreba dacă este corect. Amintirile pe care o persoană le-a confirmat sau fixat nu sunt niciodată schimbate. Are nevoie de reflecție peste noapte. Off: amintirile sunt doar adăugate, niciodată corectate de acesta.",
+          "sequence_watches": "Anunță dacă ultimul eveniment nu este înregistrat după ce cele anterioare au loc în ordine. Dezactivarea anulează urmăririle.",
           "watch_actions": "Ceasurile și mementourile pot face ceva și pot spune, verifică mai întâi o stare și așteaptă ca ceva să dureze: \"dacă ușa din spate este deschisă zece minute, stinge lumina din hol și spune-mi\", \"când se termină spălarea, aprinde lumina din hol\", \"la 11, dacă ușa din spate este încă deschisă, spune-mi\". Vocea le citește pe fiecare înapoi și este configurată numai după un da la următoarea tură. Numai dispozitivele expuse asistenților vocali, niciodată alarme, încuietori, scripturi sau orice altceva de pe lista fără atingere; fiecare dispozitiv este verificat ulterior și răspunsul spune ce nu s-a întâmplat. Dezactivat: ceasurile și mementourile vorbesc doar, ca înainte, iar cele deja setate nu acționează.",
           "memory_time": "Lucrurile spuse care sunt adevărate doar pentru o perioadă de timp au o dată de încheiere de la sine: \"deocamdată\", \"momentan\", \"săptămâna aceasta\", \"până vineri\", și lucruri unice (\"am pornit încălzirea\") sunt păstrate pentru o zi cu data scrisă, mai degrabă decât să devină fapte permanente. O dată pe zi, un fapt pe care nimeni nu l-a confirmat sau folosit în trei luni este verificat cu dvs. Reflecția peste noapte scrie și o scurtă poveste a fiecărei zile (fără apel AI suplimentar), păstrată timp de 60 de zile, așa că \"ce am făcut sâmbăta trecută?\" sau \"când s-a pornit ultima dată cazanul?\" se poate răspunde. Are nevoie de reflecția peste noapte pentru povești și verificări. Dezactivat: amintirile păstrează doar datele pe care le numesc și nu sunt păstrate povești (cele păstrate deja sunt șterse).",
           "who_where": "Reunește ceea ce știe fiecare sursă — instrumente de urmărire a camerei de telefon (setate sub Voce), cine a fost recunoscut ultima dată vorbind și unde și mișcarea când o singură persoană este acasă — într-o singură ghicire pentru fiecare persoană: în ce cameră, cât de sigur și de când. Vocea este dată în loc de linia simplă de urmărire a camerei, spune cât de sigur este și nu spune niciodată nimic despre cineva care nu este acasă. Nimic nu este stocat. Dezactivat: vocea are doar linia de urmărire a camerei, ca înainte.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Ce",
           "description": "Id-ul memoriei sau cuvintele din acesta."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Urmărirea secvențelor",
+      "description": "Anunță dacă ultimul eveniment nu este înregistrat după ce cele anterioare au loc în ordine. Dezactivarea anulează urmăririle.",
+      "fields": {
+        "what": {
+          "name": "Ce"
+        },
+        "sequence": {
+          "name": "Entitate"
+        },
+        "seconds": {
+          "name": "Secunde"
+        },
+        "hours": {
+          "name": "Ore"
         }
       }
     },

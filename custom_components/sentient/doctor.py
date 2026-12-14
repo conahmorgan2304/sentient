@@ -190,9 +190,12 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
                             "Settings → Voice assistants → that agent → Control Home Assistant → tick Sentient."))
         else:
             out.append(_row("AI", "Voice AI agent", "ok", f"{_name(hass, agent)}" + (" with Sentient ticked." if apis else ".")))
-    if getattr(rt.ai, "failing", False):
-        out.append(_row("AI", "AI answering", "bad", f"The AI isn't answering: {(rt.ai.last_error or '')[:120]}",
-                        "Check the AI service (quota, key, internet). Simple things still work through the backup agent."))
+    from .repair_advice import inspect as inspect_repairs
+
+    for advice in inspect_repairs(hass, rt):
+        row = _row("Repair suggestions", advice.name, "warn", advice.detail, advice.next_check)
+        row["code"] = advice.code
+        out.append(row)
     task = opts.get(CONF_AI_TASK_ENTITY)
     if task and ((st := hass.states.get(task)) is None or st.state in DOWN):
         out.append(_row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.",

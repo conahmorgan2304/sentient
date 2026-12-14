@@ -104,6 +104,33 @@ watch:
       example: rabbit pen
       selector:
         text:
+watch_sequence:
+  fields:
+    what:
+      required: true
+      selector:
+        text:
+    sequence:
+      required: true
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+    seconds:
+      required: true
+      selector:
+        number:
+          min: 10
+          max: 3600
+          mode: box
+    hours:
+      default: 12
+      selector:
+        number:
+          min: 1
+          max: 24
+          mode: box
 cancel_watch:
   fields:
     what:

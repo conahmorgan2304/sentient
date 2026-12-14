@@ -1455,7 +1455,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .voice_id import private_history
 
         rt = self._entry.runtime_data
-        announcement = routing.request(user_input.text)
+        timed = routing.timed_request(user_input.text)
+        announcement = ("preview", *timed[:2]) if timed else routing.request(user_input.text)
         pending = (session.pending or {}) if session is not None else {}
         waiting = "announcement_routing" in pending
         if not (announcement or waiting) or self._is_selftest(user_input):
@@ -1524,6 +1525,20 @@ class BackedUpAgent(conversation.ConversationEntity):
                     return f"{change.area_name} is excluded from the {change.name} announcement by a confirmed room rule.", False
                 return f"There is no active room exclusion for {change.area_name} on the {change.name} announcement.", False
             if change.operation == "preview":
+                if timed:
+                    from .const import CONF_SPEECH_DELIVERY_HISTORY
+
+                    if not options.get(CONF_SPEECH_DELIVERY_HISTORY, True):
+                        return "Speech delivery history is off, so I can't preview that rule.", False
+                    if excluded:
+                        return f"{change.area_name} is already excluded from the {change.name} announcement.", False
+                    result = routing.timed_preview(rt.timeline.items, change.item_id, change.area_id, *timed[2:])
+                    gap = (" The timeline doesn't reach the start of those seven days."
+                           if not result["covers_window_start"] else "")
+                    return (f"{result['affected']} of {result['recorded']} retained {change.name} speaker selections "
+                            f"between {timed[2]} and {timed[3]} included {change.area_name}. "
+                            f"{result['uncertain']} had an unknown destination.{gap} "
+                            "Missing records don't prove nothing happened. Playback isn't verified. Nothing was changed."), False
                 total, affected, uncertain = routing.preview(rt.timeline.items, change.item_id, change.area_id)
                 if not total:
                     return "There are no retained speaker selections for that announcement in the last fortnight.", False

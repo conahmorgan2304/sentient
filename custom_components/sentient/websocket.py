@@ -479,7 +479,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("memory", "Memory & learning", "mdi:database-clock-outline", "The house ledger of every change and what caused it, what's usual when, beliefs it tests each night, learning from how people react, and saving AI calls. Kept in Sentient's own database; nothing leaves the house.", [
         "house_ledger", "unexplained_changes", "unexplained_entities", "expectations", "surprise_gating", "situations",
-        "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions",
+        "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions", "sequence_watches",
         CONF_REPEAT_REMINDERS, CONF_REMINDER_REPEAT_SECONDS, CONF_REMINDER_DURATION_SECONDS,
         "memory_time", "who_where", "big_plans", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
     ]),
@@ -853,7 +853,8 @@ async def ws_heating_energy_comparison(hass: HomeAssistant, connection, msg: dic
 
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/tasks/inbox",
-    vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss")),
+    vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss", "investigate")),
+    vol.Optional("room"): vol.All(str, vol.Length(min=1, max=64)),
     vol.Optional("receipt_id"): str,
 })
 @websocket_api.require_admin
@@ -871,14 +872,17 @@ async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
         return
     try:
         inbox = entry.runtime_data.task_inbox
-        receipts = await inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"))
+        receipts = await inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"), room=msg.get("room"))
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "unavailable", str(err))
         return
     except OSError:
         connection.send_error(msg["id"], "storage_unavailable", "Couldn't save the task receipt")
         return
-    connection.send_result(msg["id"], {"receipts": receipts, "prerequisite": inbox.prerequisite() if inbox.visible() else None})
+    result = {"receipts": receipts, "prerequisite": inbox.prerequisite() if inbox.visible() else None}
+    if inbox.visible() and entry.runtime_data.options.get("room_heating_history"):
+        result["morning_investigation"] = True
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({
@@ -2909,12 +2913,15 @@ async def ws_items_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) 
     vol.Required("type"): "sentient/announcement_room_preview",
     vol.Required("announcement"): str,
     vol.Required("area"): str,
+    vol.Optional("start"): str,
+    vol.Optional("end"): str,
 })
 @websocket_api.require_admin
 @callback
 def ws_announcement_room_preview(hass, connection, msg):
     """Read historical speaker selections without executing an announcement."""
-    from .announcement_routing import HISTORY_DAYS, preview, resolve
+    from .announcement_routing import HISTORY_DAYS, exclusions, preview, resolve, timed_preview
+    from .const import CONF_SPEECH_DELIVERY_HISTORY
 
     entry = _entry(hass)
     if entry is None or entry.runtime_data.speech.guest_mode:
@@ -2923,6 +2930,16 @@ def ws_announcement_room_preview(hass, connection, msg):
     rt = entry.runtime_data
     try:
         change = resolve(hass, rt.announcements.items, rt.options, "preview", msg["announcement"], msg["area"])
+        if "start" in msg or "end" in msg:
+            if "start" not in msg or "end" not in msg:
+                raise ValueError("Supply both a start and an end time.")
+            if not rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True):
+                raise ValueError("Speech delivery history is off.")
+            if change.area_id in exclusions(change.configuration):
+                raise ValueError("That room is already excluded from this announcement.")
+            result = timed_preview(rt.timeline.items, change.item_id, change.area_id, msg["start"], msg["end"])
+            connection.send_result(msg["id"], result)
+            return
     except ValueError as err:
         connection.send_error(msg["id"], "invalid", str(err))
         return

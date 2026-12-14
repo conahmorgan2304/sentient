@@ -785,6 +785,7 @@
           "ai_case_memory": "Ahorrar llamadas a la IA (memoria de casos)",
           "memory_tags": "Recordar por significado",
           "memory_upkeep": "Una memoria que se cuida sola",
+          "sequence_watches": "Vigilar secuencias",
           "watch_actions": "Las vigilancias y recordatorios pueden actuar",
           "memory_time": "Memoria que entiende el tiempo",
           "who_where": "Saber quién está dónde",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Activado: una tarea de IA en segundo plano idéntica a otra de las últimas seis horas reutiliza esa respuesta en lugar de hacer otra llamada. Nunca se usa con imágenes ni clips. Desactivado: cada tarea llama a la IA y se borran las respuestas guardadas.",
           "memory_tags": "Una vez por cada recuerdo, una pequeña llamada nocturna a la IA añade algunas palabras relacionadas que la gente podría usar en su lugar («hervidor» → té, infusión, taza), para que «¿te apetece un té?» encuentre los recuerdos del hervidor. Hasta 40 recuerdos por noche; no hace falta servidor de embeddings. Desactivarlo detiene la llamada nocturna y la búsqueda ignora esas palabras (se conservan, así que volver a activarlo es inmediato). Desactivado por defecto.",
           "memory_upkeep": "En la reflexión nocturna (sin llamada extra a la IA), los recuerdos que, según algo que alguien dijo ese día, han quedado desfasados se corrigen y se guardan como suposición hasta que se confirmen. Una vez al día, una suposición (algo que dedujo en lugar de que se lo dijeran) se añade a sus preguntas, para poder preguntar si acierta. Los recuerdos que una persona confirmó o fijó nunca se cambian. Requiere la reflexión nocturna. Desactivado: los recuerdos solo se añaden, nunca los corrige.",
+          "sequence_watches": "Avisa si el último evento no se registra después de que los anteriores ocurran en orden. Al desactivarlo se cancelan las vigilancias.",
           "watch_actions": "Las vigilancias y los recordatorios pueden hacer algo además de decirlo, comprobar antes una condición y esperar a que algo dure: «si la puerta trasera está abierta diez minutos, apaga la luz del recibidor y avísame», «cuando termine la lavadora, enciende la luz del pasillo», «a las 23, si la puerta trasera sigue abierta, avísame». La voz los repite en voz alta y solo se configuran tras un sí en el siguiente turno. Solo dispositivos expuestos a los asistentes de voz, nunca alarmas, cerraduras, scripts ni nada de la lista No tocar nunca; después se comprueba cada dispositivo y la respuesta dice lo que no ocurrió. Desactivado: las vigilancias y los recordatorios solo hablan, como antes, y los ya configurados no actúan.",
           "memory_time": "Lo que se dice y solo es cierto durante un tiempo recibe por sí solo una fecha de fin: «por ahora», «de momento», «esta semana», «hasta el viernes», y las cosas puntuales («he encendido la calefacción») se guardan un día con la fecha escrita, en lugar de convertirse en hechos permanentes. Una vez al día, un hecho que nadie ha confirmado ni usado en tres meses se comprueba contigo. La reflexión nocturna también escribe una breve historia de cada día (sin llamada extra a la IA), que se guarda 60 días, para poder responder a «¿qué hicimos el sábado pasado?» o «¿cuándo dio problemas la caldera por última vez?». Las historias y las comprobaciones requieren la reflexión nocturna. Desactivado: los recuerdos solo conservan las fechas que mencionan y no se guardan historias (las ya guardadas se eliminan).",
           "who_where": "Reúne lo que sabe cada fuente — los localizadores de habitación de los móviles (configurados en Voz), quién fue reconocido hablando por última vez y dónde, y el movimiento cuando solo hay una persona en casa — en una única mejor suposición por persona: qué habitación, con qué seguridad y desde cuándo. La voz recibe esto en lugar de la línea simple del localizador de habitación, dice con qué seguridad lo sabe y nunca dice nada de alguien que no está en casa. No se guarda nada. Desactivado: la voz solo tiene la línea de los localizadores de habitación, como antes.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Qué",
           "description": "ID del recuerdo o palabras que contenga."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Vigilar secuencias",
+      "description": "Avisa si el último evento no se registra después de que los anteriores ocurran en orden. Al desactivarlo se cancelan las vigilancias.",
+      "fields": {
+        "what": {
+          "name": "Qué"
+        },
+        "sequence": {
+          "name": "Entidad"
+        },
+        "seconds": {
+          "name": "Segundos"
+        },
+        "hours": {
+          "name": "Horas"
         }
       }
     },

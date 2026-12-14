@@ -785,6 +785,7 @@
           "ai_case_memory": "Lagre AI-anrop (caseminne)",
           "memory_tags": "Tilbakekall etter mening",
           "memory_upkeep": "Et minne som holder seg selv",
+          "sequence_watches": "Overvåk hendelsesforløp",
           "watch_actions": "Klokker og påminnelser kan fungere",
           "memory_time": "Hukommelse som forstår tid",
           "who_where": "Vet hvem som er hvor",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "På: en bakgrunn AI-jobb som er identisk med en i de siste seks timene, gjenbruker det svaret i stedet for en annen samtale. Aldri brukt til bilder eller klipp. Av: hver jobb kaller AI, og de lagrede svarene slettes.",
           "memory_tags": "En gang for hvert minne legger et lite AI-anrop om natten til noen beslektede ord folk kan bruke i stedet (“vannkoker” → brygge, te, kopp), så “har du lyst på en kopp?” finner kjeleminnene. Opptil 40 minner per natt; ingen innebyggingsserver nødvendig. Hvis du slår den av stopper den nattlige samtalen og tilbakekallingen ignorerer ordene (de beholdes, så det er øyeblikkelig å slå på igjen). Av som standard.",
           "memory_upkeep": "I refleksjonen over natten (ingen ekstra AI-kall) blir minner om at noe en person sa at dagsshow er utdatert rettet opp, og oppbevart som en gjetning til det er bekreftet. En gang om dagen legges det til en gjetning (noe den fungerte i stedet for å bli fortalt) til spørsmålene, slik at den kan spørre om den er riktig. Minner en person bekreftet eller festet endres aldri. Trenger refleksjon over natten. Av: minner blir bare lagt til, aldri korrigert av det.",
+          "sequence_watches": "Varsler hvis den siste hendelsen ikke registreres etter at de foregående skjer i rekkefølge. Slår du av, avbrytes overvåkingen.",
           "watch_actions": "Klokker og påminnelser kan gjøre noe så vel som å si det, sjekk en tilstand først og vent til noe varer: \"hvis bakdøren er åpen i ti minutter, slå av lyset i gangen og si ifra\", \"når vaskingen er ferdig, sett på ganglyset\", \"kl 11, hvis bakdøren fortsatt er åpen, si ifra\". Stemmen leser hver enkelt tilbake og den settes først opp etter et ja på neste sving. Bare enheter som er eksponert for taleassistenter, aldri alarmer, låser, skript eller noe på aldri-berøringslisten; hver enhet sjekkes etterpå og svaret sier hva som ikke skjedde. Av: klokker og påminnelser snakker bare, som før, og de som allerede er angitt, reagerer ikke.",
           "memory_time": "Ting som er sagt som bare er sant for en stund får en sluttdato av seg selv: \"for nå\", \"for øyeblikket\", \"denne uken\", \"til fredag\", og engangsting (\"jeg skrudde på varmen\") beholdes i en dag med datoen skrevet inn, i stedet for å bli permanente fakta. En gang om dagen blir ett faktum ingen har bekreftet eller brukt på tre måneder sjekket med deg. Refleksjonen over natten skriver også en novelle om hver dag (ingen ekstra AI-kall), holdt i 60 dager, så \"hva gjorde vi sist lørdag?\" eller \"når spilte kjelen sist?\" kan besvares. Trenger refleksjon over natten for historiene og sjekkene. Av: minner beholder bare datoene de navngir, og ingen historier blir beholdt (de som allerede er lagret blir slettet).",
           "who_where": "Setter sammen det hver kilde vet — telefonromsporere (sett under Stemme), hvem som sist ble gjenkjent mens de snakket og hvor, og bevegelse når bare én person er hjemme — til en beste gjetning per person: hvilket rom, hvor sikker og siden når. Stemmen får den i stedet for den enkle romsporingslinjen, sier hvor sikker den er, og sier aldri noe om noen som ikke er hjemme. Ingenting er lagret. Av: stemmen har bare romsporingslinjen, som før.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Hva",
           "description": "Minne-ID eller ord fra den."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Overvåk hendelsesforløp",
+      "description": "Varsler hvis den siste hendelsen ikke registreres etter at de foregående skjer i rekkefølge. Slår du av, avbrytes overvåkingen.",
+      "fields": {
+        "what": {
+          "name": "Hva"
+        },
+        "sequence": {
+          "name": "Entitet"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        },
+        "hours": {
+          "name": "Timer"
         }
       }
     },

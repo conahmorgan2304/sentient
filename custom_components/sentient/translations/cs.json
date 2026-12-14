@@ -785,6 +785,7 @@
           "ai_case_memory": "Uložit volání AI (paměť případu)",
           "memory_tags": "Připomeňte si významem",
           "memory_upkeep": "Vzpomínka, která se uchovává sama",
+          "sequence_watches": "Sledování posloupnosti",
           "watch_actions": "Hodinky a upomínky mohou fungovat",
           "memory_time": "Paměť, která rozumí času",
           "who_where": "Vědět, kdo je kde",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Zapnuto: Úloha AI na pozadí identická s úlohou za posledních šest hodin znovu použije tuto odpověď namísto dalšího volání. Nikdy nepoužito pro obrázky nebo klipy. Vypnuto: každá úloha volá AI a uložené odpovědi se vymažou.",
           "memory_tags": "Jednou pro každou vzpomínku jedno malé noční volání umělé inteligence přidá několik souvisejících slov, která mohou lidé místo toho použít (“konvice” → uvařit, čaj, šálek), takže “máš chuť na šálek?” najde vzpomínky konvice. Až 40 vzpomínek za noc; není potřeba žádný server pro vkládání. Vypnutím se zastaví noční hovor a přivolání ignoruje slova (jsou zachována, takže opětovné zapnutí je okamžité). Ve výchozím nastavení vypnuto.",
           "memory_upkeep": "V noční reflexi (žádné další volání umělé inteligence) jsou vzpomínky na to, že něco, co člověk řekl, že ten den ukazuje, zastaralé, a uchovávají se jako odhad, dokud se nepotvrdí. Jednou denně je k jeho otázkám přidán jeden odhad (něco, co se vydařilo, než bylo řečeno), takže se může ptát, zda je to správné. Vzpomínky potvrzené nebo připnuté osoby se nikdy nezmění. Potřebuje reflexi přes noc. Vypnuto: vzpomínky se pouze přidávají, nikdy se tím neopravují.",
+          "sequence_watches": "Upozorní, pokud po předchozích událostech ve správném pořadí není zaznamenána poslední. Vypnutí sledování zruší.",
           "watch_actions": "Hodinky a upomínky dokážou něco udělat, stejně jako to říct, nejdřív zkontrolovat stav a počkat, až něco vydrží: \"jestli jsou zadní dveře otevřené deset minut, zhasni světlo v hale a řekni mi\", \"až skončí mytí, rozsviť chodbu\", \"v 11, pokud jsou zadní dveře stále otevřené, řekni mi to\". Hlas přečte každou z nich zpět a nastaví se až po vyslovení ano v příštím kole. Pouze zařízení vystavená hlasovým asistentům, nikdy alarmům, zámkům, skriptům nebo čemukoli na seznamu nikdy se nedotýkat; každé zařízení je následně zkontrolováno a odpověď říká, co se nestalo. Vypnuto: hodinky a připomenutí pouze mluví jako dříve a již nastavené nefungují.",
           "memory_time": "Věci, které jsou pravdivé jen na chvíli, dostanou samy o sobě konečné datum: \"prozatím\", \"momentálně\", \"tento týden\", \"do pátku\" a jednorázové věci (\"zapnul jsem topení\") se uchovávají jeden den se zapsaným datem, místo aby se staly trvalými fakty. Jednou denně se u tebe zkontroluje jedna skutečnost, kterou za tři měsíce nikdo nepotvrdil ani nepoužil. Noční reflexe také napíše krátký příběh každého dne (žádné další volání AI), který se uchovává 60 dní, takže \"co jsme dělali minulou sobotu?\" nebo \"kdy kotel naposledy hrál?\" lze odpovědět. Potřebuje noční reflexi pro příběhy a kontroly. Vypnuto: vzpomínky uchovávají pouze data, která pojmenovávají, a neuchovávají se žádné příběhy (již uložené jsou vymazány).",
           "who_where": "Dá dohromady to, co každý zdroj ví — sledovače telefonních místností (nastavené pod Hlasem), kdo byl naposledy rozpoznán, jak mluví a kde, a pohyb, když je doma pouze jedna osoba — do jednoho nejlepšího odhadu na osobu: která místnost, jak jistá a odkdy. Hlas je dán místo obyčejné linky sledování místnosti, říká, jak je to jisté, a nikdy neříká nic o někom, kdo není doma. Nic není uloženo. Vypnuto: hlas má pouze linku sledovačů místností, jako předtím.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Co",
           "description": "ID paměti nebo slova z ní."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Sledování posloupnosti",
+      "description": "Upozorní, pokud po předchozích událostech ve správném pořadí není zaznamenána poslední. Vypnutí sledování zruší.",
+      "fields": {
+        "what": {
+          "name": "Co"
+        },
+        "sequence": {
+          "name": "Entita"
+        },
+        "seconds": {
+          "name": "Sekundy"
+        },
+        "hours": {
+          "name": "Hodiny"
         }
       }
     },

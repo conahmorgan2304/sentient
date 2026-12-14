@@ -785,6 +785,7 @@
           "ai_case_memory": "AI-hívások megspórolása (esetmemória)",
           "memory_tags": "Felidézés jelentés alapján",
           "memory_upkeep": "Magát karbantartó memória",
+          "sequence_watches": "Eseménysorok figyelése",
           "watch_actions": "A figyelések és emlékeztetők cselekedhetnek",
           "memory_time": "Időt értő memória",
           "who_where": "Tudja, ki hol van",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Bekapcsolva: egy háttérben futó AI-feladat, amely azonos egy az elmúlt hat órában futottal, azt a választ használja újra egy újabb hívás helyett. Képekhez és klipekhez soha. Kikapcsolva: minden feladat meghívja az AI-t, és a mentett válaszokat törli.",
           "memory_tags": "Minden emlékhez egyszer egy kis éjszakai AI-hívás hozzáad néhány rokon szót, amelyet az emberek helyette használhatnak („vízforraló” → tea, kávé, bögre), így a „kérsz egy teát?” megtalálja a vízforralós emlékeket. Éjszakánként legfeljebb 40 emlék; nem kell embedding-szerver. Kikapcsolva leáll az éjszakai hívás, és a felidézés figyelmen kívül hagyja ezeket a szavakat (megmaradnak, így a visszakapcsolás azonnal hat). Alapból ki van kapcsolva.",
           "memory_upkeep": "Az éjszakai átgondolás során (további AI-hívás nélkül) azokat az emlékeket, amelyekről valaki aznap elhangzott szavai alapján kiderül, hogy elavultak, kijavítja, és megerősítésig feltevésként tartja meg. Naponta egyszer egy feltevést (amit maga következtetett ki, nem mondták neki) hozzáad a kérdéseihez, hogy megkérdezhesse, igaza van-e. Az ember által megerősített vagy kitűzött emlékeket soha nem módosítja. Az éjszakai átgondolás kell hozzá. Kikapcsolva: az emlékeket csak hozzáadja, soha nem javítja ki.",
+          "sequence_watches": "Jelez, ha az előző események megfelelő sorrendje után az utolsót nem rögzítették. Kikapcsoláskor a figyelések megszűnnek.",
           "watch_actions": "A figyelések és emlékeztetők nemcsak mondani tudnak valamit, hanem tenni is, előbb ellenőrizhetnek egy feltételt, és megvárhatják, hogy valami tartósan fennálljon: „ha a hátsó ajtó tíz percig nyitva van, kapcsold le az előszobai lámpát, és szólj”, „ha kész a mosás, kapcsold fel a folyosói lámpát”, „este 11-kor, ha a hátsó ajtó még nyitva van, szólj”. A hang mindegyiket felolvassa, és csak a következő körben adott igen után állítja be. Csak a hangasszisztensek számára elérhető eszközök, soha riasztók, zárak, szkriptek vagy bármi a Soha ne nyúljon hozzá listáról; utána minden eszközt ellenőriz, és a válasz megmondja, mi nem történt meg. Kikapcsolva: a figyelések és emlékeztetők csak beszélnek, mint eddig, a már beállítottak pedig nem cselekszenek.",
           "memory_time": "Az elhangzott dolgok, amelyek csak egy ideig igazak, maguktól kapnak lejárati dátumot: „egyelőre”, „jelenleg”, „ezen a héten”, „péntekig”, az egyszeri dolgokat („bekapcsoltam a fűtést”) pedig egy napig tartja meg beírt dátummal, ahelyett hogy állandó tényekké válnának. Naponta egyszer egy olyan tényt, amelyet három hónapja senki nem erősített meg és nem használt, veled ellenőriz. Az éjszakai átgondolás minden napról egy rövid történetet is ír (további AI-hívás nélkül), 60 napig megőrizve, így megválaszolható, hogy „mit csináltunk múlt szombaton?” vagy „mikor rakoncátlankodott utoljára a kazán?”. A történetekhez és ellenőrzésekhez az éjszakai átgondolás kell. Kikapcsolva: az emlékek csak a bennük szereplő dátumokat őrzik meg, és nem őriz meg történeteket (a már megőrzötteket törli).",
           "who_where": "Összerakja, amit az egyes források tudnak — a telefonok szobakövetői (a Hang alatt beállítva), kit ismert fel utoljára beszéd közben és hol, valamint a mozgás, amikor csak egy ember van otthon —, és személyenként egyetlen legjobb tippet ad: melyik szoba, mennyire biztos, és mióta. A hang ezt kapja a sima szobakövető-sor helyett, megmondja, mennyire biztos, és soha nem mond semmit arról, aki nincs otthon. Semmit nem tárol. Kikapcsolva: a hangnak csak a szobakövetők sora van meg, mint eddig.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Mit",
           "description": "Az emlék azonosítója vagy szavai."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Eseménysorok figyelése",
+      "description": "Jelez, ha az előző események megfelelő sorrendje után az utolsót nem rögzítették. Kikapcsoláskor a figyelések megszűnnek.",
+      "fields": {
+        "what": {
+          "name": "Mit"
+        },
+        "sequence": {
+          "name": "Entitás"
+        },
+        "seconds": {
+          "name": "Másodperc"
+        },
+        "hours": {
+          "name": "Óra"
         }
       }
     },

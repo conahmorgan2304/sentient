@@ -23,6 +23,11 @@ from .voice_id import private_history
 from .voice_locale import clean
 
 _QUERY = re.compile(r"why was (?:the )?([\w ']{1,64}?) (?:cold|too cold|chilly) (this morning|yesterday morning)")
+_COMPARE_WINDOW = "this morning versus yesterday morning"
+_COMPARE = re.compile(
+    r"(?:why did (?:the )?([\w ']{1,64}?) heating come on (?:earlier|later) than yesterday"
+    r"|compare (?:the )?([\w ']{1,64}?) heating (?:this morning (?:with|to|versus) yesterday morning|today (?:with|to|versus) yesterday))"
+)
 _MULTIPLE = re.compile(r"\b(?:and|or|then)\b")
 _UNNAMED = {"here", "there", "it", "room", "this room", "that room", "house", "every room"}
 MAX_ROWS = 2048  # per source, one bounded morning; never silently truncate observations
@@ -35,11 +40,17 @@ LIMITATION = ("These are retained reports, not complete coverage or proof of why
 
 
 def requested(text):
-    if (match := _QUERY.fullmatch(clean(text))) and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
+    cleaned = clean(text)
+    if match := _COMPARE.fullmatch(cleaned):
+        name = (match[1] or match[2]).strip()
+        if name != "the" and name not in _UNNAMED and not _MULTIPLE.search(name):
+            return name, _COMPARE_WINDOW
+    if (match := _QUERY.fullmatch(cleaned)) and match[1] not in _UNNAMED and not _MULTIPLE.search(match[1]):
         return match[1], match[2]
     return None
 
 
+_UNNAMED_COMPARE = re.compile(r"why did (?:the )?heating come on (?:earlier|later) than yesterday")
 _FEELING = re.compile(r"why (?:was|is|were|has been) (?:the |my )?([\w ']{1,64}?) (?:so |too |really |very )?"
                       r"(?:cold|chilly|freezing)\b[\w ']{0,40}")
 INCOMPLETE = ("I can check why one named room was cold this morning or yesterday morning. "
@@ -51,6 +62,8 @@ def incomplete(hass, text):
 
     The voice model has no tool in this path and guessed a schedule from memory, so say what can be checked.
     Only phrasings about a room or the whole house qualify; "why is the oven hot?" is left to the voice."""
+    if _UNNAMED_COMPARE.fullmatch(clean(text)):
+        return True
     if requested(text) is not None or not (match := _FEELING.fullmatch(clean(text))):
         return False
     subject = match[1].removeprefix("the ")
@@ -64,6 +77,24 @@ def window_bounds(window, now):
     start = dt_util.as_utc(datetime.combine(day, time.min, local.tzinfo))
     noon = dt_util.as_utc(datetime.combine(day, time(12), local.tzinfo))
     return start, min(noon, now)
+
+
+def _paired_windows(now):
+    today = window_bounds("this morning", now)
+    # Use the same elapsed *local clock* portion of each morning, never the
+    # whole of yesterday just because its data is available. If today's cutoff
+    # falls in a repeated DST hour, don't include yesterday's later wall times.
+    local_end = dt_util.as_local(today[1])
+    yesterday = local_end.date() - timedelta(days=1)
+    previous = tuple(dt_util.as_utc(datetime.combine(yesterday, at, local_end.tzinfo))
+                     for at in (time.min, local_end.time()))
+    return today, previous
+
+
+def _first_reported_heating(read):
+    return next((row.at for row in read.rows
+                 if _usable(row) and row.state in ("heat", "heat_cool", "auto")
+                 and row.attrs.get("hvac_action") == "heating"), None)
 
 
 def _named_area(hass, name):
@@ -365,15 +396,18 @@ async def lookup(hass, rt, incoming, query):
         return SIGNED_OUT
     if room is None:
         return ACCESS
-    start, end = window_bounds(window, dt_util.utcnow())
-    if start >= end:
+    now = dt_util.utcnow()
+    paired = window == _COMPARE_WINDOW
+    windows = _paired_windows(now) if paired else (window_bounds(window, now),)
+    if any(start >= end for start, end in windows):
         return "There is no elapsed time in that morning window yet."
-    # At most two local reads of explicitly assigned entities. No polling,
-    # present-state substitution, schedules, derived energy or device calls.
+    # At most four bounded local reads of the two assigned entities, under
+    # one privacy check and final revalidation. No polling or device calls.
     sources = [room.thermostat]
     if room.temperature:
         sources.append(room.temperature)
-    reads = await asyncio.gather(*(_read(hass, source, start, end) for source in sources))
+    jobs = [(source, start, end) for start, end in windows for source in sources]
+    reads = await asyncio.gather(*(_read(hass, source, start, end) for source, start, end in jobs))
     readable = await _entity_read_permission(hass, context)
     if private():
         return PRIVATE
@@ -381,12 +415,28 @@ async def lookup(hass, rt, incoming, query):
         return SIGNED_OUT
     if _room(hass, rt, name, readable) != room:
         return ACCESS
-    reads = [_recheck(hass, source.entity, read) for source, read in zip(sources, reads)]
-    summary = [f"For the room's currently assigned sources, from {_clock(start)} to {_clock(end)} "
-               f"on {dt_util.as_local(start):%d %B}."]
-    if room.temperature:
-        summary.append("Room temperature: " + _temperatures(reads[1], start, end, display_unit(hass, options)))
-    else:
-        summary.append("No single configured, authorised room temperature sensor for this lookup.")
-    summary.append("Thermostat: " + _thermostat(reads[0], start, end))
+    reads = [_recheck(hass, source.entity, read) for (source, _, _), read in zip(jobs, reads)]
+    summary = []
+    first = []
+    for i, (start, end) in enumerate(windows):
+        offset = i * len(sources)
+        thermostat = reads[offset]
+        label = ("This morning: " if i == 0 else "Yesterday morning: ") if paired else ""
+        summary.append(f"{label}For the room's currently assigned sources, from {_clock(start)} to {_clock(end)} "
+                       f"on {dt_util.as_local(start):%d %B}.")
+        if room.temperature:
+            summary.append("Room temperature: " + _temperatures(
+                reads[offset + 1], start, end, display_unit(hass, options)))
+        else:
+            summary.append("No single configured, authorised room temperature sensor for this lookup.")
+        summary.append("Thermostat: " + _thermostat(thermostat, start, end))
+        if paired:
+            first.append(_first_reported_heating(thermostat))
+    if paired:
+        if all(first):
+            summary.append(f"The first retained heating reports were at {_clock(first[0])} today and "
+                           f"{_clock(first[1])} yesterday. These aren't verified start times.")
+        else:
+            summary.append("I couldn't compare the first recorded heating times for both mornings.")
+        summary.append("These reports don't establish why heating started or what switched it on.")
     return " ".join([*summary, LIMITATION])

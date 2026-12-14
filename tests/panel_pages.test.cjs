@@ -251,3 +251,33 @@ test("grouped noticing shows the selected subject, not the whole candidate batch
     await browser.close();
   }
 });
+
+test("House inbox starts a private morning-heating investigation for a named room", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  Object.assign(fixture.answers.find((row) => row.request.type === "sentient/heating").result,
+    { task_inbox: true, energy_comparison: true });
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => {
+      const hass = window.__hass;
+      const call = hass.callWS.bind(hass);
+      window.__morningRequests = [];
+      hass.callWS = (msg) => {
+        if (msg.type !== "sentient/tasks/inbox") return call(msg);
+        if (msg.operation === "investigate") window.__morningRequests.push(msg);
+        return Promise.resolve({ morning_investigation: true, receipts: window.__morningRequests.length
+          ? [{ id: "morning", kind: "morning", status: "pending", due: "2026-12-17T12:00:00Z" }] : [] });
+      };
+      window.__panel._show("house", true);
+    });
+    await page.locator("#taskroom").fill("Living room");
+    assert.ok(await tap(page, "taskinvestigate"));
+    await page.locator('[data-act="taskcancel"][data-id="morning"]').waitFor();
+    assert.deepEqual(await page.evaluate(() => window.__morningRequests),
+      [{ type: "sentient/tasks/inbox", operation: "investigate", room: "Living room" }]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
