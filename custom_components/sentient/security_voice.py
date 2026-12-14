@@ -372,6 +372,9 @@ def camera_description_request(text):
         r"(?:who|what) (?:did (?:the )?(?:[\w-]+ ){0,4}camera see|has (?:the )?(?:[\w-]+ ){0,4}camera seen)|"
         r"who was (?:there |visible )?on (?:the )?camera[^.!?]*\b(?:earlier|before|yesterday)\b|"
         r"what did (?:they|(?:the|that) person) look like|what did you see on (?:the )?camera|"
+        r"what (?:was|were) (?:they|he|she|(?:the|that) (?:person|visitor|man|woman|driver|courier)) "
+        r"(?:wearing|carrying|holding|doing)|"
+        r"what did (?:they|he|she|(?:the|that) (?:person|visitor|man|woman|driver|courier)) (?:have on|carry|wear)|"
         r"(?:describe|what did) (?:the (?:person|visitor)|who|what|you see)\b[^.!?]*"
         r"\b(?:saw|seen|earlier|recorded|saved|event)|"
         r"(?:describe|description of) (?:the |that )?(?:recorded|saved|earlier) (?:snapshot|event|image))\b",
