@@ -75,13 +75,15 @@ def _coming_up(rt: Any, question: str = "") -> str | None:
     return text[0].upper() + text[1:] + "."
 
 
-def _visitors(rt: Any) -> str | None:
+def _visitors(rt: Any, *, empty_ok: bool = True) -> str | None:
     visitors = getattr(rt, "visitors", None)
     if visitors is None:
         return None
     today = visitors.today()
     if not today:
-        return "nobody has been logged at the door today."
+        # an empty log only means nobody rang or was logged: with the AI there, let it check the cameras rather than
+        # say "nobody" (live 14 Dec, front door)
+        return "nobody has been logged at the door today." if empty_ok else None
     lines = visitors.summary(limit=min(3, len(today)))
     more = f" ({len(today)} visits today in all)" if len(today) > 3 else ""
     return "; ".join(lines) + more + "."

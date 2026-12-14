@@ -304,3 +304,12 @@ async def test_when_did_an_appliance_finish_is_answered_from_the_record(hass: Ho
         assert await async_answer(hass, rt, question, None) == (
             "The kettle isn't running. It last finished at 18:40 today."), question
     assert await async_answer(hass, rt, "When did the film finish?", None) is None  # not a watched appliance
+
+
+def test_an_empty_visitor_log_is_not_said_as_nobody():
+    """Live 14 Dec: "Has anyone been to the front door today?" got "Nobody" from an empty visitor log."""
+    from custom_components.sentient.local_answers import _visitors
+
+    rt = SimpleNamespace(visitors=SimpleNamespace(today=lambda: [], summary=lambda limit: []))
+    assert _visitors(rt, empty_ok=False) is None
+    assert _visitors(rt) == "nobody has been logged at the door today."

@@ -452,7 +452,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if COMING.search(text):
             return _coming_up(rt, text)
         if VISITORS.search(text):
-            return _visitors(rt)
+            return _visitors(rt, empty_ok=False)
         if (language or "en").lower().partition("-")[0] == "en" and (
                 household := await household_answer(hass, rt, text, context, readable)):
             return household
