@@ -166,7 +166,7 @@ def test_camera_result_requires_matching_scope_and_keeps_redacted_errors():
     assert failed_tool_reasons([broken]) == {"sentient_camera_activity": "evidence_unavailable"}
     guarded = checked_history_reply("No one was seen.", [broken, wrong_scope])
     assert guarded.startswith("I couldn't verify")
-    assert checked_history_reply("No one was seen.", [broken, alternate]).startswith("According to Frigate")
+    assert checked_history_reply("No one was seen.", [broken, alternate]).endswith("saw no people in the last 2 hours.")
     test = SelfTest.__new__(SelfTest)
     check = lambda answer: (yes_no(answer) is False, "no one")
     q = Question("camera", "", check, "camera", camera_id=cam)

@@ -494,7 +494,7 @@ async def yesterday_person_reply(hass, rt, incoming, current):
 
 
 def checked_history_reply(answer, results, *, required=False, expected_cameras=(), expected_hours=None,
-                          requires_calendar_window=False):
+                          requires_calendar_window=False, asked=None):
     """Do not use provider prose as evidence, even after a successful lookup."""
     from .camera_reply import camera_clarification
     from .reliability import _tool_outcome, tool_payload
@@ -559,20 +559,67 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
     camera_name = payload.get("camera") or camera.removeprefix("camera.").replace("_", " ")
     if not isinstance(camera_name, str):
         camera_name = camera
-    period = f"the last {hours:g} {'hour' if hours == 1 else 'hours'}"
+    # live 14 Dec: "According to Sentient's camera history, person were detected on Drive in the last 6 hours" —
+    # say it as a person would, and say exactly which window was checked
+    subject = camera_name if camera_name.casefold().startswith("the ") else "The " + camera_name
+    if not subject.casefold().endswith("camera"):
+        subject += " camera"
+    period = _window_words(hours)
     if seen:
         visits = payload.get("visits") or []
-        labels = "a person" if label == "person" or not visits else ", ".join(
-            sorted({item for visit in visits for item in visit["seen"]})[:8])
-        result = (f"According to {source}, {labels} {'was' if labels == 'a person' else 'were'} "
-                  f"detected on {camera_name} in {period}.")
+        things = ["person"] if label == "person" or not visits else sorted(
+            {item for visit in visits for item in visit["seen"]})[:8]
+        if who_request(asked) and "person" in things:
+            things = ["person"]
+        result = f"{subject} saw {_and_words([_a(thing) for thing in things])} {period}."
         # Visits are newest first; quote a recorded start, not when a person
         # necessarily arrived. A bare external count doesn't carry a time.
         if visits and isinstance(when := visits[0].get("from"), str) and re.fullmatch(r"(?:[01]\d|2[0-3]):[0-5]\d", when):
-            result += f" The latest recorded visit started at {when}."
+            from .alarms import spoken_clock
+
+            result += f" The latest was at {spoken_clock(when)}."
+        if who_request(asked) and things == ["person"]:
+            result += " A detection shows someone was there, not who it was."
         return result
-    target = " " + label if label else ""
-    return f"According to {source}, there are no matching{target} detections on {camera_name} in {period}."
+    missing = {"person": "no people", None: "nothing"}.get(label) or f"no {_plural(label)}"
+    return f"{subject} saw {missing} {period}."
+
+
+def who_request(text: str | None) -> bool:
+    return bool(text and re.search(r"\bwho\b", text, re.I))
+
+
+def _a(thing: str) -> str:
+    thing = thing.replace("_", " ")
+    return ("an " if thing[:1].lower() in "aeiou" else "a ") + thing
+
+
+def _plural(thing: str) -> str:
+    thing = thing.replace("_", " ")
+    return {"person": "people", "bus": "buses", "fox": "foxes", "package": "parcels"}.get(thing, thing + "s")
+
+
+def _and_words(items: list[str]) -> str:
+    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
+
+
+def _window_words(hours: float) -> str:
+    """'in the last 2 hours' for a short window; 'since 6:17 am' once it reaches back further, so "this morning"
+    isn't heard back as "the last 6 hours" without saying when that began."""
+    if hours <= 2:
+        if hours < 1:
+            return f"in the last {round(hours * 60)} minutes"
+        return "in the last hour" if hours == 1 else f"in the last {hours:g} hours"
+    from .alarms import spoken_clock
+
+    now = dt_util.now()
+    start = now - timedelta(hours=hours)
+    clock = spoken_clock(start.strftime("%H:%M"))
+    if start.date() == now.date():
+        return f"since {clock}"
+    if start.date() == now.date() - timedelta(days=1):
+        return f"since {clock} yesterday"
+    return f"in the last {hours / 24:g} days" if hours % 24 == 0 else f"in the last {hours:g} hours"
 
 
 def person_evidence(result, camera, hours):
@@ -616,7 +663,9 @@ class CameraActivityTool(_Tool):
                    "be checked. If another source successfully checked that exact camera and period, name that source. "
                    "Use this for anything in the past, not sentient_look (that's only the picture right now) or "
                    "sentient_what_happened (one clip). For a description of the selected visit, use its event_id and "
-                   "camera_id with sentient_security_event action describe. A detection says a person was seen, not who.")
+                   "camera_id with sentient_security_event action describe. A detection says a person was seen, not who. "
+                   "For 'when did … last …' use hours 168, so a visit from yesterday isn't missed. For 'what happened at "
+                   "the gate / door', check that gate's or door's own history too: a camera only sees what it detects.")
     parameters = vol.Schema({vol.Required("camera"): cv.string,
                              vol.Optional("hours", default=12): vol.All(vol.Coerce(float), vol.Range(min=0.25, max=168)),
                              vol.Optional("label"): cv.string})

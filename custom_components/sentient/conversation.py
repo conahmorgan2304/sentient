@@ -2077,7 +2077,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         flags = turn_flags.get() or {}
         history_reply = checked_history_reply(plain, flags.get("camera_history_results", ()),
                                               required=bool(flags.get("camera_history_required")),
-                                              **flags.get("camera_history_scope", {}))
+                                              asked=user_input.text, **flags.get("camera_history_scope", {}))
         parts = sentences(history_reply)
         kept = []
         for part in parts:
