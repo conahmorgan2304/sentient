@@ -29,6 +29,8 @@ async def _why(hass: HomeAssistant, what: str) -> dict:
 def test_reasons_from_source_and_scope() -> None:
     assert from_source("alarm:Bins") == "the 'Bins' alarm was due"
     assert from_source("alarm") is None and from_source("nothing:x") is None and from_source(None) is None
+    assert from_source("appliance:finished") == "an appliance looked to have finished"  # not "the finished…"
+    assert from_source("appliance:Kettle") == "the Kettle looked to have finished"
     with because("the heating offer: it read 17"):
         assert reason_for("alarm:Bins") == "the heating offer: it read 17"
         with because(None):
