@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — có hoặc không trên trang Tâm trí.",
  " — {a} still there": " — {a} vẫn còn đó",
  " — {a} times, last {b}": " — {a} lần, {b} cuối cùng",
+ "Battery questions still work when Home Assistant has no readable device name.": "Câu hỏi về pin vẫn hoạt động khi không có tên thiết bị có thể đọc được.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "Các bài tự kiểm tra camera giờ phân biệt câu trả lời chưa được xác minh với kết quả đúng và sai đã được xác nhận.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Tra cứu lịch sử cửa, camera và sưởi ấm yêu cầu đăng nhập tài khoản Home Assistant. Chỉ có loa là chưa đủ.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Nếu lệnh điều khiển đèn bằng tiếng Ba Lan có lỗi đánh máy, Sentient có thể báo trạng thái đèn từ Home Assistant mà không khẳng định toàn bộ yêu cầu đã thành công.",

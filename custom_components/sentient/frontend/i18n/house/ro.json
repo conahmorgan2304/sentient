@@ -42,6 +42,7 @@
  " — yes or no on the Mind page.": " — da sau nu pe pagina Mind.",
  " — {a} still there": " — {a} încă acolo",
  " — {a} times, last {b}": " — {a} ori, ultimul {b}",
+ "Battery questions still work when Home Assistant has no readable device name.": "Întrebările despre baterii funcționează și fără un nume lizibil pentru dispozitiv.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.": "Autotestele camerelor disting acum răspunsurile neverificate de eșecurile și reușitele confirmate.",
  "Door, camera and heating history lookups require a signed-in Home Assistant account. A speaker on its own is not enough.": "Consultarea istoricului ușilor, camerelor și încălzirii necesită autentificarea într-un cont Home Assistant. Un difuzor singur nu este suficient.",
  "For a mistyped Polish light command, Sentient can report the light state from Home Assistant without claiming the whole request succeeded.": "Dacă o comandă în poloneză pentru lumină conține o greșeală de tastare, Sentient poate raporta starea luminii din Home Assistant fără să pretindă că întreaga cerere a reușit.",
