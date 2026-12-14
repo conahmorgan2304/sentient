@@ -305,7 +305,8 @@ class MusicTool(_Tool):
         "(favourites marked) — pick the one whose name best fits and pass its uri; through the Echos it says "
         "which service plays it — pass what they asked for in their words (a playlist name, an artist, a song or a "
         "mood). Then action 'play' with 'media' and 'media_type' (playlist, radio, artist, album, track). 'room' is where to play it; leave it out for the room they're in. radio_mode true plays more like "
-        "it. action 'stop' stops it in that room. Quiet hours and room quiet times are applied for you."
+        "it. action 'stop' stops it in that room. Quiet hours and room quiet times are applied for you. "
+        "Only say music is playing when play returns status 'verified'; with 'attempted' it hasn't started."
     )
     _playback_parameters = {
         vol.Optional("media"): cv.string,
