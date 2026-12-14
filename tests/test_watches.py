@@ -736,3 +736,12 @@ async def test_hush_switched_on_while_waiting_for_the_speaker_holds_normal_speec
         # urgent still speaks straight through a Hush
         urgent = await speech.async_say("The back gate is open.", "urgent", source="security")
     assert urgent.spoken and [c.data["message"] for c in said] == ["The back gate is open."]
+
+
+def test_live_look_speaks_about_the_place_not_the_image():
+    from custom_components.sentient.watches import camera_voice
+
+    assert camera_voice("I can't see any rabbits in this image.") == "I can't see any rabbits on the camera."
+    assert camera_voice("I couldn’t see any rabbits in the cropped snapshot.") == (
+        "I couldn’t see any rabbits on the camera.")
+    assert camera_voice("UNCONFIRMED") == "UNCONFIRMED"

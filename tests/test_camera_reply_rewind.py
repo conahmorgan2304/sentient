@@ -116,7 +116,7 @@ async def test_live_check_of_named_crop_does_not_ask_the_conversation_model(hass
     worker = vision(hass, "A parcel is visible in this image.")
     with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())) as snapshot:
         said, listen, _ = await turn(wording, "Someone was detected over the last hour.")
-    assert said == "A parcel is visible in this image." and not listen
+    assert said == "A parcel is visible on the camera." and not listen
     provider.assert_not_awaited()
     snapshot.assert_awaited_once()
     worker.assert_awaited_once()
@@ -148,7 +148,7 @@ async def test_scoped_negative_crop_is_spoken_without_claiming_the_whole_area(ha
     with patch("homeassistant.components.camera.async_get_image", new_callable=AsyncMock) as snapshot:
         snapshot.return_value = CameraImage("image/jpeg", _jpeg())
         said, listen, _ = await turn("Can you check the rabbit pen for rabbits?", [look()], FICTION)
-    assert said == answer and not listen
+    assert said == answer.split(" in ")[0] + " on the camera." and not listen
     assert provider.await_count == 2
     snapshot.assert_awaited_once()
     worker.assert_awaited_once()
