@@ -163,6 +163,7 @@ async def _handle_list(hass, target, action, items, notes, context, replacement)
             out["ticked_off"] = [i["summary"] for i in done_items]
         return out
 
+    out["action"] = action
     done: list[str] = []
     already: list[str] = []
     not_found: list[str] = []
@@ -249,6 +250,10 @@ async def _handle_list(hass, target, action, items, notes, context, replacement)
     return out
 
 
+DONE_LABELS = {"add": "Added", "remove": "Removed", "complete": "Completed", "reopen": "Back on the list",
+               "rename": "Renamed"}
+
+
 async def async_reply(hass: HomeAssistant, result: dict, language: str | None) -> str:
     """Read from the exact service result, preserving list and item text."""
     from . import phrases
@@ -259,8 +264,10 @@ async def async_reply(hass: HomeAssistant, result: dict, language: str | None) -
             return f"{phrases.label('Which list?', language)} ({', '.join(result['lists'])})"
         return phrases.label("The list is unavailable.", language)
     parts = [result["list"]]
+    # say what happened to the item, not a generic "Updated" for an add and a remove alike
+    done_label = DONE_LABELS.get(result.get("action"), "Updated")
     fields = (
-        ("to_get", "To do"), ("ticked_off", "Completed"), ("done", "Updated"),
+        ("to_get", "To do"), ("ticked_off", "Completed"), ("done", done_label),
         ("already", "Already up to date"), ("not_done", "No matching change"),
         ("unverified", "Unverified"),
     )
