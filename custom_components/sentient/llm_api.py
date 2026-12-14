@@ -414,6 +414,17 @@ class HolidayTool(_Tool):
         return await rt.holiday.async_begin(until)
 
 
+PUT_BACK = re.compile(
+    r"^(?:please\s+)?(?:undo(?: that| it| what you (?:just )?(?:did|changed))?|(?:switch|turn|put|change|set) "
+    r"(?:it |that |them |those |everything )?back(?: (?:on|off))?(?: (?:what|everything) you (?:just )?(?:did|changed|switched))?"
+    r"|revert(?: that| it| what you (?:just )?(?:did|changed))?)(?:,? please)?[.!? ]*$", re.I)
+
+
+def plain_put_back(text: str) -> bool:
+    """A bare 'undo that' / 'switch back what you changed': it names no mistake, so there is no lesson in it."""
+    return bool(PUT_BACK.fullmatch(" ".join((text or "").split())))
+
+
 class CorrectionTool(_Tool):
     acts = True
     name = "sentient_correction"
@@ -423,7 +434,8 @@ class CorrectionTool(_Tool):
         "the corrected request), then call this with one short lesson so it never "
         "happens again, in any room or voice. Say what was meant, and where if it matters, e.g. "
         "'In the living room, \"the light\" means the lamp, not the ceiling light.' or "
-        "'\"The big light\" means the ceiling light.' Not for ordinary facts — use sentient_remember for those."
+        "'\"The big light\" means the ceiling light.' Not for ordinary facts — use sentient_remember for those. "
+        "A plain 'undo that' or 'switch back what you changed' names no mistake: put it back and save no lesson."
     )
     parameters = vol.Schema({vol.Required("lesson"): cv.string})
 
@@ -433,6 +445,10 @@ class CorrectionTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
+        from .focus import current_request
+
+        if plain_put_back(current_request.get() or SentientAPI._asked()):
+            return {"saved": False, "say": "Nothing was learned: they only asked to put it back. Don't mention a lesson."}
         memory = rt.memory.add(tool_input.tool_args["lesson"], "correction", source=llm_context.platform)
         rt.timeline.add("learned", f"Corrected: {memory.text}", "from a conversation")
         from .conversation_quality import TURN
