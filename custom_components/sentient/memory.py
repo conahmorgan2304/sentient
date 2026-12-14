@@ -179,9 +179,14 @@ _GENERIC = {"comes", "come", "goes", "go", "turns", "turn", "switches", "on", "o
             "sometimes", "always", "every", "day", "night", "morning", "evening", "seven", "ten", "conah"}
 
 
+_BY_HAND = re.compile(r"\b(?:manually|by hand|someone (?:switched|turned|put))\b", re.IGNORECASE)
+
+
 def _habit_conflict(a: str, b: str) -> bool:
     """One says a thing happens at a time of day, the other that it has no schedule: they can't both stand."""
     for timed, untimed in ((a, b), (b, a)):
+        if _ONE_DAY.search(timed) or _BY_HAND.search(timed):
+            continue  # 14 Dec: "someone switched it on by hand at quarter past four yesterday" agrees with "no schedule"
         if _AT_TIME.search(timed) and not _NO_SCHEDULE.search(timed) and _NO_SCHEDULE.search(untimed):
             shared = (_words(timed) & _words(untimed)) - _GENERIC
             if len(shared) >= 2:
@@ -420,9 +425,18 @@ class MemoryStore:
         for i, a in enumerate(items):
             wa, sa = _words(a.text), _subject(a.text)
             for b in items[i + 1:]:
-                if _owner_key(a.owner) != _owner_key(b.owner):
-                    continue
                 if self._pair(a, b) in self.reviewed or self._pair(a, b) in self.suggested:
+                    continue
+                if _owner_key(a.owner) != _owner_key(b.owner):
+                    # one person's note and a household one can still disagree about the house (14 Dec: Conah's
+                    # "the heater comes on by itself at ten" against the house's "it has no fixed schedule")
+                    if (_owner_key(a.owner) and _owner_key(b.owner)) or not _habit_conflict(a.text, b.text):
+                        continue
+                    newer, older = (a, b) if a.created >= b.created else (b, a)
+                    out.append({"kind": "conflict", "pair": self._pair(a, b), "newer": newer.as_dict(),
+                                "older": older.as_dict()})
+                    if len(out) >= limit:
+                        return out
                     continue
                 wb = _words(b.text)
                 if len(sa) >= 3 and sa == _subject(b.text) and _identity(a.text) != _identity(b.text):

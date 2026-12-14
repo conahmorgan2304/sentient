@@ -201,3 +201,17 @@ async def test_check_up_catches_a_set_time_against_no_schedule_and_a_reworded_fa
         ("conflict", frozenset((none.id, seven.id))),
         ("duplicate", frozenset((car.id, again.id))),
     }
+
+
+async def test_check_up_live_14_dec_heater_pairs(hass: HomeAssistant):
+    """14 Dec (live): the check-up flagged a one-off "switched on by hand yesterday" against "no fixed schedule" and
+    missed Conah's own "comes on by itself at ten" against it, because that one was his and the other the house's."""
+    store = MemoryStore(hass, "t")
+    await store.async_load()
+    none = store.add("The living room heater has no fixed schedule. It only comes on when someone turns it on.", "correction")
+    store.add("Someone manually switched on the living room heater at quarter past four yesterday morning.", "fact")
+    ten = store.add("The living room heater is meant to come on by itself at ten o'clock at night.", "fact", owner="conah")
+    store.add("The living room heater comes on at ten o'clock at night.", "fact", owner="kayleigh")
+    found = {(p["kind"], frozenset((p["newer"]["id"], p["older"]["id"]))) for p in store.review()}
+    assert ("conflict", frozenset((none.id, ten.id))) in found
+    assert len([f for f in found if none.id in f[1]]) == 2  # Conah's and Kayleigh's, not the one-off
