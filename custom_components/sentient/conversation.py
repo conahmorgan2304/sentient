@@ -29,7 +29,7 @@ from .speaker_identity import VOICE_RECOGNITION_DOMAIN, identity_question, speak
 
 from .const import CONF_ROOM_HEATING_HISTORY, CONF_LOCAL_COMPOSITION, CONF_QUIET_POWER, CONF_RECOVERY, CONF_REWIND_VOICE
 
-from .sessions import (CONF_SESSIONS, CONF_GUARDED, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
+from .sessions import (CONF_SESSIONS, CONF_GUARDED, CONF_UNDO, GUARDED_API, current_session, is_conversation_end, YES, NO, UNDO, normalise, spoken_text)
 
 from . import SentientConfigEntry
 from .const import CONF_CARRY_ON_MINUTES, MAX_CARRY_ON_MINUTES, CONF_ALEXA_LATE, CONF_ALEXA_SKILL, CONF_ALEXA_WAIT, CONF_BACKUP_AGENT, CONF_CHAT_AGENT, CONF_VOICE_AGENT, DEFAULT_ALEXA_WAIT, DEFAULT_BACKUP_AGENT, DOMAIN, CONF_PERSONA, DEFAULT_PERSONA
@@ -1719,10 +1719,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                     session.question = result['text'] if result.get('listen') else ''
                     session.listen_reason = 'action_recovery'
                     return self._reply(user_input, session, result['text'], result.get('listen', False))
-                if UNDO.fullmatch(user_input.text.strip()):
+                if session.authorised and opts.get(CONF_UNDO) and UNDO.fullmatch(user_input.text.strip()):
+                    # Without guarded control the AI's own undo tool puts things back, so only intercept here when
+                    # this layer holds the records, and never speak its internal refusal text.
                     session.pending = None
                     result = await rt.control.undo(session, user_input.context)
-                    return self._reply(user_input, session, self._action_text(result), session.active)
+                    text = ("There's nothing I changed recently that I can put back." if result.get("error")
+                            else self._action_text(result))
+                    return self._reply(user_input, session, text, session.active)
                 if session.pending:
                     if self._is_affirmative(user_input):
                         if (prepared := session.pending.get("local_composition")) is not None:
