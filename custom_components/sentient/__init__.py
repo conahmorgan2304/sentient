@@ -1198,6 +1198,16 @@ def _register_services(hass: HomeAssistant) -> None:
         created = _runtime(hass).watches.add(data.pop("what"), data.pop("entity"), **data)
         return created.summary()
 
+    async def watch_sequence(call: ServiceCall) -> ServiceResponse:
+        data = call.data
+        user_id = call.context.user_id
+        user = await hass.auth.async_get_user(user_id) if user_id else None
+        if user_id and user is None:
+            raise ServiceValidationError("The sequence watch owner is no longer available.")
+        return _runtime(hass).watches.add_sequence(
+            data["what"], data["sequence"], data["seconds"], data["hours"], user=user,
+        ).summary()
+
     async def adopt_routine(call: ServiceCall) -> ServiceResponse:
         learner = _runtime(hass).learner
         routine = learner.adopt(call.data["routine"], call.data["adopt"]) if "adopt" in call.data else None
@@ -1280,6 +1290,16 @@ def _register_services(hass: HomeAssistant) -> None:
 
     hass.services.async_register(
         DOMAIN, SERVICE_WATCH, watch, schema=WATCH_SCHEMA, supports_response=SupportsResponse.OPTIONAL
+    )
+    async_register_admin_service(
+        hass, DOMAIN, "watch_sequence", watch_sequence,
+        schema=vol.Schema({
+            vol.Required("what"): cv.string,
+            vol.Required("sequence"): vol.All([cv.entity_id], vol.Length(min=2, max=5)),
+            vol.Required("seconds"): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
+            vol.Optional("hours", default=12): vol.All(vol.Coerce(int), vol.Range(min=1, max=24)),
+        }),
+        supports_response=SupportsResponse.OPTIONAL,
     )
     hass.services.async_register(
         DOMAIN, SERVICE_BRIEFING, briefing,

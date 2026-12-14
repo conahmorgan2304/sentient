@@ -523,3 +523,46 @@ async def test_the_guess_guard_is_part_of_the_opt_in_feature(hass, assist):
     said, _, _ = await turn("Why was it cold this morning?", "I can't tell.", context=Context())
     assert said != heating.INCOMPLETE
     provider.assert_awaited()
+
+
+async def test_compare_two_mornings_through_assist_without_inferring_cause(
+    recorder_mock, hass, assist, hass_admin_user, freezer,
+):
+    turn, provider, actions, _, _, rt = assist
+    configure(hass, rt)
+    yesterday = morning(freezer)
+    thermostat(hass, LIVING, 16, 20, "idle")
+    freezer.move_to(yesterday + timedelta(minutes=10))
+    thermostat(hass, LIVING, 16, 20, "heating")
+    temperature(hass, TEMP, 16)
+    freezer.move_to(yesterday + timedelta(minutes=50))
+    temperature(hass, TEMP, 99)  # outside the matched elapsed window
+    today = yesterday + timedelta(days=1)
+    freezer.move_to(today)
+    thermostat(hass, LIVING, 18, 19, "idle")
+    freezer.move_to(today + timedelta(minutes=5))
+    thermostat(hass, LIVING, 18, 19, "heating")
+    temperature(hass, TEMP, 18)
+    await async_wait_recording_done(hass)
+    freezer.move_to(today + timedelta(minutes=30))
+    said, _, _ = await turn("Why did the living room heating come on earlier than yesterday?",
+                            context=Context(user_id=hass_admin_user.id))
+    assert "This morning" in said and "Yesterday morning" in said
+    assert "16.0°C" in said and "18.0°C" in said and "99.0°C" not in said
+    assert "first retained heating reports" in said and "aren't verified start times" in said
+    assert "don't establish why" in said
+    provider.assert_not_awaited()
+    assert not actions
+
+
+@pytest.mark.parametrize("text", [
+    "Why did the heating come on earlier than yesterday?",
+    "Compare kitchen and bedroom heating today with yesterday",
+    "Compare bedroom heating today with yesterday and turn it on",
+])
+def test_comparison_does_not_infer_room_or_take_commands(text):
+    assert heating.requested(text) is None
+
+
+def test_unnamed_comparison_uses_safe_clarification(hass):
+    assert heating.incomplete(hass, "Why did the heating come on earlier than yesterday?")

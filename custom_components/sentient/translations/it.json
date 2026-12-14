@@ -785,6 +785,7 @@
           "ai_case_memory": "Risparmia chiamate IA (memoria dei casi)",
           "memory_tags": "Ricordare per significato",
           "memory_upkeep": "Una memoria che si cura da sé",
+          "sequence_watches": "Monitoraggio delle sequenze",
           "watch_actions": "Osservazioni e promemoria possono agire",
           "memory_time": "Una memoria che capisce il tempo",
           "who_where": "Sapere chi è dove",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Attivato: un'attività IA in background identica a una delle ultime sei ore riusa quella risposta invece di un'altra chiamata. Mai usato per immagini o clip. Disattivato: ogni attività chiama l'IA e le risposte salvate vengono cancellate.",
           "memory_tags": "Una volta per ogni ricordo, una piccola chiamata IA notturna aggiunge alcune parole correlate che le persone potrebbero usare al loro posto (\"bollitore\" → tè, tisana, tazza), così \"ti va un tè?\" trova i ricordi sul bollitore. Fino a 40 ricordi a notte; nessun server di embedding necessario. Disattivarlo ferma la chiamata notturna e il richiamo ignora le parole (vengono conservate, quindi riattivarlo è immediato). Disattivato per impostazione predefinita.",
           "memory_upkeep": "Nella riflessione notturna (senza chiamate IA in più), i ricordi che, in base a qualcosa detto da una persona durante il giorno, sono superati vengono corretti e tenuti come ipotesi finché non vengono confermati. Una volta al giorno un'ipotesi (qualcosa che ha dedotto invece di sentirselo dire) viene aggiunta alle sue domande, così può chiedere se ha ragione. I ricordi confermati o fissati da una persona non vengono mai cambiati. Richiede la riflessione notturna. Disattivato: i ricordi vengono solo aggiunti, mai corretti da lui.",
+          "sequence_watches": "Avvisa se l’ultimo evento non è registrato dopo i precedenti nell’ordine previsto. La disattivazione annulla i monitoraggi.",
           "watch_actions": "Osservazioni e promemoria possono fare qualcosa oltre a dirlo, controllare prima una condizione e aspettare che qualcosa duri: \"se la porta sul retro resta aperta dieci minuti, spegni la luce dell'ingresso e dimmelo\", \"quando il bucato finisce, accendi la luce del corridoio\", \"alle 23, se la porta sul retro è ancora aperta, dimmelo\". La voce rilegge ciascuno e viene impostato solo dopo un sì al turno successivo. Solo dispositivi esposti agli assistenti vocali, mai allarmi, serrature, script o qualsiasi cosa nell'elenco Non toccare mai; ogni dispositivo viene controllato dopo e la risposta dice cosa non è successo. Disattivato: osservazioni e promemoria parlano soltanto, come prima, e quelli già impostati non agiscono.",
           "memory_time": "Le cose dette che sono vere solo per un po' ricevono da sole una data di fine: \"per ora\", \"al momento\", \"questa settimana\", \"fino a venerdì\", e le cose occasionali (\"ho acceso il riscaldamento\") vengono tenute per un giorno con la data scritta, invece di diventare fatti permanenti. Una volta al giorno un fatto che nessuno ha confermato o usato da tre mesi viene verificato con te. La riflessione notturna scrive anche una breve storia di ogni giorno (senza chiamate IA in più), conservata 60 giorni, così si può rispondere a \"cosa abbiamo fatto sabato scorso?\" o \"quando ha fatto i capricci l'ultima volta la caldaia?\". Storie e verifiche richiedono la riflessione notturna. Disattivato: i ricordi conservano solo le date che indicano, e non vengono conservate storie (quelle già conservate vengono eliminate).",
           "who_where": "Mette insieme ciò che ogni fonte sa — i tracker di stanza dei telefoni (impostati in Voce), chi è stato riconosciuto l'ultima volta mentre parlava e dove, e il movimento quando in casa c'è una sola persona — in un'unica ipotesi migliore per persona: quale stanza, quanto è sicura e da quando. La voce riceve questo invece della semplice riga del tracker di stanza, dice quanto è sicura e non dice mai nulla di qualcuno che non è in casa. Non viene salvato nulla. Disattivato: la voce ha solo la riga dei tracker di stanza, come prima.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Cosa",
           "description": "ID del ricordo o parole contenute."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Monitoraggio delle sequenze",
+      "description": "Avvisa se l’ultimo evento non è registrato dopo i precedenti nell’ordine previsto. La disattivazione annulla i monitoraggi.",
+      "fields": {
+        "what": {
+          "name": "Cosa"
+        },
+        "sequence": {
+          "name": "Entità"
+        },
+        "seconds": {
+          "name": "Secondi"
+        },
+        "hours": {
+          "name": "Ore"
         }
       }
     },

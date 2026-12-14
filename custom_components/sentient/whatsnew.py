@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.0": [
+        "Compare heating history, follow sequences, preview announcement rules, and investigate problems before making changes.",
+    ],
     "1.61.0": [
         "Music, ringing your phone and undo only say they worked when they did.",
         "Camera answers read naturally, say what time they cover, and can say what someone was wearing.",

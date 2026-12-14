@@ -785,6 +785,7 @@
           "ai_case_memory": "Spara AI-samtal (caseminne)",
           "memory_tags": "Återkalla efter mening",
           "memory_upkeep": "Ett minne som behåller sig själv",
+          "sequence_watches": "Bevaka händelseförlopp",
           "watch_actions": "Klockor och påminnelser kan agera",
           "memory_time": "Minne som förstår tid",
           "who_where": "Vet vem som är var",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "På: ett bakgrunds-AI-jobb som är identiskt med ett under de senaste sex timmarna återanvänder det svaret istället för ett annat samtal. Aldrig använd för bilder eller klipp. Av: varje jobb anropar AI och de sparade svaren raderas.",
           "memory_tags": "En gång för varje minne lägger ett litet AI-samtal på natten till några relaterade ord som folk kan använda istället (“vattenkokare” → brygga, te, koppa), så “sugen på en kopp?” hittar vattenkokarminnena. Upp till 40 minnen per natt; ingen inbäddningsserver behövs. Om du stänger av den stoppas det nattliga samtalet och återkallningen ignorerar orden (de behålls, så att slå på igen är omedelbart). Av som standard.",
           "memory_upkeep": "I reflektionen över natten (inga extra AI-anrop) korrigeras minnen om att något en person sa att dagshower är inaktuellt och sparas som en gissning tills det bekräftas. En gång om dagen läggs en gissning (något det löste sig i stället för att berättas) till sina frågor, så att den kan fråga om det är rätt. Minnen som en person bekräftat eller fäst ändras aldrig. Behöver reflektion över natten. Av: minnen läggs bara till, korrigeras aldrig av det.",
+          "sequence_watches": "Meddelar om sista händelsen inte registreras efter att de tidigare har hänt i ordning. Avstängning avbryter bevakningarna.",
           "watch_actions": "Klockor och påminnelser kan göra något såväl som att säga det, kontrollera ett tillstånd först och vänta på att något håller i sig: \"om bakdörren är öppen i tio minuter, släck lampan i hallen och säg till\", \"när tvätten är klar, sätt på lampan i korridoren\", \"kl 11, om bakdörren fortfarande är öppen, berätta för mig\". Rösten läser var och en tillbaka och den ställs först efter ett ja på nästa sväng. Endast enheter som exponeras för röstassistenter, aldrig larm, lås, skript eller något på listan med aldrig beröring; varje enhet kontrolleras efteråt och svaret säger vad som inte hände. Av: klockor och påminnelser talar bara, som tidigare, och de som redan är inställda agerar inte.",
           "memory_time": "Saker som sägs och som bara stämmer ett tag får ett slutdatum av sig själva: \"för nu\", \"för tillfället\", \"den här veckan\", \"till fredag\" och enstaka saker (\"jag slog på värmen\") behålls ett dygn med datumet inskrivet, snarare än att bli permanenta fakta. En gång om dagen kontrolleras ett faktum som ingen har bekräftat eller använt på tre månader med dig. Övernattningsreflektionen skriver också en kort berättelse om varje dag (inget extra AI-anrop), bevarat i 60 dagar, så \"vad gjorde vi i lördags?\" eller \"när spelade pannan senast?\" kan besvaras. Behöver reflektion över natten för berättelser och kontroller. Av: minnen behåller endast de datum de namnger, och inga berättelser sparas (de som redan sparats raderas).",
           "who_where": "Sätter ihop vad varje källa vet — telefonrumsspårare (ställs in under Röst), vem som senast kände igen prata och var, och rörelse när bara en person är hemma — till en bästa gissning per person: vilket rum, hur säkert och sedan när. Rösten ges den istället för den vanliga rumsspårningslinjen, säger hur säker den är och säger aldrig något om någon som inte är hemma. Ingenting lagras. Av: rösten har bara rumsspårarnas linje, som tidigare.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Vad",
           "description": "Minnes-id eller ord från det."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Bevaka händelseförlopp",
+      "description": "Meddelar om sista händelsen inte registreras efter att de tidigare har hänt i ordning. Avstängning avbryter bevakningarna.",
+      "fields": {
+        "what": {
+          "name": "Vad"
+        },
+        "sequence": {
+          "name": "Enhet"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        },
+        "hours": {
+          "name": "Timmar"
         }
       }
     },

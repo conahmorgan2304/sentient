@@ -786,6 +786,7 @@
           "ai_case_memory": "Tallenna tekoälypuhelut (tapausmuisti)",
           "memory_tags": "Muista merkityksen perusteella",
           "memory_upkeep": "Muisto, joka säilyttää itsensä",
+          "sequence_watches": "Tapahtumaketjujen seuranta",
           "watch_actions": "Kellot ja muistutukset voivat toimia",
           "memory_time": "Muisti, joka ymmärtää aikaa",
           "who_where": "Tiedä kuka on missä",
@@ -1204,6 +1205,7 @@
           "ai_case_memory": "Päällä: taustalla tehty tekoälytyö, joka on identtinen viimeisten kuuden tunnin aikana, käyttää vastausta uudelleen toisen puhelun sijaan. Ei koskaan käytetty kuviin tai klippeihin. Pois: jokainen työ kutsuu tekoälyä, ja tallennetut vastaukset tyhjennetään.",
           "memory_tags": "Kerran jokaista muistoa kohden yksi pieni tekoälykutsu yöllä lisää siihen liittyviä sanoja, joita ihmiset saattavat käyttää sen sijaan (“keitin” → hauduta, tee, kuppi), joten “haluatko kuppia?” löytää vedenkeittimen muistoja. Jopa 40 muistoa yössä; upotuspalvelinta ei tarvita. Sen katkaiseminen lopettaa iltaisen puhelun ja palauttaa sanat huomiotta (ne säilytetään, joten takaisinkytkentä on välitöntä). Oletuksena pois päältä.",
           "memory_upkeep": "Yön pohdinnassa (ei ylimääräistä tekoälypuhelua) muistot siitä, että jokin henkilön sanoma päivän näytöksissä on vanhentunut, korjataan ja pidetään arvauksena, kunnes ne vahvistetaan. Kerran päivässä yksi arvaus (jotain, joka selvisi ennemmin kuin kerrottiin) lisätään kysymyksiinsä, jotta se voi kysyä, onko se oikein. Henkilön vahvistamat tai kiinnittämät muistot eivät koskaan muutu. Tarvitsee yön heijastuksen. Pois päältä: muistoja vain lisätään, se ei koskaan korjaa.",
+          "sequence_watches": "Ilmoittaa, jos viimeistä tapahtumaa ei tallenneta edellisten tapahduttua järjestyksessä. Poistaminen käytöstä peruu seurannat.",
           "watch_actions": "Kellot ja muistutukset voivat tehdä jotain ja sanoa sen, tarkistaa ensin kunto ja odottaa, että jokin kestää: \"jos takaovi on auki kymmenen minuuttia, sammuta aulan valo ja kerro minulle\", \"kun pesu on valmis, laita käytävän valo päälle\", \"kello 11, jos takaovi on vielä auki, kerro minulle\". Ääni lukee jokaisen takaisin ja se otetaan käyttöön vasta, kun olet antanut kyllä ​​seuraavan käännöksen. Vain puheavusteille altistetut laitteet, ei koskaan hälytyksiä, lukkoja, komentosarjoja tai mitään ei kosketa -luettelossa; jokainen laite tarkistetaan jälkeenpäin ja vastaus kertoo mitä ei tapahtunut. Pois päältä: kellot ja muistutukset vain puhuvat, kuten ennenkin, ja jo asetetut eivät toimi.",
           "memory_time": "Asioita, jotka ovat totta vain hetken aikaa, saavat päättymispäivän itsestään: \"toistaiseksi\", \"tällä hetkellä\", \"tällä viikolla\", \"perjantaihin asti\" ja kertaluonteisia asioita (\"Käytin lämmityksen päälle\") säilytetään päivän ajan, jolloin päivämäärä on kirjoitettu, sen sijaan, että niistä tulisi pysyviä faktoja. Kerran päivässä sinulta tarkistetaan yksi fakta, jota kukaan ei ole vahvistanut tai käyttänyt kolmeen kuukauteen. Yön heijastus kirjoittaa myös lyhyen tarinan jokaisesta päivästä (ei ylimääräistä tekoälypuhelua), säilytetään 60 päivää, joten \"mitä teimme viime lauantaina?\" tai \"milloin kattila viimeksi käynnistyi?\" voidaan vastata. Tarvitsee yön pohdiskelun tarinoita ja tarkistuksia varten. Pois päältä: muistoissa säilytetään vain nimeämät päivämäärät, eikä tarinoita säilytetä (jo säilytetyt poistetaan).",
           "who_where": "Kokoaa sen, mitä kukin lähde tietää — puhelinhuoneen seurantalaitteet (asetettu kohdassa Voice), kuka tunnistettiin viimeksi puhumaan ja missä ja liikkeet, kun vain yksi henkilö on kotona — yhdeksi parhaaksi arvaukseksi henkilöä kohden: mikä huone, kuinka varma ja mistä lähtien. Ääni annetaan tavallisen huoneen jäljityslinjan sijaan, kertoo kuinka varma se on, eikä koskaan sano mitään ihmisestä, joka ei ole kotona. Mitään ei tallenneta. Pois: äänessä on vain huoneseurannan linja, kuten ennenkin.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Mitä",
           "description": "Muistitunnus tai sanat siitä."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Tapahtumaketjujen seuranta",
+      "description": "Ilmoittaa, jos viimeistä tapahtumaa ei tallenneta edellisten tapahduttua järjestyksessä. Poistaminen käytöstä peruu seurannat.",
+      "fields": {
+        "what": {
+          "name": "Mitä"
+        },
+        "sequence": {
+          "name": "Entiteetti"
+        },
+        "seconds": {
+          "name": "Sekunnit"
+        },
+        "hours": {
+          "name": "Tunnit"
         }
       }
     },

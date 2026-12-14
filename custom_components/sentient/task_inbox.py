@@ -64,6 +64,7 @@ class TaskInbox:
         self._rows = {}
         self._snapshot = {"receipts": []}
         self._tasks = {}
+        self._morning_timers = {}
         self._lock = asyncio.Lock()
         self._expiry = None
         self._stopped = False
@@ -113,6 +114,10 @@ class TaskInbox:
             receipt = {key: row[key] for key in ("id", "owner", "status", "requested_at")}
             if (ended := _time(row.get("ended_at"))) is not None and stamp <= ended <= now:
                 receipt["ended_at"] = ended.isoformat()
+            if row.get("kind") == "morning":
+                if self._load_morning(row, receipt, now):
+                    self._rows[receipt["id"]] = receipt
+                continue
             if row["status"] == "pending":
                 receipt.update(status="cancelled", reason="interrupted", ended_at=now.isoformat())
             elif row["status"] == "finished":
@@ -124,12 +129,16 @@ class TaskInbox:
             self._rows.clear()
         if stored:
             self._save()
+        for row in self._rows.values():
+            if row.get("kind") == "morning" and row["status"] == "pending":
+                self._schedule_morning(row)
 
     def listing(self, owner):
         cutoff = dt_util.utcnow() - RETENTION
-        return [{k: v for k, v in row.items() if k != "owner"}
+        return [{k: v for k, v in row.items() if k not in {"owner", "room", "binding", "periods"}}
                 for row in reversed(self._rows.values())
-                if row["owner"] == owner and _time(row["requested_at"]) > cutoff]
+                if row["owner"] == owner and _time(row["requested_at"]) > cutoff
+                and (row.get("kind") != "morning" or self._morning_visible(row))]
 
     def _save(self):
         # Older Home Assistant versions call the save function from a thread.
@@ -158,6 +167,8 @@ class TaskInbox:
             raise OSError("Task inbox storage is unavailable") from err
 
     def _remove(self, key):
+        if timer := self._morning_timers.pop(key, None):
+            timer()
         if task := self._tasks.pop(key, None):
             task.cancel()
         self._rows.pop(key, None)
@@ -167,13 +178,16 @@ class TaskInbox:
         self._save()
 
     @callback
-    def cancel_pending(self):
+    def cancel_pending(self, *, preserve_mornings=False):
         for key, row in tuple(self._rows.items()):
             if row["status"] != "pending":
                 continue
+            if timer := self._morning_timers.pop(key, None):
+                timer()
             if task := self._tasks.pop(key, None):
                 task.cancel()
-            self._end(key, "cancelled", reason="interrupted")
+            if not preserve_mornings or row.get("kind") != "morning":
+                self._end(key, "cancelled", reason="interrupted")
 
     @callback
     def clear(self):
@@ -187,7 +201,17 @@ class TaskInbox:
         removed = 0
         for key, row in tuple(self._rows.items()):
             times = (_time(row.get("requested_at")), _time(row.get("ended_at")))
-            if any(when and when >= since and (until is None or when.timestamp() <= until) for when in times):
+            overlaps_morning = False
+            if row.get("kind") == "morning":
+                from .morning_investigation import windows
+
+                overlaps_morning = any(
+                    end >= since and (until is None or start.timestamp() <= until)
+                    for start, end in windows(_time(row["requested_at"]))
+                )
+            if overlaps_morning or any(
+                when and when >= since and (until is None or when.timestamp() <= until) for when in times
+            ):
                 self._remove(key)
                 removed += 1
         if removed:
@@ -200,9 +224,9 @@ class TaskInbox:
         if self._expiry:
             self._expiry()
             self._expiry = None
-        self.cancel_pending()
+        self.cancel_pending(preserve_mornings=True)
 
-    async def async_change(self, owner, operation, key=None):
+    async def async_change(self, owner, operation, key=None, *, room=None):
         async with self._lock:
             if not self.visible():
                 raise HomeAssistantError("Task inbox is unavailable")
@@ -210,11 +234,15 @@ class TaskInbox:
                 return self.listing(owner)
             if operation == "start":
                 await self._start(owner)
+            elif operation == "investigate":
+                await self._start_morning(owner, room)
             else:
                 row = self._rows.get(key)
                 if row is None or row["owner"] != owner or (row["status"] == "pending") != (operation == "cancel"):
                     raise HomeAssistantError("Task receipt is unavailable")
                 if operation == "cancel":
+                    if timer := self._morning_timers.pop(key, None):
+                        timer()
                     if task := self._tasks.pop(key, None):
                         task.cancel()
                     self._end(key, "cancelled", reason="cancelled")
@@ -296,3 +324,102 @@ class TaskInbox:
                 await self.async_flush()
             except OSError:
                 _LOGGER.warning("Sentient could not save a task inbox receipt")
+
+    def _morning_visible(self, row):
+        from .morning_investigation import fingerprint, room_for
+
+        room = room_for(self.hass, self.entry.runtime_data, row["room"], lambda _: True)
+        return room is not None and fingerprint(room) == row["binding"]
+
+    def _load_morning(self, row, receipt, now):
+        from .morning_investigation import MAX_SUMMARY, name_for, windows
+
+        name = name_for(row.get("room"))
+        binding = row.get("binding")
+        due = _time(row.get("due"))
+        periods = windows(_time(receipt["requested_at"]))
+        if (not name or not isinstance(binding, str) or len(binding) != 64
+                or due != periods[-1][1]):
+            return False
+        receipt.update(kind="morning", room=name, binding=binding, due=due.isoformat())
+        if row["status"] == "finished":
+            summary = row.get("summary")
+            if not isinstance(summary, str) or not 1 <= len(summary) <= MAX_SUMMARY:
+                return False
+            receipt["summary"] = summary
+        elif isinstance(row.get("reason"), str) and row["reason"] in _REASONS:
+            receipt["reason"] = row["reason"]
+        if row["status"] == "pending" and due < now - timedelta(days=1):
+            receipt.update(status="failed", reason="unavailable", ended_at=now.isoformat())
+        return True
+
+    async def _start_morning(self, owner, room_name):
+        from .morning_investigation import fingerprint, name_for, room_for, windows
+
+        name = name_for(room_name)
+        room = room_for(self.hass, self.entry.runtime_data, name, lambda _: True) if name else None
+        if room is None or "recorder" not in self.hass.config.components:
+            raise HomeAssistantError("Choose an authorised room with heating history enabled")
+        if any(row["owner"] == owner and row.get("kind") == "morning" and row["status"] == "pending"
+               for row in self._rows.values()):
+            return
+        if (sum(row["status"] == "pending" for row in self._rows.values()) >= MAX_PENDING
+                or len(self._rows) >= MAX_RECEIPTS):
+            raise HomeAssistantError("Task inbox is busy")
+        key, now = uuid4().hex, dt_util.utcnow()
+        row = self._rows[key] = {"id": key, "owner": owner, "requested_at": now.isoformat(),
+                                 "status": "pending", "kind": "morning", "room": name,
+                                 "binding": fingerprint(room), "due": windows(now)[-1][1].isoformat()}
+        self._save()
+        try:
+            await self.async_flush()
+        except (OSError, asyncio.CancelledError):
+            if self._rows.get(key) is row:
+                self._remove(key)
+                self._save()
+            raise
+        if self._rows.get(key) is row and self.visible():
+            self._schedule_morning(row)
+
+    def _schedule_morning(self, row):
+        key = row["id"]
+
+        @callback
+        def start(_now):
+            self._morning_timers.pop(key, None)
+            if self.visible() and self._rows.get(key) is row:
+                self._tasks[key] = self.entry.async_create_background_task(
+                    self.hass, self._run_morning(row), "Sentient morning heating investigation", eager_start=False,
+                )
+
+        self._morning_timers[key] = async_track_point_in_utc_time(
+            self.hass, start, max(dt_util.utcnow(), _time(row["due"])),
+        )
+
+    async def _run_morning(self, row):
+        from .morning_investigation import collect, windows
+
+        key, rt = row["id"], self.entry.runtime_data
+
+        def current():
+            return self.visible() and self._rows.get(key) is row
+
+        try:
+            summary = None
+            try:
+                async with asyncio.timeout(TIMEOUT):
+                    summary = await collect(self.hass, rt, row["owner"], row["room"], row["binding"],
+                                            windows(_time(row["requested_at"])), current)
+            except Exception:  # Never persist raw exceptions or retry unattended.
+                pass
+            if current():
+                if summary:
+                    self._end(key, "finished", summary=summary)
+                else:
+                    self._end(key, "failed", reason="unavailable")
+        finally:
+            self._tasks.pop(key, None)
+            try:
+                await self.async_flush()
+            except OSError:
+                _LOGGER.warning("Sentient could not save a morning investigation receipt")

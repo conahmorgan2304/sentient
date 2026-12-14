@@ -785,6 +785,7 @@
           "ai_case_memory": "Simpan panggilan AI (memori kasus)",
           "memory_tags": "Ingat berdasarkan makna",
           "memory_upkeep": "Sebuah kenangan yang tersimpan dengan sendirinya",
+          "sequence_watches": "Pantau urutan kejadian",
           "watch_actions": "Jam tangan dan pengingat dapat bertindak",
           "memory_time": "Memori yang memahami waktu",
           "who_where": "Tahu siapa di mana",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Aktif: pekerjaan AI latar belakang yang identik dengan pekerjaan yang dilakukan dalam enam jam terakhir menggunakan kembali jawaban tersebut, bukan panggilan lain. Tidak pernah digunakan untuk gambar atau klip. Mati: setiap pekerjaan memanggil AI, dan jawaban yang disimpan akan dihapus.",
           "memory_tags": "Sekali untuk setiap memori, satu panggilan AI kecil di malam hari menambahkan beberapa kata terkait yang mungkin digunakan orang (“ketel” → minuman, teh, secangkir teh), jadi “mau secangkir teh?” menemukan kenangan ketel. Hingga 40 kenangan semalam; tidak diperlukan server penyematan. Mematikannya akan menghentikan panggilan malam dan penarikan kembali akan mengabaikan kata-kata tersebut (kata-kata tersebut disimpan, jadi pengaktifan kembali dilakukan secara instan). Mati secara default.",
           "memory_upkeep": "Dalam refleksi semalam (tidak ada panggilan AI tambahan), ingatan bahwa sesuatu yang dikatakan seseorang pada acara hari itu sudah ketinggalan zaman akan dianggap benar, dan disimpan sebagai tebakan hingga dikonfirmasi. Sekali sehari, satu tebakan (sesuatu yang berhasil, bukan yang diceritakan) ditambahkan ke pertanyaannya, sehingga ia dapat menanyakan apakah tebakannya benar. Kenangan yang dikonfirmasi atau disematkan seseorang tidak pernah berubah. Perlu refleksi semalaman. Mati: kenangan hanya ditambahkan, tidak pernah dikoreksi olehnya.",
+          "sequence_watches": "Memberi tahu jika kejadian terakhir tidak tercatat setelah kejadian sebelumnya berlangsung berurutan. Menonaktifkannya membatalkan pemantauan.",
           "watch_actions": "Jam tangan dan pengingat dapat melakukan sesuatu sekaligus mengucapkannya, memeriksa kondisi terlebih dahulu, dan menunggu hingga sesuatu bertahan: \"jika pintu belakang terbuka selama sepuluh menit, matikan lampu aula dan beri tahu saya\", \"saat pencucian selesai, nyalakan lampu lorong\", \"jam 11, jika pintu belakang masih terbuka, beri tahu saya\". Suara itu membacakan kembali masing-masing dan itu hanya diatur setelah jawaban ya pada giliran berikutnya. Hanya perangkat yang terkena asisten suara, tidak pernah alarm, kunci, skrip, atau apa pun dalam daftar jangan pernah disentuh; setiap perangkat diperiksa setelahnya dan jawabannya mengatakan apa yang tidak terjadi. Mati: jam tangan dan pengingat hanya berbicara, seperti sebelumnya, dan jam tangan yang sudah disetel tidak berfungsi.",
           "memory_time": "Hal-hal yang dikatakan hanya berlaku untuk sementara mempunyai tanggal berakhirnya sendiri: \"untuk saat ini\", \"saat ini\", \"minggu ini\", \"sampai hari Jumat\", dan hal-hal yang hanya terjadi satu kali (\"Saya menyalakan pemanas\") disimpan selama satu hari dengan tanggal yang tertulis, bukannya menjadi fakta permanen. Sekali sehari, satu fakta yang belum dikonfirmasi atau digunakan oleh siapa pun dalam tiga bulan diperiksa kepada Kamu. Refleksi semalam juga menulis cerita pendek setiap hari (tidak ada panggilan AI tambahan), disimpan selama 60 hari, jadi \"apa yang kita lakukan Sabtu lalu?\" atau \"kapan boiler terakhir kali menyala?\" dapat dijawab. Perlu refleksi semalaman untuk cerita dan pemeriksaan. Mati: kenangan hanya menyimpan tanggal yang disebutkan, dan tidak ada cerita yang disimpan (yang sudah disimpan akan dihapus).",
           "who_where": "Menggabungkan apa yang diketahui setiap sumber — pelacak ruang telepon (diletakkan di bawah Suara), siapa yang terakhir kali dikenali saat berbicara dan di mana, serta pergerakan ketika hanya ada satu orang di rumah — menjadi satu tebakan terbaik per orang: ruangan mana, seberapa pasti, dan sejak kapan. Suara itu diberikan alih-alih garis pelacak ruangan biasa, mengatakan betapa pastinya hal itu, dan tidak pernah mengatakan apa pun tentang seseorang yang tidak ada di rumah. Tidak ada yang disimpan. Mati: suara hanya memiliki jalur pelacak ruangan, seperti sebelumnya.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Apa",
           "description": "Id memori atau kata-kata darinya."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Pantau urutan kejadian",
+      "description": "Memberi tahu jika kejadian terakhir tidak tercatat setelah kejadian sebelumnya berlangsung berurutan. Menonaktifkannya membatalkan pemantauan.",
+      "fields": {
+        "what": {
+          "name": "Apa"
+        },
+        "sequence": {
+          "name": "Kesatuan"
+        },
+        "seconds": {
+          "name": "Detik"
+        },
+        "hours": {
+          "name": "Jam"
         }
       }
     },

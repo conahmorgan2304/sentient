@@ -20,6 +20,7 @@ import re
 from typing import TYPE_CHECKING, Any
 import uuid
 
+from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
 from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
 from homeassistant.exceptions import HomeAssistantError
@@ -62,6 +63,9 @@ _LOGGER = logging.getLogger(__name__)
 
 STORAGE_VERSION = 1
 KIND_STATE = "state"
+KIND_SEQUENCE = "sequence"
+CONF_SEQUENCE_WATCHES = "sequence_watches"
+MAX_SEQUENCE_WATCHES = 20
 KIND_CAMERA = "camera"
 KIND_REMINDER = "reminder"
 LATE_REMINDER = timedelta(minutes=15)  # still say a reminder missed during a restart
@@ -138,6 +142,11 @@ class Watch:
     repeat_seconds: float = DEFAULT_REMINDER_REPEAT_SECONDS
     duration_seconds: float = DEFAULT_REMINDER_DURATION_SECONDS
 
+    sequence: list[str] = field(default_factory=list)
+    sequence_seconds: int = 0
+    sequence_owner: str | None = None
+    sequence_assist: bool = False
+
     def as_dict(self) -> dict[str, Any]:
         return asdict(self)
 
@@ -170,6 +179,8 @@ class Watch:
             "checks": self.checks,
             "second_opinions": self.second_opinions,
             "last_result": self.last_result,
+            **({"sequence": self.sequence, "window_seconds": self.sequence_seconds}
+               if self.kind == KIND_SEQUENCE else {}),
             **({
                 "status": "active" if self.reminder_active else "scheduled",
                 "repeat_seconds": self.repeat_seconds,
@@ -343,6 +354,17 @@ def camera_triggers(hass: HomeAssistant, camera: str, look_for: str | None) -> l
     return motion or sensors
 
 
+@dataclass
+class SequenceWindow:
+    """Track ordered rising edges; a reporting gap cannot prove absence."""
+
+    deadline: datetime
+    privacy_stamp: tuple[int, int]
+    steps_seen: int = 1
+    observations: list[tuple[str, datetime]] = field(default_factory=list)
+    gap: bool = False
+
+
 class WatchManager:
     """Owns all watches for a Sentient entry."""
 
@@ -360,6 +382,7 @@ class WatchManager:
         self._busy: set[str] = set()
         self._delivering: dict[str, Watch] = {}  # cancellable one-shot reminders in flight
         self._unsubs: list = []
+        self._sequence_windows: dict[str, SequenceWindow] = {}
         self._timers: dict[str, Any] = {}
         self._holds: dict[str, Any] = {}  # watch id -> timer waiting for a state to last
         self._held: set[str] = set()  # repeating watches that already fired for the current stretch
@@ -413,6 +436,7 @@ class WatchManager:
         for unsub in self._timers.values():
             unsub()
         self._timers.clear()
+        self._sequence_windows.clear()
         for unsub in self._holds.values():
             unsub()
         self._holds.clear()
@@ -420,6 +444,10 @@ class WatchManager:
     @callback
     def configure_reminders(self, options: dict[str, Any]) -> None:
         self.options = options
+        if not options.get(CONF_SEQUENCE_WATCHES, False):
+            for watch in self.watches:
+                if watch.kind == KIND_SEQUENCE:
+                    self.cancel(watch.id)
         if options.get(CONF_REPEAT_REMINDERS, True):
             return
         for watch in self.watches:
@@ -619,12 +647,20 @@ class WatchManager:
             self.cancel(active_id)
         return len(active)
 
-    def cancel(self, id_or_words: str) -> Watch | None:
+    def cancel(self, id_or_words: str, *, sequence_user=...) -> Watch | None:
+        def permitted(watch):
+            return (watch.kind != KIND_SEQUENCE or sequence_user is ...
+                    or self.sequence_readable(watch, sequence_user))
+
         watch = self._watches.get(id_or_words) or self._delivering.get(id_or_words)
+        if watch is not None and not permitted(watch):
+            return None
         if watch is None:
             words = set(re.findall(r"[a-z0-9]+", id_or_words.lower())) - {"the", "a", "watch", "watching", "on", "for"}
             best, score = None, 0
             for w in (*self._watches.values(), *self._delivering.values()):
+                if not permitted(w):
+                    continue
                 hay = set(re.findall(r"[a-z0-9]+", f"{w.what} {w.entity_id} {w.look_for or ''}".lower()))
                 s = len(words & hay)
                 if s > score:
@@ -632,6 +668,7 @@ class WatchManager:
             watch = best
         if watch is not None:
             self._watches.pop(watch.id, None)
+            self._sequence_windows.pop(watch.id, None)
             self._delivering.pop(watch.id, None)
             if (unsub := self._timers.pop(watch.id, None)) is not None:
                 unsub()
@@ -649,6 +686,9 @@ class WatchManager:
         gone = [w for w in self._watches.values() if w.until_dt <= now and w.kind != KIND_REMINDER]
         for w in gone:
             self._watches.pop(w.id, None)
+            self._sequence_windows.pop(w.id, None)
+            if (unsub := self._timers.pop(w.id, None)) is not None:
+                unsub()
             if (unsub := self._holds.pop(w.id, None)) is not None:
                 unsub()
             _LOGGER.debug("Watch expired: %s", w.what)
@@ -657,12 +697,120 @@ class WatchManager:
         if gone:
             self._save()
 
+    def sequence_readable(self, watch: Watch, user) -> bool:
+        if (not user or not user.is_active or not user.is_admin or user.system_generated
+                or getattr(self.speech, "guest_mode", False)
+                or not all(user.permissions.check_entity(eid, POLICY_READ) for eid in watch.sequence)):
+            return False
+        if watch.sequence_assist:
+            from .llm_api import _exposed
+
+            return all(_exposed(self.hass, eid) for eid in watch.sequence)
+        return True
+
+    def add_sequence(self, what: str, sequence: list[str], seconds: int, hours: int,
+                     *, user=None, assist=False) -> Watch:
+        """Watch for a missing final rising edge after the other edges occurred."""
+        if getattr(self.speech, "guest_mode", False) or not self.options.get(CONF_SEQUENCE_WATCHES, False):
+            raise HomeAssistantError("Sequence watches are off in Sentient settings.")
+        if not (1 <= len(what.strip()) <= 120 and 2 <= len(sequence) <= 5
+                and len(set(sequence)) == len(sequence)
+                and 10 <= seconds <= 3600 and 1 <= hours <= 24):
+            raise HomeAssistantError("Use 2 to 5 distinct sensors, a 10 to 3600 second window and up to 24 hours.")
+        if any(not eid.startswith("binary_sensor.") or self.hass.states.get(eid) is None for eid in sequence):
+            raise HomeAssistantError("All sequence steps must be existing binary sensors.")
+        if sum(w.kind == KIND_SEQUENCE for w in self.watches) >= MAX_SEQUENCE_WATCHES:
+            raise HomeAssistantError("Cancel a sequence watch before adding another.")
+        watch = Watch(what=what.strip(), kind=KIND_SEQUENCE, entity_id=sequence[0],
+                      until=(dt_util.utcnow() + timedelta(hours=hours)).isoformat(),
+                      sequence=list(sequence), sequence_seconds=seconds, repeat=True,
+                      sequence_owner=user.id if user else None, sequence_assist=assist)
+        if (assist or user is not None) and not self.sequence_readable(watch, user):
+            raise HomeAssistantError("Sequence sensors are not readable for this administrator.")
+        self.commit_watch(watch)
+        return watch
+
+    @callback
+    def _sequence_edge(self, watch: Watch, entity_id: str, old: State | None,
+                       new: State | None, now: datetime) -> None:
+        from .request_evidence import privacy_stamp
+
+        if entity_id not in watch.sequence or now >= watch.until_dt:
+            return
+        window = self._sequence_windows.get(watch.id)
+        edge = old is not None and old.state == "off" and new is not None and new.state == STATE_ON
+        if window is None:
+            if not edge or entity_id != watch.sequence[0]:
+                return
+            deadline = now + timedelta(seconds=watch.sequence_seconds)
+            if deadline >= watch.until_dt:
+                return
+            window = SequenceWindow(deadline, privacy_stamp(self.runtime), gap=any(
+                (st := self.hass.states.get(eid)) is None or st.state not in {"on", "off"}
+                for eid in watch.sequence
+            ))
+            window.observations.append((entity_id, now))
+            self._sequence_windows[watch.id] = window
+
+            @callback
+            def due(_now: datetime) -> None:
+                if self._sequence_windows.get(watch.id) is not window:
+                    return
+                self._timers.pop(watch.id, None)
+                self._sequence_windows.pop(watch.id, None)
+                if window.steps_seen != len(watch.sequence) - 1:
+                    return
+                self.hass.async_create_task(self._finish_sequence(watch, window))
+
+            self._timers[watch.id] = async_track_point_in_utc_time(self.hass, due, deadline)
+            return
+        if now >= window.deadline:
+            return
+        if new is None or new.state not in {STATE_ON, "off"}:
+            window.gap = True
+        if edge and entity_id == watch.sequence[window.steps_seen]:
+            window.steps_seen += 1
+            window.observations.append((entity_id, now))
+            if window.steps_seen == len(watch.sequence):
+                self._sequence_windows.pop(watch.id, None)
+                if (unsub := self._timers.pop(watch.id, None)) is not None:
+                    unsub()
+
+    async def _finish_sequence(self, watch: Watch, window: SequenceWindow) -> None:
+        from .request_evidence import privacy_stamp
+
+        user = await self.hass.auth.async_get_user(watch.sequence_owner) if watch.sequence_owner else None
+        if (self._stopped or self._watches.get(watch.id) is not watch or watch.until_dt <= dt_util.utcnow()
+                or getattr(self.speech, "guest_mode", False)
+                or privacy_stamp(self.runtime) != window.privacy_stamp
+                or not self.options.get(CONF_SEQUENCE_WATCHES, False)):
+            return
+        if watch.sequence_owner and not self.sequence_readable(watch, user):
+            self.cancel(watch.id)
+            return
+        if watch.sequence_assist and not watch.sequence_owner:
+            return
+        message = (f"{watch.what}: I couldn't verify the last step because a sensor stopped reporting."
+                   if window.gap else
+                   f"{watch.what}: I saw the earlier steps but did not record the last step "
+                   f"in order within {watch.sequence_seconds} seconds.")
+        watch.last_result = message
+        if (timeline := getattr(self.runtime, "timeline", None)) is not None:
+            times = ", ".join(f"{dt_util.as_local(stamp):%H:%M:%S}" for _, stamp in window.observations)
+            timeline.add("watch", watch.what, f"{message} Earlier steps recorded at {times}.")
+        await self._async_fire(watch, message, None)
+
     # ----- reacting ------------------------------------------------------------------
     @callback
     def _on_state_changed(self, event: Event[EventStateChangedData]) -> None:
         if not self._watches:
             return
         new = event.data["new_state"]
+        if self.options.get(CONF_SEQUENCE_WATCHES, False) and not getattr(self.speech, "guest_mode", False):
+            for watch in self.watches:
+                if watch.kind == KIND_SEQUENCE and 2 <= len(watch.sequence) <= 5:
+                    self._sequence_edge(watch, event.data["entity_id"], event.data["old_state"],
+                                        new, event.time_fired)
         if new is None or new.state in _IGNORED:
             return
         old = event.data["old_state"]

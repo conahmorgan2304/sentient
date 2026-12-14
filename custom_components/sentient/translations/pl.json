@@ -785,6 +785,7 @@
           "ai_case_memory": "Oszczędzaj wywołania AI (pamięć przypadków)",
           "memory_tags": "Przypominanie według znaczenia",
           "memory_upkeep": "Pamięć, która sama o siebie dba",
+          "sequence_watches": "Obserwowanie sekwencji",
           "watch_actions": "Obserwacje i przypomnienia mogą działać",
           "memory_time": "Pamięć, która rozumie czas",
           "who_where": "Wiedz, kto gdzie jest",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Wł.: zadanie AI w tle identyczne z jednym z ostatnich sześciu godzin używa ponownie tamtej odpowiedzi zamiast nowego wywołania. Nigdy dla zdjęć ani klipów. Wył.: każde zadanie wywołuje AI, a zapisane odpowiedzi są czyszczone.",
           "memory_tags": "Raz dla każdego wspomnienia jedno małe nocne wywołanie AI dodaje kilka pokrewnych słów, których ludzie mogą użyć zamiast tego („czajnik” → herbata, kawa, wrzątek), więc „może herbatki?” znajdzie wspomnienia o czajniku. Do 40 wspomnień na noc; serwer embeddingów nie jest potrzebny. Wyłączenie zatrzymuje nocne wywołanie, a przypominanie ignoruje te słowa (są zachowywane, więc ponowne włączenie działa od razu). Domyślnie wyłączone.",
           "memory_upkeep": "W nocnej refleksji (bez dodatkowego wywołania AI) wspomnienia, które według tego, co ktoś powiedział w ciągu dnia, są nieaktualne, są poprawiane i trzymane jako przypuszczenie do potwierdzenia. Raz dziennie jedno przypuszczenie (coś, co sam wywnioskował, a nie usłyszał) jest dodawane do pytań, by mógł zapytać, czy ma rację. Wspomnienia potwierdzone lub przypięte przez człowieka nigdy nie są zmieniane. Wymaga nocnej refleksji. Wył.: wspomnienia są tylko dodawane, nigdy przez niego poprawiane.",
+          "sequence_watches": "Powiadamia, gdy po wcześniejszych zdarzeniach we właściwej kolejności ostatnie nie zostanie zarejestrowane. Wyłączenie anuluje obserwacje.",
           "watch_actions": "Obserwacje i przypomnienia mogą coś zrobić, a nie tylko powiedzieć, najpierw sprawdzić warunek i poczekać, aż coś potrwa: „jeśli tylne drzwi są otwarte przez dziesięć minut, wyłącz światło w przedpokoju i mi powiedz”, „gdy pranie się skończy, włącz światło w korytarzu”, „o 23, jeśli tylne drzwi są nadal otwarte, powiedz mi”. Głos odczytuje każde z nich, a ustawia je dopiero po „tak” w następnej wypowiedzi. Tylko urządzenia udostępnione asystentom głosowym, nigdy alarmy, zamki, skrypty ani nic z listy Nigdy nie dotykaj; każde urządzenie jest potem sprawdzane, a odpowiedź mówi, co się nie udało. Wył.: obserwacje i przypomnienia tylko mówią, jak dotąd, a już ustawione nie działają.",
           "memory_time": "Rzeczy prawdziwe tylko przez jakiś czas dostają same datę końca: „na razie”, „w tej chwili”, „w tym tygodniu”, „do piątku”, a jednorazowe rzeczy („włączyłem ogrzewanie”) są trzymane przez dzień z wpisaną datą, zamiast stawać się trwałymi faktami. Raz dziennie jeden fakt, którego nikt nie potwierdził ani nie użył od trzech miesięcy, jest z tobą weryfikowany. Nocna refleksja pisze też krótką historię każdego dnia (bez dodatkowego wywołania AI), przechowywaną 60 dni, więc można odpowiedzieć na „co robiliśmy w zeszłą sobotę?” albo „kiedy ostatnio szwankował piec?”. Historie i weryfikacje wymagają nocnej refleksji. Wył.: wspomnienia zachowują tylko daty, które same podają, a historie nie są przechowywane (już zachowane są usuwane).",
           "who_where": "Łączy to, co wie każde źródło — lokalizatory pokoi telefonów (ustawiane w Głosie), kto ostatnio został rozpoznany po głosie i gdzie, oraz ruch, gdy w domu jest tylko jedna osoba — w jedno najlepsze przypuszczenie dla każdej osoby: który pokój, jak pewnie i od kiedy. Głos dostaje to zamiast zwykłej linii lokalizatora, mówi, jak bardzo jest pewien, i nigdy nie mówi nic o kimś, kogo nie ma w domu. Nic nie jest zapisywane. Wył.: głos ma tylko linię lokalizatorów pokoi, jak dotąd.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Co",
           "description": "Identyfikator wspomnienia lub słowa z niego."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Obserwowanie sekwencji",
+      "description": "Powiadamia, gdy po wcześniejszych zdarzeniach we właściwej kolejności ostatnie nie zostanie zarejestrowane. Wyłączenie anuluje obserwacje.",
+      "fields": {
+        "what": {
+          "name": "Co"
+        },
+        "sequence": {
+          "name": "Encja"
+        },
+        "seconds": {
+          "name": "Sekundy"
+        },
+        "hours": {
+          "name": "Godziny"
         }
       }
     },

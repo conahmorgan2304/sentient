@@ -18,7 +18,7 @@ TO_REDACT = {CONF_HOUSE_RULES, CONF_PERSONA, "banned_words", "description", "nam
              CONF_TANDOOR_TOKEN, CONF_TANDOOR_URL, CONF_SEARXNG_URL,  # secrets and addresses on the house's network
              CONF_NOTIFY_TARGETS, CONF_PHONE_APPS, CONF_WELCOME_PEOPLE, CONF_AWAY_PEOPLE, CONF_BRIEFING_CALENDARS,
              CONF_BINS_CALENDAR, CONF_FACE_SENSOR,  # phones, people and calendars name who lives here
-             "pronunciations", "warnings_region", "unexplained_entities"}  # names, where the house is, what's watched
+             "pronunciations", "warnings_region", "unexplained_entities", "sequence"}  # names, where the house is, what's watched
 
 
 async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: SentientConfigEntry) -> dict[str, Any]:

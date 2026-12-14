@@ -1099,6 +1099,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("ai_case_memory", **d("ai_case_memory", True)): selector.BooleanSelector(),
             vol.Required("memory_tags", **d("memory_tags", False)): selector.BooleanSelector(),
             vol.Required("memory_upkeep", **d("memory_upkeep", False)): selector.BooleanSelector(),
+            vol.Required("sequence_watches", **d("sequence_watches", False)): selector.BooleanSelector(),
             vol.Required("watch_actions", **d("watch_actions", False)): selector.BooleanSelector(),
             vol.Required(CONF_REPEAT_REMINDERS, **d(CONF_REPEAT_REMINDERS, True)): selector.BooleanSelector(),
             vol.Required(CONF_REMINDER_REPEAT_SECONDS, **d(CONF_REMINDER_REPEAT_SECONDS, DEFAULT_REMINDER_REPEAT_SECONDS)): selector.NumberSelector(

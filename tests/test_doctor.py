@@ -57,3 +57,19 @@ async def test_a_whole_camera_sensor_for_camera_security_is_flagged(hass: HomeAs
     # live 13 Nov (1.5.10): the garden and shed cameras were flagged, but they're behind the fence
     assert street_facing_whole_camera(hass, {"camera_security_sensors": [whole]}) == [(whole, [zone])]
     assert street_facing_whole_camera(hass, {"camera_security_sensors": [whole], "camera_security_inside": [whole]}) == []
+
+
+async def test_doctor_gives_background_repair_advice_without_exporting_provider_error(
+    hass: HomeAssistant, hass_ws_client
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN)
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    entry.runtime_data.ai.fails_in_row = 999
+    entry.runtime_data.ai.last_error = "Sensitive provider payload"
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/doctor"})
+    out = (await ws.receive_json())["result"]
+    matches = [row for row in out["rows"] if row.get("code") == "background_task_failed"]
+    assert len(matches) == 1 and matches[0]["fix"]
+    assert "Sensitive provider payload" not in str(out)

@@ -785,6 +785,7 @@
           "ai_case_memory": "Lưu cuộc gọi AI (bộ nhớ trường hợp)",
           "memory_tags": "Nhớ lại theo ý nghĩa",
           "memory_upkeep": "Một kỷ niệm giữ riêng mình",
+          "sequence_watches": "Theo dõi chuỗi sự kiện",
           "watch_actions": "Đồng hồ và lời nhắc có thể hoạt động",
           "memory_time": "Trí nhớ hiểu được thời gian",
           "who_where": "Biết ai ở đâu",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Bật: tác vụ AI nền giống hệt với tác vụ trong sáu giờ qua sẽ sử dụng lại câu trả lời đó thay vì một cuộc gọi khác. Không bao giờ được sử dụng cho hình ảnh hoặc clip. Tắt: mọi công việc đều gọi AI và các câu trả lời đã lưu sẽ bị xóa.",
           "memory_tags": "Một lần cho mỗi ký ức, một cuộc gọi nhỏ của AI vào ban đêm sẽ thêm một số từ liên quan mà mọi người có thể sử dụng thay thế (“ấm đun nước” → pha, trà, cốc), vì vậy “bạn có thích một tách trà không?” tìm thấy những kỷ niệm ấm đun nước. Lên đến 40 kỷ niệm một đêm; không cần máy chủ nhúng. Tắt nó sẽ dừng cuộc gọi hàng đêm và thu hồi sẽ bỏ qua các từ (chúng được giữ lại nên việc bật lại sẽ diễn ra ngay lập tức). Tắt theo mặc định.",
           "memory_upkeep": "Trong quá trình phản ánh qua đêm (không có cuộc gọi AI bổ sung), những ký ức mà một người đã nói vào ngày hôm đó cho thấy đã lỗi thời sẽ được đưa ra đúng và được lưu giữ như một dự đoán cho đến khi được xác nhận. Mỗi ngày một lần, một lần đoán (điều gì đó nó diễn ra thay vì được nói) sẽ được thêm vào câu hỏi của nó, để nó có thể hỏi liệu điều đó có đúng hay không. Ký ức mà một người đã xác nhận hoặc ghim sẽ không bao giờ thay đổi. Cần sự phản ánh qua đêm. Tắt: ký ức chỉ được thêm vào, không bao giờ được sửa chữa.",
+          "sequence_watches": "Thông báo nếu sự kiện cuối không được ghi lại sau khi các sự kiện trước xảy ra đúng thứ tự. Tắt sẽ huỷ theo dõi.",
           "watch_actions": "Đồng hồ và lời nhắc có thể làm cũng như nói, kiểm tra tình trạng trước và đợi điều gì đó kéo dài: \"nếu cửa sau mở trong mười phút, hãy tắt đèn hành lang và cho tôi biết\", \"khi giặt xong, hãy bật đèn hành lang\", \"lúc 11 giờ, nếu cửa sau vẫn mở, hãy cho tôi biết\". Giọng nói sẽ đọc lại từng thông tin và nó chỉ được thiết lập sau khi bạn đồng ý ở lượt tiếp theo. Chỉ các thiết bị được tiếp xúc với trợ lý giọng nói, không bao giờ có báo thức, khóa, tập lệnh hoặc bất kỳ thứ gì trong danh sách không bao giờ chạm vào; mỗi thiết bị sẽ được kiểm tra sau đó và câu trả lời cho biết điều gì đã không xảy ra. Tắt: đồng hồ và lời nhắc chỉ phát biểu như trước đây và những đồng hồ đã đặt sẽ không hoạt động.",
           "memory_time": "Những điều được nói chỉ đúng trong một thời gian, hãy tự mình xác định ngày kết thúc: \"bây giờ\", \"vào lúc này\", \"tuần này\", \"cho đến thứ Sáu\" và những thứ chỉ xảy ra một lần (\"Tôi đã bật máy sưởi\") được lưu giữ trong một ngày với ngày được ghi vào, thay vì trở thành sự thật vĩnh viễn. Mỗi ngày một lần, một thông tin chưa ai xác nhận hoặc sử dụng trong ba tháng sẽ được kiểm tra với bạn. Phản ánh qua đêm cũng viết một câu chuyện ngắn mỗi ngày (không có cuộc gọi AI bổ sung), được lưu giữ trong 60 ngày, vậy \"thứ Bảy tuần trước chúng ta đã làm gì?\" hoặc \"Lần cuối cùng nồi hơi hoạt động là khi nào?\" có thể được trả lời Cần sự phản ánh qua đêm cho các câu chuyện và kiểm tra. Tắt: ký ức chỉ giữ lại ngày tháng mà chúng đặt tên và không có câu chuyện nào được lưu giữ (những câu chuyện đã lưu sẽ bị xóa).",
           "who_where": "Tổng hợp những gì mỗi nguồn biết — trình theo dõi phòng điện thoại (đặt trong Giọng nói), người được nhận ra lần cuối đang nói chuyện và ở đâu cũng như chuyển động khi chỉ có một người ở nhà — thành một dự đoán tốt nhất cho mỗi người: phòng nào, mức độ chắc chắn và kể từ khi nào. Giọng nói được đưa ra thay vì dòng theo dõi phòng đơn giản, cho biết mức độ chắc chắn của nó và không bao giờ nói bất cứ điều gì về người không có nhà. Không có gì được lưu trữ. Tắt: giọng nói chỉ có dòng theo dõi phòng như trước.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Cái gì",
           "description": "Id bộ nhớ hoặc các từ trong đó."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Theo dõi chuỗi sự kiện",
+      "description": "Thông báo nếu sự kiện cuối không được ghi lại sau khi các sự kiện trước xảy ra đúng thứ tự. Tắt sẽ huỷ theo dõi.",
+      "fields": {
+        "what": {
+          "name": "Cái gì"
+        },
+        "sequence": {
+          "name": "thực thể"
+        },
+        "seconds": {
+          "name": "Giây"
+        },
+        "hours": {
+          "name": "Giờ"
         }
       }
     },

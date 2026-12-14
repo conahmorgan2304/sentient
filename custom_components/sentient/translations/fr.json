@@ -785,6 +785,7 @@
           "ai_case_memory": "Économiser des appels IA (mémoire des cas)",
           "memory_tags": "Rappel par le sens",
           "memory_upkeep": "Une mémoire qui s'entretient toute seule",
+          "sequence_watches": "Surveiller des séquences",
           "watch_actions": "Les surveillances et rappels peuvent agir",
           "memory_time": "Une mémoire qui comprend le temps",
           "who_where": "Savoir qui est où",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Activé : une tâche IA en arrière-plan identique à une autre des six dernières heures réutilise cette réponse au lieu d'un nouvel appel. Jamais pour les images ou les clips. Désactivé : chaque tâche appelle l'IA, et les réponses enregistrées sont effacées.",
           "memory_tags": "Une fois par souvenir, un petit appel IA la nuit ajoute quelques mots proches (« bouilloire » → thé, boisson), pour que le rappel les trouve aussi. Jusqu’à 40 souvenirs par nuit, sans serveur d’embeddings. Désactivé, l’appel nocturne s’arrête et les mots sont ignorés (ils sont gardés). Désactivé par défaut.",
           "memory_upkeep": "Pendant la réflexion nocturne (sans appel IA supplémentaire), les souvenirs que quelque chose dit par une personne ce jour-là montre comme dépassés sont corrigés et gardés comme hypothèse jusqu'à confirmation. Une fois par jour, une hypothèse (une chose qu'il a déduite plutôt qu'entendue) est ajoutée à ses questions, pour qu'il puisse demander s'il a raison. Les souvenirs confirmés ou épinglés par une personne ne sont jamais modifiés. Nécessite la réflexion nocturne. Désactivé : les souvenirs sont seulement ajoutés, jamais corrigés par lui.",
+          "sequence_watches": "Prévient si le dernier événement n’est pas enregistré après les précédents dans l’ordre. La désactivation annule les surveillances.",
           "watch_actions": "Les surveillances et les rappels peuvent faire quelque chose en plus de le dire, vérifier d'abord une condition et attendre qu'une chose dure : « si la porte de derrière reste ouverte dix minutes, éteins la lumière de l'entrée et dis-le-moi », « quand la lessive est finie, allume la lumière du couloir », « à 23 h, si la porte de derrière est encore ouverte, dis-le-moi ». La voix relit chacun et il n'est mis en place qu'après un oui au tour suivant. Uniquement les appareils exposés aux assistants vocaux, jamais les alarmes, serrures, scripts ni rien de la liste Ne jamais toucher ; chaque appareil est vérifié ensuite et la réponse dit ce qui ne s'est pas fait. Désactivé : les surveillances et rappels se contentent de parler, comme avant, et ceux déjà en place n'agissent pas.",
           "memory_time": "Ce qui est dit et n'est vrai qu'un temps reçoit tout seul une date de fin : « pour l'instant », « en ce moment », « cette semaine », « jusqu'à vendredi », et les choses ponctuelles (« j'ai allumé le chauffage ») sont gardées une journée avec la date inscrite, au lieu de devenir des faits permanents. Une fois par jour, un fait que personne n'a confirmé ni utilisé depuis trois mois est vérifié avec vous. La réflexion nocturne écrit aussi un court récit de chaque journée (sans appel IA supplémentaire), conservé 60 jours, pour qu'on puisse répondre à « qu'avons-nous fait samedi dernier ? » ou « quand la chaudière a-t-elle fait des siennes pour la dernière fois ? ». Les récits et les vérifications nécessitent la réflexion nocturne. Désactivé : les souvenirs ne gardent que les dates qu'ils mentionnent, et aucun récit n'est conservé (ceux déjà conservés sont supprimés).",
           "who_where": "Rassemble ce que chaque source sait — les suivis de pièce des téléphones (réglés sous Voix), qui a été reconnu en dernier en parlant et où, et les mouvements quand une seule personne est à la maison — en une meilleure estimation par personne : quelle pièce, avec quelle certitude et depuis quand. La voix reçoit cela à la place de la simple ligne du suivi de pièce, indique son degré de certitude et ne dit jamais rien sur quelqu'un qui n'est pas à la maison. Rien n'est enregistré. Désactivé : la voix n'a que la ligne des suivis de pièce, comme avant.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Quoi",
           "description": "Identifiant du souvenir ou mots qu'il contient."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Surveiller des séquences",
+      "description": "Prévient si le dernier événement n’est pas enregistré après les précédents dans l’ordre. La désactivation annule les surveillances.",
+      "fields": {
+        "what": {
+          "name": "Quoi"
+        },
+        "sequence": {
+          "name": "Entité"
+        },
+        "seconds": {
+          "name": "Secondes"
+        },
+        "hours": {
+          "name": "Heures"
         }
       }
     },

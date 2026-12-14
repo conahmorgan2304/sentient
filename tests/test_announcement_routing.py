@@ -268,3 +268,45 @@ async def test_deferred_urgent_announcement_keeps_its_original_classification(ha
     rt.announcements.items.update(item["id"], room_exclusions=[hall.id])
     assert await rt.followyou.async_pass_on(HALL)
     assert [call.data["entity_id"] for call in say] == [[HALL]]
+
+
+async def test_timed_preview_uses_retained_routes_and_never_arms_confirmation(
+    hass, house, freezer, hass_ws_client,
+):
+    from datetime import datetime
+
+    entry, voice, item, hall = house
+    rt = entry.runtime_data
+    ws = await hass_ws_client(hass)
+    absolute = dt_util.as_utc(datetime(2026, 12, 14, 12, tzinfo=dt_util.DEFAULT_TIME_ZONE))
+    freezer.move_to(absolute)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    for age, identifier, areas in (
+        (timedelta(days=8), item["id"], [hall.id]),
+        (timedelta(hours=16), item["id"], [hall.id]),  # 20:00 excluded
+        (timedelta(hours=15), item["id"], [hall.id]),  # 21:00 included
+        (timedelta(hours=6), item["id"], [None]),
+        (timedelta(hours=6), "different", [hall.id]),
+        (timedelta(hours=5), item["id"], [hall.id]),  # 07:00 excluded
+    ):
+        rt.timeline.items.appendleft({"time": (absolute - age).isoformat(),
+                                     "kind": "noticed", "text": "Gate",
+                                     "announcement_route": {"id": identifier, "areas": areas}})
+    snapshot = list(rt.timeline.items)
+    result = await voice.async_process(assist("Preview the gate without the hallway from 21:00 to 07:00"))
+    assert not result.continue_conversation
+    assert "1 of 2" in speech(result)
+    assert "Nothing was changed." in speech(result)
+    cmd = {"id": 1, "type": "sentient/announcement_room_preview", "announcement": "Gate",
+           "area": "Hallway", "start": "21:00", "end": "07:00"}
+    await ws.send_json(cmd)
+    preview = (await ws.receive_json())["result"]
+    assert preview["occurrences"] == [dt_util.as_local(absolute - timedelta(hours=15)).isoformat()]
+    assert (preview["recorded"], preview["uncertain"], preview["covers_window_start"]) == (2, 1, True)
+    assert not preview["playback_verified"] and not said and list(rt.timeline.items) == snapshot
+    assert not rt.announcements.items.items[item["id"]].get("room_exclusions")
+    await ws.send_json({**cmd, "id": 2, "start": "25:00"})
+    assert (await ws.receive_json())["error"]["code"] == "invalid"
+    rt.announcements.items.update(item["id"], through_quiet=True)
+    await ws.send_json({**cmd, "id": 3})
+    assert (await ws.receive_json())["error"]["code"] == "invalid"

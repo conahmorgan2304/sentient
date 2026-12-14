@@ -69,7 +69,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("later", r"remind|przypomni|watch|keep an eye|tell me when|let me know|\bwake|alarm|appointment|later|tomorrow|tonight|"
                   r"\bin (?:a|an|\d+)\b|minutes?|hours?|cancel|o'?clock|\bat (?:\d{1,2}(?:[:.]\d{2})?|midnight|noon)\b|"
                   r"\bstill (?:open|on|running)\b|\bwhen (?:the|it|my)\b[^?]*\b(?:finish|finishes|done|stops|opens|closes)\b",
-         ["sentient_watch", "sentient_remind", "sentient_watches", "sentient_cancel_watch", "sentient_dismiss_reminders", "sentient_alarm"]),
+         ["sentient_watch", "sentient_watch_sequence", "sentient_remind", "sentient_watches", "sentient_cancel_watch", "sentient_dismiss_reminders", "sentient_alarm"]),
         ("personal", r"\bphones?\b|\bzones?\b|\blocation reminders?\b|"
                      r"\bremind\b[^.!?]*\b(?:arrive|get to|reach|enter)\b|"
                      r"\b(?:personal|imported|private|shared|household) memor|" + PERSONAL_ZONE_REQUEST,

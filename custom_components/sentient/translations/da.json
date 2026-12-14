@@ -785,6 +785,7 @@
           "ai_case_memory": "Gem AI-opkald (casehukommelse)",
           "memory_tags": "Genkald ved mening",
           "memory_upkeep": "Et minde der holder sig selv",
+          "sequence_watches": "Overvåg hændelsesforløb",
           "watch_actions": "Ure og påmindelser kan virke",
           "memory_time": "Hukommelse, der forstår tid",
           "who_where": "Ved, hvem der er hvor",
@@ -1203,6 +1204,7 @@
           "ai_case_memory": "Til: Et baggrunds-AI-job, der er identisk med et inden for de sidste seks timer, genbruger dette svar i stedet for et andet opkald. Aldrig brugt til billeder eller klip. Fra: Hvert job kalder AI, og de gemte svar slettes.",
           "memory_tags": "Én gang for hver hukommelse tilføjer et lille AI-opkald om natten et par relaterede ord, som folk kan bruge i stedet (“kedel” → bryg, te, kop), så “har du lyst til en kop?” finder kedelminderne. Op til 40 minder om natten; ingen indlejringsserver nødvendig. Hvis du slukker for det, stopper det natlige opkald og genkald ignorerer ordene (de bevares, så det er øjeblikkeligt at tænde igen). Fra som standard.",
           "memory_upkeep": "I nattens refleksion (ingen ekstra AI-kald) rettes minder om, at noget en person sagde, at dagshows er forældet, og opbevares som et gæt, indtil det bekræftes. En gang om dagen føjes et gæt (noget det lykkedes i stedet for at blive fortalt) til spørgsmålene, så det kan spørge, om det er rigtigt. Erindringer, som en person har bekræftet eller fastgjort, ændres aldrig. Har brug for refleksion natten over. Fra: minder tilføjes kun, korrigeres aldrig af det.",
+          "sequence_watches": "Giver besked, hvis den sidste hændelse ikke registreres efter de foregående i rækkefølge. Deaktivering annullerer overvågningen.",
           "watch_actions": "Ure og påmindelser kan lige så godt gøre noget som at sige det, tjekke en tilstand først og vente på, at noget varer ved: \"hvis bagdøren er åben i ti minutter, så sluk lyset i entréen og fortæl mig det\", \"når vasken er færdig, tænd for entrelyset\", \"kl. 11, hvis bagdøren stadig er åben, så fortæl mig det\". Stemmen læser hver enkelt tilbage, og den sættes først op efter et ja ved næste sving. Kun enheder, der er udsat for stemmeassistenter, aldrig alarmer, låse, scripts eller andet på aldrig-touch-listen; hver enhed kontrolleres bagefter, og svaret siger, hvad der ikke skete. Fra: Ure og påmindelser taler kun, som før, og dem, der allerede er indstillet, reagerer ikke.",
           "memory_time": "Ting, der er sagt, som kun er sande i et stykke tid, får en slutdato af sig selv: \"for nu\", \"i øjeblikket\", \"denne uge\", \"indtil fredag\" og enkeltstående ting (\"jeg tændte for varmen\") opbevares i en dag med datoen skrevet ind, i stedet for at blive permanent fakta. En gang om dagen kontrolleres et faktum, ingen har bekræftet eller brugt i tre måneder, hos dig. Overnight-refleksionen skriver også en kort historie om hver dag (ingen ekstra AI-kald), opbevaret i 60 dage, så \"hvad lavede vi i lørdags?\" eller \"hvornår spillede kedlen sidst?\" kan besvares. Har brug for refleksion natten over til historier og kontroller. Fra: Minder beholder kun de datoer, de navngiver, og ingen historier gemmes (dem, der allerede er gemt, slettes).",
           "who_where": "Sammensætter, hvad hver kilde ved — telefonrumssporere (indstillet under Stemme), hvem der sidst blev genkendt i tale og hvor, og bevægelse, når kun én person er hjemme — til et bedste gæt pr. person: hvilket rum, hvor sikkert, og siden hvornår. Stemmen får den i stedet for den almindelige rumsporingslinje, siger, hvor sikker den er, og siger aldrig noget om nogen, der ikke er hjemme. Intet er gemt. Slukket: stemmen har kun rumsporerens linje, som før.",
@@ -1646,6 +1648,24 @@
         "what": {
           "name": "Hvad",
           "description": "Hukommelses-id eller ord fra det."
+        }
+      }
+    },
+    "watch_sequence": {
+      "name": "Overvåg hændelsesforløb",
+      "description": "Giver besked, hvis den sidste hændelse ikke registreres efter de foregående i rækkefølge. Deaktivering annullerer overvågningen.",
+      "fields": {
+        "what": {
+          "name": "Hvad"
+        },
+        "sequence": {
+          "name": "Entitet"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        },
+        "hours": {
+          "name": "Timer"
         }
       }
     },
