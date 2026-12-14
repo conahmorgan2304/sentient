@@ -213,7 +213,7 @@ async def test_switch_on_requires_confirmation_and_cannot_be_replayed_or_undone(
     assert 'no prepared action' in speech and len(calls) == 1
     rounds.assert_not_awaited()
     speech, _, _ = await turn('Undo that', cid=cid)
-    assert 'no recent verified light action to undo' in speech and len(calls) == 1
+    assert "nothing I changed recently" in speech and len(calls) == 1
     rounds.assert_not_awaited()
 
 
@@ -231,7 +231,7 @@ async def test_undo_after_a_local_power_reply(hass, assist, entity_id, name):
         assert 'sent the request' in speech and hass.states.get(LAMP).state == 'on'
         assert [call.service for call in calls] == ['turn_off', 'turn_on']
     else:
-        assert 'no recent verified light action to undo' in speech and hass.states.get(SWITCH).state == 'off'
+        assert "nothing I changed recently" in speech and hass.states.get(SWITCH).state == 'off'
         assert len(calls) == 1
 
 

@@ -99,7 +99,7 @@ async def test_assist_guarded_effect_readback(hass, reports_effect):
         assert "haven't verified" in undo.response.speech['plain']['speech']
     else:
         assert len(calls) == 1
-        assert 'no recent verified light action' in undo.response.speech['plain']['speech']
+        assert 'nothing I changed recently' in undo.response.speech['plain']['speech']
 
 
 @pytest.mark.parametrize(('overrides', 'attributes', 'error'), [
