@@ -128,3 +128,47 @@ async def test_diagnostic_lookup_does_not_expose_a_device_to_control(hass: HomeA
     assert report["actions"] == [] and not report["assist_exposed"]
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_devices", tool_args={**settings, "mode": "control"}))
     assert out["devices"] == []
+
+
+async def test_non_text_device_name_keeps_valid_battery_alias_and_lowest(hass: HomeAssistant) -> None:
+    from unittest.mock import patch
+
+    api = await _api(hass)
+    config = MockConfigEntry(domain="battery_notes")
+    config.add_to_hass(hass)
+    devices = dr.async_get(hass)
+    device = devices.async_get_or_create(config_entry_id=config.entry_id, identifiers={("zha", "battery")})
+    sensor = er.async_get(hass).async_get_or_create(
+        "sensor", "zha", "test_battery", device_id=device.id, suggested_object_id="test_battery",
+    )
+    er.async_get(hass).async_update_entity(sensor.entity_id, aliases={"Entrance detector"})
+    hass.states.async_set(sensor.entity_id, "30", {"friendly_name": "Porch Battery", "device_class": "battery"})
+    original = type(devices).async_get
+
+    def device_with_computed_name(registry, device_id):
+        if device_id == device.id:
+            return SimpleNamespace(id=device.id, name=object(), name_by_user=None)
+        return original(registry, device_id)
+
+    with patch.object(type(devices), "async_get", device_with_computed_name):
+        named = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={"name": "entrance detector"}))
+        lowest = await api.async_call_tool(llm.ToolInput(tool_name="sentient_batteries", tool_args={}))
+    assert named["batteries"] == [{"name": "Porch", "level": "30%"}]
+    assert [row["level"] for row in lowest["batteries"]][:2] == ["30%", "50%"]
+
+
+async def test_non_text_state_names_keep_separate_batteries_on_one_device(hass: HomeAssistant) -> None:
+    from custom_components.sentient.batteries import readings
+
+    await _api(hass)
+    config = MockConfigEntry(domain="zha")
+    config.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=config.entry_id, identifiers={("zha", "dual")})
+    registry = er.async_get(hass)
+    for suffix, level in (("primary", "31"), ("secondary", "47")):
+        entity = registry.async_get_or_create(
+            "sensor", "zha", suffix, device_id=device.id, suggested_object_id=f"dual_{suffix}_battery",
+        )
+        hass.states.async_set(entity.entity_id, level, {"friendly_name": object(), "device_class": "battery"})
+    reports = readings(hass, lambda eid: eid.startswith("sensor.dual_"))
+    assert reports == [{"name": "dual primary", "level": "31%"}, {"name": "dual secondary", "level": "47%"}]

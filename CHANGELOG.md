@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.60.5
+
+- **Battery questions:** skip non-text entity and device names without losing valid aliases or readable levels. Separate batteries and existing permissions are preserved.
+
 ## 1.60.4
 
 - **Camera questions:** live checks and camera history no longer fail when Home Assistant supplies a non-text camera name. Existing aliases, access checks and cropped snapshots are unchanged.
