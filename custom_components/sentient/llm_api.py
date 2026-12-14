@@ -2315,7 +2315,8 @@ class HeatingTool(_Tool):
     description = (
         "What the house has learned about the heating: how fast each zone warms up, the temperature it's "
         "usually set to, when people usually get up, when it would need to start to be warm by then, and "
-        "whether it warms up early by itself. Read-only."
+        "whether it warms up early by itself. With a heating schedule, 'schedule_next_24h' lists every change it "
+        "will make (night drops included): use it for 'what's the heating doing later?'. Read-only."
     )
 
     # Older agents sometimes include a zone or a temperature in this read-only call.
@@ -2326,7 +2327,18 @@ class HeatingTool(_Tool):
         self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
     ) -> JsonObjectType:
         rt = _runtime(hass)
-        return rt.heating.report() if rt is not None else {"error": "Sentient is not loaded"}
+        if rt is None:
+            return {"error": "Sentient is not loaded"}
+        out = rt.heating.report()
+        from .heating_schedule import changes_ahead, enabled as schedule_on, night_temp
+
+        if (prog := getattr(rt, "heat_prog", None)) is not None and schedule_on(rt.options) and isinstance(out, dict):
+            names = {e: (st.name if (st := hass.states.get(e)) else e) for p in prog.programmes() for e in p["heaters"]}
+            out["schedule_next_24h"] = [
+                {**c, "heater": names.get(c["heater"], c["heater"])}
+                for c in changes_ahead(prog.programmes(), dt_util.now(), night_temp(rt.options, hass))][:12] or (
+                "No changes in the next 24 hours.")
+        return out
 
 
 class RoomWarmingTool(_Tool):
