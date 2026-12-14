@@ -306,7 +306,7 @@ class MotionLights:
             return
         if state.context.user_id is not None and state.context.id not in self._ours[rule.light]:
             self._release(rule.light)
-            self._note(rule, "taken over by hand")
+            self._note(rule, "taken over by someone")
             return
         if self._turn(rule, False):
             self._note(rule, "off: this light's quiet hours")
@@ -380,7 +380,7 @@ class MotionLights:
             return
         if event.context.user_id is not None:
             self._release(rule.light)
-            self._note(rule, "taken over by hand")
+            self._note(rule, "taken over by someone")
             return
         old = event.data["old_state"]
         if old is None or old.state in ("unavailable", "unknown"):
@@ -394,7 +394,7 @@ class MotionLights:
                 return  # only colour, effect or a tiny brightness wobble changed: not a person
         # someone changed it: theirs now, so don't switch it off on them
         self._release(rule.light)
-        self._note(rule, "taken over by hand")
+        self._note(rule, "taken over by someone")
 
     @callback
     def _release(self, light: str) -> None:
@@ -419,7 +419,7 @@ class MotionLights:
         elif (held := self._hand_off.get(rule.light)) is not None:
             if light.state != STATE_ON and dt_util.utcnow() - held < HAND_OFF_STILL:
                 self._hand_off[rule.light] = dt_util.utcnow()  # still in use: keep waiting for the room to be still
-                self._note(rule, "stayed off: switched off by hand")
+                self._note(rule, "stayed off: switched off by someone")
                 return
             self._hand_off.pop(rule.light, None)
         if self._custom_quiet(rule):
