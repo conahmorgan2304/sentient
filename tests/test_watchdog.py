@@ -538,3 +538,38 @@ async def test_heating_already_on_is_offered_a_turn_up_not_put_on(hass: HomeAssi
     asked.clear()
     await offers.async_ask(offer)
     assert asked == ["It has dropped to 17 degrees in here. Shall I put the heating on?"]
+
+
+async def test_heating_offer_reads_the_room_it_is_asked_in(hass: HomeAssistant) -> None:
+    """14 Dec: walking into the living room (18.4) heard "it's 19 degrees in here" from the hallway thermostat."""
+    from homeassistant.helpers import area_registry as ar, entity_registry as er
+
+    hall = ar.async_get(hass).async_get_or_create("Hallway")
+    lounge = ar.async_get(hass).async_get_or_create("Living Room")
+    reg = er.async_get(hass)
+    reg.async_get_or_create("climate", "test", "hall_stat", suggested_object_id="hall")
+    reg.async_update_entity("climate.hall", area_id=hall.id)
+    reg.async_get_or_create("sensor", "test", "lounge_t", suggested_object_id="lounge_temperature")
+    reg.async_update_entity("sensor.lounge_temperature", area_id=lounge.id)
+    hass.states.async_set("climate.hall", "off", {"temperature": 18, "current_temperature": 18.7})
+    hass.states.async_set("sensor.lounge_temperature", "18.44", {"device_class": "temperature"})
+    entry = await _setup(hass)
+    offers = entry.runtime_data.offers
+    offer = offers.items.upsert({
+        "name": "Heating on", "below_entity": "climate.hall", "below": 19, "areas": [lounge.id], "times": "",
+        "questions": "It has dropped to {value} degrees in here. Shall I put the heating on?",
+        "actions": [{"action": "climate.set_temperature", "target": {"entity_id": "climate.hall"}, "data": {"temperature": 20}}]})
+    asked = []
+
+    async def ask(question, **kw):
+        asked.append(question)
+        return type("R", (), {"as_dict": lambda self: {}})()
+    entry.runtime_data.speech.async_ask = ask
+    await offers.async_ask(offer, lounge.id, force=False)
+    assert asked == ["It has dropped to 18.4 degrees in here. Shall I put the heating on?"]
+    # the living room is warm enough even though the hall isn't: no offer there
+    hass.states.async_set("sensor.lounge_temperature", "19.6", {"device_class": "temperature"})
+    offers._last_any = None
+    offer = offers.items.update(offer["id"], last=None) or offers.items.items[offer["id"]]
+    assert (await offers.async_ask(offer, lounge.id, force=False)) == {'error': 'That offer is no longer ready'}
+    assert len(asked) == 1
