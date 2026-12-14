@@ -878,7 +878,31 @@ class WatchTool(_Tool):
             if watch.message:
                 summary += f" and say “{watch.message}”"
             return _prepare_watch_offer(rt, watch, summary)
-        return {"watching": watch.summary()}
+        out: JsonObjectType = {"watching": watch.summary()}
+        if (already := _already_there(hass, watch)) is not None:
+            out["already"] = already
+            out["say"] = "Mention that it's already like that now, so it will speak up the next time it happens."
+        return out
+
+
+def _already_there(hass: HomeAssistant, watch) -> str | None:
+    """Whether a new state watch's condition is already true: 'tell me when the back door closes' on a closed door."""
+    st = hass.states.get(watch.entity_id)
+    if st is None or watch.kind != "state" or st.state in ("unknown", "unavailable"):
+        return None
+    if watch.to_state is not None:
+        if st.state.casefold() != str(watch.to_state).casefold():
+            return None
+        from .acting import state_phrase
+
+        return f"{st.name} is already {state_phrase(hass, watch.entity_id, st.state)}."
+    try:
+        value = float(st.state)
+    except ValueError:
+        return None
+    if watch.above is not None and value > watch.above or watch.below is not None and value < watch.below:
+        return f"{st.name} is already {value:g}."
+    return None
 
 
 _REPEAT_NUMBERS = {word: number for number, word in enumerate(

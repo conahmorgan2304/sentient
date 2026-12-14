@@ -159,6 +159,18 @@ async def test_expiry_and_cancel(hass: HomeAssistant, freezer) -> None:
     assert not entry.runtime_data.watches.watches
 
 
+async def test_watch_says_when_it_is_already_true(hass: HomeAssistant) -> None:
+    await _setup(hass)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    hass.states.async_set("binary_sensor.back_door", "off", {"friendly_name": "Back door", "device_class": "door"})
+    out = await api.async_call_tool(llm.ToolInput(
+        tool_name="sentient_watch",
+        tool_args={"what": "tell me when the back door closes", "entity": "binary_sensor.back_door", "to_state": "off"},
+    ))
+    assert out["already"] == "Back door is already closed." and "next time" in out["say"]
+
+
 async def test_voice_tools(hass: HomeAssistant) -> None:
     await _setup(hass)
     hass.states.async_set("sensor.washer", "running", {"friendly_name": "Washing machine"})
@@ -169,6 +181,7 @@ async def test_voice_tools(hass: HomeAssistant) -> None:
         tool_args={"what": "washing machine finishing", "entity": "washing machine", "to_state": "off", "until": "6pm"},
     ))
     assert out["watching"]["until"] in ("6pm today", "6pm tomorrow")
+    assert "already" not in out
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_watch", tool_args={"what": "x", "entity": "nothing here", "to_state": "on"}))
     assert "can't find" in out["error"]
     api = await llm.async_get_api(hass, "sentient", ctx)
