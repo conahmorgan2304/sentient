@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Une note vide de session vocale n’interrompt plus une commande ; les vérifications et confirmations habituelles des appareils restent applicables.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient ne propose plus d’allumer ce qui est déjà allumé.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nouveau réglage : laissez vos enceintes vocales répondre aux questions d’historique des portes, des caméras et du chauffage des pièces. Désactivé par défaut.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Les réponses sur l’historique des caméras s’appuient désormais sur les enregistrements, et les échanges sur le chauffage conservent l’appareil sélectionné."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Les réponses sur l’historique des caméras s’appuient désormais sur les enregistrements, et les échanges sur le chauffage conservent l’appareil sélectionné.",
+ "Live camera checks and camera history still work when a camera has no display name.": "La vérification en direct et l’historique restent disponibles même si une caméra n’a pas de nom d’affichage."
 }

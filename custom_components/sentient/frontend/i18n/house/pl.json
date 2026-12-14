@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Pusta notatka sesji głosowej nie przerywa już polecenia; nadal obowiązują zwykłe kontrole urządzeń i potwierdzenia.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient nie proponuje już włączenia czegoś, co jest już włączone.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Nowe ustawienie: pozwól głośnikom głosowym odpowiadać na pytania o historię drzwi, kamer i ogrzewania pomieszczeń. Domyślnie wyłączone.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Odpowiedzi o historii kamer opierają się teraz na zapisanych zdarzeniach, a przy dalszych pytaniach o ogrzewanie pozostaje wybrane urządzenie."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Odpowiedzi o historii kamer opierają się teraz na zapisanych zdarzeniach, a przy dalszych pytaniach o ogrzewanie pozostaje wybrane urządzenie.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Podgląd na żywo i historia kamer działają nawet wtedy, gdy jedna z kamer nie ma wyświetlanej nazwy."
 }

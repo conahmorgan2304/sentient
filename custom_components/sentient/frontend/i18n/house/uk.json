@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "Порожня нотатка голосового сеансу більше не перериває команду; звичайні перевірки пристроїв і підтвердження залишаються чинними.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient більше не пропонує вмикати те, що вже ввімкнено.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Нове налаштування: дозвольте голосовим колонкам відповідати на запитання про історію дверей, камер і опалення кімнат. За замовчуванням вимкнено.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Відповіді про історію камер тепер спираються на записи, а в подальших запитах про опалення зберігається вибраний пристрій."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Відповіді про історію камер тепер спираються на записи, а в подальших запитах про опалення зберігається вибраний пристрій.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Перевірки в реальному часі та історія камер працюють, навіть якщо камера не має відображуваного імені."
 }

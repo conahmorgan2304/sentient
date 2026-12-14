@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "O notă goală a sesiunii vocale nu mai întrerupe o comandă; verificările și confirmările obișnuite ale dispozitivelor rămân valabile.",
   "Sentient no longer offers to switch on something that is already on.": "Sentient nu se mai oferă să pornească ceva ce este deja pornit.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "Setare nouă: lasă difuzoarele vocale să răspundă la întrebări despre istoricul ușilor, camerelor și încălzirii camerelor. Dezactivată implicit.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Răspunsurile despre istoricul camerelor se bazează acum pe datele înregistrate, iar cererile ulterioare despre încălzire păstrează dispozitivul ales."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "Răspunsurile despre istoricul camerelor se bazează acum pe datele înregistrate, iar cererile ulterioare despre încălzire păstrează dispozitivul ales.",
+ "Live camera checks and camera history still work when a camera has no display name.": "Verificările în direct și istoricul camerelor funcționează chiar dacă o cameră nu are un nume afișat."
 }

@@ -1823,5 +1823,6 @@
   "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.": "لم تعد ملاحظة الجلسة الصوتية الفارغة تقاطع الأمر؛ وما زالت فحوص الأجهزة والتأكيدات المعتادة سارية.",
   "Sentient no longer offers to switch on something that is already on.": "لن يعرض Sentient بعد الآن تشغيل جهاز يعمل بالفعل.",
   "New setting: let your voice speakers answer door, camera and room heating history questions. Off by default.": "إعداد جديد: السماح لمكبرات الصوت لديك بالإجابة عن أسئلة سجل الأبواب والكاميرات وتدفئة الغرف. متوقف افتراضيًا.",
- "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "تستند إجابات سجل الكاميرا الآن إلى الأدلة المسجّلة، وتحافظ متابعة التدفئة على الجهاز المحدد."
+ "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.": "تستند إجابات سجل الكاميرا الآن إلى الأدلة المسجّلة، وتحافظ متابعة التدفئة على الجهاز المحدد.",
+ "Live camera checks and camera history still work when a camera has no display name.": "تظل عمليات التحقق المباشر وسجل الكاميرات متاحة حتى إذا لم يكن لإحدى الكاميرات اسم عرض."
 }

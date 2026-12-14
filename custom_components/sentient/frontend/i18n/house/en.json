@@ -494,6 +494,7 @@
  "Light show {a}: {b}",
  "Light shows",
  "Lists by voice",
+ "Live camera checks and camera history still work when a camera has no display name.",
  "Local commands can skip the Voice Recognition conversation adapter.",
  "Location reminders work for arriving at or leaving any zone and don't expire. Android phones can ring through a short clock timer, with an optional louder alarm volume.",
  "Looking through cameras",
