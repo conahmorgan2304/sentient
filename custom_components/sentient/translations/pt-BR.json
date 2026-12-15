@@ -217,6 +217,7 @@
           "share_clip_analysis": "Reutilizar análises de clipes correspondentes",
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
+          "sentient_dashboard_room_temperatures": "Sensores de temperatura ambiente para o painel térmico",
           "sentient_dashboard_cameras": "Imagens ao vivo no painel",
           "sentient_dashboard_talk": "Ação de tocar para falar no painel"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Compartilhe análises genéricas compatíveis do mesmo evento Frigate finalizado por meio de observação automática de clipes e perguntas sobre clipes de eventos. O provedor, a cobertura da filmagem e as configurações de identidade devem corresponder. As perguntas personalizadas são analisadas separadamente. Mantenha no máximo 100 resultados na memória por seis horas. Desativado por padrão. Desativar, alterar configurações ou esquecer limpa o cache.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas configurações e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
+          "sentient_dashboard_room_temperatures": "O painel térmico calcula a média das leituras atuais dos termostatos e apenas dos sensores de ambiente que você selecionar.",
           "sentient_dashboard_cameras": "Quantas câmeras mostram uma imagem ao vivo ao mesmo tempo no painel. Todas as câmeras continuam sendo contadas e listadas; esta configuração apenas define quantas imagens abrem de uma vez, porque cada uma consome banda. Quatro é um bom começo.",
           "sentient_dashboard_talk": "Um script, botão, automação ou cena executado quando alguém toca na esfera ou em Falar no painel. Use para acordar o assistente de voz dessa tela. Deixe vazio para abrir a caixa Assist do próprio Home Assistant."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Deixe o desligamento automático respeitar os comandos de voz recentes",
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
+          "sentient_dashboard_room_temperatures": "Sensores de temperatura ambiente para o painel térmico",
           "sentient_dashboard_cameras": "Imagens ao vivo no painel",
           "sentient_dashboard_talk": "Ação de tocar para falar no painel",
           "strict_speech_language": "Usar só o idioma escolhido nos anúncios",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Desativado por padrão. Quando ativado, o desligamento automático de uma luz ou interruptor é mantido por até dois minutos após um comando de ativação por voz protegido de maior prioridade. Não se aplica a pedidos de paragem manual, aquecimento, fechaduras ou alarmes.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas configurações e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
+          "sentient_dashboard_room_temperatures": "O painel térmico calcula a média das leituras atuais dos termostatos e apenas dos sensores de ambiente que você selecionar.",
           "sentient_dashboard_cameras": "Quantas câmeras mostram uma imagem ao vivo ao mesmo tempo no painel. Todas as câmeras continuam sendo contadas e listadas; esta configuração apenas define quantas imagens abrem de uma vez, porque cada uma consome banda. Quatro é um bom começo.",
           "sentient_dashboard_talk": "Um script, botão, automação ou cena executado quando alguém toca na esfera ou em Falar no painel. Use para acordar o assistente de voz dessa tela. Deixe vazio para abrir a caixa Assist do próprio Home Assistant.",
           "strict_speech_language": "Requer tradução falada. Os anúncios de texto livre são verificados localmente e é usada a AI Task configurada quando é necessária uma tradução. O texto não verificado fica na cronologia. Os alertas críticos usam imediatamente um aviso incorporado se o idioma tiver catálogo. Todos os detalhes continuam na cronologia e nas notificações do celular configuradas.",

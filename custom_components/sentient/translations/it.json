@@ -217,6 +217,7 @@
           "share_clip_analysis": "Riusa le analisi delle clip corrispondenti",
           "sentient_dashboard": "Attiva la dashboard di Sentient",
           "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
+          "sentient_dashboard_room_temperatures": "Sensori di temperatura ambiente per il pannello termico",
           "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard",
           "sentient_dashboard_talk": "Azione «tocca per parlare» della dashboard"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Condividi analisi generiche compatibili dello stesso evento Frigate concluso tra la visione automatica delle clip e le domande sulle clip degli eventi. Fornitore, copertura del filmato e impostazioni di identità devono corrispondere. Le domande personalizzate vengono analizzate a parte. Conserva al massimo 100 risultati in memoria per sei ore. Spento di default. Disattivare, cambiare impostazioni o dimenticare svuota la cache.",
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
           "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
+          "sentient_dashboard_room_temperatures": "Il pannello termico fa la media delle letture attuali dei termostati e solo dei sensori ambiente selezionati.",
           "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio.",
           "sentient_dashboard_talk": "Uno script, un pulsante, un'automazione o una scena da eseguire quando qualcuno tocca la sfera o Parla nella dashboard. Usalo per svegliare l'assistente vocale di quello schermo. Lascialo vuoto per aprire la finestra Assist di Home Assistant."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Lo spegnimento automatico rispetta i recenti comandi vocali di accensione",
           "sentient_dashboard": "Attiva la dashboard di Sentient",
           "sentient_dashboard_alarm": "Pannello allarme per la dashboard",
+          "sentient_dashboard_room_temperatures": "Sensori di temperatura ambiente per il pannello termico",
           "sentient_dashboard_cameras": "Immagini in diretta sulla dashboard",
           "sentient_dashboard_talk": "Azione «tocca per parlare» della dashboard",
           "strict_speech_language": "Usa solo la lingua scelta per gli annunci",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Disattivato per impostazione predefinita. Se attivato, lo spegnimento automatico di una luce o di un interruttore viene trattenuto fino a due minuti dopo un comando vocale protetto di accensione con priorità più alta. Non si applica alle richieste manuali di arresto, al riscaldamento, alle serrature o agli allarmi.",
           "sentient_dashboard": "Mostra una dashboard di Sentient separata nella barra laterale. Usa queste impostazioni e i dispositivi già disponibili in Home Assistant.",
           "sentient_dashboard_alarm": "Scegli l'allarme mostrato sulla dashboard se la casa ha più di un pannello.",
+          "sentient_dashboard_room_temperatures": "Il pannello termico fa la media delle letture attuali dei termostati e solo dei sensori ambiente selezionati.",
           "sentient_dashboard_cameras": "Quante telecamere mostrano contemporaneamente un'immagine in diretta sulla dashboard. Tutte le telecamere vengono comunque conteggiate ed elencate; questa impostazione stabilisce solo quante immagini si aprono insieme, perché ciascuna consuma banda. Quattro è un buon inizio.",
           "sentient_dashboard_talk": "Uno script, un pulsante, un'automazione o una scena da eseguire quando qualcuno tocca la sfera o Parla nella dashboard. Usalo per svegliare l'assistente vocale di quello schermo. Lascialo vuoto per aprire la finestra Assist di Home Assistant.",
           "strict_speech_language": "Richiede la traduzione parlata. Gli annunci a testo libero vengono controllati localmente e, quando serve una traduzione, si usa l'AI Task configurato. Il testo non verificato resta nella cronologia. Gli avvisi critici usano subito un avviso integrato se la lingua ha un catalogo. Tutti i dettagli restano nella cronologia e nelle notifiche configurate sul telefono.",

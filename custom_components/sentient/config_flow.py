@@ -220,6 +220,7 @@ from .const import (
     DEFAULT_ANIMAL_HIGH,
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_TALK,
     DEFAULT_DASHBOARD_CAMERAS,
@@ -456,6 +457,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_DASHBOARD, **d(CONF_DASHBOARD, False)): selector.BooleanSelector(),
             vol.Optional(CONF_DASHBOARD_ALARM, **d(CONF_DASHBOARD_ALARM)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="alarm_control_panel")
+            ),
+            vol.Optional(CONF_DASHBOARD_ROOM_TEMPERATURES, **d(CONF_DASHBOARD_ROOM_TEMPERATURES, [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="temperature", multiple=True)
             ),
             vol.Optional(CONF_DASHBOARD_TALK, **d(CONF_DASHBOARD_TALK)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["script", "button", "automation", "scene"])

@@ -125,7 +125,8 @@
     const alarm = pick("alarm", settings.sentient_dashboard_alarm, byDomain("alarm_control_panel"));
     const allClimate = byDomain("climate");
     const climate = pick("climate", settings.heating_entities, allClimate);
-    const roomSensors = pick("roomSensors", settings.inside_sensors, byDomain("sensor").filter((id) => area(id) && species(id) === "temperature")).slice(0, 12);
+    // An area says where a sensor is, not whether it measures room air.
+    const roomSensors = pick("roomSensors", settings.sentient_dashboard_room_temperatures, []);
     const weather = pick("weather", settings.briefing_weather, byDomain("weather").slice(0, 1));
     const defaultLights = pick("lights", [], byDomain("light"));
     const appliances = list(settings.appliances);

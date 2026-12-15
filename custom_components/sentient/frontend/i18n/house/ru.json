@@ -51,6 +51,7 @@
  "Not verified": "Не проверено",
  "Self-test: {a} of {b} answers right, {c} not verified": "Самопроверка: {a} из {b} ответов верны, {c} не проверено",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Вошедшие в систему администраторы могут спросить Assist на английском о настроенном входе, используя существующие записи датчика и камеры.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Панель климата усредняет текущие показания термостатов и только выбранных комнатных датчиков.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Очень разговорчивый — необязательная настройка до 12 инициативных замечаний в час.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "С включёнными мгновенными ответами Assist после входа может сказать, когда указанная дверь открывалась в последний раз и сколько её открытий показывает Recorder за сегодня.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "При включённом поиске по записям дома Assist после входа может по-английски кратко рассказать, что было записано у указанной двери или на камере.",

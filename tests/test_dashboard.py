@@ -10,6 +10,7 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
     CONF_DASHBOARD_CAMERAS,
+    CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_TILES,
@@ -46,6 +47,19 @@ def test_settings_use_only_permitted_dashboard_fields() -> None:
     assert settings[CONF_DASHBOARD_ALARM] == ["alarm_control_panel.home"]
     assert "ai_task_entity" not in settings
     assert dashboard_settings({}, lambda _: True) == {"enabled": False}
+
+
+def test_thermal_only_exposes_explicit_permission_filtered_room_sensors() -> None:
+    options = {CONF_DASHBOARD: True, "inside_sensors": ["sensor.voice_device"]}
+    settings = dashboard_settings(options, lambda _: True)["settings"]
+    assert settings[CONF_DASHBOARD_ROOM_TEMPERATURES] == []
+    assert "inside_sensors" not in settings
+
+    options[CONF_DASHBOARD_ROOM_TEMPERATURES] = [
+        "sensor.lounge", "sensor.private", "sensor.lounge", "climate.not_a_sensor"
+    ]
+    settings = dashboard_settings(options, lambda entity: entity != "sensor.private")["settings"]
+    assert settings[CONF_DASHBOARD_ROOM_TEMPERATURES] == ["sensor.lounge"]
 
 
 def test_tap_to_talk_target_is_a_readable_script_button_automation_or_scene() -> None:

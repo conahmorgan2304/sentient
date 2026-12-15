@@ -51,6 +51,7 @@
  "Not verified": "Nem ellenőrzött",
  "Self-test: {a} of {b} answers right, {c} not verified": "Önteszt: {a}/{b} helyes válasz, {c} nem ellenőrzött",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "A bejelentkezett rendszergazdák angolul kérdezhetik az Assistot egy beállított bejáratról a nyitásérzékelő és a kamera meglévő feljegyzései alapján.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "A hőmérsékleti műszerfal a termosztátok aktuális értékeit és csak a kiválasztott szobaérzékelők adatait átlagolja.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "A Nagyon beszédes választható beállítás óránként legfeljebb 12 proaktív megjegyzéshez.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Ha az azonnali válaszok be vannak kapcsolva, bejelentkezve megkérdezheted az Assisttól, mikor nyílt ki utoljára egy megnevezett ajtó, és hány nyitást mutat ma a Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Az egyesített otthoni bizonyítékkeresés bekapcsolása után a bejelentkezett Assist angolul összefoglalhatja egy megnevezett ajtó vagy kamera feljegyzéseit.",

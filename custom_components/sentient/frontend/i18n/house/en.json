@@ -897,6 +897,7 @@
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.",
  "The Sentient page's top bar now stays clear of a phone's status bar and notch, so the menu can always be opened in the Home Assistant app.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.",
  "The Timeline shows the evidence behind driveway checks and speaker announcements. Frigate labels can stay with the object that was actually tracked.",
  "The alarm",
  "The announcement was held back: ",

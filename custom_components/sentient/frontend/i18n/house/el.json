@@ -51,6 +51,7 @@
  "Not verified": "Δεν επαληθεύτηκε",
  "Self-test: {a} of {b} answers right, {c} not verified": "Αυτοέλεγχος: {a} από {b} σωστές απαντήσεις, {c} μη επαληθευμένες",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Οι συνδεδεμένοι διαχειριστές μπορούν να ρωτήσουν το Assist στα αγγλικά για μια ρυθμισμένη είσοδο, χρησιμοποιώντας υπάρχοντα αρχεία επαφής και κάμερας.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Ο πίνακας θερμοκρασίας υπολογίζει τον μέσο όρο των τρεχουσών μετρήσεων των θερμοστατών και μόνο των αισθητήρων δωματίου που επιλέγεις.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Το Πολύ ομιλητικός είναι προαιρετική προρύθμιση για έως 12 αυθόρμητα σχόλια ανά ώρα.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Με ενεργές τις άμεσες απαντήσεις, το Assist μπορεί μετά τη σύνδεση να σας πει πότε άνοιξε για τελευταία φορά μια συγκεκριμένη πόρτα και πόσα ανοίγματα δείχνει σήμερα το Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Με ενεργή την ενοποιημένη αναζήτηση στοιχείων του σπιτιού, το Assist στα αγγλικά μπορεί μετά τη σύνδεση να συνοψίσει τι καταγράφηκε σε μια συγκεκριμένη πόρτα ή κάμερα.",

@@ -51,6 +51,7 @@
  "Not verified": "ยังไม่ได้ตรวจสอบ",
  "Self-test: {a} of {b} answers right, {c} not verified": "การทดสอบตนเอง: ตอบถูก {a} จาก {b} คำตอบ ยังไม่ได้ตรวจสอบ {c} คำตอบ",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "ผู้ดูแลที่ลงชื่อเข้าใช้สามารถถาม Assist ภาษาอังกฤษเกี่ยวกับทางเข้าที่ตั้งค่าไว้โดยใช้บันทึกเดิมของเซ็นเซอร์และกล้อง",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "แดชบอร์ดอุณหภูมิคำนวณค่าเฉลี่ยจากค่าปัจจุบันของเทอร์โมสตัทและเซ็นเซอร์ห้องที่คุณเลือกเท่านั้น",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "ช่างพูดมากเป็นตัวเลือกสำหรับการกล่าวเชิงรุกสูงสุด 12 ครั้งต่อชั่วโมง",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "เมื่อเปิดคำตอบทันที ผู้ใช้ที่ลงชื่อเข้าใช้ Assist สามารถถามได้ว่าประตูที่ระบุเปิดครั้งล่าสุดเมื่อใด และวันนี้ Recorder บันทึกการเปิดไว้กี่ครั้ง",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "เมื่อเปิดการค้นหาหลักฐานในบ้านแบบรวม ผู้ใช้ที่ลงชื่อเข้าใช้ Assist ภาษาอังกฤษสามารถขอสรุปสิ่งที่บันทึกไว้ที่ประตูหรือกล้องที่ระบุได้",

@@ -551,3 +551,43 @@ test("dashboard soak probe measures real rendering and synthetic video through n
     server.close();
   }
 });
+
+test("Thermal ignores automatically discovered equipment and uses only selected room readings", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage();
+    const home = structuredClone(house);
+    home.states["climate.downstairs"].attributes.current_temperature = 20;
+    home.states["climate.downstairs"].attributes.temperature = 18.5;
+    home.states["weather.roof"].attributes.temperature = -8;
+    home.options.inside_sensors = ["sensor.printer"];
+    for (const [name, value] of [["printer", "35"], ["outside", "-8"], ["hall", "18"], ["offline", "unavailable"]]) {
+      const id = "sensor." + name;
+      home.states[id] = state(id, value, {device_class:"temperature", unit_of_measurement:"°C"});
+      home.entities[id] = {area_id:"study"};
+    }
+    const url = "http://127.0.0.1:" + server.address().port + "/sentient-dashboard";
+    async function check(expectedRooms, expectedAverage) {
+      await page.goto(url);
+      await page.evaluate((fixture) => connectHome(fixture), home);
+      await page.locator('.navs [data-page="climate"]').click();
+      const thermal = page.locator(".deep-page");
+      await thermal.getByText("House average", {exact:true}).waitFor();
+      const readout = (label) => thermal.locator(".rd > div").filter({hasText:label}).locator("b").textContent();
+      assert.equal(await readout("House average"), expectedAverage);
+      assert.equal(await readout("Setpoint"), "18.5°");
+      assert.equal(await readout("Outside"), "-8.0°");
+      assert.equal(await thermal.locator(".dial .big").textContent(), expectedAverage);
+      const shown = await thermal.locator("button.room").evaluateAll((nodes) => nodes.map((node) => node.dataset.entity));
+      assert.deepEqual(shown, expectedRooms);
+    }
+    await check([], "20.0°");
+    home.options.sentient_dashboard_room_temperatures = ["sensor.hall", "sensor.offline"];
+    await check(["sensor.hall"], "19.0°");
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});

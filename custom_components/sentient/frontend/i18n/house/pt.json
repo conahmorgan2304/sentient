@@ -51,6 +51,7 @@
  "Not verified": "Não verificado",
  "Self-test: {a} of {b} answers right, {c} not verified": "Autoteste: {a} de {b} respostas certas, {c} sem verificação",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Os administradores com sessão iniciada podem perguntar ao Assist em inglês sobre uma entrada configurada com os registos existentes do sensor e da câmara.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "O painel térmico calcula a média das leituras actuais dos termóstatos e apenas dos sensores ambiente que seleccionares.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Muito falador é uma opção para até 12 comentários proativos por hora.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Com as respostas instantâneas ativas, Assist pode dizer-lhe, após iniciar sessão, quando uma porta específica abriu pela última vez e quantas aberturas o Recorder mostra hoje.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Com a pesquisa unificada de provas da casa ativa, o Assist em inglês pode resumir, depois de iniciar sessão, o que foi registado numa porta ou câmara específica.",

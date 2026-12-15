@@ -217,6 +217,7 @@
           "share_clip_analysis": "Gunakan kembali analisis klip yang cocok",
           "sentient_dashboard": "Aktifkan dasbor Sentient",
           "sentient_dashboard_alarm": "Panel alarm untuk dasbor",
+          "sentient_dashboard_room_temperatures": "Sensor suhu ruangan untuk dasbor suhu",
           "sentient_dashboard_cameras": "Gambar langsung di dasbor",
           "sentient_dashboard_talk": "Aksi ketuk-untuk-bicara di dasbor"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Bagikan analisis umum yang kompatibel dari acara Frigate yang sama melalui menonton klip otomatis dan pertanyaan klip acara. Penyedia, cakupan rekaman, dan pengaturan identitas harus cocok. Pertanyaan khusus dianalisis secara terpisah. Simpan maksimal 100 hasil dalam memori selama enam jam. Mati secara default. Menonaktifkan, mengubah pengaturan, atau melupakan akan menghapus cache.",
           "sentient_dashboard": "Tampilkan dasbor Sentient terpisah di bilah samping. Dasbor memakai pengaturan ini dan perangkat yang sudah ada di Home Assistant.",
           "sentient_dashboard_alarm": "Pilih alarm yang ditampilkan di dasbor jika rumah punya lebih dari satu panel.",
+          "sentient_dashboard_room_temperatures": "Dasbor suhu menghitung rata-rata pembacaan termostat saat ini dan hanya sensor ruangan yang kamu pilih.",
           "sentient_dashboard_cameras": "Berapa kamera yang menampilkan gambar langsung sekaligus di dasbor. Semua kamera tetap dihitung dan dicantumkan; pengaturan ini hanya menetapkan berapa gambar yang terbuka sekaligus, karena setiap gambar memakan bandwidth. Empat adalah awal yang baik.",
           "sentient_dashboard_talk": "Skrip, tombol, otomasi, atau adegan yang dijalankan saat seseorang mengetuk bola atau Bicara di dasbor. Gunakan untuk membangunkan asisten suara di layar itu. Kosongkan untuk membuka kotak Assist milik Home Assistant."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Biarkan mati otomatis mengikuti perintah suara terbaru",
           "sentient_dashboard": "Aktifkan dasbor Sentient",
           "sentient_dashboard_alarm": "Panel alarm untuk dasbor",
+          "sentient_dashboard_room_temperatures": "Sensor suhu ruangan untuk dasbor suhu",
           "sentient_dashboard_cameras": "Gambar langsung di dasbor",
           "sentient_dashboard_talk": "Aksi ketuk-untuk-bicara di dasbor",
           "strict_speech_language": "Gunakan hanya bahasa yang dipilih untuk pengumuman",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Mati secara default. Jika diaktifkan, lampu atau sakelar akan dimatikan secara otomatis hingga dua menit setelah perintah suara yang dilindungi dengan prioritas lebih tinggi. Tidak berlaku untuk permintaan penghentian manual, pemanas, kunci, atau alarm.",
           "sentient_dashboard": "Tampilkan dasbor Sentient terpisah di bilah samping. Dasbor memakai pengaturan ini dan perangkat yang sudah ada di Home Assistant.",
           "sentient_dashboard_alarm": "Pilih alarm yang ditampilkan di dasbor jika rumah punya lebih dari satu panel.",
+          "sentient_dashboard_room_temperatures": "Dasbor suhu menghitung rata-rata pembacaan termostat saat ini dan hanya sensor ruangan yang kamu pilih.",
           "sentient_dashboard_cameras": "Berapa kamera yang menampilkan gambar langsung sekaligus di dasbor. Semua kamera tetap dihitung dan dicantumkan; pengaturan ini hanya menetapkan berapa gambar yang terbuka sekaligus, karena setiap gambar memakan bandwidth. Empat adalah awal yang baik.",
           "sentient_dashboard_talk": "Skrip, tombol, otomasi, atau adegan yang dijalankan saat seseorang mengetuk bola atau Bicara di dasbor. Gunakan untuk membangunkan asisten suara di layar itu. Kosongkan untuk membuka kotak Assist milik Home Assistant.",
           "strict_speech_language": "Memerlukan terjemahan lisan. Pengumuman teks bebas diperiksa secara lokal dan AI Task yang dikonfigurasi dipakai saat perlu diterjemahkan. Kata-kata yang belum terverifikasi disimpan di linimasa. Peringatan kritis langsung memakai peringatan bawaan jika bahasanya punya katalog. Detail lengkap tetap ada di linimasa dan notifikasi ponsel yang dikonfigurasi.",

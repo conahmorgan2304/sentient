@@ -51,6 +51,7 @@
  "Not verified": "Doğrulanmadı",
  "Self-test: {a} of {b} answers right, {c} not verified": "Öz test: {b} yanıttan {a} doğru, {c} doğrulanmadı",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Oturum açan yöneticiler, mevcut kontak ve kamera kayıtlarıyla yapılandırılmış bir giriş hakkında İngilizce Assist’e soru sorabilir.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Sıcaklık panosu, termostatların güncel ölçümlerinin ve yalnızca seçtiğin oda sensörlerinin ortalamasını alır.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Çok konuşkan, saatte en fazla 12 kendiliğinden yorum için isteğe bağlı bir ayardır.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Anında yanıtlar açıkken oturum açan kullanıcılar Assist'e belirli bir kapının en son ne zaman açıldığını ve Recorder'ın bugün kaç açılma gösterdiğini sorabilir.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Ev kanıtlarını birlikte arama açıkken oturum açan kullanıcılar İngilizce Assist’ten belirli bir kapıda veya kamerada kaydedilenleri özetlemesini isteyebilir.",

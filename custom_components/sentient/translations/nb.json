@@ -217,6 +217,7 @@
           "share_clip_analysis": "Gjenbruk matchende klippanalyser",
           "sentient_dashboard": "Slå på Sentient-dashbordet",
           "sentient_dashboard_alarm": "Alarmpanel for dashbordet",
+          "sentient_dashboard_room_temperatures": "Romtemperatursensorer for temperaturpanelet",
           "sentient_dashboard_cameras": "Direktebilder på dashbordet",
           "sentient_dashboard_talk": "Trykk-og-snakk-handling på dashbordet"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Del kompatible generiske analyser av den samme ferdige Frigate-hendelsen på tvers av automatisk klippseing og spørsmål om hendelsesklipp. Leverandør, opptaksdekning og identitetsinnstillinger må samsvare. Tilpassede spørsmål analyseres separat. Oppbevar maksimalt 100 resultater i minnet i seks timer. Av som standard. Deaktivering, endring av innstillinger eller glemmer tømmer hurtigbufferen.",
           "sentient_dashboard": "Vis et eget Sentient-dashbord i sidepanelet. Det bruker disse innstillingene og enhetene som allerede finnes i Home Assistant.",
           "sentient_dashboard_alarm": "Velg alarmen som vises på dashbordet hvis huset har mer enn ett panel.",
+          "sentient_dashboard_room_temperatures": "Temperaturpanelet beregner gjennomsnittet av gjeldende termostatmålinger og bare romsensorene du velger.",
           "sentient_dashboard_cameras": "Hvor mange kameraer viser et direktebilde samtidig på dashbordet. Alle kameraer blir fortsatt telt og listet; dette bestemmer bare hvor mange bilder som åpnes samtidig, fordi hvert bilde koster båndbredde. Fire er et godt startpunkt.",
           "sentient_dashboard_talk": "Et skript, en knapp, en automasjon eller en scene som kjøres når noen trykker på kulen eller Snakk på dashbordet. Bruk det til å vekke taleassistenten på den skjermen. La stå tomt for å åpne Home Assistants egen Assist-boks."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "La auto-off respektere nylige talekommandoer",
           "sentient_dashboard": "Slå på Sentient-dashbordet",
           "sentient_dashboard_alarm": "Alarmpanel for dashbordet",
+          "sentient_dashboard_room_temperatures": "Romtemperatursensorer for temperaturpanelet",
           "sentient_dashboard_cameras": "Direktebilder på dashbordet",
           "sentient_dashboard_talk": "Trykk-og-snakk-handling på dashbordet",
           "strict_speech_language": "Bruk bare det valgte språket i kunngjøringer",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Av som standard. Når den er aktivert, holdes en automatisk avslåing av et lys eller en bryter i opptil to minutter etter en bevoktet tale-på-kommando med høyere prioritet. Gjelder ikke manuelle stoppforespørsler, oppvarming, låser eller alarmer.",
           "sentient_dashboard": "Vis et eget Sentient-dashbord i sidepanelet. Det bruker disse innstillingene og enhetene som allerede finnes i Home Assistant.",
           "sentient_dashboard_alarm": "Velg alarmen som vises på dashbordet hvis huset har mer enn ett panel.",
+          "sentient_dashboard_room_temperatures": "Temperaturpanelet beregner gjennomsnittet av gjeldende termostatmålinger og bare romsensorene du velger.",
           "sentient_dashboard_cameras": "Hvor mange kameraer viser et direktebilde samtidig på dashbordet. Alle kameraer blir fortsatt telt og listet; dette bestemmer bare hvor mange bilder som åpnes samtidig, fordi hvert bilde koster båndbredde. Fire er et godt startpunkt.",
           "sentient_dashboard_talk": "Et skript, en knapp, en automasjon eller en scene som kjøres når noen trykker på kulen eller Snakk på dashbordet. Bruk det til å vekke taleassistenten på den skjermen. La stå tomt for å åpne Home Assistants egen Assist-boks.",
           "strict_speech_language": "Krever muntlig oversettelse. Kunngjøringer med fritekst sjekkes lokalt, og den oppsatte AI-oppgaven brukes når noe må oversettes. Ukontrollert tekst blir liggende i tidslinjen. Kritiske varsler bruker straks en innebygd advarsel hvis språket har en katalog. Alle detaljer blir i tidslinjen og i de oppsatte telefonvarslene.",

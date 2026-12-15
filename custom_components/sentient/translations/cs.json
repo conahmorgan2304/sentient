@@ -217,6 +217,7 @@
           "share_clip_analysis": "Znovu použij analýzy odpovídajících klipů",
           "sentient_dashboard": "Zapnout nástěnku Sentient",
           "sentient_dashboard_alarm": "Panel alarmu pro nástěnku",
+          "sentient_dashboard_room_temperatures": "Pokojová čidla pro teplotní panel",
           "sentient_dashboard_cameras": "Živé obrazovky na dashboardu",
           "sentient_dashboard_talk": "Akce klepnutí pro mluvení na přehledu"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Sdílejte kompatibilní obecné analýzy stejné dokončené události Frigate v rámci automatického sledování klipů a otázek týkajících se klipů událostí. Poskytovatel, pokrytí záběrů a nastavení identity se musí shodovat. Vlastní otázky jsou analyzovány samostatně. Uchovávejte maximálně 100 výsledků v paměti po dobu šesti hodin. Ve výchozím nastavení vypnuto. Zakázání, změna nastavení nebo zapomenutí vymaže mezipaměť.",
           "sentient_dashboard": "Zobrazit samostatnou nástěnku Sentient v postranním panelu. Používá tato nastavení a zařízení, která už jsou v Home Assistant k dispozici.",
           "sentient_dashboard_alarm": "Vyberte alarm zobrazený na nástěnce, pokud má dům více panelů.",
+          "sentient_dashboard_room_temperatures": "Teplotní panel počítá průměr z aktuálních měření termostatů a pouze z vybraných pokojových čidel.",
           "sentient_dashboard_cameras": "Kolik kamer současně zobrazuje živý obraz na dashboardu. Všechny kamery se stále počítají a uvádějí; toto nastavení určuje pouze, kolik obrazů se otevře naráz, protože každý stojí šířku pásma. Čtyři je dobrý začátek.",
           "sentient_dashboard_talk": "Skript, tlačítko, automatizace nebo scéna, která se spustí po klepnutí na kouli nebo na Mluvit na přehledu. Použijte ji k probuzení hlasového asistenta na dané obrazovce. Když ji necháte prázdnou, otevře se vlastní okno Assist v Home Assistantu."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Nech automatické vypnutí respektovat poslední hlasové příkazy",
           "sentient_dashboard": "Zapnout nástěnku Sentient",
           "sentient_dashboard_alarm": "Panel alarmu pro nástěnku",
+          "sentient_dashboard_room_temperatures": "Pokojová čidla pro teplotní panel",
           "sentient_dashboard_cameras": "Živé obrazovky na dashboardu",
           "sentient_dashboard_talk": "Akce klepnutí pro mluvení na přehledu",
           "strict_speech_language": "Pro hlášení používat jen zvolený jazyk",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Ve výchozím nastavení vypnuto. Je-li tato funkce povolena, po hlídaném hlasovém příkazu s vyšší prioritou je podrženo automatické zhasnutí světla nebo vypínače po dobu až dvou minut. Nevztahuje se na požadavky na ruční zastavení, topení, zámky nebo alarmy.",
           "sentient_dashboard": "Zobrazit samostatnou nástěnku Sentient v postranním panelu. Používá tato nastavení a zařízení, která už jsou v Home Assistant k dispozici.",
           "sentient_dashboard_alarm": "Vyberte alarm zobrazený na nástěnce, pokud má dům více panelů.",
+          "sentient_dashboard_room_temperatures": "Teplotní panel počítá průměr z aktuálních měření termostatů a pouze z vybraných pokojových čidel.",
           "sentient_dashboard_cameras": "Kolik kamer současně zobrazuje živý obraz na dashboardu. Všechny kamery se stále počítají a uvádějí; toto nastavení určuje pouze, kolik obrazů se otevře naráz, protože každý stojí šířku pásma. Čtyři je dobrý začátek.",
           "sentient_dashboard_talk": "Skript, tlačítko, automatizace nebo scéna, která se spustí po klepnutí na kouli nebo na Mluvit na přehledu. Použijte ji k probuzení hlasového asistenta na dané obrazovce. Když ji necháte prázdnou, otevře se vlastní okno Assist v Home Assistantu.",
           "strict_speech_language": "Vyžaduje mluvený překlad. Hlášení s volným textem se kontrolují místně, a když je potřeba překlad, použije se nastavený AI Task. Neověřené znění zůstane na časové ose. Kritická upozornění hned použijí vestavěné varování, pokud má jazyk katalog. Všechny podrobnosti zůstávají na časové ose a v nastavených oznámeních na telefon.",

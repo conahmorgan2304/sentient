@@ -217,6 +217,7 @@
           "share_clip_analysis": "Tái sử dụng các phân tích clip phù hợp",
           "sentient_dashboard": "Bật bảng điều khiển Sentient",
           "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển",
+          "sentient_dashboard_room_temperatures": "Cảm biến nhiệt độ phòng cho bảng nhiệt độ",
           "sentient_dashboard_cameras": "Hình trực tiếp trên bảng điều khiển",
           "sentient_dashboard_talk": "Hành động chạm để nói trên bảng điều khiển"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Chia sẻ các phân tích chung tương thích của cùng một sự kiện Frigate đã hoàn thành trên các câu hỏi xem clip tự động và clip sự kiện. Nhà cung cấp, phạm vi phủ sóng của cảnh quay và cài đặt danh tính phải khớp nhau. Các câu hỏi tùy chỉnh được phân tích riêng. Lưu giữ tối đa 100 kết quả trong bộ nhớ trong sáu giờ. Tắt theo mặc định. Vô hiệu hóa, thay đổi cài đặt hoặc quên xóa bộ nhớ đệm.",
           "sentient_dashboard": "Hiển thị bảng điều khiển Sentient riêng ở thanh bên. Bảng dùng các cài đặt này và các thiết bị đã có trong Home Assistant.",
           "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng.",
+          "sentient_dashboard_room_temperatures": "Bảng nhiệt độ tính trung bình số đo hiện tại của bộ điều nhiệt và chỉ các cảm biến phòng bạn chọn.",
           "sentient_dashboard_cameras": "Số camera hiển thị hình trực tiếp cùng lúc trên bảng điều khiển. Tất cả camera vẫn được đếm và liệt kê; cài đặt này chỉ quy định có bao nhiêu hình mở cùng lúc, vì mỗi hình đều tốn băng thông. Bốn là mức khởi đầu hợp lý.",
           "sentient_dashboard_talk": "Một tập lệnh, nút, tự động hóa hoặc cảnh chạy khi ai đó chạm vào quả cầu hoặc Nói trên bảng điều khiển. Dùng để đánh thức trợ lý giọng nói trên màn hình đó. Để trống để mở hộp Assist của Home Assistant."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Cho phép tính năng tự động tắt tuân theo các lệnh bật giọng nói gần đây",
           "sentient_dashboard": "Bật bảng điều khiển Sentient",
           "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển",
+          "sentient_dashboard_room_temperatures": "Cảm biến nhiệt độ phòng cho bảng nhiệt độ",
           "sentient_dashboard_cameras": "Hình trực tiếp trên bảng điều khiển",
           "sentient_dashboard_talk": "Hành động chạm để nói trên bảng điều khiển",
           "strict_speech_language": "Chỉ dùng ngôn ngữ đã chọn cho thông báo",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Tắt theo mặc định. Khi được bật, tính năng tự động tắt đèn hoặc công tắc sẽ được giữ trong tối đa hai phút sau khi có lệnh bật bằng giọng nói được bảo vệ ở mức ưu tiên cao hơn. Không áp dụng cho các yêu cầu dừng thủ công, sưởi ấm, khóa hoặc báo động.",
           "sentient_dashboard": "Hiển thị bảng điều khiển Sentient riêng ở thanh bên. Bảng dùng các cài đặt này và các thiết bị đã có trong Home Assistant.",
           "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng.",
+          "sentient_dashboard_room_temperatures": "Bảng nhiệt độ tính trung bình số đo hiện tại của bộ điều nhiệt và chỉ các cảm biến phòng bạn chọn.",
           "sentient_dashboard_cameras": "Số camera hiển thị hình trực tiếp cùng lúc trên bảng điều khiển. Tất cả camera vẫn được đếm và liệt kê; cài đặt này chỉ quy định có bao nhiêu hình mở cùng lúc, vì mỗi hình đều tốn băng thông. Bốn là mức khởi đầu hợp lý.",
           "sentient_dashboard_talk": "Một tập lệnh, nút, tự động hóa hoặc cảnh chạy khi ai đó chạm vào quả cầu hoặc Nói trên bảng điều khiển. Dùng để đánh thức trợ lý giọng nói trên màn hình đó. Để trống để mở hộp Assist của Home Assistant.",
           "strict_speech_language": "Cần dịch bằng giọng nói. Thông báo văn bản tự do được kiểm tra cục bộ và AI Task đã cấu hình được dùng khi cần dịch. Lời chưa được xác minh được giữ trên dòng thời gian. Cảnh báo nghiêm trọng dùng ngay cảnh báo tích hợp nếu ngôn ngữ có danh mục. Toàn bộ chi tiết vẫn có trên dòng thời gian và trong thông báo điện thoại đã cấu hình.",

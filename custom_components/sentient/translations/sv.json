@@ -217,6 +217,7 @@
           "share_clip_analysis": "Återanvänd matchande klippanalyser",
           "sentient_dashboard": "Aktivera Sentient-instrumentpanelen",
           "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen",
+          "sentient_dashboard_room_temperatures": "Rumstemperatursensorer för temperaturpanelen",
           "sentient_dashboard_cameras": "Livebilder på instrumentpanelen",
           "sentient_dashboard_talk": "Tryck-och-prata-åtgärd på instrumentpanelen"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Dela kompatibla generiska analyser av samma färdiga Frigate-händelse över automatisk klipptittande och frågor om händelseklipp. Leverantör, filmtäckning och identitetsinställningar måste matcha. Anpassade frågor analyseras separat. Behåll högst 100 resultat i minnet i sex timmar. Av som standard. Om du inaktiverar, ändrar inställningar eller glömmer bort rensas cacheminnet.",
           "sentient_dashboard": "Visa en separat Sentient-instrumentpanel i sidofältet. Den använder dessa inställningar och de enheter som redan finns i Home Assistant.",
           "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel.",
+          "sentient_dashboard_room_temperatures": "Temperaturpanelen beräknar medelvärdet av aktuella termostatvärden och bara de rumssensorer du väljer.",
           "sentient_dashboard_cameras": "Hur många kameror visar en livebild samtidigt på instrumentpanelen. Alla kameror räknas och listas fortfarande; detta ställer bara in hur många bilder som öppnas samtidigt, eftersom varje bild kostar bandbredd. Fyra är en bra start.",
           "sentient_dashboard_talk": "Ett skript, en knapp, en automation eller en scen som körs när någon trycker på klotet eller Prata på instrumentpanelen. Använd den för att väcka röstassistenten på den skärmen. Lämna tomt för att öppna Home Assistants egen Assist-ruta."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Låt automatisk avstängning respektera senaste röstkommandon",
           "sentient_dashboard": "Aktivera Sentient-instrumentpanelen",
           "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen",
+          "sentient_dashboard_room_temperatures": "Rumstemperatursensorer för temperaturpanelen",
           "sentient_dashboard_cameras": "Livebilder på instrumentpanelen",
           "sentient_dashboard_talk": "Tryck-och-prata-åtgärd på instrumentpanelen",
           "strict_speech_language": "Använd bara det valda språket för utrop",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Av som standard. När det är aktiverat hålls en automatisk avstängning av en lampa eller strömbrytare i upp till två minuter efter ett bevakat röstkommando med högre prioritet. Gäller inte manuella stoppförfrågningar, värme, lås eller larm.",
           "sentient_dashboard": "Visa en separat Sentient-instrumentpanel i sidofältet. Den använder dessa inställningar och de enheter som redan finns i Home Assistant.",
           "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel.",
+          "sentient_dashboard_room_temperatures": "Temperaturpanelen beräknar medelvärdet av aktuella termostatvärden och bara de rumssensorer du väljer.",
           "sentient_dashboard_cameras": "Hur många kameror visar en livebild samtidigt på instrumentpanelen. Alla kameror räknas och listas fortfarande; detta ställer bara in hur många bilder som öppnas samtidigt, eftersom varje bild kostar bandbredd. Fyra är en bra start.",
           "sentient_dashboard_talk": "Ett skript, en knapp, en automation eller en scen som körs när någon trycker på klotet eller Prata på instrumentpanelen. Använd den för att väcka röstassistenten på den skärmen. Lämna tomt för att öppna Home Assistants egen Assist-ruta.",
           "strict_speech_language": "Kräver talad översättning. Utrop med fritext kontrolleras lokalt och den inställda AI-uppgiften används när en översättning behövs. Okontrollerad text stannar i tidslinjen. Kritiska larm använder direkt en inbyggd varning om språket har en katalog. Alla detaljer finns kvar i tidslinjen och i de inställda telefonaviseringarna.",
