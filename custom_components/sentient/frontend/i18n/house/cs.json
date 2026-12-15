@@ -1838,5 +1838,6 @@
  "Back on the list": "Zpět na seznamu",
  "Renamed": "Přejmenováno",
  "taken over by someone": "převzal někdo jiný",
- "stayed off: switched off by someone": "zůstalo vypnuté: někdo ho vypnul"
+ "stayed off: switched off by someone": "zůstalo vypnuté: někdo ho vypnul",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější."
 }

@@ -354,3 +354,46 @@ async def test_why_returns_request_records_only_for_readable_exposed_devices(has
     entry.runtime_data.speech.guest_mode = True
     out = await api.async_call_tool(llm.ToolInput("sentient_why", {"what": "light.a"}))
     assert "requests" not in out
+
+
+async def test_a_temperature_set_on_an_off_thermostat_is_not_called_a_failed_command(
+    hass: HomeAssistant, freezer
+) -> None:
+    """Live 15 Dec: 21 was set on the switched-off heating at 08:14, then at 08:16 Sentient said it "couldn't
+    confirm the heating was set to 21 … may not have received the command". The setpoint took; say it's off."""
+    await _setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "off", {"temperature": 18, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                   blocking=True, context=Context())
+    hass.states.async_set("climate.heating", "off", {"temperature": 21, "friendly_name": "Heating"})
+    freezer.tick(timedelta(seconds=21))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=91))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == [
+        "The heating is set to 21 degrees, but it's switched off, so it won't heat until it's turned on."]
+    rt = hass.config_entries.async_entries(DOMAIN)[0].runtime_data
+    assert [r["status"] for r in rt.followthrough.records] == ["set, switched off"]
+
+
+async def test_a_setpoint_that_never_took_on_an_off_thermostat_is_still_reported(hass: HomeAssistant, freezer) -> None:
+    await _setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "off", {"temperature": 18, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                   blocking=True, context=Context())
+    for seconds in (21, 91):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == [
+        "I couldn't confirm the heating was set to 21 degrees after the request. It may not have received the command."]

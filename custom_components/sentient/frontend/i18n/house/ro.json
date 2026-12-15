@@ -1838,5 +1838,6 @@
  "Back on the list": "Din nou pe listă",
  "Renamed": "Redenumit",
  "taken over by someone": "preluat de cineva",
- "stayed off: switched off by someone": "a rămas oprită: oprită de cineva"
+ "stayed off: switched off by someone": "a rămas oprită: oprită de cineva",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Setarea unei temperaturi cu încălzirea oprită nu mai sună ca un eșec, iar răspunsurile din jurnalul de vizitatori și din rezumat sunt mai exacte."
 }

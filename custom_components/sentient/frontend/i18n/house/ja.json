@@ -1838,5 +1838,6 @@
  "Back on the list": "リストに戻しました",
  "Renamed": "名前を変更しました",
  "taken over by someone": "誰かが引き継いだ",
- "stayed off: switched off by someone": "オフのまま: 誰かがオフにしました"
+ "stayed off: switched off by someone": "オフのまま: 誰かがオフにしました",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖房がオフのときに温度を設定しても失敗のようには伝えなくなり、来訪者ログと朝の要約の回答がより正確になりました。"
 }

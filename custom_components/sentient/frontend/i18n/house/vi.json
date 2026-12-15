@@ -1838,5 +1838,6 @@
  "Back on the list": "Trở lại danh sách",
  "Renamed": "Đã đổi tên",
  "taken over by someone": "có người tiếp quản",
- "stayed off: switched off by someone": "vẫn tắt: có người đã tắt"
+ "stayed off: switched off by someone": "vẫn tắt: có người đã tắt",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Đặt nhiệt độ khi máy sưởi đang tắt không còn nghe như bị lỗi, và câu trả lời từ nhật ký khách và bản tóm tắt chính xác hơn."
 }

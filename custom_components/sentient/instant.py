@@ -371,7 +371,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
     if not options.get(CONF_INSTANT) or not text:
         return None
     from .llm_api import _entity_read_permission
-    from .local_answers import COMING, SECURITY, VISITORS, _coming_up, _visitors, is_question
+    from .local_answers import COMING, SECURITY, VISITOR_LOG, VISITORS, _coming_up, _visitors, is_question
 
     text = " ".join(text.split())
     polish = (language or "").lower().split("-")[0] == "pl"
@@ -452,7 +452,7 @@ async def async_answer(hass: HomeAssistant, rt: Any, text: str, context: Context
         if COMING.search(text):
             return _coming_up(rt, text)
         if VISITORS.search(text):
-            return _visitors(rt, empty_ok=False)
+            return _visitors(rt, empty_ok=bool(VISITOR_LOG.search(text)))
         if (language or "en").lower().partition("-")[0] == "en" and (
                 household := await household_answer(hass, rt, text, context, readable)):
             return household

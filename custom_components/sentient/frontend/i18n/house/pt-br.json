@@ -1838,5 +1838,6 @@
  "Back on the list": "De volta à lista",
  "Renamed": "Renomeado",
  "taken over by someone": "assumido por alguém",
- "stayed off: switched off by someone": "continuou desligada: alguém desligou"
+ "stayed off: switched off by someone": "continuou desligada: alguém desligou",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Ajustar uma temperatura com o aquecimento desligado não soa mais como uma falha, e as respostas do registro de visitas e do resumo estão mais precisas."
 }

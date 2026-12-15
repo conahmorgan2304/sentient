@@ -317,3 +317,24 @@ async def test_briefing_leaves_out_a_thought_the_house_has_moved_past(hass, free
     facts = await gather_briefing(hass, rt)
     assert facts["overnight_thoughts"] == ["The bins go out tomorrow."]
     assert "never 'still'" in facts["overnight_thoughts_note"]
+
+
+async def test_briefing_marks_a_learned_habit_as_a_habit_not_a_schedule(hass, freezer):
+    """15 Dec 08:03: "the living room light is scheduled to go off at about 9:20" from an unadopted habit."""
+    from custom_components.sentient.learning import Routine
+    from custom_components.sentient.upkeep import gather_briefing
+
+    freezer.move_to("2026-12-15 08:00:00+00:00")
+    await hass.config.async_set_time_zone("Europe/London")
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    rt.learner.routines.clear()
+    rt.learner.routines["habit"] = Routine("light.living", "Living room light", "off", 9 * 60 + 20, "every day",
+                                           0.8, 4, 5.0, id="habit")
+    rt.learner.routines["done"] = Routine("light.porch", "Porch light", "on", 9 * 60, "every day", 0.9, 5, 5.0,
+                                          id="done", adopted=True)
+    facts = await gather_briefing(hass, rt)
+    coming = facts["routines_coming_up"]
+    assert any(line.endswith("(a habit only: nothing is set to do it)") and "Living room light" in line
+               for line in coming)
+    assert any(line.endswith("(the house does this)") and "Porch light" in line for line in coming)

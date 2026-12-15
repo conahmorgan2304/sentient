@@ -1838,5 +1838,6 @@
  "Back on the list": "重新加入清单",
  "Renamed": "已重命名",
  "taken over by someone": "有人接手",
- "stayed off: switched off by someone": "保持关闭：有人关掉"
+ "stayed off: switched off by someone": "保持关闭：有人关掉",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖气关闭时设定温度不再听起来像失败，访客记录和早晨简报的回答也更准确。"
 }

@@ -1838,5 +1838,6 @@
  "Back on the list": "Kembali di daftar",
  "Renamed": "Diganti nama",
  "taken over by someone": "diambil alih seseorang",
- "stayed off: switched off by someone": "tetap mati: dimatikan seseorang"
+ "stayed off: switched off by someone": "tetap mati: dimatikan seseorang",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Mengatur suhu saat pemanas mati tidak lagi terdengar seperti kegagalan, dan jawaban dari log tamu serta ringkasan pagi lebih akurat."
 }

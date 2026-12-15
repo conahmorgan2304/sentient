@@ -1838,5 +1838,6 @@
  "Back on the list": "Weer op de lijst",
  "Renamed": "Hernoemd",
  "taken over by someone": "door iemand overgenomen",
- "stayed off: switched off by someone": "bleef uit: door iemand uitgezet"
+ "stayed off: switched off by someone": "bleef uit: door iemand uitgezet",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Een temperatuur instellen terwijl de verwarming uit staat klinkt niet meer als een mislukking, en antwoorden uit het bezoekerslogboek en de briefing zijn nauwkeuriger."
 }

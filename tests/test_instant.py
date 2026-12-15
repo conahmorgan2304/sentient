@@ -313,3 +313,15 @@ def test_an_empty_visitor_log_is_not_said_as_nobody():
     rt = SimpleNamespace(visitors=SimpleNamespace(today=lambda: [], summary=lambda limit: []))
     assert _visitors(rt, empty_ok=False) is None
     assert _visitors(rt) == "nobody has been logged at the door today."
+
+
+def test_a_question_about_the_visitor_log_is_answered_from_an_empty_log():
+    """Self-test 15 Dec: "According to the visitor log only … has any visitor been recorded at the front door since
+    local midnight today?" went to the AI after 1.61.0 and came back "I couldn't verify the camera's history"."""
+    from custom_components.sentient.local_answers import VISITOR_LOG, VISITORS
+
+    asked = ("According to the visitor log only (not camera motion or person detections), has any visitor been "
+             "recorded at the front door since local midnight today?")
+    assert VISITORS.search(asked) and VISITOR_LOG.search(asked)
+    assert VISITORS.search("Has anyone come round today?")
+    assert not VISITOR_LOG.search("Has anyone come round today?")

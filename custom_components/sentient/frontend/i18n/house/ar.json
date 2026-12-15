@@ -1838,5 +1838,6 @@
  "Back on the list": "أُعيد إلى القائمة",
  "Renamed": "أُعيدت تسميته",
  "taken over by someone": "تولّاه شخص ما",
- "stayed off: switched off by someone": "بقي مطفأً: أطفأه شخص ما"
+ "stayed off: switched off by someone": "بقي مطفأً: أطفأه شخص ما",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "ضبط درجة الحرارة والتدفئة مطفأة لم يعد يبدو كأنه فشل، وأصبحت إجابات سجل الزوار والملخّص أدق."
 }
