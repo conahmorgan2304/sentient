@@ -1838,5 +1838,6 @@
  "Back on the list": "আবার তালিকায়",
  "Renamed": "নাম বদলানো হয়েছে",
  "taken over by someone": "কেউ নিয়ন্ত্রণ নিয়েছে",
- "stayed off: switched off by someone": "বন্ধ রইল: কেউ বন্ধ করেছে"
+ "stayed off: switched off by someone": "বন্ধ রইল: কেউ বন্ধ করেছে",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "হিটিং বন্ধ থাকা অবস্থায় তাপমাত্রা ঠিক করলে আর ব্যর্থতার মতো শোনায় না, আর দর্শনার্থী লগ ও সারসংক্ষেপের উত্তর আরও নির্ভুল।"
 }

@@ -1838,5 +1838,6 @@
  "Back on the list": "שוב ברשימה",
  "Renamed": "שונה שם",
  "taken over by someone": "מישהו השתלט",
- "stayed off: switched off by someone": "נשאר כבוי: מישהו כיבה"
+ "stayed off: switched off by someone": "נשאר כבוי: מישהו כיבה",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "הגדרת טמפרטורה כשהחימום כבוי כבר לא נשמעת ככישלון, והתשובות מיומן המבקרים ומהתדריך מדויקות יותר."
 }

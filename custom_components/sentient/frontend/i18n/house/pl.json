@@ -1838,5 +1838,6 @@
  "Back on the list": "Z powrotem na liście",
  "Renamed": "Zmieniono nazwę",
  "taken over by someone": "ktoś przejął",
- "stayed off: switched off by someone": "pozostało wyłączone: ktoś wyłączył"
+ "stayed off: switched off by someone": "pozostało wyłączone: ktoś wyłączył",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Ustawienie temperatury przy wyłączonym ogrzewaniu nie brzmi już jak błąd, a odpowiedzi z dziennika gości i porannego podsumowania są dokładniejsze."
 }

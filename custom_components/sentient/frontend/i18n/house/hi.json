@@ -1838,5 +1838,6 @@
  "Back on the list": "फिर से सूची में",
  "Renamed": "नाम बदला गया",
  "taken over by someone": "किसी ने संभाल लिया",
- "stayed off: switched off by someone": "बंद रहा: किसी ने बंद किया"
+ "stayed off: switched off by someone": "बंद रहा: किसी ने बंद किया",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "हीटिंग बंद होने पर तापमान सेट करना अब विफलता जैसा नहीं लगता, और आगंतुक लॉग व ब्रीफ़िंग के जवाब अधिक सटीक हैं।"
 }

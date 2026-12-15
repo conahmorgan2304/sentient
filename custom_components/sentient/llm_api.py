@@ -2782,7 +2782,9 @@ class VisitorsTool(_Tool):
     name = "sentient_visitors"
     description = (
         "Who came to the door recently (from the doorbell camera), e.g. 'did anyone come round?', "
-        "'has a parcel come?'. Gives local times and plain descriptions, never names."
+        "'has a parcel come?'. Gives local times and plain descriptions, never names. 'logged_today' counts the "
+        "visits logged since midnight: 0 means none were logged today, which is the answer to a question about "
+        "the visitor log. The log holds door visits, not every camera detection."
     )
     parameters = vol.Schema({})
 
@@ -2792,7 +2794,7 @@ class VisitorsTool(_Tool):
         rt = _runtime(hass)
         if rt is None:
             return {"error": "Sentient is not loaded"}
-        return {"visitors": rt.visitors.summary(10)}
+        return {"logged_today": len(rt.visitors.today()), "visitors": rt.visitors.summary(10)}
 
 
 class TidyTool(_Tool):

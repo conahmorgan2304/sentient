@@ -1838,5 +1838,6 @@
  "Back on the list": "Takaisin listalla",
  "Renamed": "Nimetty uudelleen",
  "taken over by someone": "joku otti hallintaansa",
- "stayed off: switched off by someone": "jäi pois päältä: joku sammutti"
+ "stayed off: switched off by someone": "jäi pois päältä: joku sammutti",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Lämpötilan asettaminen lämmityksen ollessa pois päältä ei enää kuulosta epäonnistumiselta, ja vierailijalokin ja aamukatsauksen vastaukset ovat tarkempia."
 }

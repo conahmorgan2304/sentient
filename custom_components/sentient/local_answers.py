@@ -33,6 +33,9 @@ COMING = re.compile(
 VISITORS = re.compile(r"\b(anyone|anybody|someone)\b.*\b(come round|came round|been round|call(ed)? round|at the door|"
                       r"to the door|knock(ed)?|rang|ring the (bell|doorbell))\b|\bvisitors?\b|\bwho (came|called|rang)\b|"
                       r"\b(parcels?|delivery|deliveries)\b.*\b(come|came|left|arrived|been)\b", re.I)
+# the question is about the log itself ("according to the visitor log…", "has anyone been logged?"): an empty log is
+# then the answer, not a reason to look at the cameras (self-test 15 Dec, after 1.61.0 sent it all to the AI)
+VISITOR_LOG = re.compile(r"\b(visitor log|the log|logged|recorded)\b", re.I)
 LEAD = "My AI isn't answering right now, so this is straight from the house: "
 
 

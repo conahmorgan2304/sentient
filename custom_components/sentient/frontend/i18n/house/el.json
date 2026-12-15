@@ -1838,5 +1838,6 @@
  "Back on the list": "Ξανά στη λίστα",
  "Renamed": "Μετονομάστηκε",
  "taken over by someone": "το ανέλαβε κάποιος",
- "stayed off: switched off by someone": "έμεινε σβηστό: το έσβησε κάποιος"
+ "stayed off: switched off by someone": "έμεινε σβηστό: το έσβησε κάποιος",
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Η ρύθμιση θερμοκρασίας με κλειστή θέρμανση δεν ακούγεται πια σαν αποτυχία, και οι απαντήσεις από το αρχείο επισκεπτών και την ενημέρωση είναι πιο ακριβείς."
 }

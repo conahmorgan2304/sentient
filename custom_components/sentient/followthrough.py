@@ -109,6 +109,19 @@ def worked(state, want: tuple[str, Any]) -> bool | None:
     return None
 
 
+def set_but_off(state, want: tuple[str, Any]) -> bool:
+    """A temperature request that landed on a thermostat that is switched off.
+
+    A temperature alone leaves an off thermostat off (the voice is told so), so the setpoint is what to check: it
+    took, the device simply isn't heating. Saying "it may not have received the command" there is wrong (live 15
+    Dec: 21 was set at 08:14, then "I couldn't confirm the heating was set to 21" at 08:16).
+    """
+    if state is None or want[0] != "temperature" or state.state != "off":
+        return False
+    actual = finite_float(state.attributes.get("temperature"))
+    return actual is not None and want[1] is not None and abs(actual - want[1]) < 0.26
+
+
 class FollowThrough:
     """Checks that voice requests to devices actually happened."""
 
@@ -271,6 +284,11 @@ class FollowThrough:
             return
         st = self.hass.states.get(entity_id)
         status = worked(st, pending['want'])
+        if set_but_off(st, pending["want"]):
+            self._pending.pop(entity_id, None)
+            self._close(pending, "set, switched off", st)
+            pending['task'] = self.hass.async_create_task(self._async_say_set_but_off(st, pending))
+            return
         if pending["reached"] or status is True or (status is None and st is not None):
             self._pending.pop(entity_id, None)
             self._close(pending, "confirmed" if pending["reached"] or status is True else "can't tell", st)
@@ -282,6 +300,18 @@ class FollowThrough:
             return
         pending['reporting'] = True
         pending['task'] = self.hass.async_create_task(self._async_report([st], pending["want"], pending["satellite"], entity_id, pending))
+
+    async def _async_say_set_but_off(self, st, pending: dict[str, Any]) -> None:
+        """The setpoint took but the thermostat is off: say that plainly, once, on the speaker they used."""
+        name = (st.name or pending["name"]).lower()
+        value = pending["want"][1]
+        message = (f"The {name} is set to {value:g} degrees, but it's switched off, so it won't heat until it's "
+                   "turned on.")
+        try:
+            with because(f"you asked for the {name} to be set to {value:g} degrees while it was switched off"):
+                await self.speech.async_say(message, "normal", [pending["satellite"]], source="followthrough")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Could not say a thermostat is off: %s", err)
 
     async def _async_report(self, failed: list, want, satellite: str, entity_id=None, pending=None) -> None:
         if pending is not None:

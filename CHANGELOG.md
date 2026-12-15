@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.62.1
+
+Fixes from the 15 December live check of 1.62.0.
+
+- **Heating follow-through:** setting a temperature while the thermostat is switched off is checked against the setpoint, not the on/off state. When the setpoint took, Sentient says the heating is set but switched off, instead of "I couldn't confirm the heating was set to 21 … it may not have received the command".
+- **Visitor log:** a question about the visitor log itself ("according to the visitor log…", "has anyone been logged?") is answered from the log again when it's empty. 1.61.0 sent every empty-log question to the AI, which failed the nightly self-test. The visitors tool now also says how many visits were logged today.
+- **Morning briefing:** learned habits the house doesn't carry out are marked as habits, and the briefing is told to say "usually", never "scheduled" ("the living room light is scheduled to go off at about 9:20").
+
 ## 1.62.0
 
 - **Compare mornings:** the optional local room-heating history can compare today and yesterday on the same local-clock window. It reports retained readings and what they cannot prove.
