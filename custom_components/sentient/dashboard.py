@@ -14,6 +14,7 @@ from homeassistant.core import HomeAssistant, callback
 from .const import (
     CONF_DASHBOARD,
     CONF_DASHBOARD_ALARM,
+    CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
@@ -55,7 +56,7 @@ _ENTITY_SETTINGS = {
     "camera_security_sensors": {"binary_sensor"},
     "camera_security_inside": {"binary_sensor"},
     "heating_entities": {"climate"},
-    "inside_sensors": {"sensor"},
+    CONF_DASHBOARD_ROOM_TEMPERATURES: {"sensor"},
     "briefing_weather": {"weather"},
     "appliances": {"switch", "fan", "vacuum", "sensor", "water_heater"},
     CONF_DASHBOARD_ALARM: {"alarm_control_panel"},

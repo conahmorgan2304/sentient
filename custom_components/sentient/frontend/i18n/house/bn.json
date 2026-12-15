@@ -51,6 +51,7 @@
  "Not verified": "যাচাই হয়নি",
  "Self-test: {a} of {b} answers right, {c} not verified": "স্ব-পরীক্ষা: {b}-এর মধ্যে {a}টি সঠিক, {c}টি যাচাই হয়নি",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "সাইন ইন করা প্রশাসকেরা বিদ্যমান কন্টাক্ট ও ক্যামেরা রেকর্ড থেকে একটি নির্দিষ্ট প্রবেশপথ সম্পর্কে ইংরেজি Assist-কে জিজ্ঞাসা করতে পারেন।",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "তাপমাত্রা ড্যাশবোর্ড বর্তমান থার্মোস্ট্যাট রিডিং ও শুধু আপনার বেছে নেওয়া ঘরের সেন্সরের গড় দেখায়।",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "খুব আড্ডাবাজ একটি ঐচ্ছিক সেটিং, প্রতি ঘণ্টায় সর্বোচ্চ ১২টি নিজে থেকে মন্তব্যের জন্য।",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "তাৎক্ষণিক উত্তর চালু থাকলে, সাইন ইন করা Assist একটি নির্দিষ্ট দরজা শেষ কখন খুলেছিল এবং আজ Recorder-এ কতবার খোলার রেকর্ড আছে তা বলতে পারে।",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "পরিবারের একীভূত প্রমাণ অনুসন্ধান চালু থাকলে, সাইন ইন করা ইংরেজি Assist একটি নির্দিষ্ট দরজা বা ক্যামেরায় কী রেকর্ড হয়েছে তা সংক্ষেপে বলতে পারে।",

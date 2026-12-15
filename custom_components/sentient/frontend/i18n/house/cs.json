@@ -51,6 +51,7 @@
  "Not verified": "Neověřeno",
  "Self-test: {a} of {b} answers right, {c} not verified": "Autotest: {a} z {b} odpovědí správně, {c} neověřeno",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Přihlášení správci se mohou anglicky zeptat Assist na nastavený vstup s využitím stávajících záznamů kontaktu a kamery.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Teplotní panel počítá průměr z aktuálních měření termostatů a pouze z vybraných pokojových čidel.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Velmi hovorný je volitelná předvolba až pro 12 proaktivních poznámek za hodinu.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Se zapnutými okamžitými odpověďmi může přihlášený Assist říct, kdy se pojmenované dveře naposledy otevřely a kolik otevření dnes zaznamenal Recorder.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Se zapnutým sjednoceným vyhledáváním důkazů může přihlášený Assist v angličtině shrnout, co bylo zaznamenáno u konkrétních dveří nebo kamery.",

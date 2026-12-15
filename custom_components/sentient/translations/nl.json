@@ -217,6 +217,7 @@
           "share_clip_analysis": "Overeenkomende clipanalyses hergebruiken",
           "sentient_dashboard": "Sentient-dashboard inschakelen",
           "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
+          "sentient_dashboard_room_temperatures": "Kamertemperatuursensoren voor het temperatuurpaneel",
           "sentient_dashboard_cameras": "Livebeelden op het dashboard",
           "sentient_dashboard_talk": "Tik-om-te-praten-actie op het dashboard"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "Compatibele algemene analyses van dezelfde afgeronde Frigate-gebeurtenis delen tussen automatisch clips bekijken en vragen over gebeurtenisclips. Aanbieder, dekking van de beelden en identiteitsinstellingen moeten overeenkomen. Eigen vragen worden apart geanalyseerd. Hooguit 100 resultaten zes uur in het geheugen bewaren. Standaard uit. Uitschakelen, instellingen wijzigen of vergeten wist de cache.",
           "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
           "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
+          "sentient_dashboard_room_temperatures": "Het temperatuurpaneel berekent het gemiddelde van actuele thermostaatmetingen en alleen de kamersensoren die je selecteert.",
           "sentient_dashboard_cameras": "Hoeveel camera's tegelijk een livebeeld op het dashboard tonen. Alle camera's worden nog steeds geteld en getoond; dit bepaalt alleen hoeveel beelden er tegelijk openen, want elk beeld kost bandbreedte. Vier is een goed begin.",
           "sentient_dashboard_talk": "Een script, knop, automatisering of scène die draait wanneer iemand op het dashboard op de bol of Praten tikt. Gebruik het om de spraakassistent op dat scherm wakker te maken. Laat leeg om het eigen Assist-venster van Home Assistant te openen."
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "Automatisch uitschakelen houdt rekening met recente spraakopdrachten om aan te zetten",
           "sentient_dashboard": "Sentient-dashboard inschakelen",
           "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
+          "sentient_dashboard_room_temperatures": "Kamertemperatuursensoren voor het temperatuurpaneel",
           "sentient_dashboard_cameras": "Livebeelden op het dashboard",
           "sentient_dashboard_talk": "Tik-om-te-praten-actie op het dashboard",
           "strict_speech_language": "Alleen de gekozen taal gebruiken voor meldingen",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "Standaard uit. Indien ingeschakeld, wordt automatisch uitschakelen van een lamp of schakelaar tot twee minuten uitgesteld na een beveiligde spraakopdracht om aan te zetten met hogere prioriteit. Geldt niet voor handmatige stopverzoeken, verwarming, sloten of alarmen.",
           "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
           "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
+          "sentient_dashboard_room_temperatures": "Het temperatuurpaneel berekent het gemiddelde van actuele thermostaatmetingen en alleen de kamersensoren die je selecteert.",
           "sentient_dashboard_cameras": "Hoeveel camera's tegelijk een livebeeld op het dashboard tonen. Alle camera's worden nog steeds geteld en getoond; dit bepaalt alleen hoeveel beelden er tegelijk openen, want elk beeld kost bandbreedte. Vier is een goed begin.",
           "sentient_dashboard_talk": "Een script, knop, automatisering of scène die draait wanneer iemand op het dashboard op de bol of Praten tikt. Gebruik het om de spraakassistent op dat scherm wakker te maken. Laat leeg om het eigen Assist-venster van Home Assistant te openen.",
           "strict_speech_language": "Vereist gesproken vertaling. Meldingen met vrije tekst worden lokaal gecontroleerd en de ingestelde AI-taak wordt gebruikt als een vertaling nodig is. Niet-gecontroleerde tekst blijft in de tijdlijn. Kritieke waarschuwingen gebruiken direct een ingebouwde waarschuwing als de taal een catalogus heeft. Alle details blijven in de tijdlijn en in de ingestelde telefoonmeldingen.",

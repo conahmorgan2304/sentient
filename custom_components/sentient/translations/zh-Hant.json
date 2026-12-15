@@ -217,6 +217,7 @@
           "share_clip_analysis": "重複使用匹配剪輯分析",
           "sentient_dashboard": "啟用 Sentient 儀表板",
           "sentient_dashboard_alarm": "儀表板的警報面板",
+          "sentient_dashboard_room_temperatures": "溫度面板使用的室溫感測器",
           "sentient_dashboard_cameras": "儀表板上的即時畫面",
           "sentient_dashboard_talk": "儀表板上的點擊說話動作"
         },
@@ -414,6 +415,7 @@
           "share_clip_analysis": "跨自动剪辑观看和事件剪辑问题共享同一成品 Frigate 事件的兼容通用分析。提供者、鏡頭覆蓋範圍和身分設定必須相符。自訂問題單獨分析。最多可在記憶體中保留 100 個結果 6 小時。預設關閉。停用、更改設定或忘記清除快取。",
           "sentient_dashboard": "在側邊欄顯示單獨的 Sentient 儀表板。它使用這些設定以及 Home Assistant 中已有的裝置。",
           "sentient_dashboard_alarm": "如果家裡有多個面板，請選擇在儀表板上顯示的警報。",
+          "sentient_dashboard_room_temperatures": "溫度面板只將恆溫器的目前讀數與你選取的室溫感測器讀數納入平均。",
           "sentient_dashboard_cameras": "儀表板上同時顯示即時畫面的攝影機數量。所有攝影機仍會計入並列出；此設定只決定同時開啟多少個畫面，因為每個畫面都會佔用頻寬。四是個合適的起點。",
           "sentient_dashboard_talk": "當有人在儀表板上點擊球體或「說話」時執行的腳本、按鈕、自動化或場景。可用它喚醒該螢幕上的語音助理。留空則開啟 Home Assistant 內建的 Assist 對話框。"
         }
@@ -828,6 +830,7 @@
           "autooff_respect_recent_voice": "讓自動關閉尊重最近的語音指令",
           "sentient_dashboard": "啟用 Sentient 儀表板",
           "sentient_dashboard_alarm": "儀表板的警報面板",
+          "sentient_dashboard_room_temperatures": "溫度面板使用的室溫感測器",
           "sentient_dashboard_cameras": "儀表板上的即時畫面",
           "sentient_dashboard_talk": "儀表板上的點擊說話動作",
           "strict_speech_language": "通知只使用所選語言",
@@ -1247,6 +1250,7 @@
           "autooff_respect_recent_voice": "預設關閉。啟用後，在發出更高優先順序的受保護語音命令後，燈或開關的自動關閉將保持最多兩分鐘。不適用於手動停止請求、加熱、鎖定或警報。",
           "sentient_dashboard": "在側邊欄顯示單獨的 Sentient 儀表板。它使用這些設定以及 Home Assistant 中已有的裝置。",
           "sentient_dashboard_alarm": "如果家裡有多個面板，請選擇在儀表板上顯示的警報。",
+          "sentient_dashboard_room_temperatures": "溫度面板只將恆溫器的目前讀數與你選取的室溫感測器讀數納入平均。",
           "sentient_dashboard_cameras": "儀表板上同時顯示即時畫面的攝影機數量。所有攝影機仍會計入並列出；此設定只決定同時開啟多少個畫面，因為每個畫面都會佔用頻寬。四是個合適的起點。",
           "sentient_dashboard_talk": "當有人在儀表板上點擊球體或「說話」時執行的腳本、按鈕、自動化或場景。可用它喚醒該螢幕上的語音助理。留空則開啟 Home Assistant 內建的 Assist 對話框。",
           "strict_speech_language": "需要語音翻譯。自由文字通知會在本地檢查，需要翻譯時使用已設定的 AI Task。未經核實的措辭保留在時間軸中。如果該語言有目錄，嚴重警報會立即使用內建警告。完整詳情保留在時間軸和已設定的手機通知中。",

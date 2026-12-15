@@ -51,6 +51,7 @@
  "Not verified": "Chưa xác minh",
  "Self-test: {a} of {b} answers right, {c} not verified": "Tự kiểm tra: {a} trong {b} câu trả lời đúng, {c} chưa xác minh",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Quản trị viên đã đăng nhập có thể hỏi Assist tiếng Anh về một lối vào đã cấu hình, dựa trên bản ghi cảm biến tiếp điểm và camera có sẵn.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Bảng nhiệt độ tính trung bình số đo hiện tại của bộ điều nhiệt và chỉ các cảm biến phòng bạn chọn.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Rất hay nói là tuỳ chọn cho tối đa 12 nhận xét chủ động mỗi giờ.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Khi bật trả lời tức thì, người dùng đã đăng nhập có thể hỏi Assist một cửa cụ thể mở lần cuối khi nào và hôm nay Recorder ghi nhận cửa đó mở bao nhiêu lần.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Khi bật tra cứu bằng chứng trong nhà hợp nhất, người dùng đã đăng nhập có thể yêu cầu Assist tiếng Anh tóm tắt những gì đã ghi ở một cửa hoặc camera cụ thể.",

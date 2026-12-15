@@ -51,6 +51,7 @@
  "Not verified": "미확인",
  "Self-test: {a} of {b} answers right, {c} not verified": "자체 테스트: {b}개 중 {a}개 정답, {c}개 미확인",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "로그인한 관리자라면 기존 접점 센서와 카메라 기록으로 설정된 출입구에 관해 영어 Assist에 물어볼 수 있습니다.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "온도 대시보드는 온도 조절기의 현재 측정값과 선택한 실내 센서의 측정값만 평균에 반영합니다.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "매우 수다스러움은 시간당 최대 12회 자발적으로 언급하는 선택 설정입니다.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "즉시 답변을 켜면 로그인한 Assist에서 지정한 문이 마지막으로 열린 때와 오늘 Recorder에 기록된 열림 횟수를 확인할 수 있습니다.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "집 기록 통합 조회를 켜면 로그인한 영어 Assist가 지정한 문이나 카메라의 기록을 요약할 수 있습니다.",

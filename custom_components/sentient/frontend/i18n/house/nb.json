@@ -51,6 +51,7 @@
  "Not verified": "Ikke verifisert",
  "Self-test: {a} of {b} answers right, {c} not verified": "Selvtest: {a} av {b} svar riktige, {c} ikke verifisert",
  "Signed-in administrators can ask English Assist about a configured entry using existing contact and camera records.": "Innloggede administratorer kan spørre Assist på engelsk om en konfigurert inngang ved hjelp av eksisterende kontakt- og kameraopptak.",
+ "The Thermal dashboard averages current thermostat readings and only the room sensors you select.": "Temperaturpanelet beregner gjennomsnittet av gjeldende termostatmålinger og bare romsensorene du velger.",
  "Very chatty is an optional preset for up to 12 proactive noticing remarks per hour.": "Svært pratsom er et valgfritt nivå med opptil 12 proaktive bemerkninger per time.",
  "With Instant answers on, signed-in Assist can tell you when one named door last opened and how many openings Recorder shows today.": "Med øyeblikkelige svar slått på kan innloggede brukere spørre Assist når en navngitt dør sist ble åpnet, og hvor mange åpninger Recorder viser i dag.",
  "With Unified household evidence lookup enabled, signed-in English Assist can summarise what was recorded at one named door or camera.": "Når samlet oppslag i husets registreringer er slått på, kan en innlogget bruker be Assist på engelsk om et sammendrag for én navngitt dør eller ett kamera.",

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.2
+
+- **Thermal dashboard:** current thermostat readings stay separate from setpoints and outdoor temperatures. Add indoor thermometers in Sentient → Settings → This page → Room temperature sensors for Thermal. Without a selection, the average uses only current thermostat readings. Existing explicit Lovelace room sensor selections still work.
+
 ## 1.62.1
 
 Fixes from the 15 December live check of 1.62.0.
