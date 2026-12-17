@@ -38,6 +38,31 @@ _SCOPED_NEGATIVE = re.compile(
 )
 
 
+# The live look's own instruction (WatchManager.async_look) asks for this sentence when
+# the view is readable but the thing asked about isn't in it. On 17 Dec "Check on the
+# rabbits" got "I can't see them from this camera right now." back, this filter threw
+# it away, and Sentient said the cropped snapshot gave no usable answer.
+_NOT_IN_VIEW = re.compile(
+    r"i (?:can't|cannot|couldn't|could not) (?:see|spot) "
+    r"(?P<thing>them|it|anyone|anybody|(?:any|the|your|my|our|a|an) (?:[a-z'-]+ ){0,3}[a-z'-]+)"
+    r"(?P<where> (?:in|inside|by|near|around|at) (?:the |their |its )?(?:[a-z'-]+ )?[a-z'-]+)?"
+    r" (?:from|on|through) (?:this|the) camera(?: right now| at the moment| just now)?[.!]?",
+    re.I,
+)
+# Words that make the sentence about the camera or the picture, not about what's in view.
+_NOT_A_THING = frozenset((
+    "anything", "camera", "clearly", "detail", "details", "feed", "footage", "frame", "image", "images",
+    "much", "photo", "picture", "snapshot", "stream", "video", "view", "well",
+))
+
+
+def _not_in_view(plain: str) -> bool:
+    if (found := _NOT_IN_VIEW.fullmatch(plain)) is None:
+        return False
+    words = re.findall(r"[a-z]+", (found["thing"] + " " + (found["where"] or "")).lower())
+    return not _NOT_A_THING.intersection(words)
+
+
 def observation(value: object) -> str:
     """Reject empty, non-text and unsupported replies to the image request."""
     if not isinstance(value, str):
@@ -45,7 +70,7 @@ def observation(value: object) -> str:
     answer = " ".join(value.split())
     plain = answer.replace("’", "'")
     return answer if 0 < len(answer) <= 1500 and (
-        not _NO_OBSERVATION.match(plain) or _SCOPED_NEGATIVE.fullmatch(plain)
+        not _NO_OBSERVATION.match(plain) or _SCOPED_NEGATIVE.fullmatch(plain) or _not_in_view(plain)
     ) else ""
 
 

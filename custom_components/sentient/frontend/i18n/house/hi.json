@@ -1841,5 +1841,6 @@
  "Renamed": "नाम बदला गया",
  "taken over by someone": "किसी ने संभाल लिया",
  "stayed off: switched off by someone": "बंद रहा: किसी ने बंद किया",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "हीटिंग बंद होने पर तापमान सेट करना अब विफलता जैसा नहीं लगता, और आगंतुक लॉग व ब्रीफ़िंग के जवाब अधिक सटीक हैं।"
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "हीटिंग बंद होने पर तापमान सेट करना अब विफलता जैसा नहीं लगता, और आगंतुक लॉग व ब्रीफ़िंग के जवाब अधिक सटीक हैं।",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "जब कैमरा वह नहीं देख पाता जिसके बारे में आपने पूछा, तो Sentient यही बताता है, यह नहीं कहता कि स्नैपशॉट से काम का जवाब नहीं मिला।"
 }

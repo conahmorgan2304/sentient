@@ -1841,5 +1841,6 @@
  "Renamed": "เปลี่ยนชื่อแล้ว",
  "taken over by someone": "มีคนเข้าควบคุม",
  "stayed off: switched off by someone": "ยังปิดอยู่: มีคนปิด",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "การตั้งอุณหภูมิขณะปิดเครื่องทำความร้อนจะไม่ฟังดูเหมือนล้มเหลวอีกต่อไป และคำตอบจากบันทึกผู้มาเยือนและสรุปตอนเช้าแม่นยำขึ้น"
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "การตั้งอุณหภูมิขณะปิดเครื่องทำความร้อนจะไม่ฟังดูเหมือนล้มเหลวอีกต่อไป และคำตอบจากบันทึกผู้มาเยือนและสรุปตอนเช้าแม่นยำขึ้น",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "เมื่อกล้องมองไม่เห็นสิ่งที่คุณถาม Sentient จะบอกตรง ๆ แทนที่จะบอกว่าภาพนิ่งไม่ได้ให้คำตอบที่ใช้ได้"
 }

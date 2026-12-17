@@ -13,7 +13,9 @@ from homeassistant.helpers import entity_registry as er, llm
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.sentient.camera_reply import CAMERA_CACHED, CAMERA_CHANGED, CAMERA_FAILED, CAMERA_NO_ANSWER, CACHE_PREFIX
+from custom_components.sentient.camera_reply import (
+    CAMERA_CACHED, CAMERA_CHANGED, CAMERA_FAILED, CAMERA_NO_ANSWER, CACHE_PREFIX, observation,
+)
 from custom_components.sentient.request_evidence import CROP_FAILED, CROP_NO_ANSWER
 from tests.test_guarded_command_reply import assist
 from tests.test_spots import _jpeg
@@ -155,6 +157,53 @@ async def test_scoped_negative_crop_is_spoken_without_claiming_the_whole_area(ha
     attachment, = worker.call_args.args[0].data["attachments"]
     assert attachment["media_content_id"].startswith("media-source://media_source/local/sentient/")
     assert "not infer it is absent" in worker.call_args.args[0].data["instructions"]
+
+
+@pytest.mark.parametrize("answer", [
+    "I can't see them from this camera right now.",  # Gemini's reply to "Check on the rabbits", 17 Dec
+    "I can't see the rabbits from this camera right now.",
+    "I cannot see any rabbits in the pen from this camera at the moment.",
+])
+async def test_not_in_view_answer_the_look_asks_for_is_spoken(hass, camera_home, tmp_path, answer):
+    """The look's own prompt asks for this sentence; it used to be dropped as "no usable answer"."""
+    turn, _provider, rt = camera_home
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "Rabbit pen", [0.2, 0.2, 0.8, 0.8])
+    worker = vision(hass, answer)
+    with patch("homeassistant.components.camera.async_get_image", new_callable=AsyncMock) as snapshot:
+        snapshot.return_value = CameraImage("image/jpeg", _jpeg())
+        said, listen, _ = await turn("Check on the rabbits for me.", [look()], FICTION)
+    assert said == answer and not listen
+    assert CROP_NO_ANSWER not in said
+    worker.assert_awaited_once()
+    assert "I can't see <what was asked about> from this camera right now." in (
+        worker.call_args.args[0].data["instructions"])
+
+
+@pytest.mark.parametrize("answer", [
+    "I can't see them from this camera right now.",
+    "I can't see it from the camera.",
+    "I couldn’t see anyone from this camera just now.",
+    "I can't see the hutch door from this camera right now.",
+    "I can't see any rabbits on the camera.",
+])
+def test_observation_keeps_a_not_in_view_sentence(answer):
+    assert observation(answer) == " ".join(answer.split())
+
+
+@pytest.mark.parametrize("answer", [
+    "I can't see anything from this camera right now.",
+    "I can't see the feed from this camera right now.",
+    "I can't see the image from this camera.",
+    "I can't see any detail from this camera right now.",
+    "I can't see the rabbits in the picture from this camera.",
+    "I can't see them from this camera right now. The camera is offline.",
+    "I can't see the camera.",
+    "I can't access this camera right now.",
+    "UNCONFIRMED",
+])
+def test_observation_still_drops_failures_dressed_as_not_in_view(answer):
+    assert observation(answer) == ""
 
 
 @pytest.mark.parametrize("change", ["access", "privacy", "outline", "age", "camera_removed"])

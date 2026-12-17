@@ -1841,5 +1841,6 @@
  "Renamed": "已重命名",
  "taken over by someone": "有人接手",
  "stayed off: switched off by someone": "保持关闭：有人关掉",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖气关闭时设定温度不再听起来像失败，访客记录和早晨简报的回答也更准确。"
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖气关闭时设定温度不再听起来像失败，访客记录和早晨简报的回答也更准确。",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "当摄像头看不到你问的东西时，Sentient 会直接说明，而不是说快照没有给出可用的答案。"
 }
