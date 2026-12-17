@@ -923,6 +923,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
     entry.runtime_data.ai.invalidate_requests()
     entry.runtime_data.ai.clear_repair()
     entry.runtime_data.watches.clear_camera_cache()
+    await entry.runtime_data.spots.async_flush()
     await entry.runtime_data.watches.async_flush()
     entry.runtime_data.task_inbox.stop()
     try:

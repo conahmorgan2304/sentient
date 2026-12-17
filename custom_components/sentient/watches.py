@@ -396,14 +396,23 @@ class WatchManager:
     async def async_start(self) -> None:
         self._stopped = False
         data = await self._store.async_load() or {}
+        changed = False
         for item in data.get("watches", []):
             try:
                 watch = Watch(**item)
             except TypeError:
                 continue
+            # Automatically selected spots were stored as their normalised
+            # keys. Follow a legacy key only on its original camera.
+            if watch.spot and self.spots is not None and (new := self.spots.renamed.get(watch.spot)):
+                if self.spots.spots[new]["camera"] == watch.entity_id:
+                    watch.spot = new
+                    changed = True
             self._watches[watch.id] = watch
         if data.get("ai_day") == self.ai_day:
             self._ai_checks = int(data.get("ai_checks", 0))
+        if changed:
+            self._save()
         self.configure_reminders(self.options)
         now = dt_util.utcnow()
         for watch in self.watches:
@@ -537,9 +546,9 @@ class WatchManager:
         spot_key = None
         if kind == KIND_CAMERA and self.spots is not None:
             if spot:
-                if self.spots.get(entity_id, spot) is None:
+                spot_key = self.spots.find_exact(spot)
+                if not spot_key or self.spots.spots[spot_key]["camera"] != entity_id:
                     raise HomeAssistantError(f"There's no spot called '{spot}' on that camera yet")
-                spot_key = spot
             else:
                 spot_key = self.spots.find_in(entity_id, f"{what} {question or ''}")
         when = parse_until(until, minutes, DEFAULT_CAMERA_HOURS if kind == KIND_CAMERA else DEFAULT_STATE_HOURS)
@@ -1092,11 +1101,7 @@ class WatchManager:
 
             await async_wake(self.hass, self.options, camera)
             return {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
-        key = None
-        if spot:
-            from .spots import _key
-
-            key = _key(spot)
+        key = None if spot is None else (self.spots.find_exact(spot) or "")
         return await self.spots.async_attachment(camera, key)
 
     async def async_look(self, camera: str, question: str, spot: str | None = None, *,
@@ -1110,7 +1115,7 @@ class WatchManager:
         generation, options = self._cache_generation, self.options
         spot_key = None
         if target_entity is None and self.spots is not None:
-            spot_key = (self.spots.find_any(spot) if spot else
+            spot_key = (self.spots.find_exact(spot) if spot else
                         self.spots.find_any(question) or self.spots.find_any(camera))
         if target_entity is not None:
             entity_id = target_entity
