@@ -556,7 +556,7 @@
         probe.className = "sentient-text-zoom-probe";
         probe.setAttribute("aria-hidden", "true");
         probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;white-space:nowrap;font-size:16px;line-height:1";
-        probe.textContent = "MMMMMMMM";
+        probe.append(document.createTextNode("MMMMMMMM"));  // Measurement glyphs, not a UI label.
         const reference = probe.cloneNode(true);
         reference.className = "sentient-text-zoom-reference";
         this._stage.append(probe);
