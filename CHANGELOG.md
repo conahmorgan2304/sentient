@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.7
+
+- **Camera history:** natural questions about who was at a named camera yesterday now use local midnight-to-midnight history, not a rolling window or another feed. If Frigate has no matching event, a configured Frigate person sensor for that camera can confirm a positive detection from Recorder; missing evidence is never treated as an empty day.
+
 ## 1.62.6
 
 - **Assist** keeps device commands working when another entity has a non-text name. With heating history enabled, more cold-room questions ask for a supported time window before offering an explanation.

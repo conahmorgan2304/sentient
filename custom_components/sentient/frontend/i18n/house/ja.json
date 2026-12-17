@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "昨日誰が映っていたかを聞くと、Sentient は昨日一日分の記録を確認します。",
  "Device commands cope better with missing names.": "名前がない機器があっても、機器の操作がより安定しました。",
  "I couldn't verify the camera evidence for this request.": "このリクエストに対するカメラの情報を確認できませんでした。",
  "Live camera checks now use the view you asked for.": "カメラのライブ確認に、指定した映像が使われるようになりました。",

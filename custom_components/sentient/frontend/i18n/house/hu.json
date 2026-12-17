@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "Ha megkérdezed, kit látott tegnap a kamera, a Sentient az adott naptári napot ellenőrzi.",
  "Device commands cope better with missing names.": "Az eszközparancsok jobban kezelik a hiányzó neveket.",
  "I couldn't verify the camera evidence for this request.": "Nem tudtam ellenőrizni a kamera adatait ehhez a kéréshez.",
  "Live camera checks now use the view you asked for.": "Az élő kameraellenőrzés mostantól a kért nézetet használja.",
