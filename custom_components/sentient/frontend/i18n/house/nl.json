@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "De voordeurgeschiedenis kan je geselecteerde persoonsensoren gebruiken, en exacte cameranamen krijgen voorrang op dubbele aliassen.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Als je vraagt wie er gisteren te zien was, controleert Sentient die kalenderdag.",
  "Device commands cope better with missing names.": "Opdrachten voor apparaten werken beter als er namen ontbreken.",
  "I couldn't verify the camera evidence for this request.": "Ik kon de cameragegevens voor dit verzoek niet verifiëren.",

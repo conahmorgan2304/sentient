@@ -77,7 +77,7 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
 
     areas = ar.async_get(hass)
     registry = er.async_get(hass)
-    literal, exact, partial, nearby = [], [], [], []
+    primary, literal, exact, partial, nearby = [], [], [], [], []
     short = query.removesuffix(" camera")
     words = set(short.split())
     for state in hass.states.async_all("camera"):
@@ -86,6 +86,8 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
             continue
         names = {normal(n) for n in (state.entity_id.split(".", 1)[1], state.name,
                                      *(entry.aliases if entry else ())) if isinstance(n, str) and n}
+        if query in {normal(n) for n in (state.name, state.object_id) if isinstance(n, str)}:
+            primary.append(state.entity_id)
         if query in names:
             literal.append(state.entity_id)
         elif short and any(short == name.removesuffix(" camera") for name in names):
@@ -95,6 +97,10 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
         if (area_id := area_of(hass, state.entity_id)) and (area := areas.async_get_area(area_id)):
             if short == normal(area.name):
                 nearby.append(state.entity_id)
+    # A full, explicit camera display name is stronger than somebody else's alias.
+    # Bare place names and shared aliases still remain ambiguous.
+    if query.endswith(" camera") and primary:
+        return primary
     if exact_only:
         return (literal or exact) if query.endswith(" camera") else literal + exact
     matches = literal or exact or nearby or partial
@@ -423,8 +429,10 @@ def named_history_cameras(hass, text):
                 if " " + phrase + " " in asked:
                     matches.append((phrase, state.entity_id))
     # A short name inside a longer named camera is not a second request.
-    return frozenset(camera for phrase, camera in matches if not any(
-        phrase != longer and f" {phrase} " in f" {longer} " for longer, _ in matches))
+    longest = {phrase for phrase, _ in matches if not any(
+        phrase != longer and f" {phrase} " in f" {longer} " for longer, _ in matches)}
+    return frozenset(camera for phrase in longest
+                     for camera in _camera_matches(hass, phrase, exact_only=True))
 
 
 def named_history_hours(text):
@@ -494,19 +502,64 @@ def _configured_person_sensors(hass, rt, camera):
     ))
 
 
-async def _recorded_person_on(hass, rt, context, camera, since, before, authorised):
+def _doorstep_sources(hass, rt, target):
+    """Use explicitly selected door-approach person sensors for a place question.
+
+    The visitor camera may be different from the sensor's own camera. This is
+    evidence about the configured doorstep, not evidence from that video feed.
+    """
+    from .const import CONF_DOOR_CAMERA, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS
+
+    if target.casefold() != "front door" or not rt.options.get(CONF_ZONE_VISITS):
+        return None, ()
+    camera = rt.options.get(CONF_DOOR_CAMERA)
+    state = hass.states.get(camera) if isinstance(camera, str) else None
+    if not state or not isinstance(state.name, str):
+        return None, ()
+    # Do not assume every configured door camera is the front door.
+    label = " ".join(re.findall(r"[^\W_]+", state.name.casefold()))
+    if not (label == "front door" or label.startswith("front door ")):
+        return None, ()
+    from homeassistant.helpers import device_registry as dr
+
+    registry = er.async_get(hass)
+    devices = dr.async_get(hass)
+    owner = registry.async_get(camera)
+    if not owner or owner.platform != "frigate" or not owner.config_entry_id:
+        return None, ()
+    hidden = {z.split("/", 1)[1].casefold() for z in rt.options.get("security_event_hidden_zones") or ()
+              if isinstance(z, str) and "/" in z}
+    sources = []
+    for sensor in rt.options.get(CONF_DOORSTEP_SENSORS) or ():
+        entry = registry.async_get(sensor)
+        if (not entry or entry.disabled_by or entry.domain != "binary_sensor" or entry.platform != "frigate"
+                or entry.config_entry_id != owner.config_entry_id
+                or not (sensor.endswith("_person_occupancy") or entry.unique_id.endswith(":person_occupancy"))):
+            continue
+        device = devices.async_get(entry.device_id) if entry.device_id else None
+        prefix = f"{owner.config_entry_id}:"
+        identifiers = {ident.removeprefix(prefix).casefold() for domain, ident in device.identifiers
+                       if domain == "frigate" and ident.startswith(prefix)} if device else set()
+        if not identifiers or identifiers & hidden:
+            continue
+        sources.append(sensor)
+    return camera, tuple(dict.fromkeys(sources))
+
+
+async def _recorded_person_on(hass, rt, context, camera, since, before, authorised, *, sources=None):
     """Positive evidence only: a recorded on state within the requested day."""
     from .door_history import active_recorder, read_contact_history
     from .llm_api import _entity_read_permission, _exposed
 
+    configured = sources or (lambda: _configured_person_sensors(hass, rt, camera))
     start, end = (dt_util.utc_from_timestamp(t) for t in (since, before))
-    for sensor in _configured_person_sensors(hass, rt, camera)[:4]:
+    for sensor in configured()[:4]:
         readable = await _entity_read_permission(hass, context)
         if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
             return False
 
         def sensor_allowed():
-            return readable(sensor) and (getattr(context, "user_id", None) or _exposed(hass, sensor))
+            return readable(sensor) and ((sources is None and getattr(context, "user_id", None)) or _exposed(hass, sensor))
 
         if not sensor_allowed() or (recorder := active_recorder(hass, sensor)) is None:
             continue
@@ -514,8 +567,10 @@ async def _recorded_person_on(hass, rt, context, camera, since, before, authoris
         readable = await _entity_read_permission(hass, context)
         if not authorised():
             return False
-        if (sensor_allowed() and sensor in _configured_person_sensors(hass, rt, camera)
-                and any(row.state == "on" and start <= row.last_updated < end for row in rows or ())):
+        if (sensor_allowed() and sensor in configured()
+                and any(row.state == "on" and start <= row.last_updated < end
+                        and not (getattr(row, "attributes", {}) or {}).get("restored")
+                        and not (getattr(row, "attributes", {}) or {}).get("assumed_state") for row in rows or ())):
             return True
     return False
 
@@ -527,22 +582,48 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     events = rt.security_events
     context = incoming.context
     target = _yesterday_target(incoming.text)
-    camera_ids = _camera_matches(hass, target, exact_only=True) if target else ()
-    if len(camera_ids) != 1 or not events.tracking:
-        return HISTORY_UNVERIFIED
-    camera = next(iter(camera_ids))
     stamp = events.stamp()
 
-    def authorised():
+    def private_allowed():
         return (_runtime(hass) is rt and current()
                 and events.stamp() == stamp and events.tracking
-                and camera.removeprefix("camera.") in events.cameras()
                 and not private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id)
                 and history_origin(rt.options, context, incoming.device_id, incoming.satellite_id, hass=hass))
 
-    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+    if not private_allowed():
         return HISTORY_UNVERIFIED
     since, before = yesterday_window(dt_util.now())
+    # Location questions need not guess between two camera aliases: the owner
+    # has explicitly selected sensors for their door-approach detector.
+    if target and _YESTERDAY_VISIT.match(" ".join(incoming.text.split())):
+        door_camera, sensors = _doorstep_sources(hass, rt, target)
+        if door_camera and (sensors or rt.options.get("doorstep_sensors")):
+            def current_sources():
+                selected, available = _doorstep_sources(hass, rt, target)
+                return available if selected == door_camera else ()
+
+            def door_allowed():
+                return (private_allowed() and bool(current_sources())
+                        and door_camera.removeprefix("camera.") in events.cameras())
+
+            if (door_allowed() and await _camera_readable(hass, context, door_camera) and door_allowed()
+                    and await _recorded_person_on(hass, rt, context, door_camera, since, before,
+                                                  door_allowed, sources=current_sources)
+                    and await _camera_readable(hass, context, door_camera) and door_allowed()):
+                return "Home Assistant recorded a person detection at the front door yesterday."
+            # No visible positive receipt is not evidence of absence.
+            return HISTORY_UNVERIFIED
+
+    camera_ids = _camera_matches(hass, target, exact_only=True) if target else ()
+    if len(camera_ids) != 1:
+        return HISTORY_UNVERIFIED
+    camera = next(iter(camera_ids))
+
+    def authorised():
+        return private_allowed() and camera.removeprefix("camera.") in events.cameras()
+
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
     visits, source = await events.async_activity(camera, since, "person", before=before)
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED

@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Istoricul ușii de la intrare poate folosi senzorii de persoane selectați, iar numele exacte ale camerelor au prioritate față de aliasurile duplicate.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Când întrebi cine a fost văzut ieri, Sentient verifică exact ziua calendaristică respectivă.",
  "Device commands cope better with missing names.": "Comenzile dispozitivelor funcționează mai bine când lipsesc nume.",
  "I couldn't verify the camera evidence for this request.": "Nu am putut verifica datele camerei pentru această solicitare.",

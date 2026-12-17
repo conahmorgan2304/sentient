@@ -124,6 +124,13 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
             return {'text': question, 'listen': True}
     cropped = {key: label for key, label in choices.items() if key[1]}
     choices = cropped or choices  # same name can denote a camera and its configured crop
+    if not cropped and len(choices) > 1 and target.endswith(" camera"):
+        # Explicit primary name beats an alias assigned to another feed.
+        from .security_voice import _camera_matches
+
+        exact = _camera_matches(hass, target, exact_only=True)
+        if len(exact) == 1:
+            choices = {key: label for key, label in choices.items() if key[0] == exact[0]}
     if len(choices) != 1:
         return None
     (entity_id, spot), label = next(iter(choices.items()))

@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "玄関の履歴には選択した人物センサーを使用でき、カメラの正確な名前が重複する別名よりも優先されます。",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "昨日誰が映っていたかを聞くと、Sentient は昨日一日分の記録を確認します。",
  "Device commands cope better with missing names.": "名前がない機器があっても、機器の操作がより安定しました。",
  "I couldn't verify the camera evidence for this request.": "このリクエストに対するカメラの情報を確認できませんでした。",
