@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Popisky na nástěnce se v aplikaci pro Mac lépe vejdou.",
  "Dashboard pages and dials display correctly in the Mac app.": "Stránky a ukazatele nástěnky se v aplikaci pro Mac zobrazují správně.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Text na panelu má v aplikaci Home Assistant pro Mac správnou velikost.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Text na nástěnce zůstává ve správném poměru při přepnutí aplikace Mac Companion na celou obrazovku.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Dlaždice na nástěnce lze nově přejmenovat, přeuspořádat, skrýt nebo přidat.",
  "Default speaker": "Výchozí reproduktor",
  "Delivery failure in this window; not linked to the requested event.": "Selhání doručení v tomto okně; nesouvisí s požadovanou událostí.",

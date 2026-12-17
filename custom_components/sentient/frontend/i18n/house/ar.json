@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "أصبحت تسميات لوحة التحكم تتلاءم بصورة أفضل في تطبيق Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "تظهر صفحات لوحة التحكم ومؤشراتها بشكل صحيح في تطبيق Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "يحافظ نص لوحة المعلومات على حجمه في تطبيق Home Assistant على Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "يبقى نص لوحة التحكم متناسباً عند عرض تطبيق Mac Companion بملء الشاشة.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "يمكن الآن إعادة تسمية بلاطات اللوحة وترتيبها وإخفاؤها وإضافتها.",
  "Default speaker": "المتحدث الافتراضي",
  "Delivery failure in this window; not linked to the requested event.": "فشل التسليم في هذه النافذة؛ غير مرتبط بالحدث المطلوب.",

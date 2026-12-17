@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Las etiquetas del panel encajan mejor en la aplicación para Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Las páginas y los indicadores del panel se ven correctamente en la aplicación para Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "El texto del panel conserva su tamaño en la app Home Assistant para Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "El texto del panel mantiene sus proporciones cuando la app Mac Companion pasa a pantalla completa.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Los mosaicos del panel ahora se pueden renombrar, reordenar, ocultar o añadir.",
  "Default speaker": "Altavoz predeterminado",
  "Delivery failure in this window; not linked to the requested event.": "Fallo de entrega en esta ventana; no está ligado al evento solicitado.",

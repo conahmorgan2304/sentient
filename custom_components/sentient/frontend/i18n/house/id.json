@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Label dasbor lebih pas di aplikasi Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Halaman dan dial dasbor tampil dengan benar di aplikasi Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Ukuran teks dasbor tetap sesuai di aplikasi Home Assistant untuk Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Teks dasbor tetap proporsional saat aplikasi Mac Companion beralih ke layar penuh.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Ubin dasbor kini dapat diganti namanya, diurutkan ulang, disembunyikan, atau ditambahkan.",
  "Default speaker": "Pembicara bawaan",
  "Delivery failure in this window; not linked to the requested event.": "Kegagalan pengiriman di jendela ini; tidak ditautkan ke acara yang diminta.",

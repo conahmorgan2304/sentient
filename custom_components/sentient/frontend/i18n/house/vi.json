@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Nhãn trên bảng điều khiển hiển thị vừa vặn hơn trong ứng dụng Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Các trang và đồng hồ trên bảng điều khiển hiển thị đúng trong ứng dụng Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Chữ trên bảng điều khiển giữ đúng kích thước trong ứng dụng Home Assistant cho Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Chữ trên bảng điều khiển giữ đúng tỷ lệ khi ứng dụng Mac Companion chuyển sang toàn màn hình.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Các ô trên bảng điều khiển giờ có thể đổi tên, sắp xếp lại, ẩn hoặc thêm.",
  "Default speaker": "Loa mặc định",
  "Delivery failure in this window; not linked to the requested event.": "Lỗi giao hàng trong cửa sổ này; không được liên kết với sự kiện được yêu cầu.",

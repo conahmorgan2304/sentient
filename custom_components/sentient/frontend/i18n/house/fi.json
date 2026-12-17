@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Kojelaudan tekstit mahtuvat paremmin Mac-sovelluksessa.",
  "Dashboard pages and dials display correctly in the Mac app.": "Kojelaudan sivut ja mittarit näkyvät oikein Mac-sovelluksessa.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Kojelaudan teksti säilyttää kokonsa Macin Home Assistant -sovelluksessa.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Kojelaudan tekstin mittasuhteet säilyvät, kun Mac Companion -sovellus siirtyy koko näytön tilaan.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Kojetaulun ruutuja voi nyt nimetä uudelleen, järjestää, piilottaa tai lisätä.",
  "Default speaker": "Oletuskaiutin",
  "Delivery failure in this window; not linked to the requested event.": "Toimitusvirhe tässä ikkunassa; ei ole linkitetty pyydettyyn tapahtumaan.",

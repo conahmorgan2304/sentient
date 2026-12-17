@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Etiketterna på instrumentpanelen får bättre plats i Mac-appen.",
  "Dashboard pages and dials display correctly in the Mac app.": "Instrumentpanelens sidor och mätare visas korrekt i Mac-appen.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Texten på instrumentpanelen behåller sin storlek i Home Assistant-appen för Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Texten på instrumentpanelen behåller sina proportioner när Mac Companion-appen växlar till helskärm.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Brickorna på instrumentpanelen kan nu döpas om, ordnas om, döljas eller läggas till.",
  "Default speaker": "Standard högtalare",
  "Delivery failure in this window; not linked to the requested event.": "Leveransfel i detta fönster; inte kopplat till den begärda händelsen.",

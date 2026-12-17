@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Mac 應用程式中的儀表板標籤更能貼合可用空間。",
  "Dashboard pages and dials display correctly in the Mac app.": "Mac 應用程式中的儀表板頁面和錶盤可正確顯示。",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Home Assistant 的 Mac 應用程式會保留儀表板文字的大小。",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Mac Companion 應用程式切換為全螢幕時，儀表板的文字會維持適當比例。",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "儀表板圖塊現在可以重新命名、重新排序、隱藏或新增。",
  "Default speaker": "預設發言人",
  "Delivery failure in this window; not linked to the requested event.": "此視窗投遞失敗；未連結到請求的事件。",

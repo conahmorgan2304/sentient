@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Etykiety na pulpicie lepiej mieszczą się w aplikacji na Maca.",
  "Dashboard pages and dials display correctly in the Mac app.": "Strony i wskaźniki pulpitu wyświetlają się poprawnie w aplikacji na Maca.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Tekst pulpitu zachowuje swój rozmiar w aplikacji Home Assistant na Macu.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Tekst na pulpicie zachowuje proporcje po przełączeniu aplikacji Mac Companion w tryb pełnoekranowy.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Kafelki na pulpicie można teraz przemianować, przestawić, ukryć lub dodać.",
  "Default speaker": "Domyślny głośnik",
  "Delivery failure in this window; not linked to the requested event.": "Błąd dostarczenia w tym oknie; niezwiązany z wskazanym zdarzeniem.",

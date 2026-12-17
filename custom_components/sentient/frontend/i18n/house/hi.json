@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Mac ऐप में डैशबोर्ड के लेबल अब बेहतर ढंग से फ़िट होते हैं।",
  "Dashboard pages and dials display correctly in the Mac app.": "Mac ऐप में डैशबोर्ड के पेज और डायल अब सही ढंग से दिखते हैं।",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Mac के Home Assistant ऐप में डैशबोर्ड के टेक्स्ट का आकार सही रहता है।",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Mac Companion ऐप फ़ुल स्क्रीन में जाने पर डैशबोर्ड का टेक्स्ट सही अनुपात में रहता है।",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "डैशबोर्ड की टाइलों का नाम बदला, क्रम बदला, उन्हें छिपाया या जोड़ा जा सकता है।",
  "Default speaker": "डिफ़ॉल्ट स्पीकर",
  "Delivery failure in this window; not linked to the requested event.": "इस विंडो में डिलीवरी विफलता; अनुरोधित ईवेंट से लिंक नहीं किया गया.",

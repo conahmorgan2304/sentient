@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Les libellés du tableau de bord tiennent mieux dans l’application Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Les pages et les cadrans du tableau de bord s’affichent correctement dans l’application Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Le texte du tableau de bord garde sa taille dans l’application Home Assistant pour Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Le texte du tableau de bord garde les bonnes proportions lorsque l’application Mac Companion passe en plein écran.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Les tuiles du tableau de bord peuvent désormais être renommées, réorganisées, masquées ou ajoutées.",
  "Default speaker": "Haut-parleur par défaut",
  "Delivery failure in this window; not linked to the requested event.": "Échec de livraison dans cette fenêtre ; non lié à l'événement demandé.",

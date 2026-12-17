@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Macアプリでダッシュボードのラベルが収まりやすくなりました。",
  "Dashboard pages and dials display correctly in the Mac app.": "Macアプリでダッシュボードのページとダイヤルが正しく表示されるようになりました。",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Mac向けHome Assistantアプリでダッシュボードの文字が適切な大きさで表示されます。",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Mac Companionアプリを全画面にしても、ダッシュボードの文字の大きさが画面に合わせて変わります。",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "ダッシュボードのタイルの名前変更、並べ替え、非表示、追加ができるようになりました。",
  "Default speaker": "デフォルトのスピーカー",
  "Delivery failure in this window; not linked to the requested event.": "このウィンドウでの配信失敗。リクエストされたイベントにリンクされていません。",
