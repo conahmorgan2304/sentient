@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "Dün kimin görüldüğünü sorduğunda Sentient tam olarak o takvim gününü kontrol eder.",
  "Device commands cope better with missing names.": "Cihaz komutları eksik adlarla daha iyi çalışıyor.",
  "I couldn't verify the camera evidence for this request.": "Bu istek için kamera verilerini doğrulayamadım.",
  "Live camera checks now use the view you asked for.": "Canlı kamera kontrolleri artık istediğiniz görüntüyü kullanıyor.",

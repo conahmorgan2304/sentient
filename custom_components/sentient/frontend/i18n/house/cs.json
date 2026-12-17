@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "Když se zeptáte, koho kamera včera zaznamenala, Sentient zkontroluje právě tento kalendářní den.",
  "Device commands cope better with missing names.": "Příkazy pro zařízení lépe zvládají chybějící názvy.",
  "I couldn't verify the camera evidence for this request.": "Podklady z kamery pro tento požadavek se nepodařilo ověřit.",
  "Live camera checks now use the view you asked for.": "Při živé kontrole se nyní používá požadovaný záběr kamery.",

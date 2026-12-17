@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "När du frågar vem som syntes i går kontrollerar Sentient den kalenderdagen.",
  "Device commands cope better with missing names.": "Enhetskommandon fungerar bättre när namn saknas.",
  "I couldn't verify the camera evidence for this request.": "Jag kunde inte bekräfta kamerauppgifterna för den här förfrågan.",
  "Live camera checks now use the view you asked for.": "Direktkontroller använder nu den kameravy du bad om.",

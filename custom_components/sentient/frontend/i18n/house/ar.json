@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "عندما تسأل عمّن رُصد أمس، يتحقق Sentient من ذلك اليوم بالتحديد.",
  "Device commands cope better with missing names.": "تعمل أوامر الأجهزة بشكل أفضل عند غياب بعض الأسماء.",
  "I couldn't verify the camera evidence for this request.": "لم أتمكن من التحقق من بيانات الكاميرا لهذا الطلب.",
  "Live camera checks now use the view you asked for.": "تستخدم فحوصات الكاميرا المباشرة الآن المشهد الذي طلبته.",

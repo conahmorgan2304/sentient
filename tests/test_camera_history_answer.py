@@ -178,3 +178,101 @@ async def test_history_reply_reads_naturally_and_names_its_window(hass, freezer)
     who = checked_history_reply("x", results, required=True, asked="Who has the drive camera seen today?")
     assert who == ("The Drive camera saw a person since 6 am. The latest was at 10:42 am. "
                    "A detection shows someone was there, not who it was.")
+
+
+@pytest.mark.parametrize("case", ["positive", "empty-events", "midnight", "unavailable", "wrong-camera",
+                                 "not-configured", "revoked"])
+async def test_front_door_yesterday_uses_only_its_configured_frigate_recorder_evidence(
+    hass, hass_admin_user, freezer, assist, case,
+):
+    from datetime import timedelta
+    from types import SimpleNamespace
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.sentient.security_voice import yesterday_window
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-17 13:42:00+00:00")
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True)
+    rt.security_events.options["security_event_evidence"] = True
+    front = "camera.frontdoor"
+    config = MockConfigEntry(domain="frigate")
+    config.add_to_hass(hass)
+    devices, registry = dr.async_get(hass), er.async_get(hass)
+    front_device = devices.async_get_or_create(config_entry_id=config.entry_id, identifiers={("frigate", "front")})
+    side_device = devices.async_get_or_create(config_entry_id=config.entry_id, identifiers={("frigate", "side")})
+    for eid, device in ((front, front_device), ("camera.side", side_device)):
+        object_id = eid.split(".", 1)[1]
+        registry.async_get_or_create("camera", "frigate", f"{config.entry_id}:camera:{object_id}",
+                                     config_entry=config, device_id=device.id, suggested_object_id=object_id)
+    expose(front, "Front door camera")
+    expose("camera.front_door_doorbell", "Front Door Doorbell")
+    expose("camera.side", "Side camera")
+    sensor = registry.async_get_or_create(
+        "binary_sensor", "frigate", f"{config.entry_id}:frontdoor:person_occupancy",
+        config_entry=config, device_id=(side_device if case == "wrong-camera" else front_device).id,
+        suggested_object_id="frontdoor_person_occupancy",
+    ).entity_id
+    rt.options["camera_security_sensors"] = [] if case == "not-configured" else [sensor]
+    start, end = (dt_util.utc_from_timestamp(t) for t in yesterday_window(dt_util.now()))
+    recorder = object()
+
+    async def recorded(hass_arg, instance, entity, since, before):
+        assert (hass_arg, instance, entity, since, before) == (hass, recorder, sensor, start, end)
+        if case == "revoked":
+            async_expose_entity(hass, "conversation", front, False)
+        state, when = ("unavailable" if case == "unavailable" else "on"), start + timedelta(hours=21)
+        return [SimpleNamespace(state=state, last_updated=end if case == "midnight" else when)]
+
+    visits, source = ([], "Frigate event history") if case == "empty-events" else (None, None)
+    with (patch.object(rt.security_events, "cameras", return_value={"frontdoor", "front_door_doorbell", "side"}),
+          patch.object(rt.security_events, "async_activity", return_value=(visits, source)) as events,
+          patch("custom_components.sentient.door_history.active_recorder", return_value=recorder),
+          patch("custom_components.sentient.door_history.read_contact_history", side_effect=recorded) as history):
+        spoken, _, _ = await turn("Did anyone come to the front door yesterday?",
+                                  context=Context(user_id=hass_admin_user.id))
+    events.assert_awaited_once_with(front, start.timestamp(), "person", before=end.timestamp())
+    assert history.await_count == int(case not in ("not-configured", "wrong-camera"))
+    assert spoken == ("Home Assistant recorded a person detection from Front door camera yesterday."
+                      if case in ("positive", "empty-events") else HISTORY_UNVERIFIED)
+    provider.assert_not_awaited()
+    assert not actions
+
+
+@pytest.mark.parametrize("query", ["Did anyone come to the front door yesterday?",
+                                  "Did anyone come to the front door yesterday afternoon?",
+                                  "Was anyone at the front door last night?"])
+async def test_natural_calendar_presence_questions_never_speak_from_rolling_tools(assist, query):
+    turn, _, actions, _, expose, rt = assist
+    rt.options["instant_answers"] = False
+    rt.security_events.options["security_event_evidence"] = True
+    expose(CAMERA, "Garden camera")
+    chosen = [llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 36, "label": "person"})]
+    rolling = {**EMPTY, "hours": 36, "visits": [{"seen": ["person"]}]}
+    with patch.object(CameraActivityTool, "async_call", return_value=rolling) as called:
+        spoken, _, _ = await turn(query, chosen, "Someone was seen.")
+    called.assert_awaited_once()
+    assert spoken == HISTORY_UNVERIFIED
+    assert not actions
+
+
+async def test_yesterday_does_not_pick_between_two_exact_camera_names(assist, hass_admin_user):
+    from homeassistant.core import Context
+
+    turn, provider, _, _, expose, rt = assist
+    rt.options["instant_answers"] = True
+    rt.security_events.options["security_event_evidence"] = True
+    expose("camera.frontdoor", "Front door camera")
+    expose("camera.dup", "Front door")
+    with patch.object(rt.security_events, "async_activity") as activity:
+        spoken, _, _ = await turn("Did anyone come to the front door yesterday?",
+                                  context=Context(user_id=hass_admin_user.id))
+    assert spoken == HISTORY_UNVERIFIED
+    activity.assert_not_awaited()
+    provider.assert_not_awaited()

@@ -61,13 +61,14 @@ def camera_named(hass, value):
     return matched[0] if len(matched) == 1 else None
 
 
-def _camera_matches(hass, value, events=None):
+def _camera_matches(hass, value, events=None, *, exact_only=False):
     def normal(text):
         return " ".join(re.sub(r"[_\W]+", " ", text.casefold()).split())
 
     raw = value.strip().casefold()
     if raw.startswith("camera."):
-        return [raw] if hass.states.get(raw) is not None else []
+        entry = er.async_get(hass).async_get(raw) if exact_only else None
+        return [raw] if hass.states.get(raw) is not None and not (entry and entry.disabled_by) else []
     query = normal(raw).removeprefix("the ")
     if not query:
         return []
@@ -94,6 +95,8 @@ def _camera_matches(hass, value, events=None):
         if (area_id := area_of(hass, state.entity_id)) and (area := areas.async_get_area(area_id)):
             if short == normal(area.name):
                 nearby.append(state.entity_id)
+    if exact_only:
+        return (literal or exact) if query.endswith(" camera") else literal + exact
     matches = literal or exact or nearby or partial
     if events is None or len(matches) < 2:
         return matches
@@ -388,6 +391,7 @@ def camera_history_request(text):
 
     past = history_request(text) or re.search(r"\b(?:since|last|past|today|this morning|has anyone been)\b", text, re.I)
     return bool(camera_description_request(text)
+                or (_YESTERDAY_VISIT.match(" ".join(text.split())) and checked_calendar_period(text))
                 or (past and re.search(r"\b(camera|seen|detected|detections?|spotted)\b", text, re.I)))
 
 
@@ -435,10 +439,17 @@ HISTORY_UNVERIFIED = "I couldn't verify the camera's detection history for that 
 # Only a complete single-camera person question is answered without the AI.
 # Multi-part questions and narrower requests like "yesterday afternoon" cannot
 # use this whole-day lookup or a rolling receipt as a substitute.
+_PERSON = r"(?:anyone|anybody|someone|a person)"
+_YESTERDAY_VISIT = re.compile(
+    rf"(?:did {_PERSON} (?:come (?:to|by)|go to|visit|stop by)|was {_PERSON} (?:at|by)) (?:the )?", re.I,
+)
+_YESTERDAY_START = (
+    rf"(?:was {_PERSON} (?:seen|detected|spotted)|"
+    rf"did (?:you|the camera) (?:see|detect|spot) {_PERSON}) (?:on|at|by) (?:the )?"
+)
 _YESTERDAY_PERSON = re.compile(
-    r"(?:was (?:anyone|anybody|someone|a person) (?:seen|detected|spotted)|"
-    r"did (?:you|the camera) (?:see|detect|spot) (?:anyone|anybody|someone|a person)) "
-    r"(?:on|at|by) (?:the )?([\w .'-]+) yesterday[?.!]*", re.I
+    rf"(?:{_YESTERDAY_START}|{_YESTERDAY_VISIT.pattern})"
+    r"([\w .'-]{1,96}?) yesterday[?.!]*", re.I
 )
 
 
@@ -446,8 +457,15 @@ def checked_calendar_period(text):
     return bool(re.search(r"\b(?:yesterday|last night)\b", text, re.I))
 
 
+def _yesterday_target(text):
+    match = _YESTERDAY_PERSON.fullmatch(" ".join(text.split()))
+    if match and not re.search(r"\b(?:and|or|then|yesterday)\b", match[1], re.I):
+        return match[1].strip()
+    return None
+
+
 def yesterday_person_request(text):
-    return _YESTERDAY_PERSON.fullmatch(" ".join(text.split())) is not None
+    return _yesterday_target(text) is not None
 
 
 def yesterday_window(now):
@@ -457,13 +475,59 @@ def yesterday_window(now):
             datetime.combine(today, time.min, tzinfo=now.tzinfo).timestamp())
 
 
+def _configured_person_sensors(hass, rt, camera):
+    """Find explicitly configured Frigate person sensors for this exact camera."""
+    from .camsecurity import camera_for
+    from .const import CONF_CAMSEC_SENSORS
+
+    registry = er.async_get(hass)
+    owner = registry.async_get(camera)
+    if not owner or owner.platform != "frigate" or not owner.config_entry_id:
+        return ()
+    return tuple(dict.fromkeys(
+        sensor for sensor in rt.options.get(CONF_CAMSEC_SENSORS) or ()
+        if (entry := registry.async_get(sensor)) is not None and not entry.disabled_by
+        and entry.domain == "binary_sensor" and entry.platform == "frigate"
+        and entry.config_entry_id == owner.config_entry_id
+        and (sensor.endswith("_person_occupancy") or entry.unique_id.endswith(":person_occupancy"))
+        and camera_for(hass, sensor) == camera
+    ))
+
+
+async def _recorded_person_on(hass, rt, context, camera, since, before, authorised):
+    """Positive evidence only: a recorded on state within the requested day."""
+    from .door_history import active_recorder, read_contact_history
+    from .llm_api import _entity_read_permission, _exposed
+
+    start, end = (dt_util.utc_from_timestamp(t) for t in (since, before))
+    for sensor in _configured_person_sensors(hass, rt, camera)[:4]:
+        readable = await _entity_read_permission(hass, context)
+        if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+            return False
+
+        def sensor_allowed():
+            return readable(sensor) and (getattr(context, "user_id", None) or _exposed(hass, sensor))
+
+        if not sensor_allowed() or (recorder := active_recorder(hass, sensor)) is None:
+            continue
+        rows = await read_contact_history(hass, recorder, sensor, start, end)
+        readable = await _entity_read_permission(hass, context)
+        if not authorised():
+            return False
+        if (sensor_allowed() and sensor in _configured_person_sensors(hass, rt, camera)
+                and any(row.state == "on" and start <= row.last_updated < end for row in rows or ())):
+            return True
+    return False
+
+
 async def yesterday_person_reply(hass, rt, incoming, current):
     from .door_history import history_origin
     from .voice_id import private_history
 
     events = rt.security_events
     context = incoming.context
-    camera_ids = named_history_cameras(hass, incoming.text)
+    target = _yesterday_target(incoming.text)
+    camera_ids = _camera_matches(hass, target, exact_only=True) if target else ()
     if len(camera_ids) != 1 or not events.tracking:
         return HISTORY_UNVERIFIED
     camera = next(iter(camera_ids))
@@ -483,12 +547,17 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
     camera_state = hass.states.get(camera)
-    if visits is None or camera_state is None:
+    if camera_state is None:
         return HISTORY_UNVERIFIED
     name = _camera_display_name(camera_state, camera)
     if visits:
         return f"{name} recorded a person detection yesterday."
-    if source == "Frigate event history":
+    recorded_on = await _recorded_person_on(hass, rt, context, camera, since, before, authorised)
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
+    if recorded_on:
+        return f"Home Assistant recorded a person detection from {name} yesterday."
+    if visits == [] and source == "Frigate event history":
         return f"Frigate returned no person detections for {name} yesterday."
     return HISTORY_UNVERIFIED
 

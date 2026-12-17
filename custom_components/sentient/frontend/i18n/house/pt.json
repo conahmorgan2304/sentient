@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "Quando perguntas quem foi visto ontem, o Sentient verifica os registos desse dia.",
  "Device commands cope better with missing names.": "Os comandos dos dispositivos funcionam melhor quando faltam nomes.",
  "I couldn't verify the camera evidence for this request.": "Não consegui confirmar os dados da câmara para este pedido.",
  "Live camera checks now use the view you asked for.": "As verificações em direto usam agora a vista da câmara que pediu.",

@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "어제 누가 보였는지 물으면 Sentient가 어제 날짜의 기록을 확인합니다.",
  "Device commands cope better with missing names.": "이름이 없는 기기가 있어도 기기 명령이 더 잘 작동합니다.",
  "I couldn't verify the camera evidence for this request.": "이 요청에 대한 카메라 정보를 검증하지 못했습니다.",
  "Live camera checks now use the view you asked for.": "실시간 카메라 확인에 이제 요청하신 화면이 사용됩니다.",

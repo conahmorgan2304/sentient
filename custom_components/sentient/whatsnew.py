@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.7": [
+        "When you ask who was seen yesterday, Sentient checks that calendar day.",
+    ],
     "1.62.6": [
         "Live camera checks now use the view you asked for.",
         "Device commands cope better with missing names.",

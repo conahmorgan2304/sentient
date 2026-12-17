@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "গতকাল কাকে দেখা গেছে জানতে চাইলে, Sentient ঠিক সেই দিনের রেকর্ড পরীক্ষা করে।",
  "Device commands cope better with missing names.": "কিছু নাম না থাকলেও ডিভাইসের নির্দেশ এখন আরও ভালোভাবে কাজ করে।",
  "I couldn't verify the camera evidence for this request.": "এই অনুরোধের জন্য ক্যামেরার তথ্য যাচাই করতে পারিনি।",
  "Live camera checks now use the view you asked for.": "লাইভ ক্যামেরা পরীক্ষা এখন আপনার চাওয়া দৃশ্যটিই দেখায়।",

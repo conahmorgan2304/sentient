@@ -1,4 +1,5 @@
 {
+ "When you ask who was seen yesterday, Sentient checks that calendar day.": "詢問昨天看見了誰時，Sentient 會查閱昨天一整天的記錄。",
  "Device commands cope better with missing names.": "即使缺少部分名稱，裝置指令也能更可靠地執行。",
  "I couldn't verify the camera evidence for this request.": "我無法核實這次請求的攝影機資訊。",
  "Live camera checks now use the view you asked for.": "即時查看攝影機時，現在會使用你指定的畫面。",
