@@ -1842,5 +1842,7 @@
  "Renamed": "Nimetty uudelleen",
  "taken over by someone": "joku otti hallintaansa",
  "stayed off: switched off by someone": "jäi pois päältä: joku sammutti",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Lämpötilan asettaminen lämmityksen ollessa pois päältä ei enää kuulosta epäonnistumiselta, ja vierailijalokin ja aamukatsauksen vastaukset ovat tarkempia."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Lämpötilan asettaminen lämmityksen ollessa pois päältä ei enää kuulosta epäonnistumiselta, ja vierailijalokin ja aamukatsauksen vastaukset ovat tarkempia.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Kun kamera ei näe sitä, mistä kysyit, Sentient sanoo sen eikä väitä, ettei kuva antanut käyttökelpoista vastausta.",
+ "Doorbell announcements keep to the chosen speech language.": "Ovikellon kuulutukset pysyvät valitulla puhekielellä."
 }

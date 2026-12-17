@@ -1842,5 +1842,7 @@
  "Renamed": "Mudou de nome",
  "taken over by someone": "assumido por alguém",
  "stayed off: switched off by someone": "ficou desligada: alguém desligou",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Definir uma temperatura com o aquecimento desligado já não soa a falha, e as respostas do registo de visitas e do resumo estão mais precisas."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Definir uma temperatura com o aquecimento desligado já não soa a falha, e as respostas do registo de visitas e do resumo estão mais precisas.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Quando uma câmara não consegue ver o que perguntou, o Sentient di-lo em vez de dizer que a captura não deu uma resposta útil.",
+ "Doorbell announcements keep to the chosen speech language.": "Os avisos da campainha mantêm-se no idioma escolhido para a voz."
 }

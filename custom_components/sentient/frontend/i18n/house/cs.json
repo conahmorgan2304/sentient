@@ -1842,5 +1842,7 @@
  "Renamed": "Přejmenováno",
  "taken over by someone": "převzal někdo jiný",
  "stayed off: switched off by someone": "zůstalo vypnuté: někdo ho vypnul",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Když kamera nevidí, na co se ptáte, Sentient to řekne, místo aby tvrdil, že snímek nedal použitelnou odpověď.",
+ "Doorbell announcements keep to the chosen speech language.": "Oznámení domovního zvonku zůstávají ve zvoleném jazyce hlasu."
 }

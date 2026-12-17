@@ -1842,5 +1842,7 @@
  "Renamed": "Omdøbt",
  "taken over by someone": "overtaget af nogen",
  "stayed off: switched off by someone": "forblev slukket: slukket af nogen",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "At indstille en temperatur, mens varmen er slukket, lyder ikke længere som en fejl, og svar fra besøgsloggen og briefingen er mere præcise."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "At indstille en temperatur, mens varmen er slukket, lyder ikke længere som en fejl, og svar fra besøgsloggen og briefingen er mere præcise.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke kan se det, du spurgte om, siger Sentient det i stedet for at sige, at billedet ikke gav et brugbart svar.",
+ "Doorbell announcements keep to the chosen speech language.": "Dørklokkens beskeder holder sig til det valgte talesprog."
 }

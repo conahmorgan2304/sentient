@@ -1842,5 +1842,7 @@
  "Renamed": "Yeniden adlandırıldı",
  "taken over by someone": "biri devraldı",
  "stayed off: switched off by someone": "kapalı kaldı: biri kapattı",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Isıtma kapalıyken sıcaklık ayarlamak artık bir hata gibi duyulmaz; ziyaretçi kaydı ve sabah özeti yanıtları daha doğru."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Isıtma kapalıyken sıcaklık ayarlamak artık bir hata gibi duyulmaz; ziyaretçi kaydı ve sabah özeti yanıtları daha doğru.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Bir kamera sorduğun şeyi göremediğinde Sentient, anlık görüntünün işe yarar bir yanıt vermediğini söylemek yerine bunu söyler.",
+ "Doorbell announcements keep to the chosen speech language.": "Kapı zili duyuruları seçilen konuşma dilinde kalır."
 }

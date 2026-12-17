@@ -1842,5 +1842,7 @@
  "Renamed": "Đã đổi tên",
  "taken over by someone": "có người tiếp quản",
  "stayed off: switched off by someone": "vẫn tắt: có người đã tắt",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Đặt nhiệt độ khi máy sưởi đang tắt không còn nghe như bị lỗi, và câu trả lời từ nhật ký khách và bản tóm tắt chính xác hơn."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Đặt nhiệt độ khi máy sưởi đang tắt không còn nghe như bị lỗi, và câu trả lời từ nhật ký khách và bản tóm tắt chính xác hơn.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Khi camera không nhìn thấy thứ bạn hỏi, Sentient nói rõ điều đó thay vì nói rằng ảnh chụp không cho câu trả lời hữu ích.",
+ "Doorbell announcements keep to the chosen speech language.": "Thông báo chuông cửa dùng ngôn ngữ giọng nói đã chọn."
 }

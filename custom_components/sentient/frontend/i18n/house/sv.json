@@ -1842,5 +1842,7 @@
  "Renamed": "Bytt namn",
  "taken over by someone": "övertagen av någon",
  "stayed off: switched off by someone": "förblev av: avstängd av någon",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Att ställa in en temperatur när värmen är avstängd låter inte längre som ett fel, och svar från besöksloggen och sammanfattningen är mer exakta."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Att ställa in en temperatur när värmen är avstängd låter inte längre som ett fel, och svar från besöksloggen och sammanfattningen är mer exakta.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "När en kamera inte kan se det du frågade om säger Sentient det i stället för att säga att bilden inte gav något användbart svar.",
+ "Doorbell announcements keep to the chosen speech language.": "Dörrklockans meddelanden håller sig till det valda talspråket."
 }

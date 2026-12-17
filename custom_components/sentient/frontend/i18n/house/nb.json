@@ -1842,5 +1842,7 @@
  "Renamed": "Gitt nytt navn",
  "taken over by someone": "overtatt av noen",
  "stayed off: switched off by someone": "forble av: slått av av noen",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Å stille inn en temperatur mens varmen er av høres ikke lenger ut som en feil, og svar fra besøksloggen og briefingen er mer presise."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Å stille inn en temperatur mens varmen er av høres ikke lenger ut som en feil, og svar fra besøksloggen og briefingen er mer presise.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke ser det du spurte om, sier Sentient det i stedet for å si at bildet ikke ga et brukbart svar.",
+ "Doorbell announcements keep to the chosen speech language.": "Ringeklokkevarsler bruker det valgte talespråket."
 }

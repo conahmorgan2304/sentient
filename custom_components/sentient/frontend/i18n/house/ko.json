@@ -1842,5 +1842,7 @@
  "Renamed": "이름 변경됨",
  "taken over by someone": "누군가 넘겨받음",
  "stayed off: switched off by someone": "꺼진 채 유지: 누군가 끔",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "난방이 꺼진 상태에서 온도를 설정해도 더 이상 실패처럼 들리지 않으며, 방문자 기록과 브리핑 답변이 더 정확해졌습니다."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "난방이 꺼진 상태에서 온도를 설정해도 더 이상 실패처럼 들리지 않으며, 방문자 기록과 브리핑 답변이 더 정확해졌습니다.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "카메라에서 물어본 대상이 보이지 않으면 Sentient는 스냅샷에서 쓸 만한 답을 얻지 못했다고 하지 않고 보이지 않는다고 말합니다.",
+ "Doorbell announcements keep to the chosen speech language.": "초인종 알림은 선택한 음성 언어로 안내됩니다."
 }

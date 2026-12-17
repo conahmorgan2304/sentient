@@ -1842,5 +1842,7 @@
  "Renamed": "Перейменовано",
  "taken over by someone": "хтось перебрав керування",
  "stayed off: switched off by someone": "лишилося вимкненим: хтось вимкнув",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Встановлення температури при вимкненому опаленні більше не звучить як збій, а відповіді з журналу відвідувачів і зведення точніші."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Встановлення температури при вимкненому опаленні більше не звучить як збій, а відповіді з журналу відвідувачів і зведення точніші.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Якщо камера не бачить того, про що ви запитали, Sentient так і каже, а не повідомляє, що знімок не дав корисної відповіді.",
+ "Doorbell announcements keep to the chosen speech language.": "Оголошення дверного дзвінка звучать вибраною мовою."
 }

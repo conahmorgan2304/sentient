@@ -1842,5 +1842,7 @@
  "Renamed": "Renombrado",
  "taken over by someone": "lo tomó otra persona",
  "stayed off: switched off by someone": "siguió apagada: alguien la apagó",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Ajustar una temperatura con la calefacción apagada ya no suena como un fallo, y las respuestas del registro de visitas y del resumen son más precisas."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Ajustar una temperatura con la calefacción apagada ya no suena como un fallo, y las respuestas del registro de visitas y del resumen son más precisas.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Cuando una cámara no puede ver lo que preguntaste, Sentient lo dice en lugar de decir que la instantánea no dio una respuesta útil.",
+ "Doorbell announcements keep to the chosen speech language.": "Los avisos del timbre se mantienen en el idioma de voz elegido."
 }

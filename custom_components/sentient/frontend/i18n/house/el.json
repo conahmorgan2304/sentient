@@ -1842,5 +1842,7 @@
  "Renamed": "Μετονομάστηκε",
  "taken over by someone": "το ανέλαβε κάποιος",
  "stayed off: switched off by someone": "έμεινε σβηστό: το έσβησε κάποιος",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Η ρύθμιση θερμοκρασίας με κλειστή θέρμανση δεν ακούγεται πια σαν αποτυχία, και οι απαντήσεις από το αρχείο επισκεπτών και την ενημέρωση είναι πιο ακριβείς."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Η ρύθμιση θερμοκρασίας με κλειστή θέρμανση δεν ακούγεται πια σαν αποτυχία, και οι απαντήσεις από το αρχείο επισκεπτών και την ενημέρωση είναι πιο ακριβείς.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Όταν μια κάμερα δεν μπορεί να δει αυτό που ρώτησες, το Sentient το λέει αντί να πει ότι το στιγμιότυπο δεν έδωσε χρήσιμη απάντηση.",
+ "Doorbell announcements keep to the chosen speech language.": "Οι ανακοινώσεις του κουδουνιού μένουν στην επιλεγμένη γλώσσα ομιλίας."
 }

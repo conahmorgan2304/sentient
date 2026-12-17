@@ -1842,5 +1842,7 @@
  "Renamed": "Hernoemd",
  "taken over by someone": "door iemand overgenomen",
  "stayed off: switched off by someone": "bleef uit: door iemand uitgezet",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Een temperatuur instellen terwijl de verwarming uit staat klinkt niet meer als een mislukking, en antwoorden uit het bezoekerslogboek en de briefing zijn nauwkeuriger."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Een temperatuur instellen terwijl de verwarming uit staat klinkt niet meer als een mislukking, en antwoorden uit het bezoekerslogboek en de briefing zijn nauwkeuriger.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Als een camera niet kan zien waar je naar vroeg, zegt Sentient dat in plaats van te melden dat de momentopname geen bruikbaar antwoord gaf.",
+ "Doorbell announcements keep to the chosen speech language.": "Meldingen van de deurbel blijven in de gekozen spreektaal."
 }

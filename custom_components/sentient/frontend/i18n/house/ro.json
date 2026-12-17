@@ -1842,5 +1842,7 @@
  "Renamed": "Redenumit",
  "taken over by someone": "preluat de cineva",
  "stayed off: switched off by someone": "a rămas oprită: oprită de cineva",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Setarea unei temperaturi cu încălzirea oprită nu mai sună ca un eșec, iar răspunsurile din jurnalul de vizitatori și din rezumat sunt mai exacte."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Setarea unei temperaturi cu încălzirea oprită nu mai sună ca un eșec, iar răspunsurile din jurnalul de vizitatori și din rezumat sunt mai exacte.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Când o cameră nu poate vedea ce ai întrebat, Sentient spune asta în loc să spună că instantaneul nu a dat un răspuns util.",
+ "Doorbell announcements keep to the chosen speech language.": "Anunțurile soneriei rămân în limba aleasă pentru voce."
 }
