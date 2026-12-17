@@ -1,4 +1,11 @@
 {
+ "Device commands cope better with missing names.": "Příkazy pro zařízení lépe zvládají chybějící názvy.",
+ "I couldn't verify the camera evidence for this request.": "Podklady z kamery pro tento požadavek se nepodařilo ověřit.",
+ "Live camera checks now use the view you asked for.": "Při živé kontrole se nyní používá požadovaný záběr kamery.",
+ "The answer came from an earlier camera image.": "Odpověď vychází ze staršího snímku kamery.",
+ "The answer came from the interpretation of a newly requested camera image.": "Odpověď vychází z vyhodnocení nově vyžádaného snímku kamery.",
+ "The camera check didn't return a usable observation.": "Kontrola kamery nepřinesla použitelný výsledek.",
+ "This observation comes from an earlier camera image. ": "Toto pozorování pochází ze staršího snímku kamery. ",
  " (about {a} today)": " (o {a} dnes)",
  " (and {a} more)": " (a další {a})",
  " (and {a} of its device{b})": " (a {a} jejích zařízení)",

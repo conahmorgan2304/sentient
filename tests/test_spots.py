@@ -1,6 +1,7 @@
 """Spots: named areas in a camera picture, and cropped checks."""
 
 import io
+import pytest
 from unittest.mock import patch
 
 from homeassistant.components.camera import Image as CameraImage
@@ -288,3 +289,79 @@ async def test_a_requested_spot_that_has_gone_sends_nothing(hass: HomeAssistant,
         assert not wake.called  # not even the camera is woken
     whole = await spots.async_attachment("camera.gate", None)
     assert whole["media_content_id"] == "media-source://camera/camera.gate"
+
+
+async def test_drawn_spots_keep_distinct_local_names_after_reload(hass, tmp_path):
+    from custom_components.sentient.spots import Spots
+
+    entry = await _spots_entry(hass, tmp_path)
+    spots = entry.runtime_data.spots
+    for name in ("玄関", "裏庭", "الباب", "庭", "Żółw"):
+        spots.set("camera.gate", name, [0.3, 0.2, 0.7, 0.8])
+    assert len(spots.listing()) == 5
+    await spots._store.async_save({"spots": spots.spots})
+    restored = Spots(hass, entry.entry_id, {})
+    await restored.async_load()
+    assert restored.find_any("Check 玄関 now") == "玄関"
+    assert restored.find_any("check Żółw") == "żółw"
+    assert restored.get("camera.gate", "庭")["name"] == "庭"
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())):
+        attachment = await restored.async_attachment("camera.gate", restored.find_any("الباب"))
+    assert attachment["media_content_id"].startswith("media-source://media_source/local/sentient/")
+
+
+async def test_legacy_spot_uses_stored_label_and_alias_after_upgrade(hass, tmp_path):
+    from custom_components.sentient.spots import SpotUnavailable
+
+    spots = (await _spots_entry(hass, tmp_path)).runtime_data.spots
+    saved = {"name": "玄関", "camera": "camera.gate", "box": [0.1, 0.2, 0.5, 0.5], "aliases": "正門"}
+    await spots._store.async_save({"spots": {"": saved}})
+    await spots.async_load()
+    assert spots.find_exact("正門") == "玄関"
+    assert spots.get("camera.gate", "玄関") == saved
+    with pytest.raises(SpotUnavailable):
+        await spots.async_attachment("camera.gate", "")
+    assert await spots.async_fingerprint("camera.gate", "", whole=True) is None
+
+
+async def test_upgrade_restores_automatic_watch_on_accented_spot(hass, hass_storage, tmp_path):
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient import spots, watches
+
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", data=OPTIONS, unique_id=DOMAIN)
+    entry.add_to_hass(hass)
+    key = f"sentient.{entry.entry_id}.spots"
+    spot = {"name": "Patio café", "camera": "camera.gate", "box": [0.1, 0.2, 0.5, 0.5]}
+    hass_storage[key] = {"version": spots.STORAGE_VERSION, "key": key, "data": {"spots": {"patio caf": spot}}}
+    key = f"sentient.{entry.entry_id}.watches"
+    watch = watches.Watch("Patio", "camera", "camera.gate", (dt_util.utcnow() + timedelta(hours=1)).isoformat(),
+                          question="Any parcels?", spot="patio caf")
+    hass_storage[key] = {"version": watches.STORAGE_VERSION, "key": key, "data": {"watches": [watch.as_dict()]}}
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    manager = entry.runtime_data.watches
+    assert manager.watches[0].spot == "patio café"
+    await manager.async_flush()
+    assert (await manager._store.async_load())["watches"][0]["spot"] == "patio café"
+
+
+async def test_saved_outline_survives_immediate_entry_reload(hass, tmp_path, hass_ws_client, freezer):
+    entry = await _spots_entry(hass, tmp_path)
+    ws = await hass_ws_client(hass)
+    box = [0.2, 0.3, 0.6, 0.7]
+    await ws.send_json({"id": 1, "type": "sentient/spots/set", "camera": "camera.gate",
+                        "name": "Gate", "box": box})
+    assert (await ws.receive_json())["success"]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await ws.send_json({"id": 2, "type": "sentient/spots"})
+    assert (await ws.receive_json())["result"]["spots"] == [
+        {"camera": "camera.gate", "name": "Gate", "box": box, "aliases": ""}
+    ]
+    await ws.send_json({"id": 3, "type": "sentient/spots/forget", "name": "Gate"})
+    assert (await ws.receive_json())["success"]
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    assert not entry.runtime_data.spots.listing()

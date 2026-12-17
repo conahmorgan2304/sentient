@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.6": [
+        "Live camera checks now use the view you asked for.",
+        "Device commands cope better with missing names.",
+    ],
     "1.62.5": [
         "More dashboard labels appear in the house language.",
         "Doorbell announcements keep to the chosen speech language.",

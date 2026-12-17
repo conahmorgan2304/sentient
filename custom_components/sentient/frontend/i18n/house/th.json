@@ -1,4 +1,11 @@
 {
+ "Device commands cope better with missing names.": "คำสั่งอุปกรณ์ทำงานได้ดีขึ้นแม้บางชื่อจะหายไป",
+ "I couldn't verify the camera evidence for this request.": "ฉันยืนยันข้อมูลกล้องสำหรับคำขอนี้ไม่ได้",
+ "Live camera checks now use the view you asked for.": "การตรวจดูกล้องแบบสดใช้มุมมองที่คุณขอแล้ว",
+ "The answer came from an earlier camera image.": "คำตอบมาจากภาพก่อนหน้าของกล้อง",
+ "The answer came from the interpretation of a newly requested camera image.": "คำตอบมาจากการวิเคราะห์ภาพที่เพิ่งขอจากกล้อง",
+ "The camera check didn't return a usable observation.": "การตรวจดูกล้องไม่ได้ข้อมูลที่ใช้ได้",
+ "This observation comes from an earlier camera image. ": "ข้อมูลนี้มาจากภาพก่อนหน้าของกล้อง ",
  " (about {a} today)": " (เกี่ยวกับ {a} วันนี้)",
  " (and {a} more)": " (และ {a} เพิ่มเติม)",
  " (and {a} of its device{b})": " (และ {a} ของอุปกรณ์ของตน)",

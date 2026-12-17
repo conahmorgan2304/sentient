@@ -137,6 +137,7 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     session.listen_reason = 'camera_inspection'
     session.goal = (item['request'] if item else text)[:200]
     session.entities = [entity_id]
+    from . import phrases
     from .camera_reply import CameraCheck
     from .language import language_name
     from .llm_api import _entity_read_permission, _exposed
@@ -162,6 +163,7 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
             )
     except Exception:  # noqa: BLE001 - the receipt says exactly how far the check got
         pass
+    await phrases.async_load(hass, language)
     access = await candidates(hass, [entity_id], context)
     usable = bool(access and allowed() and receipt.usable())
     if rt is not None and usable:
@@ -170,7 +172,7 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     session.task_state = 'completed'
     if usable and receipt.answer:
         session.camera_topic = (target, (entity_id, spot), label)
-    return {'text': receipt.text(disclose=usable)}
+    return {'text': receipt.text(disclose=usable, language=language)}
 
 
 

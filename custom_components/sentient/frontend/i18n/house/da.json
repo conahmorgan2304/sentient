@@ -1,4 +1,11 @@
 {
+ "Device commands cope better with missing names.": "Enhedskommandoer håndterer manglende navne bedre.",
+ "I couldn't verify the camera evidence for this request.": "Jeg kunne ikke bekræfte kameraoplysningerne for denne forespørgsel.",
+ "Live camera checks now use the view you asked for.": "Livekontrol af kameraer bruger nu det udsnit, du bad om.",
+ "The answer came from an earlier camera image.": "Svaret bygger på et tidligere kamerabillede.",
+ "The answer came from the interpretation of a newly requested camera image.": "Svaret bygger på en fortolkning af et netop bestilt kamerabillede.",
+ "The camera check didn't return a usable observation.": "Kameratjekket gav ingen brugbar observation.",
+ "This observation comes from an earlier camera image. ": "Denne observation stammer fra et tidligere kamerabillede. ",
  " (about {a} today)": " (om {a} i dag)",
  " (and {a} more)": " (og {a} mere)",
  " (and {a} of its device{b})": " (og {a} af dets enheder)",

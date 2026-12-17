@@ -1,4 +1,11 @@
 {
+ "Device commands cope better with missing names.": "Os comandos dos dispositivos funcionam melhor quando faltam nomes.",
+ "I couldn't verify the camera evidence for this request.": "Não consegui confirmar os dados da câmara para este pedido.",
+ "Live camera checks now use the view you asked for.": "As verificações em direto usam agora a vista da câmara que pediu.",
+ "The answer came from an earlier camera image.": "A resposta baseia-se numa imagem anterior da câmara.",
+ "The answer came from the interpretation of a newly requested camera image.": "A resposta baseia-se na interpretação de uma imagem acabada de pedir à câmara.",
+ "The camera check didn't return a usable observation.": "A verificação da câmara não produziu uma observação útil.",
+ "This observation comes from an earlier camera image. ": "Esta observação vem de uma imagem anterior da câmara. ",
  " (about {a} today)": " (hoje cerca de {a})",
  " (and {a} more)": " (e mais {a})",
  " (and {a} of its device{b})": " (e {a} dos seus dispositivos)",

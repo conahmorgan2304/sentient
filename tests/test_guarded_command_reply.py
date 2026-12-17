@@ -1443,3 +1443,18 @@ async def test_local_skip_does_not_shortcut_other_routes(hass, assist, speaker, 
         await turn('Next song', satellite=None if case == 'text' else 'assist_satellite.desk')
     provider.assert_awaited_once()
     assert not calls
+
+
+@pytest.mark.parametrize("asked,entity,reply", [
+    ("Turn on the Desk Lamp", LAMP, "Home Assistant reports that Desk Lamp is on."),
+    ("Run the Bedtime script", BEDTIME, "Home Assistant started Bedtime."),
+])
+async def test_non_text_name_on_unrelated_entity_does_not_break_guarded_action(
+    hass, assist, runnable, asked, entity, reply,
+):
+    turn, provider, calls, _, _, _ = assist
+    hass.states.async_set("sensor.unrelated", "unknown", {"friendly_name": object()})
+    said, listen, _ = await turn(asked, [power(entity)])
+    assert said == reply and not listen
+    assert [call.data["entity_id"] for call in calls] == [entity]
+    provider.assert_awaited_once()

@@ -15,6 +15,7 @@ from pathlib import Path
 import re
 import time
 from typing import Any
+import unicodedata
 from uuid import uuid4
 
 from homeassistant.core import HomeAssistant
@@ -46,7 +47,10 @@ def outline_of(spot: dict[str, Any] | None) -> tuple:
 
 
 def _key(name: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", name.lower().removeprefix("the ")).strip()
+    # Preserve non-Latin letters and their combining marks. A lost key must
+    # never turn an explicitly requested crop into a whole-camera attachment.
+    text = unicodedata.normalize("NFC", name).lower().removeprefix("the ")
+    return " ".join("".join(c if unicodedata.category(c)[0] in "LNM" else " " for c in text).split())
 
 
 class Spots:
@@ -57,13 +61,30 @@ class Spots:
         self.options = options
         self._store: Store[dict[str, Any]] = Store(hass, STORAGE_VERSION, f"{DOMAIN}.{entry_id}.spots")
         self.spots: dict[str, dict[str, Any]] = {}
+        self.renamed: dict[str, str] = {}
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
-        self.spots = data.get("spots", {})
+        # Older versions built ASCII-only keys. The original label and outline
+        # are still in the value, even for a record stored under the empty key.
+        self.spots = {}
+        self.renamed.clear()
+        for old, spot in data.get("spots", {}).items():
+            if not isinstance(spot, dict) or not isinstance(spot.get("name"), str):
+                continue
+            key = _key(spot["name"]) or old
+            if old and old != key:
+                self.renamed[old] = key
+            self.spots[key] = spot
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"spots": self.spots}, 2)
+
+    async def async_flush(self) -> None:
+        """Make drawn and deleted outlines visible to the next instance on reload."""
+        from .storage import async_flush_pending
+
+        await async_flush_pending([self._store])
 
     def set(
         self, camera: str, name: str, box: list[float], points: list[list[float]] | None = None,
@@ -79,7 +100,7 @@ class Spots:
         left, top, right, bottom = (min(1.0, max(0.0, float(v))) for v in box)
         left, right = sorted((left, right))
         top, bottom = sorted((top, bottom))
-        if not name.strip() or right - left < 0.02 or bottom - top < 0.02:
+        if not _key(name) or right - left < 0.02 or bottom - top < 0.02:
             raise HomeAssistantError("That spot is too small")
         old = self.spots.get(_key(name)) or {}
         spot = {"name": name.strip(), "camera": camera, "box": [left, top, right, bottom]}
@@ -104,6 +125,14 @@ class Spots:
     @staticmethod
     def _names(key: str, spot: dict[str, Any]) -> list[str]:
         return [key] + [_key(a) for a in (spot.get("aliases") or "").split(",") if a.strip()]
+
+    def find_exact(self, name: str) -> str | None:
+        """Match a complete saved name or a unique alias."""
+        target = _key(name)
+        if target and target in self.spots:
+            return target
+        matches = [key for key, spot in self.spots.items() if target and target in self._names(key, spot)]
+        return matches[0] if len(matches) == 1 else None
 
     def find_any(self, text: str | None, camera: str | None = None) -> str | None:
         """A spot (on any camera, or just this one) whose name or another name for it appears in the text."""
@@ -146,6 +175,8 @@ class Spots:
 
     async def async_learn(self, camera: str, name: str) -> dict[str, Any]:
         """Ask the AI where the spot is in the current picture, and remember it."""
+        if not _key(name):
+            raise HomeAssistantError("Choose a name for that spot")
         data: dict[str, Any] = {
             "task_name": f"Sentient: find {name}"[:100],
             "instructions": (
@@ -195,12 +226,12 @@ class Spots:
         """
         from .camwake import async_wake
 
-        if not spot_key:  # no outline asked for: the whole picture is what was wanted
+        if spot_key is None:  # no outline asked for: the whole picture is what was wanted
             await async_wake(self.hass, self.options, camera)
             return {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
         # an outline was asked for: take it as it is now, before the camera wakes. If it has gone, or is on another
         # camera, nothing is sent at all (never the whole frame instead).
-        spot = self.spots.get(spot_key)
+        spot = self.spots.get(spot_key) if spot_key else None
         if spot is None or spot.get("camera") != camera or not spot.get("box"):
             raise SpotUnavailable("That spot isn't drawn on this camera any more, so I couldn't check it.")
         spot = {**spot, "box": list(spot["box"]), "points": [list(p) for p in spot.get("points") or []]}
@@ -290,9 +321,9 @@ class Spots:
 
     async def async_fingerprint(self, camera: str, spot_key: str | None, whole: bool = False) -> list[int] | None:
         """A tiny grey thumbnail of the spot — or, with *whole*, of the whole picture when there's no spot."""
-        spot = self.spots.get(spot_key or "")
+        spot = self.spots.get(spot_key) if spot_key else None
         if spot is None or spot["camera"] != camera:
-            if not whole:
+            if spot_key is not None or not whole:
                 return None
             spot = {"camera": camera, "box": [0.0, 0.0, 1.0, 1.0]}
         from .camwake import async_wake

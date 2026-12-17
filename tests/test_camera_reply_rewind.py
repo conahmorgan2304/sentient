@@ -69,6 +69,7 @@ async def test_assist_uses_the_camera_receipt_even_if_provider_prose_is_wrong_or
 @pytest.mark.parametrize("returned", [
     "", None, {}, ["parcel"], "UNCONFIRMED", "I can't access the camera.", "The camera is offline.",
     "I can't see any detail in this image.", "I can't see any rabbits. The camera is offline.",
+    "No image was provided.", "No camera feed available.", "The snapshot is unavailable.",
 ])
 async def test_unconfirmed_vision_never_turns_into_an_explanation(hass, camera_home, returned):
     turn, provider, _ = camera_home
@@ -387,3 +388,139 @@ async def test_camera_evidence_is_rechecked_after_conversation_provider(hass, ca
     assert said == CAMERA_CHANGED
     assert provider.await_count == 2
     worker.assert_awaited_once()
+
+
+@pytest.mark.parametrize("guarded", [True, False])
+async def test_live_request_cannot_use_another_camera(hass, camera_home, guarded):
+    turn, _, rt = camera_home
+    rt.options.update(guarded_control=guarded, specific_clarification=False)
+    hass.states.async_set("camera.side", "idle", {"friendly_name": "Side camera"})
+    async_expose_entity(hass, "conversation", "camera.side", True)
+    worker = vision(hass, "A bicycle is visible.")
+    said, _, _ = await turn(VISUAL, [look("camera.side")], FICTION)
+    assert said == CAMERA_FAILED
+    worker.assert_not_awaited()
+
+
+@pytest.mark.parametrize("guarded", [True, False])
+@pytest.mark.parametrize("use_history", [True, False])
+async def test_current_check_cannot_be_answered_from_prose_or_history(hass, camera_home, guarded, use_history):
+    from custom_components.sentient.security_voice import CameraActivityTool
+
+    turn, _, rt = camera_home
+    rt.options.update(guarded_control=guarded, specific_clarification=False, stream_voice_replies=True)
+    rt.security_events.options["security_event_evidence"] = True
+    tts = Mock(supports_streaming_input=True)
+    history = llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})
+    payload = {"camera_id": CAMERA, "camera": "Garden camera", "hours": 2, "label": "person",
+               "source": "Frigate event history", "visits": [{"seen": ["person"]}]}
+    replies = [[history]] if use_history else []
+    with patch.object(CameraActivityTool, "async_call", return_value=payload):
+        said, _, _ = await turn("Could you check the garden camera right now?", *replies, FICTION, tts=tts)
+    assert said == CAMERA_FAILED
+    tts.async_set_message_stream.assert_not_called()
+
+
+async def test_spot_alone_selects_its_camera_through_assist(hass, camera_home, tmp_path):
+    turn, _, rt = camera_home
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "Back gate", [0.1, 0.1, 0.7, 0.7])
+    worker = vision(hass, "A parcel is visible.")
+    check = llm.ToolInput("sentient_look", {"spot": "Back gate", "question": "Is there a parcel?"})
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())):
+        said, _, _ = await turn("Can you see a parcel by the back gate?", [check], FICTION)
+    assert said == "A parcel is visible."
+    attachment, = worker.call_args.args[0].data["attachments"]
+    assert attachment["media_content_id"].startswith("media-source://media_source/local/sentient/")
+
+
+async def test_unavailable_camera_cannot_supply_a_current_observation(hass, camera_home):
+    turn, _, _ = camera_home
+    worker = vision(hass, "A stale parcel is visible.")
+    hass.states.async_set(CAMERA, "unavailable", {"friendly_name": "Garden camera"})
+    said, _, _ = await turn(VISUAL, [look()], FICTION)
+    assert said in (CAMERA_FAILED, CAMERA_CHANGED)
+    worker.assert_not_awaited()
+
+
+async def test_camera_failure_uses_voice_language_even_when_dashboard_text_is_off(hass, camera_home):
+    turn, _, rt = camera_home
+    hass.config.language = "de"
+    rt.options.update(speak_house_language=True, voice_language="it", house_language_text=False)
+    worker = vision(hass, "UNCONFIRMED")
+    said, _, _ = await turn(VISUAL, [look()], FICTION)
+    assert said == "La verifica della telecamera non ha dato un risultato utilizzabile."
+    worker.assert_awaited_once()
+    assert "Italian" in worker.call_args.args[0].data["instructions"]
+
+
+@pytest.mark.parametrize("guarded", [True, False])
+async def test_current_gate_request_with_only_history_cannot_speak_a_detection(hass, camera_home, guarded):
+    from custom_components.sentient.security_voice import CameraActivityTool
+
+    turn, _, rt = camera_home
+    rt.options.update(guarded_control=guarded, specific_clarification=False)
+    rt.security_events.options["security_event_evidence"] = True
+    rt.spots.set(CAMERA, "Back gate", [0.1, 0.1, 0.8, 0.8])
+    history = llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})
+    payload = {"camera_id": CAMERA, "hours": 2, "label": "person",
+               "source": "Frigate event history", "visits": [{"seen": ["person"]}]}
+    with patch.object(CameraActivityTool, "async_call", return_value=payload):
+        said, _, _ = await turn("Check the back gate now.", [history], "There's somebody at the gate.")
+    assert said == CAMERA_FAILED
+
+
+async def test_polite_drive_request_still_needs_a_crop(hass, camera_home):
+    turn, _, rt = camera_home
+    rt.options.update(specific_clarification=False)
+    worker = vision(hass, "No cars.")
+    said, _, _ = await turn("Could you check the driveway right now?", [look()], FICTION)
+    assert said == CROP_FAILED
+    worker.assert_not_awaited()
+
+
+async def test_same_speaker_switches_from_yesterdays_front_door_events_to_now(
+    hass, camera_home, hass_admin_user, freezer,
+):
+    from custom_components.sentient.security_voice import yesterday_window
+
+    turn, provider, rt = camera_home
+    rt.options.update(instant_answers=True, specific_clarification=False)
+    rt.security_events.options["security_event_evidence"] = True
+    front = "camera.front_door"
+    hass.states.async_set(front, "idle", {"friendly_name": "Front door camera"})
+    async_expose_entity(hass, "conversation", front, True)
+    worker = vision(hass, "A parcel is beside the door.")
+    context = Context(user_id=hass_admin_user.id)
+    start, end = yesterday_window(dt_util.now())
+    with (patch.object(rt.security_events, "cameras", return_value={"front_door"}),
+          patch.object(rt.security_events, "async_activity", return_value=([], "Frigate event history")) as read):
+        past, _, cid = await turn("Was anyone seen on the front door camera yesterday?", context=context)
+        assert past == "Frigate returned no person detections for Front door camera yesterday."
+        provider.assert_not_awaited()
+        worker.assert_not_awaited()
+        now, _, _ = await turn("Could you check the front door camera now?", [look(front)], FICTION,
+                               context=Context(user_id=hass_admin_user.id), cid=cid)
+        read.assert_awaited_once_with(front, start, "person", before=end)
+    assert now == "A parcel is beside the door."
+    worker.assert_awaited_once()
+    assert worker.call_args.args[0].data["attachments"][0]["media_content_id"] == f"media-source://camera/{front}"
+
+
+@pytest.mark.parametrize("first", ["history", "other"])
+async def test_provider_can_correct_the_camera_tool_without_fetching_the_wrong_view(hass, camera_home, first):
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=False)
+    rt.security_events.options["security_event_evidence"] = True
+    hass.states.async_set("camera.side", "idle", {"friendly_name": "Side camera"})
+    async_expose_entity(hass, "conversation", "camera.side", True)
+    worker = vision(hass, "A bicycle is visible.")
+    wrong = (llm.ToolInput("sentient_camera_activity", {"camera": CAMERA, "hours": 2, "label": "person"})
+             if first == "history" else look("camera.side"))
+    with (patch.object(rt.security_events, "cameras", return_value={"garden"}),
+          patch.object(rt.security_events, "async_activity", return_value=([], "Frigate event history")) as history):
+        said, _, _ = await turn("Check the garden camera now.", [wrong], [look()], FICTION)
+    assert said == "A bicycle is visible."
+    history.assert_not_awaited()
+    worker.assert_awaited_once()
+    assert provider.await_count == 3

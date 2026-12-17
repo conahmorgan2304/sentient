@@ -51,7 +51,8 @@ def requested(text):
 
 
 _UNNAMED_COMPARE = re.compile(r"why did (?:the )?heating come on (?:earlier|later) than yesterday")
-_FEELING = re.compile(r"why (?:was|is|were|has been) (?:the |my )?([\w ']{1,64}?) (?:so |too |really |very )?"
+_FEELING = re.compile(r"why(?: (?:was|is|were|has been|has)|'s) (?:the |my )?([\w ']{1,64}?) (?:been )?"
+                      r"(?:so |too |really |very )?"
                       r"(?:cold|chilly|freezing)\b[\w ']{0,40}")
 INCOMPLETE = ("I can check why one named room was cold this morning or yesterday morning. "
               "Ask, for example, “Why was the living room cold this morning?”")

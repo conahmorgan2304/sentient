@@ -30,7 +30,8 @@ def test_every_language_has_every_template_with_its_slots(lang: str) -> None:
     for en, text in tr.items():
         assert isinstance(text, str) and text.strip(), en
         # a translation may drop a plural ending's slot, but never invent one
-        assert set(SLOTS.findall(text)) <= set(SLOTS.findall(en)), en
+        required = set(re.findall(r"(?<![a-zA-Z])\{[a-z]+\}", en))
+        assert required <= set(SLOTS.findall(text)) <= set(SLOTS.findall(en)), en
 
 
 def test_all_languages_are_there() -> None:

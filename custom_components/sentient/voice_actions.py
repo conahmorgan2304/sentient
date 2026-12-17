@@ -76,9 +76,10 @@ def _power_target(hass, match, *, allow_alias=False):
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
         aliases = text_aliases(hass, entry)
-        if names.intersection(key(name) for name in (state.name, *aliases)) and _exposed(hass, state.entity_id):
+        if (names.intersection(key(name) for name in (state.name, *aliases) if isinstance(name, str))
+                and _exposed(hass, state.entity_id)):
             matches.append(state)
-    if len(matches) == 1 and (allow_alias or matches[0].name.casefold() == target):
+    if len(matches) == 1 and isinstance(matches[0].name, str) and (allow_alias or matches[0].name.casefold() == target):
         return matches[0].entity_id
     return None
 
@@ -216,7 +217,8 @@ def _run_target(hass, match):
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
         aliases = text_aliases(hass, entry)
-        if target in {name.casefold() for name in (state.name, *aliases)} and _exposed(hass, state.entity_id):
+        if (any(isinstance(name, str) and target == name.casefold() for name in (state.name, *aliases))
+                and _exposed(hass, state.entity_id)):
             matches.append(state)
     if kind:
         matches = [state for state in matches if state.domain == kind]
@@ -264,11 +266,11 @@ def _unambiguous_typo(hass, asked, state):
     """Only explain a reported light, without treating spelling similarity as intent."""
     from homeassistant.helpers import area_registry, entity_registry, floor_registry
 
-    if not _one_letter_typo(asked, state.name):
+    if not isinstance(state.name, str) or not _one_letter_typo(asked, state.name):
         return False
 
     def competes(name):
-        return bool(name) and (_fold_name(name) == _fold_name(asked) or _one_letter_typo(asked, name))
+        return isinstance(name, str) and (_fold_name(name) == _fold_name(asked) or _one_letter_typo(asked, name))
 
     rooms = (*area_registry.async_get(hass).async_list_areas(), *floor_registry.async_get(hass).async_list_floors())
     if any(competes(name) for room in rooms for name in (room.name, *room.aliases)):
@@ -465,7 +467,7 @@ async def verified_power_report(hass, request, attempt, *, quiet=False):
                 or (typo is not None and not user.permissions.check_entity(eid, POLICY_CONTROL))):
             return None
     state = hass.states.get(eid)
-    if (state is not None and state.state == power and state is changes.get(eid)
+    if (state is not None and isinstance(state.name, str) and state.state == power and state is changes.get(eid)
             and not state.attributes.get('entity_id')  # a group's aggregate power can hide failed members
             and (location is None or _fold_name(state.name).endswith(' ' + location['location']))
             and (typo is None or typo.verified(hass, request, state, match['target']))
@@ -812,7 +814,8 @@ def _usable(hass, target, domains, action, power):
     from .never import blocked
 
     state = hass.states.get(target)
-    if state is None or state.domain not in domains or not _exposed(hass, target) or blocked(hass, target):
+    if (state is None or not isinstance(state.name, str) or state.domain not in domains
+            or not _exposed(hass, target) or blocked(hass, target)):
         return False
     if state.domain == 'media_player':
         return (state.state in PLAYBACK_FROM.get(action, PLAYING)

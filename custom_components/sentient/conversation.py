@@ -272,6 +272,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_required = camera_history_request(user_input.text) or bool((flags or {}).get("camera_history_required"))
         history_results = []
         if flags is not None:
+            flags["camera_language"] = self._reply_language(user_input) or user_input.language
             flags["camera_history_required"] = history_required
             flags["camera_history_results"] = history_results
             if history_required and "camera_history_scope" not in flags:
@@ -420,11 +421,16 @@ class BackedUpAgent(conversation.ConversationEntity):
         if flags is None or self._is_selftest(user_input) or flags.get("camera_history_required"):
             return None  # a fresh snapshot cannot answer a question about the past
         rt = self._entry.runtime_data
+        language = flags.get("camera_language")
         if checks := flags.get("camera_checks"):
-            text = await verified_reply(self.hass, rt, user_input, tuple(checks.values()))
-        elif (explicit_image_request(user_input.text) and not camera_history_request(user_input.text)
+            text = await verified_reply(self.hass, rt, user_input, tuple(checks.values()), language)
+        elif (explicit_image_request(user_input.text, getattr(rt, "spots", None))
+              and not camera_history_request(user_input.text)
               and not (result and camera_clarification(spoken_text(result.response)))):
-            text = CAMERA_FAILED
+            from . import phrases
+
+            await phrases.async_load(self.hass, language)
+            text = phrases.label(CAMERA_FAILED, language)
         else:
             return None
         flags["local_action_reply"] = True
@@ -850,7 +856,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         log = current_chat_log.get()
         from .security_voice import camera_history_request
-        from .camera_reply import camera_wording
+        from .camera_reply import camera_wording, explicit_image_request
         from .focus import AGREEING
 
         from .lists import LIST_WORDS
@@ -862,6 +868,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (log is None or log.delta_listener is None or not self.supports_streaming
                 or (TURN.get(None) or {}).get("quiet_power")
                 or camera_history_request(user_input.text) or camera_wording(user_input.text)
+                or explicit_image_request(user_input.text, getattr(self._entry.runtime_data, "spots", None))
                 or AGREEING.match(user_input.text)
                 or LIST_WORDS.search(user_input.text)):
             listener = log.delta_listener if log is not None else None
@@ -2090,7 +2097,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .security_voice import checked_history_reply
 
         flags = turn_flags.get() or {}
-        history_reply = checked_history_reply(plain, flags.get("camera_history_results", ()),
+        # An incidental history lookup cannot supersede a live receipt. Keep
+        # the normal checks on offers and claims of completed actions.
+        history_results = () if flags.get("camera_reply_text") else flags.get("camera_history_results", ())
+        history_reply = checked_history_reply(plain, history_results,
                                               required=bool(flags.get("camera_history_required")),
                                               asked=user_input.text, **flags.get("camera_history_scope", {}))
         parts = sentences(history_reply)

@@ -1,4 +1,11 @@
 {
+ "Device commands cope better with missing names.": "कुछ नाम न होने पर भी डिवाइस के निर्देश अब बेहतर काम करते हैं।",
+ "I couldn't verify the camera evidence for this request.": "इस अनुरोध के लिए कैमरे की जानकारी की पुष्टि नहीं हो सकी।",
+ "Live camera checks now use the view you asked for.": "लाइव कैमरा जाँच अब उसी दृश्य का उपयोग करती है जो आपने माँगा है।",
+ "The answer came from an earlier camera image.": "जवाब कैमरे की एक पुरानी तस्वीर पर आधारित है।",
+ "The answer came from the interpretation of a newly requested camera image.": "जवाब कैमरे से अभी माँगी गई नई तस्वीर के विश्लेषण पर आधारित है।",
+ "The camera check didn't return a usable observation.": "कैमरे की जाँच से कोई उपयोगी जानकारी नहीं मिली।",
+ "This observation comes from an earlier camera image. ": "यह जानकारी कैमरे की एक पुरानी तस्वीर से मिली है। ",
  " (about {a} today)": " (आज {a} के बारे में)",
  " (and {a} more)": " (और {a} अधिक)",
  " (and {a} of its device{b})": " (और इसके उपकरणों का {a})",
