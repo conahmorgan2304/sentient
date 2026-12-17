@@ -537,8 +537,30 @@ class Visitors:
         if ai_entity := self.options.get(CONF_AI_TASK_ENTITY):
             data["entity_id"] = ai_entity
         response = await async_generate(self.hass, data)
-        result = (response or {}).get("data")
-        return result if isinstance(result, dict) else {}
+        result = response.get("data") if isinstance(response, dict) else None
+        if not isinstance(result, dict):
+            return {}
+        # AI Task providers do not all enforce text selectors. The delivery
+        # flags remain useful even when a caption is a list or a nested object.
+        clean = dict(result)
+        for key in ("description", "written_description", "spoken_description"):
+            value = clean.get(key)
+            if not isinstance(value, str) or not value.strip():
+                clean.pop(key, None)
+        # Both doorbell and no-ring visits use this read. Validate before
+        # either path records model text as being in the requested language.
+        if caption_language:
+            caption = clean.get("written_description")
+            if caption and (len(caption) > 300 or not any(c.isalpha() for c in caption)
+                            or not await self.hass.async_add_executor_job(
+                                matches_spoken_language, caption, caption_language)):
+                clean.pop("written_description", None)
+            if clean.get("parcel_left") is True and "written_description" not in clean:
+                await phrases.async_load(self.hass, caption_language)
+                event = "A parcel's been left at the front door."
+                if (label := phrases.label(event, caption_language)) != event:
+                    clean["written_description"] = label
+        return clean
 
     @staticmethod
     def _add_written_caption(visit: dict[str, Any], result: dict[str, Any], language: str | None) -> None:
@@ -552,7 +574,8 @@ class Visitors:
         for visit in list(self.log)[:limit]:
             row = dict(visit)
             caption = row.pop("written_caption", None)
-            if language and caption and caption["language"] == language:
+            if (language and isinstance(caption, dict) and caption.get("language") == language
+                    and isinstance(caption.get("text"), str) and caption["text"].strip()):
                 row["written_description"] = caption["text"]
             rows.append(row)
         return rows
@@ -628,16 +651,11 @@ class Visitors:
             visit.update(household=True, kind="household", description="someone from the house going out the front door")
         elif language:
             self._add_written_caption(visit, result, language)
-            if result.get("description"):
-                written = visit.get("written_caption")
-                if (not written or not await self.hass.async_add_executor_job(
-                    matches_spoken_language, written["text"], language
-                )):
-                    visit.pop("written_caption", None)
-                    await phrases.async_load(self.hass, language)
-                    event = "Someone reached the front door" if via_zone and not (scope and scope.rang) else "Doorbell pressed"
-                    if (label := phrases.label(event, language)) != event:
-                        visit["written_caption"] = {"language": language, "text": label}
+            if result.get("description") and not visit.get("written_caption"):
+                await phrases.async_load(self.hass, language)
+                event = "Someone reached the front door" if via_zone and not (scope and scope.rang) else "Doorbell pressed"
+                if (label := phrases.label(event, language)) != event:
+                    visit["written_caption"] = {"language": language, "text": label}
             if not current():
                 return None
         self.log.appendleft(visit)

@@ -287,3 +287,36 @@ async def test_new_correction_lessons_follow_written_not_spoken_language(hass, w
     assert ("lesson argument of sentient_correction in Italian" in api.api_prompt) is write
     if write:
         assert "Keep quoted aliases" in api.api_prompt
+
+
+async def test_nested_camera_fields_keep_doorbell_and_parcel_notification(hass):
+    hass.config.language = "it"
+    entry = await _setup(hass, announce_visitors=True, speak_house_language=True)
+    visitors = entry.runtime_data.visitors
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    ai = _ai(hass, [
+        {"kind": "visitor", "description": {"text": "Unverified"}, "written_description": ["Unverified"]},
+        {"parcel_left": True, "description": ["a box"], "written_description": {"text": "Unverified"}},
+    ])
+    hass.states.async_set("binary_sensor.doorbell", "on")
+    await hass.async_block_till_done()
+    assert [call.data["message"] for call in said] == ["C'è qualcuno alla porta."]
+    assert visitors.recent(1)[0]["description"] == "someone at the door"
+    assert await visitors.async_doorstep_check() is True
+    assert visitors.recent(1)[0]["description"] == "someone left a parcel without ringing"
+    assert visitors.recent(1)[0]["written_description"] == "È stato lasciato un pacco davanti alla porta d'ingresso."
+    assert len(ai) == 2
+
+
+async def test_no_ring_parcel_does_not_label_english_text_as_italian(hass):
+    hass.config.language = "it"
+    entry = await _setup(hass)
+    visitors = entry.runtime_data.visitors
+    async_mock_service(hass, "assist_satellite", "announce")
+    ai = _ai(hass, [{"parcel_left": True, "description": "a brown box",
+                     "written_description": "A brown box has been left by the door."}])
+    assert await visitors.async_doorstep_check() is True
+    row = visitors.recent(1)[0]
+    assert row["written_description"] == "È stato lasciato un pacco davanti alla porta d'ingresso."
+    assert row["description"] == "someone left a brown box without ringing"
+    assert len(ai) == 1
