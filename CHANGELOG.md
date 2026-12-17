@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.3
+
+- **Mac dashboard:** detect text that does not grow with fullscreen zoom and keep it in proportion without changing the dashboard layout (#411).
+
 ## 1.62.2
 
 - **Thermal dashboard:** current thermostat readings stay separate from setpoints and outdoor temperatures. Add indoor thermometers in Sentient → Settings → This page → Room temperature sensors for Thermal. Without a selection, the average uses only current thermostat readings. Existing explicit Lovelace room sensor selections still work.

@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Mac uygulamasında pano etiketleri artık daha iyi sığıyor.",
  "Dashboard pages and dials display correctly in the Mac app.": "Pano sayfaları ve göstergeler Mac uygulamasında doğru görünüyor.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Mac için Home Assistant uygulamasında pano yazısının boyutu korunuyor.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Mac Companion uygulaması tam ekrana geçtiğinde gösterge panelindeki metin orantılı kalır.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Pano kutucukları artık yeniden adlandırılabilir, yeniden sıralanabilir, gizlenebilir veya eklenebilir.",
  "Default speaker": "Varsayılan hoparlör",
  "Delivery failure in this window; not linked to the requested event.": "Bu pencerede teslimat hatası; istenen etkinlikle bağlantılı değil.",

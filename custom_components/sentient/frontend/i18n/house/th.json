@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "ป้ายข้อความบนแดชบอร์ดพอดีกับพื้นที่มากขึ้นในแอป Mac",
  "Dashboard pages and dials display correctly in the Mac app.": "หน้าและหน้าปัดของแดชบอร์ดแสดงผลถูกต้องในแอป Mac แล้ว",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "ข้อความในแดชบอร์ดคงขนาดเดิมในแอป Home Assistant สำหรับ Mac",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "ข้อความบนแดชบอร์ดยังคงได้สัดส่วนเมื่อแอป Mac Companion เข้าสู่โหมดเต็มหน้าจอ",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "ตอนนี้เปลี่ยนชื่อ จัดลำดับใหม่ ซ่อน หรือเพิ่มไทล์บนแดชบอร์ดได้แล้ว",
  "Default speaker": "ลำโพงเริ่มต้น",
  "Delivery failure in this window; not linked to the requested event.": "การส่งมอบล้มเหลวในหน้าต่างนี้ ไม่เชื่อมโยงกับกิจกรรมที่ร้องขอ.",

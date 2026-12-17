@@ -211,7 +211,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
         zoom:Number(stage.style.getPropertyValue("--scale")),
         compensation:stage.style.getPropertyValue("--sentient-dash-text-scale"),
         font:parseFloat(getComputedStyle(label).fontSize),
-        probeLeft:!!stage.querySelector(".sentient-text-zoom-probe"),
+        probeLeft:!!card.shadowRoot.querySelector(".sentient-text-zoom-probe, .sentient-text-zoom-reference"),
         tracking:Object.fromEntries([".navs button", ".dock button", ".strip .si b", ".strip .si span",
           ".pc b", ".status b", ".status small"].map(selector =>
           [selector, parseFloat(getComputedStyle(stage.querySelector(selector)).letterSpacing)])),
@@ -272,16 +272,12 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     // Model the embedded WebKit report: its computed font is divided by the
     // ancestor's zoom. Test both detection and the CSS declarations it drives.
     await page.evaluate(() => {
-      const actualStyle = window.getComputedStyle.bind(window);
-      try {
-        window.getComputedStyle = (el, pseudo) => el.classList.contains("sentient-text-zoom-probe")
-          ? {fontSize:16 / Number(card._stage.style.getPropertyValue("--scale")) + "px"}
-          : actualStyle(el, pseudo);
-        card._needsTextCompensation = undefined;
-        card._fit();
-      } finally {
-        window.getComputedStyle = actualStyle;
-      }
+      window.nativeDashboardStyle = window.getComputedStyle;
+      window.getComputedStyle = (el, pseudo) => el.classList.contains("sentient-text-zoom-probe")
+        ? {fontSize:16 / Number(card._stage.style.getPropertyValue("--scale")) + "px"}
+        : window.nativeDashboardStyle.call(window, el, pseudo);
+      card._textFitScale = undefined;
+      card._fit();
     });
     const embedded = await sizing();
     checkSpacing(await spacing());
@@ -317,6 +313,40 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.ok(Math.abs(compact.font / compact.zoom - 17) < .05);
     assert.deepEqual(compact.tracking, regular.tracking);
     checkSpacing(await spacing());
+    // #411: computed CSS is unchanged; only text geometry stops scaling at
+    // fullscreen. Exercise a working small window, fullscreen, and both again.
+    await page.evaluate(() => {
+      window.getComputedStyle = window.nativeDashboardStyle;
+      const nativeRect = Range.prototype.getBoundingClientRect;
+      Range.prototype.getBoundingClientRect = function () {
+        const span = this.startContainer;
+        const scale = Number(card._stage.style.getPropertyValue("--scale"));
+        if (span.classList?.contains("sentient-text-zoom-probe") && scale > 2) {
+          const control = document.createRange();
+          control.selectNodeContents(card.shadowRoot.querySelector(".sentient-text-zoom-reference"));
+          return nativeRect.call(control);
+        }
+        return nativeRect.call(this);
+      };
+      // Start from the normal behaviour at this size, before the fullscreen resize.
+      card._textFitScale = undefined;
+      card._fit();
+    });
+    assert.equal((await sizing()).compensation, "");
+    for (let pass = 0; pass < 2; pass++) {
+      await page.setViewportSize({width:3840, height:2090});
+      await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) > 2.5);
+      const fullscreen = await sizing();
+      assert.equal(Number(fullscreen.compensation), fullscreen.zoom);
+      assert.ok(Math.abs(fullscreen.font / fullscreen.zoom - 17) < .05);
+      assert.equal(fullscreen.probeLeft, false);
+      await page.setViewportSize({width:1000, height:625});
+      await page.waitForFunction(() => Number(card._stage.style.getPropertyValue("--scale")) < .95);
+      const resized = await sizing();
+      assert.equal(resized.compensation, "");
+      assert.equal(resized.font, 17);
+      assert.equal(resized.probeLeft, false);
+    }
     assert.deepEqual(errors, []);
   } finally {
     await browser?.close();

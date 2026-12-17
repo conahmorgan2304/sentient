@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.3": [
+        "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.",
+    ],
     "1.62.2": [
         "The Thermal dashboard averages current thermostat readings and only the room sensors you select.",
     ],

@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Подписи на панели управления лучше помещаются в приложении для Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Страницы и шкалы панели управления правильно отображаются в приложении для Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Текст на панели сохраняет размер в приложении Home Assistant для Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Текст на панели сохраняет пропорции при переходе приложения Mac Companion в полноэкранный режим.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Плитки на панели теперь можно переименовывать, переставлять, скрывать и добавлять.",
  "Default speaker": "Динамик по умолчанию",
  "Delivery failure in this window; not linked to the requested event.": "Сбой доставки в этом окне; не связано с запрошенным событием.",

@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "תוויות לוח הבקרה משתלבות טוב יותר באפליקציה ל‑Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "הדפים והמחוונים של לוח הבקרה מוצגים כראוי באפליקציה ל‑Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "הטקסט בלוח הבקרה שומר על גודלו באפליקציית Home Assistant ל-Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "הטקסט בלוח הבקרה נשאר בפרופורציה כשאפליקציית Mac Companion עוברת למסך מלא.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "אפשר עכשיו לשנות שם, לסדר מחדש, להסתיר או להוסיף אריחים בלוח הבקרה.",
  "Default speaker": "רמקול ברירת מחדל",
  "Delivery failure in this window; not linked to the requested event.": "כשל באספקה ​​בחלון זה; לא קשור לאירוע המבוקש.",

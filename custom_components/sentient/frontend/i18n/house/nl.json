@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "De labels op het dashboard passen beter in de Mac-app.",
  "Dashboard pages and dials display correctly in the Mac app.": "Dashboardpagina’s en meters worden correct weergegeven in de Mac-app.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Tekst op het dashboard behoudt zijn grootte in de Home Assistant-app voor Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "De tekst op het dashboard blijft mooi in verhouding als de Mac Companion-app naar volledig scherm gaat.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Tegels op het dashboard kun je nu hernoemen, herschikken, verbergen of toevoegen.",
  "Default speaker": "Standaardspeaker",
  "Delivery failure in this window; not linked to the requested event.": "Bezorgfout in dit venster; niet gekoppeld aan de gevraagde gebeurtenis.",

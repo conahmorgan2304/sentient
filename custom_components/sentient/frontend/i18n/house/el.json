@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Οι ετικέτες του πίνακα ελέγχου χωρούν καλύτερα στην εφαρμογή Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Οι σελίδες και οι δείκτες του πίνακα ελέγχου εμφανίζονται σωστά στην εφαρμογή Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Το κείμενο του πίνακα διατηρεί το μέγεθός του στην εφαρμογή Home Assistant για Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Το κείμενο του πίνακα ελέγχου διατηρεί τις αναλογίες του όταν η εφαρμογή Mac Companion περνά σε πλήρη οθόνη.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Τα πλακίδια του πίνακα ελέγχου μπορούν πλέον να μετονομαστούν, να αναδιαταχθούν, να κρυφτούν ή να προστεθούν.",
  "Default speaker": "Προεπιλεγμένο ηχείο",
  "Delivery failure in this window; not linked to the requested event.": "Αποτυχία παράδοσης σε αυτό το παράθυρο. δεν συνδέεται με το ζητούμενο συμβάν.",

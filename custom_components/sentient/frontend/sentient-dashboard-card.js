@@ -545,29 +545,44 @@
       }
     }
     _fitText(scale) {
-      // Some embedded WebKit builds zoom the boxes but divide the computed
-      // font size by the stage zoom. Detect that behaviour, not the browser name.
-      // Only measure once, at a scale far enough from 1 to tell the cases apart.
-      if (this._needsTextCompensation === undefined && Math.abs(scale - 1) > .08 && this._stage.isConnected) {
+      // Embedded WebKit can scale boxes without scaling text. Some builds report
+      // an inverse-zoomed font size (#340); others still report its CSS size (#411).
+      // Recheck only when the fit changes, not on animation frames or state updates.
+      if (!this._stage.isConnected || !Number.isFinite(scale) || scale <= 0 || this._textFitScale === scale) return;
+      this._textFitScale = scale;
+      let compensate = false;
+      if (Math.abs(scale - 1) > .08) {
         const probe = document.createElement("span");
         probe.className = "sentient-text-zoom-probe";
         probe.setAttribute("aria-hidden", "true");
-        probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;font-size:16px";
-        probe.textContent = "M";
+        probe.style.cssText = "position:absolute;visibility:hidden;pointer-events:none;white-space:nowrap;font-size:16px;line-height:1";
+        probe.append(document.createTextNode("MMMMMMMM"));  // Measurement glyphs, not a UI label.
+        const reference = probe.cloneNode(true);
+        reference.className = "sentient-text-zoom-reference";
         this._stage.append(probe);
+        this.shadowRoot.append(reference);
         try {
           const measured = parseFloat(getComputedStyle(probe).fontSize);
-          if (Number.isFinite(measured) && measured > 0) {
-            this._needsTextCompensation = Math.abs(measured - 16) > .5 && Math.abs(measured * scale - 16) < .5;
-          }
+          const width = el => {
+            const range = document.createRange();
+            range.selectNodeContents(el);
+            return range.getBoundingClientRect().width;
+          };
+          const baseWidth = width(reference);
+          const ratio = baseWidth > 0 ? width(probe) / baseWidth : NaN;
+          // Compare text-run geometry, not the span's CSS box. Bias towards
+          // leaving normal text alone when measurement is unavailable or ambiguous.
+          const fixedText = Math.abs(ratio - 1) < .035 && Math.abs(ratio - scale) > .06;
+          compensate = fixedText || (Number.isFinite(measured) && measured > 0 &&
+            Math.abs(measured - 16) > .5 && Math.abs(measured * scale - 16) < .5);
         } finally {
           probe.remove();
+          reference.remove();
         }
       }
-      if (this._needsTextCompensation) {
-        this._stage.classList.add("text-compensated");
-        this._stage.style.setProperty("--sentient-dash-text-scale", scale);
-      }
+      this._stage.classList.toggle("text-compensated", compensate);
+      if (compensate) this._stage.style.setProperty("--sentient-dash-text-scale", scale);
+      else this._stage.style.removeProperty("--sentient-dash-text-scale");
     }
     async _loadSettings() {
       const cycle = ++this._loadCycle;

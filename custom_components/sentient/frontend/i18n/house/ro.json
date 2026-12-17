@@ -245,6 +245,7 @@
  "Dashboard labels fit better in the Mac app.": "Etichetele panoului se încadrează mai bine în aplicația pentru Mac.",
  "Dashboard pages and dials display correctly in the Mac app.": "Paginile și cadranele panoului se afișează corect în aplicația pentru Mac.",
  "Dashboard text keeps its size in the Home Assistant Mac app.": "Textul din panou își păstrează dimensiunea în aplicația Home Assistant pentru Mac.",
+ "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.": "Textul panoului de bord își păstrează proporțiile când aplicația Mac Companion trece pe ecran complet.",
  "Dashboard tiles can now be renamed, reordered, hidden or added.": "Plăcile din panou pot fi acum redenumite, reordonate, ascunse sau adăugate.",
  "Default speaker": "Difuzor implicit",
  "Delivery failure in this window; not linked to the requested event.": "Eșec de livrare în această fereastră; nu are legătură cu evenimentul solicitat.",
