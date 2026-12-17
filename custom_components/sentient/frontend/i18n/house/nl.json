@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "{a} dubbele herinneringen samengevoegd",
  "Met Office": "Met Office",
  "Met Office and Environment Agency": "Met Office en Environment Agency",
+ "More dashboard labels appear in the house language.": "Meer labels op het dashboard verschijnen in de taal van het huis.",
  "More dashboard labels now appear in your language.": "Meer labels op het dashboard worden nu in je taal weergegeven.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Meer van Sentient volgt nu de taal van je Home Assistant: de groepseditor van het dashboard, de scherm- en lichtshowkaarten, de installatiewizard en veel gesproken antwoorden, tijdlijnregels en meldingen in Instellingen.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Meer tegengehouden dan gezegd: {a} tegengehouden, vooral wegens {b} ({c}), tegenover {d} gezegd",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "door iemand overgenomen",
  "stayed off: switched off by someone": "bleef uit: door iemand uitgezet",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Een temperatuur instellen terwijl de verwarming uit staat klinkt niet meer als een mislukking, en antwoorden uit het bezoekerslogboek en de briefing zijn nauwkeuriger.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Als een camera niet kan zien waar je naar vroeg, zegt Sentient dat in plaats van te melden dat de momentopname geen bruikbaar antwoord gaf."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Als een camera niet kan zien waar je naar vroeg, zegt Sentient dat in plaats van te melden dat de momentopname geen bruikbaar antwoord gaf.",
+ "Doorbell announcements keep to the chosen speech language.": "Meldingen van de deurbel blijven in de gekozen spreektaal."
 }

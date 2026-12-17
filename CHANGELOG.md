@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.62.5
+
+- **Dashboard translations:** Core house-state and reliability labels, and Mind's Thoughts and limited self-check labels, now follow the dashboard language (#413).
+- **Doorbell and lessons:** Doorbell alerts use a caption in the configured speech language when available, or the localised doorbell alert if not. New correction lessons are requested in the written house language without changing quoted aliases or rewriting saved lessons (#413).
+
 ## 1.62.4
 
 - **Camera looks:** "Check on the rabbits" got "I can't see them from this camera right now" back from the AI, the reply the look's own instructions ask for, but Sentient threw it away and said "A cropped snapshot was prepared, but it didn't give a usable answer." Since 1.61.0 every not-in-view answer was lost this way. The look now asks for one sentence naming what was asked about, and Sentient keeps it. Answers about the feed, the picture or "anything" are still treated as no answer.

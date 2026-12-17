@@ -366,7 +366,12 @@ export function chips(ctx) {
     const armed = String(alarm.state).startsWith("armed");
     list2.push([alarm.state === "triggered" ? "r" : armed ? "a" : "", armed || alarm.state === "triggered" ? "mdi:shield-lock" : "mdi:shield-outline", ctx.displayState?.(alarm) || (alarm.state === "disarmed" ? "Alarm off" : String(alarm.state).replace(/^armed_/, "").replaceAll("_", " "))]);
   }
-  if (ok(house)) list2.push([house.state === "asleep" ? "b" : "g", house.state === "asleep" ? "mdi:sleep" : "mdi:home-heart", String(house.state).replaceAll("_", " ")]);
+  if (ok(house)) {
+    const sleep = house.state === "asleep", awake = house.state === "awake";
+    // The enum state is lowercase, but these dashboard keys are uppercase.
+    list2.push([sleep ? "b" : "g", sleep ? "mdi:sleep" : "mdi:home-heart",
+      sleep ? "ASLEEP" : awake ? "AWAKE" : String(house.state).replaceAll("_", " ")]);
+  }
   if (ctx.sensor("likely_room")?.attributes?.quiet_hours === true) list2.push(["b", "mdi:weather-night", "Quiet hours"]);
   if (ctx.sensor("hush")?.state === "on") list2.push(["a", "mdi:volume-off", "Hush"]);
   if (ctx.sensor("guest_mode")?.state === "on") list2.push(["a", "mdi:account-group", "Guest"]);

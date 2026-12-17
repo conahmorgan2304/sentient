@@ -179,7 +179,7 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
       const hass = card._hass, id = "sensor.aisent_mind", mind = hass.states[id];
       card.hass = {...hass, language:"it", locale:{language:"it"},
         formatEntityState:(state) => state.entity_id === "alarm_control_panel.home" ? "Disattivo" : undefined,
-        states:{...hass.states, [id]:{...mind, attributes:{...mind.attributes, thoughts:[], recent_conversations:[{}]}}}};
+        states:{...hass.states, [id]:{...mind, attributes:{...mind.attributes, thoughts:["Controllare le luci."], recent_conversations:[{}]}}}};
     });
     const checkLabels = async (view, labels) => {
       await tap(`.navs [data-page="${view}"]`);
@@ -190,9 +190,9 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await checkLabels("climate", ["Media della casa", "Variazione", "Profilo"]);
     await checkLabels("weather", ["Note sulle previsioni", "Note di Sentient", "Nulla di rilevante nelle previsioni."]);
     await checkLabels("cameras", ["Revisione degli incidenti"]);
-    await checkLabels("mind", ["Senza errori", "Compreso", "Normale", "Pensieri e lezioni"]);
+    await checkLabels("mind", ["Senza errori", "Compreso", "Normale", "Pensieri e lezioni", "LIMITATO"]);
     const graph = await root(".deep-page svg.graph text:not(.cnt)").allTextContents();
-    for (const label of ["Lezioni", "Conversazioni", "Incidenti", "Visite", "Domande", "Elettrodomestici"]) {
+    for (const label of ["Lezioni", "Conversazioni", "Incidenti", "Visite", "Domande", "Elettrodomestici", "Pensieri"]) {
       assert.ok(graph.includes(label), `missing Italian graph label: ${label}`);
     }
     await page.evaluate(() => {
@@ -203,6 +203,13 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await root(".deep-page").getByText("Degradato", {exact:true}).waitFor({state:"attached"});
     await tap('.navs [data-page="home"]');
     await root('.tile[data-group="security"]').getByText("Disattivo", {exact:true}).waitFor({state:"attached"});
+    await root(".chips").getByText("SVEGLIA", {exact:true}).waitFor({state:"attached"});
+    await root(".vit").getByText("Affidabile", {exact:true}).waitFor({state:"attached"});
+    await page.evaluate(() => {
+      const hass = card._hass, id = "sensor.aisent_house";
+      card.hass = {...hass, states:{...hass.states, [id]:{...hass.states[id], state:"asleep"}}};
+    });
+    await root(".chips").getByText("ADDORMENTATA", {exact:true}).waitFor({state:"attached"});
     await page.setViewportSize({width:3840, height:2090});
     const sizing = () => page.evaluate(() => {
       const stage = card._stage;

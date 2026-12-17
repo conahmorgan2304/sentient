@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Yhdistin {a} päällekkäistä muistoa",
  "Met Office": "Ilmatieteen laitos",
  "Met Office and Environment Agency": "Met Office ja ympäristövirasto",
+ "More dashboard labels appear in the house language.": "Useampi kojelaudan otsikko näkyy kodin kielellä.",
  "More dashboard labels now appear in your language.": "Yhä useampi kojelaudan teksti näkyy nyt kielelläsi.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Yhä useampi osa Sentientistä seuraa nyt Home Assistantin kieltä: kojelaudan ryhmämuokkain, näyttö- ja valoshow-kortit, ohjattu asennus sekä monet puhutut vastaukset, aikajanan rivit ja asetusten viestit.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Enemmän pidäteltiin kuin sanottiin: {a} pidettiin, enimmäkseen {b} ({c}) vastaan, {d} sanoi",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "joku otti hallintaansa",
  "stayed off: switched off by someone": "jäi pois päältä: joku sammutti",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Lämpötilan asettaminen lämmityksen ollessa pois päältä ei enää kuulosta epäonnistumiselta, ja vierailijalokin ja aamukatsauksen vastaukset ovat tarkempia.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Kun kamera ei näe sitä, mistä kysyit, Sentient sanoo sen eikä väitä, ettei kuva antanut käyttökelpoista vastausta."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Kun kamera ei näe sitä, mistä kysyit, Sentient sanoo sen eikä väitä, ettei kuva antanut käyttökelpoista vastausta.",
+ "Doorbell announcements keep to the chosen speech language.": "Ovikellon kuulutukset pysyvät valitulla puhekielellä."
 }

@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "دمج الذكريات المكررة {a}",
  "Met Office": "مكتب الأرصاد الجوية",
  "Met Office and Environment Agency": "مكتب الأرصاد الجوية ووكالة البيئة",
+ "More dashboard labels appear in the house language.": "تظهر مزيد من عناوين لوحة التحكم بلغة المنزل.",
  "More dashboard labels now appear in your language.": "تُعرض الآن مزيد من تسميات لوحة المعلومات بلغتك.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "المزيد من Sentient يتبع الآن لغة Home Assistant لديك: محرر المجموعات في لوحة المعلومات، وبطاقتا الشاشة وعروض الأضواء، ومعالج الإعداد، والكثير من الردود المنطوقة وأسطر السجل الزمني ورسائل الإعدادات.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "تم تأخير أكثر مما قيل: تم عقد {a}، في الغالب لـ {b} ({c})، ضد {d} قال",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "تولّاه شخص ما",
  "stayed off: switched off by someone": "بقي مطفأً: أطفأه شخص ما",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "ضبط درجة الحرارة والتدفئة مطفأة لم يعد يبدو كأنه فشل، وأصبحت إجابات سجل الزوار والملخّص أدق.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "عندما لا تستطيع الكاميرا رؤية ما سألت عنه، يقول Sentient ذلك بدلًا من القول إن اللقطة لم تعطِ إجابة مفيدة."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "عندما لا تستطيع الكاميرا رؤية ما سألت عنه، يقول Sentient ذلك بدلًا من القول إن اللقطة لم تعطِ إجابة مفيدة.",
+ "Doorbell announcements keep to the chosen speech language.": "تظل إعلانات جرس الباب بلغة النطق المختارة."
 }

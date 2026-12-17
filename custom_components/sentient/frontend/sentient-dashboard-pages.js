@@ -394,7 +394,7 @@ export function mind(ctx) {
   const understood = typeof quality.clarification_rate === "number" ? 1 - quality.clarification_rate : NaN;
   const status = list(m.self?.status);
   const level = (value) => /ok|ready|on|good|fine/i.test(value) ? "g" : /limit|part|slow|wait/i.test(value) ? "a" : /off|down|fail|broken|missing/i.test(value) ? "r" : "";
-  const checks = status.slice(0, 10).map((row) => `<div class="li ${level(row.status)}"><ha-icon icon="${level(row.status) === "g" ? "mdi:check-circle-outline" : level(row.status) === "r" ? "mdi:alert-circle-outline" : "mdi:minus-circle-outline"}"></ha-icon><b>${esc(row.name)}</b><em>${esc(word(row.status))}</em></div>`).join("")
+  const checks = status.slice(0, 10).map((row) => `<div class="li ${level(row.status)}"><ha-icon icon="${level(row.status) === "g" ? "mdi:check-circle-outline" : level(row.status) === "r" ? "mdi:alert-circle-outline" : "mdi:minus-circle-outline"}"></ha-icon><b>${esc(row.name)}</b><em>${esc(row.status === "limited" ? "LIMITED" : word(row.status))}</em></div>`).join("")
     || `<div class="li ${m.ai?.failing ? "r" : "g"}"><ha-icon icon="mdi:brain"></ha-icon><b>AI jobs today</b><em>${esc(m.ai?.today ?? "—")}</em></div>`;
   const authority = m.cognitive_authority?.progress || null;
   const trust = authority && authority.household_needed ? clamp(authority.household_reviewed / authority.household_needed, 0, 1) : NaN;

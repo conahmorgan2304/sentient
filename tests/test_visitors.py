@@ -243,3 +243,47 @@ async def test_the_picture_is_taken_the_moment_the_visit_starts(hass: HomeAssist
         await hass.async_block_till_done()
     assert grab.called and seen == [True]
     assert not list((tmp_path / "sentient").iterdir())  # tidied away once looked at
+
+
+@pytest.mark.parametrize(("write", "strict", "caption", "expected"), [
+    (True, False, "Una persona con una borsa.", "C'è qualcuno alla porta: Una persona con una borsa."),
+    (False, False, "Una persona con una borsa.", "C'è qualcuno alla porta: Una persona con una borsa."),
+    (True, True, "Una persona con una borsa.", "C'è qualcuno alla porta: Una persona con una borsa."),
+    (True, False, "One person holding a bag.", "C'è qualcuno alla porta."),
+    (False, True, None, "C'è qualcuno alla porta."),
+])
+async def test_doorbell_uses_voice_language_without_extra_ai_calls(hass, write, strict, caption, expected):
+    hass.config.language = "it"
+    entry = await _setup(
+        hass, announce_visitors=True, parcel_alerts=False, house_language_text=write,
+        speak_house_language=True, strict_speech_language=strict,
+    )
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    field = "written_description" if write else "spoken_description"
+    ai = _ai(hass, [{"kind": "visitor", "description": "A person holding a bag.", field: caption}])
+
+    hass.states.async_set("binary_sensor.doorbell", "on")
+    await hass.async_block_till_done()
+
+    assert len(ai) == 1
+    prompt = ai[0].data
+    assert "Italian" in prompt["instructions"]
+    assert field in prompt["structure"]
+    assert ("spoken_description" in prompt["structure"]) is not write
+    assert prompt["attachments"][0]["media_content_id"] == "media-source://camera/camera.doorbell"
+    assert [call.data["message"] for call in said] == [expected]
+    assert entry.runtime_data.visitors.log[0]["description"] == "A person holding a bag"
+    if write:
+        row = entry.runtime_data.visitors.recent(1)[0]
+        assert row["written_description"] == (caption if caption.startswith("Una") else "Campanello premuto")
+
+
+@pytest.mark.parametrize("write", [True, False])
+async def test_new_correction_lessons_follow_written_not_spoken_language(hass, write):
+    hass.config.language = "it"
+    await _setup(hass, house_language_text=write, voice_language="en-GB", speak_house_language=True)
+    ctx = llm.LLMContext(platform="test", context=None, language="en", assistant="conversation", device_id=None)
+    api = await llm.async_get_api(hass, "sentient", ctx)
+    assert ("lesson argument of sentient_correction in Italian" in api.api_prompt) is write
+    if write:
+        assert "Keep quoted aliases" in api.api_prompt

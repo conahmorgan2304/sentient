@@ -30,6 +30,7 @@ from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
+from . import phrases
 from .ai import async_generate
 from .const import (
     CONF_AI_TASK_ENTITY,
@@ -47,7 +48,7 @@ from .const import (
     DOMAIN,
     EVENT_VISITOR,
 )
-from .language import language_name, written_language
+from .language import language_name, matches_spoken_language, spoken_language, written_language
 from .request_evidence import privacy_stamp
 from .watches import local_when
 
@@ -503,7 +504,7 @@ class Visitors:
         return f"media-source://media_source/local/sentient/{path.name}", path
 
     async def _look(self, task: str, instructions: str, structure: dict, picture: str | None = None, *,
-                    caption_language: str | None = None) -> dict[str, Any]:
+                    caption_language: str | None = None, voice_language: str | None = None) -> dict[str, Any]:
         if caption_language:
             language = language_name(caption_language)
             instructions += (
@@ -513,6 +514,16 @@ class Visitors:
             )
             structure = {**structure, "written_description": {
                 "description": f"Standalone dashboard caption in {language}",
+                "required": False, "selector": {"text": {}},
+            }}
+        if voice_language and voice_language != caption_language:
+            language = language_name(voice_language)
+            instructions += (
+                f" Give the same observation as a brief, standalone spoken_description in {language}. "
+                "Keep description in British English, preserve names, and do not add details."
+            )
+            structure = {**structure, "spoken_description": {
+                "description": f"Standalone spoken caption in {language}",
                 "required": False, "selector": {"text": {}},
             }}
         data: dict[str, Any] = {
@@ -565,6 +576,8 @@ class Visitors:
         look = fresh and self.watches.spend("doorbell")
         self._busy = True
         language = written_language(self.hass, self.options)
+        announce = self.options.get(CONF_ANNOUNCE_VISITORS, DEFAULT_ANNOUNCE_VISITORS)
+        voice_language = spoken_language(self.hass, self.options) if announce else None
         shot = None
         try:
             shot = await self._grab() if look else None  # straight away, before a quick caller has gone
@@ -586,7 +599,7 @@ class Visitors:
                                "selector": {"boolean": {}}},
                 },
                 shot[0] if shot else None,
-                caption_language=language,
+                caption_language=language, voice_language=voice_language,
             )
         except HomeAssistantError as err:
             _LOGGER.info("Sentient couldn't look at the door, so it's plain: %s", err)
@@ -613,8 +626,20 @@ class Visitors:
         if via_zone and self._door_opened is not None and self._from_inside(self._door_opened):
             # the door opened while it was looking: someone from the house, not a visitor
             visit.update(household=True, kind="household", description="someone from the house going out the front door")
-        else:
+        elif language:
             self._add_written_caption(visit, result, language)
+            if result.get("description"):
+                written = visit.get("written_caption")
+                if (not written or not await self.hass.async_add_executor_job(
+                    matches_spoken_language, written["text"], language
+                )):
+                    visit.pop("written_caption", None)
+                    await phrases.async_load(self.hass, language)
+                    event = "Someone reached the front door" if via_zone and not (scope and scope.rang) else "Doorbell pressed"
+                    if (label := phrases.label(event, language)) != event:
+                        visit["written_caption"] = {"language": language, "text": label}
+            if not current():
+                return None
         self.log.appendleft(visit)
         if scope is not None:
             scope.row = visit
@@ -624,9 +649,27 @@ class Visitors:
         if self.on_visit is not None and self.camera:
             how = "Someone reached the front door" if via_zone and not (scope and scope.rang) else "Doorbell pressed"
             self.on_visit(self.camera, f"{how}: {visit['description']}")
-        if self.options.get(CONF_ANNOUNCE_VISITORS, DEFAULT_ANNOUNCE_VISITORS) and kind != "nobody":
-            line = (f"{name}'s at the door." if name else f"Someone's at the door: {visit['description']}."
-                    if result.get("description") else "Someone's at the door.")
+        if announce and kind != "nobody":
+            line = "Someone's at the door."
+            if name:
+                line = f"{name}'s at the door."
+            elif voice_language:
+                key = "written_description" if voice_language == language else "spoken_description"
+                candidate = result.get(key)
+                if (isinstance(candidate, str) and (caption := " ".join(candidate.split()).rstrip("."))
+                        and len(caption) <= 300 and any(ch.isalpha() for ch in caption)):
+                    await phrases.async_load(self.hass, voice_language)
+                    # Translate the fixed prefix, not the model's text. If the caption is
+                    # absent or in the wrong language, still deliver the fixed doorbell alert.
+                    english_frame = "Someone's at the door: {a}."
+                    frame = phrases.label(english_frame, voice_language)
+                    if (frame != english_frame and "{a}" in frame
+                            and await self.hass.async_add_executor_job(matches_spoken_language, caption, voice_language)):
+                        line = frame.replace("{a}", caption)
+            elif result.get("description"):
+                line = f"Someone's at the door: {visit['description']}."
+            if not current():
+                return None
             await self.speech.async_say(line, "normal", None, source="visitors")
         if (not visit.get("household") and (kind == "delivery" or visit["parcel"]) and self._parcel_alerts()
                 and current()):

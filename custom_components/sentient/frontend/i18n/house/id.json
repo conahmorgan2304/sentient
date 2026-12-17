@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Menggabungkan kenangan duplikat {a}",
  "Met Office": "Bertemu Kantor",
  "Met Office and Environment Agency": "Bertemu dengan Dinas dan Badan Lingkungan Hidup",
+ "More dashboard labels appear in the house language.": "Lebih banyak label dasbor ditampilkan dalam bahasa rumah.",
  "More dashboard labels now appear in your language.": "Lebih banyak label dasbor kini ditampilkan dalam bahasamu.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Lebih banyak bagian Sentient kini mengikuti bahasa Home Assistant Anda: editor grup dasbor, kartu layar dan pertunjukan lampu, wizard penyiapan, serta banyak jawaban lisan, baris lini masa, dan pesan Pengaturan.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Lebih banyak yang ditahan daripada yang dikatakan: {a} diadakan, sebagian besar untuk {b} ({c}), melawan {d} kata",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "diambil alih seseorang",
  "stayed off: switched off by someone": "tetap mati: dimatikan seseorang",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Mengatur suhu saat pemanas mati tidak lagi terdengar seperti kegagalan, dan jawaban dari log tamu serta ringkasan pagi lebih akurat.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Saat kamera tidak bisa melihat yang Anda tanyakan, Sentient mengatakannya, bukan bilang bahwa cuplikan tidak memberi jawaban yang berguna."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Saat kamera tidak bisa melihat yang Anda tanyakan, Sentient mengatakannya, bukan bilang bahwa cuplikan tidak memberi jawaban yang berguna.",
+ "Doorbell announcements keep to the chosen speech language.": "Pengumuman bel pintu tetap menggunakan bahasa lisan yang dipilih."
 }

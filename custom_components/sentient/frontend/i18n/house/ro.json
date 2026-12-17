@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Am unit {a} amintiri duplicate",
  "Met Office": "Biroul MET",
  "Met Office and Environment Agency": "Oficiul Meteorologic și Agenția de Mediu",
+ "More dashboard labels appear in the house language.": "Mai multe etichete ale panoului de bord sunt afișate în limba casei.",
  "More dashboard labels now appear in your language.": "Mai multe etichete din tabloul de bord apar acum în limba ta.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Mai multe părți din Sentient urmează acum limba Home Assistant: editorul de grupuri al panoului, cardurile de ecran și spectacol de lumini, asistentul de configurare și multe răspunsuri rostite, rânduri din cronologie și mesaje din Setări.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Mai mult a fost reținut decât s-a spus: {a} a avut loc, mai ales pentru {b} ({c}), împotriva {d} a spus",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "preluat de cineva",
  "stayed off: switched off by someone": "a rămas oprită: oprită de cineva",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Setarea unei temperaturi cu încălzirea oprită nu mai sună ca un eșec, iar răspunsurile din jurnalul de vizitatori și din rezumat sunt mai exacte.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Când o cameră nu poate vedea ce ai întrebat, Sentient spune asta în loc să spună că instantaneul nu a dat un răspuns util."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Când o cameră nu poate vedea ce ai întrebat, Sentient spune asta în loc să spună că instantaneul nu a dat un răspuns util.",
+ "Doorbell announcements keep to the chosen speech language.": "Anunțurile soneriei rămân în limba aleasă pentru voce."
 }

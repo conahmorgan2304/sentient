@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "{a} ডুপ্লিকেট স্মৃতি মার্জ করা হয়েছে",
  "Met Office": "মেট অফিস",
  "Met Office and Environment Agency": "আবহাওয়া অফিস এবং পরিবেশ সংস্থা",
+ "More dashboard labels appear in the house language.": "ড্যাশবোর্ডের আরও লেবেল এখন বাড়ির ভাষায় দেখা যায়।",
  "More dashboard labels now appear in your language.": "ড্যাশবোর্ডের আরও লেবেল এখন আপনার ভাষায় দেখা যায়।",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient-এর আরও অংশ এখন আপনার Home Assistant-এর ভাষা মেনে চলে: ড্যাশবোর্ডের গ্রুপ এডিটর, স্ক্রিন ও লাইট-শো কার্ড, সেটআপ উইজার্ড, এবং অনেক মৌখিক উত্তর, টাইমলাইনের লাইন ও সেটিংসের বার্তা।",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "যা বলা হয়েছে তার চেয়ে বেশি আটকে রাখা হয়েছে: {a} অনুষ্ঠিত হয়েছে, বেশিরভাগই {b} ({c}), {d} এর বিরুদ্ধে বলেছেন",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "কেউ নিয়ন্ত্রণ নিয়েছে",
  "stayed off: switched off by someone": "বন্ধ রইল: কেউ বন্ধ করেছে",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "হিটিং বন্ধ থাকা অবস্থায় তাপমাত্রা ঠিক করলে আর ব্যর্থতার মতো শোনায় না, আর দর্শনার্থী লগ ও সারসংক্ষেপের উত্তর আরও নির্ভুল।",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "ক্যামেরা আপনার জিজ্ঞাসিত জিনিসটি দেখতে না পেলে Sentient সেটাই বলে, স্ন্যাপশট থেকে কাজের উত্তর পাওয়া যায়নি বলে না।"
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "ক্যামেরা আপনার জিজ্ঞাসিত জিনিসটি দেখতে না পেলে Sentient সেটাই বলে, স্ন্যাপশট থেকে কাজের উত্তর পাওয়া যায়নি বলে না।",
+ "Doorbell announcements keep to the chosen speech language.": "দরজার ঘণ্টার ঘোষণা বেছে নেওয়া কথ্য ভাষাতেই শোনা যায়।"
 }

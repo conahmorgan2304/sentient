@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Sloučené duplicitní vzpomínky celkem {a}",
  "Met Office": "Met Office",
  "Met Office and Environment Agency": "Met Office and Environment Agency",
+ "More dashboard labels appear in the house language.": "Více popisků na nástěnce se zobrazuje v jazyce domácnosti.",
  "More dashboard labels now appear in your language.": "Více popisků na přehledu se nyní zobrazuje ve vašem jazyce.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Další části Sentient teď používají jazyk tvého Home Assistantu: editor skupin na nástěnce, karty obrazovky a světelných show, průvodce nastavením a mnoho mluvených odpovědí, řádků časové osy a zpráv v Nastavení.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Více bylo zadrženo, než bylo řečeno: {a} se konalo, většinou pro {b} ({c}), proti {d} řekl",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "převzal někdo jiný",
  "stayed off: switched off by someone": "zůstalo vypnuté: někdo ho vypnul",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Když kamera nevidí, na co se ptáte, Sentient to řekne, místo aby tvrdil, že snímek nedal použitelnou odpověď."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Když kamera nevidí, na co se ptáte, Sentient to řekne, místo aby tvrdil, že snímek nedal použitelnou odpověď.",
+ "Doorbell announcements keep to the chosen speech language.": "Oznámení domovního zvonku zůstávají ve zvoleném jazyce hlasu."
 }

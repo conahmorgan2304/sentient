@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Slog {a} dubletter i hukommelsen sammen",
  "Met Office": "Met Office",
  "Met Office and Environment Agency": "Met Office og Miljøstyrelsen",
+ "More dashboard labels appear in the house language.": "Flere etiketter på kontrolpanelet vises på hjemmets sprog.",
  "More dashboard labels now appear in your language.": "Flere etiketter på kontrolpanelet vises nu på dit sprog.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Mere af Sentient følger nu dit Home Assistant-sprog: dashboardets gruppeeditor, skærm- og lysshowkortene, opsætningsguiden og mange talte svar, tidslinjelinjer og beskeder i Indstillinger.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Mere blev holdt tilbage end sagt: {a} holdt, mest for {b} ({c}), mod {d} sagt",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "overtaget af nogen",
  "stayed off: switched off by someone": "forblev slukket: slukket af nogen",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "At indstille en temperatur, mens varmen er slukket, lyder ikke længere som en fejl, og svar fra besøgsloggen og briefingen er mere præcise.",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke kan se det, du spurgte om, siger Sentient det i stedet for at sige, at billedet ikke gav et brugbart svar."
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke kan se det, du spurgte om, siger Sentient det i stedet for at sige, at billedet ikke gav et brugbart svar.",
+ "Doorbell announcements keep to the chosen speech language.": "Dørklokkens beskeder holder sig til det valgte talesprog."
 }

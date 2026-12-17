@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "รวมความทรงจำที่ซ้ำกันของ {a}",
  "Met Office": "พบสำนักงาน",
  "Met Office and Environment Agency": "พบสำนักงานและสำนักงานสิ่งแวดล้อม",
+ "More dashboard labels appear in the house language.": "ป้ายกำกับเพิ่มเติมบนแดชบอร์ดจะแสดงเป็นภาษาของบ้าน",
  "More dashboard labels now appear in your language.": "ตอนนี้ป้ายกำกับบนแดชบอร์ดแสดงเป็นภาษาของคุณมากขึ้น",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient ส่วนอื่น ๆ ใช้ภาษาตาม Home Assistant ของคุณแล้ว: ตัวแก้ไขกลุ่มของแดชบอร์ด การ์ดหน้าจอและโชว์ไฟ ตัวช่วยตั้งค่า รวมถึงคำตอบด้วยเสียง บรรทัดไทม์ไลน์ และข้อความในการตั้งค่าอีกมากมาย",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "ถูกระงับมากกว่าที่กล่าวไว้: {a} จัดขึ้นส่วนใหญ่สำหรับ {b} ({c}) เทียบกับ {d} กล่าว",
@@ -1842,5 +1843,6 @@
  "taken over by someone": "มีคนเข้าควบคุม",
  "stayed off: switched off by someone": "ยังปิดอยู่: มีคนปิด",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "การตั้งอุณหภูมิขณะปิดเครื่องทำความร้อนจะไม่ฟังดูเหมือนล้มเหลวอีกต่อไป และคำตอบจากบันทึกผู้มาเยือนและสรุปตอนเช้าแม่นยำขึ้น",
- "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "เมื่อกล้องมองไม่เห็นสิ่งที่คุณถาม Sentient จะบอกตรง ๆ แทนที่จะบอกว่าภาพนิ่งไม่ได้ให้คำตอบที่ใช้ได้"
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "เมื่อกล้องมองไม่เห็นสิ่งที่คุณถาม Sentient จะบอกตรง ๆ แทนที่จะบอกว่าภาพนิ่งไม่ได้ให้คำตอบที่ใช้ได้",
+ "Doorbell announcements keep to the chosen speech language.": "เสียงประกาศจากกริ่งประตูใช้ภาษาพูดที่เลือกไว้"
 }
