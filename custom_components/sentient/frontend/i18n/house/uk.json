@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "Відповіді камер використовують запитану ділянку, період і записані дані.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Історія біля вхідних дверей може використовувати вибрані датчики присутності людей, а точні назви камер мають пріоритет над повторюваними псевдонімами.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Коли ви запитуєте, кого бачили вчора, Sentient перевіряє записи саме за цей календарний день.",
  "Device commands cope better with missing names.": "Команди пристроям працюють краще, коли бракує назв.",

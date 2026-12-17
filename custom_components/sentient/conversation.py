@@ -1142,19 +1142,33 @@ class BackedUpAgent(conversation.ConversationEntity):
                 return self._plain_reply(user_input, await door_lookup(self.hass, rt, user_input, door_query))
         if (options.get("instant_answers") and not (explicit or synthetic)
                 and ((TURN.get(None) or {}).get("assist_pipeline") or user_input.context.user_id)):
-            from .security_voice import HISTORY_UNVERIFIED, yesterday_person_reply, yesterday_person_request
+            from .security_voice import HISTORY_UNVERIFIED, rabbit_history_reply, yesterday_person_reply, yesterday_person_request
+            from .clarification import rabbit_history
 
             language = user_input.language or "en"
             english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
-            if english and yesterday_person_request(user_input.text):
+            if english and (yesterday_person_request(user_input.text) or rabbit_history(user_input.text)):
                 if changed_speaker or foreign_session:
                     return self._plain_reply(user_input, history_fresh)
                 if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
                     return self._plain_reply(user_input, history_wait)
                 if cautious:
                     return self._plain_reply(user_input, HISTORY_UNVERIFIED)
-                return self._plain_reply(user_input, await yesterday_person_reply(
-                    self.hass, rt, user_input, lambda: self._history_generation() == privacy))
+                lookup = rabbit_history_reply if rabbit_history(user_input.text) else yesterday_person_reply
+                still_current = lambda: self._history_generation() == privacy  # noqa: E731
+                if sessions is None or not options.get(CONF_SESSIONS):
+                    return self._plain_reply(user_input, await lookup(self.hass, rt, user_input, still_current))
+                history_session = sessions.get(user_input)
+                async with history_session.lock:
+                    history_session.running = True
+                    token = current_session.set(history_session)
+                    try:
+                        sessions.begin(history_session, user_input.text, language)
+                        said = await lookup(self.hass, rt, user_input, still_current)
+                        return self._reply(user_input, history_session, said)
+                    finally:
+                        current_session.reset(token)
+                        history_session.running = False
         if (options.get(CONF_REWIND_VOICE) and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .rewind import lookup, requested

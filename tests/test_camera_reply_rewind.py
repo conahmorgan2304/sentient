@@ -549,3 +549,50 @@ async def test_primary_camera_name_wins_over_doorbells_duplicate_alias(hass, cam
     provider.assert_not_awaited()
     worker.assert_awaited_once()
     assert worker.call_args.args[0].data["attachments"][0]["media_content_id"] == "media-source://camera/camera.frontdoor"
+
+
+@pytest.mark.parametrize("wording,answer,expected", [
+    ("Check the drive", "The view shows the interior of a car, including the steering wheel.", CROP_NO_ANSWER),
+    ("How many cars are on the drive right now?", "A black SUV belonging to someone.", CROP_NO_ANSWER),
+    ("How many cars are on the drive right now?", "One black SUV is visible.", "One black SUV is visible."),
+    ("Can you see the rabbits in their pen right now?", "I can't see the rabbits from this camera right now.",
+     "I can't see the rabbits from this camera right now."),
+])
+async def test_spot_queries_are_fresh_cropped_and_do_not_include_owner_context(
+        hass, camera_home, tmp_path, wording, answer, expected):
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=True, known_cars="A person: black SUV")
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    rt.spots.set(CAMERA, "The drive", [0.2, 0.2, 0.8, 0.8])
+    rt.spots.set(CAMERA, "Rabbit pen", [0.1, 0.1, 0.4, 0.4])
+    worker = vision(hass, answer)
+    with patch("homeassistant.components.camera.async_get_image", return_value=CameraImage("image/jpeg", _jpeg())) as snapshot:
+        said, _, _ = await turn(wording)
+    assert said == expected
+    snapshot.assert_awaited_once()
+    provider.assert_not_awaited()
+    worker.assert_awaited_once()
+    ai_input = worker.call_args.args[0].data
+    assert "A person: black SUV" not in ai_input["instructions"]
+    assert "local/sentient/" in ai_input["attachments"][0]["media_content_id"]
+
+
+@pytest.mark.parametrize("question", ["Could you check the doorbell now?", "Check the Front Door Doorbell camera now"])
+async def test_configured_doorbell_is_not_a_history_request(hass, camera_home, question):
+    turn, provider, rt = camera_home
+    rt.options.update(specific_clarification=True, door_camera="camera.doorbell")
+    registry = er.async_get(hass)
+    cfg = MockConfigEntry(domain="frigate")
+    cfg.add_to_hass(hass)
+    for name, label in (("frontdoor", "Front door camera"), ("doorbell", "Front Door Doorbell")):
+        entry = registry.async_get_or_create("camera", "frigate", f"{cfg.entry_id}:camera:{name}",
+                                             config_entry=cfg, suggested_object_id=name)
+        registry.async_update_entity(entry.entity_id, aliases={"doorbell", "front door camera"})
+        hass.states.async_set(entry.entity_id, "idle", {"friendly_name": label})
+        async_expose_entity(hass, "conversation", entry.entity_id, True)
+    worker = vision(hass, "A path is visible.")
+    said, _, _ = await turn(question)
+    assert said == "A path is visible."
+    worker.assert_awaited_once()
+    assert worker.call_args.args[0].data["attachments"][0]["media_content_id"] == "media-source://camera/camera.doorbell"
+    provider.assert_not_awaited()

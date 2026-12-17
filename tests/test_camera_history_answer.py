@@ -352,3 +352,97 @@ async def test_front_door_location_uses_selected_zone_not_duplicate_camera_alias
     events.assert_not_awaited()
     provider.assert_not_awaited()
     assert not actions
+
+
+@pytest.mark.parametrize("wording", ["Was there any person detection on the garden camera yesterday?",
+                                     "Was anyone seen on camera.garden yesterday?"])
+async def test_exact_exposed_frigate_camera_history_and_followup(hass, hass_admin_user, assist, aioclient_mock, freezer, wording):
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.sentient.security_voice import yesterday_window
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True, security_event_evidence=True)
+    config = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    config.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create(
+        "camera", "frigate", f"{config.entry_id}:camera:garden", config_entry=config, suggested_object_id="garden")
+    expose(CAMERA, "Garden camera")
+    start, end = yesterday_window(dt_util.now())
+    aioclient_mock.get("http://frigate:5000/api/events", json=[
+        {"id": "live-shape", "camera": "garden", "label": "person", "start_time": start + 60,
+         "end_time": start + 80, "zones": ["garden"], "false_positive": False},
+    ])
+    auth = Context(user_id=hass_admin_user.id)
+    said, _, cid = await turn(wording, context=auth)
+    assert said == "Garden camera recorded a person detection yesterday."
+    assert not actions
+    provider.assert_not_awaited()
+    proof, _, _ = await turn("How do you know?", cid=cid, context=auth)
+    assert "Frigate event history" in proof and "Garden camera" in proof and "yesterday" in proof
+    provider.assert_not_awaited()
+    reads = [c for c in aioclient_mock.mock_calls if c[1].path == "/api/events"]
+    assert len(reads) == 1 and reads[0][1].query["include_thumbnails"] == "0"
+    assert reads[0][1].query["before"] == str(int(end))
+
+
+@pytest.mark.parametrize("has_event", [True, False])
+async def test_rabbit_history_only_uses_rabbit_evidence(hass, hass_admin_user, assist, has_event):
+    from homeassistant.core import Context
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.security_voice import yesterday_window
+    from unittest.mock import AsyncMock
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True, security_event_evidence=True)
+    expose(CAMERA, "Garden camera")
+    rt.spots.set(CAMERA, "Rabbit pen", [0.2, 0.2, 0.8, 0.8])
+    _, midnight = yesterday_window(dt_util.now())
+    read = AsyncMock(return_value=([{"labels": ["rabbit"]}] if has_event else [], "Frigate event history"))
+    with patch.object(rt.security_events, "cameras", return_value={"garden"}), patch.object(rt.security_events, "async_activity", read):
+        said, _, _ = await turn("How have the rabbits been today?", context=Context(user_id=hass_admin_user.id))
+    assert "rabbit" in said.lower() and ("does not establish" in said if has_event else "doesn't mean" in said)
+    assert read.call_args.args[:3] == (CAMERA, midnight, "rabbit")
+    provider.assert_not_awaited()
+    assert not actions
+
+
+@pytest.mark.parametrize("case", ["ignored", "unexposed", "guest", "hidden", "false_positive", "today"])
+async def test_explicit_frigate_history_cannot_bypass_privacy_or_scope(hass, hass_admin_user, assist, aioclient_mock, case):
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+    from custom_components.sentient.security_voice import yesterday_window
+
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True, security_event_evidence=True)
+    cfg = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    cfg.add_to_hass(hass)
+    er.async_get(hass).async_get_or_create("camera", "frigate", f"{cfg.entry_id}:camera:garden",
+                                         config_entry=cfg, suggested_object_id="garden")
+    expose(CAMERA, "Garden camera")
+    if case == "ignored":
+        rt.options["ignore_cameras"] = [CAMERA]
+    elif case == "unexposed":
+        async_expose_entity(hass, "conversation", CAMERA, False)
+    elif case == "guest":
+        rt.speech.guest_mode = True
+    elif case == "hidden":
+        rt.options["security_event_hidden_zones"] = ["garden/private"]
+    since, midnight = yesterday_window(dt_util.now())
+    start = midnight if case == "today" else since + 1
+    aioclient_mock.get("http://frigate:5000/api/events", json=[
+        {"id": "candidate", "label": "person", "camera": "garden", "start_time": start,
+         "end_time": start + 4, "zones": ["private"], "false_positive": case == "false_positive"},
+    ])
+    period = "today" if case == "today" else "yesterday"
+    spoken, _, _ = await turn(f"Was anyone seen on camera.garden {period}?", context=Context(user_id=hass_admin_user.id))
+    assert spoken == ("Garden camera recorded a person detection today." if case == "today" else HISTORY_UNVERIFIED)
+    reads = [q for q in aioclient_mock.mock_calls if q[1].path == "/api/events"]
+    assert len(reads) == (0 if case in ("ignored", "unexposed", "guest") else 1)
+    provider.assert_not_awaited()
+    assert not actions

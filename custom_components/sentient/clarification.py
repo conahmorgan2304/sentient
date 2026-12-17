@@ -30,8 +30,39 @@ _CAMERA_REQUESTS = {
 def _camera_request(text, language):
     code = (language or 'en').replace('_', '-').split('-')[0].lower()
     pattern, question = _CAMERA_REQUESTS.get(code, ('', ''))
-    match = re.fullmatch(pattern, clean(text))
-    return (match[1], question) if match else (None, None)
+    said = clean(text)
+    match = re.fullmatch(pattern, said)
+    if match:
+        return match[1], question
+    if code == "en" and re.fullmatch(
+            r"how many (?:cars|vans|vehicles) (?:are|can you see) (?:parked )?(?:on|in) (?:the |my |our )?drive(?:way)?(?: (?:right )?now)?", said):
+        return "drive", question
+    return None, None
+
+
+def rabbit_spot(spots):
+    """Only a unique explicitly drawn rabbit/hutch location; no whole-garden fallback."""
+    if spots is None:
+        return None
+    matches = [spot for spot in spots.listing()
+               if any(re.search(r"\b(?:rabbits?|hutch)\b", clean(label))
+                      for label in (spot["name"], *spot["also_called"].split(",")))]
+    return matches[0] if len(matches) == 1 else None
+
+
+def rabbit_now(text):
+    said = clean(text)
+    return bool(re.fullmatch(
+        r"(?:can you see|can you spot|are there|check on|check|look at) (?:the |our |my )?rabbits?"
+        r"(?: (?:in|at|inside) (?:their |the )?(?:rabbit )?(?:pen|hutch))?(?: (?:right )?now)?", said))
+
+
+def rabbit_history(text):
+    said = clean(text)
+    return bool(re.fullmatch(
+        r"(?:how have (?:the |our |my )?rabbits? been|have (?:the |our |my )?rabbits? been (?:active|visible)"
+        r"|(?:have you|did you) (?:see|seen|spot|spotted) (?:the |our |my )?rabbits?)"
+        r" (?:today|yesterday|since yesterday)", said))
 
 
 def _camera_names(hass, spots):
@@ -44,6 +75,8 @@ def _camera_names(hass, spots):
         entry = registry.async_get(state.entity_id)
         area = ar.async_get(hass).async_get_area(area_of(hass, state.entity_id) or '')
         labels = [state.name, state.entity_id, *(entry.aliases if entry else ())]
+        if isinstance(state.name, str) and not clean(state.name).endswith(" camera"):
+            labels.append(state.name + " camera")
         if area:
             labels.extend([area.name, *area.aliases])
         for label in labels:
@@ -77,6 +110,13 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
             item = None
     else:
         item = None
+    rabbit = rabbit_now(text) if (language or "en").split("-")[0] == "en" else False
+    if rabbit and (drawn := rabbit_spot(watches.spots)):
+        target = clean(drawn["name"]).removeprefix("the ")
+    elif rabbit:
+        from .request_evidence import CROP_FAILED
+
+        return {"text": CROP_FAILED}
     if not target:
         return None
     names = _camera_names(hass, watches.spots)
@@ -98,6 +138,16 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
             if rt is not None and not private_history(rt, device_id):
                 log_drive(rt, CROP_FAILED, privacy_stamp(rt))
             return {"text": CROP_FAILED}
+    # The configured doorbell is a deliberate choice for this exact role,
+    # not permission to resolve any other shared alias by guessing.
+    if target == "doorbell" and len(choices) > 1:
+        rt = getattr(watches, "runtime", None)
+        configured = getattr(rt, "options", {}).get("door_camera")
+        exact = {(eid, spot): label for (eid, spot), label in choices.items()
+                 if eid == configured and not spot and (state := hass.states.get(eid))
+                 and isinstance(state.name, str) and "doorbell" in clean(state.name).split()}
+        if exact:
+            choices = exact
     if not choices and prior:
         old_target, camera, label = prior
         # A known subject is never a transcription correction. Require a close
@@ -132,6 +182,8 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
         if len(exact) == 1:
             choices = {key: label for key, label in choices.items() if key[0] == exact[0]}
     if len(choices) != 1:
+        if choices and all(not spot for _, spot in choices):
+            return {"text": "Which camera do you mean?", "listen": True}
         return None
     (entity_id, spot), label = next(iter(choices.items()))
     if not await candidates(hass, [entity_id], context):
@@ -164,7 +216,10 @@ async def camera_turn(hass, session, watches, text, context, language, *, affirm
     try:
         with measure("camera_read"):
             await watches.async_look(
-                entity_id, f"What is visible in this image? Reply in {language_name(language)}.",
+                entity_id, (f"{text} Describe only what is visible in the saved rabbit area. "
+                            "If the rabbits aren't visible, say that; never infer their absence or health."
+                            if rabbit else text if target in ("drive", "driveway")
+                            else f"What is visible in this image? Reply in {language_name(language)}."),
                 spot, target_entity=entity_id, fresh=True, receipt=receipt, allowed=allowed,
                 readable=lambda eid: readable(eid) and _exposed(hass, eid),
             )

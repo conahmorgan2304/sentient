@@ -9,7 +9,7 @@ import re
 from homeassistant.util import dt as dt_util
 
 from . import phrases
-from .request_evidence import CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER
+from .request_evidence import CROP_CACHED, CROP_FAILED, CROP_FRESH
 
 CAMERA_FAILED = "I couldn't check that camera."
 CAMERA_NO_ANSWER = "The camera check didn't return a usable observation."
@@ -149,8 +149,10 @@ def camera_clarification(text: str) -> bool:
 
 def explicit_image_request(text: str, spots=None) -> bool:
     """A direct inspection needs a live-look receipt even when the model chose history."""
-    from .clarification import _camera_request
+    from .clarification import _camera_request, rabbit_now
 
+    if rabbit_now(text):
+        return True
     target, _ = _camera_request(text, "en")
     if target and (target in ("drive", "driveway", "camera") or target.endswith((" camera", " drive", " driveway"))):
         return True

@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "Les réponses des caméras utilisent la zone, la période et les éléments enregistrés demandés.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "L’historique de la porte d’entrée peut utiliser les capteurs de personnes sélectionnés, et les noms exacts des caméras priment sur les alias en double.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Quand tu demandes qui a été vu hier, Sentient vérifie cette journée précise.",
  "Device commands cope better with missing names.": "Les commandes des appareils fonctionnent mieux lorsque des noms manquent.",

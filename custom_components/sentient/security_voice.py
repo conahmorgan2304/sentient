@@ -86,7 +86,9 @@ def _camera_matches(hass, value, events=None, *, exact_only=False):
             continue
         names = {normal(n) for n in (state.entity_id.split(".", 1)[1], state.name,
                                      *(entry.aliases if entry else ())) if isinstance(n, str) and n}
-        if query in {normal(n) for n in (state.name, state.object_id) if isinstance(n, str)}:
+        if query in {normal(n) for n in (state.name, state.object_id) if isinstance(n, str)} or (
+                query.endswith(" camera") and short in {normal(n).removesuffix(" camera")
+                                                        for n in (state.name, state.object_id) if isinstance(n, str)}):
             primary.append(state.entity_id)
         if query in names:
             literal.append(state.entity_id)
@@ -394,9 +396,10 @@ def camera_description_request(text):
 def camera_history_request(text):
     """A retrospective question about camera detections."""
     from .focus import history_request
+    from .clarification import rabbit_history
 
     past = history_request(text) or re.search(r"\b(?:since|last|past|today|this morning|has anyone been)\b", text, re.I)
-    return bool(camera_description_request(text)
+    return bool(rabbit_history(text) or camera_description_request(text)
                 or (_YESTERDAY_VISIT.match(" ".join(text.split())) and checked_calendar_period(text))
                 or (past and re.search(r"\b(camera|seen|detected|detections?|spotted)\b", text, re.I)))
 
@@ -455,18 +458,19 @@ _YESTERDAY_START = (
     rf"(?:was {_PERSON} (?:seen|detected|spotted)|"
     rf"did (?:you|the camera) (?:see|detect|spot) {_PERSON}) (?:on|at|by) (?:the )?"
 )
-_YESTERDAY_PERSON = re.compile(
-    rf"(?:{_YESTERDAY_START}|{_YESTERDAY_VISIT.pattern})"
-    r"([\w .'-]{1,96}?) yesterday[?.!]*", re.I
+_CALENDAR_PERSON = re.compile(
+    rf"(?:{_YESTERDAY_START}|{_YESTERDAY_VISIT.pattern}|was there (?:any|a) person detection(?:s)? (?:on|at|by) (?:the )?)"
+    r"([\w .'-]{1,96}?) (yesterday|today)[?.!]*", re.I
 )
 
 
 def checked_calendar_period(text):
-    return bool(re.search(r"\b(?:yesterday|last night)\b", text, re.I))
+    return bool(re.search(r"\b(?:yesterday|last night)\b", text, re.I)
+                or _CALENDAR_PERSON.fullmatch(" ".join(text.split())))
 
 
 def _yesterday_target(text):
-    match = _YESTERDAY_PERSON.fullmatch(" ".join(text.split()))
+    match = _CALENDAR_PERSON.fullmatch(" ".join(text.split()))
     if match and not re.search(r"\b(?:and|or|then|yesterday)\b", match[1], re.I):
         return match[1].strip()
     return None
@@ -571,8 +575,72 @@ async def _recorded_person_on(hass, rt, context, camera, since, before, authoris
                 and any(row.state == "on" and start <= row.last_updated < end
                         and not (getattr(row, "attributes", {}) or {}).get("restored")
                         and not (getattr(row, "attributes", {}) or {}).get("assumed_state") for row in rows or ())):
-            return True
+            return sensor
     return False
+
+
+def _history_camera_source(hass, events, camera, target):
+    if camera in (events.options.get("ignore_cameras") or ()):
+        return False
+    if camera.removeprefix("camera.") in events.cameras():
+        return True
+    # An explicitly named, exposed Frigate camera may be queried read-only
+    # even if no automation/occupancy sensor is configured for this feed.
+    # This does not add it to monitoring, alerting, clips or retained events.
+    if not target or not (target.casefold().startswith("camera.") or target.casefold().endswith(" camera")):
+        return False
+    entry = er.async_get(hass).async_get(camera)
+    config, _ = events._frigate_camera(camera)
+    return bool(events.on(CONF_EVENT_EVIDENCE) and entry and not entry.disabled_by and config)
+
+
+def _history_receipt(rt, incoming, sentence, entities):
+    from .request_evidence import privacy_stamp, remember
+
+    remember(rt, incoming.device_id, "camera_history", sentence, tuple(entities), privacy_stamp(rt))
+
+
+async def rabbit_history_reply(hass, rt, incoming, current):
+    from .clarification import rabbit_spot
+    from .door_history import history_origin
+    from .voice_id import private_history
+
+    events, context = rt.security_events, incoming.context
+    drawn = rabbit_spot(rt.spots)
+    if not drawn:
+        return HISTORY_UNVERIFIED
+    camera = drawn["camera"]
+    stamp = events.stamp()
+
+    def authorised():
+        return (_runtime(hass) is rt and current() and events.stamp() == stamp
+                and events.tracking and rabbit_spot(rt.spots) == drawn
+                and history_origin(rt.options, context, incoming.device_id, incoming.satellite_id, hass=hass)
+                and not private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id)
+                and _history_camera_source(hass, events, camera, camera))
+
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
+    now = dt_util.now()
+    since, before = yesterday_window(now)
+    said = incoming.text.casefold().strip(" ?.!")
+    period = "yesterday"
+    if said.endswith("today"):
+        since, before = before, now.timestamp()
+        period = "today"
+    elif said.endswith("since yesterday"):
+        before = now.timestamp()
+        period = "since yesterday"
+    visits, source = await events.async_activity(camera, since, "rabbit", before=before)
+    if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
+        return HISTORY_UNVERIFIED
+    name = _camera_display_name(hass.states.get(camera), camera)
+    if visits and all(isinstance(v, dict) and "rabbit" in (v.get("labels") or ()) for v in visits):
+        _history_receipt(rt, incoming, f"I checked rabbit-labelled detections from {name} in {source or 'the camera event record'} {period}.", (camera,))
+        return f"{name} recorded a rabbit detection {period}. That does not establish that the rabbits were in the pen or how they were doing."
+    if visits == [] and source == "Frigate event history":
+        _history_receipt(rt, incoming, f"I checked rabbit-labelled detections from {name} in Frigate event history {period}.", (camera,))
+    return f"I couldn't verify any rabbit sightings {period}. That doesn't mean the rabbits weren't there."
 
 
 async def yesterday_person_reply(hass, rt, incoming, current):
@@ -582,6 +650,7 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     events = rt.security_events
     context = incoming.context
     target = _yesterday_target(incoming.text)
+    period = "today" if incoming.text.casefold().strip(" ?.!").endswith("today") else "yesterday"
     stamp = events.stamp()
 
     def private_allowed():
@@ -592,7 +661,10 @@ async def yesterday_person_reply(hass, rt, incoming, current):
 
     if not private_allowed():
         return HISTORY_UNVERIFIED
-    since, before = yesterday_window(dt_util.now())
+    now = dt_util.now()
+    since, before = yesterday_window(now)
+    if period == "today":
+        since, before = before, now.timestamp()
     # Location questions need not guess between two camera aliases: the owner
     # has explicitly selected sensors for their door-approach detector.
     if target and _YESTERDAY_VISIT.match(" ".join(incoming.text.split())):
@@ -607,10 +679,11 @@ async def yesterday_person_reply(hass, rt, incoming, current):
                         and door_camera.removeprefix("camera.") in events.cameras())
 
             if (door_allowed() and await _camera_readable(hass, context, door_camera) and door_allowed()
-                    and await _recorded_person_on(hass, rt, context, door_camera, since, before,
-                                                  door_allowed, sources=current_sources)
+                    and (recorded := await _recorded_person_on(hass, rt, context, door_camera, since, before,
+                                                               door_allowed, sources=current_sources))
                     and await _camera_readable(hass, context, door_camera) and door_allowed()):
-                return "Home Assistant recorded a person detection at the front door yesterday."
+                _history_receipt(rt, incoming, f"I checked the configured front-door person sensor in Home Assistant Recorder for {period}.", (door_camera, recorded))
+                return f"Home Assistant recorded a person detection at the front door {period}."
             # No visible positive receipt is not evidence of absence.
             return HISTORY_UNVERIFIED
 
@@ -620,7 +693,7 @@ async def yesterday_person_reply(hass, rt, incoming, current):
     camera = next(iter(camera_ids))
 
     def authorised():
-        return private_allowed() and camera.removeprefix("camera.") in events.cameras()
+        return private_allowed() and _history_camera_source(hass, events, camera, target)
 
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
@@ -632,14 +705,17 @@ async def yesterday_person_reply(hass, rt, incoming, current):
         return HISTORY_UNVERIFIED
     name = _camera_display_name(camera_state, camera)
     if visits:
-        return f"{name} recorded a person detection yesterday."
+        _history_receipt(rt, incoming, f"I checked {name} in {source or 'the camera event record'} for {period}.", (camera,))
+        return f"{name} recorded a person detection {period}."
     recorded_on = await _recorded_person_on(hass, rt, context, camera, since, before, authorised)
     if not authorised() or not await _camera_readable(hass, context, camera) or not authorised():
         return HISTORY_UNVERIFIED
     if recorded_on:
-        return f"Home Assistant recorded a person detection from {name} yesterday."
+        _history_receipt(rt, incoming, f"I checked the configured person sensor for {name} in Home Assistant Recorder for {period}.", (camera, recorded_on))
+        return f"Home Assistant recorded a person detection from {name} {period}."
     if visits == [] and source == "Frigate event history":
-        return f"Frigate returned no person detections for {name} yesterday."
+        _history_receipt(rt, incoming, f"I checked {name} in Frigate event history for {period}.", (camera,))
+        return f"Frigate returned no person detections for {name} {period}."
     return HISTORY_UNVERIFIED
 
 
@@ -649,6 +725,12 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
     from .camera_reply import camera_clarification
     from .reliability import _tool_outcome, tool_payload
 
+    from .clarification import rabbit_history
+
+    if asked and rabbit_history(asked):
+        # This branch has no exact calendar/animal evidence receipt. The local
+        # rabbit-history path owns such questions; never relay unrelated labels.
+        return HISTORY_UNVERIFIED
     if requires_calendar_window:
         # The provider's history tools currently prove rolling hours only.
         # Never use one of those receipts or a standalone snapshot for a date.
