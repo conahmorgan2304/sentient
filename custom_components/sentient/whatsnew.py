@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.4": [
+        "More dashboard labels appear in the house language.",
+    ],
     "1.62.3": [
         "Dashboard text stays in proportion when the Mac Companion app goes fullscreen.",
     ],

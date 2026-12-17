@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.4
+
+- **Dashboard translations:** Core house-state and reliability labels, plus Mind’s Thoughts graph label and limited self-check status, follow the dashboard language (#413). Existing saved lessons are kept in their original wording.
+
 ## 1.62.3
 
 - **Mac dashboard:** detect text that does not grow with fullscreen zoom and keep it in proportion without changing the dashboard layout (#411).

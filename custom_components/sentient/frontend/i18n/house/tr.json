@@ -513,6 +513,7 @@
  "Merged {a} duplicate memor{b}": "Birbirini tekrar eden {a} anıyı birleştirdim",
  "Met Office": "Met Ofisi",
  "Met Office and Environment Agency": "Met Ofisi ve Çevre Ajansı",
+ "More dashboard labels appear in the house language.": "Gösterge panelindeki daha fazla etiket evin dilinde gösterilir.",
  "More dashboard labels now appear in your language.": "Artık daha fazla pano etiketi kendi dilinde gösteriliyor.",
  "More of Sentient now follows your Home Assistant language: the dashboard's group editor, the screen and light-show cards, the set-up wizard, and many spoken replies, timeline lines and Settings messages.": "Sentient'ın daha fazla bölümü artık Home Assistant dilinizi izliyor: panonun grup düzenleyicisi, ekran ve ışık gösterisi kartları, kurulum sihirbazı ile birçok sesli yanıt, zaman çizelgesi satırı ve Ayarlar mesajı.",
  "More was held back than said: {a} held, mostly for {b} ({c}), against {d} said": "Söylenenden daha fazlası ertelendi: {a}, çoğunlukla {b} ({c}) için, {d}'ye karşı tutuldu",

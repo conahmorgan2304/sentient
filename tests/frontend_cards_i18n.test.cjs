@@ -81,3 +81,27 @@ test("dashboard uses Home Assistant's translated alarm, thermostat and weather s
   assert.match(chips(fallback), /Alarm off/);
   assert.match(weather(fallback)[0].html, /partlycloudy/);
 });
+
+test("Core and Mind give the reported Italian dashboard labels translatable keys", async () => {
+  const [{chips, vitals}, {mind}, i18n] = await Promise.all([
+    import(path.join(FRONT, "sentient-dashboard-panes.js")),
+    import(path.join(FRONT, "sentient-dashboard-pages.js")),
+    import(path.join(FRONT, "sentient-i18n.js")),
+  ]);
+  const it = i18n.compile(JSON.parse(fs.readFileSync(path.join(FRONT, "i18n/it.json"), "utf8")));
+  const house = {state:"awake"};
+  const lesson = "Keep the lamp's nickname exactly as entered.";
+  const sensors = {house, mind:{attributes:{
+    self:{status:[{name:"House health", status:"limited"}]}, thoughts:["Un pensiero"], lessons:[lesson],
+  }}};
+  const ctx = {p:{alarm:[], system:{}}, sensor:key => sensors[key]};
+  const labels = html => [...html.matchAll(/>([\w ]+)</g)].map(m => i18n.translate(m[1], it));
+  assert.ok(labels(chips(ctx)).includes("SVEGLIA"));
+  house.state = "asleep";
+  assert.ok(labels(chips(ctx)).includes("ADDORMENTATA"));
+  assert.ok(labels(vitals(ctx).html).includes("Affidabile"));
+  const sections = mind(ctx);
+  assert.ok(labels(sections.find(s => s.key === "self").html).includes("LIMITATO"));
+  assert.ok(labels(sections.find(s => s.key === "graph").html).includes("Pensieri"));
+  assert.ok(sections.find(s => s.key === "thinking").html.includes("Keep the lamp&#39;s nickname exactly as entered."));
+});
