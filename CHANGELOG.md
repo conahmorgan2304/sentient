@@ -5,6 +5,7 @@
 - **Assist** keeps device commands working when another entity has a non-text name. With heating history enabled, more cold-room questions ask for a supported time window before offering an explanation.
 - **Live camera checks** reject results from a different named camera, unavailable cameras and historical evidence for a current check. A saved spot alone can select its camera. Drawn areas retain non-Latin names and survive an immediate reload. Camera status replies follow the speech language.
 - **Doorbell** announcements and parcel checks still work if a camera task returns a malformed description. A delivery without a ring now gets a translated parcel notice when the caption is missing or in the wrong language.
+- **Dashboard:** Core’s AI status and pending-check count follow the dashboard language (#413).
 
 ## 1.62.5
 

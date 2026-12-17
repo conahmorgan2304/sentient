@@ -204,6 +204,20 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await tap('.navs [data-page="home"]');
     await root('.tile[data-group="security"]').getByText("Disattivo", {exact:true}).waitFor({state:"attached"});
     await root(".chips").getByText("SVEGLIA", {exact:true}).waitFor({state:"attached"});
+    // #413: AI failure takes priority over the issue count; both and the normal state translate.
+    await root(".chips").getByText("IA in errore", {exact:true}).waitFor({state:"attached"});
+    const setAIChip = (failing, count) => page.evaluate(([failing, count]) => {
+      const hass = card._hass, mindId = "sensor.aisent_mind", healthId = "sensor.aisent_health";
+      const mind = hass.states[mindId], health = hass.states[healthId];
+      card.hass = {...hass, states:{...hass.states,
+        [mindId]:{...mind, attributes:{...mind.attributes, ai:{...mind.attributes.ai, failing}}},
+        [healthId]:{...health, attributes:{...health.attributes, issues:Array(count).fill({})}},
+      }};
+    }, [failing, count]);
+    await setAIChip(false, 12);
+    await root(".chips").getByText("12 da controllare", {exact:true}).waitFor({state:"attached"});
+    await setAIChip(false, 0);
+    await root(".chips").getByText("IA operativa", {exact:true}).waitFor({state:"attached"});
     await root(".vit").getByText("Affidabile", {exact:true}).waitFor({state:"attached"});
     await page.evaluate(() => {
       const hass = card._hass, id = "sensor.aisent_house";

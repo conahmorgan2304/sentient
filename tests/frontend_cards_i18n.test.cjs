@@ -105,3 +105,28 @@ test("Core and Mind give the reported Italian dashboard labels translatable keys
   assert.ok(labels(sections.find(s => s.key === "graph").html).includes("Pensieri"));
   assert.ok(sections.find(s => s.key === "thinking").html.includes("Keep the lamp&#39;s nickname exactly as entered."));
 });
+
+test("Core AI chips translate normal, failing and pending counts in Italian", async () => {
+  const [{chips}, i18n] = await Promise.all([
+    import(path.join(FRONT, "sentient-dashboard-panes.js")),
+    import(path.join(FRONT, "sentient-i18n.js")),
+  ]);
+  const italian = JSON.parse(fs.readFileSync(path.join(FRONT, "i18n/it.json"), "utf8"));
+  const dict = i18n.compile(italian);
+  for (const [failing, count, english, translated] of [
+    [false, 0, "AI nominal", "IA operativa"],
+    [true, 2, "AI failing", "IA in errore"],
+    [false, 1, "1 to check", "1 da controllare"],
+    [false, 12, "12 to check", "12 da controllare"],
+  ]) {
+    const sensors = {
+      mind: {attributes:{ai:{failing}}},
+      health: {attributes:{issues:Array(count).fill({})}},
+    };
+    const html = chips({p:{alarm:[]}, sensor:key => sensors[key]});
+    const label = html.match(/icon="mdi:brain"><\/ha-icon>([^<]+)<\/span>/)?.[1];
+    assert.equal(label, english);
+    assert.equal(i18n.translate(label, dict), translated);
+    assert.equal(i18n.translate(label.toUpperCase(), dict), translated.toUpperCase());
+  }
+});
