@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.62.8": [
+        "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.",
+    ],
     "1.62.7": [
         "When you ask who was seen yesterday, Sentient checks that calendar day.",
     ],

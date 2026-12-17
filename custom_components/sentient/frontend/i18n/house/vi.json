@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Lịch sử cửa trước có thể dùng các cảm biến phát hiện người mà bạn đã chọn, và tên camera chính xác được ưu tiên hơn bí danh trùng lặp.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Khi bạn hỏi hôm qua đã thấy ai, Sentient sẽ kiểm tra đúng ngày đó.",
  "Device commands cope better with missing names.": "Lệnh điều khiển thiết bị hoạt động tốt hơn khi thiếu tên.",
  "I couldn't verify the camera evidence for this request.": "Tôi không thể xác minh dữ liệu camera cho yêu cầu này.",

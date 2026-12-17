@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.62.8
+
+- **Front door history:** a whole-day place question can use the explicitly configured, readable doorstep person sensors as positive evidence without choosing a video feed by alias. Empty, hidden or unavailable evidence is not absence.
+- **Camera names:** an exact full camera name takes priority over an alias on another feed; shared aliases without an exact primary name remain ambiguous.
+
 ## 1.62.7
 
 - **Camera history:** natural questions about who was at a named camera yesterday now use local midnight-to-midnight history, not a rolling window or another feed. If Frigate has no matching event, a configured Frigate person sensor for that camera can confirm a positive detection from Recorder; missing evidence is never treated as an empty day.

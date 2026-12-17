@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Ön kapı geçmişi seçtiğiniz kişi sensörlerini kullanabilir ve tam kamera adları yinelenen takma adlara göre önceliklidir.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Dün kimin görüldüğünü sorduğunda Sentient tam olarak o takvim gününü kontrol eder.",
  "Device commands cope better with missing names.": "Cihaz komutları eksik adlarla daha iyi çalışıyor.",
  "I couldn't verify the camera evidence for this request.": "Bu istek için kamera verilerini doğrulayamadım.",

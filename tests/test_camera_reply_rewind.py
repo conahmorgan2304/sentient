@@ -524,3 +524,28 @@ async def test_provider_can_correct_the_camera_tool_without_fetching_the_wrong_v
     history.assert_not_awaited()
     worker.assert_awaited_once()
     assert provider.await_count == 3
+
+
+async def test_primary_camera_name_wins_over_doorbells_duplicate_alias(hass, camera_home):
+    turn, provider, rt = camera_home
+    rt.options["specific_clarification"] = True
+    reg = er.async_get(hass)
+    cfg = MockConfigEntry(domain="frigate")
+    cfg.add_to_hass(hass)
+    for name, label in (("frontdoor", "Front door camera"), ("front_door_doorbell", "Front Door Doorbell")):
+        camera = reg.async_get_or_create("camera", "frigate", f"{cfg.entry_id}:camera:{name}",
+                                         config_entry=cfg, suggested_object_id=name)
+        reg.async_update_entity(camera.entity_id, aliases={"front door camera", "doorbell"})
+        hass.states.async_set(camera.entity_id, "idle", {"friendly_name": label})
+        async_expose_entity(hass, "conversation", camera.entity_id, True)
+    worker = vision(hass, "The path is empty.")
+    from custom_components.sentient.security_voice import camera_named, named_history_cameras
+
+    assert camera_named(hass, "doorbell") is None
+    assert camera_named(hass, "front door camera") == "camera.frontdoor"
+    assert named_history_cameras(hass, "Could you check the front door camera now?") == {"camera.frontdoor"}
+    said, _, _ = await turn("Could you check the front door camera now?")
+    assert said == "The path is empty."
+    provider.assert_not_awaited()
+    worker.assert_awaited_once()
+    assert worker.call_args.args[0].data["attachments"][0]["media_content_id"] == "media-source://camera/camera.frontdoor"

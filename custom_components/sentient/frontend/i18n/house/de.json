@@ -1,4 +1,5 @@
 {
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Der Verlauf an der Haustür kann die ausgewählten Personensensoren nutzen, und exakte Kameranamen haben Vorrang vor doppelten Aliasnamen.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Wenn du fragst, wer gestern gesehen wurde, prüft Sentient genau diesen Kalendertag.",
  "Device commands cope better with missing names.": "Gerätebefehle funktionieren auch bei fehlenden Namen zuverlässiger.",
  "I couldn't verify the camera evidence for this request.": "Ich konnte die Kameradaten für diese Anfrage nicht bestätigen.",

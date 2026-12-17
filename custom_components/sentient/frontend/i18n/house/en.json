@@ -308,6 +308,7 @@
  "Frigate reported {a}",
  "Frigate's face recognition is off",
  "Frigate's face recognition is off, or has no faces yet",
+ "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.",
  "Frost's forecast for tomorrow morning, so the car may need defrosting",
  "Gas detected",
  "Give me a moment, I'll tell you when I've got it.",

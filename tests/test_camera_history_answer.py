@@ -276,3 +276,79 @@ async def test_yesterday_does_not_pick_between_two_exact_camera_names(assist, ha
     assert spoken == HISTORY_UNVERIFIED
     activity.assert_not_awaited()
     provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize("case", ["positive", "real", "hidden", "unexposed", "revoked", "missing", "midnight", "guest"])
+async def test_front_door_location_uses_selected_zone_not_duplicate_camera_alias(
+    hass, hass_admin_user, freezer, assist, recorder_mock, case,
+):
+    from contextlib import nullcontext
+    from datetime import timedelta
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.core import Context
+    from homeassistant.helpers import device_registry as dr, entity_registry as er
+    from homeassistant.util import dt as dt_util
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    from custom_components.sentient.security_voice import yesterday_window
+
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-17 19:42:00+00:00")
+    turn, provider, actions, _, expose, rt = assist
+    rt.options.update(instant_answers=True, security_event_evidence=True, zone_visits=True,
+                      door_camera="camera.front_door_doorbell")
+    cfg = MockConfigEntry(domain="frigate")
+    cfg.add_to_hass(hass)
+    reg = er.async_get(hass)
+    for name, label in (("frontdoor", "Front door camera"), ("front_door_doorbell", "Front Door Doorbell")):
+        camera = reg.async_get_or_create("camera", "frigate", f"{cfg.entry_id}:camera:{name}",
+                                         config_entry=cfg, suggested_object_id=name)
+        reg.async_update_entity(camera.entity_id, aliases={"front door camera", "doorbell"})
+        expose(camera.entity_id, label)
+    zone = dr.async_get(hass).async_get_or_create(config_entry_id=cfg.entry_id,
+                                                  identifiers={("frigate", f"{cfg.entry_id}:frontdoor_zone")})
+    sensor = reg.async_get_or_create("binary_sensor", "frigate", f"{cfg.entry_id}:occupancy_sensor:frontdoor_zone_person",
+                                      config_entry=cfg, device_id=zone.id,
+                                      suggested_object_id="frontdoor_zone_person_occupancy").entity_id
+    hass.states.async_set(sensor, "off")
+    async_expose_entity(hass, "conversation", sensor, case != "unexposed")
+    rt.options["doorstep_sensors"] = [sensor]
+    rt.options["camera_security_sensors"] = [sensor]
+    if case == "hidden":
+        rt.options["security_event_hidden_zones"] = ["frontdoor/frontdoor_zone"]
+    if case == "guest":
+        rt.speech.guest_mode = True
+    start, end = (dt_util.utc_from_timestamp(t) for t in yesterday_window(dt_util.now()))
+
+    async def read(*args):
+        assert args[2:] == (sensor, start, end)
+        if case == "revoked":
+            async_expose_entity(hass, "conversation", sensor, False)
+        return [] if case == "missing" else [SimpleNamespace(
+            state="on", last_updated=end if case == "midnight" else start + timedelta(hours=21))]
+    history = AsyncMock(side_effect=read)
+    if case == "real":
+        from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
+
+        for offset, state in ((20, "off"), (21, "on"), (22, "off")):
+            freezer.move_to(start + timedelta(hours=offset))
+            hass.states.async_set(sensor, state)
+            await async_wait_recording_done(hass)
+        freezer.move_to(end + timedelta(hours=19, minutes=42))
+    with (patch.object(rt.security_events, "async_activity") as events,
+          (nullcontext() if case == "real" else
+           patch("custom_components.sentient.door_history.active_recorder", return_value=object())),
+          (nullcontext() if case == "real" else
+           patch("custom_components.sentient.door_history.read_contact_history", history))):
+        spoken, _, _ = await turn("Did anyone come to the front door yesterday?",
+                                  context=Context(user_id=hass_admin_user.id))
+    if case in ("positive", "real"):
+        assert spoken == "Home Assistant recorded a person detection at the front door yesterday."
+    else:
+        assert spoken == HISTORY_UNVERIFIED
+    events.assert_not_awaited()
+    provider.assert_not_awaited()
+    assert not actions
