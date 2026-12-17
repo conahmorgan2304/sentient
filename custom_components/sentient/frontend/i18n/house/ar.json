@@ -1841,5 +1841,6 @@
  "Renamed": "أُعيدت تسميته",
  "taken over by someone": "تولّاه شخص ما",
  "stayed off: switched off by someone": "بقي مطفأً: أطفأه شخص ما",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "ضبط درجة الحرارة والتدفئة مطفأة لم يعد يبدو كأنه فشل، وأصبحت إجابات سجل الزوار والملخّص أدق."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "ضبط درجة الحرارة والتدفئة مطفأة لم يعد يبدو كأنه فشل، وأصبحت إجابات سجل الزوار والملخّص أدق.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "عندما لا تستطيع الكاميرا رؤية ما سألت عنه، يقول Sentient ذلك بدلًا من القول إن اللقطة لم تعطِ إجابة مفيدة."
 }

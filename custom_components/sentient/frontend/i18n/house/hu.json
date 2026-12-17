@@ -1841,5 +1841,6 @@
  "Renamed": "Átnevezve",
  "taken over by someone": "valaki átvette",
  "stayed off: switched off by someone": "kikapcsolva maradt: valaki kikapcsolta",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "A hőmérséklet beállítása kikapcsolt fűtésnél már nem hangzik hibának, a látogatónapló és a reggeli összefoglaló válaszai pedig pontosabbak."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "A hőmérséklet beállítása kikapcsolt fűtésnél már nem hangzik hibának, a látogatónapló és a reggeli összefoglaló válaszai pedig pontosabbak.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Ha egy kamera nem látja, amire rákérdeztél, a Sentient ezt mondja, és nem azt, hogy a pillanatkép nem adott használható választ."
 }

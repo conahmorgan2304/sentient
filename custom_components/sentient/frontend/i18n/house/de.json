@@ -1841,5 +1841,6 @@
  "Renamed": "Umbenannt",
  "taken over by someone": "von jemandem übernommen",
  "stayed off: switched off by someone": "blieb aus: von jemandem ausgeschaltet",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Eine Temperatur bei ausgeschalteter Heizung einzustellen klingt nicht mehr nach einem Fehler, und Antworten aus dem Besucherprotokoll und dem Briefing sind genauer."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Eine Temperatur bei ausgeschalteter Heizung einzustellen klingt nicht mehr nach einem Fehler, und Antworten aus dem Besucherprotokoll und dem Briefing sind genauer.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Wenn eine Kamera nicht sehen kann, wonach du gefragt hast, sagt Sentient das, statt zu melden, dass der Schnappschuss keine brauchbare Antwort lieferte."
 }

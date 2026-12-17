@@ -1841,5 +1841,6 @@
  "Renamed": "Переименовано",
  "taken over by someone": "кто-то взял управление",
  "stayed off: switched off by someone": "осталось выключенным: кто-то выключил",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Установка температуры при выключенном отоплении больше не звучит как сбой, а ответы по журналу посетителей и утренней сводке стали точнее."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Установка температуры при выключенном отоплении больше не звучит как сбой, а ответы по журналу посетителей и утренней сводке стали точнее.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Если камера не видит то, о чём вы спросили, Sentient так и говорит, а не сообщает, что снимок не дал полезного ответа."
 }

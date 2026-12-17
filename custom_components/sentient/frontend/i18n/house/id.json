@@ -1841,5 +1841,6 @@
  "Renamed": "Diganti nama",
  "taken over by someone": "diambil alih seseorang",
  "stayed off: switched off by someone": "tetap mati: dimatikan seseorang",
- "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Mengatur suhu saat pemanas mati tidak lagi terdengar seperti kegagalan, dan jawaban dari log tamu serta ringkasan pagi lebih akurat."
+ "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Mengatur suhu saat pemanas mati tidak lagi terdengar seperti kegagalan, dan jawaban dari log tamu serta ringkasan pagi lebih akurat.",
+ "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Saat kamera tidak bisa melihat yang Anda tanyakan, Sentient mengatakannya, bukan bilang bahwa cuplikan tidak memberi jawaban yang berguna."
 }
