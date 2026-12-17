@@ -566,3 +566,17 @@ def test_comparison_does_not_infer_room_or_take_commands(text):
 
 def test_unnamed_comparison_uses_safe_clarification(hass):
     assert heating.incomplete(hass, "Why did the heating come on earlier than yesterday?")
+
+
+@pytest.mark.parametrize("text", [
+    "Why has the living room been so cold today?",
+    "Why was it so cold in the bedroom last night?",
+    "Why's the bedroom so cold?",
+])
+async def test_unscoped_heating_questions_do_not_invent_schedule(hass, assist, text):
+    turn, provider, actions, _, _, rt = assist
+    configure(hass, rt)
+    said, _, _ = await turn(text, "Your schedule was off overnight.")
+    assert said == heating.INCOMPLETE
+    provider.assert_not_awaited()
+    assert not actions
