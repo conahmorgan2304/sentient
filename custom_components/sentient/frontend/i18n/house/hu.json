@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Az eszközparancsok jobban kezelik a hiányzó neveket.",
  "I couldn't verify the camera evidence for this request.": "Nem tudtam ellenőrizni a kamera adatait ehhez a kéréshez.",
+ "Live camera checks now use the view you asked for.": "Az élő kameraellenőrzés mostantól a kért nézetet használja.",
  "The answer came from an earlier camera image.": "A válasz egy korábbi kameraképen alapul.",
  "The answer came from the interpretation of a newly requested camera image.": "A válasz egy frissen lekért kamerakép értelmezésén alapul.",
  "The camera check didn't return a usable observation.": "A kamera ellenőrzése nem adott használható eredményt.",

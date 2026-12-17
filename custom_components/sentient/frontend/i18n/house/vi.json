@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Lệnh điều khiển thiết bị hoạt động tốt hơn khi thiếu tên.",
  "I couldn't verify the camera evidence for this request.": "Tôi không thể xác minh dữ liệu camera cho yêu cầu này.",
+ "Live camera checks now use the view you asked for.": "Khi kiểm tra trực tiếp, camera giờ đây dùng góc nhìn bạn yêu cầu.",
  "The answer came from an earlier camera image.": "Câu trả lời dựa trên hình ảnh trước đó từ camera.",
  "The answer came from the interpretation of a newly requested camera image.": "Câu trả lời dựa trên việc phân tích hình ảnh vừa được yêu cầu từ camera.",
  "The camera check didn't return a usable observation.": "Việc kiểm tra camera không cho kết quả hữu ích.",

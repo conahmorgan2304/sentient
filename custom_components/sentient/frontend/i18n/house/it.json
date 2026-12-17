@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "I comandi dei dispositivi funzionano meglio quando mancano alcuni nomi.",
  "I couldn't verify the camera evidence for this request.": "Non ho potuto verificare i dati della telecamera per questa richiesta.",
+ "Live camera checks now use the view you asked for.": "I controlli in diretta ora usano l’inquadratura che hai richiesto.",
  "The answer came from an earlier camera image.": "La risposta si basa su un’immagine precedente della telecamera.",
  "The answer came from the interpretation of a newly requested camera image.": "La risposta si basa sull’interpretazione di un’immagine appena richiesta alla telecamera.",
  "The camera check didn't return a usable observation.": "La verifica della telecamera non ha dato un risultato utilizzabile.",

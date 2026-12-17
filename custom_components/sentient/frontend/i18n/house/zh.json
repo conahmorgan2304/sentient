@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "即使缺少部分名称，设备指令也能更可靠地执行。",
  "I couldn't verify the camera evidence for this request.": "我无法核实此次请求的摄像头信息。",
+ "Live camera checks now use the view you asked for.": "实时查看摄像头时，现在会使用你指定的画面。",
  "The answer came from an earlier camera image.": "回答来自先前的摄像头画面。",
  "The answer came from the interpretation of a newly requested camera image.": "回答基于对刚刚请求的摄像头画面的分析。",
  "The camera check didn't return a usable observation.": "此次查看摄像头没有得到可用的观察结果。",

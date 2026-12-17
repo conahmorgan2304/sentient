@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Comenzile dispozitivelor funcționează mai bine când lipsesc nume.",
  "I couldn't verify the camera evidence for this request.": "Nu am putut verifica datele camerei pentru această solicitare.",
+ "Live camera checks now use the view you asked for.": "Verificările în direct folosesc acum imaginea solicitată de la cameră.",
  "The answer came from an earlier camera image.": "Răspunsul se bazează pe o imagine anterioară a camerei.",
  "The answer came from the interpretation of a newly requested camera image.": "Răspunsul se bazează pe interpretarea unei imagini nou solicitate de la cameră.",
  "The camera check didn't return a usable observation.": "Verificarea camerei nu a oferit o observație utilă.",

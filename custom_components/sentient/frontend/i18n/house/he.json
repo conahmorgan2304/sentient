@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "פקודות למכשירים פועלות טוב יותר כשחסרים שמות.",
  "I couldn't verify the camera evidence for this request.": "לא הצלחתי לאמת את נתוני המצלמה לבקשה הזאת.",
+ "Live camera checks now use the view you asked for.": "בדיקות מצלמה בזמן אמת משתמשות כעת בתצוגה שביקשת.",
  "The answer came from an earlier camera image.": "התשובה מבוססת על תמונה קודמת מהמצלמה.",
  "The answer came from the interpretation of a newly requested camera image.": "התשובה מבוססת על ניתוח תמונה חדשה שהתבקשה מהמצלמה.",
  "The camera check didn't return a usable observation.": "בדיקת המצלמה לא הניבה תצפית שימושית.",

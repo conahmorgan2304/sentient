@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Perintah perangkat bekerja lebih baik saat ada nama yang hilang.",
  "I couldn't verify the camera evidence for this request.": "Saya tidak dapat memverifikasi data kamera untuk permintaan ini.",
+ "Live camera checks now use the view you asked for.": "Pemeriksaan kamera langsung kini menggunakan tampilan yang Anda minta.",
  "The answer came from an earlier camera image.": "Jawaban ini berasal dari gambar kamera sebelumnya.",
  "The answer came from the interpretation of a newly requested camera image.": "Jawaban ini berdasarkan penafsiran gambar yang baru diminta dari kamera.",
  "The camera check didn't return a usable observation.": "Pemeriksaan kamera tidak menghasilkan pengamatan yang dapat digunakan.",

@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Opdrachten voor apparaten werken beter als er namen ontbreken.",
  "I couldn't verify the camera evidence for this request.": "Ik kon de cameragegevens voor dit verzoek niet verifiëren.",
+ "Live camera checks now use the view you asked for.": "Livecontroles gebruiken nu het camerabeeld waar je om vroeg.",
  "The answer came from an earlier camera image.": "Het antwoord is gebaseerd op een eerder camerabeeld.",
  "The answer came from the interpretation of a newly requested camera image.": "Het antwoord is gebaseerd op de interpretatie van een zojuist opgevraagd camerabeeld.",
  "The camera check didn't return a usable observation.": "De cameracontrole leverde geen bruikbare waarneming op.",

@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "이름이 없는 기기가 있어도 기기 명령이 더 잘 작동합니다.",
  "I couldn't verify the camera evidence for this request.": "이 요청에 대한 카메라 정보를 검증하지 못했습니다.",
+ "Live camera checks now use the view you asked for.": "실시간 카메라 확인에 이제 요청하신 화면이 사용됩니다.",
  "The answer came from an earlier camera image.": "이전 카메라 이미지에 근거한 답변입니다.",
  "The answer came from the interpretation of a newly requested camera image.": "새로 요청한 카메라 이미지를 분석한 결과에 근거한 답변입니다.",
  "The camera check didn't return a usable observation.": "카메라를 확인했지만 유용한 정보를 얻지 못했습니다.",

@@ -1,5 +1,7 @@
 {
+ "Device commands cope better with missing names.": "Οι εντολές συσκευών λειτουργούν καλύτερα όταν λείπουν ονόματα.",
  "I couldn't verify the camera evidence for this request.": "Δεν μπόρεσα να επαληθεύσω τα στοιχεία της κάμερας για αυτό το αίτημα.",
+ "Live camera checks now use the view you asked for.": "Ο ζωντανός έλεγχος της κάμερας χρησιμοποιεί πλέον την προβολή που ζητήσατε.",
  "The answer came from an earlier camera image.": "Η απάντηση βασίζεται σε παλιότερη εικόνα της κάμερας.",
  "The answer came from the interpretation of a newly requested camera image.": "Η απάντηση βασίζεται στην ανάλυση μιας νέας εικόνας που ζητήθηκε από την κάμερα.",
  "The camera check didn't return a usable observation.": "Ο έλεγχος της κάμερας δεν έδωσε χρήσιμες πληροφορίες.",
