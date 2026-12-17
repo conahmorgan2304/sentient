@@ -2161,13 +2161,13 @@ class LookTool(_Tool):
         "Look through a camera right now and answer a question about what it sees, e.g. "
         "'what's going on in the garden?', 'is there a parcel at the front door?', 'are the "
         "bins out?', 'is the car on the drive?'. 'camera' can be the camera's name or its area. If the "
-        "question is about a named spot (the drive, the rabbit pen…), pass it as 'spot' — the right camera "
+        "question is about a named spot (the drive, the rabbit pen…), pass it as 'spot' and omit 'camera' — the right camera "
         "is used automatically. Preserve relevant visible details and visibility limits in your reply. "
         "If the source says cached, describe what was seen earlier, never what is there now. "
         "A visible parcel does not establish its contents or recipient."
     )
     parameters = vol.Schema(
-        {vol.Required("camera"): cv.string,
+        {vol.Optional("camera"): cv.string,
          # 17–18 Nov: twice called with no question ("How's the rabbit? Can you see them?") and failed
          vol.Optional("question", default="What can you see? Describe anyone or any animal there."): cv.string,
          vol.Optional("spot"): cv.string}
@@ -2183,9 +2183,10 @@ class LookTool(_Tool):
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
             from .camera_reply import CAMERA_CHANGED, CAMERA_FAILED, CameraCheck, mark_voice_check
+            from .clarification import _camera_request
             from .focus import current_request, turn_flags
             from .request_evidence import privacy_stamp
-            from .security_voice import _camera_matches, camera_history_request
+            from .security_voice import _camera_matches, camera_history_request, named_history_cameras
             from .sessions import current_session
             from .voice_id import private_history
             from .watches import asks_for_fresh_image
@@ -2200,20 +2201,32 @@ class LookTool(_Tool):
             stamp = privacy_stamp(rt)
             session = current_session.get()
             spot = args.get("spot")
-            camera = args["camera"]
+            camera = args.get("camera", "").strip()
+            if not (camera or (spot and spot.strip())):
+                return {"error": "wrong arguments: specify a camera or a drawn spot"}
+            expected = named_history_cameras(hass, asked) if asked else ()
             # Bind a spot in the original words, even if the model leaves it out or picks another camera.
             if rt.spots is not None and (key := rt.spots.find_any(asked)):
                 drawn = rt.spots.spots[key]
                 camera, spot = drawn["camera"], drawn["name"]
-            if drive_request := re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?(drive|driveway)[.?!]*",
-                                             " ".join(asked.casefold().split())):
+            target_name, _ = _camera_request(asked, "en")
+            drive_request = target_name in ("drive", "driveway")
+            if drive_request:
                 driveway = rt.drive.spot() if getattr(rt, "drive", None) is not None else None
-                spot = driveway["name"] if driveway else drive_request[1]
+                spot = driveway["name"] if driveway else target_name
                 if driveway:
                     camera = driveway["camera"]
 
+            if not camera:
+                if rt.spots is None or not (key := rt.spots.find_exact(spot)):
+                    return {"error": "Choose a known drawn spot."}
+                camera = rt.spots.spots[key]["camera"]
             matches = _camera_matches(hass, camera)
             target = matches[0] if len(matches) == 1 else camera.casefold().strip()
+            if expected and target not in expected:
+                # A provider can still correct its arguments. No camera has
+                # been checked, so do not attach a failure to a later success.
+                return {"error": "Use the camera named in this request."}
             receipt = CameraCheck()
             flags = turn_flags.get()
             if flags is not None:
@@ -2231,7 +2244,8 @@ class LookTool(_Tool):
             readable = await _entity_read_permission(hass, llm_context.context)
 
             def can_look(entity_id):
-                return readable(entity_id) and (not (flags is not None or drive_request) or _exposed(hass, entity_id))
+                return ((not expected or entity_id in expected) and readable(entity_id)
+                        and (not (flags is not None or drive_request) or _exposed(hass, entity_id)))
 
             if len(matches) > 1:
                 return {"error": "Choose one unambiguous camera or drawn spot."}
@@ -2240,7 +2254,8 @@ class LookTool(_Tool):
                 return {"error": CAMERA_CHANGED}
             return await rt.watches.async_look(target if matches else camera, args["question"], spot,
                                                readable=can_look, fresh=asks_for_fresh_image(asked),
-                                               receipt=receipt, allowed=allowed)
+                                               receipt=receipt, allowed=allowed,
+                                               language=(flags or {}).get("camera_language"))
         except HomeAssistantError as err:
             # Direct tools still return the known domain error. Assist uses the receipt to avoid invented reasons.
             return {"error": str(err) or CAMERA_FAILED}

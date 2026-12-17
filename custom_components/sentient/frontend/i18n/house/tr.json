@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Bu istek için kamera verilerini doğrulayamadım.",
+ "The answer came from an earlier camera image.": "Yanıt daha önceki bir kamera görüntüsüne dayanıyor.",
+ "The answer came from the interpretation of a newly requested camera image.": "Yanıt, kameradan yeni istenen bir görüntünün yorumlanmasına dayanıyor.",
+ "The camera check didn't return a usable observation.": "Kamera kontrolünden kullanılabilir bir gözlem elde edilemedi.",
+ "This observation comes from an earlier camera image. ": "Bu gözlem daha önceki bir kamera görüntüsüne dayanıyor. ",
  " (about {a} today)": " (bugün {a} hakkında)",
  " (and {a} more)": " (ve {a} daha fazlası)",
  " (and {a} of its device{b})": " (ve cihazlarının {a}'si)",

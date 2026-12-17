@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Nem tudtam ellenőrizni a kamera adatait ehhez a kéréshez.",
+ "The answer came from an earlier camera image.": "A válasz egy korábbi kameraképen alapul.",
+ "The answer came from the interpretation of a newly requested camera image.": "A válasz egy frissen lekért kamerakép értelmezésén alapul.",
+ "The camera check didn't return a usable observation.": "A kamera ellenőrzése nem adott használható eredményt.",
+ "This observation comes from an earlier camera image. ": "Ez a megfigyelés egy korábbi kameraképből származik. ",
  " (about {a} today)": " (ma kb. {a})",
  " (and {a} more)": " (és még {a})",
  " (and {a} of its device{b})": " (és {a} eszköze)",

@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "이 요청에 대한 카메라 정보를 검증하지 못했습니다.",
+ "The answer came from an earlier camera image.": "이전 카메라 이미지에 근거한 답변입니다.",
+ "The answer came from the interpretation of a newly requested camera image.": "새로 요청한 카메라 이미지를 분석한 결과에 근거한 답변입니다.",
+ "The camera check didn't return a usable observation.": "카메라를 확인했지만 유용한 정보를 얻지 못했습니다.",
+ "This observation comes from an earlier camera image. ": "이 관찰 내용은 이전 카메라 이미지에서 얻은 것입니다. ",
  " (about {a} today)": " (오늘 {a}에 대해)",
  " (and {a} more)": " (그리고 {a} 더보기)",
  " (and {a} of its device{b})": " (및 장치의 {a})",

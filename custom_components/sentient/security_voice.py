@@ -691,6 +691,12 @@ class CameraActivityTool(_Tool):
 
         if private():
             return {"error": "Camera history is private for this request", "reason": "camera_access"}
+        from .camera_reply import explicit_image_request
+        from .focus import current_request
+
+        request = current_request.get()
+        if request and not camera_history_request(request) and explicit_image_request(request, rt.spots):
+            return {"error": "Use sentient_look for a live check. Detection history cannot show what is there now."}
         events = rt.security_events
         if not events.tracking:
             return {"error": "Camera event records are switched off (Settings → Camera security)",

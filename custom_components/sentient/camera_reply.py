@@ -8,6 +8,7 @@ import re
 
 from homeassistant.util import dt as dt_util
 
+from . import phrases
 from .request_evidence import CROP_CACHED, CROP_FAILED, CROP_FRESH, CROP_NO_ANSWER
 
 CAMERA_FAILED = "I couldn't check that camera."
@@ -20,7 +21,8 @@ _MAX_FRESH = timedelta(minutes=1)
 _NO_OBSERVATION = re.compile(
     r"^(?:unconfirmed|unknown|unavailable|n/?a)\b|"
     r"^(?:sorry[, ]+)?(?:i (?:can(?:not|'t)|could(?: not|n't)|am unable to)|as an ai)\b|"
-    r"^(?:the )?(?:camera|feed|stream|image) (?:is |was |seems |appears )?(?:not (?:available|connected)|"
+    r"^no (?:camera )?(?:feed|stream|image|snapshot|picture) (?:is |was )?(?:available|provided|supplied|attached)\b|"
+    r"^(?:the )?(?:camera|feed|stream|image|snapshot) (?:is |was |seems |appears )?(?:not (?:available|connected)|"
     r"offline|disconnected|unavailable|failed)\b",
     re.I,
 )
@@ -86,14 +88,16 @@ class CameraCheck:
     def usable(self) -> bool:
         return self.current is None or self.current()
 
-    def text(self, *, disclose: bool = True) -> str:
+    def text(self, *, disclose: bool = True, language=None) -> str:
         if not disclose or not self.usable():
-            return CAMERA_CHANGED
+            return phrases.label(CAMERA_CHANGED, language)
         if self.proof in (CROP_CACHED, CAMERA_CACHED):
-            return CACHE_PREFIX + self.answer if self.answer else CAMERA_NO_ANSWER
+            if self.answer:
+                return phrases.label(CACHE_PREFIX, language) + self.answer
+            return phrases.label(CAMERA_NO_ANSWER, language)
         if self.proof in (CROP_FRESH, CAMERA_FRESH):
-            return self.answer or CAMERA_NO_ANSWER
-        return self.proof
+            return self.answer or phrases.label(CAMERA_NO_ANSWER, language)
+        return phrases.label(self.proof, language)
 
     def bind(self, camera, current, *, crop=False):
         self.camera, self.current = camera, current
@@ -112,19 +116,20 @@ def mark_voice_check():
         turn["camera_checked"] = True
 
 
-async def verified_reply(hass, rt, incoming, checks):
+async def verified_reply(hass, rt, incoming, checks, language=None):
     """Recheck the camera scope at speech time, after the conversational provider has finished."""
     from .llm_api import _entity_read_permission, _exposed
     from .request_evidence import privacy_stamp, remember
     from .voice_id import private_history
 
     stamp = privacy_stamp(rt)
+    await phrases.async_load(hass, language)
     readable = await _entity_read_permission(hass, incoming.context)
     private = private_history(rt, incoming.device_id) or privacy_stamp(rt) != stamp
     replies = []
     for check in checks:
         allowed = not private and (check.camera is None or readable(check.camera) and _exposed(hass, check.camera))
-        text = check.text(disclose=allowed)
+        text = check.text(disclose=allowed, language=language)
         if allowed and check.camera and check.usable() and len(checks) == 1:
             remember(rt, incoming.device_id, check.kind, check.proof, (check.camera,), stamp)
         if text not in replies:
@@ -142,8 +147,15 @@ def camera_clarification(text: str) -> bool:
                              r"could you (?:name|specify) the camera)\?", text.strip(), re.I))
 
 
-def explicit_image_request(text: str) -> bool:
-    return bool(re.fullmatch(r"(?:please )?(?:check|look at) (?:the )?[^,.?!]*"
-                             r"(?:\bcamera|\bdriveway|\bdrive)[?.!]*", text.strip(), re.I)
-                or re.match(r"^(?:can you see|(?:is|are) there|what (?:is visible|can you see|do you see))\b"
-                            r"[^?]*\b(?:camera|snapshot)\b", text.strip(), re.I))
+def explicit_image_request(text: str, spots=None) -> bool:
+    """A direct inspection needs a live-look receipt even when the model chose history."""
+    from .clarification import _camera_request
+
+    target, _ = _camera_request(text, "en")
+    if target and (target in ("drive", "driveway", "camera") or target.endswith((" camera", " drive", " driveway"))):
+        return True
+    # Only an exact name or alias, never "check the battery at the gate".
+    if target and spots is not None and spots.find_exact(target):
+        return True
+    return bool(re.match(r"^(?:can you see|(?:is|are) there|what (?:is visible|can you see|do you see))\b"
+                         r"[^?]*\b(?:camera|snapshot)\b", text.strip(), re.I))

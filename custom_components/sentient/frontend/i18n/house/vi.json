@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Tôi không thể xác minh dữ liệu camera cho yêu cầu này.",
+ "The answer came from an earlier camera image.": "Câu trả lời dựa trên hình ảnh trước đó từ camera.",
+ "The answer came from the interpretation of a newly requested camera image.": "Câu trả lời dựa trên việc phân tích hình ảnh vừa được yêu cầu từ camera.",
+ "The camera check didn't return a usable observation.": "Việc kiểm tra camera không cho kết quả hữu ích.",
+ "This observation comes from an earlier camera image. ": "Nhận xét này dựa trên hình ảnh trước đó từ camera. ",
  " (about {a} today)": " (về {a} hôm nay)",
  " (and {a} more)": " (và {a} hơn)",
  " (and {a} of its device{b})": " (và {a} của các thiết bị của nó)",

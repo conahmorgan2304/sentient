@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "このリクエストに対するカメラの情報を確認できませんでした。",
+ "The answer came from an earlier camera image.": "以前のカメラ画像に基づく回答です。",
+ "The answer came from the interpretation of a newly requested camera image.": "新たに要求したカメラ画像を解析した結果に基づく回答です。",
+ "The camera check didn't return a usable observation.": "カメラを確認しましたが、役立つ情報は得られませんでした。",
+ "This observation comes from an earlier camera image. ": "これは以前のカメラ画像から得た情報です。 ",
  " (about {a} today)": " (今日の{a}について)",
  " (and {a} more)": " (と {a} 詳細)",
  " (and {a} of its device{b})": " (およびそのデバイスの {a})",

@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Saya tidak dapat memverifikasi data kamera untuk permintaan ini.",
+ "The answer came from an earlier camera image.": "Jawaban ini berasal dari gambar kamera sebelumnya.",
+ "The answer came from the interpretation of a newly requested camera image.": "Jawaban ini berdasarkan penafsiran gambar yang baru diminta dari kamera.",
+ "The camera check didn't return a usable observation.": "Pemeriksaan kamera tidak menghasilkan pengamatan yang dapat digunakan.",
+ "This observation comes from an earlier camera image. ": "Pengamatan ini berasal dari gambar kamera sebelumnya. ",
  " (about {a} today)": " (tentang {a} hari ini)",
  " (and {a} more)": " (dan {a} lainnya)",
  " (and {a} of its device{b})": " (dan {a} perangkatnya)",

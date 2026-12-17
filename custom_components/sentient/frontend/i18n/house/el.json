@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Δεν μπόρεσα να επαληθεύσω τα στοιχεία της κάμερας για αυτό το αίτημα.",
+ "The answer came from an earlier camera image.": "Η απάντηση βασίζεται σε παλιότερη εικόνα της κάμερας.",
+ "The answer came from the interpretation of a newly requested camera image.": "Η απάντηση βασίζεται στην ανάλυση μιας νέας εικόνας που ζητήθηκε από την κάμερα.",
+ "The camera check didn't return a usable observation.": "Ο έλεγχος της κάμερας δεν έδωσε χρήσιμες πληροφορίες.",
+ "This observation comes from an earlier camera image. ": "Αυτή η παρατήρηση προέρχεται από παλιότερη εικόνα της κάμερας. ",
  " (about {a} today)": " (για το {a} σήμερα)",
  " (and {a} more)": " (και {a} περισσότερα)",
  " (and {a} of its device{b})": " (και {a} των συσκευών της)",

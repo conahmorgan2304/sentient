@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "Não consegui confirmar os dados da câmera para esta solicitação.",
+ "The answer came from an earlier camera image.": "A resposta se baseia em uma imagem anterior da câmera.",
+ "The answer came from the interpretation of a newly requested camera image.": "A resposta se baseia na interpretação de uma imagem recém-solicitada à câmera.",
+ "The camera check didn't return a usable observation.": "A verificação da câmera não gerou uma observação útil.",
+ "This observation comes from an earlier camera image. ": "Esta observação vem de uma imagem anterior da câmera. ",
  " (about {a} today)": " (sobre {a} hoje)",
  " (and {a} more)": " (e {a} mais)",
  " (and {a} of its device{b})": " (e {a} de seus dispositivos)",

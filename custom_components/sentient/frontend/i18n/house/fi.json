@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "En voinut vahvistaa kameran tietoja tätä pyyntöä varten.",
+ "The answer came from an earlier camera image.": "Vastaus perustuu kameran aiempaan kuvaan.",
+ "The answer came from the interpretation of a newly requested camera image.": "Vastaus perustuu kamerasta juuri pyydetyn kuvan tulkintaan.",
+ "The camera check didn't return a usable observation.": "Kameran tarkistus ei tuottanut käyttökelpoista havaintoa.",
+ "This observation comes from an earlier camera image. ": "Tämä havainto on peräisin kameran aiemmasta kuvasta. ",
  " (about {a} today)": " ({a}:stä tänään)",
  " (and {a} more)": " (ja {a} enemmän)",
  " (and {a} of its device{b})": " (ja {a} laitteistaan)",

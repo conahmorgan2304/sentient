@@ -1106,7 +1106,7 @@ class WatchManager:
 
     async def async_look(self, camera: str, question: str, spot: str | None = None, *,
                          readable=None, target_entity: str | None = None, fresh: bool = False,
-                         receipt=None, allowed=None) -> dict[str, Any]:
+                         receipt=None, allowed=None, language=None) -> dict[str, Any]:
         """One on-demand look through a camera: 'what's going on in the garden?'.
 
         A spot named in the question (or by another name for it — "the drive", "the driveway")
@@ -1153,7 +1153,7 @@ class WatchManager:
             return (generation == self._cache_generation and self.options is options and privacy_stamp(rt) == stamp
                     and (allowed is None or allowed())
                     and (readable is None or readable(entity_id))
-                    and self.hass.states.get(entity_id) is not None
+                    and (state := self.hass.states.get(entity_id)) is not None and state.state != STATE_UNAVAILABLE
                     and (entry.id if entry is not None else None) == registry_id
                     and (not look_spot or outline_of(self.spots.get(entity_id, look_spot)
                                                      if self.spots is not None else None) == drawn))
@@ -1173,6 +1173,11 @@ class WatchManager:
         if not current():
             raise HomeAssistantError("Camera access or settings changed; please ask again")
 
+        if language and language.lower().split("-")[0] != "en":
+            from .language import language_name
+
+            # Keep interpretations in different speech languages out of each other's cache.
+            question = f"{question} Reply in {language_name(language)}."
         # the outline is part of the question: a redrawn spot never reuses an answer about the old one
         key = (entity_id, spot or "", " ".join(question.lower().split()).strip(" ?.!"), drawn)
         minutes = float(self.options.get(CONF_LOOK_CACHE, DEFAULT_LOOK_CACHE) or 0)

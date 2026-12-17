@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "我無法核實這次請求的攝影機資訊。",
+ "The answer came from an earlier camera image.": "回答來自先前的攝影機畫面。",
+ "The answer came from the interpretation of a newly requested camera image.": "回答是根據剛剛要求的攝影機畫面分析而得。",
+ "The camera check didn't return a usable observation.": "這次查看攝影機沒有得到可用的觀察結果。",
+ "This observation comes from an earlier camera image. ": "這項觀察來自先前的攝影機畫面。 ",
  " (about {a} today)": " (今天關於{a})",
  " (and {a} more)": " (還有{a} 更多)",
  " (and {a} of its device{b})": " (及其設備的 {a})",

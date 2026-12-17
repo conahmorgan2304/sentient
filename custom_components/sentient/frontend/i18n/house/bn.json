@@ -1,4 +1,9 @@
 {
+ "I couldn't verify the camera evidence for this request.": "এই অনুরোধের জন্য ক্যামেরার তথ্য যাচাই করতে পারিনি।",
+ "The answer came from an earlier camera image.": "ক্যামেরার আগের একটি ছবি থেকে উত্তর দেওয়া হয়েছে।",
+ "The answer came from the interpretation of a newly requested camera image.": "নতুন করে চাওয়া ক্যামেরার ছবি বিশ্লেষণ করে উত্তর দেওয়া হয়েছে।",
+ "The camera check didn't return a usable observation.": "ক্যামেরা পরীক্ষা করে ব্যবহারযোগ্য তথ্য পাওয়া যায়নি।",
+ "This observation comes from an earlier camera image. ": "এই পর্যবেক্ষণটি ক্যামেরার আগের একটি ছবি থেকে এসেছে। ",
  " (about {a} today)": " ({a} সম্পর্কে আজ)",
  " (and {a} more)": " (এবং {a} আরও)",
  " (and {a} of its device{b})": " (এবং এর ডিভাইসগুলির {a})",
