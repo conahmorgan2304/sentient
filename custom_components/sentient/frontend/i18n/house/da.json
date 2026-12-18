@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "Dørklokkens beskeder holder sig til det valgte talesprog.",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Opsætningen spørger nu kun om et navn; guiden kan derefter udfylde alt, den finder, med ét tryk.",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Indstillinger har 51 færre kontakter: funktioner, der kun gør svarene mere præcise, er altid slået til, og relaterede valg følger deres hovedkontakt.",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "En ny Kameraresuméer-sensor viser det nyeste resumé fra hvert kamera, klar til dashboards og automatiseringer."
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "En ny Kameraresuméer-sensor viser det nyeste resumé fra hvert kamera, klar til dashboards og automatiseringer.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "Ville have sagt, at noget var tændt, slukket, åbent eller lukket, når det ikke var: rettet først",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Før Sentient siger, at en enhed er tændt, slukket, åben eller lukket, tjekker den huset og retter sætningen, hvis den er forældet."
 }

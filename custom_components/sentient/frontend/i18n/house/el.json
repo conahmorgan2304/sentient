@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "Οι ανακοινώσεις του κουδουνιού μένουν στην επιλεγμένη γλώσσα ομιλίας.",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Η ρύθμιση ζητά πλέον μόνο ένα όνομα· ο οδηγός μπορεί μετά να συμπληρώσει ό,τι βρει με ένα πάτημα.",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Οι Ρυθμίσεις έχουν 51 λιγότερους διακόπτες: οι λειτουργίες που απλώς κάνουν τις απαντήσεις πιο ακριβείς είναι πάντα ενεργές και οι σχετικές επιλογές ακολουθούν τον κύριο διακόπτη τους.",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Ένας νέος αισθητήρας «Περιλήψεις καμερών» δείχνει την πιο πρόσφατη περίληψη από κάθε κάμερα, έτοιμη για πίνακες και αυτοματισμούς."
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Ένας νέος αισθητήρας «Περιλήψεις καμερών» δείχνει την πιο πρόσφατη περίληψη από κάθε κάμερα, έτοιμη για πίνακες και αυτοματισμούς.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "Θα έλεγε ότι κάτι ήταν αναμμένο, σβηστό, ανοιχτό ή κλειστό ενώ δεν ήταν: διορθώθηκε πρώτα",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Πριν το Sentient πει ότι μια συσκευή είναι αναμμένη, σβηστή, ανοιχτή ή κλειστή, ελέγχει το σπίτι και διορθώνει την πρόταση αν είναι παρωχημένη."
 }

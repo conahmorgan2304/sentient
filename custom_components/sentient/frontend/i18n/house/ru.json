@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "Объявления дверного звонка звучат на выбранном языке.",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Настройка теперь спрашивает только имя; затем мастер может одним касанием заполнить всё, что найдёт.",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "В настройках на 51 переключателей меньше: функции, которые лишь делают ответы точнее, всегда включены, а связанные параметры следуют за своим главным переключателем.",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Новый датчик «Сводки камер» показывает самую свежую сводку с каждой камеры для панелей и автоматизаций."
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Новый датчик «Сводки камер» показывает самую свежую сводку с каждой камеры для панелей и автоматизаций.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "Чуть не сказал, что что-то включено, выключено, открыто или закрыто, хотя это не так: исправлено заранее",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Прежде чем сказать, что устройство включено, выключено, открыто или закрыто, Sentient проверяет дом и исправляет устаревшую фразу."
 }

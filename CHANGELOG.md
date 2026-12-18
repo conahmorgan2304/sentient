@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.65.0
+
+- **Truth check before speaking** (`truth.py`). The voice's replies and the morning briefing are written by the AI from facts that can be hours old. Live on 14 Dec, the briefing said the purifier "remains active" when it had been off since the night before. Each plain statement about one exposed device is now checked against Home Assistant before it's said, and put right if the house says otherwise ("The purifier is off."). A lone "Yes."/"No." in front of a corrected statement goes too, and the chat log and conversation record keep what was actually said.
+  - It only checks things it can't get wrong: English text, one device per sentence, present tense, no questions, "if", "was", "earlier" or negations.
+  - It leaves a device alone if it changed in the last 30 seconds, is unknown or unavailable, or is mid-change.
+  - It doesn't touch a reply that has already started streaming to a speaker.
+  - It makes no AI call and has no switch, because it's a reliability fix.
+  - Corrections show on the Mind page's "Where the voice went wrong" as put right first. They don't count against the clean-answer rate, because nobody heard them.
+- The self-grading parser (`grading.claims`) has a `live` mode that also reads "remains", "stays", "active" and "running".
+
 ## 1.64.0
 
 - **Sentient Vision, step one: a Camera summaries sensor.** It shows the newest summary per camera (`latest`) and the last ten (`recent`) from clip watching. The summaries come from Frigate's own GenAI review summaries, with no AI call here, or from Sentient's own look. Dashboards and digests can read one Sentient sensor instead of helpers filled by a separate camera-AI automation. It is unavailable while Watch event clips is off. It never shows who it probably was, shows nothing in guest mode, and empties at once when recent activity is forgotten.

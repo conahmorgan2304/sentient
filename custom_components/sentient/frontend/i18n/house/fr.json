@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "Les annonces de la sonnette restent dans la langue choisie pour la voix.",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "La configuration ne demande plus qu’un nom ; l’assistant peut ensuite remplir d’un seul geste tout ce qu’il trouve.",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Les réglages comptent 51 interrupteurs de moins : les fonctions qui rendent seulement les réponses plus justes sont toujours actives, et les options liées suivent leur interrupteur principal.",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Un nouveau capteur Résumés des caméras affiche le résumé le plus récent de chaque caméra, prêt pour les tableaux de bord et les automatisations."
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Un nouveau capteur Résumés des caméras affiche le résumé le plus récent de chaque caméra, prêt pour les tableaux de bord et les automatisations.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "Aurait dit qu’un appareil était allumé, éteint, ouvert ou fermé alors que non : corrigé avant",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Avant de dire qu’un appareil est allumé, éteint, ouvert ou fermé, Sentient vérifie dans la maison et corrige la phrase si elle n’est plus à jour."
 }

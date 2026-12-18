@@ -58,12 +58,20 @@ _STATE_WORDS = {"open": ("opening", "on"), "closed": ("opening", "off"), "shut":
                 "unlocked": ("lock", "unlocked"), "locked": ("lock", "locked"), "on": ("switch", "on"), "off": ("switch", "off")}
 
 
-def claims(hass: HomeAssistant, text: str, candidates: list[tuple[str, str, str]] | None = None) -> list[tuple[str, str]]:
+_LIVE_WORDS = {**_STATE_WORDS, "active": ("switch", "on"), "running": ("switch", "on")}
+
+
+def claims(hass: HomeAssistant, text: str, candidates: list[tuple[str, str, str]] | None = None, *,
+           live: bool = False) -> list[tuple[str, str]]:
     """(entity_id, expected state) for each plain statement about one device in *text*.
 
     The state has to be said of the device itself — "the kitchen light is on", "the back door's closed" — so "the
-    heating in the kitchen is on" isn't read as being about a light called Kitchen."""
+    heating in the kitchen is on" isn't read as being about a light called Kitchen. *live* (the truth check before
+    speaking) also reads "remains", "stays", "active" and "running", which a briefing uses for things going on now."""
     candidates = _candidates(hass) if candidates is None else candidates
+    words = _LIVE_WORDS if live else _STATE_WORDS
+    verbs = r"(?:'s| is| are| remains| stays)" if live else r"(?:'s| is| are)"
+    states = "|".join(words)
     found = []
     for sentence in _SENTENCE.findall(text or ""):
         s = sentence.strip()
@@ -73,8 +81,7 @@ def claims(hass: HomeAssistant, text: str, candidates: list[tuple[str, str, str]
         hits = []
         taken: list[tuple[int, int]] = []
         for name, entity_id, kind in candidates:  # longest names first: "kitchen lamp" before "kitchen"
-            for m in re.finditer(rf"\b{re.escape(name)}(?:'s| is| are)(?: still| now)?(?: wide)? "
-                                 r"(open|closed|shut|unlocked|locked|on|off)\b", low):
+            for m in re.finditer(rf"\b{re.escape(name)}{verbs}(?: still| now)?(?: wide)? ({states})\b", low):
                 if any(a <= m.start() < b for a, b in taken):
                     continue
                 if _PLACE.search(low[:m.start()]):
@@ -84,7 +91,7 @@ def claims(hass: HomeAssistant, text: str, candidates: list[tuple[str, str, str]
         if len(hits) != 1:
             continue  # none, or two devices in one sentence: not plain enough to judge
         entity_id, kind, word = hits[0]
-        claim_kind, state = _STATE_WORDS[word]
+        claim_kind, state = words[word]
         if kind != claim_kind and not (kind == "opening" and claim_kind == "switch"):
             continue
         if entity_id.startswith("cover."):

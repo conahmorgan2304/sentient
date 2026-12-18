@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "दरवाज़े की घंटी की घोषणाएँ चुनी हुई बोलने की भाषा में रहती हैं।",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "सेटअप अब सिर्फ़ एक नाम पूछता है; फिर विज़ार्ड एक टैप में जो कुछ मिले, सब भर सकता है।",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "सेटिंग्स में अब 51 स्विच कम हैं: जो सुविधाएँ सिर्फ़ जवाबों को ज़्यादा सटीक बनाती हैं वे हमेशा चालू रहती हैं, और जुड़े विकल्प अपने मुख्य स्विच के साथ चलते हैं।",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "नया «कैमरा सारांश» सेंसर हर कैमरे का सबसे नया सारांश दिखाता है, डैशबोर्ड और ऑटोमेशन के लिए तैयार।"
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "नया «कैमरा सारांश» सेंसर हर कैमरे का सबसे नया सारांश दिखाता है, डैशबोर्ड और ऑटोमेशन के लिए तैयार।",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "कहने वाला था कि कुछ चालू, बंद, खुला या बंद है जबकि ऐसा नहीं था: पहले ही ठीक किया गया",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "किसी डिवाइस को चालू, बंद, खुला या बंद बताने से पहले Sentient घर में जाँचता है और पुराना वाक्य हो तो उसे ठीक करता है।"
 }

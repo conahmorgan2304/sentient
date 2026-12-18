@@ -803,6 +803,15 @@ class Upkeep:
                 await async_load(self.hass, written_lang)
                 written_text = plain_briefing(facts, written_lang)
             written = written_text
+        # 14 Dec: the briefing said the purifier "remains active", off since the night before. Every plain device
+        # statement is checked against the house before it's said (truth.py): the AI's facts can be hours old.
+        from . import truth
+
+        message, fixes = truth.check(self.hass, message, spoken_lang)
+        if written:
+            written, written_fixes = truth.check(self.hass, written, written_lang)
+            fixes = fixes or written_fixes
+        truth.note(rt, fixes, "briefing")
         if facts.get("animals_outside"):
             # the briefing says how the animals' place is; what was kept about it overnight needn't be said again
             thought_ids |= {q['id'] for q in rt.followyou.queue if q.get('source') == 'animals'}

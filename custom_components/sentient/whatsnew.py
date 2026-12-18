@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.65.0": [
+        "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.",
+    ],
     "1.64.0": [
         "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.",
     ],

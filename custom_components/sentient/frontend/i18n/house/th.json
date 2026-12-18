@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "เสียงประกาศจากกริ่งประตูใช้ภาษาพูดที่เลือกไว้",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "ตอนนี้การตั้งค่าเริ่มต้นถามแค่ชื่อ จากนั้นตัวช่วยตั้งค่าสามารถกรอกทุกอย่างที่พบได้ในการแตะครั้งเดียว",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "การตั้งค่ามีสวิตช์น้อยลง 51 ตัว: ฟีเจอร์ที่แค่ทำให้คำตอบแม่นยำขึ้นจะเปิดอยู่เสมอ และตัวเลือกที่เกี่ยวข้องจะเป็นไปตามสวิตช์หลัก",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "เซ็นเซอร์ใหม่ «สรุปจากกล้อง» แสดงสรุปล่าสุดจากกล้องแต่ละตัว พร้อมใช้กับแดชบอร์ดและระบบอัตโนมัติ"
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "เซ็นเซอร์ใหม่ «สรุปจากกล้อง» แสดงสรุปล่าสุดจากกล้องแต่ละตัว พร้อมใช้กับแดชบอร์ดและระบบอัตโนมัติ",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "เกือบพูดว่าบางอย่างเปิด ปิด เปิดอยู่ หรือปิดอยู่ ทั้งที่ไม่ใช่: แก้ให้ถูกก่อน",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "ก่อนที่ Sentient จะบอกว่าอุปกรณ์เปิด ปิด เปิดอยู่ หรือปิดอยู่ มันจะตรวจสอบบ้านและแก้ประโยคให้ถูกหากข้อมูลล้าสมัย"
 }

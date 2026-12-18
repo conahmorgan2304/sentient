@@ -40,6 +40,7 @@ KINDS = {
     "unanswered": "Couldn't answer",
     "no_evidence": "Answered about the past without looking",
     "wrong_state": "Said something was on, off, open or closed when it wasn't",
+    "put_right": "Would have said something was on, off, open or closed when it wasn't: put right first",
 }
 
 # "I've turned off…", "Done.", "All set": a claim that something happened
@@ -514,6 +515,17 @@ class Reliability:
         self._trim()
         self._save()
         return True
+
+    def add_put_right(self, *, asked: str, said: str, detail: str) -> None:
+        """A wrong device statement the truth check put right before it was said. Noted so the Mind page shows how
+        often the AI's wording was out of date, but the turn isn't counted as a mistake: nobody heard it."""
+        if not self.enabled:
+            return
+        self.records.insert(0, {"time": dt_util.utcnow().isoformat(), "room": None, "asked": _short(asked, 120),
+                                "said": _short(said, 160), "tools": [],
+                                "problems": [{"kind": "put_right", "detail": _short(detail, 160)}], "caught": True})
+        self._trim()
+        self._save()
 
     @callback
     def forget(self, conversation_id: str) -> None:

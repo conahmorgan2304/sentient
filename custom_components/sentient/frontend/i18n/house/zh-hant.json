@@ -1859,5 +1859,7 @@
  "Doorbell announcements keep to the chosen speech language.": "門鈴播報會使用所選的語音語言。",
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "設定現在只需輸入名稱；之後精靈可一鍵填入它找到的所有內容。",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "設定少了 51 個開關：只會讓回答更準確的功能一律開啟，相關選項則跟隨其主開關。",
- "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "新的「攝影機摘要」感測器會顯示每部攝影機的最新摘要，可直接用於儀表板和自動化。"
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "新的「攝影機摘要」感測器會顯示每部攝影機的最新摘要，可直接用於儀表板和自動化。",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "差點說某樣東西是開、關、打開或關閉，但實際不是：說之前已更正",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient 說某個裝置是開、關、打開或關閉之前，會先查看家中狀態，若內容過時就更正。"
 }
