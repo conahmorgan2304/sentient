@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "অজানা অবস্থা দেখানো AI টাস্কটি হয়তো এখনো চালানো হয়নি। Home Assistant-এ সরাসরি পরীক্ষা করুন।",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "সেটআপ ডাক্তার অপরীক্ষিত ও অনুপলব্ধ AI টাস্ক আলাদা করে।",
  "Camera answers use the requested area, time and recorded evidence.": "ক্যামেরার উত্তর অনুরোধ করা এলাকা, সময় ও রেকর্ড করা প্রমাণ ব্যবহার করে।",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "সামনের দরজার ইতিহাসে আপনার নির্বাচিত ব্যক্তি সেন্সর ব্যবহার করা যায়, আর একই উপনামের চেয়ে ক্যামেরার সঠিক নাম অগ্রাধিকার পায়।",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "গতকাল কাকে দেখা গেছে জানতে চাইলে, Sentient ঠিক সেই দিনের রেকর্ড পরীক্ষা করে।",

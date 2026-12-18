@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Une tâche IA dont l’état est Inconnu n’a peut-être pas encore été exécutée. Testez-la directement dans Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Le diagnostic de configuration distingue les tâches IA non testées des tâches indisponibles.",
  "Camera answers use the requested area, time and recorded evidence.": "Les réponses des caméras utilisent la zone, la période et les éléments enregistrés demandés.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "L’historique de la porte d’entrée peut utiliser les capteurs de personnes sélectionnés, et les noms exacts des caméras priment sur les alias en double.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Quand tu demandes qui a été vu hier, Sentient vérifie cette journée précise.",

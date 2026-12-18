@@ -197,9 +197,14 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
         row["code"] = advice.code
         out.append(row)
     task = opts.get(CONF_AI_TASK_ENTITY)
-    if task and ((st := hass.states.get(task)) is None or st.state in DOWN):
+    if task and ((st := hass.states.get(task)) is None or st.state == "unavailable"):
         out.append(_row("AI", "AI task entity", "bad", f"{task} isn't available — camera looks, briefings and summaries need it.",
                         "Settings → Brain → choose a working AI task entity."))
+    elif task and st.state == "unknown":
+        # AI Task state is its last activity, not its connectivity. A newly
+        # added provider has no timestamp until Generate Data is attempted.
+        out.append(_row("AI", "AI task entity", "warn", task,
+                        "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant."))
     elif not task and not hass.states.async_entity_ids("ai_task"):
         out.append(_row("AI", "AI task entity", "warn", "No AI task entity — cameras, briefings and summaries can't use the AI.",
                         "Add one with your AI integration (Google, OpenAI…), then pick it in Settings → Brain."))

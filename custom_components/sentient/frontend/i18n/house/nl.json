@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Een AI-taak met de status Onbekend is mogelijk nog niet uitgevoerd. Test deze rechtstreeks in Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "De configuratiecontrole maakt onderscheid tussen niet-geteste en niet-beschikbare AI-taken.",
  "Camera answers use the requested area, time and recorded evidence.": "Camera-antwoorden gebruiken het gevraagde gebied, tijdvak en vastgelegde bewijs.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "De voordeurgeschiedenis kan je geselecteerde persoonsensoren gebruiken, en exacte cameranamen krijgen voorrang op dubbele aliassen.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Als je vraagt wie er gisteren te zien was, controleert Sentient die kalenderdag.",

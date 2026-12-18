@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Μια εργασία AI με κατάσταση Άγνωστη ίσως δεν έχει εκτελεστεί ακόμη. Δοκιμάστε την απευθείας στο Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Ο έλεγχος ρύθμισης διακρίνει τις μη δοκιμασμένες εργασίες AI από τις μη διαθέσιμες.",
  "Camera answers use the requested area, time and recorded evidence.": "Οι απαντήσεις από τις κάμερες χρησιμοποιούν την περιοχή, τον χρόνο και τα καταγεγραμμένα στοιχεία που ζητήθηκαν.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Το ιστορικό της μπροστινής πόρτας μπορεί να χρησιμοποιεί τους επιλεγμένους αισθητήρες ατόμων και τα ακριβή ονόματα καμερών έχουν προτεραιότητα έναντι των διπλών ψευδωνύμων.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Όταν ρωτάς ποιος εντοπίστηκε χθες, το Sentient ελέγχει τη συγκεκριμένη ημερολογιακή ημέρα.",

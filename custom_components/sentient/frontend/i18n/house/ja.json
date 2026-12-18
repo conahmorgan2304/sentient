@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "状態が「不明」のAIタスクは、まだ実行されていない可能性があります。Home Assistantで直接テストしてください。",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "セットアップ診断は未テストのAIタスクと利用できないタスクを区別します。",
  "Camera answers use the requested area, time and recorded evidence.": "カメラの回答は、指定された範囲、時間帯、記録された情報を使用します。",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "玄関の履歴には選択した人物センサーを使用でき、カメラの正確な名前が重複する別名よりも優先されます。",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "昨日誰が映っていたかを聞くと、Sentient は昨日一日分の記録を確認します。",

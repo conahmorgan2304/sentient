@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.62.10
+
+- **Setup Doctor:** a selected AI Task with an unknown last-activity timestamp is not necessarily unavailable; show a check instead of a confirmed failure and advise testing it directly in Home Assistant. Missing or genuinely unavailable entities still fail the check (#420).
+
 ## 1.62.9
 
 - **Camera history:** exact exposed Frigate camera names can use bounded day history without needing a separate alert sensor. Today and yesterday use local calendar boundaries; replies can explain their source. Request event metadata without thumbnails and omit hidden-only/false-positive records.

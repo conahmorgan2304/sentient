@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Úloha AI se stavem Neznámý možná ještě nebyla spuštěna. Otestujte ji přímo v Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Průvodce kontrolou nastavení rozlišuje neotestované a nedostupné úlohy AI.",
  "Camera answers use the requested area, time and recorded evidence.": "Odpovědi z kamer používají požadovanou oblast, čas a zaznamenané podklady.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Historie předních dveří může využít vybrané senzory osob a přesné názvy kamer mají přednost před shodnými aliasy.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Když se zeptáte, koho kamera včera zaznamenala, Sentient zkontroluje právě tento kalendářní den.",
