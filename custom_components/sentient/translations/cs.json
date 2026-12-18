@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Návštěvníci"
       },
+      "camera_summaries": {
+        "name": "Shrnutí z kamer"
+      },
       "health": {
         "name": "Zdraví domu"
       },

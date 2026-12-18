@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.64.0
+
+- **Sentient Vision, step one: a Camera summaries sensor.** It shows the newest summary per camera (`latest`) and the last ten (`recent`) from clip watching. The summaries come from Frigate's own GenAI review summaries, with no AI call here, or from Sentient's own look. Dashboards and digests can read one Sentient sensor instead of helpers filled by a separate camera-AI automation. It is unavailable while Watch event clips is off. It never shows who it probably was, shows nothing in guest mode, and empties at once when recent activity is forgotten.
+- Frigate's `potential_threat_level` (0–2) is kept with each summary it writes.
+- New guide: `docs/SENTIENT_VISION.md`. It covers turning on Frigate summaries, a dashboard card, a daily digest, and moving off an outside camera-AI automation.
+
 ## 1.63.0
 
 - **Faster setup:** adding Sentient asks only for a name. It used to be followed by one form of over 400 settings; every setting still starts at the same default, and the set-up wizard on the Sentient page fills in the rest from the house. The wizard has a new **Use everything suggested** button that fills every step in one go (never over anything already chosen), then goes straight to the speaker test.

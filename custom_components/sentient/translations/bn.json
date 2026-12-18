@@ -947,6 +947,9 @@
       "visitors": {
         "name": "দর্শক"
       },
+      "camera_summaries": {
+        "name": "ক্যামেরার সারাংশ"
+      },
       "health": {
         "name": "ঘরের স্বাস্থ্য"
       },

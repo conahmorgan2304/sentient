@@ -947,6 +947,9 @@
       "visitors": {
         "name": "आगंतुकों"
       },
+      "camera_summaries": {
+        "name": "कैमरा सारांश"
+      },
       "health": {
         "name": "घर का स्वास्थ्य"
       },

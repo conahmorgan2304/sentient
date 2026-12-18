@@ -947,6 +947,9 @@
       "visitors": {
         "name": "訪問者"
       },
+      "camera_summaries": {
+        "name": "カメラの要約"
+      },
       "health": {
         "name": "家の健康"
       },

@@ -162,6 +162,14 @@ class ClipWatch:
     def invalidate(self) -> None:
         """Late results and queued notifications cannot repopulate forgotten data."""
         self._generation += 1
+        # after the caller has finished (a forget trims the list straight after this): the summaries sensor redraws
+        self.hass.loop.call_soon(self._changed)
+
+    @callback
+    def _changed(self) -> None:
+        from .const import EVENT_CLIP_WATCHED
+
+        self.hass.bus.async_fire(EVENT_CLIP_WATCHED, {})
 
     def _stamp(self) -> tuple:
         rt = self._rt()
@@ -344,7 +352,8 @@ class ClipWatch:
                 return {"skipped": "no Frigate summary"}
             threat = finite_float(meta.get("potential_threat_level"))
             worth = threat is not None and threat >= 1
-            answer = {"summary": summary.strip(), "kind": "suspicious" if worth else "visitor", "worth": worth}
+            answer = {"summary": summary.strip(), "kind": "suspicious" if worth else "visitor", "worth": worth,
+                      "threat": int(min(max(threat, 0), 2)) if threat is not None else None}
         else:
             self._last[camera] = now
             self._busy.add(camera)
@@ -564,9 +573,12 @@ class ClipWatch:
         item = {"time": when.isoformat(), "camera": camera, "summary": summary, "kind": kind,
                 "worth": answer.get("worth") is True, "whose": answer.get("whose"), "event": event, "review": review_id,
                 "event_bound": event_bound}
+        if answer.get("threat") is not None:  # Frigate's own 0-2 threat level, from its review summary
+            item["threat"] = answer["threat"]
         self.items.insert(0, item)
         self._prune()
         self._save()
+        self._changed()
         local = dt_util.as_local(when).strftime("%H:%M")
         who = f" (probably {item['whose']})" if item.get("whose") else ""
         text = f"{pretty(camera)} {local} — {summary[0].lower() + summary[1:] if summary else ''}"
@@ -625,6 +637,24 @@ class ClipWatch:
             if camera is None or i["camera"] == camera:
                 out.append({**i, "local": dt_util.as_local(dt_util.parse_datetime(i["time"])).strftime("%a %H:%M")})
         return out
+
+    def summaries(self, hours: float = 24) -> dict[str, Any]:
+        """What the summaries sensor shows: the newest summary per camera and the last ten, for dashboards and
+        automations (in place of helpers an outside camera-AI automation used to fill). Never who it probably was:
+        a dashboard is seen by guests too."""
+        def shown(i: dict[str, Any]) -> dict[str, Any]:
+            out = {k: i.get(k) for k in ("time", "local", "camera", "summary", "kind", "worth")}
+            if i.get("threat") is not None:
+                out["threat"] = i["threat"]
+            if ev := i.get("event"):
+                out["thumbnail"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
+            return out
+
+        recent = [shown(i) for i in self.recent(None, hours)]
+        latest: dict[str, Any] = {}
+        for i in recent:
+            latest.setdefault(i["camera"], i)
+        return {"latest": latest, "recent": recent[:10]}
 
     async def async_latest(self, camera: str) -> dict[str, Any]:
         """Watch the latest review from this camera now (check_now)."""

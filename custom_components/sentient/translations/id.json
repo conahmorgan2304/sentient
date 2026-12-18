@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Pengunjung"
       },
+      "camera_summaries": {
+        "name": "Ringkasan kamera"
+      },
       "health": {
         "name": "Kesehatan rumah"
       },

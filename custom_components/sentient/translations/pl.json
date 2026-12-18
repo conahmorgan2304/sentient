@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Goście"
       },
+      "camera_summaries": {
+        "name": "Podsumowania z kamer"
+      },
       "health": {
         "name": "Zdrowie domu"
       },

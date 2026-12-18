@@ -1857,6 +1857,7 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Установка температуры при выключенном отоплении больше не звучит как сбой, а ответы по журналу посетителей и утренней сводке стали точнее.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Если камера не видит то, о чём вы спросили, Sentient так и говорит, а не сообщает, что снимок не дал полезного ответа.",
  "Doorbell announcements keep to the chosen speech language.": "Объявления дверного звонка звучат на выбранном языке.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Настройка теперь спрашивает только имя; затем мастер может одним касанием заполнить всё, что найдёт.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "В настройках на 51 переключателей меньше: функции, которые лишь делают ответы точнее, всегда включены, а связанные параметры следуют за своим главным переключателем."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Настройка теперь спрашивает только имя; затем мастер может одним касанием заполнить всё, что найдёт.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "В настройках на 51 переключателей меньше: функции, которые лишь делают ответы точнее, всегда включены, а связанные параметры следуют за своим главным переключателем.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Новый датчик «Сводки камер» показывает самую свежую сводку с каждой камеры для панелей и автоматизаций."
 }

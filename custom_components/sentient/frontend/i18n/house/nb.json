@@ -1857,6 +1857,7 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Å stille inn en temperatur mens varmen er av høres ikke lenger ut som en feil, og svar fra besøksloggen og briefingen er mer presise.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke ser det du spurte om, sier Sentient det i stedet for å si at bildet ikke ga et brukbart svar.",
  "Doorbell announcements keep to the chosen speech language.": "Ringeklokkevarsler bruker det valgte talespråket.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Oppsettet spør nå bare om et navn; veiviseren kan deretter fylle inn alt den finner med ett trykk.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Innstillinger har 51 færre brytere: funksjoner som bare gjør svarene mer presise er alltid på, og tilhørende valg følger hovedbryteren sin."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Oppsettet spør nå bare om et navn; veiviseren kan deretter fylle inn alt den finner med ett trykk.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Innstillinger har 51 færre brytere: funksjoner som bare gjør svarene mer presise er alltid på, og tilhørende valg følger hovedbryteren sin.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "En ny Kamerasammendrag-sensor viser det nyeste sammendraget fra hvert kamera, klar for dashbord og automasjoner."
 }

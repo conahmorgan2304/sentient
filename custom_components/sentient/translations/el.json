@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Επισκέπτες"
       },
+      "camera_summaries": {
+        "name": "Περιλήψεις καμερών"
+      },
       "health": {
         "name": "Υγεία σπιτιού"
       },

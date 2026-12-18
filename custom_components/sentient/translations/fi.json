@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Vierailijat"
       },
+      "camera_summaries": {
+        "name": "Kameroiden yhteenvedot"
+      },
       "health": {
         "name": "Talon terveys"
       },

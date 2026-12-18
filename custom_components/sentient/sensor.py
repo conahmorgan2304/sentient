@@ -18,7 +18,7 @@ from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
 
 from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, EVENT_MODE_CHANGED
 from . import SentientConfigEntry
-from .const import DOMAIN, EVENT_HELD, EVENT_MEMORY_CHANGED, EVENT_HEALTH_CHANGED, EVENT_NOTICED, EVENT_ROUTINES_CHANGED, EVENT_SPOKE, EVENT_VISITOR, EVENT_WATCH_CHANGED
+from .const import DOMAIN, EVENT_CLIP_WATCHED, EVENT_HELD, EVENT_MEMORY_CHANGED, EVENT_HEALTH_CHANGED, EVENT_NOTICED, EVENT_ROUTINES_CHANGED, EVENT_SPOKE, EVENT_VISITOR, EVENT_WATCH_CHANGED
 
 
 async def async_setup_entry(
@@ -26,7 +26,7 @@ async def async_setup_entry(
     entry: SentientConfigEntry,
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    async_add_entities([MemorySensor(entry), LastSpokenSensor(entry), LikelyRoomSensor(entry), WatchesSensor(entry), RoutinesSensor(entry), VisitorsSensor(entry), HealthSensor(entry), DriveSensor(entry), MindSensor(entry), HouseSensor(entry), ScreenSensor(entry)])
+    async_add_entities([MemorySensor(entry), LastSpokenSensor(entry), LikelyRoomSensor(entry), WatchesSensor(entry), RoutinesSensor(entry), VisitorsSensor(entry), HealthSensor(entry), DriveSensor(entry), MindSensor(entry), HouseSensor(entry), ScreenSensor(entry), CameraSummarySensor(entry)])
 
 
 class _Base(SensorEntity):
@@ -265,6 +265,45 @@ class VisitorsSensor(_Base):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         return {"recent": self._entry.runtime_data.visitors.recent(10)}
+
+
+class CameraSummarySensor(_Base):
+    """The newest camera summary (Sentient's own clip look, or Frigate's review summary), with one per camera.
+
+    Unavailable while "Watch clips" is off. In guest mode it shows nothing: summaries describe people."""
+
+    _attr_icon = "mdi:cctv"
+
+    def __init__(self, entry: SentientConfigEntry) -> None:
+        super().__init__(entry, "camera_summaries")
+
+    async def async_added_to_hass(self) -> None:
+        for event in (EVENT_CLIP_WATCHED, EVENT_MODE_CHANGED):
+            self.async_on_remove(self.hass.bus.async_listen(event, self._changed))
+
+    @callback
+    def _changed(self, _event: Event) -> None:
+        self.async_write_ha_state()
+
+    @property
+    def available(self) -> bool:
+        return bool(getattr(self._entry.runtime_data.clipwatch, "enabled", False))
+
+    def _private(self) -> bool:
+        return bool(self._entry.runtime_data.speech.guest_mode)
+
+    @property
+    def native_value(self) -> str | None:
+        if self._private():
+            return None
+        recent = self._entry.runtime_data.clipwatch.summaries()["recent"]
+        return recent[0]["summary"][:255] if recent else None
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        if self._private():
+            return {"guest_mode": True, "latest": {}, "recent": []}
+        return self._entry.runtime_data.clipwatch.summaries()
 
 
 class HealthSensor(_Base):

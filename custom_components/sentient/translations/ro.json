@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Vizitatori"
       },
+      "camera_summaries": {
+        "name": "Rezumate camere"
+      },
       "health": {
         "name": "Sănătatea casei"
       },

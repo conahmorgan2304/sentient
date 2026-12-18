@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Látogatók"
       },
+      "camera_summaries": {
+        "name": "Kameraösszefoglalók"
+      },
       "health": {
         "name": "Az otthon állapota"
       },

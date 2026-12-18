@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Відвідувачі"
       },
+      "camera_summaries": {
+        "name": "Зведення камер"
+      },
       "health": {
         "name": "Домашнє здоров'я"
       },

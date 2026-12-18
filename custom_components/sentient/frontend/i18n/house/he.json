@@ -1857,6 +1857,7 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "הגדרת טמפרטורה כשהחימום כבוי כבר לא נשמעת ככישלון, והתשובות מיומן המבקרים ומהתדריך מדויקות יותר.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "כשמצלמה לא רואה את מה ששאלת עליו, Sentient אומר זאת במקום לומר שהתמונה לא נתנה תשובה שימושית.",
  "Doorbell announcements keep to the chosen speech language.": "הודעות פעמון הדלת נשארות בשפת הדיבור שנבחרה.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "ההגדרה מבקשת עכשיו רק שם; לאחר מכן האשף יכול למלא בנגיעה אחת את כל מה שהוא מוצא.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "בהגדרות יש 51 מתגים פחות: תכונות שרק משפרות את דיוק התשובות פועלות תמיד, ואפשרויות קשורות עוקבות אחרי המתג הראשי שלהן."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "ההגדרה מבקשת עכשיו רק שם; לאחר מכן האשף יכול למלא בנגיעה אחת את כל מה שהוא מוצא.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "בהגדרות יש 51 מתגים פחות: תכונות שרק משפרות את דיוק התשובות פועלות תמיד, ואפשרויות קשורות עוקבות אחרי המתג הראשי שלהן.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "חיישן חדש, סיכומי מצלמות, מציג את הסיכום האחרון מכל מצלמה, מוכן ללוחות בקרה ולאוטומציות."
 }

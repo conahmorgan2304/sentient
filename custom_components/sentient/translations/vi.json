@@ -947,6 +947,9 @@
       "visitors": {
         "name": "Du khách"
       },
+      "camera_summaries": {
+        "name": "Tóm tắt camera"
+      },
       "health": {
         "name": "Sức khỏe ngôi nhà"
       },

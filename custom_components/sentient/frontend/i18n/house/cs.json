@@ -1857,6 +1857,7 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Když kamera nevidí, na co se ptáte, Sentient to řekne, místo aby tvrdil, že snímek nedal použitelnou odpověď.",
  "Doorbell announcements keep to the chosen speech language.": "Oznámení domovního zvonku zůstávají ve zvoleném jazyce hlasu.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Nastavení se teď ptá jen na jméno; průvodce pak jedním klepnutím vyplní vše, co najde.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Nastavení má o 51 přepínačů méně: funkce, které jen zpřesňují odpovědi, jsou vždy zapnuté a související volby se řídí svým hlavním přepínačem."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Nastavení se teď ptá jen na jméno; průvodce pak jedním klepnutím vyplní vše, co najde.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Nastavení má o 51 přepínačů méně: funkce, které jen zpřesňují odpovědi, jsou vždy zapnuté a související volby se řídí svým hlavním přepínačem.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Nový senzor Shrnutí z kamer ukazuje nejnovější shrnutí z každé kamery, připravené pro nástěnky a automatizace."
 }
