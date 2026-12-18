@@ -158,6 +158,7 @@
           "tandoor_url": "Indirizzo di Tandoor",
           "tandoor_token": "Token API di Tandoor",
           "second_opinion_ai": "IA per un secondo parere",
+          "backup_ai_task": "IA di riserva (quando quella solita non risponde)",
           "smart_ai_task": "IA più potente per la sicurezza e la riflessione notturna",
           "event_clips": "Guarda le clip degli eventi di Frigate",
           "notify_targets": "Telefoni da avvisare",
@@ -580,6 +581,7 @@
           "tandoor_url": "Facoltativo: l'indirizzo del tuo Tandoor Recipes, es. http://192.168.1.20:8080.",
           "tandoor_token": "Facoltativo: un token API da Tandoor (Impostazioni → API). Conservato solo in Home Assistant.",
           "second_opinion_ai": "Facoltativo: un modello più grande interpellato solo quando quello abituale dice che l'immagine è troppo scura o poco chiara per esserne certi. Conta nel limite giornaliero.",
+          "backup_ai_task": "Facoltativo. Un altro AI Task, di solito locale come Ollama, che si occupa dei lavori in background (il riepilogo, gli sguardi delle telecamere, i riepiloghi) quando l’IA solita non risponde. Finché quella solita è giù, va per prima e quella solita viene ritentata ogni cinque minuti. Vuoto: nessuna riserva.",
           "smart_ai_task": "Facoltativo. Usato solo per gli sguardi di sicurezza delle telecamere e la riflessione notturna, dove un modello più intelligente aiuta di più. Vuoto: l'IA abituale, quindi i costi non cambiano.",
           "event_clips": "Recupera la breve clip di un evento da Frigate e la fa guardare all'IA, così può dire cosa è successo davvero (\"ha lasciato un pacco ed è andato via\"). Usato dopo un'allerta di sicurezza delle telecamere e quando si chiede \"cos'è successo alla porta?\". Richiede l'integrazione Frigate. Una chiamata IA per clip. Disattivato per impostazione predefinita.",
           "notify_targets": "Entità di notifica, ad es. l'app Home Assistant su ogni telefono o orologio.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Visitatori"
+      },
+      "camera_summaries": {
+        "name": "Riepiloghi delle telecamere"
       },
       "health": {
         "name": "Salute della casa"

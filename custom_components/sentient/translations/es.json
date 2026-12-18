@@ -158,6 +158,7 @@
           "tandoor_url": "Dirección de Tandoor",
           "tandoor_token": "Token de API de Tandoor",
           "second_opinion_ai": "IA para una segunda opinión",
+          "backup_ai_task": "IA de respaldo (cuando la habitual no responde)",
           "smart_ai_task": "IA más potente para seguridad y la reflexión nocturna",
           "event_clips": "Ver los clips de eventos de Frigate",
           "notify_targets": "Móviles a los que avisar",
@@ -580,6 +581,7 @@
           "tandoor_url": "Opcional: la dirección de tu Tandoor Recipes, p. ej., http://192.168.1.20:8080.",
           "tandoor_token": "Opcional: un token de API de Tandoor (Settings → API). Solo se guarda en Home Assistant.",
           "second_opinion_ai": "Opcional: un modelo más grande al que solo se pregunta cuando el habitual dice que la imagen está demasiado oscura o poco clara para estar seguro. Cuenta para el límite diario.",
+          "backup_ai_task": "Opcional. Otra tarea de IA, normalmente local como Ollama, que atiende los trabajos en segundo plano (el resumen, las miradas de cámara, los resúmenes) cuando la IA habitual no responde. Mientras la habitual falla, va primero, y la habitual se vuelve a probar cada cinco minutos. Vacío: sin respaldo.",
           "smart_ai_task": "Opcional. Solo se usa para los vistazos de seguridad con cámaras y la reflexión nocturna, donde más ayuda un modelo más listo. Vacío: la IA habitual, así que los costes no cambian.",
           "event_clips": "Obtiene el clip corto de un evento de Frigate y hace que la IA lo vea, para poder decir qué pasó realmente ('dejó un paquete y se fue'). Se usa tras una alerta de seguridad con cámaras y cuando se pregunta '¿qué ha pasado en la puerta?'. Necesita la integración de Frigate. Una llamada a la IA por clip. Desactivado por defecto.",
           "notify_targets": "Entidades de notificación, p. ej. la app de Home Assistant de cada móvil o reloj.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Visitas"
+      },
+      "camera_summaries": {
+        "name": "Resúmenes de cámaras"
       },
       "health": {
         "name": "Salud de la casa"

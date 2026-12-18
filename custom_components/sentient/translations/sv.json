@@ -158,6 +158,7 @@
           "tandoor_url": "Tandoor adress",
           "tandoor_token": "Tandoor API-token",
           "second_opinion_ai": "AI för en andra bedömning",
+          "backup_ai_task": "Reserv-AI (när den vanliga inte svarar)",
           "smart_ai_task": "Starkare AI för säkerhet och övernattning",
           "event_clips": "Se Frigate:s evenemangsklipp",
           "notify_targets": "Telefoner att meddela",
@@ -580,6 +581,7 @@
           "tandoor_url": "Valfritt: din Tandoor Recipes-adress, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "Valfritt: en API-token från Tandoor (Inställningar → API). Förvaras endast i Home Assistant.",
           "second_opinion_ai": "Valfritt: en större modell frågade bara när den vanliga säger att bilden är för mörk eller otydlig för att vara säker. Räknas mot den dagliga gränsen.",
+          "backup_ai_task": "Valfritt. En annan AI-uppgift, oftast en lokal som Ollama, som tar bakgrundsjobb (genomgången, kamerablickar, sammanfattningar) när den vanliga AI:n inte svarar. Medan den vanliga ligger nere går den först, och den vanliga provas igen var femte minut. Tomt: ingen reserv.",
           "smart_ai_task": "Frivillig. Används endast för kamerasäkerhetsutseende och övernattning, där en smartare modell hjälper mest. Tom: den vanliga AI, så kostnaderna förändras inte.",
           "event_clips": "Hämtar Frigates korta klipp av en händelse och låter AI titta på det, så att det kan säga vad som faktiskt hände ('lämnade ett paket och gick'). Används efter en kamerasäkerhetslarm och på frågan \"vad hände vid dörren?\". Behöver Frigate integration. Ett AI-anrop per klipp. Av som standard.",
           "notify_targets": "Meddela enheter, e.g. Home Assistant-appen på varje telefon eller klocka.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Besökare"
+      },
+      "camera_summaries": {
+        "name": "Kamerasammanfattningar"
       },
       "health": {
         "name": "Husets hälsa"

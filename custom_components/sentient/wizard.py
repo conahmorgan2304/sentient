@@ -33,6 +33,7 @@ from .const import (
     CONF_ANIMAL_SENSORS,
     CONF_APPLIANCES,
     CONF_BACKUP_AGENT,
+    CONF_BACKUP_AI,
     CONF_CHAT_AGENT,
     CONF_DAILY_AI_LIMIT,
     CONF_DEFAULT_SPEAKER,
@@ -62,7 +63,11 @@ CONF_WIZARD_DONE = "wizard_done"
 PRIVATE_ROOMS = "private_rooms"  # not a setting: makes (or updates) one private room profile
 PRIVATE_PROFILE = "Private rooms"
 
+# AI Task integrations that run on the house's own hardware (a backup that works without the internet)
+LOCAL_AI_PLATFORMS = {"ollama"}
+
 # (id, title, icon, what it's for, keys)
+
 STEPS: list[tuple[str, str, str, str, list[str]]] = [
     ("name", "Name & personality", "mdi:account-voice",
      "What the house is called and how it talks. Every voice and every remark uses this.",
@@ -82,7 +87,7 @@ STEPS: list[tuple[str, str, str, str, list[str]]] = [
      [CONF_AWAY_PEOPLE, CONF_NOTIFY_TARGETS]),
     ("ai", "The AI", "mdi:robot-outline",
      "The AI you already have in Home Assistant. Background jobs (cameras, briefings, the nightly think) use an AI task; voices use a conversation agent, with Home Assistant's own as the backup.",
-     [CONF_AI_TASK_ENTITY, CONF_VOICE_AGENT, CONF_BACKUP_AGENT, CONF_CHAT_AGENT, CONF_DAILY_AI_LIMIT]),
+     [CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_VOICE_AGENT, CONF_BACKUP_AGENT, CONF_CHAT_AGENT, CONF_DAILY_AI_LIMIT]),
     ("cameras", "Doorbell & drive", "mdi:doorbell-video",
      "Optional. The doorbell camera and what rings it, for visitors and parcels; a camera that sees the drive, for cars.",
      [CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_DRIVE_CAMERA, CONF_DRIVE_TRIGGERS]),
@@ -157,6 +162,11 @@ def suggest(hass: HomeAssistant, options: dict[str, Any], own_agent: str | None)
     tasks = [s.entity_id for s in states.async_all("ai_task") if _usable(hass, s.entity_id)]
     if tasks:
         out[CONF_AI_TASK_ENTITY] = next((t for t in tasks if "snapshot" not in t and "frigate" not in t), tasks[0])
+        # a local AI Task (one Home Assistant runs through Ollama) as the backup, when the usual one is another
+        local = [t for t in tasks if t != out[CONF_AI_TASK_ENTITY]
+                 and (entry := er.async_get(hass).async_get(t)) is not None and entry.platform in LOCAL_AI_PLATFORMS]
+        if local:
+            out[CONF_BACKUP_AI] = local[0]
     agents = [s.entity_id for s in states.async_all("conversation")
               if s.entity_id not in (DEFAULT_BACKUP_AGENT, own_agent) and _usable(hass, s.entity_id)]
     preferred = _preferred_agent(hass)

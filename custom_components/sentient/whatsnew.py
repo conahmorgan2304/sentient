@@ -15,6 +15,15 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.66.0": [
+        "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.",
+    ],
+    "1.65.0": [
+        "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.",
+    ],
+    "1.64.0": [
+        "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.",
+    ],
     "1.63.0": [
         "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.",
         "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.",

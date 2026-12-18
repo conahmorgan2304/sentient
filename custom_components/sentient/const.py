@@ -271,6 +271,7 @@ CONF_TELEGRAM_QUESTIONS_PERSON = "telegram_questions_person"  # whose phone deci
 TELEGRAM_QUESTION_WHENS = ["always", "away"]  # away: only while the chosen person (else everyone chosen under Away lights) is out
 TELEGRAM_QUESTION_KINDS = ["curiosity", "offers", "routines", "trust", "other"]
 CONF_PHONE_APPS = "phone_apps"  # the companion app's notify actions (notify.mobile_app_…) that can show buttons
+CONF_BACKUP_AI = "backup_ai_task"  # an AI Task (a local one, say) used when the usual one doesn't answer; empty = none
 CONF_SMART_AI = "smart_ai_task"  # optional stronger AI for camera security and the overnight think; empty = the usual one
 CONF_FACES = "faces"  # names from face recognition (Frigate, doorbells); private, only when asked
 CONF_FACE_PEOPLE = "face_people"
@@ -334,6 +335,7 @@ EVENT_NOTICED = f"{DOMAIN}_noticed"
 EVENT_ROUTINES_CHANGED = f"{DOMAIN}_routines_changed"
 EVENT_VISITOR = f"{DOMAIN}_visitor"
 EVENT_HEALTH_CHANGED = f"{DOMAIN}_health_changed"
+EVENT_CLIP_WATCHED = f"{DOMAIN}_clip_watched"  # a camera summary was recorded, or the list changed
 EVENT_MODE_CHANGED = f"{DOMAIN}_mode_changed"
 
 # Memory

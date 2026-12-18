@@ -158,6 +158,7 @@
           "tandoor_url": "Tandoor-adres",
           "tandoor_token": "Tandoor-API-token",
           "second_opinion_ai": "AI voor een tweede mening",
+          "backup_ai_task": "Reserve-AI (als de gewone niet antwoordt)",
           "smart_ai_task": "Sterkere AI voor beveiliging en het nachtelijk nadenken",
           "event_clips": "Gebeurtenisclips van Frigate bekijken",
           "notify_targets": "Te melden telefoons",
@@ -580,6 +581,7 @@
           "tandoor_url": "Optioneel: het adres van je Tandoor Recipes, bijv. http://192.168.1.20:8080.",
           "tandoor_token": "Optioneel: een API-token uit Tandoor (Instellingen → API). Wordt alleen in Home Assistant bewaard.",
           "second_opinion_ai": "Optioneel: een groter model dat alleen wordt gevraagd als het gewone zegt dat het beeld te donker of onduidelijk is om zeker te zijn. Telt mee voor de daglimiet.",
+          "backup_ai_task": "Optioneel. Een andere AI-taak, meestal een lokale zoals Ollama, die achtergrondtaken (de briefing, camerablikken, samenvattingen) overneemt als de gewone AI niet antwoordt. Zolang de gewone plat ligt, gaat deze eerst en wordt de gewone elke vijf minuten opnieuw geprobeerd. Leeg: geen reserve.",
           "smart_ai_task": "Optioneel. Alleen gebruikt voor beveiligingsblikken van camera's en het nachtelijke nadenken, waar een slimmer model het meest helpt. Leeg: de gewone AI, dus de kosten veranderen niet.",
           "event_clips": "Haalt de korte clip van een gebeurtenis uit Frigate en laat de AI hem bekijken, zodat die kan zeggen wat er echt gebeurde ('liet een pakket achter en ging weg'). Gebruikt na een camerabeveiligingsmelding en bij de vraag 'wat gebeurde er bij de deur?'. Vereist de Frigate-integratie. Eén AI-aanroep per clip. Standaard uit.",
           "notify_targets": "Meldingsentiteiten, bijv. de Home Assistant-app op elke telefoon of horloge.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Bezoekers"
+      },
+      "camera_summaries": {
+        "name": "Camerasamenvattingen"
       },
       "health": {
         "name": "Gezondheid van het huis"

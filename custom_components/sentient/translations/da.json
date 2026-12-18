@@ -158,6 +158,7 @@
           "tandoor_url": "Tandoor adresse",
           "tandoor_token": "Tandoor API-token",
           "second_opinion_ai": "AI til en ekstra vurdering",
+          "backup_ai_task": "Reserve-AI (når den sædvanlige ikke svarer)",
           "smart_ai_task": "Stærkere AI for sikkerhed og natten over",
           "event_clips": "Se Frigate's begivenhedsklip",
           "notify_targets": "Telefoner til at underrette",
@@ -580,6 +581,7 @@
           "tandoor_url": "Valgfrit: din Tandoor Recipes-adresse, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "Valgfrit: et API-token fra Tandoor (Indstillinger → API). Opbevares kun i Home Assistant.",
           "second_opinion_ai": "Valgfrit: en større model bliver kun spurgt, når den sædvanlige siger, at billedet er for mørkt eller uklart til at være sikker. Tæller med i den daglige grænse.",
+          "backup_ai_task": "Valgfrit. En anden AI-opgave, typisk en lokal som Ollama, der tager baggrundsjob (briefingen, kamerakig, resuméer), når den sædvanlige AI ikke svarer. Mens den sædvanlige er nede, går den først, og den sædvanlige prøves igen hvert femte minut. Tom: ingen reserve.",
           "smart_ai_task": "Valgfri. Bruges kun til kamerasikkerhedsudseende og natten over, hvor en smartere model hjælper mest. Tom: den sædvanlige AI, så omkostningerne ændrer sig ikke.",
           "event_clips": "Henter Frigate's korte klip af en begivenhed og får AI til at se det, så det kan sige, hvad der rent faktisk skete ('forlod en pakke og gik'). Brugt efter en kamera-sikkerhedsalarm, og når du bliver spurgt 'hvad skete der ved døren?'. Har brug for Frigate integration. Et AI-kald pr. klip. Fra som standard.",
           "notify_targets": "Underret enheder, e.g. Home Assistant-appen på hver telefon eller ur.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Besøgende"
+      },
+      "camera_summaries": {
+        "name": "Kameraresuméer"
       },
       "health": {
         "name": "Husets sundhed"

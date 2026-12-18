@@ -1,5 +1,33 @@
 # Changelog
 
+## 1.66.0
+
+- **Works without the cloud: Backup AI** (Settings → Doorbell & AI looks → *Backup AI*, `backup_ai_task`). This is an optional second AI Task, usually a local Ollama model, for background jobs: the briefing, camera looks, summaries and the overnight think.
+  - When the usual AI Task fails, the same job is tried once on the backup.
+  - While the usual one is failing (three failures in a row), the backup goes first, so jobs don't wait on a provider that's down. The usual one is tried again every five minutes and takes back over as soon as it answers.
+  - The backup's own failures don't count against the usual AI.
+  - Both calls are noted under *What leaves the house*.
+  - The Sentient page says "Usual AI down · backup answering" instead of "plain words" while the backup is covering.
+  - Empty, the default, means no backup and no change.
+  - The set-up wizard suggests an Ollama AI Task as the backup when the usual one is a different provider.
+- Voices already had a backup conversation agent (Home Assistant's own by default, or a local one such as Ollama). Ollama conversation agents are already accepted for guarded voice control (#420).
+
+## 1.65.0
+
+- **Truth check before speaking** (`truth.py`). The voice's replies and the morning briefing are written by the AI from facts that can be hours old. Live on 14 Dec, the briefing said the purifier "remains active" when it had been off since the night before. Each plain statement about one exposed device is now checked against Home Assistant before it's said, and put right if the house says otherwise ("The purifier is off."). A lone "Yes."/"No." in front of a corrected statement goes too, and the chat log and conversation record keep what was actually said.
+  - It only checks things it can't get wrong: English text, one device per sentence, present tense, no questions, "if", "was", "earlier" or negations.
+  - It leaves a device alone if it changed in the last 30 seconds, is unknown or unavailable, or is mid-change.
+  - It doesn't touch a reply that has already started streaming to a speaker.
+  - It makes no AI call and has no switch, because it's a reliability fix.
+  - Corrections show on the Mind page's "Where the voice went wrong" as put right first. They don't count against the clean-answer rate, because nobody heard them.
+- The self-grading parser (`grading.claims`) has a `live` mode that also reads "remains", "stays", "active" and "running".
+
+## 1.64.0
+
+- **Sentient Vision, step one: a Camera summaries sensor.** It shows the newest summary per camera (`latest`) and the last ten (`recent`) from clip watching. The summaries come from Frigate's own GenAI review summaries, with no AI call here, or from Sentient's own look. Dashboards and digests can read one Sentient sensor instead of helpers filled by a separate camera-AI automation. It is unavailable while Watch event clips is off. It never shows who it probably was, shows nothing in guest mode, and empties at once when recent activity is forgotten.
+- Frigate's `potential_threat_level` (0–2) is kept with each summary it writes.
+- New guide: `docs/SENTIENT_VISION.md`. It covers turning on Frigate summaries, a dashboard card, a daily digest, and moving off an outside camera-AI automation.
+
 ## 1.63.0
 
 - **Faster setup:** adding Sentient asks only for a name. It used to be followed by one form of over 400 settings; every setting still starts at the same default, and the set-up wizard on the Sentient page fills in the rest from the house. The wizard has a new **Use everything suggested** button that fills every step in one go (never over anything already chosen), then goes straight to the speaker test.

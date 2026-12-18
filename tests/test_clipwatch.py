@@ -293,3 +293,60 @@ async def test_play_clip_link_suits_each_phone(hass: HomeAssistant, aioclient_mo
     mp4 = "/api/frigate/notifications/ev1/clip.mp4"
     assert link["my_pixel"] == link["old_tablet"] == link["spare_phone"] == link["my_phone"] == mp4
     assert all(calls[-1].data["data"]["image"] == "/api/frigate/notifications/ev1/thumbnail.jpg" for calls in sent.values())
+
+
+def _summary_sensor(hass: HomeAssistant):
+    from homeassistant.helpers import entity_registry as er
+
+    entity_id = next(e.entity_id for e in er.async_get(hass).entities.values()
+                     if e.unique_id.endswith("_camera_summaries"))
+    return hass.states.get(entity_id)
+
+
+async def test_summaries_sensor_shows_the_newest_per_camera_without_names(hass: HomeAssistant, aioclient_mock,
+                                                                          tmp_path) -> None:
+    """Sentient Vision: dashboards and automations read Frigate's summaries from one Sentient sensor."""
+    entry = await _setup(hass, tmp_path, **{**WATCH, "clip_cameras": ["camera.gate", "camera.front_door"]},
+                         clip_source="frigate", clip_whose=True)
+    _ai(hass, {})
+    assert _summary_sensor(hass).state == "unknown"  # watching, nothing seen yet
+    cw = entry.runtime_data.clipwatch
+    cw._message(_review(kind="genai", metadata={"shortSummary": "A courier left a parcel at the gate",
+                                                 "potential_threat_level": 0}))
+    await hass.async_block_till_done()
+    door = json.loads(_review(kind="genai", camera="front_door", metadata={
+        "shortSummary": "Someone tried the door handle", "potential_threat_level": 2}).payload)
+    door["after"].update(id="rev2", data={**door["after"]["data"], "detections": ["ev2"]})
+    cw._message(SimpleNamespace(payload=json.dumps(door)))
+    await hass.async_block_till_done()
+    state = _summary_sensor(hass)
+    assert state.state == "Someone tried the door handle."
+    latest = state.attributes["latest"]
+    assert latest["gate"]["summary"] == "A courier left a parcel at the gate." and latest["gate"]["threat"] == 0
+    assert latest["front_door"]["threat"] == 2 and latest["front_door"]["kind"] == "suspicious"
+    assert latest["front_door"]["thumbnail"] == "/api/frigate/notifications/ev2/thumbnail.jpg"
+    assert [i["camera"] for i in state.attributes["recent"]] == ["front_door", "gate"]
+    assert "whose" not in str(state.attributes)  # who it probably was never goes on a dashboard
+    entry.runtime_data.speech.guest_mode = True
+    from custom_components.sentient.const import EVENT_MODE_CHANGED
+
+    hass.bus.async_fire(EVENT_MODE_CHANGED, {"guest_mode": True})
+    await hass.async_block_till_done()
+    state = _summary_sensor(hass)
+    assert state.state == "unknown" and state.attributes["recent"] == [] and state.attributes["guest_mode"]
+
+
+async def test_summaries_sensor_is_unavailable_when_off_and_empties_on_forget(hass: HomeAssistant, tmp_path) -> None:
+    entry = await _setup(hass, tmp_path, **WATCH, clip_source="frigate")
+    cw = entry.runtime_data.clipwatch
+    cw._message(_review(kind="genai", metadata={"shortSummary": "A van stopped at the gate", "potential_threat_level": 0}))
+    await hass.async_block_till_done()
+    assert _summary_sensor(hass).state == "A van stopped at the gate."
+    from custom_components.sentient.privacy import forget_recent
+
+    forget_recent(entry.runtime_data)
+    await hass.async_block_till_done()
+    assert _summary_sensor(hass).state == "unknown"
+    hass.config_entries.async_update_entry(entry, options={**entry.data, "clip_watch": False})
+    await hass.async_block_till_done()
+    assert _summary_sensor(hass).state == "unavailable"

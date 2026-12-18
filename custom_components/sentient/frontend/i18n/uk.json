@@ -1487,5 +1487,8 @@
  "…this value": "…це значення",
  "…within": "…в межах",
  "↻ NEW PICTURE": "↻ НОВА КАРТИНКА",
- "USE EVERYTHING SUGGESTED": "ПРИЙНЯТИ ВСІ ПРОПОЗИЦІЇ"
+ "USE EVERYTHING SUGGESTED": "ПРИЙНЯТИ ВСІ ПРОПОЗИЦІЇ",
+ "USUAL AI DOWN · BACKUP ANSWERING": "ЗВИЧАЙНИЙ ШІ НЕДОСТУПНИЙ · ВІДПОВІДАЄ РЕЗЕРВНИЙ",
+ "The usual AI isn't answering": "Звичайний ШІ не відповідає",
+ "The backup AI is answering background jobs until it's back": "Доки він не повернеться, фонову роботу виконує резервний ШІ"
 }

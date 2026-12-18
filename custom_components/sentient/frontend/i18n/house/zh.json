@@ -1857,6 +1857,10 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖气关闭时设定温度不再听起来像失败，访客记录和早晨简报的回答也更准确。",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "当摄像头看不到你问的东西时，Sentient 会直接说明，而不是说快照没有给出可用的答案。",
  "Doorbell announcements keep to the chosen speech language.": "门铃播报会使用所选的语音语言。",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "设置现在只需输入名称；之后向导可一键填入它找到的所有内容。",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "设置少了 51 个开关：只会让回答更准确的功能始终开启，相关选项则跟随其主开关。"
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "设置现在只需输入名称；之后向导可一键填入它找到的所有内容。",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "设置少了 51 个开关：只会让回答更准确的功能始终开启，相关选项则跟随其主开关。",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "新的“摄像头摘要”传感器显示每个摄像头的最新摘要，可直接用于仪表板和自动化。",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "差点说某样东西是开、关、打开或关闭，但实际不是：说之前已更正",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient 说某个设备是开、关、打开或关闭之前，会先查看家中状态，若内容过时就更正。",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "常用 AI 停止响应时，备用 AI（例如本地 Ollama 模型）可接手后台工作。"
 }

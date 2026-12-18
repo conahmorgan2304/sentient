@@ -1487,5 +1487,8 @@
  "…this value": "…nilai ini",
  "…within": "…di dalam",
  "↻ NEW PICTURE": "↻ GAMBAR BARU",
- "USE EVERYTHING SUGGESTED": "PAKAI SEMUA SARAN"
+ "USE EVERYTHING SUGGESTED": "PAKAI SEMUA SARAN",
+ "USUAL AI DOWN · BACKUP ANSWERING": "AI BIASA MATI · CADANGAN MENJAWAB",
+ "The usual AI isn't answering": "AI biasa tidak menjawab",
+ "The backup AI is answering background jobs until it's back": "AI cadangan menangani pekerjaan latar sampai AI biasa kembali"
 }

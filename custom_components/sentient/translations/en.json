@@ -163,6 +163,7 @@
           "tandoor_url": "Tandoor address",
           "tandoor_token": "Tandoor API token",
           "second_opinion_ai": "Second opinion AI",
+          "backup_ai_task": "Backup AI (when the usual one doesn't answer)",
           "smart_ai_task": "Stronger AI for security and the overnight think",
           "event_clips": "Watch Frigate's event clips",
           "notify_targets": "Phones to notify",
@@ -585,6 +586,7 @@
           "tandoor_url": "Optional: your Tandoor Recipes address, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "Optional: an API token from Tandoor (Settings → API). Kept in Home Assistant only.",
           "second_opinion_ai": "Optional: a bigger model asked only when the usual one says the picture is too dark or unclear to be sure. Counts towards the daily limit.",
+          "backup_ai_task": "Optional. Another AI Task, usually a local one such as Ollama, that answers background jobs (the briefing, camera looks, summaries) when the usual AI doesn't. While the usual AI is down it goes first, and the usual one is tried again every five minutes. Empty: no backup.",
           "smart_ai_task": "Optional. Used only for camera security looks and the overnight think, where a smarter model helps most. Empty: the usual AI, so costs don't change.",
           "event_clips": "Fetches Frigate's short clip of an event and has the AI watch it, so it can say what actually happened ('left a parcel and went'). Used after a camera-security alert, and when asked 'what happened at the door?'. Needs the Frigate integration. One AI call per clip. Off by default.",
           "notify_targets": "Notify entities, e.g. the Home Assistant app on each phone or watch.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Visitors"
+      },
+      "camera_summaries": {
+        "name": "Camera summaries"
       },
       "health": {
         "name": "House health"

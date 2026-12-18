@@ -158,6 +158,7 @@
           "tandoor_url": "Alamat Tandoor",
           "tandoor_token": "Token API Tandoor",
           "second_opinion_ai": "AI opini kedua",
+          "backup_ai_task": "AI cadangan (saat yang biasa tidak menjawab)",
           "smart_ai_task": "AI yang lebih kuat untuk keamanan dan pemikiran dalam semalam",
           "event_clips": "Tonton klip acara Frigate",
           "notify_targets": "Telepon untuk memberi tahu",
@@ -580,6 +581,7 @@
           "tandoor_url": "Opsional: alamat Tandoor Recipes Kamu, mis. http://192.168.1.20:8080.",
           "tandoor_token": "Opsional: token API dari Tandoor (Pengaturan → API). Hanya disimpan di Home Assistant.",
           "second_opinion_ai": "Opsional: model yang lebih besar hanya ditanyakan jika model biasa mengatakan gambarnya terlalu gelap atau tidak jelas untuk memastikannya. Dihitung dalam batas harian.",
+          "backup_ai_task": "Opsional. AI Task lain, biasanya lokal seperti Ollama, yang menangani pekerjaan latar (ringkasan pagi, tengokan kamera, ringkasan) saat AI biasa tidak menjawab. Selama AI biasa mati, yang ini dipakai lebih dulu, dan AI biasa dicoba lagi setiap lima menit. Kosong: tanpa cadangan.",
           "smart_ai_task": "Opsional. Hanya digunakan untuk tampilan keamanan kamera dan pemikiran semalaman, dimana model yang lebih cerdas adalah yang paling membantu. Kosong: AI biasa, jadi biaya tidak berubah.",
           "event_clips": "Mengambil klip pendek Frigate dari suatu peristiwa dan meminta AI menontonnya, sehingga dapat mengetahui apa yang sebenarnya terjadi ('meninggalkan parsel dan pergi'). Digunakan setelah peringatan keamanan kamera, dan ketika ditanya 'apa yang terjadi di pintu?'. Membutuhkan integrasi Frigate. Satu panggilan AI per klip. Mati secara default.",
           "notify_targets": "Beri tahu entitas, mis. aplikasi Home Assistant di setiap ponsel atau jam tangan.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Pengunjung"
+      },
+      "camera_summaries": {
+        "name": "Ringkasan kamera"
       },
       "health": {
         "name": "Kesehatan rumah"

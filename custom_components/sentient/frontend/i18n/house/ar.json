@@ -1857,6 +1857,10 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "ضبط درجة الحرارة والتدفئة مطفأة لم يعد يبدو كأنه فشل، وأصبحت إجابات سجل الزوار والملخّص أدق.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "عندما لا تستطيع الكاميرا رؤية ما سألت عنه، يقول Sentient ذلك بدلًا من القول إن اللقطة لم تعطِ إجابة مفيدة.",
  "Doorbell announcements keep to the chosen speech language.": "تظل إعلانات جرس الباب بلغة النطق المختارة.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "يطلب الإعداد الآن اسمًا فقط؛ ويمكن للمعالج بعدها ملء كل ما يجده بلمسة واحدة.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "أصبح في الإعدادات 51 مفتاحًا أقل: الميزات التي تجعل الإجابات أدق فقط تعمل دائمًا، والخيارات المرتبطة تتبع مفتاحها الرئيسي."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "يطلب الإعداد الآن اسمًا فقط؛ ويمكن للمعالج بعدها ملء كل ما يجده بلمسة واحدة.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "أصبح في الإعدادات 51 مفتاحًا أقل: الميزات التي تجعل الإجابات أدق فقط تعمل دائمًا، والخيارات المرتبطة تتبع مفتاحها الرئيسي.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "يعرض مستشعر «ملخصات الكاميرات» الجديد أحدث ملخص من كل كاميرا، جاهزًا للوحات المعلومات والأتمتة.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "كاد يقول إن شيئًا ما يعمل أو متوقف أو مفتوح أو مغلق وهو ليس كذلك: صُحّح أولًا",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "قبل أن يقول Sentient إن جهازًا يعمل أو متوقف أو مفتوح أو مغلق، يتحقق من المنزل ويصحّح الجملة إن كانت قديمة.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "يمكن لذكاء اصطناعي احتياطي، مثل نموذج Ollama محلي، أن يتولى المهام الخلفية عندما يتوقف الذكاء المعتاد عن الإجابة."
 }

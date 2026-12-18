@@ -158,6 +158,7 @@
           "tandoor_url": "Tandır adresi",
           "tandoor_token": "Tandır API jetonu",
           "second_opinion_ai": "İkinci görüş için yapay zekâ",
+          "backup_ai_task": "Yedek yapay zekâ (her zamanki yanıt vermediğinde)",
           "smart_ai_task": "Güvenlik ve gece boyunca düşünme için daha güçlü yapay zeka",
           "event_clips": "Frigate'in etkinlik kliplerini izleyin",
           "notify_targets": "Bildirilecek telefonlar",
@@ -580,6 +581,7 @@
           "tandoor_url": "İsteğe bağlı: Tandoor Recipes adresiniz, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "İsteğe bağlı: Tandoor'dan bir API jetonu (Ayarlar → API). Yalnızca Home Assistant'de tutuldu.",
           "second_opinion_ai": "İsteğe bağlı: Daha büyük bir model yalnızca normal model, resmin emin olamayacak kadar karanlık veya belirsiz olduğunu söylediğinde sorulur. Günlük limite sayılır.",
+          "backup_ai_task": "İsteğe bağlı. Her zamanki yapay zekâ yanıt vermediğinde arka plan işlerini (brifing, kamera bakışları, özetler) üstlenen başka bir AI Task; genellikle Ollama gibi yerel bir model. Her zamanki çalışmazken önce bu kullanılır ve her zamanki beş dakikada bir yeniden denenir. Boş: yedek yok.",
           "smart_ai_task": "İsteğe bağlı. Yalnızca kamera güvenliği görünümleri ve daha akıllı bir modelin en çok yardımcı olduğu gece düşünme için kullanılır. Boş: olağan yapay zeka, yani maliyetler değişmiyor.",
           "event_clips": "Frigate'nin bir olayın kısa klibini getirir ve yapay zekanın bunu izlemesini sağlar, böylece gerçekte ne olduğunu söyleyebilir (\"bir paket bıraktı ve gitti\"). Kamera güvenlik uyarısından sonra ve 'kapıda ne oldu?' sorulduğunda kullanılır. Frigate entegrasyonu gerekiyor. Klip başına bir AI çağrısı. Varsayılan olarak kapalı.",
           "notify_targets": "Varlıkları bilgilendirin, e.g. her telefonda veya saatte Home Assistant uygulaması.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Ziyaretçiler"
+      },
+      "camera_summaries": {
+        "name": "Kamera özetleri"
       },
       "health": {
         "name": "Ev sağlığı"

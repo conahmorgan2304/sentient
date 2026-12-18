@@ -1487,5 +1487,8 @@
  "…this value": "…această valoare",
  "…within": "…în",
  "↻ NEW PICTURE": "↻ POZA NOUA",
- "USE EVERYTHING SUGGESTED": "FOLOSEȘTE TOATE SUGESTIILE"
+ "USE EVERYTHING SUGGESTED": "FOLOSEȘTE TOATE SUGESTIILE",
+ "USUAL AI DOWN · BACKUP ANSWERING": "IA OBIȘNUITĂ CĂZUTĂ · RĂSPUNDE REZERVA",
+ "The usual AI isn't answering": "IA obișnuită nu răspunde",
+ "The backup AI is answering background jobs until it's back": "IA de rezervă preia lucrările din fundal până revine"
 }

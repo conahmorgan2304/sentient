@@ -1487,5 +1487,8 @@
  "…this value": "…bu değer",
  "…within": "…içinde",
  "↻ NEW PICTURE": "↻ YENİ RESİM",
- "USE EVERYTHING SUGGESTED": "TÜM ÖNERİLERİ KULLAN"
+ "USE EVERYTHING SUGGESTED": "TÜM ÖNERİLERİ KULLAN",
+ "USUAL AI DOWN · BACKUP ANSWERING": "HER ZAMANKİ YAPAY ZEKÂ DEVRE DIŞI · YEDEK YANITLIYOR",
+ "The usual AI isn't answering": "Her zamanki yapay zekâ yanıt vermiyor",
+ "The backup AI is answering background jobs until it's back": "Geri gelene kadar arka plan işlerini yedek yapay zekâ üstleniyor"
 }

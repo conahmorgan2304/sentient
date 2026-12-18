@@ -1487,5 +1487,8 @@
  "…this value": "…هذه القيمة",
  "…within": "…داخل",
  "↻ NEW PICTURE": "↻ صورة جديدة",
- "USE EVERYTHING SUGGESTED": "استخدم كل ما يُقترح"
+ "USE EVERYTHING SUGGESTED": "استخدم كل ما يُقترح",
+ "USUAL AI DOWN · BACKUP ANSWERING": "الذكاء المعتاد متوقف · الاحتياطي يجيب",
+ "The usual AI isn't answering": "الذكاء المعتاد لا يجيب",
+ "The backup AI is answering background jobs until it's back": "الذكاء الاحتياطي يتولى المهام الخلفية حتى يعود"
 }

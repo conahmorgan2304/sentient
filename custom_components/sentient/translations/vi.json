@@ -158,6 +158,7 @@
           "tandoor_url": "Địa chỉ Tandoor",
           "tandoor_token": "Mã thông báo API Tandoor",
           "second_opinion_ai": "Ý kiến ​​thứ hai AI",
+          "backup_ai_task": "AI dự phòng (khi AI thường dùng không trả lời)",
           "smart_ai_task": "AI mạnh hơn để bảo mật và suy nghĩ qua đêm",
           "event_clips": "Xem clip sự kiện của Frigate",
           "notify_targets": "Điện thoại để thông báo",
@@ -580,6 +581,7 @@
           "tandoor_url": "Tùy chọn: địa chỉ Tandoor Recipes của bạn, ví dụ: http://192.168.1.20:8080.",
           "tandoor_token": "Tùy chọn: mã thông báo API từ Tandoor (Cài đặt → API). Chỉ được giữ trong Home Assistant.",
           "second_opinion_ai": "Tùy chọn: mô hình lớn hơn chỉ được hỏi khi mô hình thông thường cho biết hình ảnh quá tối hoặc không rõ ràng để có thể chắc chắn. Tính vào giới hạn hàng ngày.",
+          "backup_ai_task": "Tùy chọn. Một AI Task khác, thường là cục bộ như Ollama, đảm nhận các việc nền (bản tin, xem camera, tóm tắt) khi AI thường dùng không trả lời. Trong lúc AI thường dùng gặp sự cố, nó được dùng trước, và AI thường dùng được thử lại mỗi năm phút. Để trống: không có dự phòng.",
           "smart_ai_task": "Không bắt buộc. Chỉ được sử dụng cho giao diện bảo mật camera và suy nghĩ qua đêm, trong đó mô hình thông minh hơn sẽ giúp ích nhiều nhất. Trống: AI thông thường nên chi phí không thay đổi.",
           "event_clips": "Tìm nạp đoạn clip ngắn về một sự kiện của Frigate và yêu cầu AI xem đoạn clip đó để có thể biết điều gì đã thực sự xảy ra (\"để lại một bưu kiện và rời đi\"). Được sử dụng sau cảnh báo an ninh của camera và khi được hỏi 'chuyện gì đã xảy ra ở cửa?'. Cần tích hợp Frigate. Một cuộc gọi AI cho mỗi clip. Tắt theo mặc định.",
           "notify_targets": "Thông báo cho các thực thể, ví dụ: ứng dụng Home Assistant trên mỗi điện thoại hoặc đồng hồ.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Du khách"
+      },
+      "camera_summaries": {
+        "name": "Tóm tắt camera"
       },
       "health": {
         "name": "Sức khỏe ngôi nhà"

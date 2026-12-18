@@ -158,6 +158,7 @@
           "tandoor_url": "Adresa Tandoor",
           "tandoor_token": "Token API Tandoor",
           "second_opinion_ai": "IA pentru o a doua opinie",
+          "backup_ai_task": "IA de rezervă (când cea obișnuită nu răspunde)",
           "smart_ai_task": "AI mai puternică pentru securitate și gândirea peste noapte",
           "event_clips": "Urmărește clipurile evenimentului Frigate",
           "notify_targets": "Telefoane de notificat",
@@ -580,6 +581,7 @@
           "tandoor_url": "Opțional: adresa dvs. Tandoor Recipes, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "Opțional: un token API de la Tandoor (Setări → API). Păstrată numai în Home Assistant.",
           "second_opinion_ai": "Opțional: un model mai mare a întrebat doar atunci când cel obișnuit spune că imaginea este prea întunecată sau neclară pentru a fi sigur. Contează pentru limita zilnică.",
+          "backup_ai_task": "Opțional. O altă sarcină IA, de obicei locală precum Ollama, care preia lucrările din fundal (rezumatul, privirile camerelor, rezumatele) când IA obișnuită nu răspunde. Cât timp cea obișnuită e căzută, merge prima, iar cea obișnuită e încercată din nou la fiecare cinci minute. Gol: fără rezervă.",
           "smart_ai_task": "Opțional. Folosit numai pentru aspectul de securitate al camerei și pentru gândirea peste noapte, unde un model mai inteligent ajută cel mai mult. Gol: IA obișnuită, astfel încât costurile nu se modifică.",
           "event_clips": "Preia clipul scurt al unui eveniment al lui Frigate și îl pune pe AI să îl urmărească, astfel încât să poată spune ce s-a întâmplat de fapt („a lăsat un pachet și a plecat”). Folosit după o alertă de securitate a camerei și la întrebarea „ce s-a întâmplat la ușă?”. Are nevoie de integrarea Frigate. Un apel AI per clip. Oprit implicit.",
           "notify_targets": "Notifică entitățile, e.g. aplicația Home Assistant de pe fiecare telefon sau ceas.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Vizitatori"
+      },
+      "camera_summaries": {
+        "name": "Rezumate camere"
       },
       "health": {
         "name": "Sănătatea casei"

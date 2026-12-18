@@ -2151,7 +2151,40 @@ class BackedUpAgent(conversation.ConversationEntity):
                                        replacement=None if kept else text)
             response.async_set_speech(text)
             result.continue_conversation = False
+        self._truth_check(user_input, result)
         return result
+
+    def _truth_check(self, user_input, result) -> None:
+        """Put right a device statement the house contradicts before it's spoken (truth.py). Not once the reply has
+        started streaming to the speaker: what was heard can't be taken back, so the record stays as heard."""
+        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+        from . import truth
+        from .voice_stream import StreamWatch
+
+        plain = spoken_text(result.response)
+        if not plain:
+            return
+        log = current_chat_log.get()
+        watch = getattr(getattr(log, "delta_listener", None), "__self__", None)
+        if isinstance(watch, StreamWatch) and watch.started:
+            return
+        text, fixes = truth.check(self.hass, plain, self._reply_language(user_input) or user_input.language)
+        if not fixes:
+            return
+        result.response.async_set_speech(text)
+        if result.conversation_id and (log is None or log.conversation_id != result.conversation_id):
+            log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(result.conversation_id)
+        if log is not None:
+            for index in range(len(log.content) - 1, -1, -1):
+                item = log.content[index]
+                if getattr(item, "role", "") == "assistant" and item.content == plain:
+                    log.content[index] = replace(item, content=text)
+                    break
+        rt = self._entry.runtime_data
+        if result.conversation_id and (records := getattr(rt, "conversations", None)):
+            records.amend_said(result.conversation_id, [plain], replacement=text)
+        truth.note(rt, fixes, "voice", user_input.text)
 
     async def _quiet_power_confirmation(self, user_input, attempt, result):
         """Tag a pure power acknowledgment, never a warning or a provider recovery."""

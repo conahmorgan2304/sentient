@@ -1857,6 +1857,10 @@
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Nastavení teploty při vypnutém topení už nezní jako chyba a odpovědi z knihy návštěv i ranní přehled jsou přesnější.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Když kamera nevidí, na co se ptáte, Sentient to řekne, místo aby tvrdil, že snímek nedal použitelnou odpověď.",
  "Doorbell announcements keep to the chosen speech language.": "Oznámení domovního zvonku zůstávají ve zvoleném jazyce hlasu.",
-  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Nastavení se teď ptá jen na jméno; průvodce pak jedním klepnutím vyplní vše, co najde.",
-  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Nastavení má o 51 přepínačů méně: funkce, které jen zpřesňují odpovědi, jsou vždy zapnuté a související volby se řídí svým hlavním přepínačem."
+ "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Nastavení se teď ptá jen na jméno; průvodce pak jedním klepnutím vyplní vše, co najde.",
+ "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Nastavení má o 51 přepínačů méně: funkce, které jen zpřesňují odpovědi, jsou vždy zapnuté a související volby se řídí svým hlavním přepínačem.",
+ "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Nový senzor Shrnutí z kamer ukazuje nejnovější shrnutí z každé kamery, připravené pro nástěnky a automatizace.",
+ "Would have said something was on, off, open or closed when it wasn't: put right first": "Málem řekl, že je něco zapnuté, vypnuté, otevřené nebo zavřené, i když nebylo: nejdřív opraveno",
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Než Sentient řekne, že je zařízení zapnuté, vypnuté, otevřené nebo zavřené, ověří to v domě a zastaralou větu opraví.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Záložní AI, třeba místní model Ollama, může převzít práci na pozadí, když obvyklá AI přestane odpovídat."
 }

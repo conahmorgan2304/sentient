@@ -158,6 +158,7 @@
           "tandoor_url": "Tandoor címe",
           "tandoor_token": "Tandoor API-token",
           "second_opinion_ai": "Második vélemény AI",
+          "backup_ai_task": "Tartalék MI (ha a szokásos nem válaszol)",
           "smart_ai_task": "Erősebb AI a biztonsághoz és az éjszakai átgondoláshoz",
           "event_clips": "Frigate eseményklipek figyelése",
           "notify_targets": "Értesítendő telefonok",
@@ -580,6 +581,7 @@
           "tandoor_url": "Opcionális: a Tandoor Recipes címed, pl. http://192.168.1.20:8080.",
           "tandoor_token": "Opcionális: egy API-token a Tandoorból (Beállítások → API). Csak a Home Assistantban tárolódik.",
           "second_opinion_ai": "Opcionális: egy nagyobb modell, amelyet csak akkor kérdez, ha a szokásos szerint a kép túl sötét vagy homályos a biztos válaszhoz. Beleszámít a napi korlátba.",
+          "backup_ai_task": "Nem kötelező. Egy másik MI-feladat, általában helyi, például Ollama, amely átveszi a háttérmunkát (a napindító összefoglalót, a kamerapillantásokat, az összefoglalókat), ha a szokásos MI nem válaszol. Amíg a szokásos nem működik, ez megy először, és a szokásost ötpercenként újra megpróbálja. Üres: nincs tartalék.",
           "smart_ai_task": "Opcionális. Csak a kamerás biztonsági nézésekhez és az éjszakai átgondoláshoz, ahol egy okosabb modell segít a legtöbbet. Üresen: a szokásos AI, így a költség nem változik.",
           "event_clips": "Lekéri a Frigate rövid klipjét egy eseményről, és az AI megnézi, így meg tudja mondani, mi történt valójában („letett egy csomagot és elment”). Kamerás biztonsági riasztás után, és arra a kérdésre használja, hogy „mi történt az ajtónál?”. Frigate integráció kell hozzá. Klipenként egy AI-hívás. Alapból ki van kapcsolva.",
           "notify_targets": "Értesítési entitások, pl. a Home Assistant app minden telefonon vagy órán.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Látogatók"
+      },
+      "camera_summaries": {
+        "name": "Kameraösszefoglalók"
       },
       "health": {
         "name": "Az otthon állapota"

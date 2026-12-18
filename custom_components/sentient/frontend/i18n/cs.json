@@ -1487,5 +1487,8 @@
  "…this value": "…tuto hodnotu",
  "…within": "…v",
  "↻ NEW PICTURE": "↻ NOVÝ OBRÁZEK",
- "USE EVERYTHING SUGGESTED": "POUŽÍT VŠE NAVRŽENÉ"
+ "USE EVERYTHING SUGGESTED": "POUŽÍT VŠE NAVRŽENÉ",
+ "USUAL AI DOWN · BACKUP ANSWERING": "OBVYKLÁ AI MIMO PROVOZ · ODPOVÍDÁ ZÁLOHA",
+ "The usual AI isn't answering": "Obvyklá AI neodpovídá",
+ "The backup AI is answering background jobs until it's back": "Než se vrátí, práci na pozadí vyřizuje záložní AI"
 }

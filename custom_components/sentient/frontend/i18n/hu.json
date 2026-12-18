@@ -1487,5 +1487,8 @@
  "…this value": "…ez az érték",
  "…within": "…ennyi időn belül:",
  "↻ NEW PICTURE": "↻ ÚJ KÉP",
- "USE EVERYTHING SUGGESTED": "MINDEN JAVASLAT HASZNÁLATA"
+ "USE EVERYTHING SUGGESTED": "MINDEN JAVASLAT HASZNÁLATA",
+ "USUAL AI DOWN · BACKUP ANSWERING": "A SZOKÁSOS MI NEM MŰKÖDIK · A TARTALÉK VÁLASZOL",
+ "The usual AI isn't answering": "A szokásos MI nem válaszol",
+ "The backup AI is answering background jobs until it's back": "Amíg vissza nem tér, a tartalék MI végzi a háttérmunkát"
 }

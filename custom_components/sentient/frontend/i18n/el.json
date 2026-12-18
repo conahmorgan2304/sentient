@@ -1487,5 +1487,8 @@
  "…this value": "…αυτή την τιμή",
  "…within": "…εντός",
  "↻ NEW PICTURE": "↻ ΝΕΑ ΕΙΚΟΝΑ",
- "USE EVERYTHING SUGGESTED": "ΧΡΗΣΗ ΟΛΩΝ ΤΩΝ ΠΡΟΤΑΣΕΩΝ"
+ "USE EVERYTHING SUGGESTED": "ΧΡΗΣΗ ΟΛΩΝ ΤΩΝ ΠΡΟΤΑΣΕΩΝ",
+ "USUAL AI DOWN · BACKUP ANSWERING": "Η ΣΥΝΗΘΙΣΜΕΝΗ ΤΝ ΕΚΤΟΣ · ΑΠΑΝΤΑ Η ΕΦΕΔΡΙΚΗ",
+ "The usual AI isn't answering": "Η συνηθισμένη ΤΝ δεν απαντά",
+ "The backup AI is answering background jobs until it's back": "Η εφεδρική ΤΝ αναλαμβάνει τις εργασίες παρασκηνίου μέχρι να επιστρέψει"
 }

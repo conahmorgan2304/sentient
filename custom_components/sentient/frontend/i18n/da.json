@@ -1487,5 +1487,8 @@
  "…this value": "…denne værdi",
  "…within": "…inden for",
  "↻ NEW PICTURE": "↻ NYT BILLEDE",
- "USE EVERYTHING SUGGESTED": "BRUG ALT FORESLÅET"
+ "USE EVERYTHING SUGGESTED": "BRUG ALT FORESLÅET",
+ "USUAL AI DOWN · BACKUP ANSWERING": "SÆDVANLIG AI NEDE · RESERVEN SVARER",
+ "The usual AI isn't answering": "Den sædvanlige AI svarer ikke",
+ "The backup AI is answering background jobs until it's back": "Reserve-AI'en tager baggrundsjobbene, til den er tilbage"
 }

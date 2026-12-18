@@ -158,6 +158,7 @@
           "tandoor_url": "Tandoori osoite",
           "tandoor_token": "Tandoor API-tunnus",
           "second_opinion_ai": "Tekoäly toista arviota varten",
+          "backup_ai_task": "Varatekoäly (kun tavallinen ei vastaa)",
           "smart_ai_task": "Vahvempi tekoäly lisää turvallisuutta ja yhdessä yössä ajattelua",
           "event_clips": "Katso Frigate:n tapahtumaleikkeet",
           "notify_targets": "Ilmoitettavat puhelimet",
@@ -580,6 +581,7 @@
           "tandoor_url": "Valinnainen: Tandoor Recipes-osoitteesi, e.g. http://192.168.1.20:8080.",
           "tandoor_token": "Valinnainen: API-tunnus Tandoorista (Asetukset → API). Säilytetty vain Home Assistant:ssä.",
           "second_opinion_ai": "Valinnainen: isompi malli kysyy vain, kun tavallinen sanoo, että kuva on liian tumma tai epäselvä ollakseen varma. Laskee päivittäiseen rajaan.",
+          "backup_ai_task": "Valinnainen. Toinen tekoälytehtävä, yleensä paikallinen kuten Ollama, joka hoitaa taustatyöt (katsauksen, kameravilkaisut, yhteenvedot), kun tavallinen tekoäly ei vastaa. Kun tavallinen on poissa käytöstä, tämä menee ensin, ja tavallista kokeillaan uudelleen viiden minuutin välein. Tyhjä: ei varaa.",
           "smart_ai_task": "Valinnainen. Käytetään vain kameran turvallisuuteen ja yössä ajatteluun, missä älykkäämpi malli auttaa eniten. Tyhjä: tavallinen tekoäly, joten kustannukset eivät muutu.",
           "event_clips": "Hakee Frigate:n lyhyen leikkeen tapahtumasta ja antaa tekoälyn katsoa sitä, jotta se voi kertoa, mitä todella tapahtui (\"jätti paketin ja meni\"). Käytetään kameran turvahälytyksen jälkeen ja kysyttäessä \"mitä ovella tapahtui?\". Tarvitsee Frigate-integroinnin. Yksi tekoälykutsu per leike. Oletuksena pois päältä.",
           "notify_targets": "Ilmoita yhteisöille, e.g. Home Assistant-sovellus jokaisessa puhelimessa tai kellossa.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Vierailijat"
+      },
+      "camera_summaries": {
+        "name": "Kameroiden yhteenvedot"
       },
       "health": {
         "name": "Talon terveys"

@@ -158,6 +158,7 @@
           "tandoor_url": "Adres Tandoor",
           "tandoor_token": "Token API Tandoor",
           "second_opinion_ai": "AI do drugiej opinii",
+          "backup_ai_task": "Zapasowa SI (gdy zwykła nie odpowiada)",
           "smart_ai_task": "Mocniejsze AI do bezpieczeństwa i nocnego przemyślenia",
           "event_clips": "Oglądaj klipy zdarzeń Frigate",
           "notify_targets": "Telefony do powiadamiania",
@@ -580,6 +581,7 @@
           "tandoor_url": "Opcjonalnie: adres Tandoor Recipes, np. http://192.168.1.20:8080.",
           "tandoor_token": "Opcjonalnie: token API z Tandoor (Ustawienia → API). Przechowywany tylko w Home Assistant.",
           "second_opinion_ai": "Opcjonalnie: większy model pytany tylko wtedy, gdy zwykły uzna, że obraz jest zbyt ciemny lub niewyraźny, by mieć pewność. Liczy się do dziennego limitu.",
+          "backup_ai_task": "Opcjonalne. Inne zadanie SI, zwykle lokalne, np. Ollama, które przejmuje prace w tle (poranny przegląd, spojrzenia kamer, podsumowania), gdy zwykła SI nie odpowiada. Dopóki zwykła nie działa, idzie pierwsza, a zwykła jest ponawiana co pięć minut. Puste: bez zapasu.",
           "smart_ai_task": "Opcjonalnie. Używane tylko do spojrzeń bezpieczeństwa kamer i nocnego przemyślenia, gdzie mądrzejszy model pomaga najbardziej. Puste: zwykłe AI, więc koszty się nie zmieniają.",
           "event_clips": "Pobiera krótki klip zdarzenia z Frigate i każe AI go obejrzeć, by mogło powiedzieć, co się naprawdę stało („zostawił paczkę i poszedł”). Używane po alercie bezpieczeństwa kamer i na pytanie „co się działo przy drzwiach?”. Wymaga integracji Frigate. Jedno wywołanie AI na klip. Domyślnie wyłączone.",
           "notify_targets": "Encje powiadomień, np. aplikacja Home Assistant na każdym telefonie lub zegarku.",
@@ -946,6 +948,9 @@
       },
       "visitors": {
         "name": "Goście"
+      },
+      "camera_summaries": {
+        "name": "Podsumowania z kamer"
       },
       "health": {
         "name": "Zdrowie domu"

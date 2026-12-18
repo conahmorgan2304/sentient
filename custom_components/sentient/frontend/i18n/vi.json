@@ -1487,5 +1487,8 @@
  "…this value": "…giá trị này",
  "…within": "…ở trong",
  "↻ NEW PICTURE": "↻ HÌNH ẢNH MỚI",
- "USE EVERYTHING SUGGESTED": "DÙNG TẤT CẢ GỢI Ý"
+ "USE EVERYTHING SUGGESTED": "DÙNG TẤT CẢ GỢI Ý",
+ "USUAL AI DOWN · BACKUP ANSWERING": "AI THƯỜNG DÙNG GẶP SỰ CỐ · AI DỰ PHÒNG ĐANG TRẢ LỜI",
+ "The usual AI isn't answering": "AI thường dùng không trả lời",
+ "The backup AI is answering background jobs until it's back": "AI dự phòng đảm nhận các việc nền cho đến khi AI thường dùng trở lại"
 }
