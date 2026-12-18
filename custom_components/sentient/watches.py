@@ -1216,7 +1216,10 @@ class WatchManager:
                 "through the camera: never say 'image', 'photo', 'picture' or 'frame'. "
                 "If the image cannot substantiate an observation, reply with just UNCONFIRMED. "
                 "Do not guess why the feed or image might be missing."
-                + cars_context(self.options, question)
+                + (" Only the saved outdoor driveway is relevant. Report visible vehicles, their colour and body type. "
+                   "Never infer a vehicle's make, model or owner from saved household information. If this is not a "
+                   "readable outdoor driveway view, including a car interior, reply UNCONFIRMED."
+                   if is_drive else cars_context(self.options, question))
             ),
             "attachments": [attachment],
         }
@@ -1238,6 +1241,8 @@ class WatchManager:
         state = self.hass.states.get(entity_id)
         answer = observation(response.get("data")) if isinstance(response, dict) and fresh_since(requested_at) else ""
         answer = camera_voice(answer)
+        if is_drive and re.search(r"\b(?:steering wheel|car interior|interior of (?:a|the) car|belonging to|owned by)\b", answer, re.I):
+            answer = ""  # an interior or inferred owner isn't driveway evidence
         if receipt is not None and answer:
             receipt.answer = answer
             receipt.current = lambda: current() and fresh_since(requested_at)

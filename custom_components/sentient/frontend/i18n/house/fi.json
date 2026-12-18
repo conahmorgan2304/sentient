@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "Kameravastaukset käyttävät pyydettyä aluetta, ajankohtaa ja tallennettuja havaintoja.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Etuoven historiassa voidaan käyttää valitsemiasi henkilötunnistimia, ja kameroiden tarkat nimet ovat etusijalla päällekkäisiin aliaksiin nähden.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Kun kysyt, kuka nähtiin eilen, Sentient tarkistaa juuri sen kalenteripäivän.",
  "Device commands cope better with missing names.": "Laitekomennot toimivat paremmin, vaikka nimiä puuttuisi.",

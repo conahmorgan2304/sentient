@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "คำตอบจากกล้องใช้พื้นที่ เวลา และหลักฐานที่บันทึกไว้ตามที่ขอ",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "ประวัติประตูหน้าบ้านสามารถใช้เซ็นเซอร์ตรวจจับบุคคลที่คุณเลือก และชื่อกล้องที่ตรงกันจะมีความสำคัญเหนือชื่อเรียกซ้ำกัน",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "เมื่อถามว่าเมื่อวานเห็นใคร Sentient จะตรวจสอบบันทึกของวันนั้นโดยตรง",
  "Device commands cope better with missing names.": "คำสั่งอุปกรณ์ทำงานได้ดีขึ้นแม้บางชื่อจะหายไป",

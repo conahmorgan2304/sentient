@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "카메라 답변은 요청한 영역, 시간 및 기록된 증거를 사용합니다.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "현관 기록은 선택한 사람 감지 센서를 사용할 수 있으며, 정확한 카메라 이름이 중복된 별칭보다 우선합니다.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "어제 누가 보였는지 물으면 Sentient가 어제 날짜의 기록을 확인합니다.",
  "Device commands cope better with missing names.": "이름이 없는 기기가 있어도 기기 명령이 더 잘 작동합니다.",

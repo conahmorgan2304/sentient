@@ -106,6 +106,13 @@ async def explanation(hass, rt, session, user_input, language: str | None) -> st
         return None
 
     def usable():
+        if saved is not None and saved.kind == "camera_history":
+            from .door_history import history_origin
+
+            if (not rt.security_events.tracking
+                    or not history_origin(rt.options, user_input.context, user_input.device_id,
+                                          user_input.satellite_id, hass=hass)):
+                return False
         return (saved is not None and saved is session.request_evidence and any(session.owner)
                 and not session.closed and not session.forgotten and saved.stamp == privacy_stamp(rt)
                 and not private_history(rt, user_input.device_id) and bool(saved.entities)

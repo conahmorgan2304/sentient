@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "A kamerás válaszok a kért területet, időszakot és rögzített adatokat használják.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "A bejárati ajtó előzményei használhatják a kiválasztott személyérzékelőket, és a kamerák pontos nevei elsőbbséget élveznek az ismétlődő álnevekkel szemben.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Ha megkérdezed, kit látott tegnap a kamera, a Sentient az adott naptári napot ellenőrzi.",
  "Device commands cope better with missing names.": "Az eszközparancsok jobban kezelik a hiányzó neveket.",

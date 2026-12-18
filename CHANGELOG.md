@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.62.9
+
+- **Camera history:** exact exposed Frigate camera names can use bounded day history without needing a separate alert sensor. Today and yesterday use local calendar boundaries; replies can explain their source. Request event metadata without thumbnails and omit hidden-only/false-positive records.
+- **Drawn areas:** direct driveway and rabbit questions request a fresh scoped crop. Drive counts do not see saved owner details; an interior or inferred ownership is not a usable driveway observation. Rabbit history checks rabbit-labelled events only, not unrelated people or vehicles, and never infers welfare or absence.
+- **Camera names:** an explicit configured doorbell role or full camera name can be resolved without guessing among shared aliases.
+
 ## 1.62.8
 
 - **Front door history:** a whole-day place question can use the explicitly configured, readable doorstep person sensors as positive evidence without choosing a video feed by alias. Empty, hidden or unavailable evidence is not absence.

@@ -171,6 +171,7 @@
  "Built from recorded changes only; a cause outside Home Assistant can't be seen.",
  "Calendar searches respect their limits and report the end of the search window.",
  "Camera answers read naturally, say what time they cover, and can say what someone was wearing.",
+ "Camera answers use the requested area, time and recorded evidence.",
  "Camera checks and questions about cars now know the household's saved cars.",
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
  "Camera checks of a drawn spot only ever send what's inside it.",

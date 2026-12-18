@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "ক্যামেরার উত্তর অনুরোধ করা এলাকা, সময় ও রেকর্ড করা প্রমাণ ব্যবহার করে।",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "সামনের দরজার ইতিহাসে আপনার নির্বাচিত ব্যক্তি সেন্সর ব্যবহার করা যায়, আর একই উপনামের চেয়ে ক্যামেরার সঠিক নাম অগ্রাধিকার পায়।",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "গতকাল কাকে দেখা গেছে জানতে চাইলে, Sentient ঠিক সেই দিনের রেকর্ড পরীক্ষা করে।",
  "Device commands cope better with missing names.": "কিছু নাম না থাকলেও ডিভাইসের নির্দেশ এখন আরও ভালোভাবে কাজ করে।",

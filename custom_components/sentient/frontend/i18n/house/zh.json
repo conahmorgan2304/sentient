@@ -1,4 +1,5 @@
 {
+ "Camera answers use the requested area, time and recorded evidence.": "摄像头回答会使用指定的区域、时间和记录证据。",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "前门历史记录可以使用你选择的人员传感器，摄像头的确切名称优先于重复别名。",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "询问昨天看到了谁时，Sentient 会查阅昨天一整天的记录。",
  "Device commands cope better with missing names.": "即使缺少部分名称，设备指令也能更可靠地执行。",

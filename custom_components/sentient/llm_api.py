@@ -2183,7 +2183,7 @@ class LookTool(_Tool):
             args = tool_input.tool_args
             from .drive import OWNER_QUESTION, async_owner_answer
             from .camera_reply import CAMERA_CHANGED, CAMERA_FAILED, CameraCheck, mark_voice_check
-            from .clarification import _camera_request
+            from .clarification import _camera_request, rabbit_now, rabbit_spot
             from .focus import current_request, turn_flags
             from .request_evidence import privacy_stamp
             from .security_voice import _camera_matches, camera_history_request, named_history_cameras
@@ -2210,6 +2210,12 @@ class LookTool(_Tool):
                 drawn = rt.spots.spots[key]
                 camera, spot = drawn["camera"], drawn["name"]
             target_name, _ = _camera_request(asked, "en")
+            rabbit_request = rabbit_now(asked)
+            if rabbit_request:
+                drawn = rabbit_spot(rt.spots)
+                if drawn is None:
+                    return {"error": "No unique drawn rabbit area is available."}
+                camera, spot = drawn["camera"], drawn["name"]
             drive_request = target_name in ("drive", "driveway")
             if drive_request:
                 driveway = rt.drive.spot() if getattr(rt, "drive", None) is not None else None
@@ -2252,8 +2258,9 @@ class LookTool(_Tool):
             if not allowed():
                 receipt.proof = CAMERA_CHANGED
                 return {"error": CAMERA_CHANGED}
-            return await rt.watches.async_look(target if matches else camera, args["question"], spot,
-                                               readable=can_look, fresh=asks_for_fresh_image(asked),
+            question = asked if drive_request or rabbit_request else args["question"]
+            return await rt.watches.async_look(target if matches else camera, question, spot,
+                                               readable=can_look, fresh=drive_request or rabbit_request or asks_for_fresh_image(asked),
                                                receipt=receipt, allowed=allowed,
                                                language=(flags or {}).get("camera_language"))
         except HomeAssistantError as err:

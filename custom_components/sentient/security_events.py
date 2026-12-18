@@ -571,7 +571,8 @@ class SecurityEvents:
         rows = (r for r in self.items.values() if r["camera"] == camera and not r.get("parked")
                 and r["start"] >= cutoff
                 and (since <= r["start"] < before if before is not None else (r["end"] or r["start"]) >= since)
-                and (label is None or r["label"].casefold() == label))
+                and (label is None or r["label"].casefold() == label)
+                and (not r.get("zones") or set(r["zones"]) - self.hidden_zones(camera)))
         return self._activity_visits(rows, limit)
 
     def _activity_visits(self, rows, limit=20):
@@ -603,7 +604,7 @@ class SecurityEvents:
         stamp = self.stamp()
         if not url or not safe_id(name):
             return None, None
-        params = {"cameras": name, "after": str(int(since) - (1 if before is not None else 0)), "limit": "100"}
+        params = {"cameras": name, "after": str(int(since) - (1 if before is not None else 0)), "limit": "100", "include_thumbnails": "0"}
         if before is not None:
             params["before"] = str(int(before))
         if label:
@@ -626,7 +627,14 @@ class SecurityEvents:
                     continue
             elif (event["end"] or event["start"]) < since:
                 continue
+            if event.get("zones") and not set(event["zones"]) - self.hidden_zones(camera.removeprefix("camera.")):
+                continue
+            if raw.get("false_positive") is True:
+                continue
             rows.append({**event, "camera": camera.removeprefix("camera.")})
+        # A filtered-only result doesn't prove the period had no detections.
+        if data and not rows:
+            return None, None
         return self._activity_visits(rows), "Frigate event history"
 
     def _visit(self, rows):
