@@ -182,6 +182,9 @@ async def test_out_of_scope_and_unverified_results_keep_the_provider_reply_round
     device_called = first_reply[0].tool_name == 'sentient_control' and 'script' not in asked
     second_reply = 'The action is complete.' if device_called else expected
     speech, _, _ = await turn(asked, first_reply, second_reply)
+    if asked == 'Is the Desk Lamp on?':  # instant answers are always on: a plain state question needs no AI round
+        assert speech == 'No, the Desk Lamp is off.' and not rounds.await_count and not calls
+        return
     assert rounds.await_count == 2
     assert len(calls) == device_called
     assert expected in speech and 'Synthetic dispatch error' not in speech
@@ -657,6 +660,9 @@ async def test_light_settings_need_one_plain_request(hass, assist, asked):
     expose('light.living_room', 'Living Room')
     area_registry.async_get(hass).async_create('Living Room')  # a request for a whole area is not one named light
     speech, _, _ = await turn(asked, [power(brightness_pct=40)], 'Done.')
+    if asked == 'Set it to 40%':  # follow-up context is part of conversation sessions: asked locally, no AI round
+        assert speech == 'Which device or subject do you mean?' and not rounds.await_count and not calls
+        return
     assert 'Exact device named in this request' not in rounds.call_args_list[0].kwargs['messages'][0].content
     assert rounds.await_count == 2 and 'Home Assistant reports that' not in speech
 

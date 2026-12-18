@@ -226,7 +226,8 @@ async def test_offline_device_stays_reported_while_its_history_is_rechecked(hass
     health._checking = True  # that look is still running
     assert [i["name"] for i in health.async_check() if i["kind"] == "offline"] == ["Hallway plug"]
     await hass.async_block_till_done()
-    assert not seen  # no "back to normal" then "offline" again
+    # no "back to normal" then "offline" again (the always-on score may still move as the outage lengthens)
+    assert all("offline:Hallway plug" in e.data["problems"] for e in seen)
 
 
 async def test_hub_offline_is_one_line(hass: HomeAssistant, freezer) -> None:

@@ -343,6 +343,39 @@ async def ws_wizard_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -
     connection.send_result(msg["id"], {"saved": msg["step"], "data": out})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sentient/wizard/quick"})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_wizard_quick(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Set up in one go: every step takes what the house suggests, never over anything already chosen.
+
+    Only the steps' own settings change, each checked the same way as pressing Next; private rooms are left as
+    they are. The person then hears the test line and finishes, as at the end of the step-by-step wizard.
+    """
+    from .websocket import _current, _with_defaults
+
+    entry, own = _entry_and_agent(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    options = _current(entry)
+    fields = _fields()
+    used: list[str] = []
+    for key, value in suggest(hass, options, own).items():
+        if key in fields and options.get(key) in (None, "", []):
+            try:
+                options[key] = vol.Schema({fields[key][0]: fields[key][1]})({key: value})[key]
+            except vol.Invalid:
+                continue  # a suggestion that doesn't fit is left for the person to choose
+            used.append(key)
+    if used:
+        hass.config_entries.async_update_entry(entry, options=options)
+    data = _with_defaults(options)
+    profile = _private_profile(entry)
+    data[PRIVATE_ROOMS] = list(profile.get("areas") or []) if profile and profile.get("enabled", True) else []
+    connection.send_result(msg["id"], {"filled": sorted(used), "data": data})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/wizard/finish", vol.Optional("test"): bool})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -368,5 +401,6 @@ async def ws_wizard_finish(hass: HomeAssistant, connection, msg: dict[str, Any])
 
 def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_wizard)
+    websocket_api.async_register_command(hass, ws_wizard_quick)
     websocket_api.async_register_command(hass, ws_wizard_save)
     websocket_api.async_register_command(hass, ws_wizard_finish)

@@ -96,15 +96,13 @@ async def test_it_rounds_down_so_100_means_nothing(hass: HomeAssistant) -> None:
     assert house_score(hass, _health(), {})["score"] == 99
 
 
-async def test_the_sensor_carries_the_score_only_when_switched_on(hass: HomeAssistant) -> None:
-    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={"persona": "Nova", "speakers": []})
+async def test_the_sensor_always_carries_the_score(hass: HomeAssistant) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, data={"persona": "Nova", "speakers": []},
+                            options={"health_score": False})  # an old switch-off is put back
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
     health_entity = next(s.entity_id for s in hass.states.async_all("sensor") if "issues" in s.attributes)
-    assert "score" not in hass.states.get(health_entity).attributes
-    hass.config_entries.async_update_entry(entry, options={"persona": "Nova", "speakers": [], "health_score": True})
-    await hass.async_block_till_done()
     hass.config_entries.async_entries(DOMAIN)[0].runtime_data.health.async_check()
     await hass.async_block_till_done()
     assert hass.states.get(health_entity).attributes["score"]["score"] == 100

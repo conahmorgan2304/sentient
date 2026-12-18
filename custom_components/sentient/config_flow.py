@@ -64,6 +64,7 @@ from .const import (
     CONF_SUGGESTIONS,
     CONF_WHATS_NEW,
     CONF_SIMPLE,
+    FIXED_SETTINGS,
     CONF_EVENT_CLIPS,
     CONF_KNOWN_CARS,
     CONF_RELEVANT_MEMORIES,
@@ -1250,34 +1251,25 @@ def _briefing_schema(current: dict[str, Any]) -> vol.Schema:
 
 
 class SentientConfigFlow(ConfigFlow, domain=DOMAIN):
-    """First-time setup: a name, then how the house should speak."""
+    """First-time setup: just a name. The set-up wizard on the Sentient page does the rest."""
 
     VERSION = 1
     MINOR_VERSION = 2
-
-    def __init__(self) -> None:
-        self._data: dict[str, Any] = {}
-        self._temperature_unit: str | None = None
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         await self.async_set_unique_id(DOMAIN)
         self._abort_if_unique_id_configured()
         if user_input is not None:
-            self._data[CONF_PERSONA] = user_input[CONF_PERSONA].strip() or DEFAULT_PERSONA
-            return await self.async_step_speech()
+            # 1.63.0: just the name. Everything else starts at its default (stored, as the long form used to) and the
+            # set-up wizard on the Sentient page fills it in from the house; a new house gets the short settings list.
+            persona = user_input[CONF_PERSONA].strip() or DEFAULT_PERSONA
+            unit = display_unit(self.hass, {})
+            defaults = settings_to_celsius(_speech_schema({}, temperature_unit=unit)({}), unit, {})
+            return self.async_create_entry(title=persona, data={**defaults, CONF_SIMPLE: True, CONF_PERSONA: persona})
         return self.async_show_form(
             step_id="user",
             data_schema=vol.Schema({vol.Required(CONF_PERSONA, default=DEFAULT_PERSONA): selector.TextSelector()}),
         )
-
-    async def async_step_speech(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        unit = self._temperature_unit or display_unit(self.hass, {})
-        if user_input is not None:
-            # a new house starts with the simpler settings page (essentials first; everything one tap away)
-            data = settings_to_celsius(user_input, unit, {})
-            return self.async_create_entry(title=self._data[CONF_PERSONA], data={CONF_SIMPLE: True, **self._data, **data})
-        self._temperature_unit = unit
-        return self.async_show_form(step_id="speech", data_schema=_speech_schema({}, temperature_unit=unit))
 
     @staticmethod
     @callback
@@ -1344,6 +1336,8 @@ class SentientOptionsFlow(OptionsFlow):
         schema = vol.Schema(
             {vol.Required(CONF_PERSONA, default=current.get(CONF_PERSONA, DEFAULT_PERSONA)): selector.TextSelector()}
         ).extend(_speech_schema(current, temperature_unit=unit).schema)
+        # always-on settings and those that follow another switch aren't offered (see const.FIXED_SETTINGS)
+        schema = vol.Schema({m: v for m, v in schema.schema.items() if str(m) not in FIXED_SETTINGS})
         schema = self._clearable_schema(schema, _speech_schema({}), settings_in_unit(current, unit))
         if user_input is not None:
             return self._save_page(schema, settings_to_celsius(user_input, unit, current))

@@ -178,7 +178,7 @@ def test_the_voice_is_offered_the_watch_tools_for_these() -> None:
 async def test_grading_can_be_run_now(hass: HomeAssistant) -> None:
     entry, *_ = await _setup(hass)
     out = await hass.services.async_call(DOMAIN, "grade_answers", {}, blocking=True, return_response=True)
-    assert "skipped" in out  # off unless switched on
+    assert "skipped" not in out and out["checked"] == 0  # always on now: runs, with nothing said yet to check
 
 
 async def test_a_bare_turn_off_is_taken_from_the_device_named(hass: HomeAssistant) -> None:

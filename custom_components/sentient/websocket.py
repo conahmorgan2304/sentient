@@ -519,11 +519,11 @@ def _all_fields(temperature_unit: str = CELSIUS) -> dict[str, tuple[Any, Any]]:
 
 
 def group_schema(group_id: str, temperature_unit: str = CELSIUS) -> vol.Schema:
-    from .const import ALWAYS_ON
+    from .const import FIXED_SETTINGS
 
     keys = next(g[4] for g in GROUPS if g[0] == group_id)
     fields = _all_fields(temperature_unit)
-    return vol.Schema({fields[k][0]: fields[k][1] for k in keys if k in fields and k not in ALWAYS_ON})
+    return vol.Schema({fields[k][0]: fields[k][1] for k in keys if k in fields and k not in FIXED_SETTINGS})
 
 
 def _serialize(schema: vol.Schema) -> list[dict[str, Any]]:
@@ -1887,6 +1887,21 @@ DEPENDS: dict[str, str] = {
 }
 
 
+def _settled_depends(depends: dict[str, str]) -> dict[str, str]:
+    """Drop settings that are no longer offered; a setting waiting on a follower waits on the switch it follows."""
+    from .const import ALWAYS_ON, FIXED_SETTINGS, FOLLOWS
+
+    out = {}
+    for child, parent in depends.items():
+        parent = FOLLOWS.get(parent, parent)
+        if child not in FIXED_SETTINGS and parent not in ALWAYS_ON:
+            out[child] = parent
+    return out
+
+
+DEPENDS = _settled_depends(DEPENDS)
+
+
 def _voice_picker(hass: HomeAssistant, entry, groups: list[dict[str, Any]]) -> None:
     """The reading voice as Home Assistant's own voice picker, following the service chosen above it."""
     from .speech import tts_language
@@ -2234,6 +2249,9 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
             options[key] = None  # mask the value saved during first-time setup
         else:
             options.pop(key, None)
+    from .const import fixed_settings
+
+    options.update(fixed_settings(options))  # followers move with their switch in the same save
     hass.config_entries.async_update_entry(entry, options=options)
     unit = display_unit(hass, options)
     result = {"saved": msg["group"], "data": settings_in_unit(_with_defaults(options), unit),

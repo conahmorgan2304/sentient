@@ -232,7 +232,7 @@ async def test_settings_change_discards_pending_choices(hass):
     entry = await _setup(hass, **OPTIONS)
     session = entry.runtime_data.sessions.get(request(''))
     session.clarification = {'request': 'old choice'}
-    hass.config_entries.async_update_entry(entry, options={CONF: False})
+    hass.config_entries.async_update_entry(entry, options={'conversation_sessions': False})  # any real change
     await hass.async_block_till_done()
     assert session.closed and session.clarification is None
 

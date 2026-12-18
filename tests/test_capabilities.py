@@ -28,8 +28,8 @@ async def test_what_the_house_can_and_cannot_do(hass: HomeAssistant) -> None:
     assert ("This house has no smart locks, motorised blinds, curtains or garage doors, smart water valves, robot "
             "mower or smart water heater you can control. The ordinary ones are still there") in prompt
     hass.config_entries.async_update_entry(entry, options={**entry.data, "capability_awareness": False})
-    await hass.async_block_till_done()
-    assert "What you can control" not in (await llm.async_get_api(hass, DOMAIN, CTX)).api_prompt
+    await hass.async_block_till_done()  # always on now: an old switch-off is put back
+    assert "What you can control" in (await llm.async_get_api(hass, DOMAIN, CTX)).api_prompt
 
 
 async def test_an_offer_no_device_can_do_is_taken_out(hass: HomeAssistant) -> None:

@@ -58,10 +58,9 @@ async def test_a_conversation_follows_someone_into_the_next_room(hass: HomeAssis
     assert "just talking" not in "\n".join(lines(rt, rt.options, "Living Room", "conv-now", private=False, guest=False))
 
 
-async def test_off_and_in_the_prompt(hass: HomeAssistant) -> None:
-    entry = await _setup(hass, room_memory=False)
+async def test_in_the_prompt(hass: HomeAssistant) -> None:
+    entry = await _setup(hass, room_memory=False)  # always on now: an old switch-off is put back
     rt = entry.runtime_data
     _talk(rt, "conv-kitchen-1", "Kitchen", "Put the kettle on", "The kettle's on.", 20)
-    assert lines(rt, rt.options, "Kitchen", None, private=False, guest=False) == []
     ctx = llm.LLMContext(platform="t", context=None, language="en", assistant=None, device_id=None)
     assert "Earlier in the" not in (await llm.async_get_api(hass, DOMAIN, ctx)).api_prompt

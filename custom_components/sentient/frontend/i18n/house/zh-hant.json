@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "保持關閉：有人關掉",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖氣關閉時設定溫度不再聽起來像失敗，訪客記錄與早晨摘要的回答也更準確。",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "當攝影機看不到你問的東西時，Sentient 會直接說明，而不是說快照沒有給出可用的答案。",
- "Doorbell announcements keep to the chosen speech language.": "門鈴播報會使用所選的語音語言。"
+ "Doorbell announcements keep to the chosen speech language.": "門鈴播報會使用所選的語音語言。",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "設定現在只需輸入名稱；之後精靈可一鍵填入它找到的所有內容。",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "設定少了 51 個開關：只會讓回答更準確的功能一律開啟，相關選項則跟隨其主開關。"
 }

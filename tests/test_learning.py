@@ -137,6 +137,8 @@ async def test_offers_once_when_someone_is_home(hass: HomeAssistant, freezer) ->
         assert await hass.config_entries.async_setup(entry.entry_id)
         await hass.async_block_till_done()
         await entry.runtime_data.learner.async_learn()
+    for routine in entry.runtime_data.learner.routines.values():  # habits prove themselves first (always on)
+        routine.proof_days = routine.proof_hits = 4
     convo = async_mock_service(hass, "assist_satellite", "start_conversation")
     with patch.object(entry.runtime_data.tracker, "best_area", return_value="kitchen"):
         for minute in (15, 30):

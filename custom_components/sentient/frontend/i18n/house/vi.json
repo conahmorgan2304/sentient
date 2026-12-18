@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "vẫn tắt: có người đã tắt",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Đặt nhiệt độ khi máy sưởi đang tắt không còn nghe như bị lỗi, và câu trả lời từ nhật ký khách và bản tóm tắt chính xác hơn.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Khi camera không nhìn thấy thứ bạn hỏi, Sentient nói rõ điều đó thay vì nói rằng ảnh chụp không cho câu trả lời hữu ích.",
- "Doorbell announcements keep to the chosen speech language.": "Thông báo chuông cửa dùng ngôn ngữ giọng nói đã chọn."
+ "Doorbell announcements keep to the chosen speech language.": "Thông báo chuông cửa dùng ngôn ngữ giọng nói đã chọn.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Phần cài đặt giờ chỉ hỏi tên; sau đó trình hướng dẫn có thể điền mọi thứ nó tìm thấy chỉ với một lần chạm.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Cài đặt có ít hơn 51 công tắc: các tính năng chỉ giúp câu trả lời chính xác hơn luôn bật, và các tùy chọn liên quan đi theo công tắc chính của chúng."
 }

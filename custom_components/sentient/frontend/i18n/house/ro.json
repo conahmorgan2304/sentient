@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "a rămas oprită: oprită de cineva",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Setarea unei temperaturi cu încălzirea oprită nu mai sună ca un eșec, iar răspunsurile din jurnalul de vizitatori și din rezumat sunt mai exacte.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Când o cameră nu poate vedea ce ai întrebat, Sentient spune asta în loc să spună că instantaneul nu a dat un răspuns util.",
- "Doorbell announcements keep to the chosen speech language.": "Anunțurile soneriei rămân în limba aleasă pentru voce."
+ "Doorbell announcements keep to the chosen speech language.": "Anunțurile soneriei rămân în limba aleasă pentru voce.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Configurarea cere acum doar un nume; apoi expertul poate completa cu o atingere tot ce găsește.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Setările au cu 51 de comutatoare mai puțin: funcțiile care doar fac răspunsurile mai exacte sunt mereu pornite, iar opțiunile legate urmează comutatorul lor principal."
 }

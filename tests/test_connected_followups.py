@@ -108,7 +108,7 @@ async def test_settings_disable_clears_context(hass):
     session.goal = 'Heating'
     entry.runtime_data.sessions.begin(session, 'Why?')
     assert session.follow_up_context
-    hass.config_entries.async_update_entry(entry, options={**OPTIONS, CONF_CONTEXTUAL_FOLLOWUPS: False})
+    hass.config_entries.async_update_entry(entry, options={**OPTIONS, 'conversation_sessions': False})  # follow-ups follow sessions
     await hass.async_block_till_done()
     assert session.follow_up_context is None and not entry.runtime_data.sessions.items
 

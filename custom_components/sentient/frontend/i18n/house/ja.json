@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "オフのまま: 誰かがオフにしました",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "暖房がオフのときに温度を設定しても失敗のようには伝えなくなり、来訪者ログと朝の要約の回答がより正確になりました。",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "カメラで尋ねたものが見えないとき、Sentient は「スナップショットから使える答えが得られなかった」ではなく、見えないとそのまま伝えます。",
- "Doorbell announcements keep to the chosen speech language.": "ドアベルの通知は、音声に設定した言語で読み上げられます。"
+ "Doorbell announcements keep to the chosen speech language.": "ドアベルの通知は、音声に設定した言語で読み上げられます。",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "セットアップでは名前だけを尋ねるようになりました。その後、ウィザードが見つけたものをワンタップですべて入力できます。",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "設定のスイッチが51個減りました。回答をより正確にするだけの機能は常にオンになり、関連する項目はそのメインスイッチに従います。"
 }

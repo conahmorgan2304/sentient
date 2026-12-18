@@ -7,8 +7,10 @@ optional and adds a feature; skip what you don't need.
 
 1. Install from *Settings → Marketplace* (HACS before Home Assistant 2026.11 — see the README).
 2. *Settings → Devices & services → Add integration → Sentient.* Give it a name — that's the
-   persona every voice uses and the name on the sidebar page. Pick your speakers (Assist
-   satellites) and a default one, and set quiet hours.
+   persona every voice uses and the name on the sidebar page. That's all the first step asks.
+   Then open the sidebar page: the set-up wizard fills in speakers, rooms, quiet hours, the AI and
+   cameras from your house. **Use everything suggested** does every step in one tap; check any step
+   afterwards.
 3. In each voice assistant: *Settings → Voice assistants →* the assistant → *Control Home
    Assistant* → tick **Sentient** as well as **Assist**. That's what gives it the shared memory,
    house rules and tools.

@@ -38,9 +38,9 @@ async def test_record_is_metadata_only(hass: HomeAssistant) -> None:
     assert "SECRET" not in str(entry.runtime_data.ai.sent)  # never the content
     hass.config_entries.async_update_entry(entry, options={**OPTIONS, "privacy_log": False})
     await hass.async_block_till_done()
-    assert entry.runtime_data.ai.sent == []
+    assert entry.options["privacy_log"] is True  # always on now: being open about what left the house isn't optional
     await async_generate(hass, {"task_name": "Sentient: briefing", "instructions": "Write it"})
-    assert entry.runtime_data.ai.sent == []
+    assert entry.runtime_data.ai.sent_summary()["totals"]["times"] == 3
 
 
 async def test_forget_the_last_48_hours(hass: HomeAssistant, freezer) -> None:
