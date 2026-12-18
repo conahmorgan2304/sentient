@@ -73,3 +73,35 @@ async def test_doctor_gives_background_repair_advice_without_exporting_provider_
     matches = [row for row in out["rows"] if row.get("code") == "background_task_failed"]
     assert len(matches) == 1 and matches[0]["fix"]
     assert "Sensitive provider payload" not in str(out)
+
+
+async def test_doctor_distinguishes_untried_ai_task_from_unavailable(
+    hass: HomeAssistant, hass_ws_client, tmp_path
+) -> None:
+    """AI Task state is the last activity timestamp, not a connectivity check."""
+    hass.config.media_dirs = {"local": str(tmp_path)}
+    task = "ai_task.ollama_task"
+    hass.states.async_set(task, "unknown")
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN,
+                            options={"ai_task_entity": task})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    ws = await hass_ws_client(hass)
+    for i, (state, expected) in enumerate([
+        ("unknown", "warn"),
+        ("unavailable", "bad"),
+        (None, "bad"),
+        ("2026-12-18T12:00:00+00:00", "ok"),
+    ], 1):
+        if state is None:
+            hass.states.async_remove(task)
+        else:
+            hass.states.async_set(task, state)
+        await ws.send_json({"id": i, "type": "sentient/doctor"})
+        rows = (await ws.receive_json())["result"]["rows"]
+        row = next(r for r in rows if r["name"] == "AI task entity")
+        assert row["status"] == expected, row
+        if state == "unknown":
+            assert task in row["detail"]
+            assert "Test" in row["fix"]

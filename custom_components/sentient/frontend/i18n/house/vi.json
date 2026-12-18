@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tác vụ AI có trạng thái Không xác định có thể chưa từng chạy. Hãy kiểm tra trực tiếp trong Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Trình kiểm tra thiết lập phân biệt tác vụ AI chưa được kiểm tra và tác vụ không khả dụng.",
  "Camera answers use the requested area, time and recorded evidence.": "Câu trả lời từ camera sử dụng khu vực, thời gian và bằng chứng đã ghi theo yêu cầu.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "Lịch sử cửa trước có thể dùng các cảm biến phát hiện người mà bạn đã chọn, và tên camera chính xác được ưu tiên hơn bí danh trùng lặp.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "Khi bạn hỏi hôm qua đã thấy ai, Sentient sẽ kiểm tra đúng ngày đó.",

@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "قد تكون مهمة الذكاء الاصطناعي التي تظهر بحالة غير معروفة لم تُشغّل بعد. اختبرها مباشرة في Home Assistant.",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "يميز طبيب الإعداد بين مهام الذكاء الاصطناعي غير المختبرة وغير المتاحة.",
  "Camera answers use the requested area, time and recorded evidence.": "تستخدم إجابات الكاميرا المنطقة والوقت والأدلة المسجلة المطلوبة.",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "يمكن لسجل الباب الأمامي استخدام مستشعرات الأشخاص التي اخترتها، وتكون الأولوية لأسماء الكاميرات المطابقة على الأسماء البديلة المكررة.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "عندما تسأل عمّن رُصد أمس، يتحقق Sentient من ذلك اليوم بالتحديد.",

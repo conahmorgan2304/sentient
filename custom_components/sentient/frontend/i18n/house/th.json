@@ -1,4 +1,6 @@
 {
+ "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "งาน AI ที่แสดงสถานะไม่ทราบอาจยังไม่เคยทำงาน ทดสอบโดยตรงใน Home Assistant",
+ "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "การตรวจสอบการตั้งค่าแยกงาน AI ที่ยังไม่ได้ทดสอบออกจากงานที่ไม่พร้อมใช้งาน",
  "Camera answers use the requested area, time and recorded evidence.": "คำตอบจากกล้องใช้พื้นที่ เวลา และหลักฐานที่บันทึกไว้ตามที่ขอ",
  "Front door history can use your selected person sensors, and exact camera names take priority over duplicate aliases.": "ประวัติประตูหน้าบ้านสามารถใช้เซ็นเซอร์ตรวจจับบุคคลที่คุณเลือก และชื่อกล้องที่ตรงกันจะมีความสำคัญเหนือชื่อเรียกซ้ำกัน",
  "When you ask who was seen yesterday, Sentient checks that calendar day.": "เมื่อถามว่าเมื่อวานเห็นใคร Sentient จะตรวจสอบบันทึกของวันนั้นโดยตรง",
