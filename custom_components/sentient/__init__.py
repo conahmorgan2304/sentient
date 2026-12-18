@@ -483,11 +483,12 @@ DORMANT_WHEN_OFF: dict[str, Callable[[dict[str, Any]], bool]] = {
 
 async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> bool:
     started_at = time.monotonic()
-    from .const import ALWAYS_ON
+    from .const import fixed_settings
 
-    if off := [k for k in ALWAYS_ON if _entry_options(entry).get(k) is not True]:
-        # these are no longer switches (always on): turn on any that a house had off (or never set)
-        hass.config_entries.async_update_entry(entry, options={**entry.options, **{k: True for k in off}})
+    if fix := fixed_settings(_entry_options(entry)):
+        # no longer switches: the always-on ones are turned on for any house that had one off (or never set), and
+        # the ones that follow another switch are set to match it
+        hass.config_entries.async_update_entry(entry, options={**entry.options, **fix})
     options = _entry_options(entry)
     memory = MemoryStore(hass, entry.entry_id)
     await memory.async_load()
@@ -977,6 +978,13 @@ def _manual_pages(hass: HomeAssistant, rt: Any, options: dict[str, Any]) -> None
 
 
 async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry) -> None:
+    from .const import fixed_settings
+
+    if fix := fixed_settings(_entry_options(entry)):
+        # a switch with followers changed (or an old backup was restored): store the followers too; this listener
+        # runs again with the finished options
+        hass.config_entries.async_update_entry(entry, options={**entry.options, **fix})
+        return
     options = _entry_options(entry)
     old = entry.runtime_data.options
     changed = {k for k in old.keys() | options.keys() if old.get(k) != options.get(k)}

@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "बंद रहा: किसी ने बंद किया",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "हीटिंग बंद होने पर तापमान सेट करना अब विफलता जैसा नहीं लगता, और आगंतुक लॉग व ब्रीफ़िंग के जवाब अधिक सटीक हैं।",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "जब कैमरा वह नहीं देख पाता जिसके बारे में आपने पूछा, तो Sentient यही बताता है, यह नहीं कहता कि स्नैपशॉट से काम का जवाब नहीं मिला।",
- "Doorbell announcements keep to the chosen speech language.": "दरवाज़े की घंटी की घोषणाएँ चुनी हुई बोलने की भाषा में रहती हैं।"
+ "Doorbell announcements keep to the chosen speech language.": "दरवाज़े की घंटी की घोषणाएँ चुनी हुई बोलने की भाषा में रहती हैं।",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "सेटअप अब सिर्फ़ एक नाम पूछता है; फिर विज़ार्ड एक टैप में जो कुछ मिले, सब भर सकता है।",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "सेटिंग्स में अब 51 स्विच कम हैं: जो सुविधाएँ सिर्फ़ जवाबों को ज़्यादा सटीक बनाती हैं वे हमेशा चालू रहती हैं, और जुड़े विकल्प अपने मुख्य स्विच के साथ चलते हैं।"
 }

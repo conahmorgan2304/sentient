@@ -38,12 +38,10 @@ async def test_say_it_differently(hass: HomeAssistant, hass_ws_client) -> None:
     opts = entry.runtime_data.options
     assert "How the household has asked for things to be said: shorter." in personality_line(opts)
     assert "shorter" in await _prompt(hass)
-    # off: the notes aren't used and nothing new is taken
+    # always on now: an old switch-off is put back and the notes stay in use
     hass.config_entries.async_update_entry(entry, options={**entry.data, **entry.options, "style_feedback": False})
     await hass.async_block_till_done()
-    assert "How the household" not in personality_line(entry.runtime_data.options)
-    await ws.send_json({"id": 3, "type": "sentient/feedback/style", "text": "x", "note": "Plainer"})
-    assert not (await ws.receive_json())["success"]
+    assert "How the household has asked" in personality_line(entry.runtime_data.options)
 
 
 async def test_suggestions_offer_then_use_or_dismiss(hass: HomeAssistant, hass_ws_client) -> None:

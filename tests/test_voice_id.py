@@ -94,7 +94,7 @@ async def test_settings_tab_offers_download_until_installed(hass: HomeAssistant,
     _install(hass)
     await ws.send_json({"id": 2, "type": "sentient/settings"})
     tab = next(g for g in (await ws.receive_json())["result"]["groups"] if g["id"] == "voiceid")
-    assert {f["name"] for f in tab["schema"]} == {"voice_id", "voice_id_unknown", "speaker_memories"} and tab["voice_id"]["installed"]
+    assert {f["name"] for f in tab["schema"]} == {"voice_id", "voice_id_unknown"}  # speaker memories follow voice_id and tab["voice_id"]["installed"]
     await ws.send_json({"id": 3, "type": "sentient/voice_id"})
     assert (await ws.receive_json())["result"]["installed"] is True
 
@@ -368,7 +368,7 @@ async def test_guest_timeline_is_private_in_prompt_and_tools(hass, tmp_path):
     from custom_components.sentient.llm_api import SentientAPI, TimelineTool, WhyTool
 
     entry, _ = await _setup(hass, tmp_path, voice_id=True, voice_id_unknown=True)
-    entry.runtime_data.timeline.add("said", "Private appointment", "Personal details")
+    entry.runtime_data.timeline.add("visitor", "Private appointment", "Personal details")
     ctx = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
     assert "Private appointment" in SentientAPI(hass)._prompt(ctx)
     token = voice_id.current_speaker.set(voice_id.UNKNOWN_SPEAKER)

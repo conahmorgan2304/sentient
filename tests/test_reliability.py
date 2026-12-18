@@ -98,24 +98,6 @@ async def test_voice_turns_are_checked_and_shown_on_the_mind_page(hass: HomeAssi
     assert mind.attributes["reliability"]["enabled"] is True
 
 
-async def test_switching_it_off_stops_it_and_clears_what_was_kept(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
-    rt = entry.runtime_data
-    conv = rt.conversations
-    conv.attach("c1", None)
-    conv._chat("c1", "content_added", {"content": {"role": "user", "content": "did the bins go out?"}})
-    conv._chat("c1", "content_added", {"content": {"role": "assistant", "content": "They did."}})
-    assert rt.reliability.records
-    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "reliability_log": False})
-    await hass.async_block_till_done()
-    rt = entry.runtime_data
-    assert not rt.reliability.records and rt.reliability.summary() == {"enabled": False}
-    rt.conversations.attach("c2", None)
-    rt.conversations._chat("c2", "content_added", {"content": {"role": "user", "content": "did the bins go out?"}})
-    rt.conversations._chat("c2", "content_added", {"content": {"role": "assistant", "content": "They did."}})
-    assert not rt.reliability.records
-
-
 def test_a_script_that_reports_success_did_something() -> None:
     """15 Nov: "Show camera on Echo Show" ran and put the doorbell up, but it was logged as "said it was done, but
     nothing was done" — a script's {"success": true} wasn't counted as an action."""

@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "rimasta spenta: spenta da qualcuno",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Impostare una temperatura con il riscaldamento spento non sembra più un errore, e le risposte dal registro visitatori e dal riepilogo sono più precise.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Quando una telecamera non riesce a vedere ciò che hai chiesto, Sentient lo dice invece di affermare che l’istantanea non ha dato una risposta utile.",
- "Doorbell announcements keep to the chosen speech language.": "Gli annunci del campanello restano nella lingua scelta per la voce."
+ "Doorbell announcements keep to the chosen speech language.": "Gli annunci del campanello restano nella lingua scelta per la voce.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "La configurazione ora chiede solo un nome; poi la procedura guidata può compilare con un tocco tutto ciò che trova.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Le impostazioni hanno 51 interruttori in meno: le funzioni che rendono solo più precise le risposte sono sempre attive e le opzioni collegate seguono il loro interruttore principale."
 }

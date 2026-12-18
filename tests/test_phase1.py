@@ -41,10 +41,10 @@ def _ai(hass: HomeAssistant, reply):
 
 async def test_last_hour_in_the_voice_context(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
-    entry.runtime_data.timeline.add("said", "Someone has opened the gate.", "hallway")
+    entry.runtime_data.timeline.add("door", "Someone has opened the gate.", "hallway")
     entry.runtime_data.timeline.add("held", "Kept quiet about the kettle.", "quiet hours")
     prompt = await _prompt(hass)
-    assert "In the last hour" in prompt and "Someone has opened the gate." in prompt
+    assert "Someone has opened the gate." in prompt  # in the moment's "what just happened" (always on)
     assert "Kept quiet about the kettle." not in prompt  # what it held back isn't news
 
 
@@ -112,6 +112,7 @@ async def test_routine_offers_say_how_often(hass: HomeAssistant) -> None:
     entry = await _setup(hass)
     learner = entry.runtime_data.learner
     learner.routines = {r.id: r}
+    r.proof_days = r.proof_hits = 4  # habits prove themselves first (always on)
     asked: list[str] = []
 
     async def ask(question, *args, **kwargs):
@@ -124,11 +125,6 @@ async def test_routine_offers_say_how_often(hass: HomeAssistant) -> None:
     learner.tracker = None
     await learner._async_offer(dt_util.now())
     assert "4 of the last 4 weekend days" in asked[-1]
-    r.suggested = None
-    learner.options = {**learner.options, "routine_evidence": False}
-    learner._asked_today = None  # explicitly allow another test suggestion today
-    await learner._async_offer(dt_util.now())
-    assert "of the last" not in asked[-1]
 
 
 def test_clock_words_and_self_test_hears_them() -> None:

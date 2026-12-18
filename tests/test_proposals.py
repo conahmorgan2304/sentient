@@ -43,14 +43,11 @@ async def test_only_changed_on_a_yes(hass: HomeAssistant) -> None:
     assert props.answer("repeat", True)["error"]
 
 
-async def test_never_more_than_two_and_off_clears(hass: HomeAssistant) -> None:
+async def test_never_more_than_two(hass: HomeAssistant) -> None:
     entry = await _setup(hass, briefing_sections=["time"], chattiness="chatty")
     props = entry.runtime_data.proposals
     chatty = {"kind": "chatty", "about": "remarks", "text": "Too many remarks"}
     assert len(props.refresh([REPEAT, ASKED, chatty])) == 2
-    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "proposals": False})
-    await hass.async_block_till_done()
-    assert props.refresh([chatty]) == [] and props.listing() == [] and props.open == []
 
 
 def test_reading_questions() -> None:

@@ -37,12 +37,10 @@ def test_topics_and_follow_ups() -> None:
     assert focus.tools_for("what do you reckon to pineapple on pizza", "c2") is None  # no clear match: everything
 
 
-async def test_focused_tools_only_when_on(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
-    every = {t.name for t in (await _api(hass, "is anyone at the gate?")).tools}
+async def test_focused_tools_through_the_voice_agent_only(hass: HomeAssistant) -> None:
+    await _setup(hass)  # always on now
+    every = {t.name for t in (await _api(hass, None)).tools}
     assert "sentient_party" in every
-    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "focused_tools": True})
-    await hass.async_block_till_done()
     focused = {t.name for t in (await _api(hass, "is anyone at the gate?")).tools}
     assert "sentient_look" in focused and "sentient_party" not in focused and len(focused) < len(every)
     assert {t.name for t in (await _api(hass, None)).tools} == every  # not through the voice agent: everything

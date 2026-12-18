@@ -220,7 +220,7 @@ async def transfer_house(hass, monkeypatch):
     player(SOURCE, "Lounge speaker", lounge, "playing", "lounge_ma")
     player(DESTINATION, "Studio speaker", studio, "idle")
     sentient = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN,
-                               data={**OPTIONS, "music_transfer": True})
+                               data={**OPTIONS, "music": True, "music_transfer": True})
     sentient.add_to_hass(hass)
     assert await hass.config_entries.async_setup(sentient.entry_id)
     await hass.async_block_till_done()

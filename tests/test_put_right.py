@@ -41,7 +41,7 @@ async def test_undo_what_the_voice_just_switched(hass: HomeAssistant, freezer) -
     assert out["undone"] == []  # only once
 
 
-async def test_not_after_a_few_minutes_or_when_off(hass: HomeAssistant, freezer) -> None:
+async def test_not_after_a_few_minutes(hass: HomeAssistant, freezer) -> None:
     hass.states.async_set("light.ceiling", "off", {"friendly_name": "Ceiling light"})
     entry = await _setup(hass)
     guard = entry.runtime_data.conversations.guard
@@ -50,6 +50,3 @@ async def test_not_after_a_few_minutes_or_when_off(hass: HomeAssistant, freezer)
     guard.note(["sat1"], [{"type": "entity", "id": "light.ceiling"}])
     freezer.tick(timedelta(minutes=4))
     assert await guard.async_undo(["sat1"]) == []
-    hass.config_entries.async_update_entry(entry, options={**OPTIONS, "put_right": False})
-    await hass.async_block_till_done()
-    assert "sentient_undo_last" not in [t.name for t in (await _api(hass)).tools]

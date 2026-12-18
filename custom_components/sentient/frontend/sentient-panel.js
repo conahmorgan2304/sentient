@@ -1268,7 +1268,9 @@
       const c = this._$("wizc");
       if (W.i === last) {
         const persona = W.draft.persona || W.persona;
+        const quick = W.quick && W.quick.length ? `<div class="wizsug"><ha-icon icon="mdi:auto-fix"></ha-icon>FILLED IN FROM YOUR HOUSE — CHECK AND CHANGE ANYTHING</div>` : "";
         c.innerHTML = head("mdi:check-decagram-outline", "Test & finish", `That's it. Say hello on the speakers to check they work, then finish. Everything can be changed later under Settings.`)
+          + quick
           + (W.own_agent ? `<label class="wizchk"><input type="checkbox" id="wizpipe" ${W.backupPipeline ? "checked" : ""}><span>Use <b>${esc(persona)} with backup</b> in my voice pipelines, so simple things still work if the AI is down</span></label>` : "")
           + `<div class="wizres" id="wizres"></div>
           <div class="wizbar"><button class="btn ghost" data-act="wizback">BACK</button><span></span><button class="btn ghost" data-act="wiztest"><ha-icon icon="mdi:speaker-play"></ha-icon> SAY HELLO</button><button class="btn ghost" data-act="wizdoctor"><ha-icon icon="mdi:stethoscope"></ha-icon> FINISH &amp; CHECK THE SETUP</button><button class="btn" data-act="wizdone">FINISH</button></div>`;
@@ -1282,7 +1284,7 @@
       c.innerHTML = head(st.icon, st.title, st.blurb)
         + (suggested ? `<div class="wizsug"><ha-icon icon="mdi:auto-fix"></ha-icon>FILLED IN FROM YOUR HOUSE — CHECK AND CHANGE ANYTHING</div>` : "")
         + `<div class="formwrap" id="wizform"><div class="e">LOADING…</div></div>
-        <div class="wizbar">${W.i ? '<button class="btn ghost" data-act="wizback">BACK</button>' : '<button class="btn ghost" data-act="wizlater">LATER</button>'}<span id="wizst"></span><button class="btn" data-act="wiznext">NEXT</button></div>`;
+        <div class="wizbar">${W.i ? '<button class="btn ghost" data-act="wizback">BACK</button>' : '<button class="btn ghost" data-act="wizlater">LATER</button>'}<span id="wizst"></span>${W.i ? "" : '<button class="btn ghost" data-act="wizquick"><ha-icon icon="mdi:lightning-bolt-outline"></ha-icon> USE EVERYTHING SUGGESTED</button>'}<button class="btn" data-act="wiznext">NEXT</button></div>`;
       loadForm().then((ok) => {
         if (this._wiz !== W || W.i !== steps.indexOf(st)) return;
         const wrap = this._$("wizform");
@@ -1312,6 +1314,21 @@
         W.draft = { ...W.draft, ...res.data };
         this._settings = null;  // the Settings tab reloads with these
         this._wizGo(W.i + 1);
+      } catch (e) {
+        if (status) { status.textContent = String(e.message || e).toUpperCase(); status.className = "warn"; }
+      }
+    }
+
+    async _wizQuick() {
+      // one tap: every step takes the house's suggestions (never over anything already chosen), then test & finish
+      const W = this._wiz, status = this._$("wizst");
+      if (status) { status.textContent = "SAVING…"; status.className = ""; }
+      try {
+        const res = await this._hass.callWS({ type: "sentient/wizard/quick" });
+        W.draft = { ...W.draft, ...res.data };
+        W.quick = res.filled || [];
+        this._settings = null;  // the Settings tab reloads with these
+        this._wizGo(W.steps.length);
       } catch (e) {
         if (status) { status.textContent = String(e.message || e).toUpperCase(); status.className = "warn"; }
       }
@@ -3534,6 +3551,7 @@
       else if (act === "wizard") this._openWizard();
       else if (act === "wizback") this._wizGo(this._wiz.i - 1);
       else if (act === "wiznext") this._wizNext();
+      else if (act === "wizquick") this._wizQuick();
       else if (act === "wizlater") this._closeWizard();
       else if (act === "wiztest") this._wizTest();
       else if (act === "wizdone") this._wizFinish();

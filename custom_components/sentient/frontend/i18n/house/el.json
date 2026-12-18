@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "έμεινε σβηστό: το έσβησε κάποιος",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Η ρύθμιση θερμοκρασίας με κλειστή θέρμανση δεν ακούγεται πια σαν αποτυχία, και οι απαντήσεις από το αρχείο επισκεπτών και την ενημέρωση είναι πιο ακριβείς.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Όταν μια κάμερα δεν μπορεί να δει αυτό που ρώτησες, το Sentient το λέει αντί να πει ότι το στιγμιότυπο δεν έδωσε χρήσιμη απάντηση.",
- "Doorbell announcements keep to the chosen speech language.": "Οι ανακοινώσεις του κουδουνιού μένουν στην επιλεγμένη γλώσσα ομιλίας."
+ "Doorbell announcements keep to the chosen speech language.": "Οι ανακοινώσεις του κουδουνιού μένουν στην επιλεγμένη γλώσσα ομιλίας.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Η ρύθμιση ζητά πλέον μόνο ένα όνομα· ο οδηγός μπορεί μετά να συμπληρώσει ό,τι βρει με ένα πάτημα.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Οι Ρυθμίσεις έχουν 51 λιγότερους διακόπτες: οι λειτουργίες που απλώς κάνουν τις απαντήσεις πιο ακριβείς είναι πάντα ενεργές και οι σχετικές επιλογές ακολουθούν τον κύριο διακόπτη τους."
 }

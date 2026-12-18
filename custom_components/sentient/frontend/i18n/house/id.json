@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "tetap mati: dimatikan seseorang",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "Mengatur suhu saat pemanas mati tidak lagi terdengar seperti kegagalan, dan jawaban dari log tamu serta ringkasan pagi lebih akurat.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Saat kamera tidak bisa melihat yang Anda tanyakan, Sentient mengatakannya, bukan bilang bahwa cuplikan tidak memberi jawaban yang berguna.",
- "Doorbell announcements keep to the chosen speech language.": "Pengumuman bel pintu tetap menggunakan bahasa lisan yang dipilih."
+ "Doorbell announcements keep to the chosen speech language.": "Pengumuman bel pintu tetap menggunakan bahasa lisan yang dipilih.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Penyiapan kini hanya meminta nama; wizard lalu bisa mengisi semua yang ditemukannya dengan sekali ketuk.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Pengaturan kini punya 51 sakelar lebih sedikit: fitur yang hanya membuat jawaban lebih akurat selalu aktif, dan opsi terkait mengikuti sakelar utamanya."
 }

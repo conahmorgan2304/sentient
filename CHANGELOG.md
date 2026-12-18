@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.63.0
+
+- **Faster setup:** adding Sentient asks only for a name. It used to be followed by one form of over 400 settings; every setting still starts at the same default, and the set-up wizard on the Sentient page fills in the rest from the house. The wizard has a new **Use everything suggested** button that fills every step in one go (never over anything already chosen), then goes straight to the speaker test.
+- **51 fewer switches in Settings.** 40 more settings are now always on (57 in all). Each one is local (no AI call of its own, or it saves one), never speaks or switches anything by itself, keeps nothing outside the house and only makes answers more accurate or honest: instant answers, capability awareness, focused tools, put it right, the ask-first label, the moment and room memory in the voice context, the house ledger and expectations, time-aware memory, habits proving themselves before they're offered, self-grading, the Mind page cards, House health's score, the record of what left the house, local camera event evidence and page-by-page manuals among them (`const.ALWAYS_ON`). Guest mode and private rooms still limit what they share. A house that had one off gets it switched on at the next start, and an attempt to switch one off (an old backup, an automation) is put back.
+- **Related settings follow their main switch** (`const.FOLLOWS`): Conversation sessions now covers follow-ups on the same subject, carrying on in another room, recent subjects, stopping a running request and sign-offs; Rules, Music, Ready for tonight, Ask through Alexa, Voice recognition, the overnight reflection and Suggest routines each carry their one follow-on option. Choices about privacy or what is said aloud (unified evidence, history from voice speakers, know people, who's where, the current house context, language strictness, security reasoning, varied and streamed replies) keep their own switches.
+- With the moment always on, the voice context's "what just happened" covers the last 45 minutes of real events; what Sentient itself said is no longer repeated there (the timeline tool still has it).
+- Home Assistant's exposure settings not being loaded yet no longer breaks the voice context during start-up.
+
 ## 1.62.10
 
 - **Setup Doctor:** a selected AI Task with an unknown last-activity timestamp is not necessarily unavailable; show a check instead of a confirmed failure and advise testing it directly in Home Assistant. Missing or genuinely unavailable entities still fail the check (#420).

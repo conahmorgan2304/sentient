@@ -6,7 +6,7 @@ import math
 import re
 
 from homeassistant.auth.permissions.const import POLICY_READ
-from homeassistant.components.homeassistant.exposed_entities import async_should_expose
+from homeassistant.components.homeassistant.exposed_entities import async_should_expose as _should_expose
 from homeassistant.core import callback
 from homeassistant.util import dt as dt_util
 
@@ -18,6 +18,14 @@ DOMAINS = {'climate', 'light', 'switch', 'cover', 'lock', 'alarm_control_panel',
 ATTRS = ('current_temperature', 'temperature', 'hvac_action', 'unit_of_measurement', 'device_class')
 WINDOW = timedelta(minutes=30)
 
+
+
+def async_should_expose(hass, assistant: str, entity_id: str) -> bool:
+    """Exposed to voice assistants; nothing counts as exposed before Home Assistant's exposure settings have loaded."""
+    try:
+        return _should_expose(hass, assistant, entity_id)
+    except KeyError:
+        return False
 
 def words(text):
     return set(re.findall(r'[^\W_]+', text.casefold())) - {'the', 'a', 'is', 'in', 'it', 'on', 'off', 'how', 'what', 'my', 'to', 'and'}

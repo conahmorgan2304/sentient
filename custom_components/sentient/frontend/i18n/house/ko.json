@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "꺼진 채 유지: 누군가 끔",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "난방이 꺼진 상태에서 온도를 설정해도 더 이상 실패처럼 들리지 않으며, 방문자 기록과 브리핑 답변이 더 정확해졌습니다.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "카메라에서 물어본 대상이 보이지 않으면 Sentient는 스냅샷에서 쓸 만한 답을 얻지 못했다고 하지 않고 보이지 않는다고 말합니다.",
- "Doorbell announcements keep to the chosen speech language.": "초인종 알림은 선택한 음성 언어로 안내됩니다."
+ "Doorbell announcements keep to the chosen speech language.": "초인종 알림은 선택한 음성 언어로 안내됩니다.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "이제 설정에서는 이름만 묻습니다. 그다음 마법사가 찾은 것을 한 번에 모두 채울 수 있습니다.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "설정의 스위치가 51개 줄었습니다. 답변을 더 정확하게만 하는 기능은 항상 켜져 있고, 관련 옵션은 주 스위치를 따릅니다."
 }

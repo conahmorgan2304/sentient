@@ -201,7 +201,7 @@ async def test_settings_and_forgetting_clear_records(hass):
     forget_recent(rt)
     assert not rt.control.recovery_records
     rt.control.recovery_records[('kitchen', None, None)] = {'private': 'old'}
-    hass.config_entries.async_update_entry(entry, options={CONF: False})
+    hass.config_entries.async_update_entry(entry, options={'conversation_sessions': False})  # any real change
     await hass.async_block_till_done()
     assert not rt.control.recovery_records
 

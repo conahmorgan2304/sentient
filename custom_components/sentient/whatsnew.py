@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.63.0": [
+        "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.",
+        "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.",
+    ],
     "1.62.10": [
         "Setup Doctor distinguishes untested AI tasks from unavailable ones.",
     ],

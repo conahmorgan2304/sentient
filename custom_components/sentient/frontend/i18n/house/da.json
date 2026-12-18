@@ -1856,5 +1856,7 @@
  "stayed off: switched off by someone": "forblev slukket: slukket af nogen",
  "Setting a temperature while the heating is off no longer sounds like a failure, and visitor-log and briefing answers are more accurate.": "At indstille en temperatur, mens varmen er slukket, lyder ikke længere som en fejl, og svar fra besøgsloggen og briefingen er mere præcise.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.": "Når et kamera ikke kan se det, du spurgte om, siger Sentient det i stedet for at sige, at billedet ikke gav et brugbart svar.",
- "Doorbell announcements keep to the chosen speech language.": "Dørklokkens beskeder holder sig til det valgte talesprog."
+ "Doorbell announcements keep to the chosen speech language.": "Dørklokkens beskeder holder sig til det valgte talesprog.",
+  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.": "Opsætningen spørger nu kun om et navn; guiden kan derefter udfylde alt, den finder, med ét tryk.",
+  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Indstillinger har 51 færre kontakter: funktioner, der kun gør svarene mere præcise, er altid slået til, og relaterede valg følger deres hovedkontakt."
 }

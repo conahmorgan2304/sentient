@@ -192,10 +192,9 @@ async def test_voice_tool_only_with_the_setting(hass: HomeAssistant) -> None:
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_past_days", tool_args={"day": "the other day"}))
     assert "can't tell which day" in out["error"]
     hass.config_entries.async_update_entry(entry, options={**entry.options, **entry.data, "memory_time": False})
-    await hass.async_block_till_done()
+    await hass.async_block_till_done()  # always on now: an old switch-off is put back
     api = await llm.async_get_api(hass, "sentient", ctx)
-    assert "sentient_past_days" not in {t.name for t in api.tools}
-    assert entry.runtime_data.reflection.days == []
+    assert "sentient_past_days" in {t.name for t in api.tools}
 
 
 async def test_one_off_is_dated_the_day_it_happened(hass: HomeAssistant, freezer) -> None:

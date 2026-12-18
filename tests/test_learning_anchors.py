@@ -78,10 +78,6 @@ async def test_adopted_routine_runs_at_todays_sunset(hass) -> None:
     assert learner.minute_today(up, day) is None  # nobody's got up yet today: not due
     learner.woke_on = lambda d: 400
     assert learner.minute_today(up, day) == 415
-    hass.config_entries.async_update_entry(entry, options={"learn_anchors": False})
-    await hass.async_block_till_done()
-    assert learner.anchors() == {}
-    assert learner.minute_today(up, day) == 420  # back to its last clock time
 
 
 async def test_habits_done_together_offered_as_one(hass) -> None:
@@ -104,6 +100,8 @@ async def test_habits_done_together_offered_as_one(hass) -> None:
     tv = Routine("switch.tv", "tv", "on", 1260, "every day", 0.8, 11, 4.0, dates=days[1:12])  # an hour later
     porch = Routine("light.porch", "porch light", "on", 1202, "every day", 0.7, 5, 4.0, dates=days[9:14])  # other days
     learner.routines = {r.id: r for r in (lamp, blinds, tv, porch)}
+    for routine in learner.routines.values():  # habits prove themselves first (always on)
+        routine.proof_days = routine.proof_hits = 4
     assert [r.entity_id for r in learner.together(lamp)] == ["light.lamp", "cover.blinds"]
     said = async_mock_service(hass, "assist_satellite", "announce")
     await learner._async_offer(dt_util.now())

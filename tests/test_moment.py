@@ -25,12 +25,6 @@ async def _prompt(hass) -> str:
     return (await llm.async_get_api(hass, DOMAIN, CTX)).api_prompt
 
 
-async def test_off_adds_nothing(hass: HomeAssistant) -> None:
-    hass.states.async_set("person.sam", "home", {"friendly_name": "Sam"})
-    await _setup(hass)
-    assert "Who's about" not in await _prompt(hass)
-
-
 async def test_the_moment_is_in_every_reply(hass: HomeAssistant, freezer) -> None:
     await hass.config.async_set_time_zone("Europe/London")
     freezer.move_to("2026-11-22T18:00:00+00:00")

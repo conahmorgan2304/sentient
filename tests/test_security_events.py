@@ -550,21 +550,18 @@ async def test_retention_still_expires_records_when_features_are_off(hass, freez
     obj.async_stop()
 
 
-async def test_full_settings_expose_all_four_features_off_by_default(hass, hass_ws_client):
+async def test_settings_offer_clip_sharing_and_keep_the_evidence_features_on(hass, hass_ws_client):
     from tests.test_phase3 import _setup
-    entry = await _setup(hass)
+    await _setup(hass)
     ws = await hass_ws_client(hass)
     await ws.send_json({"id": 1, "type": "sentient/settings"})
     result = (await ws.receive_json())["result"]
-    keys = {"security_event_evidence", "security_conversation_context", "security_event_feedback", "share_clip_analysis"}
-    assert all(result["data"][key] is False for key in keys)
-    assert keys <= {field["name"] for group in result["groups"] for field in group["schema"]}
+    offered = {field["name"] for group in result["groups"] for field in group["schema"]}
+    always = {"security_event_evidence", "security_conversation_context", "security_event_feedback"}
+    assert result["data"]["share_clip_analysis"] is False and "share_clip_analysis" in offered
+    assert all(result["data"][key] is True for key in always) and not always & offered  # 1.63.0: always on
     api = await llm.async_get_api(hass, "sentient", context())
-    assert not {"sentient_security_event", "sentient_security_feedback"} & {tool.name for tool in api.tools}
-    from custom_components.sentient.llm_api import WhatHappenedTool
-    result = await WhatHappenedTool().async_call(hass, llm.ToolInput(tool_name="sentient_what_happened",
-        tool_args={"camera": "garden", "event_id": "123.event"}), context())
-    assert "Enable a security event feature" in result["error"]
+    assert {"sentient_security_event", "sentient_security_feedback"} <= {tool.name for tool in api.tools}
 
 
 async def test_ambiguous_camera_names_are_not_silently_resolved(hass):
@@ -634,7 +631,7 @@ async def test_late_snapshot_preparation_does_not_wake_camera_after_forgetting(h
         wake.assert_not_awaited()
 
 
-async def test_disabling_settings_clears_shared_answers_focus_and_tools(hass):
+async def test_a_settings_change_clears_shared_answers_and_focus(hass):
     from tests.test_phase3 import _setup
     entry = await _setup(hass, share_clip_analysis=True, security_event_evidence=True,
                          security_conversation_context=True, security_event_feedback=True, clip_cameras=["camera.garden"])
@@ -644,13 +641,10 @@ async def test_disabling_settings_clears_shared_answers_focus_and_tools(hass):
     await rt.clip_analysis.analyse("garden", "123.event", 1, 20, None, "neutral",
                                    AsyncMock(return_value={"summary": "A visitor arrived", "worth": False, "kind": "visitor"}))
     assert rt.clip_analysis._cache and rt.security_events._focus
-    hass.config_entries.async_update_entry(entry, options={**entry.data, "share_clip_analysis": False,
-        "security_event_evidence": False, "security_conversation_context": False, "security_event_feedback": False})
+    hass.config_entries.async_update_entry(entry, options={**entry.data, "share_clip_analysis": False})
     await hass.async_block_till_done()
-    assert not rt.clip_analysis._cache and not rt.security_events._focus and not rt.security_events.recent()
+    assert not rt.clip_analysis._cache and not rt.security_events._focus  # a settings change drops shared answers
     assert "123.event" in rt.security_events.items  # retained until expiry/forget, as the setting describes
-    api = await llm.async_get_api(hass, "sentient", context())
-    assert not {"sentient_security_event", "sentient_security_feedback"} & {tool.name for tool in api.tools}
 
 
 async def test_event_and_cache_storage_are_bounded(hass):

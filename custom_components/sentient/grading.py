@@ -6,8 +6,8 @@ device still catching up doesn't count). A wrong one goes into "Where the voice 
 becomes a lesson ("Check the back door on the device before saying whether it's open or closed."), once per device.
 
 Only clear statements are checked: one device and one state in a sentence, no question, no "if", no negation, and
-not a report of something it just did (those are checked when they happen). No AI. Setting: "Grade its own answers"
-(off by default); needs the reliability log.
+not a report of something it just did (those are checked when they happen). No AI. Always on
+since 1.63.0, with the reliability log.
 """
 from __future__ import annotations
 

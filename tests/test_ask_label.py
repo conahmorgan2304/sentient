@@ -32,16 +32,6 @@ def _label(hass: HomeAssistant, entity_id: str, name: str = "Sentient: ask first
     return label.label_id
 
 
-async def test_off_by_default_the_label_means_nothing(hass: HomeAssistant) -> None:
-    entry = await _setup(hass)
-    _label(hass, "light.lamp")
-    assert labelled(hass, entry.runtime_data.options) == set()
-    assert entry.runtime_data.trust.level("light.lamp") == "do"
-    on = async_mock_service(hass, "light", "turn_on")
-    await entry.runtime_data.learner._async_do(entry.runtime_data.learner.get(LAMP.id))
-    assert on  # just done, as before
-
-
 async def test_a_labelled_device_is_asked_about_whatever_the_trust_level(hass: HomeAssistant) -> None:
     entry = await _setup(hass, **ON)
     _label(hass, "light.lamp")
@@ -93,14 +83,7 @@ async def test_the_voice_is_told_only_about_exposed_labelled_devices(hass: HomeA
     assert "Ask first: before you change Lamp," in prompt and "Hidden lamp" not in prompt
 
 
-async def test_no_prompt_line_when_off(hass: HomeAssistant) -> None:
-    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
 
-    assert await async_setup_component(hass, "homeassistant", {})
-    await _setup(hass)
-    _label(hass, "light.lamp")
-    async_expose_entity(hass, "conversation", "light.lamp", True)
-    assert "before you change Lamp" not in await _prompt(hass)
 
 
 

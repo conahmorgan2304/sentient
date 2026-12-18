@@ -378,8 +378,9 @@ async def test_the_same_ai_job_twice_is_answered_from_case_memory(hass: HomeAssi
     assert len(calls) == 2  # pictures are never answered from memory
     hass.config_entries.async_update_entry(entry, options={**entry.options, "ai_case_memory": False})
     await hass.async_block_till_done()
+    assert entry.options["ai_case_memory"] is True  # always on now: an old switch-off is put back
     await gate.async_call(dict(job))
-    assert len(calls) == 3 and not entry.runtime_data.brain.cases
+    assert len(calls) == 2
 
 
 async def test_surprise_gating_watches_before_it_skips(hass: HomeAssistant, freezer):

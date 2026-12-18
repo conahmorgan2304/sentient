@@ -198,7 +198,7 @@ async def test_switching_it_off_clears_what_was_read(hass: HomeAssistant, tmp_pa
     await hass.async_block_till_done(wait_background_tasks=True)
     db = entry.runtime_data.brain.db
     assert (await hass.async_add_executor_job(pages.status, db))["pages"] == 4  # read in the background at start
-    hass.config_entries.async_update_entry(entry, options={"manuals": True, "manuals_pages": False})
+    hass.config_entries.async_update_entry(entry, options={"manuals": False})  # page reading follows Manuals
     await hass.async_block_till_done(wait_background_tasks=True)
     assert (await hass.async_add_executor_job(pages.status, db))["documents"] == 0
 

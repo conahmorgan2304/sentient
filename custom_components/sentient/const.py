@@ -525,4 +525,49 @@ ALWAYS_ON: frozenset[str] = frozenset({
     # switch, as it contacts GitHub)
     "action_recovery", "specific_clarification", "behaviour_explanations",
     "evidence_awareness", "speech_failure_notification", "frigate_pipeline_health", "autooff_respect_recent_voice",
+    # 1.63.0, faster setup: everything below is local (no AI call of its own, or it saves one), never speaks or
+    # switches anything by itself, keeps nothing outside the house and makes answers more accurate or honest. Each
+    # had been running on a real house for weeks. Guest mode and private rooms still limit what they share.
+    # Answers that are right first time
+    "instant_answers", "capability_awareness", "focused_tools", "put_right", "self_grading", "ask_first_by_label",
+    "search_hints", "style_feedback", "pronounce_names", "say_numbers_as_words",
+    # what the voice knows about the house right now
+    "prompt_recent", "relevant_memories", "situations", "moment_awareness", "room_memory",
+    # local learning and memory (questions it raises still only come through "Curiosity")
+    "house_ledger", "expectations", "learn_reactions", "beliefs", "ai_case_memory", "memory_time", "learn_anchors",
+    "learn_corrections", "prove_routines", "routine_evidence",
+    # the Mind page, House health and being open about AI use
+    "normal_day", "thoughts", "knowledge_card", "proposals", "privacy_log", "health_score", "voice_speed_watchdog",
+    # camera evidence behind camera and visitor answers (kept locally for seven days)
+    "security_event_evidence", "security_conversation_context", "security_event_feedback", "security_coverage",
+    "incident_stages",
+    # documents and reading: fewer AI calls, no gaps
+    "manuals_local_text", "manuals_pages", "read_ahead",
 })
+
+# 1.63.0: settings that only ever made sense together with another one now simply follow it, so one switch does the
+# job of several. Setting -> the switch it follows.
+FOLLOWS: dict[str, str] = {
+    **{k: "conversation_sessions" for k in ("contextual_followups", "recent_followup_context", "conversation_recovery",
+                                            "room_conversation_handoff", "conversation_cues")},
+    "rule_outcomes": "rules",
+    "music_transfer": "music",
+    "ready_tonight_follow": "ready_tonight",
+    "alexa_late_answers": "alexa_skill",
+    "speaker_memories": "voice_id",
+    "memory_upkeep": "reflection",
+    "routine_fading": "suggest_routines",
+}
+
+# Not offered in Settings: always on, or set by the switch they follow.
+FIXED_SETTINGS: frozenset[str] = ALWAYS_ON | frozenset(FOLLOWS)
+
+
+def fixed_settings(options: dict) -> dict:
+    """The always-on and following settings that differ from what they must be: {key: value} to store."""
+    out = {k: True for k in ALWAYS_ON if options.get(k) is not True}
+    for child, parent in FOLLOWS.items():
+        want = bool(options.get(parent))
+        if options.get(child) is not want:
+            out[child] = want
+    return out

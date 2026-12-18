@@ -80,9 +80,9 @@ Enable **Settings → System → This page → Enable Sentient Dashboard** to ad
 **Requirements.** Home Assistant **2025.10 or newer**. For voice, configure a compatible Home Assistant conversation agent that can use Assist tools. Google Gemini, OpenAI and Ollama are examples. Spoken output needs a supported Assist satellite or media player and voice setup. Camera analysis and many background AI features also need a compatible **AI Task** entity. Provider fees and model capabilities depend on the integration you choose.
 
 1. On **2026.11 or newer**, open **Settings → Marketplace** and install **Sentient**. On **2025.10–2026.10**, search for it in **HACS**, download it and restart Home Assistant.
-2. If setup hasn’t started, open **Settings → Devices & services → Add integration → Sentient**. Name your assistant, choose speakers and set quiet hours.
+2. If setup hasn’t started, open **Settings → Devices & services → Add integration → Sentient** and give your assistant a name. That’s the whole first step.
 3. For standard voice setup, open **Settings → Voice assistants**, select the conversation agent and enable **Sentient** alongside **Assist** under **Control Home Assistant**. Follow the dedicated instructions if you want enforced confirmation via a separate guarded agent. [Guarded voice setup](docs/VOICE_CONTROL.md#enable-enforced-confirmation)
-4. Open Sentient’s sidebar and use the **Set-up wizard** to configure the features you want. **Setup doctor** checks the configuration and points out missing inputs. [Full set-up guide](docs/SETUP.md)
+4. Open Sentient’s sidebar. The **Set-up wizard** opens by itself: press **Use everything suggested** to fill in speakers, rooms, the AI and cameras from your house in one go, or step through it. **Setup doctor** checks the configuration and points out missing inputs. [Full set-up guide](docs/SETUP.md)
 
 Install updates through Marketplace or HACS and restart Home Assistant when prompted. [Update behaviour](docs/UPDATES.md)
 

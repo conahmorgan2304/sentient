@@ -153,19 +153,18 @@ async def test_native_settings_preserve_the_temperature_when_switching_units(has
     assert entry.options["heating_night_temp"] == 21.1
 
 
-async def test_initial_setup_uses_home_assistants_unit_for_entered_temperatures(hass):
-    hass.config.units = US_CUSTOMARY_SYSTEM
-    wizard = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
-    flow_id = wizard["flow_id"]
-    form = await hass.config_entries.flow.async_configure(flow_id, {"persona": "Nova"})
-    fields = {str(marker): field for marker, field in form["data_schema"].schema.items()}
-    assert fields["heating_night_temp"].config["unit_of_measurement"] == "°F"
-    result = await hass.config_entries.flow.async_configure(flow_id, {
-        "temperature_unit": "celsius", "heating_night_temp": 68,
-    })
-    assert result["type"] is FlowResultType.CREATE_ENTRY
-    assert result["data"]["heating_night_temp"] == 20
-    assert result["data"]["temperature_unit"] == "celsius"
+async def test_initial_setup_stores_celsius_defaults_whatever_home_assistants_unit(hass):
+    """1.63.0: setting up asks only for a name; the defaults it stores are Celsius, as every saved setting is."""
+    results = {}
+    for name, units in (("metric", METRIC_SYSTEM), ("us", US_CUSTOMARY_SYSTEM)):
+        hass.config.units = units
+        flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
+        result = await hass.config_entries.flow.async_configure(flow["flow_id"], {"persona": "Nova"})
+        assert result["type"] is FlowResultType.CREATE_ENTRY
+        results[name] = result["data"]
+        for entry in hass.config_entries.async_entries(DOMAIN):
+            await hass.config_entries.async_remove(entry.entry_id)
+    assert results["us"]["heating_night_temp"] == pytest.approx(results["metric"]["heating_night_temp"], abs=0.1)
 
 
 async def test_panel_saves_using_the_forms_displayed_unit(hass, hass_ws_client):

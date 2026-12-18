@@ -10,15 +10,15 @@ from custom_components.sentient.const import DOMAIN
 async def test_full_flow(hass: HomeAssistant) -> None:
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert result["type"] is FlowResultType.FORM and result["step_id"] == "user"
-    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"persona": "Nova"})
-    assert result["step_id"] == "speech"
-    result = await hass.config_entries.flow.async_configure(
-        result["flow_id"],
-        {"speakers": [], "quiet_start": "21:00:00", "quiet_end": "08:00:00", "motion_window": 3,
-         "banned_words": "sir", "suppress_entities": [], "suppress_seconds": 60, "prompt_memories": 25},
-    )
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], {"persona": " Nova "})
+    # 1.63.0: the name is the whole first step (it used to be followed by a form of over 400 settings)
     assert result["type"] is FlowResultType.CREATE_ENTRY
     assert result["title"] == "Nova"
+    data = result["result"].data
+    assert data["persona"] == "Nova" and data["simple_settings"] is True
+    # every other setting starts at the default the long form used to store
+    assert data["quiet_start"] == "21:00:00" and data["prompt_memories"] == 25
+    await hass.async_block_till_done()
     # only one brain per house
     again = await hass.config_entries.flow.async_init(DOMAIN, context={"source": config_entries.SOURCE_USER})
     assert again["type"] is FlowResultType.ABORT
@@ -51,10 +51,10 @@ async def test_options_menu_and_memory_manager(hass: HomeAssistant) -> None:
     texts = sorted(m.text for m in mem.items)
     assert texts == ["Dinner is at six", "The bins go out on Wednesday nights"]
     assert mem.get(keep.id).text.endswith("Wednesday nights")
-    from custom_components.sentient.const import ALWAYS_ON
+    from custom_components.sentient.const import FIXED_SETTINGS
 
     # settings untouched (beyond the always-on checks, which are set at start)
-    assert {k: v for k, v in entry.options.items() if k not in ALWAYS_ON} == {"motion_window": 7}
+    assert {k: v for k, v in entry.options.items() if k not in FIXED_SETTINGS} == {"motion_window": 7}
 
 
 async def test_options_settings(hass: HomeAssistant) -> None:

@@ -175,13 +175,12 @@ async def test_ai_limit_proposals_cannot_round_to_unlimited_or_exceed_ui_bound(h
         assert limit < candidates[0]['value'] <= 5000
 
 
-@pytest.mark.parametrize('change', ['disabled', 'stale', 'cleared', 'expired', 'invalid_value'])
+@pytest.mark.parametrize('change', ['stale', 'cleared', 'expired', 'invalid_value'])
 async def test_old_proposal_cannot_apply_after_its_context_changes(hass, freezer, change):
     from tests.test_proposals import _setup as setup, REPEAT
     entry = await setup(hass, remark_repeat_hours=6)
     props = entry.runtime_data.proposals
     props.refresh([REPEAT])
-    if change == 'disabled': hass.config_entries.async_update_entry(entry, options={'proposals': False})
     if change == 'stale': hass.config_entries.async_update_entry(entry, options={'remark_repeat_hours': 18})
     if change == 'cleared': hass.config_entries.async_update_entry(entry, data={k:v for k,v in entry.data.items() if k != 'remark_repeat_hours'})
     if change == 'expired': freezer.tick(timedelta(days=8))

@@ -3799,7 +3799,8 @@ class SentientAPI(llm.API):
         if opts.get("voice_lists", True) and self.hass.states.async_entity_ids("todo"):
             lines.append("Shopping and to-do lists: use sentient_lists (add, tick off, put back, take off, read out). "
                          "Say something was done only if it's in the tool's done.")
-        if opts.get("security_coverage"):
+        if opts.get("security_coverage") and (opts.get("security_incidents") or opts.get("camera_security")):
+            # only where there are incidents to ask about: a house without them keeps its prompt lean
             lines.append("For what happened during a security incident, which way someone went, or whether a camera "
                          "missed part of the incident, use sentient_incidents or sentient_security_event for a selected "
                          "Frigate event. Say which observations are linked and where evidence is missing. Keep the "
