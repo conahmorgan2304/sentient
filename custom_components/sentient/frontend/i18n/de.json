@@ -1487,5 +1487,8 @@
  "…this value": "…diesen Wert",
  "…within": "…innerhalb von",
  "↻ NEW PICTURE": "↻ NEUES BILD",
- "USE EVERYTHING SUGGESTED": "ALLE VORSCHLÄGE ÜBERNEHMEN"
+ "USE EVERYTHING SUGGESTED": "ALLE VORSCHLÄGE ÜBERNEHMEN",
+ "USUAL AI DOWN · BACKUP ANSWERING": "ÜBLICHE KI AUSGEFALLEN · ERSATZ ANTWORTET",
+ "The usual AI isn't answering": "Die übliche KI antwortet nicht",
+ "The backup AI is answering background jobs until it's back": "Bis sie zurück ist, übernimmt die Ersatz-KI die Hintergrundaufgaben"
 }

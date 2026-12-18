@@ -26,6 +26,12 @@ the overnight reflection use Home Assistant's **AI Task** — add one from your 
 (Google Gemini, OpenAI, Ollama…) and pick it under *Cameras & video → Doorbell & AI looks*. The
 *daily AI limit* there caps background looks; things people ask for always go through.
 
+**Backup AI (optional).** You can also pick a second AI Task, a local Ollama model for example, as the *Backup AI*. It
+answers a background job whenever the usual one fails. While the usual one is down, the backup goes first, and the
+usual one is tried again every five minutes. With a local backup, the briefing and camera summaries keep working when
+the internet or a cloud provider is down. Pictures and clips need an Ollama model that can see images, such as a
+vision model.
+
 ## 3. Rooms
 
 Sentient speaks where people are, so it needs to know which room things are in:

@@ -1487,5 +1487,8 @@
  "…this value": "…這個值",
  "…within": "…之內",
  "↻ NEW PICTURE": "↻ 新圖片",
- "USE EVERYTHING SUGGESTED": "全部採用建議"
+ "USE EVERYTHING SUGGESTED": "全部採用建議",
+ "USUAL AI DOWN · BACKUP ANSWERING": "常用 AI 故障 · 備用 AI 回應中",
+ "The usual AI isn't answering": "常用 AI 沒有回應",
+ "The backup AI is answering background jobs until it's back": "恢復前由備用 AI 處理背景工作"
 }

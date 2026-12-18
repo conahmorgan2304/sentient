@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Inställningar har 51 färre brytare: funktioner som bara gör svaren mer exakta är alltid på, och relaterade val följer sin huvudbrytare.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "En ny sensor, Kamerasammanfattningar, visar den senaste sammanfattningen från varje kamera, redo för instrumentpaneler och automationer.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Skulle ha sagt att något var på, av, öppet eller stängt när det inte var det: rättat först",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Innan Sentient säger att en enhet är på, av, öppen eller stängd kontrollerar den huset och rättar meningen om den är inaktuell."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Innan Sentient säger att en enhet är på, av, öppen eller stängd kontrollerar den huset och rättar meningen om den är inaktuell.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "En reserv-AI, till exempel en lokal Ollama-modell, kan ta över bakgrundsjobb när din vanliga AI slutar svara."
 }

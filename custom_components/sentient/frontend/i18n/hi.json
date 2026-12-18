@@ -1487,5 +1487,8 @@
  "…this value": "…यह मान",
  "…within": "…अंदर",
  "↻ NEW PICTURE": "↻ नई तस्वीर",
- "USE EVERYTHING SUGGESTED": "सभी सुझाव इस्तेमाल करें"
+ "USE EVERYTHING SUGGESTED": "सभी सुझाव इस्तेमाल करें",
+ "USUAL AI DOWN · BACKUP ANSWERING": "सामान्य एआई बंद · बैकअप जवाब दे रहा है",
+ "The usual AI isn't answering": "सामान्य एआई जवाब नहीं दे रहा",
+ "The backup AI is answering background jobs until it's back": "जब तक यह लौटता नहीं, बैकअप एआई पृष्ठभूमि के काम सँभाल रहा है"
 }

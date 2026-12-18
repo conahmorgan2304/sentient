@@ -1487,5 +1487,8 @@
  "…this value": "…הערך הזה",
  "…within": "…בְּתוֹך",
  "↻ NEW PICTURE": "↻ תמונה חדשה",
- "USE EVERYTHING SUGGESTED": "להשתמש בכל ההצעות"
+ "USE EVERYTHING SUGGESTED": "להשתמש בכל ההצעות",
+ "USUAL AI DOWN · BACKUP ANSWERING": "הבינה הרגילה מושבתת · הגיבוי עונה",
+ "The usual AI isn't answering": "הבינה הרגילה לא עונה",
+ "The backup AI is answering background jobs until it's back": "הבינה הגיבוי מטפלת בעבודות הרקע עד שהרגילה תחזור"
 }

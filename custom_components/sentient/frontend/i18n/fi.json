@@ -1487,5 +1487,8 @@
  "…this value": "…tämä arvo",
  "…within": "…sisällä",
  "↻ NEW PICTURE": "↻ UUSI KUVA",
- "USE EVERYTHING SUGGESTED": "KÄYTÄ KAIKKIA EHDOTUKSIA"
+ "USE EVERYTHING SUGGESTED": "KÄYTÄ KAIKKIA EHDOTUKSIA",
+ "USUAL AI DOWN · BACKUP ANSWERING": "TAVALLINEN TEKOÄLY POISSA · VARA VASTAA",
+ "The usual AI isn't answering": "Tavallinen tekoäly ei vastaa",
+ "The backup AI is answering background jobs until it's back": "Varatekoäly hoitaa taustatyöt, kunnes tavallinen palaa"
 }

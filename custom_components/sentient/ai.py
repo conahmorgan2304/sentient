@@ -39,6 +39,7 @@ from .const import (
     CONF_BUDGET_NOTICING,
     CONF_DAILY_AI_LIMIT,
     CONF_PRIVACY_LOG,
+    CONF_BACKUP_AI,
     CONF_SMART_AI,
     DEFAULT_DAILY_AI_LIMIT,
     DOMAIN,
@@ -94,6 +95,8 @@ class AIGate:
         self._observed_by_entity: dict[str, deque] = {}  # volatile service outcomes for opted-in routing
         self._observed_by_family: dict[tuple[str, str], deque] = {}  # the same, per provider and kind of job
         self._last_route = {"switched": False, "reason": "default_provider"}
+        self.backup_today = 0  # jobs the backup AI Task answered today (the usual one didn't)
+        self._usual_tried = 0.0  # monotonic time the usual AI was last tried while it was failing
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
@@ -125,6 +128,7 @@ class AIGate:
             if type(estimates) is int and 0 < estimates <= self.service_attempts and cost is not None and cost >= 0:
                 self.estimated_attempts, self.estimated_cost = estimates, cost
             self.failed_today = int(data.get("failed_today") or 0)
+            self.backup_today = int(data.get("backup_today") or 0)
             self.capped_at = data.get("capped_at")
         elif data.get("day") and data.get("counts"):
             self.history[data["day"]] = sum(data["counts"].values())
@@ -141,6 +145,7 @@ class AIGate:
             "day": self.day, "counts": self.counts, "history": self.history, "failed_today": self.failed_today,
             "fails_in_row": self.fails_in_row, "last_error": self.last_error, "last_error_at": self.last_error_at,
             "last_ok_at": self.last_ok_at, "capped_at": self.capped_at, "sent": self.sent,
+            "backup_today": self.backup_today,
         }
 
     def _save(self) -> None:
@@ -161,7 +166,7 @@ class AIGate:
             self.history[self.day] = sum(self.counts.values())
             self._trim()
         self.day, self.counts, self.failed_today, self.capped_at = today, {}, 0, None
-        self.service_attempts = self.retry_attempts = self.estimated_attempts = 0
+        self.service_attempts = self.retry_attempts = self.estimated_attempts = self.backup_today = 0
         self.estimated_cost = 0.0
         self._save()
 
@@ -369,6 +374,15 @@ class AIGate:
         def current():
             return generation == self._generation and self.options is options
 
+        # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
+        # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.
+        backup = None if synthetic else self._backup(data.get("entity_id"))
+        if backup and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
+            try:
+                return await self._call_backup(data, backup, timeout, current, started_at, cases)
+            except AIUnavailable:
+                if not current():
+                    raise
         try:
             async with asyncio.timeout(timeout):
                 try:
@@ -387,7 +401,10 @@ class AIGate:
         except Exception as err:  # noqa: BLE001 - every failure means "use the plain version"
             if current() and not synthetic:
                 self.failed(err)
+                self._usual_tried = monotonic()
                 self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
+                if backup and not isinstance(err, AIUnavailable):
+                    return await self._call_backup(data, backup, timeout, current, monotonic(), cases)
             raise AIUnavailable(f"The AI didn't answer: {err or type(err).__name__}") from err
         if not current():
             raise AIUnavailable("AI settings or privacy changed; response discarded")
@@ -396,6 +413,39 @@ class AIGate:
             self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
             if cases is not None:
                 cases.case_put(data, response)
+        return response or {}
+
+    def _backup(self, usual: str | None) -> str | None:
+        """The backup AI Task, when one is chosen, is there and isn't the one about to be asked anyway."""
+        backup = self.options.get(CONF_BACKUP_AI)
+        if not backup or backup == usual:
+            return None
+        state = self.hass.states.get(backup)
+        return backup if state is not None and state.state != "unavailable" else None
+
+    async def _call_backup(self, data: dict[str, Any], backup: str, timeout: float, current, started_at: float,
+                           cases) -> dict[str, Any]:
+        """One try on the backup AI Task. Its failure doesn't count against the usual one."""
+        job = {**data, "entity_id": backup}
+        self._record_call(job)
+        try:
+            async with asyncio.timeout(timeout):
+                response = await self.hass.services.async_call(
+                    'ai_task', 'generate_data', job, blocking=True, return_response=True)
+            if response is not None and not isinstance(response, dict):
+                raise HomeAssistantError('The AI service returned an invalid response format')
+        except Exception as err:  # noqa: BLE001
+            if current():
+                self._record_outcome(job, False, round((monotonic() - started_at) * 1000))
+            raise AIUnavailable(f"Neither AI answered: {err or type(err).__name__}") from err
+        if not current():
+            raise AIUnavailable("AI settings or privacy changed; response discarded")
+        self._roll()
+        self.backup_today += 1
+        self._record_outcome(job, True, round((monotonic() - started_at) * 1000))
+        self._save()
+        if cases is not None:
+            cases.case_put(data, response)
         return response or {}
 
     def failed(self, err: BaseException) -> None:
@@ -511,6 +561,8 @@ class AIGate:
             "budgets": self.budgets(),
             "failed_today": self.failed_today,
             "failing": self.failing,
+            "backup": ({"entity_id": self.options.get(CONF_BACKUP_AI), "answered_today": self.backup_today}
+                       if self.options.get(CONF_BACKUP_AI) else None),
             "last_error": self.last_error if self.failing else None,
             "last_ok": self.last_ok_at,
             "last_7_days": dict(zip(days, week)),
@@ -519,6 +571,7 @@ class AIGate:
 
 
 RETRY_AFTER = 4  # seconds
+BACKUP_FIRST_FOR = 300  # seconds: while the usual AI is failing, the backup goes first for this long between tries
 _BUSY = ("503", "429", "unavailable", "high demand", "overloaded", "resource_exhausted", "rate limit", "try again later")
 
 

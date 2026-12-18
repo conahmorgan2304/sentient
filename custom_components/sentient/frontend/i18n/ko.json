@@ -1487,5 +1487,8 @@
  "…this value": "…이 값",
  "…within": "…이내에",
  "↻ NEW PICTURE": "↻ 새 사진",
- "USE EVERYTHING SUGGESTED": "제안 모두 사용"
+ "USE EVERYTHING SUGGESTED": "제안 모두 사용",
+ "USUAL AI DOWN · BACKUP ANSWERING": "평소 AI 중단 · 백업이 응답 중",
+ "The usual AI isn't answering": "평소 AI가 응답하지 않습니다",
+ "The backup AI is answering background jobs until it's back": "돌아올 때까지 백업 AI가 백그라운드 작업을 맡습니다"
 }

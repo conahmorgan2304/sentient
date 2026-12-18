@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Ayarlarda 51 anahtar daha az var: yalnızca yanıtları daha doğru yapan özellikler her zaman açık, ilgili seçenekler de ana anahtarlarını izliyor.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Yeni Kamera özetleri sensörü her kameranın en yeni özetini gösterir; panolar ve otomasyonlar için hazırdır.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Bir şeyin açık, kapalı, açılmış ya da kapanmış olduğunu söyleyecekti ama öyle değildi: önce düzeltildi",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient bir cihazın açık, kapalı, açılmış ya da kapanmış olduğunu söylemeden önce evi kontrol eder ve eskimişse cümleyi düzeltir."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient bir cihazın açık, kapalı, açılmış ya da kapanmış olduğunu söylemeden önce evi kontrol eder ve eskimişse cümleyi düzeltir.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Her zamanki yapay zekânız yanıt vermeyi bıraktığında yerel bir Ollama modeli gibi yedek bir yapay zekâ arka plan işlerini devralabilir."
 }

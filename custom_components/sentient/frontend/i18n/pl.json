@@ -1487,5 +1487,8 @@
  "…this value": "…tej wartości",
  "…within": "…w ciągu",
  "↻ NEW PICTURE": "↻ NOWE ZDJĘCIE",
- "USE EVERYTHING SUGGESTED": "UŻYJ WSZYSTKICH PROPOZYCJI"
+ "USE EVERYTHING SUGGESTED": "UŻYJ WSZYSTKICH PROPOZYCJI",
+ "USUAL AI DOWN · BACKUP ANSWERING": "ZWYKŁA SI NIE DZIAŁA · ODPOWIADA ZAPASOWA",
+ "The usual AI isn't answering": "Zwykła SI nie odpowiada",
+ "The backup AI is answering background jobs until it's back": "Do jej powrotu prace w tle przejmuje zapasowa SI"
 }

@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Cài đặt có ít hơn 51 công tắc: các tính năng chỉ giúp câu trả lời chính xác hơn luôn bật, và các tùy chọn liên quan đi theo công tắc chính của chúng.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Cảm biến mới Tóm tắt camera hiển thị bản tóm tắt mới nhất từ mỗi camera, sẵn sàng cho bảng điều khiển và tự động hóa.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Suýt nói một thứ đang bật, tắt, mở hoặc đóng trong khi không phải vậy: đã sửa trước",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Trước khi nói một thiết bị đang bật, tắt, mở hoặc đóng, Sentient kiểm tra ngôi nhà và sửa câu nếu thông tin đã cũ."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Trước khi nói một thiết bị đang bật, tắt, mở hoặc đóng, Sentient kiểm tra ngôi nhà và sửa câu nếu thông tin đã cũ.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Một AI dự phòng, như mô hình Ollama cục bộ, có thể đảm nhận các việc nền khi AI thường dùng ngừng trả lời."
 }

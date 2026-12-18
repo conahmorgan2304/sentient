@@ -1487,5 +1487,8 @@
  "…this value": "…denne verdien",
  "…within": "…innenfor",
  "↻ NEW PICTURE": "↻ NYTT BILDE",
- "USE EVERYTHING SUGGESTED": "BRUK ALT SOM FORESLÅS"
+ "USE EVERYTHING SUGGESTED": "BRUK ALT SOM FORESLÅS",
+ "USUAL AI DOWN · BACKUP ANSWERING": "VANLIG KI NEDE · RESERVEN SVARER",
+ "The usual AI isn't answering": "Den vanlige KI-en svarer ikke",
+ "The backup AI is answering background jobs until it's back": "Reserve-KI-en tar bakgrunnsjobbene til den er tilbake"
 }

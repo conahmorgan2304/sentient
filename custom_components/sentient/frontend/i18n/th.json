@@ -1487,5 +1487,8 @@
  "…this value": "…ค่านี้",
  "…within": "…ภายใน",
  "↻ NEW PICTURE": "↻ รูปภาพใหม่",
- "USE EVERYTHING SUGGESTED": "ใช้คำแนะนำทั้งหมด"
+ "USE EVERYTHING SUGGESTED": "ใช้คำแนะนำทั้งหมด",
+ "USUAL AI DOWN · BACKUP ANSWERING": "AI ปกติล่ม · ตัวสำรองกำลังตอบ",
+ "The usual AI isn't answering": "AI ปกติไม่ตอบ",
+ "The backup AI is answering background jobs until it's back": "AI สำรองรับงานเบื้องหลังจนกว่าตัวปกติจะกลับมา"
 }

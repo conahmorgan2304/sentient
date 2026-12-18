@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "As configurações têm 51 interruptores a menos: recursos que só deixam as respostas mais precisas ficam sempre ligados, e opções relacionadas seguem o interruptor principal.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Um novo sensor Resumos das câmeras mostra o resumo mais recente de cada câmera, pronto para painéis e automações.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Teria dito que algo estava ligado, desligado, aberto ou fechado quando não estava: corrigido antes",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Antes de dizer que um dispositivo está ligado, desligado, aberto ou fechado, o Sentient confere a casa e corrige a frase se estiver desatualizada."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Antes de dizer que um dispositivo está ligado, desligado, aberto ou fechado, o Sentient confere a casa e corrige a frase se estiver desatualizada.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Uma IA reserva, como um modelo local do Ollama, pode assumir os trabalhos em segundo plano quando sua IA habitual parar de responder."
 }

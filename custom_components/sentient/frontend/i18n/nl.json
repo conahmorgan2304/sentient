@@ -1487,5 +1487,8 @@
  "…this value": "…deze waarde",
  "…within": "…binnen",
  "↻ NEW PICTURE": "↻ NIEUWE AFBEELDING",
- "USE EVERYTHING SUGGESTED": "ALLE SUGGESTIES GEBRUIKEN"
+ "USE EVERYTHING SUGGESTED": "ALLE SUGGESTIES GEBRUIKEN",
+ "USUAL AI DOWN · BACKUP ANSWERING": "GEWONE AI PLAT · RESERVE ANTWOORDT",
+ "The usual AI isn't answering": "De gewone AI antwoordt niet",
+ "The backup AI is answering background jobs until it's back": "De reserve-AI doet de achtergrondtaken tot de gewone terug is"
 }

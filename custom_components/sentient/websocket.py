@@ -82,6 +82,7 @@ from .const import (
     CONF_CLIP_KEEP,
     CONF_BUDGET_CLIPS,
     CONF_FACE_TEACH_CAMERAS,
+    CONF_BACKUP_AI,
     CONF_SMART_AI,
     CONF_PHONE_BUTTONS,
     CONF_TELEGRAM_QUESTIONS,
@@ -391,7 +392,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("door", "Doorbell & AI looks", "mdi:doorbell-video", "Doorbell log, parcels, faces, and which AI looks at pictures.", [
         CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_FACE_SENSOR, CONF_FACES, CONF_FACE_PEOPLE, CONF_FACE_TEACH, CONF_FACE_TEACH_CAMERAS, CONF_FACE_CAMERAS, CONF_FACE_FORGET_HOURS, CONF_ANNOUNCE_VISITORS, CONF_PARCEL_ALERTS, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS, CONF_ZONE_DOOR_SENSORS,
-        CONF_AI_TASK_ENTITY, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_alternative",
+        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_alternative",
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
     ("clips", "Event clips", "mdi:filmstrip-box-multiple", "Watches Frigate's recorded clips from chosen cameras and writes down what happened — on the timeline, the Sentient page and for the voice. Never spoken. The clip is deleted once watched.", [
@@ -1779,7 +1780,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Faces", "open": False, "names": [
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
-            "ai_task_entity", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
+            "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
             "camera_prefilter", "ai_routing_enabled", "ai_routing_alternative",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],

@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Pengaturan kini punya 51 sakelar lebih sedikit: fitur yang hanya membuat jawaban lebih akurat selalu aktif, dan opsi terkait mengikuti sakelar utamanya.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Sensor baru Ringkasan kamera menampilkan ringkasan terbaru dari setiap kamera, siap untuk dasbor dan otomatisasi.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Hampir mengatakan sesuatu menyala, mati, terbuka, atau tertutup padahal tidak: diperbaiki dulu",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sebelum Sentient mengatakan perangkat menyala, mati, terbuka, atau tertutup, ia memeriksa rumah dan membetulkan kalimat yang sudah usang."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sebelum Sentient mengatakan perangkat menyala, mati, terbuka, atau tertutup, ia memeriksa rumah dan membetulkan kalimat yang sudah usang.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI cadangan, seperti model Ollama lokal, dapat mengambil alih pekerjaan latar saat AI biasa Anda berhenti menjawab."
 }

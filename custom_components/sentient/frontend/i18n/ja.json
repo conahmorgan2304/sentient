@@ -1487,5 +1487,8 @@
  "…this value": "…この値",
  "…within": "…内で",
  "↻ NEW PICTURE": "↻ 新しい写真",
- "USE EVERYTHING SUGGESTED": "提案をすべて使う"
+ "USE EVERYTHING SUGGESTED": "提案をすべて使う",
+ "USUAL AI DOWN · BACKUP ANSWERING": "いつものAIが停止中・予備が応答",
+ "The usual AI isn't answering": "いつものAIが応答していません",
+ "The backup AI is answering background jobs until it's back": "復旧するまで、予備のAIがバックグラウンドの作業を担当します"
 }

@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "أصبح في الإعدادات 51 مفتاحًا أقل: الميزات التي تجعل الإجابات أدق فقط تعمل دائمًا، والخيارات المرتبطة تتبع مفتاحها الرئيسي.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "يعرض مستشعر «ملخصات الكاميرات» الجديد أحدث ملخص من كل كاميرا، جاهزًا للوحات المعلومات والأتمتة.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "كاد يقول إن شيئًا ما يعمل أو متوقف أو مفتوح أو مغلق وهو ليس كذلك: صُحّح أولًا",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "قبل أن يقول Sentient إن جهازًا يعمل أو متوقف أو مفتوح أو مغلق، يتحقق من المنزل ويصحّح الجملة إن كانت قديمة."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "قبل أن يقول Sentient إن جهازًا يعمل أو متوقف أو مفتوح أو مغلق، يتحقق من المنزل ويصحّح الجملة إن كانت قديمة.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "يمكن لذكاء اصطناعي احتياطي، مثل نموذج Ollama محلي، أن يتولى المهام الخلفية عندما يتوقف الذكاء المعتاد عن الإجابة."
 }

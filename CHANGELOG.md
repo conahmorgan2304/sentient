@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.66.0
+
+- **Works without the cloud: Backup AI** (Settings → Doorbell & AI looks → *Backup AI*, `backup_ai_task`). This is an optional second AI Task, usually a local Ollama model, for background jobs: the briefing, camera looks, summaries and the overnight think.
+  - When the usual AI Task fails, the same job is tried once on the backup.
+  - While the usual one is failing (three failures in a row), the backup goes first, so jobs don't wait on a provider that's down. The usual one is tried again every five minutes and takes back over as soon as it answers.
+  - The backup's own failures don't count against the usual AI.
+  - Both calls are noted under *What leaves the house*.
+  - The Sentient page says "Usual AI down · backup answering" instead of "plain words" while the backup is covering.
+  - Empty, the default, means no backup and no change.
+  - The set-up wizard suggests an Ollama AI Task as the backup when the usual one is a different provider.
+- Voices already had a backup conversation agent (Home Assistant's own by default, or a local one such as Ollama). Ollama conversation agents are already accepted for guarded voice control (#420).
+
 ## 1.65.0
 
 - **Truth check before speaking** (`truth.py`). The voice's replies and the morning briefing are written by the AI from facts that can be hours old. Live on 14 Dec, the briefing said the purifier "remains active" when it had been off since the night before. Each plain statement about one exposed device is now checked against Home Assistant before it's said, and put right if the house says otherwise ("The purifier is off."). A lone "Yes."/"No." in front of a corrected statement goes too, and the chat log and conversation record keep what was actually said.

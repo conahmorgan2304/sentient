@@ -61,6 +61,7 @@
  "20 minutes after they got in",
  "; heating put back: {a}",
  "; {a} on the never-touch list",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.",
  "A blueprint lets you chat with Sentient in a private Telegram chat.",
  "A car arrived on the drive{a}",
  "A car left the drive",

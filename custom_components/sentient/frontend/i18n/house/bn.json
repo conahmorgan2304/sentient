@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "সেটিংসে এখন ৫৫টি সুইচ কম: যে ফিচারগুলো কেবল উত্তর আরও নির্ভুল করে সেগুলো সবসময় চালু, আর সম্পর্কিত বিকল্পগুলো তাদের মূল সুইচ অনুসরণ করে।",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "নতুন «ক্যামেরার সারাংশ» সেন্সর প্রতিটি ক্যামেরার সর্বশেষ সারাংশ দেখায়, ড্যাশবোর্ড ও অটোমেশনের জন্য প্রস্তুত।",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "কিছু চালু, বন্ধ, খোলা বা বন্ধ ছিল বলে ভুল বলতে যাচ্ছিল: আগেই ঠিক করা হয়েছে",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "কোনো যন্ত্র চালু, বন্ধ, খোলা বা বন্ধ বলার আগে Sentient বাড়ি যাচাই করে, আর তথ্য পুরোনো হলে বাক্যটি ঠিক করে দেয়।"
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "কোনো যন্ত্র চালু, বন্ধ, খোলা বা বন্ধ বলার আগে Sentient বাড়ি যাচাই করে, আর তথ্য পুরোনো হলে বাক্যটি ঠিক করে দেয়।",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "আপনার সাধারণ এআই উত্তর দেওয়া বন্ধ করলে একটি ব্যাকআপ এআই, যেমন লোকাল Ollama মডেল, পটভূমির কাজ সামলাতে পারে।"
 }

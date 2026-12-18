@@ -94,6 +94,7 @@ from .const import (
     CLIP_WHENS,
     DEFAULT_BUDGET_CLIPS,
     CONF_FACE_TEACH_CAMERAS,
+    CONF_BACKUP_AI,
     CONF_SMART_AI,
     CONF_PHONE_BUTTONS,
     CONF_PHONE_APPS,
@@ -1028,6 +1029,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_BINS_SPOT, **d(CONF_BINS_SPOT, DEFAULT_BINS_SPOT)): selector.TextSelector(),
             vol.Required(CONF_BINS_TIME, **d(CONF_BINS_TIME, DEFAULT_BINS_TIME)): selector.TimeSelector(),
             vol.Optional(CONF_AI_TASK_ENTITY, **d(CONF_AI_TASK_ENTITY)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="ai_task")
+            ),
+            vol.Optional(CONF_BACKUP_AI, **d(CONF_BACKUP_AI)): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="ai_task")
             ),
             vol.Optional(CONF_SECOND_OPINION, **d(CONF_SECOND_OPINION)): selector.EntitySelector(

@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Asetuksissa on 51 kytkintä vähemmän: vastauksia vain tarkentavat toiminnot ovat aina päällä, ja niihin liittyvät valinnat seuraavat pääkytkintään.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Uusi Kameroiden yhteenvedot -anturi näyttää jokaisen kameran uusimman yhteenvedon kojelaudoille ja automaatioille.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Olisi sanonut jonkin olevan päällä, pois, auki tai kiinni, vaikka se ei ollut: korjattu ensin",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Ennen kuin Sentient sanoo laitteen olevan päällä, pois, auki tai kiinni, se tarkistaa asian talosta ja korjaa vanhentuneen lauseen."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Ennen kuin Sentient sanoo laitteen olevan päällä, pois, auki tai kiinni, se tarkistaa asian talosta ja korjaa vanhentuneen lauseen.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Varatekoäly, kuten paikallinen Ollama-malli, voi hoitaa taustatyöt, kun tavallinen tekoäly lakkaa vastaamasta."
 }

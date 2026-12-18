@@ -1861,5 +1861,6 @@
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.": "Ustawienia mają 51 przełączników mniej: funkcje, które tylko zwiększają trafność odpowiedzi, są zawsze włączone, a powiązane opcje podążają za swoim głównym przełącznikiem.",
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Nowy czujnik Podsumowania z kamer pokazuje najnowsze podsumowanie z każdej kamery, gotowe do pulpitów i automatyzacji.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Powiedziałby, że coś jest włączone, wyłączone, otwarte lub zamknięte, choć nie było: najpierw poprawione",
- "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Zanim Sentient powie, że urządzenie jest włączone, wyłączone, otwarte lub zamknięte, sprawdza dom i poprawia nieaktualne zdanie."
+ "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Zanim Sentient powie, że urządzenie jest włączone, wyłączone, otwarte lub zamknięte, sprawdza dom i poprawia nieaktualne zdanie.",
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Zapasowa SI, np. lokalny model Ollama, może przejąć prace w tle, gdy zwykła SI przestanie odpowiadać."
 }

@@ -1487,5 +1487,8 @@
  "…this value": "…cette valeur",
  "…within": "…dans les",
  "↻ NEW PICTURE": "↻ NOUVELLE IMAGE",
- "USE EVERYTHING SUGGESTED": "TOUT ACCEPTER"
+ "USE EVERYTHING SUGGESTED": "TOUT ACCEPTER",
+ "USUAL AI DOWN · BACKUP ANSWERING": "IA HABITUELLE EN PANNE · LE SECOURS RÉPOND",
+ "The usual AI isn't answering": "L’IA habituelle ne répond pas",
+ "The backup AI is answering background jobs until it's back": "L’IA de secours prend les tâches de fond jusqu’à son retour"
 }
