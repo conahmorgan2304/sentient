@@ -7,7 +7,7 @@
   - the same checks guarded control uses: exposed to Assist, not on the never-touch list, allowed for this person, not labelled "ask first", and nothing that always needs confirming (a switch being turned on, for example);
   - the command is sent once with the person's own context, so follow-through and "who changed it" treat it like any other voice command;
   - the reply comes from what the device reports: "Kitchen light is off.", "Landing light was already on.", or the 1.67.0 honest line when it hasn't confirmed yet (follow-through then says only if it catches up).
-  - Anything less plain still goes to the AI exactly as before: a room, several devices, a brightness, colour or time, a name two devices share, a device that's unavailable, climate and covers. With voice undo on, lights stay on the guarded route so "undo that" keeps working.
+  - Anything less plain still goes to the AI exactly as before: a room, several devices, a brightness, colour or time, a name two devices share, a device that's unavailable, climate and covers. With guarded control and voice undo both on, lights stay on the guarded route so its "undo that" keeps working. Otherwise "no, the other one" can switch a local command back, as it can after the AI's own call.
   - Switching it off sends every command to the AI again. Nothing extra is stored.
 
 ## 1.67.1

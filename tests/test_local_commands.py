@@ -134,12 +134,21 @@ async def test_the_switch_and_voice_undo_leave_it_to_the_ai(hass: HomeAssistant)
     assert asked and said == AI_SAID and calls == []
 
 
-async def test_voice_undo_keeps_lights_on_the_guarded_route(hass: HomeAssistant):
-    _entry, agent_id, calls = await _house(hass, voice_undo=True)
-    said, asked = await _say(hass, agent_id, "turn on the kitchen light")
-    assert asked and said == AI_SAID and calls == []
+async def test_guarded_voice_undo_keeps_lights_on_the_guarded_route(hass: HomeAssistant):
+    _entry, agent_id, calls = await _house(hass, voice_undo=True, guarded_control=True)
+    said, _asked = await _say(hass, agent_id, "turn on the kitchen light")
+    assert said != "Kitchen light is on." and calls == []  # the lane left it alone
     said, asked = await _say(hass, agent_id, "turn off the desk fan")
     assert (said, asked) == ("Desk fan is off.", [])
+
+
+async def test_without_guarded_control_a_light_is_local_and_can_be_put_back(hass: HomeAssistant):
+    """Live: voice undo is on but guarded control is off, so undo is the AI's sentient_undo_last (the guard)."""
+    entry, agent_id, calls = await _house(hass, voice_undo=True)
+    said, asked = await _say(hass, agent_id, "turn on the kitchen light")
+    assert (said, asked) == ("Kitchen light is on.", [])
+    restored = await entry.runtime_data.conversations.guard.async_undo(["", "kitchen"])
+    assert restored == ["Kitchen light"] and [p for _, p, _, _ in calls] == ["on", "off"]
 
 
 async def test_request_needs_one_exact_name_and_never_a_room(hass: HomeAssistant):

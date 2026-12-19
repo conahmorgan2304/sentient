@@ -2329,8 +2329,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         if not (asked := request(self.hass, user_input.text)):
             return None
         entity_id, power = asked
-        if options.get(CONF_UNDO) and entity_id.startswith("light."):
-            return None  # "undo that" works from the guarded route, which keeps what the light was before
+        if options.get(CONF_UNDO) and options.get(CONF_GUARDED) and entity_id.startswith("light."):
+            return None  # guarded "undo that" needs the guarded route, which keeps what the light was before
         if user_id := user_input.context.user_id:
             user = await self.hass.auth.async_get_user(user_id)
             if user is None or not user.is_active or not user.permissions.check_entity(entity_id, POLICY_READ):
@@ -2351,7 +2351,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(user_input, text)  # nothing written after a privacy change
         rt.timeline.add("voice", text, "Done by Sentient without the AI; the device's own report was checked.",
                         evidence="verified" if outcome["status"] is True else "attempted")
-        return self._instant_reply(user_input, text)
+        result = self._instant_reply(user_input, text)
+        if (guard := getattr(getattr(rt, "conversations", None), "guard", None)) is not None:
+            # "No, the other one" can switch it back, as it can after the AI's own call
+            guard.note([result.conversation_id or "", user_input.device_id or ""], [{"type": "entity", "id": entity_id}])
+        return result
 
     async def _recover_track_reply(self, user_input, attempt):
         """Repair the reply after a provider failure; never send the track command again."""
