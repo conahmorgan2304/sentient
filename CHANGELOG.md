@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.74.0
+
+- **Asked again when a speaker only half heard.** Live on 19 Dec at 14:13 a speaker turned something into "I'm all I'm thinking about is I." The AI answered it like a remark ("That sounds like a bit of a quiet moment for reflection…"), asked a question back, and the speaker kept listening. A sentence that stops on "the", "and", "my" or "I", or is only "um", wasn't said like that: the speaker missed the end or caught the television. Now (`mishear.py`, `conversation.py`):
+  - such a request gets "Sorry, I didn't catch that." straight away, with no AI call, and the microphone closes, so the person just asks again;
+  - it's deliberately narrow: only requests from a speaker (typed text is never misheard), never an answer to something the house or the voice just asked, never a question that ends on "I" ("Who am I?", "Shall I?"), and never a capital "A" after other words ("play Lady A");
+  - English only, as the word lists are English;
+  - Settings → Conversations → "Ask again when a speaker half hears" (on by default) turns it off;
+  - Mind → How conversations go shows how many requests were half heard and asked again. Only that count is kept.
+
 ## 1.73.1
 
 - **"Nobody's up yet" stops once someone is up.** When nobody is up an hour and a half after the usual time, Sentient notes it once that day (`innerlife.check_day`). That note stayed in the voice's "unusual for today" list all day, still worded as if it were true now. Live on 19 Dec the voice was still told "Nobody's up yet" at 14:00, though the house had been awake since 07:46. The evening share also counted it as something learned: on 12 Dec at 17:05 the house said "Something I've learned: Nobody's up yet, and someone usually is by 06:04." Now (`innerlife.day_note`, `moment.py`):
