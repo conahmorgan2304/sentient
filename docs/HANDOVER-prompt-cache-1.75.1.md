@@ -14,6 +14,9 @@ English, version bump + CHANGELOG + translated What's New, regression tests, rep
 - **Version rule:** main is 1.75.0. If #438 hasn't merged when this lands, keep **1.75.1**. If it has, rename to one
   above main (1.76.1, or 1.77.1 if 1.77.0 merged), in `manifest.json`, the `CHANGELOG.md` heading and the `whatsnew.py`
   key. HACS must never see a version go backwards.
+- **Update 19 Dec ~20:12 UTC:** #438 (1.76.0) merged to main (506b78a). The other thread's next releases are
+  1.77.0 (Settings history with undo) and 1.78.0 (feature health: usage.py, ai.py, sensor.py, websocket
+  mind/details, Mind "mfeat" card). So merge main into this branch first and call this at least 1.76.1.
 
 ## Where it stands
 
