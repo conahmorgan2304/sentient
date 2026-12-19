@@ -749,6 +749,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from_assist = _from_assist()
         turn_meta: dict = {
             "assist_pipeline": from_assist,
+            "synthetic": synthetic,
             # The LLM context only carries a device ID. Retain the current
             # satellite for history privacy checks in this turn, never for auth.
             "history_satellite": user_input.satellite_id,
@@ -849,7 +850,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 memories=meta.get("memories"), recalled=bool(meta.get("recalled")), corrected=bool(meta.get("corrected")),
                 prompt_chars=meta.get("prompt_chars"), instant=bool(meta.get("instant")),
                 carry_kind=meta.get("carry_kind"), voice_id_block=meta.get("voice_id_block"),
-                tool_chars=meta.get("tool_chars"), tools=meta.get("tools"), misheard=bool(meta.get("misheard")))
+                tool_chars=meta.get("tool_chars"), tools=meta.get("tools"), misheard=bool(meta.get("misheard")),
+                prompt_same_chars=meta.get("prompt_same_chars"))
         except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
             pass
 

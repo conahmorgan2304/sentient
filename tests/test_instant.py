@@ -97,7 +97,7 @@ def test_instant_answers_and_prompt_size_are_measured() -> None:
                  prompt_chars=6000)
     speed = q.summary()["speed"]
     assert speed == {"instant_answers": 10, "instant_ms": 40, "ai_ms": 2400, "prompt_chars": 6000,
-                     "tool_chars": None, "tools": None}
+                     "tool_chars": None, "tools": None, "prompt_same": None}
 
 
 async def test_whats_on_the_calendar(hass: HomeAssistant, freezer) -> None:

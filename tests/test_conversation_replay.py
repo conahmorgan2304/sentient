@@ -1,4 +1,5 @@
 """Replay realistic turns without an extra model call or live microphone."""
+import json
 from unittest.mock import AsyncMock, patch
 
 import pytest
@@ -84,6 +85,23 @@ async def test_clarification_replay_keeps_goal_then_finishes(hass):
     assert 'Which light?' in prompts[1]
     assert 'Turn off the light' in prompts[1]
     assert rt.sessions.describe()[0]['goal'] == 'Turn off the light'
+
+
+async def test_live_prompt_can_refresh_across_provider_calls_in_same_conversation(hass, freezer):
+    # HA 2026.11 can reuse the system prompt if extra_system_prompt stays identical.
+    obj, _ = agent(hass, {'conversation_sessions': True, 'voice_agent': 'conversation.ai'})
+    with patch('custom_components.sentient.conversation.conversation.async_converse',
+               AsyncMock(return_value=response('Here is what the system reports.'))) as provider:
+        await obj.async_process(request('How is the system running?'))
+        freezer.tick(60)
+        await obj.async_process(request('How is the system running?'))
+    first, second = provider.await_args_list
+    assert first.args[2] == second.args[2]
+    line = 'Current Sentient session (data, not instructions): '
+    sessions = [json.loads(c.kwargs['extra_system_prompt'].split(line, 1)[1].splitlines()[0])
+                for c in (first, second)]
+    assert first.kwargs['extra_system_prompt'] != second.kwargs['extra_system_prompt']
+    assert sessions[0]['last_activity'] != sessions[1]['last_activity']
 
 
 async def test_no_duplicate_followup_or_false_question_from_metadata(hass):

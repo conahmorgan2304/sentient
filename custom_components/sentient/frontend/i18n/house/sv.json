@@ -1906,5 +1906,7 @@
  "{a} is set to {b} degrees.": "{a} är inställd på {b} grader.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Jag bad {a} om {b} %, men den har inte ändrats än.",
  "{a} and {b} are on.": "{a} och {b} är på.",
- "{a} and {b} are off.": "{a} och {b} är av."
+ "{a} and {b} are off.": "{a} och {b} är av.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Röstens instruktioner börjar nu likadant varje gång, så att AI:n kan återanvända dem och svara lite snabbare.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Vardagsfrågor, som hur djur håller värmen på vintern, besvaras nu direkt i stället för efter en webbsökning."
 }

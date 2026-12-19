@@ -23,12 +23,19 @@ for (const file of FIXTURES) {
     try {
       for (const admin of [true, false]) {
         const { page, errors } = await openPage(browser, fixture, admin);
+        // HA supplies ha-form on the live page. The harness can inspect the
+        // schema the panel hands it without downloading the whole HA frontend.
+        await page.evaluate(() => {
+          if (!customElements.get("ha-form")) customElements.define("ha-form", class extends HTMLElement {});
+        });
         const opened = [];
         for (const view of ["overview", "house", "mind", "security", "timeline", "settings"]) {
           await page.evaluate((v) => window.__panel._show(v, true), view);
           await settle(page);
           opened.push(view);
           if (view === "mind" && name === "all_on") {
+            await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
+              "88% of the prompt opening matched on comparable turns (not a cache hit measure)"));
             for (const id of ["mrel", "mquiz", "mknow", "mlearn"]) {
               await page.waitForFunction((key) => {
                 const card = window.__panel.shadowRoot.getElementById(key);
@@ -68,6 +75,12 @@ for (const file of FIXTURES) {
             await act(page, "goto", id);
             opened.push("settings:" + id);
           }
+          await act(page, "goto", "voice");
+          await page.waitForFunction(() => {
+            const parts = [...window.__panel.shadowRoot.querySelectorAll("details.sec")];
+            return parts.some((part) => part.querySelector("summary")?.textContent.includes("Advanced: diagnostics, checks & trials")
+              && part.querySelector("ha-form")?.schema?.some((field) => field.name === "prompt_cache_order"));
+          });
           // the editors and dialogs
           for (const kind of ["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules", "rooms", "maintenance"]) {
             await act(page, "goto", kind);

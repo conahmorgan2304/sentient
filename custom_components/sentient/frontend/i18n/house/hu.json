@@ -1906,5 +1906,7 @@
  "{a} is set to {b} degrees.": "{a} {b} fokra van állítva.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{b}%-ot kértem ettől: {a}, de még nem változott.",
  "{a} and {b} are on.": "{a} és {b} be van kapcsolva.",
- "{a} and {b} are off.": "{a} és {b} ki van kapcsolva."
+ "{a} and {b} are off.": "{a} és {b} ki van kapcsolva.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "A hang utasításai mostantól minden körben ugyanúgy kezdődnek, így az MI újra tudja használni őket, és kicsit hamarabb válaszol.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "A hétköznapi kérdésekre, például hogy hogyan maradnak melegen az állatok télen, most azonnal érkezik válasz, nem egy webes keresés után."
 }

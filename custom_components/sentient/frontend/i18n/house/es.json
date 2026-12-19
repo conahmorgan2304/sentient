@@ -1906,5 +1906,7 @@
  "{a} is set to {b} degrees.": "{a} está a {b} grados.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Le pedí a {a} un {b} %, pero aún no ha cambiado.",
  "{a} and {b} are on.": "{a} y {b} están encendidos.",
- "{a} and {b} are off.": "{a} y {b} están apagados."
+ "{a} and {b} are off.": "{a} y {b} están apagados.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Las instrucciones de la voz ahora empiezan igual en cada turno, así que la IA puede reutilizarlas y responder un poco antes.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Las preguntas cotidianas, como cómo se mantienen calientes los animales en invierno, ahora se responden al momento en lugar de tras una búsqueda web."
 }
