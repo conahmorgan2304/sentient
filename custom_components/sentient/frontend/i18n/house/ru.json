@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a}: уже было включено.",
  "{a} was already off.": "{a}: уже было выключено.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Простые команды вроде «выключи свет на кухне» теперь выполняются сразу, без обращения к ИИ.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Когда звонят в дверь или камера кого-то видит, планшеты теперь могут показать всплывающее окно с изображением."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Когда звонят в дверь или камера кого-то видит, планшеты теперь могут показать всплывающее окно с изображением.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Теперь можно попросить Sentient включить или выключить его собственные настройки, например «выключи всплывающие окна камер». Сначала он зачитает изменение.",
+ "{a}: turned on by voice": "{a}: включено голосом",
+ "{a}: turned off by voice": "{a}: выключено голосом"
 }

@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a}原本就是开着的。",
  "{a} was already off.": "{a}原本就是关着的。",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "像“关掉厨房灯”这样的简单命令现在会立即执行，无需调用 AI。",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "门铃响起或摄像头看到有人时，平板现在可以显示带画面的弹窗。"
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "门铃响起或摄像头看到有人时，平板现在可以显示带画面的弹窗。",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "现在可以让 Sentient 开启或关闭它自己的设置，例如“关掉摄像头弹窗”。它会先复述更改。",
+ "{a}: turned on by voice": "{a}：已用语音开启",
+ "{a}: turned off by voice": "{a}：已用语音关闭"
 }

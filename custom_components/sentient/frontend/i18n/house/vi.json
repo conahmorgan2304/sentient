@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} vốn đã bật.",
  "{a} was already off.": "{a} vốn đã tắt.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Các lệnh đơn giản như \"tắt đèn bếp\" giờ được làm ngay, không cần gọi AI.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Khi chuông cửa reo hoặc camera thấy ai đó, máy tính bảng giờ có thể hiện cửa sổ bật lên kèm hình ảnh."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Khi chuông cửa reo hoặc camera thấy ai đó, máy tính bảng giờ có thể hiện cửa sổ bật lên kèm hình ảnh.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Giờ bạn có thể nhờ Sentient bật hoặc tắt cài đặt của chính nó, như \"tắt cửa sổ camera bật lên\". Nó sẽ đọc lại thay đổi trước.",
+ "{a}: turned on by voice": "{a}: đã bật bằng giọng nói",
+ "{a}: turned off by voice": "{a}: đã tắt bằng giọng nói"
 }

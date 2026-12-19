@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} আগে থেকেই চালু ছিল।",
  "{a} was already off.": "{a} আগে থেকেই বন্ধ ছিল।",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"রান্নাঘরের আলো বন্ধ করো\"-র মতো সহজ নির্দেশ এখন এআই কল ছাড়াই সঙ্গে সঙ্গে হয়ে যায়।",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "দরজার বেল বাজলে বা কোনো ক্যামেরা কাউকে দেখলে, ট্যাবলেট এখন ছবি সহ একটি পপ-আপ দেখাতে পারে।"
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "দরজার বেল বাজলে বা কোনো ক্যামেরা কাউকে দেখলে, ট্যাবলেট এখন ছবি সহ একটি পপ-আপ দেখাতে পারে।",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "এখন আপনি Sentient-কে তার নিজের সেটিং চালু বা বন্ধ করতে বলতে পারেন, যেমন \"ক্যামেরা পপ-আপ বন্ধ করো\"। সে আগে বদলটা পড়ে শোনায়।",
+ "{a}: turned on by voice": "{a}: কণ্ঠে চালু করা হয়েছে",
+ "{a}: turned off by voice": "{a}: কণ্ঠে বন্ধ করা হয়েছে"
 }

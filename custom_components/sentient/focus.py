@@ -93,6 +93,10 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",
          ["sentient_quiet", "sentient_shush"]),
+        ("settings", r"\bsettings?\b|\bfeatures?\b|\boptions?\b|pop-?ups?|curiosity|instant answers|briefings?|"
+                     r"(?:turn|switch) (?:on|off) (?:the |your )?(?:\w+ ){0,3}(?:checks?|watch(?:ing)?|answers?|questions?|"
+                     r"reports?|summar(?:y|ies)|notifications?|alerts?|commands?|mode)\b|\bare you (?:still )?(?:set|allowed) to\b",
+         ["sentient_settings"]),
         ("maintenance", r"\bmaintenance\b|\b(?:changed|replaced|cleaned|descaled|serviced)\b"
                         r"[^.!?]*\b(?:filter|purifier|kettle|machine)\b"
                         r"|\b(?:filter|descaling|service)\b[^.!?]*\b(?:due|overdue)\b",

@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} เปิดอยู่แล้ว",
  "{a} was already off.": "{a} ปิดอยู่แล้ว",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "คำสั่งง่ายๆ เช่น \"ปิดไฟห้องครัว\" ตอนนี้ทำได้ทันที โดยไม่ต้องเรียก AI",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "เมื่อกริ่งประตูดังหรือกล้องเห็นใครบางคน แท็บเล็ตสามารถแสดงป๊อปอัปพร้อมภาพได้แล้ว"
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "เมื่อกริ่งประตูดังหรือกล้องเห็นใครบางคน แท็บเล็ตสามารถแสดงป๊อปอัปพร้อมภาพได้แล้ว",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "ตอนนี้คุณสามารถสั่งให้ Sentient เปิดหรือปิดการตั้งค่าของตัวเองได้ เช่น \"ปิดป๊อปอัปกล้อง\" โดยจะอ่านทวนการเปลี่ยนแปลงก่อน",
+ "{a}: turned on by voice": "{a}: เปิดด้วยเสียง",
+ "{a}: turned off by voice": "{a}: ปิดด้วยเสียง"
 }
