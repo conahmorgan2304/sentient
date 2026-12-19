@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Un nuevo sensor Resúmenes de cámaras muestra el resumen más reciente de cada cámara, listo para paneles y automatizaciones.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Iba a decir que algo estaba encendido, apagado, abierto o cerrado cuando no lo estaba: corregido antes",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Antes de decir que un dispositivo está encendido, apagado, abierto o cerrado, Sentient lo comprueba en la casa y corrige la frase si está desfasada.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Una IA de respaldo, como un modelo local de Ollama, puede encargarse de los trabajos en segundo plano cuando tu IA habitual deja de responder."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Una IA de respaldo, como un modelo local de Ollama, puede encargarse de los trabajos en segundo plano cuando tu IA habitual deja de responder.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Le pedí a {a} que se encendiera, pero aún no lo ha confirmado.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Le pedí a {a} que se apagara, pero aún no lo ha confirmado.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Le pedí a {a} {b} grados, pero todavía no ha cambiado.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Le pedí a {a} que se abriera, pero aún no lo ha confirmado.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Le pedí a {a} que se cerrara, pero aún no lo ha confirmado.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Le pedí a {a} que se bloqueara, pero aún no lo ha confirmado.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Le pedí a {a} que se desbloqueara, pero aún no lo ha confirmado.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Le pedí a {a} que cambiara a {b}, pero aún no lo ha confirmado.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Se lo pedí a {a}, pero aún no lo ha confirmado.",
+ "The {a} looks offline, so that didn't happen.": "{a} parece estar desconectado, así que no se ha hecho.",
+ "The {a} has caught up and done it now.": "{a} se ha puesto al día y ya lo ha hecho.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Cuando un dispositivo no ha hecho lo que pediste, la voz ahora lo dice en lugar de «Hecho», y te avisa en cuanto se pone al día.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Decir que sí a una de las preguntas de Sentient ahora cuenta como tu respuesta, en lugar de «No hay ninguna acción preparada para confirmar».",
+ "A voice request that didn't work sends one phone notification instead of two.": "Una petición por voz que no funcionó envía ahora una notificación al móvil en lugar de dos."
 }

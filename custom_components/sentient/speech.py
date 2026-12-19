@@ -286,6 +286,9 @@ class SpeechRouter:
         self._said: deque[tuple[datetime, str]] = deque(maxlen=20)
         self.reading_fallbacks: deque[tuple[datetime, str, str]] = deque(maxlen=50)  # the reading voice failing
         self._questions: dict[str, dict[str, Any]] = {}  # satellite -> the house's open question and what to do with the answer
+        # satellite -> every question the house has just asked there (with or without an answer handler), so a plain
+        # "yes" is taken as the answer to it rather than refused as consent to nothing
+        self._asked: dict[str, dict[str, Any]] = {}
         self._delivered_recent: dict[tuple[str, str], datetime] = {}
         self._delivery_store = None
         self.deliveries: deque[dict[str, Any]] = deque(maxlen=20)
@@ -1209,10 +1212,19 @@ class SpeechRouter:
             return await self.async_say(text, priority, candidates, source, _spoken=spoken)
         pronunciation = await self._announcement_pronunciation(spoken)
         speaker = listening[0]
-        prompt = (
-            f'You have just asked the person: "{spoken}". Handle their reply: if they say yes, '
-            "do it with your tools and confirm in a few words; if no, acknowledge briefly."
-        )
+        from .reliability import actionable_offer
+
+        if actionable_offer(spoken) or actionable_offer(text):
+            prompt = (
+                f'You have just asked the person: "{spoken}". Handle their reply: if they say yes, '
+                "do it with your tools and confirm in a few words; if no, acknowledge briefly."
+            )
+        else:
+            # a question, not an offer ("Was the heater turned on by hand?"): a yes is an answer, never consent
+            prompt = (
+                f'You have just asked the person: "{spoken}". Their reply is their answer to that question. '
+                "Acknowledge it in a few words and don't change any device because of it unless they ask you to."
+            )
         if on_answer is not None:
             prompt = f'The person was asked: "{spoken}". Sentient handles their yes or no. Never execute or confirm it yourself.'
         if extra_prompt:
@@ -1227,6 +1239,8 @@ class SpeechRouter:
             if on_answer is not None:
                 pending = {"until": dt_util.utcnow() + QUESTION_OPEN, "on_answer": on_answer, "asked": spoken}
                 self._questions[speaker] = pending
+            asked = {"until": dt_util.utcnow() + QUESTION_OPEN, "asked": spoken}
+            self._asked[speaker] = asked
             try:
                 # a satellite that never answers must not hold this speaker and every later question for ever
                 async with asyncio.timeout(delivery_timeout(pronunciation)):
@@ -1244,12 +1258,16 @@ class SpeechRouter:
             except TimeoutError:
                 if pending is not None and self._questions.get(speaker) is pending:
                     self._questions.pop(speaker, None)
+                if self._asked.get(speaker) is asked:
+                    self._asked.pop(speaker, None)
                 self.hass.bus.async_fire(EVENT_HELD, {"message": text, "reason": "delivery_timeout", "source": source,
                                                       "why": reason_for(source)})
                 return SpeechResult(False, "delivery_timeout", spoken, [])
             except BaseException:
                 if pending is not None and self._questions.get(speaker) is pending:
                     self._questions.pop(speaker, None)
+                if self._asked.get(speaker) is asked:
+                    self._asked.pop(speaker, None)
                 raise
             if generation != self._privacy_generation:
                 return SpeechResult(True, "asked", spoken, [speaker])
@@ -1260,6 +1278,16 @@ class SpeechRouter:
              "why": reason_for(source)},
         )
         return SpeechResult(True, "asked", spoken, [speaker])
+
+    def open_question(self, satellite: str | None) -> str | None:
+        """The question the house asked on this speaker in the last QUESTION_OPEN, as it was said; None if none."""
+        asked = self._asked.get(satellite or "")
+        if asked is None:
+            return None
+        if dt_util.utcnow() > asked["until"]:
+            self._asked.pop(satellite or "", None)
+            return None
+        return asked["asked"]
 
     async def async_take_answer(self, satellite: str | None, text: str) -> str | None:
         """If this satellite was just asked one of the house's questions and the reply is a plain answer,

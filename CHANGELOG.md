@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.67.0
+
+- **Done means done** (`verify.py`). Live on 18 Dec, "Turn the heating up" set 21 degrees, the thermostat stayed at 19, and the voice still said "Done, I've set the heating to twenty-one degrees". Every device call the voice makes is now watched for up to three seconds after it's sent (event-driven, so a device that reports straight away adds no wait). If the device hasn't got there when the reply is ready, the sentence claiming it was done comes out and the voice says plainly what it asked and that the device hasn't confirmed it yet, or that the device looks offline. The same rules as follow-through decide what counts: a setpoint on a switched-off thermostat counts as done, and a door or lock that's still opening, closing or locking isn't a failure. Speakers and vacuums are left out, because "idle" after turning on is normal for them.
+  - Follow-through still looks again at 20 and 90 seconds, but now says only what's new. If the device catches up, it says "The heating has caught up and done it now." If it never does, the House health entry is the only notice and nothing is said twice.
+  - The correction shows on the Mind page as put right. It isn't counted as a mistake, because nobody heard the wrong version.
+  - No AI call and no switch: it's a reliability fix.
+- **A "yes" to Sentient's own question is an answer.** Curiosity and notice questions start a new conversation on the speaker, so the voice session had never heard them and refused a plain "Yes." with "There is no prepared action to confirm" (live 18 Dec 10:45). Sentient now remembers the question it asked on each speaker for 90 seconds and takes a yes as the answer to it. A yes to an offer ("Shall I…?") still needs a prepared action, as before. A question that isn't an offer no longer tells the AI to "do it with your tools" on a yes.
+- **One phone notification, not two.** An unconfirmed voice request was sent as "House health" and again as the urgent announcement. The House health copy is now skipped when the urgent announcement already goes to the phones.
+- A stock sign-off after a real answer ("Let me know if you need anything else sorted.", "I hope that helps!") is taken off the reply.
+
 ## 1.66.0
 
 - **Works without the cloud: Backup AI** (Settings → Doorbell & AI looks → *Backup AI*, `backup_ai_task`). This is an optional second AI Task, usually a local Ollama model, for background jobs: the briefing, camera looks, summaries and the overnight think.

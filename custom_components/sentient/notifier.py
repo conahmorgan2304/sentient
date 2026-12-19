@@ -70,6 +70,8 @@ def wanted(item: dict[str, Any], kinds: set[str]) -> str | None:
     if kind == "learned" and "digest" in kinds:
         return "This week"
     if kind == "health" and "health" in kinds and not item.get("recovered"):
+        if item.get("spoken_too") and "urgent" in kinds:
+            return None  # the same news was said aloud as urgent, and that reaches the phones already
         return "House health"
     return None
 

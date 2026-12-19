@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Uusi Kameroiden yhteenvedot -anturi näyttää jokaisen kameran uusimman yhteenvedon kojelaudoille ja automaatioille.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Olisi sanonut jonkin olevan päällä, pois, auki tai kiinni, vaikka se ei ollut: korjattu ensin",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Ennen kuin Sentient sanoo laitteen olevan päällä, pois, auki tai kiinni, se tarkistaa asian talosta ja korjaa vanhentuneen lauseen.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Varatekoäly, kuten paikallinen Ollama-malli, voi hoitaa taustatyöt, kun tavallinen tekoäly lakkaa vastaamasta."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Varatekoäly, kuten paikallinen Ollama-malli, voi hoitaa taustatyöt, kun tavallinen tekoäly lakkaa vastaamasta.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Pyysin laitetta {a} käynnistymään, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Pyysin laitetta {a} sammumaan, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Pyysin laitteelta {a} {b} astetta, mutta se ei ole vielä muuttunut.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Pyysin laitetta {a} avautumaan, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Pyysin laitetta {a} sulkeutumaan, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Pyysin laitetta {a} lukittumaan, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Pyysin laitetta {a} avaamaan lukituksen, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Pyysin laitetta {a} vaihtamaan tilaan {b}, mutta se ei ole vielä vahvistanut sitä.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Lähetin pyynnön laitteelle {a}, mutta se ei ole vielä vahvistanut sitä.",
+ "The {a} looks offline, so that didn't happen.": "{a} näyttää olevan offline-tilassa, joten se ei tapahtunut.",
+ "The {a} has caught up and done it now.": "{a} on ehtinyt perään ja tehnyt sen nyt.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Kun laite ei ole tehnyt pyytämääsi, ääni kertoo sen nyt sanan ”Valmis” sijaan ja ilmoittaa, kun laite ehtii perään.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Kyllä-vastaus johonkin Sentientin omista kysymyksistä lasketaan nyt vastaukseksesi viestin ”Vahvistettavaa valmisteltua toimenpidettä ei ole” sijaan.",
+ "A voice request that didn't work sends one phone notification instead of two.": "Epäonnistunut äänipyyntö lähettää nyt yhden puhelinilmoituksen kahden sijaan."
 }

@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Новый датчик «Сводки камер» показывает самую свежую сводку с каждой камеры для панелей и автоматизаций.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Чуть не сказал, что что-то включено, выключено, открыто или закрыто, хотя это не так: исправлено заранее",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Прежде чем сказать, что устройство включено, выключено, открыто или закрыто, Sentient проверяет дом и исправляет устаревшую фразу.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Резервный ИИ, например локальная модель Ollama, может взять на себя фоновую работу, когда обычный ИИ перестаёт отвечать."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Резервный ИИ, например локальная модель Ollama, может взять на себя фоновую работу, когда обычный ИИ перестаёт отвечать.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Я попросил {a} включиться, но устройство ещё не подтвердило.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Я попросил {a} выключиться, но устройство ещё не подтвердило.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Я попросил {a} установить {b} градусов, но пока ничего не изменилось.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Я попросил {a} открыться, но устройство ещё не подтвердило.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Я попросил {a} закрыться, но устройство ещё не подтвердило.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Я попросил {a} заблокироваться, но устройство ещё не подтвердило.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Я попросил {a} разблокироваться, но устройство ещё не подтвердило.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Я попросил {a} переключиться на {b}, но устройство ещё не подтвердило.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Я отправил запрос устройству {a}, но оно ещё не подтвердило.",
+ "The {a} looks offline, so that didn't happen.": "Похоже, {a} не в сети, поэтому это не произошло.",
+ "The {a} has caught up and done it now.": "{a} наверстало и теперь всё сделано.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Если устройство не сделало то, что ты просил, голос теперь говорит об этом вместо «Готово» и сообщает, когда устройство наверстает.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ответ «да» на один из собственных вопросов Sentient теперь считается твоим ответом, а не «Нет подготовленных действий для подтверждения».",
+ "A voice request that didn't work sends one phone notification instead of two.": "Голосовой запрос, который не сработал, теперь отправляет одно уведомление на телефон вместо двух."
 }

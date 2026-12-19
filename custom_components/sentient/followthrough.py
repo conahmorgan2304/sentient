@@ -209,9 +209,35 @@ class FollowThrough:
                 # the request worked
                 if not pending["reached"] and (record := pending.get("record")) is not None:
                     record["reached_at"] = dt_util.utcnow().isoformat()
+                if pending.get("told") and not pending["reached"] and self._current(new.entity_id, pending):
+                    # the voice said it hadn't happened: say that it has now, once, and stop watching
+                    self._pending.pop(new.entity_id, None)
+                    self._cancel(pending)
+                    pending["reached"] = True
+                    self._close(pending, "confirmed late", new)
+                    pending["task"] = self.hass.async_create_task(self._async_caught_up(new.entity_id, pending))
+                    return
                 pending["reached"] = True
             elif pending["reached"] and (record := pending.get("record")) is not None:
                 record["moved_again"] = {"to": new.state, "cause": cause_of(self.hass, new.context)}
+
+    @callback
+    def told(self, entity_id: str) -> None:
+        """The voice has just said this device hasn't done it yet (verify.py): later, say only what's new."""
+        if (pending := self._pending.get(entity_id)) is not None:
+            pending["told"] = True
+
+    async def _async_caught_up(self, entity_id: str, pending: dict[str, Any]) -> None:
+        """A device the voice said hadn't done it yet has now: one short line on the speaker they used. English here;
+        speech puts it into the house's language like follow-through's other lines."""
+        from .verify import CAUGHT_UP, _name
+
+        try:
+            message = CAUGHT_UP.format(a=_name(pending["name"]))
+            with because("the voice said it hadn't happened yet, and now it has"):
+                await self.speech.async_say(message, "normal", [pending["satellite"]], source="followthrough")
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.debug("Could not say a device caught up: %s", err)
 
     def recent_voice(self) -> str | None:
         if self._voice and dt_util.utcnow() - self._voice[1] <= VOICE_RECENT:
@@ -338,12 +364,20 @@ class FollowThrough:
         )
         message = f"I couldn't confirm the {what.lower()} was {verb} after the request.{why}"
         record = (pending or {}).get("record") or {}
+        told = bool((pending or {}).get("told"))
+        # One phone notification, not two: the spoken report below goes to the phones as an urgent announcement, so
+        # this entry doesn't as well (spoken_too). When the voice has already said it hadn't happened, nothing is
+        # said again (told), and this entry is the only notice.
         self.timeline.add("health", f"Unconfirmed voice request: {what} {verb}", "asked by voice; the requested state was not confirmed",
-                          entity_id=entity_id, decision={
+                          entity_id=entity_id, spoken_too=None if told else True, decision={
                               "kind": "request_evidence", "ai_used": False,
                               "evidence": {k: record.get(k) for k in ("service", "wanted", "job", "step", "observed",
                                                                          "report_age_s") if record.get(k) is not None},
                               "gaps": ["an unconfirmed request is not proof the device failed"]})
+        if told:
+            if pending is not None and self._pending.get(entity_id) is pending:
+                self._pending.pop(entity_id, None)
+            return
         try:
             with because(f"you asked for the {what.lower()} to be {verb} and it still wasn't after I checked"):
                 await self.speech.async_say(message, "urgent", [satellite], source="followthrough")

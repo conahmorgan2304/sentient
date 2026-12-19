@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Un nouveau capteur Résumés des caméras affiche le résumé le plus récent de chaque caméra, prêt pour les tableaux de bord et les automatisations.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Aurait dit qu’un appareil était allumé, éteint, ouvert ou fermé alors que non : corrigé avant",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Avant de dire qu’un appareil est allumé, éteint, ouvert ou fermé, Sentient vérifie dans la maison et corrige la phrase si elle n’est plus à jour.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Une IA de secours, comme un modèle Ollama local, peut prendre le relais des tâches de fond quand votre IA habituelle ne répond plus."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Une IA de secours, comme un modèle Ollama local, peut prendre le relais des tâches de fond quand votre IA habituelle ne répond plus.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "J'ai demandé à {a} de s'allumer, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "J'ai demandé à {a} de s'éteindre, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "J'ai demandé {b} degrés à {a}, mais rien n'a encore changé.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "J'ai demandé à {a} de s'ouvrir, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "J'ai demandé à {a} de se fermer, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "J'ai demandé à {a} de se verrouiller, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "J'ai demandé à {a} de se déverrouiller, mais il ne l'a pas encore confirmé.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "J'ai demandé à {a} de passer en {b}, mais il ne l'a pas encore confirmé.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "J'ai envoyé la demande à {a}, mais il ne l'a pas encore confirmé.",
+ "The {a} looks offline, so that didn't happen.": "{a} semble hors ligne, donc cela ne s'est pas fait.",
+ "The {a} has caught up and done it now.": "{a} a rattrapé son retard et c'est fait maintenant.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Quand un appareil n'a pas fait ce que vous avez demandé, la voix le dit désormais au lieu de « C'est fait », et vous prévient dès qu'il a suivi.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Répondre oui à l'une des questions de Sentient compte désormais comme votre réponse, au lieu de « Il n'y a aucune action préparée à confirmer ».",
+ "A voice request that didn't work sends one phone notification instead of two.": "Une demande vocale qui n'a pas abouti n'envoie plus qu'une notification sur le téléphone au lieu de deux."
 }

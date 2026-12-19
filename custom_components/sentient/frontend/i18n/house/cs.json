@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Nový senzor Shrnutí z kamer ukazuje nejnovější shrnutí z každé kamery, připravené pro nástěnky a automatizace.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Málem řekl, že je něco zapnuté, vypnuté, otevřené nebo zavřené, i když nebylo: nejdřív opraveno",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Než Sentient řekne, že je zařízení zapnuté, vypnuté, otevřené nebo zavřené, ověří to v domě a zastaralou větu opraví.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Záložní AI, třeba místní model Ollama, může převzít práci na pozadí, když obvyklá AI přestane odpovídat."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Záložní AI, třeba místní model Ollama, může převzít práci na pozadí, když obvyklá AI přestane odpovídat.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se zapnulo, ale zatím to nepotvrdilo.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se vypnulo, ale zatím to nepotvrdilo.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Požádal jsem zařízení {a} o {b} stupňů, ale zatím se nic nezměnilo.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se otevřelo, ale zatím to nepotvrdilo.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se zavřelo, ale zatím to nepotvrdilo.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se zamklo, ale zatím to nepotvrdilo.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby se odemklo, ale zatím to nepotvrdilo.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Požádal jsem zařízení {a}, aby přepnulo na {b}, ale zatím to nepotvrdilo.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Poslal jsem požadavek zařízení {a}, ale zatím to nepotvrdilo.",
+ "The {a} looks offline, so that didn't happen.": "Zařízení {a} vypadá jako offline, takže se to nestalo.",
+ "The {a} has caught up and done it now.": "Zařízení {a} to dohnalo a už je hotovo.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Když zařízení neudělá, o co jste žádali, hlas to teď řekne místo „Hotovo“ a dá vědět, jakmile to zařízení dožene.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Odpověď ano na některou z vlastních otázek Sentientu se teď počítá jako vaše odpověď, místo „Není připravena žádná akce k potvrzení“.",
+ "A voice request that didn't work sends one phone notification instead of two.": "Hlasový požadavek, který nevyšel, teď pošle jedno oznámení do telefonu místo dvou."
 }

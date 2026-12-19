@@ -71,3 +71,32 @@ async def test_information_discussion_can_still_offer_followup(hass):
     sessions.finish(session, result)
     assert result.continue_conversation is True
     assert session.listen_reason == "discussion_follow_up"
+
+
+async def test_a_stock_sign_off_is_taken_off_a_real_answer(hass):
+    """Live 18 Dec: "You're welcome. Let me know if you need anything else sorted." despite the prompt's ban."""
+    from types import SimpleNamespace
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.sessions import Sessions, VoiceSession
+
+    class Reply:
+        response_type = None
+
+        def __init__(self, text):
+            self.speech = {"plain": {"speech": text}}
+
+        def async_set_speech(self, text):
+            self.speech["plain"]["speech"] = text
+
+    for style in ("brief", "natural"):
+        sessions = Sessions({"conversation_style": style, "conversation_sessions": True})
+        for said, kept in (("You're welcome. Let me know if you need anything else sorted.", "You're welcome."),
+                           ("The gate is shut. I hope that helps!", "The gate is shut."),
+                           ("Let me know if you need anything else.", "Let me know if you need anything else."),
+                           ("The heating is on. Let me know if it feels cold.",
+                            "The heating is on. Let me know if it feels cold.")):
+            session = VoiceSession("example", ("device", "satellite", None), dt_util.utcnow())
+            session.command_turn = True
+            result = SimpleNamespace(response=Reply(said), continue_conversation=False)
+            sessions.finish(session, result)
+            assert result.response.speech["plain"]["speech"] == kept

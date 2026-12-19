@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "חיישן חדש, סיכומי מצלמות, מציג את הסיכום האחרון מכל מצלמה, מוכן ללוחות בקרה ולאוטומציות.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "כמעט אמר שמשהו דולק, כבוי, פתוח או סגור כשלא היה: תוקן קודם",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "לפני ש-Sentient אומר שמכשיר דולק, כבוי, פתוח או סגור, הוא בודק בבית ומתקן את המשפט אם הוא לא עדכני.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "בינה מלאכותית גיבוי, כמו מודל Ollama מקומי, יכולה לקחת על עצמה את עבודות הרקע כשהבינה הרגילה מפסיקה לענות."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "בינה מלאכותית גיבוי, כמו מודל Ollama מקומי, יכולה לקחת על עצמה את עבודות הרקע כשהבינה הרגילה מפסיקה לענות.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להידלק, אבל הוא עדיין לא אישר.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "ביקשתי מ-{a} לכבות, אבל הוא עדיין לא אישר.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "ביקשתי מ-{a} {b} מעלות, אבל עדיין לא השתנה דבר.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להיפתח, אבל הוא עדיין לא אישר.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "ביקשתי מ-{a} להיסגר, אבל הוא עדיין לא אישר.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "ביקשתי מ-{a} לנעול, אבל הוא עדיין לא אישר.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "ביקשתי מ-{a} לפתוח את הנעילה, אבל הוא עדיין לא אישר.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "ביקשתי מ-{a} לעבור ל-{b}, אבל הוא עדיין לא אישר.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "שלחתי את הבקשה ל-{a}, אבל הוא עדיין לא אישר.",
+ "The {a} looks offline, so that didn't happen.": "נראה ש-{a} מנותק, כך שזה לא קרה.",
+ "The {a} has caught up and done it now.": "{a} השלים את הפער ועשה זאת עכשיו.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "כשמכשיר לא עשה את מה שביקשת, הקול אומר זאת עכשיו במקום \"בוצע\", ומודיע ברגע שהמכשיר משלים את הפער.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "תשובת כן לאחת השאלות של Sentient עצמו נחשבת עכשיו לתשובה שלך, במקום \"אין פעולה מוכנה לאשר\".",
+ "A voice request that didn't work sends one phone notification instead of two.": "בקשה קולית שלא הצליחה שולחת עכשיו התראה אחת לטלפון במקום שתיים."
 }

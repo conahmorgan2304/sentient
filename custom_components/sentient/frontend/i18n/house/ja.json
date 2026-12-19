@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "新しい「カメラの要約」センサーが各カメラの最新の要約を表示し、ダッシュボードやオートメーションですぐ使えます。",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "実際と違うのに、オン・オフ・開・閉だと言うところでした。話す前に訂正済み",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient は機器がオン・オフ・開・閉だと言う前に家の状態を確認し、古くなった文を正しく直します。",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "いつものAIが応答しなくなったとき、ローカルのOllamaモデルなどの予備のAIがバックグラウンドの作業を引き継げます。"
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "いつものAIが応答しなくなったとき、ローカルのOllamaモデルなどの予備のAIがバックグラウンドの作業を引き継げます。",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "{a} にオンにするよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "{a} にオフにするよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{a} に {b} 度を頼みましたが、まだ変わっていません。",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "{a} に開くよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "{a} に閉じるよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "{a} に施錠するよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "{a} に解錠するよう頼みましたが、まだ確認できていません。",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "{a} に {b} へ切り替えるよう頼みましたが、まだ確認できていません。",
+ "I asked the {a}, but it hasn't confirmed it yet.": "{a} に依頼しましたが、まだ確認できていません。",
+ "The {a} looks offline, so that didn't happen.": "{a} はオフラインのようなので、実行されませんでした。",
+ "The {a} has caught up and done it now.": "{a} が追いついて、今完了しました。",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "頼んだことをデバイスがまだしていないとき、音声は「完了」ではなくそう伝え、デバイスが追いついたら知らせるようになりました。",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient 自身の質問に「はい」と答えると、「確認するための準備されたアクションはありません」ではなく、あなたの答えとして扱われるようになりました。",
+ "A voice request that didn't work sends one phone notification instead of two.": "うまくいかなかった音声リクエストの通知は、スマートフォンに2件ではなく1件だけ届くようになりました。"
 }

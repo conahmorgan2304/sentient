@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Sensor baru Ringkasan kamera menampilkan ringkasan terbaru dari setiap kamera, siap untuk dasbor dan otomatisasi.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Hampir mengatakan sesuatu menyala, mati, terbuka, atau tertutup padahal tidak: diperbaiki dulu",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sebelum Sentient mengatakan perangkat menyala, mati, terbuka, atau tertutup, ia memeriksa rumah dan membetulkan kalimat yang sudah usang.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI cadangan, seperti model Ollama lokal, dapat mengambil alih pekerjaan latar saat AI biasa Anda berhenti menjawab."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI cadangan, seperti model Ollama lokal, dapat mengambil alih pekerjaan latar saat AI biasa Anda berhenti menjawab.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Saya meminta {a} untuk menyala, tetapi belum dikonfirmasi.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Saya meminta {a} untuk mati, tetapi belum dikonfirmasi.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Saya meminta {a} untuk {b} derajat, tetapi belum berubah.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Saya meminta {a} untuk terbuka, tetapi belum dikonfirmasi.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Saya meminta {a} untuk tertutup, tetapi belum dikonfirmasi.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Saya meminta {a} untuk mengunci, tetapi belum dikonfirmasi.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Saya meminta {a} untuk membuka kunci, tetapi belum dikonfirmasi.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Saya meminta {a} untuk beralih ke {b}, tetapi belum dikonfirmasi.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Saya sudah mengirim permintaan ke {a}, tetapi belum dikonfirmasi.",
+ "The {a} looks offline, so that didn't happen.": "{a} tampaknya offline, jadi itu tidak terjadi.",
+ "The {a} has caught up and done it now.": "{a} sudah menyusul dan sekarang sudah melakukannya.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Saat perangkat belum melakukan yang Anda minta, suara kini mengatakannya alih-alih \"Selesai\", dan memberi tahu begitu perangkat menyusul.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Menjawab ya pada salah satu pertanyaan Sentient sendiri kini dihitung sebagai jawaban Anda, alih-alih \"Belum ada tindakan siap untuk dikonfirmasi\".",
+ "A voice request that didn't work sends one phone notification instead of two.": "Permintaan suara yang tidak berhasil kini mengirim satu notifikasi ponsel, bukan dua."
 }

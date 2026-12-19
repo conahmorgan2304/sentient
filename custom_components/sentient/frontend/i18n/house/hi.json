@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "नया «कैमरा सारांश» सेंसर हर कैमरे का सबसे नया सारांश दिखाता है, डैशबोर्ड और ऑटोमेशन के लिए तैयार।",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "कहने वाला था कि कुछ चालू, बंद, खुला या बंद है जबकि ऐसा नहीं था: पहले ही ठीक किया गया",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "किसी डिवाइस को चालू, बंद, खुला या बंद बताने से पहले Sentient घर में जाँचता है और पुराना वाक्य हो तो उसे ठीक करता है।",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "आपका सामान्य एआई जवाब देना बंद करे तो एक बैकअप एआई, जैसे लोकल Ollama मॉडल, पृष्ठभूमि के काम सँभाल सकता है।"
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "आपका सामान्य एआई जवाब देना बंद करे तो एक बैकअप एआई, जैसे लोकल Ollama मॉडल, पृष्ठभूमि के काम सँभाल सकता है।",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "मैंने {a} को चालू होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "मैंने {a} को बंद होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "मैंने {a} से {b} डिग्री के लिए कहा, लेकिन अभी तक कुछ नहीं बदला है।",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "मैंने {a} को खुलने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "मैंने {a} को बंद होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "मैंने {a} को लॉक होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "मैंने {a} को अनलॉक होने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "मैंने {a} को {b} पर जाने के लिए कहा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "I asked the {a}, but it hasn't confirmed it yet.": "मैंने {a} को अनुरोध भेजा, लेकिन उसने अभी तक पुष्टि नहीं की है।",
+ "The {a} looks offline, so that didn't happen.": "{a} ऑफ़लाइन लग रहा है, इसलिए ऐसा नहीं हुआ।",
+ "The {a} has caught up and done it now.": "{a} ने अब काम पूरा कर लिया है।",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "जब कोई डिवाइस आपका कहा काम नहीं करता, तो आवाज़ अब \"हो गया\" कहने के बजाय यही बताती है, और डिवाइस के काम पूरा करते ही बता देती है।",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient के अपने किसी सवाल का हाँ में जवाब अब आपका उत्तर माना जाता है, \"पुष्टि करने के लिए कोई तैयार कार्रवाई नहीं है\" के बजाय।",
+ "A voice request that didn't work sends one phone notification instead of two.": "जो वॉइस अनुरोध काम नहीं किया, वह अब दो के बजाय फ़ोन पर एक ही सूचना भेजता है।"
 }

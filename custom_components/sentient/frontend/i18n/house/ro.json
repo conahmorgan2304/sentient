@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Un senzor nou, Rezumate camere, arată cel mai recent rezumat de la fiecare cameră, gata pentru panouri și automatizări.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Ar fi spus că ceva era pornit, oprit, deschis sau închis când nu era: corectat înainte",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Înainte să spună că un dispozitiv e pornit, oprit, deschis sau închis, Sentient verifică în casă și corectează propoziția dacă e depășită.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "O IA de rezervă, cum ar fi un model Ollama local, poate prelua lucrările din fundal când IA obișnuită nu mai răspunde."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "O IA de rezervă, cum ar fi un model Ollama local, poate prelua lucrările din fundal când IA obișnuită nu mai răspunde.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Am cerut ca {a} să pornească, dar încă nu a confirmat.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Am cerut ca {a} să se oprească, dar încă nu a confirmat.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Am cerut {b} grade pentru {a}, dar încă nu s-a schimbat.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Am cerut ca {a} să se deschidă, dar încă nu a confirmat.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Am cerut ca {a} să se închidă, dar încă nu a confirmat.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Am cerut ca {a} să se încuie, dar încă nu a confirmat.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Am cerut ca {a} să se descuie, dar încă nu a confirmat.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Am cerut ca {a} să treacă pe {b}, dar încă nu a confirmat.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Am trimis cererea către {a}, dar încă nu a confirmat.",
+ "The {a} looks offline, so that didn't happen.": "{a} pare offline, așa că nu s-a întâmplat.",
+ "The {a} has caught up and done it now.": "{a} a recuperat și a făcut-o acum.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Când un dispozitiv nu a făcut ce ai cerut, vocea spune acum asta în loc de „Gata” și te anunță imediat ce dispozitivul recuperează.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Un da la una dintre întrebările Sentient contează acum ca răspunsul tău, în loc de „Nu există nicio acțiune pregătită pentru confirmare”.",
+ "A voice request that didn't work sends one phone notification instead of two.": "O cerere vocală care nu a funcționat trimite acum o singură notificare pe telefon în loc de două."
 }

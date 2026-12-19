@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "يعرض مستشعر «ملخصات الكاميرات» الجديد أحدث ملخص من كل كاميرا، جاهزًا للوحات المعلومات والأتمتة.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "كاد يقول إن شيئًا ما يعمل أو متوقف أو مفتوح أو مغلق وهو ليس كذلك: صُحّح أولًا",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "قبل أن يقول Sentient إن جهازًا يعمل أو متوقف أو مفتوح أو مغلق، يتحقق من المنزل ويصحّح الجملة إن كانت قديمة.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "يمكن لذكاء اصطناعي احتياطي، مثل نموذج Ollama محلي، أن يتولى المهام الخلفية عندما يتوقف الذكاء المعتاد عن الإجابة."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "يمكن لذكاء اصطناعي احتياطي، مثل نموذج Ollama محلي، أن يتولى المهام الخلفية عندما يتوقف الذكاء المعتاد عن الإجابة.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "طلبت من {a} أن يعمل، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "طلبت من {a} أن يتوقف، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "طلبت من {a} ضبط {b} درجة، لكنه لم يتغير بعد.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "طلبت من {a} أن يفتح، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "طلبت من {a} أن يغلق، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "طلبت من {a} أن يقفل، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "طلبت من {a} أن يفتح القفل، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "طلبت من {a} التبديل إلى {b}، لكنه لم يؤكد ذلك بعد.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "أرسلت الطلب إلى {a}، لكنه لم يؤكد ذلك بعد.",
+ "The {a} looks offline, so that didn't happen.": "يبدو أن {a} غير متصل، لذلك لم يحدث ذلك.",
+ "The {a} has caught up and done it now.": "لحق {a} بالركب وأنجز ذلك الآن.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "عندما لا ينفّذ جهاز ما طلبته، يقول الصوت ذلك الآن بدلاً من \"تم\"، ويخبرك حالما يلحق الجهاز.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "قول نعم لأحد أسئلة Sentient نفسه يُحتسب الآن إجابةً منك، بدلاً من \"لا يوجد إجراء جاهز للتأكيد\".",
+ "A voice request that didn't work sends one phone notification instead of two.": "طلب صوتي لم ينجح يرسل الآن إشعاراً واحداً إلى الهاتف بدلاً من اثنين."
 }
