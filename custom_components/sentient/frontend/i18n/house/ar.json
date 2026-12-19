@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "تبدأ الردود على {a} عادة بعد {b} ث من توقفك عن الكلام (الحد المضبوط: {c} ث)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "تبدأ الردود على {a} عادة بعد {b} ث من توقفك عن الكلام (الحد المضبوط: {c} ث); الأبطأ هو سماعك",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "تبدأ الردود على {a} عادة بعد {b} ث من توقفك عن الكلام (الحد المضبوط: {c} ث); الأبطأ هو التوصل إلى الإجابة",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "تبدأ الردود على {a} عادة بعد {b} ث من توقفك عن الكلام (الحد المضبوط: {c} ث); الأبطأ هو تحويل الإجابة إلى كلام"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "تبدأ الردود على {a} عادة بعد {b} ث من توقفك عن الكلام (الحد المضبوط: {c} ث); الأبطأ هو تحويل الإجابة إلى كلام",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "صار المزيد من الأوامر يُنفَّذ فورًا دون ذكاء اصطناعي: سطوع الضوء، ودرجة حرارة التدفئة، وعدة أجهزة معًا («أطفئ ضوء المطبخ وضوء بسطة الدرج»).",
+ "{a} is at {b}%.": "{a} على {b}%.",
+ "{a} is set to {b} degrees.": "تم ضبط {a} على {b} درجة.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "طلبت من {a} {b}%، لكنه لم يتغير بعد.",
+ "{a} and {b} are on.": "{a} و{b} قيد التشغيل.",
+ "{a} and {b} are off.": "{a} و{b} متوقفان."
 }

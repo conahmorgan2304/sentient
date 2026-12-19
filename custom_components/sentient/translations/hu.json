@@ -343,6 +343,7 @@
           "know_people": "Tudja, ki beszél valószínűleg",
           "instant_answers": "Azonnali válaszok",
           "local_commands": "Egyszerű parancsok MI nélkül",
+          "instant_command_kinds": "Az azonnali parancsok ezt is tudják",
           "voice_settings": "Sentient beállításainak módosítása hanggal",
           "mishear_guard": "Visszakérdezés, ha egy hangszóró csak félig hall",
           "voice_run_health": "Minden hangszóró-menet időmérése",
@@ -769,6 +770,7 @@
           "know_people": "Ha a hangfelismerés nem nevezte meg a beszélőt, a Sentient megbízható jelekből kikövetkezteti, ki lehet az: a Home Assistant alkalmazásban begépelt üzenet az illető fiókjából jön, vagy az övé az egyetlen szobakövetett telefon a szobában. A hang megtudja, ki lehet az, és előre veszi, amit az illető magáról mondott neki. A tipp soha nem enged meg semmit, ami megerősítést igényel, és emiatt semmi sem tárolódik az illető nevén. Vendég módban és privát szobákban nem. Ki: nincs tippelés.",
           "instant_answers": "A hétköznapi kérdésekre közvetlenül a ház válaszol, még az MI előtt: az idő, a kinti időjárás, hogy egy megnevezett eszköz be- vagy kikapcsolt, nyitva vagy zárva van-e, egy szoba hőmérséklete, a következő ébresztő vagy emlékeztető, a látogatók, és hogy be van-e zárva a ház. Csak kérdések, csak egyetlen, egyértelműen egyező és hangasszisztensek számára elérhető eszköz; minden más a szokásos módon az MI-hez megy. A váltás bekerül a beszélgetésbe, így egy követő kérdés is tudja, mit kérdeztek. A vendégek és a privát szobák csak az időt, az időjárást és az eszközök állapotát kapják. Ki: minden kérdés az MI-hez megy. Azt is megválaszolja, melyik kuka megy ki holnap, mi van egy teendőlistán, végzett-e egy figyelt készülék, és mit figyel a Sentient (vendégeknek és privát szobákban nem).",
           "local_commands": "Lámpák és ventilátorok be- vagy kikapcsolása, illetve kapcsolók kikapcsolása egy pontosan megnevezett eszköznél („kapcsold le a konyhai lámpát”) azonnal megtörténik, MI-hívás nélkül. Ugyanazok az ellenőrzések érvényesek, mint a védett vezérlésnél, és a válasz azt mondja, amit az eszköz jelentett. Minden más az MI-hez kerül. Alapértelmezés szerint bekapcsolva.",
+          "instant_command_kinds": "Egy megnevezett eszköz egyszerű be- vagy kikapcsolásán túl mely parancsokat végzi el a Sentient maga, MI-hívás nélkül: egy megnevezett lámpa fényerejét, egy megnevezett termosztát hőmérsékletét (nagy emelés vagy 22 °C fölött továbbra is a szokásos módon előbb rákérdez), valamint több megnevezett eszköz egyszerre történő be- vagy kikapcsolását. Mindegyik ugyanazokon az ellenőrzéseken megy át, mint a védett vezérlés, és az eszköz saját jelentése erősíti meg. Alapból mindhárom.",
           "voice_settings": "Kérdezd meg, be van-e kapcsolva Sentient valamelyik kapcsolója, vagy kapcsoltasd be vagy ki („kapcsold ki a kamerás felugró ablakokat”). Minden változtatást felolvas, és csak igen után hajt végre. A biztonsági, védelmi és adatvédelmi beállítások ezen az oldalon maradnak, a vendégek pedig semmit sem módosíthatnak. Alapértelmezés szerint bekapcsolva.",
           "mishear_guard": "Ha egy hangszóró csak egy mondat részét vagy csak egy zajt hall (a „the”, „and” vagy „I” szóra végződik, vagy csak „öö”), a Sentient azt mondja: „Bocsánat, nem értettem”, és abbahagyja a figyelést, MI-hívás nélkül. Az épp feltett kérdésre adott válaszokat ez nem érinti. Csak angolul. Alapértelmezés szerint bekapcsolva.",
           "voice_run_health": "Minden hangszóró-menetet lemér attól, hogy abbahagyod a beszédet, addig, amíg a válasz elkezdődik, a Home Assistant saját hangos hibakeresési adataiból, és észreveszi a meneteket, amelyek nem hallottak szavakat. Az Elme oldalon és az irányítópult Hangcsomópontjainál látszik; az a hangszóró, amely gyakran semmit sem hall, vagy lassabban válaszol az alábbi határnál, megjelenik A ház állapota alatt. Csak időket és darabszámokat tárol, szavakat vagy hangot soha. Kikapcsolva törlődnek. Alapból bekapcsolva.",
@@ -1102,6 +1104,13 @@
         "chill": "Lazítás",
         "halloween": "Halloween",
         "christmas": "Karácsony"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "Egy lámpa fényereje",
+        "heating": "A fűtés hőmérséklete",
+        "several": "Több eszköz egyszerre"
       }
     },
     "confirm_kinds": {

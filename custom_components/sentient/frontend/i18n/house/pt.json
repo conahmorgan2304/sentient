@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "As respostas em {a} costumam começar {b} s depois de deixar de falar (limite definido: {c} s)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "As respostas em {a} costumam começar {b} s depois de deixar de falar (limite definido: {c} s); o mais lento é ouvi-lo",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "As respostas em {a} costumam começar {b} s depois de deixar de falar (limite definido: {c} s); o mais lento é pensar a resposta",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "As respostas em {a} costumam começar {b} s depois de deixar de falar (limite definido: {c} s); o mais lento é transformar a resposta em voz"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "As respostas em {a} costumam começar {b} s depois de deixar de falar (limite definido: {c} s); o mais lento é transformar a resposta em voz",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Mais comandos são agora feitos na hora, sem IA: o brilho de uma luz, a temperatura do aquecimento e vários dispositivos de uma vez («desliga a luz da cozinha e a do patamar»).",
+ "{a} is at {b}%.": "{a} está a {b}%.",
+ "{a} is set to {b} degrees.": "{a} está nos {b} graus.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Pedi {b}% a {a}, mas ainda não mudou.",
+ "{a} and {b} are on.": "{a} e {b} estão ligados.",
+ "{a} and {b} are off.": "{a} e {b} estão desligados."
 }

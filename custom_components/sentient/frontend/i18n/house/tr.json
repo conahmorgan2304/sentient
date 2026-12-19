@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "{a} üzerindeki yanıtlar genellikle konuşmayı bıraktıktan {b} sn sonra başlıyor (ayarlı sınır: {c} sn)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a} üzerindeki yanıtlar genellikle konuşmayı bıraktıktan {b} sn sonra başlıyor (ayarlı sınır: {c} sn); en yavaş kısım seni duymak",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a} üzerindeki yanıtlar genellikle konuşmayı bıraktıktan {b} sn sonra başlıyor (ayarlı sınır: {c} sn); en yavaş kısım yanıtı bulmak",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a} üzerindeki yanıtlar genellikle konuşmayı bıraktıktan {b} sn sonra başlıyor (ayarlı sınır: {c} sn); en yavaş kısım yanıtı sese çevirmek"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a} üzerindeki yanıtlar genellikle konuşmayı bıraktıktan {b} sn sonra başlıyor (ayarlı sınır: {c} sn); en yavaş kısım yanıtı sese çevirmek",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Artık daha fazla komut yapay zekâ olmadan anında yapılıyor: bir ışığın parlaklığı, ısıtma sıcaklığı ve aynı anda birkaç cihaz (\"mutfak ışığını ve sahanlık ışığını kapat\").",
+ "{a} is at {b}%.": "{a} %{b} seviyesinde.",
+ "{a} is set to {b} degrees.": "{a} {b} dereceye ayarlandı.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "{a} için %{b} istedim ama henüz değişmedi.",
+ "{a} and {b} are on.": "{a} ve {b} açık.",
+ "{a} and {b} are off.": "{a} ve {b} kapalı."
 }
