@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} kapalı.",
  "{a} was already on.": "{a} zaten açıktı.",
  "{a} was already off.": "{a} zaten kapalıydı.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"Mutfak ışığını kapat\" gibi basit komutlar artık yapay zekâ çağrısı olmadan hemen yapılıyor."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"Mutfak ışığını kapat\" gibi basit komutlar artık yapay zekâ çağrısı olmadan hemen yapılıyor.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Kapı zili çaldığında ya da bir kamera birini gördüğünde tabletler artık görüntüyle bir açılır pencere gösterebilir."
 }

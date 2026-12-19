@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}はオフです。",
  "{a} was already on.": "{a}はすでにオンでした。",
  "{a} was already off.": "{a}はすでにオフでした。",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "「キッチンの照明を消して」のようなシンプルなコマンドは、AIを呼ばずにすぐ実行されるようになりました。"
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "「キッチンの照明を消して」のようなシンプルなコマンドは、AIを呼ばずにすぐ実行されるようになりました。",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "ドアベルが鳴ったときやカメラが人を捉えたとき、タブレットに画像付きのポップアップを表示できるようになりました。"
 }

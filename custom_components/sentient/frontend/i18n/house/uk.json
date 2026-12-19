@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}: вимкнено.",
  "{a} was already on.": "{a}: уже було увімкнено.",
  "{a} was already off.": "{a}: уже було вимкнено.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Прості команди на кшталт «вимкни світло на кухні» тепер виконуються одразу, без звернення до ШІ."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Прості команди на кшталт «вимкни світло на кухні» тепер виконуються одразу, без звернення до ШІ.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Коли дзвонять у двері або камера когось бачить, планшети тепер можуть показати спливне вікно із зображенням."
 }

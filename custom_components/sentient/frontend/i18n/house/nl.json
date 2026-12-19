@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} staat uit.",
  "{a} was already on.": "{a} stond al aan.",
  "{a} was already off.": "{a} stond al uit.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Eenvoudige opdrachten zoals \"zet de keukenlamp uit\" worden nu meteen uitgevoerd, zonder AI-aanroep."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Eenvoudige opdrachten zoals \"zet de keukenlamp uit\" worden nu meteen uitgevoerd, zonder AI-aanroep.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Als de deurbel gaat of een camera iemand ziet, kunnen de tablets nu een pop-up met de afbeelding tonen."
 }

@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}已關閉。",
  "{a} was already on.": "{a}原本就是開著的。",
  "{a} was already off.": "{a}原本就是關著的。",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "像「關掉廚房燈」這樣的簡單指令現在會立即執行，無需呼叫 AI。"
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "像「關掉廚房燈」這樣的簡單指令現在會立即執行，無需呼叫 AI。",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "門鈴響起或攝影機看到有人時，平板現在可以顯示帶畫面的彈窗。"
 }

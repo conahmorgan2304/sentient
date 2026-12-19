@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} mati.",
  "{a} was already on.": "{a} sudah menyala.",
  "{a} was already off.": "{a} sudah mati.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Perintah sederhana seperti \"matikan lampu dapur\" kini langsung dikerjakan, tanpa panggilan AI."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Perintah sederhana seperti \"matikan lampu dapur\" kini langsung dikerjakan, tanpa panggilan AI.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Saat bel pintu berbunyi atau kamera melihat seseorang, tablet kini dapat menampilkan pop-up dengan gambarnya."
 }

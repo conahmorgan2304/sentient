@@ -589,6 +589,8 @@ class ClipWatch:
             if getattr(rt, "security_events", None) is not None and event and event_bound:
                 rt.security_events.analysis(event, camera, answer)
         self._notify(item, text + who)
+        if rt is not None and (popups := getattr(rt, "popups", None)) is not None:
+            popups.clip(item)
         return {"recorded": item}
 
     def _notify(self, item: dict[str, Any], text: str) -> None:

@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} er av.",
  "{a} was already on.": "{a} var allerede på.",
  "{a} was already off.": "{a} var allerede av.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Enkle kommandoer som «slå av kjøkkenlyset» gjøres nå med en gang, uten et KI-kall."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Enkle kommandoer som «slå av kjøkkenlyset» gjøres nå med en gang, uten et KI-kall.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Når det ringer på, eller et kamera ser noen, kan nettbrettene nå vise en popup med bildet."
 }
