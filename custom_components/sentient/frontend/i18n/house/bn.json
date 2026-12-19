@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} আর {b} চালু আছে।",
  "{a} and {b} are off.": "{a} আর {b} বন্ধ আছে।",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ভয়েসের নির্দেশনা এখন প্রতিবার একইভাবে শুরু হয়, তাই এআই সেগুলো আবার ব্যবহার করে একটু তাড়াতাড়ি উত্তর দিতে পারে।",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "রোজকার প্রশ্ন, যেমন শীতে প্রাণীরা কীভাবে গরম থাকে, এখন ওয়েব সার্চের অপেক্ষা ছাড়াই সঙ্গে সঙ্গে উত্তর পায়।"
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "রোজকার প্রশ্ন, যেমন শীতে প্রাণীরা কীভাবে গরম থাকে, এখন ওয়েব সার্চের অপেক্ষা ছাড়াই সঙ্গে সঙ্গে উত্তর পায়।",
+ "Reflexes: learn only": "রিফ্লেক্স: শুধু শেখা",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "রিফ্লেক্স ইংরেজিতে বন্ধ করার যাচাই করা অনুরোধ থেকে শেখে, নিজে কিছু করে না। রিফ্লেক্স বন্ধ করলে বা পুনরায় চালু করলে এই সেশনের শেখা মুছে যায়।",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} শিখেছে · {b} মিলত · {c} ফলের সঙ্গে মিলেছে"
 }

@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} ו-{b} דולקים.",
  "{a} and {b} are off.": "{a} ו-{b} כבויים.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ההוראות של העוזר הקולי מתחילות עכשיו באותה צורה בכל פעם, כך שהבינה המלאכותית יכולה להשתמש בהן שוב ולענות קצת מהר יותר.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט.",
+ "Reflexes: learn only": "רפלקסים: למידה בלבד",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "הרפלקסים לומדים מבקשות כיבוי מאומתות באנגלית, בלי לבצע פעולות. כיבוי הרפלקסים או הפעלה מחדש מוחקים את מה שנלמד בהרצה הזו.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} נלמדו · {b} היו מתאימים · {c} תאמו לתוצאה"
 }

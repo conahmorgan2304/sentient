@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} と {b} はオンです。",
  "{a} and {b} are off.": "{a} と {b} はオフです。",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "音声アシスタントへの指示が毎回同じ書き出しになったため、AIがそれを再利用でき、少し早く返事できるようになりました。",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "冬に動物がどうやって暖かさを保つかのような日常的な質問には、ウェブ検索を待たずにすぐ答えるようになりました。"
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "冬に動物がどうやって暖かさを保つかのような日常的な質問には、ウェブ検索を待たずにすぐ答えるようになりました。",
+ "Reflexes: learn only": "リフレックス：学習のみ",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "リフレックスは結果を確認できた英語のオフ要求から学び、操作はしません。リフレックスを無効にするか再起動すると、今回の学習内容は消去されます。",
+ "{a} learned · {b} would have matched · {c} agreed": "学習 {a} 件 · 一致候補 {b} 件 · 結果と一致 {c} 件"
 }

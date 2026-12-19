@@ -282,6 +282,11 @@ class BackedUpAgent(conversation.ConversationEntity):
                     "expected_hours": named_history_hours(question),
                     "requires_calendar_window": checked_calendar_period(question),
                 }
+        from .conversation_quality import TURN
+
+        reflex = (TURN.get(None) or {}).get("reflex")
+        if reflex is not None:
+            reflex.provider(main=agent_id == self.main_agent)
         completed = []
         token = acting_results.set(completed)
         logged_tools = []  # the chat log showed this agent's tools at work
@@ -297,6 +302,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         def dispatched(event: Event) -> None:
             if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
                 return
+            if reflex is not None:
+                reflex.dispatched(event)
             if device_calls is not None:
                 from .verify import record
 
@@ -316,6 +323,8 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         @callback
         def watch(event: Event) -> None:
+            if reflex is not None:
+                reflex.changed(event)
             # An agent that runs its own tool loop (Home Generative Agent, LangGraph…) never writes its tool results to
             # Home Assistant's chat log. Its devices still change, and that is the only evidence of what it did.
             if event.data.get("entity_id", "").partition(".")[0] not in ACTION_DOMAINS:
@@ -342,6 +351,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 return
             logged_tools.append(content.get("tool_name"))
             name = str(content.get("tool_name") or "").split("__")[-1]
+            if reflex is not None:
+                reflex.tool_result(name)
             if name in ("sentient_camera_activity", "frigate_query", "sentient_security_event"):
                 history_results.append(content)
             if name == "sentient_look" and not history_required and (flags := turn_flags.get()) is not None:
@@ -383,9 +394,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             # still record their own results through acting_results on those versions.
             if subscribe := getattr(chat_log, "async_subscribe_chat_logs", None):
                 unsubscribe = subscribe(self.hass, observe)
-            if unsubscribe is not None or track is not None:
+            if unsubscribe is not None or track is not None or reflex is not None:
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
-            if track is not None or device_calls is not None or (native_light is not None and unsubscribe is not None):
+            if reflex is not None or track is not None or device_calls is not None or (native_light is not None and unsubscribe is not None):
                 unservice = self.hass.bus.async_listen(EVENT_CALL_SERVICE, dispatched)
             scope = nullcontext()
             if guarded_reply:
@@ -1340,9 +1351,39 @@ class BackedUpAgent(conversation.ConversationEntity):
         flags: dict = {}
         token, ftoken = current_request.set(user_input.text), turn_flags.set(flags)
         stoken = voice_id.current_speaker.set(None if self._guest() else matched_speaker)
+        from . import reflexes
+
+        meta = TURN.get(None)
+        observation = None
         try:
+            if not options.get(reflexes.CONF_REFLEXES, reflexes.DEFAULT):
+                if (shadow := getattr(rt, "reflexes", None)) is not None:
+                    shadow.clear()
+            elif (meta is not None and meta.get("assist_pipeline") and not synthetic
+                  and not (explicit or cautious or changed_speaker or foreign_session)):
+                try:
+                    observation = await reflexes.async_start(
+                        self.hass, rt, user_input,
+                        fresh=not (busy or pending_alarm in getattr(rt, "alarm_confirmations", {})),
+                    )
+                    if observation is not None:
+                        meta["reflex"] = observation
+                except Exception:  # noqa: BLE001 - optional learning must not change a voice reply
+                    _LOGGER.debug("Sentient could not start a shadow reflex observation", exc_info=True)
             result = await self._recoverable_turn(user_input)
+            if observation is not None and meta.get("corrected"):
+                reflexes.of(rt).pause(observation.key[0])
+            elif observation is not None:
+                try:
+                    await reflexes.async_finish(
+                        self.hass, rt, user_input, result, observation, options=options,
+                        unchanged=self._history_generation() == privacy,
+                    )
+                except Exception:  # noqa: BLE001 - optional learning must not change a voice reply
+                    _LOGGER.debug("Sentient could not finish a shadow reflex observation", exc_info=True)
         finally:
+            if meta is not None:
+                meta.pop("reflex", None)
             current_request.reset(token)
             turn_flags.reset(ftoken)
             voice_id.current_speaker.reset(stoken)

@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} a {b} jsou zapnuté.",
  "{a} and {b} are off.": "{a} a {b} jsou vypnuté.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Pokyny hlasového asistenta teď začínají při každém kole stejně, takže je AI může znovu použít a odpovědět o něco dřív.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Běžné otázky, třeba jak se zvířata v zimě udržují v teple, se teď zodpoví hned, bez čekání na vyhledávání na webu."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Běžné otázky, třeba jak se zvířata v zimě udržují v teple, se teď zodpoví hned, bez čekání na vyhledávání na webu.",
+ "Reflexes: learn only": "Reflexy: pouze učení",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexy se učí z ověřených anglických požadavků na vypnutí a samy nic neprovedou. Vypnutí reflexů nebo restart vymaže učení z této relace.",
+ "{a} learned · {b} would have matched · {c} agreed": "Naučeno: {a} · možných shod: {b} · shod s výsledkem: {c}"
 }

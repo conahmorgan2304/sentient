@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} dan {b} menyala.",
  "{a} and {b} are off.": "{a} dan {b} mati.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Instruksi suara kini dimulai dengan cara yang sama setiap giliran, sehingga AI bisa memakainya kembali dan menjawab sedikit lebih cepat.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Pertanyaan sehari-hari, seperti bagaimana hewan tetap hangat di musim dingin, kini langsung dijawab tanpa menunggu pencarian web."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Pertanyaan sehari-hari, seperti bagaimana hewan tetap hangat di musim dingin, kini langsung dijawab tanpa menunggu pencarian web.",
+ "Reflexes: learn only": "Refleks: hanya belajar",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleks belajar dari permintaan mematikan dalam bahasa Inggris yang terverifikasi tanpa bertindak. Menonaktifkan Refleks atau memulai ulang menghapus hasil pembelajaran sesi ini.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} dipelajari · {b} akan cocok · {c} sesuai hasil"
 }

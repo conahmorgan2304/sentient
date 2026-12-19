@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} 和 {b} 已開啟。",
  "{a} and {b} are off.": "{a} 和 {b} 已關閉。",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "語音助理的指令現在每次都以相同的方式開頭，AI 可以重複利用這些指令，回覆也會稍快一些。",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像動物在冬天如何保暖這樣的日常問題，現在會直接回答，不再先等網頁搜尋。"
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像動物在冬天如何保暖這樣的日常問題，現在會直接回答，不再先等網頁搜尋。",
+ "Reflexes: learn only": "反射：僅學習",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "反射會從已驗證結果的英文關閉要求中學習，不會自行操作。關閉反射或重新啟動會清除本次學習內容。",
+ "{a} learned · {b} would have matched · {c} agreed": "已學習 {a} 項 · 可能相符 {b} 項 · 結果一致 {c} 項"
 }

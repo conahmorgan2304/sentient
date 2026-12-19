@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} і {b} увімкнені.",
  "{a} and {b} are off.": "{a} і {b} вимкнені.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Інструкції голосового помічника тепер щоразу починаються однаково, тож ШІ може використовувати їх повторно й відповідати трохи швидше.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Повсякденні запитання, наприклад як тварини зігріваються взимку, тепер отримують відповідь одразу, а не після пошуку в інтернеті."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Повсякденні запитання, наприклад як тварини зігріваються взимку, тепер отримують відповідь одразу, а не після пошуку в інтернеті.",
+ "Reflexes: learn only": "Рефлекси: лише навчання",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Рефлекси навчаються на перевірених англомовних запитах на вимкнення й самі не виконують дій. Вимкнення рефлексів або перезапуск видаляє дані навчання цього сеансу.",
+ "{a} learned · {b} would have matched · {c} agreed": "Вивчено: {a} · могло збігтися: {b} · збіглося з результатом: {c}"
 }

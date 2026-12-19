@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} و{b} قيد التشغيل.",
  "{a} and {b} are off.": "{a} و{b} متوقفان.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "تبدأ تعليمات الصوت الآن بالطريقة نفسها في كل دور، فيستطيع الذكاء الاصطناعي إعادة استخدامها والرد أسرع قليلًا.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "صارت الأسئلة اليومية، مثل كيف تحافظ الحيوانات على دفئها في الشتاء، تُجاب فورًا بدلًا من انتظار بحث على الويب."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "صارت الأسئلة اليومية، مثل كيف تحافظ الحيوانات على دفئها في الشتاء، تُجاب فورًا بدلًا من انتظار بحث على الويب.",
+ "Reflexes: learn only": "ردود الفعل: التعلّم فقط",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "تتعلّم ردود الفعل من طلبات الإيقاف الإنجليزية المتحقّق منها دون تنفيذها. إيقاف الميزة أو إعادة التشغيل يمحو ما تعلّمته في هذه الجلسة.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} تم تعلّمها · {b} كانت ستتطابق · {c} وافقت النتيجة"
 }
