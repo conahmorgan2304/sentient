@@ -28,12 +28,22 @@ def test_known_car_identity_requires_distinctive_visible_details(description, co
     assert not _owners(1, "black Mercedes", [*known, ("Sam", "black Mercedes")])
 
 
-async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass, freezer, spot_camera):
+@pytest.mark.parametrize("start", ["noon", "just before the overnight reflection"])
+async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass, freezer, spot_camera, start):
+    from datetime import timedelta
+
     from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
     from homeassistant.setup import async_setup_component
+    from homeassistant.util import dt as dt_util
+    from custom_components.sentient.const import DEFAULT_REFLECTION_TIME
     from custom_components.sentient.conversation import BackedUpAgent
     from tests.test_voice_sessions_control import request
 
+    if start != "noon":
+        # 19 Dec: CI began this test at 04:28:56, so the 04:30 overnight reflection ran during the third look
+        # and took the answer meant for it. Other house jobs must never be handed the drive's answers.
+        hour, minute = (int(part) for part in DEFAULT_REFLECTION_TIME.split(":")[:2])
+        freezer.move_to(dt_util.now().replace(hour=hour, minute=minute, second=0, microsecond=0) - timedelta(seconds=64))
     assert await async_setup_component(hass, "homeassistant", {})
     hass.states.async_set("camera.gate", "idle")
     async_expose_entity(hass, "conversation", "camera.gate", True)
@@ -43,8 +53,12 @@ async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass,
     replies = iter([{"cars": 0}, {"cars": 1, "description": "black estate", "whose": "Taylor"},
                     {"cars": 1, "description": "black Mercedes estate", "whose": "Taylor"},
                     {"unsure": True}])
+    asked = []
 
-    async def generate(_call):
+    async def generate(call):
+        asked.append(call.data["task_name"])
+        if call.data["task_name"] != "Sentient: the drive":
+            return {"data": {}}  # any other job (the overnight reflection) gets nothing it could act on
         return {"data": next(replies)}
 
     hass.services.async_register("ai_task", "generate_data", generate, supports_response=SupportsResponse.ONLY)
@@ -62,6 +76,7 @@ async def test_driveway_voice_ignores_conflicting_owner_and_unclear_frames(hass,
         freezer.tick(60)
         clear = await rt.drive.async_check(force=True)
         assert clear["whose"] == ["Alex"]
+        assert ("Sentient: overnight reflection" in asked) == (start != "noon")  # it really did run in between
         first = (await obj.async_process(req)).response.speech["plain"]["speech"]
         assert "last clear driveway check" in first and "Alex" in first and "Taylor" not in first
         from custom_components.sentient.llm_api import LookTool
