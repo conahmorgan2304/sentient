@@ -111,6 +111,7 @@ class Visitors:
         self._timers: set[Callable[[], None]] = set()
         self._generation = 0
         self.parcel_waiting = False  # a parcel was there at the last look
+        self.on_ring: Callable[[str], Any] | None = None  # set by the runtime: tablet pop-ups
         self.expecting: Callable[[], bool] = lambda: False  # set by the runtime: a parcel's out for delivery today
         self.on_household: Callable[[dict[str, Any]], Any] | None = None  # set by the runtime: a visit relabelled
         self.on_visit: Callable[[str, str], Any] | None = None  # set by the runtime: (camera, text) for the security timeline
@@ -274,6 +275,11 @@ class Visitors:
             fired = new.state == STATE_ON and old.state != STATE_ON
         if not fired:
             return
+        if self.on_ring is not None:
+            from .popups import is_bell
+
+            if is_bell(self.hass, new.entity_id, doorstep):
+                self.on_ring(new.entity_id)  # the tablets' pop-up, before any look or announcement
         now = dt_util.utcnow()
         if len(doorstep) == 1:
             self._doorbell_seen(new.entity_id, now)

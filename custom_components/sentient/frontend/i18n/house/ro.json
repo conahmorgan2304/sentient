@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} este oprit.",
  "{a} was already on.": "{a} era deja pornit.",
  "{a} was already off.": "{a} era deja oprit.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Comenzile simple precum „stinge lumina din bucătărie” se fac acum imediat, fără apel la AI."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Comenzile simple precum „stinge lumina din bucătărie” se fac acum imediat, fără apel la AI.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Când sună soneria sau o cameră vede pe cineva, tabletele pot afișa acum un pop-up cu imaginea."
 }

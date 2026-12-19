@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.69.0": [
+        "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.",
+    ],
     "1.68.0": [
         "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.",
     ],

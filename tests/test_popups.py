@@ -1,0 +1,119 @@
+"""Camera pop-ups on wall tablets: the doorbell and camera summaries show up as a card on Kiosk Satellite tablets.
+
+Before this, the camera summaries only reached the timeline, the AI VISION page and the voice; nothing appeared on the
+tablets when someone was at the gate or the door.
+"""
+
+import json
+from datetime import timedelta
+from unittest.mock import patch
+
+import voluptuous as vol
+from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.util import dt as dt_util
+
+from custom_components.sentient import popups
+from tests.test_clipwatch import WATCH, _review, _setup as _clip_setup
+from tests.test_visitors import _ai, _setup as _visitor_setup
+
+
+def _tablet(hass: HomeAssistant, name: str = "ks_hallway_notification", fields=popups.FIELDS) -> list[ServiceCall]:
+    """A Kiosk Satellite tablet's notification action, with the schema ESPHome registers."""
+    calls: list[ServiceCall] = []
+
+    async def handle(call: ServiceCall):
+        calls.append(call)
+
+    hass.services.async_register("esphome", name, handle, schema=vol.Schema({vol.Required(f): object for f in fields}))
+    return calls
+
+
+async def test_kiosk_tablets_are_found_by_their_notification_action(hass: HomeAssistant):
+    _tablet(hass, "ks_upstairs_notification")
+    _tablet(hass, "ks_hallway_notification")
+    _tablet(hass, "plain_node_notification", fields={"message"})  # some other ESPHome action of that name
+    _tablet(hass, "ks_hallway_announce", fields={"message", "url"})
+    assert popups.tablets(hass) == ["ks_hallway_notification", "ks_upstairs_notification"]
+
+
+async def test_a_doorbell_ring_pops_up_with_a_fresh_picture(hass: HomeAssistant):
+    entry = await _visitor_setup(hass, tablet_popups=True)
+    hass.states.async_set("camera.doorbell", "idle", {"friendly_name": "Front door"})
+    hallway = _tablet(hass)
+    _ai(hass, [{"kind": "delivery", "description": "A driver.", "parcel": False}])
+    with patch("custom_components.sentient.visitors.asyncio.sleep"):
+        hass.states.async_set("binary_sensor.doorbell", "on")
+        await hass.async_block_till_done()
+    assert len(hallway) == 1
+    card = hallway[0].data
+    assert card["message"] == "Someone's at the door." and card["title"] == "Front door"
+    assert card["image"] == "/api/camera_proxy/camera.doorbell" and card["chime"] is False
+    assert card["duration"] == popups.SECONDS and set(card) == popups.FIELDS
+    # the same press bouncing doesn't put up a second card
+    with patch("custom_components.sentient.visitors.asyncio.sleep"):
+        hass.states.async_set("binary_sensor.doorbell", "off")
+        hass.states.async_set("binary_sensor.doorbell", "on")
+        await hass.async_block_till_done()
+    assert len(hallway) == 1
+    assert entry.runtime_data.popups.sent[0]["tablets"] == ["ks_hallway_notification"]
+
+
+async def test_off_by_default_and_a_walk_past_is_not_a_ring(hass: HomeAssistant):
+    await _visitor_setup(hass)
+    hallway = _tablet(hass)
+    _ai(hass, [{"kind": "delivery", "description": "A driver.", "parcel": False}])
+    with patch("custom_components.sentient.visitors.asyncio.sleep"):
+        hass.states.async_set("binary_sensor.doorbell", "on")
+        await hass.async_block_till_done()
+    assert hallway == []
+    hass.states.async_set("binary_sensor.porch_person", "on", {"device_class": "occupancy"})
+    assert not popups.is_bell(hass, "binary_sensor.porch_person")
+    assert not popups.is_bell(hass, "binary_sensor.doorbell", ["binary_sensor.doorbell"])  # a doorstep zone
+    assert popups.is_bell(hass, "binary_sensor.doorbell") and popups.is_bell(hass, "event.doorbell_ring")
+
+
+async def test_a_frigate_summary_pops_up_with_what_frigate_saw(hass: HomeAssistant, tmp_path):
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    entry = await _clip_setup(hass, tmp_path, **WATCH, clip_source="frigate", tablet_popups=True)
+    hallway = _tablet(hass)
+    upstairs = _tablet(hass, "ks_upstairs_notification")
+    review = json.loads(_review(metadata={"shortSummary": "A person in a dark coat tried the gate",
+                                          "potential_threat_level": 1}).payload)["after"]
+    out = await entry.runtime_data.clipwatch.async_watch(review, frigate_summary=True)
+    await hass.async_block_till_done()
+    assert "recorded" in out
+    assert len(hallway) == len(upstairs) == 1
+    card = hallway[0].data
+    assert card["message"] == "A person in a dark coat tried the gate."
+    assert card["title"].startswith("Gate · ") and card["type"] == "warning" and card["icon"] == "mdi:cctv"
+    assert card["image"] == "/api/frigate/notifications/ev1/thumbnail.jpg"
+
+
+async def test_an_old_or_ordinary_summary(hass: HomeAssistant):
+    from custom_components.sentient.popups import Popups
+
+    hallway = _tablet(hass)
+    hass.states.async_set("camera.gate", "idle", {"friendly_name": "Gate"})
+    shown = Popups(hass, {"tablet_popups": True}, lambda: None)
+    old = (dt_util.utcnow() - timedelta(minutes=30)).isoformat()
+    assert not shown.clip({"time": old, "camera": "gate", "summary": "A van.", "kind": "visitor"})
+    now = dt_util.utcnow().isoformat()
+    assert shown.clip({"time": now, "camera": "gate", "summary": "A van stopped.", "kind": "visitor", "threat": 0})
+    await hass.async_block_till_done()
+    assert hallway[0].data["type"] == "info" and hallway[0].data["image"] == "/api/camera_proxy/camera.gate"
+    assert not Popups(hass, {}, lambda: None).clip({"time": now, "camera": "gate", "summary": "A van."})
+
+
+async def test_one_tablet_offline_doesnt_stop_the_other(hass: HomeAssistant):
+    from custom_components.sentient.popups import Popups
+
+    async def broken(call):
+        raise RuntimeError("tablet asleep")
+
+    hass.services.async_register("esphome", "ks_aaa_notification", broken,
+                                 schema=vol.Schema({vol.Required(f): object for f in popups.FIELDS}))
+    upstairs = _tablet(hass, "ks_upstairs_notification")
+    hass.states.async_set("camera.doorbell", "idle", {"friendly_name": "Front door"})
+    assert Popups(hass, {"tablet_popups": True}, lambda: None).ring("binary_sensor.doorbell", "camera.doorbell")
+    await hass.async_block_till_done()
+    assert len(upstairs) == 1

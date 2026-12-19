@@ -1145,6 +1145,7 @@
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.",
  "When a reminder or alarm can't be set, the voice now says so instead of claiming it was done.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.",
  "When the house does something on its own (a routine you let it take over, warming the heating before you're up): just do it, say so first, or ask. Garage doors and gates always ask. And any rooms to keep private — a child's room, say — where it won't bring up personal memories.",
  "When the {a} {b}{c}, the {d} usually {e} {f}.",
  "When to keep it down: nothing but urgent messages between these times.",

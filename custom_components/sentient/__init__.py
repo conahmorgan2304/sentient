@@ -190,6 +190,7 @@ class SentientRuntime:
     watchdog: Watchdog
     screen: Screen
     threads: Any = None  # things to ask about later
+    popups: Any = None  # camera pop-ups on the wall tablets
     selfaware: Any = None  # what it can do now, and how its behaviour is going down
     heat_prog: Any = None  # the heating schedule: programmes of on/off periods for chosen heaters
     inner: Any = None  # corrections it learns from, an unusual day, next-room guesses and its thoughts
@@ -779,6 +780,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
         reliability=reliability,
     )
     entry.runtime_data.intents = intents
+    from .const import CONF_DOOR_CAMERA
+    from .popups import Popups
+
+    entry.runtime_data.popups = popups = Popups(hass, options, get_rt)
+    visitors.on_ring = lambda trigger: popups.ring(trigger, options.get(CONF_DOOR_CAMERA))
     from .account_memory import AccountMemory
     from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
     from .personal import PersonalAssistance

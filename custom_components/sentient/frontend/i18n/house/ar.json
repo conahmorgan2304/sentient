@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} متوقف.",
  "{a} was already on.": "كان {a} قيد التشغيل بالفعل.",
  "{a} was already off.": "كان {a} متوقفًا بالفعل.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "الأوامر البسيطة مثل \"أطفئ ضوء المطبخ\" تُنفَّذ الآن فورًا، دون استدعاء الذكاء الاصطناعي."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "الأوامر البسيطة مثل \"أطفئ ضوء المطبخ\" تُنفَّذ الآن فورًا، دون استدعاء الذكاء الاصطناعي.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "عندما يرن جرس الباب أو ترى كاميرا أحدًا، يمكن للأجهزة اللوحية الآن عرض نافذة منبثقة بالصورة."
 }

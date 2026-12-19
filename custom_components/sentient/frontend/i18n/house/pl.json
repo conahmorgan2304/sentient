@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}: wyłączone.",
  "{a} was already on.": "{a}: było już włączone.",
  "{a} was already off.": "{a}: było już wyłączone.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Proste polecenia, takie jak „wyłącz światło w kuchni”, są teraz wykonywane od razu, bez wywołania SI."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Proste polecenia, takie jak „wyłącz światło w kuchni”, są teraz wykonywane od razu, bez wywołania SI.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Gdy dzwoni dzwonek albo kamera kogoś widzi, tablety mogą teraz pokazać wyskakujące okno z obrazem."
 }

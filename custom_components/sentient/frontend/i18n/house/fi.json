@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} on pois päältä.",
  "{a} was already on.": "{a} oli jo päällä.",
  "{a} was already off.": "{a} oli jo pois päältä.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Yksinkertaiset komennot, kuten \"sammuta keittiön valo\", hoidetaan nyt heti ilman tekoälykutsua."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Yksinkertaiset komennot, kuten \"sammuta keittiön valo\", hoidetaan nyt heti ilman tekoälykutsua.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Kun ovikello soi tai kamera näkee jonkun, tabletit voivat nyt näyttää ponnahduksen kuvan kanssa."
 }

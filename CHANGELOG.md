@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.69.0
+
+- **Camera pop-ups on tablets** (Settings → Tablet screen → *Camera pop-ups on tablets*, `tablet_popups`, off by default; `popups.py`). The camera summaries from Sentient Vision only reached the timeline, the AI VISION page and the voice. Nothing showed on the tablets when someone was at the gate or the door. With this on, Kiosk Satellite tablets show a card over whatever they're showing:
+  - **The doorbell rings:** straight away, "Someone's at the door." with a fresh picture from the door camera. It shows before any AI look or announcement. Only a real press counts: an event entity, or a doorbell binary sensor that isn't occupancy, motion or presence and isn't a doorstep zone. One card per press.
+  - **A summary arrives** for a clip-watch camera (Frigate's or Sentient's own): the camera and time, the summary, and Frigate's thumbnail of what it saw. A summary Frigate rated as a possible threat, or one Sentient marked suspicious, shows as a warning. Anything older than 10 minutes (a "check now" on an old review) doesn't pop up.
+  - Tablets are found by themselves, from the `esphome.<tablet>_notification` action Kiosk Satellite adds. Cards are silent (the doorbell and speakers already make the sound) and stay up for a minute or until tapped. One tablet being offline doesn't stop the others.
+  - The summary also goes up on Sentient's own screen card when that's switched on.
+  - No AI calls and nothing stored. Switching it off stops the cards.
+
 ## 1.68.0
 
 - **Simple commands without the AI** (Settings → Voice → Conversations, `local_commands`, on by default). On 18 Dec the voice's median answer took 1.7 seconds and only 3% of answers were instant, because even "turn off the kitchen light" went to the AI. A command that names one device exactly (its name or a Home Assistant alias) and asks for on or off is now done by Sentient itself (`local_commands.py`), with no AI call:

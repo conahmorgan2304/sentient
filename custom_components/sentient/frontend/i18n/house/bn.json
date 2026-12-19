@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} বন্ধ আছে।",
  "{a} was already on.": "{a} আগে থেকেই চালু ছিল।",
  "{a} was already off.": "{a} আগে থেকেই বন্ধ ছিল।",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"রান্নাঘরের আলো বন্ধ করো\"-র মতো সহজ নির্দেশ এখন এআই কল ছাড়াই সঙ্গে সঙ্গে হয়ে যায়।"
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"রান্নাঘরের আলো বন্ধ করো\"-র মতো সহজ নির্দেশ এখন এআই কল ছাড়াই সঙ্গে সঙ্গে হয়ে যায়।",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "দরজার বেল বাজলে বা কোনো ক্যামেরা কাউকে দেখলে, ট্যাবলেট এখন ছবি সহ একটি পপ-আপ দেখাতে পারে।"
 }

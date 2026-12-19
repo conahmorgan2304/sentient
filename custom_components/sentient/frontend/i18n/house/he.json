@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a} כבוי.",
  "{a} was already on.": "{a} כבר פעל.",
  "{a} was already off.": "{a} כבר היה כבוי.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "פקודות פשוטות כמו \"כבה את האור במטבח\" מתבצעות עכשיו מיד, בלי קריאה לבינה המלאכותית."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "פקודות פשוטות כמו \"כבה את האור במטבח\" מתבצעות עכשיו מיד, בלי קריאה לבינה המלאכותית.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "כשמצלצלים בפעמון או שמצלמה רואה מישהו, הטאבלטים יכולים עכשיו להציג חלון קופץ עם התמונה."
 }

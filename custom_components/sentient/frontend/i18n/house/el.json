@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}: σβηστό.",
  "{a} was already on.": "{a}: ήταν ήδη αναμμένο.",
  "{a} was already off.": "{a}: ήταν ήδη σβηστό.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Απλές εντολές όπως «σβήσε το φως της κουζίνας» γίνονται πλέον αμέσως, χωρίς κλήση ΤΝ."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Απλές εντολές όπως «σβήσε το φως της κουζίνας» γίνονται πλέον αμέσως, χωρίς κλήση ΤΝ.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Όταν χτυπά το κουδούνι ή μια κάμερα βλέπει κάποιον, τα tablet μπορούν πλέον να δείξουν αναδυόμενο με την εικόνα."
 }

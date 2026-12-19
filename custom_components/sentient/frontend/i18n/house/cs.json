@@ -1884,5 +1884,6 @@
  "{a} is off.": "{a}: vypnuto.",
  "{a} was already on.": "{a}: už bylo zapnuto.",
  "{a} was already off.": "{a}: už bylo vypnuto.",
- "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Jednoduché příkazy jako „vypni světlo v kuchyni“ se teď provedou hned, bez volání AI."
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Jednoduché příkazy jako „vypni světlo v kuchyni“ se teď provedou hned, bez volání AI.",
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Když zazvoní zvonek nebo kamera někoho uvidí, tablety teď mohou ukázat vyskakovací okno s obrázkem."
 }
