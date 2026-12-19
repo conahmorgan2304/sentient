@@ -600,17 +600,26 @@ def ws_health_ignore(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
                                        CONF_HEALTH_IGNORE: current})
 
 
-@websocket_api.websocket_command({vol.Required("type"): "sentient/voice/prompt", vol.Optional("device_id"): str})
+@websocket_api.websocket_command({vol.Required("type"): "sentient/voice/prompt", vol.Optional("device_id"): str,
+                                  vol.Optional("text"): str})
 @websocket_api.require_admin
 @websocket_api.async_response
 async def ws_voice_prompt(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """What the voice is given to read for a turn from this device (admin only; for checking size and content)."""
+    """What the voice is given to read for a turn from this device (admin only; for checking size and content).
+    With ``text``, the turn is built as if those words had just been said, so only the tools they'd get are counted."""
     from homeassistant.core import Context
     from homeassistant.helpers import llm
 
+    from .focus import current_request
+    from .llm_api import tool_chars
+
     ctx = llm.LLMContext(platform="sentient_preview", context=Context(), language="en", assistant=None,
                          device_id=msg.get("device_id"))
-    api = await llm.async_get_api(hass, DOMAIN, ctx)
+    token = current_request.set(msg.get("text") or None)
+    try:
+        api = await llm.async_get_api(hass, DOMAIN, ctx)
+    finally:
+        current_request.reset(token)
     prompt = api.api_prompt
     blocks: dict[str, int] = {}
     head = "start"
@@ -619,7 +628,8 @@ async def ws_voice_prompt(hass: HomeAssistant, connection, msg: dict[str, Any]) 
             head = line[:60]
         blocks[head] = blocks.get(head, 0) + len(line) + 1
     biggest = sorted(blocks.items(), key=lambda kv: -kv[1])[:12]
-    connection.send_result(msg["id"], {"chars": len(prompt), "tools": len(api.tools),
+    connection.send_result(msg["id"], {"chars": len(prompt), "tools": len(api.tools), "tool_chars": tool_chars(api.tools),
+                                       "tool_names": sorted(t.name for t in api.tools),
                                        "biggest": [{"part": k, "chars": v} for k, v in biggest], "prompt": prompt})
 
 

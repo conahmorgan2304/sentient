@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Artık Sentient'ten kendi ayarlarını açıp kapatmasını isteyebilirsiniz, örneğin \"kamera açılır pencerelerini kapat\". Önce değişikliği okur.",
  "{a}: turned on by voice": "{a}: sesle açıldı",
  "{a}: turned off by voice": "{a}: sesle kapatıldı",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kapı kamerasının özetlerini Frigate yazdığında, ön kapıya gelen biri artık ikinci bir yapay zekâ bakışı olmadan Frigate'in özetinden tarif ediliyor."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kapı kamerasının özetlerini Frigate yazdığında, ön kapıya gelen biri artık ikinci bir yapay zekâ bakışı olmadan Frigate'in özetinden tarif ediliyor.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Sesli yanıtlar artık yalnızca kullanabilecekleri araçları taşıyor; böylece basit bir komut ya da sohbet sorusu yapay zekâya yaklaşık yarısı kadar okuma bırakıyor ve yanıt daha çabuk geliyor."
 }

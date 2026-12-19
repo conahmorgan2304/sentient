@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Agora pode pedir ao Sentient para ligar ou desligar as suas próprias definições, como «desliga os avisos de câmara». Ele lê a mudança primeiro.",
  "{a}: turned on by voice": "{a}: ligado por voz",
  "{a}: turned off by voice": "{a}: desligado por voz",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Quando o Frigate escreve os resumos da câmara da porta, quem se aproxima da porta da frente passa a ser descrito a partir do resumo do Frigate, sem um segundo olhar da IA."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Quando o Frigate escreve os resumos da câmara da porta, quem se aproxima da porta da frente passa a ser descrito a partir do resumo do Frigate, sem um segundo olhar da IA.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "As respostas por voz passam a levar só as ferramentas que podem usar, por isso um comando simples ou uma pergunta de conversa dá à IA cerca de metade para ler e a resposta chega mais cedo."
 }

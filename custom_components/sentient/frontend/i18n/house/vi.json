@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Giờ bạn có thể nhờ Sentient bật hoặc tắt cài đặt của chính nó, như \"tắt cửa sổ camera bật lên\". Nó sẽ đọc lại thay đổi trước.",
  "{a}: turned on by voice": "{a}: đã bật bằng giọng nói",
  "{a}: turned off by voice": "{a}: đã tắt bằng giọng nói",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Khi Frigate viết tóm tắt cho camera cửa, người đi đến cửa trước giờ được mô tả theo tóm tắt của Frigate, không cần AI nhìn thêm lần nữa."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Khi Frigate viết tóm tắt cho camera cửa, người đi đến cửa trước giờ được mô tả theo tóm tắt của Frigate, không cần AI nhìn thêm lần nữa.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Câu trả lời bằng giọng nói giờ chỉ mang theo những công cụ có thể dùng, nên một lệnh đơn giản hay một câu hỏi trò chuyện khiến AI phải đọc chỉ khoảng một nửa và câu trả lời đến sớm hơn."
 }

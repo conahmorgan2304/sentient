@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Du kannst Sentient jetzt bitten, eigene Einstellungen ein- oder auszuschalten, etwa „schalte die Kamera-Pop-ups aus“. Die Änderung wird vorher vorgelesen.",
  "{a}: turned on by voice": "{a}: per Sprache eingeschaltet",
  "{a}: turned off by voice": "{a}: per Sprache ausgeschaltet",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Wenn Frigate die Zusammenfassungen der Türkamera schreibt, wird jemand, der zur Haustür kommt, jetzt anhand der Zusammenfassung von Frigate beschrieben, ohne zweiten KI-Blick."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Wenn Frigate die Zusammenfassungen der Türkamera schreibt, wird jemand, der zur Haustür kommt, jetzt anhand der Zusammenfassung von Frigate beschrieben, ohne zweiten KI-Blick.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Sprachantworten bringen jetzt nur die Werkzeuge mit, die sie brauchen können. Ein einfacher Befehl oder eine Plauderfrage gibt der KI so etwa halb so viel zu lesen, und die Antwort kommt schneller."
 }
