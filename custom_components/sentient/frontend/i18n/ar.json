@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "استخدم كل ما يُقترح",
  "USUAL AI DOWN · BACKUP ANSWERING": "الذكاء المعتاد متوقف · الاحتياطي يجيب",
  "The usual AI isn't answering": "الذكاء المعتاد لا يجيب",
- "The backup AI is answering background jobs until it's back": "الذكاء الاحتياطي يتولى المهام الخلفية حتى يعود"
+ "The backup AI is answering background jobs until it's back": "الذكاء الاحتياطي يتولى المهام الخلفية حتى يعود",
+ "Speaker runs": "جولات السماعات",
+ "{0} in the last day": "{0} خلال آخر يوم",
+ "the reply starts {0} s after you stop talking": "تبدأ الإجابة بعد {0} ث من توقفك عن الكلام",
+ "{0}% within {1} s": "{0}% خلال {1} ث",
+ "{0} answered on the spot": "{0} أُجيبت فورًا",
+ "{0} heard no words": "{0} بلا كلمات مسموعة",
+ "{0} slower than {1} s": "{0} أبطأ من {1} ث",
+ "the slowest part is hearing you": "الأبطأ هو سماعك",
+ "the slowest part is working out the answer": "الأبطأ هو التوصل إلى الإجابة",
+ "the slowest part is turning the reply into speech": "الأبطأ هو تحويل الإجابة إلى كلام",
+ "{0} runs": "جولات: {0}",
+ "usually {0} s": "عادة {0} ث",
+ "Last 7 days": "آخر 7 أيام",
+ "{0} half-heard, asked again": "{0} سُمعت نصفها، وأُعيد السؤال"
 }

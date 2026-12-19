@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ПРИЙНЯТИ ВСІ ПРОПОЗИЦІЇ",
  "USUAL AI DOWN · BACKUP ANSWERING": "ЗВИЧАЙНИЙ ШІ НЕДОСТУПНИЙ · ВІДПОВІДАЄ РЕЗЕРВНИЙ",
  "The usual AI isn't answering": "Звичайний ШІ не відповідає",
- "The backup AI is answering background jobs until it's back": "Доки він не повернеться, фонову роботу виконує резервний ШІ"
+ "The backup AI is answering background jobs until it's back": "Доки він не повернеться, фонову роботу виконує резервний ШІ",
+ "Speaker runs": "Проходи колонок",
+ "{0} in the last day": "{0} за останню добу",
+ "the reply starts {0} s after you stop talking": "відповідь починається через {0} с після того, як ви замовкли",
+ "{0}% within {1} s": "{0}% швидше за {1} с",
+ "{0} answered on the spot": "{0} відповідено одразу",
+ "{0} heard no words": "{0} без почутих слів",
+ "{0} slower than {1} s": "{0} повільніше за {1} с",
+ "the slowest part is hearing you": "найповільніше — почути вас",
+ "the slowest part is working out the answer": "найповільніше — придумати відповідь",
+ "the slowest part is turning the reply into speech": "найповільніше — перетворити відповідь на мову",
+ "{0} runs": "проходів: {0}",
+ "usually {0} s": "зазвичай {0} с",
+ "Last 7 days": "Останні 7 днів",
+ "{0} half-heard, asked again": "{0} почуто наполовину, перепитано"
 }

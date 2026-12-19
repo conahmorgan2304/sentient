@@ -413,6 +413,8 @@ class HouseHealth:
             out += [i for i in dog.issues() if i.get("entity_id") not in ignore]
         if (test := getattr(rt, "selftest", None)) is not None:
             out += test.issues()
+        if (runs := getattr(rt, "voice_runs", None)) is not None and hasattr(runs, "issues"):
+            out += [i for i in runs.issues() if i.get("entity_id") not in ignore]
         from .wiring import broken, unexposed_cameras
 
         out += broken(self.hass, self.options, ignore=ignore)
@@ -434,7 +436,7 @@ class HouseHealth:
         out = []
         now = dt_util.utcnow()
         for i in self.issues:
-            if i["kind"] in ("wear", "fight", "frozen", "snapshot_failed", "selftest", "duplicate", "hidden_camera"):
+            if i["kind"] in ("wear", "fight", "frozen", "snapshot_failed", "selftest", "duplicate", "hidden_camera", "voice"):
                 out.append(i["text"])
             elif i["kind"] == "ai":
                 out.append("The AI hasn't answered the last few times — plain words for now")

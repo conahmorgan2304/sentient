@@ -7,6 +7,17 @@
   - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) goes back to the old order;
   - Mind → How conversations go shows how much of the instructions was word for word the same as the turn before (kept in memory only).
 - **Everyday knowledge without a web search.** Live on 19 Dec at 15:21 "Tell me how rabbits keep warm in the winter" went to a web search first: 1.8 s for the search and 0.7 s for a second AI pass, for something the AI already knew. The search guidance (`search.prompt_line`, `sentient_search`) now keeps searches for anything current, local or likely to have changed, and has everyday knowledge it's sure of answered straight away.
+=======
+## 1.75.0
+
+- **Every speaker run timed from start to finish.** Sentient's voice timings only covered its own turn, but what you wait for is longer: the speaker finishing hearing you, speech-to-text, the answer, then text-to-speech. And a run that heard nothing never reached Sentient at all: on 18 Dec three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of speech, and nothing knew. Now (`voice_runs.py`):
+  - when a speaker goes back to idle, Sentient reads the runs Home Assistant keeps for its voice debug view and keeps only how long each step took, how many words were heard (a count, never the words), whether it was answered on the spot and how it ended. No audio, no words, and nothing is read on a timer;
+  - the measure that matters is from when you stop talking to when the reply can start playing (for a streamed reply, when the voice starts);
+  - Mind → "Speaker runs": runs in the last day, how soon the reply starts (typical and 90%), how many were answered on the spot, heard no words or were slower than the limit, the slowest step, each speaker, and a seven-day chart;
+  - the Sentient Dashboard's Voice Nodes show each speaker's usual reply time and runs that heard nothing, amber when it's slow or keeps missing;
+  - House health: a speaker that heard no words in at least 3 of its last 6 runs ("check its microphone, or the wake word may be going off by itself"), or whose replies usually start later than the limit, with the slowest step named.
+- **Settings → Conversations:** "Time every speaker run" (on by default; off clears what was kept) and "Slow reply limit" (4 seconds by default). Nothing is kept in guest mode.
+- The Mind page's "half-heard, asked again" count from 1.74 is now translated.
 
 ## 1.74.0
 

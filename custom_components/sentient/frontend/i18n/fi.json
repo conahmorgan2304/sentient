@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "KÄYTÄ KAIKKIA EHDOTUKSIA",
  "USUAL AI DOWN · BACKUP ANSWERING": "TAVALLINEN TEKOÄLY POISSA · VARA VASTAA",
  "The usual AI isn't answering": "Tavallinen tekoäly ei vastaa",
- "The backup AI is answering background jobs until it's back": "Varatekoäly hoitaa taustatyöt, kunnes tavallinen palaa"
+ "The backup AI is answering background jobs until it's back": "Varatekoäly hoitaa taustatyöt, kunnes tavallinen palaa",
+ "Speaker runs": "Kaiutinkierrokset",
+ "{0} in the last day": "{0} viime vuorokauden aikana",
+ "the reply starts {0} s after you stop talking": "vastaus alkaa {0} s puhumisesi jälkeen",
+ "{0}% within {1} s": "{0} % alle {1} s",
+ "{0} answered on the spot": "{0} vastattu heti",
+ "{0} heard no words": "{0} ilman kuultuja sanoja",
+ "{0} slower than {1} s": "{0} hitaampia kuin {1} s",
+ "the slowest part is hearing you": "hitainta on sinun kuulemisesi",
+ "the slowest part is working out the answer": "hitainta on vastauksen keksiminen",
+ "the slowest part is turning the reply into speech": "hitainta on vastauksen muuttaminen puheeksi",
+ "{0} runs": "{0} kierrosta",
+ "usually {0} s": "yleensä {0} s",
+ "Last 7 days": "Viimeiset 7 päivää",
+ "{0} half-heard, asked again": "{0} kuultu puoliksi, kysytty uudelleen"
 }

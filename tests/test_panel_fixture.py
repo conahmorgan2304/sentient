@@ -159,7 +159,23 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     quality.record(text="when do the bins go out?", reply="The bins go out on Thursday.", carried=False,
                    asked_back=False, error=False, ms=900, memories=["The bins go out on Thursday"])
     quality.record(text="what about the recycling?", reply="Which bin?", carried=True, asked_back=True, error=False)
+    quality.record(text="turn on the", reply="Sorry, I didn't catch that.", carried=False, asked_back=False,
+                   error=False, misheard=True)
     rt = entry.runtime_data
+    # speaker runs (1.75): answered ones, a slow one and one that heard nothing, over two days for the chart
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    base = dt_util.utcnow()
+    for n, (back, outcome, wait) in enumerate(((timedelta(days=1), "answered", 1600), (timedelta(minutes=40), "answered", 1300),
+                                               (timedelta(minutes=30), "answered", 2100), (timedelta(minutes=20), "answered", 4800),
+                                               (timedelta(minutes=10), "no_words", None))):
+        row = {"id": f"run-{n}", "time": (base - back).isoformat(), "satellite": "assist_satellite.kitchen",
+               "outcome": outcome, "error": None, "words": 4 if wait else 0, "listened_ms": 3000}
+        if wait:
+            row.update(heard_ms=300, think_ms=wait - 500, voice_ms=200, wait_ms=wait, local=n == 1, continued=False)
+        rt.voice_runs.runs.append(row)
     rt.announcements.items.upsert({"name": "Kitchen window", "entity": "binary_sensor.kitchen_window",
                                    "through_quiet": False, "room_exclusions_enabled": True,
                                    "room_exclusions": [ar.async_get(hass).async_get_area_by_name("Kitchen").id]})

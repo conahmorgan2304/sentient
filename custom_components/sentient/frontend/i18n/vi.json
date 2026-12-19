@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "DÙNG TẤT CẢ GỢI Ý",
  "USUAL AI DOWN · BACKUP ANSWERING": "AI THƯỜNG DÙNG GẶP SỰ CỐ · AI DỰ PHÒNG ĐANG TRẢ LỜI",
  "The usual AI isn't answering": "AI thường dùng không trả lời",
- "The backup AI is answering background jobs until it's back": "AI dự phòng đảm nhận các việc nền cho đến khi AI thường dùng trở lại"
+ "The backup AI is answering background jobs until it's back": "AI dự phòng đảm nhận các việc nền cho đến khi AI thường dùng trở lại",
+ "Speaker runs": "Lượt của loa",
+ "{0} in the last day": "{0} trong ngày qua",
+ "the reply starts {0} s after you stop talking": "câu trả lời bắt đầu {0} giây sau khi bạn ngừng nói",
+ "{0}% within {1} s": "{0}% trong vòng {1} giây",
+ "{0} answered on the spot": "{0} trả lời ngay",
+ "{0} heard no words": "{0} không nghe được từ nào",
+ "{0} slower than {1} s": "{0} chậm hơn {1} giây",
+ "the slowest part is hearing you": "phần chậm nhất là nghe bạn",
+ "the slowest part is working out the answer": "phần chậm nhất là nghĩ ra câu trả lời",
+ "the slowest part is turning the reply into speech": "phần chậm nhất là chuyển câu trả lời thành giọng nói",
+ "{0} runs": "{0} lượt",
+ "usually {0} s": "thường {0} giây",
+ "Last 7 days": "7 ngày qua",
+ "{0} half-heard, asked again": "{0} nghe được một nửa, đã hỏi lại"
 }

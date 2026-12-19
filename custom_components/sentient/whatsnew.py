@@ -19,6 +19,9 @@ NOTES: dict[str, list[str]] = {
         "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.",
         "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.",
     ],
+    "1.75.0": [
+        "Sentient now times every speaker run, from when you stop talking to when the reply starts, and notices a speaker that keeps hearing nothing. See it on the Mind page, the dashboard's Voice Nodes and House health.",
+    ],
     "1.74.0": [
         "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.",
     ],
