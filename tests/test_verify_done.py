@@ -1,0 +1,180 @@
+"""Done means done: the voice doesn't say a device changed until the device says so.
+
+Live 18 Dec 14:40: "Turn the heating up" set 21 degrees on the thermostat. It stayed at 19, but the voice said "Done,
+I've set the heating to twenty-one degrees." Two minutes later follow-through said it couldn't confirm it, and the
+phones got that news twice (House health and Announcement).
+"""
+
+from datetime import timedelta
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.components import conversation
+from homeassistant.core import Context, HomeAssistant
+from homeassistant.helpers import entity_registry, intent
+from homeassistant.setup import async_setup_component
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
+
+from custom_components.sentient import verify
+from custom_components.sentient.conversation import BackedUpAgent
+from custom_components.sentient.notifier import wanted
+from tests.test_followthrough import _setup as _followthrough_setup
+from tests.test_phase3 import _setup
+
+DONE = "Done, I've set the heating to twenty-one degrees."
+
+
+def _outcome(name="Heating", want=("temperature", 21.0), status=False, offline=False):
+    return {"entity_id": "climate.heating", "want": want, "status": status, "offline": offline, "name": name}
+
+
+def test_a_claim_the_device_hasnt_backed_up_is_replaced():
+    assert verify.honest_reply(DONE, [_outcome()]) == "I asked the heating for 21 degrees, but it hasn't changed yet."
+    assert verify.honest_reply("The heating's now at 21 degrees. Anything else?", [_outcome()]) == (
+        "I asked the heating for 21 degrees, but it hasn't changed yet. Anything else?")
+    assert verify.honest_reply("The heating is set to 21.", [_outcome()]) == (
+        "I asked the heating for 21 degrees, but it hasn't changed yet.")
+
+
+def test_a_device_that_did_it_leaves_the_reply_alone():
+    assert verify.honest_reply(DONE, [_outcome(status=True)]) is None
+    assert verify.honest_reply(DONE, [_outcome(status=None)]) is None  # can't tell: not a failure
+
+
+def test_only_the_device_that_failed_loses_its_claim():
+    lamp = {"entity_id": "light.lamp", "want": ("on", None), "status": True, "offline": False, "name": "Lamp"}
+    heater = {"entity_id": "switch.heater", "want": ("on", None), "status": False, "offline": False,
+              "name": "Living room heater"}
+    text = "I've turned on the lamp. I've switched on the living room heater."
+    assert verify.honest_reply(text, [lamp, heater]) == (
+        "I asked the living room heater to turn on, but it hasn't confirmed it yet. I've turned on the lamp.")
+
+
+def test_offline_and_other_wording():
+    assert verify.honest_line(_outcome(offline=True)) == "The heating looks offline, so that didn't happen."
+    assert verify.honest_line(_outcome(name="Front door", want=("state", "locked"))) == (
+        "I asked the front door to lock, but it hasn't confirmed it yet.")
+    assert verify.honest_line(_outcome(name="The Garage door", want=("state", "open"))) == (
+        "I asked the garage door to open, but it hasn't confirmed it yet.")
+    assert verify.honest_line(_outcome(name="Sam's lamp", want=("off", None))) == (
+        "I asked the Sam's lamp to turn off, but it hasn't confirmed it yet.")
+
+
+async def test_settle_waits_for_the_device_and_no_longer(hass: HomeAssistant):
+    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+    calls = [verify.Call("climate.heating", ("temperature", 21.0), 0.0)]
+    with patch("custom_components.sentient.verify.time.monotonic", return_value=100.0):
+        out = await verify.async_settle(hass, calls)  # long past the window: judged as it is
+    assert out[0]["status"] is False
+    calls = [verify.Call("climate.heating", ("temperature", 21.0), __import__("time").monotonic())]
+    hass.loop.call_later(0.05, lambda: hass.states.async_set(
+        "climate.heating", "heat", {"temperature": 21, "friendly_name": "Heating"}))
+    out = await verify.async_settle(hass, calls, window=2)
+    assert out[0]["status"] is True
+
+
+async def test_a_garage_door_on_its_way_is_not_a_failure(hass: HomeAssistant):
+    hass.states.async_set("cover.garage", "opening", {"friendly_name": "Garage door"})
+    out = await verify.async_settle(hass, [verify.Call("cover.garage", ("state", "open"), 0.0)])
+    assert out[0]["status"] is True
+
+
+async def _voice(hass: HomeAssistant, applies: bool):
+    """The real Sentient agent with a synthetic AI that sets the heating and says it's done."""
+    assert await async_setup_component(hass, "homeassistant", {})
+    assert await async_setup_component(hass, "conversation", {})
+    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+
+    async def set_temperature(call):
+        if applies:
+            hass.states.async_set("climate.heating", "heat", {"temperature": call.data["temperature"],
+                                                              "friendly_name": "Heating"}, context=call.context)
+
+    hass.services.async_register("climate", "set_temperature", set_temperature)
+    provider = MockConfigEntry(domain="openai_conversation", options={"llm_hass_api": ["assist"]})
+    provider.add_to_hass(hass)
+    registry = entity_registry.async_get(hass)
+    provider_id = registry.async_get_or_create("conversation", provider.domain, "test", config_entry=provider).entity_id
+    entry = await _setup(hass, voice_agent=provider_id, conversation_sessions=True)
+    agent_id = registry.async_get_entity_id("conversation", entry.domain, f"{entry.entry_id}_voice")
+
+    async def model(self, agent, user_input):
+        await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                       blocking=True, context=user_input.context)
+        reply = intent.IntentResponse(language="en")
+        reply.async_set_speech(DONE)
+        return conversation.ConversationResult(response=reply)
+
+    with patch.object(BackedUpAgent, "_converse", autospec=True, side_effect=model), \
+            patch("custom_components.sentient.verify.WINDOW", 0.2), \
+            patch("custom_components.sentient.language.async_in_house_language", new_callable=AsyncMock):
+        result = await conversation.async_converse(hass, "Turn the heating up", None, Context(), language="en",
+                                                   agent_id=agent_id, device_id="kitchen")
+    return entry, result.response.speech["plain"]["speech"]
+
+
+async def test_the_voice_doesnt_say_done_when_the_thermostat_ignored_it(hass: HomeAssistant):
+    entry, said = await _voice(hass, applies=False)
+    assert said == "I asked the heating for 21 degrees, but it hasn't changed yet."
+    caught = [r for r in entry.runtime_data.reliability.records if r.get("caught")]
+    assert caught and caught[0]["said"] == DONE and caught[0]["problems"][0]["kind"] == "put_right"
+
+
+async def test_the_voice_keeps_done_when_the_thermostat_did_it(hass: HomeAssistant):
+    _, said = await _voice(hass, applies=True)
+    assert said == DONE
+
+
+async def test_follow_through_says_only_whats_new_after_the_voice_was_honest(hass: HomeAssistant, freezer):
+    entry = await _followthrough_setup(hass)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                   blocking=True, context=Context())
+    rt.followthrough.told("climate.heating")  # the voice already said it hadn't changed yet
+    for seconds in (21, 91):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert not said  # nothing said twice
+    health = [i for i in rt.timeline.items if i.get("kind") == "health"]
+    assert len(health) == 1 and not health[0].get("spoken_too")  # one notice, on the phones only
+
+
+async def test_follow_through_says_when_the_device_catches_up(hass: HomeAssistant, freezer):
+    entry = await _followthrough_setup(hass)
+    rt = entry.runtime_data
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                   blocking=True, context=Context())
+    rt.followthrough.told("climate.heating")
+    hass.states.async_set("climate.heating", "heat", {"temperature": 21, "friendly_name": "Heating"})
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == ["The heating has caught up and done it now."]
+    freezer.tick(timedelta(seconds=120))
+    async_fire_time_changed(hass)
+    await hass.async_block_till_done()
+    assert len(said) == 1
+
+
+def test_one_phone_notice_for_one_problem():
+    item = {"kind": "health", "text": "Unconfirmed voice request: Heating set to 21 degrees", "spoken_too": True}
+    assert wanted(item, {"health", "urgent"}) is None  # the urgent announcement reaches the phones already
+    assert wanted(item, {"health"}) == "House health"  # unless urgent announcements don't go to phones
+    assert wanted({**item, "spoken_too": None}, {"health", "urgent"}) == "House health"
+
+
+def test_the_honest_line_is_in_the_house_language():
+    from custom_components.sentient import phrases
+
+    assert phrases.load("pl") is not None
+    assert verify.honest_line(_outcome(), "pl") == "Poprosiłem urządzenie heating o 21 stopni, ale jeszcze się nie zmieniło."
+    for template in verify.TEMPLATES:
+        assert phrases.label(template, "pl") != template, template

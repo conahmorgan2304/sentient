@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Cảm biến mới Tóm tắt camera hiển thị bản tóm tắt mới nhất từ mỗi camera, sẵn sàng cho bảng điều khiển và tự động hóa.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Suýt nói một thứ đang bật, tắt, mở hoặc đóng trong khi không phải vậy: đã sửa trước",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Trước khi nói một thiết bị đang bật, tắt, mở hoặc đóng, Sentient kiểm tra ngôi nhà và sửa câu nếu thông tin đã cũ.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Một AI dự phòng, như mô hình Ollama cục bộ, có thể đảm nhận các việc nền khi AI thường dùng ngừng trả lời."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Một AI dự phòng, như mô hình Ollama cục bộ, có thể đảm nhận các việc nền khi AI thường dùng ngừng trả lời.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} bật, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} tắt, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Tôi đã yêu cầu {a} đặt {b} độ, nhưng vẫn chưa thay đổi.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} mở, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} đóng, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} khóa, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} mở khóa, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Tôi đã yêu cầu {a} chuyển sang {b}, nhưng thiết bị chưa xác nhận.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Tôi đã gửi yêu cầu tới {a}, nhưng thiết bị chưa xác nhận.",
+ "The {a} looks offline, so that didn't happen.": "{a} có vẻ đang ngoại tuyến, nên việc đó chưa xảy ra.",
+ "The {a} has caught up and done it now.": "{a} đã bắt kịp và giờ đã làm xong.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Khi một thiết bị chưa làm điều bạn yêu cầu, giọng nói giờ sẽ nói rõ thay vì \"Xong\", và báo cho bạn ngay khi thiết bị bắt kịp.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Trả lời có cho một câu hỏi của chính Sentient giờ được tính là câu trả lời của bạn, thay vì \"Không có hành động chuẩn bị để xác nhận\".",
+ "A voice request that didn't work sends one phone notification instead of two.": "Một yêu cầu bằng giọng nói không thành công giờ chỉ gửi một thông báo điện thoại thay vì hai."
 }

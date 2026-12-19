@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "নতুন «ক্যামেরার সারাংশ» সেন্সর প্রতিটি ক্যামেরার সর্বশেষ সারাংশ দেখায়, ড্যাশবোর্ড ও অটোমেশনের জন্য প্রস্তুত।",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "কিছু চালু, বন্ধ, খোলা বা বন্ধ ছিল বলে ভুল বলতে যাচ্ছিল: আগেই ঠিক করা হয়েছে",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "কোনো যন্ত্র চালু, বন্ধ, খোলা বা বন্ধ বলার আগে Sentient বাড়ি যাচাই করে, আর তথ্য পুরোনো হলে বাক্যটি ঠিক করে দেয়।",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "আপনার সাধারণ এআই উত্তর দেওয়া বন্ধ করলে একটি ব্যাকআপ এআই, যেমন লোকাল Ollama মডেল, পটভূমির কাজ সামলাতে পারে।"
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "আপনার সাধারণ এআই উত্তর দেওয়া বন্ধ করলে একটি ব্যাকআপ এআই, যেমন লোকাল Ollama মডেল, পটভূমির কাজ সামলাতে পারে।",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "আমি {a}-কে চালু হতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "আমি {a}-কে বন্ধ হতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "আমি {a}-কে {b} ডিগ্রি করতে বলেছি, কিন্তু এখনও কিছু বদলায়নি।",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "আমি {a}-কে খুলতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "আমি {a}-কে বন্ধ করতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "আমি {a}-কে লক করতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "আমি {a}-কে আনলক করতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "আমি {a}-কে {b}-এ বদলাতে বলেছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "I asked the {a}, but it hasn't confirmed it yet.": "আমি {a}-কে অনুরোধ পাঠিয়েছি, কিন্তু এটি এখনও নিশ্চিত করেনি।",
+ "The {a} looks offline, so that didn't happen.": "{a} অফলাইন মনে হচ্ছে, তাই এটি হয়নি।",
+ "The {a} has caught up and done it now.": "{a} এখন কাজটি করে ফেলেছে।",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "কোনো ডিভাইস আপনার বলা কাজ না করলে, কণ্ঠ এখন \"হয়ে গেছে\" না বলে সেটাই জানায়, এবং ডিভাইসটি কাজ সেরে ফেললেই জানিয়ে দেয়।",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient-এর নিজের কোনো প্রশ্নে হ্যাঁ বললে এখন সেটি আপনার উত্তর হিসেবে ধরা হয়, \"নিশ্চিত করার জন্য কোন প্রস্তুত পদক্ষেপ নেই\" বলার বদলে।",
+ "A voice request that didn't work sends one phone notification instead of two.": "যে ভয়েস অনুরোধ কাজ করেনি, সেটি এখন দুটির বদলে ফোনে একটি বিজ্ঞপ্তি পাঠায়।"
 }

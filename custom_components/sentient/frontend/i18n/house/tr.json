@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Yeni Kamera özetleri sensörü her kameranın en yeni özetini gösterir; panolar ve otomasyonlar için hazırdır.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Bir şeyin açık, kapalı, açılmış ya da kapanmış olduğunu söyleyecekti ama öyle değildi: önce düzeltildi",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient bir cihazın açık, kapalı, açılmış ya da kapanmış olduğunu söylemeden önce evi kontrol eder ve eskimişse cümleyi düzeltir.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Her zamanki yapay zekânız yanıt vermeyi bıraktığında yerel bir Ollama modeli gibi yedek bir yapay zekâ arka plan işlerini devralabilir."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Her zamanki yapay zekânız yanıt vermeyi bıraktığında yerel bir Ollama modeli gibi yedek bir yapay zekâ arka plan işlerini devralabilir.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "{a} cihazından açılmasını istedim, ama henüz onaylamadı.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "{a} cihazından kapanmasını istedim, ama henüz onaylamadı.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{a} cihazından {b} derece istedim, ama henüz değişmedi.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "{a} cihazından açılmasını istedim, ama henüz onaylamadı.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "{a} cihazından kapanmasını istedim, ama henüz onaylamadı.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "{a} cihazından kilitlenmesini istedim, ama henüz onaylamadı.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "{a} cihazından kilidinin açılmasını istedim, ama henüz onaylamadı.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "{a} cihazından {b} moduna geçmesini istedim, ama henüz onaylamadı.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "{a} cihazına isteği gönderdim, ama henüz onaylamadı.",
+ "The {a} looks offline, so that didn't happen.": "{a} çevrimdışı görünüyor, bu yüzden bu gerçekleşmedi.",
+ "The {a} has caught up and done it now.": "{a} geride kalanı yetiştirdi ve şimdi yaptı.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Bir cihaz istediğini yapmadığında ses artık \"Tamam\" yerine bunu söylüyor ve cihaz yetiştiğinde haber veriyor.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient'in kendi sorularından birine evet demek artık \"Onaylanacak hazırlanmış bir eylem yok\" yerine yanıtın olarak sayılıyor.",
+ "A voice request that didn't work sends one phone notification instead of two.": "İşe yaramayan bir sesli istek artık iki yerine tek bir telefon bildirimi gönderiyor."
 }

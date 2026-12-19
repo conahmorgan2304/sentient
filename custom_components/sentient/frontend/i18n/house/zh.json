@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "新的“摄像头摘要”传感器显示每个摄像头的最新摘要，可直接用于仪表板和自动化。",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "差点说某样东西是开、关、打开或关闭，但实际不是：说之前已更正",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Sentient 说某个设备是开、关、打开或关闭之前，会先查看家中状态，若内容过时就更正。",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "常用 AI 停止响应时，备用 AI（例如本地 Ollama 模型）可接手后台工作。"
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "常用 AI 停止响应时，备用 AI（例如本地 Ollama 模型）可接手后台工作。",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "我已请求{a}开启，但它尚未确认。",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "我已请求{a}关闭，但它尚未确认。",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "我已请求{a}调到{b}度，但还没有变化。",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "我已请求{a}打开，但它尚未确认。",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "我已请求{a}合上，但它尚未确认。",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "我已请求{a}上锁，但它尚未确认。",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "我已请求{a}解锁，但它尚未确认。",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "我已请求{a}切换到{b}，但它尚未确认。",
+ "I asked the {a}, but it hasn't confirmed it yet.": "我已向{a}发出请求，但它尚未确认。",
+ "The {a} looks offline, so that didn't happen.": "{a}似乎已离线，所以没有执行。",
+ "The {a} has caught up and done it now.": "{a}已经跟上，现在完成了。",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "当设备没有完成你的请求时，语音现在会如实说明而不是说“完成”，并在设备跟上后告诉你。",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "对 Sentient 自己提出的问题回答“是”，现在会被当作你的回答，而不是“没有准备好的行动来确认”。",
+ "A voice request that didn't work sends one phone notification instead of two.": "未成功的语音请求现在只发送一条手机通知，而不是两条。"
 }

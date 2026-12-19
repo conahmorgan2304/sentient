@@ -290,13 +290,19 @@ class BackedUpAgent(conversation.ConversationEntity):
         attempt = speech_attempt.get()
         track = attempt.get("track") if attempt is not None else None
         native_light = attempt.get("native_light") if attempt is not None else None
+        # every device call this turn makes, so the reply can be checked against what the devices did (verify.py)
+        device_calls = attempt.setdefault("device_calls", []) if attempt is not None else None
 
         @callback
         def dispatched(event: Event) -> None:
             if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
                 return
+            if device_calls is not None:
+                from .verify import record
+
+                record(self.hass, event, device_calls)
             domain = event.data["domain"]
-            if native_light is not None:
+            if native_light is not None and (track is not None or unsubscribe is not None):
                 native_light.dispatch(event, turn_id)
                 # Even an unexpected service could already have acted.
                 attempt["action_started"] = True
@@ -379,7 +385,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 unsubscribe = subscribe(self.hass, observe)
             if unsubscribe is not None or track is not None:
                 unwatch = self.hass.bus.async_listen(EVENT_STATE_CHANGED, watch)
-            if track is not None or (native_light is not None and unsubscribe is not None):
+            if track is not None or device_calls is not None or (native_light is not None and unsubscribe is not None):
                 unservice = self.hass.bus.async_listen(EVENT_CALL_SERVICE, dispatched)
             scope = nullcontext()
             if guarded_reply:
@@ -1440,6 +1446,24 @@ class BackedUpAgent(conversation.ConversationEntity):
     def _is_affirmative(self, user_input):
         return bool(YES.fullmatch(user_input.text.strip())) or answer(user_input.text, self._reply_language(user_input)) == "yes"
 
+    def _last_said(self, user_input) -> str:
+        """The last thing the voice said in this conversation, from Home Assistant's chat log ("" if nothing)."""
+        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
+        log = current_chat_log.get()
+        if log is None or log.conversation_id != user_input.conversation_id:
+            log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(user_input.conversation_id)
+        return next((item.content for item in reversed(log.content)
+                     if getattr(item, "role", "") == "assistant" and item.content), "") if log else ""
+
+    def _house_question(self, user_input) -> str:
+        """A question the house itself just asked on this speaker (a curiosity or notice question opens a new
+        conversation, so the session hasn't heard it): what a plain "yes" answers. "" when there isn't one."""
+        speech = getattr(self._entry.runtime_data, "speech", None)
+        opener = getattr(speech, "open_question", None)
+        asked = opener(user_input.satellite_id) if opener is not None and user_input.satellite_id else None
+        return asked or ""
+
     def _can_answer_yes(self, user_input, conversation_id, question):
         """An affirmative can answer an actual question or a pending alarm read-back."""
         from homeassistant.util import dt as dt_util
@@ -1609,13 +1633,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             return self._plain_reply(user_input, message)
         if not (opts.get(CONF_SESSIONS) or opts.get(CONF_GUARDED)):
             if self._is_affirmative(user_input):
-                from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
-
-                log = current_chat_log.get()
-                if log is None or log.conversation_id != user_input.conversation_id:
-                    log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(user_input.conversation_id)
-                previous = next((item.content for item in reversed(log.content)
-                                 if getattr(item, "role", "") == "assistant" and item.content), "") if log else ""
+                previous = self._last_said(user_input)
                 if not self._can_answer_yes(user_input, user_input.conversation_id, previous):
                     return self._plain_reply(user_input, self._no_prepared_action)
             return await self._async_process_legacy(user_input)
@@ -1782,7 +1800,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if (NO.fullmatch(user_input.text.strip()) or answer(user_input.text, self._reply_language(user_input)) == "no"):
                         return self._reply(user_input, session, "Cancelled. No action was taken.", session.active)
                 if (self._is_affirmative(user_input) and not session.clarification
-                        and not self._can_answer_yes(user_input, session.id, session.question)):
+                        and not self._can_answer_yes(user_input, session.id,
+                                                     session.question or self._house_question(user_input))):
                     session.question = ""
                     return self._reply(user_input, session, self._no_prepared_action)
                 from .followups import refresh, INSTRUCTION
@@ -2157,7 +2176,7 @@ class BackedUpAgent(conversation.ConversationEntity):
     def _truth_check(self, user_input, result) -> None:
         """Put right a device statement the house contradicts before it's spoken (truth.py). Not once the reply has
         started streaming to the speaker: what was heard can't be taken back, so the record stays as heard."""
-        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+        from homeassistant.components.conversation.chat_log import current_chat_log
 
         from . import truth
         from .voice_stream import StreamWatch
@@ -2172,7 +2191,15 @@ class BackedUpAgent(conversation.ConversationEntity):
         text, fixes = truth.check(self.hass, plain, self._reply_language(user_input) or user_input.language)
         if not fixes:
             return
+        self._replace_reply(result, plain, text)
+        truth.note(self._entry.runtime_data, fixes, "voice", user_input.text)
+
+    def _replace_reply(self, result, plain: str, text: str) -> None:
+        """Say *text* instead of *plain*, and keep the chat log and the conversation record to what's said."""
+        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
+
         result.response.async_set_speech(text)
+        log = current_chat_log.get()
         if result.conversation_id and (log is None or log.conversation_id != result.conversation_id):
             log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(result.conversation_id)
         if log is not None:
@@ -2184,7 +2211,39 @@ class BackedUpAgent(conversation.ConversationEntity):
         rt = self._entry.runtime_data
         if result.conversation_id and (records := getattr(rt, "conversations", None)):
             records.amend_said(result.conversation_id, [plain], replacement=text)
-        truth.note(rt, fixes, "voice", user_input.text)
+
+    async def _verify_devices(self, user_input, result, attempt) -> None:
+        """Done means done (verify.py): a device the voice says it changed has to have reported the change. One that
+        hasn't yet is said plainly instead of "Done", and follow-through is told so it doesn't say it twice."""
+        calls = (attempt or {}).get("device_calls")
+        if not calls or self._is_selftest(user_input):
+            return
+        from . import phrases, verify
+
+        try:
+            outcomes = await verify.async_settle(self.hass, list(calls))
+        except Exception:  # noqa: BLE001 - never lose the reply over the check
+            _LOGGER.debug("Couldn't check the devices this turn changed", exc_info=True)
+            return
+        failed = verify.failures(outcomes)
+        if not failed:
+            return
+        rt = self._entry.runtime_data
+        if (followthrough := getattr(rt, "followthrough", None)) is not None:
+            for outcome in failed:
+                followthrough.told(outcome["entity_id"])
+        plain = spoken_text(result.response)
+        if not plain:
+            return
+        language = self._reply_language(user_input) or user_input.language
+        await phrases.async_load(self.hass, language)
+        text = verify.honest_reply(plain, outcomes, language)
+        if not text or text == plain:
+            return
+        self._replace_reply(result, plain, text)
+        if (reliability := getattr(rt, "reliability", None)) is not None and not self._guest():
+            reliability.add_put_right(asked=user_input.text, said=plain,
+                                      detail=f"the device hadn't done it yet; said instead: {text}")
 
     async def _quiet_power_confirmation(self, user_input, attempt, result):
         """Tag a pure power acknowledgment, never a warning or a provider recovery."""
@@ -2315,6 +2374,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     response = result.response
                     is_error = response.response_type == intent.IntentResponseType.ERROR
                     if not is_error or response.error_code not in FAILED_CODES:
+                        if not is_error:
+                            await self._verify_devices(user_input, result, attempt)
                         reply = self._checked_reply(user_input, result, completed)
                         if is_error or self._has_agent_reply(reply):
                             if gate is not None:

@@ -28,6 +28,12 @@ END = re.compile(
     r"nothing else|no more|(?:no|nope|nah) (?:thanks|thank you|i(?:'?m| am) (?:good|fine|okay|ok|alright|all right))|"
     r"(?:no )?i (?:don't|do not) need anything else|thanks|thank you)"
     r"(?: (?:please|thanks|thank you))?$", re.I)
+# A stock sign-off the prompt already asks the AI not to use ("Let me know if you need anything else sorted."). It ends
+# no conversation and asks nothing, so when it trails a real answer it's taken off.
+STOCK_CLOSING = re.compile(
+    r"(?:just |please )?(?:let me know|give me a shout|shout) if (?:you need|there(?:'s| is)|you want) "
+    r"(?:anything|something) (?:else|more)\b[^.!?]*[.!]?|"
+    r"i hope (?:that|this) helps\b[^.!?]*[.!]?|happy to help(?: any ?time)?[.!]?", re.I)
 GENERAL_FOLLOWUP = re.compile(
     r"\b(?:anything|something) (?:else|more|further)\b|"
     r"\b(?:any more|further) (?:help|assistance|questions)\b", re.I)
@@ -332,6 +338,13 @@ class Sessions:
             if len(parts) > 1 and (parts[-1].casefold() == previous_question.casefold()
                     or (self.options.get("conversation_style") == "natural"
                         and (GENERAL_FOLLOWUP.search(parts[-1]) or generic_question(parts[-1], session.language)))):
+                text = " ".join(parts[:-1])
+                result.response.async_set_speech(text)
+        elif STOCK_CLOSING.search(text or ""):
+            from .security_offers import sentences
+
+            parts = sentences(text)
+            if len(parts) > 1 and STOCK_CLOSING.fullmatch(parts[-1].strip()):
                 text = " ".join(parts[:-1])
                 result.response.async_set_speech(text)
         if result.response.response_type == intent.IntentResponseType.ERROR or not text:

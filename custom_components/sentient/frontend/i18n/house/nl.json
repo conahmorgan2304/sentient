@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Een nieuwe sensor Camerasamenvattingen toont de nieuwste samenvatting van elke camera, klaar voor dashboards en automatiseringen.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Zou hebben gezegd dat iets aan, uit, open of dicht was terwijl dat niet zo was: eerst rechtgezet",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Voordat Sentient zegt dat een apparaat aan, uit, open of dicht is, controleert het het huis en verbetert het de zin als die verouderd is.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Een reserve-AI, zoals een lokaal Ollama-model, kan achtergrondtaken overnemen als je gewone AI niet meer antwoordt."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Een reserve-AI, zoals een lokaal Ollama-model, kan achtergrondtaken overnemen als je gewone AI niet meer antwoordt.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd aan te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd uit te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Ik heb {a} om {b} graden gevraagd, maar er is nog niets veranderd.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd open te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd dicht te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd op slot te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd van het slot te gaan, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Ik heb {a} gevraagd over te schakelen naar {b}, maar het heeft dat nog niet bevestigd.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Ik heb het {a} gevraagd, maar het heeft dat nog niet bevestigd.",
+ "The {a} looks offline, so that didn't happen.": "{a} lijkt offline te zijn, dus dat is niet gebeurd.",
+ "The {a} has caught up and done it now.": "{a} heeft de achterstand ingehaald en het nu gedaan.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Als een apparaat niet heeft gedaan wat je vroeg, zegt de stem dat nu in plaats van \"Klaar\", en laat het weten zodra het bijgetrokken is.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ja zeggen op een van Sentients eigen vragen telt nu als je antwoord, in plaats van \"Er is geen voorbereide actie om te bevestigen\".",
+ "A voice request that didn't work sends one phone notification instead of two.": "Een spraakverzoek dat niet lukte, stuurt nu één telefoonmelding in plaats van twee."
 }

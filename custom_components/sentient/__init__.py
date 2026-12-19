@@ -1053,6 +1053,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.alarm_confirmations.clear()
     entry.runtime_data.notifier.invalidate_questions()
     entry.runtime_data.speech._questions.clear()
+    entry.runtime_data.speech._asked.clear()
     entry.runtime_data.speech.settings_changed()
     entry.runtime_data.options = options
     from .const import CONF_RULE_OUTCOMES, CONF_RULES, CONF_TASK_INBOX

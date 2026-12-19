@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "En ny sensor, Kamerasammanfattningar, visar den senaste sammanfattningen från varje kamera, redo för instrumentpaneler och automationer.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Skulle ha sagt att något var på, av, öppet eller stängt när det inte var det: rättat först",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Innan Sentient säger att en enhet är på, av, öppen eller stängd kontrollerar den huset och rättar meningen om den är inaktuell.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "En reserv-AI, till exempel en lokal Ollama-modell, kan ta över bakgrundsjobb när din vanliga AI slutar svara."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "En reserv-AI, till exempel en lokal Ollama-modell, kan ta över bakgrundsjobb när din vanliga AI slutar svara.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Jag bad {a} att slå på, men den har inte bekräftat det än.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Jag bad {a} att stänga av, men den har inte bekräftat det än.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "Jag bad {a} om {b} grader, men den har inte ändrats än.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Jag bad {a} att öppna, men den har inte bekräftat det än.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Jag bad {a} att stänga, men den har inte bekräftat det än.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Jag bad {a} att låsa, men den har inte bekräftat det än.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Jag bad {a} att låsa upp, men den har inte bekräftat det än.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Jag bad {a} att byta till {b}, men den har inte bekräftat det än.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Jag frågade {a}, men den har inte bekräftat det än.",
+ "The {a} looks offline, so that didn't happen.": "{a} verkar vara offline, så det blev inte av.",
+ "The {a} has caught up and done it now.": "{a} har hunnit ikapp och gjort det nu.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "När en enhet inte har gjort det du bad om säger rösten det nu i stället för ”Klart”, och säger till när den har hunnit ikapp.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Att säga ja till en av Sentients egna frågor räknas nu som ditt svar, i stället för ”Det finns ingen förberedd åtgärd att bekräfta”.",
+ "A voice request that didn't work sends one phone notification instead of two.": "En röstförfrågan som inte fungerade skickar nu en telefonavisering i stället för två."
 }

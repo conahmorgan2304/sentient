@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "Az új Kameraösszefoglalók érzékelő minden kamera legfrissebb összefoglalóját mutatja irányítópultokhoz és automatizálásokhoz.",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "Azt mondta volna, hogy valami be van kapcsolva, ki van kapcsolva, nyitva vagy zárva van, pedig nem: előbb kijavítva",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "Mielőtt a Sentient kimondja, hogy egy eszköz be- vagy kikapcsolt, nyitva vagy zárva van, ellenőrzi a házban, és kijavítja az elavult mondatot.",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Egy tartalék MI, például egy helyi Ollama-modell, átveheti a háttérmunkát, ha a szokásos MI nem válaszol."
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "Egy tartalék MI, például egy helyi Ollama-modell, átveheti a háttérmunkát, ha a szokásos MI nem válaszol.",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy kapcsoljon be, de még nem erősítette meg.",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy kapcsoljon ki, de még nem erősítette meg.",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "{b} fokot kértem a(z) {a} eszköztől, de még nem változott.",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy nyisson ki, de még nem erősítette meg.",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy zárjon be, de még nem erősítette meg.",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy zárjon le, de még nem erősítette meg.",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy oldja fel a zárat, de még nem erősítette meg.",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "Megkértem a(z) {a} eszközt, hogy váltson erre: {b}, de még nem erősítette meg.",
+ "I asked the {a}, but it hasn't confirmed it yet.": "Elküldtem a kérést a(z) {a} eszköznek, de még nem erősítette meg.",
+ "The {a} looks offline, so that didn't happen.": "A(z) {a} eszköz offline-nak tűnik, így ez nem történt meg.",
+ "The {a} has caught up and done it now.": "A(z) {a} eszköz utolérte magát, és most már megcsinálta.",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Ha egy eszköz nem tette meg, amit kért, a hang ezt most kimondja a „Kész” helyett, és szól, amint az eszköz utoléri magát.",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ha igennel felel a Sentient egyik saját kérdésére, az most válasznak számít a „Nincs előkészített művelet a megerősítéshez” helyett.",
+ "A voice request that didn't work sends one phone notification instead of two.": "Egy sikertelen hangos kérés most egy telefonos értesítést küld kettő helyett."
 }

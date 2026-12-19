@@ -1862,5 +1862,19 @@
  "A new Camera summaries sensor shows the newest summary from each camera, ready for dashboards and automations.": "เซ็นเซอร์ใหม่ «สรุปจากกล้อง» แสดงสรุปล่าสุดจากกล้องแต่ละตัว พร้อมใช้กับแดชบอร์ดและระบบอัตโนมัติ",
  "Would have said something was on, off, open or closed when it wasn't: put right first": "เกือบพูดว่าบางอย่างเปิด ปิด เปิดอยู่ หรือปิดอยู่ ทั้งที่ไม่ใช่: แก้ให้ถูกก่อน",
  "Before Sentient says a device is on, off, open or closed, it checks the house and puts the sentence right if it's out of date.": "ก่อนที่ Sentient จะบอกว่าอุปกรณ์เปิด ปิด เปิดอยู่ หรือปิดอยู่ มันจะตรวจสอบบ้านและแก้ประโยคให้ถูกหากข้อมูลล้าสมัย",
- "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI สำรอง เช่นโมเดล Ollama ในเครื่อง สามารถรับงานเบื้องหลังต่อได้เมื่อ AI ปกติหยุดตอบ"
+ "A backup AI, such as a local Ollama model, can take over background jobs when your usual AI stops answering.": "AI สำรอง เช่นโมเดล Ollama ในเครื่อง สามารถรับงานเบื้องหลังต่อได้เมื่อ AI ปกติหยุดตอบ",
+ "I asked the {a} to turn on, but it hasn't confirmed it yet.": "ฉันขอให้ {a} เปิด แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} to turn off, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ปิด แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} for {b} degrees, but it hasn't changed yet.": "ฉันขอให้ {a} ตั้งเป็น {b} องศา แต่ยังไม่เปลี่ยน",
+ "I asked the {a} to open, but it hasn't confirmed it yet.": "ฉันขอให้ {a} เปิดออก แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} to close, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ปิดลง แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} to lock, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ล็อก แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} to unlock, but it hasn't confirmed it yet.": "ฉันขอให้ {a} ปลดล็อก แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a} to switch to {b}, but it hasn't confirmed it yet.": "ฉันขอให้ {a} เปลี่ยนเป็น {b} แต่ยังไม่ได้รับการยืนยัน",
+ "I asked the {a}, but it hasn't confirmed it yet.": "ฉันส่งคำขอไปยัง {a} แล้ว แต่ยังไม่ได้รับการยืนยัน",
+ "The {a} looks offline, so that didn't happen.": "{a} ดูเหมือนจะออฟไลน์ จึงไม่ได้เกิดขึ้น",
+ "The {a} has caught up and done it now.": "{a} ตามทันและทำเสร็จแล้วตอนนี้",
+ "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "เมื่ออุปกรณ์ยังไม่ได้ทำตามที่คุณขอ เสียงจะบอกตามจริงแทนคำว่า \"เรียบร้อย\" และแจ้งให้ทราบเมื่ออุปกรณ์ตามทัน",
+ "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "การตอบว่าใช่ต่อคำถามของ Sentient เองตอนนี้นับเป็นคำตอบของคุณ แทนที่จะได้ยินว่า \"ยังไม่มีการเตรียมการดำเนินการเพื่อยืนยัน\"",
+ "A voice request that didn't work sends one phone notification instead of two.": "คำขอด้วยเสียงที่ไม่สำเร็จตอนนี้ส่งการแจ้งเตือนไปยังโทรศัพท์เพียงครั้งเดียวแทนสองครั้ง"
 }
