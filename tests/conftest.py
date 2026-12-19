@@ -5,13 +5,23 @@ from pathlib import Path
 import pytest
 
 
+# Where a test's frozen clock starts: a Wednesday noon in the test house (US/Pacific), well away from the
+# overnight reflection (04:30), the self-test and the morning jobs. Starting from the real time made a test's
+# result depend on when CI ran it: on 19 Dec a run that began at 04:28:56 had the 04:30 reflection take one of
+# the driveway test's scripted AI answers, and the same commit passed 24 seconds later.
+FROZEN_START = "2026-12-16 20:00:00+00:00"
+
+
 @pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(request):
     """Let Home Assistant load custom_components/sentient.
 
     The recorder has to be prepared before hass starts, so set it up first
-    for tests that ask for it.
+    for tests that ask for it. A test with a frozen clock starts it at FROZEN_START, before hass starts, so
+    the house's scheduled jobs fall at the same moments in every run; the test can still move it.
     """
+    if "freezer" in request.fixturenames:
+        request.getfixturevalue("freezer").move_to(FROZEN_START)
     if "recorder_mock" in request.fixturenames:
         request.getfixturevalue("recorder_mock")
     request.getfixturevalue("enable_custom_integrations")
