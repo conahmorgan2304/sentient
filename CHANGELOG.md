@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.75.1
+
+- **The voice prompt starts the same way every turn.** Gemini (and other AI services) reuse a repeated opening of a request at a lower price and sooner, but Sentient's prompt had the clock ("Local time: …") about 5,600 characters in, followed by fixed guidance, so almost nothing could be reused from one turn to the next. Now (`llm_api._prompt`):
+  - lines that change from turn to turn (the clock, the outside weather, whether the background AI is answering, a game in play, goal progress, the room, who's speaking and who's where, what was just said, memories and corrections picked for this request, health problems, visitors, watches) go after the fixed guidance; each part keeps its own order, so a heading stays with its list;
+  - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) goes back to the old order;
+  - Mind → How conversations go shows how much of the instructions was word for word the same as the turn before (kept in memory only).
+- **Everyday knowledge without a web search.** Live on 19 Dec at 15:21 "Tell me how rabbits keep warm in the winter" went to a web search first: 1.8 s for the search and 0.7 s for a second AI pass, for something the AI already knew. The search guidance (`search.prompt_line`, `sentient_search`) now keeps searches for anything current, local or likely to have changed, and has everyday knowledge it's sure of answered straight away.
+
 ## 1.74.0
 
 - **Asked again when a speaker only half heard.** Live on 19 Dec at 14:13 a speaker turned something into "I'm all I'm thinking about is I." The AI answered it like a remark ("That sounds like a bit of a quiet moment for reflection…"), asked a question back, and the speaker kept listening. A sentence that stops on "the", "and", "my" or "I", or is only "um", wasn't said like that: the speaker missed the end or caught the television. Now (`mishear.py`, `conversation.py`):

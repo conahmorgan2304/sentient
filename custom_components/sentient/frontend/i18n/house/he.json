@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "לטאבלטים וללוחות הבקרה יש פחות עבודה: חיישן ה-Mind של Sentient קטן ביותר מחצי ומתעדכן רק כשמשהו השתנה.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "Sentient כבר לא חושב שאף אחד עוד לא קם אחרי שמישהו כבר קם, ובוקר מאוחר כבר לא מוכרז בערב כמשהו שלמד.",
  "Sorry, I didn't catch that.": "סליחה, לא קלטתי.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "כשרמקול קולט רק חלק ממה שאמרת, Sentient מבקש שתגיד שוב במקום לענות עם הבינה המלאכותית ולהשאיר את המיקרופון פתוח."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "כשרמקול קולט רק חלק ממה שאמרת, Sentient מבקש שתגיד שוב במקום לענות עם הבינה המלאכותית ולהשאיר את המיקרופון פתוח.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ההוראות של העוזר הקולי מתחילות עכשיו באותה צורה בכל פעם, כך שהבינה המלאכותית יכולה להשתמש בהן שוב ולענות קצת מהר יותר.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט."
 }

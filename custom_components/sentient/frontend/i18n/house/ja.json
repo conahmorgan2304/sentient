@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "タブレットとダッシュボードの負担が減りました。SentientのMindセンサーは半分以下の大きさになり、何かが変わったときだけ更新されます。",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "誰かが起きた後は、Sentientがまだ誰も起きていないと考えることはなくなりました。また、遅い朝のことを夕方に学んだこととして伝えることもなくなりました。",
  "Sorry, I didn't catch that.": "すみません、聞き取れませんでした。",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "スピーカーが話の一部しか聞き取れなかったとき、SentientはAIで答えてマイクを開いたままにする代わりに、もう一度言ってほしいと頼みます。"
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "スピーカーが話の一部しか聞き取れなかったとき、SentientはAIで答えてマイクを開いたままにする代わりに、もう一度言ってほしいと頼みます。",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "音声アシスタントへの指示が毎回同じ書き出しになったため、AIがそれを再利用でき、少し早く返事できるようになりました。",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "冬に動物がどうやって暖かさを保つかのような日常的な質問には、ウェブ検索を待たずにすぐ答えるようになりました。"
 }

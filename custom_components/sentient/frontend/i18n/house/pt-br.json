@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Os tablets e os painéis trabalham menos: o sensor Mind do Sentient tem menos da metade do tamanho e só atualiza quando algo mudou.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "O Sentient não acha mais que ninguém acordou depois que alguém já levantou, e uma manhã atrasada não é mais anunciada à noite como algo que ele aprendeu.",
  "Sorry, I didn't catch that.": "Desculpe, não entendi.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Quando um alto-falante só pega parte do que você disse, o Sentient pede para você repetir em vez de responder com a IA e deixar o microfone ligado."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Quando um alto-falante só pega parte do que você disse, o Sentient pede para você repetir em vez de responder com a IA e deixar o microfone ligado.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "As instruções da voz agora começam do mesmo jeito em cada turno, então a IA pode reutilizá-las e responder um pouco mais rápido.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Perguntas do dia a dia, como os animais se mantêm aquecidos no inverno, agora são respondidas na hora em vez de depois de uma pesquisa na web."
 }

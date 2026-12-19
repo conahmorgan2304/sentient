@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "ট্যাবলেট আর ড্যাশবোর্ডের কাজ কমেছে: Sentient-এর Mind সেন্সর এখন অর্ধেকেরও কম আকারের, আর কিছু বদলালে তবেই আপডেট হয়।",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "কেউ উঠে পড়ার পর Sentient আর ভাবে না যে এখনও কেউ ওঠেনি, আর দেরিতে শুরু হওয়া সকালকে সন্ধ্যায় শেখা কিছু বলে ঘোষণা করে না।",
  "Sorry, I didn't catch that.": "দুঃখিত, বুঝতে পারিনি।",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "কোনো স্পিকার আপনার কথার কেবল একটা অংশ ধরলে, Sentient AI দিয়ে উত্তর দিয়ে মাইক্রোফোন চালু রাখার বদলে আপনাকে আবার বলতে বলে।"
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "কোনো স্পিকার আপনার কথার কেবল একটা অংশ ধরলে, Sentient AI দিয়ে উত্তর দিয়ে মাইক্রোফোন চালু রাখার বদলে আপনাকে আবার বলতে বলে।",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ভয়েসের নির্দেশনা এখন প্রতিবার একইভাবে শুরু হয়, তাই এআই সেগুলো আবার ব্যবহার করে একটু তাড়াতাড়ি উত্তর দিতে পারে।",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "রোজকার প্রশ্ন, যেমন শীতে প্রাণীরা কীভাবে গরম থাকে, এখন ওয়েব সার্চের অপেক্ষা ছাড়াই সঙ্গে সঙ্গে উত্তর পায়।"
 }

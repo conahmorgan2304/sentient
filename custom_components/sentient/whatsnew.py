@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.75.1": [
+        "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.",
+        "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.",
+    ],
     "1.74.0": [
         "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.",
     ],

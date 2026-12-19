@@ -554,6 +554,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_REMEMBER_LANGUAGE_PHRASES, **d(CONF_REMEMBER_LANGUAGE_PHRASES, False)): selector.BooleanSelector(),
             vol.Required(CONF_QUIET_POWER, **d(CONF_QUIET_POWER, False)): selector.BooleanSelector(),
             vol.Required(CONF_STREAM_VOICE, **d(CONF_STREAM_VOICE, False)): selector.BooleanSelector(),
+            vol.Required("prompt_cache_order", **d("prompt_cache_order", True)): selector.BooleanSelector(),
             vol.Required(CONF_VOICE_TIMING_DIAGNOSTICS, **d(CONF_VOICE_TIMING_DIAGNOSTICS, False)): selector.BooleanSelector(),
             vol.Required(CONF_RELIABILITY_LOG, **d(CONF_RELIABILITY_LOG, True)): selector.BooleanSelector(),
             vol.Required(CONF_UNIFIED_EVIDENCE, **d(CONF_UNIFIED_EVIDENCE, False)): selector.BooleanSelector(),

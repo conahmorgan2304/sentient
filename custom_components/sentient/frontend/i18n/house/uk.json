@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "У планшетів і панелей менше роботи: датчик Mind у Sentient став більш ніж удвічі меншим і оновлюється, лише коли щось змінилося.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "Sentient більше не вважає, що ще ніхто не встав, коли хтось уже встав, а пізній ранок більше не оголошується ввечері як щось, чого він навчився.",
  "Sorry, I didn't catch that.": "Вибачте, я не розчув.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Коли колонка вловила лише частину сказаного, Sentient просить повторити, а не відповідає через ШІ, залишаючи мікрофон увімкненим."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Коли колонка вловила лише частину сказаного, Sentient просить повторити, а не відповідає через ШІ, залишаючи мікрофон увімкненим.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Інструкції голосового помічника тепер щоразу починаються однаково, тож ШІ може використовувати їх повторно й відповідати трохи швидше.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Повсякденні запитання, наприклад як тварини зігріваються взимку, тепер отримують відповідь одразу, а не після пошуку в інтернеті."
 }

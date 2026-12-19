@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "平板和仪表板的负担更轻了：Sentient 的 Mind 传感器缩小到不到一半，只在有变化时才更新。",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "有人起床后，Sentient 不再认为还没人起床，也不会在晚上把起晚的早晨当作学到的东西播报。",
  "Sorry, I didn't catch that.": "抱歉，我没听清。",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "当音箱只听到你说的一部分时，Sentient 会请你再说一遍，而不是用 AI 回答并让麦克风一直开着。"
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "当音箱只听到你说的一部分时，Sentient 会请你再说一遍，而不是用 AI 回答并让麦克风一直开着。",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "语音助手的指令现在每次都以相同的方式开头，AI 可以重复利用这些指令，回复也会稍快一些。",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像动物在冬天如何保暖这样的日常问题，现在会直接回答，不再先等网页搜索。"
 }

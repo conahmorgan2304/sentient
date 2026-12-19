@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "태블릿과 대시보드가 할 일이 줄었습니다. Sentient의 Mind 센서는 크기가 절반 이하로 줄었고 무언가 바뀌었을 때만 업데이트됩니다.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "누군가 일어난 뒤에는 Sentient가 더 이상 아직 아무도 안 일어났다고 생각하지 않으며, 늦은 아침을 저녁에 배운 것처럼 알리지도 않습니다.",
  "Sorry, I didn't catch that.": "죄송해요, 잘 못 들었어요.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "스피커가 말한 내용의 일부만 들었을 때, Sentient는 AI로 대답하고 마이크를 켜 두는 대신 다시 말해 달라고 합니다."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "스피커가 말한 내용의 일부만 들었을 때, Sentient는 AI로 대답하고 마이크를 켜 두는 대신 다시 말해 달라고 합니다.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "이제 음성 비서의 지시문이 매번 같은 방식으로 시작되어 AI가 이를 재사용하고 조금 더 빨리 답할 수 있습니다.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "겨울에 동물이 어떻게 몸을 따뜻하게 유지하는지 같은 일상적인 질문은 이제 웹 검색을 기다리지 않고 바로 답합니다."
 }

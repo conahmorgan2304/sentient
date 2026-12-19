@@ -1894,5 +1894,7 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Tableteilla ja kojelaudoilla on vähemmän työtä: Sentientin Mind-anturi on alle puolet entisestä koostaan ja päivittyy vain, kun jokin on muuttunut.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "Sentient ei enää luule, ettei kukaan ole vielä hereillä, kun joku on jo noussut, eikä myöhäistä aamua enää kerrota illalla opittuna asiana.",
  "Sorry, I didn't catch that.": "Anteeksi, en saanut selvää.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Kun kaiutin saa kiinni vain osan sanomastasi, Sentient pyytää sanomaan sen uudelleen sen sijaan, että vastaisi tekoälyllä ja jättäisi mikrofonin päälle."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "Kun kaiutin saa kiinni vain osan sanomastasi, Sentient pyytää sanomaan sen uudelleen sen sijaan, että vastaisi tekoälyllä ja jättäisi mikrofonin päälle.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Äänen ohjeet alkavat nyt joka vuorolla samalla tavalla, joten tekoäly voi käyttää ne uudelleen ja vastata hieman nopeammin.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Arkiset kysymykset, kuten miten eläimet pysyvät talvella lämpiminä, saavat nyt vastauksen heti eikä vasta verkkohaun jälkeen."
 }

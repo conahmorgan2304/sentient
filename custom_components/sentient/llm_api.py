@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import os
 import re
 from datetime import timedelta
 from typing import TYPE_CHECKING, Any
@@ -33,6 +34,7 @@ from .voice_actions import acting_results, speech_attempt, ANNOUNCE_TIMEOUT
 
 from .const import (
     CONF_BATTERY_FORECAST,
+    CONF_PROMPT_CACHE_ORDER,
     CONF_FALLBACK_SPEAKERS,
     CONF_REPEAT_REMINDERS,
     CONF_RELEVANT_MEMORIES,
@@ -66,6 +68,26 @@ def _runtime(hass: HomeAssistant) -> SentientRuntime | None:
 
 
 _TOOL_SIZES: dict[tuple, int] = {}
+
+
+OPENINGS_KEY = f"{DOMAIN}_prompt_openings"
+MAX_OPENINGS = 16
+
+
+def same_opening(hass: HomeAssistant, tools: list[llm.Tool], prompt: str) -> int | None:
+    """How many characters at the start of this turn's prompt are word for word the last one given with the same
+    tools, or None the first time those tools are given. A changed tool description means nothing is shared: the
+    tools come before the prompt. Only the latest prompt for each set of tools is kept, in memory."""
+    seen: dict[frozenset[str], tuple[tuple, str]] = hass.data.setdefault(OPENINGS_KEY, {})
+    key = frozenset(t.name for t in tools)
+    sig = tuple((t.name, t.description or "") for t in tools)
+    before = seen.pop(key, None)
+    seen[key] = (sig, prompt)
+    while len(seen) > MAX_OPENINGS:
+        seen.pop(next(iter(seen)))
+    if before is None:
+        return None
+    return len(os.path.commonprefix([before[1], prompt])) if before[0] == sig else 0
 
 
 def tool_chars(tools: list[llm.Tool]) -> int:
@@ -1704,8 +1726,9 @@ class SearchTool(_Tool):
     reads_outside = True
     name = "sentient_search"
     description = (
-        "Search the web for anything about the world outside the house — news, facts, opening times, how-tos, "
-        "people, films. 'query' is what to search for. Answer from the results in a sentence or two; never "
+        "Search the web for anything current, local or likely to have changed — news, sport, prices, opening "
+        "times, what's on, people. Not for everyday knowledge you're sure of. 'query' is what to search for. Answer "
+        "from the results in a sentence or two; never "
         "read out web addresses."
     )
     parameters = vol.Schema({vol.Required("query"): cv.string})
@@ -3820,6 +3843,8 @@ class SentientAPI(llm.API):
             meta["prompt_chars"] = len(prompt)  # how much the voice is given to read each turn (it costs time)
             meta["tools"] = len(tools)
             meta["tool_chars"] = tool_chars(tools)  # and the tools' descriptions, most of it (19 Dec)
+            if (same := same_opening(self.hass, tools, prompt)) is not None:
+                meta["prompt_same_chars"] = same  # how much of it is word for word the last turn's (19 Dec)
         return llm.APIInstance(
             api=self,
             api_prompt=prompt,
@@ -3888,6 +3913,18 @@ class SentientAPI(llm.API):
             "skipping one. A colour, brightness or white change is a step too, so use the light's colour or brightness "
             "option for it. Finish the whole list before you reply, then say it briefly.",
         ]
+        # 19 Dec: lines that change from turn to turn (the clock, who's where, what was just said, memories picked
+        # for this request) are noted here and moved after the fixed guidance, so the opening of the prompt is the
+        # same every turn and the AI service can reuse it (Gemini's implicit caching works on a shared opening).
+        live: set[int] = set()
+        steady: set[int] = set()  # fixed lines written among the changing ones
+
+        def changing(start: int) -> None:
+            live.update(range(start, len(lines)))
+
+        def fixed(start: int) -> None:
+            steady.update(range(start, len(lines)))
+
         from .sessions import CONF_EVIDENCE
         if opts.get(CONF_EVIDENCE):
             lines.append("Distinguish observed reports, inferred explanations, attempted actions and verified results. "
@@ -3926,9 +3963,11 @@ class SentientAPI(llm.API):
                     "you're about to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything "
                     "else, leave it. This holds for switching them off too."
                 )
+        start = len(lines)
         if any(st.state == "off" for st in self.hass.states.async_all("climate")):
             lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
                          "user explicitly asks to start heating or confirms that's what they want.")
+        changing(start)  # comes and goes as a thermostat is switched off or on
         if has("sentient_watch", "sentient_remind", "sentient_dismiss_reminders", "sentient_cancel_watch"):
             lines.append(
                 "When someone asks you to keep an eye on something, or to tell them when something "
@@ -3958,6 +3997,7 @@ class SentientAPI(llm.API):
             + " when addressing people."
         )
         now = dt_util.now()
+        start = len(lines)  # the clock, the weather and whether the background AI is answering
         lines.append(
             f"Local time: {now.strftime('%A %d %B %Y, %H:%M')} ({clock_words(now)}). "
             "For an event, say it to the minute (08:04 is \"eight oh four\"); never round it or say \"half past\" "
@@ -3994,14 +4034,19 @@ class SentientAPI(llm.API):
                 + ": if asked to look at a camera or for anything that needs it, say plainly it's limited right now "
                 "and try again later — don't pretend to have looked."
             )
+        changing(start)
         if getattr(rt, "books", None) is not None and rt.books.enabled and has("sentient_book"):
             lines.append("Books and stories are read by the house itself: for 'read' or 'play' a book or story, call "
                          "sentient_book — never recite, retell or invent its text in your reply.")
         if (games := _games(self.hass)) is not None and (games.active is not None or has("sentient_game")):
+            start = len(lines)
             lines.extend(games.prompt_lines())
+            if games.active is not None:  # a game in play changes every move
+                changing(start)
         if (getattr(rt, "goals", None) is not None and rt.goals.enabled and has("sentient_goal")
                 and (goal_line := rt.goals.prompt_line())):
             lines.append(goal_line)
+            changing(len(lines) - 1)  # progress moves on
         from .capabilities import line as capability_line
 
         if can := capability_line(self.hass, opts):
@@ -4014,6 +4059,7 @@ class SentientAPI(llm.API):
 
             lines.append("Never switch, dim or change these, even if asked — say they have to be changed by hand: "
                          + names(self.hass, never) + ". You may still report on them.")
+        tail = len(lines)  # from here on everything follows the request, the room or the moment, unless fixed()
         room = self._room_of_device(llm_context.device_id)
         private = private_history(rt, llm_context.device_id)
         asked = current_request.get() or self._asked()
@@ -4052,7 +4098,9 @@ class SentientAPI(llm.API):
         from . import voice_id
 
         speaker = voice_id.current_speaker.get()
+        start = len(lines)
         lines.extend(voice_id.standing_lines(self.hass, opts))
+        fixed(start)
         lines.extend(voice_id.prompt_lines(opts, speaker))
         from . import people
 
@@ -4125,6 +4173,7 @@ class SentientAPI(llm.API):
                                 f"is up around {usual['up']}" if usual["up"] else "") if x
                 ) + "."
             )
+            fixed(len(lines) - 1)  # worked out overnight
         if rt.sleep.asleep:
             lines.append(f"The house is asleep (since {rt.sleep.describe()['since']}): keep replies short and quiet.")
         if rt.speech.hushed():
@@ -4186,6 +4235,7 @@ class SentientAPI(llm.API):
 
         if search := _search_line(self.hass, opts):
             lines.append(search)
+            fixed(len(lines) - 1)
         if (history or not asked) and not private and rt.loops.items:
             lines.append("Follow-ups you've set: " + "; ".join(f"{i['about']} at {i['at']}" for i in rt.loops.listing()[:6]) + ".")
         if has("sentient_look", "sentient_camera_activity") and (spots := rt.spots.describe()):
@@ -4196,6 +4246,7 @@ class SentientAPI(llm.API):
                 "Named camera spots — for what's there right now, call sentient_look with the spot; it picks "
                 "the camera that can see it." + past + " Spots: " + "; ".join(spots[:15]) + "."
             )
+            fixed(len(lines) - 1)
         if opts.get("unified_evidence") and not private and has("sentient_evidence"):
             # 22 Nov: on since the 19th and never chosen once — the voice reached for one source at a time
             lines.append(
@@ -4203,6 +4254,7 @@ class SentientAPI(llm.API):
                 "(\"has anyone been to the shed today?\", \"when did the back door last open?\", \"what went on "
                 "while I was out?\"), call sentient_evidence first: it checks the house record, the timeline and a "
                 "camera in one go. Name the device or room in 'what' and the camera or spot in 'camera'.")
+            fixed(len(lines) - 1)
         offline = [i["name"] for i in rt.health.all_issues if i.get("kind") == "offline"]
         if offline:
             lines.append(
@@ -4214,12 +4266,15 @@ class SentientAPI(llm.API):
                 "After controlling a device, only say it's done if the tool result says it worked; if a device is "
                 "unavailable or the action failed, say so plainly."
             )
+            fixed(len(lines) - 1)
         routines = sorted(rt.learner.all(), key=lambda r: (r.adopted, r.support), reverse=True)[:5] if not private else []
         if routines:
+            start = len(lines)  # learned overnight
             lines.append("Household routines and habits learned from history:")
             lines.extend(
                 f"- {r.describe()}{' (the house does this now)' if r.adopted else ''}" for r in routines
             )
+            fixed(start)
         if rt.shortcuts.items and has("sentient_run_routine"):
             lines.append(
                 "Named routines you can run with sentient_run_routine: "
@@ -4229,6 +4284,7 @@ class SentientAPI(llm.API):
                     for s in rt.shortcuts.items.values()
                 ) + "."
             )
+            fixed(len(lines) - 1)
         if problems := rt.health.describe():
             lines.append("House health problems right now: " + "; ".join(problems[:6]) + ".")
         if not private and (visits := rt.visitors.today()):
@@ -4251,6 +4307,7 @@ class SentientAPI(llm.API):
         if opts.get("telegram_enabled") and has("sentient_telegram", "sentient_find_phone"):
             lines.append("For explicit Telegram messages and voice notes, use sentient_telegram and read back its proposal "
                          "before asking for a clear yes. To audibly ring a phone, use sentient_find_phone through Companion.")
+            fixed(len(lines) - 1)
         if running := rt.appliances.prompt_line():
             lines.append(running)
         if has("sentient_follow_up"):
@@ -4258,6 +4315,11 @@ class SentientAPI(llm.API):
                 "When you start something that takes a while to show results (heating, a wash, a delivery), set a "
                 "sentient_follow_up so you check back and say how it went."
             )
+            fixed(len(lines) - 1)
+        live.update(i for i in range(tail, len(lines)) if i not in steady)
+        if opts.get(CONF_PROMPT_CACHE_ORDER, True):
+            # each part keeps its own order, so a heading stays with its list
+            lines = [line for i, line in enumerate(lines) if i not in live] + [lines[i] for i in sorted(live)]
         return "\n".join(lines)
 
     @staticmethod
