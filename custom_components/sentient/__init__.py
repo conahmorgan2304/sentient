@@ -634,6 +634,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .clipwatch import ClipWatch
 
     clipwatch = ClipWatch(hass, entry.entry_id, options, get_rt)
+    visitors.frigate_describes = lambda: clipwatch.describes(visitors.camera)  # walk-ups described by Frigate's summary
     from .security_events import SecurityEvents
     from .clip_analysis import ClipAnalysis
 

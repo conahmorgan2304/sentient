@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "门铃响起或摄像头看到有人时，平板现在可以显示带画面的弹窗。",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "现在可以让 Sentient 开启或关闭它自己的设置，例如“关掉摄像头弹窗”。它会先复述更改。",
  "{a}: turned on by voice": "{a}：已用语音开启",
- "{a}: turned off by voice": "{a}：已用语音关闭"
+ "{a}: turned off by voice": "{a}：已用语音关闭",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "当 Frigate 为门口摄像头撰写摘要时，走到前门的人现在会根据 Frigate 的摘要来描述，无需 AI 再看一次。"
 }

@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Khi chuông cửa reo hoặc camera thấy ai đó, máy tính bảng giờ có thể hiện cửa sổ bật lên kèm hình ảnh.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Giờ bạn có thể nhờ Sentient bật hoặc tắt cài đặt của chính nó, như \"tắt cửa sổ camera bật lên\". Nó sẽ đọc lại thay đổi trước.",
  "{a}: turned on by voice": "{a}: đã bật bằng giọng nói",
- "{a}: turned off by voice": "{a}: đã tắt bằng giọng nói"
+ "{a}: turned off by voice": "{a}: đã tắt bằng giọng nói",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Khi Frigate viết tóm tắt cho camera cửa, người đi đến cửa trước giờ được mô tả theo tóm tắt của Frigate, không cần AI nhìn thêm lần nữa."
 }

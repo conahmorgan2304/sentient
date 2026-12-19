@@ -21,6 +21,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
 from pathlib import Path
+import re
 from typing import TYPE_CHECKING, Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED, STATE_OFF, STATE_ON, STATE_UNAVAILABLE, STATE_UNKNOWN
@@ -72,6 +73,15 @@ VISIT_LIFETIME = timedelta(minutes=5)  # maximum age for scoped evidence and pen
 FACE_FRESH = timedelta(minutes=2)
 _NO_NAME = {"", "none", "unknown", "unavailable", "no face", "no_face", "nobody", "null"}
 KINDS = ["delivery", "visitor", "neighbour", "child", "unknown", "nobody"]
+SUMMARY_WAIT = timedelta(minutes=15)  # a door visit waits this long for Frigate's summary of it
+SUMMARY_SLACK = timedelta(minutes=3)  # Frigate's review can start a little before the zone saw them
+SUMMARY_SPAN = timedelta(minutes=5)  # ... or carry on a while: a visit this long after the review began is its own
+# clip watch's kinds -> the visitor log's
+FROM_CLIP_KIND = {"delivery": "delivery", "visitor": "visitor", "household": "household", "passer-by": "unknown",
+                  "suspicious": "unknown", "animal": "nobody", "vehicle": "nobody", "nothing": "nobody"}
+PARCEL_WORDS = re.compile(r"\b(parcels?|packages?|boxes|box)\b", re.I)
+DELIVERY_WORDS = re.compile(r"\b(deliver(y|ing|s|ed)?|delivery driver|courier|postman|postwoman|postal worker)\b", re.I)
+LOWER_FIRST = {"A", "An", "The", "Someone", "Somebody", "One", "Two", "Three", "Several", "Person", "People"}
 
 
 @dataclass
@@ -115,6 +125,8 @@ class Visitors:
         self.expecting: Callable[[], bool] = lambda: False  # set by the runtime: a parcel's out for delivery today
         self.on_household: Callable[[dict[str, Any]], Any] | None = None  # set by the runtime: a visit relabelled
         self.on_visit: Callable[[str, str], Any] | None = None  # set by the runtime: (camera, text) for the security timeline
+        # set by the runtime: Frigate writes the door camera's review summaries and clip watch reads them
+        self.frigate_describes: Callable[[], bool] = lambda: False
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
@@ -602,7 +614,10 @@ class Visitors:
 
         # A queued look cannot describe a visitor who may already have left.
         fresh = scope is None or (scope.left is None and dt_util.utcnow() - scope.started <= timedelta(seconds=GRAB_WITHIN))
-        look = fresh and self.watches.spend("doorbell")
+        # Someone reaching the door without ringing: Frigate's own summary of the same moment describes them
+        # (summary_arrived), so there's no second AI look at the same visitor.
+        from_frigate = via_zone and not (scope and scope.rang) and self.frigate_describes()
+        look = fresh and not from_frigate and self.watches.spend("doorbell")
         self._busy = True
         language = written_language(self.hass, self.options)
         announce = self.options.get(CONF_ANNOUNCE_VISITORS, DEFAULT_ANNOUNCE_VISITORS)
@@ -652,6 +667,8 @@ class Visitors:
             "parcel_left": False,
             "trigger": trigger,
         }
+        if from_frigate:
+            visit["summary_pending"] = True
         if via_zone and self._door_opened is not None and self._from_inside(self._door_opened):
             # the door opened while it was looking: someone from the house, not a visitor
             visit.update(household=True, kind="household", description="someone from the house going out the front door")
@@ -702,6 +719,53 @@ class Visitors:
             requested = self._last
             self._schedule(PARCEL_RECHECK, lambda: self._async_parcel_check(visit, scope, requested), visit=scope)
         return visit
+
+    @callback
+    def summary_arrived(self, item: dict[str, Any]) -> None:
+        """Clip watch recorded a summary: describe the door visits that were waiting for Frigate's."""
+        camera = self.camera
+        if not camera or item.get("camera") != camera.split(".", 1)[-1]:
+            return
+        start = dt_util.parse_datetime(item.get("time") or "")
+        summary = " ".join(str(item.get("summary") or "").split()).rstrip(".")
+        if start is None or not summary:
+            return
+        now = dt_util.utcnow()
+        described = []
+        for visit in self.log:
+            when = dt_util.parse_datetime(visit.get("time") or "")
+            if when is None or now - when > SUMMARY_WAIT:
+                break  # newest first: the rest are older still
+            if visit.get("summary_pending") and start - SUMMARY_SLACK <= when <= start + SUMMARY_SPAN:
+                described.append(visit)
+        if not described:
+            return
+        kind = FROM_CLIP_KIND.get(item.get("kind"), "unknown")
+        if kind in ("visitor", "unknown") and DELIVERY_WORDS.search(summary):
+            kind = "delivery"
+        parcel = bool(PARCEL_WORDS.search(summary))
+        first, _, rest = summary.partition(" ")
+        if first in LOWER_FIRST:
+            summary = f"{first.lower()} {rest}".strip()
+        for visit in described:
+            visit.pop("summary_pending", None)
+            visit["described_by"] = "frigate"
+            if visit.get("household"):
+                continue  # the front door opened from inside: already relabelled
+            if kind == "household":
+                self._mark_household(visit)
+                continue
+            visit.update(kind=kind, description=summary, parcel=parcel or visit.get("parcel") is True)
+            visit.pop("written_caption", None)
+        self._save()
+        newest = described[0]
+        scope = self._visit if self._visit is not None and self._visit.row is newest and self._current(self._visit) else None
+        if (not newest.get("household") and (newest["kind"] == "delivery" or newest["parcel"]) and self._parcel_alerts()
+                and self.log and self.log[0] is newest):
+            if scope is not None:
+                scope.late = True
+            requested = self._last
+            self._schedule(PARCEL_RECHECK, lambda: self._async_parcel_check(newest, scope, requested), visit=scope)
 
     async def _async_parcel_check(self, visit: dict[str, Any], scope: _DoorstepVisit | None = None,
                                   requested: datetime | None = None) -> None:

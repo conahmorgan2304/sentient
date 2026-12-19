@@ -1142,6 +1142,7 @@
  "What would you like me to explain?",
  "What would you like to check next?",
  "What's new is translated from 1.19.0 onwards.",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.",
  "When a camera can't see what you asked about, Sentient says so instead of saying the snapshot gave no usable answer.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.",
  "When a reminder or alarm can't be set, the voice now says so instead of claiming it was done.",

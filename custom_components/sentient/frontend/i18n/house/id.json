@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Saat bel pintu berbunyi atau kamera melihat seseorang, tablet kini dapat menampilkan pop-up dengan gambarnya.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Sekarang Anda bisa meminta Sentient menyalakan atau mematikan pengaturannya sendiri, misalnya \"matikan pop-up kamera\". Ia membacakan perubahannya dulu.",
  "{a}: turned on by voice": "{a}: dinyalakan dengan suara",
- "{a}: turned off by voice": "{a}: dimatikan dengan suara"
+ "{a}: turned off by voice": "{a}: dimatikan dengan suara",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Saat Frigate menulis ringkasan kamera pintu, orang yang mendekati pintu depan kini dijelaskan dari ringkasan Frigate, tanpa pengamatan AI kedua."
 }

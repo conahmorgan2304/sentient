@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Коли дзвонять у двері або камера когось бачить, планшети тепер можуть показати спливне вікно із зображенням.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Тепер можна попросити Sentient увімкнути або вимкнути його власні налаштування, наприклад «вимкни спливні вікна камер». Спершу він зачитає зміну.",
  "{a}: turned on by voice": "{a}: увімкнено голосом",
- "{a}: turned off by voice": "{a}: вимкнено голосом"
+ "{a}: turned off by voice": "{a}: вимкнено голосом",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Коли Frigate пише зведення камери біля дверей, того, хто підходить до вхідних дверей, тепер описують за зведенням Frigate, без другого погляду ШІ."
 }

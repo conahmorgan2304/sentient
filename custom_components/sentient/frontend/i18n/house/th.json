@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "เมื่อกริ่งประตูดังหรือกล้องเห็นใครบางคน แท็บเล็ตสามารถแสดงป๊อปอัปพร้อมภาพได้แล้ว",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "ตอนนี้คุณสามารถสั่งให้ Sentient เปิดหรือปิดการตั้งค่าของตัวเองได้ เช่น \"ปิดป๊อปอัปกล้อง\" โดยจะอ่านทวนการเปลี่ยนแปลงก่อน",
  "{a}: turned on by voice": "{a}: เปิดด้วยเสียง",
- "{a}: turned off by voice": "{a}: ปิดด้วยเสียง"
+ "{a}: turned off by voice": "{a}: ปิดด้วยเสียง",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "เมื่อ Frigate เขียนสรุปของกล้องหน้าประตู คนที่เดินมาที่ประตูหน้าจะถูกอธิบายจากสรุปของ Frigate โดยไม่ต้องให้ AI ดูซ้ำอีกครั้ง"
 }

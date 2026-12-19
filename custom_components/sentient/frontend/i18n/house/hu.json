@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Ha csöngetnek, vagy egy kamera valakit lát, a tabletek most felugró ablakot mutathatnak a képpel.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Mostantól megkérheted Sentientet, hogy kapcsolja be vagy ki a saját beállításait, például „kapcsold ki a kamerás felugró ablakokat”. A változtatást előbb felolvassa.",
  "{a}: turned on by voice": "{a}: hanggal bekapcsolva",
- "{a}: turned off by voice": "{a}: hanggal kikapcsolva"
+ "{a}: turned off by voice": "{a}: hanggal kikapcsolva",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Ha a Frigate írja az ajtókamera összefoglalóit, a bejárati ajtóhoz érkezőt mostantól a Frigate összefoglalója alapján írja le, második MI-pillantás nélkül."
 }
