@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} geride kalanı yetiştirdi ve şimdi yaptı.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Bir cihaz istediğini yapmadığında ses artık \"Tamam\" yerine bunu söylüyor ve cihaz yetiştiğinde haber veriyor.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient'in kendi sorularından birine evet demek artık \"Onaylanacak hazırlanmış bir eylem yok\" yerine yanıtın olarak sayılıyor.",
- "A voice request that didn't work sends one phone notification instead of two.": "İşe yaramayan bir sesli istek artık iki yerine tek bir telefon bildirimi gönderiyor."
+ "A voice request that didn't work sends one phone notification instead of two.": "İşe yaramayan bir sesli istek artık iki yerine tek bir telefon bildirimi gönderiyor.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Gece öz testi artık \"on yedi buçuk derece\" gibi doğru yanıtları yanlış saymıyor.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kamera kontrolü artık seçilen her kamera için Frigate'in kendi özetini okuyor, yapay zekâ bakışı olmadan.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient aynı cihazı en fazla iki haftada bir soruyor."
 }

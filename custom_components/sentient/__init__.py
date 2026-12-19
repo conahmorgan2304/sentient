@@ -1417,8 +1417,17 @@ def _register_services(hass: HomeAssistant) -> None:
                                          "unnamed faces in Settings first")
             return await rt.faces.async_forget_old()
         if what == "clip_watch":
+            # every chosen camera, not only the first
             cams = rt.clipwatch.cameras()
-            return await rt.clipwatch.async_latest(cams[0]) if cams else {"error": "no clip camera chosen"}
+            if not cams:
+                return {"error": "no clip camera chosen"}
+            results = {}
+            for cam in cams:
+                try:
+                    results[cam] = await rt.clipwatch.async_latest(cam)
+                except Exception as err:  # noqa: BLE001 - one camera's failure doesn't stop the others
+                    results[cam] = {"error": type(err).__name__}
+            return results[cams[0]] if len(cams) == 1 else {"cameras": results}
         if what == "faces":
             cams = rt.faces.teach_cameras()
             return await rt.faces.async_ask(cams[0], force=True) if cams else {"error": "no camera chosen"}

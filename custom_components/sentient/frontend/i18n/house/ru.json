@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} наверстало и теперь всё сделано.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Если устройство не сделало то, что ты просил, голос теперь говорит об этом вместо «Готово» и сообщает, когда устройство наверстает.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ответ «да» на один из собственных вопросов Sentient теперь считается твоим ответом, а не «Нет подготовленных действий для подтверждения».",
- "A voice request that didn't work sends one phone notification instead of two.": "Голосовой запрос, который не сработал, теперь отправляет одно уведомление на телефон вместо двух."
+ "A voice request that didn't work sends one phone notification instead of two.": "Голосовой запрос, который не сработал, теперь отправляет одно уведомление на телефон вместо двух.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Ночной самотест больше не считает неверными правильные ответы вроде «семнадцать с половиной градусов».",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Проверка камер теперь читает собственную сводку Frigate для каждой выбранной камеры, без просмотра ИИ.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient спрашивает об одном и том же устройстве не чаще раза в две недели."
 }

@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} heeft de achterstand ingehaald en het nu gedaan.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Als een apparaat niet heeft gedaan wat je vroeg, zegt de stem dat nu in plaats van \"Klaar\", en laat het weten zodra het bijgetrokken is.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ja zeggen op een van Sentients eigen vragen telt nu als je antwoord, in plaats van \"Er is geen voorbereide actie om te bevestigen\".",
- "A voice request that didn't work sends one phone notification instead of two.": "Een spraakverzoek dat niet lukte, stuurt nu één telefoonmelding in plaats van twee."
+ "A voice request that didn't work sends one phone notification instead of two.": "Een spraakverzoek dat niet lukte, stuurt nu één telefoonmelding in plaats van twee.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "De nachtelijke zelftest rekent goede antwoorden zoals \"zeventienenhalve graad\" niet meer fout.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Camera's controleren leest nu voor elke gekozen camera de eigen samenvatting van Frigate, zonder AI-blik.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient vraagt hoogstens eens per twee weken naar hetzelfde apparaat."
 }

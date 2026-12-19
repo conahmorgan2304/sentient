@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.67.1": [
+        "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".",
+        "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.",
+        "Sentient asks about the same device at most once a fortnight.",
+    ],
     "1.67.0": [
         "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.",
         "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".",

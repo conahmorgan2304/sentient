@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} ने अब काम पूरा कर लिया है।",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "जब कोई डिवाइस आपका कहा काम नहीं करता, तो आवाज़ अब \"हो गया\" कहने के बजाय यही बताती है, और डिवाइस के काम पूरा करते ही बता देती है।",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient के अपने किसी सवाल का हाँ में जवाब अब आपका उत्तर माना जाता है, \"पुष्टि करने के लिए कोई तैयार कार्रवाई नहीं है\" के बजाय।",
- "A voice request that didn't work sends one phone notification instead of two.": "जो वॉइस अनुरोध काम नहीं किया, वह अब दो के बजाय फ़ोन पर एक ही सूचना भेजता है।"
+ "A voice request that didn't work sends one phone notification instead of two.": "जो वॉइस अनुरोध काम नहीं किया, वह अब दो के बजाय फ़ोन पर एक ही सूचना भेजता है।",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "रात का स्व-परीक्षण अब \"साढ़े सत्रह डिग्री\" जैसे सही उत्तरों को गलत नहीं मानता।",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "कैमरा जाँच अब हर चुने गए कैमरे के लिए Frigate का अपना सारांश पढ़ती है, बिना एआई के देखे।",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient एक ही डिवाइस के बारे में अधिकतम दो सप्ताह में एक बार पूछता है।"
 }

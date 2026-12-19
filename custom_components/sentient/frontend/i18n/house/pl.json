@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "Urządzenie {a} nadrobiło zaległość i już to zrobiło.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Gdy urządzenie nie zrobiło tego, o co prosisz, głos mówi to teraz zamiast „Gotowe” i daje znać, gdy urządzenie nadrobi.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Odpowiedź „tak” na jedno z pytań Sentienta liczy się teraz jako Twoja odpowiedź, zamiast „Nie ma przygotowanego działania do potwierdzenia”.",
- "A voice request that didn't work sends one phone notification instead of two.": "Prośba głosowa, która się nie udała, wysyła teraz jedno powiadomienie na telefon zamiast dwóch."
+ "A voice request that didn't work sends one phone notification instead of two.": "Prośba głosowa, która się nie udała, wysyła teraz jedno powiadomienie na telefon zamiast dwóch.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Nocny autotest nie uznaje już poprawnych odpowiedzi, takich jak „siedemnaście i pół stopnia”, za błędne.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Sprawdzanie kamer odczytuje teraz własne podsumowanie Frigate dla każdej wybranej kamery, bez spojrzenia SI.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient pyta o to samo urządzenie najwyżej raz na dwa tygodnie."
 }

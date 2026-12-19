@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} a recuperat și a făcut-o acum.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Când un dispozitiv nu a făcut ce ai cerut, vocea spune acum asta în loc de „Gata” și te anunță imediat ce dispozitivul recuperează.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Un da la una dintre întrebările Sentient contează acum ca răspunsul tău, în loc de „Nu există nicio acțiune pregătită pentru confirmare”.",
- "A voice request that didn't work sends one phone notification instead of two.": "O cerere vocală care nu a funcționat trimite acum o singură notificare pe telefon în loc de două."
+ "A voice request that didn't work sends one phone notification instead of two.": "O cerere vocală care nu a funcționat trimite acum o singură notificare pe telefon în loc de două.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Autotestul de noapte nu mai marchează drept greșite răspunsurile corecte, cum ar fi „șaptesprezece grade și jumătate”.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Verificarea camerelor citește acum rezumatul propriu al Frigate pentru fiecare cameră aleasă, fără privire IA.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient întreabă despre același dispozitiv cel mult o dată la două săptămâni."
 }

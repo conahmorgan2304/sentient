@@ -657,7 +657,8 @@ class ClipWatch:
         return {"latest": latest, "recent": recent[:10]}
 
     async def async_latest(self, camera: str) -> dict[str, Any]:
-        """Watch the latest review from this camera now (check_now)."""
+        """Watch the latest review from this camera now (check_now). With Frigate's summaries as the source, its
+        summary is read (no AI here); a review Frigate hasn't summarised yet is said to be waiting, not looked at."""
         stamp = self._stamp()
         if self._stopped or not self.enabled or camera not in self.cameras():
             return {"skipped": "clip watch is not active for this camera"}
@@ -671,4 +672,6 @@ class ClipWatch:
             return {"skipped": "clip watch context changed"}
         if not reviews:
             return {"error": "no recent review from that camera"}
+        if self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate":
+            return await self.async_watch(reviews[0], frigate_summary=True, force=True)
         return await self.async_watch(reviews[0], force=True)

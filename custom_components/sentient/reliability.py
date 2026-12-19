@@ -201,7 +201,10 @@ def tool_payload(content: dict[str, Any]) -> dict[str, Any]:
 CAMERA_ERROR_REASONS = frozenset({
     "camera_unresolved", "camera_access", "camera_not_configured", "evidence_disabled", "evidence_unavailable",
 })
-TOOL_ERROR_REASONS = CAMERA_ERROR_REASONS | {"invalid_arguments", "timeout", "read_only", "tool_failed"}
+TOOL_ERROR_REASONS = CAMERA_ERROR_REASONS | {"invalid_arguments", "timeout", "read_only", "not_allowed", "tool_failed"}
+# A tool that refused because of who asked (no signed-in user, history kept private on that speaker) worked as
+# designed: it's a policy answer, not a fault, so a right answer found another way still counts as right.
+POLICY_REASONS = frozenset({"not_allowed"})
 
 
 def tool_error_reason(content: dict[str, Any]) -> str:
@@ -217,6 +220,8 @@ def tool_error_reason(content: dict[str, Any]) -> str:
         return "timeout"
     if "read-only" in error:
         return "read_only"
+    if "sign in" in error or "signed-in" in error or "private for this request" in error:
+        return "not_allowed"
     return "tool_failed"
 
 

@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} が追いついて、今完了しました。",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "頼んだことをデバイスがまだしていないとき、音声は「完了」ではなくそう伝え、デバイスが追いついたら知らせるようになりました。",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient 自身の質問に「はい」と答えると、「確認するための準備されたアクションはありません」ではなく、あなたの答えとして扱われるようになりました。",
- "A voice request that didn't work sends one phone notification instead of two.": "うまくいかなかった音声リクエストの通知は、スマートフォンに2件ではなく1件だけ届くようになりました。"
+ "A voice request that didn't work sends one phone notification instead of two.": "うまくいかなかった音声リクエストの通知は、スマートフォンに2件ではなく1件だけ届くようになりました。",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "夜間のセルフテストが、「17度半」のような正しい答えを誤りと判定しなくなりました。",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "カメラの確認では、選んだすべてのカメラについて Frigate 自身の要約を読むようになり、AI で見ることはありません。",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient が同じデバイスについて質問するのは、最大で2週間に1回です。"
 }

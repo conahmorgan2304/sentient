@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} ตามทันและทำเสร็จแล้วตอนนี้",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "เมื่ออุปกรณ์ยังไม่ได้ทำตามที่คุณขอ เสียงจะบอกตามจริงแทนคำว่า \"เรียบร้อย\" และแจ้งให้ทราบเมื่ออุปกรณ์ตามทัน",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "การตอบว่าใช่ต่อคำถามของ Sentient เองตอนนี้นับเป็นคำตอบของคุณ แทนที่จะได้ยินว่า \"ยังไม่มีการเตรียมการดำเนินการเพื่อยืนยัน\"",
- "A voice request that didn't work sends one phone notification instead of two.": "คำขอด้วยเสียงที่ไม่สำเร็จตอนนี้ส่งการแจ้งเตือนไปยังโทรศัพท์เพียงครั้งเดียวแทนสองครั้ง"
+ "A voice request that didn't work sends one phone notification instead of two.": "คำขอด้วยเสียงที่ไม่สำเร็จตอนนี้ส่งการแจ้งเตือนไปยังโทรศัพท์เพียงครั้งเดียวแทนสองครั้ง",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "การทดสอบตัวเองตอนกลางคืนไม่ตัดสินคำตอบที่ถูกว่าผิดอีกต่อไป เช่น \"สิบเจ็ดองศาครึ่ง\"",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "การตรวจกล้องตอนนี้อ่านสรุปของ Frigate เองสำหรับกล้องทุกตัวที่เลือก โดยไม่ต้องให้ AI ดู",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient ถามเกี่ยวกับอุปกรณ์เดียวกันไม่เกินสองสัปดาห์ครั้ง"
 }

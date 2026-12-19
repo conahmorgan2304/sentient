@@ -350,3 +350,22 @@ async def test_summaries_sensor_is_unavailable_when_off_and_empties_on_forget(ha
     hass.config_entries.async_update_entry(entry, options={**entry.data, "clip_watch": False})
     await hass.async_block_till_done()
     assert _summary_sensor(hass).state == "unavailable"
+
+
+async def test_check_now_reads_frigates_summary_for_every_chosen_camera(hass: HomeAssistant, aioclient_mock,
+                                                                         tmp_path) -> None:
+    """Live 18 Dec: with Frigate's summaries chosen, "check now" still did Sentient's own AI look, and only on the
+    first camera."""
+    entry = await _setup(hass, tmp_path, **{**WATCH, "clip_cameras": ["camera.gate", "camera.front_door"]},
+                         clip_source="frigate")
+    ai = _ai(hass, {"summary": "should not be asked"})
+    for camera, summary in (("gate", "A van stopped at the gate"), ("front_door", None)):
+        review = json.loads(_review(camera=camera, metadata={"shortSummary": summary, "potential_threat_level": 0}
+                                    if summary else None).payload)["after"]
+        aioclient_mock.get(f"{URL}/api/review?cameras={camera}&limit=1", json=[{**review, "id": f"rev-{camera}"}])
+    out = await hass.services.async_call(DOMAIN, "check_now", {"what": "clip_watch"}, blocking=True,
+                                         return_response=True)
+    assert not ai
+    assert set(out["cameras"]) == {"gate", "front_door"}
+    assert out["cameras"]["front_door"] == {"skipped": "no Frigate summary"}
+    assert entry.runtime_data.clipwatch.items[0]["summary"].startswith("A van stopped at the gate")

@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} si è messo in pari e ora l'ha fatto.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Quando un dispositivo non ha fatto ciò che hai chiesto, la voce ora lo dice invece di «Fatto», e ti avvisa appena si mette in pari.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Rispondere sì a una delle domande di Sentient ora conta come tua risposta, invece di «Non esiste alcuna azione preparata da confermare».",
- "A voice request that didn't work sends one phone notification instead of two.": "Una richiesta vocale non riuscita ora invia una sola notifica sul telefono invece di due."
+ "A voice request that didn't work sends one phone notification instead of two.": "Una richiesta vocale non riuscita ora invia una sola notifica sul telefono invece di due.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "L'autotest notturno non segna più come sbagliate risposte giuste come «diciassette gradi e mezzo».",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Il controllo delle telecamere ora legge il riepilogo di Frigate per ogni telecamera scelta, senza sguardo IA.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient chiede dello stesso dispositivo al massimo una volta ogni due settimane."
 }

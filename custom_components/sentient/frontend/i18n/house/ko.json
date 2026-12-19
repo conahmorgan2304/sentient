@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a}이(가) 이제 따라잡아 완료했습니다.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "기기가 요청한 일을 아직 하지 않았을 때, 음성이 이제 \"완료\" 대신 그렇게 알려 주고 기기가 따라잡으면 다시 알려 줍니다.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Sentient가 직접 한 질문에 예라고 답하면 이제 \"확인하기 위해 준비된 조치가 없습니다\" 대신 답변으로 처리됩니다.",
- "A voice request that didn't work sends one phone notification instead of two.": "실패한 음성 요청은 이제 휴대폰 알림을 두 개가 아니라 하나만 보냅니다."
+ "A voice request that didn't work sends one phone notification instead of two.": "실패한 음성 요청은 이제 휴대폰 알림을 두 개가 아니라 하나만 보냅니다.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "야간 자체 테스트가 이제 \"17.5도\" 같은 정답을 오답으로 처리하지 않습니다.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "카메라 확인이 이제 선택한 모든 카메라에 대해 AI로 보지 않고 Frigate 자체 요약을 읽습니다.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient는 같은 기기에 대해 최대 2주에 한 번만 질문합니다."
 }
