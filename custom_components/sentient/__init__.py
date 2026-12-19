@@ -1064,6 +1064,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         quality.clear()  # "Show voice timings" off: the saved conversation counts go too
     if not options.get("voice_run_health", True) and (runs := getattr(entry.runtime_data, "voice_runs", None)):
         runs.clear()  # "Time every speaker run" off: what was kept goes
+    from .reflexes import CONF_REFLEXES, DEFAULT as REFLEXES_DEFAULT
+
+    if not options.get(CONF_REFLEXES, REFLEXES_DEFAULT) and (shadow := getattr(entry.runtime_data, "reflexes", None)):
+        shadow.clear()
     entry.runtime_data.voice_checks.stop()
     entry.runtime_data.followthrough.clear()
     entry.runtime_data.camsec.clear()

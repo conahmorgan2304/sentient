@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} và {b} đang bật.",
  "{a} and {b} are off.": "{a} và {b} đang tắt.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Hướng dẫn cho giọng nói giờ luôn bắt đầu giống nhau mỗi lượt, nên AI có thể dùng lại và trả lời nhanh hơn một chút.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Những câu hỏi thường ngày, như động vật giữ ấm thế nào vào mùa đông, giờ được trả lời ngay thay vì chờ tìm kiếm trên web."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Những câu hỏi thường ngày, như động vật giữ ấm thế nào vào mùa đông, giờ được trả lời ngay thay vì chờ tìm kiếm trên web.",
+ "Reflexes: learn only": "Phản xạ: chỉ học",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Phản xạ học từ các yêu cầu tắt bằng tiếng Anh có kết quả đã xác minh, nhưng không tự thực hiện. Tắt Phản xạ hoặc khởi động lại sẽ xoá những gì đã học trong phiên này.",
+ "{a} learned · {b} would have matched · {c} agreed": "Đã học {a} · có thể khớp {b} · khớp kết quả {c}"
 }

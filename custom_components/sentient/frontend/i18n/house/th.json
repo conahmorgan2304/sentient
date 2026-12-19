@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} และ {b} เปิดอยู่",
  "{a} and {b} are off.": "{a} และ {b} ปิดอยู่",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ตอนนี้คำสั่งของผู้ช่วยเสียงขึ้นต้นเหมือนเดิมทุกครั้ง AI จึงนำกลับมาใช้ซ้ำและตอบได้เร็วขึ้นเล็กน้อย",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "คำถามทั่วไปในชีวิตประจำวัน เช่น สัตว์รักษาความอบอุ่นในฤดูหนาวอย่างไร จะได้คำตอบทันทีแทนที่จะรอการค้นหาเว็บ"
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "คำถามทั่วไปในชีวิตประจำวัน เช่น สัตว์รักษาความอบอุ่นในฤดูหนาวอย่างไร จะได้คำตอบทันทีแทนที่จะรอการค้นหาเว็บ",
+ "Reflexes: learn only": "รีเฟล็กซ์: เรียนรู้อย่างเดียว",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "รีเฟล็กซ์เรียนรู้จากคำขอปิดอุปกรณ์ภาษาอังกฤษที่ยืนยันผลแล้วโดยไม่ลงมือเอง การปิดรีเฟล็กซ์หรือรีสตาร์ตจะล้างสิ่งที่เรียนรู้ในรอบนี้",
+ "{a} learned · {b} would have matched · {c} agreed": "เรียนรู้ {a} · น่าจะตรง {b} · ตรงกับผล {c}"
 }

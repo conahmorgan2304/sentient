@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} és {b} be van kapcsolva.",
  "{a} and {b} are off.": "{a} és {b} ki van kapcsolva.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "A hang utasításai mostantól minden körben ugyanúgy kezdődnek, így az MI újra tudja használni őket, és kicsit hamarabb válaszol.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "A hétköznapi kérdésekre, például hogy hogyan maradnak melegen az állatok télen, most azonnal érkezik válasz, nem egy webes keresés után."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "A hétköznapi kérdésekre, például hogy hogyan maradnak melegen az állatok télen, most azonnal érkezik válasz, nem egy webes keresés után.",
+ "Reflexes: learn only": "Reflexek: csak tanulás",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "A reflexek az angol nyelvű, ellenőrzött kikapcsolási kérésekből tanulnak, maguk nem hajtanak végre semmit. Kikapcsolásuk vagy újraindítás törli a munkamenetben tanultakat.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel"
 }

@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "{a} en {b} zijn aan.",
  "{a} and {b} are off.": "{a} en {b} zijn uit.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "De instructies van de stem beginnen nu elke beurt op dezelfde manier, zodat de AI ze kan hergebruiken en iets sneller antwoordt.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alledaagse vragen, zoals hoe dieren in de winter warm blijven, worden nu meteen beantwoord in plaats van na een zoekopdracht op internet."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alledaagse vragen, zoals hoe dieren in de winter warm blijven, worden nu meteen beantwoord in plaats van na een zoekopdracht op internet.",
+ "Reflexes: learn only": "Reflexen: alleen leren",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexen leren van Engelstalige uitschakelverzoeken met een bevestigd resultaat, zonder zelf iets te doen. Als je reflexen uitschakelt of opnieuw opstart, wordt de kennis uit deze sessie gewist.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} geleerd · {b} zouden passen · {c} kwamen overeen"
 }

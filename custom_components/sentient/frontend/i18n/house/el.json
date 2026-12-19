@@ -1908,5 +1908,8 @@
  "{a} and {b} are on.": "Τα {a} και {b} είναι αναμμένα.",
  "{a} and {b} are off.": "Τα {a} και {b} είναι σβηστά.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Οι οδηγίες της φωνής ξεκινούν πλέον με τον ίδιο τρόπο σε κάθε γύρο, ώστε η τεχνητή νοημοσύνη να τις ξαναχρησιμοποιεί και να απαντά λίγο πιο γρήγορα.",
- "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Οι καθημερινές ερωτήσεις, όπως πώς ζεσταίνονται τα ζώα τον χειμώνα, απαντώνται πλέον αμέσως αντί για μετά από αναζήτηση στο διαδίκτυο."
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Οι καθημερινές ερωτήσεις, όπως πώς ζεσταίνονται τα ζώα τον χειμώνα, απαντώνται πλέον αμέσως αντί για μετά από αναζήτηση στο διαδίκτυο.",
+ "Reflexes: learn only": "Αντανακλαστικά: μόνο μάθηση",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Τα αντανακλαστικά μαθαίνουν από επαληθευμένες εντολές απενεργοποίησης στα αγγλικά χωρίς να τις εκτελούν. Η απενεργοποίηση ή η επανεκκίνηση διαγράφει όσα έμαθαν στην τρέχουσα συνεδρία.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} μαθεύτηκαν · {b} θα ταίριαζαν · {c} συμφώνησαν"
 }

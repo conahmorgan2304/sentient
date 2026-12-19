@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.76.2
+
+- **Reflexes, learn only.** On an ordinary English voice turn that falls through to the AI and asks to switch off one clearly named light or fan, Sentient can compare an exact request in the same room with the verified result. It requires a matching service call and a device state change from that call, checks Assist exposure and permissions, ignores guests and private rooms, and never sends any action. Timed requests, ask-first devices, ambiguous targets, switching on, generic switches and security devices do not qualify.
+- Mind shows how many shortcuts it learned, would have matched and agreed with the observed result. Only the current run is kept on the host. The switch in Voice → Conversations is on by default; turning it off or restarting clears these observations.
+
 ## 1.76.1
 
 - **The voice prompt starts the same way every turn.** An AI service may reuse a repeated opening, which can reduce time and cost, but Sentient's prompt had the clock ("Local time: …") about 5,600 characters in, followed by fixed guidance, so almost nothing could be reused from one turn to the next. Now (`llm_api._prompt`):
