@@ -35,6 +35,7 @@ from .voice_actions import acting_results, speech_attempt, ANNOUNCE_TIMEOUT
 from .const import (
     CONF_BATTERY_FORECAST,
     CONF_PROMPT_CACHE_ORDER,
+    CONF_VOICE_TIMING_DIAGNOSTICS,
     CONF_FALLBACK_SPEAKERS,
     CONF_REPEAT_REMINDERS,
     CONF_RELEVANT_MEMORIES,
@@ -3839,12 +3840,18 @@ class SentientAPI(llm.API):
                               offered={t.name for t in tools}) + context_line
         from .conversation_quality import TURN
 
+        measure_opening = (rt is not None and rt.options.get(CONF_PROMPT_CACHE_ORDER, True)
+                           and rt.options.get(CONF_VOICE_TIMING_DIAGNOSTICS)
+                           and not rt.speech.guest_mode)
+        if not measure_opening:
+            self.hass.data.pop(OPENINGS_KEY, None)
         if (meta := TURN.get(None)) is not None:
             meta["prompt_chars"] = len(prompt)  # how much the voice is given to read each turn (it costs time)
             meta["tools"] = len(tools)
             meta["tool_chars"] = tool_chars(tools)  # and the tools' descriptions, most of it (19 Dec)
-            if (same := same_opening(self.hass, tools, prompt)) is not None:
-                meta["prompt_same_chars"] = same  # how much of it is word for word the last turn's (19 Dec)
+            if measure_opening and not private and not meta.get("synthetic"):
+                if (same := same_opening(self.hass, tools, prompt)) is not None:
+                    meta["prompt_same_chars"] = same  # a comparable opening, not a provider cache hit
         return llm.APIInstance(
             api=self,
             api_prompt=prompt,

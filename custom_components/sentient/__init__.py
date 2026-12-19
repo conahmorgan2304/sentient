@@ -936,8 +936,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> bool:
     from .language import clear_translations
     from .camwake import clear as clear_camera_wakes
+    from .llm_api import OPENINGS_KEY
 
     clear_camera_wakes(hass)
+    hass.data.pop(OPENINGS_KEY, None)
     entry.runtime_data.ai.invalidate_requests()
     entry.runtime_data.ai.clear_repair()
     entry.runtime_data.watches.clear_camera_cache()

@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a} 上的回覆通常在你停止說話 {b} 秒後開始（設定上限：{c} 秒）；最慢的是聽你說話",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a} 上的回覆通常在你停止說話 {b} 秒後開始（設定上限：{c} 秒）；最慢的是想出答案",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a} 上的回覆通常在你停止說話 {b} 秒後開始（設定上限：{c} 秒）；最慢的是把回覆轉成語音",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "現在更多指令不需 AI 即可立即完成：燈的亮度、暖氣溫度，以及一次控制多個裝置（「關掉廚房燈和樓梯平台燈」）。",
+ "{a} is at {b}%.": "{a} 現在是 {b}%。",
+ "{a} is set to {b} degrees.": "{a} 已設為 {b} 度。",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "我已讓 {a} 調到 {b}%，但還沒變化。",
+ "{a} and {b} are on.": "{a} 和 {b} 已開啟。",
+ "{a} and {b} are off.": "{a} 和 {b} 已關閉。",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "語音助理的指令現在每次都以相同的方式開頭，AI 可以重複利用這些指令，回覆也會稍快一些。",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像動物在冬天如何保暖這樣的日常問題，現在會直接回答，不再先等網頁搜尋。"
 }

@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Odpovědi na {a} obvykle začínají {b} s po skončení vaší řeči (nastavený limit: {c} s); nejpomalejší je vás slyšet",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Odpovědi na {a} obvykle začínají {b} s po skončení vaší řeči (nastavený limit: {c} s); nejpomalejší je vymyslet odpověď",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Odpovědi na {a} obvykle začínají {b} s po skončení vaší řeči (nastavený limit: {c} s); nejpomalejší je převést odpověď na řeč",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Více příkazů se teď provede hned bez AI: jas světla, teplota topení a více zařízení najednou („zhasni světlo v kuchyni a světlo na chodbě“).",
+ "{a} is at {b}%.": "{a} je na {b} %.",
+ "{a} is set to {b} degrees.": "{a} je nastaveno na {b} stupňů.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Požádal jsem {a} o {b} %, ale zatím se to nezměnilo.",
+ "{a} and {b} are on.": "{a} a {b} jsou zapnuté.",
+ "{a} and {b} are off.": "{a} a {b} jsou vypnuté.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Pokyny hlasového asistenta teď začínají při každém kole stejně, takže je AI může znovu použít a odpovědět o něco dřív.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Běžné otázky, třeba jak se zvířata v zimě udržují v teple, se teď zodpoví hned, bez čekání na vyhledávání na webu."
 }

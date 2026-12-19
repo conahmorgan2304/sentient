@@ -344,6 +344,7 @@
           "know_people": "Știi cine probabil vorbește",
           "instant_answers": "Răspunsuri instantanee",
           "local_commands": "Comenzi simple fără AI",
+          "instant_command_kinds": "Comenzile instant pot și",
           "voice_settings": "Schimbarea setărilor Sentient prin voce",
           "mishear_guard": "Întreabă din nou când un difuzor aude pe jumătate",
           "voice_run_health": "Cronometrează fiecare rundă a difuzorului",
@@ -771,6 +772,7 @@
           "know_people": "Când recunoașterea vocală nu a numit difuzorul, Sentient află cine este probabil din lucruri în care poate avea încredere: un mesaj introdus în aplicația Home Assistant vine din contul acelei persoane sau al ei este singurul telefon urmărit în cameră din cameră. Vocii i se spune cine este probabil și pune pe primul loc ceea ce a spus persoana respectivă despre ea însăși. O presupunere nu permite niciodată nimic care are nevoie de o confirmare și nimic nu este salvat sub numele lor din cauza asta. Nu în modul oaspeți sau în camere private. Off: nu ghicim.",
           "instant_answers": "Întrebările de zi cu zi primesc răspuns direct din casă, înainte de AI: ora, vremea de afară, dacă un dispozitiv numit este pornit, oprit, deschis sau încuiat, temperatura unei camere, următoarea alarmă sau memento, vizitatori și dacă casa este închisă. Doar întrebări, doar un singur dispozitiv care se potrivește clar și este expus asistenților vocali; orice altceva merge la AI ca de obicei. Schimbul este adăugat la conversație, astfel încât o persoană de urmărire încă știe ce a fost întrebat. Oaspeții și camerele private primesc doar ora, vremea și starea dispozitivului. Dezactivat: fiecare întrebare merge către AI. Răspunde și ce pubelă se scoate mâine, ce e pe o listă de sarcini, dacă un aparat urmărit a terminat și ce urmărește Sentient (nu pentru oaspeți sau camere private).",
           "local_commands": "Aprinderea sau stingerea luminilor și ventilatoarelor, și oprirea comutatoarelor, pentru un dispozitiv numit exact („stinge lumina din bucătărie”), se fac imediat, fără apel la AI. Se aplică aceleași verificări ca la controlul protejat, iar răspunsul spune ce a raportat dispozitivul. Restul merge la AI. Activat implicit.",
+          "instant_command_kinds": "Pe lângă pornit sau oprit pentru un dispozitiv numit, ce comenzi face Sentient singur, fără apel la IA: o luminozitate pentru o lumină numită, o temperatură pentru un termostat numit (o creștere mare sau peste 22 °C tot întreabă întâi, ca de obicei) și pornit sau oprit pentru mai multe dispozitive numite deodată. Fiecare trece prin aceleași verificări ca și controlul protejat și e confirmată de raportul dispozitivului însuși. Toate trei implicit.",
           "voice_settings": "Întreabă dacă unul dintre comutatoarele Sentient este pornit, sau cere să fie pornit ori oprit („oprește ferestrele pop-up ale camerelor”). Fiecare schimbare este citită și făcută doar după un da. Setările de siguranță, securitate și confidențialitate rămân pe această pagină, iar oaspeții nu pot schimba nimic. Activat implicit.",
           "mishear_guard": "Când un difuzor prinde doar o parte dintr-o propoziție sau doar un zgomot (se termină cu „the”, „and” sau „I”, ori e doar „ăă”), Sentient spune „Scuze, n-am înțeles” și nu mai ascultă, fără apel la IA. Răspunsurile la ceva ce tocmai a întrebat rămân neatinse. Doar în engleză. Activat implicit.",
           "voice_run_health": "Cronometrează fiecare rundă a difuzorului de când te oprești din vorbit până începe răspunsul, cu datele de depanare vocală proprii ale Home Assistant, și observă rundele care n-au auzit niciun cuvânt. Apare pe pagina Gânduri și la Noduri vocale pe tablou; un difuzor care des nu aude nimic sau răspunde mai încet decât limita de mai jos apare în Sănătatea casei. Păstrează doar durate și numărători, niciodată cuvinte sau sunet. Oprirea le șterge. Pornit implicit.",
@@ -1104,6 +1106,13 @@
         "chill": "Relaxat",
         "halloween": "Halloween",
         "christmas": "Crăciun"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "Luminozitatea unei lumini",
+        "heating": "Temperatura încălzirii",
+        "several": "Mai multe dispozitive deodată"
       }
     },
     "confirm_kinds": {

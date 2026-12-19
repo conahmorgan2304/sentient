@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a}-এ উত্তর সাধারণত আপনি কথা থামানোর {b} সে. পরে শুরু হয় (নির্ধারিত সীমা: {c} সে.); সবচেয়ে ধীর অংশ আপনাকে শোনা",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a}-এ উত্তর সাধারণত আপনি কথা থামানোর {b} সে. পরে শুরু হয় (নির্ধারিত সীমা: {c} সে.); সবচেয়ে ধীর অংশ উত্তর ঠিক করা",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a}-এ উত্তর সাধারণত আপনি কথা থামানোর {b} সে. পরে শুরু হয় (নির্ধারিত সীমা: {c} সে.); সবচেয়ে ধীর অংশ উত্তরকে কথায় রূপান্তর",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "এখন আরও কমান্ড AI ছাড়াই তাৎক্ষণিক হয়: আলোর উজ্জ্বলতা, হিটিংয়ের তাপমাত্রা, আর একসঙ্গে কয়েকটি ডিভাইস (\"রান্নাঘরের আলো আর সিঁড়ির আলো বন্ধ করো\")।",
+ "{a} is at {b}%.": "{a} {b}%-এ আছে।",
+ "{a} is set to {b} degrees.": "{a} {b} ডিগ্রিতে সেট করা আছে।",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "আমি {a}-কে {b}% করতে বলেছি, কিন্তু এখনো বদলায়নি।",
+ "{a} and {b} are on.": "{a} আর {b} চালু আছে।",
+ "{a} and {b} are off.": "{a} আর {b} বন্ধ আছে।",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ভয়েসের নির্দেশনা এখন প্রতিবার একইভাবে শুরু হয়, তাই এআই সেগুলো আবার ব্যবহার করে একটু তাড়াতাড়ি উত্তর দিতে পারে।",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "রোজকার প্রশ্ন, যেমন শীতে প্রাণীরা কীভাবে গরম থাকে, এখন ওয়েব সার্চের অপেক্ষা ছাড়াই সঙ্গে সঙ্গে উত্তর পায়।"
 }

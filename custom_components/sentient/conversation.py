@@ -749,6 +749,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from_assist = _from_assist()
         turn_meta: dict = {
             "assist_pipeline": from_assist,
+            "synthetic": synthetic,
             # The LLM context only carries a device ID. Retain the current
             # satellite for history privacy checks in this turn, never for auth.
             "history_satellite": user_input.satellite_id,
@@ -2340,36 +2341,39 @@ class BackedUpAgent(conversation.ConversationEntity):
         return self._instant_reply(user_input, text)
 
     async def _local_command(self, user_input, options, privacy):
-        """One plain on/off command for one named device, done here with no AI call (see local_commands)."""
+        """A plain command for named devices (on/off, a brightness, a heating temperature, several at once), done
+        here with no AI call (see local_commands)."""
         from homeassistant.auth.permissions.const import POLICY_READ
 
         from .conversation_quality import TURN
-        from .local_commands import CONF_LOCAL_COMMANDS, DEFAULT, async_run, request
+        from .local_commands import CONF_LOCAL_COMMANDS, DEFAULT, async_run_jobs, jobs
         from .voice_id import private_history
 
         if not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or self._is_selftest(user_input):
             return None
-        if not (asked := request(self.hass, user_input.text)):
+        if not (asked := jobs(self.hass, user_input.text, options)):
             return None
-        entity_id, power = asked
-        if options.get(CONF_UNDO) and options.get(CONF_GUARDED) and entity_id.startswith("light."):
+        entity_ids = [job.entity_id for job in asked]
+        if options.get(CONF_UNDO) and options.get(CONF_GUARDED) and any(e.startswith("light.") for e in entity_ids):
             return None  # guarded "undo that" needs the guarded route, which keeps what the light was before
         if user_id := user_input.context.user_id:
             user = await self.hass.auth.async_get_user(user_id)
-            if user is None or not user.is_active or not user.permissions.check_entity(entity_id, POLICY_READ):
+            if user is None or not user.is_active or not all(
+                    user.permissions.check_entity(e, POLICY_READ) for e in entity_ids):
                 return None
         rt = self._entry.runtime_data
-        if self._options() is not options or request(self.hass, user_input.text) != asked:
+        if self._options() is not options or jobs(self.hass, user_input.text, options) != asked:
             return None
         lang = self._reply_language(user_input) or user_input.language
-        outcome = await async_run(self.hass, rt.control, entity_id, power, user_input.context, lang)
+        outcome = await async_run_jobs(self.hass, rt.control, asked, user_input.context, lang)
         if outcome is None:
             return None
         if (meta := TURN.get(None)) is not None:
             meta["instant"] = True
         text = outcome["text"]
         if outcome["status"] is not True and (follow := getattr(rt, "followthrough", None)) is not None:
-            follow.told(entity_id)  # it says "caught up" later, instead of a second warning
+            for entity_id in entity_ids:
+                follow.told(entity_id)  # it says "caught up" later, instead of a second warning
         if self._guest() or private_history(rt, user_input.device_id) or self._history_generation() != privacy:
             return self._plain_reply(user_input, text)  # nothing written after a privacy change
         rt.timeline.add("voice", text, "Done by Sentient without the AI; the device's own report was checked.",
@@ -2377,7 +2381,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         result = self._instant_reply(user_input, text)
         if (guard := getattr(getattr(rt, "conversations", None), "guard", None)) is not None:
             # "No, the other one" can switch it back, as it can after the AI's own call
-            guard.note([result.conversation_id or "", user_input.device_id or ""], [{"type": "entity", "id": entity_id}])
+            guard.note([result.conversation_id or "", user_input.device_id or ""],
+                       [{"type": "entity", "id": entity_id} for entity_id in entity_ids])
         return result
 
     async def _recover_track_reply(self, user_input, attempt):

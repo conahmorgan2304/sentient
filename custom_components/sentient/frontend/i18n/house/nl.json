@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Antwoorden op {a} beginnen meestal {b} s nadat je stopt met praten (ingestelde grens: {c} s); het traagst is jou verstaan",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Antwoorden op {a} beginnen meestal {b} s nadat je stopt met praten (ingestelde grens: {c} s); het traagst is het antwoord bedenken",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Antwoorden op {a} beginnen meestal {b} s nadat je stopt met praten (ingestelde grens: {c} s); het traagst is het antwoord omzetten in spraak",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Meer opdrachten gaan nu direct zonder AI: de helderheid van een lamp, de verwarmingstemperatuur en meerdere apparaten tegelijk („zet het keukenlicht en het overlooplicht uit”).",
+ "{a} is at {b}%.": "{a} staat op {b}%.",
+ "{a} is set to {b} degrees.": "{a} staat op {b} graden.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Ik vroeg {a} om {b}%, maar het is nog niet veranderd.",
+ "{a} and {b} are on.": "{a} en {b} zijn aan.",
+ "{a} and {b} are off.": "{a} en {b} zijn uit.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "De instructies van de stem beginnen nu elke beurt op dezelfde manier, zodat de AI ze kan hergebruiken en iets sneller antwoordt.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alledaagse vragen, zoals hoe dieren in de winter warm blijven, worden nu meteen beantwoord in plaats van na een zoekopdracht op internet."
 }

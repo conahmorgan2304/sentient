@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "תשובות ב-{a} מתחילות בדרך כלל {b} שנ׳ אחרי שהפסקת לדבר (המגבלה שנקבעה: {c} שנ׳); החלק האיטי ביותר הוא לשמוע אותך",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "תשובות ב-{a} מתחילות בדרך כלל {b} שנ׳ אחרי שהפסקת לדבר (המגבלה שנקבעה: {c} שנ׳); החלק האיטי ביותר הוא למצוא את התשובה",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "תשובות ב-{a} מתחילות בדרך כלל {b} שנ׳ אחרי שהפסקת לדבר (המגבלה שנקבעה: {c} שנ׳); החלק האיטי ביותר הוא להפוך את התשובה לדיבור",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "עוד פקודות מתבצעות עכשיו מיד בלי AI: בהירות של נורה, טמפרטורת החימום וכמה מכשירים בבת אחת („כבה את האור במטבח ואת האור במדרגות”).",
+ "{a} is at {b}%.": "{a} על {b}%.",
+ "{a} is set to {b} degrees.": "{a} מכוון ל-{b} מעלות.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "ביקשתי מ-{a} {b}%, אבל זה עוד לא השתנה.",
+ "{a} and {b} are on.": "{a} ו-{b} דולקים.",
+ "{a} and {b} are off.": "{a} ו-{b} כבויים.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ההוראות של העוזר הקולי מתחילות עכשיו באותה צורה בכל פעם, כך שהבינה המלאכותית יכולה להשתמש בהן שוב ולענות קצת מהר יותר.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט."
 }

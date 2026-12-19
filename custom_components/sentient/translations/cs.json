@@ -344,6 +344,7 @@
           "know_people": "Vědět, kdo asi mluví",
           "instant_answers": "Okamžité odpovědi",
           "local_commands": "Jednoduché příkazy bez AI",
+          "instant_command_kinds": "Okamžité příkazy také mohou",
           "voice_settings": "Změna nastavení Sentient hlasem",
           "mishear_guard": "Zeptat se znovu, když reproduktor slyší napůl",
           "voice_run_health": "Měřit každý průchod reproduktoru",
@@ -771,6 +772,7 @@
           "know_people": "Když rozpoznávání hlasu nepojmenuje reproduktor, Sentient zjistí, kdo to pravděpodobně je, z věcí, kterým může důvěřovat: zpráva napsaná v aplikaci Home Assistant pochází z účtu této osoby nebo je její jediný telefon v místnosti sledovaný v místnosti. Hlasu je řečeno, kdo to pravděpodobně je, a na první místo klade to, co mu daná osoba o sobě řekla. Odhad nikdy nepovoluje nic, co potřebuje potvrzení, a kvůli tomu se pod jejich jménem nic neukládá. Ne v režimu hosta ani v soukromých pokojích. Vypnuto: žádné hádání.",
           "instant_answers": "Každodenní otázky jsou zodpovězeny přímo z domu, před AI: čas, počasí venku, zda je jedno jmenované zařízení zapnuté, vypnuté, otevřené nebo zamčené, teplota v místnosti, další alarm nebo připomenutí, návštěvníci a zda je dům zamčený. Pouze otázky, pouze jediné zařízení, které jasně odpovídá a je vystaveno hlasovým asistentům; cokoli jiného jde do AI jako obvykle. Výměna je přidána do konverzace, takže sledující stále ví, na co byla požádána. Hosté a soukromé pokoje získají pouze čas, počasí a stavy zařízení. Vypnuto: každá otázka směřuje k AI. Odpoví také, která popelnice jde zítra ven, co je na seznamu úkolů, zda sledovaný spotřebič doběhl a co Sentient hlídá (ne pro hosty ani soukromé místnosti).",
           "local_commands": "Zapnutí nebo vypnutí světel a ventilátorů a vypnutí spínačů u jednoho přesně pojmenovaného zařízení („vypni světlo v kuchyni“) proběhne hned, bez volání AI. Platí stejné kontroly jako u chráněného ovládání a odpověď řekne, co zařízení nahlásilo. Vše ostatní jde do AI. Ve výchozím stavu zapnuto.",
+          "instant_command_kinds": "Kromě obyčejného zapnutí nebo vypnutí jednoho pojmenovaného zařízení: které příkazy Sentient provede sám bez volání AI – jas jednoho pojmenovaného světla, teplotu jednoho pojmenovaného termostatu (velké zvýšení nebo nad 22 °C se stále nejdřív zeptá obvyklou cestou) a zapnutí nebo vypnutí více pojmenovaných zařízení najednou. Každý prochází stejnými kontrolami jako chráněné ovládání a potvrdí ho vlastní hlášení zařízení. Ve výchozím stavu všechny tři.",
           "voice_settings": "Zeptejte se, zda je některý z přepínačů Sentient zapnutý, nebo ho nechte zapnout či vypnout („vypni vyskakovací okna kamer“). Každá změna se přečte nahlas a provede se až po „ano“. Nastavení bezpečnosti, ochrany a soukromí zůstávají na této stránce a hosté nemohou nic měnit. Ve výchozím stavu zapnuto.",
           "mishear_guard": "Když reproduktor zachytí jen část věty nebo jen zvuk (končí na „the“, „and“ nebo „I“, nebo je to jen „ehm“), Sentient řekne „Promiň, nerozuměl jsem“ a přestane poslouchat, bez volání AI. Odpovědí na to, na co se právě zeptal, se to netýká. Jen angličtina. Ve výchozím stavu zapnuto.",
           "voice_run_health": "Měří každý průchod reproduktoru od chvíle, kdy přestanete mluvit, do začátku odpovědi, z vlastních ladicích dat hlasu Home Assistantu, a odhalí průchody, které neslyšely žádná slova. Zobrazuje se na stránce Myšlenky a v Hlasových uzlech na nástěnce; reproduktor, který často nic neslyší nebo odpovídá pomaleji než limit níže, se objeví ve Zdraví domu. Ukládá jen časy a počty, nikdy slova ani zvuk. Vypnutím se smažou. Ve výchozím stavu zapnuto.",
@@ -1104,6 +1106,13 @@
         "chill": "Chlad",
         "halloween": "Halloween",
         "christmas": "Vánoce"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "Jas světla",
+        "heating": "Teplota topení",
+        "several": "Více zařízení najednou"
       }
     },
     "confirm_kinds": {

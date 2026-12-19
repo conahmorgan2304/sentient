@@ -345,6 +345,7 @@
           "know_people": "Wissen, wer wahrscheinlich spricht",
           "instant_answers": "Sofortantworten",
           "local_commands": "Einfache Befehle ohne KI",
+          "instant_command_kinds": "Sofortbefehle können außerdem",
           "voice_settings": "Sentients Einstellungen per Sprache ändern",
           "mishear_guard": "Nachfragen, wenn ein Lautsprecher nur halb hört",
           "voice_run_health": "Jeden Lautsprecherdurchlauf messen",
@@ -772,6 +773,7 @@
           "know_people": "Wenn die Stimmerkennung den Sprecher nicht benannt hat, ermittelt Sentient aus vertrauenswürdigen Hinweisen, wer es wahrscheinlich ist: Eine in der Home-Assistant-App getippte Nachricht kommt vom Konto dieser Person, oder ihr Handy ist das einzige per Raum-Tracker erfasste im Raum. Der Stimme wird gesagt, wer es wahrscheinlich ist, und sie stellt das voran, was diese Person über sich erzählt hat. Eine Vermutung erlaubt nie etwas, das eine Bestätigung braucht, und deshalb wird nichts unter ihrem Namen gespeichert. Nicht im Gästemodus oder in privaten Räumen. Aus: kein Raten.",
           "instant_answers": "Alltagsfragen werden direkt aus dem Haus beantwortet, vor der KI: die Uhrzeit, das Wetter draußen, ob ein benanntes Gerät an, aus, offen oder verriegelt ist, die Temperatur eines Raums, der nächste Wecker oder die nächste Erinnerung, Besucher und ob das Haus abgeschlossen ist. Nur Fragen, nur ein einzelnes Gerät, das eindeutig passt und für Sprachassistenten freigegeben ist; alles andere geht wie üblich an die KI. Der Austausch wird dem Gespräch hinzugefügt, sodass eine Nachfrage weiß, worum es ging. Gäste und private Räume bekommen nur Uhrzeit, Wetter und Gerätezustände. Aus: Jede Frage geht an die KI. Außerdem beantwortet es, welche Tonne morgen rauskommt, was auf einer To-do-Liste steht, ob ein überwachtes Gerät fertig ist und was Sentient im Blick behält (nicht für Gäste oder private Räume).",
           "local_commands": "Lichter und Ventilatoren an oder aus und Schalter aus, für ein genau benanntes Gerät („schalte das Küchenlicht aus“), werden sofort ohne KI-Aufruf erledigt. Es gelten dieselben Prüfungen wie bei der geschützten Steuerung, und die Antwort sagt, was das Gerät gemeldet hat. Alles andere geht an die KI. Standardmäßig an.",
+          "instant_command_kinds": "Neben einfachem Ein oder Aus für ein benanntes Gerät: welche Befehle Sentient selbst ausführt, ohne KI-Aufruf – eine Helligkeit für ein benanntes Licht, eine Temperatur für ein benanntes Thermostat (ein großer Anstieg oder über 22 °C fragt weiterhin wie üblich zuerst nach) und Ein oder Aus für mehrere benannte Geräte auf einmal. Jeder nutzt dieselben Prüfungen wie die abgesicherte Steuerung und wird durch die eigene Rückmeldung des Geräts bestätigt. Standardmäßig alle drei.",
           "voice_settings": "Frag, ob einer von Sentients Schaltern an ist, oder lass ihn ein- oder ausschalten („schalte die Kamera-Pop-ups aus“). Jede Änderung wird vorgelesen und erst nach einem Ja gemacht. Sicherheits-, Schutz- und Datenschutzeinstellungen bleiben auf dieser Seite, und Gäste können nichts ändern. Standardmäßig an.",
           "mishear_guard": "Wenn ein Lautsprecher nur einen Teil eines Satzes oder nur ein Geräusch erfasst (er endet auf „the“, „and“ oder „I“ oder ist nur „ähm“), sagt Sentient „Entschuldigung, das habe ich nicht verstanden“ und hört auf zuzuhören, ohne KI-Aufruf. Antworten auf eine gerade gestellte Frage bleiben unberührt. Nur Englisch. Standardmäßig an.",
           "voice_run_health": "Misst jeden Lautsprecherdurchlauf vom Ende deines Sprechens bis zum Beginn der Antwort, mit den eigenen Sprach-Debugdaten von Home Assistant, und erkennt Durchläufe, die keine Wörter gehört haben. Zu sehen auf der Geist-Seite und bei den Sprachknoten im Dashboard; ein Lautsprecher, der immer wieder nichts hört oder langsamer antwortet als die Grenze unten, erscheint im Hauszustand. Speichert nur Zeiten und Zählungen, nie Wörter oder Audio. Ausschalten löscht sie. Standardmäßig an.",
@@ -1104,6 +1106,13 @@
         "chill": "Chill",
         "halloween": "Halloween",
         "christmas": "Weihnachten"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "Die Helligkeit eines Lichts",
+        "heating": "Die Heiztemperatur",
+        "several": "Mehrere Geräte auf einmal"
       }
     },
     "confirm_kinds": {

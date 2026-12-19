@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Antworten auf {a} beginnen meist {b} s nach dem Ende deines Sprechens (eingestellte Grenze: {c} s); am langsamsten ist das Verstehen",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Antworten auf {a} beginnen meist {b} s nach dem Ende deines Sprechens (eingestellte Grenze: {c} s); am langsamsten ist das Ausarbeiten der Antwort",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Antworten auf {a} beginnen meist {b} s nach dem Ende deines Sprechens (eingestellte Grenze: {c} s); am langsamsten ist die Sprachausgabe",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Mehr Befehle laufen jetzt sofort ohne KI: die Helligkeit eines Lichts, die Heiztemperatur und mehrere Geräte auf einmal („schalte das Küchenlicht und das Flurlicht aus“).",
+ "{a} is at {b}%.": "{a} ist auf {b} %.",
+ "{a} is set to {b} degrees.": "{a} ist auf {b} Grad eingestellt.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Ich habe {a} um {b} % gebeten, aber es hat sich noch nicht geändert.",
+ "{a} and {b} are on.": "{a} und {b} sind an.",
+ "{a} and {b} are off.": "{a} und {b} sind aus.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Die Anweisungen der Stimme beginnen jetzt jedes Mal gleich, sodass die KI sie wiederverwenden und etwas schneller antworten kann.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alltagsfragen, etwa wie sich Tiere im Winter warm halten, werden jetzt sofort beantwortet statt erst nach einer Websuche."
 }

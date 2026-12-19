@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Vastaukset laitteella {a} alkavat yleensä {b} s puhumisesi jälkeen (asetettu raja: {c} s); hitainta on sinun kuulemisesi",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Vastaukset laitteella {a} alkavat yleensä {b} s puhumisesi jälkeen (asetettu raja: {c} s); hitainta on vastauksen keksiminen",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Vastaukset laitteella {a} alkavat yleensä {b} s puhumisesi jälkeen (asetettu raja: {c} s); hitainta on vastauksen muuttaminen puheeksi",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Useampi komento hoituu nyt heti ilman tekoälyä: valon kirkkaus, lämmityksen lämpötila ja useita laitteita kerralla (”sammuta keittiön valo ja tasanteen valo”).",
+ "{a} is at {b}%.": "{a} on {b} %:ssa.",
+ "{a} is set to {b} degrees.": "{a} on asetettu {b} asteeseen.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Pyysin laitteelta {a} {b} %, mutta se ei ole vielä muuttunut.",
+ "{a} and {b} are on.": "{a} ja {b} ovat päällä.",
+ "{a} and {b} are off.": "{a} ja {b} ovat pois päältä.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Äänen ohjeet alkavat nyt joka vuorolla samalla tavalla, joten tekoäly voi käyttää ne uudelleen ja vastata hieman nopeammin.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Arkiset kysymykset, kuten miten eläimet pysyvät talvella lämpiminä, saavat nyt vastauksen heti eikä vasta verkkohaun jälkeen."
 }

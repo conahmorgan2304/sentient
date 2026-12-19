@@ -1,12 +1,20 @@
 # Changelog
 
-## 1.75.1
+## 1.76.1
 
-- **The voice prompt starts the same way every turn.** Gemini (and other AI services) reuse a repeated opening of a request at a lower price and sooner, but Sentient's prompt had the clock ("Local time: …") about 5,600 characters in, followed by fixed guidance, so almost nothing could be reused from one turn to the next. Now (`llm_api._prompt`):
+- **The voice prompt starts the same way every turn.** An AI service may reuse a repeated opening, which can reduce time and cost, but Sentient's prompt had the clock ("Local time: …") about 5,600 characters in, followed by fixed guidance, so almost nothing could be reused from one turn to the next. Now (`llm_api._prompt`):
   - lines that change from turn to turn (the clock, the outside weather, whether the background AI is answering, a game in play, goal progress, the room, who's speaking and who's where, what was just said, memories and corrections picked for this request, health problems, visitors, watches) go after the fixed guidance; each part keeps its own order, so a heading stays with its list;
-  - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) goes back to the old order;
-  - Mind → How conversations go shows how much of the instructions was word for word the same as the turn before (kept in memory only).
+  - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) can be switched off to go back to the old order;
+  - with voice timing diagnostics enabled, Mind → How conversations go shows how much of the prompt opening matched on comparable turns. This is not a provider cache-hit or speed measurement.
 - **Everyday knowledge without a web search.** Live on 19 Dec at 15:21 "Tell me how rabbits keep warm in the winter" went to a web search first: 1.8 s for the search and 0.7 s for a second AI pass, for something the AI already knew. The search guidance (`search.prompt_line`, `sentient_search`) now keeps searches for anything current, local or likely to have changed, and has everyday knowledge it's sure of answered straight away.
+
+## 1.76.0
+
+- **More commands done on the spot, with no AI call.** Since 1.68 a plain on or off for one named light, fan or switch has been done by Sentient itself. The next most common plain commands still went to the AI and waited for it. Now (`local_commands.py`) these are done straight away too, with the same checks as guarded control (exposed to Assist, not on the never-touch list, allowed for this person, not labelled "ask first"), sent once and confirmed by the device's own report:
+  - a brightness for one named light: "set the kitchen light to 40%", "dim the lamp to 20 percent". The reply says "Kitchen light is at 40%." only when the light reports that level; otherwise it says it asked and the light hasn't changed yet. A light that can't dim, and any colour, still goes to the AI;
+  - a temperature for one named thermostat: "set the heating to 20", "turn the heating up to 21 degrees". A rise of more than 2 degrees, or anything over 22 °C, still goes the normal way, where guarded control asks first. So does a thermostat that is off, a number that can't be a room temperature, and a time ("tomorrow");
+  - on or off for up to five named devices at once: "turn off the kitchen light and the landing light", "turn on the hall, the landing and the porch light". If any one of them is unclear (an unknown name, a room, a switch being turned on, the same device twice), the whole request goes to the AI as before.
+- **Settings → Conversations → "Instant commands can also":** brightness, heating and several devices at once, all on by default. Plain on or off for one device stays with "Simple commands without the AI".
 
 ## 1.75.0
 

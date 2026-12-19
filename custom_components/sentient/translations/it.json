@@ -344,6 +344,7 @@
           "know_people": "Sapere chi probabilmente sta parlando",
           "instant_answers": "Risposte immediate",
           "local_commands": "Comandi semplici senza l'IA",
+          "instant_command_kinds": "I comandi istantanei possono anche",
           "voice_settings": "Cambiare le impostazioni di Sentient a voce",
           "mishear_guard": "Richiedere quando un altoparlante sente a metà",
           "voice_run_health": "Cronometrare ogni passaggio dell'altoparlante",
@@ -771,6 +772,7 @@
           "know_people": "Quando il riconoscimento vocale non ha nominato chi parla, Sentient deduce chi probabilmente è da elementi affidabili: un messaggio scritto nell'app Home Assistant viene dall'account di quella persona, oppure il suo è l'unico telefono tracciato nella stanza. Alla voce viene detto chi probabilmente è e mette al primo posto ciò che quella persona ha detto di sé. Un'ipotesi non consente mai nulla che richieda conferma, e per questo non si salva nulla a suo nome. Non in modalità ospiti o nelle stanze private. Spento: nessuna ipotesi.",
           "instant_answers": "Alle domande quotidiane si risponde direttamente dalla casa, prima dell'IA: l'ora, il tempo fuori, se un dispositivo nominato è acceso, spento, aperto o chiuso, la temperatura di una stanza, la prossima sveglia o promemoria, i visitatori e se la casa è chiusa. Solo domande, solo un unico dispositivo che corrisponde chiaramente ed è esposto agli assistenti vocali; tutto il resto va all'IA come al solito. Lo scambio viene aggiunto alla conversazione così una domanda successiva sa cosa era stato chiesto. Ospiti e stanze private ricevono solo ora, meteo e stati dei dispositivi. Spento: ogni domanda va all'IA. Risponde anche su quale bidone va fuori domani, cosa c'è in una lista di cose da fare, se un elettrodomestico controllato ha finito e cosa sta tenendo d'occhio Sentient (non per ospiti o stanze private).",
           "local_commands": "Accendere o spegnere luci e ventilatori, e spegnere interruttori, per un dispositivo nominato esattamente («spegni la luce della cucina»), avviene subito, senza chiamare l'IA. Valgono gli stessi controlli del controllo protetto, e la risposta dice cosa ha segnalato il dispositivo. Tutto il resto va all'IA. Attivo per impostazione predefinita.",
+          "instant_command_kinds": "Oltre ad accendere o spegnere un dispositivo con nome, quali comandi Sentient esegue da solo senza chiamare l'IA: una luminosità per una luce con nome, una temperatura per un termostato con nome (un grosso aumento, o oltre 22 °C, chiede comunque prima come al solito) e accendere o spegnere più dispositivi con nome insieme. Ognuno usa gli stessi controlli del controllo protetto ed è confermato dal resoconto del dispositivo stesso. Tutti e tre per impostazione predefinita.",
           "voice_settings": "Chiedi se uno degli interruttori di Sentient è attivo, o fallo attivare o disattivare («disattiva i pop-up delle telecamere»). Ogni modifica viene riletta e fatta solo dopo un sì. Le impostazioni di sicurezza, protezione e privacy restano in questa pagina, e gli ospiti non possono cambiare nulla. Attivo per impostazione predefinita.",
           "mishear_guard": "Quando un altoparlante coglie solo una parte di una frase o solo un rumore (finisce con «the», «and» o «I», o è solo «ehm»), Sentient dice «Scusa, non ho capito» e smette di ascoltare, senza chiamare l'IA. Le risposte a una domanda appena fatta non vengono toccate. Solo inglese. Attivo per impostazione predefinita.",
           "voice_run_health": "Cronometra ogni passaggio dell'altoparlante da quando smetti di parlare a quando inizia la risposta, con i dati di debug vocale di Home Assistant stesso, e individua i passaggi che non hanno sentito parole. Si vede nella pagina Mente e nei Nodi vocali della dashboard; un altoparlante che spesso non sente nulla, o risponde più lentamente del limite qui sotto, compare in Salute della casa. Tiene solo tempi e conteggi, mai parole o audio. Spegnerlo li cancella. Attivo per impostazione predefinita.",
@@ -1104,6 +1106,13 @@
         "chill": "Relax",
         "halloween": "Halloween",
         "christmas": "Natale"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "La luminosità di una luce",
+        "heating": "La temperatura del riscaldamento",
+        "several": "Più dispositivi insieme"
       }
     },
     "confirm_kinds": {

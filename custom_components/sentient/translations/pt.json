@@ -344,6 +344,7 @@
           "know_people": "Saber quem está provavelmente a falar",
           "instant_answers": "Respostas instantâneas",
           "local_commands": "Comandos simples sem a IA",
+          "instant_command_kinds": "Os comandos instantâneos também podem",
           "voice_settings": "Mudar as definições do Sentient por voz",
           "mishear_guard": "Perguntar de novo quando uma coluna ouve a meio",
           "voice_run_health": "Cronometrar cada passagem do altifalante",
@@ -771,6 +772,7 @@
           "know_people": "Quando o reconhecimento de voz não nomeou quem fala, o Sentient deduz quem provavelmente é a partir de coisas em que pode confiar: uma mensagem escrita na app do Home Assistant vem da conta dessa pessoa, ou o telemóvel dela é o único localizado por divisão nessa divisão. A voz fica a saber quem provavelmente é e põe em primeiro lugar o que essa pessoa lhe contou sobre si. Uma suposição nunca permite nada que precise de confirmação, e nada é guardado com o nome dela por causa disso. Não no modo convidados nem em divisões privadas. Desligado: sem suposições.",
           "instant_answers": "As perguntas do dia a dia são respondidas diretamente a partir da casa, antes da IA: a hora, o tempo lá fora, se um dispositivo nomeado está ligado, desligado, aberto ou trancado, a temperatura de uma divisão, o próximo despertador ou lembrete, visitantes e se a casa está fechada. Só perguntas, só um dispositivo que corresponda claramente e esteja exposto aos assistentes de voz; tudo o resto vai para a IA como de costume. A troca é acrescentada à conversa para que um seguimento saiba o que foi perguntado. Convidados e divisões privadas só recebem a hora, o tempo e o estado dos dispositivos. Desligado: todas as perguntas vão para a IA. Também responde qual contentor vai para a rua amanhã, o que está numa lista de tarefas, se um eletrodoméstico vigiado terminou e o que o Sentient está a vigiar (não para convidados nem divisões privadas).",
           "local_commands": "Ligar ou desligar luzes e ventoinhas, e desligar interruptores, para um dispositivo indicado pelo nome exato («desliga a luz da cozinha»), é feito de imediato, sem chamar a IA. Aplicam-se as mesmas verificações do controlo protegido, e a resposta diz o que o dispositivo comunicou. Tudo o resto vai para a IA. Ativado por predefinição.",
+          "instant_command_kinds": "Além de ligar ou desligar um dispositivo com nome, que comandos o Sentient faz sozinho sem chamar a IA: um brilho para uma luz com nome, uma temperatura para um termóstato com nome (uma subida grande, ou acima de 22 °C, continua a perguntar primeiro como de costume) e ligar ou desligar vários dispositivos com nome de uma vez. Cada um usa as mesmas verificações do controlo protegido e é confirmado pelo próprio relatório do dispositivo. Os três por predefinição.",
           "voice_settings": "Pergunte se um dos interruptores do Sentient está ligado, ou peça para o ligar ou desligar («desliga os avisos de câmara»). Cada mudança é lida em voz alta e só é feita depois de um sim. As definições de segurança, proteção e privacidade ficam nesta página, e os convidados não podem mudar nada. Ativado por predefinição.",
           "mishear_guard": "Quando uma coluna só apanha parte de uma frase ou apenas um ruído (termina em «the», «and» ou «I», ou é só «hum»), o Sentient diz «Desculpe, não percebi» e deixa de ouvir, sem chamar a IA. As respostas a algo que acabou de perguntar ficam como estão. Só em inglês. Ativado por predefinição.",
           "voice_run_health": "Cronometra cada passagem do altifalante desde que deixa de falar até a resposta começar, com os próprios dados de depuração de voz do Home Assistant, e deteta passagens que não ouviram palavras. Aparece na página Mente e nos Nós de voz do painel; um altifalante que muitas vezes não ouve nada, ou responde mais devagar do que o limite abaixo, aparece em Saúde da casa. Só guarda tempos e contagens, nunca palavras nem áudio. Desligar apaga-os. Ligado por predefinição.",
@@ -1104,6 +1106,13 @@
         "chill": "Relax",
         "halloween": "Halloween",
         "christmas": "Natal"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "O brilho de uma luz",
+        "heating": "A temperatura do aquecimento",
+        "several": "Vários dispositivos de uma vez"
       }
     },
     "confirm_kinds": {

@@ -344,6 +344,7 @@
           "know_people": "Vet vem som förmodligen pratar",
           "instant_answers": "Omedelbara svar",
           "local_commands": "Enkla kommandon utan AI",
+          "instant_command_kinds": "Direktkommandon kan också",
           "voice_settings": "Ändra Sentients inställningar med rösten",
           "mishear_guard": "Fråga igen när en högtalare hör halvt",
           "voice_run_health": "Ta tid på varje högtalarrunda",
@@ -771,6 +772,7 @@
           "know_people": "När röstigenkänning inte har gett högtalaren ett namn, räknar Sentient ut vem det förmodligen är utifrån saker den kan lita på: ett meddelande som skrivits i Home Assistant-appen kommer från den personens konto, eller så är deras den enda rumsspårade telefonen i rummet. Rösten får veta vem den förmodligen är och sätter vad den personen berättade om sig själv först. En gissning tillåter aldrig något som behöver en bekräftelse, och ingenting sparas under deras namn på grund av det. Inte i gästläge eller privata rum. Av: ingen gissning.",
           "instant_answers": "Vardagliga frågor besvaras direkt från huset, före AI:n: tiden, vädret utanför, om en namngiven enhet är på, av, öppen eller låst, ett rums temperatur, nästa larm eller påminnelse, besökare och om huset är låst. Bara frågor, bara en enda enhet som tydligt matchar och exponeras för röstassistenter; allt annat går till AI som vanligt. Utbytet läggs till samtalet så en uppföljare vet fortfarande vad som efterfrågades. Gäster och privata rum får bara tid, väder och enhetsstatus. Av: varje fråga går till AI. Den svarar också på vilket kärl som ska ut i morgon, vad som står på en att göra-lista, om en bevakad apparat är klar och vad Sentient håller ett öga på (inte för gäster eller privata rum).",
           "local_commands": "Lampor och fläktar på eller av, och strömbrytare av, för en enhet som nämns med exakt namn (\"släck köksbelysningen\"), görs direkt utan AI-anrop. Samma kontroller som för skyddad styrning gäller, och svaret säger vad enheten rapporterade. Allt annat går till AI:n. På som standard.",
+          "instant_command_kinds": "Utöver vanlig på eller av för en namngiven enhet: vilka kommandon Sentient gör själv utan AI-anrop – en ljusstyrka för en namngiven lampa, en temperatur för en namngiven termostat (en stor höjning, eller över 22 °C, frågar fortfarande först som vanligt) och på eller av för flera namngivna enheter på en gång. Var och en går igenom samma kontroller som skyddad styrning och bekräftas av enhetens egen rapport. Alla tre som standard.",
           "voice_settings": "Fråga om någon av Sentients brytare är på, eller få den på- eller avslagen (\"stäng av kamerapopupparna\"). Varje ändring läses upp och görs först efter ett ja. Inställningar för säkerhet, skydd och integritet stannar på den här sidan, och gäster kan inte ändra något. På som standard.",
           "mishear_guard": "När en högtalare bara fångar en del av en mening eller bara ett ljud (den slutar på ”the”, ”and” eller ”I”, eller är bara ”öh”), säger Sentient ”Förlåt, det hörde jag inte” och slutar lyssna, utan AI-anrop. Svar på något den just frågade lämnas orörda. Endast engelska. På som standard.",
           "voice_run_health": "Tar tid på varje högtalarrunda från när du slutar prata till när svaret börjar, med Home Assistants egna röstfelsökningsdata, och upptäcker rundor som inte hörde några ord. Visas på sidan Tankar och under Röstnoder på instrumentpanelen; en högtalare som ofta inte hör något, eller svarar långsammare än gränsen nedan, syns i Husets hälsa. Sparar bara tider och antal, aldrig ord eller ljud. Att stänga av rensar dem. På som standard.",
@@ -1104,6 +1106,13 @@
         "chill": "Kyla",
         "halloween": "Halloween",
         "christmas": "Jul"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "En lampas ljusstyrka",
+        "heating": "Värmens temperatur",
+        "several": "Flera enheter på en gång"
       }
     },
     "confirm_kinds": {

@@ -1901,6 +1901,12 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Ответы на {a} обычно начинаются через {b} с после того, как вы замолчали (заданный предел: {c} с); медленнее всего — услышать вас",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Ответы на {a} обычно начинаются через {b} с после того, как вы замолчали (заданный предел: {c} с); медленнее всего — придумать ответ",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Ответы на {a} обычно начинаются через {b} с после того, как вы замолчали (заданный предел: {c} с); медленнее всего — превратить ответ в речь",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Больше команд теперь выполняется сразу, без ИИ: яркость света, температура отопления и несколько устройств сразу («выключи свет на кухне и свет на площадке»).",
+ "{a} is at {b}%.": "{a}: {b} %.",
+ "{a} is set to {b} degrees.": "{a}: установлено {b} градусов.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Я попросил {a} выставить {b} %, но пока ничего не изменилось.",
+ "{a} and {b} are on.": "{a} и {b} включены.",
+ "{a} and {b} are off.": "{a} и {b} выключены.",
  "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Инструкции голосового помощника теперь каждый раз начинаются одинаково, поэтому ИИ может использовать их повторно и отвечать чуть быстрее.",
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "На повседневные вопросы, например как животные согреваются зимой, теперь отвечают сразу, а не после поиска в интернете."
 }

@@ -344,6 +344,7 @@
           "know_people": "Savoir qui parle probablement",
           "instant_answers": "Réponses instantanées",
           "local_commands": "Commandes simples sans l'IA",
+          "instant_command_kinds": "Les commandes instantanées peuvent aussi",
           "voice_settings": "Modifier les réglages de Sentient à la voix",
           "mishear_guard": "Redemander quand une enceinte entend à moitié",
           "voice_run_health": "Chronométrer chaque passage d'enceinte",
@@ -771,6 +772,7 @@
           "know_people": "Quand la reconnaissance vocale n'a pas nommé la personne qui parle, Sentient déduit qui c'est probablement à partir d'éléments fiables : un message tapé dans l'application Home Assistant vient du compte de cette personne, ou son téléphone est le seul suivi dans la pièce. La voix apprend qui c'est probablement et met en avant ce que cette personne lui a dit sur elle-même. Une supposition n'autorise jamais rien qui demande une confirmation, et rien n'est enregistré à son nom pour autant. Pas en mode invités ni dans les pièces privées. Désactivé : aucune supposition.",
           "instant_answers": "Les questions courantes reçoivent une réponse directe de la maison, avant l'IA : l'heure, la météo dehors, si un appareil nommé est allumé, éteint, ouvert ou verrouillé, la température d'une pièce, le prochain réveil ou rappel, les visiteurs et si la maison est fermée. Seulement des questions, seulement un appareil qui correspond clairement et est exposé aux assistants vocaux ; tout le reste va à l'IA comme d'habitude. L'échange est ajouté à la conversation pour qu'une relance sache ce qui a été demandé. Les invités et les pièces privées n'ont que l'heure, la météo et l'état des appareils. Désactivé : toutes les questions vont à l'IA. Il indique aussi quelle poubelle sort demain, ce qu'il y a sur une liste de tâches, si un appareil surveillé a terminé et ce que Sentient surveille (pas pour les invités ni les pièces privées).",
           "local_commands": "Allumer ou éteindre lumières et ventilateurs, et éteindre les interrupteurs, pour un appareil nommé exactement (« éteins la lumière de la cuisine »), se fait tout de suite, sans appel à l'IA. Les mêmes vérifications que le contrôle protégé s'appliquent, et la réponse dit ce que l'appareil a signalé. Tout le reste va à l'IA. Activé par défaut.",
+          "instant_command_kinds": "En plus d'allumer ou d'éteindre un appareil nommé, les commandes que Sentient exécute lui-même sans appel à l'IA : une luminosité pour une lumière nommée, une température pour un thermostat nommé (une forte hausse, ou plus de 22 °C, demande toujours d'abord comme d'habitude) et allumer ou éteindre plusieurs appareils nommés d'un coup. Chacune passe par les mêmes contrôles que le contrôle sécurisé et est confirmée par le retour de l'appareil lui-même. Les trois par défaut.",
           "voice_settings": "Demandez si l'un des interrupteurs de Sentient est activé, ou faites-le activer ou désactiver (« désactive les pop-ups caméra »). Chaque changement est relu et n'est fait qu'après un oui. Les réglages de sécurité, de protection et de confidentialité restent sur cette page, et les invités ne peuvent rien changer. Activé par défaut.",
           "mishear_guard": "Quand une enceinte ne capte qu'une partie d'une phrase ou juste un bruit (elle s'arrête sur « the », « and » ou « I », ou n'est que « euh »), Sentient dit « Désolé, je n'ai pas compris » et arrête d'écouter, sans appel à l'IA. Les réponses à une question qu'il vient de poser ne sont pas concernées. Anglais uniquement. Activé par défaut.",
           "voice_run_health": "Chronomètre chaque passage d'enceinte, du moment où vous arrêtez de parler au début de la réponse, avec les propres données de débogage vocal de Home Assistant, et repère les passages qui n'ont entendu aucun mot. Affiché sur la page Esprit et dans les Nœuds vocaux du tableau de bord ; une enceinte qui n'entend souvent rien, ou répond plus lentement que la limite ci-dessous, apparaît dans Santé de la maison. Ne garde que des durées et des comptes, jamais de mots ni d'audio. Le désactiver les efface. Activé par défaut.",
@@ -1104,6 +1106,13 @@
         "chill": "Détente",
         "halloween": "Halloween",
         "christmas": "Noël"
+      }
+    },
+    "instant_command_kinds": {
+      "options": {
+        "brightness": "La luminosité d'une lumière",
+        "heating": "La température du chauffage",
+        "several": "Plusieurs appareils d'un coup"
       }
     },
     "confirm_kinds": {
