@@ -1894,5 +1894,11 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "태블릿과 대시보드가 할 일이 줄었습니다. Sentient의 Mind 센서는 크기가 절반 이하로 줄었고 무언가 바뀌었을 때만 업데이트됩니다.",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "누군가 일어난 뒤에는 Sentient가 더 이상 아직 아무도 안 일어났다고 생각하지 않으며, 늦은 아침을 저녁에 배운 것처럼 알리지도 않습니다.",
  "Sorry, I didn't catch that.": "죄송해요, 잘 못 들었어요.",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "스피커가 말한 내용의 일부만 들었을 때, Sentient는 AI로 대답하고 마이크를 켜 두는 대신 다시 말해 달라고 합니다."
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "스피커가 말한 내용의 일부만 들었을 때, Sentient는 AI로 대답하고 마이크를 켜 두는 대신 다시 말해 달라고 합니다.",
+ "Sentient now times every speaker run, from when you stop talking to when the reply starts, and notices a speaker that keeps hearing nothing. See it on the Mind page, the dashboard's Voice Nodes and House health.": "이제 Sentient가 말을 멈춘 순간부터 답이 시작될 때까지 스피커의 매 실행을 재고, 자주 아무것도 듣지 못하는 스피커를 알아챕니다. 생각 페이지, 대시보드의 음성 노드, 집 건강에서 확인하세요.",
+ "{a} heard no words in {b} of its last {c} runs: check its microphone, or the wake word may be going off by itself": "{a}이(가) 최근 {c}번 중 {b}번 아무 말도 듣지 못했습니다: 마이크를 확인하세요. 웨이크 워드가 저절로 작동하는 것일 수도 있습니다",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초)",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 듣기",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 답 찾기",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 답을 음성으로 바꾸기"
 }

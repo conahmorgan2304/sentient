@@ -593,6 +593,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("local_commands", **d("local_commands", True)): selector.BooleanSelector(),
             vol.Required("voice_settings", **d("voice_settings", True)): selector.BooleanSelector(),
             vol.Required("mishear_guard", **d("mishear_guard", True)): selector.BooleanSelector(),
+            vol.Required("voice_run_health", **d("voice_run_health", True)): selector.BooleanSelector(),
+            vol.Required("voice_slow_seconds", **d("voice_slow_seconds", 4)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=1, max=15, step=0.5, unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Required("capability_awareness", **d("capability_awareness", False)): selector.BooleanSelector(),
             vol.Optional("house_context_entities", **d("house_context_entities", [])): selector.EntitySelector(selector.EntitySelectorConfig(multiple=True)),
             vol.Required("house_context_updates", **d("house_context_updates", False)): selector.BooleanSelector(),

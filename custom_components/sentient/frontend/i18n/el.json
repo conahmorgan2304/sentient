@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ΧΡΗΣΗ ΟΛΩΝ ΤΩΝ ΠΡΟΤΑΣΕΩΝ",
  "USUAL AI DOWN · BACKUP ANSWERING": "Η ΣΥΝΗΘΙΣΜΕΝΗ ΤΝ ΕΚΤΟΣ · ΑΠΑΝΤΑ Η ΕΦΕΔΡΙΚΗ",
  "The usual AI isn't answering": "Η συνηθισμένη ΤΝ δεν απαντά",
- "The backup AI is answering background jobs until it's back": "Η εφεδρική ΤΝ αναλαμβάνει τις εργασίες παρασκηνίου μέχρι να επιστρέψει"
+ "The backup AI is answering background jobs until it's back": "Η εφεδρική ΤΝ αναλαμβάνει τις εργασίες παρασκηνίου μέχρι να επιστρέψει",
+ "Speaker runs": "Γύροι ηχείων",
+ "{0} in the last day": "{0} το τελευταίο 24ωρο",
+ "the reply starts {0} s after you stop talking": "η απάντηση ξεκινά {0} s αφού σταματήσεις να μιλάς",
+ "{0}% within {1} s": "{0}% μέσα σε {1} s",
+ "{0} answered on the spot": "{0} απαντήθηκαν αμέσως",
+ "{0} heard no words": "{0} χωρίς λέξεις",
+ "{0} slower than {1} s": "{0} πιο αργοί από {1} s",
+ "the slowest part is hearing you": "το πιο αργό είναι να σε ακούσει",
+ "the slowest part is working out the answer": "το πιο αργό είναι να βρει την απάντηση",
+ "the slowest part is turning the reply into speech": "το πιο αργό είναι να κάνει την απάντηση ομιλία",
+ "{0} runs": "{0} γύροι",
+ "usually {0} s": "συνήθως {0} s",
+ "Last 7 days": "Τελευταίες 7 ημέρες",
+ "{0} half-heard, asked again": "{0} μισοακούστηκαν, ξαναρωτήθηκαν"
 }

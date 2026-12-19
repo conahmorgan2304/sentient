@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "全部採用建議",
  "USUAL AI DOWN · BACKUP ANSWERING": "常用 AI 故障 · 備用 AI 回應中",
  "The usual AI isn't answering": "常用 AI 沒有回應",
- "The backup AI is answering background jobs until it's back": "恢復前由備用 AI 處理背景工作"
+ "The backup AI is answering background jobs until it's back": "恢復前由備用 AI 處理背景工作",
+ "Speaker runs": "喇叭執行",
+ "{0} in the last day": "過去一天 {0} 次",
+ "the reply starts {0} s after you stop talking": "回覆在你停止說話 {0} 秒後開始",
+ "{0}% within {1} s": "{0}% 在 {1} 秒內",
+ "{0} answered on the spot": "{0} 次當場回答",
+ "{0} heard no words": "{0} 次沒聽到詞",
+ "{0} slower than {1} s": "{0} 次慢於 {1} 秒",
+ "the slowest part is hearing you": "最慢的是聽你說話",
+ "the slowest part is working out the answer": "最慢的是想出答案",
+ "the slowest part is turning the reply into speech": "最慢的是把回覆轉成語音",
+ "{0} runs": "{0} 次執行",
+ "usually {0} s": "通常 {0} 秒",
+ "Last 7 days": "過去 7 天",
+ "{0} half-heard, asked again": "{0} 次只聽到一半，已請你再說"
 }

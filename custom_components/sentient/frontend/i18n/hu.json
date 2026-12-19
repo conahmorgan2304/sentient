@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "MINDEN JAVASLAT HASZNÁLATA",
  "USUAL AI DOWN · BACKUP ANSWERING": "A SZOKÁSOS MI NEM MŰKÖDIK · A TARTALÉK VÁLASZOL",
  "The usual AI isn't answering": "A szokásos MI nem válaszol",
- "The backup AI is answering background jobs until it's back": "Amíg vissza nem tér, a tartalék MI végzi a háttérmunkát"
+ "The backup AI is answering background jobs until it's back": "Amíg vissza nem tér, a tartalék MI végzi a háttérmunkát",
+ "Speaker runs": "Hangszóró-menetek",
+ "{0} in the last day": "{0} az elmúlt napon",
+ "the reply starts {0} s after you stop talking": "a válasz {0} mp-cel a beszéded vége után kezdődik",
+ "{0}% within {1} s": "{0}% {1} mp-en belül",
+ "{0} answered on the spot": "{0} azonnal megválaszolva",
+ "{0} heard no words": "{0} hallott szó nélkül",
+ "{0} slower than {1} s": "{0} lassabb, mint {1} mp",
+ "the slowest part is hearing you": "a leglassabb a hallásod",
+ "the slowest part is working out the answer": "a leglassabb a válasz kitalálása",
+ "the slowest part is turning the reply into speech": "a leglassabb a válasz beszéddé alakítása",
+ "{0} runs": "{0} menet",
+ "usually {0} s": "általában {0} mp",
+ "Last 7 days": "Utolsó 7 nap",
+ "{0} half-heard, asked again": "{0} félig hallva, újra megkérdezve"
 }

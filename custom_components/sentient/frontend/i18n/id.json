@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "PAKAI SEMUA SARAN",
  "USUAL AI DOWN · BACKUP ANSWERING": "AI BIASA MATI · CADANGAN MENJAWAB",
  "The usual AI isn't answering": "AI biasa tidak menjawab",
- "The backup AI is answering background jobs until it's back": "AI cadangan menangani pekerjaan latar sampai AI biasa kembali"
+ "The backup AI is answering background jobs until it's back": "AI cadangan menangani pekerjaan latar sampai AI biasa kembali",
+ "Speaker runs": "Putaran speaker",
+ "{0} in the last day": "{0} dalam sehari terakhir",
+ "the reply starts {0} s after you stop talking": "jawaban dimulai {0} dtk setelah Anda berhenti bicara",
+ "{0}% within {1} s": "{0}% dalam {1} dtk",
+ "{0} answered on the spot": "{0} dijawab seketika",
+ "{0} heard no words": "{0} tanpa kata terdengar",
+ "{0} slower than {1} s": "{0} lebih lambat dari {1} dtk",
+ "the slowest part is hearing you": "bagian terlambat adalah mendengar Anda",
+ "the slowest part is working out the answer": "bagian terlambat adalah menyusun jawaban",
+ "the slowest part is turning the reply into speech": "bagian terlambat adalah mengubah jawaban jadi suara",
+ "{0} runs": "{0} putaran",
+ "usually {0} s": "biasanya {0} dtk",
+ "Last 7 days": "7 hari terakhir",
+ "{0} half-heard, asked again": "{0} terdengar setengah, ditanya lagi"
 }

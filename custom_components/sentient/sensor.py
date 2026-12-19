@@ -375,7 +375,7 @@ class MindSensor(_Base):
         "security_incidents", "recent_conversations", "thoughts", "lessons", "appliances", "ai", "cognitive_shadow", "action_intents", "learning_effectiveness",
         "incident_review_quality", "security_review_quality", "cognitive_authority", "conversation_quality",
         "security_events", "security_visits", "security_event_feedback_summary", "reliability", "self_test",
-        "house_language_text", "overnight_learning", "details_revision",
+        "house_language_text", "overnight_learning", "details_revision", "voice_runs",
     })
 
     # 1.73 (19 Dec): the sensor carries only what cards and dashboards read; the Mind page fetches the rest with
@@ -391,6 +391,7 @@ class MindSensor(_Base):
         self.async_on_remove(self.hass.bus.async_listen("sentient_voice_session", self._tick))
         self.async_on_remove(self.hass.bus.async_listen("sentient_voice_check", self._tick))
         self.async_on_remove(self.hass.bus.async_listen("sentient_voice_timing", self._tick))
+        self.async_on_remove(self.hass.bus.async_listen("sentient_voice_run", self._tick))
         self.async_on_remove(self.hass.bus.async_listen("sentient_update_check", self._tick))
         self.async_on_remove(self.hass.bus.async_listen("sentient_speech_delivery", self._tick))
         self.async_on_remove(self.hass.bus.async_listen(EVENT_MODE_CHANGED, self._mode_changed))
@@ -457,6 +458,8 @@ class MindSensor(_Base):
             "voice_timing_enabled": bool(rt.options.get("voice_timing_diagnostics")) and not rt.speech.guest_mode,
             "conversation_quality": (_conversation_quality(rt) if rt.options.get("voice_timing_diagnostics")
                                      and not rt.speech.guest_mode else {}),
+            # each speaker's usual reply time and runs that heard nothing (Voice Nodes, cards); detail on the Mind page
+            "voice_runs": _voice_runs(rt),
             # the totals cards show; each flagged turn is on the Mind page (sentient/mind/details)
             "reliability": {k: v for k, v in reliability.items() if k != "recent"},
             "guest_mode": rt.speech.guest_mode,
@@ -639,6 +642,13 @@ def _room_trackers(hass, options) -> list[dict[str, Any]]:
     from .room_trackers import describe
 
     return describe(hass, options)
+
+
+def _voice_runs(rt) -> dict[str, Any]:
+    from .voice_runs import of
+
+    runs = of(rt)
+    return runs.compact() if runs is not None else {}
 
 
 def _conversation_quality(rt) -> dict[str, Any]:

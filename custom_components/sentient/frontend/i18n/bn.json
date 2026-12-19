@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "সব প্রস্তাবিত ব্যবহার করুন",
  "USUAL AI DOWN · BACKUP ANSWERING": "সাধারণ এআই বন্ধ · ব্যাকআপ উত্তর দিচ্ছে",
  "The usual AI isn't answering": "সাধারণ এআই উত্তর দিচ্ছে না",
- "The backup AI is answering background jobs until it's back": "এটি ফিরে না আসা পর্যন্ত ব্যাকআপ এআই পটভূমির কাজ সামলাচ্ছে"
+ "The backup AI is answering background jobs until it's back": "এটি ফিরে না আসা পর্যন্ত ব্যাকআপ এআই পটভূমির কাজ সামলাচ্ছে",
+ "Speaker runs": "স্পিকার রান",
+ "{0} in the last day": "গত এক দিনে {0}",
+ "the reply starts {0} s after you stop talking": "উত্তর আপনি কথা থামানোর {0} সে. পরে শুরু হয়",
+ "{0}% within {1} s": "{0}% {1} সে.-এর মধ্যে",
+ "{0} answered on the spot": "{0}টি সঙ্গে সঙ্গে উত্তর",
+ "{0} heard no words": "{0}টি শব্দ না শুনে",
+ "{0} slower than {1} s": "{0}টি {1} সে.-এর চেয়ে ধীর",
+ "the slowest part is hearing you": "সবচেয়ে ধীর অংশ আপনাকে শোনা",
+ "the slowest part is working out the answer": "সবচেয়ে ধীর অংশ উত্তর ঠিক করা",
+ "the slowest part is turning the reply into speech": "সবচেয়ে ধীর অংশ উত্তরকে কথায় রূপান্তর",
+ "{0} runs": "{0}টি রান",
+ "usually {0} s": "সাধারণত {0} সে.",
+ "Last 7 days": "গত ৭ দিন",
+ "{0} half-heard, asked again": "{0}টি অর্ধেক শোনা, আবার জিজ্ঞেস করা"
 }

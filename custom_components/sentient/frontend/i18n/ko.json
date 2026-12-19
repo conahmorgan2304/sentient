@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "제안 모두 사용",
  "USUAL AI DOWN · BACKUP ANSWERING": "평소 AI 중단 · 백업이 응답 중",
  "The usual AI isn't answering": "평소 AI가 응답하지 않습니다",
- "The backup AI is answering background jobs until it's back": "돌아올 때까지 백업 AI가 백그라운드 작업을 맡습니다"
+ "The backup AI is answering background jobs until it's back": "돌아올 때까지 백업 AI가 백그라운드 작업을 맡습니다",
+ "Speaker runs": "스피커 실행",
+ "{0} in the last day": "지난 하루 {0}번",
+ "the reply starts {0} s after you stop talking": "말을 멈춘 뒤 {0}초 후에 답이 시작됨",
+ "{0}% within {1} s": "{0}%가 {1}초 이내",
+ "{0} answered on the spot": "{0}번 즉시 답함",
+ "{0} heard no words": "{0}번 들은 말 없음",
+ "{0} slower than {1} s": "{0}번 {1}초보다 느림",
+ "the slowest part is hearing you": "가장 느린 부분은 듣기",
+ "the slowest part is working out the answer": "가장 느린 부분은 답 찾기",
+ "the slowest part is turning the reply into speech": "가장 느린 부분은 답을 음성으로 바꾸기",
+ "{0} runs": "{0}번 실행",
+ "usually {0} s": "보통 {0}초",
+ "Last 7 days": "지난 7일",
+ "{0} half-heard, asked again": "{0}번 반만 듣고 다시 물음"
 }

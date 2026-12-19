@@ -746,6 +746,7 @@
       const deliveryRows = (mind.speech_deliveries || []).slice(0, 10).map((d) => `<div class="r"><ha-icon icon="mdi:speaker-multiple"></ha-icon><b class="wrap">Announcement delivery<details><summary>${d.message ? esc(d.message) : "Announcement delivery"}</summary>${d.results.map((r) => `<small>${esc(this._hass.states[r.entity_id]?.attributes?.friendly_name || r.entity_id)} · ${esc(r.status.replaceAll("_", " "))}${r.stage ? " · " + esc(r.stage.replaceAll("_", " ")) : ""}${r.service ? " · " + esc(r.service) : ""}${r.duration_ms != null ? " · " + esc(r.duration_ms) + " ms" : ""}${r.error ? " · " + esc(r.error) : ""}</small>`).join("")}<small>${esc(d.note)}</small></details></b><u>${hm(d.time)}</u></div>`).join("");
       const voiceRows = [
         voiceCheckRow,
+        this._speakerRunsRow(mind.voice_runs),
         ...(mind.voice_timing_enabled && (mind.conversation_quality || {}).turns ? [(() => {
           const q = mind.conversation_quality, pct = (r) => r == null ? "" : ` (${Math.round(r * 100)}%)`;
           return `<div class="r"><ha-icon icon="mdi:chat-processing-outline"></ha-icon><b class="wrap">How conversations go<small>${esc(q.turns)} turns · ${esc(q.follow_ups)} follow-ups, ${esc(q.carried_on)} carried on from the last one · ${esc(q.follow_ups_needing_clarification)} needed asking which${esc(pct(q.clarification_rate))} · ${esc(q.answers_corrected)} answers corrected${esc(pct(q.correction_rate))}${q.misheard ? " · " + esc(q.misheard) + " half-heard, asked again" : ""}${q.median_ms != null ? " · typically " + esc(q.median_ms) + " ms" : ""}${q.speed && q.speed.instant_answers ? ` · ${esc(q.speed.instant_answers)} answered instantly${q.speed.instant_ms != null ? " (" + esc(q.speed.instant_ms) + " ms, against " + esc(q.speed.ai_ms ?? "?") + " ms by the AI)" : ""}` : ""}${q.speed && q.speed.prompt_chars != null ? " · the voice reads about " + esc(Math.round((q.speed.prompt_chars + (q.speed.tool_chars || 0)) / 6)) + " words a turn" + (q.speed.tool_chars != null ? " (" + esc(Math.round(q.speed.tool_chars / 6)) + " of them describing " + esc(q.speed.tools ?? "?") + " tools)" : " of instructions") : ""}</small></b><u>MEASURED</u></div>`
@@ -3152,6 +3153,29 @@
       return this._hass.user?.is_admin ? `<div class="r"><ha-icon icon="mdi:microphone-message"></ha-icon><b class="wrap">LIVE VOICE CHECK<small>${voiceCheck ? esc(voiceCheck.status.replaceAll("_", " ")) : "Start, then ask your voice device: How is the system? Say No thankyou afterwards."}</small>${voiceCheck ? `<small>${esc(voiceCheck.instructions)}</small><small>Replies heard: ${voiceCheck.heard_replies === null ? "not confirmed" : voiceCheck.heard_replies ? "confirmed by you" : "not heard"}</small><details><summary>Observed turns</summary>${voiceCheck.steps.map((s) => `<small>${esc(s.input_text)} → ${esc(s.reply)} · ${s.continue_listening ? "LISTEN" : "STOP"} · ${s.passed ? "EXPECTED" : "UNEXPECTED"}<br>Agent: ${esc(s.agent || "not supplied")} · Device: ${esc(s.satellite_id || s.device_id || "not supplied")}</small>`).join("")}<small>${esc(voiceCheck.limits)}</small></details>` : ""}</b></div><div class="row vc"><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="start">DISCUSSION</button><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="start_single">SINGLE REPLY</button><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="start_question">QUESTION</button><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="start_cancel">CANCEL</button>${voiceCheck ? `<button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="clear">CLEAR</button>` : ""}</div>${["passed_agent_checks", "failed_agent_checks"].includes(voiceCheck?.status) && voiceCheck.heard_replies === null ? `<div class="r"><b>Did you hear the replies?</b><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="heard" data-run="${esc(voiceCheck.id)}">YES</button><button class="btn sm ghost" ${this._voiceCheckSaving ? "disabled" : ""} data-act="voicecheck" data-id="not_heard" data-run="${esc(voiceCheck.id)}">NO</button></div>` : ""}${this._voiceCheckSaving ? '<div class="r" role="status">Saving voice check…</div>' : ""}${this._voiceCheckError ? `<div class="r bad" role="alert">${esc(this._voiceCheckError)}</div>` : ""}${voiceCheck?.heard_replies != null ? `<div class="r" role="status"><b>${voiceCheck.heard_replies ? "SAVED · You confirmed you heard the replies." : "SAVED · You reported that replies were not heard."}</b><small>This records playback feedback; the LISTEN / STOP results remain above.</small></div>` : ""}` : "";
     }
 
+    // 1.75: every speaker run timed from when you stop talking to when the reply starts (voice_runs.py)
+    _speakerRunsRow(v) {
+      if (!v || !v.runs) return "";
+      const sec = (ms) => (ms / 1000).toFixed(1);
+      const stage = { heard_ms: "the slowest part is hearing you", think_ms: "the slowest part is working out the answer",
+        voice_ms: "the slowest part is turning the reply into speech" }[v.slowest_stage];
+      const line = [
+        `${v.runs} in the last day`,
+        v.median_ms != null ? `the reply starts ${sec(v.median_ms)} s after you stop talking` : "",
+        v.p90_ms != null ? `90% within ${sec(v.p90_ms)} s` : "",
+        v.local ? `${v.local} answered on the spot` : "",
+        v.no_words ? `${v.no_words} heard no words` : "",
+        v.slow ? `${v.slow} slower than ${sec(v.slow_ms)} s` : "",
+        stage || "",
+      ].filter(Boolean).map(esc).join(" · ");
+      const warn = v.no_words * 3 >= v.runs || v.slow * 3 >= Math.max(1, v.runs - v.no_words);
+      const speakers = Object.entries(v.speakers || {}).map(([, s]) => `<small>${esc(s.name || "")} · ${esc(`${s.runs} runs`)}${s.median_ms != null ? " · " + esc(`usually ${sec(s.median_ms)} s`) : ""}${s.no_words ? " · " + esc(`${s.no_words} heard no words`) : ""}</small>`).join("");
+      const days = (v.days || []).filter((d) => d.runs);
+      const top = Math.max(1, ...days.map((d) => d.median_ms || 0));
+      const chart = days.length > 1 ? `<small>Last 7 days</small><span class="vrbars">${days.map((d) => `<i class="${d.median_ms > v.slow_ms ? "a" : ""}" style="height:${Math.max(8, Math.round((d.median_ms || 0) / top * 100))}%"></i>`).join("")}</span>` : "";
+      return `<div class="r${warn ? " warn" : ""}"><ha-icon icon="mdi:timer-sand"></ha-icon><b class="wrap">Speaker runs<small>${line}</small>${speakers}${chart}</b><u>MEASURED</u></div>`;
+    }
+
     _voiceCheckState(sensorValue) {
       // Use the acknowledged response immediately, until HA supplies a newer sensor value.
       if (this._voiceCheckReply && this._voiceCheckReply.sensor === sensorValue) return this._voiceCheckReply.value;
@@ -4109,6 +4133,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .r.warn{border-color:rgba(255,190,85,.35);background:rgba(255,180,60,.05)} .r.warn ha-icon,.r.warn u{color:#ffbe55}
 .r b{font-weight:400;font-size:12.5px;color:rgba(230,245,250,.93);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r b.wrap{white-space:normal}
+.vrbars{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px;max-width:140px} .vrbars i{flex:1;min-height:3px;border-radius:2px 2px 0 0;background:linear-gradient(#00fff7,rgba(0,255,247,.25));box-shadow:0 0 6px rgba(0,255,247,.35)} .vrbars i.a{background:linear-gradient(#ffbe55,rgba(255,190,85,.25));box-shadow:0 0 6px rgba(255,190,85,.35)}
 .r s{text-decoration:none;flex:none;font-size:8.5px;font-weight:700;letter-spacing:.12em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.35)}
 .r u{text-decoration:none;flex:none;font-size:9px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.7)}
 .x{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;color:rgba(150,220,235,.5);cursor:pointer}

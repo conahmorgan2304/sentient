@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "提案をすべて使う",
  "USUAL AI DOWN · BACKUP ANSWERING": "いつものAIが停止中・予備が応答",
  "The usual AI isn't answering": "いつものAIが応答していません",
- "The backup AI is answering background jobs until it's back": "復旧するまで、予備のAIがバックグラウンドの作業を担当します"
+ "The backup AI is answering background jobs until it's back": "復旧するまで、予備のAIがバックグラウンドの作業を担当します",
+ "Speaker runs": "スピーカーの各回",
+ "{0} in the last day": "過去1日で {0} 回",
+ "the reply starts {0} s after you stop talking": "話し終えてから {0} 秒で返事が始まる",
+ "{0}% within {1} s": "{0}% が {1} 秒以内",
+ "{0} answered on the spot": "{0} 回はその場で返答",
+ "{0} heard no words": "{0} 回は言葉なし",
+ "{0} slower than {1} s": "{0} 回は {1} 秒より遅い",
+ "the slowest part is hearing you": "いちばん遅いのは聞き取り",
+ "the slowest part is working out the answer": "いちばん遅いのは答えを考えること",
+ "the slowest part is turning the reply into speech": "いちばん遅いのは返事の音声化",
+ "{0} runs": "{0} 回",
+ "usually {0} s": "ふだん {0} 秒",
+ "Last 7 days": "過去7日間",
+ "{0} half-heard, asked again": "{0} 回は半分しか聞き取れず聞き直し"
 }

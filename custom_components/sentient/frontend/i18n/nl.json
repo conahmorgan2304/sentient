@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ALLE SUGGESTIES GEBRUIKEN",
  "USUAL AI DOWN · BACKUP ANSWERING": "GEWONE AI PLAT · RESERVE ANTWOORDT",
  "The usual AI isn't answering": "De gewone AI antwoordt niet",
- "The backup AI is answering background jobs until it's back": "De reserve-AI doet de achtergrondtaken tot de gewone terug is"
+ "The backup AI is answering background jobs until it's back": "De reserve-AI doet de achtergrondtaken tot de gewone terug is",
+ "Speaker runs": "Speakerrondes",
+ "{0} in the last day": "{0} in de afgelopen dag",
+ "the reply starts {0} s after you stop talking": "het antwoord begint {0} s nadat je stopt met praten",
+ "{0}% within {1} s": "{0}% binnen {1} s",
+ "{0} answered on the spot": "{0} meteen beantwoord",
+ "{0} heard no words": "{0} zonder gehoorde woorden",
+ "{0} slower than {1} s": "{0} trager dan {1} s",
+ "the slowest part is hearing you": "het traagst is jou verstaan",
+ "the slowest part is working out the answer": "het traagst is het antwoord bedenken",
+ "the slowest part is turning the reply into speech": "het traagst is het antwoord omzetten in spraak",
+ "{0} runs": "{0} rondes",
+ "usually {0} s": "meestal {0} s",
+ "Last 7 days": "Afgelopen 7 dagen",
+ "{0} half-heard, asked again": "{0} half gehoord, opnieuw gevraagd"
 }

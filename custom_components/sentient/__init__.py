@@ -223,6 +223,7 @@ class SentientRuntime:
     tidy: Any = None  # tidy checks: cameras that notice mess
     brain: Any = None  # the database, house ledger, expectations, beliefs and learning (brain.py)
     window_heat: Any = None  # an open window turns its room's heater down (window_heating.py)
+    voice_runs: Any = None  # every speaker run timed end to end (voice_runs.py)
     tonight: Any = None  # "make sure everything's ready for tonight" (tonight.py)
     warnings: Any = None  # official weather and flood warnings
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
@@ -833,6 +834,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     await quality.async_load(bool(options.get("voice_timing_diagnostics")))
     entry.runtime_data.conversation_quality = quality
     entry.async_on_unload(quality.async_stop)
+    from .voice_runs import VoiceRuns
+
+    # every speaker run timed end to end from Home Assistant's own debug runs (Mind page, Voice Nodes, House health)
+    voice_runs = VoiceRuns(hass, entry.entry_id, lambda: entry.runtime_data.options,
+                           lambda: bool(getattr(entry.runtime_data.speech, "guest_mode", False)))
+    await voice_runs.async_load()
+    entry.runtime_data.voice_runs = voice_runs
+    voice_runs.async_start()
+    entry.async_on_unload(voice_runs.async_stop)
     from .window_heating import WindowHeating
 
     window_heat = WindowHeating(hass, entry.entry_id, options, get_rt)
@@ -1050,6 +1060,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         entry.runtime_data.ai.voice_timings.clear()
     if not options.get("voice_timing_diagnostics") and (quality := getattr(entry.runtime_data, "conversation_quality", None)):
         quality.clear()  # "Show voice timings" off: the saved conversation counts go too
+    if not options.get("voice_run_health", True) and (runs := getattr(entry.runtime_data, "voice_runs", None)):
+        runs.clear()  # "Time every speaker run" off: what was kept goes
     entry.runtime_data.voice_checks.stop()
     entry.runtime_data.followthrough.clear()
     entry.runtime_data.camsec.clear()

@@ -86,6 +86,8 @@ export const PANES_CSS = `
   .sat em{display:flex;gap:2px;align-items:flex-end;height:14px}
   .sat em i{width:3px;height:3px;border-radius:1px;background:#00fff74d}
   .sat span{font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;min-width:52px;text-align:right}
+  .sat small{flex:none;font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:.5px;color:#00fff7b3;font-variant-numeric:tabular-nums}
+  .sat small.a{color:#ffbe55}
   .sat.l,.sat.s{border-color:#00fff78a}
   .sat.l span,.sat.s span{color:var(--cyan)}
   .sat.p{border-color:#2f9bff99}.sat.p>i{background:var(--blue);box-shadow:0 0 7px var(--blue)}.sat.p span{color:var(--blue)}
@@ -347,13 +349,21 @@ export function vitals(ctx) {
 
 export function voices(ctx) {
   const label = {x:"Offline", l:"Listening", p:"Thinking", s:"Speaking", "":"Ready"};
+  // 1.75: each speaker's usual reply time over the last day, amber when it's slow or keeps hearing no words
+  const runs = ctx.sensor("mind")?.attributes?.voice_runs || {};
   const html = ctx.p.speakers.map((id) => {
     const state = ctx.state(id)?.state;
     const kind = !ok(ctx.state(id)) ? "x" : state === "listening" ? "l" : state === "processing" ? "p" : state === "responding" ? "s" : "";
-    return `<button type="button" class="sat ${kind}" data-entity="${esc(id)}"><i></i><b>${esc(ctx.name(id).replace(/\s*assist satellite$/i, ""))}</b><em><i></i><i></i><i></i><i></i><i></i></em><span>${label[kind]}</span></button>`;
+    const run = (runs.speakers || {})[id];
+    const warn = run && (run.no_words * 2 >= run.runs && run.no_words >= 2 || (run.median_ms || 0) > (runs.slow_ms || 4000));
+    const stat = run && run.median_ms != null ? `<small class="${warn ? "a" : ""}">${esc((run.median_ms / 1000).toFixed(1))}s${run.no_words ? ` · ${esc(run.no_words)}✕` : ""}</small>`
+      : run && run.no_words ? `<small class="a">${esc(run.no_words)}✕</small>` : "";
+    return `<button type="button" class="sat ${kind}" data-entity="${esc(id)}"><i></i><b>${esc(ctx.name(id).replace(/\s*assist satellite$/i, ""))}</b>${stat}<em><i></i><i></i><i></i><i></i><i></i></em><span>${label[kind]}</span></button>`;
   }).join("");
   const room = ctx.sensor("likely_room");
-  return {html, tag:ok(room) ? "→ " + room.state : ""};
+  const typical = runs.median_ms != null ? `${(runs.median_ms / 1000).toFixed(1)}s` : "";
+  return {html, tag:[ok(room) ? "→ " + room.state : "", typical].filter(Boolean).join(" · "),
+    warn:Boolean(runs.runs && (runs.no_words * 3 >= runs.runs || (runs.median_ms || 0) > (runs.slow_ms || 4000)))};
 }
 
 export function chips(ctx) {
