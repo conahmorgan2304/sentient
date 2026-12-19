@@ -716,7 +716,9 @@
       const mindAttrs = mindState?.attributes || {};
       const guest = mindAttrs.guest_mode || this._st("guest_mode")?.state === "on";
       const privateDetails = !guest && this._hass.user?.is_admin;
-      const stamp = `${mindState?.last_updated || ""}:${privateDetails ? "private" : "public"}`;
+      // refetched when the sensor changes, and at most once a minute while one of these pages is open (the sensor
+      // no longer changes every minute by itself)
+      const stamp = `${mindState?.last_updated || ""}:${privateDetails ? "private" : "public"}:${Math.floor(Date.now() / 60000)}`;
       if (this._mindDetailsScope !== privateDetails) {
         this._mindDetails = null;
         this._mindDetailsScope = privateDetails;
@@ -732,7 +734,7 @@
       const mind = { ...mindAttrs, ...this._mindDetails };
       if (!privateDetails) {
         for (const key of ["speech_deliveries", "voice_timings", "voice_sessions", "conversation_diagnostics", "recent_conversations"]) delete mind[key];
-        mind.self_test = mindAttrs.self_test;
+        mind.self_test = (this._mindDetails && this._mindDetails.self_test) || mindAttrs.self_test;
       }
       if (guest) {
         delete mind.self_test;

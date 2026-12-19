@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: slått på med stemmen",
  "{a}: turned off by voice": "{a}: slått av med stemmen",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Når Frigate skriver dørkameraets sammendrag, blir noen som går opp til inngangsdøren nå beskrevet ut fra Frigates sammendrag, uten en ekstra KI-titt.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Talesvar har nå bare med seg verktøyene de kan bruke, så en enkel kommando eller et pratespørsmål gir KI-en omtrent halvparten så mye å lese, og svaret kommer raskere."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Talesvar har nå bare med seg verktøyene de kan bruke, så en enkel kommando eller et pratespørsmål gir KI-en omtrent halvparten så mye å lese, og svaret kommer raskere.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Nettbrett og dashbord har mindre å gjøre: Mind-sensoren til Sentient er under halvparten så stor og oppdateres bare når noe har endret seg."
 }

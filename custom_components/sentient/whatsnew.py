@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.73.0": [
+        "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.",
+    ],
     "1.72.0": [
         "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.",
     ],

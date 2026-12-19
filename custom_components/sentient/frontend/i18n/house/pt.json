@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: ligado por voz",
  "{a}: turned off by voice": "{a}: desligado por voz",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Quando o Frigate escreve os resumos da câmara da porta, quem se aproxima da porta da frente passa a ser descrito a partir do resumo do Frigate, sem um segundo olhar da IA.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "As respostas por voz passam a levar só as ferramentas que podem usar, por isso um comando simples ou uma pergunta de conversa dá à IA cerca de metade para ler e a resposta chega mais cedo."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "As respostas por voz passam a levar só as ferramentas que podem usar, por isso um comando simples ou uma pergunta de conversa dá à IA cerca de metade para ler e a resposta chega mais cedo.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Os tablets e os painéis têm menos trabalho: o sensor Mind do Sentient tem menos de metade do tamanho e só se atualiza quando algo mudou."
 }

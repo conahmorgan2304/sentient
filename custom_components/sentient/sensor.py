@@ -16,7 +16,7 @@ from homeassistant.helpers.restore_state import RestoreEntity
 from homeassistant.util import dt as dt_util
 from homeassistant.const import EVENT_CORE_CONFIG_UPDATE
 
-from .const import CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, EVENT_MODE_CHANGED
+from .const import CONF_LIVE_VOICE_CHECK, EVENT_MODE_CHANGED
 from . import SentientConfigEntry
 from .const import DOMAIN, EVENT_CLIP_WATCHED, EVENT_HELD, EVENT_MEMORY_CHANGED, EVENT_HEALTH_CHANGED, EVENT_NOTICED, EVENT_ROUTINES_CHANGED, EVENT_SPOKE, EVENT_VISITOR, EVENT_WATCH_CHANGED
 
@@ -378,15 +378,11 @@ class MindSensor(_Base):
         "house_language_text", "overnight_learning", "details_revision",
     })
 
-    # the security and learning summaries go through every kept camera event and review, and the page only needs
-    # them once a minute; a voice turn writes this sensor several times (session, check, timing), which took up to
-    # 0.77 s a write (22 Nov). Voice detail stays live; these are worked out again on the minute.
-    HEAVY_SECONDS = 60
-
+    # 1.73 (19 Dec): the sensor carries only what cards and dashboards read; the Mind page fetches the rest with
+    # sentient/mind/details. It was 21 KB written every minute even when nothing had changed, so every tablet and
+    # every card that redraws on it did the work each minute.
     def __init__(self, entry: SentientConfigEntry) -> None:
         super().__init__(entry, "mind")
-        self._heavy: dict[str, Any] | None = None
-        self._heavy_at = 0.0
         self._write_cancel = None
         self._details_revision = 0
 
@@ -428,34 +424,13 @@ class MindSensor(_Base):
 
     @callback
     def _minute(self, _now) -> None:
-        self._heavy = None
-        self._details_revision += 1
+        # picks up what changed without an event (AI calls, the self-test, thoughts…); when nothing has, Home
+        # Assistant sees the same state and sends nothing to anyone
         self.async_write_ha_state()
 
     @property
     def native_value(self) -> int:
         return self._entry.runtime_data.conversations.count_today()
-
-    def _heavy_part(self, cognitive: dict[str, Any], intent_metrics: dict[str, Any],
-                    timings: list[Any]) -> dict[str, Any]:
-        import time
-
-        now = time.monotonic()
-        if self._heavy is not None and now - self._heavy_at < self.HEAVY_SECONDS:
-            return self._heavy
-        rt = self._entry.runtime_data
-        from .effectiveness import report as learning_report
-
-        self._heavy = {
-            "incident_review_quality": ({} if rt.speech.guest_mode else rt.incidents.reviewed_outcomes()),
-            "learning_effectiveness": ({} if rt.speech.guest_mode else
-                                       learning_report(cognitive=cognitive, intents=intent_metrics,
-                                                       voice_timings=timings)),
-            "security_review_quality": ({} if rt.speech.guest_mode or not rt.security_events.on("security_event_feedback")
-                                        else _security_review_quality(rt)),
-        }
-        self._heavy_at = now
-        return self._heavy
 
     @staticmethod
     def _compact(row, keys):
@@ -467,19 +442,12 @@ class MindSensor(_Base):
         rt = self._entry.runtime_data
         last = rt.reflection.last or {}
         curious = rt.curiosity.listing()
-
-        cognitive = (rt.incidents.cognitive.summary()
-                     if rt.options.get("cognitive_shadow") and rt.options.get("security_incidents")
-                     else {})
-        intent_metrics = rt.intents.summary() if getattr(rt, "intents", None) else {}
         timings = (rt.ai.voice_timings.describe()
                    if rt.options.get("voice_timing_diagnostics") else [])
-        if rt.speech.guest_mode != getattr(self, "_heavy_guest", None):
-            self._heavy, self._heavy_guest = None, rt.speech.guest_mode  # guest mode hides parts: never serve stale
-        heavy = self._heavy_part(cognitive, intent_metrics, timings)
         guest = rt.speech.guest_mode
-        self_test = {"enabled": False} if guest else rt.selftest.summary()
         sessions = [] if guest else sorted(rt.sessions.describe(), key=lambda row: row["last_activity"], reverse=True)
+        reliability = mind_reliability(rt)
+        authority = mind_authority(rt)
         return {
             "house_language_text": bool(rt.options.get("house_language_text", True)),
             "details_revision": self._details_revision,
@@ -489,41 +457,21 @@ class MindSensor(_Base):
             "voice_timing_enabled": bool(rt.options.get("voice_timing_diagnostics")) and not rt.speech.guest_mode,
             "conversation_quality": (_conversation_quality(rt) if rt.options.get("voice_timing_diagnostics")
                                      and not rt.speech.guest_mode else {}),
-            "reliability": ({"enabled": False} if rt.speech.guest_mode or rt.reliability is None
-                            else rt.reliability.summary()),
+            # the totals cards show; each flagged turn is on the Mind page (sentient/mind/details)
+            "reliability": {k: v for k, v in reliability.items() if k != "recent"},
             "guest_mode": rt.speech.guest_mode,
             "voice_timings": [] if guest else [
                 {"total_ms": row["total_ms"], "slowest_stage": max(row["stages_ms"], key=row["stages_ms"].get, default=None)}
                 for row in timings[:10]
             ],
-            "speech_deliveries": [] if guest or not rt.options.get(CONF_SPEECH_DELIVERY_HISTORY, True) else [
-                {**self._compact(row, ("time", "message", "note")),
-                 "results": [self._compact(receipt, ("entity_id", "status", "playback"))
-                             for receipt in row["results"][:5]]}
-                for row in list(rt.speech.deliveries)[:5]
-            ],
             "voice_sessions": [self._compact(row, ("conversation_id", "state", "topic", "last_activity"))
                                for row in sessions[:5]],
-            "self_test": {**self_test,
-                          "results": [self._compact(row, ("key", "kind", "question", "right", "expected", "outcome", "ms"))
-                                      for row in self_test.get("results", [])],
-                          "history": [self._compact(row, ("time", "right", "total", "unverified", "failed"))
-                                      for row in self_test.get("history", [])]},
-            "incident_review_quality": heavy["incident_review_quality"],
-            "cognitive_authority": ({} if rt.speech.guest_mode or not rt.incidents.enabled else
-                                    {**rt.incidents.authority(), "heads_up": rt.incidents.authority("night_heads_up")}),
-            # Aggregate only: no names, camera images, conversation text or
-            # device IDs. Hidden in guest mode and never authorises alerts.
-            "cognitive_shadow": ({} if rt.speech.guest_mode or not rt.options.get("cognitive_shadow") or not rt.options.get("security_incidents")
-                                 or not getattr(rt.incidents, "cognitive", None) else cognitive),
-            "action_intents": ({} if rt.speech.guest_mode or not getattr(rt, "intents", None)
-                               else intent_metrics),
-            "learning_effectiveness": heavy["learning_effectiveness"],
+            # the score; each question and the trend are on the Mind page
+            "self_test": {k: v for k, v in mind_self_test(rt).items() if k not in ("results", "history")},
+            "cognitive_authority": {k: v for k, v in authority.items() if k in AUTHORITY_ON_SENSOR},
             "security_event_feedback_enabled": rt.security_events.on("security_event_feedback"),
-            "security_review_quality": heavy["security_review_quality"],
             "thoughts": rt.reflection.thoughts_for_display(),
             "learned_overnight": last.get("memories") or [],
-            "overnight_learning": last.get("learning") or {},
             "last_reflection": last.get("time"),
             "wondering": curious["wondering"],
             "asked": curious["asked"],
@@ -615,6 +563,61 @@ class ScreenSensor(_Base):
     def extra_state_attributes(self) -> dict[str, Any]:
         d = self._entry.runtime_data.screen.describe()
         return {"cards": d["cards"], "morning": d["morning"], "coming_up": d["coming_up"]}
+
+AUTHORITY_ON_SENSOR = ("switched_on", "deciding", "earned", "progress", "why")
+
+
+def _compact(row: dict[str, Any], keys: tuple[str, ...]) -> dict[str, Any]:
+    return {key: value[:240] if isinstance(value, str) else value
+            for key in keys if (value := row.get(key)) is not None or key in row}
+
+
+def mind_self_test(rt) -> dict[str, Any]:
+    """The last self-test as anyone who can read the Mind sensor may see it: the score, each question and the
+    trend, with no answers or tool details (those are for administrators)."""
+    if rt.speech.guest_mode:
+        return {"enabled": False, "results": [], "history": []}
+    summary = rt.selftest.summary()
+    return {**summary,
+            "results": [_compact(row, ("key", "kind", "question", "right", "expected", "outcome", "ms"))
+                        for row in summary.get("results", [])],
+            "history": [_compact(row, ("time", "right", "total", "unverified", "failed"))
+                        for row in summary.get("history", [])]}
+
+
+def mind_reliability(rt) -> dict[str, Any]:
+    return {"enabled": False} if rt.speech.guest_mode or rt.reliability is None else rt.reliability.summary()
+
+
+def mind_authority(rt) -> dict[str, Any]:
+    if rt.speech.guest_mode or not rt.incidents.enabled:
+        return {}
+    return {**rt.incidents.authority(), "heads_up": rt.incidents.authority("night_heads_up")}
+
+
+def mind_learning(rt) -> dict[str, Any]:
+    """The learning and review measures (administrators, on the Mind page). They go through every kept camera
+    event and review, so they're only worked out when asked for. Aggregates only: no names, pictures, words or ids."""
+    if rt.speech.guest_mode:
+        return {}
+    from .effectiveness import report as learning_report
+
+    cognitive = (rt.incidents.cognitive.summary()
+                 if rt.options.get("cognitive_shadow") and rt.options.get("security_incidents")
+                 and getattr(rt.incidents, "cognitive", None) else {})
+    intents = rt.intents.summary() if getattr(rt, "intents", None) else {}
+    timings = rt.ai.voice_timings.describe() if rt.options.get("voice_timing_diagnostics") else []
+    last = rt.reflection.last or {}
+    return {
+        "incident_review_quality": rt.incidents.reviewed_outcomes(),
+        "learning_effectiveness": learning_report(cognitive=cognitive, intents=intents, voice_timings=timings),
+        "security_review_quality": (_security_review_quality(rt) if rt.security_events.on("security_event_feedback")
+                                    else {}),
+        "cognitive_shadow": cognitive,  # never authorises alerts
+        "action_intents": intents,
+        "overnight_learning": last.get("learning") or {},
+    }
+
 
 def _security_review_quality(rt) -> dict[str, Any]:
     """Only aggregate private correction samples; never export event IDs."""

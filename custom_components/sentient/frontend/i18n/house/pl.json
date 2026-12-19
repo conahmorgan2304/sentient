@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: włączone głosem",
  "{a}: turned off by voice": "{a}: wyłączone głosem",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Gdy Frigate pisze podsumowania kamery przy drzwiach, osoba podchodząca do drzwi wejściowych jest teraz opisywana na podstawie podsumowania Frigate, bez drugiego spojrzenia SI.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Odpowiedzi głosowe mają teraz tylko narzędzia, których mogą użyć, więc proste polecenie albo pytanie do pogawędki daje SI mniej więcej o połowę mniej do czytania, a odpowiedź przychodzi szybciej."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Odpowiedzi głosowe mają teraz tylko narzędzia, których mogą użyć, więc proste polecenie albo pytanie do pogawędki daje SI mniej więcej o połowę mniej do czytania, a odpowiedź przychodzi szybciej.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Tablety i pulpity mają mniej pracy: czujnik Mind w Sentient jest ponad dwa razy mniejszy i odświeża się tylko wtedy, gdy coś się zmieniło."
 }

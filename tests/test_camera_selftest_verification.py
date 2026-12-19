@@ -135,6 +135,10 @@ async def test_camera_selftest_runner_separates_unverified_from_pass_and_failure
     assert rt.security_events is events
     mind = MindSensor(entry).extra_state_attributes["self_test"]
     assert (mind["right"], mind["total"], mind["unverified"], mind["failed"]) == (int(right), 1, unknown, wrong)
+    assert "results" not in mind and "history" not in mind  # 1.73: on the Mind page, not the sensor
+    from custom_components.sentient.sensor import mind_self_test
+
+    mind = mind_self_test(rt)
     assert mind["results"][0]["outcome"] == expected
     assert mind["history"][-1]["unverified"] == unknown
     assert PRIVATE not in json.dumps(mind)

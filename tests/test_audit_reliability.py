@@ -252,18 +252,23 @@ async def test_mind_sensor_keeps_small_diagnostic_summaries(hass):
     rt.sessions.get(request("Check the light"))
     sensor = MindSensor(entry)
     attrs = sensor.extra_state_attributes
-    assert len(json.dumps(attrs).encode()) < 16_000
+    assert len(json.dumps(attrs).encode()) < 8_000  # 1.73: was under 16,000
     assert attrs["voice_timings"] == [{"total_ms": i, "slowest_stage": "slow"} for i in range(10)]
-    assert len(attrs["speech_deliveries"]) == 5
-    assert len(attrs["speech_deliveries"][0]["results"]) == 5
     assert len(attrs["voice_sessions"]) == 1
-    assert set(attrs["self_test"]["results"][0]) == {"key", "kind", "question", "right", "expected", "ms"}
-    assert set(attrs["self_test"]["history"][0]) == {"time", "right", "total"}
-    assert {"security_events", "security_visits", "security_incidents"}.isdisjoint(attrs)
+    assert attrs["self_test"]["total"] == 30 and "results" not in attrs["self_test"]
+    assert {"security_events", "security_visits", "security_incidents", "speech_deliveries", "learning_effectiveness",
+            "incident_review_quality", "security_review_quality", "cognitive_shadow", "action_intents",
+            "overnight_learning"}.isdisjoint(attrs)
+    # the page still gets each question and the trend, compact, from sentient/mind/details
+    from custom_components.sentient.sensor import mind_self_test
+
+    detail = mind_self_test(rt)
+    assert set(detail["results"][0]) == {"key", "kind", "question", "right", "expected", "ms"}
+    assert set(detail["history"][0]) == {"time", "right", "total"}
     rt.speech.guest_mode = True
     guest = sensor.extra_state_attributes
-    assert all(guest[key] == [] for key in ("voice_timings", "speech_deliveries", "voice_sessions"))
-    assert guest["self_test"] == {"enabled": False, "results": [], "history": []}
+    assert all(guest[key] == [] for key in ("voice_timings", "voice_sessions"))
+    assert guest["self_test"] == {"enabled": False} and mind_self_test(rt) == {"enabled": False, "results": [], "history": []}
 
 
 async def test_ha_action_tool_can_confirm_without_intent_targets(hass):
