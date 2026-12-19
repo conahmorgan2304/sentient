@@ -7,7 +7,6 @@
   - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) goes back to the old order;
   - Mind → How conversations go shows how much of the instructions was word for word the same as the turn before (kept in memory only).
 - **Everyday knowledge without a web search.** Live on 19 Dec at 15:21 "Tell me how rabbits keep warm in the winter" went to a web search first: 1.8 s for the search and 0.7 s for a second AI pass, for something the AI already knew. The search guidance (`search.prompt_line`, `sentient_search`) now keeps searches for anything current, local or likely to have changed, and has everyday knowledge it's sure of answered straight away.
-=======
 ## 1.75.0
 
 - **Every speaker run timed from start to finish.** Sentient's voice timings only covered its own turn, but what you wait for is longer: the speaker finishing hearing you, speech-to-text, the answer, then text-to-speech. And a run that heard nothing never reached Sentient at all: on 18 Dec three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of speech, and nothing knew. Now (`voice_runs.py`):
