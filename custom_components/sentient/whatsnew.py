@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.73.1": [
+        "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.",
+    ],
     "1.73.0": [
         "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.",
     ],

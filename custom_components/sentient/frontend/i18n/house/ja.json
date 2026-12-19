@@ -1891,5 +1891,6 @@
  "{a}: turned off by voice": "{a}：音声でオフにしました",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigateがドアカメラの要約を書いている場合、玄関に近づいた人はFrigateの要約から説明されるようになり、AIが改めて見ることはありません。",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "音声の応答は使える道具だけを持つようになりました。簡単な指示や雑談の質問では、AIが読む量がおよそ半分になり、返事が早く届きます。",
- "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "タブレットとダッシュボードの負担が減りました。SentientのMindセンサーは半分以下の大きさになり、何かが変わったときだけ更新されます。"
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "タブレットとダッシュボードの負担が減りました。SentientのMindセンサーは半分以下の大きさになり、何かが変わったときだけ更新されます。",
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "誰かが起きた後は、Sentientがまだ誰も起きていないと考えることはなくなりました。また、遅い朝のことを夕方に学んだこととして伝えることもなくなりました。"
 }

@@ -1891,5 +1891,6 @@
  "{a}: turned off by voice": "{a}：已用語音關閉",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "當 Frigate 為門口攝影機撰寫摘要時，走到前門的人現在會根據 Frigate 的摘要來描述，無需 AI 再看一次。",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "語音回答現在只帶上用得到的工具，所以簡單指令或閒聊問題讓 AI 要讀的內容少了大約一半，回覆也更快。",
- "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "平板和儀表板的負擔更輕了：Sentient 的 Mind 感測器縮小到不到一半，只在有變化時才更新。"
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "平板和儀表板的負擔更輕了：Sentient 的 Mind 感測器縮小到不到一半，只在有變化時才更新。",
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "有人起床後，Sentient 不再認為還沒人起床，也不會在晚上把起晚的早晨當作學到的東西播報。"
 }

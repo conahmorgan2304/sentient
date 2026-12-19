@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.73.1
+
+- **"Nobody's up yet" stops once someone is up.** When nobody is up an hour and a half after the usual time, Sentient notes it once that day (`innerlife.check_day`). That note stayed in the voice's "unusual for today" list all day, still worded as if it were true now. Live on 19 Dec the voice was still told "Nobody's up yet" at 14:00, though the house had been awake since 07:46. The evening share also counted it as something learned: on 12 Dec at 17:05 the house said "Something I've learned: Nobody's up yet, and someone usually is by 06:04." Now (`innerlife.day_note`, `moment.py`):
+  - once someone is up, the voice gets it in the past tense ("This morning nobody was up yet at 07:34, when someone usually is by 06:04");
+  - a late morning is never shared in the evening as something learned;
+  - the "unusual for today" line no longer ends a note with two full stops.
+
 ## 1.73.0
 
 - **A lighter Mind sensor.** Measured on a real house on 19 Dec: the Mind sensor carried 21 KB of attributes and was rewritten every minute, even when nothing had changed. So every tablet got an update each minute, every dashboard card that redraws on the sensor redrew, the recorder kept a row, and the learning measures (which go through every kept camera event and review) were worked out each time, though no page or card read them. Now (`sensor.py`, `websocket.py`):
