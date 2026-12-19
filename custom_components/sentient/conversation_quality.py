@@ -109,7 +109,7 @@ class ConversationQuality:
                ms: int | None = None, memories: list[str] | None = None, recalled: bool = False,
                corrected: bool = False, prompt_chars: int | None = None, instant: bool = False,
                carry_kind: str | None = None, voice_id_block: str | None = None,
-               tool_chars: int | None = None, tools: int | None = None) -> dict[str, Any]:
+               tool_chars: int | None = None, tools: int | None = None, misheard: bool = False) -> dict[str, Any]:
         kind = classify(text)
         offered = list(memories or [])
         turn = {"time": dt_util.utcnow().isoformat(), "carried": bool(carried), "kind": kind,
@@ -124,7 +124,9 @@ class ConversationQuality:
                 "prompt_chars": prompt_chars if isinstance(prompt_chars, int) else None, "instant": bool(instant),
                 # 19 Dec: the tools' descriptions are most of what it reads, so they're counted too
                 "tool_chars": tool_chars if isinstance(tool_chars, int) else None,
-                "tools": tools if isinstance(tools, int) else None}
+                "tools": tools if isinstance(tools, int) else None,
+                # 19 Dec: a speaker that only half heard is asked again with no AI call (mishear)
+                "misheard": bool(misheard)}
         sigs = signatures(reply)
         if sigs and not error:
             since = (dt_util.utcnow() - __import__("datetime").timedelta(hours=REPEAT_HOURS)).isoformat()
@@ -160,6 +162,7 @@ class ConversationQuality:
             "answers_corrected": sum(bool(t.get("corrected")) for t in turns),
             "correction_rate": rate(sum(bool(t.get("corrected")) for t in turns), n),
             "errors": sum(t["error"] for t in turns),
+            "misheard": sum(bool(t.get("misheard")) for t in turns),
             "memory": {
                 "turns_with_memories": sum(t.get("memories_offered", 0) > 0 for t in turns),
                 "turns_using_one": sum(t.get("memories_used", 0) > 0 for t in turns),

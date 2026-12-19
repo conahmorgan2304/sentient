@@ -1892,5 +1892,7 @@
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "כש-Frigate כותב את הסיכומים של מצלמת הדלת, מי שניגש לדלת הכניסה מתואר עכשיו לפי הסיכום של Frigate, בלי מבט שני של הבינה המלאכותית.",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "תשובות קוליות מקבלות עכשיו רק את הכלים שהן יכולות להשתמש בהם, כך שפקודה פשוטה או שאלת שיחה נותנות לבינה המלאכותית בערך חצי לקרוא, והתשובה מגיעה מהר יותר.",
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "לטאבלטים וללוחות הבקרה יש פחות עבודה: חיישן ה-Mind של Sentient קטן ביותר מחצי ומתעדכן רק כשמשהו השתנה.",
- "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "Sentient כבר לא חושב שאף אחד עוד לא קם אחרי שמישהו כבר קם, ובוקר מאוחר כבר לא מוכרז בערב כמשהו שלמד."
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "Sentient כבר לא חושב שאף אחד עוד לא קם אחרי שמישהו כבר קם, ובוקר מאוחר כבר לא מוכרז בערב כמשהו שלמד.",
+ "Sorry, I didn't catch that.": "סליחה, לא קלטתי.",
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "כשרמקול קולט רק חלק ממה שאמרת, Sentient מבקש שתגיד שוב במקום לענות עם הבינה המלאכותית ולהשאיר את המיקרופון פתוח."
 }

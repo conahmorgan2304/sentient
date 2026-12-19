@@ -762,7 +762,12 @@ class BackedUpAgent(conversation.ConversationEntity):
         started = monotonic()
         with manager as trace:
             try:
-                result = await self._process_streaming_aware(user_input)
+                if (misheard := self._misheard(user_input, synthetic, from_assist)) is not None:
+                    turn_meta["grounding_outcome"] = "misheard"
+                    turn_meta["misheard"] = True
+                    result = self._plain_reply(user_input, misheard)
+                else:
+                    result = await self._process_streaming_aware(user_input)
             finally:
                 TURN.reset(turn_token)
                 if self._guest():
@@ -793,6 +798,22 @@ class BackedUpAgent(conversation.ConversationEntity):
                 except Exception:  # noqa: BLE001 - never stop a reply over a name
                     pass
             return result
+
+    def _misheard(self, user_input, synthetic: bool, from_assist: bool) -> str | None:
+        """"Sorry, I didn't catch that." for a request a speaker only half heard (see mishear), else None."""
+        from .mishear import CONF_MISHEAR_GUARD, DEFAULT, REPLY, unclear
+
+        if synthetic or not self._options().get(CONF_MISHEAR_GUARD, DEFAULT):
+            return None
+        if not (user_input.satellite_id or user_input.device_id or from_assist):
+            return None  # typed, so nothing was misheard
+        if not unclear(user_input.text or "", user_input.language):
+            return None
+        if self._last_said(user_input) or self._house_question(user_input):
+            return None  # an answer to something just asked: that conversation knows what it's waiting for
+        from . import phrases
+
+        return phrases.label(REPLY, self._reply_language(user_input) or user_input.language)
 
     def _can_mute_power(self, result, meta):
         return (meta.get("quiet_power") and self._options().get(CONF_QUIET_POWER)
@@ -828,7 +849,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 memories=meta.get("memories"), recalled=bool(meta.get("recalled")), corrected=bool(meta.get("corrected")),
                 prompt_chars=meta.get("prompt_chars"), instant=bool(meta.get("instant")),
                 carry_kind=meta.get("carry_kind"), voice_id_block=meta.get("voice_id_block"),
-                tool_chars=meta.get("tool_chars"), tools=meta.get("tools"))
+                tool_chars=meta.get("tool_chars"), tools=meta.get("tools"), misheard=bool(meta.get("misheard")))
         except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
             pass
 

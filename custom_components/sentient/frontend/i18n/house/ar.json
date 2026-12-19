@@ -1892,5 +1892,7 @@
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "عندما يكتب Frigate ملخصات كاميرا الباب، يُوصف الآن من يقترب من الباب الأمامي من ملخص Frigate، دون نظرة ثانية من الذكاء الاصطناعي.",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "تحمل الإجابات الصوتية الآن الأدوات التي يمكنها استخدامها فقط، لذا يعطي الأمر البسيط أو سؤال الدردشة الذكاء الاصطناعي نحو نصف ما كان يقرؤه، ويصل الرد أسرع.",
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "أصبح عمل الأجهزة اللوحية ولوحات المعلومات أقل: حجم مستشعر Mind في Sentient أقل من النصف، ولا يتحدث إلا عندما يتغير شيء.",
- "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "لم يعد Sentient يظن أن أحدًا لم يستيقظ بعد بعد أن يستيقظ أحدهم، ولم يعد يعلن مساءً عن صباح متأخر كأنه شيء تعلّمه."
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "لم يعد Sentient يظن أن أحدًا لم يستيقظ بعد بعد أن يستيقظ أحدهم، ولم يعد يعلن مساءً عن صباح متأخر كأنه شيء تعلّمه.",
+ "Sorry, I didn't catch that.": "عذرًا، لم أفهم ذلك.",
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "عندما يلتقط مكبر الصوت جزءًا فقط مما قلته، يطلب منك Sentient أن تعيده بدلًا من الرد عليه بالذكاء الاصطناعي وترك الميكروفون مفتوحًا."
 }

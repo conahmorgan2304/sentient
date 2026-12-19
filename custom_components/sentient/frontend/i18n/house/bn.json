@@ -1892,5 +1892,7 @@
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate যখন দরজার ক্যামেরার সারাংশ লেখে, তখন সামনের দরজায় আসা কারও বর্ণনা এখন Frigate-এর সারাংশ থেকে হয়, দ্বিতীয়বার এআই দিয়ে দেখা ছাড়াই।",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "ভয়েস উত্তর এখন শুধু সেই টুলগুলোই নেয় যেগুলো কাজে লাগতে পারে, তাই সাধারণ নির্দেশ বা গল্পের প্রশ্নে এআই-কে প্রায় অর্ধেক পড়তে হয় এবং উত্তর তাড়াতাড়ি আসে।",
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "ট্যাবলেট আর ড্যাশবোর্ডের কাজ কমেছে: Sentient-এর Mind সেন্সর এখন অর্ধেকেরও কম আকারের, আর কিছু বদলালে তবেই আপডেট হয়।",
- "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "কেউ উঠে পড়ার পর Sentient আর ভাবে না যে এখনও কেউ ওঠেনি, আর দেরিতে শুরু হওয়া সকালকে সন্ধ্যায় শেখা কিছু বলে ঘোষণা করে না।"
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "কেউ উঠে পড়ার পর Sentient আর ভাবে না যে এখনও কেউ ওঠেনি, আর দেরিতে শুরু হওয়া সকালকে সন্ধ্যায় শেখা কিছু বলে ঘোষণা করে না।",
+ "Sorry, I didn't catch that.": "দুঃখিত, বুঝতে পারিনি।",
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "কোনো স্পিকার আপনার কথার কেবল একটা অংশ ধরলে, Sentient AI দিয়ে উত্তর দিয়ে মাইক্রোফোন চালু রাখার বদলে আপনাকে আবার বলতে বলে।"
 }

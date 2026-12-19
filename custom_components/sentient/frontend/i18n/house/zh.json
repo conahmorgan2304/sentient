@@ -1892,5 +1892,7 @@
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "当 Frigate 为门口摄像头撰写摘要时，走到前门的人现在会根据 Frigate 的摘要来描述，无需 AI 再看一次。",
  "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "语音回答现在只带上用得到的工具，所以简单指令或闲聊问题让 AI 要读的内容少了大约一半，回复也更快。",
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "平板和仪表板的负担更轻了：Sentient 的 Mind 传感器缩小到不到一半，只在有变化时才更新。",
- "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "有人起床后，Sentient 不再认为还没人起床，也不会在晚上把起晚的早晨当作学到的东西播报。"
+ "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "有人起床后，Sentient 不再认为还没人起床，也不会在晚上把起晚的早晨当作学到的东西播报。",
+ "Sorry, I didn't catch that.": "抱歉，我没听清。",
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "当音箱只听到你说的一部分时，Sentient 会请你再说一遍，而不是用 AI 回答并让麦克风一直开着。"
 }
