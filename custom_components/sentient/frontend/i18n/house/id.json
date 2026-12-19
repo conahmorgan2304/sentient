@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "Jawaban di {a} biasanya dimulai {b} dtk setelah Anda berhenti bicara (batas yang diatur: {c} dtk)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Jawaban di {a} biasanya dimulai {b} dtk setelah Anda berhenti bicara (batas yang diatur: {c} dtk); bagian terlambat adalah mendengar Anda",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Jawaban di {a} biasanya dimulai {b} dtk setelah Anda berhenti bicara (batas yang diatur: {c} dtk); bagian terlambat adalah menyusun jawaban",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Jawaban di {a} biasanya dimulai {b} dtk setelah Anda berhenti bicara (batas yang diatur: {c} dtk); bagian terlambat adalah mengubah jawaban jadi suara"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Jawaban di {a} biasanya dimulai {b} dtk setelah Anda berhenti bicara (batas yang diatur: {c} dtk); bagian terlambat adalah mengubah jawaban jadi suara",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Kini lebih banyak perintah langsung dikerjakan tanpa AI: kecerahan lampu, suhu pemanas, dan beberapa perangkat sekaligus (\"matikan lampu dapur dan lampu bordes\").",
+ "{a} is at {b}%.": "{a} di {b}%.",
+ "{a} is set to {b} degrees.": "{a} diatur ke {b} derajat.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Saya meminta {a} ke {b}%, tapi belum berubah.",
+ "{a} and {b} are on.": "{a} dan {b} menyala.",
+ "{a} and {b} are off.": "{a} dan {b} mati."
 }

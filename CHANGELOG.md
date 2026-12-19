@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.76.0
+
+- **More commands done on the spot, with no AI call.** Since 1.68 a plain on or off for one named light, fan or switch has been done by Sentient itself. The next most common plain commands still went to the AI and waited for it. Now (`local_commands.py`) these are done straight away too, with the same checks as guarded control (exposed to Assist, not on the never-touch list, allowed for this person, not labelled "ask first"), sent once and confirmed by the device's own report:
+  - a brightness for one named light: "set the kitchen light to 40%", "dim the lamp to 20 percent". The reply says "Kitchen light is at 40%." only when the light reports that level; otherwise it says it asked and the light hasn't changed yet. A light that can't dim, and any colour, still goes to the AI;
+  - a temperature for one named thermostat: "set the heating to 20", "turn the heating up to 21 degrees". A rise of more than 2 degrees, or anything over 22 °C, still goes the normal way, where guarded control asks first. So does a thermostat that is off, a number that can't be a room temperature, and a time ("tomorrow");
+  - on or off for up to five named devices at once: "turn off the kitchen light and the landing light", "turn on the hall, the landing and the porch light". If any one of them is unclear (an unknown name, a room, a switch being turned on, the same device twice), the whole request goes to the AI as before.
+- **Settings → Conversations → "Instant commands can also":** brightness, heating and several devices at once, all on by default. Plain on or off for one device stays with "Simple commands without the AI".
+
 ## 1.75.0
 
 - **Every speaker run timed from start to finish.** Sentient's voice timings only covered its own turn, but what you wait for is longer: the speaker finishing hearing you, speech-to-text, the answer, then text-to-speech. And a run that heard nothing never reached Sentient at all: on 18 Dec three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of speech, and nothing knew. Now (`voice_runs.py`):

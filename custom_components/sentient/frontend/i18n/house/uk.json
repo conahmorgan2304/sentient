@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "Відповіді на {a} зазвичай починаються через {b} с після того, як ви замовкли (задана межа: {c} с)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Відповіді на {a} зазвичай починаються через {b} с після того, як ви замовкли (задана межа: {c} с); найповільніше — почути вас",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Відповіді на {a} зазвичай починаються через {b} с після того, як ви замовкли (задана межа: {c} с); найповільніше — придумати відповідь",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Відповіді на {a} зазвичай починаються через {b} с після того, як ви замовкли (задана межа: {c} с); найповільніше — перетворити відповідь на мову"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Відповіді на {a} зазвичай починаються через {b} с після того, як ви замовкли (задана межа: {c} с); найповільніше — перетворити відповідь на мову",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Більше команд тепер виконується одразу, без ШІ: яскравість світла, температура опалення та кілька пристроїв разом («вимкни світло на кухні й світло на сходовому майданчику»).",
+ "{a} is at {b}%.": "{a}: {b} %.",
+ "{a} is set to {b} degrees.": "{a}: встановлено {b} градусів.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Я попросив {a} виставити {b} %, але поки нічого не змінилося.",
+ "{a} and {b} are on.": "{a} і {b} увімкнені.",
+ "{a} and {b} are off.": "{a} і {b} вимкнені."
 }

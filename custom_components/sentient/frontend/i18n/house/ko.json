@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 듣기",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 답 찾기",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 답을 음성으로 바꾸기"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a}의 답은 보통 말을 멈춘 뒤 {b}초 후에 시작됩니다(설정 한도: {c}초); 가장 느린 부분은 답을 음성으로 바꾸기",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "이제 더 많은 명령을 AI 없이 바로 실행합니다: 조명 밝기, 난방 온도, 여러 기기를 한 번에(\"주방 조명과 계단참 조명 꺼 줘\").",
+ "{a} is at {b}%.": "{a}이(가) {b}%입니다.",
+ "{a} is set to {b} degrees.": "{a}을(를) {b}도로 맞췄습니다.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "{a}에 {b}%를 요청했지만 아직 바뀌지 않았습니다.",
+ "{a} and {b} are on.": "{a}와(과) {b}이(가) 켜져 있습니다.",
+ "{a} and {b} are off.": "{a}와(과) {b}이(가) 꺼져 있습니다."
 }

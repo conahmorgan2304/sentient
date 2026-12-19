@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.76.0": [
+        "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").",
+    ],
     "1.75.0": [
         "Sentient now times every speaker run, from when you stop talking to when the reply starts, and notices a speaker that keeps hearing nothing. See it on the Mind page, the dashboard's Voice Nodes and House health.",
     ],

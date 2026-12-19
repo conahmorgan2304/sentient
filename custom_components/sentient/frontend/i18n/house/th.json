@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "คำตอบบน {a} มักเริ่ม {b} วิ หลังคุณหยุดพูด (ขีดจำกัดที่ตั้ง: {c} วิ)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "คำตอบบน {a} มักเริ่ม {b} วิ หลังคุณหยุดพูด (ขีดจำกัดที่ตั้ง: {c} วิ); ส่วนที่ช้าที่สุดคือการฟังคุณ",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "คำตอบบน {a} มักเริ่ม {b} วิ หลังคุณหยุดพูด (ขีดจำกัดที่ตั้ง: {c} วิ); ส่วนที่ช้าที่สุดคือการคิดคำตอบ",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "คำตอบบน {a} มักเริ่ม {b} วิ หลังคุณหยุดพูด (ขีดจำกัดที่ตั้ง: {c} วิ); ส่วนที่ช้าที่สุดคือการแปลงคำตอบเป็นเสียง"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "คำตอบบน {a} มักเริ่ม {b} วิ หลังคุณหยุดพูด (ขีดจำกัดที่ตั้ง: {c} วิ); ส่วนที่ช้าที่สุดคือการแปลงคำตอบเป็นเสียง",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "ตอนนี้มีคำสั่งมากขึ้นที่ทำได้ทันทีโดยไม่ใช้ AI: ความสว่างของไฟ อุณหภูมิฮีตเตอร์ และหลายอุปกรณ์พร้อมกัน (\"ปิดไฟห้องครัวและไฟชานพักบันได\")",
+ "{a} is at {b}%.": "{a} อยู่ที่ {b}%",
+ "{a} is set to {b} degrees.": "{a} ตั้งไว้ที่ {b} องศา",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "ฉันขอให้ {a} เป็น {b}% แล้ว แต่ยังไม่เปลี่ยน",
+ "{a} and {b} are on.": "{a} และ {b} เปิดอยู่",
+ "{a} and {b} are off.": "{a} และ {b} ปิดอยู่"
 }

@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "A válaszok itt: {a} általában {b} mp-cel azután kezdődnek, hogy abbahagytad a beszédet (beállított határ: {c} mp)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "A válaszok itt: {a} általában {b} mp-cel azután kezdődnek, hogy abbahagytad a beszédet (beállított határ: {c} mp); a leglassabb a hallásod",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "A válaszok itt: {a} általában {b} mp-cel azután kezdődnek, hogy abbahagytad a beszédet (beállított határ: {c} mp); a leglassabb a válasz kitalálása",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "A válaszok itt: {a} általában {b} mp-cel azután kezdődnek, hogy abbahagytad a beszédet (beállított határ: {c} mp); a leglassabb a válasz beszéddé alakítása"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "A válaszok itt: {a} általában {b} mp-cel azután kezdődnek, hogy abbahagytad a beszédet (beállított határ: {c} mp); a leglassabb a válasz beszéddé alakítása",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Most már több parancs azonnal, MI nélkül történik: egy lámpa fényereje, a fűtés hőmérséklete és több eszköz egyszerre („kapcsold le a konyhai lámpát és a lépcsőházi lámpát”).",
+ "{a} is at {b}%.": "{a} {b}%-on van.",
+ "{a} is set to {b} degrees.": "{a} {b} fokra van állítva.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "{b}%-ot kértem ettől: {a}, de még nem változott.",
+ "{a} and {b} are on.": "{a} és {b} be van kapcsolva.",
+ "{a} and {b} are off.": "{a} és {b} ki van kapcsolva."
 }

@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "Les réponses sur {a} commencent d'habitude {b} s après que vous avez fini de parler (limite réglée : {c} s)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Les réponses sur {a} commencent d'habitude {b} s après que vous avez fini de parler (limite réglée : {c} s); le plus lent est de vous entendre",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Les réponses sur {a} commencent d'habitude {b} s après que vous avez fini de parler (limite réglée : {c} s); le plus lent est de trouver la réponse",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Les réponses sur {a} commencent d'habitude {b} s après que vous avez fini de parler (limite réglée : {c} s); le plus lent est de transformer la réponse en voix"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Les réponses sur {a} commencent d'habitude {b} s après que vous avez fini de parler (limite réglée : {c} s); le plus lent est de transformer la réponse en voix",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Plus de commandes se font désormais instantanément, sans IA : la luminosité d'une lumière, la température du chauffage et plusieurs appareils d'un coup (« éteins la lumière de la cuisine et celle du palier »).",
+ "{a} is at {b}%.": "{a} est à {b} %.",
+ "{a} is set to {b} degrees.": "{a} est réglé sur {b} degrés.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "J'ai demandé {b} % à {a}, mais ça n'a pas encore changé.",
+ "{a} and {b} are on.": "{a} et {b} sont allumés.",
+ "{a} and {b} are off.": "{a} et {b} sont éteints."
 }

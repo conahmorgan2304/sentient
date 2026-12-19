@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "Svar på {a} börjar oftast {b} s efter att du slutat prata (inställd gräns: {c} s)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Svar på {a} börjar oftast {b} s efter att du slutat prata (inställd gräns: {c} s); långsammast är att höra dig",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Svar på {a} börjar oftast {b} s efter att du slutat prata (inställd gräns: {c} s); långsammast är att komma på svaret",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Svar på {a} börjar oftast {b} s efter att du slutat prata (inställd gräns: {c} s); långsammast är att göra svaret till tal"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Svar på {a} börjar oftast {b} s efter att du slutat prata (inställd gräns: {c} s); långsammast är att göra svaret till tal",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Fler kommandon görs nu direkt utan AI: en lampas ljusstyrka, värmens temperatur och flera enheter på en gång (\"stäng av köksbelysningen och lampan i trapphallen\").",
+ "{a} is at {b}%.": "{a} är på {b} %.",
+ "{a} is set to {b} degrees.": "{a} är inställd på {b} grader.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Jag bad {a} om {b} %, men den har inte ändrats än.",
+ "{a} and {b} are on.": "{a} och {b} är på.",
+ "{a} and {b} are off.": "{a} och {b} är av."
 }

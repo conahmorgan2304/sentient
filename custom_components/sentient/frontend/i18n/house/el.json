@@ -1900,5 +1900,11 @@
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "Οι απαντήσεις στο {a} συνήθως ξεκινούν {b} s αφού σταματήσεις να μιλάς (ορισμένο όριο: {c} s)",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "Οι απαντήσεις στο {a} συνήθως ξεκινούν {b} s αφού σταματήσεις να μιλάς (ορισμένο όριο: {c} s); το πιο αργό είναι να σε ακούσει",
  "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "Οι απαντήσεις στο {a} συνήθως ξεκινούν {b} s αφού σταματήσεις να μιλάς (ορισμένο όριο: {c} s); το πιο αργό είναι να βρει την απάντηση",
- "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Οι απαντήσεις στο {a} συνήθως ξεκινούν {b} s αφού σταματήσεις να μιλάς (ορισμένο όριο: {c} s); το πιο αργό είναι να κάνει την απάντηση ομιλία"
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "Οι απαντήσεις στο {a} συνήθως ξεκινούν {b} s αφού σταματήσεις να μιλάς (ορισμένο όριο: {c} s); το πιο αργό είναι να κάνει την απάντηση ομιλία",
+ "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").": "Περισσότερες εντολές γίνονται πλέον αμέσως χωρίς AI: η φωτεινότητα ενός φωτός, η θερμοκρασία της θέρμανσης και πολλές συσκευές μαζί («σβήσε το φως της κουζίνας και το φως του πλατύσκαλου»).",
+ "{a} is at {b}%.": "Το {a} είναι στο {b}%.",
+ "{a} is set to {b} degrees.": "Το {a} είναι ρυθμισμένο στους {b} βαθμούς.",
+ "I asked the {a} for {b}%, but it hasn't changed yet.": "Ζήτησα από το {a} {b}%, αλλά δεν έχει αλλάξει ακόμη.",
+ "{a} and {b} are on.": "Τα {a} και {b} είναι αναμμένα.",
+ "{a} and {b} are off.": "Τα {a} και {b} είναι σβηστά."
 }
