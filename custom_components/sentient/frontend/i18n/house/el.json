@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: ενεργοποιήθηκε με τη φωνή",
  "{a}: turned off by voice": "{a}: απενεργοποιήθηκε με τη φωνή",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Όταν το Frigate γράφει τις περιλήψεις της κάμερας της πόρτας, όποιος πλησιάζει την εξώπορτα περιγράφεται πλέον από την περίληψη του Frigate, χωρίς δεύτερη ματιά της ΤΝ.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Οι φωνητικές απαντήσεις παίρνουν πλέον μόνο τα εργαλεία που μπορούν να χρησιμοποιήσουν, έτσι μια απλή εντολή ή μια ερώτηση κουβέντας δίνει στην ΤΝ περίπου τα μισά να διαβάσει και η απάντηση έρχεται νωρίτερα."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Οι φωνητικές απαντήσεις παίρνουν πλέον μόνο τα εργαλεία που μπορούν να χρησιμοποιήσουν, έτσι μια απλή εντολή ή μια ερώτηση κουβέντας δίνει στην ΤΝ περίπου τα μισά να διαβάσει και η απάντηση έρχεται νωρίτερα.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Τα tablet και οι πίνακες ελέγχου κάνουν λιγότερη δουλειά: ο αισθητήρας Mind του Sentient έχει λιγότερο από το μισό μέγεθος και ενημερώνεται μόνο όταν κάτι αλλάξει."
 }

@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: включено голосом",
  "{a}: turned off by voice": "{a}: выключено голосом",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Если Frigate пишет сводки камеры у двери, того, кто подходит к входной двери, теперь описывают по сводке Frigate, без второго взгляда ИИ.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Голосовые ответы теперь получают только те инструменты, которые могут пригодиться, поэтому простой команде или вопросу для разговора ИИ читает примерно вдвое меньше, и ответ приходит быстрее."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Голосовые ответы теперь получают только те инструменты, которые могут пригодиться, поэтому простой команде или вопросу для разговора ИИ читает примерно вдвое меньше, и ответ приходит быстрее.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "У планшетов и панелей меньше работы: датчик Mind в Sentient стал более чем вдвое меньше и обновляется, только когда что-то изменилось."
 }

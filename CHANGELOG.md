@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.73.0
+
+- **A lighter Mind sensor.** Measured on a real house on 19 Dec: the Mind sensor carried 21 KB of attributes and was rewritten every minute, even when nothing had changed. So every tablet got an update each minute, every dashboard card that redraws on the sensor redrew, the recorder kept a row, and the learning measures (which go through every kept camera event and review) were worked out each time, though no page or card read them. Now (`sensor.py`, `websocket.py`):
+  - the sensor keeps what cards and dashboards read: the AI and self-check status, thoughts, lessons, questions, appliances, voice timings, the self-test score, the reliability totals and whether the cognitive core has earned its decisions;
+  - each self-test question and the trend, each flagged voice turn, the cognitive core's scores, speaker deliveries and the learning and review measures moved to the Mind page, which fetches them (`sentient/mind/details`). The learning measures are now for administrators only, and are worked out at most once a minute, only while the page asks; everything else shows as before;
+  - the once-a-minute refresh still picks up anything that changed without telling the sensor, but when nothing has, Home Assistant sends nothing. A voice turn still updates it straight away;
+  - the Mind page refreshes its details at most once a minute while open, instead of whenever the sensor changed.
+- In a test house with a full self-test and reliability log, the sensor is under 8 KB (it was allowed up to 16 KB).
+
 ## 1.72.0
 
 - **Slimmer voice turns, for quicker replies.** Measured on a real house on 18–19 Dec: the voice's median AI answer took 1.7 seconds, and most of what the model read each turn wasn't the instructions but the tools' descriptions (about 53,000 characters for every tool, against about 8,000 of instructions). A request that matched no topic got every tool. Now (`focus.py`, `llm_api.py`):

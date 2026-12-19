@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: hanggal bekapcsolva",
  "{a}: turned off by voice": "{a}: hanggal kikapcsolva",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Ha a Frigate írja az ajtókamera összefoglalóit, a bejárati ajtóhoz érkezőt mostantól a Frigate összefoglalója alapján írja le, második MI-pillantás nélkül.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "A hangos válaszok mostantól csak azokat az eszközöket viszik magukkal, amelyeket használni tudnak, így egy egyszerű parancs vagy egy beszélgetős kérdés nagyjából feleannyi olvasnivalót ad az MI-nek, és hamarabb jön a válasz."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "A hangos válaszok mostantól csak azokat az eszközöket viszik magukkal, amelyeket használni tudnak, így egy egyszerű parancs vagy egy beszélgetős kérdés nagyjából feleannyi olvasnivalót ad az MI-nek, és hamarabb jön a válasz.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "A tableteknek és irányítópultoknak kevesebb a dolguk: a Sentient Mind érzékelője kevesebb mint feleakkora, és csak akkor frissül, ha valami változott."
 }

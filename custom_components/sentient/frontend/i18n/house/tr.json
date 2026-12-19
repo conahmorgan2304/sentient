@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: sesle açıldı",
  "{a}: turned off by voice": "{a}: sesle kapatıldı",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kapı kamerasının özetlerini Frigate yazdığında, ön kapıya gelen biri artık ikinci bir yapay zekâ bakışı olmadan Frigate'in özetinden tarif ediliyor.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Sesli yanıtlar artık yalnızca kullanabilecekleri araçları taşıyor; böylece basit bir komut ya da sohbet sorusu yapay zekâya yaklaşık yarısı kadar okuma bırakıyor ve yanıt daha çabuk geliyor."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Sesli yanıtlar artık yalnızca kullanabilecekleri araçları taşıyor; böylece basit bir komut ya da sohbet sorusu yapay zekâya yaklaşık yarısı kadar okuma bırakıyor ve yanıt daha çabuk geliyor.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Tabletlerin ve panoların işi azaldı: Sentient'in Mind sensörü yarısından da küçük ve yalnızca bir şey değiştiğinde güncelleniyor."
 }

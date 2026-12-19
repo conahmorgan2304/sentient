@@ -1006,6 +1006,7 @@
  "The speaker request failed. Please check the speaker delivery details. I haven't retried it.",
  "The speaker request timed out. I couldn't confirm playback, and I haven't retried it.",
  "The speaker's assigned pipeline could not be verified.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.",
  "The temperature must be a number",
  "The temperature must be between {a}° and {b}°",
  "The tracker says a parcel's been delivered — worth a look at the door.",

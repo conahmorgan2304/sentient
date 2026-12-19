@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: הופעל בקול",
  "{a}: turned off by voice": "{a}: כובה בקול",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "כש-Frigate כותב את הסיכומים של מצלמת הדלת, מי שניגש לדלת הכניסה מתואר עכשיו לפי הסיכום של Frigate, בלי מבט שני של הבינה המלאכותית.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "תשובות קוליות מקבלות עכשיו רק את הכלים שהן יכולות להשתמש בהם, כך שפקודה פשוטה או שאלת שיחה נותנות לבינה המלאכותית בערך חצי לקרוא, והתשובה מגיעה מהר יותר."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "תשובות קוליות מקבלות עכשיו רק את הכלים שהן יכולות להשתמש בהם, כך שפקודה פשוטה או שאלת שיחה נותנות לבינה המלאכותית בערך חצי לקרוא, והתשובה מגיעה מהר יותר.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "לטאבלטים וללוחות הבקרה יש פחות עבודה: חיישן ה-Mind של Sentient קטן ביותר מחצי ומתעדכן רק כשמשהו השתנה."
 }

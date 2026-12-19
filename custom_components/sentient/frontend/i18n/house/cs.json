@@ -1890,5 +1890,6 @@
  "{a}: turned on by voice": "{a}: zapnuto hlasem",
  "{a}: turned off by voice": "{a}: vypnuto hlasem",
  "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Když Frigate píše souhrny kamery u dveří, je teď ten, kdo přijde ke vchodovým dveřím, popsán podle souhrnu z Frigate, bez druhého pohledu AI.",
- "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Hlasové odpovědi teď nesou jen nástroje, které můžou použít, takže jednoduchý příkaz nebo otázka na pokec dá AI zhruba o polovinu méně čtení a odpověď přijde dřív."
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Hlasové odpovědi teď nesou jen nástroje, které můžou použít, takže jednoduchý příkaz nebo otázka na pokec dá AI zhruba o polovinu méně čtení a odpověď přijde dřív.",
+ "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "Tablety a nástěnky mají méně práce: senzor Mind v Sentient je menší než poloviční a aktualizuje se jen tehdy, když se něco změní."
 }

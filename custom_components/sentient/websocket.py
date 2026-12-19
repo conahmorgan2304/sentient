@@ -897,6 +897,24 @@ async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
     connection.send_result(msg["id"], result)
 
 
+_LEARNING_SECONDS = 60
+
+
+def _mind_learning(entry) -> dict[str, Any]:
+    """The learning and review measures, worked out at most once a minute however often the page asks."""
+    import time
+
+    from .sensor import mind_learning
+
+    rt = entry.runtime_data
+    cache = getattr(rt, "_mind_learning_cache", None)
+    now = time.monotonic()
+    if cache is None or now - cache[0] >= _LEARNING_SECONDS or cache[1] != rt.speech.guest_mode:
+        cache = (now, rt.speech.guest_mode, mind_learning(rt))
+        rt._mind_learning_cache = cache
+    return cache[2]
+
+
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/mind/details",
     vol.Optional("snapshot_only"): bool,
@@ -924,18 +942,24 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
             {key: snapshot[key] for key in ("id", "camera", "label", "start", "has_snapshot")}
         ] if snapshot else []})
         return
+    from .sensor import mind_authority, mind_reliability, mind_self_test
+
     details = {
         "security_incidents": rt.incidents.recent(),
         "security_events": rt.security_events.recent(),
         "security_visits": rt.security_events.visits(),
         "security_event_feedback_summary": rt.security_events.feedback_summary(),
+        # 1.73: taken off the Mind sensor, which keeps only the totals cards show
+        "self_test": mind_self_test(rt),
+        "reliability": mind_reliability(rt),
+        "cognitive_authority": mind_authority(rt),
     }
     if rt.speech.guest_mode or not connection.user.is_admin:
         connection.send_result(msg["id"], details)
         return
     from .announcement_routing import listing as announcement_rules
 
-    connection.send_result(msg["id"], {**details,
+    connection.send_result(msg["id"], {**details, **_mind_learning(entry),
         "route_learning_enabled": bool(rt.options.get(CONF_INCIDENTS) and rt.options.get("cognitive_route_learning")),
         "announcement_room_rules": announcement_rules(hass, rt.announcements.items, rt.options),
         "recent_conversations": [rt.conversations.describe(e) for e in rt.conversations.recent(hours=12, limit=5)],
