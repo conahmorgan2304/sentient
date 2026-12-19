@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "USA TUTTI I SUGGERIMENTI",
  "USUAL AI DOWN · BACKUP ANSWERING": "IA SOLITA GIÙ · RISPONDE LA RISERVA",
  "The usual AI isn't answering": "L’IA solita non risponde",
- "The backup AI is answering background jobs until it's back": "L’IA di riserva si occupa dei lavori in background finché non torna"
+ "The backup AI is answering background jobs until it's back": "L’IA di riserva si occupa dei lavori in background finché non torna",
+ "Speaker runs": "Passaggi degli altoparlanti",
+ "{0} in the last day": "{0} nell'ultimo giorno",
+ "the reply starts {0} s after you stop talking": "la risposta inizia {0} s dopo che hai smesso di parlare",
+ "{0}% within {1} s": "{0}% entro {1} s",
+ "{0} answered on the spot": "{0} risposte all'istante",
+ "{0} heard no words": "{0} senza parole sentite",
+ "{0} slower than {1} s": "{0} più lente di {1} s",
+ "the slowest part is hearing you": "la parte più lenta è sentirti",
+ "the slowest part is working out the answer": "la parte più lenta è elaborare la risposta",
+ "the slowest part is turning the reply into speech": "la parte più lenta è trasformare la risposta in voce",
+ "{0} runs": "{0} passaggi",
+ "usually {0} s": "di solito {0} s",
+ "Last 7 days": "Ultimi 7 giorni",
+ "{0} half-heard, asked again": "{0} sentite a metà, richieste di nuovo"
 }

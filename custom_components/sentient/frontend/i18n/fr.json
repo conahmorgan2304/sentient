@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "TOUT ACCEPTER",
  "USUAL AI DOWN · BACKUP ANSWERING": "IA HABITUELLE EN PANNE · LE SECOURS RÉPOND",
  "The usual AI isn't answering": "L’IA habituelle ne répond pas",
- "The backup AI is answering background jobs until it's back": "L’IA de secours prend les tâches de fond jusqu’à son retour"
+ "The backup AI is answering background jobs until it's back": "L’IA de secours prend les tâches de fond jusqu’à son retour",
+ "Speaker runs": "Passages des enceintes",
+ "{0} in the last day": "{0} sur le dernier jour",
+ "the reply starts {0} s after you stop talking": "la réponse commence {0} s après que vous avez fini de parler",
+ "{0}% within {1} s": "{0} % en moins de {1} s",
+ "{0} answered on the spot": "{0} répondus sur-le-champ",
+ "{0} heard no words": "{0} sans aucun mot entendu",
+ "{0} slower than {1} s": "{0} plus lents que {1} s",
+ "the slowest part is hearing you": "le plus lent est de vous entendre",
+ "the slowest part is working out the answer": "le plus lent est de trouver la réponse",
+ "the slowest part is turning the reply into speech": "le plus lent est de transformer la réponse en voix",
+ "{0} runs": "{0} passages",
+ "usually {0} s": "d'habitude {0} s",
+ "Last 7 days": "7 derniers jours",
+ "{0} half-heard, asked again": "{0} entendus à moitié, redemandés"
 }

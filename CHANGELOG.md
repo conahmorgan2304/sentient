@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.75.0
+
+- **Every speaker run timed from start to finish.** Sentient's voice timings only covered its own turn, but what you wait for is longer: the speaker finishing hearing you, speech-to-text, the answer, then text-to-speech. And a run that heard nothing never reached Sentient at all: on 18 Dec three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of speech, and nothing knew. Now (`voice_runs.py`):
+  - when a speaker goes back to idle, Sentient reads the runs Home Assistant keeps for its voice debug view and keeps only how long each step took, how many words were heard (a count, never the words), whether it was answered on the spot and how it ended. No audio, no words, and nothing is read on a timer;
+  - the measure that matters is from when you stop talking to when the reply can start playing (for a streamed reply, when the voice starts);
+  - Mind → "Speaker runs": runs in the last day, how soon the reply starts (typical and 90%), how many were answered on the spot, heard no words or were slower than the limit, the slowest step, each speaker, and a seven-day chart;
+  - the Sentient Dashboard's Voice Nodes show each speaker's usual reply time and runs that heard nothing, amber when it's slow or keeps missing;
+  - House health: a speaker that heard no words in at least 3 of its last 6 runs ("check its microphone, or the wake word may be going off by itself"), or whose replies usually start later than the limit, with the slowest step named.
+- **Settings → Conversations:** "Time every speaker run" (on by default; off clears what was kept) and "Slow reply limit" (4 seconds by default). Nothing is kept in guest mode.
+- The Mind page's "half-heard, asked again" count from 1.74 is now translated.
+
 ## 1.74.0
 
 - **Asked again when a speaker only half heard.** Live on 19 Dec at 14:13 a speaker turned something into "I'm all I'm thinking about is I." The AI answered it like a remark ("That sounds like a bit of a quiet moment for reflection…"), asked a question back, and the speaker kept listening. A sentence that stops on "the", "and", "my" or "I", or is only "um", wasn't said like that: the speaker missed the end or caught the television. Now (`mishear.py`, `conversation.py`):

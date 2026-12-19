@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "TÜM ÖNERİLERİ KULLAN",
  "USUAL AI DOWN · BACKUP ANSWERING": "HER ZAMANKİ YAPAY ZEKÂ DEVRE DIŞI · YEDEK YANITLIYOR",
  "The usual AI isn't answering": "Her zamanki yapay zekâ yanıt vermiyor",
- "The backup AI is answering background jobs until it's back": "Geri gelene kadar arka plan işlerini yedek yapay zekâ üstleniyor"
+ "The backup AI is answering background jobs until it's back": "Geri gelene kadar arka plan işlerini yedek yapay zekâ üstleniyor",
+ "Speaker runs": "Hoparlör turları",
+ "{0} in the last day": "son bir günde {0}",
+ "the reply starts {0} s after you stop talking": "yanıt, konuşmayı bıraktıktan {0} sn sonra başlıyor",
+ "{0}% within {1} s": "%{0} en fazla {1} sn içinde",
+ "{0} answered on the spot": "{0} anında yanıtlandı",
+ "{0} heard no words": "{0} kelime duyulmadan",
+ "{0} slower than {1} s": "{0} tanesi {1} sn'den yavaş",
+ "the slowest part is hearing you": "en yavaş kısım seni duymak",
+ "the slowest part is working out the answer": "en yavaş kısım yanıtı bulmak",
+ "the slowest part is turning the reply into speech": "en yavaş kısım yanıtı sese çevirmek",
+ "{0} runs": "{0} tur",
+ "usually {0} s": "genellikle {0} sn",
+ "Last 7 days": "Son 7 gün",
+ "{0} half-heard, asked again": "{0} yarım duyuldu, yeniden soruldu"
 }

@@ -1894,5 +1894,11 @@
  "The tablets and dashboards do less work: Sentient's Mind sensor is less than half the size and only updates when something has changed.": "平板和仪表板的负担更轻了：Sentient 的 Mind 传感器缩小到不到一半，只在有变化时才更新。",
  "Sentient no longer thinks nobody's up yet once someone has got up, and a late morning isn't announced in the evening as something it learned.": "有人起床后，Sentient 不再认为还没人起床，也不会在晚上把起晚的早晨当作学到的东西播报。",
  "Sorry, I didn't catch that.": "抱歉，我没听清。",
- "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "当音箱只听到你说的一部分时，Sentient 会请你再说一遍，而不是用 AI 回答并让麦克风一直开着。"
+ "When a speaker only catches part of what you said, Sentient asks you to say it again instead of answering it with the AI and keeping the microphone on.": "当音箱只听到你说的一部分时，Sentient 会请你再说一遍，而不是用 AI 回答并让麦克风一直开着。",
+ "Sentient now times every speaker run, from when you stop talking to when the reply starts, and notices a speaker that keeps hearing nothing. See it on the Mind page, the dashboard's Voice Nodes and House health.": "Sentient 现在为每次音箱运行计时，从你停止说话到回复开始，并会注意到经常什么也没听到的音箱。可在想法页面、仪表板的语音节点和房屋健康中查看。",
+ "{a} heard no words in {b} of its last {c} runs: check its microphone, or the wake word may be going off by itself": "{a} 在最近 {c} 次运行中有 {b} 次没听到任何词：请检查麦克风，或者唤醒词可能在自行触发",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s)": "{a} 上的回复通常在你停止说话 {b} 秒后开始（设定上限：{c} 秒）",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is hearing you": "{a} 上的回复通常在你停止说话 {b} 秒后开始（设定上限：{c} 秒）；最慢的是听你说话",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is working out the answer": "{a} 上的回复通常在你停止说话 {b} 秒后开始（设定上限：{c} 秒）；最慢的是想出答案",
+ "Replies on {a} usually start {b} s after you stop talking (the limit set is {c} s); the slowest part is turning the reply into speech": "{a} 上的回复通常在你停止说话 {b} 秒后开始（设定上限：{c} 秒）；最慢的是把回复转成语音"
 }

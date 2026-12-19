@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "सभी सुझाव इस्तेमाल करें",
  "USUAL AI DOWN · BACKUP ANSWERING": "सामान्य एआई बंद · बैकअप जवाब दे रहा है",
  "The usual AI isn't answering": "सामान्य एआई जवाब नहीं दे रहा",
- "The backup AI is answering background jobs until it's back": "जब तक यह लौटता नहीं, बैकअप एआई पृष्ठभूमि के काम सँभाल रहा है"
+ "The backup AI is answering background jobs until it's back": "जब तक यह लौटता नहीं, बैकअप एआई पृष्ठभूमि के काम सँभाल रहा है",
+ "Speaker runs": "स्पीकर दौर",
+ "{0} in the last day": "पिछले एक दिन में {0}",
+ "the reply starts {0} s after you stop talking": "जवाब आपके बोलना बंद करने के {0} से. बाद शुरू होता है",
+ "{0}% within {1} s": "{0}% {1} से. के भीतर",
+ "{0} answered on the spot": "{0} तुरंत जवाब",
+ "{0} heard no words": "{0} बिना सुने शब्द",
+ "{0} slower than {1} s": "{0} {1} से. से धीमे",
+ "the slowest part is hearing you": "सबसे धीमा हिस्सा आपको सुनना है",
+ "the slowest part is working out the answer": "सबसे धीमा हिस्सा जवाब तय करना है",
+ "the slowest part is turning the reply into speech": "सबसे धीमा हिस्सा जवाब को आवाज़ में बदलना है",
+ "{0} runs": "{0} दौर",
+ "usually {0} s": "आमतौर पर {0} से.",
+ "Last 7 days": "पिछले 7 दिन",
+ "{0} half-heard, asked again": "{0} आधे सुने, फिर से पूछे"
 }

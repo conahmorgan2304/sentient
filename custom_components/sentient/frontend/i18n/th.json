@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ใช้คำแนะนำทั้งหมด",
  "USUAL AI DOWN · BACKUP ANSWERING": "AI ปกติล่ม · ตัวสำรองกำลังตอบ",
  "The usual AI isn't answering": "AI ปกติไม่ตอบ",
- "The backup AI is answering background jobs until it's back": "AI สำรองรับงานเบื้องหลังจนกว่าตัวปกติจะกลับมา"
+ "The backup AI is answering background jobs until it's back": "AI สำรองรับงานเบื้องหลังจนกว่าตัวปกติจะกลับมา",
+ "Speaker runs": "รอบของลำโพง",
+ "{0} in the last day": "{0} ในวันที่ผ่านมา",
+ "the reply starts {0} s after you stop talking": "คำตอบเริ่ม {0} วิ หลังคุณหยุดพูด",
+ "{0}% within {1} s": "{0}% ภายใน {1} วิ",
+ "{0} answered on the spot": "{0} ตอบทันที",
+ "{0} heard no words": "{0} ไม่ได้ยินคำ",
+ "{0} slower than {1} s": "{0} ช้ากว่า {1} วิ",
+ "the slowest part is hearing you": "ส่วนที่ช้าที่สุดคือการฟังคุณ",
+ "the slowest part is working out the answer": "ส่วนที่ช้าที่สุดคือการคิดคำตอบ",
+ "the slowest part is turning the reply into speech": "ส่วนที่ช้าที่สุดคือการแปลงคำตอบเป็นเสียง",
+ "{0} runs": "{0} รอบ",
+ "usually {0} s": "ปกติ {0} วิ",
+ "Last 7 days": "7 วันที่ผ่านมา",
+ "{0} half-heard, asked again": "{0} ได้ยินครึ่งเดียว ถามใหม่แล้ว"
 }

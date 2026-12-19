@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "UŻYJ WSZYSTKICH PROPOZYCJI",
  "USUAL AI DOWN · BACKUP ANSWERING": "ZWYKŁA SI NIE DZIAŁA · ODPOWIADA ZAPASOWA",
  "The usual AI isn't answering": "Zwykła SI nie odpowiada",
- "The backup AI is answering background jobs until it's back": "Do jej powrotu prace w tle przejmuje zapasowa SI"
+ "The backup AI is answering background jobs until it's back": "Do jej powrotu prace w tle przejmuje zapasowa SI",
+ "Speaker runs": "Przejścia głośników",
+ "{0} in the last day": "{0} w ostatniej dobie",
+ "the reply starts {0} s after you stop talking": "odpowiedź zaczyna się {0} s po tym, jak skończysz mówić",
+ "{0}% within {1} s": "{0}% w ciągu {1} s",
+ "{0} answered on the spot": "{0} z odpowiedzią od ręki",
+ "{0} heard no words": "{0} bez usłyszanych słów",
+ "{0} slower than {1} s": "{0} wolniej niż {1} s",
+ "the slowest part is hearing you": "najwolniej idzie słuchanie ciebie",
+ "the slowest part is working out the answer": "najwolniej idzie wymyślanie odpowiedzi",
+ "the slowest part is turning the reply into speech": "najwolniej idzie zamiana odpowiedzi na mowę",
+ "{0} runs": "przejścia: {0}",
+ "usually {0} s": "zwykle {0} s",
+ "Last 7 days": "Ostatnie 7 dni",
+ "{0} half-heard, asked again": "{0} usłyszane w połowie, dopytane"
 }

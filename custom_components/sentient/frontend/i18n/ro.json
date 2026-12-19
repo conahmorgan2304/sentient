@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "FOLOSEȘTE TOATE SUGESTIILE",
  "USUAL AI DOWN · BACKUP ANSWERING": "IA OBIȘNUITĂ CĂZUTĂ · RĂSPUNDE REZERVA",
  "The usual AI isn't answering": "IA obișnuită nu răspunde",
- "The backup AI is answering background jobs until it's back": "IA de rezervă preia lucrările din fundal până revine"
+ "The backup AI is answering background jobs until it's back": "IA de rezervă preia lucrările din fundal până revine",
+ "Speaker runs": "Rundele difuzoarelor",
+ "{0} in the last day": "{0} în ultima zi",
+ "the reply starts {0} s after you stop talking": "răspunsul începe la {0} s după ce te oprești din vorbit",
+ "{0}% within {1} s": "{0}% în sub {1} s",
+ "{0} answered on the spot": "{0} răspunse pe loc",
+ "{0} heard no words": "{0} fără cuvinte auzite",
+ "{0} slower than {1} s": "{0} mai lente de {1} s",
+ "the slowest part is hearing you": "cel mai lent e să te audă",
+ "the slowest part is working out the answer": "cel mai lent e găsirea răspunsului",
+ "the slowest part is turning the reply into speech": "cel mai lent e transformarea răspunsului în voce",
+ "{0} runs": "{0} runde",
+ "usually {0} s": "de obicei {0} s",
+ "Last 7 days": "Ultimele 7 zile",
+ "{0} half-heard, asked again": "{0} auzite pe jumătate, întrebate din nou"
 }

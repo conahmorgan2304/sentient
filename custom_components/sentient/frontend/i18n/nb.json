@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "BRUK ALT SOM FORESLÅS",
  "USUAL AI DOWN · BACKUP ANSWERING": "VANLIG KI NEDE · RESERVEN SVARER",
  "The usual AI isn't answering": "Den vanlige KI-en svarer ikke",
- "The backup AI is answering background jobs until it's back": "Reserve-KI-en tar bakgrunnsjobbene til den er tilbake"
+ "The backup AI is answering background jobs until it's back": "Reserve-KI-en tar bakgrunnsjobbene til den er tilbake",
+ "Speaker runs": "Høyttalerrunder",
+ "{0} in the last day": "{0} siste døgn",
+ "the reply starts {0} s after you stop talking": "svaret begynner {0} s etter at du har sluttet å snakke",
+ "{0}% within {1} s": "{0} % innen {1} s",
+ "{0} answered on the spot": "{0} besvart med en gang",
+ "{0} heard no words": "{0} uten hørte ord",
+ "{0} slower than {1} s": "{0} tregere enn {1} s",
+ "the slowest part is hearing you": "tregest er å høre deg",
+ "the slowest part is working out the answer": "tregest er å finne svaret",
+ "the slowest part is turning the reply into speech": "tregest er å gjøre svaret om til tale",
+ "{0} runs": "{0} runder",
+ "usually {0} s": "vanligvis {0} s",
+ "Last 7 days": "Siste 7 dager",
+ "{0} half-heard, asked again": "{0} halvhørt, spurt igjen"
 }

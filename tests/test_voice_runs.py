@@ -1,0 +1,205 @@
+"""Every speaker run timed end to end from Home Assistant's own pipeline debug runs, and runs that heard nothing.
+
+On 18 Dec three of seven speaker runs ended with no words after 1.5 to 3.8 seconds of speech, and nothing in Sentient
+knew, because a run that hears nothing never reaches the agent. These tests feed the same shape of debug run that
+Home Assistant keeps (Settings → Voice assistants → Debug) and check what Sentient keeps and shows.
+"""
+
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+from custom_components.sentient import voice_runs
+from custom_components.sentient.voice_runs import VoiceRuns, parse_run
+from tests.test_phase3 import _setup
+
+SAT = "assist_satellite.kitchen"
+
+
+def _events(start: datetime, *steps, satellite=SAT):
+    """Pipeline events as Home Assistant keeps them: (type, seconds after start, data)."""
+    out = [{"type": "run-start", "timestamp": start.isoformat(), "data": {"pipeline": "p1", "language": "en",
+                                                                        "conversation_id": "c", "satellite_id": satellite}}]
+    for kind, after, *data in steps:
+        out.append({"type": kind, "timestamp": (start + timedelta(seconds=after)).isoformat(),
+                    "data": data[0] if data else None})
+    return out
+
+
+def answered(start, text="turn off the kitchen light", *, local=False, think=0.8, streaming=False):
+    steps = [("stt-start", 0.0), ("stt-vad-start", 0.3), ("stt-vad-end", 2.0),
+             ("stt-end", 2.4, {"stt_output": {"text": text}}), ("intent-start", 2.4)]
+    if streaming:
+        steps.append(("intent-progress", 2.4 + think / 2, {"tts_start_streaming": True}))
+    steps += [("intent-end", 2.4 + think, {"processed_locally": local,
+                                           "intent_output": {"continue_conversation": False}}),
+              ("tts-start", 2.4 + think), ("tts-end", 2.6 + think), ("run-end", 2.6 + think)]
+    return _events(start, *steps)
+
+
+def heard_nothing(start, satellite=SAT):
+    return _events(start, ("stt-start", 0.0), ("stt-vad-start", 0.2), ("stt-vad-end", 3.0),
+                   ("error", 3.4, {"code": "stt-no-text-recognized", "message": "No text recognized"}),
+                   ("run-end", 3.4), satellite=satellite)
+
+
+def test_an_answered_run_is_timed_from_when_you_stop_talking():
+    start = dt_util.utcnow()
+    row = parse_run(answered(start, local=True))
+    assert row["outcome"] == "answered" and row["satellite"] == SAT
+    assert row["heard_ms"] == 400  # speech-to-text after the speech ended
+    assert row["think_ms"] == 800
+    assert row["voice_ms"] == 200
+    assert row["wait_ms"] == 1400  # 2.0 s (end of speech) to 3.4 s (reply ready)
+    assert row["words"] == 5 and row["local"] is True and row["continued"] is False
+    assert "text" not in row and "turn off" not in str(row)  # never the words
+
+
+def test_a_streamed_reply_starts_when_the_voice_starts_speaking():
+    row = parse_run(answered(dt_util.utcnow(), think=2.0, streaming=True))
+    assert row["wait_ms"] == 1400  # 2.0 s to 3.4 s, when the streamed voice started, not 4.6 s when it ended
+    assert row["voice_ms"] is None
+
+
+def test_a_run_that_heard_nothing():
+    row = parse_run(heard_nothing(dt_util.utcnow()))
+    assert row["outcome"] == "no_words" and row["words"] == 0 and row["error"] is None
+    assert row["listened_ms"] == 3400
+    assert "wait_ms" not in row
+
+
+def test_unfinished_and_non_listening_runs_are_left():
+    start = dt_util.utcnow()
+    assert parse_run(answered(start)[:-1]) is None  # no run-end yet
+    typed = _events(start, ("intent-start", 0.0), ("intent-end", 0.5, {}), ("run-end", 0.6))
+    assert parse_run(typed) is None
+    failed = _events(start, ("stt-start", 0.0), ("stt-end", 1.0, {"stt_output": {"text": "hello"}}),
+                     ("intent-start", 1.0), ("error", 1.5, {"code": "intent-failed"}), ("run-end", 1.5))
+    assert parse_run(failed)["outcome"] == "error" and parse_run(failed)["error"] == "intent-failed"
+
+
+def _debug(hass: HomeAssistant) -> dict:
+    """A stand-in for Home Assistant's assist_pipeline data, with the same pipeline_debug shape."""
+    data = SimpleNamespace(pipeline_debug={"p1": {}})
+    hass.data["assist_pipeline"] = data
+    return data.pipeline_debug["p1"]
+
+
+def _add(debug: dict, run_id: str, events) -> None:
+    debug[run_id] = SimpleNamespace(events=events)
+
+
+async def _finish(hass: HomeAssistant, entity_id: str = SAT) -> None:
+    attrs = {"friendly_name": "Kitchen Assist satellite"}
+    hass.states.async_set(entity_id, "listening", attrs)
+    hass.states.async_set(entity_id, "idle", attrs)
+    await hass.async_block_till_done()
+
+
+async def test_runs_are_kept_when_a_speaker_finishes_and_shown(hass: HomeAssistant):
+    debug = _debug(hass)
+    old_start = dt_util.utcnow() - timedelta(minutes=30)
+    _add(debug, "before", answered(old_start))  # already there when Sentient starts: not counted again
+    entry = await _setup(hass)
+    hass.states.async_set(SAT, "idle", {"friendly_name": "Kitchen Assist satellite"})
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    _add(debug, "r1", answered(now - timedelta(minutes=5), local=True))
+    _add(debug, "r2", answered(now - timedelta(minutes=4), think=1.6))
+    _add(debug, "r3", answered(now)[:-1])  # still running: picked up next time
+    await _finish(hass)
+    assert [r["id"] for r in rt.voice_runs.runs] == ["r1", "r2"]
+    s = rt.voice_runs.summary()
+    assert s["runs"] == 2 and s["answered"] == 2 and s["local"] == 1 and s["no_words"] == 0
+    assert s["median_ms"] == 1800  # 1.4 s and 2.2 s
+    assert s["slowest_stage"] == "think_ms"
+    assert s["speakers"][SAT]["name"] == "Kitchen" and s["speakers"][SAT]["runs"] == 2
+    assert s["days"][-1]["runs"] == 2 and len(s["days"]) == 7
+    # the Mind sensor carries the compact version for the dashboard's Voice Nodes
+    mind = next(st for st in hass.states.async_all("sensor") if "voice_runs" in st.attributes)
+    assert mind.attributes["voice_runs"]["speakers"][SAT]["median_ms"] == 1800
+    _add(debug, "r3", answered(now))
+    await _finish(hass)
+    assert [r["id"] for r in rt.voice_runs.runs] == ["r1", "r2", "r3"]
+    await _finish(hass)  # nothing new: nothing added twice
+    assert len(rt.voice_runs.runs) == 3
+
+
+async def test_a_speaker_that_keeps_hearing_nothing_shows_in_house_health(hass: HomeAssistant):
+    debug = _debug(hass)
+    entry = await _setup(hass)
+    hass.states.async_set(SAT, "idle", {"friendly_name": "Kitchen Assist satellite"})
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    _add(debug, "a", answered(now - timedelta(minutes=9)))
+    for i, minutes in enumerate((8, 6, 4)):
+        _add(debug, f"n{i}", heard_nothing(now - timedelta(minutes=minutes)))
+    await _finish(hass)
+    issues = rt.voice_runs.issues()
+    assert [i["text"] for i in issues] == [
+        "Kitchen heard no words in 3 of its last 4 runs: check its microphone, or the wake word may be going off by itself"]
+    rt.health.async_check()
+    assert any(i["kind"] == "voice" for i in rt.health.issues)
+    assert any("heard no words in 3 of its last 4 runs" in line for line in rt.health.describe())
+
+
+async def test_slow_replies_against_the_setting(hass: HomeAssistant):
+    debug = _debug(hass)
+    entry = await _setup(hass, voice_slow_seconds=2)
+    hass.states.async_set(SAT, "idle", {"friendly_name": "Kitchen Assist satellite"})
+    rt = entry.runtime_data
+    now = dt_util.utcnow()
+    for i in range(5):
+        _add(debug, f"s{i}", answered(now - timedelta(minutes=10 - i), think=2.5))
+    await _finish(hass)
+    s = rt.voice_runs.summary()
+    assert s["median_ms"] == 3100 and s["slow"] == 5 and s["slow_ms"] == 2000
+    assert rt.voice_runs.issues()[0]["text"] == (
+        "Replies on Kitchen usually start 3.1 s after you stop talking (the limit set is 2 s); "
+        "the slowest part is working out the answer")
+
+
+async def test_switched_off_or_in_guest_mode_nothing_is_kept(hass: HomeAssistant):
+    debug = _debug(hass)
+    entry = await _setup(hass, voice_run_health=False)
+    rt = entry.runtime_data
+    _add(debug, "x", answered(dt_util.utcnow()))
+    await _finish(hass)
+    assert not rt.voice_runs.runs and rt.voice_runs.summary() == {} and rt.voice_runs.issues() == []
+    rt.options["voice_run_health"] = True
+    _add(debug, "y", answered(dt_util.utcnow()))
+    rt.speech.guest_mode = True
+    await _finish(hass)
+    assert not rt.voice_runs.runs
+    rt.speech.guest_mode = False
+    _add(debug, "z", answered(dt_util.utcnow()))
+    await _finish(hass)
+    assert [r["id"] for r in rt.voice_runs.runs] == ["z"]  # x and y happened while off: never counted later
+
+
+async def test_kept_over_a_restart_without_counting_twice(hass: HomeAssistant, hass_storage):
+    debug = _debug(hass)
+    entry = await _setup(hass)
+    _add(debug, "k1", answered(dt_util.utcnow()))
+    await _finish(hass)
+    runs = entry.runtime_data.voice_runs
+    hass_storage[f"sentient.{entry.entry_id}.voice_runs"] = {"version": 1, "key": "x",
+                                                            "data": {"runs": list(runs.runs)}}
+    again = VoiceRuns(hass, entry.entry_id, lambda: {}, None)
+    await again.async_load()
+    assert [r["id"] for r in again.runs] == ["k1"]
+    assert again.collect() == 0  # k1 is still in Home Assistant's debug view: not added again
+    off = VoiceRuns(hass, entry.entry_id, lambda: {voice_runs.CONF_VOICE_RUN_HEALTH: False}, None)
+    await off.async_load()
+    await hass.async_block_till_done()
+    assert not off.runs and f"sentient.{entry.entry_id}.voice_runs" not in hass_storage
+
+
+async def test_debug_data_changing_shape_never_breaks_anything(hass: HomeAssistant):
+    runs = VoiceRuns(hass, None, lambda: {}, None)
+    hass.data["assist_pipeline"] = SimpleNamespace(pipeline_debug={"p": {"r": SimpleNamespace(events=[object()])}})
+    assert runs.collect() == 0
+    hass.data["assist_pipeline"] = object()
+    assert runs.collect() == 0

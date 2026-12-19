@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ALLE VORSCHLÄGE ÜBERNEHMEN",
  "USUAL AI DOWN · BACKUP ANSWERING": "ÜBLICHE KI AUSGEFALLEN · ERSATZ ANTWORTET",
  "The usual AI isn't answering": "Die übliche KI antwortet nicht",
- "The backup AI is answering background jobs until it's back": "Bis sie zurück ist, übernimmt die Ersatz-KI die Hintergrundaufgaben"
+ "The backup AI is answering background jobs until it's back": "Bis sie zurück ist, übernimmt die Ersatz-KI die Hintergrundaufgaben",
+ "Speaker runs": "Lautsprecherdurchläufe",
+ "{0} in the last day": "{0} am letzten Tag",
+ "the reply starts {0} s after you stop talking": "die Antwort beginnt {0} s nach dem Ende deines Sprechens",
+ "{0}% within {1} s": "{0}% innerhalb von {1} s",
+ "{0} answered on the spot": "{0} sofort beantwortet",
+ "{0} heard no words": "{0} ohne gehörte Wörter",
+ "{0} slower than {1} s": "{0} langsamer als {1} s",
+ "the slowest part is hearing you": "am langsamsten ist das Verstehen",
+ "the slowest part is working out the answer": "am langsamsten ist das Ausarbeiten der Antwort",
+ "the slowest part is turning the reply into speech": "am langsamsten ist die Sprachausgabe",
+ "{0} runs": "{0} Durchläufe",
+ "usually {0} s": "meist {0} s",
+ "Last 7 days": "Letzte 7 Tage",
+ "{0} half-heard, asked again": "{0} halb gehört, nachgefragt"
 }

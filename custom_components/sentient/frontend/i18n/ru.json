@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "ПРИНЯТЬ ВСЕ ПРЕДЛОЖЕНИЯ",
  "USUAL AI DOWN · BACKUP ANSWERING": "ОБЫЧНЫЙ ИИ НЕДОСТУПЕН · ОТВЕЧАЕТ РЕЗЕРВНЫЙ",
  "The usual AI isn't answering": "Обычный ИИ не отвечает",
- "The backup AI is answering background jobs until it's back": "Пока он не вернётся, фоновую работу выполняет резервный ИИ"
+ "The backup AI is answering background jobs until it's back": "Пока он не вернётся, фоновую работу выполняет резервный ИИ",
+ "Speaker runs": "Проходы колонок",
+ "{0} in the last day": "{0} за последние сутки",
+ "the reply starts {0} s after you stop talking": "ответ начинается через {0} с после того, как вы замолчали",
+ "{0}% within {1} s": "{0}% быстрее {1} с",
+ "{0} answered on the spot": "{0} отвечено сразу",
+ "{0} heard no words": "{0} без услышанных слов",
+ "{0} slower than {1} s": "{0} медленнее {1} с",
+ "the slowest part is hearing you": "медленнее всего — услышать вас",
+ "the slowest part is working out the answer": "медленнее всего — придумать ответ",
+ "the slowest part is turning the reply into speech": "медленнее всего — превратить ответ в речь",
+ "{0} runs": "проходов: {0}",
+ "usually {0} s": "обычно {0} с",
+ "Last 7 days": "Последние 7 дней",
+ "{0} half-heard, asked again": "{0} услышано наполовину, переспрошено"
 }

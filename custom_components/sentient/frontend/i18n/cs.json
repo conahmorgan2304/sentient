@@ -1490,5 +1490,19 @@
  "USE EVERYTHING SUGGESTED": "POUŽÍT VŠE NAVRŽENÉ",
  "USUAL AI DOWN · BACKUP ANSWERING": "OBVYKLÁ AI MIMO PROVOZ · ODPOVÍDÁ ZÁLOHA",
  "The usual AI isn't answering": "Obvyklá AI neodpovídá",
- "The backup AI is answering background jobs until it's back": "Než se vrátí, práci na pozadí vyřizuje záložní AI"
+ "The backup AI is answering background jobs until it's back": "Než se vrátí, práci na pozadí vyřizuje záložní AI",
+ "Speaker runs": "Průchody reproduktorů",
+ "{0} in the last day": "{0} za poslední den",
+ "the reply starts {0} s after you stop talking": "odpověď začíná {0} s po skončení vaší řeči",
+ "{0}% within {1} s": "{0} % do {1} s",
+ "{0} answered on the spot": "{0} zodpovězeno hned",
+ "{0} heard no words": "{0} bez slyšených slov",
+ "{0} slower than {1} s": "{0} pomalejších než {1} s",
+ "the slowest part is hearing you": "nejpomalejší je vás slyšet",
+ "the slowest part is working out the answer": "nejpomalejší je vymyslet odpověď",
+ "the slowest part is turning the reply into speech": "nejpomalejší je převést odpověď na řeč",
+ "{0} runs": "průchody: {0}",
+ "usually {0} s": "obvykle {0} s",
+ "Last 7 days": "Posledních 7 dní",
+ "{0} half-heard, asked again": "{0} slyšeno napůl, dotázáno znovu"
 }
