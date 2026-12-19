@@ -64,3 +64,23 @@ async def test_an_old_event_is_not_just_now(hass: HomeAssistant, freezer) -> Non
     entry.runtime_data.timeline.add("drive", "A van arrived")
     freezer.tick(timedelta(hours=2))
     assert "A van arrived" not in await _prompt(hass)
+
+
+async def test_nobody_up_yet_is_only_said_while_nobody_is(hass: HomeAssistant, freezer) -> None:
+    """Live 19 Dec 14:00: "Unusual for today: … Nobody's up yet, and someone usually is by 06:04. I'm leaving everyone
+    be, but noting it.. Mention one…" with the house awake since 07:46."""
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to("2026-12-19T07:34:00+00:00")
+    hass.states.async_set("person.sam", "home", {"friendly_name": "Sam"})
+    entry = await _setup(hass, moment_awareness=True)
+    rt = entry.runtime_data
+    rt.inner._think("late:2026-12-19", "Nobody's up yet, and someone usually is by 06:04. I'm leaving everyone be, but "
+                    "noting it.", "usually up by 06:04; still asleep at 07:34", "day")
+    rt.sleep.asleep = True
+    prompt = await _prompt(hass)
+    assert "Nobody's up yet, and someone usually is by 06:04" in prompt and "noting it.." not in prompt
+    freezer.move_to("2026-12-19T14:00:00+00:00")
+    rt.sleep.asleep = False
+    prompt = await _prompt(hass)
+    assert "Nobody's up yet" not in prompt
+    assert "This morning nobody was up yet at 07:34, when someone usually is by 06:04" in prompt

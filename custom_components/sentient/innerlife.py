@@ -49,6 +49,18 @@ TRUST_AT = 0.6
 TRUST_MIN_TRIES = 30
 LATE_AFTER = 90  # minutes past the usual getting-up time before "nobody's up" is noted
 LATE_UNTIL = 300
+_LATE_WHY = re.compile(r"usually up by (\d{1,2}:\d{2}); still asleep at (\d{1,2}:\d{2})")
+
+
+def day_note(thought: dict[str, Any], asleep: bool) -> str:
+    """A day thought as it stands now. "Nobody's up yet" stops being true once someone gets up: live 19 Dec the
+    voice was still told it at 14:00, and on 12 Dec the house said it aloud at 17:05."""
+    text = str(thought.get("text") or "")
+    if asleep or not str(thought.get("key") or "").startswith("late:"):
+        return text
+    if m := _LATE_WHY.search(str(thought.get("why") or "")):
+        return f"This morning nobody was up yet at {m.group(2)}, when someone usually is by {m.group(1)}."
+    return "Everyone was up later than usual this morning."
 THOUGHTS_KEPT = 40
 THOUGHT_DAYS = 7
 
@@ -285,7 +297,9 @@ class InnerLife:
         if not (17 * 60 <= local.hour * 60 + local.minute <= 20 * 60 + 30) or self.shared_day == local.date().isoformat():
             return None
         since = dt_util.utcnow().timestamp() - 2 * 86400
-        fresh = [t for t in self.thoughts if t["t"] >= since and t["key"] not in self.shared and t["kind"] in ("lesson", "day")]
+        # a late morning was noted, not learned: it isn't news by the evening
+        fresh = [t for t in self.thoughts if t["t"] >= since and t["key"] not in self.shared
+                 and (t["kind"] == "lesson" or (t["kind"] == "day" and not t["key"].startswith("late:")))]
         rt = self._rt()
         memory = getattr(rt, "memory", None) if rt is not None else None
         for c in (getattr(memory, "changed", None) or []):

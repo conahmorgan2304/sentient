@@ -317,3 +317,33 @@ async def test_a_sensor_on_for_an_evening_still_counts(hass, freezer):
         await hass.async_block_till_done()
     assert sleep.never_rests() == []
     sleep.async_set.assert_not_called()
+
+
+async def test_a_late_morning_is_said_in_the_past_once_someone_is_up_and_never_shared_as_learned(hass):
+    """Live 12 Dec 17:05 the house said "Something I've learned: Nobody's up yet, and someone usually is by 06:04.",
+    and on 19 Dec the voice was still told "Nobody's up yet" at 14:00 with the house awake since 07:46."""
+    from custom_components.sentient.innerlife import day_note
+
+    said = []
+
+    async def say(text, priority, source=None):
+        said.append(text)
+        return SimpleNamespace(spoken=True)
+
+    rt = SimpleNamespace(
+        sleep=SimpleNamespace(enabled=True, asleep=True), heating=SimpleNamespace(wake_minute=lambda d: 6 * 60 + 4),
+        away=SimpleNamespace(everyone_away=lambda: False), holiday=SimpleNamespace(active=False),
+        timeline=FakeTimeline(), speech=SimpleNamespace(async_say=say), memory=None, learner=None)
+    inner = _inner(hass, rt)
+    assert inner.check_day(dt_util.now().replace(hour=7, minute=34))
+    late = inner.thoughts[0]
+    assert day_note(late, asleep=True).startswith("Nobody's up yet, and someone usually is by 06:04.")
+    assert day_note(late, asleep=False) == "This morning nobody was up yet at 07:34, when someone usually is by 06:04."
+    assert day_note({"key": "late:x", "text": "Nobody's up yet.", "why": ""}, asleep=False) == (
+        "Everyone was up later than usual this morning.")
+    evening = dt_util.now().replace(hour=17, minute=5)
+    assert inner.to_share(evening) is None
+    inner._think("undo:x", "I've stopped doing this one: the landing light at 18:00.", "why", "lesson")
+    pick = inner.to_share(evening)
+    assert pick and await inner.async_share(pick, evening)
+    assert said == ["I've stopped doing this one: the landing light at 18:00."]

@@ -91,10 +91,14 @@ def unusual_today(hass: HomeAssistant, rt: Any) -> list[str]:
             out.append(f"{name} went {s['new']} at {_when(dt_util.utc_from_timestamp(s['ts']))}")
     inner = getattr(rt, "inner", None)
     if inner is not None:
+        from .innerlife import day_note
+
         today = dt_util.now().date()
+        asleep = bool(getattr(getattr(rt, "sleep", None), "asleep", False))
         for t in getattr(inner, "thoughts", []):
             if t.get("kind") == "day" and dt_util.as_local(dt_util.utc_from_timestamp(t["t"])).date() == today:
-                out.append(t["text"])
+                if note := day_note(t, asleep):
+                    out.append(note)
     return out[:MAX_UNUSUAL + 1]
 
 
@@ -112,7 +116,8 @@ def lines(hass: HomeAssistant, rt: Any, options: dict[str, Any], *, private: boo
     if personal and (events := just_happened(rt)):
         out.append("Just happened (the house's own record, last 45 minutes): " + "; ".join(events) + ".")
     if personal and (odd := unusual_today(hass, rt)):
-        out.append("Unusual for today (compared with what normally happens at these times): " + "; ".join(odd)
+        out.append("Unusual for today (compared with what normally happens at these times): "
+                   + "; ".join(o.rstrip(".") for o in odd)
                    + ". Mention one only if it's relevant to what's asked.")
     if out:
         out.insert(0, "Right now — use this to answer naturally, without reading it out, and check with a tool "
