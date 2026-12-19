@@ -1504,5 +1504,16 @@
  "{0} runs": "{0}টি রান",
  "usually {0} s": "সাধারণত {0} সে.",
  "Last 7 days": "গত ৭ দিন",
- "{0} half-heard, asked again": "{0}টি অর্ধেক শোনা, আবার জিজ্ঞেস করা"
+ "{0} half-heard, asked again": "{0}টি অর্ধেক শোনা, আবার জিজ্ঞেস করা",
+ "Recent changes": "সাম্প্রতিক পরিবর্তন",
+ "NO CHANGES YET": "এখনো কোনো পরিবর্তন নেই",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "প্রতিটি পরিবর্তন এখানে ফেরানোর বোতামসহ দেখা যায়",
+ "KEPT": "রাখা হয়েছে",
+ "SHOW ALL {0}": "সব {0}টি দেখান",
+ "Settings page": "সেটিংস পেজ",
+ "By voice": "ভয়েসে",
+ "Undo": "ফেরানো",
+ "Backup restored": "ব্যাকআপ ফেরানো হয়েছে",
+ "Changed elsewhere": "অন্য কোথাও বদলানো",
+ "Changed again since, so left as they are:": "এরপর আবার বদলানো হয়েছে, তাই যেমন আছে তেমনই রাখা হলো:"
 }

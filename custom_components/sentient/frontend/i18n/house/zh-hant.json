@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} 已設為 {b} 度。",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "我已讓 {a} 調到 {b}%，但還沒變化。",
  "{a} and {b} are on.": "{a} 和 {b} 已開啟。",
- "{a} and {b} are off.": "{a} 和 {b} 已關閉。"
+ "{a} and {b} are off.": "{a} 和 {b} 已關閉。",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定現在會記錄每一項變更（來自設定頁面、語音、精靈或還原的備份），以及變更前的值。設定 → 最近的變更，一點即可復原其中任意一項。"
 }

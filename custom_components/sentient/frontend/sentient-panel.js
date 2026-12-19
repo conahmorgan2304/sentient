@@ -1112,10 +1112,38 @@
         <div class="hrow"><button class="hc act" data-act="wizard"><ha-icon icon="mdi:auto-fix"></ha-icon><span><b>Set-up wizard</b><i>Ten short steps, filled in from your house</i></span></button>
           <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
+        <div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>
         <div class="hsec">Essentials</div><div class="hgrid">${menus.filter((m) => m[0] === "essentials").map(card).join("")}</div>
         <div class="hsec">Optional features</div><div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>
         <div class="hsec">Kept on their own tabs</div><div class="hgrid">${tabs.map(([tab, icon, name]) => `<button class="hc" data-act="hometab" data-id="${tab}"><ha-icon icon="${icon}"></ha-icon><span><b>${name} tab</b><i>${esc(ON_TABS[tab].filter((id) => pages[id]).map((id) => pages[id][1]).join(" · "))}</i></span><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`).join("")}</div>
         ${this._settingsErr ? `<div class="note">${esc(this._settingsErr)}</div>` : ""}`;
+    }
+
+    // 1.77: every Settings change, newest first, with one-tap undo (settings_history.py)
+    _historyRows() {
+      if (this._shist === undefined) {
+        this._shist = null;
+        this._hass.callWS({ type: "sentient/settings/history" }).then((r) => { this._shist = r.items || []; }, () => { this._shist = []; })
+          .then(() => { const el = this.shadowRoot.getElementById("shist"); if (el) el.innerHTML = this._historyRows(); });
+        return '<div class="e">LOADING…</div>';
+      }
+      if (!this._shist) return '<div class="e">LOADING…</div>';
+      if (!this._shist.length) return '<div class="e">NO CHANGES YET · EACH CHANGE SHOWS HERE WITH AN UNDO</div>';
+      const labels = (this._settings && this._settings.labels) || {};
+      const cut = (s) => s.length > 40 ? s.slice(0, 39) + "…" : s;
+      const shown = (v) => v === true ? "✓" : v === false ? "✕" : v == null || v === "" || (Array.isArray(v) && !v.length) ? "—" : cut(Array.isArray(v) ? v.join(", ") : String(v));
+      const source = { settings: "Settings page", voice: "By voice", wizard: "Set-up wizard", undo: "Undo", restore: "Backup restored" };
+      const icon = { settings: "mdi:tune-variant", voice: "mdi:account-voice", wizard: "mdi:auto-fix", undo: "mdi:undo", restore: "mdi:backup-restore" };
+      const when = (iso) => { const d = new Date(iso), today = new Date(); const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === today.toDateString() ? tm : d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " " + tm; };
+      const rows = this._shist.slice(0, this._shistAll ? 50 : 6).map((i) => {
+        const name = (k) => labels[k] || k.replaceAll("_", " ");
+        const names = i.changes.map((c) => name(c.key));
+        const detail = i.changes.slice(0, 3).map((c) => c.too_big ? esc(name(c.key)) : `${esc(name(c.key))}: ${esc(shown(c.before))} → ${esc(shown(c.after))}`).join(" · ");
+        const who = [esc(source[i.source] || "Changed elsewhere"), i.user ? esc(i.user) : ""].filter(Boolean).join(" · ");
+        return `<div class="r"><ha-icon icon="${icon[i.source] || "mdi:cog-sync-outline"}"></ha-icon><b class="wrap">${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? " +" + esc(names.length - 3) : ""}<small>${esc(when(i.time))} · ${who}</small><small>${detail}</small></b>${i.undoable ? `<button class="btn ghost sundo" data-act="sundo" data-id="${esc(i.id)}"><ha-icon icon="mdi:undo"></ha-icon>UNDO</button>` : "<u>KEPT</u>"}</div>`;
+      }).join("");
+      const more = this._shist.length > 6 && !this._shistAll ? `<button class="lnk" data-act="shistall">SHOW ALL ${esc(this._shist.length)}</button>` : "";
+      return rows + more;
     }
 
     async _loadMemories() {
@@ -1403,6 +1431,7 @@
           ...(g.id === "health" && { health_ignore_baseline: this._healthIgnoreBaseline }),
         });
         this._applySettingsSave(res);
+        this._shist = undefined;  // the front page's Recent changes shows this save next time
         this._enAt = 0; this._en = null;  // energy card follows its on/off setting
         this._mtrAt = 0; this._mtr = null;  // the meters card does too
         if (this._group !== g.id) return;
@@ -3575,6 +3604,17 @@
       else if (act === "hometab") this._show(id, true);
       else if (act === "tabpage") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._openTabPage(id); }
       else if (act === "tabpageclose") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._closeTabPage(); }
+      else if (act === "shistall") { this._shistAll = true; const box = this.shadowRoot.getElementById("shist"); if (box) box.innerHTML = this._historyRows(); }
+      else if (act === "sundo") {
+        el.disabled = true;
+        this._hass.callWS({ type: "sentient/settings/undo", change: Number(id) }).then(async (res) => {
+          this._settings = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language });
+          this._shist = undefined;
+          const labels = this._settings.labels || {};
+          if (res.skipped && res.skipped.length) window.alert(`${T("Changed again since, so left as they are:")} ${res.skipped.map((k) => labels[k] || k.replaceAll("_", " ")).join(", ")}`);
+          this._drawSide(); this._drawBody();
+        }, (e) => { el.disabled = false; window.alert(e.message || String(e)); });
+      }
       else if (act === "wizard") this._openWizard();
       else if (act === "wizback") this._wizGo(this._wiz.i - 1);
       else if (act === "wiznext") this._wizNext();
@@ -4333,6 +4373,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
   color:rgba(150,220,235,.75);border:1px solid rgba(0,255,247,.18);background:rgba(4,12,20,.7)}
 .wsx ha-icon{--mdc-icon-size:18px} .wsx:hover,.wsx:focus-visible{color:#00fff7;border-color:rgba(0,255,247,.45);outline:none}
 /* Settings front page */
+.shist{padding:8px} .shist .r{margin-bottom:5px} .shist small{display:block} .sundo{flex:none;display:flex;align-items:center;gap:5px;padding:5px 10px;font-size:10px;letter-spacing:.12em} .sundo ha-icon{--mdc-icon-size:14px}
 .shb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border-radius:10px} .shb ha-icon{--mdc-icon-size:16px} .shb:hover{background:rgba(0,255,247,.05)}
 .hsec{margin:20px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(127,239,255,.6)}
 .hrow,.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}

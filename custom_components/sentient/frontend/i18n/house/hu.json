@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} {b} fokra van állítva.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{b}%-ot kértem ettől: {a}, de még nem változott.",
  "{a} and {b} are on.": "{a} és {b} be van kapcsolva.",
- "{a} and {b} are off.": "{a} és {b} ki van kapcsolva."
+ "{a} and {b} are off.": "{a} és {b} ki van kapcsolva.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja."
 }

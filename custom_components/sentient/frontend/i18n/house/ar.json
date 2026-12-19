@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "تم ضبط {a} على {b} درجة.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "طلبت من {a} {b}%، لكنه لم يتغير بعد.",
  "{a} and {b} are on.": "{a} و{b} قيد التشغيل.",
- "{a} and {b} are off.": "{a} و{b} متوقفان."
+ "{a} and {b} are off.": "{a} و{b} متوقفان.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "صارت الإعدادات تحتفظ بكل تغيير – من صفحة الإعدادات أو بالصوت أو بالمعالج أو من نسخة احتياطية مستعادة – مع القيمة السابقة. الإعدادات ← التغييرات الأخيرة تعيد أيًا منها بلمسة واحدة."
 }

@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} e setat la {b} grade.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "I-am cerut lui {a} {b}%, dar încă nu s-a schimbat.",
  "{a} and {b} are on.": "{a} și {b} sunt pornite.",
- "{a} and {b} are off.": "{a} și {b} sunt oprite."
+ "{a} and {b} are off.": "{a} și {b} sunt oprite.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setările păstrează acum fiecare modificare – din pagina Setări, prin voce, din asistent sau dintr-o copie de rezervă restaurată – cu valoarea de dinainte. Setări → Modificări recente o anulează pe oricare dintr-o atingere."
 }

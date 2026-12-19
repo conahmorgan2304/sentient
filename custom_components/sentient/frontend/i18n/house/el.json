@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "Το {a} είναι ρυθμισμένο στους {b} βαθμούς.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Ζήτησα από το {a} {b}%, αλλά δεν έχει αλλάξει ακόμη.",
  "{a} and {b} are on.": "Τα {a} και {b} είναι αναμμένα.",
- "{a} and {b} are off.": "Τα {a} και {b} είναι σβηστά."
+ "{a} and {b} are off.": "Τα {a} και {b} είναι σβηστά.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Οι ρυθμίσεις κρατούν πλέον κάθε αλλαγή – από τη σελίδα ρυθμίσεων, με τη φωνή, τον οδηγό ή ένα αντίγραφο που επαναφέρθηκε – με την προηγούμενη τιμή. Ρυθμίσεις → Πρόσφατες αλλαγές αναιρεί οποιαδήποτε με ένα πάτημα."
 }

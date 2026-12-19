@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} {b} dereceye ayarlandı.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{a} için %{b} istedim ama henüz değişmedi.",
  "{a} and {b} are on.": "{a} ve {b} açık.",
- "{a} and {b} are off.": "{a} ve {b} kapalı."
+ "{a} and {b} are off.": "{a} ve {b} kapalı.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ayarlar artık her değişikliği – Ayarlar sayfasından, sesle, sihirbazdan ya da geri yüklenen bir yedekten – önceki değeriyle birlikte saklıyor. Ayarlar → Son değişiklikler herhangi birini tek dokunuşla geri alır."
 }

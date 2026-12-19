@@ -346,7 +346,10 @@ async def ws_wizard_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -
     options.update(clean)
     if CONF_PERSONA in clean:
         options[CONF_PERSONA] = str(clean[CONF_PERSONA]).strip() or DEFAULT_PERSONA
-    hass.config_entries.async_update_entry(entry, options=options)
+    from .settings_history import changed_by
+
+    with changed_by("wizard"):
+        hass.config_entries.async_update_entry(entry, options=options)
     out = _with_defaults(options)
     profile = _private_profile(entry)
     out[PRIVATE_ROOMS] = list(profile.get("areas") or []) if profile and profile.get("enabled", True) else []
@@ -379,7 +382,10 @@ async def ws_wizard_quick(hass: HomeAssistant, connection, msg: dict[str, Any]) 
                 continue  # a suggestion that doesn't fit is left for the person to choose
             used.append(key)
     if used:
-        hass.config_entries.async_update_entry(entry, options=options)
+        from .settings_history import changed_by
+
+        with changed_by("wizard"):
+            hass.config_entries.async_update_entry(entry, options=options)
     data = _with_defaults(options)
     profile = _private_profile(entry)
     data[PRIVATE_ROOMS] = list(profile.get("areas") or []) if profile and profile.get("enabled", True) else []
@@ -404,7 +410,10 @@ async def ws_wizard_finish(hass: HomeAssistant, connection, msg: dict[str, Any])
         connection.send_result(msg["id"], result.as_dict())
         return
     options = {**_current(entry), CONF_WIZARD_DONE: True}
-    hass.config_entries.async_update_entry(entry, options=options)
+    from .settings_history import changed_by
+
+    with changed_by("wizard"):
+        hass.config_entries.async_update_entry(entry, options=options)
     entry.runtime_data.timeline.add("mode", "Set up with the wizard", None)
     connection.send_result(msg["id"], {"done": True})
 

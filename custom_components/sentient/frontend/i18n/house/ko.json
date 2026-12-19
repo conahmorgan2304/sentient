@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a}을(를) {b}도로 맞췄습니다.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{a}에 {b}%를 요청했지만 아직 바뀌지 않았습니다.",
  "{a} and {b} are on.": "{a}와(과) {b}이(가) 켜져 있습니다.",
- "{a} and {b} are off.": "{a}와(과) {b}이(가) 꺼져 있습니다."
+ "{a} and {b} are off.": "{a}와(과) {b}이(가) 꺼져 있습니다.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "이제 설정은 설정 페이지, 음성, 마법사, 복원한 백업에서 온 모든 변경을 이전 값과 함께 기록합니다. 설정 → 최근 변경에서 어느 것이든 한 번 탭으로 되돌릴 수 있습니다."
 }

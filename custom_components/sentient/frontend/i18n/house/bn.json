@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} {b} ডিগ্রিতে সেট করা আছে।",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "আমি {a}-কে {b}% করতে বলেছি, কিন্তু এখনো বদলায়নি।",
  "{a} and {b} are on.": "{a} আর {b} চালু আছে।",
- "{a} and {b} are off.": "{a} আর {b} বন্ধ আছে।"
+ "{a} and {b} are off.": "{a} আর {b} বন্ধ আছে।",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "সেটিংস এখন প্রতিটি পরিবর্তন মনে রাখে – সেটিংস পেজ, ভয়েস, উইজার্ড বা ফেরানো ব্যাকআপ থেকে – আগের মানসহ। সেটিংস → সাম্প্রতিক পরিবর্তন যেকোনোটি এক ট্যাপে ফিরিয়ে দেয়।"
 }

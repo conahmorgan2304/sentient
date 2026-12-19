@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} rondes",
  "usually {0} s": "meestal {0} s",
  "Last 7 days": "Afgelopen 7 dagen",
- "{0} half-heard, asked again": "{0} half gehoord, opnieuw gevraagd"
+ "{0} half-heard, asked again": "{0} half gehoord, opnieuw gevraagd",
+ "Recent changes": "Recente wijzigingen",
+ "NO CHANGES YET": "NOG GEEN WIJZIGINGEN",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "ELKE WIJZIGING STAAT HIER MET EEN ONGEDAAN MAKEN",
+ "KEPT": "BEHOUDEN",
+ "SHOW ALL {0}": "ALLE {0} TONEN",
+ "Settings page": "Instellingenpagina",
+ "By voice": "Met je stem",
+ "Undo": "Ongedaan maken",
+ "Backup restored": "Back-up teruggezet",
+ "Changed elsewhere": "Elders gewijzigd",
+ "Changed again since, so left as they are:": "Sindsdien opnieuw gewijzigd, dus gelaten zoals ze zijn:"
 }

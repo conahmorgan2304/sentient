@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} rundor",
  "usually {0} s": "oftast {0} s",
  "Last 7 days": "Senaste 7 dagarna",
- "{0} half-heard, asked again": "{0} halvhörda, frågade igen"
+ "{0} half-heard, asked again": "{0} halvhörda, frågade igen",
+ "Recent changes": "Senaste ändringar",
+ "NO CHANGES YET": "INGA ÄNDRINGAR ÄN",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "VARJE ÄNDRING VISAS HÄR MED ÅNGRA",
+ "KEPT": "BEHÅLLS",
+ "SHOW ALL {0}": "VISA ALLA {0}",
+ "Settings page": "Inställningssidan",
+ "By voice": "Med rösten",
+ "Undo": "Ångra",
+ "Backup restored": "Säkerhetskopia återställd",
+ "Changed elsewhere": "Ändrad någon annanstans",
+ "Changed again since, so left as they are:": "Ändrade igen sedan dess, så de lämnas som de är:"
 }

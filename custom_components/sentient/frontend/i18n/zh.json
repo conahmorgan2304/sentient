@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} 次运行",
  "usually {0} s": "通常 {0} 秒",
  "Last 7 days": "过去 7 天",
- "{0} half-heard, asked again": "{0} 次只听到一半，已请你再说"
+ "{0} half-heard, asked again": "{0} 次只听到一半，已请你再说",
+ "Recent changes": "最近的更改",
+ "NO CHANGES YET": "还没有更改",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "每项更改都会带着撤销按钮显示在这里",
+ "KEPT": "已保留",
+ "SHOW ALL {0}": "显示全部 {0} 项",
+ "Settings page": "设置页面",
+ "By voice": "通过语音",
+ "Undo": "撤销",
+ "Backup restored": "已恢复备份",
+ "Changed elsewhere": "在别处更改",
+ "Changed again since, so left as they are:": "之后又被修改过，因此保持不变："
 }

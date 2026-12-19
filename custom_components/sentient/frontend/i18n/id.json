@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} putaran",
  "usually {0} s": "biasanya {0} dtk",
  "Last 7 days": "7 hari terakhir",
- "{0} half-heard, asked again": "{0} terdengar setengah, ditanya lagi"
+ "{0} half-heard, asked again": "{0} terdengar setengah, ditanya lagi",
+ "Recent changes": "Perubahan terbaru",
+ "NO CHANGES YET": "BELUM ADA PERUBAHAN",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "SETIAP PERUBAHAN MUNCUL DI SINI DENGAN TOMBOL URUNGKAN",
+ "KEPT": "DIPERTAHANKAN",
+ "SHOW ALL {0}": "TAMPILKAN SEMUA {0}",
+ "Settings page": "Halaman setelan",
+ "By voice": "Lewat suara",
+ "Undo": "Urungkan",
+ "Backup restored": "Cadangan dipulihkan",
+ "Changed elsewhere": "Diubah di tempat lain",
+ "Changed again since, so left as they are:": "Sudah diubah lagi sejak itu, jadi dibiarkan apa adanya:"
 }

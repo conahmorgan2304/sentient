@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} tur",
  "usually {0} s": "genellikle {0} sn",
  "Last 7 days": "Son 7 gün",
- "{0} half-heard, asked again": "{0} yarım duyuldu, yeniden soruldu"
+ "{0} half-heard, asked again": "{0} yarım duyuldu, yeniden soruldu",
+ "Recent changes": "Son değişiklikler",
+ "NO CHANGES YET": "HENÜZ DEĞİŞİKLİK YOK",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "HER DEĞİŞİKLİK BURADA GERİ ALMA İLE GÖRÜNÜR",
+ "KEPT": "KORUNDU",
+ "SHOW ALL {0}": "{0} TANESİNİN HEPSİNİ GÖSTER",
+ "Settings page": "Ayarlar sayfası",
+ "By voice": "Sesle",
+ "Undo": "Geri alma",
+ "Backup restored": "Yedek geri yüklendi",
+ "Changed elsewhere": "Başka yerde değişti",
+ "Changed again since, so left as they are:": "O zamandan beri yeniden değişti, olduğu gibi bırakıldı:"
 }

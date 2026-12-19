@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} ตั้งไว้ที่ {b} องศา",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "ฉันขอให้ {a} เป็น {b}% แล้ว แต่ยังไม่เปลี่ยน",
  "{a} and {b} are on.": "{a} และ {b} เปิดอยู่",
- "{a} and {b} are off.": "{a} และ {b} ปิดอยู่"
+ "{a} and {b} are off.": "{a} และ {b} ปิดอยู่",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ตอนนี้การตั้งค่าเก็บทุกการเปลี่ยนแปลง ไม่ว่าจากหน้าการตั้งค่า ด้วยเสียง ตัวช่วยตั้งค่า หรือข้อมูลสำรองที่กู้คืน พร้อมค่าก่อนหน้า การตั้งค่า → การเปลี่ยนแปลงล่าสุด เลิกทำรายการใดก็ได้ด้วยการแตะครั้งเดียว"
 }

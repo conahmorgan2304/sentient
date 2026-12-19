@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.77.0
+
+- **Every Settings change kept, with one-tap undo.** Settings could be changed from four places (the Settings page, by voice since 1.70, the set-up wizard and a restored backup), but nothing recorded what changed or what it was before, so a wrong change meant remembering the old value. Now (`settings_history.py`):
+  - each saved change records the time, where it came from (Settings page and which group, by voice, the wizard, a restored backup, or changed elsewhere), who made it when Home Assistant knows, and each setting's value before and after. The last 50 changes are kept; very long values (such as notes) are shortened;
+  - Settings → "Recent changes" on the front page lists them newest first, with switches shown as ✓ or ✕, and an **Undo** button that puts back the values from before that change, through the same save as the Settings page (so the settings that are always on stay on). A setting that has been changed again since is left as it is now and named; an undo is itself recorded, so it can be undone;
+  - a change whose settings have all been changed again since is shown as "kept" instead of offering Undo;
+  - only admins can see the list or undo. Nothing leaves the house.
+
 ## 1.76.0
 
 - **More commands done on the spot, with no AI call.** Since 1.68 a plain on or off for one named light, fan or switch has been done by Sentient itself. The next most common plain commands still went to the AI and waited for it. Now (`local_commands.py`) these are done straight away too, with the same checks as guarded control (exposed to Assist, not on the never-touch list, allowed for this person, not labelled "ask first"), sent once and confirmed by the device's own report:

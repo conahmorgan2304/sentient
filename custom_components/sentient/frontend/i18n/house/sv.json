@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} är inställd på {b} grader.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Jag bad {a} om {b} %, men den har inte ändrats än.",
  "{a} and {b} are on.": "{a} och {b} är på.",
- "{a} and {b} are off.": "{a} och {b} är av."
+ "{a} and {b} are off.": "{a} och {b} är av.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Inställningarna sparar nu varje ändring – från inställningssidan, med rösten, guiden eller en återställd säkerhetskopia – med värdet från innan. Inställningar → Senaste ändringar ångrar vilken som helst med ett tryck."
 }

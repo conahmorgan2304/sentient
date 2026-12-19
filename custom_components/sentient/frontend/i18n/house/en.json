@@ -795,6 +795,7 @@
  "Setting up now asks only for a name; the wizard can then fill in everything it finds with one tap.",
  "Settings for personal assistance, Telegram, repeating reminders and the Sentient Dashboard are translated into every language, and What's new covers every release since 1.24.7.",
  "Settings has 51 fewer switches: features that only make answers more accurate are always on, and related options follow their main switch.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.",
  "Settings suggestions are switched off",
  "Settings → Apps → Sentient Voice Engine: check it is started.",
  "Settings → Books & recipes → Reading voice.",

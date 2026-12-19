@@ -1504,5 +1504,16 @@
  "{0} runs": "جولات: {0}",
  "usually {0} s": "عادة {0} ث",
  "Last 7 days": "آخر 7 أيام",
- "{0} half-heard, asked again": "{0} سُمعت نصفها، وأُعيد السؤال"
+ "{0} half-heard, asked again": "{0} سُمعت نصفها، وأُعيد السؤال",
+ "Recent changes": "التغييرات الأخيرة",
+ "NO CHANGES YET": "لا تغييرات بعد",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "يظهر كل تغيير هنا مع زر تراجع",
+ "KEPT": "أُبقي",
+ "SHOW ALL {0}": "عرض الكل ({0})",
+ "Settings page": "صفحة الإعدادات",
+ "By voice": "بالصوت",
+ "Undo": "تراجع",
+ "Backup restored": "استُعيدت نسخة احتياطية",
+ "Changed elsewhere": "تغيّر في مكان آخر",
+ "Changed again since, so left as they are:": "تغيّرت مجددًا منذ ذلك الحين، فتُركت كما هي:"
 }

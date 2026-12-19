@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} ustawiono na {b} stopni.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Poprosiłem {a} o {b}%, ale jeszcze się nie zmieniło.",
  "{a} and {b} are on.": "{a} i {b} są włączone.",
- "{a} and {b} are off.": "{a} i {b} są wyłączone."
+ "{a} and {b} are off.": "{a} i {b} są wyłączone.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ustawienia zapamiętują teraz każdą zmianę – ze strony ustawień, głosem, z kreatora albo z przywróconej kopii – razem z poprzednią wartością. Ustawienia → Ostatnie zmiany cofa każdą z nich jednym dotknięciem."
 }

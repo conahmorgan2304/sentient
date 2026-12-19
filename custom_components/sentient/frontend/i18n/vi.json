@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} lượt",
  "usually {0} s": "thường {0} giây",
  "Last 7 days": "7 ngày qua",
- "{0} half-heard, asked again": "{0} nghe được một nửa, đã hỏi lại"
+ "{0} half-heard, asked again": "{0} nghe được một nửa, đã hỏi lại",
+ "Recent changes": "Thay đổi gần đây",
+ "NO CHANGES YET": "CHƯA CÓ THAY ĐỔI",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "MỖI THAY ĐỔI HIỆN Ở ĐÂY KÈM NÚT HOÀN TÁC",
+ "KEPT": "GIỮ NGUYÊN",
+ "SHOW ALL {0}": "HIỆN TẤT CẢ {0}",
+ "Settings page": "Trang cài đặt",
+ "By voice": "Bằng giọng nói",
+ "Undo": "Hoàn tác",
+ "Backup restored": "Đã khôi phục bản sao lưu",
+ "Changed elsewhere": "Đổi ở nơi khác",
+ "Changed again since, so left as they are:": "Đã đổi lại từ đó, nên được giữ nguyên:"
 }

@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} {b} डिग्री पर सेट है।",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "मैंने {a} से {b}% माँगा, लेकिन अभी बदला नहीं है।",
  "{a} and {b} are on.": "{a} और {b} चालू हैं।",
- "{a} and {b} are off.": "{a} और {b} बंद हैं।"
+ "{a} and {b} are off.": "{a} और {b} बंद हैं।",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "सेटिंग्स अब हर बदलाव याद रखती हैं – सेटिंग्स पेज से, आवाज़ से, विज़ार्ड से या बहाल किए गए बैकअप से – पिछले मान के साथ। सेटिंग्स → हाल के बदलाव किसी को भी एक टैप में वापस कर देता है।"
 }

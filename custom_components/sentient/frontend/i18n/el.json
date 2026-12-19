@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} γύροι",
  "usually {0} s": "συνήθως {0} s",
  "Last 7 days": "Τελευταίες 7 ημέρες",
- "{0} half-heard, asked again": "{0} μισοακούστηκαν, ξαναρωτήθηκαν"
+ "{0} half-heard, asked again": "{0} μισοακούστηκαν, ξαναρωτήθηκαν",
+ "Recent changes": "Πρόσφατες αλλαγές",
+ "NO CHANGES YET": "ΚΑΜΙΑ ΑΛΛΑΓΗ ΑΚΟΜΗ",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "ΚΑΘΕ ΑΛΛΑΓΗ ΕΜΦΑΝΙΖΕΤΑΙ ΕΔΩ ΜΕ ΑΝΑΙΡΕΣΗ",
+ "KEPT": "ΚΡΑΤΗΘΗΚΕ",
+ "SHOW ALL {0}": "ΟΛΕΣ ΟΙ {0}",
+ "Settings page": "Σελίδα ρυθμίσεων",
+ "By voice": "Με τη φωνή",
+ "Undo": "Αναίρεση",
+ "Backup restored": "Επαναφορά αντιγράφου",
+ "Changed elsewhere": "Άλλαξε αλλού",
+ "Changed again since, so left as they are:": "Άλλαξαν ξανά από τότε, οπότε μένουν όπως είναι:"
 }

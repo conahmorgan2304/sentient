@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} を {b} 度に設定しました。",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{a} に {b}% を頼みましたが、まだ変わっていません。",
  "{a} and {b} are on.": "{a} と {b} はオンです。",
- "{a} and {b} are off.": "{a} と {b} はオフです。"
+ "{a} and {b} are off.": "{a} と {b} はオフです。",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。"
 }

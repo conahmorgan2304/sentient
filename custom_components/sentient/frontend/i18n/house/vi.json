@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} được đặt ở {b} độ.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Tôi đã yêu cầu {a} lên {b}%, nhưng chưa thay đổi.",
  "{a} and {b} are on.": "{a} và {b} đang bật.",
- "{a} and {b} are off.": "{a} và {b} đang tắt."
+ "{a} and {b} are off.": "{a} và {b} đang tắt.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Cài đặt giờ lưu lại mọi thay đổi – từ trang cài đặt, bằng giọng nói, trình hướng dẫn hay bản sao lưu được khôi phục – cùng giá trị trước đó. Cài đặt → Thay đổi gần đây hoàn tác bất kỳ thay đổi nào chỉ với một chạm."
 }

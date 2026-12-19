@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a}: установлено {b} градусов.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Я попросил {a} выставить {b} %, но пока ничего не изменилось.",
  "{a} and {b} are on.": "{a} и {b} включены.",
- "{a} and {b} are off.": "{a} и {b} выключены."
+ "{a} and {b} are off.": "{a} и {b} выключены.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Настройки теперь хранят каждое изменение — со страницы настроек, голосом, мастером или из восстановленной копии — вместе с прежним значением. Настройки → Последние изменения отменяет любое одним касанием."
 }

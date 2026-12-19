@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} on asetettu {b} asteeseen.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Pyysin laitteelta {a} {b} %, mutta se ei ole vielä muuttunut.",
  "{a} and {b} are on.": "{a} ja {b} ovat päällä.",
- "{a} and {b} are off.": "{a} ja {b} ovat pois päältä."
+ "{a} and {b} are off.": "{a} ja {b} ovat pois päältä.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Asetukset pitävät nyt kirjaa jokaisesta muutoksesta – asetussivulta, äänellä, ohjatusta asennuksesta tai palautetusta varmuuskopiosta – aiemman arvon kanssa. Asetukset → Viimeisimmät muutokset kumoaa minkä tahansa yhdellä napautuksella."
 }

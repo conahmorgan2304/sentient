@@ -61,6 +61,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/cameras"},
     {"type": "sentient/brain"},
     {"type": "sentient/backups"},
+    {"type": "sentient/settings/history"},
     *({"type": "sentient/items", "kind": kind} for kind in KINDS),
 ]
 

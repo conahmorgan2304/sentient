@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a}: встановлено {b} градусів.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Я попросив {a} виставити {b} %, але поки нічого не змінилося.",
  "{a} and {b} are on.": "{a} і {b} увімкнені.",
- "{a} and {b} are off.": "{a} і {b} вимкнені."
+ "{a} and {b} are off.": "{a} і {b} вимкнені.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Налаштування тепер зберігають кожну зміну — зі сторінки налаштувань, голосом, майстром чи з відновленої копії — разом із попереднім значенням. Налаштування → Останні зміни скасовує будь-яку одним дотиком."
 }

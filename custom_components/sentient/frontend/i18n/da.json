@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} runder",
  "usually {0} s": "som regel {0} s",
  "Last 7 days": "Seneste 7 dage",
- "{0} half-heard, asked again": "{0} halvt hørt, spurgt igen"
+ "{0} half-heard, asked again": "{0} halvt hørt, spurgt igen",
+ "Recent changes": "Seneste ændringer",
+ "NO CHANGES YET": "INGEN ÆNDRINGER ENDNU",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "HVER ÆNDRING VISES HER MED FORTRYD",
+ "KEPT": "BEHOLDT",
+ "SHOW ALL {0}": "VIS ALLE {0}",
+ "Settings page": "Indstillingssiden",
+ "By voice": "Med stemmen",
+ "Undo": "Fortryd",
+ "Backup restored": "Backup gendannet",
+ "Changed elsewhere": "Ændret et andet sted",
+ "Changed again since, so left as they are:": "Ændret igen siden, så de bliver som de er:"
 }

@@ -118,6 +118,9 @@ def schedule_save(hass: HomeAssistant, entry: Any, key: str, value: bool) -> Non
             return
         options = {**entry.data, **entry.options, key: value}
         options.update(fixed_settings(options))
-        hass.config_entries.async_update_entry(entry, options=options)
+        from .settings_history import changed_by
+
+        with changed_by("voice"):
+            hass.config_entries.async_update_entry(entry, options=options)
 
     async_call_later(hass, SAVE_AFTER, _save)

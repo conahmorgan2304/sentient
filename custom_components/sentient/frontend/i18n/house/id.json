@@ -1906,5 +1906,6 @@
  "{a} is set to {b} degrees.": "{a} diatur ke {b} derajat.",
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Saya meminta {a} ke {b}%, tapi belum berubah.",
  "{a} and {b} are on.": "{a} dan {b} menyala.",
- "{a} and {b} are off.": "{a} dan {b} mati."
+ "{a} and {b} are off.": "{a} dan {b} mati.",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setelan kini menyimpan setiap perubahan – dari halaman setelan, lewat suara, wizard, atau cadangan yang dipulihkan – beserta nilai sebelumnya. Setelan → Perubahan terbaru mengurungkan yang mana pun dengan sekali ketuk."
 }

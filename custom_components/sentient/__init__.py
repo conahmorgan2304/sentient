@@ -224,6 +224,7 @@ class SentientRuntime:
     brain: Any = None  # the database, house ledger, expectations, beliefs and learning (brain.py)
     window_heat: Any = None  # an open window turns its room's heater down (window_heating.py)
     voice_runs: Any = None  # every speaker run timed end to end (voice_runs.py)
+    settings_history: Any = None  # every Settings change, with undo (settings_history.py)
     tonight: Any = None  # "make sure everything's ready for tonight" (tonight.py)
     warnings: Any = None  # official weather and flood warnings
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
@@ -834,6 +835,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     await quality.async_load(bool(options.get("voice_timing_diagnostics")))
     entry.runtime_data.conversation_quality = quality
     entry.async_on_unload(quality.async_stop)
+    from .settings_history import SettingsHistory
+
+    history = SettingsHistory(hass, entry.entry_id)  # every Settings change, with undo (settings_history.py)
+    await history.async_load()
+    entry.runtime_data.settings_history = history
     from .voice_runs import VoiceRuns
 
     # every speaker run timed end to end from Home Assistant's own debug runs (Mind page, Voice Nodes, House health)
@@ -1007,6 +1013,12 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     changed = {k for k in old.keys() | options.keys() if old.get(k) != options.get(k)}
     if not changed:
         return  # a no-op save must not interrupt active work
+    if (history := entry.runtime_data.settings_history) is not None:
+        try:
+            if history.record(old, options, changed) is not None:
+                await history.async_save()  # before any reload below starts a new runtime that loads it
+        except Exception:  # noqa: BLE001 - keeping a record must never stop a setting from taking effect
+            _LOGGER.debug("Sentient: settings change not recorded", exc_info=True)
     if changed <= {CONF_HEALTH_IGNORE, CONF_HEALTH_IGNORE_DEVICES}:
         for key in changed:
             if key in options:

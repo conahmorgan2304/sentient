@@ -266,7 +266,10 @@ def import_all(hass: HomeAssistant, entry, data: dict[str, Any], settings: bool 
     if counts['learned_choices']:
         rt.learner._save()
     if settings and restored_settings:
-        hass.config_entries.async_update_entry(entry, options={**entry.options, **restored_settings})
+        from .settings_history import changed_by
+
+        with changed_by("restore"):
+            hass.config_entries.async_update_entry(entry, options={**entry.options, **restored_settings})
         counts['settings'] = 1
     return counts
 
