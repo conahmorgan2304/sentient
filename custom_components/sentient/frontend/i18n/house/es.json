@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Una petición por voz que no funcionó envía ahora una notificación al móvil en lugar de dos.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "La autoprueba nocturna ya no marca como incorrectas respuestas correctas como «diecisiete grados y medio».",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "La comprobación de cámaras ahora lee el resumen propio de Frigate para cada cámara elegida, sin mirada de IA.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient pregunta por el mismo dispositivo como mucho una vez cada quince días."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient pregunta por el mismo dispositivo como mucho una vez cada quince días.",
+ "{a} is on.": "{a} está encendido.",
+ "{a} is off.": "{a} está apagado.",
+ "{a} was already on.": "{a} ya estaba encendido.",
+ "{a} was already off.": "{a} ya estaba apagado.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Las órdenes sencillas como «apaga la luz de la cocina» ahora se hacen al momento, sin llamar a la IA."
 }

@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "En röstförfrågan som inte fungerade skickar nu en telefonavisering i stället för två.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Det nattliga självtestet markerar inte längre rätta svar som fel, till exempel ”sjutton och en halv grad”.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kamerakontroll läser nu Frigates egen sammanfattning för varje vald kamera, utan en AI-titt.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient frågar om samma enhet högst en gång varannan vecka."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient frågar om samma enhet högst en gång varannan vecka.",
+ "{a} is on.": "{a} är på.",
+ "{a} is off.": "{a} är av.",
+ "{a} was already on.": "{a} var redan på.",
+ "{a} was already off.": "{a} var redan av.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Enkla kommandon som \"släck köksbelysningen\" görs nu direkt, utan AI-anrop."
 }

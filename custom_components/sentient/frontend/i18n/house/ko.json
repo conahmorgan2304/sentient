@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "실패한 음성 요청은 이제 휴대폰 알림을 두 개가 아니라 하나만 보냅니다.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "야간 자체 테스트가 이제 \"17.5도\" 같은 정답을 오답으로 처리하지 않습니다.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "카메라 확인이 이제 선택한 모든 카메라에 대해 AI로 보지 않고 Frigate 자체 요약을 읽습니다.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient는 같은 기기에 대해 최대 2주에 한 번만 질문합니다."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient는 같은 기기에 대해 최대 2주에 한 번만 질문합니다.",
+ "{a} is on.": "{a} 켜져 있어요.",
+ "{a} is off.": "{a} 꺼져 있어요.",
+ "{a} was already on.": "{a} 이미 켜져 있었어요.",
+ "{a} was already off.": "{a} 이미 꺼져 있었어요.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"주방 조명 꺼 줘\" 같은 간단한 명령은 이제 AI 호출 없이 바로 처리됩니다."
 }

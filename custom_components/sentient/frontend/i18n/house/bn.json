@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "যে ভয়েস অনুরোধ কাজ করেনি, সেটি এখন দুটির বদলে ফোনে একটি বিজ্ঞপ্তি পাঠায়।",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "রাতের স্ব-পরীক্ষা এখন আর \"সাড়ে সতেরো ডিগ্রি\"-র মতো সঠিক উত্তরকে ভুল ধরে না।",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "ক্যামেরা পরীক্ষা এখন প্রতিটি বাছাই করা ক্যামেরার জন্য Frigate-এর নিজস্ব সারাংশ পড়ে, এআই দিয়ে না দেখে।",
- "Sentient asks about the same device at most once a fortnight.": "Sentient একই ডিভাইস নিয়ে দুই সপ্তাহে বড়জোর একবার প্রশ্ন করে।"
+ "Sentient asks about the same device at most once a fortnight.": "Sentient একই ডিভাইস নিয়ে দুই সপ্তাহে বড়জোর একবার প্রশ্ন করে।",
+ "{a} is on.": "{a} চালু আছে।",
+ "{a} is off.": "{a} বন্ধ আছে।",
+ "{a} was already on.": "{a} আগে থেকেই চালু ছিল।",
+ "{a} was already off.": "{a} আগে থেকেই বন্ধ ছিল।",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "\"রান্নাঘরের আলো বন্ধ করো\"-র মতো সহজ নির্দেশ এখন এআই কল ছাড়াই সঙ্গে সঙ্গে হয়ে যায়।"
 }

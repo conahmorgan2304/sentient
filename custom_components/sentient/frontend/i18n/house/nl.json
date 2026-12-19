@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Een spraakverzoek dat niet lukte, stuurt nu één telefoonmelding in plaats van twee.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "De nachtelijke zelftest rekent goede antwoorden zoals \"zeventienenhalve graad\" niet meer fout.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Camera's controleren leest nu voor elke gekozen camera de eigen samenvatting van Frigate, zonder AI-blik.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient vraagt hoogstens eens per twee weken naar hetzelfde apparaat."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient vraagt hoogstens eens per twee weken naar hetzelfde apparaat.",
+ "{a} is on.": "{a} staat aan.",
+ "{a} is off.": "{a} staat uit.",
+ "{a} was already on.": "{a} stond al aan.",
+ "{a} was already off.": "{a} stond al uit.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Eenvoudige opdrachten zoals \"zet de keukenlamp uit\" worden nu meteen uitgevoerd, zonder AI-aanroep."
 }

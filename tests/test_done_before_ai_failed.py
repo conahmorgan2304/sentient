@@ -97,7 +97,8 @@ async def test_assist_reply_when_provider_fails(hass, caplog, case, asked, langu
     provider_id = registry.async_get_or_create('conversation', provider.domain, 'test', config_entry=provider).entity_id
     entry = await _setup(hass, voice_agent=provider_id, voice_language=language, automatic_language=case != 'quiet_warning',
                          speak_house_language=True, backup_agent='conversation.backup', conversation_sessions=True,
-                         quiet_verified_power=case.startswith('quiet_'))
+                         quiet_verified_power=case.startswith('quiet_'),
+                         local_commands=False)  # these cases are about the AI's own device call
     agent_id = registry.async_get_entity_id('conversation', entry.domain, f'{entry.entry_id}_voice')
     assert agent_id
     tool_results = []

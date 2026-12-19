@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "طلب صوتي لم ينجح يرسل الآن إشعاراً واحداً إلى الهاتف بدلاً من اثنين.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "لم يعد الاختبار الذاتي الليلي يحتسب الإجابات الصحيحة خاطئة، مثل \"سبع عشرة درجة ونصف\".",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "يقرأ فحص الكاميرات الآن ملخص Frigate نفسه لكل كاميرا مختارة، دون نظرة من الذكاء الاصطناعي.",
- "Sentient asks about the same device at most once a fortnight.": "يسأل Sentient عن الجهاز نفسه مرة واحدة كل أسبوعين على الأكثر."
+ "Sentient asks about the same device at most once a fortnight.": "يسأل Sentient عن الجهاز نفسه مرة واحدة كل أسبوعين على الأكثر.",
+ "{a} is on.": "{a} قيد التشغيل.",
+ "{a} is off.": "{a} متوقف.",
+ "{a} was already on.": "كان {a} قيد التشغيل بالفعل.",
+ "{a} was already off.": "كان {a} متوقفًا بالفعل.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "الأوامر البسيطة مثل \"أطفئ ضوء المطبخ\" تُنفَّذ الآن فورًا، دون استدعاء الذكاء الاصطناعي."
 }

@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "คำขอด้วยเสียงที่ไม่สำเร็จตอนนี้ส่งการแจ้งเตือนไปยังโทรศัพท์เพียงครั้งเดียวแทนสองครั้ง",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "การทดสอบตัวเองตอนกลางคืนไม่ตัดสินคำตอบที่ถูกว่าผิดอีกต่อไป เช่น \"สิบเจ็ดองศาครึ่ง\"",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "การตรวจกล้องตอนนี้อ่านสรุปของ Frigate เองสำหรับกล้องทุกตัวที่เลือก โดยไม่ต้องให้ AI ดู",
- "Sentient asks about the same device at most once a fortnight.": "Sentient ถามเกี่ยวกับอุปกรณ์เดียวกันไม่เกินสองสัปดาห์ครั้ง"
+ "Sentient asks about the same device at most once a fortnight.": "Sentient ถามเกี่ยวกับอุปกรณ์เดียวกันไม่เกินสองสัปดาห์ครั้ง",
+ "{a} is on.": "{a} เปิดอยู่",
+ "{a} is off.": "{a} ปิดอยู่",
+ "{a} was already on.": "{a} เปิดอยู่แล้ว",
+ "{a} was already off.": "{a} ปิดอยู่แล้ว",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "คำสั่งง่ายๆ เช่น \"ปิดไฟห้องครัว\" ตอนนี้ทำได้ทันที โดยไม่ต้องเรียก AI"
 }

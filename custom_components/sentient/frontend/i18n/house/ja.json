@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "うまくいかなかった音声リクエストの通知は、スマートフォンに2件ではなく1件だけ届くようになりました。",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "夜間のセルフテストが、「17度半」のような正しい答えを誤りと判定しなくなりました。",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "カメラの確認では、選んだすべてのカメラについて Frigate 自身の要約を読むようになり、AI で見ることはありません。",
- "Sentient asks about the same device at most once a fortnight.": "Sentient が同じデバイスについて質問するのは、最大で2週間に1回です。"
+ "Sentient asks about the same device at most once a fortnight.": "Sentient が同じデバイスについて質問するのは、最大で2週間に1回です。",
+ "{a} is on.": "{a}はオンです。",
+ "{a} is off.": "{a}はオフです。",
+ "{a} was already on.": "{a}はすでにオンでした。",
+ "{a} was already off.": "{a}はすでにオフでした。",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "「キッチンの照明を消して」のようなシンプルなコマンドは、AIを呼ばずにすぐ実行されるようになりました。"
 }

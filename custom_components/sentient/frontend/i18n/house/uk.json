@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Голосовий запит, який не спрацював, тепер надсилає одне сповіщення на телефон замість двох.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Нічний самотест більше не позначає правильні відповіді, як-от «сімнадцять з половиною градусів», як хибні.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Перевірка камер тепер читає власний підсумок Frigate для кожної вибраної камери, без перегляду ШІ.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient питає про той самий пристрій не частіше ніж раз на два тижні."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient питає про той самий пристрій не частіше ніж раз на два тижні.",
+ "{a} is on.": "{a}: увімкнено.",
+ "{a} is off.": "{a}: вимкнено.",
+ "{a} was already on.": "{a}: уже було увімкнено.",
+ "{a} was already off.": "{a}: уже було вимкнено.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Прості команди на кшталт «вимкни світло на кухні» тепер виконуються одразу, без звернення до ШІ."
 }

@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "未成功的语音请求现在只发送一条手机通知，而不是两条。",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "夜间自检不再把“十七度半”这样的正确回答判为错误。",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "检查摄像头时，现在会读取每个所选摄像头的 Frigate 自带摘要，不再用 AI 查看。",
- "Sentient asks about the same device at most once a fortnight.": "Sentient 对同一设备最多每两周询问一次。"
+ "Sentient asks about the same device at most once a fortnight.": "Sentient 对同一设备最多每两周询问一次。",
+ "{a} is on.": "{a}已打开。",
+ "{a} is off.": "{a}已关闭。",
+ "{a} was already on.": "{a}原本就是开着的。",
+ "{a} was already off.": "{a}原本就是关着的。",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "像“关掉厨房灯”这样的简单命令现在会立即执行，无需调用 AI。"
 }
