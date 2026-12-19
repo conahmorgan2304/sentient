@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "O cerere vocală care nu a funcționat trimite acum o singură notificare pe telefon în loc de două.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Autotestul de noapte nu mai marchează drept greșite răspunsurile corecte, cum ar fi „șaptesprezece grade și jumătate”.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Verificarea camerelor citește acum rezumatul propriu al Frigate pentru fiecare cameră aleasă, fără privire IA.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient întreabă despre același dispozitiv cel mult o dată la două săptămâni."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient întreabă despre același dispozitiv cel mult o dată la două săptămâni.",
+ "{a} is on.": "{a} este pornit.",
+ "{a} is off.": "{a} este oprit.",
+ "{a} was already on.": "{a} era deja pornit.",
+ "{a} was already off.": "{a} era deja oprit.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Comenzile simple precum „stinge lumina din bucătărie” se fac acum imediat, fără apel la AI."
 }

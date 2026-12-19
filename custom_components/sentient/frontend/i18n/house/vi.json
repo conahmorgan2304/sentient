@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Một yêu cầu bằng giọng nói không thành công giờ chỉ gửi một thông báo điện thoại thay vì hai.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Bài tự kiểm tra ban đêm không còn chấm sai các câu trả lời đúng, như \"mười bảy độ rưỡi\".",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Việc kiểm tra camera giờ đọc bản tóm tắt của chính Frigate cho mọi camera đã chọn, không cần AI xem.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient hỏi về cùng một thiết bị tối đa hai tuần một lần."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient hỏi về cùng một thiết bị tối đa hai tuần một lần.",
+ "{a} is on.": "{a} đang bật.",
+ "{a} is off.": "{a} đang tắt.",
+ "{a} was already on.": "{a} vốn đã bật.",
+ "{a} was already off.": "{a} vốn đã tắt.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Các lệnh đơn giản như \"tắt đèn bếp\" giờ được làm ngay, không cần gọi AI."
 }

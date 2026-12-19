@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Epäonnistunut äänipyyntö lähettää nyt yhden puhelinilmoituksen kahden sijaan.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Öinen itsetesti ei enää merkitse oikeita vastauksia vääriksi, kuten ”seitsemäntoista ja puoli astetta”.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kameratarkistus lukee nyt Frigaten oman yhteenvedon jokaisesta valitusta kamerasta ilman tekoälyn katsetta.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient kysyy samasta laitteesta enintään kerran kahdessa viikossa."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient kysyy samasta laitteesta enintään kerran kahdessa viikossa.",
+ "{a} is on.": "{a} on päällä.",
+ "{a} is off.": "{a} on pois päältä.",
+ "{a} was already on.": "{a} oli jo päällä.",
+ "{a} was already off.": "{a} oli jo pois päältä.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Yksinkertaiset komennot, kuten \"sammuta keittiön valo\", hoidetaan nyt heti ilman tekoälykutsua."
 }

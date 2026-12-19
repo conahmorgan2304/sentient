@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "Hlasový požadavek, který nevyšel, teď pošle jedno oznámení do telefonu místo dvou.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Noční autotest už neoznačuje správné odpovědi, jako „sedmnáct a půl stupně“, za špatné.",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kontrola kamer teď čte vlastní shrnutí Frigate pro každou vybranou kameru, bez pohledu AI.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient se na stejné zařízení ptá nejvýš jednou za čtrnáct dní."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient se na stejné zařízení ptá nejvýš jednou za čtrnáct dní.",
+ "{a} is on.": "{a}: zapnuto.",
+ "{a} is off.": "{a}: vypnuto.",
+ "{a} was already on.": "{a}: už bylo zapnuto.",
+ "{a} was already off.": "{a}: už bylo vypnuto.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Jednoduché příkazy jako „vypni světlo v kuchyni“ se teď provedou hned, bez volání AI."
 }

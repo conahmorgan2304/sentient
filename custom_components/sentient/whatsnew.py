@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.68.0": [
+        "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.",
+    ],
     "1.67.1": [
         "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".",
         "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.",

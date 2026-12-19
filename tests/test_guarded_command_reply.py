@@ -62,7 +62,8 @@ async def assist(hass):
     assert provider_id
     rounds = client.chat
     sentient = await _setup(hass, guarded_control=True, voice_agent=provider_id, voice_undo=True,
-                            conversation_sessions=True, conversation_style='natural', focused_tools=True)
+                            conversation_sessions=True, conversation_style='natural', focused_tools=True,
+                            local_commands=False)  # the guarded AI route itself; test_local_commands covers the other
     agent_id = registry.async_get_entity_id('conversation', sentient.domain, f'{sentient.entry_id}_voice')
     assert agent_id
 

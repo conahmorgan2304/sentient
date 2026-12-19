@@ -1879,5 +1879,10 @@
  "A voice request that didn't work sends one phone notification instead of two.": "בקשה קולית שלא הצליחה שולחת עכשיו התראה אחת לטלפון במקום שתיים.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "הבדיקה העצמית הלילית כבר לא מסמנת תשובות נכונות כשגויות, כמו \"שבע עשרה וחצי מעלות\".",
  "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "בדיקת המצלמות קוראת עכשיו את הסיכום של Frigate עצמו לכל מצלמה שנבחרה, בלי מבט של בינה מלאכותית.",
- "Sentient asks about the same device at most once a fortnight.": "Sentient שואל על אותו מכשיר לכל היותר פעם בשבועיים."
+ "Sentient asks about the same device at most once a fortnight.": "Sentient שואל על אותו מכשיר לכל היותר פעם בשבועיים.",
+ "{a} is on.": "{a} פועל.",
+ "{a} is off.": "{a} כבוי.",
+ "{a} was already on.": "{a} כבר פעל.",
+ "{a} was already off.": "{a} כבר היה כבוי.",
+ "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "פקודות פשוטות כמו \"כבה את האור במטבח\" מתבצעות עכשיו מיד, בלי קריאה לבינה המלאכותית."
 }
