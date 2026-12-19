@@ -123,6 +123,12 @@ async def test_times_are_said_to_the_minute(hass: HomeAssistant) -> None:
     from custom_components.sentient.watches import local_when
     from tests.test_phase1 import _prompt, _setup as setup_one
 
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    hass.states.async_set("calendar.home", "off", {"friendly_name": "Home"})
+    async_expose_entity(hass, "conversation", "calendar.home", True)  # the calendar wording comes with its tool
     await setup_one(hass)
     prompt = await _prompt(hass)
     assert "say it to the minute" in prompt

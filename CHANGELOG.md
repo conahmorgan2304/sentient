@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.72.0
+
+- **Slimmer voice turns, for quicker replies.** Measured on a real house on 18–19 Dec: the voice's median AI answer took 1.7 seconds, and most of what the model read each turn wasn't the instructions but the tools' descriptions (about 53,000 characters for every tool, against about 8,000 of instructions). A request that matched no topic got every tool. Now (`focus.py`, `llm_api.py`):
+  - a plain device command that reaches the AI ("set the kitchen light to 40%") gets only what a command can need: which one, its status, put it back, a timed version, remember, correct (9 tools instead of 23). In a test house with most features on, that turn reads 54% less;
+  - chat ("tell me a joke", "thanks", "what time is it?", "how do you spell…") gets the always-on tools (23 instead of every one), 59% less;
+  - a request that matches no topic still gets every tool except the specialists (books, recipes, parties, plans, rules, scenes, holiday mode, manuals, goals, meters, quiet, settings and so on), 26% less. Each specialist comes in as soon as its own words are said, as before;
+  - the prompt only explains tools the turn was given (calendar, announcements, watches, lists, spots, routines, Telegram, follow-ups and so on), so every turn reads a little less. Rules that always apply stay: house rules, banned words, "you have no body", the time and the weather;
+  - a bare "yes" with nothing remembered before it, an investigation across several topics, and anything not through the voice agent still get every tool. A story game in play keeps its tools whatever is said.
+- **The speed is measured.** Each voice turn now records how many tools it was given and how long their descriptions were, alongside the prompt size. Mind → How conversations go shows how many words the voice reads a turn and how many of them describe tools. The voice prompt preview (`sentient/voice/prompt`) takes the words of a request and shows the tools that request would get and their size.
+
 ## 1.71.0
 
 - **Door visits described from Frigate's summary.** On 18 Dec, 15 of the day's 33 AI calls were Sentient looking at people walking up to the front door, while Frigate's own AI summarised the same moments. Now, when clip watch reads Frigate's summaries for the door camera (Settings → Cameras: clip watch on, *Who writes the summary* = Frigate, the door camera chosen, at any time of day, and Frigate's messages arriving over MQTT):

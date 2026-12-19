@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.72.0": [
+        "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.",
+    ],
     "1.71.0": [
         "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.",
     ],

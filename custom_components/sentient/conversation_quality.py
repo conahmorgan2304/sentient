@@ -108,7 +108,8 @@ class ConversationQuality:
     def record(self, *, text: str, reply: str, carried: bool, asked_back: bool, error: bool,
                ms: int | None = None, memories: list[str] | None = None, recalled: bool = False,
                corrected: bool = False, prompt_chars: int | None = None, instant: bool = False,
-               carry_kind: str | None = None, voice_id_block: str | None = None) -> dict[str, Any]:
+               carry_kind: str | None = None, voice_id_block: str | None = None,
+               tool_chars: int | None = None, tools: int | None = None) -> dict[str, Any]:
         kind = classify(text)
         offered = list(memories or [])
         turn = {"time": dt_util.utcnow().isoformat(), "carried": bool(carried), "kind": kind,
@@ -120,7 +121,10 @@ class ConversationQuality:
                 "relevant_offered": sum(_shows_in(m, text, 1) for m in offered),
                 "recalled": bool(recalled), "memory_corrected": bool(corrected),
                 # 22 Nov: is the voice getting slower as it's given more to read, and how much do instant answers save
-                "prompt_chars": prompt_chars if isinstance(prompt_chars, int) else None, "instant": bool(instant)}
+                "prompt_chars": prompt_chars if isinstance(prompt_chars, int) else None, "instant": bool(instant),
+                # 19 Dec: the tools' descriptions are most of what it reads, so they're counted too
+                "tool_chars": tool_chars if isinstance(tool_chars, int) else None,
+                "tools": tools if isinstance(tools, int) else None}
         sigs = signatures(reply)
         if sigs and not error:
             since = (dt_util.utcnow() - __import__("datetime").timedelta(hours=REPEAT_HOURS)).isoformat()
@@ -187,7 +191,8 @@ def _speed(turns: list[dict[str, Any]]) -> dict[str, Any]:
     instant = [t for t in turns if t.get("instant")]
     by_ai = [t for t in turns if not t.get("instant")]
     return {"instant_answers": len(instant), "instant_ms": mid([t.get("ms") for t in instant]),
-            "ai_ms": mid([t.get("ms") for t in by_ai]), "prompt_chars": mid([t.get("prompt_chars") for t in by_ai])}
+            "ai_ms": mid([t.get("ms") for t in by_ai]), "prompt_chars": mid([t.get("prompt_chars") for t in by_ai]),
+            "tool_chars": mid([t.get("tool_chars") for t in by_ai]), "tools": mid([t.get("tools") for t in by_ai])}
 
 
 def of(rt: Any) -> ConversationQuality:

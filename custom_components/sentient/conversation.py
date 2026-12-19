@@ -827,7 +827,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 error=result.response.response_type == intent.IntentResponseType.ERROR, ms=ms,
                 memories=meta.get("memories"), recalled=bool(meta.get("recalled")), corrected=bool(meta.get("corrected")),
                 prompt_chars=meta.get("prompt_chars"), instant=bool(meta.get("instant")),
-                carry_kind=meta.get("carry_kind"), voice_id_block=meta.get("voice_id_block"))
+                carry_kind=meta.get("carry_kind"), voice_id_block=meta.get("voice_id_block"),
+                tool_chars=meta.get("tool_chars"), tools=meta.get("tools"))
         except Exception:  # noqa: BLE001 - measuring must never get in the way of an answer
             pass
 

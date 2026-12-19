@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "이제 Sentient에게 자체 설정을 켜거나 끄도록 요청할 수 있습니다(예: \"카메라 팝업 꺼 줘\"). 변경 내용을 먼저 읽어 줍니다.",
  "{a}: turned on by voice": "{a}: 음성으로 켬",
  "{a}: turned off by voice": "{a}: 음성으로 끔",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate가 현관 카메라 요약을 작성하면, 현관문으로 다가오는 사람은 이제 AI가 다시 보지 않고 Frigate의 요약으로 설명됩니다."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate가 현관 카메라 요약을 작성하면, 현관문으로 다가오는 사람은 이제 AI가 다시 보지 않고 Frigate의 요약으로 설명됩니다.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "이제 음성 답변에는 쓸 수 있는 도구만 담깁니다. 그래서 간단한 명령이나 잡담 질문은 AI가 읽을 내용이 절반 정도로 줄고 답이 더 빨리 옵니다."
 }

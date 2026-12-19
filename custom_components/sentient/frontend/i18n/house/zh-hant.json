@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "現在可以讓 Sentient 開啟或關閉它自己的設定，例如「關掉攝影機彈窗」。它會先複述更改。",
  "{a}: turned on by voice": "{a}：已用語音開啟",
  "{a}: turned off by voice": "{a}：已用語音關閉",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "當 Frigate 為門口攝影機撰寫摘要時，走到前門的人現在會根據 Frigate 的摘要來描述，無需 AI 再看一次。"
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "當 Frigate 為門口攝影機撰寫摘要時，走到前門的人現在會根據 Frigate 的摘要來描述，無需 AI 再看一次。",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "語音回答現在只帶上用得到的工具，所以簡單指令或閒聊問題讓 AI 要讀的內容少了大約一半，回覆也更快。"
 }

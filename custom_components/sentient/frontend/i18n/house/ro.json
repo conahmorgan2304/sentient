@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Acum îi poți cere lui Sentient să-și pornească sau să-și oprească propriile setări, de exemplu „oprește ferestrele pop-up ale camerelor”. Mai întâi citește schimbarea.",
  "{a}: turned on by voice": "{a}: pornit prin voce",
  "{a}: turned off by voice": "{a}: oprit prin voce",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Când Frigate scrie rezumatele camerei de la ușă, cine se apropie de ușa de la intrare este descris acum din rezumatul Frigate, fără o a doua privire a AI."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Când Frigate scrie rezumatele camerei de la ușă, cine se apropie de ușa de la intrare este descris acum din rezumatul Frigate, fără o a doua privire a AI.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Răspunsurile vocale au acum doar uneltele pe care le pot folosi, așa că o comandă simplă sau o întrebare de conversație îi dă AI-ului cam jumătate de citit, iar răspunsul vine mai repede."
 }

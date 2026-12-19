@@ -1078,6 +1078,7 @@
  "Voice Recognition needs both its speech-to-text and conversation adapters on this pipeline.",
  "Voice Recognition's local speaker handoff is off.",
  "Voice answered by the backup agent",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.",
  "Voice assistants that use their own tools, such as Home Generative Agent, no longer have a finished action reported as \"I couldn't confirm that an action was completed\".",
  "Voice checks are unavailable in guest mode",
  "Voice engine",

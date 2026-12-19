@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Mostantól megkérheted Sentientet, hogy kapcsolja be vagy ki a saját beállításait, például „kapcsold ki a kamerás felugró ablakokat”. A változtatást előbb felolvassa.",
  "{a}: turned on by voice": "{a}: hanggal bekapcsolva",
  "{a}: turned off by voice": "{a}: hanggal kikapcsolva",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Ha a Frigate írja az ajtókamera összefoglalóit, a bejárati ajtóhoz érkezőt mostantól a Frigate összefoglalója alapján írja le, második MI-pillantás nélkül."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Ha a Frigate írja az ajtókamera összefoglalóit, a bejárati ajtóhoz érkezőt mostantól a Frigate összefoglalója alapján írja le, második MI-pillantás nélkül.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "A hangos válaszok mostantól csak azokat az eszközöket viszik magukkal, amelyeket használni tudnak, így egy egyszerű parancs vagy egy beszélgetős kérdés nagyjából feleannyi olvasnivalót ad az MI-nek, és hamarabb jön a válasz."
 }

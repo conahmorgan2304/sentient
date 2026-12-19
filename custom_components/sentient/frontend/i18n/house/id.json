@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Sekarang Anda bisa meminta Sentient menyalakan atau mematikan pengaturannya sendiri, misalnya \"matikan pop-up kamera\". Ia membacakan perubahannya dulu.",
  "{a}: turned on by voice": "{a}: dinyalakan dengan suara",
  "{a}: turned off by voice": "{a}: dimatikan dengan suara",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Saat Frigate menulis ringkasan kamera pintu, orang yang mendekati pintu depan kini dijelaskan dari ringkasan Frigate, tanpa pengamatan AI kedua."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Saat Frigate menulis ringkasan kamera pintu, orang yang mendekati pintu depan kini dijelaskan dari ringkasan Frigate, tanpa pengamatan AI kedua.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Jawaban suara kini hanya membawa alat yang bisa dipakai, jadi perintah sederhana atau pertanyaan obrolan memberi AI sekitar separuh bacaan dan balasan datang lebih cepat."
 }
