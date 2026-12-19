@@ -79,6 +79,10 @@ async def test_a_frigate_summary_pops_up_with_what_frigate_saw(hass: HomeAssista
     upstairs = _tablet(hass, "ks_upstairs_notification")
     review = json.loads(_review(metadata={"shortSummary": "A person in a dark coat tried the gate",
                                           "potential_threat_level": 1}).payload)["after"]
+    # test_clipwatch's START is fixed when that module is imported, which can be over the 10 minutes a pop-up stays
+    # fresh by the time this runs in a long single-process run (the 1.69.0 release job failed that way).
+    review["start_time"] = dt_util.utcnow().timestamp() - 30
+    review["end_time"] = review["start_time"] + 12
     out = await entry.runtime_data.clipwatch.async_watch(review, frigate_summary=True)
     await hass.async_block_till_done()
     assert "recorded" in out
