@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Kapı zili çaldığında ya da bir kamera birini gördüğünde tabletler artık görüntüyle bir açılır pencere gösterebilir.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Artık Sentient'ten kendi ayarlarını açıp kapatmasını isteyebilirsiniz, örneğin \"kamera açılır pencerelerini kapat\". Önce değişikliği okur.",
  "{a}: turned on by voice": "{a}: sesle açıldı",
- "{a}: turned off by voice": "{a}: sesle kapatıldı"
+ "{a}: turned off by voice": "{a}: sesle kapatıldı",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kapı kamerasının özetlerini Frigate yazdığında, ön kapıya gelen biri artık ikinci bir yapay zekâ bakışı olmadan Frigate'in özetinden tarif ediliyor."
 }

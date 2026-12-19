@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.71.0
+
+- **Door visits described from Frigate's summary.** On 18 Dec, 15 of the day's 33 AI calls were Sentient looking at people walking up to the front door, while Frigate's own AI summarised the same moments. Now, when clip watch reads Frigate's summaries for the door camera (Settings → Cameras: clip watch on, *Who writes the summary* = Frigate, the door camera chosen, at any time of day, and Frigate's messages arriving over MQTT):
+  - someone reaching the door camera's zone without ringing is logged and announced (if visitor announcements are on) straight away, plainly, with no AI look of Sentient's own (`visitors.py`, `frigate_describes`);
+  - when Frigate's summary of that moment arrives (it began up to 3 minutes before, or up to 5 minutes after, they reached the door, and within 15 minutes), the visit takes its description. A summary that mentions a delivery or courier makes it a delivery, one that mentions a parcel, package or box marks a parcel and starts the usual parcel check, and one Frigate rated as a possible threat stays "unknown" rather than a visitor (`summary_arrived`, called from `clipwatch._record`);
+  - a ring that comes first still gets Sentient's own look, as before. So does every walk-up when the door camera isn't covered by Frigate's summaries, or MQTT isn't connected.
+  - A visit whose summary never arrives keeps the plain "someone at the door".
+
 ## 1.70.0
 
 - **Sentient's settings by voice** (`sentient_settings`, `voice_settings.py`; Settings → Voice → Conversations → *Change Sentient's settings by voice*, on by default).

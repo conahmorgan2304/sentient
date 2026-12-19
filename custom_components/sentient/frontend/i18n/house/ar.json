@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "عندما يرن جرس الباب أو ترى كاميرا أحدًا، يمكن للأجهزة اللوحية الآن عرض نافذة منبثقة بالصورة.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "يمكنك الآن أن تطلب من Sentient تشغيل إعداداته أو إيقافها، مثل \"أوقف نوافذ الكاميرا المنبثقة\". يقرأ التغيير أولًا.",
  "{a}: turned on by voice": "{a}: شُغّل بالصوت",
- "{a}: turned off by voice": "{a}: أُوقف بالصوت"
+ "{a}: turned off by voice": "{a}: أُوقف بالصوت",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "عندما يكتب Frigate ملخصات كاميرا الباب، يُوصف الآن من يقترب من الباب الأمامي من ملخص Frigate، دون نظرة ثانية من الذكاء الاصطناعي."
 }

@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "초인종이 울리거나 카메라가 누군가를 보면, 이제 태블릿에 사진이 담긴 팝업을 띄울 수 있습니다.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "이제 Sentient에게 자체 설정을 켜거나 끄도록 요청할 수 있습니다(예: \"카메라 팝업 꺼 줘\"). 변경 내용을 먼저 읽어 줍니다.",
  "{a}: turned on by voice": "{a}: 음성으로 켬",
- "{a}: turned off by voice": "{a}: 음성으로 끔"
+ "{a}: turned off by voice": "{a}: 음성으로 끔",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate가 현관 카메라 요약을 작성하면, 현관문으로 다가오는 사람은 이제 AI가 다시 보지 않고 Frigate의 요약으로 설명됩니다."
 }

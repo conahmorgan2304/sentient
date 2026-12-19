@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Når det ringer på, eller et kamera ser noen, kan nettbrettene nå vise en popup med bildet.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Du kan nå be Sentient slå sine egne innstillinger på eller av, for eksempel «slå av kamera-popupene». Den leser opp endringen først.",
  "{a}: turned on by voice": "{a}: slått på med stemmen",
- "{a}: turned off by voice": "{a}: slått av med stemmen"
+ "{a}: turned off by voice": "{a}: slått av med stemmen",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Når Frigate skriver dørkameraets sammendrag, blir noen som går opp til inngangsdøren nå beskrevet ut fra Frigates sammendrag, uten en ekstra KI-titt."
 }

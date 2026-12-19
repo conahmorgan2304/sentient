@@ -86,3 +86,7 @@ If another automation already describes camera events with its own AI calls, it 
 2. Point any dashboard cards and digests that read that automation's helpers at the Camera summaries sensor.
 3. Turn the old automation off, and keep it for a week in case you want it back.
 4. Compare the AI calls per week in **Brain & system → What leaves the house** before and after.
+
+## The front door
+
+When the door camera is one of the clip-watch cameras and Frigate writes its summaries (and Frigate's messages reach Home Assistant over MQTT), someone walking up to the front door without ringing doesn't get a second AI look from Sentient. The visit is logged, and announced if visitor announcements are on, straight away and plainly. When Frigate's summary of the same moment arrives, the visit takes its description: a delivery, a parcel (which starts the usual parcel check) or a possible threat. A ring that comes first still gets Sentient's own quick look, so a caller can be described at once.

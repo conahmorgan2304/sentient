@@ -1888,5 +1888,6 @@
  "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Quando a campainha toca ou uma câmera vê alguém, os tablets agora podem mostrar um aviso com a imagem.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Agora você pode pedir ao Sentient para ligar ou desligar as próprias configurações, como \"desligue os avisos de câmera\". Ele lê a mudança antes.",
  "{a}: turned on by voice": "{a}: ligado por voz",
- "{a}: turned off by voice": "{a}: desligado por voz"
+ "{a}: turned off by voice": "{a}: desligado por voz",
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Quando o Frigate escreve os resumos da câmera da porta, quem chega à porta da frente agora é descrito pelo resumo do Frigate, sem uma segunda olhada da IA."
 }

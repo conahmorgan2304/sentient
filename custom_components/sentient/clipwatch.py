@@ -125,6 +125,12 @@ class ClipWatch:
         value = self.options.get(key) or choices[0]
         return value if value in choices else choices[0]
 
+    def describes(self, camera: str | None) -> bool:
+        """Frigate's own summaries of this camera reach clip watch at any time of day."""
+        return bool(camera and not self._stopped and self.enabled and self.via == "mqtt"
+                    and self._opt(CONF_CLIP_SOURCE, SOURCES) == "frigate" and self._opt(CONF_CLIP_WHEN, WHENS) == "always"
+                    and camera.split(".", 1)[-1] in self.cameras())
+
     # ----- lifecycle ----------------------------------------------------------------------
     async def async_start(self) -> None:
         self._stopped = False
@@ -591,6 +597,8 @@ class ClipWatch:
         self._notify(item, text + who)
         if rt is not None and (popups := getattr(rt, "popups", None)) is not None:
             popups.clip(item)
+        if rt is not None and (visitors := getattr(rt, "visitors", None)) is not None:
+            visitors.summary_arrived(item)  # a door visit waiting for Frigate's description of it
         return {"recorded": item}
 
     def _notify(self, item: dict[str, Any], text: str) -> None:
