@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a}: ήταν ήδη αναμμένο.",
  "{a} was already off.": "{a}: ήταν ήδη σβηστό.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Απλές εντολές όπως «σβήσε το φως της κουζίνας» γίνονται πλέον αμέσως, χωρίς κλήση ΤΝ.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Όταν χτυπά το κουδούνι ή μια κάμερα βλέπει κάποιον, τα tablet μπορούν πλέον να δείξουν αναδυόμενο με την εικόνα."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Όταν χτυπά το κουδούνι ή μια κάμερα βλέπει κάποιον, τα tablet μπορούν πλέον να δείξουν αναδυόμενο με την εικόνα.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Μπορείτε πλέον να ζητήσετε από το Sentient να ενεργοποιήσει ή να απενεργοποιήσει τις δικές του ρυθμίσεις, όπως «κλείσε τα αναδυόμενα των καμερών». Πρώτα διαβάζει την αλλαγή.",
+ "{a}: turned on by voice": "{a}: ενεργοποιήθηκε με τη φωνή",
+ "{a}: turned off by voice": "{a}: απενεργοποιήθηκε με τη φωνή"
 }

@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} már be volt kapcsolva.",
  "{a} was already off.": "{a} már ki volt kapcsolva.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Az olyan egyszerű parancsok, mint a „kapcsold le a konyhai lámpát”, mostantól azonnal teljesülnek, MI-hívás nélkül.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Ha csöngetnek, vagy egy kamera valakit lát, a tabletek most felugró ablakot mutathatnak a képpel."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Ha csöngetnek, vagy egy kamera valakit lát, a tabletek most felugró ablakot mutathatnak a képpel.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Mostantól megkérheted Sentientet, hogy kapcsolja be vagy ki a saját beállításait, például „kapcsold ki a kamerás felugró ablakokat”. A változtatást előbb felolvassa.",
+ "{a}: turned on by voice": "{a}: hanggal bekapcsolva",
+ "{a}: turned off by voice": "{a}: hanggal kikapcsolva"
 }

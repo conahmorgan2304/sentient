@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.70.0": [
+        "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.",
+    ],
     "1.69.0": [
         "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.",
     ],

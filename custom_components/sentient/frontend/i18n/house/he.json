@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} כבר פעל.",
  "{a} was already off.": "{a} כבר היה כבוי.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "פקודות פשוטות כמו \"כבה את האור במטבח\" מתבצעות עכשיו מיד, בלי קריאה לבינה המלאכותית.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "כשמצלצלים בפעמון או שמצלמה רואה מישהו, הטאבלטים יכולים עכשיו להציג חלון קופץ עם התמונה."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "כשמצלצלים בפעמון או שמצלמה רואה מישהו, הטאבלטים יכולים עכשיו להציג חלון קופץ עם התמונה.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "עכשיו אפשר לבקש מ-Sentient להפעיל או לכבות את ההגדרות שלו, למשל \"כבה את החלונות הקופצים של המצלמות\". הוא מקריא את השינוי קודם.",
+ "{a}: turned on by voice": "{a}: הופעל בקול",
+ "{a}: turned off by voice": "{a}: כובה בקול"
 }

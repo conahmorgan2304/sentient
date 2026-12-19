@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a}: už bylo zapnuto.",
  "{a} was already off.": "{a}: už bylo vypnuto.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Jednoduché příkazy jako „vypni světlo v kuchyni“ se teď provedou hned, bez volání AI.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Když zazvoní zvonek nebo kamera někoho uvidí, tablety teď mohou ukázat vyskakovací okno s obrázkem."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Když zazvoní zvonek nebo kamera někoho uvidí, tablety teď mohou ukázat vyskakovací okno s obrázkem.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Teď můžete Sentient požádat, aby zapnul nebo vypnul svá nastavení, třeba „vypni vyskakovací okna kamer“. Změnu nejdřív přečte.",
+ "{a}: turned on by voice": "{a}: zapnuto hlasem",
+ "{a}: turned off by voice": "{a}: vypnuto hlasem"
 }

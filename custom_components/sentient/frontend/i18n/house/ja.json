@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a}はすでにオンでした。",
  "{a} was already off.": "{a}はすでにオフでした。",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "「キッチンの照明を消して」のようなシンプルなコマンドは、AIを呼ばずにすぐ実行されるようになりました。",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "ドアベルが鳴ったときやカメラが人を捉えたとき、タブレットに画像付きのポップアップを表示できるようになりました。"
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "ドアベルが鳴ったときやカメラが人を捉えたとき、タブレットに画像付きのポップアップを表示できるようになりました。",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Sentientに自分の設定のオン・オフを頼めるようになりました（例：「カメラのポップアップをオフにして」）。変更内容を先に読み上げます。",
+ "{a}: turned on by voice": "{a}：音声でオンにしました",
+ "{a}: turned off by voice": "{a}：音声でオフにしました"
 }

@@ -1725,6 +1725,65 @@ class SelfTool(_Tool):
         return out
 
 
+class SettingsTool(_Tool):
+    acts = True
+    name = "sentient_settings"
+    description = (
+        "Sentient's own settings by voice, never devices: 'is curiosity on?', 'turn off the camera pop-ups', 'switch "
+        "on instant answers'. Call with find (their words) to get the matching switches and whether each is on. To "
+        "change one, call with setting and turn ('on' or 'off'): you get read_back; say it to them and ask. Only after "
+        "a clear yes, call again with the same setting and turn and confirmed true. If a setting isn't found, it can "
+        "only be changed on the Settings page: say so."
+    )
+    parameters = vol.Schema({
+        vol.Optional("find"): cv.string,
+        vol.Optional("setting"): cv.string,
+        vol.Optional("turn"): vol.In(["on", "off"]),
+        vol.Optional("confirmed", default=False): cv.boolean,
+    })
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        from . import voice_settings as vs
+
+        rt = _runtime(hass)
+        entries = hass.config_entries.async_loaded_entries(DOMAIN)
+        if rt is None or not entries:
+            return {"error": "Sentient is not loaded"}
+        if not rt.options.get(vs.CONF_VOICE_SETTINGS, vs.DEFAULT):
+            return {"error": "Changing settings by voice is switched off; use the Settings page."}
+        args = tool_input.tool_args
+        options = {**entries[0].data, **entries[0].options}
+        key, turn = args.get("setting"), args.get("turn")
+        if not key or not turn:
+            found = await vs.async_find(hass, options, args.get("find") or key or "")
+            return {"settings": found} if found else {
+                "settings": [], "note": "No setting by that name can be changed by voice; it's on the Settings page."}
+        if key not in vs.switches():
+            found = await vs.async_find(hass, options, key)
+            return {"error": "That setting can't be changed by voice.", "did_you_mean": found}
+        if getattr(rt.speech, "guest_mode", False) or not await _can_manage_house(hass, llm_context):
+            return {"error": "Only the household can change Sentient's settings, and not in guest mode."}
+        want = turn == "on"
+        name = (await vs.async_labels(hass)).get(key) or key.replace("_", " ")
+        now = vs.is_on(options, key)
+        if now == want:
+            return {"setting": key, "name": name, "on": now, "note": f"It's already {turn}; nothing to change."}
+        if not args.get("confirmed") or not vs.offered(key, want):
+            vs.offer(key, want)
+            return {"read_back": f"Turn {turn} {name}? It's {'on' if now else 'off'} now.",
+                    "next": "Ask them. Only after a clear yes, call again with the same setting and turn and "
+                            "confirmed true."}
+        vs.schedule_save(hass, entries[0], key, want)
+        if want:
+            rt.timeline.add("voice", f"{name}: turned on by voice", "Sentient setting changed by voice")
+        else:
+            rt.timeline.add("voice", f"{name}: turned off by voice", "Sentient setting changed by voice")
+        return {"done": True, "setting": key, "name": name, "on": want,
+                "note": "Saved; it takes effect in a moment, the same as saving on the Settings page."}
+
+
 class ManualTool(_Tool):
     reads_outside = True
     name = "sentient_manual"
@@ -3653,7 +3712,7 @@ class SentientAPI(llm.API):
         tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), *([SequenceWatchTool()] if rt0 is not None and rt0.options.get("sequence_watches") else []),
                    RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
-                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
+                   RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([SettingsTool()] if rt0 is not None and rt0.options.get("voice_settings", True) else []), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),

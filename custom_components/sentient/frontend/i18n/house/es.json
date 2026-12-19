@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} ya estaba encendido.",
  "{a} was already off.": "{a} ya estaba apagado.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Las órdenes sencillas como «apaga la luz de la cocina» ahora se hacen al momento, sin llamar a la IA.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Cuando suena el timbre o una cámara ve a alguien, las tabletas ya pueden mostrar un aviso con la imagen."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Cuando suena el timbre o una cámara ve a alguien, las tabletas ya pueden mostrar un aviso con la imagen.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Ahora puedes pedirle a Sentient que active o desactive sus propios ajustes, como «desactiva los avisos de cámara». Primero lee el cambio en voz alta.",
+ "{a}: turned on by voice": "{a}: activado por voz",
+ "{a}: turned off by voice": "{a}: desactivado por voz"
 }

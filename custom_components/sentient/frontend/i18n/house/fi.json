@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} oli jo päällä.",
  "{a} was already off.": "{a} oli jo pois päältä.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Yksinkertaiset komennot, kuten \"sammuta keittiön valo\", hoidetaan nyt heti ilman tekoälykutsua.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Kun ovikello soi tai kamera näkee jonkun, tabletit voivat nyt näyttää ponnahduksen kuvan kanssa."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Kun ovikello soi tai kamera näkee jonkun, tabletit voivat nyt näyttää ponnahduksen kuvan kanssa.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Voit nyt pyytää Sentientiä kytkemään omia asetuksiaan päälle tai pois, esimerkiksi \"sammuta kameraponnahdukset\". Se lukee muutoksen ensin ääneen.",
+ "{a}: turned on by voice": "{a}: kytketty päälle äänellä",
+ "{a}: turned off by voice": "{a}: kytketty pois äänellä"
 }

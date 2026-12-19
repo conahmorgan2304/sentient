@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.70.0
+
+- **Sentient's settings by voice** (`sentient_settings`, `voice_settings.py`; Settings → Voice → Conversations → *Change Sentient's settings by voice*, on by default).
+  - Ask whether one of Sentient's own switches is on ("is curiosity on?"), or have it turned on or off ("turn off the camera pop-ups"). Settings are found by the words of their name on the Settings page.
+  - A change is always read back first ("Turn off Camera pop-ups on tablets? It's on now.") and is only made after a yes within two minutes. The tool refuses a confirmed change that wasn't read back.
+  - It's saved exactly as the Settings page saves it, followers included, a second after the reply so the settings reload doesn't cut the answer short. The change goes on the timeline.
+  - Safety, security and privacy settings stay on the Settings page: critical alerts, camera security, the night watch, unlocking and scripts by voice, guarded control, sharing and memory APIs, history from speakers, who can see the page, web search, email, faces, backups and the update checker. So do the always-on and following settings, and this switch itself.
+  - Guests and signed-in people who aren't administrators can ask what's on, but can't change anything.
+  - The tool is only offered when the request is about settings or a feature (focused tools), so other turns don't carry it.
+
 ## 1.69.0
 
 - **Camera pop-ups on tablets** (Settings → Tablet screen → *Camera pop-ups on tablets*, `tablet_popups`, off by default; `popups.py`). The camera summaries from Sentient Vision only reached the timeline, the AI VISION page and the voice. Nothing showed on the tablets when someone was at the gate or the door. With this on, Kiosk Satellite tablets show a card over whatever they're showing:

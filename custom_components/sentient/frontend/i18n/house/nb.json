@@ -1885,5 +1885,8 @@
  "{a} was already on.": "{a} var allerede på.",
  "{a} was already off.": "{a} var allerede av.",
  "Simple commands such as \"turn off the kitchen light\" are now done straight away, with no AI call.": "Enkle kommandoer som «slå av kjøkkenlyset» gjøres nå med en gang, uten et KI-kall.",
- "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Når det ringer på, eller et kamera ser noen, kan nettbrettene nå vise en popup med bildet."
+ "When the doorbell rings or a camera sees someone, the tablets can now show a pop-up with the picture.": "Når det ringer på, eller et kamera ser noen, kan nettbrettene nå vise en popup med bildet.",
+ "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Du kan nå be Sentient slå sine egne innstillinger på eller av, for eksempel «slå av kamera-popupene». Den leser opp endringen først.",
+ "{a}: turned on by voice": "{a}: slått på med stemmen",
+ "{a}: turned off by voice": "{a}: slått av med stemmen"
 }
