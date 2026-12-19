@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Теперь можно попросить Sentient включить или выключить его собственные настройки, например «выключи всплывающие окна камер». Сначала он зачитает изменение.",
  "{a}: turned on by voice": "{a}: включено голосом",
  "{a}: turned off by voice": "{a}: выключено голосом",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Если Frigate пишет сводки камеры у двери, того, кто подходит к входной двери, теперь описывают по сводке Frigate, без второго взгляда ИИ."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Если Frigate пишет сводки камеры у двери, того, кто подходит к входной двери, теперь описывают по сводке Frigate, без второго взгляда ИИ.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Голосовые ответы теперь получают только те инструменты, которые могут пригодиться, поэтому простой команде или вопросу для разговора ИИ читает примерно вдвое меньше, и ответ приходит быстрее."
 }

@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "Voit nyt pyytää Sentientiä kytkemään omia asetuksiaan päälle tai pois, esimerkiksi \"sammuta kameraponnahdukset\". Se lukee muutoksen ensin ääneen.",
  "{a}: turned on by voice": "{a}: kytketty päälle äänellä",
  "{a}: turned off by voice": "{a}: kytketty pois äänellä",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kun Frigate kirjoittaa ovikameran yhteenvedot, etuovelle tuleva kuvataan nyt Frigaten yhteenvedon perusteella ilman toista tekoälyn katsetta."
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Kun Frigate kirjoittaa ovikameran yhteenvedot, etuovelle tuleva kuvataan nyt Frigaten yhteenvedon perusteella ilman toista tekoälyn katsetta.",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "Puhevastaukset saavat nyt mukaansa vain työkalut, joita ne voivat käyttää, joten tavallinen komento tai jutteluun liittyvä kysymys antaa tekoälylle noin puolet vähemmän luettavaa ja vastaus tulee nopeammin."
 }

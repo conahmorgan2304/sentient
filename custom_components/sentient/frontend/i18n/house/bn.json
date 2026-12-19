@@ -1889,5 +1889,6 @@
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.": "এখন আপনি Sentient-কে তার নিজের সেটিং চালু বা বন্ধ করতে বলতে পারেন, যেমন \"ক্যামেরা পপ-আপ বন্ধ করো\"। সে আগে বদলটা পড়ে শোনায়।",
  "{a}: turned on by voice": "{a}: কণ্ঠে চালু করা হয়েছে",
  "{a}: turned off by voice": "{a}: কণ্ঠে বন্ধ করা হয়েছে",
- "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate যখন দরজার ক্যামেরার সারাংশ লেখে, তখন সামনের দরজায় আসা কারও বর্ণনা এখন Frigate-এর সারাংশ থেকে হয়, দ্বিতীয়বার এআই দিয়ে দেখা ছাড়াই।"
+ "When Frigate writes the door camera's summaries, someone walking up to the front door is now described from Frigate's summary, with no second AI look.": "Frigate যখন দরজার ক্যামেরার সারাংশ লেখে, তখন সামনের দরজায় আসা কারও বর্ণনা এখন Frigate-এর সারাংশ থেকে হয়, দ্বিতীয়বার এআই দিয়ে দেখা ছাড়াই।",
+ "Voice answers now carry only the tools they can use, so a plain command or a chat question gives the AI about half as much to read and the reply comes sooner.": "ভয়েস উত্তর এখন শুধু সেই টুলগুলোই নেয় যেগুলো কাজে লাগতে পারে, তাই সাধারণ নির্দেশ বা গল্পের প্রশ্নে এআই-কে প্রায় অর্ধেক পড়তে হয় এবং উত্তর তাড়াতাড়ি আসে।"
 }
