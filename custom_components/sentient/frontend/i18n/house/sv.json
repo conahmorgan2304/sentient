@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} har hunnit ikapp och gjort det nu.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "När en enhet inte har gjort det du bad om säger rösten det nu i stället för ”Klart”, och säger till när den har hunnit ikapp.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Att säga ja till en av Sentients egna frågor räknas nu som ditt svar, i stället för ”Det finns ingen förberedd åtgärd att bekräfta”.",
- "A voice request that didn't work sends one phone notification instead of two.": "En röstförfrågan som inte fungerade skickar nu en telefonavisering i stället för två."
+ "A voice request that didn't work sends one phone notification instead of two.": "En röstförfrågan som inte fungerade skickar nu en telefonavisering i stället för två.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Det nattliga självtestet markerar inte längre rätta svar som fel, till exempel ”sjutton och en halv grad”.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kamerakontroll läser nu Frigates egen sammanfattning för varje vald kamera, utan en AI-titt.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient frågar om samma enhet högst en gång varannan vecka."
 }

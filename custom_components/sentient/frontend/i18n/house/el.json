@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "Το {a} πρόλαβε και το έκανε τώρα.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Όταν μια συσκευή δεν έχει κάνει αυτό που ζήτησες, η φωνή το λέει πλέον αντί για «Έγινε» και σε ενημερώνει μόλις προλάβει.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ένα ναι σε μία από τις ερωτήσεις του ίδιου του Sentient μετράει πλέον ως απάντησή σου, αντί για «Δεν υπάρχει έτοιμη ενέργεια για επιβεβαίωση».",
- "A voice request that didn't work sends one phone notification instead of two.": "Ένα φωνητικό αίτημα που δεν πέτυχε στέλνει πλέον μία ειδοποίηση στο τηλέφωνο αντί για δύο."
+ "A voice request that didn't work sends one phone notification instead of two.": "Ένα φωνητικό αίτημα που δεν πέτυχε στέλνει πλέον μία ειδοποίηση στο τηλέφωνο αντί για δύο.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Ο νυχτερινός αυτοέλεγχος δεν βαθμολογεί πια ως λάθος σωστές απαντήσεις, όπως «δεκαεπτάμισι βαθμοί».",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Ο έλεγχος καμερών διαβάζει πλέον τη σύνοψη του ίδιου του Frigate για κάθε επιλεγμένη κάμερα, χωρίς ματιά ΤΝ.",
+ "Sentient asks about the same device at most once a fortnight.": "Το Sentient ρωτά για την ίδια συσκευή το πολύ μία φορά το δεκαπενθήμερο."
 }

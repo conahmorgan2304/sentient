@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a}已经跟上，现在完成了。",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "当设备没有完成你的请求时，语音现在会如实说明而不是说“完成”，并在设备跟上后告诉你。",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "对 Sentient 自己提出的问题回答“是”，现在会被当作你的回答，而不是“没有准备好的行动来确认”。",
- "A voice request that didn't work sends one phone notification instead of two.": "未成功的语音请求现在只发送一条手机通知，而不是两条。"
+ "A voice request that didn't work sends one phone notification instead of two.": "未成功的语音请求现在只发送一条手机通知，而不是两条。",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "夜间自检不再把“十七度半”这样的正确回答判为错误。",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "检查摄像头时，现在会读取每个所选摄像头的 Frigate 自带摘要，不再用 AI 查看。",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient 对同一设备最多每两周询问一次。"
 }

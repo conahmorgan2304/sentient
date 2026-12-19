@@ -53,6 +53,11 @@ def _alike(a: set[str], b: set[str]) -> bool:
     return bool(a and b) and len(a & b) / len(a | b) >= 0.6
 
 
+SAME_DEVICE_DAYS = 14  # one question about a device a fortnight, however it's worded
+_DEVICE_DOMAINS = ("switch", "light", "climate", "fan", "cover", "lock", "media_player", "humidifier",
+                   "water_heater", "vacuum", "input_boolean")
+
+
 class Curiosity:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -105,11 +110,39 @@ class Curiosity:
         if any(_alike(words, _content(a.get("question", ""))) for a in self.asked.values()) or any(
                 _alike(words, _content(q["question"])) for q in self.queue):
             return False  # 13–14 Dec: the same 04:15 heater question, worded a little differently, two days running
+        if (devices := self._devices(question)) and self._recently_asked_about(devices):
+            # 18 Dec: "Was the living room heater turned on manually at around five to three?" after the same
+            # heater at 04:15 on other days, worded too differently for the check above
+            return False
         self.queue.append({"key": key, "question": question, "why": why, "source": source,
                            "added": dt_util.utcnow().isoformat(), **({"extra": extra} if extra else {})})
         del self.queue[:-5]  # only the freshest few
         self._save()
         return True
+
+    def _devices(self, text: str) -> set[str]:
+        """The devices a question names (by their names in Home Assistant), longest names first so "Living room
+        heater" doesn't also count as the "Living room" speaker."""
+        low = f" {' '.join(re.findall(r'[a-z0-9]+', text.lower()))} "
+        found: list[tuple[str, str]] = []
+        for state in self.hass.states.async_all(_DEVICE_DOMAINS):
+            name = " ".join(re.findall(r"[a-z0-9]+", str(state.name or "").lower()))
+            if len(name) >= 5 and f" {name} " in low:
+                found.append((name, state.entity_id))
+        found.sort(key=lambda f: -len(f[0]))
+        kept: list[tuple[str, str]] = []
+        for name, entity_id in found:
+            if not any(f" {name} " in f" {longer} " for longer, _ in kept):
+                kept.append((name, entity_id))
+        return {entity_id for _, entity_id in kept}
+
+    def _recently_asked_about(self, devices: set[str]) -> bool:
+        cutoff = dt_util.utcnow() - timedelta(days=SAME_DEVICE_DAYS)
+        for item in (*self.asked.values(), *self.queue):
+            when = dt_util.parse_datetime(item.get("time") or item.get("added") or "")
+            if when is not None and when >= cutoff and devices & self._devices(item.get("question", "")):
+                return True
+        return False
 
     def listing(self) -> dict[str, Any]:
         recent = sorted(self.asked.values(), key=lambda a: a.get("time", ""), reverse=True)

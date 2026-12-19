@@ -217,3 +217,31 @@ async def test_slow_satellite_does_not_block_other_announcements_or_retry_after_
         assert all(row["playback"] == "unverified" for row in result.deliveries)
         retry = await router.async_say("A visitor arrived", targets=[slow, healthy])
         assert retry.reason == "duplicate" and calls.count(slow) == 1
+
+
+def test_a_half_and_a_point_are_numbers_too():
+    """Live 18 Dec self-test: "about seventeen and a half degrees" for 17.9 was marked wrong (read as 17)."""
+    from custom_components.sentient.selftest import numbers
+
+    assert 17.5 in numbers("The current temperature at the heating is about seventeen and a half degrees.")
+    assert 18.4 in numbers("It's eighteen point four degrees.")
+    assert 17.5 in numbers("It's 17 and a half degrees.")
+    assert 21.0 in numbers("twenty one") and 8.2 in numbers("It's 8.2°C outside")
+
+
+def test_a_policy_refusal_is_not_a_fault_when_the_answer_is_right():
+    """Live 18 Dec self-test: "When was the Back door last closed?" was answered right with sentient_history, but
+    sentient_evidence had refused because the self-test isn't a signed-in person, so it was marked a tool error."""
+    refused = {"tool_name": "sentient_evidence",
+               "tool_result": {"error": "Please sign in to Home Assistant to look up that history."}}
+    history = {"tool_name": "sentient_history", "tool_result": {"events": [{"what": "Back door", "to": "off"}]}}
+    broken = {"tool_name": "sentient_evidence", "tool_result": {"error": "Boom"}}
+    assert failed_tool_reasons([refused]) == {"sentient_evidence": "not_allowed"}
+    test = SelfTest.__new__(SelfTest)
+    q = Question("last closed", "", None, "history")
+    right = lambda answer: (True, "about 02:54")
+    wrong = lambda answer: (False, "about 02:54")
+    tools = ["sentient_evidence", "sentient_history"]
+    assert test._grade(q, right, "At 2:54.", tools, [refused, history], False)[2] == "correct"
+    assert test._grade(q, wrong, "At 4:10.", tools, [refused, history], False)[2] == "tool_error"
+    assert test._grade(q, right, "At 2:54.", tools, [broken, history], False)[2] == "tool_error"

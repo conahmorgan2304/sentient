@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} đã bắt kịp và giờ đã làm xong.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Khi một thiết bị chưa làm điều bạn yêu cầu, giọng nói giờ sẽ nói rõ thay vì \"Xong\", và báo cho bạn ngay khi thiết bị bắt kịp.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Trả lời có cho một câu hỏi của chính Sentient giờ được tính là câu trả lời của bạn, thay vì \"Không có hành động chuẩn bị để xác nhận\".",
- "A voice request that didn't work sends one phone notification instead of two.": "Một yêu cầu bằng giọng nói không thành công giờ chỉ gửi một thông báo điện thoại thay vì hai."
+ "A voice request that didn't work sends one phone notification instead of two.": "Một yêu cầu bằng giọng nói không thành công giờ chỉ gửi một thông báo điện thoại thay vì hai.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Bài tự kiểm tra ban đêm không còn chấm sai các câu trả lời đúng, như \"mười bảy độ rưỡi\".",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Việc kiểm tra camera giờ đọc bản tóm tắt của chính Frigate cho mọi camera đã chọn, không cần AI xem.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient hỏi về cùng một thiết bị tối đa hai tuần một lần."
 }

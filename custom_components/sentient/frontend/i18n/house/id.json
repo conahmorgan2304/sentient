@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} sudah menyusul dan sekarang sudah melakukannya.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Saat perangkat belum melakukan yang Anda minta, suara kini mengatakannya alih-alih \"Selesai\", dan memberi tahu begitu perangkat menyusul.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Menjawab ya pada salah satu pertanyaan Sentient sendiri kini dihitung sebagai jawaban Anda, alih-alih \"Belum ada tindakan siap untuk dikonfirmasi\".",
- "A voice request that didn't work sends one phone notification instead of two.": "Permintaan suara yang tidak berhasil kini mengirim satu notifikasi ponsel, bukan dua."
+ "A voice request that didn't work sends one phone notification instead of two.": "Permintaan suara yang tidak berhasil kini mengirim satu notifikasi ponsel, bukan dua.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Uji mandiri malam tidak lagi menandai jawaban benar sebagai salah, seperti \"tujuh belas setengah derajat\".",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Pemeriksaan kamera kini membaca ringkasan Frigate sendiri untuk setiap kamera yang dipilih, tanpa tinjauan AI.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient menanyakan perangkat yang sama paling banyak sekali dalam dua minggu."
 }

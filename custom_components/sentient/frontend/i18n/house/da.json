@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} har indhentet det og gjort det nu.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Når en enhed ikke har gjort det, du bad om, siger stemmen det nu i stedet for \"Færdig\", og giver besked, når den har indhentet det.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Et ja til et af Sentients egne spørgsmål tæller nu som dit svar i stedet for \"Der er ingen forberedt handling at bekræfte\".",
- "A voice request that didn't work sends one phone notification instead of two.": "En stemmeanmodning, der ikke virkede, sender nu én telefonnotifikation i stedet for to."
+ "A voice request that didn't work sends one phone notification instead of two.": "En stemmeanmodning, der ikke virkede, sender nu én telefonnotifikation i stedet for to.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Den natlige selvtest markerer ikke længere rigtige svar som forkerte, fx \"sytten en halv grad\".",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kameratjek læser nu Frigates eget resumé for hvert valgt kamera, uden et AI-kig.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient spørger højst til den samme enhed én gang hver fjortende dag."
 }

@@ -979,3 +979,20 @@ async def test_guest_look_ahead_keeps_private_facts_out_of_the_model(hass):
     assert len(ai) == 0
     assert result.get("said") is None
     assert not any(row["text"] == "An early appointment tomorrow." for row in rt.timeline.items)
+
+
+async def test_curiosity_asks_about_one_device_once_a_fortnight(hass: HomeAssistant, freezer) -> None:
+    """18 Dec: "Was the living room heater turned on manually at around five to three this morning?" came after
+    questions about the same heater at 04:15, worded too differently for the reworded-question check."""
+    hass.states.async_set("switch.living_room_heater", "off", {"friendly_name": "Living room heater"})
+    hass.states.async_set("media_player.living_room", "idle", {"friendly_name": "Living Room"})
+    entry = await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "start_conversation")
+    cur = entry.runtime_data.curiosity
+    assert cur.wonder("Why did the living room heater switch itself on at 4:15 this morning?")
+    assert await cur.async_ask(force=True)
+    assert not cur.wonder("Was the Living Room Heater turned on manually at around five to three this morning?")
+    # another device in the same room is a different question; "Living Room" here is the speaker, not the heater
+    assert cur.wonder("What is the Living Room speaker playing at 6am for?")
+    freezer.tick(timedelta(days=15))
+    assert cur.wonder("Was the living room heater turned on manually at around five to three this morning?")

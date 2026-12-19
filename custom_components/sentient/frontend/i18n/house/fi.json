@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "{a} on ehtinyt perään ja tehnyt sen nyt.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Kun laite ei ole tehnyt pyytämääsi, ääni kertoo sen nyt sanan ”Valmis” sijaan ja ilmoittaa, kun laite ehtii perään.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Kyllä-vastaus johonkin Sentientin omista kysymyksistä lasketaan nyt vastaukseksesi viestin ”Vahvistettavaa valmisteltua toimenpidettä ei ole” sijaan.",
- "A voice request that didn't work sends one phone notification instead of two.": "Epäonnistunut äänipyyntö lähettää nyt yhden puhelinilmoituksen kahden sijaan."
+ "A voice request that didn't work sends one phone notification instead of two.": "Epäonnistunut äänipyyntö lähettää nyt yhden puhelinilmoituksen kahden sijaan.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Öinen itsetesti ei enää merkitse oikeita vastauksia vääriksi, kuten ”seitsemäntoista ja puoli astetta”.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "Kameratarkistus lukee nyt Frigaten oman yhteenvedon jokaisesta valitusta kamerasta ilman tekoälyn katsetta.",
+ "Sentient asks about the same device at most once a fortnight.": "Sentient kysyy samasta laitteesta enintään kerran kahdessa viikossa."
 }

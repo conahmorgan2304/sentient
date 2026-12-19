@@ -263,18 +263,27 @@ def _near_time(answer: str, when: datetime, minutes: int = 10) -> bool:
 
 
 def numbers(text: str) -> list[float]:
-    """Every number said, in digits or words ("twelve", "twenty one")."""
-    out = [float(n) for n in NUMBER.findall(text)]
+    """Every number said, in digits or words ("twelve", "twenty one", "seventeen and a half", "eighteen point
+    four", "17 and a half")."""
+    out = []
+    for m in re.finditer(r"(-?\d+(?:\.\d+)?)(\s+and\s+a\s+half\b)?", text, re.I):
+        out.append(float(m.group(1)) + (0.5 if m.group(2) and float(m.group(1)) >= 0 else -0.5 if m.group(2) else 0))
     words = re.findall(r"[a-z]+", text.lower())
     i = 0
     while i < len(words):
         if words[i] in WORDS:
             negative = i > 0 and words[i - 1] in {"minus", "negative"}
-            value = WORDS[words[i]]
+            value = float(WORDS[words[i]])
             if value >= 20 and i + 1 < len(words) and WORDS.get(words[i + 1], 99) < 10:
                 value += WORDS[words[i + 1]]
                 i += 1
-            out.append(float(-value if negative else value))
+            if words[i + 1:i + 4] == ["and", "a", "half"]:
+                value += 0.5
+                i += 3
+            elif i + 2 < len(words) and words[i + 1] == "point" and WORDS.get(words[i + 2], 99) < 10:
+                value += WORDS[words[i + 2]] / 10
+                i += 2
+            out.append(-value if negative else value)
         i += 1
     return out
 
@@ -970,7 +979,9 @@ class SelfTest:
             if not right:
                 return False, expected, "incorrect_test_expectation", errors
             return True, expected, "correct_with_evidence", errors
-        if errors:
+        from .reliability import POLICY_REASONS
+
+        if errors and not (right and set(errors.values()) <= POLICY_REASONS):
             return False, f"{expected}, with every tool working (failed: {', '.join(errors)})", "tool_error", errors
         if q.key == "room tracker" and right is None:
             return False, expected, UNVERIFIED_EVIDENCE, errors

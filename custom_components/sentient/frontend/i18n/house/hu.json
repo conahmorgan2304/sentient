@@ -1876,5 +1876,8 @@
  "The {a} has caught up and done it now.": "A(z) {a} eszköz utolérte magát, és most már megcsinálta.",
  "When a device hasn't done what you asked, the voice now says so instead of \"Done\", and tells you once it catches up.": "Ha egy eszköz nem tette meg, amit kért, a hang ezt most kimondja a „Kész” helyett, és szól, amint az eszköz utoléri magát.",
  "Saying yes to one of Sentient's own questions now counts as your answer, instead of \"There is no prepared action to confirm\".": "Ha igennel felel a Sentient egyik saját kérdésére, az most válasznak számít a „Nincs előkészített művelet a megerősítéshez” helyett.",
- "A voice request that didn't work sends one phone notification instead of two.": "Egy sikertelen hangos kérés most egy telefonos értesítést küld kettő helyett."
+ "A voice request that didn't work sends one phone notification instead of two.": "Egy sikertelen hangos kérés most egy telefonos értesítést küld kettő helyett.",
+ "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".": "Az éjszakai önteszt már nem jelöli hibásnak a helyes válaszokat, például a „tizenhét és fél fok”-ot.",
+ "Checking cameras now reads Frigate's own summary for every chosen camera, with no AI look.": "A kameraellenőrzés most minden kiválasztott kameránál a Frigate saját összefoglalóját olvassa, MI-nézés nélkül.",
+ "Sentient asks about the same device at most once a fortnight.": "A Sentient ugyanarról az eszközről legfeljebb kéthetente egyszer kérdez."
 }

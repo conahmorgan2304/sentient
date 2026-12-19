@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.67.1
+
+- **The nightly self-test marks fairly.** Two of its recent failures were its own marking, not Sentient's answers.
+  - "About seventeen and a half degrees" for a thermostat at 17.9 was read as 17, so it failed. "And a half" and "point four" are now read as numbers (`selftest.numbers`).
+  - "When was the Back door last closed?" was answered correctly with `sentient_history`. `sentient_evidence` had refused because the self-test isn't a signed-in person, and that refusal was counted as a tool error. A refusal because of who asked (sign-in, or history kept private on that speaker) now has its own reason, `not_allowed` (`reliability.POLICY_REASONS`), and no longer fails a right answer. A real tool failure still does.
+- **Checking cameras reads Frigate's summaries.** With Frigate's summaries chosen as the source, Settings → check now → clip watching did Sentient's own AI look instead, and only on the first chosen camera. It now reads Frigate's summary of each chosen camera's latest review and makes no AI call. A review Frigate hasn't summarised yet shows "no Frigate summary".
+- **One question per device a fortnight.** Curiosity's repeat check compared only the wording, so questions about the living room heater coming on by itself (04:15 one day, "about five to three" another, "switched itself on" against "turned on manually") were asked again and again. A question that names a device Sentient has asked about in the last 14 days is now dropped, however it's worded. The longest name wins, so "Living room heater" doesn't also count as the "Living room" speaker.
+
 ## 1.67.0
 
 - **Done means done** (`verify.py`). Live on 18 Dec, "Turn the heating up" set 21 degrees, the thermostat stayed at 19, and the voice still said "Done, I've set the heating to twenty-one degrees". Every device call the voice makes is now watched for up to three seconds after it's sent (event-driven, so a device that reports straight away adds no wait). If the device hasn't got there when the reply is ready, the sentence claiming it was done comes out and the voice says plainly what it asked and that the device hasn't confirmed it yet, or that the device looks offline. The same rules as follow-through decide what counts: a setpoint on a switched-off thermostat counts as done, and a door or lock that's still opening, closing or locking isn't a failure. Speakers and vacuums are left out, because "idle" after turning on is normal for them.
