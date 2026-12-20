@@ -151,7 +151,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                   r"sort (?:the house|the place|everything) out|set (?:the house |things )?up for|\bplan\b|bedtime for everyone|"
                   r"sorted for (?:the night|tonight)",
          ["sentient_plan", "sentient_ready_tonight"]),
-        ("house", r"\bhouse\b|\bhome\b|happen|while i was|today|this week|check|anything|how'?s|status|announce|"
+        ("house", r"\bhouse\b|\bhome\b|\bsystems?\b|everything (?:working|running)|are you running|happen|while i was|today|this week|check|anything|how'?s|status|announce|"
                   r"tell (?:the|every)|learn|(?:get|got|gets|come|came|comes) (?:back|in)\b|arriv|\bleft (?:home|the house|for|at)\b|went out|go(?:ne)? out",
          ["sentient_house_check", "sentient_weekly_report", "sentient_timeline", "sentient_announce",
           "sentient_what_happened"]),

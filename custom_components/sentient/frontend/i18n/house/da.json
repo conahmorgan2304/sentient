@@ -1915,5 +1915,6 @@
  "Reflexes: learn only": "Reflekser: læring alene",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflekser lærer af bekræftede engelske anmodninger om at slukke uden selv at handle. Slå reflekser fra eller genstart for at rydde denne sessions læring.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} lært · {b} ville matche · {c} stemte overens",
- "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Indstillingerne gemmer nu hver ændring – fra indstillingssiden, med stemmen, guiden eller en gendannet backup – med værdien fra før. Indstillinger → Seneste ændringer fortryder enhver af dem med ét tryk."
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Indstillingerne gemmer nu hver ændring – fra indstillingssiden, med stemmen, guiden eller en gendannet backup – med værdien fra før. Indstillinger → Seneste ændringer fortryder enhver af dem med ét tryk.",
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient tjekker grundlaget, før den taler om optagelser eller systemets tilstand, og stiller et rigtigt spørgsmål, når du beder om det."
 }

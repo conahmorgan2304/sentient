@@ -776,6 +776,7 @@
  "Sentient can now ask its questions on Telegram, with Yes and No buttons.",
  "Sentient can now say a track skip was sent even if it can't verify playback.",
  "Sentient changed it ({a}).",
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.",
  "Sentient departure reminder",
  "Sentient is helping you find this phone.",
  "Sentient is not set up",
