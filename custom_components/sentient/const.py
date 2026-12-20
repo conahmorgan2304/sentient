@@ -86,6 +86,7 @@ CONF_CARRY_ON_MINUTES = "carry_on_minutes"  # a new wake word this soon carries 
 DEFAULT_CARRY_ON_MINUTES = 0
 MAX_CARRY_ON_MINUTES = 5  # Home Assistant forgets a conversation after five quiet minutes
 CONF_FOCUSED_TOOLS = "focused_tools"  # only the Sentient tools that fit the request
+CONF_PROMPT_CACHE_ORDER = "prompt_cache_order"  # fixed guidance first, changing lines last (19 Dec)
 CONF_REPEAT_REMINDERS = "repeat_reminders"
 CONF_REMINDER_REPEAT_SECONDS = "reminder_repeat_seconds"
 CONF_REMINDER_DURATION_SECONDS = "reminder_duration_seconds"

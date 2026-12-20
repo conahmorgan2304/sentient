@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "De verwarming van het huis staat al aan.",
+ "Sentient now says when the house heating is already enabled.": "Sentient geeft nu aan wanneer de verwarming van het huis al aanstaat.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Bij geplande schakelopdrachten wordt nu eerst gecontroleerd welk apparaat je precies bedoelt voordat je om bevestiging wordt gevraagd.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Een AI-taak met de status Onbekend is mogelijk nog niet uitgevoerd. Test deze rechtstreeks in Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "De configuratiecontrole maakt onderscheid tussen niet-geteste en niet-beschikbare AI-taken.",
  "Camera answers use the requested area, time and recorded evidence.": "Camera-antwoorden gebruiken het gevraagde gebied, tijdvak en vastgelegde bewijs.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Ik vroeg {a} om {b}%, maar het is nog niet veranderd.",
  "{a} and {b} are on.": "{a} en {b} zijn aan.",
  "{a} and {b} are off.": "{a} en {b} zijn uit.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "De instructies van de stem beginnen nu elke beurt op dezelfde manier, zodat de AI ze kan hergebruiken en iets sneller antwoordt.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alledaagse vragen, zoals hoe dieren in de winter warm blijven, worden nu meteen beantwoord in plaats van na een zoekopdracht op internet.",
+ "Reflexes: learn only": "Reflexen: alleen leren",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexen leren van Engelstalige uitschakelverzoeken met een bevestigd resultaat, zonder zelf iets te doen. Als je reflexen uitschakelt of opnieuw opstart, wordt de kennis uit deze sessie gewist.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} geleerd · {b} zouden passen · {c} kwamen overeen",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Instellingen houden nu elke wijziging bij – via de instellingenpagina, met je stem, de wizard of een teruggezette back-up – met de waarde van daarvoor. Instellingen → Recente wijzigingen draait er elk met één tik terug."
 }

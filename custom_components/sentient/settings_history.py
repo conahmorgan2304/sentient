@@ -130,4 +130,3 @@ def undo_options(item: dict[str, Any], current: dict[str, Any],
             options[key] = change["before"]
         restored.append(key)
     return options, restored, skipped
-

@@ -81,6 +81,31 @@ def exposed_to_voice(hass: HomeAssistant, entity_id: str) -> bool:
         return False
 
 
+def voice_power_target(hass: HomeAssistant, wanted: str) -> str | None:
+    """Resolve one exact schedule target. A similar device must never inherit a future action."""
+    from homeassistant.helpers import entity_registry
+
+    from .entity_names import text_aliases
+
+    key = wanted.strip().casefold()
+    if not key:
+        return None
+    if (state := hass.states.get(key)) is not None:
+        return state.entity_id
+    if re.fullmatch(r"\w+\.\w+", key):
+        return None
+    registry = entity_registry.async_get(hass)
+    matches = []
+    for state in hass.states.async_all():
+        aliases = text_aliases(hass, registry.async_get(state.entity_id))
+        if any(isinstance(name, str) and name.casefold() in (key, key.removeprefix("the "))
+               for name in (state.name, *aliases)):
+            matches.append(state.entity_id)
+            if len(matches) > 1:
+                return None
+    return matches[0] if matches else None
+
+
 def voice_actions_problem(hass: HomeAssistant, actions: list[dict[str, Any]]) -> str | None:
     """Why an alarm made by voice can't do these, or None. The same limits as rules (rules.safe_actions), the
     never-touch list, and only entities exposed to voice assistants."""

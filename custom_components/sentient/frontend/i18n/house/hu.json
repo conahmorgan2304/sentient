@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "A ház fűtése már be van kapcsolva.",
+ "Sentient now says when the house heating is already enabled.": "A Sentient most már jelzi, ha a ház fűtése be van kapcsolva.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Az időzített kapcsolási parancsok most már a megerősítés kérése előtt ellenőrzik, hogy pontosan melyik eszközről van szó.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Az Ismeretlen állapotú AI-feladat lehet, hogy még nem futott. Teszteld közvetlenül a Home Assistantban.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "A beállítási ellenőrző megkülönbözteti a még nem tesztelt és a nem elérhető AI-feladatokat.",
  "Camera answers use the requested area, time and recorded evidence.": "A kamerás válaszok a kért területet, időszakot és rögzített adatokat használják.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{b}%-ot kértem ettől: {a}, de még nem változott.",
  "{a} and {b} are on.": "{a} és {b} be van kapcsolva.",
  "{a} and {b} are off.": "{a} és {b} ki van kapcsolva.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "A hang utasításai mostantól minden körben ugyanúgy kezdődnek, így az MI újra tudja használni őket, és kicsit hamarabb válaszol.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "A hétköznapi kérdésekre, például hogy hogyan maradnak melegen az állatok télen, most azonnal érkezik válasz, nem egy webes keresés után.",
+ "Reflexes: learn only": "Reflexek: csak tanulás",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "A reflexek az angol nyelvű, ellenőrzött kikapcsolási kérésekből tanulnak, maguk nem hajtanak végre semmit. Kikapcsolásuk vagy újraindítás törli a munkamenetben tanultakat.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja."
 }

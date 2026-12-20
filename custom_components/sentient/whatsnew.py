@@ -18,6 +18,19 @@ NOTES: dict[str, list[str]] = {
     "1.77.0": [
         "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.",
     ],
+    "1.76.4": [
+        "Sentient now says when the house heating is already enabled.",
+    ],
+    "1.76.3": [
+        "Timed switch commands now check the exact device before asking for confirmation.",
+    ],
+    "1.76.2": [
+        "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.",
+    ],
+    "1.76.1": [
+        "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.",
+        "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.",
+    ],
     "1.76.0": [
         "More commands are now done instantly with no AI: a light's brightness, the heating temperature, and several devices at once (\"turn off the kitchen light and the landing light\").",
     ],

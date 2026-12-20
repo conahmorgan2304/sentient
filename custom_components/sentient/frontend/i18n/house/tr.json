@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Evin ısıtması zaten açık.",
+ "Sentient now says when the house heating is already enabled.": "Sentient artık evin ısıtması zaten açıksa bunu söylüyor.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Zamanlanmış açma ve kapatma komutlarında artık onay istenmeden önce hangi cihazın kastedildiği doğrulanıyor.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Bilinmiyor durumundaki bir AI görevi henüz çalıştırılmamış olabilir. Doğrudan Home Assistant içinde test edin.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Kurulum doktoru denenmemiş AI görevlerini kullanılamayanlardan ayırır.",
  "Camera answers use the requested area, time and recorded evidence.": "Kamera yanıtları istenen alanı, zaman aralığını ve kaydedilen kanıtları kullanır.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "{a} için %{b} istedim ama henüz değişmedi.",
  "{a} and {b} are on.": "{a} ve {b} açık.",
  "{a} and {b} are off.": "{a} ve {b} kapalı.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Sesli asistanın talimatları artık her seferinde aynı şekilde başlıyor; böylece yapay zekâ bunları yeniden kullanıp biraz daha çabuk yanıt verebiliyor.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Hayvanların kışın nasıl sıcak kaldığı gibi gündelik sorular artık web araması beklenmeden hemen yanıtlanıyor.",
+ "Reflexes: learn only": "Refleksler: yalnızca öğrenme",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksler, sonucu doğrulanan İngilizce kapatma isteklerinden öğrenir ancak işlem yapmaz. Refleksleri kapatmak veya yeniden başlatmak bu oturumda öğrenilenleri siler.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} öğrenildi · {b} eşleşebilirdi · {c} sonuçla eşleşti",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ayarlar artık her değişikliği – Ayarlar sayfasından, sesle, sihirbazdan ya da geri yüklenen bir yedekten – önceki değeriyle birlikte saklıyor. Ayarlar → Son değişiklikler herhangi birini tek dokunuşla geri alır."
 }

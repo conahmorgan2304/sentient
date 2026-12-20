@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Η θέρμανση του σπιτιού είναι ήδη ενεργοποιημένη.",
+ "Sentient now says when the house heating is already enabled.": "Το Sentient πλέον σας λέει όταν η θέρμανση του σπιτιού είναι ήδη ενεργοποιημένη.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Οι προγραμματισμένες εντολές ενεργοποίησης και απενεργοποίησης ελέγχουν πλέον την ακριβή συσκευή πριν ζητήσουν επιβεβαίωση.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Μια εργασία AI με κατάσταση Άγνωστη ίσως δεν έχει εκτελεστεί ακόμη. Δοκιμάστε την απευθείας στο Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Ο έλεγχος ρύθμισης διακρίνει τις μη δοκιμασμένες εργασίες AI από τις μη διαθέσιμες.",
  "Camera answers use the requested area, time and recorded evidence.": "Οι απαντήσεις από τις κάμερες χρησιμοποιούν την περιοχή, τον χρόνο και τα καταγεγραμμένα στοιχεία που ζητήθηκαν.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Ζήτησα από το {a} {b}%, αλλά δεν έχει αλλάξει ακόμη.",
  "{a} and {b} are on.": "Τα {a} και {b} είναι αναμμένα.",
  "{a} and {b} are off.": "Τα {a} και {b} είναι σβηστά.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Οι οδηγίες της φωνής ξεκινούν πλέον με τον ίδιο τρόπο σε κάθε γύρο, ώστε η τεχνητή νοημοσύνη να τις ξαναχρησιμοποιεί και να απαντά λίγο πιο γρήγορα.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Οι καθημερινές ερωτήσεις, όπως πώς ζεσταίνονται τα ζώα τον χειμώνα, απαντώνται πλέον αμέσως αντί για μετά από αναζήτηση στο διαδίκτυο.",
+ "Reflexes: learn only": "Αντανακλαστικά: μόνο μάθηση",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Τα αντανακλαστικά μαθαίνουν από επαληθευμένες εντολές απενεργοποίησης στα αγγλικά χωρίς να τις εκτελούν. Η απενεργοποίηση ή η επανεκκίνηση διαγράφει όσα έμαθαν στην τρέχουσα συνεδρία.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} μαθεύτηκαν · {b} θα ταίριαζαν · {c} συμφώνησαν",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Οι ρυθμίσεις κρατούν πλέον κάθε αλλαγή – από τη σελίδα ρυθμίσεων, με τη φωνή, τον οδηγό ή ένα αντίγραφο που επαναφέρθηκε – με την προηγούμενη τιμή. Ρυθμίσεις → Πρόσφατες αλλαγές αναιρεί οποιαδήποτε με ένα πάτημα."
 }

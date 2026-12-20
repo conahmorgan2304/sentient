@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Hệ thống sưởi trong nhà đã được bật.",
+ "Sentient now says when the house heating is already enabled.": "Giờ đây Sentient sẽ báo nếu hệ thống sưởi trong nhà đã được bật.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Các lệnh bật hoặc tắt theo giờ hiện kiểm tra chính xác thiết bị cần điều khiển trước khi yêu cầu xác nhận.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tác vụ AI có trạng thái Không xác định có thể chưa từng chạy. Hãy kiểm tra trực tiếp trong Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Trình kiểm tra thiết lập phân biệt tác vụ AI chưa được kiểm tra và tác vụ không khả dụng.",
  "Camera answers use the requested area, time and recorded evidence.": "Câu trả lời từ camera sử dụng khu vực, thời gian và bằng chứng đã ghi theo yêu cầu.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Tôi đã yêu cầu {a} lên {b}%, nhưng chưa thay đổi.",
  "{a} and {b} are on.": "{a} và {b} đang bật.",
  "{a} and {b} are off.": "{a} và {b} đang tắt.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Hướng dẫn cho giọng nói giờ luôn bắt đầu giống nhau mỗi lượt, nên AI có thể dùng lại và trả lời nhanh hơn một chút.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Những câu hỏi thường ngày, như động vật giữ ấm thế nào vào mùa đông, giờ được trả lời ngay thay vì chờ tìm kiếm trên web.",
+ "Reflexes: learn only": "Phản xạ: chỉ học",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Phản xạ học từ các yêu cầu tắt bằng tiếng Anh có kết quả đã xác minh, nhưng không tự thực hiện. Tắt Phản xạ hoặc khởi động lại sẽ xoá những gì đã học trong phiên này.",
+ "{a} learned · {b} would have matched · {c} agreed": "Đã học {a} · có thể khớp {b} · khớp kết quả {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Cài đặt giờ lưu lại mọi thay đổi – từ trang cài đặt, bằng giọng nói, trình hướng dẫn hay bản sao lưu được khôi phục – cùng giá trị trước đó. Cài đặt → Thay đổi gần đây hoàn tác bất kỳ thay đổi nào chỉ với một chạm."
 }

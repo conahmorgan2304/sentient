@@ -22,6 +22,11 @@ from .const import CONF_SEARCH_HINTS, CONF_SEARXNG_URL, CONF_WEB_SEARCH, SEARCH_
 
 _LOGGER = logging.getLogger(__name__)
 MAX_RESULTS = 5
+# 19 Dec: "how do rabbits keep warm in winter" went to a web search first: 1.8 s for the search and 0.7 s for a
+# second AI pass, for something the model already knew. Everyday knowledge doesn't need the wait.
+EVERYDAY = ("Everyday knowledge that doesn't change and that you're sure of (how animals or the body work, science, "
+            "history, cooking basics, what a word means) needs no search: answer it straight away, as a search adds "
+            "a few seconds. If you're not sure, search.")
 
 
 def companion_tools(hass: HomeAssistant) -> list[str]:
@@ -43,13 +48,13 @@ def prompt_line(hass: HomeAssistant, options: dict[str, Any]) -> str | None:
         return None
     tools = companion_tools(hass)
     if tools:
-        return ("Search tools are available (" + ", ".join(tools) + "). Use them for anything about the world "
-                "outside the house — news, facts, opening times, how-tos, films, people — rather than guessing. "
-                "On a speaker without a screen, answer in a sentence or two of words; only show images or videos "
-                "when you're talking through a tablet.")
+        return ("Search tools are available (" + ", ".join(tools) + "). Use them for anything current, local or "
+                "likely to have changed — news, sport, prices, opening times, what's on, a particular business or "
+                "person — rather than guessing. " + EVERYDAY + " On a speaker without a screen, answer in a sentence "
+                "or two of words; only show images or videos when you're talking through a tablet.")
     if own_search_on(hass, options):
-        return ("For anything about the world outside the house — news, facts, opening times, how-tos — call "
-                "sentient_search rather than guessing, then answer in a sentence or two.")
+        return ("For anything current, local or likely to have changed — news, sport, prices, opening times — call "
+                "sentient_search rather than guessing, then answer in a sentence or two. " + EVERYDAY)
     return None
 
 

@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Отопление дома уже включено.",
+ "Sentient now says when the house heating is already enabled.": "Теперь Sentient сообщает, если отопление дома уже включено.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "При включении или выключении по расписанию теперь перед запросом подтверждения проверяется, какое именно устройство вы имели в виду.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Задача ИИ со статусом Неизвестно, возможно, ещё не запускалась. Проверьте её напрямую в Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Диагностика настройки отличает непроверенные задачи ИИ от недоступных.",
  "Camera answers use the requested area, time and recorded evidence.": "Ответы камер используют запрошенную область, период и записанные сведения.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Я попросил {a} выставить {b} %, но пока ничего не изменилось.",
  "{a} and {b} are on.": "{a} и {b} включены.",
  "{a} and {b} are off.": "{a} и {b} выключены.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Инструкции голосового помощника теперь каждый раз начинаются одинаково, поэтому ИИ может использовать их повторно и отвечать чуть быстрее.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "На повседневные вопросы, например как животные согреваются зимой, теперь отвечают сразу, а не после поиска в интернете.",
+ "Reflexes: learn only": "Рефлексы: только обучение",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Рефлексы учатся на подтверждённых англоязычных командах выключения и сами не выполняют действия. Отключение рефлексов или перезапуск стирают результаты обучения за этот сеанс.",
+ "{a} learned · {b} would have matched · {c} agreed": "Выучено: {a} · возможных совпадений: {b} · совпало с результатом: {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Настройки теперь хранят каждое изменение — со страницы настроек, голосом, мастером или из восстановленной копии — вместе с прежним значением. Настройки → Последние изменения отменяет любое одним касанием."
 }

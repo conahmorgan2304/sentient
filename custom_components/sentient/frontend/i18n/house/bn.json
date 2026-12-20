@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "বাড়ির হিটিং ইতিমধ্যেই চালু আছে।",
+ "Sentient now says when the house heating is already enabled.": "বাড়ির হিটিং আগে থেকেই চালু থাকলে Sentient এখন তা জানায়।",
+ "Timed switch commands now check the exact device before asking for confirmation.": "নির্ধারিত সময়ে সুইচ চালু বা বন্ধ করার নির্দেশ নিশ্চিত করতে বলার আগে এখন সঠিক ডিভাইসটি যাচাই করা হয়।",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "অজানা অবস্থা দেখানো AI টাস্কটি হয়তো এখনো চালানো হয়নি। Home Assistant-এ সরাসরি পরীক্ষা করুন।",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "সেটআপ ডাক্তার অপরীক্ষিত ও অনুপলব্ধ AI টাস্ক আলাদা করে।",
  "Camera answers use the requested area, time and recorded evidence.": "ক্যামেরার উত্তর অনুরোধ করা এলাকা, সময় ও রেকর্ড করা প্রমাণ ব্যবহার করে।",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "আমি {a}-কে {b}% করতে বলেছি, কিন্তু এখনো বদলায়নি।",
  "{a} and {b} are on.": "{a} আর {b} চালু আছে।",
  "{a} and {b} are off.": "{a} আর {b} বন্ধ আছে।",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ভয়েসের নির্দেশনা এখন প্রতিবার একইভাবে শুরু হয়, তাই এআই সেগুলো আবার ব্যবহার করে একটু তাড়াতাড়ি উত্তর দিতে পারে।",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "রোজকার প্রশ্ন, যেমন শীতে প্রাণীরা কীভাবে গরম থাকে, এখন ওয়েব সার্চের অপেক্ষা ছাড়াই সঙ্গে সঙ্গে উত্তর পায়।",
+ "Reflexes: learn only": "রিফ্লেক্স: শুধু শেখা",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "রিফ্লেক্স ইংরেজিতে বন্ধ করার যাচাই করা অনুরোধ থেকে শেখে, নিজে কিছু করে না। রিফ্লেক্স বন্ধ করলে বা পুনরায় চালু করলে এই সেশনের শেখা মুছে যায়।",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} শিখেছে · {b} মিলত · {c} ফলের সঙ্গে মিলেছে",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "সেটিংস এখন প্রতিটি পরিবর্তন মনে রাখে – সেটিংস পেজ, ভয়েস, উইজার্ড বা ফেরানো ব্যাকআপ থেকে – আগের মানসহ। সেটিংস → সাম্প্রতিক পরিবর্তন যেকোনোটি এক ট্যাপে ফিরিয়ে দেয়।"
 }

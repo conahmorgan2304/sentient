@@ -109,7 +109,8 @@ class ConversationQuality:
                ms: int | None = None, memories: list[str] | None = None, recalled: bool = False,
                corrected: bool = False, prompt_chars: int | None = None, instant: bool = False,
                carry_kind: str | None = None, voice_id_block: str | None = None,
-               tool_chars: int | None = None, tools: int | None = None, misheard: bool = False) -> dict[str, Any]:
+               tool_chars: int | None = None, tools: int | None = None, misheard: bool = False,
+               prompt_same_chars: int | None = None) -> dict[str, Any]:
         kind = classify(text)
         offered = list(memories or [])
         turn = {"time": dt_util.utcnow().isoformat(), "carried": bool(carried), "kind": kind,
@@ -126,7 +127,9 @@ class ConversationQuality:
                 "tool_chars": tool_chars if isinstance(tool_chars, int) else None,
                 "tools": tools if isinstance(tools, int) else None,
                 # 19 Dec: a speaker that only half heard is asked again with no AI call (mishear)
-                "misheard": bool(misheard)}
+                "misheard": bool(misheard),
+                # 19 Dec: how much of the prompt was word for word the last turn's (an AI service can reuse that)
+                "prompt_same_chars": prompt_same_chars if isinstance(prompt_same_chars, int) else None}
         sigs = signatures(reply)
         if sigs and not error:
             since = (dt_util.utcnow() - __import__("datetime").timedelta(hours=REPEAT_HOURS)).isoformat()
@@ -195,7 +198,14 @@ def _speed(turns: list[dict[str, Any]]) -> dict[str, Any]:
     by_ai = [t for t in turns if not t.get("instant")]
     return {"instant_answers": len(instant), "instant_ms": mid([t.get("ms") for t in instant]),
             "ai_ms": mid([t.get("ms") for t in by_ai]), "prompt_chars": mid([t.get("prompt_chars") for t in by_ai]),
-            "tool_chars": mid([t.get("tool_chars") for t in by_ai]), "tools": mid([t.get("tools") for t in by_ai])}
+            "tool_chars": mid([t.get("tool_chars") for t in by_ai]), "tools": mid([t.get("tools") for t in by_ai]),
+            "prompt_same": share([(t.get("prompt_same_chars"), t.get("prompt_chars")) for t in by_ai])}
+
+
+def share(pairs: list[tuple[Any, Any]]) -> float | None:
+    """The middle share of the prompt that was the same as the last turn's, from 0 to 1, once there are enough."""
+    values = [same / size for same, size in pairs if isinstance(same, int) and isinstance(size, int) and size > 0]
+    return round(median(values), 2) if len(values) >= MIN_TURNS else None
 
 
 def of(rt: Any) -> ConversationQuality:

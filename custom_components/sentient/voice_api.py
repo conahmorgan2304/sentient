@@ -274,10 +274,16 @@ class GuardedAPI(SentientAPI):
         instance = await super().async_get_api_instance(llm_context)
         instance.api = self
         instance.tools = [t for t in instance.tools if t.name in SAFE_TOOLS or t.name in GUARDED_READ_ONLY or isinstance(t, (SessionTool, IncidentsTool, ClarifyTool))]
+        from .focus import current_request, future_device_request
+
         instance.tools.append(ControlTool())
-        instance.api_prompt += ('\nGuarded control: use sentient_devices to resolve exact exposed entities, then '
-                                'sentient_control. An exact device ID supplied by Sentient for this power command can be used directly. '
-                                'No scripts, scenes, alarms or arbitrary service execution. '
+        if future_device_request(current_request.get() or self._asked()):
+            instance.api_prompt += ("\nGuarded control cannot schedule future device changes. Direct the user to the "
+                                    "Schedules page. Do not act now or create a spoken reminder.")
+        else:
+            instance.api_prompt += ('\nGuarded control: use sentient_devices to resolve exact exposed entities, then '
+                                    'sentient_control. An exact device ID supplied by Sentient for this power command can be used directly.')
+        instance.api_prompt += (' No scripts, scenes, alarms or arbitrary service execution. '
                                 'Ask before guessing a device. Pending actions need a separate user reply; '
                                 'you cannot confirm them yourself. Undo is handled directly when the user says undo that. '
                                 'A reported target state is verification of the report, not independent physical proof.')

@@ -8,6 +8,28 @@
   - a change whose settings have all been changed again since is shown as "kept" instead of offering Undo;
   - only admins can see the list or undo. Nothing leaves the house.
 
+## 1.76.4
+
+- **Voice:** when the one configured house thermostat already allows heating, an unambiguous request to turn the house heating on reports that it is already enabled. No service is called, and the reply does not claim the house is actively heating. Off, unknown and ambiguous targets still use the normal route.
+
+## 1.76.3
+
+- **Timed device commands** now recognise clock times such as 21:00 and 9pm. Guarded control refuses to run them immediately. The scheduling tool checks for an exact device match, explains how to switch power without a thermostat mode and still requires a separate confirmation.
+- **Voice reliability** no longer treats reading back a proposed schedule or listing alarms as proof that a schedule was saved. Existing records and retry counts are unchanged.
+
+## 1.76.2
+
+- **Reflexes, learn only.** On an ordinary English voice turn that falls through to the AI and asks to switch off one clearly named light or fan, Sentient can compare an exact request in the same room with the verified result. It requires a matching service call and a device state change from that call, checks Assist exposure and permissions, ignores guests and private rooms, and never sends any action. Timed requests, ask-first devices, ambiguous targets, switching on, generic switches and security devices do not qualify.
+- Mind shows how many shortcuts it learned, would have matched and agreed with the observed result. Only the current run is kept on the host. The switch in Voice → Conversations is on by default; turning it off or restarting clears these observations.
+
+## 1.76.1
+
+- **The voice prompt starts the same way every turn.** An AI service may reuse a repeated opening, which can reduce time and cost, but Sentient's prompt had the clock ("Local time: …") about 5,600 characters in, followed by fixed guidance, so almost nothing could be reused from one turn to the next. Now (`llm_api._prompt`):
+  - lines that change from turn to turn (the clock, the outside weather, whether the background AI is answering, a game in play, goal progress, the room, who's speaking and who's where, what was just said, memories and corrections picked for this request, health problems, visitors, watches) go after the fixed guidance; each part keeps its own order, so a heading stays with its list;
+  - Settings → Advanced → "Fixed instructions first, so the AI can reuse them" (on by default) can be switched off to go back to the old order;
+  - with voice timing diagnostics enabled, Mind → How conversations go shows how much of the prompt opening matched on comparable turns. This is not a provider cache-hit or speed measurement.
+- **Everyday knowledge without a web search.** Live on 19 Dec at 15:21 "Tell me how rabbits keep warm in the winter" went to a web search first: 1.8 s for the search and 0.7 s for a second AI pass, for something the AI already knew. The search guidance (`search.prompt_line`, `sentient_search`) now keeps searches for anything current, local or likely to have changed, and has everyday knowledge it's sure of answered straight away.
+
 ## 1.76.0
 
 - **More commands done on the spot, with no AI call.** Since 1.68 a plain on or off for one named light, fan or switch has been done by Sentient itself. The next most common plain commands still went to the AI and waited for it. Now (`local_commands.py`) these are done straight away too, with the same checks as guarded control (exposed to Assist, not on the never-touch list, allowed for this person, not labelled "ask first"), sent once and confirmed by the device's own report:

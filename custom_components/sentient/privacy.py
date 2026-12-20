@@ -108,6 +108,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     # Ephemeral cross-feature intent history may reflect private activity.
     if (intents := getattr(rt, "intents", None)) is not None:
         intents.clear()
+    if (shadow := getattr(rt, "reflexes", None)) is not None:
+        shadow.clear()
     if followthrough := getattr(rt, 'followthrough', None):
         gone_checks = len(followthrough._pending)
         followthrough.clear()

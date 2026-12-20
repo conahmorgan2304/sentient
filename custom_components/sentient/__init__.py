@@ -942,8 +942,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> bool:
     from .language import clear_translations
     from .camwake import clear as clear_camera_wakes
+    from .llm_api import OPENINGS_KEY
 
     clear_camera_wakes(hass)
+    hass.data.pop(OPENINGS_KEY, None)
     entry.runtime_data.ai.invalidate_requests()
     entry.runtime_data.ai.clear_repair()
     entry.runtime_data.watches.clear_camera_cache()
@@ -1074,6 +1076,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         quality.clear()  # "Show voice timings" off: the saved conversation counts go too
     if not options.get("voice_run_health", True) and (runs := getattr(entry.runtime_data, "voice_runs", None)):
         runs.clear()  # "Time every speaker run" off: what was kept goes
+    from .reflexes import CONF_REFLEXES, DEFAULT as REFLEXES_DEFAULT
+
+    if not options.get(CONF_REFLEXES, REFLEXES_DEFAULT) and (shadow := getattr(entry.runtime_data, "reflexes", None)):
+        shadow.clear()
     entry.runtime_data.voice_checks.stop()
     entry.runtime_data.followthrough.clear()
     entry.runtime_data.camsec.clear()

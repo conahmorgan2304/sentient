@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Die Hausheizung ist bereits eingeschaltet.",
+ "Sentient now says when the house heating is already enabled.": "Sentient sagt jetzt Bescheid, wenn die Hausheizung bereits eingeschaltet ist.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Bei zeitgesteuerten Schaltbefehlen wird jetzt vor der Bestätigung geprüft, welches Gerät genau gemeint ist.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Eine KI-Aufgabe mit dem Status Unbekannt wurde möglicherweise noch nicht ausgeführt. Teste sie direkt in Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Die Einrichtungsdiagnose unterscheidet ungetestete von nicht verfügbaren KI-Aufgaben.",
  "Camera answers use the requested area, time and recorded evidence.": "Kameraantworten nutzen den angefragten Bereich, Zeitraum und die aufgezeichneten Belege.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Ich habe {a} um {b} % gebeten, aber es hat sich noch nicht geändert.",
  "{a} and {b} are on.": "{a} und {b} sind an.",
  "{a} and {b} are off.": "{a} und {b} sind aus.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Die Anweisungen der Stimme beginnen jetzt jedes Mal gleich, sodass die KI sie wiederverwenden und etwas schneller antworten kann.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alltagsfragen, etwa wie sich Tiere im Winter warm halten, werden jetzt sofort beantwortet statt erst nach einer Websuche.",
+ "Reflexes: learn only": "Reflexe: nur lernen",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexe lernen aus bestätigten englischen Ausschaltbefehlen, ohne selbst zu handeln. Das Ausschalten der Reflexe oder ein Neustart löscht die bisherigen Lernergebnisse dieser Sitzung.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} gelernt · {b} hätten gepasst · {c} stimmten überein",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Die Einstellungen merken sich jetzt jede Änderung – auf der Einstellungsseite, per Sprache, im Assistenten oder durch eine wiederhergestellte Sicherung – samt dem vorherigen Wert. Einstellungen → Letzte Änderungen macht jede davon mit einem Tipp rückgängig."
 }

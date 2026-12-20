@@ -154,7 +154,7 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
         assert (await ws.receive_json())["success"], group["id"]
         await hass.async_block_till_done()
     ws = await hass_ws_client(hass)  # the entry reloaded; a fresh connection sees the new runtime
-    from custom_components.sentient.conversation_quality import of
+    from custom_components.sentient.conversation_quality import MIN_TURNS, of
 
     quality = of(entry.runtime_data)  # some measured turns, so those Mind rows are drawn too
     quality.record(text="when do the bins go out?", reply="The bins go out on Thursday.", carried=False,
@@ -162,6 +162,9 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     quality.record(text="what about the recycling?", reply="Which bin?", carried=True, asked_back=True, error=False)
     quality.record(text="turn on the", reply="Sorry, I didn't catch that.", carried=False, asked_back=False,
                    error=False, misheard=True)
+    for _ in range(MIN_TURNS):
+        quality.record(text="When do we put the bins out?", reply="Thursday evening.", carried=False,
+                       asked_back=False, error=False, prompt_chars=4000, prompt_same_chars=3500)
     rt = entry.runtime_data
     # speaker runs (1.75): answered ones, a slow one and one that heard nothing, over two days for the chart
     from datetime import timedelta

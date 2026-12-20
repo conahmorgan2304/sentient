@@ -201,4 +201,5 @@ async def test_saved_memories_are_cleaned_up_and_guessed_corrections_are_marked(
     entry.runtime_data.memory.add("Never offer to close the windows.", "correction", "conversation")
     prompt = await _prompt(hass)
     assert "- When asked about the vacuum, call it the vacuum. (a guess)" in prompt
-    assert "- Never offer to close the windows.\n" in prompt  # someone said it: not marked
+    # someone said it: not marked (since 1.75.1 the changing lines go last, so it may end the prompt)
+    assert "- Never offer to close the windows." in prompt.split("\n")

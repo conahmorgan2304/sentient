@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Pemanas rumah sudah diaktifkan.",
+ "Sentient now says when the house heating is already enabled.": "Sentient sekarang memberi tahu jika pemanas rumah sudah diaktifkan.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Perintah terjadwal untuk menyalakan atau mematikan perangkat kini memeriksa perangkat yang dimaksud sebelum meminta konfirmasi.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tugas AI berstatus Tidak diketahui mungkin belum pernah dijalankan. Uji langsung di Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Pemeriksa pengaturan membedakan tugas AI yang belum diuji dari yang tidak tersedia.",
  "Camera answers use the requested area, time and recorded evidence.": "Jawaban kamera menggunakan area, waktu, dan bukti rekaman yang diminta.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Saya meminta {a} ke {b}%, tapi belum berubah.",
  "{a} and {b} are on.": "{a} dan {b} menyala.",
  "{a} and {b} are off.": "{a} dan {b} mati.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Instruksi suara kini dimulai dengan cara yang sama setiap giliran, sehingga AI bisa memakainya kembali dan menjawab sedikit lebih cepat.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Pertanyaan sehari-hari, seperti bagaimana hewan tetap hangat di musim dingin, kini langsung dijawab tanpa menunggu pencarian web.",
+ "Reflexes: learn only": "Refleks: hanya belajar",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleks belajar dari permintaan mematikan dalam bahasa Inggris yang terverifikasi tanpa bertindak. Menonaktifkan Refleks atau memulai ulang menghapus hasil pembelajaran sesi ini.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} dipelajari · {b} akan cocok · {c} sesuai hasil",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setelan kini menyimpan setiap perubahan – dari halaman setelan, lewat suara, wizard, atau cadangan yang dipulihkan – beserta nilai sebelumnya. Setelan → Perubahan terbaru mengurungkan yang mana pun dengan sekali ketuk."
 }

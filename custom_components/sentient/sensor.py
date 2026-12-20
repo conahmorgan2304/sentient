@@ -654,4 +654,7 @@ def _voice_runs(rt) -> dict[str, Any]:
 def _conversation_quality(rt) -> dict[str, Any]:
     from .conversation_quality import of
 
-    return of(rt).summary()
+    summary = of(rt).summary()
+    if not rt.options.get("prompt_cache_order", True):
+        summary["speed"]["prompt_same"] = None
+    return summary

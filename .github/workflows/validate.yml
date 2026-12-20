@@ -56,7 +56,7 @@ jobs:
   tests:
     runs-on: ubuntu-latest
     # a hung test fails the run instead of holding a runner for GitHub's six-hour default
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6

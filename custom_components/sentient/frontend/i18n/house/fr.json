@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Le chauffage de la maison est déjà activé.",
+ "Sentient now says when the house heating is already enabled.": "Sentient indique désormais si le chauffage de la maison est déjà activé.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Les commandes programmées de mise en marche ou d’arrêt vérifient désormais l’appareil exact avant de demander confirmation.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Une tâche IA dont l’état est Inconnu n’a peut-être pas encore été exécutée. Testez-la directement dans Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Le diagnostic de configuration distingue les tâches IA non testées des tâches indisponibles.",
  "Camera answers use the requested area, time and recorded evidence.": "Les réponses des caméras utilisent la zone, la période et les éléments enregistrés demandés.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "J'ai demandé {b} % à {a}, mais ça n'a pas encore changé.",
  "{a} and {b} are on.": "{a} et {b} sont allumés.",
  "{a} and {b} are off.": "{a} et {b} sont éteints.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Les instructions de la voix commencent désormais de la même façon à chaque tour, pour que l'IA puisse les réutiliser et répondre un peu plus vite.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Les questions de tous les jours, comme la façon dont les animaux se tiennent chaud en hiver, reçoivent désormais une réponse immédiate plutôt qu'après une recherche sur le web.",
+ "Reflexes: learn only": "Réflexes : apprentissage seul",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Les réflexes apprennent à partir de demandes d’extinction en anglais dont le résultat est vérifié, sans agir eux-mêmes. Les désactiver ou redémarrer efface les acquis de cette session.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} appris · {b} auraient correspondu · {c} concordaient",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Les réglages gardent maintenant chaque modification – depuis la page Réglages, à la voix, par l'assistant ou par une sauvegarde restaurée – avec la valeur d'avant. Réglages → Modifications récentes remet n'importe laquelle en place d'un geste."
 }

@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "घर की हीटिंग पहले से चालू है।",
+ "Sentient now says when the house heating is already enabled.": "Sentient अब बताता है कि घर की हीटिंग पहले से चालू है।",
+ "Timed switch commands now check the exact device before asking for confirmation.": "तय समय पर चालू या बंद करने के आदेशों के लिए अब पुष्टि माँगने से पहले सही डिवाइस की जाँच की जाती है।",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "अज्ञात स्थिति वाला AI कार्य शायद अभी तक चला नहीं है। इसे सीधे Home Assistant में जाँचें।",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "सेटअप डॉक्टर बिना जाँचे और अनुपलब्ध AI कार्यों में अंतर करता है।",
  "Camera answers use the requested area, time and recorded evidence.": "कैमरे के जवाब अनुरोधित क्षेत्र, समय और दर्ज साक्ष्य का उपयोग करते हैं।",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "मैंने {a} से {b}% माँगा, लेकिन अभी बदला नहीं है।",
  "{a} and {b} are on.": "{a} और {b} चालू हैं।",
  "{a} and {b} are off.": "{a} और {b} बंद हैं।",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "आवाज़ के निर्देश अब हर बार एक ही तरह शुरू होते हैं, ताकि एआई उन्हें दोबारा इस्तेमाल कर सके और थोड़ा जल्दी जवाब दे सके।",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "रोज़मर्रा के सवाल, जैसे सर्दियों में जानवर खुद को गर्म कैसे रखते हैं, अब वेब खोज के बाद नहीं बल्कि तुरंत जवाब पाते हैं।",
+ "Reflexes: learn only": "रिफ़्लेक्स: केवल सीखना",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "रिफ़्लेक्स अंग्रेज़ी में बंद करने के सत्यापित अनुरोधों से सीखते हैं, खुद कोई कार्रवाई नहीं करते। रिफ़्लेक्स बंद करने या फिर से शुरू करने पर इस सत्र की सीख मिट जाती है।",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} सीखे · {b} मेल खाते · {c} परिणाम से मेल खाए",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "सेटिंग्स अब हर बदलाव याद रखती हैं – सेटिंग्स पेज से, आवाज़ से, विज़ार्ड से या बहाल किए गए बैकअप से – पिछले मान के साथ। सेटिंग्स → हाल के बदलाव किसी को भी एक टैप में वापस कर देता है।"
 }

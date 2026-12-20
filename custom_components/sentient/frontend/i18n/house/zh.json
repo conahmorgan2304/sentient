@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "全屋暖气已经启用。",
+ "Sentient now says when the house heating is already enabled.": "如果全屋暖气已经启用，Sentient 现在会直接告知。",
+ "Timed switch commands now check the exact device before asking for confirmation.": "定时开关命令现在会先核实具体设备，再请求确认。",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "显示“未知”状态的 AI 任务可能尚未运行。请直接在 Home Assistant 中测试。",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "设置诊断会区分未经测试和不可用的 AI 任务。",
  "Camera answers use the requested area, time and recorded evidence.": "摄像头回答会使用指定的区域、时间和记录证据。",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "我已让 {a} 调到 {b}%，但还没变化。",
  "{a} and {b} are on.": "{a} 和 {b} 已打开。",
  "{a} and {b} are off.": "{a} 和 {b} 已关闭。",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "语音助手的指令现在每次都以相同的方式开头，AI 可以重复利用这些指令，回复也会稍快一些。",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像动物在冬天如何保暖这样的日常问题，现在会直接回答，不再先等网页搜索。",
+ "Reflexes: learn only": "反射：仅学习",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "反射会从已验证结果的英语关闭请求中学习，不会自行操作。关闭反射或重启会清除本次学习内容。",
+ "{a} learned · {b} would have matched · {c} agreed": "已学习 {a} 项 · 可能匹配 {b} 项 · 结果一致 {c} 项",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "设置现在会记录每一项更改（来自设置页面、语音、向导或恢复的备份），以及更改前的值。设置 → 最近的更改，一点即可撤销其中任意一项。"
 }

@@ -36,6 +36,7 @@ from typing import Any
 from homeassistant.core import Context, HomeAssistant
 
 from . import verify
+from .const import CONF_HEATING_ENTITIES
 from .followthrough import expected
 from .voice_actions import (_NON_STANDALONE, _TARGET, _asked, _power_target, light_requests,
                             power_request)
@@ -169,6 +170,33 @@ def jobs(hass: HomeAssistant, text: str, options: dict[str, Any] | None = None) 
                 and low <= temp <= high):
             return [Job(entity_id, "heating", {"entity_id": entity_id, "action": "set_temperature", "temperature": temp}, temp)]
     return None
+
+
+# A configured whole-house thermostat is not the same as any heater in the current room.
+_HOUSE_HEAT_ON = re.compile(
+    r"(?:yes,? please[.!] +)?(?:can you |could you |please )?"
+    r"(?:(?:turn|switch) (?:the )?house heating on|(?:turn|switch) on (?:the )?house heating)"
+    r"(?: as well)?[.!?]?", re.IGNORECASE,
+)
+HOUSE_HEAT_ENABLED = "The house heating is already enabled."
+
+
+def enabled_house_heating(hass: HomeAssistant, text: str, options: dict[str, Any]) -> str | None:
+    """Find an already-enabled, exposed thermostat for a narrow house-heating request. Never dispatch."""
+    from .llm_api import _exposed
+
+    if (not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or "heating" not in _kinds(options)
+            or not _HOUSE_HEAT_ON.fullmatch(text.strip())):
+        return None
+    configured = options.get(CONF_HEATING_ENTITIES)
+    if not isinstance(configured, (list, tuple)) or len(configured) != 1:
+        return None
+    target = configured[0]
+    if not isinstance(target, str) or not target.startswith("climate."):
+        return None
+    state = hass.states.get(target)
+    # Heat/cool allows heating; neither mode proves the equipment is actually producing heat.
+    return target if state is not None and state.state in ("heat", "heat_cool") and _exposed(hass, target) else None
 
 
 def _names(names: list[str]) -> tuple[str, str]:

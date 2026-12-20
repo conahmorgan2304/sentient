@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "חימום הבית כבר מופעל.",
+ "Sentient now says when the house heating is already enabled.": "Sentient מציין כעת אם חימום הבית כבר מופעל.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "פקודות הפעלה וכיבוי מתוזמנות בודקות כעת לאיזה מכשיר בדיוק התכוונת לפני בקשת אישור.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "ייתכן שמשימת AI שמצבה לא ידוע עדיין לא הופעלה. בדקו אותה ישירות ב-Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "בודק ההגדרות מבדיל בין משימות AI שלא נבדקו למשימות שאינן זמינות.",
  "Camera answers use the requested area, time and recorded evidence.": "תשובות המצלמה משתמשות באזור, בזמן ובראיות המתועדות שהתבקשו.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "ביקשתי מ-{a} {b}%, אבל זה עוד לא השתנה.",
  "{a} and {b} are on.": "{a} ו-{b} דולקים.",
  "{a} and {b} are off.": "{a} ו-{b} כבויים.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "ההוראות של העוזר הקולי מתחילות עכשיו באותה צורה בכל פעם, כך שהבינה המלאכותית יכולה להשתמש בהן שוב ולענות קצת מהר יותר.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט.",
+ "Reflexes: learn only": "רפלקסים: למידה בלבד",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "הרפלקסים לומדים מבקשות כיבוי מאומתות באנגלית, בלי לבצע פעולות. כיבוי הרפלקסים או הפעלה מחדש מוחקים את מה שנלמד בהרצה הזו.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} נלמדו · {b} היו מתאימים · {c} תאמו לתוצאה",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ההגדרות שומרות עכשיו כל שינוי – מעמוד ההגדרות, בקול, באשף או מגיבוי ששוחזר – עם הערך הקודם. הגדרות ← שינויים אחרונים מחזיר כל אחד מהם בנגיעה אחת."
 }

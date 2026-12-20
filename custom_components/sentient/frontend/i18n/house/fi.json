@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Kodin lämmitys on jo käytössä.",
+ "Sentient now says when the house heating is already enabled.": "Sentient kertoo nyt, jos kodin lämmitys on jo käytössä.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Ajastetut kytkentäkomennot tarkistavat nyt tarkan laitteen ennen vahvistuksen pyytämistä.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tekoälytehtävää, jonka tila on Tuntematon, ei ehkä ole vielä suoritettu. Testaa se suoraan Home Assistantissa.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Asetusten tarkistus erottaa testaamattomat tekoälytehtävät niistä, jotka eivät ole käytettävissä.",
  "Camera answers use the requested area, time and recorded evidence.": "Kameravastaukset käyttävät pyydettyä aluetta, ajankohtaa ja tallennettuja havaintoja.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "Pyysin laitteelta {a} {b} %, mutta se ei ole vielä muuttunut.",
  "{a} and {b} are on.": "{a} ja {b} ovat päällä.",
  "{a} and {b} are off.": "{a} ja {b} ovat pois päältä.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Äänen ohjeet alkavat nyt joka vuorolla samalla tavalla, joten tekoäly voi käyttää ne uudelleen ja vastata hieman nopeammin.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Arkiset kysymykset, kuten miten eläimet pysyvät talvella lämpiminä, saavat nyt vastauksen heti eikä vasta verkkohaun jälkeen.",
+ "Reflexes: learn only": "Refleksit: vain oppiminen",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksit oppivat varmennetuista englanninkielisistä sammutuspyynnöistä mutta eivät toimi itse. Refleksien poiskytkentä tai uudelleenkäynnistys poistaa tämän istunnon opit.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} opittu · {b} olisi täsmännyt · {c} oli yhtäpitävää",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Asetukset pitävät nyt kirjaa jokaisesta muutoksesta – asetussivulta, äänellä, ohjatusta asennuksesta tai palautetusta varmuuskopiosta – aiemman arvon kanssa. Asetukset → Viimeisimmät muutokset kumoaa minkä tahansa yhdellä napautuksella."
 }

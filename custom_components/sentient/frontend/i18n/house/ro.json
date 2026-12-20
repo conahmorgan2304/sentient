@@ -1,4 +1,7 @@
 {
+ "The house heating is already enabled.": "Încălzirea casei este deja pornită.",
+ "Sentient now says when the house heating is already enabled.": "Sentient îți spune acum dacă încălzirea casei este deja pornită.",
+ "Timed switch commands now check the exact device before asking for confirmation.": "Comenzile programate de pornire și oprire verifică acum dispozitivul exact înainte de a cere confirmarea.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Este posibil ca o sarcină AI cu starea Necunoscut să nu fi fost încă executată. Testeaz-o direct în Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Verificarea configurării diferențiază sarcinile AI netestate de cele indisponibile.",
  "Camera answers use the requested area, time and recorded evidence.": "Răspunsurile camerelor folosesc zona, perioada și dovezile înregistrate cerute.",
@@ -1907,5 +1910,10 @@
  "I asked the {a} for {b}%, but it hasn't changed yet.": "I-am cerut lui {a} {b}%, dar încă nu s-a schimbat.",
  "{a} and {b} are on.": "{a} și {b} sunt pornite.",
  "{a} and {b} are off.": "{a} și {b} sunt oprite.",
+ "The voice's instructions now start the same way every turn, so the AI can reuse them and reply a little sooner.": "Instrucțiunile vocii încep acum la fel la fiecare rând, așa că AI-ul le poate refolosi și răspunde puțin mai repede.",
+ "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Întrebările de zi cu zi, cum ar fi cum se încălzesc animalele iarna, primesc acum răspuns imediat în loc de după o căutare pe web.",
+ "Reflexes: learn only": "Reflexe: doar învățare",
+ "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexele învață din cereri verificate de oprire în engleză, fără a acționa. Dezactivarea reflexelor sau repornirea șterge ce s-a învățat în această sesiune.",
+ "{a} learned · {b} would have matched · {c} agreed": "{a} învățate · {b} s-ar fi potrivit · {c} au coincis cu rezultatul",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setările păstrează acum fiecare modificare – din pagina Setări, prin voce, din asistent sau dintr-o copie de rezervă restaurată – cu valoarea de dinainte. Setări → Modificări recente o anulează pe oricare dintr-o atingere."
 }

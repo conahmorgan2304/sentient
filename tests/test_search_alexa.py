@@ -11,6 +11,7 @@ from homeassistant.helpers import intent, llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
+from custom_components.sentient.search import EVERYDAY
 from custom_components.sentient.speech import SpeechResult
 
 OPTIONS = {"persona": "Nova", "speakers": ["assist_satellite.kitchen"], "default_speaker": "assist_satellite.kitchen",
@@ -37,6 +38,7 @@ async def test_companion_search_tools_are_mentioned(hass: HomeAssistant) -> None
     await _setup(hass, web_search=True, searxng_url="http://searx:8080")
     api = await _api(hass)
     assert "Search tools are available (Web Search - SearXNG, Video Search - YouTube)" in api.api_prompt
+    assert EVERYDAY in next(line for line in api.api_prompt.splitlines() if line.startswith("Search tools are available"))
     assert "sentient_search" not in [t.name for t in api.tools]  # never two web searches
 
 
@@ -47,6 +49,7 @@ async def test_own_search_through_searxng(hass: HomeAssistant, aioclient_mock) -
         "answers": []})
     api = await _api(hass)
     assert "call sentient_search" in api.api_prompt
+    assert EVERYDAY in api.api_prompt
     out = await api.async_call_tool(llm.ToolInput(tool_name="sentient_search", tool_args={"query": "tip opening times"}))
     assert out["results"][0]["snippet"] == "Open 8am to 6pm daily"
     assert aioclient_mock.mock_calls[-1][1].query["format"] == "json"
