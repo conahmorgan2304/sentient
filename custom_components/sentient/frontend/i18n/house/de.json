@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Die Hausheizung ist bereits eingeschaltet.",
+ "Sentient now says when the house heating is already enabled.": "Sentient sagt jetzt Bescheid, wenn die Hausheizung bereits eingeschaltet ist.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Bei zeitgesteuerten Schaltbefehlen wird jetzt vor der Bestätigung geprüft, welches Gerät genau gemeint ist.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Eine KI-Aufgabe mit dem Status Unbekannt wurde möglicherweise noch nicht ausgeführt. Teste sie direkt in Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Die Einrichtungsdiagnose unterscheidet ungetestete von nicht verfügbaren KI-Aufgaben.",

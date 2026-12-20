@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Hệ thống sưởi trong nhà đã được bật.",
+ "Sentient now says when the house heating is already enabled.": "Giờ đây Sentient sẽ báo nếu hệ thống sưởi trong nhà đã được bật.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Các lệnh bật hoặc tắt theo giờ hiện kiểm tra chính xác thiết bị cần điều khiển trước khi yêu cầu xác nhận.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tác vụ AI có trạng thái Không xác định có thể chưa từng chạy. Hãy kiểm tra trực tiếp trong Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Trình kiểm tra thiết lập phân biệt tác vụ AI chưa được kiểm tra và tác vụ không khả dụng.",

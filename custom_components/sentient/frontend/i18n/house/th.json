@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "เปิดใช้ระบบทำความร้อนของบ้านอยู่แล้ว",
+ "Sentient now says when the house heating is already enabled.": "ตอนนี้ Sentient จะบอกเมื่อระบบทำความร้อนของบ้านเปิดใช้อยู่แล้ว",
  "Timed switch commands now check the exact device before asking for confirmation.": "ตอนนี้คำสั่งตั้งเวลาเปิดหรือปิดจะตรวจสอบอุปกรณ์ที่ต้องการให้แน่ชัดก่อนขอคำยืนยัน",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "งาน AI ที่แสดงสถานะไม่ทราบอาจยังไม่เคยทำงาน ทดสอบโดยตรงใน Home Assistant",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "การตรวจสอบการตั้งค่าแยกงาน AI ที่ยังไม่ได้ทดสอบออกจากงานที่ไม่พร้อมใช้งาน",

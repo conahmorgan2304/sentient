@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "집 난방이 이미 켜져 있어요.",
+ "Sentient now says when the house heating is already enabled.": "이제 집 난방이 이미 켜져 있으면 Sentient가 알려줘요.",
  "Timed switch commands now check the exact device before asking for confirmation.": "예약된 켜기 및 끄기 명령은 이제 확인을 요청하기 전에 정확한 대상 기기를 확인합니다.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "상태가 알 수 없음인 AI 작업은 아직 실행되지 않았을 수 있습니다. Home Assistant에서 직접 테스트하세요.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "설정 진단은 테스트하지 않은 AI 작업과 사용할 수 없는 작업을 구분합니다.",

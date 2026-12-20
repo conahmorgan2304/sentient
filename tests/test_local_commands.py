@@ -169,3 +169,45 @@ async def test_request_needs_one_exact_name_and_never_a_room(hass: HomeAssistant
     assert local_commands.request(hass, "turn off the heating") is None  # not a light, fan or switch
     hass.states.async_set("light.kitchen", "unavailable", {"friendly_name": "Kitchen light"})
     assert local_commands.request(hass, "turn off the kitchen light") is None
+
+
+async def test_house_heating_no_op_during_discussion(hass: HomeAssistant):
+    _entry, agent_id, calls = await _house(hass, heating_entities=["climate.central"])
+    hass.states.async_set("climate.central", "heat_cool", {"friendly_name": "Central thermostat", "hvac_action": "idle"})
+    hass.states.async_set("climate.room_heater", "off", {"friendly_name": "Room heater"})
+    async_expose_entity(hass, "conversation", "climate.central", True)
+    async_expose_entity(hass, "conversation", "climate.room_heater", True)
+    climate_call = AsyncMock()
+    hass.services.async_register("climate", "turn_on", climate_call)
+    hass.services.async_register("climate", "set_hvac_mode", climate_call)
+    said, asked = await _say(hass, agent_id, "Yes, please. Can you turn the house heating on as well?")
+    assert said == "The house heating is already enabled."
+    assert not asked and not calls
+    climate_call.assert_not_awaited()
+    assert hass.states.get("climate.central").attributes["hvac_action"] == "idle"
+    assert hass.states.get("climate.room_heater").state == "off"
+
+
+async def test_house_heating_no_op_requires_exact_request_and_one_enabled_exposed_target(hass: HomeAssistant):
+    _entry, _, _calls = await _house(hass)
+    target = "climate.central"
+    options = {"heating_entities": [target]}
+    request = "Turn on the house heating"
+    hass.states.async_set(target, "heat")
+    async_expose_entity(hass, "conversation", target, True)
+    enabled = local_commands.enabled_house_heating
+    assert enabled(hass, request, options) == target
+    for text in ("Turn on the house heating at 9pm", "Turn off the house heating", "Don't turn on the house heating",
+                 "Turn on the room heater", "Turn on the house heating and the hallway light",
+                 "Can you turn the house heating on before I get back?", "Is the house heating on?"):
+        assert enabled(hass, text, options) is None
+    assert enabled(hass, request, {**options, "local_commands": False}) is None
+    assert enabled(hass, request, {**options, "instant_command_kinds": ["brightness"]}) is None
+    assert enabled(hass, request, {"heating_entities": [target, "climate.second"]}) is None
+    assert enabled(hass, request, {}) is None
+    for mode in ("off", "cool", "auto", "unavailable", "unknown"):
+        hass.states.async_set(target, mode)
+        assert enabled(hass, request, options) is None
+    hass.states.async_set(target, "heat")
+    async_expose_entity(hass, "conversation", target, False)
+    assert enabled(hass, request, options) is None

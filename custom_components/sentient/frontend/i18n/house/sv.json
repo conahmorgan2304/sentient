@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Husets värme är redan aktiverad.",
+ "Sentient now says when the house heating is already enabled.": "Sentient säger nu till om husets värme redan är aktiverad.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Vid tidsinställda kommandon för att slå på eller av kontrolleras nu exakt vilken enhet du menar innan du ombeds bekräfta.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "En AI-uppgift med tillståndet Okänt kanske inte har körts ännu. Testa den direkt i Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Konfigurationskontrollen skiljer mellan oprövade och otillgängliga AI-uppgifter.",

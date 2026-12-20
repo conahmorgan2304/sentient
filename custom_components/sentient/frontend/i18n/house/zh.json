@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "全屋暖气已经启用。",
+ "Sentient now says when the house heating is already enabled.": "如果全屋暖气已经启用，Sentient 现在会直接告知。",
  "Timed switch commands now check the exact device before asking for confirmation.": "定时开关命令现在会先核实具体设备，再请求确认。",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "显示“未知”状态的 AI 任务可能尚未运行。请直接在 Home Assistant 中测试。",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "设置诊断会区分未经测试和不可用的 AI 任务。",
