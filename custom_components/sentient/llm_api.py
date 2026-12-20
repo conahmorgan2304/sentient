@@ -4080,6 +4080,18 @@ class SentientAPI(llm.API):
                          "your reply with its first question or move, so the conversation stays open — never just say it sounds fun.")
         from .focus import camera_inspection, future_device_request, history_request, personal_zone_request, schedule_request
         from .security_voice import camera_description_request
+        from .voice_receipts import recorded_display, system_status, wants_question
+
+        if recorded_display(asked):
+            lines.append("This asks to see a recording, not the live camera. Use sentient_camera_activity for the "
+                         "named camera and person detections. Do not open a live entity card as a substitute "
+                         "or say a recording appeared on a screen without a receipt for that recording.")
+        if system_status(asked) and has("sentient_house_check"):
+            lines.append("For the system status question use sentient_house_check, read-only. Do not change "
+                         "anything or declare all systems working without evidence; report only what was checked.")
+        if wants_question(asked):
+            lines.append("They explicitly asked you to ask them a question. End with one genuine question, "
+                         "not a generic offer of more help.")
 
         if future_device_request(asked) and self.id == LLM_API_ID and has("sentient_alarm"):
             lines.append("For this timed command, resolve the exact exposed target with sentient_devices in control "
@@ -4089,7 +4101,7 @@ class SentientAPI(llm.API):
         schedule = schedule_request(asked)
         description = camera_description_request(asked)
         history = (history_request(asked) or description) and not schedule
-        camera = not description and camera_inspection(asked, named_spot=bool(asked and rt.spots.find_any(asked)))
+        camera = not (description or recorded_display(asked)) and camera_inspection(asked, named_spot=bool(asked and rt.spots.find_any(asked)))
         if description and has("sentient_security_event"):
             lines.append("For an earlier camera description, use sentient_security_event with action describe. "
                          "If you need an event ID, first use sentient_camera_activity for that camera and period. "

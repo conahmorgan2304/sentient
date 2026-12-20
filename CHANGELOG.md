@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.77.1
+
+- **Voice evidence and follow-ups.** A request to see a past visitor checks recorded evidence instead of treating a live camera card as the recording. Sentient does not claim the recording was displayed without proof. System-status replies don't give an unchecked all-clear, and an explicit request for a question receives one.
+
 ## 1.77.0
 
 - **Every Settings change kept, with one-tap undo.** Settings could be changed from four places (the Settings page, by voice since 1.70, the set-up wizard and a restored backup), but nothing recorded what changed or what it was before, so a wrong change meant remembering the old value. Now (`settings_history.py`):

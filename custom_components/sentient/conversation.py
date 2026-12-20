@@ -275,6 +275,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             flags["camera_language"] = self._reply_language(user_input) or user_input.language
             flags["camera_history_required"] = history_required
             flags["camera_history_results"] = history_results
+            flags.pop("verified_house_status", None)
             if history_required and "camera_history_scope" not in flags:
                 question = flags.get("camera_history_question", user_input.text)
                 flags["camera_history_scope"] = {
@@ -353,6 +354,11 @@ class BackedUpAgent(conversation.ConversationEntity):
             name = str(content.get("tool_name") or "").split("__")[-1]
             if reflex is not None:
                 reflex.tool_result(name)
+            if name == "sentient_house_check" and (status_flags := turn_flags.get()) is not None:
+                payload = tool_payload(content)
+                if (not payload.get("error") and isinstance(payload.get("security"), dict)
+                        and payload.get("house") in ("awake", "asleep")):
+                    status_flags["verified_house_status"] = not payload.get("problems")
             if name in ("sentient_camera_activity", "frigate_query", "sentient_security_event"):
                 history_results.append(content)
             if name == "sentient_look" and not history_required and (flags := turn_flags.get()) is not None:
@@ -904,11 +910,14 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from .conversation_quality import TURN
 
+        from .voice_receipts import system_status, wants_question
+
         # An opt-in candidate cannot release provider deltas before verification.
         # Long answers and all other requests keep their existing streaming behaviour.
         if (log is None or log.delta_listener is None or not self.supports_streaming
                 or (TURN.get(None) or {}).get("quiet_power")
                 or camera_history_request(user_input.text) or camera_wording(user_input.text)
+                or system_status(user_input.text) or wants_question(user_input.text)
                 or explicit_image_request(user_input.text, getattr(self._entry.runtime_data, "spots", None))
                 or AGREEING.match(user_input.text)
                 or LIST_WORDS.search(user_input.text)):
@@ -2210,19 +2219,41 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_reply = checked_history_reply(plain, history_results,
                                               required=bool(flags.get("camera_history_required")),
                                               asked=user_input.text, **flags.get("camera_history_scope", {}))
+        from .voice_receipts import health_claim, recorded_display, screen_claim, system_status, wants_question
+        from .sessions import ends_in_question
+
         parts = sentences(history_reply)
+        recorded = recorded_display(user_input.text)
+        # A live entity card or a retained event lookup isn't a receipt for showing the recorded clip.
+        if recorded:
+            if history_reply == plain and any(screen_claim(part) for part in parts):
+                history_reply = "I couldn't verify the camera evidence for this request."
+            parts = sentences(history_reply)
+        status_unchecked = system_status(user_input.text) and not flags.get("verified_house_status")
+        removed_status = False
         kept = []
         for part in parts:
+            if (recorded and screen_claim(part)) or (status_unchecked and health_claim(part)):
+                removed_status |= status_unchecked and health_claim(part)
+                continue
             required = claimed_action_tools(part)
             if (not actionable_offer(part) and not SECURITY_OFFER.search(part)
                     and not unsupported_self_explanation(part)
                     and (all(tools & completed_tools for tools in required) if required
                          else completed or not explicit_completion(part))):
                 kept.append(part)
-        if history_reply != plain or len(kept) != len(parts):
+        ask = (not completed and result.response.response_type != intent.IntentResponseType.ERROR
+               and wants_question(user_input.text) and not ends_in_question(" ".join(kept)))
+        if recorded or removed_status or ask or history_reply != plain or len(kept) != len(parts):
             fallback = ("I don't have a verified explanation for the earlier reply."
                         if any(unsupported_self_explanation(part) for part in parts)
                         else "I couldn't confirm that an action was completed.")
+            if removed_status:
+                kept.insert(0, "I haven't verified the system status.")
+            if recorded:
+                kept.insert(0, "I haven't confirmed that the recorded clip was shown.")
+            if ask:
+                kept.append("What was the best part of your day?")
             text = " ".join(kept) or fallback
             from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
 
@@ -2243,7 +2274,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     records.amend_said(result.conversation_id, [part for part in parts if part not in kept],
                                        replacement=None if kept else text)
             response.async_set_speech(text)
-            result.continue_conversation = False
+            result.continue_conversation = bool(ask)
         self._truth_check(user_input, result)
         return result
 

@@ -397,9 +397,10 @@ def camera_history_request(text):
     """A retrospective question about camera detections."""
     from .focus import history_request
     from .clarification import rabbit_history
+    from .voice_receipts import recorded_display
 
     past = history_request(text) or re.search(r"\b(?:since|last|past|today|this morning|has anyone been)\b", text, re.I)
-    return bool(rabbit_history(text) or camera_description_request(text)
+    return bool(rabbit_history(text) or camera_description_request(text) or recorded_display(text)
                 or (_YESTERDAY_VISIT.match(" ".join(text.split())) and checked_calendar_period(text))
                 or (past and re.search(r"\b(camera|seen|detected|detections?|spotted)\b", text, re.I)))
 

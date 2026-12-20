@@ -1915,5 +1915,6 @@
  "Reflexes: learn only": "反射：仅学习",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "反射会从已验证结果的英语关闭请求中学习，不会自行操作。关闭反射或重启会清除本次学习内容。",
  "{a} learned · {b} would have matched · {c} agreed": "已学习 {a} 项 · 可能匹配 {b} 项 · 结果一致 {c} 项",
- "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "设置现在会记录每一项更改（来自设置页面、语音、向导或恢复的备份），以及更改前的值。设置 → 最近的更改，一点即可撤销其中任意一项。"
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "设置现在会记录每一项更改（来自设置页面、语音、向导或恢复的备份），以及更改前的值。设置 → 最近的更改，一点即可撤销其中任意一项。",
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在谈到录像片段或系统状态前会先核实，并在你要求时提出真正的问题。"
 }
