@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.76.4": [
+        "Sentient now says when the house heating is already enabled.",
+    ],
     "1.76.3": [
         "Timed switch commands now check the exact device before asking for confirmation.",
     ],

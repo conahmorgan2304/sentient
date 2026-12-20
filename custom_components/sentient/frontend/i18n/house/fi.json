@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Kodin lämmitys on jo käytössä.",
+ "Sentient now says when the house heating is already enabled.": "Sentient kertoo nyt, jos kodin lämmitys on jo käytössä.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Ajastetut kytkentäkomennot tarkistavat nyt tarkan laitteen ennen vahvistuksen pyytämistä.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tekoälytehtävää, jonka tila on Tuntematon, ei ehkä ole vielä suoritettu. Testaa se suoraan Home Assistantissa.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Asetusten tarkistus erottaa testaamattomat tekoälytehtävät niistä, jotka eivät ole käytettävissä.",

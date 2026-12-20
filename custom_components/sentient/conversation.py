@@ -1269,6 +1269,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                                  or pending_alarm in getattr(rt, "alarm_confirmations", {}))
                     and heating_incomplete(self.hass, user_input.text)):
                 return self._plain_reply(user_input, HEATING_INCOMPLETE)
+        if not (explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
+                or pending_alarm in getattr(rt, "alarm_confirmations", {})
+                or voice_id.private_history(rt, user_input.device_id)):
+            if (enabled := await self._house_heating_enabled(user_input, options, privacy)) is not None:
+                self._carry.pop(owner, None)
+                return enabled
         if not (explicit or synthetic or cautious or changed_speaker or foreign_session or busy
                 or pending_alarm in getattr(rt, "alarm_confirmations", {})
                 or voice_id.private_history(rt, user_input.device_id)):
@@ -2380,6 +2386,30 @@ class BackedUpAgent(conversation.ConversationEntity):
         rt.timeline.add("voice", text, "Home Assistant accepted the command; playback was not checked.",
                         evidence="attempted")
         return self._instant_reply(user_input, text)
+
+    async def _house_heating_enabled(self, user_input, options, privacy):
+        """Answer a verified no-op, including during a discussion with no pending action."""
+        from homeassistant.auth.permissions.const import POLICY_READ
+
+        from . import phrases
+        from .conversation_quality import TURN
+        from .local_commands import HOUSE_HEAT_ENABLED, enabled_house_heating
+
+        target = enabled_house_heating(self.hass, user_input.text, options)
+        if target is None or self._is_selftest(user_input):
+            return None
+        if user_id := user_input.context.user_id:
+            user = await self.hass.auth.async_get_user(user_id)
+            if not user or not user.is_active or not user.permissions.check_entity(target, POLICY_READ):
+                return None
+        lang = self._reply_language(user_input) or user_input.language
+        await phrases.async_load(self.hass, lang)
+        if (self._options() is not options or self._history_generation() != privacy
+                or enabled_house_heating(self.hass, user_input.text, options) != target):
+            return None
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        return self._instant_reply(user_input, phrases.label(HOUSE_HEAT_ENABLED, lang))
 
     async def _local_command(self, user_input, options, privacy):
         """A plain command for named devices (on/off, a brightness, a heating temperature, several at once), done

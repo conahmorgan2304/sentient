@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Evin ısıtması zaten açık.",
+ "Sentient now says when the house heating is already enabled.": "Sentient artık evin ısıtması zaten açıksa bunu söylüyor.",
  "Timed switch commands now check the exact device before asking for confirmation.": "Zamanlanmış açma ve kapatma komutlarında artık onay istenmeden önce hangi cihazın kastedildiği doğrulanıyor.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Bilinmiyor durumundaki bir AI görevi henüz çalıştırılmamış olabilir. Doğrudan Home Assistant içinde test edin.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Kurulum doktoru denenmemiş AI görevlerini kullanılamayanlardan ayırır.",

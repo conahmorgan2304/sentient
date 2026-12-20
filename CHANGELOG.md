@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.76.4
+
+- **Voice:** when the one configured house thermostat already allows heating, an unambiguous request to turn the house heating on reports that it is already enabled. No service is called, and the reply does not claim the house is actively heating. Off, unknown and ambiguous targets still use the normal route.
+
 ## 1.76.3
 
 - **Timed device commands** now recognise clock times such as 21:00 and 9pm. Guarded control refuses to run them immediately. The scheduling tool checks for an exact device match, explains how to switch power without a thermostat mode and still requires a separate confirmation.

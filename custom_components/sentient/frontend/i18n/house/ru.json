@@ -1,4 +1,6 @@
 {
+ "The house heating is already enabled.": "Отопление дома уже включено.",
+ "Sentient now says when the house heating is already enabled.": "Теперь Sentient сообщает, если отопление дома уже включено.",
  "Timed switch commands now check the exact device before asking for confirmation.": "При включении или выключении по расписанию теперь перед запросом подтверждения проверяется, какое именно устройство вы имели в виду.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Задача ИИ со статусом Неизвестно, возможно, ещё не запускалась. Проверьте её напрямую в Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Диагностика настройки отличает непроверенные задачи ИИ от недоступных.",
