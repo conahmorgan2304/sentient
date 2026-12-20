@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Întrebările de zi cu zi, cum ar fi cum se încălzesc animalele iarna, primesc acum răspuns imediat în loc de după o căutare pe web.",
  "Reflexes: learn only": "Reflexe: doar învățare",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexele învață din cereri verificate de oprire în engleză, fără a acționa. Dezactivarea reflexelor sau repornirea șterge ce s-a învățat în această sesiune.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} învățate · {b} s-ar fi potrivit · {c} au coincis cu rezultatul"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} învățate · {b} s-ar fi potrivit · {c} au coincis cu rezultatul",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setările păstrează acum fiecare modificare – din pagina Setări, prin voce, din asistent sau dintr-o copie de rezervă restaurată – cu valoarea de dinainte. Setări → Modificări recente o anulează pe oricare dintr-o atingere."
 }

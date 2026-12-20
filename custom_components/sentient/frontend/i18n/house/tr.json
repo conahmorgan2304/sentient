@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Hayvanların kışın nasıl sıcak kaldığı gibi gündelik sorular artık web araması beklenmeden hemen yanıtlanıyor.",
  "Reflexes: learn only": "Refleksler: yalnızca öğrenme",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksler, sonucu doğrulanan İngilizce kapatma isteklerinden öğrenir ancak işlem yapmaz. Refleksleri kapatmak veya yeniden başlatmak bu oturumda öğrenilenleri siler.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} öğrenildi · {b} eşleşebilirdi · {c} sonuçla eşleşti"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} öğrenildi · {b} eşleşebilirdi · {c} sonuçla eşleşti",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ayarlar artık her değişikliği – Ayarlar sayfasından, sesle, sihirbazdan ya da geri yüklenen bir yedekten – önceki değeriyle birlikte saklıyor. Ayarlar → Son değişiklikler herhangi birini tek dokunuşla geri alır."
 }

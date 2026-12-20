@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "A hétköznapi kérdésekre, például hogy hogyan maradnak melegen az állatok télen, most azonnal érkezik válasz, nem egy webes keresés után.",
  "Reflexes: learn only": "Reflexek: csak tanulás",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "A reflexek az angol nyelvű, ellenőrzött kikapcsolási kérésekből tanulnak, maguk nem hajtanak végre semmit. Kikapcsolásuk vagy újraindítás törli a munkamenetben tanultakat.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja."
 }

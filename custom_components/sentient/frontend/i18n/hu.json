@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} menet",
  "usually {0} s": "általában {0} mp",
  "Last 7 days": "Utolsó 7 nap",
- "{0} half-heard, asked again": "{0} félig hallva, újra megkérdezve"
+ "{0} half-heard, asked again": "{0} félig hallva, újra megkérdezve",
+ "Recent changes": "Legutóbbi módosítások",
+ "NO CHANGES YET": "MÉG NINCS MÓDOSÍTÁS",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "MINDEN MÓDOSÍTÁS ITT JELENIK MEG VISSZAVONÁSSAL",
+ "KEPT": "MEGTARTVA",
+ "SHOW ALL {0}": "MIND A(Z) {0} MUTATÁSA",
+ "Settings page": "Beállítások oldal",
+ "By voice": "Hanggal",
+ "Undo": "Visszavonás",
+ "Backup restored": "Biztonsági mentés visszaállítva",
+ "Changed elsewhere": "Máshol módosítva",
+ "Changed again since, so left as they are:": "Azóta újra módosítva, ezért változatlanul maradnak:"
 }

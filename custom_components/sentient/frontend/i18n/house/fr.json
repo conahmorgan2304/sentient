@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Les questions de tous les jours, comme la façon dont les animaux se tiennent chaud en hiver, reçoivent désormais une réponse immédiate plutôt qu'après une recherche sur le web.",
  "Reflexes: learn only": "Réflexes : apprentissage seul",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Les réflexes apprennent à partir de demandes d’extinction en anglais dont le résultat est vérifié, sans agir eux-mêmes. Les désactiver ou redémarrer efface les acquis de cette session.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} appris · {b} auraient correspondu · {c} concordaient"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} appris · {b} auraient correspondu · {c} concordaient",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Les réglages gardent maintenant chaque modification – depuis la page Réglages, à la voix, par l'assistant ou par une sauvegarde restaurée – avec la valeur d'avant. Réglages → Modifications récentes remet n'importe laquelle en place d'un geste."
 }

@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Arkiset kysymykset, kuten miten eläimet pysyvät talvella lämpiminä, saavat nyt vastauksen heti eikä vasta verkkohaun jälkeen.",
  "Reflexes: learn only": "Refleksit: vain oppiminen",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksit oppivat varmennetuista englanninkielisistä sammutuspyynnöistä mutta eivät toimi itse. Refleksien poiskytkentä tai uudelleenkäynnistys poistaa tämän istunnon opit.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} opittu · {b} olisi täsmännyt · {c} oli yhtäpitävää"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} opittu · {b} olisi täsmännyt · {c} oli yhtäpitävää",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Asetukset pitävät nyt kirjaa jokaisesta muutoksesta – asetussivulta, äänellä, ohjatusta asennuksesta tai palautetusta varmuuskopiosta – aiemman arvon kanssa. Asetukset → Viimeisimmät muutokset kumoaa minkä tahansa yhdellä napautuksella."
 }

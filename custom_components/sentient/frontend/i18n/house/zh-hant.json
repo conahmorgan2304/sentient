@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "像動物在冬天如何保暖這樣的日常問題，現在會直接回答，不再先等網頁搜尋。",
  "Reflexes: learn only": "反射：僅學習",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "反射會從已驗證結果的英文關閉要求中學習，不會自行操作。關閉反射或重新啟動會清除本次學習內容。",
- "{a} learned · {b} would have matched · {c} agreed": "已學習 {a} 項 · 可能相符 {b} 項 · 結果一致 {c} 項"
+ "{a} learned · {b} would have matched · {c} agreed": "已學習 {a} 項 · 可能相符 {b} 項 · 結果一致 {c} 項",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定現在會記錄每一項變更（來自設定頁面、語音、精靈或還原的備份），以及變更前的值。設定 → 最近的變更，一點即可復原其中任意一項。"
 }

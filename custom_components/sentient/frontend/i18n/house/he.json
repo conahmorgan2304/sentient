@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "שאלות יומיומיות, כמו איך בעלי חיים שומרים על חום בחורף, נענות עכשיו מיד במקום אחרי חיפוש באינטרנט.",
  "Reflexes: learn only": "רפלקסים: למידה בלבד",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "הרפלקסים לומדים מבקשות כיבוי מאומתות באנגלית, בלי לבצע פעולות. כיבוי הרפלקסים או הפעלה מחדש מוחקים את מה שנלמד בהרצה הזו.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} נלמדו · {b} היו מתאימים · {c} תאמו לתוצאה"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} נלמדו · {b} היו מתאימים · {c} תאמו לתוצאה",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ההגדרות שומרות עכשיו כל שינוי – מעמוד ההגדרות, בקול, באשף או מגיבוי ששוחזר – עם הערך הקודם. הגדרות ← שינויים אחרונים מחזיר כל אחד מהם בנגיעה אחת."
 }

@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Alledaagse vragen, zoals hoe dieren in de winter warm blijven, worden nu meteen beantwoord in plaats van na een zoekopdracht op internet.",
  "Reflexes: learn only": "Reflexen: alleen leren",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexen leren van Engelstalige uitschakelverzoeken met een bevestigd resultaat, zonder zelf iets te doen. Als je reflexen uitschakelt of opnieuw opstart, wordt de kennis uit deze sessie gewist.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} geleerd · {b} zouden passen · {c} kwamen overeen"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} geleerd · {b} zouden passen · {c} kwamen overeen",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Instellingen houden nu elke wijziging bij – via de instellingenpagina, met je stem, de wizard of een teruggezette back-up – met de waarde van daarvoor. Instellingen → Recente wijzigingen draait er elk met één tik terug."
 }

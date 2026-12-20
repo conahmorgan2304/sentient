@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Повсякденні запитання, наприклад як тварини зігріваються взимку, тепер отримують відповідь одразу, а не після пошуку в інтернеті.",
  "Reflexes: learn only": "Рефлекси: лише навчання",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Рефлекси навчаються на перевірених англомовних запитах на вимкнення й самі не виконують дій. Вимкнення рефлексів або перезапуск видаляє дані навчання цього сеансу.",
- "{a} learned · {b} would have matched · {c} agreed": "Вивчено: {a} · могло збігтися: {b} · збіглося з результатом: {c}"
+ "{a} learned · {b} would have matched · {c} agreed": "Вивчено: {a} · могло збігтися: {b} · збіглося з результатом: {c}",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Налаштування тепер зберігають кожну зміну — зі сторінки налаштувань, голосом, майстром чи з відновленої копії — разом із попереднім значенням. Налаштування → Останні зміни скасовує будь-яку одним дотиком."
 }

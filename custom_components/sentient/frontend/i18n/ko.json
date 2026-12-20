@@ -1504,5 +1504,16 @@
  "{0} runs": "{0}번 실행",
  "usually {0} s": "보통 {0}초",
  "Last 7 days": "지난 7일",
- "{0} half-heard, asked again": "{0}번 반만 듣고 다시 물음"
+ "{0} half-heard, asked again": "{0}번 반만 듣고 다시 물음",
+ "Recent changes": "최근 변경",
+ "NO CHANGES YET": "아직 변경 없음",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "모든 변경이 되돌리기와 함께 여기에 표시됩니다",
+ "KEPT": "유지됨",
+ "SHOW ALL {0}": "{0}개 모두 보기",
+ "Settings page": "설정 페이지",
+ "By voice": "음성으로",
+ "Undo": "되돌리기",
+ "Backup restored": "백업 복원됨",
+ "Changed elsewhere": "다른 곳에서 변경됨",
+ "Changed again since, so left as they are:": "그 뒤에 다시 바뀌어서 그대로 두었습니다:"
 }

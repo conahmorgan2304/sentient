@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "คำถามทั่วไปในชีวิตประจำวัน เช่น สัตว์รักษาความอบอุ่นในฤดูหนาวอย่างไร จะได้คำตอบทันทีแทนที่จะรอการค้นหาเว็บ",
  "Reflexes: learn only": "รีเฟล็กซ์: เรียนรู้อย่างเดียว",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "รีเฟล็กซ์เรียนรู้จากคำขอปิดอุปกรณ์ภาษาอังกฤษที่ยืนยันผลแล้วโดยไม่ลงมือเอง การปิดรีเฟล็กซ์หรือรีสตาร์ตจะล้างสิ่งที่เรียนรู้ในรอบนี้",
- "{a} learned · {b} would have matched · {c} agreed": "เรียนรู้ {a} · น่าจะตรง {b} · ตรงกับผล {c}"
+ "{a} learned · {b} would have matched · {c} agreed": "เรียนรู้ {a} · น่าจะตรง {b} · ตรงกับผล {c}",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ตอนนี้การตั้งค่าเก็บทุกการเปลี่ยนแปลง ไม่ว่าจากหน้าการตั้งค่า ด้วยเสียง ตัวช่วยตั้งค่า หรือข้อมูลสำรองที่กู้คืน พร้อมค่าก่อนหน้า การตั้งค่า → การเปลี่ยนแปลงล่าสุด เลิกทำรายการใดก็ได้ด้วยการแตะครั้งเดียว"
 }

@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Běžné otázky, třeba jak se zvířata v zimě udržují v teple, se teď zodpoví hned, bez čekání na vyhledávání na webu.",
  "Reflexes: learn only": "Reflexy: pouze učení",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflexy se učí z ověřených anglických požadavků na vypnutí a samy nic neprovedou. Vypnutí reflexů nebo restart vymaže učení z této relace.",
- "{a} learned · {b} would have matched · {c} agreed": "Naučeno: {a} · možných shod: {b} · shod s výsledkem: {c}"
+ "{a} learned · {b} would have matched · {c} agreed": "Naučeno: {a} · možných shod: {b} · shod s výsledkem: {c}",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Nastavení si teď pamatuje každou změnu – ze stránky nastavení, hlasem, z průvodce nebo z obnovené zálohy – i s předchozí hodnotou. Nastavení → Nedávné změny kteroukoli z nich vrátí jedním klepnutím."
 }

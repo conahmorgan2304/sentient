@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Pertanyaan sehari-hari, seperti bagaimana hewan tetap hangat di musim dingin, kini langsung dijawab tanpa menunggu pencarian web.",
  "Reflexes: learn only": "Refleks: hanya belajar",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleks belajar dari permintaan mematikan dalam bahasa Inggris yang terverifikasi tanpa bertindak. Menonaktifkan Refleks atau memulai ulang menghapus hasil pembelajaran sesi ini.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} dipelajari · {b} akan cocok · {c} sesuai hasil"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} dipelajari · {b} akan cocok · {c} sesuai hasil",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setelan kini menyimpan setiap perubahan – dari halaman setelan, lewat suara, wizard, atau cadangan yang dipulihkan – beserta nilai sebelumnya. Setelan → Perubahan terbaru mengurungkan yang mana pun dengan sekali ketuk."
 }

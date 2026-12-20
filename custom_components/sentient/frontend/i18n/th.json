@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} รอบ",
  "usually {0} s": "ปกติ {0} วิ",
  "Last 7 days": "7 วันที่ผ่านมา",
- "{0} half-heard, asked again": "{0} ได้ยินครึ่งเดียว ถามใหม่แล้ว"
+ "{0} half-heard, asked again": "{0} ได้ยินครึ่งเดียว ถามใหม่แล้ว",
+ "Recent changes": "การเปลี่ยนแปลงล่าสุด",
+ "NO CHANGES YET": "ยังไม่มีการเปลี่ยนแปลง",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "ทุกการเปลี่ยนแปลงแสดงที่นี่พร้อมปุ่มเลิกทำ",
+ "KEPT": "คงไว้",
+ "SHOW ALL {0}": "แสดงทั้งหมด {0}",
+ "Settings page": "หน้าการตั้งค่า",
+ "By voice": "ด้วยเสียง",
+ "Undo": "เลิกทำ",
+ "Backup restored": "กู้คืนข้อมูลสำรองแล้ว",
+ "Changed elsewhere": "เปลี่ยนที่อื่น",
+ "Changed again since, so left as they are:": "ถูกเปลี่ยนอีกครั้งตั้งแต่นั้น จึงคงไว้ตามเดิม:"
 }

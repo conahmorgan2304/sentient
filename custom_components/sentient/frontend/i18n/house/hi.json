@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "रोज़मर्रा के सवाल, जैसे सर्दियों में जानवर खुद को गर्म कैसे रखते हैं, अब वेब खोज के बाद नहीं बल्कि तुरंत जवाब पाते हैं।",
  "Reflexes: learn only": "रिफ़्लेक्स: केवल सीखना",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "रिफ़्लेक्स अंग्रेज़ी में बंद करने के सत्यापित अनुरोधों से सीखते हैं, खुद कोई कार्रवाई नहीं करते। रिफ़्लेक्स बंद करने या फिर से शुरू करने पर इस सत्र की सीख मिट जाती है।",
- "{a} learned · {b} would have matched · {c} agreed": "{a} सीखे · {b} मेल खाते · {c} परिणाम से मेल खाए"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} सीखे · {b} मेल खाते · {c} परिणाम से मेल खाए",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "सेटिंग्स अब हर बदलाव याद रखती हैं – सेटिंग्स पेज से, आवाज़ से, विज़ार्ड से या बहाल किए गए बैकअप से – पिछले मान के साथ। सेटिंग्स → हाल के बदलाव किसी को भी एक टैप में वापस कर देता है।"
 }

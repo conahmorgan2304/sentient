@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "صارت الأسئلة اليومية، مثل كيف تحافظ الحيوانات على دفئها في الشتاء، تُجاب فورًا بدلًا من انتظار بحث على الويب.",
  "Reflexes: learn only": "ردود الفعل: التعلّم فقط",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "تتعلّم ردود الفعل من طلبات الإيقاف الإنجليزية المتحقّق منها دون تنفيذها. إيقاف الميزة أو إعادة التشغيل يمحو ما تعلّمته في هذه الجلسة.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} تم تعلّمها · {b} كانت ستتطابق · {c} وافقت النتيجة"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} تم تعلّمها · {b} كانت ستتطابق · {c} وافقت النتيجة",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "صارت الإعدادات تحتفظ بكل تغيير – من صفحة الإعدادات أو بالصوت أو بالمعالج أو من نسخة احتياطية مستعادة – مع القيمة السابقة. الإعدادات ← التغييرات الأخيرة تعيد أيًا منها بلمسة واحدة."
 }

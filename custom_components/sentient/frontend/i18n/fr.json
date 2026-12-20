@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} passages",
  "usually {0} s": "d'habitude {0} s",
  "Last 7 days": "7 derniers jours",
- "{0} half-heard, asked again": "{0} entendus à moitié, redemandés"
+ "{0} half-heard, asked again": "{0} entendus à moitié, redemandés",
+ "Recent changes": "Modifications récentes",
+ "NO CHANGES YET": "AUCUNE MODIFICATION POUR L'INSTANT",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "CHAQUE MODIFICATION S'AFFICHE ICI AVEC UN BOUTON ANNULER",
+ "KEPT": "CONSERVÉ",
+ "SHOW ALL {0}": "TOUT AFFICHER ({0})",
+ "Settings page": "Page Réglages",
+ "By voice": "À la voix",
+ "Undo": "Annulation",
+ "Backup restored": "Sauvegarde restaurée",
+ "Changed elsewhere": "Modifié ailleurs",
+ "Changed again since, so left as they are:": "Modifiés depuis, donc laissés tels quels :"
 }

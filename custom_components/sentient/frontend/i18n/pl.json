@@ -1504,5 +1504,16 @@
  "{0} runs": "przejścia: {0}",
  "usually {0} s": "zwykle {0} s",
  "Last 7 days": "Ostatnie 7 dni",
- "{0} half-heard, asked again": "{0} usłyszane w połowie, dopytane"
+ "{0} half-heard, asked again": "{0} usłyszane w połowie, dopytane",
+ "Recent changes": "Ostatnie zmiany",
+ "NO CHANGES YET": "NA RAZIE BEZ ZMIAN",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "KAŻDA ZMIANA POJAWIA SIĘ TU Z COFNIĘCIEM",
+ "KEPT": "ZOSTAJE",
+ "SHOW ALL {0}": "POKAŻ WSZYSTKIE ({0})",
+ "Settings page": "Strona ustawień",
+ "By voice": "Głosem",
+ "Undo": "Cofnięcie",
+ "Backup restored": "Przywrócona kopia",
+ "Changed elsewhere": "Zmienione gdzie indziej",
+ "Changed again since, so left as they are:": "Od tamtej pory zmienione ponownie, więc zostają bez zmian:"
 }

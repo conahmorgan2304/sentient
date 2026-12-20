@@ -1504,5 +1504,16 @@
  "{0} runs": "проходів: {0}",
  "usually {0} s": "зазвичай {0} с",
  "Last 7 days": "Останні 7 днів",
- "{0} half-heard, asked again": "{0} почуто наполовину, перепитано"
+ "{0} half-heard, asked again": "{0} почуто наполовину, перепитано",
+ "Recent changes": "Останні зміни",
+ "NO CHANGES YET": "ЗМІН ПОКИ НЕМАЄ",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "КОЖНА ЗМІНА З'ЯВЛЯЄТЬСЯ ТУТ ІЗ КНОПКОЮ СКАСУВАННЯ",
+ "KEPT": "ЗАЛИШЕНО",
+ "SHOW ALL {0}": "ПОКАЗАТИ ВСІ ({0})",
+ "Settings page": "Сторінка налаштувань",
+ "By voice": "Голосом",
+ "Undo": "Скасування",
+ "Backup restored": "Відновлено копію",
+ "Changed elsewhere": "Змінено деінде",
+ "Changed again since, so left as they are:": "Відтоді змінені знову, тож залишені як є:"
 }

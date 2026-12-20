@@ -1504,5 +1504,16 @@
  "{0} runs": "{0} दौर",
  "usually {0} s": "आमतौर पर {0} से.",
  "Last 7 days": "पिछले 7 दिन",
- "{0} half-heard, asked again": "{0} आधे सुने, फिर से पूछे"
+ "{0} half-heard, asked again": "{0} आधे सुने, फिर से पूछे",
+ "Recent changes": "हाल के बदलाव",
+ "NO CHANGES YET": "अभी कोई बदलाव नहीं",
+ "EACH CHANGE SHOWS HERE WITH AN UNDO": "हर बदलाव यहाँ वापस लेने के बटन के साथ दिखता है",
+ "KEPT": "रखा गया",
+ "SHOW ALL {0}": "सभी {0} दिखाएँ",
+ "Settings page": "सेटिंग्स पेज",
+ "By voice": "आवाज़ से",
+ "Undo": "वापस लिया",
+ "Backup restored": "बैकअप बहाल किया",
+ "Changed elsewhere": "कहीं और बदला",
+ "Changed again since, so left as they are:": "तब से फिर बदले गए, इसलिए जैसे हैं वैसे छोड़े गए:"
 }

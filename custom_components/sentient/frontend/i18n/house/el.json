@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "Οι καθημερινές ερωτήσεις, όπως πώς ζεσταίνονται τα ζώα τον χειμώνα, απαντώνται πλέον αμέσως αντί για μετά από αναζήτηση στο διαδίκτυο.",
  "Reflexes: learn only": "Αντανακλαστικά: μόνο μάθηση",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Τα αντανακλαστικά μαθαίνουν από επαληθευμένες εντολές απενεργοποίησης στα αγγλικά χωρίς να τις εκτελούν. Η απενεργοποίηση ή η επανεκκίνηση διαγράφει όσα έμαθαν στην τρέχουσα συνεδρία.",
- "{a} learned · {b} would have matched · {c} agreed": "{a} μαθεύτηκαν · {b} θα ταίριαζαν · {c} συμφώνησαν"
+ "{a} learned · {b} would have matched · {c} agreed": "{a} μαθεύτηκαν · {b} θα ταίριαζαν · {c} συμφώνησαν",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Οι ρυθμίσεις κρατούν πλέον κάθε αλλαγή – από τη σελίδα ρυθμίσεων, με τη φωνή, τον οδηγό ή ένα αντίγραφο που επαναφέρθηκε – με την προηγούμενη τιμή. Ρυθμίσεις → Πρόσφατες αλλαγές αναιρεί οποιαδήποτε με ένα πάτημα."
 }

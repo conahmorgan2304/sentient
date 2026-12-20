@@ -1558,6 +1558,8 @@ def async_register(hass: HomeAssistant) -> None:
     _suggestions(hass)
     websocket_api.async_register_command(hass, ws_layout)
     websocket_api.async_register_command(hass, ws_save_settings)
+    websocket_api.async_register_command(hass, ws_settings_history)
+    websocket_api.async_register_command(hass, ws_settings_undo)
     websocket_api.async_register_command(hass, ws_update_memory)
     websocket_api.async_register_command(hass, ws_list_memories)
     websocket_api.async_register_command(hass, ws_list_spots)
@@ -2291,7 +2293,10 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
     from .const import fixed_settings
 
     options.update(fixed_settings(options))  # followers move with their switch in the same save
-    hass.config_entries.async_update_entry(entry, options=options)
+    from .settings_history import changed_by
+
+    with changed_by("settings", connection.user.name, msg["group"]):
+        hass.config_entries.async_update_entry(entry, options=options)
     unit = display_unit(hass, options)
     result = {"saved": msg["group"], "data": settings_in_unit(_with_defaults(options), unit),
               "temperature_unit": unit, "night_temperature_range": night_temperature_range(unit)}
@@ -2299,6 +2304,48 @@ async def ws_save_settings(hass: HomeAssistant, connection, msg: dict[str, Any])
         fields = _all_fields(unit)
         result["temperature_fields"] = _serialize(vol.Schema(dict(fields[key] for key in STORED_IN_CELSIUS)))
     connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/settings/history"})
+@websocket_api.require_admin
+@callback
+def ws_settings_history(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The last Settings changes, newest first, each with its values before and after (settings_history.py)."""
+    entry = _entry(hass)
+    if entry is None or entry.runtime_data.settings_history is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    options = _current(entry)
+    items = entry.runtime_data.settings_history.listing()
+    # whether each change can still be undone: at least one of its fields still has the value it was given
+    connection.send_result(msg["id"], {"items": [
+        {**i, "undoable": any(not c.get("too_big") and options.get(c["key"]) == c.get("after") for c in i["changes"])}
+        for i in items]})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/settings/undo", vol.Required("change"): int})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_settings_undo(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Put back the values one change replaced, for each field not changed again since."""
+    from .const import fixed_settings
+    from .settings_history import changed_by, undo_options
+
+    entry = _entry(hass)
+    history = entry.runtime_data.settings_history if entry is not None else None
+    if history is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    item = history.find(msg["change"])
+    if item is None:
+        connection.send_error(msg["id"], "not_found", "That change is no longer in the history")
+        return
+    options, restored, skipped = undo_options(item, _current(entry), set(entry.data))
+    if restored:
+        options.update(fixed_settings(options))
+        with changed_by("undo", connection.user.name):
+            hass.config_entries.async_update_entry(entry, options=options)
+    connection.send_result(msg["id"], {"restored": restored, "skipped": skipped})
 
 
 @websocket_api.websocket_command(

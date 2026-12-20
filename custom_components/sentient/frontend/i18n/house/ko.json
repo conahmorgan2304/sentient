@@ -1914,5 +1914,6 @@
  "Everyday questions, like how animals keep warm in winter, are now answered straight away instead of after a web search.": "겨울에 동물이 어떻게 몸을 따뜻하게 유지하는지 같은 일상적인 질문은 이제 웹 검색을 기다리지 않고 바로 답합니다.",
  "Reflexes: learn only": "리플렉스: 학습만",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "리플렉스는 결과가 확인된 영어 끄기 요청에서 학습하며 직접 동작하지 않습니다. 기능을 끄거나 재시작하면 이번 세션의 학습이 지워집니다.",
- "{a} learned · {b} would have matched · {c} agreed": "학습 {a}개 · 일치 후보 {b}개 · 결과 일치 {c}개"
+ "{a} learned · {b} would have matched · {c} agreed": "학습 {a}개 · 일치 후보 {b}개 · 결과 일치 {c}개",
+ "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "이제 설정은 설정 페이지, 음성, 마법사, 복원한 백업에서 온 모든 변경을 이전 값과 함께 기록합니다. 설정 → 최근 변경에서 어느 것이든 한 번 탭으로 되돌릴 수 있습니다."
 }
