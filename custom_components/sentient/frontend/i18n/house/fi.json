@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Ajastetut kytkentäkomennot tarkistavat nyt tarkan laitteen ennen vahvistuksen pyytämistä.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tekoälytehtävää, jonka tila on Tuntematon, ei ehkä ole vielä suoritettu. Testaa se suoraan Home Assistantissa.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Asetusten tarkistus erottaa testaamattomat tekoälytehtävät niistä, jotka eivät ole käytettävissä.",
  "Camera answers use the requested area, time and recorded evidence.": "Kameravastaukset käyttävät pyydettyä aluetta, ajankohtaa ja tallennettuja havaintoja.",

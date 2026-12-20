@@ -45,10 +45,11 @@ async def completion(reply):
 
 
 @pytest.fixture
-async def assist(hass):
+async def assist(hass, request):
+    api = getattr(request, 'param', GUARDED_API)
     assert await async_setup_component(hass, 'homeassistant', {})
     assert await async_setup_component(hass, 'assist_pipeline', {})
-    subentry = ConfigSubentry(data=MappingProxyType({'model': 'synthetic', 'llm_hass_api': [GUARDED_API]}),
+    subentry = ConfigSubentry(data=MappingProxyType({'model': 'synthetic', 'llm_hass_api': [api]}),
                               subentry_type='conversation', title='Synthetic provider', unique_id=None)
     provider = MockConfigEntry(domain='ollama', version=3, minor_version=3, data={'url': 'http://example.invalid'})
     provider.add_to_hass(hass)
@@ -61,7 +62,7 @@ async def assist(hass):
     provider_id = registry.async_get_entity_id('conversation', provider.domain, subentry.subentry_id)
     assert provider_id
     rounds = client.chat
-    sentient = await _setup(hass, guarded_control=True, voice_agent=provider_id, voice_undo=True,
+    sentient = await _setup(hass, guarded_control=api == GUARDED_API, voice_agent=provider_id, voice_undo=True,
                             conversation_sessions=True, conversation_style='natural', focused_tools=True,
                             local_commands=False)  # the guarded AI route itself; test_local_commands covers the other
     agent_id = registry.async_get_entity_id('conversation', sentient.domain, f'{sentient.entry_id}_voice')

@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Οι προγραμματισμένες εντολές ενεργοποίησης και απενεργοποίησης ελέγχουν πλέον την ακριβή συσκευή πριν ζητήσουν επιβεβαίωση.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Μια εργασία AI με κατάσταση Άγνωστη ίσως δεν έχει εκτελεστεί ακόμη. Δοκιμάστε την απευθείας στο Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Ο έλεγχος ρύθμισης διακρίνει τις μη δοκιμασμένες εργασίες AI από τις μη διαθέσιμες.",
  "Camera answers use the requested area, time and recorded evidence.": "Οι απαντήσεις από τις κάμερες χρησιμοποιούν την περιοχή, τον χρόνο και τα καταγεγραμμένα στοιχεία που ζητήθηκαν.",

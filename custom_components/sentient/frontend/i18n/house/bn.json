@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "নির্ধারিত সময়ে সুইচ চালু বা বন্ধ করার নির্দেশ নিশ্চিত করতে বলার আগে এখন সঠিক ডিভাইসটি যাচাই করা হয়।",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "অজানা অবস্থা দেখানো AI টাস্কটি হয়তো এখনো চালানো হয়নি। Home Assistant-এ সরাসরি পরীক্ষা করুন।",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "সেটআপ ডাক্তার অপরীক্ষিত ও অনুপলব্ধ AI টাস্ক আলাদা করে।",
  "Camera answers use the requested area, time and recorded evidence.": "ক্যামেরার উত্তর অনুরোধ করা এলাকা, সময় ও রেকর্ড করা প্রমাণ ব্যবহার করে।",

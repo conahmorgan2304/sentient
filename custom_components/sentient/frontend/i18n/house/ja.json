@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "時刻を指定したオン・オフの指示では、確認を求める前に対象の機器を特定するようになりました。",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "状態が「不明」のAIタスクは、まだ実行されていない可能性があります。Home Assistantで直接テストしてください。",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "セットアップ診断は未テストのAIタスクと利用できないタスクを区別します。",
  "Camera answers use the requested area, time and recorded evidence.": "カメラの回答は、指定された範囲、時間帯、記録された情報を使用します。",

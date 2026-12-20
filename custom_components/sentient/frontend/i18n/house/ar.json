@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "تتحقق أوامر التشغيل والإيقاف المجدولة الآن من الجهاز المقصود بدقة قبل طلب التأكيد.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "قد تكون مهمة الذكاء الاصطناعي التي تظهر بحالة غير معروفة لم تُشغّل بعد. اختبرها مباشرة في Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "يميز طبيب الإعداد بين مهام الذكاء الاصطناعي غير المختبرة وغير المتاحة.",
  "Camera answers use the requested area, time and recorded evidence.": "تستخدم إجابات الكاميرا المنطقة والوقت والأدلة المسجلة المطلوبة.",

@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Zaplanowane polecenia włączenia lub wyłączenia sprawdzają teraz, o które dokładnie urządzenie chodzi, zanim poproszą o potwierdzenie.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Zadanie AI ze stanem Nieznany mogło jeszcze nie zostać uruchomione. Przetestuj je bezpośrednio w Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Doktor konfiguracji odróżnia nieprzetestowane zadania AI od niedostępnych.",
  "Camera answers use the requested area, time and recorded evidence.": "Odpowiedzi z kamer korzystają z żądanego obszaru, czasu i zarejestrowanych danych.",

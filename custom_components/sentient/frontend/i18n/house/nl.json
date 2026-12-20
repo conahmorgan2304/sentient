@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Bij geplande schakelopdrachten wordt nu eerst gecontroleerd welk apparaat je precies bedoelt voordat je om bevestiging wordt gevraagd.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Een AI-taak met de status Onbekend is mogelijk nog niet uitgevoerd. Test deze rechtstreeks in Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "De configuratiecontrole maakt onderscheid tussen niet-geteste en niet-beschikbare AI-taken.",
  "Camera answers use the requested area, time and recorded evidence.": "Camera-antwoorden gebruiken het gevraagde gebied, tijdvak en vastgelegde bewijs.",

@@ -273,3 +273,40 @@ def test_read_back_times_are_said_as_people_say_them():
 
     assert [spoken_clock(t) for t in ("15:00", "06:30:00", "12:00", "00:00", "00:15", "12:45")] == [
         "3 pm", "6:30 am", "midday", "midnight", "12:15 am", "12:45 pm"]
+
+
+@pytest.mark.parametrize("text", [
+    "Switch the heater off at 21:00", "Turn on the lamp at 9pm", "Turn off the lamp at 10.30pm",
+    "Wyłącz lampę o 22:00", "Éteins la lampe à 20:00", "Schalte die Lampe um 21:00 aus",
+])
+def test_clock_time_routes_device_commands_to_schedules(text):
+    from custom_components.sentient.focus import future_device_request
+
+    assert future_device_request(text)
+
+
+@pytest.mark.parametrize("wanted", ["switch.heated", "blanket", "Heated blanket"])
+async def test_schedule_never_guesses_a_missing_id_or_ambiguous_device(hass, wanted):
+    entry, api = await _setup(hass)
+    hass.states.async_set("switch.second", "off", {"friendly_name": "Heated blanket"})
+    async_expose_entity(hass, "conversation", "switch.second", True)
+    with chat_session.async_get_chat_session(hass) as session, async_get_chat_log(hass, session) as chat:
+        chat.async_add_user_content(UserContent("Switch the blanket off at 21:00"))
+        out = await _alarm(api, turn_off=wanted)
+    assert "error" in out and "sentient_devices" in out["error"]
+    assert not entry.runtime_data.alarm_confirmations and not entry.runtime_data.lists["alarms"].items
+
+
+async def test_switch_schedule_rejects_climate_fields_and_explains_power_arguments(hass):
+    entry, api = await _setup(hass)
+    out = await _alarm(api, device_actions=[{"entity_id": "switch.heated_blanket", "hvac_mode": "off"}])
+    assert "turn_off" in out["error"] and "turn_on" in out["error"]
+    assert not entry.runtime_data.alarm_confirmations and not entry.runtime_data.lists["alarms"].items
+
+
+@pytest.mark.parametrize("text", ["Turn on the lamp at 10%", "Set the heating at 20 degrees",
+                                  "Set the heating at 21°C", "Turn on the lamp at 20 per cent"])
+def test_a_power_level_is_not_a_clock(text):
+    from custom_components.sentient.focus import future_device_request
+
+    assert not future_device_request(text)

@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Les commandes programmées de mise en marche ou d’arrêt vérifient désormais l’appareil exact avant de demander confirmation.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Une tâche IA dont l’état est Inconnu n’a peut-être pas encore été exécutée. Testez-la directement dans Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Le diagnostic de configuration distingue les tâches IA non testées des tâches indisponibles.",
  "Camera answers use the requested area, time and recorded evidence.": "Les réponses des caméras utilisent la zone, la période et les éléments enregistrés demandés.",

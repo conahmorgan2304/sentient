@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "예약된 켜기 및 끄기 명령은 이제 확인을 요청하기 전에 정확한 대상 기기를 확인합니다.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "상태가 알 수 없음인 AI 작업은 아직 실행되지 않았을 수 있습니다. Home Assistant에서 직접 테스트하세요.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "설정 진단은 테스트하지 않은 AI 작업과 사용할 수 없는 작업을 구분합니다.",
  "Camera answers use the requested area, time and recorded evidence.": "카메라 답변은 요청한 영역, 시간 및 기록된 증거를 사용합니다.",

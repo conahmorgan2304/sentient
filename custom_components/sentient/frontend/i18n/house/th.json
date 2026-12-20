@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "ตอนนี้คำสั่งตั้งเวลาเปิดหรือปิดจะตรวจสอบอุปกรณ์ที่ต้องการให้แน่ชัดก่อนขอคำยืนยัน",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "งาน AI ที่แสดงสถานะไม่ทราบอาจยังไม่เคยทำงาน ทดสอบโดยตรงใน Home Assistant",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "การตรวจสอบการตั้งค่าแยกงาน AI ที่ยังไม่ได้ทดสอบออกจากงานที่ไม่พร้อมใช้งาน",
  "Camera answers use the requested area, time and recorded evidence.": "คำตอบจากกล้องใช้พื้นที่ เวลา และหลักฐานที่บันทึกไว้ตามที่ขอ",
