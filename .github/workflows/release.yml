@@ -7,6 +7,7 @@ on:
     paths:
       - custom_components/sentient/manifest.json
       - .github/workflows/release.yml
+      - .github/workflows/validate.yml
   workflow_dispatch:
 
 permissions:
