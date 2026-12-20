@@ -404,3 +404,19 @@ async def test_voice_rate_survives_trimming_details_and_separate_grading(hass, m
     assert not rel.add_graded(time=rel.turns[-1], room=None, asked="What time is it?",
                               said="It's three.", detail="A later check found an error.")
     assert rel.summary()["turns"] == 4
+
+
+def test_corrected_schedule_arguments_do_not_verify_a_saved_action():
+    tools = [{"tool_name": "sentient_alarm", "tool_result": {"error": "Unknown device"}},
+             {"tool_name": "sentient_alarm", "tool_result": {"read_back": "Switch off the test lamp at 9pm"}}]
+    found = classify("Switch off the test lamp at 9pm", "Done.", tools, frozenset({"sentient_alarm"}))
+    assert {item["kind"] for item in found} == {"tool_failed", "unverified"}
+    assert "put right on a retry" in found[0]["detail"]  # arguments fixed, no schedule saved
+
+
+@pytest.mark.parametrize("pending", [{"read_back": "Switch off the lamp?"}, {"alarms": []}])
+def test_alarm_list_or_proposal_in_ha_tool_result_cannot_verify_a_save(pending):
+    row = {"tool_name": "sentient_alarm", "result": {"data": pending, "error": False}}
+    assert _kinds("Schedule the test lamp", "Done.", [row], frozenset({"sentient_alarm"})) == ["unverified"]
+    row["result"]["data"] = {"set": "Evening", "id": "test"}
+    assert not _kinds("Schedule the test lamp", "Done.", [row], frozenset({"sentient_alarm"}))

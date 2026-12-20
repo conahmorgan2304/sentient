@@ -310,9 +310,11 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
     def sentient_done(index: int, name: str, err: str | None) -> bool:
         if name not in actions or err:
             return False
-        result = tools[index].get("tool_result")
-        status = str(result.get("status") or "").casefold() if isinstance(result, dict) else ""
-        return status not in NOT_DONE and not (isinstance(result, dict) and result.get("done") is False)
+        result = tool_payload(tools[index])
+        if name == "sentient_alarm" and (result.get("read_back") or "alarms" in result):
+            return False
+        status = str(result.get("status") or "").casefold()
+        return status not in NOT_DONE and result.get("done") is not False
 
     did = any(changed or sentient_done(i, name, err) for i, (name, err, changed) in enumerate(outcomes))
     for i, (name, err, _changed) in enumerate(outcomes):
