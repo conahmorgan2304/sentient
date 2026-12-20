@@ -1066,6 +1066,7 @@
  "Thumbs down",
  "Thumbs up",
  "Tidied memories: merged {a}, removed {b}",
+ "Timed switch commands now check the exact device before asking for confirmation.",
  "To do",
  "Today's AI calls are used up — plain words until midnight",
  "Too few comparable days in Recorder.",

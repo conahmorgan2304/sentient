@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.76.3
+
+- **Timed device commands** now recognise clock times such as 21:00 and 9pm. Guarded control refuses to run them immediately. The scheduling tool checks for an exact device match, explains how to switch power without a thermostat mode and still requires a separate confirmation.
+- **Voice reliability** no longer treats reading back a proposed schedule or listing alarms as proof that a schedule was saved. Existing records and retry counts are unchanged.
+
 ## 1.76.2
 
 - **Reflexes, learn only.** On an ordinary English voice turn that falls through to the AI and asks to switch off one clearly named light or fan, Sentient can compare an exact request in the same room with the verified result. It requires a matching service call and a device state change from that call, checks Assist exposure and permissions, ignores guests and private rooms, and never sends any action. Timed requests, ask-first devices, ambiguous targets, switching on, generic switches and security devices do not qualify.

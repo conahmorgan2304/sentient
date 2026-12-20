@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Comenzile programate de pornire și oprire verifică acum dispozitivul exact înainte de a cere confirmarea.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Este posibil ca o sarcină AI cu starea Necunoscut să nu fi fost încă executată. Testeaz-o direct în Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Verificarea configurării diferențiază sarcinile AI netestate de cele indisponibile.",
  "Camera answers use the requested area, time and recorded evidence.": "Răspunsurile camerelor folosesc zona, perioada și dovezile înregistrate cerute.",

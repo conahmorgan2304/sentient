@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Perintah terjadwal untuk menyalakan atau mematikan perangkat kini memeriksa perangkat yang dimaksud sebelum meminta konfirmasi.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Tugas AI berstatus Tidak diketahui mungkin belum pernah dijalankan. Uji langsung di Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Pemeriksa pengaturan membedakan tugas AI yang belum diuji dari yang tidak tersedia.",
  "Camera answers use the requested area, time and recorded evidence.": "Jawaban kamera menggunakan area, waktu, dan bukti rekaman yang diminta.",

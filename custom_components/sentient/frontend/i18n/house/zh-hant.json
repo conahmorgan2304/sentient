@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "定時開關指令現在會先核對指定的裝置，再要求確認。",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "顯示「未知」狀態的 AI 任務可能尚未執行。請直接在 Home Assistant 中測試。",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "設定診斷會區分尚未測試和無法使用的 AI 任務。",
  "Camera answers use the requested area, time and recorded evidence.": "攝影機回覆會使用指定的區域、時間和記錄證據。",

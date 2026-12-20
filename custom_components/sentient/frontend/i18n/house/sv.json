@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Vid tidsinställda kommandon för att slå på eller av kontrolleras nu exakt vilken enhet du menar innan du ombeds bekräfta.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "En AI-uppgift med tillståndet Okänt kanske inte har körts ännu. Testa den direkt i Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Konfigurationskontrollen skiljer mellan oprövade och otillgängliga AI-uppgifter.",
  "Camera answers use the requested area, time and recorded evidence.": "Kamerasvar använder det område, den tid och de registrerade uppgifter du frågade om.",

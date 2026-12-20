@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Az időzített kapcsolási parancsok most már a megerősítés kérése előtt ellenőrzik, hogy pontosan melyik eszközről van szó.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "Az Ismeretlen állapotú AI-feladat lehet, hogy még nem futott. Teszteld közvetlenül a Home Assistantban.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "A beállítási ellenőrző megkülönbözteti a még nem tesztelt és a nem elérhető AI-feladatokat.",
  "Camera answers use the requested area, time and recorded evidence.": "A kamerás válaszok a kért területet, időszakot és rögzített adatokat használják.",

@@ -1,4 +1,5 @@
 {
+ "Timed switch commands now check the exact device before asking for confirmation.": "Ved tidsstyrte av- og påkommandoer sjekkes nå nøyaktig hvilken enhet du mener, før du blir bedt om å bekrefte.",
  "An AI task showing Unknown may not have run yet. Test it directly in Home Assistant.": "En KI-oppgave med status Ukjent kan være uprøvd. Test den direkte i Home Assistant.",
  "Setup Doctor distinguishes untested AI tasks from unavailable ones.": "Oppsettslegen skiller mellom uprøvde og utilgjengelige KI-oppgaver.",
  "Camera answers use the requested area, time and recorded evidence.": "Kamerasvar bruker det området, tidsrommet og de registrerte opplysningene du ba om.",
