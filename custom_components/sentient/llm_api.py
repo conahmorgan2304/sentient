@@ -817,7 +817,7 @@ class WatchTool(_Tool):
         "Use 'until' for a clock time (e.g. '18:00') or 'minutes'. For a camera, 'wake_on' "
         "can name a zone or object sensor (e.g. 'front garden person occupancy') so it only "
         "looks when something enters that zone. Confirm briefly using the local time "
-        "returned; never read the id aloud. For a plain reminder at a time, use sentient_remind. "
+        "returned; never read the id aloud. "
         "Use offer=true to prepare a watch before offering it. "
         "If a named spot (see sentient_spot) is mentioned, only that part of the picture is checked. "
         "When watches can act (then_do in the arguments), it can also do something when it fires — e.g. 'when the "
@@ -2648,8 +2648,8 @@ class AlarmTool(_Tool):
         "for a one-off on another day (neither = next time it comes round); optional description and routine "
         "(the name of one of the household's voice routines to run). For an automated routine set silent=true "
         "and turn_on / turn_off (devices by name), or use device_actions for brightness, colour, temperature "
-        "and modes. Use this for future device commands in every language. Use sentient_remind for timed "
-        "spoken reminders or a one-off spoken wake-up. Anything that controls devices or runs a routine is read back "
+        "and modes. Switches take turn_on or turn_off only. hvac_mode needs a climate entity. "
+        "Use this for future device commands in every language. Anything controlling devices or a routine is read back "
         "first: call with confirmed false, read the read_back exactly and ask 'shall I set that up?'; only after a "
         "clear yes, call again with the same details and confirmed true. action 'list' shows both and when each "
         "next happens. Use an ID from list to modify a schedule with set or to cancel, pause or resume one."
@@ -2746,28 +2746,30 @@ class AlarmTool(_Tool):
                     else DAYS[5:] if "weekend" in low else [d for d in DAYS if d in low])
         if a.get("routine") and rt.shortcuts.find(a["routine"]) is None:
             return {"error": f"There's no routine called {a['routine']}", "routines": [r.name for r in rt.shortcuts.items.values()]}
-        from .alarms import next_ring, voice_actions_problem, voice_control_allowed
-        from .watches import resolve_entity
+        from .alarms import next_ring, voice_actions_problem, voice_control_allowed, voice_power_target
 
-        actions, unknown = [], []
-        for key, service in (("turn_on", "turn_on"), ("turn_off", "turn_off")):
-            names = a.get(key) or []
+        actions = []
+        for service in ("turn_on", "turn_off"):
+            names = a.get(service) or []
             for wanted in [names] if isinstance(names, str) else names:
-                eid = resolve_entity(hass, wanted)
-                if not eid or "." not in eid:
-                    unknown.append(wanted)
-                    continue
+                eid = voice_power_target(hass, wanted)
+                if not eid:
+                    return {"error": "No unique exact device match. Look up the name with sentient_devices in control "
+                                     "mode. Ask which device if unclear. Do not guess an ID."}
                 actions.append({"action": f"{eid.split('.', 1)[0]}.{service}", "target": {"entity_id": eid}})
-        if unknown:
-            return {"error": "I couldn't find " + ", ".join(unknown)}
         for spec in a["device_actions"]:
             eid = spec["entity_id"]
             state = hass.states.get(eid)
             data = {key: value for key, value in spec.items() if key != "entity_id"}
             fields = set(data)
             if state is None:
-                return {"error": "The requested device is unavailable."}
+                return {"error": "The requested device is unavailable. Check sentient_devices in control mode "
+                                 "for the exact ID before retrying."}
             domain = state.domain
+            if domain == "switch" and fields:
+                return {"error": "Switches only support power here. For an explicit power request use turn_on "
+                                 "or turn_off with the exact switch ID, without device_actions. For a temperature "
+                                 "or HVAC mode, find the requested climate device with sentient_devices."}
             if not fields:
                 # a device named with no settings means "switch it on": the voice did this and then took four more
                 # calls to recover from the refusal
@@ -3810,7 +3812,7 @@ class SentientAPI(llm.API):
             if wanted is not None:
                 tools = [t for t in tools if t.name in wanted]
         from .house_context import prompt as context_prompt
-        from .focus import current_request
+        from .focus import current_request, future_device_request
         from .sessions import current_session
 
         context_line = ''
@@ -3821,6 +3823,9 @@ class SentientAPI(llm.API):
         from .focus import history_request
 
         asked = current_request.get() or self._asked()
+        # RemindTool explicitly refuses these requests. Don't advertise a route that must fail.
+        if future_device_request(asked):
+            tools = [t for t in tools if t.name != "sentient_remind"]
         if (rt is not None and not private and not rt.speech.guest_mode
                 and (not asked or history_request(asked)) and getattr(rt, "brain", None) is not None):
             lines = rt.brain.situations()
@@ -3910,7 +3915,7 @@ class SentientAPI(llm.API):
                "or list, modify or cancel scheduled actions by ID. "
                + ("Use sentient_remind for asking to be reminded. " if has("sentient_remind") else "")
                + "Never perform a future command immediately or claim it was saved before the tool returns set."]
-              if has("sentient_alarm") else []),
+              if self.id == LLM_API_ID and has("sentient_alarm") else []),
             # 30 Nov: the voice kept passing a domain to it, got "wrong arguments" and failed the nightly self-test
             "GetLiveContext takes no arguments: call it with none.",
             # 3 Dec: "living room on, then hallway on, then hallway blue, then white, then hallway off, then living
@@ -3975,13 +3980,13 @@ class SentientAPI(llm.API):
             lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
                          "user explicitly asks to start heating or confirms that's what they want.")
         changing(start)  # comes and goes as a thermostat is switched off or on
-        if has("sentient_watch", "sentient_remind", "sentient_dismiss_reminders", "sentient_cancel_watch"):
-            lines.append(
-                "When someone asks you to keep an eye on something, or to tell them when something "
-                "else happens, use sentient_watch; to be reminded at a time, use sentient_remind. Never just "
-                "promise to remember. Use sentient_dismiss_reminders to stop repeating reminders that are already active. "
-                "Only use sentient_cancel_watch for an explicitly identified scheduled reminder or watch."
-            )
+        if has("sentient_watch"):
+            lines.append("To keep an eye on something or tell someone when something happens, use sentient_watch.")
+        if has("sentient_remind"):
+            lines.append("For a timed spoken reminder use sentient_remind. Never just promise to remember.")
+        if has("sentient_dismiss_reminders", "sentient_cancel_watch"):
+            lines.append("Use sentient_dismiss_reminders to stop repeating reminders that are already active. "
+                         "Only use sentient_cancel_watch for an explicitly identified scheduled reminder or watch.")
         if has("sentient_why"):
             lines.append("When someone asks why something happened or who did it, use sentient_why rather than guessing.")
         lines.append(
@@ -4073,9 +4078,14 @@ class SentientAPI(llm.API):
         if re.search(r"\b(?:game of|a (?:quick |little )?game|quiz me|a quiz|riddles?|twenty questions|20 questions)\b", asked or "", re.I):
             lines.append("If someone asks to play a game (twenty questions, a quiz, a riddle), start it straight away and end "
                          "your reply with its first question or move, so the conversation stays open — never just say it sounds fun.")
-        from .focus import camera_inspection, history_request, personal_zone_request, schedule_request
+        from .focus import camera_inspection, future_device_request, history_request, personal_zone_request, schedule_request
         from .security_voice import camera_description_request
 
+        if future_device_request(asked) and self.id == LLM_API_ID and has("sentient_alarm"):
+            lines.append("For this timed command, resolve the exact exposed target with sentient_devices in control "
+                         "mode. Never guess an ID. Use sentient_alarm with silent=true and confirmed=false. "
+                         "For switch power use turn_on or turn_off, never hvac_mode. Stop after read_back, "
+                         "ask the user and wait for their next turn.")
         schedule = schedule_request(asked)
         description = camera_description_request(asked)
         history = (history_request(asked) or description) and not schedule

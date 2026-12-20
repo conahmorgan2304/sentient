@@ -188,12 +188,16 @@ def future_device_request(text: str | None) -> bool:
     command = re.search(
         r"\b(?:turn|switch|set|dim|brighten|start|stop|włącz|wyłącz|ustaw|przyciemnij|"
         r"allume|éteins|règle|schalte|stelle)\b", text, re.I)
+    # Match the whole clock before the word boundary, including 21:00 and 9pm.
+    # A level such as "at 20 degrees" or "at 10%" isn't a time.
+    clock = r"(?:[01]?\d|2[0-3])(?:[:.][0-5]\d)?(?:\s?[ap]\.?m\.?)?(?!\s*(?:%|°|degrees?\b|per ?cent\b))"
     future = re.search(
-        r"\b(?:at (?:\d|midnight|noon)|in (?:\d+|[a-z]+(?:[- ][a-z]+){0,2}) (?:minutes?|hours?)|"
+        rf"\b(?:at (?:{clock}|midnight|noon)|"
+        r"in (?:\d+|[a-z]+(?:[- ][a-z]+){0,2}) (?:minutes?|hours?)|"
         r"tomorrow|tonight|every (?:day|night|morning)|"
-        r"o (?:godzinie )?\d|za \d+ (?:minut|godzin)\w*|jutro|dziś wieczorem|"
-        r"à \d|dans \d+ minutes?|demain|ce soir|um \d|morgen|heute abend)\b", text, re.I)
-    reminder = re.search(r"\b(?:remind|przypomnij|rappelle|erinnere|if|jeśli|si)\b", text, re.I)
+        rf"o (?:godzinie )?{clock}|za \d+ (?:minut|godzin)\w*|jutro|dziś wieczorem|"
+        rf"à {clock}|dans \d+ minutes?|demain|ce soir|um {clock}|morgen|heute abend)\b", text, re.I)
+    reminder = re.search(r"\b(?:remind|reminders?|przypomnij|rappelle|erinnere|if|jeśli|si)\b", text, re.I)
     return bool(command and future and not reminder)
 
 
