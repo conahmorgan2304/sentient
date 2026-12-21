@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Khi bạn báo với Sentient rằng đã làm một việc bảo dưỡng, như tẩy cặn ấm đun nước, giờ đây bộ đếm của việc đó sẽ bắt đầu lại, kể cả khi nó được đánh dấu xong trong danh sách việc cần làm.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} được đặt ở {b} độ, nhưng đang tắt nên sẽ không sưởi cho đến khi được bật.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Khi bạn nói đồng ý với đề nghị tăng sưởi của Sentient, một từ nghe nhầm ở giữa không còn làm nó dừng lại, và bộ điều nhiệt đang tắt giờ được báo là đang tắt ngay lập tức.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Trên các máy tính bảng đã chọn, hình ảnh camera trực tiếp có thể được ưu tiên hơn cửa sổ ảnh chụp."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Trên các máy tính bảng đã chọn, hình ảnh camera trực tiếp có thể được ưu tiên hơn cửa sổ ảnh chụp.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Giờ bạn có thể chọn thời gian hiển thị cửa sổ bật lên chứa ảnh chụp từ camera trên máy tính bảng. Mặc định là 15 giây."
 }

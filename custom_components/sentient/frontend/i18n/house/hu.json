@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Ha elmondod a Sentientnek, hogy elvégeztél egy karbantartást, például vízkőmentesítetted a vízforralót, annak számlálása most újraindul, akkor is, ha a teendőlistádon pipálod ki.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "A(z) {a} {b} fokra van állítva, de ki van kapcsolva, ezért nem fog fűteni, amíg be nem kapcsolják.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Ha igent mondasz a Sentient fűtésemelési ajánlatára, a közben félrehallott szó már nem akadályozza meg, és a kikapcsolt termosztátról most azonnal elhangzik, hogy ki van kapcsolva.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "A kiválasztott táblagépeken az élő kamerakép elsőbbséget kaphat a felugró pillanatképekkel szemben."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "A kiválasztott táblagépeken az élő kamerakép elsőbbséget kaphat a felugró pillanatképekkel szemben.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Mostantól beállíthatod, mennyi ideig látszanak a felugró kameraképek a tableteken. Az alapérték 15 másodperc."
 }

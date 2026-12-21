@@ -178,6 +178,10 @@ See [the voice-control setup guide](VOICE_CONTROL.md) for the optional conversat
 
 ### Give a live camera view priority over screenshot pop-ups
 
+Under **Sentient → Settings → Tablet screen**, enable **Camera pop-ups on tablets** and set
+**Snapshot pop-up duration** (5–120 seconds, default 15). This only changes how long Sentient
+snapshot cards stay visible, not how long a live camera view stays open.
+
 When an automation opens a live camera view on Kiosk Satellite, call this action immediately before navigation.
 List only the tablets receiving that view and use the same hold duration as the live view. These are the
 ESPHome **notification** action names for the displays, not the dashboard selector entity IDs.

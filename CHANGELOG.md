@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.80.9
+
+- **Adjust tablet snapshot pop-up duration.** Settings → Tablet screen now lets you choose 5–120 seconds, defaulting to 15. This changes Sentient snapshot cards only; live camera view timers and reservation holds are unchanged.
+
 ## 1.80.8
 
 - **Give live camera views priority over screenshot pop-ups.** A tablet camera automation can reserve its chosen Kiosk Satellite displays before opening a live view. New Sentient snapshots stay out of the way for the hold; only still-active Sentient camera cards are dismissed by ID, leaving unrelated notifications and other tablets alone.

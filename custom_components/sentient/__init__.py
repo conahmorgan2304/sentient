@@ -799,7 +799,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .popups import Popups
 
     entry.runtime_data.popups = popups = Popups(hass, options, get_rt)
-    visitors.on_ring = lambda trigger: popups.ring(trigger, options.get(CONF_DOOR_CAMERA))
+    visitors.on_ring = lambda trigger: popups.ring(trigger, popups.options.get(CONF_DOOR_CAMERA))
     from .account_memory import AccountMemory
     from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
     from .personal import PersonalAssistance
@@ -1162,6 +1162,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.noticer.options = options
     entry.runtime_data.learner.options = options
     entry.runtime_data.visitors.configure(options)
+    entry.runtime_data.popups.options = options
     entry.runtime_data.spots.options = options
     entry.runtime_data.health.options = options
     entry.runtime_data.watchdog.options = options

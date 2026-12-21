@@ -78,6 +78,15 @@ for (const file of FIXTURES) {
             await act(page, "goto", id);
             opened.push("settings:" + id);
           }
+          await act(page, "goto", "screen");
+          await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("ha-form")]
+            .some((form) => form.schema?.some((field) => field.name === "tablet_popups")));
+          const popupDuration = await page.evaluate(() => {
+            const forms = [...window.__panel.shadowRoot.querySelectorAll("ha-form")];
+            const field = forms.flatMap((form) => form.schema || []).find((entry) => entry.name === "tablet_popup_seconds");
+            return field && { min: field.selector.number.min, max: field.selector.number.max, value: forms[0].data.tablet_popup_seconds };
+          });
+          assert.deepEqual(popupDuration, name === "all_on" ? {min:5, max:120, value:15} : undefined);
           await act(page, "goto", "voice");
           await page.waitForFunction(() => {
             const parts = [...window.__panel.shadowRoot.querySelectorAll("details.sec")];

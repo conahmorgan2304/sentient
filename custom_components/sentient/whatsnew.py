@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.80.9": [
+        "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.",
+    ],
     "1.80.8": [
         "Live camera views can take priority over snapshot pop-ups on selected tablets.",
     ],

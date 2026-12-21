@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "عندما تخبر Sentient أنك أنجزت مهمة صيانة، مثل إزالة الترسبات من الغلاية، يبدأ عدّها من جديد، حتى عندما تُشطب من قائمة المهام.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} مضبوط على {b} درجة، لكنه مطفأ، لذا لن يسخّن حتى يُشغَّل.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "عندما تقول نعم لعرض Sentient برفع التدفئة، لم تعد كلمة غير واضحة في الوسط توقفه، ويُقال الآن فورًا إن المنظّم مطفأ.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "يمكن إعطاء أولوية للبث المباشر للكاميرا على نوافذ اللقطات في الأجهزة اللوحية المحددة."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "يمكن إعطاء أولوية للبث المباشر للكاميرا على نوافذ اللقطات في الأجهزة اللوحية المحددة.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "يمكنك الآن تحديد مدة ظهور لقطات الكاميرا المنبثقة على الأجهزة اللوحية. المدة الافتراضية 15 ثانية."
 }

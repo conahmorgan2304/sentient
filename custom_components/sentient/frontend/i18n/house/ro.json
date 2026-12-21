@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Când îi spui lui Sentient că ai făcut o lucrare de întreținere, de exemplu ai detartrat fierbătorul, numărătoarea ei începe acum de la capăt, chiar și când e bifată pe lista ta de sarcini.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} este setat la {b} grade, dar este oprit, așa că nu va încălzi până nu este pornit.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Când spui da la oferta lui Sentient de a mări încălzirea, un cuvânt înțeles greșit pe la mijloc nu o mai oprește, iar un termostat oprit este acum anunțat imediat ca oprit.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Pe tabletele alese, imaginea live a camerei poate avea prioritate față de ferestrele cu instantanee."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Pe tabletele alese, imaginea live a camerei poate avea prioritate față de ferestrele cu instantanee.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Acum poți alege cât timp rămân pe ecran capturile de pe camere afișate pe tablete. Valoarea implicită este de 15 secunde."
 }

@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Kun kerrot Sentientille tehneesi huoltotehtävän, kuten vedenkeittimen kalkinpoiston, sen laskenta alkaa nyt alusta, myös kun se kuitataan tehtävälistalta.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} on asetettu {b} asteeseen, mutta se on pois päältä, joten se ei lämmitä ennen kuin se kytketään päälle.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Kun vastaat kyllä Sentientin tarjoukseen nostaa lämmitystä, väliin kuulunut sekava sana ei enää estä sitä, ja pois päältä oleva termostaatti kerrotaan nyt heti pois päältä olevaksi.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Valituilla tableteilla suora kamerakuva voi ohittaa ponnahdusikkunoissa näkyvät tilannekuvat."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Valituilla tableteilla suora kamerakuva voi ohittaa ponnahdusikkunoissa näkyvät tilannekuvat.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Voit nyt valita, kuinka pitkään kamerakuvan ponnahdusikkuna näkyy tabletilla. Oletus on 15 sekuntia."
 }
