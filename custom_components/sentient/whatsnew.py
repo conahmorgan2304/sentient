@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.80.6": [
+        "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.",
+    ],
     "1.80.4": [
         "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.",
     ],

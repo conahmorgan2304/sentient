@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.80.6
+
+- **Reflexes can now learn.** The learn-only Reflexes from 1.76.2 had learned nothing on the live house by 21 Dec (Mind page: 0 learned, 0 would match). It only watched a request it could already read itself as "switch off this light or fan", but those requests are exactly the ones Sentient already does on the spot without the AI, so the AI never saw them and there was nothing to learn. The tests ran with on-the-spot commands switched off, which hid it. Now (`reflexes.py`):
+  - any short spoken request that isn't a question is watched (up to 14 words, not "in ten minutes"; "Could you switch the lamp off?" counts as a request), and what is learned is what the AI actually did: switching off exactly one light or fan, with nothing else changed. "Kill the light at my desk" is learned for that room once the lamp really goes off and nothing is corrected;
+  - the AI may look things up first (live state, finding the device, the time, the session) and it still counts; any other tool, a second device, a different action, or a light or fan turned on rather than off is never learned;
+  - a learned reflex that would have picked a different device from the one the AI really switched off is dropped and starts again, and "agreed" now means the same device, not just a successful turn;
+  - what's learned (room, device, a fingerprint of the words, never the words) is kept in Home Assistant's storage over restarts and updates, and forgotten after a week unused. Switching Reflexes off, guest mode and clearing private data forget it straight away.
+- Reflexes still never act by themselves: this release only makes the Mind page's "would have matched" and "agreed" counts real, so the next step (serving a learned reflex instead of calling the AI) can be judged on the house's own numbers.
+
 ## 1.80.4
 
 - **Camera history when the AI shortens the camera's name.** On 1.80.3 the live question "Has anyone been seen on the front door camera in the last two hours?" was answered properly two times in four. The conversation debug log of a failing run showed the AI asking `sentient_camera_activity` for camera "front door", which fits both the front door camera and the doorbell (`camera_unresolved`). It then got a prose-only answer from Frigate's `frigate_query`, and the unresolved call turned the whole reply into "I couldn't verify". Two changes (`security_voice.py`):
@@ -15,6 +24,8 @@
 - **Camera history answers for a camera asked about by its own name.** Live on 21 Dec, "Has anyone been seen on the front door camera in the last two hours?" always ended in "I couldn't verify the camera's detection history for that period." "Front door camera" is one camera's own name (the overview camera) and an alias on another (the doorbell). Sentient rightly took the camera with that name, but the history tool only read cameras with Sentient's own event sensors, so it refused a camera Frigate records perfectly well. The tool (`security_voice.py`) now follows the same rule the quick local history answers have used since 1.62.9: a Frigate camera named outright ("… camera" or its entity ID) is read from Frigate's event history, read-only. It isn't added to monitoring, alerts or clips. A camera in "Cameras to ignore", a bare word that doesn't name a camera, or a house with camera event records switched off are still refused. The answer names the camera it checked ("The Front door camera saw no people in the last 2 hours"), and a question that named a different camera still isn't answered from this one.
 
 ## 1.80.1
+
+Also brings in 1.77.3, 1.77.4, 1.77.5 and 1.78.1, which were merged but never released on their own.
 
 - **Frigate visit summaries.** A description is only attached when one pending visit matches. If two visits match the same recording, neither is relabelled or used to trigger a parcel follow-up.
 - **Voice language.** The built-in system-status caveat, unverified clip message and fallback follow-up question use the selected reply language, without translating the AI answer or making another model call.

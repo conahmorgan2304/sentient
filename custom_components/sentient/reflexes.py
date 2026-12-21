@@ -1,4 +1,10 @@
-"""Learn-only voice reflexes. This module observes, and has no action dispatch path."""
+"""Learn-only voice reflexes. This module observes, and has no action dispatch path.
+
+21 Dec (1.80.6): a reflex is learned from what the AI actually did, not only from wording Sentient's own
+command parser already understands. Before, a turn was watched only when `local_commands.request` could name the
+device, and with "Simple commands without the AI" on (the default) those requests never reach the AI, so nothing
+was ever learned (live: 0 learned after two days). What's learned is now kept over restarts.
+"""
 
 from __future__ import annotations
 
@@ -10,8 +16,10 @@ import time
 
 from homeassistant.auth.permissions.const import POLICY_READ
 from homeassistant.helpers import device_registry as dr, intent
+from homeassistant.helpers.storage import Store
 
 from . import local_commands
+from .const import DOMAIN
 from .followups import classify
 from .sessions import UNDO, normalise
 from .voice_id import private_history
@@ -24,6 +32,28 @@ MAX_WORDS = 14
 MAX_KEYS = 96
 CORRECTION_WINDOW = 120.0
 EXPIRY = 7 * 86400.0
+SAVE_DELAY = 10
+# What the AI may look at while doing it; anything else in the turn makes it a different kind of request.
+READ_ONLY_TOOLS = frozenset({"GetLiveContext", "GetDateTime", "sentient_session", "sentient_devices"})
+CONTROL_TOOLS = frozenset({"sentient_control", "HassTurnOff"})
+_QUESTION = re.compile(r"(?:what|when|which|how|why|who|where|is|are|was|were|did|do|does|has|have|(?:can|could) you tell)\b", re.I)
+# "Could you switch the lamp off?" is a request, even when the speech-to-text adds a question mark.
+_POLITE = re.compile(r"(?:please\s+)?(?:can|could|would|will)\s+you\b", re.I)
+
+
+def _now() -> float:
+    return time.time()  # wall clock: learned reflexes are kept over restarts
+
+
+def candidate(text) -> bool:
+    """A short spoken command worth watching: not a question, not for later."""
+    from .focus import future_device_request
+
+    if not isinstance(text, str) or not text.strip() or len(text) > 120 or len(text.split()) > MAX_WORDS:
+        return False
+    text = text.strip()
+    return (("?" not in text or bool(_POLITE.match(text))) and not _QUESTION.match(text)
+            and not future_device_request(text))
 
 
 def room_of(hass, request) -> str | None:
@@ -69,9 +99,10 @@ def request_target(hass, text: str) -> str | None:
 @dataclass
 class Observation:
     key: tuple[str, str]
-    target: str
+    target: str | None  # known up front when the words name the device; otherwise what the AI switched off
     would_match: bool
     epoch: int
+    learned_target: str | None = None
     provider_rounds: int = 0
     tools_seen: int = 0
     unexpected: bool = False
@@ -84,18 +115,25 @@ class Observation:
             self.unexpected = True
 
     def tool_result(self, name: str) -> None:
+        if name in READ_ONLY_TOOLS:
+            return
         self.tools_seen += 1
-        if self.tools_seen != 1 or name not in ("sentient_control", "HassTurnOff"):
+        if self.tools_seen != 1 or name not in CONTROL_TOOLS:
             self.unexpected = True
 
     def dispatched(self, event) -> None:
-        domain, _, _ = self.target.partition(".")
+        domain = event.data.get("domain")
         data = event.data.get("service_data")
-        if (self.dispatch_id is not None or event.data.get("domain") != domain
+        entity = data.get("entity_id") if isinstance(data, dict) else None
+        if isinstance(entity, list) and len(entity) == 1:
+            entity = entity[0]
+        if (self.dispatch_id is not None or domain not in DOMAINS
                 or event.data.get("service") != "turn_off" or not isinstance(data, dict)
-                or set(data) != {"entity_id"} or data["entity_id"] not in (self.target, [self.target])):
+                or set(data) != {"entity_id"} or not isinstance(entity, str) or entity.partition(".")[0] != domain
+                or (self.target is not None and entity != self.target)):
             self.unexpected = True
             return
+        self.target = entity
         self.dispatch_id = event.context.id
 
     def changed(self, event) -> None:
@@ -110,17 +148,45 @@ class Observation:
 
     @property
     def verified(self) -> bool:
-        return self.provider_rounds == 1 and not self.unexpected and self.confirmed
+        return self.target is not None and self.provider_rounds == 1 and not self.unexpected and self.confirmed
 
 
 class Reflexes:
-    """Bounded in-memory learning. No voice excerpts, learned device actions or identities leave the host."""
+    """Bounded learning. Learned reflexes (room, a hash of the words, the device and when) are kept in Home
+    Assistant's storage so a restart doesn't undo them; nothing leaves the host and no words are kept."""
 
-    def __init__(self) -> None:
+    def __init__(self, hass=None, entry_id: str | None = None) -> None:
         self.pending: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
         self.learned: OrderedDict[tuple[str, str], tuple[str, float]] = OrderedDict()
         self.recent: OrderedDict[str, tuple[tuple[str, str], float]] = OrderedDict()
         self.would_match = self.agreed = self.epoch = 0
+        self._store = Store(hass, 1, f"{DOMAIN}.{entry_id}.reflexes") if hass is not None and entry_id else None
+
+    async def async_load(self) -> None:
+        if self._store is None:
+            return
+        data = await self._store.async_load() or {}
+        now = _now()
+        for row in (data.get("learned") or [])[-MAX_KEYS:]:
+            try:
+                key, target, at = (str(row["room"]), str(row["key"])), str(row["target"]), float(row["at"])
+            except (KeyError, TypeError, ValueError):
+                continue
+            if target.partition(".")[0] in DOMAINS and 0 <= now - at < EXPIRY:
+                self.learned[key] = (target, at)
+        self.would_match = int(data.get("would_match") or 0)
+        self.agreed = int(data.get("agreed") or 0)
+
+    def _data(self) -> dict:
+        return {"learned": [{"room": k[0], "key": k[1], "target": v[0], "at": v[1]} for k, v in self.learned.items()],
+                "would_match": self.would_match, "agreed": self.agreed}
+
+    def _save(self, delay: float = SAVE_DELAY) -> None:
+        if self._store is not None:
+            self._store.async_delay_save(self._data, delay)
+
+    def async_stop(self) -> None:
+        self._save(0)
 
     def clear(self) -> None:
         self.pending.clear()
@@ -128,6 +194,7 @@ class Reflexes:
         self.recent.clear()
         self.would_match = self.agreed = 0
         self.epoch += 1
+        self._save(0)  # switched off, guest mode or a privacy clear: nothing learned is kept
 
     @staticmethod
     def _keep(rows, key, value) -> None:
@@ -150,32 +217,38 @@ class Reflexes:
                 self.recent.pop(room, None)
 
     def pause(self, room: str) -> None:
-        if (recent := self.recent.pop(room, None)) is not None and time.monotonic() - recent[1] <= CORRECTION_WINDOW:
+        if (recent := self.recent.pop(room, None)) is not None and _now() - recent[1] <= CORRECTION_WINDOW:
             self.pending.pop(recent[0], None)
-            self.learned.pop(recent[0], None)
+            if self.learned.pop(recent[0], None) is not None:
+                self._save()
         self.epoch += 1  # a late receipt from an overlapping turn cannot re-learn this correction
 
-    def start(self, room: str, text: str, target: str) -> Observation:
-        self._advance(time.monotonic())
+    def start(self, room: str, text: str, target: str | None = None) -> Observation:
+        self._advance(_now())
         words = " ".join(normalise(text).casefold().rstrip(".!?").split())
         key = (room, hashlib.sha256(words.encode()).hexdigest())
         learned = self.learned.get(key)
-        return Observation(key, target, learned is not None and learned[0] == target, self.epoch)
+        return Observation(key, target, learned is not None, self.epoch,
+                           learned_target=learned[0] if learned is not None else None)
 
     def finish(self, turn: Observation, *, verified: bool) -> None:
         if turn.epoch != self.epoch or turn.provider_rounds == 0:
             return
+        same = verified and turn.target == turn.learned_target
         if turn.would_match:
             self.would_match += 1
-            self.agreed += int(verified)
+            self.agreed += int(same)
         if verified:
-            now = time.monotonic()
+            now = _now()
             self._keep(self.recent, turn.key[0], (turn.key, now))
-            target = self.learned if turn.would_match else self.pending
-            self._keep(target, turn.key, (turn.target, now))
+            if turn.would_match and not same:
+                self.learned.pop(turn.key, None)  # the reflex would have switched off the wrong thing
+            self._keep(self.learned if same else self.pending, turn.key, (turn.target, now))
+        if turn.would_match or verified:
+            self._save()
 
     def summary(self) -> dict[str, int]:
-        self._advance(time.monotonic())
+        self._advance(_now())
         return {"learned": len(self.learned), "would_match": self.would_match, "agreed": self.agreed}
 
 
@@ -193,12 +266,15 @@ async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
         if (shadow := getattr(rt, "reflexes", None)) is not None:
             shadow.pause(room)
         return None
-    if not fresh or not (target := request_target(hass, request.text)):
+    if not fresh or not candidate(request.text):
         return None
-    state = hass.states.get(target)
     options = rt.options
-    if state is None or state.state != "on" or not await allowed_action(hass, rt, request, target):
-        return None
+    # Words that name one light or fan say up front what to expect; any other wording is learned from what the
+    # AI switched off, checked the same way when the turn ends.
+    if (target := request_target(hass, request.text)) is not None:
+        state = hass.states.get(target)
+        if state is None or state.state != "on" or not await allowed_action(hass, rt, request, target):
+            return None
     if rt.options is not options or room_of(hass, request) != room or request_target(hass, request.text) != target:
         return None
     return of(rt).start(room, request.text, target)
@@ -207,7 +283,7 @@ async def async_start(hass, rt, request, *, fresh: bool) -> Observation | None:
 async def async_finish(hass, rt, request, result, observation: Observation, *, options, unchanged: bool) -> None:
     if not unchanged or rt.options is not options or not allowed_turn(rt, request):
         return
-    state = hass.states.get(observation.target)
+    state = hass.states.get(observation.target) if observation.target else None
     verified = bool(observation.verified and state is not None and state.state == "off"
                     and not result.continue_conversation and result.response.response_type != intent.IntentResponseType.ERROR
                     and await allowed_action(hass, rt, request, observation.target))

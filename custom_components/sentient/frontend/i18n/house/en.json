@@ -721,6 +721,7 @@
  "Record both again, each from the speaker they normally use.",
  "Recorded conversation details are unavailable in guest mode.",
  "Recorder keeps too few raw-history days for this comparison.",
+ "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.",
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.",
  "Reflexes: learn only",
  "Releases now include a zip file, so the Marketplace can count downloads.",

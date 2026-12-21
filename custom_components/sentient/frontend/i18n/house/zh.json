@@ -1934,5 +1934,6 @@
  "What was the best part of your day?": "你今天最开心的是什么？",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "用摄像头本身的名称询问是否看到有人，例如“前门摄像头”，现在会根据该摄像头的录像回答，而不是“我无法核实”。",
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "现在以摄像头的简短名称（例如“frontdoor”）提及时，也会查看其录像，因此这类问题能得到真正的回答。",
- "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "当你说出摄像头名称、但不确定指的是哪一个时，Sentient 现在会以你说出的摄像头为准，因此摄像头历史问题的回答更可靠。"
+ "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "当你说出摄像头名称、但不确定指的是哪一个时，Sentient 现在会以你说出的摄像头为准，因此摄像头历史问题的回答更可靠。",
+ "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射现在会从 AI 实际关掉的设备中学习，不管你怎么说，重启后也会记得学到的内容。"
 }

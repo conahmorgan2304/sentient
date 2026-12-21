@@ -1934,5 +1934,6 @@
  "What was the best part of your day?": "오늘 가장 좋았던 순간은 언제였나요?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "“현관 카메라”처럼 카메라 이름으로 누가 보였는지 물으면, 이제 “확인하지 못했어요” 대신 그 카메라의 녹화에서 답합니다.",
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "“frontdoor”처럼 짧은 이름으로 카메라를 가리켜도 이제 그 카메라의 녹화를 확인하므로, 이런 질문에 제대로 답합니다.",
- "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "카메라 이름을 말했는데 어느 카메라인지 애매할 때, 이제 Sentient는 말한 카메라를 기준으로 삼아 카메라 기록 질문에 더 확실하게 답합니다."
+ "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "카메라 이름을 말했는데 어느 카메라인지 애매할 때, 이제 Sentient는 말한 카메라를 기준으로 삼아 카메라 기록 질문에 더 확실하게 답합니다.",
+ "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "이제 반사는 어떤 말로 하든 AI가 실제로 끈 것에서 배우고, 다시 시작한 뒤에도 배운 것을 기억합니다."
 }

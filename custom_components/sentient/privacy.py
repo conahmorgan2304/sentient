@@ -32,7 +32,8 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "reflection", None), getattr(rt, "curiosity", None),
               getattr(rt, "followyou", None), getattr(rt, "incidents", None),
               getattr(rt, "security_events", None), getattr(rt, "threads", None),
-              getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None))
+              getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None),
+              getattr(rt, "reflexes", None))
     await async_flush_pending([
         *(getattr(owner, "_store", None) for owner in owners),
         rt.speech._remark_store, rt.speech._delivery_store, rt.sessions.memory.store,
