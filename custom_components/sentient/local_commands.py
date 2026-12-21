@@ -16,7 +16,8 @@ device's own report:
 - a temperature for one named thermostat ("set the heating to 20", "turn the heating up to 21 degrees"). A big rise or
   anything over 22 °C still goes the normal way, where guarded control asks first;
 - on or off for several named devices at once ("turn off the kitchen light and the landing light").
-Settings → "Instant commands can also" chooses which of the three (all by default).
+1.81 adds the volume of the speaker being spoken to ("volume 3", "a bit louder"): see voice_volume.py.
+Settings → "Instant commands can also" chooses which of these (all by default).
 
 Anything less plain goes to the AI exactly as before: a room or area, a colour, a time ("in five minutes"), a device
 that isn't on or off now, a thermostat that is off, or a name more than one device shares.
@@ -65,7 +66,7 @@ TEMPLATES = (ON, OFF, ALREADY_ON, ALREADY_OFF, AT, SET_TO, ASKED_PCT, ALL_ON, AL
 
 # 1.76: what else the lane may do (Settings → "Instant commands can also"); plain on/off for one device always can
 CONF_KINDS = "instant_command_kinds"
-KINDS = ("brightness", "heating", "several")
+KINDS = ("brightness", "heating", "several", "volume")  # volume: voice_volume.py
 MAX_SEVERAL = 5
 PCT_SLACK = 3  # a light reporting 39% for 40% did it
 _HEAT = re.compile(rf"(?:set|turn|put|change) (?P<article>the )?{_TARGET} (?:up |down )?to (?P<deg>\d{{1,2}}(?:\.5)?)"

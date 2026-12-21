@@ -239,6 +239,7 @@ class HouseHealth:
             entry_id = (getattr(device, "config_entry_id", None) or next(iter(device.config_entries), None)) if device else None
             if entry_id:
                 by_entry.setdefault(entry_id, []).append(item)
+        groups: dict[str, str] = {}  # problem -> the integration it dropped with, when several went together
         for entry_id, items in by_entry.items():
             entry = self.hass.config_entries.async_get_entry(entry_id)
             if entry is None:
@@ -247,10 +248,13 @@ class HouseHealth:
 
             failing = {ConfigEntryState.SETUP_RETRY: "keeps retrying to connect", ConfigEntryState.SETUP_ERROR: "failed to start",
                        ConfigEntryState.MIGRATION_ERROR: "failed to update"}
+            source = source_name(entry)
+            if len(items) >= 3:
+                groups.update({f"offline:{item['name']}": source for item in items})
             if entry.state in failing:
-                why = f"its integration, {entry.title}, {failing[entry.state]}"
+                why = f"its integration, {source}, {failing[entry.state]}"
             elif len(items) >= 3:  # separate devices (a hub and its own devices are already one line)
-                why = f"{sum(1 + (i.get('with') or 0) for i in items)} {entry.title} devices dropped together — probably {entry.title} or the network, not each device"
+                why = f"{sum(1 + (i.get('with') or 0) for i in items)} {source} devices dropped together — probably {source} or the network, not each device"
             else:
                 continue
             for item in items:
@@ -337,6 +341,7 @@ class HouseHealth:
                 EVENT_HEALTH_CHANGED, {
                     "count": len(issues),
                     "problems": {f"{i['kind']}:{i['name']}": line for i, line in zip(issues, self.describe())},
+                    "groups": groups,
                     "updates": updates,
                     "suppressed": suppressed,
                     "offline_resumed": [i["name"] for i in issues
@@ -470,6 +475,14 @@ class HouseHealth:
 
 
 CONF_DUPLICATES = "health_duplicates"
+_EMAIL = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def source_name(entry: Any) -> str:
+    """An integration as it can be said and shown. Some are titled with the account's email address, which is private:
+    21 Dec, live, it was in 16 timeline lines about one Alexa outage."""
+    title = str(entry.title or "")
+    return entry.domain.replace("_", " ").title() if not title or _EMAIL.search(title) else title
 
 
 def duplicates(hass: HomeAssistant, ignore: set[str] | None = None) -> list[dict[str, Any]]:
@@ -500,7 +513,7 @@ def duplicates(hass: HomeAssistant, ignore: set[str] | None = None) -> list[dict
             # DeviceEntry.config_entry_id is the way since HA 2026.11; older versions only have config_entries
             entry_id = d.config_entry_id if hasattr(d, "config_entry_id") else next(iter(d.config_entries), None)
             if entry_id and (entry := hass.config_entries.async_get_entry(entry_id)) is not None:
-                source = entry.title or entry.domain
+                source = source_name(entry)
             name = d.name_by_user or d.name
             out.append({"kind": "duplicate", "name": name, "device_id": d.id, "duplicate": True,
                         "text": f"{name} is listed twice: the copy from {source or 'another integration'} is empty"})

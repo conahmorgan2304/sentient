@@ -87,6 +87,7 @@ def drop_selftest_bursts(episodes: list[dict[str, Any]]) -> list[dict[str, Any]]
 class Conversations:
     def __init__(self, hass: HomeAssistant, entry_id: str, options: dict[str, Any]) -> None:
         self.hass = hass
+        self._again: set[str] = set()  # conversations where the next "request" is Sentient asking its AI to look again
         self.skip: set[str] = set()  # conversations that aren't people talking (the self-test)
         # the question the self-test is asking right now: its conversation is marked as soon as the question
         # arrives (HA gives it a new id, so it can't be named beforehand), and the tools' results are kept for it
@@ -175,6 +176,9 @@ class Conversations:
                 self.reliability.forget(conversation_id)
             return
         when = dt_util.utcnow()
+        if content.get("role") == "user" and conversation_id in self._again:
+            self._again.discard(conversation_id)
+            return  # Sentient asking its AI to look again (self_check.py): not something a person said
         if kind.endswith("content_added") and self.reliability is not None:
             self._check(conversation_id, content, when)
         if not kind.endswith("content_added") or not self.enabled:
@@ -198,6 +202,33 @@ class Conversations:
                             "at": at})
         ep["last"] = at
         del ep["turns"][:-12]
+
+    @callback
+    def relay(self, inner: str, outer: str, content: dict[str, Any]) -> None:
+        """A tool used in one conversation for a reply that's recorded in another (carrying on an earlier one).
+
+        20 Dec, live: "Volume 3" really changed the speaker, but was noted as "said it was done, but nothing was done"
+        because the tool ran in the conversation being carried on and the reply was recorded in the new one."""
+        if self.reliability is not None and outer in self._ours:
+            self.reliability.relay(inner, outer, content)
+
+    @callback
+    def try_again(self, conversation_id: str) -> None:
+        """The reply just written won't be said: the AI is about to have one more go at the same request."""
+        self._again.add(conversation_id)
+        if self.reliability is not None:
+            self.reliability.try_again(conversation_id)
+
+    @callback
+    def tried_again(self, conversation_id: str, unsaid: str) -> None:
+        """Keep only the reply that will be said. When the second go gave nothing, the first one still stands."""
+        self._again.discard(conversation_id)
+        turns = (self._open.get(conversation_id) or {}).get("turns", [])
+        said = [turn for turn in turns if turn["who"] == "me"]
+        if len(said) > 1 and turns[-1]["who"] == "me" and said[-2]["text"] == _short(unsaid, 400):
+            turns.remove(said[-2])
+        if self.reliability is not None:
+            self.reliability.tried_again(conversation_id, unsaid)
 
     @callback
     def _check(self, conversation_id: str, content: dict[str, Any], when) -> None:

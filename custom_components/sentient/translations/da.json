@@ -353,6 +353,7 @@
           "room_memory": "Korttidshukommelse pr. værelse",
           "know_people": "Ved, hvem der sandsynligvis taler",
           "instant_answers": "Øjeblikkelige svar",
+          "voice_self_check": "Tjek svar, før de siges",
           "local_commands": "Enkle kommandoer uden AI",
           "shadow_reflexes": "Reflekser: læring alene",
           "instant_command_kinds": "Øjeblikkelige kommandoer kan også",
@@ -790,9 +791,10 @@
           "room_memory": "Hvert stemmesvar i et rum får, hvad der skete der i den sidste time: tidligere samtaler i det rum, hvad der blev skiftet der med stemmen, og hvad der blev annonceret der. Hvis nogen lige talte i et andet rum for et par minutter siden, og der ikke er blevet sagt noget her siden, kommer den samtale også, så de kan fortsætte, hvor de slap. Intet nyt er gemt. Private værelser og gæstetilstand får kun deres eget værelses rekord. Fra: intet af det er tilføjet.",
           "know_people": "Når stemmegenkendelsen ikke har navngivet højttaleren, finder Sentient ud af, hvem det sandsynligvis er ud fra ting, den kan stole på: en besked skrevet i Home Assistant-appen kommer fra den persons konto, eller deres er den eneste rumsporede telefon i rummet. Stemmen får at vide, hvem den sandsynligvis er, og sætter først, hvad personen fortalte den om sig selv. Et gæt tillader aldrig noget, der har brug for en bekræftelse, og intet bliver gemt under deres navn på grund af det. Ikke i gæstetilstand eller private værelser. Fra: ingen gæt.",
           "instant_answers": "Hverdagsspørgsmål besvares direkte fra huset, før AI'en: tidspunktet, vejret udenfor, om en navngiven enhed er tændt, slukket, åben eller låst, et rums temperatur, næste alarm eller påmindelse, besøgende og om huset er låst. Kun spørgsmål, kun en enkelt enhed, der tydeligt matcher og udsættes for stemmeassistenter; alt andet går til AI som normalt. Udvekslingen føjes til samtalen, så en opfølgning stadig ved, hvad der blev spurgt om. Gæster og private værelser får kun tid, vejr og enhedstilstande. Fra: hvert spørgsmål går til AI. Den svarer også på, hvilken skraldespand der skal ud i morgen, hvad der står på en huskeliste, om et overvåget apparat er færdigt, og hvad Sentient holder øje med (ikke for gæster eller private rum).",
+          "voice_self_check": "Før Sentient taler, sammenlignes svaret med det, der faktisk er gjort. Påstår det noget, som intet værktøj har gjort, eller svarer det om noget tidligere uden at slå det op, får AI'en ét forsøg til. Kun da er der et ekstra AI-kald, og aldrig hvis noget måske allerede er gjort. Slået til som standard.",
           "local_commands": "Lys og ventilatorer tænd eller sluk, og kontakter sluk, for én enhed nævnt ved sit præcise navn (\"sluk køkkenlyset\"), klares med det samme uden et AI-kald. De samme tjek som ved beskyttet styring gælder, og svaret siger, hvad enheden meldte. Alt andet går til AI'en. Slået til som standard.",
           "shadow_reflexes": "Holder øje med korte engelske stemmeforespørgsler, som AI'en besvarer ved at slukke ét lys eller én ventilator. Når enheden faktisk slukker, og intet bliver rettet, lærer den den formulering for det rum. Den handler aldrig selv: Mind-siden viser, hvor ofte en lært refleks ville have passet og været enig. Det lærte (rummet, enheden og et fingeraftryk af ordene, aldrig ordene) gemmes på tværs af genstarter og glemmes efter en uge uden brug. Slået fra rydder det.",
-          "instant_command_kinds": "Ud over almindelig tænd eller sluk for én navngiven enhed: hvilke kommandoer Sentient selv udfører uden AI-kald – en lysstyrke for ét navngivet lys, en temperatur for én navngiven termostat (en stor stigning, eller over 22 °C, spørger stadig først på den sædvanlige måde) og tænd eller sluk for flere navngivne enheder på én gang. Hver bruger de samme kontroller som sikret styring og bekræftes af enhedens egen melding. Alle tre som standard.",
+          "instant_command_kinds": "Ud over almindelig tænd eller sluk for én navngiven enhed: hvilke kommandoer Sentient selv udfører uden AI-kald – en lysstyrke for ét navngivet lys, en temperatur for én navngiven termostat (en stor stigning, eller over 22 °C, spørger stadig først på den sædvanlige måde) og tænd eller sluk for flere navngivne enheder på én gang. Hver bruger de samme kontroller som sikret styring og bekræftes af enhedens egen melding. Også lydstyrken på den højttaler, du taler til (\"volume 3\" er 30 %; kun på engelsk). Alle som standard.",
           "voice_settings": "Spørg, om en af Sentients kontakter er slået til, eller få den slået til eller fra (\"slå kamera-pop-ups fra\"). Hver ændring læses op og laves først efter et ja. Indstillinger for sikkerhed, beskyttelse og privatliv bliver på denne side, og gæster kan ikke ændre noget. Slået til som standard.",
           "mishear_guard": "Når en højttaler kun fanger en del af en sætning eller bare en lyd (den slutter på \"the\", \"and\" eller \"I\", eller er kun \"øh\"), siger Sentient \"Undskyld, det fangede jeg ikke\" og holder op med at lytte, uden KI-kald. Svar på noget, den lige har spurgt om, røres ikke. Kun engelsk. Slået til som standard.",
           "voice_run_health": "Tager tid på hver højttalerrunde fra du holder op med at tale, til svaret begynder, med Home Assistants egne stemme-fejlsøgningsdata, og opdager runder, der ikke hørte nogen ord. Vises på siden Tanker og under Stemmenoder på dashboardet; en højttaler, der ofte intet hører, eller svarer langsommere end grænsen nedenfor, vises i Husets sundhed. Gemmer kun tider og antal, aldrig ord eller lyd. At slå den fra sletter dem. Slået til som standard.",
@@ -1134,7 +1136,8 @@
       "options": {
         "brightness": "Et lys' lysstyrke",
         "heating": "Varmens temperatur",
-        "several": "Flere enheder på én gang"
+        "several": "Flere enheder på én gang",
+        "volume": "Højttalerens lydstyrke"
       }
     },
     "confirm_kinds": {

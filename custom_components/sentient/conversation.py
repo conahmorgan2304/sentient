@@ -305,11 +305,21 @@ class BackedUpAgent(conversation.ConversationEntity):
                 return
             if reflex is not None:
                 reflex.dispatched(event)
+            domain = event.data["domain"]
             if device_calls is not None:
+                from .self_check import is_action
                 from .verify import record
 
                 record(self.hass, event, device_calls)
-            domain = event.data["domain"]
+                if turn_id == event.context.id and domain in ("script", "scene", "automation"):
+                    attempt["ran_routine"] = True  # what someone's own routine changes was asked for with it
+                elif turn_id == event.context.id and not attempt.get("ran_routine"):
+                    from .ask_label import note_change
+
+                    note_change(self.hass, self._options(), event, attempt.setdefault("ask_first", {}))
+                if is_action(domain, event.data["service"]):
+                    attempt.setdefault("dispatched", []).append((domain, event.data["service"],
+                                                                 dict(event.data.get("service_data") or {})))
             if native_light is not None and (track is not None or unsubscribe is not None):
                 native_light.dispatch(event, turn_id)
                 # Even an unexpected service could already have acted.
@@ -345,13 +355,22 @@ class BackedUpAgent(conversation.ConversationEntity):
                         and event.data['old_state'].state != event.data['new_state'].state):
                     attempt.setdefault('power_changes', {})[eid] = event.data['new_state']
 
+        outer = chat_log.current_chat_log.get()  # the conversation the reply will be recorded in
+
         @callback
         def observe(_conversation_id, _event, data):
             content = data.get("content") or {}
             if acting_results.get() is not completed or content.get("role") != "tool_result":
                 return
+            if outer is not None and getattr(outer, "conversation_id", _conversation_id) != _conversation_id and (
+                    records := getattr(self._entry.runtime_data, "conversations", None)) is not None:
+                records.relay(_conversation_id, outer.conversation_id, content)
             logged_tools.append(content.get("tool_name"))
             name = str(content.get("tool_name") or "").split("__")[-1]
+            if attempt is not None:
+                attempt.setdefault("tools_used", []).append(name)
+            if (turn_meta := TURN.get(None)) is not None:
+                turn_meta["looked_up"] = True
             if reflex is not None:
                 reflex.tool_result(name)
             if name == "sentient_house_check" and (status_flags := turn_flags.get()) is not None:
@@ -413,6 +432,11 @@ class BackedUpAgent(conversation.ConversationEntity):
                                      and not private_history(self._entry.runtime_data, user_input.device_id)))
             with scope:
                 result = await self._converse(agent_id, user_input)
+            if attempt is not None:
+                # An agent whose tools go through Home Assistant's chat log: "no tool was used" is known, not a guess
+                own_log = outer if outer is not None and getattr(outer, "conversation_id", None) == result.conversation_id else (
+                    self.hass.data.get(chat_log.DATA_CHAT_LOGS, {}).get(result.conversation_id))
+                attempt["tools_visible"] = unsubscribe is not None and getattr(own_log, "llm_api", None) is not None
         finally:
             if track is not None:
                 expected_intent = TRACK_INTENTS[track.action]
@@ -933,13 +957,19 @@ class BackedUpAgent(conversation.ConversationEntity):
                 self._drop_security_offers(result, security=security, extra=impossible)
             return result
         from .reliability import actionable_offer, explicit_completion, unsupported_self_explanation
+        from .self_check import CONF_SELF_CHECK, DEFAULT as SELF_CHECK, about_the_house
         from .voice_stream import StreamWatch
+
+        # an answer about what happened waits until something has been looked up: once spoken it can't be tried again
+        unchecked = self._options().get(CONF_SELF_CHECK, SELF_CHECK) and about_the_house(user_input.text)
 
         with StreamWatch(log, self.entity_id, self._pronouncer(user_input), no_security_offers=security,
                          impossible=impossible,
-                         blocked=lambda text: (actionable_offer(text) or unsupported_self_explanation(text)
+                         blocked=lambda text: ((actionable_offer(text) and not self._asks_first(text))
+                                               or unsupported_self_explanation(text)
                                                or bool(SECURITY_OFFER.search(text))),
-                         defer=explicit_completion,
+                         defer=lambda text: bool(explicit_completion(text) or (
+                             unchecked and not (TURN.get(None) or {}).get("looked_up"))),
                          suppress=lambda: bool((TURN.get(None) or {}).get("camera_checked"))) as watch:
             result = await self._async_process_impl(user_input)
             if offers:
@@ -1290,6 +1320,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             if (skip := await self._local_track_skip(user_input, options, privacy)) is not None:
                 self._carry.pop(owner, None)
                 return skip
+            if (volume := await self._local_volume(user_input, options, privacy)) is not None:
+                self._carry.pop(owner, None)
+                return volume
             if (done := await self._local_command(user_input, options, privacy)) is not None:
                 self._carry.pop(owner, None)
                 return done
@@ -1575,7 +1608,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             return True
         parts = sentences(question)
         last = parts[-1] if parts else ""
-        return bool(ends_in_question(last) and not (actionable_offer(last) or SECURITY_OFFER.search(last)
+        return bool(ends_in_question(last) and not ((actionable_offer(last) and not self._asks_first(last)) or SECURITY_OFFER.search(last)
                     or GENERAL_FOLLOWUP.search(last) or generic_question(last, self._reply_language(user_input))))
 
     async def _announcement_routing_turn(self, user_input, session):
@@ -2128,6 +2161,139 @@ class BackedUpAgent(conversation.ConversationEntity):
                 failed=True), confirmed, True
         return more, confirmed, False
 
+    def _asks_first(self, text: str) -> bool:
+        """"Shall I turn the living room heater on?" about a device labelled "ask first": the question the voice is told
+        to ask, so it's said, and a yes answers it. Any other offer the voice makes up is still taken out."""
+        from .ask_label import labelled
+        from .guard import _named, _words
+        from .reliability import actionable_offer
+        from .security_offers import SECURITY_OFFER
+
+        if not actionable_offer(text) or SECURITY_OFFER.search(text):
+            return False
+        said = _words(text)
+        return any(st is not None and _named(st.name, said)
+                   for st in map(self.hass.states.get, labelled(self.hass, self._options())))
+
+    async def _put_back_unasked(self, user_input, result, attempt) -> list[tuple[str, str, bool]]:
+        """Put back what the AI switched on or turned up although it's labelled "ask first" and nobody named it."""
+        held = attempt.pop("ask_first", None)
+        if not held or attempt.get("ran_routine") or self._is_selftest(user_input):
+            return []
+        from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS
+
+        from .ask_label import async_put_back, named
+        from .sessions import ends_in_question
+
+        words = [user_input.text]
+        if house := self._house_question(user_input):
+            words.append(house)
+        log = self.hass.data.get(DATA_CHAT_LOGS, {}).get(result.conversation_id or user_input.conversation_id)
+        said = [item for item in getattr(log, "content", ()) if getattr(item, "role", "") in ("user", "assistant")
+                and isinstance(getattr(item, "content", None), str)]
+        latest = next((i for i in range(len(said) - 1, -1, -1) if said[i].role == "user"), 0)
+        if latest and said[latest - 1].role == "assistant" and ends_in_question(said[latest - 1].content):
+            words += [item.content for item in said[max(0, latest - 2):latest]]  # "turn the heater on" / "to what?" / "20"
+        stray = {eid: change for eid, change in held.items() if not any(named(self.hass, eid, text) for text in words)}
+        if not stray:
+            return []
+        done = await async_put_back(self.hass, stray)
+        attempt["device_calls"][:] = [c for c in attempt.get("device_calls") or [] if c.entity_id not in stray]
+        attempt["dispatched"] = [call for call in attempt.get("dispatched") or [] if not self._only_these(call, stray)]
+        for _eid, name, back in done:
+            _LOGGER.info("Sentient: the AI changed %s, which is set to ask first; %s", name,
+                         "put back" if back else "couldn't put it back")
+        return done
+
+    def _only_these(self, call, entity_ids) -> bool:
+        from .verify import targets
+
+        domain, service, data = call
+        raw = data.get("entity_id")
+        found = targets(self.hass, domain, service, data) or ([raw] if isinstance(raw, str) else list(raw or ()))
+        return bool(found) and set(found) <= set(entity_ids)
+
+    async def _second_look(self, agent_id, user_input, result, completed, attempt):
+        """Compare the reply with what was done, and give the AI one more go when it falls short (self_check.py).
+
+        Returns (result, completed, what was put back because it's set to ask first)."""
+        from . import self_check
+        from .focus import turn_flags
+
+        if result.response.response_type == intent.IntentResponseType.ERROR:
+            return result, completed, await self._put_back_unasked(user_input, result, attempt)
+        left = await self._put_back_unasked(user_input, result, attempt)
+        if left and not attempt.get("dispatched"):
+            completed = []  # the only thing it did has been undone, so nothing it says was done was
+            attempt["action_started"] = False
+        said = spoken_text(result.response)
+        flags = turn_flags.get() or {}
+        session = current_session.get()
+        if (not self._options().get(self_check.CONF_SELF_CHECK, self_check.DEFAULT) or self._is_selftest(user_input)
+                or not said or completed or not attempt.get("tools_visible") or attempt.get("dispatched")
+                or attempt.get("action_started") or attempt.get("started") or attempt.get("track")
+                or flags.get("hand_off") or "list_result" in flags or flags.get("camera_reply_text")
+                or (session is not None and (session.pending or session.clarification))
+                or self._reply_started()):
+            return result, completed, left
+        used = attempt.get("tools_used") or []
+        why = self_check.ASK_FIRST if left else self_check.falls_short(
+            user_input.text, said, looked=bool(used),
+            history_missing=bool(flags.get("camera_history_required") and not flags.get("camera_history_results")))
+        if why is None:
+            return result, completed, left
+        conversation_id = result.conversation_id or user_input.conversation_id
+        records = getattr(self._entry.runtime_data, "conversations", None)
+        _LOGGER.info("Sentient: the reply fell short (%s); asking the AI once more", why)
+        nudge = self_check.nudge(why, user_input.text, said, [name for _eid, name, _back in left])
+        if records is not None and conversation_id:
+            records.try_again(conversation_id)
+        try:
+            async with asyncio.timeout(MAIN_TIMEOUT):
+                again, completed_again = await self._call_agent(
+                    agent_id, replace(user_input, text=nudge, conversation_id=conversation_id))
+        except Exception as err:  # noqa: BLE001 - the first reply is still there, and is checked as it always was
+            _LOGGER.debug("Couldn't take a second look: %s", err)
+            again, completed_again = None, []
+        finally:
+            if records is not None and conversation_id:
+                records.tried_again(conversation_id, said)
+        left += await self._put_back_unasked(user_input, again or result, attempt)
+        if again is None or again.response.response_type == intent.IntentResponseType.ERROR or not spoken_text(again.response):
+            return result, completed_again, left
+        reliability = getattr(self._entry.runtime_data, "reliability", None)
+        if reliability is not None and not self._guest():
+            reliability.add_put_right(asked=user_input.text, said=said, kind="second_look",
+                                      detail=f"checked itself first; said instead: {spoken_text(again.response)}")
+        return again, completed_again, left
+
+    @staticmethod
+    def _reply_started() -> bool:
+        """Whether the speaker is already saying this reply (Home Assistant speaks a long one as it's written)."""
+        from homeassistant.components.conversation.chat_log import current_chat_log
+
+        from .voice_stream import StreamWatch
+
+        log = current_chat_log.get()
+        watch = getattr(getattr(log, "delta_listener", None), "__self__", None)
+        return isinstance(watch, StreamWatch) and watch.started
+
+    async def _say_left_alone(self, user_input, result, left, only: bool):
+        """Say what was put back because it's set to ask first, without any claim that it was changed."""
+        from . import phrases
+        from .ask_label import COULDNT_PUT_BACK, LEFT_ALONE
+        from .security_offers import sentences
+        from .verify import _mentions, _name
+
+        plain = spoken_text(result.response)
+        language = self._reply_language(user_input) or user_input.language
+        await phrases.async_load(self.hass, language)
+        back = {name: ok for _eid, name, ok in left}
+        kept = [] if only else [part for part in sentences(plain) if not any(_mentions(part, name) for name in back)]
+        lines = [phrases.label(LEFT_ALONE if ok else COULDNT_PUT_BACK, language).format(a=_name(name))
+                 for name, ok in back.items()]
+        self._replace_reply(result, plain, " ".join([*kept, *lines]))
+
     def _checked_reply(self, user_input, result, completed):
         try:
             return self._validated_agent_reply(user_input, result, completed=completed)
@@ -2242,7 +2408,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 removed_status |= status_unchecked and health_claim(part)
                 continue
             required = claimed_action_tools(part)
-            if (not actionable_offer(part) and not SECURITY_OFFER.search(part)
+            if ((not actionable_offer(part) or self._asks_first(part)) and not SECURITY_OFFER.search(part)
                     and not unsupported_self_explanation(part)
                     and (all(tools & completed_tools for tools in required) if required
                          else completed or not explicit_completion(part))):
@@ -2452,6 +2618,39 @@ class BackedUpAgent(conversation.ConversationEntity):
             meta["instant"] = True
         return self._instant_reply(user_input, phrases.label(HOUSE_HEAT_ENABLED, lang))
 
+    async def _local_volume(self, user_input, options, privacy):
+        """"Volume 3" for the speaker that heard it, done here with no AI call (see voice_volume)."""
+        from homeassistant.auth.permissions.const import POLICY_CONTROL
+
+        from . import phrases, voice_volume
+        from .conversation_quality import TURN
+        from .local_commands import CONF_LOCAL_COMMANDS, DEFAULT, _kinds
+
+        if (not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or "volume" not in _kinds(options)
+                or self._is_selftest(user_input) or (ask := voice_volume.request(user_input.text)) is None):
+            return None
+        speaker = voice_volume.speaker_of(self.hass, user_input.satellite_id, user_input.device_id)
+        if (control := voice_volume.control_for(self.hass, options, speaker)) is None:
+            return None
+        if user_id := user_input.context.user_id:
+            user = await self.hass.auth.async_get_user(user_id)
+            if user is None or not user.is_active or not user.permissions.check_entity(control[1], POLICY_CONTROL):
+                return None
+        lang = self._reply_language(user_input) or user_input.language
+        await phrases.async_load(self.hass, lang)
+        if self._options() is not options or self._history_generation() != privacy:
+            return None
+        level, confirmed = await voice_volume.async_run(self.hass, control, ask, user_input.context)
+        text = phrases.label(voice_volume.AT if confirmed else voice_volume.NOT_YET, lang).format(b=level)
+        if (meta := TURN.get(None)) is not None:
+            meta["instant"] = True
+        if self._guest() or self._history_generation() != privacy:
+            return self._plain_reply(user_input, text)
+        self._entry.runtime_data.timeline.add(
+            "voice", text, "Done by Sentient without the AI; the speaker's own report was checked.",
+            evidence="verified" if confirmed else "attempted")
+        return self._instant_reply(user_input, text)
+
     async def _local_command(self, user_input, options, privacy):
         """A plain command for named devices (on/off, a brightness, a heating temperature, several at once), done
         here with no AI call (see local_commands)."""
@@ -2555,12 +2754,17 @@ class BackedUpAgent(conversation.ConversationEntity):
                     result, completed, final = await self._finish_ordered_steps(self.main_agent, user_input, result, completed)
                     if final:
                         return result  # it did some of the steps and couldn't do the rest: say so, don't hand it on
+                    result, completed, left_alone = await self._second_look(
+                        self.main_agent, user_input, result, completed, attempt)
                     response = result.response
                     is_error = response.response_type == intent.IntentResponseType.ERROR
                     if not is_error or response.error_code not in FAILED_CODES:
                         if not is_error:
                             await self._verify_devices(user_input, result, attempt)
                         reply = self._checked_reply(user_input, result, completed)
+                        if left_alone:
+                            await self._say_left_alone(user_input, reply, left_alone,
+                                                       only=not is_error and not completed)
                         if is_error or self._has_agent_reply(reply):
                             if gate is not None:
                                 gate.ok()

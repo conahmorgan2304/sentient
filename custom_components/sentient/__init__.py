@@ -631,7 +631,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .selftest import SelfTest
 
     selftest = SelfTest(hass, entry.entry_id, options, get_rt)
-    rain = Rain(hass, options, get_rt)
+    rain = Rain(hass, options, get_rt, entry.entry_id)
     from .air import AirCoach
 
     air = AirCoach(hass, options, get_rt)
