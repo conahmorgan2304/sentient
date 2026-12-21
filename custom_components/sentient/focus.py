@@ -89,7 +89,10 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("tidy", r"\btid(?:y|ied|ying)|\buntidy|\bmess(?:y|ed)?\b|clean(?:ed)? up|\bclutter",
          ["sentient_tidy"]),
         ("heating", r"warm|cold|heat|temperature|degrees|radiator|boiler|thermostat|energy|electric|power|cost|bill|usage",
-         ["sentient_heating", "sentient_energy", "sentient_room_warming"]),
+         ["sentient_heating", "sentient_energy", "sentient_room_warming", "sentient_what_if"]),
+        ("what_if", r"\bwhat (?:if|happens (?:if|when)|would (?:happen|it cost))\b|\bif (?:i|we) (?:turn|switch|leave|left|put|set)\b|"
+                    r"\bhow (?:long|much|fast|quickly)\b[^.!?]*\b(?:warm|heat|cool|cost|get to|use|run)|\bcosts? to run\b|\bnormal\b|\bunusual\b",
+         ["sentient_what_if", "sentient_heating", "sentient_energy"]),
         ("floors", r"upstairs|downstairs|\bfloors?\b|house (?:is )?empty|empty house|\b(?:any ?one|any ?body|no ?one|no ?body) "
                    r"(?:in|home|about|around|up)\b",
          ["sentient_floor_presence"]),

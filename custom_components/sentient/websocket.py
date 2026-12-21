@@ -386,7 +386,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
-        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", CONF_TASK_INBOX,
+        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", "heating_burn_kw", CONF_TASK_INBOX,
     ]),
     ("heating_zones", "Heating zones", "mdi:radiator", "Which thermostats Sentient looks after, the comfort temperature, the time limit and when the house should be warm by. Shown on the House tab.", [
         CONF_HEATING_ENTITIES, CONF_HEATING_NIGHT_TEMP, CONF_HEATING_REVERT_DAY, CONF_HEATING_REVERT_NIGHT, CONF_HEATING_LIMIT, CONF_COMFORT_TEMP, CONF_WARM_BY_WEEKDAYS, CONF_WARM_BY_WEEKENDS,
@@ -487,7 +487,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "house_ledger", "unexplained_changes", "unexplained_entities", "expectations", "surprise_gating", "situations",
         "beliefs", "learn_reactions", "ai_case_memory", "memory_tags", "memory_upkeep", "watch_actions", "sequence_watches",
         CONF_REPEAT_REMINDERS, CONF_REMINDER_REPEAT_SECONDS, CONF_REMINDER_DURATION_SECONDS,
-        "memory_time", "who_where", "big_plans", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
+        "memory_time", "who_where", "big_plans", "house_model", "self_grading", "memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model", "voice_speed_watchdog", "voice_speed_restart", "incident_stages",
     ]),
     ("warnings", "Weather warnings", "mdi:weather-lightning-rainy", "Official weather and flood warnings for your country, from its own weather service. Severe ones are said once; the rest go on the timeline.", [
         "weather_warnings", "warnings_country", "warnings_region", "warnings_speak",
@@ -1020,6 +1020,21 @@ async def ws_brain_clear(hass: HomeAssistant, connection, msg: dict[str, Any]) -
     connection.send_result(msg["id"], {"cleared": msg["what"]})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house_model"})
+@page_access
+@callback
+def ws_house_model(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """What the house model has learned (house_model.py), for the Mind page's card."""
+    entry = _entry(hass)
+    model = getattr(entry.runtime_data, "house_model", None) if entry is not None else None
+    if model is None or not model.enabled or entry.runtime_data.speech.guest_mode:
+        connection.send_result(msg["id"], {"on": False})
+        return
+    from .energy import currency
+
+    connection.send_result(msg["id"], {**model.report(), "symbol": currency(hass)[1]})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/glance"})
 @page_access
 @callback
@@ -1540,6 +1555,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
+    websocket_api.async_register_command(hass, ws_house_model)
     websocket_api.async_register_command(hass, ws_memory_resolve)
     websocket_api.async_register_command(hass, ws_today)
     websocket_api.async_register_command(hass, ws_glance)
