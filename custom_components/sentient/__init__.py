@@ -227,6 +227,7 @@ class SentientRuntime:
     window_heat: Any = None  # an open window turns its room's heater down (window_heating.py)
     voice_runs: Any = None  # every speaker run timed end to end (voice_runs.py)
     settings_history: Any = None  # every Settings change, with undo (settings_history.py)
+    reflexes: Any = None  # learn-only voice reflexes, kept over restarts (reflexes.py)
     tonight: Any = None  # "make sure everything's ready for tonight" (tonight.py)
     warnings: Any = None  # official weather and flood warnings
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
@@ -851,6 +852,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     history = SettingsHistory(hass, entry.entry_id)  # every Settings change, with undo (settings_history.py)
     await history.async_load()
     entry.runtime_data.settings_history = history
+    from .reflexes import Reflexes
+
+    shadow = Reflexes(hass, entry.entry_id)  # learn-only voice reflexes, kept over restarts (reflexes.py)
+    await shadow.async_load()
+    entry.runtime_data.reflexes = shadow
+    entry.async_on_unload(shadow.async_stop)
     from .voice_runs import VoiceRuns
 
     # every speaker run timed end to end from Home Assistant's own debug runs (Mind page, Voice Nodes, House health)

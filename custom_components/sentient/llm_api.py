@@ -403,6 +403,7 @@ class MusicTool(_Tool):
 
 
 class MaintenanceTool(_Tool):
+    acts = True  # "done" starts a job's count again: its "Done" is a real result, not a claim to take out
     name = "sentient_maintenance"
     description = (
         "Maintenance jobs counted by use — 'is anything due?', 'when's the purifier filter due?', 'I've changed the "
@@ -2190,11 +2191,29 @@ class ListsTool(_Tool):
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("List service did not complete", exc_info=err)
             result = {"error": "The list is unavailable.", "done": []}
+        if a["action"] == "complete" and result.get("done") and (jobs := _maintenance_jobs_done(rt, result["done"])):
+            result["maintenance_done"] = jobs
         from .focus import turn_flags
 
         if (flags := turn_flags.get()) is not None:
             flags["list_result"] = result
         return result
+
+
+def _maintenance_jobs_done(rt: Any, ticked: list[str]) -> list[str]:
+    """21 Dec: "descale kettle" was ticked off the to-do list by voice, but the maintenance job of the same name
+    stayed due, so Sentient would have gone on saying the kettle needed descaling. An item ticked off by voice whose
+    name is exactly a maintenance job's starts that job's count again. Only an exact name: "filter" ticked off
+    a shopping list never resets "Purifier filter"."""
+    maintenance = getattr(rt, "maintenance", None)
+    if maintenance is None:
+        return []
+    names = {" ".join(str(t).casefold().split()) for t in ticked}
+    jobs = []
+    for item in maintenance.items.enabled():
+        if " ".join(str(item.get("name") or "").casefold().split()) in names and maintenance.done(item["id"]):
+            jobs.append(item["name"])
+    return jobs
 
 
 class ReadyTonightTool(_Tool):

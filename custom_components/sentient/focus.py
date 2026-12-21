@@ -129,9 +129,12 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                      r"(?:turn|switch) (?:on|off) (?:the |your )?(?:\w+ ){0,3}(?:checks?|watch(?:ing)?|answers?|questions?|"
                      r"reports?|summar(?:y|ies)|notifications?|alerts?|commands?|mode)\b|\bare you (?:still )?(?:set|allowed) to\b",
          ["sentient_settings"]),
-        ("maintenance", r"\bmaintenance\b|\b(?:changed|replaced|cleaned|descaled|serviced)\b"
+        # 21 Dec: "Descaled the cattle today. Mark that off." (kettle misheard) ticked the to-do list and never
+        # reached this tool, so the kettle stayed due. Descaling is always upkeep, and "mark that off" may be a job.
+        ("maintenance", r"\bmaintenance\b|\bdescal(?:e|ed|es|ing)\b|\b(?:changed|replaced|cleaned|serviced)\b"
                         r"[^.!?]*\b(?:filter|purifier|kettle|machine)\b"
-                        r"|\b(?:filter|descaling|service)\b[^.!?]*\b(?:due|overdue)\b",
+                        r"|\b(?:filter|service)\b[^.!?]*\b(?:due|overdue)\b"
+                        r"|\b(?:mark|tick|cross)(?:ed)? (?:that|it|this) off\b",
          ["sentient_maintenance"]),
         ("manuals", r"manual|instructions|warranty|guarantee|receipt|filter|descale|model number|how do (?:i|you) (?:clean|reset|change|fit)",
          ["sentient_manual"]),

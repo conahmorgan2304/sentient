@@ -1935,5 +1935,7 @@
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "「玄関のカメラ」のようにカメラ自身の名前で誰か映ったかを尋ねると、「確認できませんでした」ではなく、そのカメラの録画から答えるようになりました。",
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "「frontdoor」のような短い名前でカメラが指定されたときも、そのカメラの録画を確認するようになり、こうした質問にきちんと答えられます。",
  "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "カメラの名前を言ったのにどのカメラか曖昧なとき、Sentient は言われたカメラを優先するようになり、カメラ履歴の質問により確実に答えます。",
- "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.": "カメラ履歴の質問は、AI が最初に似た名前の別のカメラを選んでも、言われたカメラを読むようになり、「確認できませんでした」ではなく本当の答えが返ります。"
+ "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.": "カメラ履歴の質問は、AI が最初に似た名前の別のカメラを選んでも、言われたカメラを読むようになり、「確認できませんでした」ではなく本当の答えが返ります。",
+ "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射は、どんな言い方をしても、AIが実際に消したものから学ぶようになり、再起動後も学んだ内容を覚えています。",
+ "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "電気ケトルの湯垢取りなど、メンテナンス作業を済ませたと Sentient に伝えると、その作業のカウントが最初からやり直しになるようになりました。ToDo リストでチェックを付けた場合も同じです。"
 }
