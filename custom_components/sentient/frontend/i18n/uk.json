@@ -1536,5 +1536,10 @@
  "Air coach": "Помічник з повітря",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Одна фраза, коли в кімнаті, де ви є, вже десять хвилин задушливо або запилено, а вікна там зачинені. Читає власні датчики повітря будинку, щойно вони звітують — без ШІ. Сторінка «Температура» на панелі показує вуглекислий газ у кожній кімнаті.",
  "Morning alarm": "Ранковий будильник",
- "warm by then": "до того часу тепло"
+ "warm by then": "до того часу тепло",
+ "Nothing to save": "Немає що зберігати",
+ "Reflexes": "Рефлекси",
+ "Learning only": "Лише навчання",
+ "{0} changes": "Змін: {0}",
+ "{0} health issue": "{0} проблема в домі"
 }

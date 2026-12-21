@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.82.0
+
+- **The Sentient Dashboard on a phone.** An upright phone used to get the tablet picture shrunk to fit, with text about 6 pixels tall and large empty bands. Below 600 pixels wide it now has its own page that scrolls: the orb and its timer rings, the tiles in two columns at their normal size, then each panel at full width. The views stay at the top and the quick controls at the bottom, pop-ups fill the screen, and closing one returns to the same place. Tablets and wall screens keep the layout they had.
+- **Settings could undo a newer change.** Saving sent every field on the page, as it was when the page opened. A page left open on a tablet would put back anything changed since by voice or on another screen. Only the fields you changed are sent now, settings are read again each time you open them, and a failed load is tried again instead of needing a refresh.
+- **Settings is easier to use.** SAVE and UNDO CHANGES stay in reach on a long page and light up only when there is something to save. Leaving with unsaved changes asks first. Search finds words in any order, shows whether a setting is on, and opens its page at that setting. A value that can't be saved is named and shown. Recent changes sit below the groups and read as "old → new".
+- **The page no longer redraws cards that haven't changed.** Every sensor change and every 30 seconds each card was rewritten, which closed whatever was unfolded and lost the keyboard's place.
+- **Easier to read and reach.** No text on the Sentient page is smaller than 10 pixels, the faint text is brighter, phone tabs are labelled along the bottom, Ask is no longer missing on narrow screens, every control works from a keyboard, and the Overview counts open the card they count.
+- **Dashboard faults.** Camera names were pale text on white; the caption under the orb ran into the tiles beside it; several thermostats read "2 THERMOST…" and now show the range, such as 18.4–20.1°; "1 health issues"; the weather chart's first time was cut off; the lines between orb and tiles were blurred on an upright tablet. A panel with more below it now shows a glow along its bottom edge.
+
 ## 1.80.9
 
 - **Adjust tablet snapshot pop-up duration.** Settings → Tablet screen now lets you choose 5–120 seconds, defaulting to 15. This changes Sentient snapshot cards only; live camera view timers and reservation holds are unchanged.

@@ -1536,5 +1536,10 @@
  "Air coach": "Σύμβουλος αέρα",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Μια λέξη όταν ένα δωμάτιο όπου βρίσκεστε είναι αποπνικτικό ή σκονισμένο για δέκα λεπτά και κανένα παράθυρο εκεί δεν είναι ανοιχτό. Διαβάζει τους αισθητήρες αέρα του σπιτιού όταν αναφέρουν — χωρίς AI. Η σελίδα Θερμικά του πίνακα δείχνει το διοξείδιο του άνθρακα κάθε δωματίου.",
  "Morning alarm": "Πρωινό ξυπνητήρι",
- "warm by then": "ζεστό ως τότε"
+ "warm by then": "ζεστό ως τότε",
+ "Nothing to save": "Τίποτα για αποθήκευση",
+ "Reflexes": "Αντανακλαστικά",
+ "Learning only": "Μόνο εκμάθηση",
+ "{0} changes": "{0} αλλαγές",
+ "{0} health issue": "{0} πρόβλημα σπιτιού"
 }

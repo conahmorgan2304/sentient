@@ -21,7 +21,7 @@ test("Mind shows shadow-only Reflexes counts and Voice offers an opt-out", { ski
     });
     await page.waitForFunction(() => {
       const card = window.__panel.shadowRoot.getElementById("mreflex");
-      return !card.hidden && card.textContent.includes("Reflexes: learn only")
+      return !card.hidden && card.textContent.includes("REFLEXES") && card.textContent.includes("LEARNING ONLY")
         && card.textContent.includes("3 learned · 5 would have matched · 4 agreed");
     });
     await act(page, "goto", "voice");

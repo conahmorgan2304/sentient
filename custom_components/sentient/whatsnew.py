@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.82.0": [
+        "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
+        "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.",
+    ],
     "1.80.9": [
         "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.",
     ],
