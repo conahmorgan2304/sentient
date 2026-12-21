@@ -157,3 +157,65 @@ def test_a_camera_name_the_tool_couldnt_pin_down_doesnt_overrule_a_checked_looku
     other = {"tool_name": "sentient_camera_activity", "tool_result": {
         **checked["tool_result"], "camera": "Front Door Doorbell", "camera_id": "camera.front_door_doorbell"}}
     assert checked_history_reply("Nobody.", [unresolved, other], **scope) == HISTORY_UNVERIFIED
+
+
+async def test_an_ai_that_picks_the_alias_camera_still_reads_the_camera_the_answer_is_checked_against(hass, aioclient_mock):
+    """Live 21 Dec on 1.80.4, about 1 run in 4: the AI read the doorbell (its alias is "front door camera"), and the
+    answer, checked against the camera whose own name is "Front door camera", became "I couldn't verify"."""
+    from custom_components.sentient.focus import current_request, turn_flags
+
+    rt, overview, doorbell = _house(hass)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    expected = named_history_cameras(hass, QUESTION)
+    # as the voice turn scopes the check before the AI runs
+    flags = {"camera_history_scope": {"expected_cameras": expected, "expected_hours": None,
+                                      "requires_calendar_window": False}}
+    request, flagged = current_request.set(QUESTION), turn_flags.set(flags)
+    try:
+        out = await _ask(hass, rt, "front_door_doorbell")
+        by_id = await _ask(hass, rt, doorbell)
+    finally:
+        turn_flags.reset(flagged)
+        current_request.reset(request)
+    assert out["camera_id"] == overview and by_id["camera_id"] == overview
+    assert "not the Front Door Doorbell's" in out["note"]
+    assert aioclient_mock.mock_calls[-1][1].query["cameras"] == "frontdoor"
+    said = checked_history_reply("Someone was seen on the doorbell.",
+                                 [{"tool_name": "sentient_camera_activity", "tool_result": out}],
+                                 required=True, expected_cameras=expected, asked=QUESTION)
+    assert said == "The Front door camera saw no people in the last 2 hours."
+    rt.security_events.async_stop()
+
+
+async def test_only_a_camera_the_persons_words_also_fit_is_swapped(hass, aioclient_mock):
+    from custom_components.sentient.focus import current_request, turn_flags
+
+    rt, overview, doorbell = _house(hass, clip_cameras=["camera.gate"])
+    registry = er.async_get(hass)
+    frigate = hass.config_entries.async_entries("frigate")[0]
+    gate = registry.async_get_or_create("camera", "frigate", f"{frigate.entry_id}:camera:gate",
+                                        config_entry=frigate, suggested_object_id="gate").entity_id
+    hass.states.async_set(gate, "recording", {"friendly_name": "Gate"})
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+
+    async def asked(question, camera, scoped=True):
+        flags = {"camera_history_scope": {"expected_cameras": named_history_cameras(hass, question)}} if scoped else {}
+        request, flagged = current_request.set(question), turn_flags.set(flags)
+        try:
+            return await _ask(hass, rt, camera)
+        finally:
+            turn_flags.reset(flagged)
+            current_request.reset(request)
+
+    # the gate is another camera altogether: the AI's lookup of it stays the gate's
+    assert (await asked(QUESTION, "gate"))["camera_id"] == gate
+    # the person named the doorbell, so the doorbell is read
+    doorbell_question = "Has anyone been seen on the doorbell camera in the last two hours?"
+    assert (await asked(doorbell_question, "front_door_doorbell"))["camera_id"] == doorbell
+    # with no checked answer to match (not a history turn), the AI's own choice stands
+    unscoped = await asked(QUESTION, "front_door_doorbell", scoped=False)
+    assert unscoped["camera_id"] == doorbell and "not the" not in unscoped["note"]
+    # and a lookup the person's words do settle names nothing it wasn't asked
+    assert "not the" not in (await asked(QUESTION, "front door camera"))["note"]
+    assert overview in named_history_cameras(hass, QUESTION)
+    rt.security_events.async_stop()
