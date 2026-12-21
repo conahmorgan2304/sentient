@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Если сказать Sentient, что вы выполнили обслуживание, например удалили накипь в чайнике, его отсчёт теперь начинается заново, даже когда задачу отмечают в списке дел.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} настроен на {b} градусов, но выключен, поэтому не будет греть, пока его не включат.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Когда вы говорите «да» на предложение Sentient прибавить отопление, неправильно расслышанное слово посередине больше не мешает, а выключенный термостат теперь сразу называется выключенным.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "На выбранных планшетах трансляция с камеры может иметь приоритет перед всплывающими снимками."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "На выбранных планшетах трансляция с камеры может иметь приоритет перед всплывающими снимками.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Теперь можно выбрать, сколько времени всплывающие снимки с камер видны на планшетах. По умолчанию это 15 секунд."
 }

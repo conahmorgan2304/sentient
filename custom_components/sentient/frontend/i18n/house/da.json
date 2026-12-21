@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Når du fortæller Sentient, at du har lavet en vedligeholdelsesopgave, fx afkalket elkedlen, starter dens optælling nu forfra, også når den bliver krydset af på din to do-liste.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} er sat til {b} grader, men den er slukket, så den varmer ikke, før den bliver tændt.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Når du siger ja til Sentients tilbud om at skrue op for varmen, stopper et uklart ord midt i det ikke længere, og en termostat der er slukket bliver nu meldt slukket med det samme.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Livevisning fra kameraer kan få forrang for pop op-billeder på udvalgte tablets."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Livevisning fra kameraer kan få forrang for pop op-billeder på udvalgte tablets.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kan nu vælge, hvor længe pop op-kort med kamerabilleder vises på tablets. Standard er 15 sekunder."
 }

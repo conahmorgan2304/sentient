@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Quando dici a Sentient di aver fatto un lavoro di manutenzione, come decalcificare il bollitore, il suo conteggio ora riparte da capo, anche quando viene spuntato dalla tua lista delle cose da fare.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} è impostato a {b} gradi, ma è spento, quindi non scalderà finché non verrà acceso.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Quando dici di sì all'offerta di Sentient di alzare il riscaldamento, una parola capita male in mezzo non la blocca più, e un termostato spento viene ora segnalato subito come spento.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Sui tablet selezionati, la diretta della telecamera può avere la precedenza sui riquadri con le istantanee."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Sui tablet selezionati, la diretta della telecamera può avere la precedenza sui riquadri con le istantanee.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Ora puoi scegliere per quanto tempo i popup con le istantanee delle telecamere restano visibili sui tablet. Il valore predefinito è 15 secondi."
 }

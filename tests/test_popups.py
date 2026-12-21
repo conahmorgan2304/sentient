@@ -49,7 +49,7 @@ async def test_a_doorbell_ring_pops_up_with_a_fresh_picture(hass: HomeAssistant)
     card = hallway[0].data
     assert card["message"] == "Someone's at the door." and card["title"] == "Front door"
     assert card["image"] == "/api/camera_proxy/camera.doorbell" and card["chime"] is False
-    assert card["duration"] == popups.SECONDS and set(card) == popups.FIELDS
+    assert card["duration"] == 15 and set(card) == popups.FIELDS
     # the same press bouncing doesn't put up a second card
     with patch("custom_components.sentient.visitors.asyncio.sleep"):
         hass.states.async_set("binary_sensor.doorbell", "off")
@@ -198,6 +198,36 @@ async def test_a_clear_all_or_expired_card_id_is_never_dismissed(hass):
         assert shown.ring("first", None)
         await hass.async_block_till_done()
         await shown.async_reserve(["other_notification"], 30)
-        clock.return_value = 161
+        clock.return_value = 116
         await shown.async_reserve(["hall_notification"], 30)
     assert dismissed == invalid_dismissed == []
+
+async def test_snapshot_duration_can_be_changed_in_settings(hass, hass_ws_client):
+    entry = await _visitor_setup(hass, tablet_popups=True)
+    service = "hall_notification"
+    sent, dismissed = _receipt_tablet(hass, service)
+    ws = await hass_ws_client(hass)
+    key = popups.CONF_POPUP_SECONDS
+    await ws.send_json({"id": 1, "type": "sentient/settings"})
+    result = (await ws.receive_json())["result"]
+    assert result["data"][key] == 15
+    assert result["depends"][key] == popups.CONF_POPUPS
+    assert result["labels"][key] == "Snapshot pop-up duration"
+    for request_id, seconds, valid in ((2, 4, False), (3, 121, False), (4, 45, True)):
+        await ws.send_json({"id": request_id, "type": "sentient/settings/save", "group": "screen",
+                            "data": {key: seconds}})
+        response = await ws.receive_json()
+        assert response["success"] is valid, response
+    await hass.async_block_till_done()
+    assert entry.options[key] == 45
+    shown = entry.runtime_data.popups
+    with patch.object(popups, "monotonic", return_value=100) as clock:
+        assert shown.ring("first", None)
+        await hass.async_block_till_done()
+        assert sent[0].data["duration"] == 45
+        clock.return_value = 116
+        await shown.async_reserve([service], 30)
+        assert dismissed == [7]
+        assert shown._busy(service)
+        clock.return_value = 146
+        assert not shown._busy(service)

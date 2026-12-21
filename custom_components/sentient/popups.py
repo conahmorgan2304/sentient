@@ -32,7 +32,10 @@ _LOGGER = logging.getLogger(__name__)
 
 CONF_POPUPS = "tablet_popups"
 DEFAULT = False
-SECONDS = 60  # how long a card stays up unless tapped
+CONF_POPUP_SECONDS = "tablet_popup_seconds"
+DEFAULT_POPUP_SECONDS = 15
+MIN_POPUP_SECONDS = 5
+MAX_POPUP_SECONDS = 120
 FRESH = timedelta(minutes=10)  # a summary of something older than this isn't news any more
 RING_GAP = timedelta(seconds=30)  # one ring card per press, not one per bounce of the button
 CALL_TIMEOUT = 10
@@ -83,6 +86,13 @@ class Popups:
     @property
     def enabled(self) -> bool:
         return bool(self.options.get(CONF_POPUPS, DEFAULT))
+
+    def _duration(self) -> int:
+        try:
+            seconds = int(self.options.get(CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS))
+        except (TypeError, ValueError, OverflowError):
+            return DEFAULT_POPUP_SECONDS
+        return max(MIN_POPUP_SECONDS, min(MAX_POPUP_SECONDS, seconds))
 
     @callback
     def ring(self, trigger: str, camera: str | None) -> bool:
@@ -183,7 +193,7 @@ class Popups:
                 card_id = response.get("id") if isinstance(response, dict) else None
                 if type(card_id) is int and card_id > 0:
                     cards = self._recent_cards(service)
-                    cards[card_id] = monotonic() + SECONDS
+                    cards[card_id] = monotonic() + data["duration"]
                     while len(cards) > MAX_CARDS:
                         cards.pop(next(iter(cards)))
                     if self._busy(service):  # navigation claimed the tablet while this call was in flight
@@ -208,7 +218,7 @@ class Popups:
             from .phrases import async_written
 
             text = await async_written(self.hass, self.options, message) if translate_message else message
-            data = {"title": title, "message": text, "duration": SECONDS, "type": kind, "chime": False,
+            data = {"title": title, "message": text, "duration": self._duration(), "type": kind, "chime": False,
                     "scale": 1.4, "icon": icon, "chime_file": "", "volume": 0, "image": image}
             await asyncio.gather(*(self._async_send_card(service, data) for service in found))
 

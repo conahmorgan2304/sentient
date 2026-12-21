@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Sentient-কে যদি বলেন একটি রক্ষণাবেক্ষণের কাজ করেছেন, যেমন কেটলির চুনের দাগ পরিষ্কার, এখন তার গণনা আবার শুরু হয়, কাজটি আপনার করণীয় তালিকা থেকে টিক দিলেও।",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} {b} ডিগ্রিতে সেট করা আছে, কিন্তু সেটি বন্ধ, তাই চালু না করা পর্যন্ত গরম হবে না।",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Sentient হিটিং বাড়ানোর প্রস্তাব দিলে আপনি হ্যাঁ বললে মাঝের একটি অস্পষ্ট শব্দ আর তা আটকায় না, আর বন্ধ থাকা থার্মোস্ট্যাটের কথা এখন সঙ্গে সঙ্গেই জানানো হয়।",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "নির্বাচিত ট্যাবলেটে স্থির ছবির পপ-আপের চেয়ে লাইভ ক্যামেরা ভিউ অগ্রাধিকার পেতে পারে।"
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "নির্বাচিত ট্যাবলেটে স্থির ছবির পপ-আপের চেয়ে লাইভ ক্যামেরা ভিউ অগ্রাধিকার পেতে পারে।",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ট্যাবলেটে ক্যামেরার স্ন্যাপশট পপ-আপ কতক্ষণ থাকবে, তা এখন ঠিক করা যায়। ডিফল্ট সময় ১৫ সেকেন্ড।"
 }

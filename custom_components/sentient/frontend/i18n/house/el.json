@@ -1940,5 +1940,6 @@
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "Όταν λες στο Sentient ότι έκανες μια εργασία συντήρησης, όπως την αφαίρεση αλάτων από τον βραστήρα, η μέτρησή της ξεκινά πλέον από την αρχή, ακόμη κι όταν τσεκάρεται στη λίστα εργασιών σου.",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "Το {a} έχει ρυθμιστεί στους {b} βαθμούς, αλλά είναι κλειστό, οπότε δεν θα θερμάνει μέχρι να ανοίξει.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Όταν απαντάς ναι στην πρόταση του Sentient να ανεβάσει τη θέρμανση, μια παραμορφωμένη λέξη στη μέση δεν το εμποδίζει πια, και ένας κλειστός θερμοστάτης αναφέρεται πλέον αμέσως ως κλειστός.",
- "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Στα επιλεγμένα τάμπλετ η ζωντανή εικόνα της κάμερας μπορεί να έχει προτεραιότητα έναντι των αναδυόμενων στιγμιοτύπων."
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Στα επιλεγμένα τάμπλετ η ζωντανή εικόνα της κάμερας μπορεί να έχει προτεραιότητα έναντι των αναδυόμενων στιγμιοτύπων.",
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Τώρα μπορείτε να επιλέξετε πόσο εμφανίζονται τα αναδυόμενα στιγμιότυπα κάμερας στα tablet. Η προεπιλογή είναι 15 δευτερόλεπτα."
 }
