@@ -88,7 +88,8 @@ jobs:
           - core: "2026.10.4"
             python: "3.14"
             harness: "0.13.375"
-            conversation: "gazetteer-matcher==1.1.0 hassil==3.12.1 home-assistant-intents==2026.10.6"
+            # This HA test harness still patches habluetooth.util.recover_adapter, removed in 10.0.
+            conversation: "gazetteer-matcher==1.1.0 hassil==3.12.1 home-assistant-intents==2026.10.6 habluetooth==9.0.0"
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-python@v6
