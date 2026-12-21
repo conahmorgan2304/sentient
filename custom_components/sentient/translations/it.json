@@ -133,6 +133,8 @@
           "share_learning": "Di' cosa ha imparato",
           "self_adjust": "Regolati da solo",
           "proposals": "Suggerisci modifiche alle sue impostazioni",
+          "background_thinker": "Pensare in background",
+          "self_repair": "Riparare i propri problemi",
           "privacy_log": "Tieni traccia di ciò che esce dalla casa",
           "feature_quiet_days": "Considera ferma una funzione dopo",
           "goals": "Obiettivi",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Numero massimo di note salvate per account. Abbassare il limite conserva le note esistenti e sospende le nuove importazioni finché non c'è spazio.",
           "shared_memory_api": "Permette agli amministratori connessi di cercare o esportare i ricordi condivisi della casa da app esterne. Le note degli account e i ricordi attribuiti a una voce restano privati.",
           "telegram_enabled": "Permette agli utenti Assist connessi di inviare messaggi o note vocali Telegram ai contatti scelti dopo conferma. Disattivando si conservano i contatti scelti.",
-          "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali."
+          "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali.",
+          "background_thinker": "Quando la casa è tranquilla ripercorre la sua cronologia: luci che vengono subito rispente, abitudini che meritano un'automazione (prima provata sulle settimane passate) e dispositivi che iniziano a guastarsi. Suggerisce soltanto; nulla cambia finché non dici di sì. Disattivarlo cancella le idee in attesa e conserva le modifiche accettate.",
+          "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Segui Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Disattivato",
+        "ask": "Chiedimi prima",
+        "auto": "Ripara se ha già funzionato"
       }
     }
   },

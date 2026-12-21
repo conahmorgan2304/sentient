@@ -1,0 +1,264 @@
+"""Rehearse an automation against the house's own history before anyone is asked to say yes to it. No AI.
+
+"This would have run 9 times in the last fortnight. Seven times someone did the same thing themselves; twice someone
+wanted the opposite." The triggers and conditions are worked through against the ledger, and at each moment it would have
+run, what people did around then is the verdict:
+
+* already: the device was that way anyway, so nothing would have changed;
+* wanted: a person did the same thing within three quarters of an hour after;
+* against: a person had just set it the other way, or did so soon after;
+* nothing to go on: nobody touched it.
+
+Only what the ledger can answer is rehearsed: times, sunrise and sunset, and things going on, off, open or closed. For
+anything else it says it can't, rather than guessing. Nothing is switched.
+"""
+
+from __future__ import annotations
+
+from bisect import bisect_right
+from collections.abc import Iterable
+from datetime import date, datetime, time, timedelta
+from typing import Any
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+
+DAYS = 28
+WANTED_WITHIN = 45 * 60
+AGAINST_WITHIN = 30 * 60
+ROWS = 100_000
+MAX_RUNS = 5000
+WEEKDAYS = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+PEOPLE = ("person", "voice", "device")
+_RESULT = {"turn_on": "on", "turn_off": "off", "open_cover": "open", "close_cover": "closed", "set_hvac_mode": None}
+_NOTES = {"id", "alias", "enabled", "variables"}
+
+
+class CannotRehearse(Exception):
+    """Something in it the ledger can't answer; the message says what."""
+
+
+def _list(value: Any) -> list[Any]:
+    return value if isinstance(value, list) else [] if value is None else [value]
+
+
+def _clock(value: Any) -> time:
+    try:
+        return time.fromisoformat(str(value))
+    except ValueError:
+        raise CannotRehearse("its time comes from another device") from None
+
+
+def _seconds(value: Any) -> float:
+    if value in (None, ""):
+        return 0.0
+    if isinstance(value, dict):
+        try:
+            return timedelta(**{k: float(v) for k, v in value.items()}).total_seconds()
+        except (TypeError, ValueError):
+            raise CannotRehearse("one of its waits is a template") from None
+    if isinstance(value, (int, float)):
+        return float(value)
+    text = str(value)
+    sign = -1 if text.startswith("-") else 1
+    try:
+        parts = [float(p) for p in text.lstrip("+-").split(":")]
+    except ValueError:
+        raise CannotRehearse("one of its waits is a template") from None
+    parts = [0.0] * (3 - len(parts)) + parts if len(parts) != 2 else [*parts, 0.0]
+    return sign * (parts[0] * 3600 + parts[1] * 60 + parts[2])
+
+
+class History:
+    """What was what, and when, for the entities an automation names."""
+
+    def __init__(self, hass: HomeAssistant, rows: Iterable[dict[str, Any]], start: float, end: float) -> None:
+        self.hass = hass
+        self.start, self.end = start, end
+        self.rows: dict[str, list[dict[str, Any]]] = {}
+        for row in rows:  # oldest first
+            self.rows.setdefault(row["entity"], []).append(row)
+        self._at = {e: [r["ts"] for r in rows] for e, rows in self.rows.items()}
+
+    def state(self, entity_id: str, ts: float) -> str | None:
+        rows = self.rows.get(entity_id)
+        if not rows:
+            st = self.hass.states.get(entity_id)
+            return st.state if st else None  # nothing recorded in all that time: as it is now
+        i = bisect_right(self._at[entity_id], ts)
+        return rows[i - 1]["new"] if i else rows[0]["old"]
+
+
+def _named(value: Any) -> set[str]:
+    from .skills import referenced_entities
+
+    return referenced_entities(value)
+
+
+def _times(hass: HomeAssistant, trigger: dict[str, Any], history: History) -> list[float]:
+    kind = trigger.get("trigger", trigger.get("platform"))
+    known = {"time": {"at", "weekday"}, "sun": {"event", "offset"}, "state": {"entity_id", "to", "from", "for"}}
+    if kind not in known:
+        raise CannotRehearse(f"it starts from {'something' if not kind else 'a ' + str(kind).replace('_', ' ')} the ledger doesn't keep")
+    if extra := set(trigger) - known[kind] - _NOTES - {"trigger", "platform"}:
+        raise CannotRehearse(f"it uses {', '.join(sorted(extra))}")
+    if kind == "state":
+        wait = _seconds(trigger.get("for"))
+        to, was = ([str(v) for v in _list(trigger.get(k))] for k in ("to", "from"))
+        out = []
+        for entity_id in _list(trigger.get("entity_id")):
+            rows = history.rows.get(entity_id, [])
+            for i, row in enumerate(rows):
+                if (to and row["new"] not in to) or (was and row["old"] not in was):
+                    continue
+                if wait and i + 1 < len(rows) and rows[i + 1]["ts"] - row["ts"] < wait:
+                    continue
+                out.append(row["ts"] + wait)
+        return out
+    out = []
+    day = dt_util.as_local(dt_util.utc_from_timestamp(history.start)).date()
+    last = dt_util.as_local(dt_util.utc_from_timestamp(history.end)).date()
+    while day <= last:
+        if kind == "time":
+            if not trigger.get("weekday") or WEEKDAYS[day.weekday()] in _list(trigger["weekday"]):
+                out += [_moment(day, _clock(at)) for at in _list(trigger.get("at"))]
+        elif (at := _sun(hass, trigger.get("event"), day)) is not None:
+            out.append(at + _seconds(trigger.get("offset")))
+        day += timedelta(days=1)
+    return out
+
+
+def _moment(day: date, at: time) -> float:
+    return datetime.combine(day, at, tzinfo=dt_util.get_default_time_zone()).timestamp()
+
+
+def _sun(hass: HomeAssistant, event: Any, day: date) -> float | None:
+    from homeassistant.helpers.sun import get_astral_event_date
+
+    if event not in ("sunrise", "sunset"):
+        raise CannotRehearse("it follows the sun in a way I can't work out")
+    at = get_astral_event_date(hass, event, day)
+    return at.timestamp() if at else None
+
+
+def _passes(hass: HomeAssistant, condition: Any, ts: float, history: History) -> bool:
+    if not isinstance(condition, dict):
+        raise CannotRehearse("one of its conditions is a template")
+    kind = condition.get("condition")
+    if kind in ("and", "or", "not"):
+        inner = [_passes(hass, c, ts, history) for c in _list(condition.get("conditions"))]
+        return all(inner) if kind == "and" else any(inner) if kind == "or" else not any(inner)
+    known = {"time": {"after", "before", "weekday"}, "state": {"entity_id", "state", "match"},
+             "sun": {"after", "before", "after_offset", "before_offset"}}
+    if kind not in known or set(condition) - known[kind] - _NOTES - {"condition"}:
+        raise CannotRehearse(f"I can't check its {str(kind).replace('_', ' ')} condition in the past")
+    local = dt_util.as_local(dt_util.utc_from_timestamp(ts))
+    if kind == "state":
+        want = [str(v) for v in _list(condition.get("state"))]
+        hits = [history.state(e, ts) in want for e in _list(condition.get("entity_id"))]
+        return any(hits) if condition.get("match") == "any" else all(hits)
+    if kind == "time":
+        if condition.get("weekday") and WEEKDAYS[local.weekday()] not in _list(condition["weekday"]):
+            return False
+        after = _clock(condition["after"]) if condition.get("after") else time(0)
+        before = _clock(condition["before"]) if condition.get("before") else None
+        now = local.time()
+        if before is None:
+            return now >= after
+        return after <= now < before if after < before else now >= after or now < before
+    after, before = condition.get("after"), condition.get("before")
+    rise, fall = _sun(hass, "sunrise", local.date()), _sun(hass, "sunset", local.date())
+    at = {"sunrise": rise, "sunset": fall}
+    if any(v is not None and at.get(v) is None for v in (after, before)):
+        raise CannotRehearse("it follows the sun in a way I can't work out")
+    late = ts >= at[after] + _seconds(condition.get("after_offset")) if after else True
+    early = ts < at[before] + _seconds(condition.get("before_offset")) if before else True
+    # Home Assistant reads "after sunset and before sunrise" as the night, either side of midnight
+    return (late or early) if after == "sunset" and before == "sunrise" else (late and early)
+
+
+def _effects(config: dict[str, Any]) -> dict[str, str]:
+    """entity -> the state its actions would leave it in."""
+    out: dict[str, str] = {}
+    for step in _list(config.get("actions", config.get("action"))):
+        service = step.get("action", step.get("service")) if isinstance(step, dict) else None
+        if not isinstance(service, str) or "." not in service:
+            raise CannotRehearse("it does more than switch things")
+        name = service.split(".", 1)[1]
+        target = step.get("target") if isinstance(step.get("target"), dict) else {}
+        data = step.get("data") if isinstance(step.get("data"), dict) else {}
+        entities = [e for source in (target, data, step) for e in _list(source.get("entity_id"))]
+        want = data.get("hvac_mode") if name == "set_hvac_mode" else _RESULT.get(name)
+        if want is None or not entities or set(target) - {"entity_id"}:
+            raise CannotRehearse("it does something with no clear before and after")
+        out.update({e: str(want) for e in entities})
+    if not out:
+        raise CannotRehearse("it doesn't switch anything")
+    return out
+
+
+def _verdict(entity_id: str, want: str, ts: float, history: History) -> str:
+    if history.state(entity_id, ts) == want:
+        return "already"
+    for row in history.rows.get(entity_id, []):
+        if row["cause"] not in PEOPLE or row["old"] in ("unavailable", "unknown") or row["new"] in ("unavailable", "unknown"):
+            continue
+        if ts - AGAINST_WITHIN <= row["ts"] <= ts and row["new"] != want:
+            return "against"  # someone had only just set it the other way
+        if ts < row["ts"] <= ts + WANTED_WITHIN:
+            return "wanted" if row["new"] == want else "against"
+    return "unclear"
+
+
+def run(hass: HomeAssistant, config: dict[str, Any], history: History) -> dict[str, int]:
+    effects = _effects(config)
+    moments = sorted({t for trigger in _list(config.get("triggers", config.get("trigger")))
+                      for t in _times(hass, trigger, history) if history.start <= t < history.end - WANTED_WITHIN})
+    if len(moments) > MAX_RUNS:
+        raise CannotRehearse("it would run too often to go through")
+    counts = {"runs": 0, "already": 0, "wanted": 0, "against": 0, "unclear": 0}
+    for ts in moments:
+        if not all(_passes(hass, c, ts, history) for c in _list(config.get("conditions", config.get("condition")))):
+            continue
+        counts["runs"] += 1
+        verdicts = {_verdict(e, want, ts, history) for e, want in effects.items()}
+        counts[next(v for v in ("against", "wanted", "unclear", "already") if v in verdicts)] += 1
+    return counts
+
+
+def _times_word(n: int) -> str:
+    return "once" if n == 1 else "twice" if n == 2 else f"{n} times"
+
+
+def words(counts: dict[str, int], days: int) -> str:
+    if not counts["runs"]:
+        return f"in the last {days} days it wouldn't have run at all"
+    parts = [f"in the last {days} days it would have run {_times_word(counts['runs'])}"]
+    if counts["wanted"]:
+        parts.append(f"{_times_word(counts['wanted'])} someone did it themselves soon after")
+    if counts["already"]:
+        parts.append(f"{_times_word(counts['already'])} it was already done")
+    parts.append(f"{_times_word(counts['against'])} someone wanted the opposite" if counts["against"]
+                 else "it never went against what anyone did")
+    return "; ".join(parts)
+
+
+async def async_rehearse(hass: HomeAssistant, ledger: Any, config: dict[str, Any], days: int = DAYS) -> dict[str, Any]:
+    """{"ok": True, counts…, "days", "says"} or {"ok": False, "why"}."""
+    if ledger is None or not ledger.enabled:
+        return {"ok": False, "why": "the house ledger is switched off"}
+    first = await ledger.async_first()
+    end = dt_util.utcnow().timestamp()
+    if first is None or end - first < 3 * 86400:
+        return {"ok": False, "why": "there isn't enough recorded yet"}
+    start = max(first, end - days * 86400)
+    try:
+        entities = sorted(_named(config))
+        rows = await ledger.async_changes(entities=entities, since=start, limit=ROWS) if entities else []
+        if len(rows) >= ROWS:
+            raise CannotRehearse("its devices change too often to go through")
+        counts = run(hass, config, History(hass, reversed(rows), start, end))
+    except CannotRehearse as err:
+        return {"ok": False, "why": str(err)}
+    covered = max(1, round((end - start) / 86400))
+    return {"ok": True, **counts, "days": covered, "says": words(counts, covered)}

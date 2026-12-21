@@ -323,6 +323,7 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.17.1 — Situations with a start, evidence, certainty and end (said as over once over); faded adopted routines asked about once; ready-for-tonight follow-ups kept over a restart; repeated prompt rules said once.
 - [x] 1.32.0 — Tidy checks (optional): cameras or spots looked at when a room goes quiet, at set times or by voice ("is the house tidy?"); said out loud with up to three reminders and a thank-you. The Sentient Dashboard has an upright layout for portrait screens.
 - [x] 1.50.0 — Sentient Dashboard pop-ups follow the command-centre layout (Security radar and perimeter, Climate thermal map, Lights/Devices switch tiles with All off, Outside, Sentient status); touch scrolling that is not redrawn under a finger; tap outside closes.
+- [x] 1.83.0 — Learns, automates and repairs: usage questions from the ledger, background thinking (switch-backs, rehearsed automations, drifting devices) and self-repair, all through one list of ideas.
 
 ### Local household event retrieval
 

@@ -133,6 +133,8 @@
           "share_learning": "Kerro, mitä se on oppinut",
           "self_adjust": "Säädä itseään",
           "proposals": "Ehdota muutoksia sen asetuksiin",
+          "background_thinker": "Ajattele taustalla",
+          "self_repair": "Korjaa omat ongelmansa",
           "privacy_log": "Pidä kirjaa siitä, mitä talosta lähtee",
           "feature_quiet_days": "Merkitse ominaisuus hiljaiseksi",
           "goals": "Maalit",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Tallennettujen muistiinpanojen enimmäismäärä tiliä kohden. Rajan pienentäminen säilyttää nykyiset muistiinpanot ja keskeyttää uudet tuonnit, kunnes tilaa on.",
           "shared_memory_api": "Sallii kirjautuneiden järjestelmänvalvojien hakea tai viedä talouden jaettuja muistoja ulkoisista sovelluksista. Tilien muistiinpanot ja ääneen liitetyt muistot pysyvät yksityisinä.",
           "telegram_enabled": "Sallii kirjautuneiden Assist-käyttäjien lähettää vahvistuksen jälkeen Telegram-viestejä tai ääniviestejä valituille yhteystiedoille. Pois kytkeminen säilyttää valitut yhteystiedot.",
-          "telegram_contacts": "Valitse Telegram-botin ilmoitusentiteetit niille henkilöille tai keskusteluille, joille haluat kirjoittaa. Käytä äänipyyntöjä varten toisistaan erottuvia keskustelujen nimiä."
+          "telegram_contacts": "Valitse Telegram-botin ilmoitusentiteetit niille henkilöille tai keskusteluille, joille haluat kirjoittaa. Käytä äänipyyntöjä varten toisistaan erottuvia keskustelujen nimiä.",
+          "background_thinker": "Kun talossa on hiljaista, se käy historiaa läpi: valot, jotka sammutetaan heti uudelleen, tavat, jotka ansaitsisivat automaation (kokeillaan ensin menneillä viikoilla), ja laitteet, jotka alkavat oireilla. Se vain ehdottaa; mikään ei muutu ennen kuin sanot kyllä. Pois kytkeminen tyhjentää odottavat ideat ja säilyttää sovitut muutokset.",
+          "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Seuraa Home Assistantia",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Pois",
+        "ask": "Kysy ensin",
+        "auto": "Korjaa, jos se on toiminut ennenkin"
       }
     }
   },

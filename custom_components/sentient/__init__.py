@@ -233,6 +233,9 @@ class SentientRuntime:
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
     recipes: Any = None  # recipes and cooking mode
     focus: Any = None  # focused voice tools
+    ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
+    self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
+    thinker: Any = None  # what it does with a quiet house (thinker.py)
 
 
 type SentientConfigEntry = ConfigEntry[SentientRuntime]
@@ -876,7 +879,15 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.runtime_data.tonight = Tonight(hass, options, get_rt, entry.entry_id)
     await entry.runtime_data.tonight.async_load()
     entry.async_on_unload(entry.runtime_data.tonight.async_stop)
-    engines = {"followyou": followyou, "loops": loops, "conversations": conversations, "reliability": reliability, "curiosity": curiosity,
+    from .ideas import Ideas
+    from .self_repair import SelfRepair
+    from .thinker import Thinker
+
+    ideas = entry.runtime_data.ideas = Ideas(hass, entry.entry_id, get_rt)
+    await ideas.async_load()
+    self_repair = entry.runtime_data.self_repair = SelfRepair(hass, entry.entry_id, options, ideas, get_rt)
+    thinker = entry.runtime_data.thinker = Thinker(hass, options, ideas, get_rt)
+    engines = {"self_repair": self_repair, "thinker": thinker, "followyou": followyou, "loops": loops, "conversations": conversations, "reliability": reliability, "curiosity": curiosity,
                "reflection": reflection, "drive": drive, "foresight": foresight, "sleep": sleep, "appliances": appliances,
                "animals": animals, "watchdog": watchdog, "screen": screen, "away": away, "selftest": selftest, "rain": rain, "air": air, "mornings": mornings,
                "pets": pets, "autobackup": autobackup, "bins": bins, "faces": faces, "clipwatch": clipwatch,
@@ -1187,6 +1198,10 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         await entry.runtime_data.holiday.async_end("disabled in settings")
     if entry.runtime_data.window_heat is not None and not entry.runtime_data.window_heat.enabled:
         await entry.runtime_data.window_heat.async_disable()
+    for name in ("self_repair", "thinker"):
+        part = getattr(entry.runtime_data, name)
+        part.options = options
+        part.configure()  # switched off: what it had waiting goes
     entry.runtime_data.drive.async_setup_triggers()
     for name in sorted(entry.runtime_data.dormant):  # switched on just now: start it without a restart
         if DORMANT_WHEN_OFF[name](options):

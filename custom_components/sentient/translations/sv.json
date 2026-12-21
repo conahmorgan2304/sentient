@@ -133,6 +133,8 @@
           "share_learning": "Säg vad den har lärt sig",
           "self_adjust": "Justera sig själv",
           "proposals": "Föreslå ändringar av dess inställningar",
+          "background_thinker": "Tänka i bakgrunden",
+          "self_repair": "Laga sina egna problem",
           "privacy_log": "Håll ett register över vad som lämnar huset",
           "feature_quiet_days": "Kalla en funktion tyst efter",
           "goals": "Mål",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Högsta antal sparade anteckningar per konto. En lägre gräns behåller befintliga anteckningar och pausar nya importer tills det finns plats.",
           "shared_memory_api": "Låt inloggade administratörer söka i eller exportera hushållets delade minnen från externa appar. Kontoanteckningar och minnen kopplade till en röst förblir privata.",
           "telegram_enabled": "Låt inloggade Assist-användare skicka Telegram-meddelanden eller röstmeddelanden till valda kontakter efter bekräftelse. Stängs det av behålls de valda kontakterna.",
-          "telegram_contacts": "Välj Telegram-bottens notify-entiteter för de personer eller chattar du vill skriva till. Använd olika chattnamn för röstförfrågningar."
+          "telegram_contacts": "Välj Telegram-bottens notify-entiteter för de personer eller chattar du vill skriva till. Använd olika chattnamn för röstförfrågningar.",
+          "background_thinker": "När huset är lugnt går den igenom historiken: lampor som folk genast släcker igen, vanor värda en automation (först provad mot tidigare veckor) och enheter som börjar krångla. Den föreslår bara; inget ändras förrän du säger ja. Avstängning rensar väntande idéer och behåller ändringar du godkänt.",
+          "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Följ Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Av",
+        "ask": "Fråga mig först",
+        "auto": "Laga om det har fungerat förut"
       }
     }
   },

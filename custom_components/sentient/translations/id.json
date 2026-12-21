@@ -133,6 +133,8 @@
           "share_learning": "Katakan apa yang telah dipelajarinya",
           "self_adjust": "Sesuaikan sendiri",
           "proposals": "Sarankan perubahan pada pengaturannya",
+          "background_thinker": "Berpikir di latar belakang",
+          "self_repair": "Memperbaiki masalahnya sendiri",
           "privacy_log": "Catat apa saja yang keluar rumah",
           "feature_quiet_days": "Anggap fitur senyap setelah",
           "goals": "Sasaran",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Jumlah maksimum catatan tersimpan per akun. Menurunkan batas menyimpan catatan yang ada dan menjeda impor baru sampai ada ruang.",
           "shared_memory_api": "Izinkan administrator yang masuk mencari atau mengekspor memori bersama rumah dari aplikasi luar. Catatan akun dan memori yang dikaitkan dengan suara tetap pribadi.",
           "telegram_enabled": "Izinkan pengguna Assist yang masuk mengirim pesan atau pesan suara Telegram ke kontak terpilih setelah konfirmasi. Mematikannya menyimpan kontak terpilih.",
-          "telegram_contacts": "Pilih entitas notifikasi bot Telegram untuk orang atau obrolan yang ingin Anda kirimi pesan. Gunakan nama obrolan yang berbeda untuk permintaan suara."
+          "telegram_contacts": "Pilih entitas notifikasi bot Telegram untuk orang atau obrolan yang ingin Anda kirimi pesan. Gunakan nama obrolan yang berbeda untuk permintaan suara.",
+          "background_thinker": "Saat rumah tenang, ia meninjau riwayat rumah: lampu yang terus langsung dimatikan lagi, kebiasaan yang layak dijadikan otomatisasi (dicoba dulu pada minggu-minggu lalu), dan perangkat yang mulai bermasalah. Ia hanya menyarankan; tidak ada yang berubah sampai Anda setuju. Mematikannya menghapus ide yang menunggu dan menyimpan perubahan yang disetujui.",
+          "self_repair": "Memuat ulang integrasi yang gagal dan memperbaiki otomatisasi yang menunjuk perangkat yang berganti nama atau hilang. Kunci, alarm, dan sirene hanya dilaporkan. Perbaikan otomatisasi bisa dibatalkan. Mematikannya menghapus perbaikan yang menunggu dan menyimpan yang sudah dilakukan."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Ikuti Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Mati",
+        "ask": "Tanya saya dulu",
+        "auto": "Perbaiki jika pernah berhasil"
       }
     }
   },

@@ -1464,11 +1464,16 @@ class HistoryTool(_Tool):
         "'when did the heating go off?', 'who turned the landing light on?', 'what changed while I was out?', 'has the "
         "gate opened today?'. 'what' is a device or room name (omit for everything); 'hours' how far back (default 24); "
         "'cause' one of person, voice, automation, script, sentient, device, home_assistant; 'changed_to' a state such "
-        "as off or open. Samples and filtered readings can leave gaps. Never guess a cause the result doesn't give."
+        "as off or open. Samples and filtered readings can leave gaps. Never guess a cause the result doesn't give. "
+        "For how much something is used, give 'summary' and a longer 'hours' (a week is 168) and never count the list "
+        "yourself: most_used ranks the devices in the house or room ('what's the most used device?', 'what's on the "
+        "most?'), totals says how many times and how long ('how long was the TV on yesterday?', 'how often do we boil "
+        "the kettle?'), by_day splits it by day, compare sets it against the period before ('more than last week?')."
     )
     parameters = vol.Schema({vol.Optional("what"): cv.string, vol.Optional("hours", default=24): vol.Coerce(float),
                              vol.Optional("cause"): vol.In(["person", "voice", "automation", "script", "sentient", "device", "home_assistant"]),
-                             vol.Optional("changed_to"): cv.string})
+                             vol.Optional("changed_to"): cv.string,
+                             vol.Optional("summary"): vol.In(["most_used", "totals", "by_day", "compare"])})
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
         brain = _brain(hass)
@@ -1478,10 +1483,8 @@ class HistoryTool(_Tool):
             return {"error": "Household history isn't shared with guests or in a private room."}
         readable = await _history_read_permission(hass, llm_context)
         a = tool_input.tool_args
-        out = await brain.async_history(a.get("what"), min(float(a["hours"]), 24 * 90), a.get("cause"), a.get("changed_to"))
-        if "changes" in out:
-            out["changes"] = [c for c in out["changes"] if readable(c["entity_id"])]
-        return out
+        return await brain.async_history(a.get("what"), min(float(a["hours"]), 24 * 90), a.get("cause"), a.get("changed_to"),
+                                         allowed=readable, summary=a.get("summary"))
 
 
 class RootCauseTool(_Tool):
@@ -1713,7 +1716,12 @@ class CreateAutomationTool(_Tool):
             return {"error": "Not saved: " + " ".join(checked["problems"])}
         if not a["confirm"]:
             _propose_automation(rt, llm_context, config)
-            return {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn."}
+            from .rehearse import async_rehearse
+
+            tried = await async_rehearse(hass, getattr(rt.brain, "ledger", None), config)
+            return {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn.",
+                    **({"rehearsal": tried["says"], "say_rehearsal": "Say this in one short sentence with the read-back."} if tried["ok"]
+                       else {"not_rehearsed": tried["why"]})}
         if why := _confirmed_automation(rt, llm_context, config):
             return {"error": why}
         rt.automation_pending.pop(_owner(llm_context), None)
@@ -1721,6 +1729,55 @@ class CreateAutomationTool(_Tool):
         if saved.get("saved"):
             rt.timeline.add("mode", f"New automation: {a['alias']}", describe_automation(config))
         return saved
+
+
+def _has_ideas(rt: Any) -> bool:
+    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled)
+
+
+class IdeasTool(_Tool):
+    acts = True
+    name = "sentient_ideas"
+    description = (
+        "What the house brain would change or repair, worked out by itself from the house's history: for 'any ideas?', "
+        "'what would you improve?', 'is there anything you can fix?', 'put that change back'. action list gives each one "
+        "with its evidence, and what came of earlier ones. To answer one, call with action yes, no or undo and its id: the "
+        "first call gives words to read back, and only after the person says yes in their next turn call it again with "
+        "confirm true. Nothing is changed until then. Never invent an idea that isn't listed."
+    )
+    parameters = vol.Schema({vol.Required("action"): vol.In(["list", "yes", "no", "undo"]), vol.Optional("id"): cv.string,
+                             vol.Optional("confirm", default=False): cv.boolean})
+
+    async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None or not _has_ideas(rt):
+            return {"error": "The background thinker and self-repair are switched off (Settings → Mind)."}
+        if _household_private(hass, llm_context):
+            return {"error": "That isn't shared with guests or in a private room."}
+        a = tool_input.tool_args
+        if a["action"] == "list":
+            return {"ideas": rt.ideas.listing(), "can_put_back": [{"id": d["id"], "change": d["change"]} for d in rt.ideas.undoable()[:3]],
+                    "earlier": [{"change": d["change"], "outcome": d.get("outcome") or "too soon to tell"} for d in rt.ideas.done[-3:]],
+                    "thinker": rt.thinker.summary(), "repairs": rt.self_repair.summary()}
+        if not await _signed_in_admin(hass, llm_context):
+            return {"error": "Only an administrator signed in to Home Assistant can answer these: use the Mind page or the app."}
+        if a["action"] == "undo":
+            item = next((d for d in rt.ideas.undoable() if a.get("id") in (None, d["id"])), None)
+        else:
+            item = next((i for i in rt.ideas.open if i["id"] == a.get("id")), None)
+        if item is None:
+            return {"error": "There's no such idea waiting: list them first."}
+        if a["action"] == "no":
+            return await rt.ideas.async_answer(item["id"], False)
+        asked = {"idea": item["id"], "action": a["action"]}
+        if not a["confirm"]:
+            _propose_automation(rt, llm_context, asked)
+            return {"read_back": ("Put back: " if a["action"] == "undo" else "") + item["change"],
+                    "next": "Read this back and do it only after a yes in their next turn."}
+        if why := _confirmed_automation(rt, llm_context, asked):
+            return {"error": why}
+        rt.automation_pending.pop(_owner(llm_context), None)
+        return await (rt.ideas.async_undo(item["id"]) if a["action"] == "undo" else rt.ideas.async_answer(item["id"], True))
 
 
 class SearchTool(_Tool):
@@ -3797,7 +3854,8 @@ class SentientAPI(llm.API):
                  *([CalendarTool()] if _voice_calendars(self.hass) else []),
                  *([CalendarClashesTool()] if rt0 is not None and rt0.options.get("calendar_clashes") else []),
                  *([SecurityAuditTool()] if rt0 is not None and rt0.options.get("security_audit", True) else []),
-                 *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else [])]
+                 *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else []),
+                 *([IdeasTool()] if rt0 is not None and _has_ideas(rt0) else [])]
         if rt0 is not None and getattr(rt0, "security_events", None) is not None and rt0.security_events.tracking:
             tools.append(SecurityEventTool())
             tools.append(CameraActivityTool())

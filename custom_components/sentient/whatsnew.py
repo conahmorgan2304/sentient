@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.83.0": [
+        "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.",
+        "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.",
+        "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.",
+    ],
     "1.80.9": [
         "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.",
     ],

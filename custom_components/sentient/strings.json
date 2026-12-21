@@ -138,6 +138,8 @@
           "share_learning": "Say what it has learned",
           "self_adjust": "Adjust itself",
           "proposals": "Suggest changes to its settings",
+          "background_thinker": "Think in the background",
+          "self_repair": "Repair its own problems",
           "privacy_log": "Keep a record of what leaves the house",
           "feature_quiet_days": "Call a feature quiet after",
           "goals": "Goals",
@@ -910,7 +912,9 @@
           "task_inbox": "Keeps your requested heating energy comparisons for up to seven days on the House tab. Turning this off clears the saved results.",
           "heating_measurement_date": "The date of the change you want to examine. Sentient compares up to 14 days before and after with the same weekdays; it cannot prove Sentient caused the difference.",
           "heating_energy_price_kwh": "Optional estimate used only to translate observed kWh differences into approximate daily currency changes, not actual bills or proven savings.",
-          "autooff_respect_recent_voice": "Off by default. When enabled, an automatic turn-off of a light or switch is held for up to two minutes after a higher-priority guarded voice-on command. Does not apply to manual stop requests, heating, locks or alarms."
+          "autooff_respect_recent_voice": "Off by default. When enabled, an automatic turn-off of a light or switch is held for up to two minutes after a higher-priority guarded voice-on command. Does not apply to manual stop requests, heating, locks or alarms.",
+          "background_thinker": "When the house is quiet it looks back over the home's history: lights people keep switching straight back off, habits worth an automation (tried against past weeks first) and devices going wrong. It only suggests; nothing changes until you say yes. Turning it off clears waiting ideas and keeps the changes you've agreed.",
+          "self_repair": "Reloads an integration that has failed and fixes automations that point at a renamed or missing device. Locks, alarms and sirens are only ever reported. Automation fixes can be put back. Turning it off clears waiting fixes and keeps what's been done."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Follow Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Off",
+        "ask": "Ask me first",
+        "auto": "Fix it if that has worked before"
       }
     }
   },

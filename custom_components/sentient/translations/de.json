@@ -133,6 +133,8 @@
           "share_learning": "Sagen, was es gelernt hat",
           "self_adjust": "Sich selbst anpassen",
           "proposals": "Änderungen an seinen Einstellungen vorschlagen",
+          "background_thinker": "Im Hintergrund nachdenken",
+          "self_repair": "Eigene Probleme beheben",
           "privacy_log": "Aufzeichnen, was das Haus verlässt",
           "feature_quiet_days": "Funktion gilt als ruhig nach",
           "goals": "Ziele",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Höchstzahl gespeicherter Notizen pro Konto. Ein niedrigeres Limit behält vorhandene Notizen und pausiert neue Importe, bis wieder Platz ist.",
           "shared_memory_api": "Erlaubt angemeldeten Administratoren, gemeinsame Haushaltserinnerungen aus externen Apps zu suchen oder zu exportieren. Kontonotizen und stimmzugeordnete Erinnerungen bleiben privat.",
           "telegram_enabled": "Erlaubt angemeldeten Assist-Nutzern, nach Bestätigung Telegram-Nachrichten oder Sprachnachrichten an gewählte Kontakte zu senden. Ausschalten behält die gewählten Kontakte.",
-          "telegram_contacts": "Wähle die Notify-Entitäten des Telegram-Bots für die Personen oder Chats, denen du schreiben willst. Verwende für Sprachanfragen eindeutige Chatnamen."
+          "telegram_contacts": "Wähle die Notify-Entitäten des Telegram-Bots für die Personen oder Chats, denen du schreiben willst. Verwende für Sprachanfragen eindeutige Chatnamen.",
+          "background_thinker": "Wenn es im Haus ruhig ist, schaut es den Verlauf durch: Lichter, die immer gleich wieder ausgeschaltet werden, Gewohnheiten, die eine Automation wert sind (zuerst an vergangenen Wochen erprobt), und Geräte, die Probleme machen. Es schlägt nur vor; nichts ändert sich, bevor du Ja sagst. Ausschalten löscht wartende Ideen und behält vereinbarte Änderungen.",
+          "self_repair": "Lädt eine ausgefallene Integration neu und repariert Automationen, die auf ein umbenanntes oder fehlendes Gerät zeigen. Schlösser, Alarme und Sirenen werden nur gemeldet. Reparaturen an Automationen lassen sich rückgängig machen. Ausschalten löscht wartende Reparaturen und behält erledigte."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Home Assistant folgen",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Aus",
+        "ask": "Erst fragen",
+        "auto": "Beheben, wenn es schon einmal geklappt hat"
       }
     }
   },

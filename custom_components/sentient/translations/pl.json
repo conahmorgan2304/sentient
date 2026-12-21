@@ -133,6 +133,8 @@
           "share_learning": "Mów, czego się nauczył",
           "self_adjust": "Dostosowuj się",
           "proposals": "Proponuj zmiany w swoich ustawieniach",
+          "background_thinker": "Myślenie w tle",
+          "self_repair": "Naprawianie własnych problemów",
           "privacy_log": "Prowadź zapis tego, co opuszcza dom",
           "feature_quiet_days": "Uznaj funkcję za bezczynną po",
           "goals": "Cele",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Maksymalna liczba zapisanych notatek na konto. Obniżenie limitu zachowuje istniejące notatki i wstrzymuje nowe importy, dopóki nie będzie miejsca.",
           "shared_memory_api": "Pozwól zalogowanym administratorom wyszukiwać i eksportować wspólne wspomnienia domowe z zewnętrznych aplikacji. Notatki kont i wspomnienia przypisane do głosu pozostają prywatne.",
           "telegram_enabled": "Pozwól zalogowanym użytkownikom Assist wysyłać wiadomości lub notatki głosowe w Telegramie do wybranych kontaktów po potwierdzeniu. Wyłączenie zachowuje wybrane kontakty.",
-          "telegram_contacts": "Wybierz encje powiadomień bota Telegram dla osób lub czatów, do których chcesz pisać. Używaj różnych nazw czatów dla poleceń głosowych."
+          "telegram_contacts": "Wybierz encje powiadomień bota Telegram dla osób lub czatów, do których chcesz pisać. Używaj różnych nazw czatów dla poleceń głosowych.",
+          "background_thinker": "Gdy w domu jest cicho, przegląda jego historię: światła, które ludzie od razu gaszą, nawyki warte automatyzacji (najpierw sprawdzonej na minionych tygodniach) i urządzenia, które zaczynają szwankować. Tylko proponuje; nic się nie zmieni, dopóki się nie zgodzisz. Wyłączenie usuwa oczekujące pomysły i zachowuje uzgodnione zmiany.",
+          "self_repair": "Przeładowuje integrację, która zawiodła, i naprawia automatyzacje wskazujące urządzenie o zmienionej nazwie lub nieistniejące. Zamki, alarmy i syreny są tylko zgłaszane. Poprawki automatyzacji można cofnąć. Wyłączenie usuwa oczekujące naprawy i zachowuje wykonane."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Zgodnie z Home Assistant",
         "celsius": "Celsjusz (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Wył.",
+        "ask": "Najpierw zapytaj",
+        "auto": "Napraw, jeśli wcześniej to zadziałało"
       }
     }
   },

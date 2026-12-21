@@ -133,6 +133,8 @@
           "share_learning": "Dire ce qu’il a appris",
           "self_adjust": "S’ajuster",
           "proposals": "Proposer des changements à ses réglages",
+          "background_thinker": "Réfléchir en arrière-plan",
+          "self_repair": "Réparer ses propres problèmes",
           "privacy_log": "Garder une trace de ce qui sort de la maison",
           "feature_quiet_days": "Dire qu'une fonction est au calme après",
           "goals": "Objectifs",
@@ -910,7 +912,9 @@
           "personal_memory_limit": "Nombre maximal de notes enregistrées par compte. Baisser la limite garde les notes existantes et suspend les nouvelles importations jusqu'à ce qu'il y ait de la place.",
           "shared_memory_api": "Permet aux administrateurs connectés de chercher ou d'exporter les souvenirs partagés du foyer depuis des applis externes. Les notes des comptes et les souvenirs attribués à une voix restent privés.",
           "telegram_enabled": "Permet aux utilisateurs Assist connectés d'envoyer des messages ou notes vocales Telegram aux contacts choisis après confirmation. Désactiver garde les contacts choisis.",
-          "telegram_contacts": "Choisissez les entités de notification du bot Telegram pour les personnes ou discussions à qui écrire. Utilisez des noms de discussion distincts pour les demandes vocales."
+          "telegram_contacts": "Choisissez les entités de notification du bot Telegram pour les personnes ou discussions à qui écrire. Utilisez des noms de discussion distincts pour les demandes vocales.",
+          "background_thinker": "Quand la maison est calme, il parcourt son historique : lumières que l'on éteint aussitôt, habitudes qui méritent une automatisation (d'abord essayée sur les semaines passées) et appareils qui se dégradent. Il ne fait que proposer ; rien ne change sans votre accord. Désactiver efface les idées en attente et garde les changements acceptés.",
+          "self_repair": "Recharge une intégration en panne et corrige les automatisations qui visent un appareil renommé ou disparu. Serrures, alarmes et sirènes sont seulement signalées. Les corrections d'automatisations peuvent être annulées. Désactiver efface les réparations en attente et garde celles déjà faites."
         }
       },
       "memories": {
@@ -1244,6 +1248,13 @@
         "auto": "Suivre Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Désactivé",
+        "ask": "Me demander d'abord",
+        "auto": "Réparer si cela a déjà fonctionné"
       }
     }
   },

@@ -415,6 +415,11 @@ class HouseHealth:
             out += test.issues()
         if (runs := getattr(rt, "voice_runs", None)) is not None and hasattr(runs, "issues"):
             out += [i for i in runs.issues() if i.get("entity_id") not in ignore]
+        # what self-repair can't put right, and devices drifting from their own normal
+        devices = set(health_ignore_devices(self.options)) | ignore
+        for part in ("self_repair", "thinker"):
+            if (found := getattr(rt, part, None)) is not None:
+                out += [i for i in found.issues() if i.get("entity_id") not in ignore and i.get("device_id") not in devices]
         from .wiring import broken, unexposed_cameras
 
         out += broken(self.hass, self.options, ignore=ignore)
