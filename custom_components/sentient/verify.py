@@ -38,6 +38,8 @@ _MOVING = {"open": "opening", "closed": "closing", "locked": "locking", "unlocke
 ASKED_ON = "I asked the {a} to turn on, but it hasn't confirmed it yet."
 ASKED_OFF = "I asked the {a} to turn off, but it hasn't confirmed it yet."
 ASKED_TEMPERATURE = "I asked the {a} for {b} degrees, but it hasn't changed yet."
+# 21 Dec: the setpoint took, but the thermostat is switched off. Said now, not 30 seconds after "I've turned it up".
+SET_BUT_OFF = "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on."
 ASKED_OPEN = "I asked the {a} to open, but it hasn't confirmed it yet."
 ASKED_CLOSE = "I asked the {a} to close, but it hasn't confirmed it yet."
 ASKED_LOCK = "I asked the {a} to lock, but it hasn't confirmed it yet."
@@ -96,8 +98,9 @@ def _judge(hass: HomeAssistant, call: Call) -> dict[str, Any]:
     state = hass.states.get(call.entity_id)
     kind, value = call.want
     moving = state is not None and kind == "state" and _MOVING.get(value) == state.state
-    status = True if moving or set_but_off(state, call.want) else worked(state, call.want)
-    return {"entity_id": call.entity_id, "want": call.want, "status": status,
+    idle = set_but_off(state, call.want)
+    status = True if moving or idle else worked(state, call.want)
+    return {"entity_id": call.entity_id, "want": call.want, "status": status, "idle": idle,
             "offline": state is None or state.state in ("unavailable", "unknown"),
             "name": state.name if state is not None and isinstance(state.name, str) else call.entity_id}
 
@@ -139,6 +142,11 @@ def failures(outcomes: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [o for o in outcomes if o["status"] is False]
 
 
+def idle(outcomes: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Devices whose setpoint took but that are switched off: nothing is heating, whatever "turned it up" says."""
+    return [o for o in outcomes if o.get("idle")]
+
+
 def _name(name: str) -> str:
     """'Heating' -> 'heating'; a name that's someone's ("Sam's lamp") keeps its capitals; a leading 'the' goes."""
     name = " ".join(name.split())
@@ -155,6 +163,8 @@ def honest_line(outcome: dict[str, Any], language: str | None = None) -> str:
     kind, value = outcome["want"]
     if outcome["offline"]:
         template, args = OFFLINE, {"a": name}
+    elif outcome.get("idle") and outcome["want"][1] is not None:
+        template, args = SET_BUT_OFF, {"a": name, "b": f"{outcome['want'][1]:g}"}
     elif kind == "temperature" and value is not None:
         template, args = ASKED_TEMPERATURE, {"a": name, "b": f"{value:g}"}
     elif kind == "on":
@@ -188,7 +198,7 @@ def honest_reply(text: str, outcomes: list[dict[str, Any]], language: str | None
     from .reliability import explicit_completion
     from .security_offers import sentences
 
-    failed = failures(outcomes)
+    failed = failures(outcomes) + idle(outcomes)
     if not failed:
         return None
     parts = sentences(text)

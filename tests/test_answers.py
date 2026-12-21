@@ -53,3 +53,16 @@ def test_a_yes_that_repeats_the_question(said, kind) -> None:
     assert classify(said, asked=asked) == kind
     if kind is None:
         assert classify(said) is None
+
+
+@pytest.mark.parametrize(("said", "kind"), [
+    # 21 Dec 12:18, as heard: a mishear between two clear yeses went to the AI, which set the wrong heater
+    ("Yes, please. I tried to like people I. Yes, please.", "yes"),
+    ("yeah go on the thing there okay", None),                      # not a yes at both ends
+    ("Yes, please, I don't think so, yes please.", None),           # a no in the middle
+    ("Yes please but not until tomorrow yes please", None),         # a qualifier in the middle
+    ("Yes please actually leave it for now yes please", None),      # a change of mind in the middle
+    ("yes yes", "yes"),                                              # unchanged: still a plain yes
+])
+def test_a_mishear_between_two_yeses_is_still_a_yes(said, kind) -> None:
+    assert classify(said, asked="It's 18 degrees in here, and the heating's on at 18. Shall I turn it up to 20?") == kind

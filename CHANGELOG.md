@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.80.7
+
+- **"Yes" to the heating offer set the wrong heater and said it was done.** Live on 21 Dec at 12:18 the house asked in the kitchen "It's 18 degrees in here, and the heating's on at 18. Shall I turn it up to 20?". The answer was heard as "Yes, please. I tried to like people I. Yes, please." Three separate things went wrong, and all three are fixed:
+  - **The yes wasn't recognised.** A reply of more than eight words is never read as a plain answer, so it went to the AI instead of running the offer (which sets the main heating, `climate.heating_2`, to 20). The AI picked the living room heater, which was switched off, and set that to 20. A reply that opens and closes with a plain yes, with nothing between that says no, "but", "tomorrow", "actually", "leave it" and so on, is now a yes even when the middle was misheard (`answers.py`);
+  - **"The heating" means the main heating.** When Settings → Heating names a main heating and the house has other thermostats, the voice is now told that "the heating" is always the main heating, that any other heater is only used when the person names it, and that it can be offered as an extra but never swapped in (`llm_api.py`);
+  - **A thermostat that is switched off is said to be off straight away.** The setpoint took, so the 3-second check counted it as done and the reply stayed "I've turned the heating up to 20 for you." Follow-through only said the truth 28 seconds later. The reply now says "The living room heater is set to 20 degrees, but it's switched off, so it won't heat until it's turned on." at once, and follow-through doesn't repeat it (`verify.py`, `conversation.py`). It is also in the house's language.
+
 ## 1.80.6
 
 - **Reflexes can now learn.** The learn-only Reflexes from 1.76.2 had learned nothing on the live house by 21 Dec (Mind page: 0 learned, 0 would match). It only watched a request it could already read itself as "switch off this light or fan", but those requests are exactly the ones Sentient already does on the spot without the AI, so the AI never saw them and there was nothing to learn. The tests ran with on-the-spot commands switched off, which hid it. Now (`reflexes.py`):

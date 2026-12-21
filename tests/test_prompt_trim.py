@@ -151,3 +151,25 @@ def test_speed_reports_median_share_only_after_ten_comparable_ai_turns():
     excluded = [{"prompt_chars": 1000}, {"instant": True, "prompt_same_chars": 1000, "prompt_chars": 1000}]
     assert _speed(excluded + turns[:MIN_TURNS - 1])["prompt_same"] is None
     assert _speed(excluded + turns)["prompt_same"] == 0.55
+
+
+async def test_the_heating_means_the_main_heating_not_another_heater(hass):
+    """21 Dec 12:18: "Shall I turn the heating up to 20?" - "Yes" set the living room heater instead, and said done."""
+    from homeassistant.components.homeassistant.exposed_entities import async_expose_entity
+    from homeassistant.setup import async_setup_component
+
+    from custom_components.sentient.const import CONF_HEATING_ENTITIES
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    hass.states.async_set("climate.heating_2", "heat_cool", {"friendly_name": "Heating", "temperature": 18})
+    hass.states.async_set("climate.livingroom_heater_heater", "off", {"friendly_name": "Living room heater"})
+    entry = await _setup(hass, **{CONF_HEATING_ENTITIES: ["climate.heating_2"]})
+    for eid in ("climate.heating_2", "climate.livingroom_heater_heater"):
+        async_expose_entity(hass, "conversation", eid, True)
+    prompt = await _prompt(hass)
+    assert "always means the main heating (Heating)" in prompt
+    line = next(part for part in prompt.split("\n") if "always means the main heating" in part)
+    assert "Living room heater" in line and "only when the person names it" in line
+    assert "(Heating, " not in line  # the main heating isn't listed among the others
+    entry.runtime_data.options = {**entry.runtime_data.options, CONF_HEATING_ENTITIES: []}
+    assert "always means the main heating" not in await _prompt(hass)  # no main heating chosen: nothing to say

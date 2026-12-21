@@ -3994,6 +3994,20 @@ class SentientAPI(llm.API):
                     "you're about to do and ask \"shall I?\". Only do it after a clear yes in their reply; anything "
                     "else, leave it. This holds for switching them off too."
                 )
+        # 21 Dec: "Shall I turn the heating up to 20?" - "Yes, please" set the living room heater instead of the main
+        # heating, and said it was done. "The heating" is the main heating; another heater is only ever an offer.
+        from .const import CONF_HEATING_ENTITIES
+
+        main_ids = [e for e in (opts.get(CONF_HEATING_ENTITIES) or []) if isinstance(e, str)]
+        mains = [st.name for e in main_ids if (st := self.hass.states.get(e)) is not None and _exposed(self.hass, e)]
+        others = [st.name for st in self.hass.states.async_all("climate")
+                  if st.entity_id not in main_ids and _exposed(self.hass, st.entity_id)]
+        if mains and others:
+            lines.append(
+                f"\"The heating\", \"turn the heating up\" or \"put the heating on\" always means the main heating "
+                f"({', '.join(mains[:3])}). Use {', '.join(others[:4])} only when the person names it. If it might "
+                "help, offer it as an extra and wait for a yes; never swap it in for the main heating."
+            )
         start = len(lines)
         if any(st.state == "off" for st in self.hass.states.async_all("climate")):
             lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "
