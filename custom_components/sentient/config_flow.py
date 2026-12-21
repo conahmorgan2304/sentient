@@ -485,6 +485,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.EntitySelectorConfig(domain="conversation")
             ),
             vol.Required("offline_answers", **d("offline_answers", True)): selector.BooleanSelector(),
+            vol.Required("work_offline", **d("work_offline", True)): selector.BooleanSelector(),
             vol.Required(CONF_SCREEN, **d(CONF_SCREEN, True)): selector.BooleanSelector(),
             vol.Required(CONF_POPUPS, **d(CONF_POPUPS, False)): selector.BooleanSelector(),
             vol.Required(CONF_POPUP_SECONDS, **d(CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS)): selector.NumberSelector(
@@ -606,6 +607,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("room_memory", **d("room_memory", False)): selector.BooleanSelector(),
             vol.Required("know_people", **d("know_people", False)): selector.BooleanSelector(),
             vol.Required("instant_answers", **d("instant_answers", False)): selector.BooleanSelector(),
+            vol.Required("carry_between_rooms", **d("carry_between_rooms", True)): selector.BooleanSelector(),
             vol.Required("voice_self_check", **d("voice_self_check", True)): selector.BooleanSelector(),
             vol.Required("local_commands", **d("local_commands", True)): selector.BooleanSelector(),
             vol.Required("shadow_reflexes", **d("shadow_reflexes", True)): selector.BooleanSelector(),
@@ -1156,6 +1158,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required("memory_time", **d("memory_time", False)): selector.BooleanSelector(),
             vol.Required("who_where", **d("who_where", False)): selector.BooleanSelector(),
+            vol.Required("tap_presence", **d("tap_presence", True)): selector.BooleanSelector(),
             vol.Required("big_plans", **d("big_plans", False)): selector.BooleanSelector(),
             vol.Required("self_grading", **d("self_grading", False)): selector.BooleanSelector(),
             vol.Required("memory_semantic_enabled", **d("memory_semantic_enabled", False)): selector.BooleanSelector(),
