@@ -1534,5 +1534,7 @@
  "Features": "Ominaisuudet",
  "{0} quiet": "{0} hiljaa",
  "Air coach": "Ilmavalmentaja",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Sana, kun huone, jossa olet, on ollut tunkkainen tai pölyinen kymmenen minuuttia eikä siellä ole ikkunaa auki. Lukee talon omia ilma-antureita niiden ilmoittaessa — ilman tekoälyä. Ohjauspaneelin Lämpö-sivu näyttää jokaisen huoneen hiilidioksidin."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Sana, kun huone, jossa olet, on ollut tunkkainen tai pölyinen kymmenen minuuttia eikä siellä ole ikkunaa auki. Lukee talon omia ilma-antureita niiden ilmoittaessa — ilman tekoälyä. Ohjauspaneelin Lämpö-sivu näyttää jokaisen huoneen hiilidioksidin.",
+ "Morning alarm": "Aamuherätys",
+ "warm by then": "lämmin siihen mennessä"
 }

@@ -1921,5 +1921,9 @@
  "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "이제 Mind 페이지에 모든 기능이 배지(작동 중, 조용함, 새 기능, 문제, 꺼짐)와 이번 주 사용 횟수, AI 작업 수와 함께 표시됩니다. 대시보드의 Core Vitals에 기능 링이 추가되었습니다.",
  "New in Settings: Air coach, a word when a room you're in has been stuffy or dusty for ten minutes. The dashboard's Thermal page then shows each room's carbon dioxide. Off until you switch it on.": "설정에 새로 추가: 공기 코치. 지금 있는 방의 공기가 10분째 답답하거나 먼지가 많으면 한마디 합니다. 그러면 대시보드의 온도 페이지에 방마다 이산화탄소가 표시됩니다. 켜기 전까지는 꺼져 있습니다.",
  "The {a} is getting stuffy: carbon dioxide is at {b}. Ten minutes with a window open would freshen it.": "{a} 공기가 답답해지고 있어요. 이산화탄소가 {b}입니다. 창문을 10분만 열어도 환기가 됩니다.",
- "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a} 공기에 먼지나 연기가 많아요. 미세먼지가 {b}입니다. 창문을 열거나 공기청정기를 켜면 깨끗해집니다."
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a} 공기에 먼지나 연기가 많아요. 미세먼지가 {b}입니다. 창문을 열거나 공기청정기를 켜면 깨끗해집니다.",
+ "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "아침을 휴대폰 알람에 맞출 수 있습니다(설정 → 조용한 시간 및 방): 난방은 그때까지 따뜻해지고, 알람 없는 아침은 늦잠 자는 날이며, 대시보드에 다음 아침 알람이 표시됩니다.",
+ "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "아직 아무도 일어나지 않았고, 알람은 {a}에 맞춰져 있었어요. 모두 그대로 두지만 기록해 둘게요.",
+ "alarm set for {a}": "알람 {a}",
+ "alarm set for {a}; still asleep at {b}": "알람 {a}; {b}에 아직 자는 중"
 }

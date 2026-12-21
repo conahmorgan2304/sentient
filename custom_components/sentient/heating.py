@@ -286,6 +286,7 @@ class Heating:
         self.scheduled = lambda _entity_id: False  # set by the runtime: is this thermostat run by the heating schedule?
         self.schedule_target = lambda _entity_id: None  # set by the runtime: what the schedule wants it at right now
         self.schedule_hours = lambda _entity_id: None  # set by the runtime: how long a change lasts on the schedule
+        self.alarm_minute = lambda _day: None  # set by the runtime: that morning's phone alarm (mornings.py)
         self.own_contexts: set[str] = set()
         self._stopped = False
         self._preheating: set[str] = set()
@@ -423,7 +424,10 @@ class Heating:
         return self.zones.get(entity_id, {}).get("comfort")
 
     def wake_minute(self, day: datetime) -> int | None:
-        """When it should be warm by: the time set in the settings, else the learned getting-up time."""
+        """When it should be warm by: a phone alarm set for that morning (with mornings following alarms on), else
+        the time set in the settings, else the learned getting-up time."""
+        if (alarm := self.alarm_minute(day)) is not None:
+            return alarm
         weekday = day.weekday() < 5
         if set_by := self.options.get(CONF_WARM_BY_WEEKDAYS if weekday else CONF_WARM_BY_WEEKENDS):
             h, m = (int(x) for x in str(set_by).split(":")[:2])

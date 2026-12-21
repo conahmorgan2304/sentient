@@ -206,6 +206,7 @@ class SentientRuntime:
     whats_new: Any = None  # what's new after an update
     usage: Any = None  # which features are used
     air: Any = None  # the air coach (air.py)
+    mornings: Any = None  # mornings that follow the phones' alarms (mornings.py)
     own: Any = None  # what the house itself switched (so nothing mistakes it for a person)
     alarm_confirmations: dict = field(default_factory=dict)
     pronouncer: Any = None  # names said as they're pronounced, on their way to the voice
@@ -480,6 +481,7 @@ DORMANT_WHEN_OFF: dict[str, Callable[[dict[str, Any]], bool]] = {
     "faces": lambda o: bool(o.get("faces") or o.get("face_teach") or float(o.get("face_forget_hours") or 0) > 0),
     "rain": lambda o: bool(o.get("rain_warnings")),
     "air": lambda o: bool(o.get("air_coach")),
+    "mornings": lambda o: bool(o.get("morning_alarms")),
     "parcels": lambda o: bool(o.get("outside_info") or o.get("parcel_trackers")),
     "cheap_power": lambda o: bool(o.get("price_entity")),
     "tidy": lambda o: bool(o.get("tidy_checks")),
@@ -585,6 +587,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     heating.scheduled = heat_prog.covers
     heating.schedule_target = heat_prog.target_now
     heating.schedule_hours = heat_prog.hold_hours
+    from .mornings import Mornings
+
+    mornings = Mornings(hass, options)
+    heating.alarm_minute = mornings.alarm_minute
     checks = CameraChecks(hass, lists["checks"], get_rt)
     from .tidy import TidyChecks
 
@@ -782,7 +788,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
         party=party, followyou=followyou, loops=loops, conversations=conversations, curiosity=curiosity,
         reflection=reflection, drive=drive, autooff=autooff, foresight=foresight, sleep=sleep,
         ai=ai, appliances=appliances, animals=animals, watchdog=watchdog, screen=screen, away=away, suggestions=suggestions,
-        selftest=selftest, rain=rain, air=air, pets=pets, autobackup=autobackup, bins=bins, faces=faces, rules=rules, clips=clips, clipwatch=clipwatch,
+        selftest=selftest, rain=rain, air=air, mornings=mornings, pets=pets, autobackup=autobackup, bins=bins, faces=faces, rules=rules, clips=clips, clipwatch=clipwatch,
         threads=threads, focus=Focus(), selfaware=selfaware, inner=inner, heat_prog=heat_prog, proposals=proposals, holiday=holiday, trust=trust, profiles=profiles, parcels=parcels, maintenance=maintenance, cheap_power=cheap_power, whats_new=whats_new, usage=usage, own=own, goals=goals, books=books, games=games, recipes=recipes, tidy=tidy,
         meters=meters,
         reliability=reliability,
@@ -865,7 +871,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(entry.runtime_data.tonight.async_stop)
     engines = {"followyou": followyou, "loops": loops, "conversations": conversations, "reliability": reliability, "curiosity": curiosity,
                "reflection": reflection, "drive": drive, "foresight": foresight, "sleep": sleep, "appliances": appliances,
-               "animals": animals, "watchdog": watchdog, "screen": screen, "away": away, "selftest": selftest, "rain": rain, "air": air,
+               "animals": animals, "watchdog": watchdog, "screen": screen, "away": away, "selftest": selftest, "rain": rain, "air": air, "mornings": mornings,
                "pets": pets, "autobackup": autobackup, "bins": bins, "faces": faces, "clipwatch": clipwatch,
                "selfaware": selfaware, "inner": inner, "heat_prog": heat_prog, "goals": goals, "books": books, "games": games, "recipes": recipes, "holiday": holiday, "trust": trust,
                "parcels": parcels, "maintenance": maintenance, "cheap_power": cheap_power, "whats_new": whats_new, "usage": usage,
@@ -1148,7 +1154,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.camsec.options = options
     entry.runtime_data.party.options = options
     entry.runtime_data.reliability.update_options(options)
-    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters"):
+    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters"):
         getattr(entry.runtime_data, name).options = options
     entry.runtime_data.ai._save()  # persist generic-pack opt-in/out after options have changed
     if not options.get(CONF_SPEECH_DELIVERY_HISTORY, True):

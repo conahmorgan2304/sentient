@@ -1534,5 +1534,7 @@
  "Features": "Funzioni",
  "{0} quiet": "{0} ferme",
  "Air coach": "Coach dell'aria",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Un avviso quando una stanza in cui ti trovi è viziata o polverosa da dieci minuti e lì non ci sono finestre aperte. Legge i sensori dell'aria della casa a ogni lettura, senza IA. La pagina Termico della dashboard mostra l'anidride carbonica di ogni stanza."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Un avviso quando una stanza in cui ti trovi è viziata o polverosa da dieci minuti e lì non ci sono finestre aperte. Legge i sensori dell'aria della casa a ogni lettura, senza IA. La pagina Termico della dashboard mostra l'anidride carbonica di ogni stanza.",
+ "Morning alarm": "Sveglia del mattino",
+ "warm by then": "caldo per allora"
 }

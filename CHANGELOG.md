@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.80.0
+
+- **Mornings follow the phones' alarms (new, off until you switch it on).** Sentient worked out mornings from habit alone: the heating's warm-by time was the learned getting-up time (or the one set in Settings), and "Nobody's up yet" was noted 90 minutes after it, so a late alarm or a lie-in read as late. The Home Assistant app on a phone already reports its next alarm. Now (`mornings.py`), with Settings → Quiet & rooms → **Mornings follow phone alarms** on:
+  - a phone alarm between 03:00 and midday is that morning's getting-up time. With "Warm up before people are up" on, the heating is warm by the alarm instead of the usual time;
+  - "Nobody's up yet" isn't noted until 90 minutes after the alarm, and says so ("…and the alarm was set for 07:00"). A morning the phones had no alarm for is a lie-in and isn't noted at all;
+  - a phone moves its sensor on to the next alarm as soon as one rings, so each morning alarm is kept for its day; one switched off before it rang is dropped. An afternoon alarm is left alone;
+  - "Alarm sensors" chooses which phones count (empty: every next-alarm sensor). Nothing is polled, no AI is used and nothing leaves the house.
+- **The Sentient Dashboard's status pane** shows the next morning alarm from the evening before ("Morning alarm · Tue 07:00 · warm by then", the last part only when the heating follows it). The House sensor carries it as `next_alarm` and `warm_by_alarm` while this is on.
+
 ## 1.79.0
 
 - **Air coach (new, off until you switch it on).** Sentient could see every air sensor in the house, but nothing said when a room's air went stale. Now (`air.py`), with Settings → Heating → **Air coach** on:

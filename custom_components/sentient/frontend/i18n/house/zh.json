@@ -1921,5 +1921,9 @@
  "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 页面现在用徽章显示每个功能（运行中、闲置、新、有问题或关闭），以及本周的使用次数和 AI 任务数。仪表盘的 Core Vitals 新增了功能环。",
  "New in Settings: Air coach, a word when a room you're in has been stuffy or dusty for ten minutes. The dashboard's Thermal page then shows each room's carbon dioxide. Off until you switch it on.": "设置新增：空气助手，当你所在的房间闷了或有灰尘已十分钟时说一句。仪表盘的温度页面随后会显示每个房间的二氧化碳。打开前保持关闭。",
  "The {a} is getting stuffy: carbon dioxide is at {b}. Ten minutes with a window open would freshen it.": "{a}的空气有点闷了：二氧化碳为 {b}。开窗十分钟就能换换气。",
- "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a}的空气里灰尘或烟雾很多：细颗粒物为 {b}。开窗或打开空气净化器就能清除。"
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a}的空气里灰尘或烟雾很多：细颗粒物为 {b}。开窗或打开空气净化器就能清除。",
+ "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "早晨可以跟随你的手机闹钟（设置 → 安静与房间）：暖气会在那之前热好，没有闹钟的早上是睡懒觉，仪表盘会显示下一个早晨闹钟。",
+ "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "还没人起床，闹钟定在 {a}。我不打扰大家，但记下了。",
+ "alarm set for {a}": "闹钟定在 {a}",
+ "alarm set for {a}; still asleep at {b}": "闹钟定在 {a}；{b} 仍在睡"
 }

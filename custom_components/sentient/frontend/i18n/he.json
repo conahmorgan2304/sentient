@@ -1534,5 +1534,7 @@
  "Features": "תכונות",
  "{0} quiet": "{0} שקטות",
  "Air coach": "מאמן אוויר",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "מילה כשבחדר שבו אתם נמצאים האוויר מחניק או מאובק כבר עשר דקות ואין שם חלון פתוח. קורא את חיישני האוויר של הבית כשהם מדווחים — בלי AI. דף תרמי בלוח מציג את הפחמן הדו־חמצני בכל חדר."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "מילה כשבחדר שבו אתם נמצאים האוויר מחניק או מאובק כבר עשר דקות ואין שם חלון פתוח. קורא את חיישני האוויר של הבית כשהם מדווחים — בלי AI. דף תרמי בלוח מציג את הפחמן הדו־חמצני בכל חדר.",
+ "Morning alarm": "שעון מעורר של הבוקר",
+ "warm by then": "חם עד אז"
 }

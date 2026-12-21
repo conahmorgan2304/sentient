@@ -1534,5 +1534,7 @@
  "Features": "Funksjoner",
  "{0} quiet": "{0} stille",
  "Air coach": "Luftcoach",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Et ord når et rom du er i, har vært tett eller støvete i ti minutter og ingen vinduer der står åpne. Leser husets egne luftsensorer når de melder — uten AI. Siden Varme på dashbordet viser karbondioksidet i hvert rom."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Et ord når et rom du er i, har vært tett eller støvete i ti minutter og ingen vinduer der står åpne. Leser husets egne luftsensorer når de melder — uten AI. Siden Varme på dashbordet viser karbondioksidet i hvert rom.",
+ "Morning alarm": "Morgenalarm",
+ "warm by then": "varmt til da"
 }

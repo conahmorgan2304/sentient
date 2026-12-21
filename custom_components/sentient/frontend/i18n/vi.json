@@ -1534,5 +1534,7 @@
  "Features": "Tính năng",
  "{0} quiet": "{0} im lặng",
  "Air coach": "Trợ lý không khí",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Một câu khi căn phòng bạn đang ở đã ngột ngạt hoặc nhiều bụi suốt mười phút và không có cửa sổ nào mở ở đó. Đọc cảm biến không khí của chính ngôi nhà mỗi khi chúng báo — không dùng AI. Trang Nhiệt trên bảng điều khiển hiển thị khí CO2 của từng phòng."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Một câu khi căn phòng bạn đang ở đã ngột ngạt hoặc nhiều bụi suốt mười phút và không có cửa sổ nào mở ở đó. Đọc cảm biến không khí của chính ngôi nhà mỗi khi chúng báo — không dùng AI. Trang Nhiệt trên bảng điều khiển hiển thị khí CO2 của từng phòng.",
+ "Morning alarm": "Báo thức buổi sáng",
+ "warm by then": "ấm trước lúc đó"
 }

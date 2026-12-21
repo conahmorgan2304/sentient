@@ -1921,5 +1921,9 @@
  "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "تعرض صفحة Mind الآن كل ميزة بشارة (تعمل، هادئة، جديدة، مشكلة أو متوقفة)، مع مدى استخدامها ومهام الذكاء الاصطناعي هذا الأسبوع. وأصبح في Core Vitals على اللوحة حلقة للميزات.",
  "New in Settings: Air coach, a word when a room you're in has been stuffy or dusty for ten minutes. The dashboard's Thermal page then shows each room's carbon dioxide. Off until you switch it on.": "جديد في الإعدادات: مدرب الهواء، كلمة عندما تكون الغرفة التي أنت فيها خانقة أو مغبرة منذ عشر دقائق. وتعرض صفحة الحرارة في اللوحة ثاني أكسيد الكربون في كل غرفة. متوقف حتى تشغّله.",
  "The {a} is getting stuffy: carbon dioxide is at {b}. Ten minutes with a window open would freshen it.": "الهواء في {a} يصبح خانقًا: ثاني أكسيد الكربون عند {b}. عشر دقائق مع نافذة مفتوحة ستنعشه.",
- "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "في هواء {a} كثير من الغبار أو الدخان: الجسيمات الدقيقة عند {b}. نافذة مفتوحة أو جهاز تنقية الهواء سينظفه."
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "في هواء {a} كثير من الغبار أو الدخان: الجسيمات الدقيقة عند {b}. نافذة مفتوحة أو جهاز تنقية الهواء سينظفه.",
+ "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "يمكن أن يتبع الصباح منبه هاتفك (الإعدادات ← الهدوء والغرف): تكون التدفئة دافئة بحلوله، والصباح بلا منبه يوم للنوم، وتعرض اللوحة منبه الصباح التالي.",
+ "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "لم يستيقظ أحد بعد، وكان المنبه مضبوطًا على {a}. سأترك الجميع وشأنهم، لكنني أسجل ذلك.",
+ "alarm set for {a}": "المنبه مضبوط على {a}",
+ "alarm set for {a}; still asleep at {b}": "المنبه مضبوط على {a}؛ ما زالوا نائمين عند {b}"
 }

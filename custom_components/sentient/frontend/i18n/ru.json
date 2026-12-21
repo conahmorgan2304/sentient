@@ -1534,5 +1534,7 @@
  "Features": "Функции",
  "{0} quiet": "{0} бездействуют",
  "Air coach": "Помощник по воздуху",
- "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Одна фраза, когда в комнате, где вы находитесь, уже десять минут душно или пыльно, а окна там закрыты. Читает собственные датчики воздуха дома по мере их отчётов — без ИИ. Страница «Температура» на панели показывает углекислый газ в каждой комнате."
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Одна фраза, когда в комнате, где вы находитесь, уже десять минут душно или пыльно, а окна там закрыты. Читает собственные датчики воздуха дома по мере их отчётов — без ИИ. Страница «Температура» на панели показывает углекислый газ в каждой комнате.",
+ "Morning alarm": "Утренний будильник",
+ "warm by then": "к этому времени тепло"
 }
