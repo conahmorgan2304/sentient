@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} on asetettu {b} asteeseen, mutta se on pois päältä, joten se ei lämmitä ennen kuin se kytketään päälle.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Kun vastaat kyllä Sentientin tarjoukseen nostaa lämmitystä, väliin kuulunut sekava sana ei enää estä sitä, ja pois päältä oleva termostaatti kerrotaan nyt heti pois päältä olevaksi.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Valituilla tableteilla suora kamerakuva voi ohittaa ponnahdusikkunoissa näkyvät tilannekuvat.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Voit nyt valita, kuinka pitkään kamerakuvan ponnahdusikkuna näkyy tabletilla. Oletus on 15 sekuntia."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Voit nyt valita, kuinka pitkään kamerakuvan ponnahdusikkuna näkyy tabletilla. Oletus on 15 sekuntia.",
+ "Volume is at {b}%.": "Äänenvoimakkuus on {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Pyysin äänenvoimakkuudeksi {b} %, mutta kaiutin ei ole vielä vahvistanut sitä.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Laite {a} jäi ennalleen, koska siitä pitää kysyä ensin. Sano sen nimi, jos haluat muuttaa sitä.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Laitetta {a} muutettiin kysymättä, eikä sitä saatu palautettua. Tarkista se, kiitos.",
+ "{a} {b} devices are back to normal": "{a} {b}-laitetta toimii taas normaalisti",
+ "Checked its answer before speaking, and tried again": "Tarkisti vastauksen ennen puhumista ja yritti uudelleen",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" tarkoittaa nyt 30 %: Sentient säätää heti kaiuttimen, jolle puhut, ja myös \"a bit louder\" toimii.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient tarkistaa vastauksensa ennen puhumista ja yrittää vielä kerran, jos jotain ei tehty tai tarkistettu (Asetukset → Ääni).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Laitteet, joilla on tunniste \"Sentient: ask first\" ja joita kukaan ei pyytänyt, palautetaan heti, jos tekoäly muuttaa niitä."
 }

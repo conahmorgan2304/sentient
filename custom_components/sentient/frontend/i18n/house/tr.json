@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} {b} dereceye ayarlandı, ancak kapalı olduğu için açılana kadar ısıtmayacak.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Sentient'in ısıtmayı artırma önerisine evet dediğinizde, aradaki yanlış duyulan bir sözcük artık engel olmaz ve kapalı bir termostatın kapalı olduğu hemen söylenir.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Seçilen tabletlerde canlı kamera görüntüsü, anlık görüntü açılır pencerelerinden öncelikli olabilir.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Artık kamera görüntülerinin tabletlerdeki açılır pencerelerde ne kadar kalacağını seçebilirsiniz. Varsayılan süre 15 saniyedir."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Artık kamera görüntülerinin tabletlerdeki açılır pencerelerde ne kadar kalacağını seçebilirsiniz. Varsayılan süre 15 saniyedir.",
+ "Volume is at {b}%.": "Ses düzeyi %{b}.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Ses düzeyini %{b} yapmasını istedim, ama hoparlör henüz onaylamadı.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} olduğu gibi kaldı, çünkü önce sorulması gerekiyor. Değiştirmek istersen adını söyle.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a} sorulmadan değiştirildi ve geri alınamadı. Lütfen kontrol et.",
+ "{a} {b} devices are back to normal": "{a} {b} cihazı yeniden normal çalışıyor",
+ "Checked its answer before speaking, and tried again": "Konuşmadan önce yanıtını denetledi ve yeniden denedi",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" artık %30 demek: Sentient konuştuğun hoparlörü hemen ayarlar, \"a bit louder\" da çalışır.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient konuşmadan önce yanıtını denetler; bir şey yapılmadıysa ya da bakılmadıysa bir kez daha dener (Ayarlar → Ses).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" etiketli ve kimsenin istemediği cihazlar, yapay zekâ değiştirirse hemen eski hâline döner."
 }

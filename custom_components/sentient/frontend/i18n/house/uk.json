@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} налаштовано на {b} градусів, але він вимкнений, тому не гітиме, доки його не ввімкнуть.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Коли ви кажете «так» на пропозицію Sentient підвищити опалення, неправильно почуте слово посередині більше не заважає, а вимкнений термостат тепер одразу називається вимкненим.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "На вибраних планшетах пряма трансляція з камери може мати пріоритет над спливними знімками.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Тепер можна вибрати, як довго спливні знімки з камер відображатимуться на планшетах. Типове значення — 15 секунд."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Тепер можна вибрати, як довго спливні знімки з камер відображатимуться на планшетах. Типове значення — 15 секунд.",
+ "Volume is at {b}%.": "Гучність: {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Запитано гучність {b} %, але колонка ще не підтвердила.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}: залишено як було, бо спершу треба запитати. Назвіть пристрій, якщо хочете його змінити.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a}: змінено без запитання, і повернути не вдалося. Перевірте, будь ласка.",
+ "{a} {b} devices are back to normal": "Пристрої {b} ({a}) знову працюють нормально",
+ "Checked its answer before speaking, and tried again": "Відповідь перевірено перед озвученням, зроблено ще одну спробу",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» тепер означає 30 %: Sentient одразу налаштовує колонку, з якою ви говорите, і «a bit louder» теж працює.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient перевіряє відповідь перед озвученням і пробує ще раз, якщо щось не було зроблено чи перевірено (Налаштування → Голос).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Пристрої з міткою «Sentient: ask first», про які ніхто не просив, одразу повертаються як були, якщо їх змінить ШІ."
 }
