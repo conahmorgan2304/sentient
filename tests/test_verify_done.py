@@ -78,16 +78,16 @@ async def test_a_garage_door_on_its_way_is_not_a_failure(hass: HomeAssistant):
     assert out[0]["status"] is True
 
 
-async def _voice(hass: HomeAssistant, applies: bool):
+async def _voice(hass: HomeAssistant, applies: bool, mode: str = "heat"):
     """The real Sentient agent with a synthetic AI that sets the heating and says it's done."""
     assert await async_setup_component(hass, "homeassistant", {})
     assert await async_setup_component(hass, "conversation", {})
-    hass.states.async_set("climate.heating", "heat", {"temperature": 19, "friendly_name": "Heating"})
+    hass.states.async_set("climate.heating", mode, {"temperature": 19, "friendly_name": "Heating"})
 
     async def set_temperature(call):
         if applies:
-            hass.states.async_set("climate.heating", "heat", {"temperature": call.data["temperature"],
-                                                              "friendly_name": "Heating"}, context=call.context)
+            hass.states.async_set("climate.heating", mode, {"temperature": call.data["temperature"],
+                                                            "friendly_name": "Heating"}, context=call.context)
 
     hass.services.async_register("climate", "set_temperature", set_temperature)
     provider = MockConfigEntry(domain="openai_conversation", options={"llm_hass_api": ["assist"]})
@@ -122,6 +122,24 @@ async def test_the_voice_doesnt_say_done_when_the_thermostat_ignored_it(hass: Ho
 async def test_the_voice_keeps_done_when_the_thermostat_did_it(hass: HomeAssistant):
     _, said = await _voice(hass, applies=True)
     assert said == DONE
+
+
+async def test_a_setpoint_on_a_switched_off_thermostat_is_not_called_turned_up(hass: HomeAssistant):
+    """21 Dec 12:18: "Yes, please" set the living room heater to 20 while it was off, and the voice said "I've turned the
+    heating up to 20 for you." Follow-through only said the truth 28 seconds later. Now the reply says it at once."""
+    entry, said = await _voice(hass, applies=True, mode="off")
+    assert said == "The heating is set to 21 degrees, but it's switched off, so it won't heat until it's turned on."
+    caught = [r for r in entry.runtime_data.reliability.records if r.get("caught")]
+    assert caught and caught[0]["problems"][0]["kind"] == "put_right"
+
+
+def test_set_but_off_is_idle_not_failed():
+    out = [{**_outcome(status=True), "idle": True}]
+    assert verify.failures(out) == [] and verify.idle(out) == out
+    assert verify.honest_reply("I've turned the heating up to 21 for you.", out) == (
+        "The heating is set to 21 degrees, but it's switched off, so it won't heat until it's turned on.")
+    other = [{**_outcome(name="Landing", status=True), "idle": False}]
+    assert verify.honest_reply("Done, I've set the landing to 21.", other) is None
 
 
 async def test_follow_through_says_only_whats_new_after_the_voice_was_honest(hass: HomeAssistant, freezer):

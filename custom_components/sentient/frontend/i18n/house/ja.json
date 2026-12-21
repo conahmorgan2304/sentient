@@ -1937,5 +1937,7 @@
  "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "カメラの名前を言ったのにどのカメラか曖昧なとき、Sentient は言われたカメラを優先するようになり、カメラ履歴の質問により確実に答えます。",
  "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.": "カメラ履歴の質問は、AI が最初に似た名前の別のカメラを選んでも、言われたカメラを読むようになり、「確認できませんでした」ではなく本当の答えが返ります。",
  "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射は、どんな言い方をしても、AIが実際に消したものから学ぶようになり、再起動後も学んだ内容を覚えています。",
- "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "電気ケトルの湯垢取りなど、メンテナンス作業を済ませたと Sentient に伝えると、その作業のカウントが最初からやり直しになるようになりました。ToDo リストでチェックを付けた場合も同じです。"
+ "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "電気ケトルの湯垢取りなど、メンテナンス作業を済ませたと Sentient に伝えると、その作業のカウントが最初からやり直しになるようになりました。ToDo リストでチェックを付けた場合も同じです。",
+ "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} は {b} 度に設定されましたが、電源が切れているため、オンにするまで暖まりません。",
+ "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "暖房を上げましょうかという Sentient の提案に「はい」と答えたとき、途中の聞き間違いで止まらなくなり、電源が切れているサーモスタットはすぐに「切れています」と伝えられるようになりました。"
 }

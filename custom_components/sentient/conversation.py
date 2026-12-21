@@ -2340,7 +2340,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         except Exception:  # noqa: BLE001 - never lose the reply over the check
             _LOGGER.debug("Couldn't check the devices this turn changed", exc_info=True)
             return
-        failed = verify.failures(outcomes)
+        failed = verify.failures(outcomes) + verify.idle(outcomes)
         if not failed:
             return
         rt = self._entry.runtime_data

@@ -30,10 +30,25 @@ ECHO_FILLERS = {"put", "stick", "stay", "whack", "bang", "pop", "turn", "set", "
                 "it", "that", "them", "the", "on", "up", "in", "please", "then", "and", "now", "mate", "love", "thanks",
                 "thank", "you"}
 ECHO_STOP = {"but", "instead", "except", "only", "just", "tomorrow", "later", "first", "after", "before", "not"}
+# 21 Dec: "Shall I turn it up to 20?" -> "Yes, please. I tried to like people I. Yes, please." (10 words: a mishear
+# between two clear yeses). Longer than MAX_WORDS, so the AI took it and guessed a device. A reply that opens AND
+# closes with a plain yes, with nothing in between that negates, qualifies or changes the plan, is a yes.
+NOISY_YES_WORDS = 14
+NOISY_STOP = ECHO_STOP | {"actually", "wait", "hold", "cancel", "stop", "leave", "instead", "rather", "change", "different"}
 
 
 def _bare(word: str) -> str:
     return word.removesuffix("'s").removesuffix("s'") if len(word) > 3 else word
+
+
+def _yes_either_end(words: list[str]) -> bool:
+    """A yes said at both ends of a reply with a mishear between, and nothing in the middle that says otherwise."""
+    if not 5 <= len(words) <= NOISY_YES_WORDS:
+        return False
+    head = next((n for n in (3, 2, 1) if PLAIN_YES.fullmatch(" ".join(words[:n]))), 0)
+    tail = next((n for n in (3, 2, 1) if PLAIN_YES.fullmatch(" ".join(words[-n:]))), 0)
+    middle = words[head:len(words) - tail] if head and tail else []
+    return bool(middle) and not NEGATED.search(" ".join(middle)) and not NOISY_STOP & set(middle)
 
 
 def classify(text: str, language: str | None = None, asked: str | None = None) -> str | None:
@@ -52,7 +67,7 @@ def classify(text: str, language: str | None = None, asked: str | None = None) -
     if DONE.search(said):
         return "done"
     if len(words) > MAX_WORDS:
-        return None
+        return "yes" if _yes_either_end(words) else None
     if NO.match(said):
         return "no"
     if PLAIN_YES.fullmatch(said) and not NEGATED.search(" ".join(words[1:]).replace("why not", "")):

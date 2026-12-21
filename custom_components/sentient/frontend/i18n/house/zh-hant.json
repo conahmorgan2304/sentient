@@ -1937,5 +1937,7 @@
  "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "當你說出攝影機名稱、但不確定指的是哪一台時，Sentient 現在會以你說出的攝影機為準，因此攝影機歷史問題的回答更可靠。",
  "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.": "攝影機歷史問題現在會讀取你說出的攝影機，即使 AI 一開始選了另一台名稱相近的攝影機，因此你會得到真正的答案，而不是「我無法核實」。",
  "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射現在會從 AI 實際關掉的裝置中學習，不管你怎麼說，重新啟動後也會記得學到的內容。",
- "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "告訴 Sentient 你已完成一項保養，例如替水壺除垢，現在它的計數會重新開始，即使是在待辦清單上勾掉也一樣。"
+ "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "告訴 Sentient 你已完成一項保養，例如替水壺除垢，現在它的計數會重新開始，即使是在待辦清單上勾掉也一樣。",
+ "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} 已設為 {b} 度，但它處於關閉狀態，所以在開啟之前不會加熱。",
+ "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "當你對 Sentient 提出調高暖氣的建議回答「好」時，中間聽錯的一個詞不再會讓它中斷，已關閉的恆溫器現在會立刻被說明是關著的。"
 }
