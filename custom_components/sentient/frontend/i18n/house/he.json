@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "הבקרים יכולים לפעול לפי השעון המעורר בטלפון (הגדרות ← שקט וחדרים): החימום חם עד אז, בוקר בלי שעון מעורר הוא בוקר שינה, והלוח מציג את ההתראה הבאה של הבוקר.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "עוד אף אחד לא קם, והשעון המעורר היה מכוון ל־{a}. אני משאיר את כולם בשקט, אבל רושם את זה.",
  "alarm set for {a}": "שעון מעורר ל־{a}",
- "alarm set for {a}; still asleep at {b}": "שעון מעורר ל־{a}; עדיין ישנים ב־{b}"
+ "alarm set for {a}; still asleep at {b}": "שעון מעורר ל־{a}; עדיין ישנים ב־{b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient כבר לא משתמש באותו סיכום של Frigate לשני ביקורים נפרדים.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "אם הטעינה מחדש אינה מסתיימת, Sentient כבר לא עוצר את תיבת המשימות מוקדם מדי.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "הודעות רגילות בטאבלט כבר לא מסתירות התראות פעילות.",
+ "I haven't verified the system status.": "לא בדקתי את מצב המערכת.",
+ "I haven't confirmed that the recorded clip was shown.": "לא וידאתי שההקלטה הוצגה.",
+ "What was the best part of your day?": "מה היה הרגע הכי טוב ביום שלך?"
 }

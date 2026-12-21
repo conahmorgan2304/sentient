@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "सुबहें आपके फ़ोन के अलार्म के हिसाब से चल सकती हैं (सेटिंग्स → शांति और कमरे): हीटिंग तब तक गर्म रहती है, बिना अलार्म वाली सुबह आराम की सुबह है, और डैशबोर्ड अगला सुबह का अलार्म दिखाता है।",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "अभी कोई नहीं उठा है, और अलार्म {a} पर लगा था। मैं सबको आराम करने दे रहा हूँ, पर इसे दर्ज कर रहा हूँ।",
  "alarm set for {a}": "अलार्म {a} पर लगा",
- "alarm set for {a}; still asleep at {b}": "अलार्म {a} पर लगा; {b} पर अभी भी सो रहे हैं"
+ "alarm set for {a}; still asleep at {b}": "अलार्म {a} पर लगा; {b} पर अभी भी सो रहे हैं",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient अब दो अलग-अलग मुलाकातों के लिए Frigate का एक ही सारांश इस्तेमाल नहीं करता।",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "अगर दोबारा लोड करना पूरा न हो सके, तो Sentient अब कार्य इनबॉक्स को समय से पहले बंद नहीं करता।",
+ "Ordinary tablet notices no longer push active alerts out of view.": "टैबलेट की सामान्य सूचनाएँ अब सक्रिय चेतावनियों को नहीं छिपातीं।",
+ "I haven't verified the system status.": "मैंने सिस्टम की स्थिति की पुष्टि नहीं की है।",
+ "I haven't confirmed that the recorded clip was shown.": "मैं पुष्टि नहीं कर सका कि रिकॉर्डिंग दिखाई गई।",
+ "What was the best part of your day?": "आज आपके दिन का सबसे अच्छा पल कौन-सा था?"
 }

@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "A reggelek követhetik a telefon ébresztőjét (Beállítások → Csend és szobák): a fűtés addigra meleg, az ébresztő nélküli reggel kialvás, és az irányítópult mutatja a következő reggeli ébresztőt.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Még senki sincs fent, pedig az ébresztő {a}-ra volt állítva. Mindenkit békén hagyok, de feljegyzem.",
  "alarm set for {a}": "ébresztő {a}-ra",
- "alarm set for {a}; still asleep at {b}": "ébresztő {a}-ra; {b}-kor még alszanak"
+ "alarm set for {a}; still asleep at {b}": "ébresztő {a}-ra; {b}-kor még alszanak",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "A Sentient már nem használja ugyanazt a Frigate-összefoglalót két külön látogatáshoz.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Ha az újratöltés nem fejeződik be, a Sentient már nem állítja le idő előtt a feladatlistát.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "A táblagépen a szokásos értesítések már nem takarják el az aktív riasztásokat.",
+ "I haven't verified the system status.": "Nem ellenőriztem a rendszer állapotát.",
+ "I haven't confirmed that the recorded clip was shown.": "Nem tudtam megerősíteni, hogy a felvétel megjelent.",
+ "What was the best part of your day?": "Mi volt a napod legjobb része?"
 }

@@ -738,7 +738,9 @@ class Visitors:
                 break  # newest first: the rest are older still
             if visit.get("summary_pending") and start - SUMMARY_SLACK <= when <= start + SUMMARY_SPAN:
                 described.append(visit)
-        if not described:
+        # A review is camera- and time-bound, but visit rows have no shared
+        # Frigate ID. Leave ambiguous visits plain rather than guessing.
+        if len(described) != 1:
             return
         kind = FROM_CLIP_KIND.get(item.get("kind"), "unknown")
         if kind in ("visitor", "unknown") and DELIVERY_WORDS.search(summary):

@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.80.1": [
+        "Sentient no longer uses one Frigate summary for two separate visits.",
+        "If a reload cannot finish, Sentient no longer stops the Task inbox early.",
+        "Ordinary tablet notices no longer push active alerts out of view.",
+    ],
     "1.80.0": [
         "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.",
     ],

@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "সকাল আপনার ফোনের অ্যালার্ম অনুযায়ী চলতে পারে (সেটিংস → নীরবতা ও ঘর): হিটিং ততক্ষণে গরম হয়, অ্যালার্ম ছাড়া সকাল ঘুমোনোর সকাল, আর ড্যাশবোর্ড পরের সকালের অ্যালার্ম দেখায়।",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "এখনো কেউ ওঠেনি, আর অ্যালার্ম {a}-এ দেওয়া ছিল। আমি সবাইকে বিরক্ত করছি না, তবে লিখে রাখছি।",
  "alarm set for {a}": "অ্যালার্ম {a}-এ দেওয়া",
- "alarm set for {a}; still asleep at {b}": "অ্যালার্ম {a}-এ দেওয়া; {b}-এ এখনো ঘুমিয়ে"
+ "alarm set for {a}; still asleep at {b}": "অ্যালার্ম {a}-এ দেওয়া; {b}-এ এখনো ঘুমিয়ে",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient আর দুটি আলাদা ভিজিটের জন্য একই Frigate সারাংশ ব্যবহার করে না।",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "পুনরায় লোড শেষ না হলে Sentient আর কাজের ইনবক্স আগেই বন্ধ করে না।",
+ "Ordinary tablet notices no longer push active alerts out of view.": "ট্যাবলেটের সাধারণ বিজ্ঞপ্তি আর সক্রিয় সতর্কতা আড়াল করে না।",
+ "I haven't verified the system status.": "আমি সিস্টেমের অবস্থা যাচাই করিনি।",
+ "I haven't confirmed that the recorded clip was shown.": "রেকর্ড করা ক্লিপটি দেখানো হয়েছে কি না, তা নিশ্চিত করতে পারিনি।",
+ "What was the best part of your day?": "আজ আপনার দিনের সবচেয়ে ভালো মুহূর্ত কোনটি ছিল?"
 }

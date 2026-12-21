@@ -951,29 +951,42 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
 
 async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> bool:
+    from homeassistant.util.file import WriteError
+
     from .language import clear_translations
     from .camwake import clear as clear_camera_wakes
     from .llm_api import OPENINGS_KEY
 
+    runtime = entry.runtime_data
+    # A checked write can fail. Keep the entry usable, and let a later unload
+    # retry the pending write instead of dropping watch or camera outline data.
+    try:
+        await runtime.spots.async_flush()
+        await runtime.watches.async_flush()
+        await runtime.speech.async_flush_deliveries()
+        await runtime.sessions.memory.async_flush()
+        await runtime.ai.async_flush()
+    except (OSError, WriteError):
+        _LOGGER.warning("Sentient could not save pending settings or watch data; keeping the integration loaded")
+        return False
+
+    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+        return False
+
     clear_camera_wakes(hass)
     hass.data.pop(OPENINGS_KEY, None)
-    entry.runtime_data.ai.invalidate_requests()
-    entry.runtime_data.ai.clear_repair()
-    entry.runtime_data.watches.clear_camera_cache()
-    await entry.runtime_data.spots.async_flush()
-    await entry.runtime_data.watches.async_flush()
-    entry.runtime_data.task_inbox.stop()
+    runtime.ai.invalidate_requests()
+    runtime.ai.clear_repair()
+    runtime.watches.clear_camera_cache()
+    runtime.task_inbox.stop()
     try:
-        await entry.runtime_data.task_inbox.async_flush()
+        await runtime.task_inbox.async_flush()
     except OSError:
         _LOGGER.warning("Sentient could not save task inbox receipts before unload")
-    clear_translations(entry.runtime_data.ai, keep_pack=bool(entry.runtime_data.options.get("remember_language_phrases")))
-    entry.runtime_data.control.clear_recovery()
-    entry.runtime_data.household_tasks.clear()
-    await entry.runtime_data.speech.async_flush_deliveries()
-    await entry.runtime_data.sessions.memory.async_flush()
-    await entry.runtime_data.ai.async_flush()
-    return await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
+    clear_translations(runtime.ai, keep_pack=bool(runtime.options.get("remember_language_phrases")))
+    runtime.control.clear_recovery()
+    runtime.household_tasks.clear()
+    return True
 
 
 async def _async_register_panel(hass: HomeAssistant, entry: ConfigEntry) -> None:

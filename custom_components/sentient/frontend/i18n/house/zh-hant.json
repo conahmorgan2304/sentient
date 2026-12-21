@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "早晨可以跟隨你的手機鬧鐘（設定 → 安靜與房間）：暖氣會在那之前熱好，沒有鬧鐘的早上是賴床日，儀表板會顯示下一個早晨鬧鐘。",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "還沒人起床，鬧鐘定在 {a}。我不打擾大家，但記下了。",
  "alarm set for {a}": "鬧鐘定在 {a}",
- "alarm set for {a}; still asleep at {b}": "鬧鐘定在 {a}；{b} 仍在睡"
+ "alarm set for {a}; still asleep at {b}": "鬧鐘定在 {a}；{b} 仍在睡",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient 不再把同一則 Frigate 摘要用於兩次不同的訪問。",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "如果無法完成重新載入，Sentient 不再提前停止任務收件匣。",
+ "Ordinary tablet notices no longer push active alerts out of view.": "平板上的一般通知不再遮住作用中的警報。",
+ "I haven't verified the system status.": "我還沒有確認系統狀態。",
+ "I haven't confirmed that the recorded clip was shown.": "我無法確認錄影是否已顯示。",
+ "What was the best part of your day?": "你今天最開心的是甚麼？"
 }

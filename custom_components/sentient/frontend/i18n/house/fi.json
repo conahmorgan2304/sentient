@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Aamut voivat seurata puhelimen herätystä (Asetukset → Hiljaisuus ja huoneet): lämmitys on lämmin siihen mennessä, aamu ilman herätystä on lepoaamu ja ohjauspaneeli näyttää seuraavan aamuherätyksen.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Kukaan ei ole vielä hereillä, ja herätys oli asetettu kello {a}. Annan kaikkien olla, mutta kirjaan sen.",
  "alarm set for {a}": "herätys kello {a}",
- "alarm set for {a}; still asleep at {b}": "herätys kello {a}; vielä unessa kello {b}"
+ "alarm set for {a}; still asleep at {b}": "herätys kello {a}; vielä unessa kello {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient ei enää käytä samaa Frigate-yhteenvetoa kahdelle eri käynnille.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jos uudelleenlataus ei onnistu, Sentient ei enää pysäytä tehtävälistaa ennenaikaisesti.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Tabletin tavalliset ilmoitukset eivät enää peitä aktiivisia hälytyksiä.",
+ "I haven't verified the system status.": "En ole varmistanut järjestelmän tilaa.",
+ "I haven't confirmed that the recorded clip was shown.": "En ole varmistanut, että tallenne näytettiin.",
+ "What was the best part of your day?": "Mikä oli päiväsi paras hetki?"
 }
