@@ -35,6 +35,8 @@ from .heating_schedule import MAX_TEMP, MIN_TEMP
 from .temperature import (CELSIUS, FAHRENHEIT, display_unit, setting_in_unit, settings_in_unit,
                           settings_to_celsius)
 from .floors import CONF_FLOOR_HOLD, CONF_FLOOR_PRESENCE, DEFAULT_FLOOR_HOLD
+from .self_repair import CONF_SELF_REPAIR, DEFAULT_SELF_REPAIR, SELF_REPAIR_MODES
+from .thinker import CONF_THINKER
 from .ask_label import CONF_ASK_FIRST_LABEL, CONF_ASK_FIRST_LABEL_ON, DEFAULT_ASK_FIRST_LABEL
 from .const import (
     ACCOUNT_MEMORY_DEFAULT_LIMIT,
@@ -1003,6 +1005,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_SHARE_LEARNING, **d(CONF_SHARE_LEARNING, True)): selector.BooleanSelector(),
             vol.Required(CONF_SELF_ADJUST, **d(CONF_SELF_ADJUST, False)): selector.BooleanSelector(),
             vol.Required(CONF_PROPOSALS, **d(CONF_PROPOSALS, True)): selector.BooleanSelector(),
+            vol.Required(CONF_THINKER, **d(CONF_THINKER, True)): selector.BooleanSelector(),
+            vol.Required(CONF_SELF_REPAIR, **d(CONF_SELF_REPAIR, DEFAULT_SELF_REPAIR)): selector.SelectSelector(
+                selector.SelectSelectorConfig(options=SELF_REPAIR_MODES, translation_key="self_repair")
+            ),
             vol.Required(CONF_PRIVACY_LOG, **d(CONF_PRIVACY_LOG, True)): selector.BooleanSelector(),
             vol.Required("feature_quiet_days", **d("feature_quiet_days", 7)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=2, max=60, step=1, unit_of_measurement="d", mode=selector.NumberSelectorMode.BOX)

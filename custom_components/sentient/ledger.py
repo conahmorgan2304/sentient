@@ -278,6 +278,10 @@ class Ledger:
         await self.async_flush()
         return await self.db.call(lambda conn: self.db.changes(conn, **kwargs))
 
+    async def async_first(self) -> float | None:
+        """How far back the full record goes."""
+        return await self.db.call(self.db.first_change)
+
     def recent_rows(self, since: float, entity: str | None = None) -> list[dict[str, Any]]:
         return [r for r in self.recent if r["ts"] >= since and (entity is None or r["entity"] == entity)]
 

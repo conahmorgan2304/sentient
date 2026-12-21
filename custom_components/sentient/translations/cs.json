@@ -133,6 +133,8 @@
           "share_learning": "Řekni, co se naučil",
           "self_adjust": "Uprav se",
           "proposals": "Navrhněte změny v jeho nastavení",
+          "background_thinker": "Přemýšlet na pozadí",
+          "self_repair": "Opravovat vlastní problémy",
           "privacy_log": "Zaznamenejte si, co opouští dům",
           "feature_quiet_days": "Označit funkci jako v klidu po",
           "goals": "Cíle",
@@ -912,7 +914,9 @@
           "personal_memory_limit": "Nejvyšší počet uložených poznámek na účet. Snížení limitu zachová existující poznámky a pozastaví nové importy, dokud nebude místo.",
           "shared_memory_api": "Umožní přihlášeným správcům hledat nebo exportovat sdílené vzpomínky domácnosti z externích aplikací. Poznámky účtů a vzpomínky přiřazené hlasu zůstanou soukromé.",
           "telegram_enabled": "Umožní přihlášeným uživatelům Assist po potvrzení posílat zprávy nebo hlasové zprávy Telegram vybraným kontaktům. Vypnutí zachová vybrané kontakty.",
-          "telegram_contacts": "Vyberte entity oznámení bota Telegram pro lidi nebo chaty, kterým chcete psát. Pro hlasové požadavky používejte odlišné názvy chatů."
+          "telegram_contacts": "Vyberte entity oznámení bota Telegram pro lidi nebo chaty, kterým chcete psát. Pro hlasové požadavky používejte odlišné názvy chatů.",
+          "background_thinker": "Když je v domě klid, prochází jeho historii: světla, která lidé hned zase zhasínají, zvyky, které stojí za automatizaci (nejdřív vyzkoušenou na minulých týdnech), a zařízení, která začínají zlobit. Jen navrhuje; nic se nezmění, dokud neřeknete ano. Vypnutí smaže čekající nápady a ponechá schválené změny.",
+          "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené."
         }
       },
       "memories": {
@@ -1247,6 +1251,13 @@
         "auto": "Podle Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Vypnuto",
+        "ask": "Nejdřív se zeptat",
+        "auto": "Opravit, pokud to už dříve pomohlo"
       }
     }
   },

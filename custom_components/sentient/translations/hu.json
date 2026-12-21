@@ -133,6 +133,8 @@
           "share_learning": "Mondja el, mit tanult",
           "self_adjust": "Önbeállítás",
           "proposals": "Javasoljon változtatásokat a beállításaiban",
+          "background_thinker": "Gondolkodás a háttérben",
+          "self_repair": "Saját hibáinak javítása",
           "privacy_log": "Napló arról, mi hagyja el a házat",
           "feature_quiet_days": "Funkció csendes ennyi idő után",
           "goals": "Célok",
@@ -912,7 +914,9 @@
           "personal_memory_limit": "Fiókonként tárolható jegyzetek legnagyobb száma. A korlát csökkentése megtartja a meglévő jegyzeteket, és szünetelteti az új importálást, amíg nincs hely.",
           "shared_memory_api": "Lehetővé teszi, hogy bejelentkezett rendszergazdák külső alkalmazásokból keressenek vagy exportáljanak közös háztartási emlékeket. A fiókjegyzetek és a hanghoz kötött emlékek privátak maradnak.",
           "telegram_enabled": "Lehetővé teszi, hogy bejelentkezett Assist-felhasználók megerősítés után Telegram-üzenetet vagy hangüzenetet küldjenek a kiválasztott névjegyeknek. Kikapcsolva a kiválasztott névjegyek megmaradnak.",
-          "telegram_contacts": "Válaszd ki a Telegram-bot értesítési entitásait azokhoz a személyekhez vagy csevegésekhez, akiknek írni szeretnél. Hangkérésekhez használj egymástól eltérő csevegésneveket."
+          "telegram_contacts": "Válaszd ki a Telegram-bot értesítési entitásait azokhoz a személyekhez vagy csevegésekhez, akiknek írni szeretnél. Hangkérésekhez használj egymástól eltérő csevegésneveket.",
+          "background_thinker": "Amikor csend van a házban, átnézi az előzményeket: a lámpákat, amelyeket rögtön visszakapcsolnak, az automatizálást érdemlő szokásokat (előbb a múlt heteken kipróbálva) és a hibásodó eszközöket. Csak javasol; semmi sem változik, amíg igent nem mondasz. Kikapcsolva törli a várakozó ötleteket, és megtartja az elfogadott változtatásokat.",
+          "self_repair": "Újratölti a leállt integrációt, és kijavítja azokat az automatizálásokat, amelyek átnevezett vagy hiányzó eszközre mutatnak. Zárakat, riasztókat és szirénákat csak jelez. Az automatizálások javítása visszavonható. Kikapcsolva törli a várakozó javításokat, és megtartja az elvégzetteket."
         }
       },
       "memories": {
@@ -1247,6 +1251,13 @@
         "auto": "Home Assistant követése",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Ki",
+        "ask": "Előbb kérdezzen meg",
+        "auto": "Javítsa, ha korábban már bevált"
       }
     }
   },

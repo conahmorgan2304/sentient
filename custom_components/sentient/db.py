@@ -191,7 +191,8 @@ class Database:
     @staticmethod
     def changes(conn: sqlite3.Connection, *, entities: list[str] | None = None, since: float | None = None,
                 until: float | None = None, causes: list[str] | None = None, limit: int = 50,
-                newest_first: bool = True) -> list[dict[str, Any]]:
+                newest_first: bool = True, domains: list[str] | None = None,
+                changed_to: str | None = None) -> list[dict[str, Any]]:
         where, args = [], []
         if entities:
             where.append(f"entity IN ({','.join('?' * len(entities))})")
@@ -205,9 +206,34 @@ class Database:
         if causes:
             where.append(f"cause IN ({','.join('?' * len(causes))})")
             args += causes
+        if domains:
+            where.append(f"domain IN ({','.join('?' * len(domains))})")
+            args += domains
+        if changed_to is not None:
+            where.append("lower(new) = ?")
+            args.append(changed_to.lower())
         sql = "SELECT * FROM ledger" + (" WHERE " + " AND ".join(where) if where else "")
         sql += f" ORDER BY ts {'DESC' if newest_first else 'ASC'} LIMIT ?"
         return [dict(r) for r in conn.execute(sql, [*args, limit])]
+
+    @staticmethod
+    def first_change(conn: sqlite3.Connection) -> float | None:
+        """When the oldest change still kept in full was recorded."""
+        return conn.execute("SELECT MIN(ts) FROM ledger").fetchone()[0]
+
+    @staticmethod
+    def daily_counts(conn: sqlite3.Connection, since: float, domains: list[str], offset: float = 0) -> list[tuple[str, int, int]]:
+        """(entity, day number, real changes that day): going offline and coming back aren't changes."""
+        marks = ",".join("?" * len(domains))
+        return [tuple(r) for r in conn.execute(
+            f"SELECT entity, CAST((ts + ?) / 86400 AS INTEGER) AS day, COUNT(*) FROM ledger WHERE ts >= ? AND domain IN ({marks}) "
+            "AND old NOT IN ('unavailable', 'unknown') AND new NOT IN ('unavailable', 'unknown') GROUP BY entity, day",
+            (offset, since, *domains))]
+
+    @staticmethod
+    def went_offline(conn: sqlite3.Connection, since: float) -> list[tuple[float, str]]:
+        return [tuple(r) for r in conn.execute(
+            "SELECT ts, entity FROM ledger WHERE ts >= ? AND new = 'unavailable' ORDER BY ts", (since,))]
 
     @staticmethod
     def _summarise_and_drop(conn: sqlite3.Connection, where: str, args: tuple) -> int:

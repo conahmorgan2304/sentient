@@ -133,6 +133,8 @@
           "share_learning": "Dizer o que aprendeu",
           "self_adjust": "Ajustar-se",
           "proposals": "Sugerir alterações às suas definições",
+          "background_thinker": "Pensar em segundo plano",
+          "self_repair": "Reparar os próprios problemas",
           "privacy_log": "Registar o que sai de casa",
           "feature_quiet_days": "Considerar uma função parada após",
           "goals": "Objetivos",
@@ -912,7 +914,9 @@
           "personal_memory_limit": "Número máximo de notas guardadas por conta. Baixar o limite mantém as notas existentes e pausa novas importações até haver espaço.",
           "shared_memory_api": "Permite que administradores com sessão iniciada pesquisem ou exportem memórias partilhadas da casa a partir de apps externas. As notas das contas e as memórias atribuídas a uma voz continuam privadas.",
           "telegram_enabled": "Permite que utilizadores do Assist com sessão iniciada enviem mensagens ou notas de voz do Telegram aos contactos escolhidos depois de confirmarem. Desativar mantém os contactos escolhidos.",
-          "telegram_contacts": "Escolha as entidades de notificação do bot do Telegram das pessoas ou conversas a quem quer escrever. Use nomes de conversa distintos para pedidos de voz."
+          "telegram_contacts": "Escolha as entidades de notificação do bot do Telegram das pessoas ou conversas a quem quer escrever. Use nomes de conversa distintos para pedidos de voz.",
+          "background_thinker": "Quando a casa está sossegada, revê o seu histórico: luzes que as pessoas apagam logo a seguir, hábitos que merecem uma automação (testada primeiro com semanas passadas) e dispositivos a falhar. Só sugere; nada muda até dizer que sim. Desligar apaga as ideias pendentes e mantém as alterações aceites.",
+          "self_repair": "Recarrega uma integração que falhou e corrige automações que apontam para um dispositivo renomeado ou em falta. Fechaduras, alarmes e sirenes são apenas comunicados. As correções de automações podem ser anuladas. Desligar apaga as reparações pendentes e mantém as feitas."
         }
       },
       "memories": {
@@ -1247,6 +1251,13 @@
         "auto": "Seguir o Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Desligado",
+        "ask": "Perguntar primeiro",
+        "auto": "Reparar se já resultou antes"
       }
     }
   },

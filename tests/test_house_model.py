@@ -5,8 +5,9 @@ import math
 import random
 
 from homeassistant.components.recorder import get_instance
+from homeassistant.components.recorder.db_schema import Statistics, StatisticsMeta
 from homeassistant.components.recorder.models import StatisticMeanType
-from homeassistant.components.recorder.statistics import async_import_statistics
+from homeassistant.components.recorder.util import session_scope
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import area_registry as ar, entity_registry as er, llm
 from homeassistant.util import dt as dt_util
@@ -115,10 +116,20 @@ async def _setup(hass: HomeAssistant, freezer, **extra) -> MockConfigEntry:
     def at(h: int) -> datetime:
         return dt_util.utc_from_timestamp(h * 3600)
 
+    batches = []
+
     def load(entity: str, unit: str, kind: str, rows: list[dict], total: bool = False) -> None:
-        async_import_statistics(hass, {"mean_type": StatisticMeanType.NONE if total else StatisticMeanType.ARITHMETIC,
-                                       "has_sum": total, "name": None, "source": "recorder", "statistic_id": entity,
-                                       "unit_class": kind, "unit_of_measurement": unit}, rows)
+        batches.append(({"mean_type": StatisticMeanType.NONE if total else StatisticMeanType.ARITHMETIC,
+                         "has_sum": total, "name": None, "source": "recorder", "statistic_id": entity,
+                         "unit_class": kind, "unit_of_measurement": unit}, rows))
+
+    def write() -> None:
+        """All at once: importing them one by one takes a minute in the test recorder."""
+        with session_scope(hass=hass) as session:
+            for meta, rows in batches:
+                session.add(row := StatisticsMeta.from_meta(meta))
+                session.flush()
+                session.bulk_save_objects([Statistics.from_stats(row.id, r) for r in rows])
 
     for entity, values in ((LOUNGE, temps), (OUTSIDE, outside)):
         load(entity, "°C", "temperature", [{"start": at(h), "mean": v, "min": v, "max": v} for h, v in values.items()])
@@ -133,6 +144,7 @@ async def _setup(hass: HomeAssistant, freezer, **extra) -> MockConfigEntry:
     hass.states.async_set(KETTLE, str(total), {"device_class": "energy", "unit_of_measurement": "kWh",
                                                "state_class": "total", "source": KETTLE_POWER, "friendly_name": "Kettle energy"})
     hass.states.async_set(KETTLE_POWER, "0", {"device_class": "power", "unit_of_measurement": "W", "state_class": "measurement"})
+    await get_instance(hass).async_add_executor_job(write)
     for h in temps:  # the thermostat reads the lounge's air and asks for 21 when it's on
         hass.states.async_set(HEATER, "heat_cool", {"current_temperature": round(temps[h], 2), "temperature": 30 if on[h] else 5,
                                                     "friendly_name": "Heating"}, timestamp=h * 3600)
@@ -146,6 +158,11 @@ async def _setup(hass: HomeAssistant, freezer, **extra) -> MockConfigEntry:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
     return entry
+
+
+@pytest.fixture
+def recorder_config():
+    return {"commit_interval": 5}  # one commit for the fortnight of thermostat states, not one each
 
 
 @pytest.fixture
