@@ -1515,5 +1515,22 @@
  "Undo": "Fortryd",
  "Backup restored": "Backup gendannet",
  "Changed elsewhere": "Ændret et andet sted",
- "Changed again since, so left as they are:": "Ændret igen siden, så de bliver som de er:"
+ "Changed again since, so left as they are:": "Ændret igen siden, så de bliver som de er:",
+ "FEATURES": "FUNKTIONER",
+ "{0} WORKING": "{0} I GANG",
+ "{0} QUIET": "{0} STILLE",
+ "{0} WITH A PROBLEM": "{0} MED ET PROBLEM",
+ "WORKING": "I GANG",
+ "PROBLEM": "PROBLEM",
+ "used {0}× this week": "brugt {0}× i denne uge",
+ "{0} AI job this week": "{0} AI-opgave i denne uge",
+ "{0} AI jobs this week": "{0} AI-opgaver i denne uge",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "SENTIENTS EGNE AI-OPGAVER I DENNE UGE",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "STILLE = TÆNDT MEN UBRUGT I {0} DAGE",
+ "its AI isn't answering": "dens AI svarer ikke",
+ "its AI allowance is used up for today": "dens AI-kvote er brugt op for i dag",
+ "not used yet": "ikke brugt endnu",
+ "nothing has used it for {0} days": "intet har brugt den i {0} dage",
+ "Features": "Funktioner",
+ "{0} quiet": "{0} stille"
 }

@@ -1515,5 +1515,22 @@
  "Undo": "되돌리기",
  "Backup restored": "백업 복원됨",
  "Changed elsewhere": "다른 곳에서 변경됨",
- "Changed again since, so left as they are:": "그 뒤에 다시 바뀌어서 그대로 두었습니다:"
+ "Changed again since, so left as they are:": "그 뒤에 다시 바뀌어서 그대로 두었습니다:",
+ "FEATURES": "기능",
+ "{0} WORKING": "{0}개 작동 중",
+ "{0} QUIET": "{0}개 조용함",
+ "{0} WITH A PROBLEM": "{0}개 문제 있음",
+ "WORKING": "작동 중",
+ "PROBLEM": "문제",
+ "used {0}× this week": "이번 주 {0}회 사용",
+ "{0} AI job this week": "이번 주 AI 작업 {0}건",
+ "{0} AI jobs this week": "이번 주 AI 작업 {0}건",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "이번 주 SENTIENT 자체 AI 작업",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "조용함 = 켜져 있지만 {0}일간 사용 안 함",
+ "its AI isn't answering": "AI가 응답하지 않습니다",
+ "its AI allowance is used up for today": "오늘 AI 한도를 다 썼습니다",
+ "not used yet": "아직 사용 안 함",
+ "nothing has used it for {0} days": "{0}일간 아무것도 사용하지 않음",
+ "Features": "기능",
+ "{0} quiet": "{0}개 조용함"
 }

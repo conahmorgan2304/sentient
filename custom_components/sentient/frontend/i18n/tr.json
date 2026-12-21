@@ -1515,5 +1515,22 @@
  "Undo": "Geri alma",
  "Backup restored": "Yedek geri yüklendi",
  "Changed elsewhere": "Başka yerde değişti",
- "Changed again since, so left as they are:": "O zamandan beri yeniden değişti, olduğu gibi bırakıldı:"
+ "Changed again since, so left as they are:": "O zamandan beri yeniden değişti, olduğu gibi bırakıldı:",
+ "FEATURES": "ÖZELLİKLER",
+ "{0} WORKING": "{0} ÇALIŞIYOR",
+ "{0} QUIET": "{0} SESSİZ",
+ "{0} WITH A PROBLEM": "{0} SORUNLU",
+ "WORKING": "ÇALIŞIYOR",
+ "PROBLEM": "SORUN",
+ "used {0}× this week": "bu hafta {0}× kullanıldı",
+ "{0} AI job this week": "bu hafta {0} yapay zekâ işi",
+ "{0} AI jobs this week": "bu hafta {0} yapay zekâ işi",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "SENTIENT'IN BU HAFTAKİ KENDİ YAPAY ZEKÂ İŞLERİ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "SESSİZ = AÇIK AMA {0} GÜNDÜR KULLANILMIYOR",
+ "its AI isn't answering": "yapay zekâsı yanıt vermiyor",
+ "its AI allowance is used up for today": "bugünlük yapay zekâ hakkı doldu",
+ "not used yet": "henüz kullanılmadı",
+ "nothing has used it for {0} days": "{0} gündür hiçbir şey kullanmadı",
+ "Features": "Özellikler",
+ "{0} quiet": "{0} sessiz"
 }

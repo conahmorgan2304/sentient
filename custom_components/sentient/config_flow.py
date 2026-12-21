@@ -982,6 +982,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_SELF_ADJUST, **d(CONF_SELF_ADJUST, False)): selector.BooleanSelector(),
             vol.Required(CONF_PROPOSALS, **d(CONF_PROPOSALS, True)): selector.BooleanSelector(),
             vol.Required(CONF_PRIVACY_LOG, **d(CONF_PRIVACY_LOG, True)): selector.BooleanSelector(),
+            vol.Required("feature_quiet_days", **d("feature_quiet_days", 7)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=2, max=60, step=1, unit_of_measurement="d", mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Required(CONF_GOALS, **d(CONF_GOALS, False)): selector.BooleanSelector(),
             vol.Required(CONF_MANUALS, **d(CONF_MANUALS, False)): selector.BooleanSelector(),
             vol.Optional(CONF_MANUALS_FOLDER, **d(CONF_MANUALS_FOLDER, DEFAULT_MANUALS_FOLDER)): selector.TextSelector(),

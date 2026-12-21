@@ -125,7 +125,7 @@ const house = {
     state("weather.roof", "rainy", {temperature:9.4}),
     state("assist_satellite.front", "idle", {friendly_name:"Front desk"}),
     state("sensor.renamed_house", "awake"),
-    state("sensor.renamed_ai", "awake", {ai:{today:12}}),
+    state("sensor.renamed_ai", "awake", {ai:{today:12}, features:{on:18, working:11, quiet:2, new:3, problem:1}}),
   ].map((s) => [s.entity_id,s])),
   options:{
     persona:"Orbit", door_camera:["camera.porch"], clip_cameras:["camera.drive"], ignore_cameras:["camera.duplicate"],
@@ -216,6 +216,14 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal((await page.locator(".brand").textContent()).trim(), "");
     assert.deepEqual(await page.locator(".rail h2 .ttl").allTextContents(),
       ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
+    // 1.78: the Features ring (working out of switched on), amber with a problem, on the same row as the others
+    const rings = await page.evaluate(() => [...card.shadowRoot.querySelectorAll(".vit .vr")].map((r) => ({
+      text:r.textContent.trim(), amber:r.classList.contains("a"), top:Math.round(r.getBoundingClientRect().top)})));
+    const features = rings.find((r) => r.text.startsWith("11/18"));
+    assert.ok(features, JSON.stringify(rings));
+    assert.equal(features.text, "11/18Features1 to check");
+    assert.equal(features.amber, true);
+    assert.equal(new Set(rings.map((r) => r.top)).size, 1, `rings wrapped onto a second row: ${JSON.stringify(rings)}`);
     assert.deepEqual(await page.evaluate(() => card._held), [
       "security:binary_sensor.entry","cameras:binary_sensor.drive_person","climate:climate.downstairs","kitchen:water_heater.boiler",
     ]);

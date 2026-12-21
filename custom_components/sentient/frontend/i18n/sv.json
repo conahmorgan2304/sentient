@@ -1515,5 +1515,22 @@
  "Undo": "Ångra",
  "Backup restored": "Säkerhetskopia återställd",
  "Changed elsewhere": "Ändrad någon annanstans",
- "Changed again since, so left as they are:": "Ändrade igen sedan dess, så de lämnas som de är:"
+ "Changed again since, so left as they are:": "Ändrade igen sedan dess, så de lämnas som de är:",
+ "FEATURES": "FUNKTIONER",
+ "{0} WORKING": "{0} I GÅNG",
+ "{0} QUIET": "{0} TYSTA",
+ "{0} WITH A PROBLEM": "{0} MED ETT PROBLEM",
+ "WORKING": "I GÅNG",
+ "PROBLEM": "PROBLEM",
+ "used {0}× this week": "använd {0}× denna vecka",
+ "{0} AI job this week": "{0} AI-jobb denna vecka",
+ "{0} AI jobs this week": "{0} AI-jobb denna vecka",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "SENTIENTS EGNA AI-JOBB DENNA VECKA",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "TYST = PÅ MEN OANVÄND I {0} DAGAR",
+ "its AI isn't answering": "dess AI svarar inte",
+ "its AI allowance is used up for today": "dess AI-kvot är slut för i dag",
+ "not used yet": "inte använd än",
+ "nothing has used it for {0} days": "inget har använt den på {0} dagar",
+ "Features": "Funktioner",
+ "{0} quiet": "{0} tysta"
 }

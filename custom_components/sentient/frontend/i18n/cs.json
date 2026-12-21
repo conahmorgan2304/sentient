@@ -1515,5 +1515,22 @@
  "Undo": "Vrácení",
  "Backup restored": "Obnovená záloha",
  "Changed elsewhere": "Změněno jinde",
- "Changed again since, so left as they are:": "Od té doby znovu změněno, proto ponecháno beze změny:"
+ "Changed again since, so left as they are:": "Od té doby znovu změněno, proto ponecháno beze změny:",
+ "FEATURES": "FUNKCE",
+ "{0} WORKING": "{0} FUNGUJE",
+ "{0} QUIET": "{0} V KLIDU",
+ "{0} WITH A PROBLEM": "{0} S PROBLÉMEM",
+ "WORKING": "FUNGUJE",
+ "PROBLEM": "PROBLÉM",
+ "used {0}× this week": "použito {0}× tento týden",
+ "{0} AI job this week": "{0} úloha AI tento týden",
+ "{0} AI jobs this week": "{0} úloh AI tento týden",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "VLASTNÍ ÚLOHY AI SENTIENTU TENTO TÝDEN",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "V KLIDU = ZAPNUTO, ALE {0} DNÍ NEPOUŽITO",
+ "its AI isn't answering": "jeho AI neodpovídá",
+ "its AI allowance is used up for today": "jeho limit AI je na dnes vyčerpán",
+ "not used yet": "zatím nepoužito",
+ "nothing has used it for {0} days": "nic ho nepoužilo {0} dní",
+ "Features": "Funkce",
+ "{0} quiet": "{0} v klidu"
 }

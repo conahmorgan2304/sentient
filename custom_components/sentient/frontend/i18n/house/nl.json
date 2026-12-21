@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} geleerd · {b} zouden passen · {c} kwamen overeen",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Instellingen houden nu elke wijziging bij – via de instellingenpagina, met je stem, de wizard of een teruggezette back-up – met de waarde van daarvoor. Instellingen → Recente wijzigingen draait er elk met één tik terug.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient controleert het bewijs voordat het over opnames of de systeemstatus praat, en stelt een echte vraag als je daarom vraagt.",
- "Undo in Settings now leaves newer changes in place.": "Als je een wijziging in Instellingen ongedaan maakt, blijven nieuwere wijzigingen behouden."
+ "Undo in Settings now leaves newer changes in place.": "Als je een wijziging in Instellingen ongedaan maakt, blijven nieuwere wijzigingen behouden.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "De Mind-pagina toont nu elke functie met een badge (actief, stil, nieuw, een probleem of uit), met hoe vaak ze deze week is gebruikt en hoeveel AI-taken ze had. Core Vitals op het dashboard heeft een Functies-ring."
 }

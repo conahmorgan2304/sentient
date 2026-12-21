@@ -1515,5 +1515,22 @@
  "Undo": "Visszavonás",
  "Backup restored": "Biztonsági mentés visszaállítva",
  "Changed elsewhere": "Máshol módosítva",
- "Changed again since, so left as they are:": "Azóta újra módosítva, ezért változatlanul maradnak:"
+ "Changed again since, so left as they are:": "Azóta újra módosítva, ezért változatlanul maradnak:",
+ "FEATURES": "FUNKCIÓK",
+ "{0} WORKING": "{0} MŰKÖDIK",
+ "{0} QUIET": "{0} CSENDES",
+ "{0} WITH A PROBLEM": "{0} HIBÁVAL",
+ "WORKING": "MŰKÖDIK",
+ "PROBLEM": "HIBA",
+ "used {0}× this week": "{0}× használva a héten",
+ "{0} AI job this week": "{0} AI-feladat a héten",
+ "{0} AI jobs this week": "{0} AI-feladat a héten",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "A SENTIENT SAJÁT AI-FELADATAI A HÉTEN",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "CSENDES = BE VAN KAPCSOLVA, DE {0} NAPJA NEM HASZNÁLT",
+ "its AI isn't answering": "az AI-ja nem válaszol",
+ "its AI allowance is used up for today": "az AI-kerete mára elfogyott",
+ "not used yet": "még nem használt",
+ "nothing has used it for {0} days": "{0} napja semmi sem használta",
+ "Features": "Funkciók",
+ "{0} quiet": "{0} csendes"
 }

@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "A Sentient ellenőrzi a bizonyítékokat, mielőtt felvételekről vagy a rendszer állapotáról beszél, és kérésre valódi kérdést tesz fel.",
- "Undo in Settings now leaves newer changes in place.": "A beállításokban a visszavonás mostantól megőrzi az újabb módosításokat."
+ "Undo in Settings now leaves newer changes in place.": "A beállításokban a visszavonás mostantól megőrzi az újabb módosításokat.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "A Mind oldal most minden funkciót jelvénnyel mutat (működik, csendes, új, hiba vagy ki), azzal együtt, mennyit használták és hány AI-feladata volt a héten. A műszerfal Core Vitals részén Funkciók gyűrű is van."
 }

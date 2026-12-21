@@ -1515,5 +1515,22 @@
  "Undo": "元に戻す",
  "Backup restored": "バックアップを復元",
  "Changed elsewhere": "ほかの場所で変更",
- "Changed again since, so left as they are:": "その後また変更されたため、そのままにしました:"
+ "Changed again since, so left as they are:": "その後また変更されたため、そのままにしました:",
+ "FEATURES": "機能",
+ "{0} WORKING": "{0} 稼働中",
+ "{0} QUIET": "{0} 休止中",
+ "{0} WITH A PROBLEM": "{0} 問題あり",
+ "WORKING": "稼働中",
+ "PROBLEM": "問題",
+ "used {0}× this week": "今週 {0} 回使用",
+ "{0} AI job this week": "今週の AI ジョブ {0} 件",
+ "{0} AI jobs this week": "今週の AI ジョブ {0} 件",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "今週の SENTIENT 自身の AI ジョブ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "休止中 = オンだが {0} 日間未使用",
+ "its AI isn't answering": "AI が応答していません",
+ "its AI allowance is used up for today": "今日の AI 上限に達しました",
+ "not used yet": "まだ使われていません",
+ "nothing has used it for {0} days": "{0} 日間使われていません",
+ "Features": "機能",
+ "{0} quiet": "{0} 休止中"
 }

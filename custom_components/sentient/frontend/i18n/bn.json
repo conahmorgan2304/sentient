@@ -1515,5 +1515,22 @@
  "Undo": "ফেরানো",
  "Backup restored": "ব্যাকআপ ফেরানো হয়েছে",
  "Changed elsewhere": "অন্য কোথাও বদলানো",
- "Changed again since, so left as they are:": "এরপর আবার বদলানো হয়েছে, তাই যেমন আছে তেমনই রাখা হলো:"
+ "Changed again since, so left as they are:": "এরপর আবার বদলানো হয়েছে, তাই যেমন আছে তেমনই রাখা হলো:",
+ "FEATURES": "ফিচার",
+ "{0} WORKING": "{0}টি চালু",
+ "{0} QUIET": "{0}টি নিষ্ক্রিয়",
+ "{0} WITH A PROBLEM": "{0}টিতে সমস্যা",
+ "WORKING": "চালু",
+ "PROBLEM": "সমস্যা",
+ "used {0}× this week": "এই সপ্তাহে {0}× ব্যবহৃত",
+ "{0} AI job this week": "এই সপ্তাহে {0}টি AI কাজ",
+ "{0} AI jobs this week": "এই সপ্তাহে {0}টি AI কাজ",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "এই সপ্তাহে SENTIENT-এর নিজের AI কাজ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "নিষ্ক্রিয় = চালু কিন্তু {0} দিন ব্যবহার হয়নি",
+ "its AI isn't answering": "এর AI উত্তর দিচ্ছে না",
+ "its AI allowance is used up for today": "আজকের জন্য এর AI সীমা শেষ",
+ "not used yet": "এখনো ব্যবহার হয়নি",
+ "nothing has used it for {0} days": "{0} দিন কিছুই এটি ব্যবহার করেনি",
+ "Features": "ফিচার",
+ "{0} quiet": "{0}টি নিষ্ক্রিয়"
 }

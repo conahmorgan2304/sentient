@@ -1515,5 +1515,22 @@
  "Undo": "Urungkan",
  "Backup restored": "Cadangan dipulihkan",
  "Changed elsewhere": "Diubah di tempat lain",
- "Changed again since, so left as they are:": "Sudah diubah lagi sejak itu, jadi dibiarkan apa adanya:"
+ "Changed again since, so left as they are:": "Sudah diubah lagi sejak itu, jadi dibiarkan apa adanya:",
+ "FEATURES": "FITUR",
+ "{0} WORKING": "{0} BERJALAN",
+ "{0} QUIET": "{0} SENYAP",
+ "{0} WITH A PROBLEM": "{0} BERMASALAH",
+ "WORKING": "BERJALAN",
+ "PROBLEM": "MASALAH",
+ "used {0}× this week": "dipakai {0}× minggu ini",
+ "{0} AI job this week": "{0} tugas AI minggu ini",
+ "{0} AI jobs this week": "{0} tugas AI minggu ini",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "TUGAS AI MILIK SENTIENT SENDIRI MINGGU INI",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "SENYAP = AKTIF TAPI TIDAK DIPAKAI {0} HARI",
+ "its AI isn't answering": "AI-nya tidak menjawab",
+ "its AI allowance is used up for today": "jatah AI-nya habis untuk hari ini",
+ "not used yet": "belum dipakai",
+ "nothing has used it for {0} days": "tidak ada yang memakainya selama {0} hari",
+ "Features": "Fitur",
+ "{0} quiet": "{0} senyap"
 }

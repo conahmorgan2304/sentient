@@ -1515,5 +1515,22 @@
  "Undo": "Αναίρεση",
  "Backup restored": "Επαναφορά αντιγράφου",
  "Changed elsewhere": "Άλλαξε αλλού",
- "Changed again since, so left as they are:": "Άλλαξαν ξανά από τότε, οπότε μένουν όπως είναι:"
+ "Changed again since, so left as they are:": "Άλλαξαν ξανά από τότε, οπότε μένουν όπως είναι:",
+ "FEATURES": "ΛΕΙΤΟΥΡΓΙΕΣ",
+ "{0} WORKING": "{0} ΣΕ ΛΕΙΤΟΥΡΓΙΑ",
+ "{0} QUIET": "{0} ΑΔΡΑΝΕΙΣ",
+ "{0} WITH A PROBLEM": "{0} ΜΕ ΠΡΟΒΛΗΜΑ",
+ "WORKING": "ΣΕ ΛΕΙΤΟΥΡΓΙΑ",
+ "PROBLEM": "ΠΡΟΒΛΗΜΑ",
+ "used {0}× this week": "χρησιμοποιήθηκε {0}× αυτή την εβδομάδα",
+ "{0} AI job this week": "{0} εργασία AI αυτή την εβδομάδα",
+ "{0} AI jobs this week": "{0} εργασίες AI αυτή την εβδομάδα",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "ΟΙ ΔΙΚΕΣ ΕΡΓΑΣΙΕΣ AI ΤΟΥ SENTIENT ΑΥΤΗ ΤΗΝ ΕΒΔΟΜΑΔΑ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "ΑΔΡΑΝΗΣ = ΑΝΟΙΧΤΗ ΑΛΛΑ ΑΧΡΗΣΙΜΟΠΟΙΗΤΗ ΓΙΑ {0} ΜΕΡΕΣ",
+ "its AI isn't answering": "το AI της δεν απαντά",
+ "its AI allowance is used up for today": "το όριο AI της εξαντλήθηκε για σήμερα",
+ "not used yet": "δεν έχει χρησιμοποιηθεί ακόμη",
+ "nothing has used it for {0} days": "τίποτα δεν τη χρησιμοποίησε για {0} μέρες",
+ "Features": "Λειτουργίες",
+ "{0} quiet": "{0} αδρανείς"
 }

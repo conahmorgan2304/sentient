@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.78.0
+
+- **Feature health on the Mind page.** Sentient has about 35 optional features, and the only way to tell whether one was doing anything was the "How it's used" page, which counted a month of use but not AI jobs, and said nothing about trouble. Now (`usage.py`, `ai.py`) each feature gets a badge from what Sentient already counts:
+  - **working:** used by voice or it said something within the quiet limit, or it asked the AI this week (a doorbell look counts for "Visitors at the door", a camera question for "Looking through cameras");
+  - **quiet:** switched on, but nothing has used it for 7 days (Settings → Mind → Self-checks & privacy → "Call a feature quiet after", 2 to 60 days). It's a hint that a feature may not be needed, or that nothing is feeding it. Nothing is switched off by itself;
+  - **new:** counting began too recently to say;
+  - **a problem:** its AI isn't answering, or its own AI allowance (camera looks, clip watching, tidy checks, noticing) is used up for today;
+  - **off.**
+- Mind → How it's doing → **Features**: the ones that need a look first, each with a Settings button, then the working ones as chips with this week's count, Sentient's own AI jobs this week (voice answers, the self-test, overnight thinking), and the switched-off ones folded away.
+- **The Sentient Dashboard's Core Vitals has a Features ring:** features working out of those switched on, amber when one has a problem. The Mind sensor carries only these totals; each feature's row is fetched by the Mind page.
+- The AI meter now keeps a week of its jobs by kind (it kept only daily totals), so this needs no extra AI calls and nothing new leaves the house.
+
 ## 1.77.2
 
 - **Settings history.** Undo leaves fields changed again since the selected entry alone, even if their value later returned to the same value. Recent changes is shown only to administrators and distinguishes a failed load from an empty history.

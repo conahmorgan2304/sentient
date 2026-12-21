@@ -1515,5 +1515,22 @@
  "Undo": "Kumoaminen",
  "Backup restored": "Varmuuskopio palautettu",
  "Changed elsewhere": "Muutettu muualla",
- "Changed again since, so left as they are:": "Muutettu sen jälkeen uudelleen, joten ne jätetään ennalleen:"
+ "Changed again since, so left as they are:": "Muutettu sen jälkeen uudelleen, joten ne jätetään ennalleen:",
+ "FEATURES": "OMINAISUUDET",
+ "{0} WORKING": "{0} TOIMII",
+ "{0} QUIET": "{0} HILJAA",
+ "{0} WITH A PROBLEM": "{0} ONGELMIA",
+ "WORKING": "TOIMII",
+ "PROBLEM": "ONGELMA",
+ "used {0}× this week": "käytetty {0}× tällä viikolla",
+ "{0} AI job this week": "{0} tekoälytehtävä tällä viikolla",
+ "{0} AI jobs this week": "{0} tekoälytehtävää tällä viikolla",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "SENTIENTIN OMAT TEKOÄLYTEHTÄVÄT TÄLLÄ VIIKOLLA",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "HILJAA = PÄÄLLÄ MUTTA KÄYTTÄMÄTTÄ {0} PÄIVÄÄ",
+ "its AI isn't answering": "sen tekoäly ei vastaa",
+ "its AI allowance is used up for today": "sen tekoälykiintiö on käytetty tältä päivältä",
+ "not used yet": "ei vielä käytetty",
+ "nothing has used it for {0} days": "mikään ei ole käyttänyt sitä {0} päivään",
+ "Features": "Ominaisuudet",
+ "{0} quiet": "{0} hiljaa"
 }

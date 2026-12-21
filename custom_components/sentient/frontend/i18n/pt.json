@@ -1515,5 +1515,22 @@
  "Undo": "Anular",
  "Backup restored": "Cópia restaurada",
  "Changed elsewhere": "Alterado noutro sítio",
- "Changed again since, so left as they are:": "Alterados de novo desde então, por isso ficam como estão:"
+ "Changed again since, so left as they are:": "Alterados de novo desde então, por isso ficam como estão:",
+ "FEATURES": "FUNÇÕES",
+ "{0} WORKING": "{0} A FUNCIONAR",
+ "{0} QUIET": "{0} PARADAS",
+ "{0} WITH A PROBLEM": "{0} COM UM PROBLEMA",
+ "WORKING": "A FUNCIONAR",
+ "PROBLEM": "PROBLEMA",
+ "used {0}× this week": "usada {0}× esta semana",
+ "{0} AI job this week": "{0} tarefa de IA esta semana",
+ "{0} AI jobs this week": "{0} tarefas de IA esta semana",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "TAREFAS DE IA DO PRÓPRIO SENTIENT ESTA SEMANA",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "PARADA = LIGADA MAS SEM USO HÁ {0} DIAS",
+ "its AI isn't answering": "a sua IA não responde",
+ "its AI allowance is used up for today": "o seu limite de IA esgotou-se por hoje",
+ "not used yet": "ainda não usada",
+ "nothing has used it for {0} days": "nada a usou há {0} dias",
+ "Features": "Funções",
+ "{0} quiet": "{0} paradas"
 }

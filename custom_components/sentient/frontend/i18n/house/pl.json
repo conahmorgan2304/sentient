@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "Nauczone: {a} · potencjalne dopasowania: {b} · zgodne z wynikiem: {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ustawienia zapamiętują teraz każdą zmianę – ze strony ustawień, głosem, z kreatora albo z przywróconej kopii – razem z poprzednią wartością. Ustawienia → Ostatnie zmiany cofa każdą z nich jednym dotknięciem.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient sprawdza dane, zanim odpowie o nagraniach lub stanie systemu, i zadaje konkretne pytanie, gdy go o to poprosisz.",
- "Undo in Settings now leaves newer changes in place.": "Cofnięcie zmiany w ustawieniach nie narusza już nowszych zmian."
+ "Undo in Settings now leaves newer changes in place.": "Cofnięcie zmiany w ustawieniach nie narusza już nowszych zmian.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Strona Mind pokazuje teraz każdą funkcję z plakietką (działa, bezczynna, nowa, problem albo wyłączona) oraz jak często była używana i ile zadań AI wykonała w tym tygodniu. Core Vitals na pulpicie ma pierścień Funkcje."
 }

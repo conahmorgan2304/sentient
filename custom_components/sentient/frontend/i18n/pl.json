@@ -1515,5 +1515,22 @@
  "Undo": "Cofnięcie",
  "Backup restored": "Przywrócona kopia",
  "Changed elsewhere": "Zmienione gdzie indziej",
- "Changed again since, so left as they are:": "Od tamtej pory zmienione ponownie, więc zostają bez zmian:"
+ "Changed again since, so left as they are:": "Od tamtej pory zmienione ponownie, więc zostają bez zmian:",
+ "FEATURES": "FUNKCJE",
+ "{0} WORKING": "{0} DZIAŁA",
+ "{0} QUIET": "{0} BEZCZYNNE",
+ "{0} WITH A PROBLEM": "{0} Z PROBLEMEM",
+ "WORKING": "DZIAŁA",
+ "PROBLEM": "PROBLEM",
+ "used {0}× this week": "użyta {0}× w tym tygodniu",
+ "{0} AI job this week": "{0} zadanie AI w tym tygodniu",
+ "{0} AI jobs this week": "{0} zadań AI w tym tygodniu",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "WŁASNE ZADANIA AI SENTIENTA W TYM TYGODNIU",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "BEZCZYNNA = WŁĄCZONA, ALE NIEUŻYWANA OD {0} DNI",
+ "its AI isn't answering": "jej AI nie odpowiada",
+ "its AI allowance is used up for today": "jej limit AI na dziś się wyczerpał",
+ "not used yet": "jeszcze nieużywana",
+ "nothing has used it for {0} days": "nic jej nie użyło od {0} dni",
+ "Features": "Funkcje",
+ "{0} quiet": "{0} bezczynne"
 }

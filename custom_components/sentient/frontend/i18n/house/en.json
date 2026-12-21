@@ -934,6 +934,7 @@
  "The House tab can keep the results of your requested heating energy comparisons in a private task inbox.",
  "The Marketplace can now show how many times Sentient has been downloaded.",
  "The Mind page loads voice diagnostics separately. Recent speaker delivery details survive a restart.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.",
  "The PDF reader (pypdf) isn't installed, so manuals are read whole by the AI every time.",
  "The Sentient Dashboard now counts every camera in the house, not just the first few. How many cameras show a live picture at the same time is yours to choose (Settings › Sentient Dashboard).",
  "The Sentient Dashboard now follows your Home Assistant language, and an alarm without its own message is spoken and sent in that language too.",
