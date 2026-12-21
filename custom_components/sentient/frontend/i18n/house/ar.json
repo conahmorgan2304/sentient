@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "صارت الإعدادات تحتفظ بكل تغيير – من صفحة الإعدادات أو بالصوت أو بالمعالج أو من نسخة احتياطية مستعادة – مع القيمة السابقة. الإعدادات ← التغييرات الأخيرة تعيد أيًا منها بلمسة واحدة.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "يتحقق Sentient من الأدلة قبل الحديث عن المقاطع المسجلة أو حالة النظام، ويطرح سؤالاً فعلياً عندما تطلب منه ذلك.",
  "Undo in Settings now leaves newer changes in place.": "التراجع في الإعدادات لا يغيّر التعديلات الأحدث الآن.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "تعرض صفحة Mind الآن كل ميزة بشارة (تعمل، هادئة، جديدة، مشكلة أو متوقفة)، مع مدى استخدامها ومهام الذكاء الاصطناعي هذا الأسبوع. وأصبح في Core Vitals على اللوحة حلقة للميزات."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "تعرض صفحة Mind الآن كل ميزة بشارة (تعمل، هادئة، جديدة، مشكلة أو متوقفة)، مع مدى استخدامها ومهام الذكاء الاصطناعي هذا الأسبوع. وأصبح في Core Vitals على اللوحة حلقة للميزات.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "لم تعد الإشعارات العادية على الجهاز اللوحي تخفي التنبيهات النشطة.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "إذا تعذرت إعادة التحميل، فلن يوقف Sentient صندوق المهام قبل الأوان.",
+ "I haven't verified the system status.": "لم أتحقق من حالة النظام.",
+ "I haven't confirmed that the recorded clip was shown.": "لم أتأكد من عرض المقطع المسجل.",
+ "What was the best part of your day?": "ما أفضل شيء حدث لك اليوم؟",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "لم يعد Sentient يستخدم ملخصًا واحدًا من Frigate لزيارتين منفصلتين."
 }

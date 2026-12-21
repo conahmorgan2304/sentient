@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.78.1": [
+        "Sentient no longer uses one Frigate summary for two separate visits.",
+        "If a reload cannot finish, Sentient no longer stops the Task inbox early.",
+        "Ordinary tablet notices no longer push active alerts out of view.",
+    ],
     "1.78.0": [
         "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.",
     ],

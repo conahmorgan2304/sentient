@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Οι ρυθμίσεις κρατούν πλέον κάθε αλλαγή – από τη σελίδα ρυθμίσεων, με τη φωνή, τον οδηγό ή ένα αντίγραφο που επαναφέρθηκε – με την προηγούμενη τιμή. Ρυθμίσεις → Πρόσφατες αλλαγές αναιρεί οποιαδήποτε με ένα πάτημα.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Το Sentient ελέγχει τα στοιχεία πριν μιλήσει για καταγραφές ή την κατάσταση του συστήματος και κάνει μια πραγματική ερώτηση όταν το ζητάτε.",
  "Undo in Settings now leaves newer changes in place.": "Η αναίρεση στις Ρυθμίσεις διατηρεί πλέον τις νεότερες αλλαγές.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Η σελίδα Mind δείχνει τώρα κάθε λειτουργία με ένα σήμα (σε λειτουργία, αδρανής, νέα, πρόβλημα ή ανενεργή), μαζί με τη χρήση της και τις εργασίες AI αυτή την εβδομάδα. Το Core Vitals του πίνακα έχει δακτύλιο Λειτουργίες."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Η σελίδα Mind δείχνει τώρα κάθε λειτουργία με ένα σήμα (σε λειτουργία, αδρανής, νέα, πρόβλημα ή ανενεργή), μαζί με τη χρήση της και τις εργασίες AI αυτή την εβδομάδα. Το Core Vitals του πίνακα έχει δακτύλιο Λειτουργίες.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Οι απλές ειδοποιήσεις στο τάμπλετ δεν κρύβουν πλέον τις ενεργές προειδοποιήσεις.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Αν δεν ολοκληρωθεί η επαναφόρτωση, το Sentient δεν σταματά πλέον πρόωρα τα εισερχόμενα εργασιών.",
+ "I haven't verified the system status.": "Δεν έχω επαληθεύσει την κατάσταση του συστήματος.",
+ "I haven't confirmed that the recorded clip was shown.": "Δεν έχω επιβεβαιώσει ότι προβλήθηκε το καταγεγραμμένο βίντεο.",
+ "What was the best part of your day?": "Ποιο ήταν το καλύτερο πράγμα στη μέρα σου;",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Το Sentient δεν χρησιμοποιεί πλέον την ίδια σύνοψη του Frigate για δύο διαφορετικές επισκέψεις."
 }

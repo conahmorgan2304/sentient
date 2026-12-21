@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Die Einstellungen merken sich jetzt jede Änderung – auf der Einstellungsseite, per Sprache, im Assistenten oder durch eine wiederhergestellte Sicherung – samt dem vorherigen Wert. Einstellungen → Letzte Änderungen macht jede davon mit einem Tipp rückgängig.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient prüft die Belege, bevor es über Aufnahmen oder den Systemzustand spricht, und stellt auf Wunsch eine echte Frage.",
  "Undo in Settings now leaves newer changes in place.": "Beim Rückgängigmachen in den Einstellungen bleiben neuere Änderungen jetzt erhalten.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Die Mind-Seite zeigt jetzt jede Funktion mit einem Abzeichen (aktiv, ruhig, neu, Problem oder aus), dazu wie oft sie diese Woche genutzt wurde und wie viele KI-Aufträge sie hatte. Core Vitals im Dashboard hat einen Funktionen-Ring."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Die Mind-Seite zeigt jetzt jede Funktion mit einem Abzeichen (aktiv, ruhig, neu, Problem oder aus), dazu wie oft sie diese Woche genutzt wurde und wie viele KI-Aufträge sie hatte. Core Vitals im Dashboard hat einen Funktionen-Ring.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Normale Meldungen auf dem Tablet verdrängen keine aktiven Warnungen mehr.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Wenn das Neuladen nicht abgeschlossen werden kann, stoppt Sentient den Aufgabeneingang nicht mehr vorzeitig.",
+ "I haven't verified the system status.": "Ich habe den Systemstatus nicht überprüft.",
+ "I haven't confirmed that the recorded clip was shown.": "Ich konnte nicht bestätigen, dass der aufgezeichnete Clip angezeigt wurde.",
+ "What was the best part of your day?": "Was war das Beste an deinem Tag?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient verwendet nicht mehr dieselbe Frigate-Zusammenfassung für zwei verschiedene Besuche."
 }

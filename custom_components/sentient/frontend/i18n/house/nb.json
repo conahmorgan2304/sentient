@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Innstillingene tar nå vare på hver endring – fra innstillingssiden, med stemmen, veiviseren eller en gjenopprettet sikkerhetskopi – med verdien fra før. Innstillinger → Siste endringer angrer hvilken som helst med ett trykk.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient sjekker bevisene før den snakker om opptak eller systemstatus, og stiller et ordentlig spørsmål når du ber om det.",
  "Undo in Settings now leaves newer changes in place.": "Angring i innstillingene beholder nå nyere endringer.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind-siden viser nå hver funksjon med et merke (i gang, stille, ny, et problem eller av), med hvor mye den er brukt og hvor mange AI-jobber den har gjort denne uken. Core Vitals på dashbordet har en Funksjoner-ring."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind-siden viser nå hver funksjon med et merke (i gang, stille, ny, et problem eller av), med hvor mye den er brukt og hvor mange AI-jobber den har gjort denne uken. Core Vitals på dashbordet har en Funksjoner-ring.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Vanlige varsler på nettbrettet skjuler ikke lenger aktive alarmer.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Hvis en ny innlasting ikke kan fullføres, stopper ikke Sentient oppgaveinnboksen for tidlig lenger.",
+ "I haven't verified the system status.": "Jeg har ikke sjekket systemets tilstand.",
+ "I haven't confirmed that the recorded clip was shown.": "Jeg har ikke bekreftet at opptaket ble vist.",
+ "What was the best part of your day?": "Hva var det beste med dagen din?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient bruker ikke lenger samme Frigate-sammendrag for to forskjellige besøk."
 }

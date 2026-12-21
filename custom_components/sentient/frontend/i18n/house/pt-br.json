@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "As configurações agora guardam cada alteração – na página de configurações, por voz, no assistente ou ao restaurar um backup – com o valor anterior. Configurações → Alterações recentes desfaz qualquer uma com um toque.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "O Sentient verifica as evidências antes de falar sobre gravações ou o estado do sistema e faz uma pergunta de verdade quando você pede.",
  "Undo in Settings now leaves newer changes in place.": "Ao desfazer uma alteração nas Configurações, as alterações mais recentes são mantidas.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "A página Mind agora mostra cada recurso com um selo (funcionando, parado, novo, com problema ou desligado), com quanto foi usado e quantas tarefas de IA fez nesta semana. O Core Vitals do painel ganhou um anel Recursos."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "A página Mind agora mostra cada recurso com um selo (funcionando, parado, novo, com problema ou desligado), com quanto foi usado e quantas tarefas de IA fez nesta semana. O Core Vitals do painel ganhou um anel Recursos.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "As notificações comuns do tablet não ocultam mais os alertas ativos.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Se o recarregamento não for concluído, o Sentient não interrompe mais a caixa de tarefas cedo demais.",
+ "I haven't verified the system status.": "Não verifiquei o estado do sistema.",
+ "I haven't confirmed that the recorded clip was shown.": "Não consegui confirmar que a gravação foi exibida.",
+ "What was the best part of your day?": "Qual foi o melhor momento do seu dia?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "O Sentient não usa mais o mesmo resumo do Frigate para duas visitas diferentes."
 }

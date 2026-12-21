@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.78.1
+
+- **Frigate visit summaries.** A description is only attached when one pending visit matches. If two visits match the same recording, neither is relabelled or used to trigger a parcel follow-up.
+- **Voice language.** The built-in system-status caveat, unverified clip message and fallback follow-up question use the selected reply language, without translating the AI answer or making another model call.
+
+- **Reload safety.** Check pending storage writes before tearing down the runtime and do not stop Task Inbox or clear active runtime state when Home Assistant refuses to unload the platforms.
+
+- **Tablet screen.** Active alerts keep their place and camera above ordinary notices, even when the wording matches or the list is full. Alert and notice expiry is unchanged.
+
 ## 1.78.0
 
 - **Feature health on the Mind page.** Sentient has about 35 optional features, and the only way to tell whether one was doing anything was the "How it's used" page, which counted a month of use but not AI jobs, and said nothing about trouble. Now (`usage.py`, `ai.py`) each feature gets a badge from what Sentient already counts:

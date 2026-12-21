@@ -70,3 +70,22 @@ async def test_screen_actions_and_switching_it_off(hass: HomeAssistant) -> None:
     hass.bus.async_fire(EVENT_SPOKE, {"message": "Someone's at the door.", "source": "visitors"})
     await hass.async_block_till_done()
     assert not screen.cards and len(calls) == 1
+
+
+async def test_tablet_notices_do_not_hide_or_evict_critical_alert(hass: HomeAssistant) -> None:
+    hass.states.async_set("camera.doorbell", "idle")
+    entry = await _setup(hass)
+    screen = entry.runtime_data.screen
+    alert = screen.show("Check the front door.", "critical", alert=True, camera="camera.doorbell")
+    screen.show(alert["text"], "service")  # same wording, different priority and source
+    assert screen.describe()["cards"][0]["id"] == alert["id"]
+    for i in range(7):
+        screen.show(f"Notice {i}", "service")
+    await hass.async_block_till_done()
+    state = hass.states.get("sensor.nova_screen")
+    assert state.state == "alert"
+    assert state.attributes["cards"][0] == alert
+    assert len(state.attributes["cards"]) == 6
+    assert [c["text"] for c in screen.cards[1:]] == [f"Notice {i}" for i in reversed(range(2, 7))]
+    screen.dismiss(alert["id"])
+    assert screen.mode() == "notice"

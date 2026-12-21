@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Nastavení si teď pamatuje každou změnu – ze stránky nastavení, hlasem, z průvodce nebo z obnovené zálohy – i s předchozí hodnotou. Nastavení → Nedávné změny kteroukoli z nich vrátí jedním klepnutím.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient ověřuje podklady, než promluví o záznamech nebo stavu systému, a na požádání vám položí skutečnou otázku.",
  "Undo in Settings now leaves newer changes in place.": "Vrácení změny v nastavení nyní ponechá novější změny beze změny.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Stránka Mind teď ukazuje každou funkci se štítkem (funguje, v klidu, nová, problém nebo vypnuto), s tím, jak byla použita a kolik úloh AI tento týden měla. Core Vitals na nástěnce má prstenec Funkce."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Stránka Mind teď ukazuje každou funkci se štítkem (funguje, v klidu, nová, problém nebo vypnuto), s tím, jak byla použita a kolik úloh AI tento týden měla. Core Vitals na nástěnce má prstenec Funkce.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Běžná oznámení na tabletu už nezakrývají aktivní výstrahy.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Pokud se opětovné načtení nedokončí, Sentient už předčasně nezastaví schránku úloh.",
+ "I haven't verified the system status.": "Stav systému jsem neověřil.",
+ "I haven't confirmed that the recorded clip was shown.": "Nepotvrdil jsem, že se záznam zobrazil.",
+ "What was the best part of your day?": "Co bylo na dnešním dni nejlepší?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient už nepoužívá jeden souhrn z Frigate pro dvě různé návštěvy."
 }

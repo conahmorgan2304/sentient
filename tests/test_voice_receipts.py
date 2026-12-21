@@ -66,3 +66,14 @@ async def test_mixed_health_receipt_does_not_back_an_all_clear(assist):
                                 [llm.ToolInput("sentient_house_check", {})], "All systems are fine.")
     assert "All systems are fine" not in said
     assert not actions
+
+
+async def test_fixed_status_and_question_follow_selected_language_without_extra_ai(assist):
+    turn, model, actions, _, _, _ = assist
+    said, listen, _ = await turn(
+        "Are all the systems running? Ask me a question.",
+        "All systems are fine.", language="pl-PL",
+    )
+    assert said == "Nie udało mi się potwierdzić stanu systemu. Co było dziś dla Ciebie najlepsze?"
+    assert listen and not actions
+    model.assert_awaited_once()

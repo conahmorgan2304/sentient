@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "A Sentient ellenőrzi a bizonyítékokat, mielőtt felvételekről vagy a rendszer állapotáról beszél, és kérésre valódi kérdést tesz fel.",
  "Undo in Settings now leaves newer changes in place.": "A beállításokban a visszavonás mostantól megőrzi az újabb módosításokat.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "A Mind oldal most minden funkciót jelvénnyel mutat (működik, csendes, új, hiba vagy ki), azzal együtt, mennyit használták és hány AI-feladata volt a héten. A műszerfal Core Vitals részén Funkciók gyűrű is van."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "A Mind oldal most minden funkciót jelvénnyel mutat (működik, csendes, új, hiba vagy ki), azzal együtt, mennyit használták és hány AI-feladata volt a héten. A műszerfal Core Vitals részén Funkciók gyűrű is van.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "A táblagépen a szokásos értesítések már nem takarják el az aktív riasztásokat.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Ha az újratöltés nem fejeződik be, a Sentient már nem állítja le idő előtt a feladatlistát.",
+ "I haven't verified the system status.": "Nem ellenőriztem a rendszer állapotát.",
+ "I haven't confirmed that the recorded clip was shown.": "Nem tudtam megerősíteni, hogy a felvétel megjelent.",
+ "What was the best part of your day?": "Mi volt a napod legjobb része?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "A Sentient már nem használja ugyanazt a Frigate-összefoglalót két külön látogatáshoz."
 }

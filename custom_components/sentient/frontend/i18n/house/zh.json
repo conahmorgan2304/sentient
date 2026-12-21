@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "设置现在会记录每一项更改（来自设置页面、语音、向导或恢复的备份），以及更改前的值。设置 → 最近的更改，一点即可撤销其中任意一项。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在谈到录像片段或系统状态前会先核实，并在你要求时提出真正的问题。",
  "Undo in Settings now leaves newer changes in place.": "在设置中撤销更改时，现在会保留较新的更改。",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 页面现在用徽章显示每个功能（运行中、闲置、新、有问题或关闭），以及本周的使用次数和 AI 任务数。仪表盘的 Core Vitals 新增了功能环。"
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 页面现在用徽章显示每个功能（运行中、闲置、新、有问题或关闭），以及本周的使用次数和 AI 任务数。仪表盘的 Core Vitals 新增了功能环。",
+ "Ordinary tablet notices no longer push active alerts out of view.": "平板上的普通通知不再遮挡仍然有效的警报。",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "如果无法完成重新加载，Sentient 不再提前停止任务收件箱。",
+ "I haven't verified the system status.": "我还没有确认系统状态。",
+ "I haven't confirmed that the recorded clip was shown.": "我无法确认录像是否已显示。",
+ "What was the best part of your day?": "你今天最开心的是什么？",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient 不再把同一条 Frigate 摘要用于两次不同的来访。"
 }

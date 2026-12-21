@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Le impostazioni ora tengono ogni modifica – dalla pagina Impostazioni, a voce, dalla procedura guidata o da un backup ripristinato – con il valore di prima. Impostazioni → Modifiche recenti ne annulla una qualsiasi con un tocco.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient verifica le prove prima di parlare di registrazioni o dello stato del sistema e fa una vera domanda quando glielo chiedi.",
  "Undo in Settings now leaves newer changes in place.": "Annullare una modifica nelle impostazioni ora lascia intatte le modifiche più recenti.",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "La pagina Mind ora mostra ogni funzione con un badge (attiva, ferma, nuova, un problema o spenta), con quanto è stata usata e quante attività IA ha fatto questa settimana. Core Vitals nella dashboard ha un anello Funzioni."
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "La pagina Mind ora mostra ogni funzione con un badge (attiva, ferma, nuova, un problema o spenta), con quanto è stata usata e quante attività IA ha fatto questa settimana. Core Vitals nella dashboard ha un anello Funzioni.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Le normali notifiche del tablet non nascondono più gli avvisi attivi.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Se il ricaricamento non si conclude, Sentient non ferma più in anticipo la casella delle attività.",
+ "I haven't verified the system status.": "Non ho verificato lo stato del sistema.",
+ "I haven't confirmed that the recorded clip was shown.": "Non ho potuto confermare che la registrazione sia stata mostrata.",
+ "What was the best part of your day?": "Qual è stato il momento più bello della tua giornata?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient non usa più lo stesso riepilogo di Frigate per due visite distinte."
 }

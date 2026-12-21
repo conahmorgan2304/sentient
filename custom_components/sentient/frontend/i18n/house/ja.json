@@ -1918,5 +1918,11 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
  "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind ページで、各機能がバッジ（稼働中・休止中・新規・問題・オフ）と今週の使用回数・AI ジョブ数つきで表示されるようになりました。ダッシュボードの Core Vitals に機能リングが加わりました。"
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind ページで、各機能がバッジ（稼働中・休止中・新規・問題・オフ）と今週の使用回数・AI ジョブ数つきで表示されるようになりました。ダッシュボードの Core Vitals に機能リングが加わりました。",
+ "Ordinary tablet notices no longer push active alerts out of view.": "タブレットの通常の通知で、対応中の警告が隠れなくなりました。",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "再読み込みが完了できない場合でも、Sentient はタスク受信箱を途中で停止しなくなりました。",
+ "I haven't verified the system status.": "システムの状態はまだ確認していません。",
+ "I haven't confirmed that the recorded clip was shown.": "録画が表示されたかは確認できませんでした。",
+ "What was the best part of your day?": "今日は何が一番よかったですか？",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient は、別々の二つの訪問に同じ Frigate の要約を使わなくなりました。"
 }
