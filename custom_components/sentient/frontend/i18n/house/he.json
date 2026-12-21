@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient בודק את המידע לפני שהוא מדבר על הקלטות או על מצב המערכת, ושואל שאלה אמיתית כשמבקשים ממנו.",
  "Undo in Settings now leaves newer changes in place.": "ביטול שינוי בהגדרות משאיר כעת שינויים חדשים יותר ללא שינוי.",
  "Ordinary tablet notices no longer push active alerts out of view.": "הודעות רגילות בטאבלט כבר לא מסתירות התראות פעילות.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "אם הטעינה מחדש אינה מסתיימת, Sentient כבר לא עוצר את תיבת המשימות מוקדם מדי."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "אם הטעינה מחדש אינה מסתיימת, Sentient כבר לא עוצר את תיבת המשימות מוקדם מדי.",
+ "I haven't verified the system status.": "לא בדקתי את מצב המערכת.",
+ "I haven't confirmed that the recorded clip was shown.": "לא וידאתי שההקלטה הוצגה.",
+ "What was the best part of your day?": "מה היה הרגע הכי טוב ביום שלך?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient כבר לא משתמש באותו סיכום של Frigate לשני ביקורים נפרדים."
 }

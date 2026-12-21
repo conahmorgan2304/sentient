@@ -7,6 +7,8 @@ summarised the same moments itself.
 from datetime import timedelta
 from unittest.mock import patch
 
+import pytest
+
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_mock_service
@@ -112,3 +114,30 @@ async def test_the_bell_first_still_gets_its_own_look(hass: HomeAssistant) -> No
         await _flip(hass, "binary_sensor.doorbell", "on")
     assert len(ai) == 1
     assert entry.runtime_data.visitors.log[0]["description"] == "A man in a red coat"
+
+
+@pytest.mark.parametrize("older_household", [False, True])
+async def test_one_summary_is_not_attributed_to_two_possible_visits(
+    hass: HomeAssistant, older_household: bool,
+) -> None:
+    entry = await _frigate_house(hass)
+    visitors = entry.runtime_data.visitors
+    when = dt_util.utcnow()
+    latest = {"time": when.isoformat(), "summary_pending": True, "kind": "unknown",
+              "description": "someone at the door", "parcel": False}
+    older = {**latest, "time": (when - timedelta(seconds=30)).isoformat()}
+    if older_household:
+        older.update(household=True, kind="household", description="someone from the house")
+    visitors.log.appendleft(older)
+    visitors.log.appendleft(latest)
+    before = [dict(visit) for visit in visitors.log]
+    with (
+        patch.object(visitors, "_parcel_alerts", return_value=True),
+        patch.object(visitors, "_schedule") as schedule,
+        patch.object(visitors, "_save") as save,
+    ):
+        visitors.summary_arrived({"time": when.isoformat(), "camera": "doorbell",
+                                  "summary": "A delivery driver left a parcel.", "kind": "delivery"})
+    assert list(visitors.log) == before
+    schedule.assert_not_called()
+    save.assert_not_called()

@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Το Sentient ελέγχει τα στοιχεία πριν μιλήσει για καταγραφές ή την κατάσταση του συστήματος και κάνει μια πραγματική ερώτηση όταν το ζητάτε.",
  "Undo in Settings now leaves newer changes in place.": "Η αναίρεση στις Ρυθμίσεις διατηρεί πλέον τις νεότερες αλλαγές.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Οι απλές ειδοποιήσεις στο τάμπλετ δεν κρύβουν πλέον τις ενεργές προειδοποιήσεις.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Αν δεν ολοκληρωθεί η επαναφόρτωση, το Sentient δεν σταματά πλέον πρόωρα τα εισερχόμενα εργασιών."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Αν δεν ολοκληρωθεί η επαναφόρτωση, το Sentient δεν σταματά πλέον πρόωρα τα εισερχόμενα εργασιών.",
+ "I haven't verified the system status.": "Δεν έχω επαληθεύσει την κατάσταση του συστήματος.",
+ "I haven't confirmed that the recorded clip was shown.": "Δεν έχω επιβεβαιώσει ότι προβλήθηκε το καταγεγραμμένο βίντεο.",
+ "What was the best part of your day?": "Ποιο ήταν το καλύτερο πράγμα στη μέρα σου;",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Το Sentient δεν χρησιμοποιεί πλέον την ίδια σύνοψη του Frigate για δύο διαφορετικές επισκέψεις."
 }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.77.5
+
+- **Frigate visit summaries.** A description is only attached when one pending visit matches. If two visits match the same recording, neither is relabelled or used to trigger a parcel follow-up.
+- **Voice language.** The built-in system-status caveat, unverified clip message and fallback follow-up question use the selected reply language, without translating the AI answer or making another model call.
+
 ## 1.77.4
 
 - **Reload safety.** Check pending storage writes before tearing down the runtime and do not stop Task Inbox or clear active runtime state when Home Assistant refuses to unload the platforms.

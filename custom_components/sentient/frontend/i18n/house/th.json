@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient ตรวจสอบหลักฐานก่อนตอบเรื่องคลิปที่บันทึกไว้หรือสถานะของระบบ และจะถามคำถามจริง ๆ เมื่อคุณขอ",
  "Undo in Settings now leaves newer changes in place.": "การเลิกทำในหน้าการตั้งค่าจะไม่เปลี่ยนแปลงรายการที่แก้ไขในภายหลังอีกต่อไป",
  "Ordinary tablet notices no longer push active alerts out of view.": "การแจ้งเตือนทั่วไปบนแท็บเล็ตจะไม่บดบังการแจ้งเตือนสำคัญที่ยังมีผลอยู่",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "หากโหลดใหม่ไม่สำเร็จ Sentient จะไม่หยุดกล่องงานก่อนเวลาอีกต่อไป"
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "หากโหลดใหม่ไม่สำเร็จ Sentient จะไม่หยุดกล่องงานก่อนเวลาอีกต่อไป",
+ "I haven't verified the system status.": "ฉันยังไม่ได้ตรวจสอบสถานะของระบบ",
+ "I haven't confirmed that the recorded clip was shown.": "ฉันยังยืนยันไม่ได้ว่ามีการแสดงคลิปที่บันทึกไว้",
+ "What was the best part of your day?": "ช่วงไหนของวันนี้ที่คุณชอบที่สุด?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient จะไม่ใช้สรุปเดียวจาก Frigate สำหรับการมาเยือนสองครั้งที่แยกกันอีกต่อไป"
 }

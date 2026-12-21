@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient ověřuje podklady, než promluví o záznamech nebo stavu systému, a na požádání vám položí skutečnou otázku.",
  "Undo in Settings now leaves newer changes in place.": "Vrácení změny v nastavení nyní ponechá novější změny beze změny.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Běžná oznámení na tabletu už nezakrývají aktivní výstrahy.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Pokud se opětovné načtení nedokončí, Sentient už předčasně nezastaví schránku úloh."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Pokud se opětovné načtení nedokončí, Sentient už předčasně nezastaví schránku úloh.",
+ "I haven't verified the system status.": "Stav systému jsem neověřil.",
+ "I haven't confirmed that the recorded clip was shown.": "Nepotvrdil jsem, že se záznam zobrazil.",
+ "What was the best part of your day?": "Co bylo na dnešním dni nejlepší?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient už nepoužívá jeden souhrn z Frigate pro dvě různé návštěvy."
 }

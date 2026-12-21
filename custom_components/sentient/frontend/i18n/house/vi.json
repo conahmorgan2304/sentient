@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kiểm tra bằng chứng trước khi nói về đoạn ghi hình hoặc tình trạng hệ thống, và đặt câu hỏi thực sự khi bạn yêu cầu.",
  "Undo in Settings now leaves newer changes in place.": "Việc hoàn tác trong phần Cài đặt giờ giữ nguyên các thay đổi mới hơn.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Thông báo thông thường trên máy tính bảng không còn che các cảnh báo đang hoạt động.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Nếu không thể tải lại xong, Sentient không còn dừng hộp thư tác vụ quá sớm."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Nếu không thể tải lại xong, Sentient không còn dừng hộp thư tác vụ quá sớm.",
+ "I haven't verified the system status.": "Tôi chưa xác minh trạng thái hệ thống.",
+ "I haven't confirmed that the recorded clip was shown.": "Tôi chưa xác nhận được đoạn ghi hình đã hiển thị.",
+ "What was the best part of your day?": "Điều gì tuyệt nhất trong ngày hôm nay của bạn?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient không còn dùng cùng một bản tóm tắt Frigate cho hai lượt ghé thăm riêng biệt."
 }

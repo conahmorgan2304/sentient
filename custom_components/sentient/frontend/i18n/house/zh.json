@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在谈到录像片段或系统状态前会先核实，并在你要求时提出真正的问题。",
  "Undo in Settings now leaves newer changes in place.": "在设置中撤销更改时，现在会保留较新的更改。",
  "Ordinary tablet notices no longer push active alerts out of view.": "平板上的普通通知不再遮挡仍然有效的警报。",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "如果无法完成重新加载，Sentient 不再提前停止任务收件箱。"
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "如果无法完成重新加载，Sentient 不再提前停止任务收件箱。",
+ "I haven't verified the system status.": "我还没有确认系统状态。",
+ "I haven't confirmed that the recorded clip was shown.": "我无法确认录像是否已显示。",
+ "What was the best part of your day?": "你今天最开心的是什么？",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient 不再把同一条 Frigate 摘要用于两次不同的来访。"
 }

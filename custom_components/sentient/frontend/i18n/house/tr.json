@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient, kayıtlı klipler veya sistem durumu hakkında konuşmadan önce kanıtları kontrol eder ve istediğinizde gerçek bir soru sorar.",
  "Undo in Settings now leaves newer changes in place.": "Ayarlarda bir değişikliği geri almak artık daha yeni değişiklikleri korur.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Tabletteki sıradan bildirimler artık etkin uyarıları gizlemiyor.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Yeniden yükleme tamamlanamazsa Sentient artık görev gelen kutusunu erken durdurmaz."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Yeniden yükleme tamamlanamazsa Sentient artık görev gelen kutusunu erken durdurmaz.",
+ "I haven't verified the system status.": "Sistemin durumunu doğrulamadım.",
+ "I haven't confirmed that the recorded clip was shown.": "Kaydın gösterildiğini doğrulayamadım.",
+ "What was the best part of your day?": "Gününün en güzel kısmı neydi?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient artık iki ayrı ziyaret için aynı Frigate özetini kullanmıyor."
 }

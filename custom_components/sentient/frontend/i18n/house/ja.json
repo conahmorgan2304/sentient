@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
  "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。",
  "Ordinary tablet notices no longer push active alerts out of view.": "タブレットの通常の通知で、対応中の警告が隠れなくなりました。",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "再読み込みが完了できない場合でも、Sentient はタスク受信箱を途中で停止しなくなりました。"
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "再読み込みが完了できない場合でも、Sentient はタスク受信箱を途中で停止しなくなりました。",
+ "I haven't verified the system status.": "システムの状態はまだ確認していません。",
+ "I haven't confirmed that the recorded clip was shown.": "録画が表示されたかは確認できませんでした。",
+ "What was the best part of your day?": "今日は何が一番よかったですか？",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient は、別々の二つの訪問に同じ Frigate の要約を使わなくなりました。"
 }

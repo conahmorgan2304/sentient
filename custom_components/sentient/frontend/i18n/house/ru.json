@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient проверяет данные, прежде чем говорить о записях или состоянии системы, и задаёт настоящий вопрос, когда вы об этом просите.",
  "Undo in Settings now leaves newer changes in place.": "Отмена изменения в настройках теперь сохраняет более поздние изменения.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Обычные уведомления на планшете больше не скрывают активные предупреждения.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Если перезагрузка не завершается, Sentient больше не останавливает очередь задач раньше времени."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Если перезагрузка не завершается, Sentient больше не останавливает очередь задач раньше времени.",
+ "I haven't verified the system status.": "Я не проверил состояние системы.",
+ "I haven't confirmed that the recorded clip was shown.": "Я не смог подтвердить, что запись была показана.",
+ "What was the best part of your day?": "Что сегодня было самым хорошим?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient больше не использует одно описание Frigate для двух разных визитов."
 }

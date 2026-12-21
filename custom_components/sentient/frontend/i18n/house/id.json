@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient memeriksa bukti sebelum membahas rekaman atau kondisi sistem, dan mengajukan pertanyaan sungguhan saat diminta.",
  "Undo in Settings now leaves newer changes in place.": "Membatalkan perubahan di Pengaturan kini tidak mengubah perubahan yang lebih baru.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Notifikasi biasa di tablet tidak lagi menyembunyikan peringatan aktif.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jika pemuatan ulang tidak dapat selesai, Sentient tidak lagi menghentikan kotak tugas lebih awal."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jika pemuatan ulang tidak dapat selesai, Sentient tidak lagi menghentikan kotak tugas lebih awal.",
+ "I haven't verified the system status.": "Saya belum memeriksa keadaan sistem.",
+ "I haven't confirmed that the recorded clip was shown.": "Saya belum memastikan bahwa rekamannya ditampilkan.",
+ "What was the best part of your day?": "Apa bagian terbaik dari harimu?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient tidak lagi memakai satu ringkasan Frigate untuk dua kunjungan yang berbeda."
 }

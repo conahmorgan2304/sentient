@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient는 녹화 영상이나 시스템 상태를 알려 주기 전에 근거를 확인하고, 요청하면 실제로 질문을 합니다.",
  "Undo in Settings now leaves newer changes in place.": "설정에서 변경을 되돌려도 이제 이후 변경 사항은 그대로 유지됩니다.",
  "Ordinary tablet notices no longer push active alerts out of view.": "태블릿의 일반 알림이 더 이상 활성 경고를 가리지 않습니다.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "다시 불러오기가 완료되지 않아도 Sentient가 작업 편지함을 미리 중지하지 않습니다."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "다시 불러오기가 완료되지 않아도 Sentient가 작업 편지함을 미리 중지하지 않습니다.",
+ "I haven't verified the system status.": "시스템 상태를 확인하지 못했어요.",
+ "I haven't confirmed that the recorded clip was shown.": "녹화 영상이 표시됐는지 확인하지 못했어요.",
+ "What was the best part of your day?": "오늘 가장 좋았던 순간은 언제였나요?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient는 서로 다른 두 방문에 같은 Frigate 요약을 사용하지 않습니다."
 }

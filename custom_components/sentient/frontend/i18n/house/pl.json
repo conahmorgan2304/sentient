@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient sprawdza dane, zanim odpowie o nagraniach lub stanie systemu, i zadaje konkretne pytanie, gdy go o to poprosisz.",
  "Undo in Settings now leaves newer changes in place.": "Cofnięcie zmiany w ustawieniach nie narusza już nowszych zmian.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Zwykłe powiadomienia na tablecie nie zasłaniają już aktywnych alertów.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jeśli ponowne wczytanie się nie powiedzie, Sentient nie zatrzymuje już przedwcześnie skrzynki zadań."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jeśli ponowne wczytanie się nie powiedzie, Sentient nie zatrzymuje już przedwcześnie skrzynki zadań.",
+ "I haven't verified the system status.": "Nie udało mi się potwierdzić stanu systemu.",
+ "I haven't confirmed that the recorded clip was shown.": "Nie udało mi się potwierdzić, że nagranie zostało wyświetlone.",
+ "What was the best part of your day?": "Co było dziś dla Ciebie najlepsze?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient nie używa już tego samego podsumowania z Frigate dla dwóch osobnych wizyt."
 }

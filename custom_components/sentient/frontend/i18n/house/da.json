@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient tjekker grundlaget, før den taler om optagelser eller systemets tilstand, og stiller et rigtigt spørgsmål, når du beder om det.",
  "Undo in Settings now leaves newer changes in place.": "Når du fortryder i Indstillinger, bevares nyere ændringer nu.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Almindelige beskeder på tabletten skjuler ikke længere aktive alarmer.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Hvis en genindlæsning ikke kan fuldføres, stopper Sentient ikke længere opgaveindbakken for tidligt."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Hvis en genindlæsning ikke kan fuldføres, stopper Sentient ikke længere opgaveindbakken for tidligt.",
+ "I haven't verified the system status.": "Jeg har ikke tjekket systemets tilstand.",
+ "I haven't confirmed that the recorded clip was shown.": "Jeg har ikke bekræftet, at optagelsen blev vist.",
+ "What was the best part of your day?": "Hvad var det bedste ved din dag?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient bruger ikke længere den samme Frigate-opsummering til to forskellige besøg."
 }

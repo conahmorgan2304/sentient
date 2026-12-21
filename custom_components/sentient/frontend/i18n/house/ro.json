@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient verifică dovezile înainte să răspundă despre înregistrări sau starea sistemului și pune o întrebare adevărată când îi ceri.",
  "Undo in Settings now leaves newer changes in place.": "Anularea unei modificări din Setări păstrează acum modificările mai recente.",
  "Ordinary tablet notices no longer push active alerts out of view.": "Notificările obişnuite de pe tabletă nu mai ascund alertele active.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Dacă reîncărcarea nu se poate termina, Sentient nu mai oprește prematur lista de sarcini."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Dacă reîncărcarea nu se poate termina, Sentient nu mai oprește prematur lista de sarcini.",
+ "I haven't verified the system status.": "Nu am verificat starea sistemului.",
+ "I haven't confirmed that the recorded clip was shown.": "Nu am confirmat că înregistrarea a fost afișată.",
+ "What was the best part of your day?": "Care a fost cel mai frumos moment al zilei tale?",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient nu mai folosește același rezumat Frigate pentru două vizite separate."
 }

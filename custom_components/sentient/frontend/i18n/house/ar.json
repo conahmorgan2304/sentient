@@ -1919,5 +1919,9 @@
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "يتحقق Sentient من الأدلة قبل الحديث عن المقاطع المسجلة أو حالة النظام، ويطرح سؤالاً فعلياً عندما تطلب منه ذلك.",
  "Undo in Settings now leaves newer changes in place.": "التراجع في الإعدادات لا يغيّر التعديلات الأحدث الآن.",
  "Ordinary tablet notices no longer push active alerts out of view.": "لم تعد الإشعارات العادية على الجهاز اللوحي تخفي التنبيهات النشطة.",
- "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "إذا تعذرت إعادة التحميل، فلن يوقف Sentient صندوق المهام قبل الأوان."
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "إذا تعذرت إعادة التحميل، فلن يوقف Sentient صندوق المهام قبل الأوان.",
+ "I haven't verified the system status.": "لم أتحقق من حالة النظام.",
+ "I haven't confirmed that the recorded clip was shown.": "لم أتأكد من عرض المقطع المسجل.",
+ "What was the best part of your day?": "ما أفضل شيء حدث لك اليوم؟",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "لم يعد Sentient يستخدم ملخصًا واحدًا من Frigate لزيارتين منفصلتين."
 }
