@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} مضبوط على {b} درجة، لكنه مطفأ، لذا لن يسخّن حتى يُشغَّل.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "عندما تقول نعم لعرض Sentient برفع التدفئة، لم تعد كلمة غير واضحة في الوسط توقفه، ويُقال الآن فورًا إن المنظّم مطفأ.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "يمكن إعطاء أولوية للبث المباشر للكاميرا على نوافذ اللقطات في الأجهزة اللوحية المحددة.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "يمكنك الآن تحديد مدة ظهور لقطات الكاميرا المنبثقة على الأجهزة اللوحية. المدة الافتراضية 15 ثانية."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "يمكنك الآن تحديد مدة ظهور لقطات الكاميرا المنبثقة على الأجهزة اللوحية. المدة الافتراضية 15 ثانية.",
+ "Volume is at {b}%.": "مستوى الصوت {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "طلبت مستوى صوت {b}%، لكن السماعة لم تؤكد ذلك بعد.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "تركت {a} كما كان، لأنه يجب السؤال أولًا. اذكر اسمه إذا أردت تغييره.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "غيّرت {a} دون سؤال ولم أتمكن من إعادته. يرجى التحقق منه.",
+ "{a} {b} devices are back to normal": "عادت {a} من أجهزة {b} إلى العمل بشكل طبيعي",
+ "Checked its answer before speaking, and tried again": "تحقق من إجابته قبل النطق وحاول مرة أخرى",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» تعني الآن 30%: يضبط Sentient فورًا السماعة التي تتحدث إليها، و«a bit louder» تعمل أيضًا.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "يتحقق Sentient من إجابته قبل النطق ويحاول مرة أخرى إذا لم يُنفّذ شيء أو لم يُراجَع (الإعدادات ← الصوت).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "الأجهزة ذات الملصق «Sentient: ask first» التي لم يطلبها أحد تُعاد فورًا كما كانت إذا غيّرها الذكاء الاصطناعي."
 }

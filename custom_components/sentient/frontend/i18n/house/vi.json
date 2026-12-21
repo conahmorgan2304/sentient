@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} được đặt ở {b} độ, nhưng đang tắt nên sẽ không sưởi cho đến khi được bật.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Khi bạn nói đồng ý với đề nghị tăng sưởi của Sentient, một từ nghe nhầm ở giữa không còn làm nó dừng lại, và bộ điều nhiệt đang tắt giờ được báo là đang tắt ngay lập tức.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Trên các máy tính bảng đã chọn, hình ảnh camera trực tiếp có thể được ưu tiên hơn cửa sổ ảnh chụp.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Giờ bạn có thể chọn thời gian hiển thị cửa sổ bật lên chứa ảnh chụp từ camera trên máy tính bảng. Mặc định là 15 giây."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Giờ bạn có thể chọn thời gian hiển thị cửa sổ bật lên chứa ảnh chụp từ camera trên máy tính bảng. Mặc định là 15 giây.",
+ "Volume is at {b}%.": "Âm lượng ở mức {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Tôi đã yêu cầu âm lượng {b}%, nhưng loa chưa xác nhận.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Tôi đã để {a} như cũ, vì phải hỏi trước. Hãy gọi đúng tên nếu bạn muốn thay đổi.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Tôi đã thay đổi {a} mà chưa hỏi trước và không đưa về như cũ được. Vui lòng kiểm tra.",
+ "{a} {b} devices are back to normal": "{a} thiết bị {b} đã trở lại bình thường",
+ "Checked its answer before speaking, and tried again": "Đã kiểm tra câu trả lời trước khi nói và thử lại",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" giờ nghĩa là 30%: Sentient chỉnh ngay loa bạn đang nói chuyện, và \"a bit louder\" cũng dùng được.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kiểm tra câu trả lời trước khi nói và thử thêm một lần nếu có việc chưa làm hoặc chưa tra cứu (Cài đặt → Giọng nói).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi."
 }

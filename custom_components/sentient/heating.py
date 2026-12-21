@@ -58,6 +58,7 @@ WAKE_FROM, WAKE_UNTIL = time(4, 30), time(11, 0)
 LOOKAHEAD = timedelta(hours=4)
 RESTORE_AFTER = timedelta(minutes=45)
 CONFIRM_WITHIN = timedelta(minutes=10)
+OFF_BLIP = timedelta(minutes=2)  # a thermostat restarting says "off" for a moment: it isn't someone switching it off
 RESTORE_GRACE = timedelta(hours=1)
 
 
@@ -279,6 +280,7 @@ class Heating:
         self.wake: dict[str, int | None] = {}
         self.last_run: str | None = None
         self._boosted: dict[str, dict[str, Any]] = {}
+        self._gone_off: dict[str, datetime] = {}  # a turned-up thermostat reporting "off", and since when
         self._done_day: dict[str, str] = {}
         self._unsubs: list = []
         self.learner = None  # set by the runtime: tells it which changes automations made
@@ -610,6 +612,7 @@ class Heating:
     def _drop(self, entity_id, boost):
         if self._boosted.get(entity_id) is boost:
             self._boosted.pop(entity_id)
+            self._gone_off.pop(entity_id, None)
             self._save()
 
     def _unconfirmed(self, entity_id, boost):
@@ -640,9 +643,17 @@ class Heating:
             elif deadline is None or now > deadline:
                 self._unconfirmed(entity_id, boost)
                 return False
+        elif (boost.get('status') == 'active' and state.state == 'off' and (boost.get('owned') or {}).get('state') != 'off'):
+            # 21 Dec, live: a battery change made the thermostat report "off" for 3.6 seconds, which was taken for
+            # someone switching it off, so the heating never went back down. Off has to last before it counts.
+            since = self._gone_off.setdefault(entity_id, now)
+            if now - since >= OFF_BLIP:
+                self._drop(entity_id, boost)
+            return False
         elif boost.get('status') != 'active' or controls != boost.get('owned'):
             self._drop(entity_id, boost)
             return False
+        self._gone_off.pop(entity_id, None)
         return boost.get('status') == 'active'
 
     @callback
@@ -721,6 +732,8 @@ class Heating:
         options, stamp = self.options, self._stamp()
         st = self.hass.states.get(entity_id)
         if not self._observe(entity_id, boost, st, dt_util.utcnow()):
+            if entity_id in self._gone_off:
+                self._drop(entity_id, boost)  # off when it's due back: off is how it stays
             return  # unavailable: retain briefly; changed/unconfirmed: never restore blindly
         self._drop(entity_id, boost)  # consume this exact record before awaiting; never remove a newer one
         context = own_context(self.hass, 'heating')

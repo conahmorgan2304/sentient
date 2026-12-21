@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} ist auf {b} Grad eingestellt, aber ausgeschaltet und heizt deshalb erst, wenn es eingeschaltet wird.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Wenn du Sentients Angebot, die Heizung höherzustellen, mit Ja beantwortest, stört ein verhörtes Wort dazwischen nicht mehr, und ein ausgeschalteter Thermostat wird jetzt sofort als ausgeschaltet gemeldet.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Auf ausgewählten Tablets kann die Kamera-Liveansicht Vorrang vor eingeblendeten Schnappschüssen haben.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kannst jetzt einstellen, wie lange Kamera-Schnappschüsse auf Tablets eingeblendet bleiben. Standard sind 15 Sekunden."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kannst jetzt einstellen, wie lange Kamera-Schnappschüsse auf Tablets eingeblendet bleiben. Standard sind 15 Sekunden.",
+ "Volume is at {b}%.": "Die Lautstärke ist bei {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Ich habe Lautstärke {b} % angefordert, aber der Lautsprecher hat es noch nicht bestätigt.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} habe ich so gelassen, weil dort zuerst gefragt werden soll. Nenne das Gerät beim Namen, wenn es geändert werden soll.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Ich habe {a} geändert, ohne vorher zu fragen, und konnte es nicht zurückstellen. Bitte sieh nach.",
+ "{a} {b} devices are back to normal": "{a} {b}-Geräte funktionieren wieder normal",
+ "Checked its answer before speaking, and tried again": "Hat die Antwort vor dem Sprechen geprüft und es noch einmal versucht",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3“ bedeutet jetzt 30 %: Sentient stellt den Lautsprecher, mit dem du sprichst, sofort ein, und „a bit louder“ geht auch.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient prüft seine Antwort vor dem Sprechen und versucht es noch einmal, wenn etwas behauptet wurde, das nicht passiert ist, oder nicht nachgesehen wurde (Einstellungen → Sprache).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Geräte mit dem Label „Sentient: ask first“, um die niemand gebeten hat, werden sofort zurückgestellt, wenn die KI sie ändert."
 }

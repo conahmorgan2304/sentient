@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} {b} ডিগ্রিতে সেট করা আছে, কিন্তু সেটি বন্ধ, তাই চালু না করা পর্যন্ত গরম হবে না।",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Sentient হিটিং বাড়ানোর প্রস্তাব দিলে আপনি হ্যাঁ বললে মাঝের একটি অস্পষ্ট শব্দ আর তা আটকায় না, আর বন্ধ থাকা থার্মোস্ট্যাটের কথা এখন সঙ্গে সঙ্গেই জানানো হয়।",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "নির্বাচিত ট্যাবলেটে স্থির ছবির পপ-আপের চেয়ে লাইভ ক্যামেরা ভিউ অগ্রাধিকার পেতে পারে।",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ট্যাবলেটে ক্যামেরার স্ন্যাপশট পপ-আপ কতক্ষণ থাকবে, তা এখন ঠিক করা যায়। ডিফল্ট সময় ১৫ সেকেন্ড।"
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ট্যাবলেটে ক্যামেরার স্ন্যাপশট পপ-আপ কতক্ষণ থাকবে, তা এখন ঠিক করা যায়। ডিফল্ট সময় ১৫ সেকেন্ড।",
+ "Volume is at {b}%.": "ভলিউম {b}%-এ আছে।",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ভলিউম {b}% করতে বলেছি, কিন্তু স্পিকার এখনও নিশ্চিত করেনি।",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} যেমন ছিল তেমনই রেখেছি, কারণ আগে জিজ্ঞাসা করতে হয়। বদলাতে চাইলে নাম ধরে বলুন।",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a} না জিজ্ঞাসা করেই বদলানো হয়েছে এবং ফেরানো যায়নি। দয়া করে দেখে নিন।",
+ "{a} {b} devices are back to normal": "{b}-এর {a}টি ডিভাইস আবার স্বাভাবিক",
+ "Checked its answer before speaking, and tried again": "বলার আগে উত্তর যাচাই করে আবার চেষ্টা করেছে",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" মানে এখন 30%: যে স্পিকারের সঙ্গে কথা বলছেন Sentient সেটি সঙ্গে সঙ্গে ঠিক করে, \"a bit louder\"-ও কাজ করে।",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient বলার আগে উত্তর যাচাই করে এবং কিছু করা বা দেখা না হয়ে থাকলে আরও একবার চেষ্টা করে (সেটিংস → ভয়েস)।",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" লেবেলের যে ডিভাইস কেউ চায়নি, AI সেটি বদলালে সঙ্গে সঙ্গে আগের মতো করে দেওয়া হয়।"
 }

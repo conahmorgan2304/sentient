@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.81.0": [
+        "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.",
+        "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).",
+        "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.",
+    ],
     "1.80.9": [
         "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.",
     ],

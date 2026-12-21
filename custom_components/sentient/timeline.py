@@ -8,7 +8,7 @@ the sidebar page and for "what happened while I was out?".
 
 from __future__ import annotations
 
-from collections import deque
+from collections import Counter, deque
 from datetime import timedelta
 from typing import Any
 
@@ -34,6 +34,7 @@ from .rule_outcomes import KEEP_ROWS as KEEP_RULE_OUTCOMES, retained as retained
 
 STORAGE_VERSION = 1
 KEEP = 400
+TOGETHER = 3  # devices of one integration dropping or coming back at once: one line, not one each
 EVENT_TIMELINE = f"{DOMAIN}_timeline"
 KINDS = ["said", "held", "noticed", "visitor", "watch", "light", "health", "mode", "digest", "critical", "energy", "meter", "security", "mind", "loop", "drive", "drive_check", "appliance", "animal", "voice", "clip"]
 
@@ -74,6 +75,7 @@ class Timeline:
         self._visitors_log = None
         self._seen_visit: str | None = None
         self._problems: dict[str, str] | None = None
+        self._groups: dict[str, str] = {}  # an offline device -> the integration it dropped with
         self._unsubs: list = []
 
     async def async_start(self) -> None:
@@ -84,6 +86,7 @@ class Timeline:
         if self._prune_announcement_routes():
             self._save()
         self._problems = data.get("problems")
+        self._groups = data.get("groups") or {}
         listen = self.hass.bus.async_listen
         self._unsubs += [
             listen(EVENT_SPOKE, self._spoke),
@@ -159,7 +162,7 @@ class Timeline:
         def snapshot() -> dict:
             self._prune_announcement_routes()
             self.rule_outcomes = retained_rule_outcomes(self.rule_outcomes)
-            return {"items": list(self.items), "problems": self._problems,
+            return {"items": list(self.items), "problems": self._problems, "groups": self._groups,
                     **({"rule_outcomes": self.rule_outcomes} if self.rule_outcomes else {})}
 
         self._store.async_delay_save(snapshot, 10)
@@ -280,14 +283,25 @@ class Timeline:
             # just after a restart sensors are still coming back; don't log anything as recovered
             now = {**{k: v for k, v in (self._problems or {}).items() if k not in suppressed}, **now}
         before, self._problems = self._problems, dict(now)
+        groups: dict[str, str] = event.data.get("groups") or {}
+        was, self._groups = self._groups, {**{k: v for k, v in self._groups.items() if k in now}, **groups}
         self._save()
         if before is None:
             return  # very first check: nothing to compare with
+        # 21 Dec, live: one Alexa outage wrote 16 lines, and 16 more when it was over. Together is one line each way.
+        dropped = Counter(groups[k] for k in now if k not in before and k in groups)
+        for source, count in dropped.items():
+            if count >= TOGETHER:
+                self.add("health", f"{count} {source} devices dropped together — probably {source} or the network, not each device")
+        back_again = Counter(was[k] for k in before if k not in now and k not in suppressed and k in was)
+        for source, count in back_again.items():
+            if count >= TOGETHER:
+                self.add("health", f"{count} {source} devices are back to normal", recovered=True)
         for key, line in now.items():
-            if key not in before:
+            if key not in before and dropped[groups.get(key)] < TOGETHER:
                 self.add("health", line)
         for key, line in before.items():
-            if key not in now and key not in suppressed:
+            if key not in now and key not in suppressed and back_again[was.get(key)] < TOGETHER:
                 kind, name = key.split(":", 1)
                 back = {
                     "offline": f"{name} is back to normal", "battery": f"{name}: battery fine again",

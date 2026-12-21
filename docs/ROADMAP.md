@@ -333,4 +333,5 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [ ] Describe coverage for each evidence source and agree on stable event identities before joining existing Recorder and Sentient evidence.
 - [ ] Compare authorised descriptions of the same recorded camera event using structured, non-biometric fields and explicit uncertainty.
 - [x] Optional on-demand investigation of one explicitly paired entry contact and inside camera. Compare retained observations and flag uncertain or competing sequences without activating a route.
+- [x] Voice that checks itself: a reply is compared with what the tools did before it is spoken, with one more try when it falls short; "ask first" devices are put back if the AI changes them unasked; "volume 3" done locally as 30% (1.81.0)
 - [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.

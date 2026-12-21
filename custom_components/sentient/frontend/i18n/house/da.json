@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} er sat til {b} grader, men den er slukket, så den varmer ikke, før den bliver tændt.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Når du siger ja til Sentients tilbud om at skrue op for varmen, stopper et uklart ord midt i det ikke længere, og en termostat der er slukket bliver nu meldt slukket med det samme.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Livevisning fra kameraer kan få forrang for pop op-billeder på udvalgte tablets.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kan nu vælge, hvor længe pop op-kort med kamerabilleder vises på tablets. Standard er 15 sekunder."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kan nu vælge, hvor længe pop op-kort med kamerabilleder vises på tablets. Standard er 15 sekunder.",
+ "Volume is at {b}%.": "Lydstyrken er på {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Jeg bad om lydstyrke {b} %, men højttaleren har ikke bekræftet det endnu.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Jeg har ladet {a} være, fordi der skal spørges først. Nævn navnet, hvis det skal ændres.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Jeg ændrede {a} uden at spørge først og kunne ikke stille det tilbage. Tjek det, tak.",
+ "{a} {b} devices are back to normal": "{a} {b}-enheder virker normalt igen",
+ "Checked its answer before speaking, and tried again": "Tjekkede svaret, før det blev sagt, og prøvede igen",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" betyder nu 30 %: Sentient indstiller straks den højttaler, du taler til, og \"a bit louder\" virker også.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient tjekker sit svar, før det siges, og prøver én gang til, hvis noget ikke var gjort eller slået op (Indstillinger → Stemme).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheder med etiketten \"Sentient: ask first\", som ingen bad om, stilles straks tilbage, hvis AI'en ændrer dem."
 }
