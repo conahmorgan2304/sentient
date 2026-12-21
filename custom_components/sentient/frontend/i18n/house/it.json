@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Le mattine possono seguire la sveglia del telefono (Impostazioni → Silenzio e stanze): il riscaldamento è caldo per quell'ora, una mattina senza sveglia è per dormire, e la dashboard mostra la prossima sveglia del mattino.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Nessuno è ancora in piedi, e la sveglia era alle {a}. Lascio tutti tranquilli, ma lo annoto.",
  "alarm set for {a}": "sveglia alle {a}",
- "alarm set for {a}; still asleep at {b}": "sveglia alle {a}; ancora a letto alle {b}"
+ "alarm set for {a}; still asleep at {b}": "sveglia alle {a}; ancora a letto alle {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient non usa più lo stesso riepilogo di Frigate per due visite distinte.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Se il ricaricamento non si conclude, Sentient non ferma più in anticipo la casella delle attività.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Le normali notifiche del tablet non nascondono più gli avvisi attivi.",
+ "I haven't verified the system status.": "Non ho verificato lo stato del sistema.",
+ "I haven't confirmed that the recorded clip was shown.": "Non ho potuto confermare che la registrazione sia stata mostrata.",
+ "What was the best part of your day?": "Qual è stato il momento più bello della tua giornata?"
 }

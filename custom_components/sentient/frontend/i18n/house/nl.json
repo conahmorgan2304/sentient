@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Ochtenden kunnen de wekker van je telefoon volgen (Instellingen → Stilte & kamers): de verwarming is dan warm, een ochtend zonder wekker is uitslapen, en het dashboard toont de volgende ochtendwekker.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Nog niemand is op, en de wekker stond op {a}. Ik laat iedereen met rust, maar noteer het.",
  "alarm set for {a}": "wekker op {a}",
- "alarm set for {a}; still asleep at {b}": "wekker op {a}; om {b} nog in bed"
+ "alarm set for {a}; still asleep at {b}": "wekker op {a}; om {b} nog in bed",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient gebruikt niet langer één Frigate-samenvatting voor twee verschillende bezoeken.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Als herladen niet lukt, stopt Sentient de takenlijst niet meer voortijdig.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Gewone meldingen op de tablet verdringen actieve waarschuwingen niet meer.",
+ "I haven't verified the system status.": "Ik heb de systeemstatus niet gecontroleerd.",
+ "I haven't confirmed that the recorded clip was shown.": "Ik heb niet kunnen bevestigen dat de opname is getoond.",
+ "What was the best part of your day?": "Wat was het leukste aan je dag?"
 }

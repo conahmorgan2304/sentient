@@ -4,7 +4,8 @@
 
 * **Alerts and notices** — whatever the house says out loud (the doorbell, the gate, a door left open,
   the washing finished, the hutch getting cold…) also appears as a card, with the right camera when
-  there is one. Safety alerts stay until dismissed; everything else for ten minutes.
+  there is one. Critical alerts stay until dismissed or displaced by newer critical alerts; the list
+  holds six cards. Other cards expire after ten minutes by default.
 * **Morning** — when the house wakes up (or someone's first about after quiet hours), a morning card:
   the weather, today's reminders and calendar, anything open, anything wrong, an overnight thought.
   Up until late morning or until dismissed.
@@ -39,6 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 EVENT_SCREEN = f"{DOMAIN}_screen"
 NOTICE_FOR = timedelta(minutes=10)
 MORNING_UNTIL_HOUR = 11
+MAX_CARDS = 6
 # what's said that's worth showing; chatter (remarks, thoughts, briefings) stays spoken only
 SHOWN = ("visitors", "announce:", "critical", "camera security", "night_watch", "left_open", "appliance",
          "animals", "check:", "watch:", "reminder:", "alarm:", "followthrough")
@@ -116,9 +118,12 @@ class Screen:
             "camera": camera, "time": now.isoformat(),
             "until": None if source == "critical" else (now + (timedelta(minutes=minutes) if minutes else NOTICE_FOR)).isoformat(),
         }
-        # the same thing said again replaces the old card
-        self.cards = [c for c in self.cards if c["text"] != text][:5]
-        self.cards.insert(0, card)
+        # Keep the lead card consistent with the alert mode. Ordinary notices
+        # cannot replace or evict a pending alert, even with identical wording.
+        identity = ("kind", "source", "camera", "text")
+        cards = [card, *(c for c in self.cards if any(c[k] != card[k] for k in identity))]
+        cards.sort(key=lambda c: (c["kind"] != "alert", c["until"] is not None))
+        self.cards = cards[:MAX_CARDS]
         self._changed(new=True)
         return card
 

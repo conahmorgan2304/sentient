@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Sabahlar telefonunuzun alarmını izleyebilir (Ayarlar → Sessizlik ve odalar): ısıtma o saate kadar ısınır, alarmsız sabah uyuma sabahıdır ve pano sonraki sabah alarmını gösterir.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Henüz kimse kalkmadı ve alarm {a} için kuruluydu. Herkesi rahat bırakıyorum ama not ediyorum.",
  "alarm set for {a}": "alarm {a} için kurulu",
- "alarm set for {a}; still asleep at {b}": "alarm {a} için kurulu; {b} saatinde hâlâ uyuyorlar"
+ "alarm set for {a}; still asleep at {b}": "alarm {a} için kurulu; {b} saatinde hâlâ uyuyorlar",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient artık iki ayrı ziyaret için aynı Frigate özetini kullanmıyor.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Yeniden yükleme tamamlanamazsa Sentient artık görev gelen kutusunu erken durdurmaz.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Tabletteki sıradan bildirimler artık etkin uyarıları gizlemiyor.",
+ "I haven't verified the system status.": "Sistemin durumunu doğrulamadım.",
+ "I haven't confirmed that the recorded clip was shown.": "Kaydın gösterildiğini doğrulayamadım.",
+ "What was the best part of your day?": "Gününün en güzel kısmı neydi?"
 }

@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Morgnarna kan följa mobilens alarm (Inställningar → Tystnad och rum): värmen är varm till dess, en morgon utan alarm är en sovmorgon, och instrumentpanelen visar nästa morgonalarm.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ingen är uppe än, och alarmet var satt till {a}. Jag låter alla vara, men noterar det.",
  "alarm set for {a}": "alarm satt till {a}",
- "alarm set for {a}; still asleep at {b}": "alarm satt till {a}; sover fortfarande kl. {b}"
+ "alarm set for {a}; still asleep at {b}": "alarm satt till {a}; sover fortfarande kl. {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient använder inte längre samma Frigate-sammanfattning för två olika besök.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Om en omladdning inte kan slutföras stoppar Sentient inte längre uppgiftsinkorgen i förtid.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Vanliga meddelanden på surfplattan döljer inte längre aktiva varningar.",
+ "I haven't verified the system status.": "Jag har inte kontrollerat systemets status.",
+ "I haven't confirmed that the recorded clip was shown.": "Jag har inte bekräftat att inspelningen visades.",
+ "What was the best part of your day?": "Vad var det bästa med din dag?"
 }

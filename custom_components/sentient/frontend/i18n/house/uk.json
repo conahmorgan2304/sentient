@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Ранок може йти за будильником телефона (Налаштування → Тиша й кімнати): до нього вже тепло, ранок без будильника — щоб виспатися, а панель показує наступний ранковий будильник.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ніхто ще не встав, а будильник стояв на {a}. Я нікого не чіпаю, але відзначаю це.",
  "alarm set for {a}": "будильник на {a}",
- "alarm set for {a}; still asleep at {b}": "будильник на {a}; о {b} ще сплять"
+ "alarm set for {a}; still asleep at {b}": "будильник на {a}; о {b} ще сплять",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient більше не використовує один опис Frigate для двох окремих візитів.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Якщо перезавантаження не завершується, Sentient більше не зупиняє чергу завдань завчасно.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Звичайні сповіщення на планшеті більше не приховують активні попередження.",
+ "I haven't verified the system status.": "Я не перевірив стан системи.",
+ "I haven't confirmed that the recorded clip was shown.": "Я не зміг підтвердити, що запис було показано.",
+ "What was the best part of your day?": "Що сьогодні було найкращим?"
 }

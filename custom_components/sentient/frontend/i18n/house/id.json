@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Pagi bisa mengikuti alarm ponsel Anda (Pengaturan → Tenang & ruangan): pemanas sudah hangat saat itu, pagi tanpa alarm untuk tidur, dan dasbor menampilkan alarm pagi berikutnya.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Belum ada yang bangun, dan alarm disetel pukul {a}. Saya biarkan semua orang, tapi saya catat.",
  "alarm set for {a}": "alarm pukul {a}",
- "alarm set for {a}; still asleep at {b}": "alarm pukul {a}; masih tidur pukul {b}"
+ "alarm set for {a}; still asleep at {b}": "alarm pukul {a}; masih tidur pukul {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient tidak lagi memakai satu ringkasan Frigate untuk dua kunjungan yang berbeda.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jika pemuatan ulang tidak dapat selesai, Sentient tidak lagi menghentikan kotak tugas lebih awal.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Notifikasi biasa di tablet tidak lagi menyembunyikan peringatan aktif.",
+ "I haven't verified the system status.": "Saya belum memeriksa keadaan sistem.",
+ "I haven't confirmed that the recorded clip was shown.": "Saya belum memastikan bahwa rekamannya ditampilkan.",
+ "What was the best part of your day?": "Apa bagian terbaik dari harimu?"
 }

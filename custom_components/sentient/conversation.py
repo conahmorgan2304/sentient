@@ -1417,7 +1417,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .conversation_quality import TURN
 
         if not flags.get('local_action_reply') and not self._can_mute_power(result, TURN.get(None) or {}):
-            result = await self._localise_result(result, user_input)
+            result = await self._localise_result(result, user_input, receipt=flags.get("fixed_voice_receipt"))
         if (minutes and speaker and result.conversation_id and not cautious and not self._guest()
                 and self._options() is options
                 and self._history_generation() == privacy):
@@ -1438,7 +1438,7 @@ class BackedUpAgent(conversation.ConversationEntity):
         if len(self._ours) > 500:
             self._ours.pop(next(iter(self._ours)))
 
-    async def _localise_result(self, result, user_input=None):
+    async def _localise_result(self, result, user_input=None, *, receipt=None):
         from . import phrases
         from .language import async_in_house_language
 
@@ -1447,7 +1447,12 @@ class BackedUpAgent(conversation.ConversationEntity):
         if (lang and self._options().get("house_language_text", True) and lang.lower().split("-")[0] != "en"
                 and (text := spoken_text(result.response))):
             await phrases.async_load(self.hass, lang)
-            if (fixed := phrases.translate(text, lang)) != text:
+            # Translate only receipts Sentient actually inserted, not adjacent provider text.
+            if receipt and receipt[0] == text:
+                fixed = " ".join(phrases.label(line, lang) if local else line for line, local in receipt[1])
+            else:
+                fixed = phrases.translate(text, lang)
+            if fixed != text:
                 result.response.async_set_speech(fixed)
                 self._ask_again(result, user_input, fixed)
                 return result
@@ -2248,13 +2253,18 @@ class BackedUpAgent(conversation.ConversationEntity):
             fallback = ("I don't have a verified explanation for the earlier reply."
                         if any(unsupported_self_explanation(part) for part in parts)
                         else "I couldn't confirm that an action was completed.")
+            from .security_voice import HISTORY_UNVERIFIED
+
+            receipt = [(part, history_reply != plain and part == HISTORY_UNVERIFIED) for part in kept]
             if removed_status:
-                kept.insert(0, "I haven't verified the system status.")
+                receipt.insert(0, ("I haven't verified the system status.", True))
             if recorded:
-                kept.insert(0, "I haven't confirmed that the recorded clip was shown.")
+                receipt.insert(0, ("I haven't confirmed that the recorded clip was shown.", True))
             if ask:
-                kept.append("What was the best part of your day?")
-            text = " ".join(kept) or fallback
+                receipt.append(("What was the best part of your day?", True))
+            text = " ".join(part for part, _ in receipt) or fallback
+            if any(local for _, local in receipt) and (current_flags := turn_flags.get()) is not None:
+                current_flags["fixed_voice_receipt"] = (text, receipt)
             from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS, current_chat_log
 
             log = current_chat_log.get()
@@ -2267,7 +2277,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                         log.content[index] = replace(item, content=text)
                         break
             if result.conversation_id and (records := getattr(self._entry.runtime_data, "conversations", None)):
-                if history_reply != plain:
+                if history_reply != plain or any(local for _, local in receipt):
                     records.amend_said(result.conversation_id, [plain], replacement=text)
                 else:
                     # 30 Nov: everything was taken out and the record kept "" — keep what was actually said

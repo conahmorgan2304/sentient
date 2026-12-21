@@ -1925,5 +1925,11 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Rána se mohou řídit budíkem v telefonu (Nastavení → Ticho a místnosti): topení je do té doby teplé, ráno bez budíku je přispání a nástěnka ukazuje příští ranní budík.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ještě nikdo nevstal a budík byl nastaven na {a}. Nechám všechny být, ale zaznamenám si to.",
  "alarm set for {a}": "budík na {a}",
- "alarm set for {a}; still asleep at {b}": "budík na {a}; v {b} ještě spí"
+ "alarm set for {a}; still asleep at {b}": "budík na {a}; v {b} ještě spí",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient už nepoužívá jeden souhrn z Frigate pro dvě různé návštěvy.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Pokud se opětovné načtení nedokončí, Sentient už předčasně nezastaví schránku úloh.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Běžná oznámení na tabletu už nezakrývají aktivní výstrahy.",
+ "I haven't verified the system status.": "Stav systému jsem neověřil.",
+ "I haven't confirmed that the recorded clip was shown.": "Nepotvrdil jsem, že se záznam zobrazil.",
+ "What was the best part of your day?": "Co bylo na dnešním dni nejlepší?"
 }

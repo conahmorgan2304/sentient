@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.80.1
+
+- **Frigate visit summaries.** A description is only attached when one pending visit matches. If two visits match the same recording, neither is relabelled or used to trigger a parcel follow-up.
+- **Voice language.** The built-in system-status caveat, unverified clip message and fallback follow-up question use the selected reply language, without translating the AI answer or making another model call.
+
+- **Reload safety.** Check pending storage writes before tearing down the runtime and do not stop Task Inbox or clear active runtime state when Home Assistant refuses to unload the platforms.
+
+- **Tablet screen.** Active alerts keep their place and camera above ordinary notices, even when the wording matches or the list is full. Alert and notice expiry is unchanged.
+
 ## 1.80.0
 
 - **Mornings follow the phones' alarms (new, off until you switch it on).** Sentient worked out mornings from habit alone: the heating's warm-by time was the learned getting-up time (or the one set in Settings), and "Nobody's up yet" was noted 90 minutes after it, so a late alarm or a lie-in read as late. The Home Assistant app on a phone already reports its next alarm. Now (`mornings.py`), with Settings → Quiet & rooms → **Mornings follow phone alarms** on:
