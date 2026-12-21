@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} este setat la {b} grade, dar este oprit, așa că nu va încălzi până nu este pornit.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Când spui da la oferta lui Sentient de a mări încălzirea, un cuvânt înțeles greșit pe la mijloc nu o mai oprește, iar un termostat oprit este acum anunțat imediat ca oprit.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Pe tabletele alese, imaginea live a camerei poate avea prioritate față de ferestrele cu instantanee.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Acum poți alege cât timp rămân pe ecran capturile de pe camere afișate pe tablete. Valoarea implicită este de 15 secunde."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Acum poți alege cât timp rămân pe ecran capturile de pe camere afișate pe tablete. Valoarea implicită este de 15 secunde.",
+ "Volume is at {b}%.": "Volumul este la {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Am cerut volumul {b}%, dar difuzorul nu a confirmat încă.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Am lăsat {a} așa cum era, pentru că trebuie întrebat mai întâi. Cere-l pe nume dacă vrei să-l schimbi.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Am schimbat {a} fără să întreb și nu l-am putut pune la loc. Verifică-l, te rog.",
+ "{a} {b} devices are back to normal": "{a} dispozitive {b} funcționează din nou normal",
+ "Checked its answer before speaking, and tried again": "A verificat răspunsul înainte de a vorbi și a încercat din nou",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3” înseamnă acum 30%: Sentient reglează imediat difuzorul cu care vorbești, iar „a bit louder” merge și el.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient își verifică răspunsul înainte de a vorbi și mai încearcă o dată dacă ceva nu a fost făcut sau căutat (Setări → Voce).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Dispozitivele cu eticheta „Sentient: ask first” pe care nu le-a cerut nimeni sunt puse imediat la loc dacă IA le schimbă."
 }

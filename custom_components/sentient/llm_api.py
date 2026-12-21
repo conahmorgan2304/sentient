@@ -4069,6 +4069,9 @@ class SentientAPI(llm.API):
                 f"({', '.join(mains[:3])}). Use {', '.join(others[:4])} only when the person names it. If it might "
                 "help, offer it as an extra and wait for a yes; never swap it in for the main heating."
             )
+        if any(_exposed(self.hass, st.entity_id) for st in self.hass.states.async_all("media_player")):
+            # 20 Dec: "Volume 3" set the speaker to 3%, too quiet to hear
+            lines.append("A volume said as a number from 1 to 10 means tenths: \"volume 3\" is 30 percent.")
         start = len(lines)
         if any(st.state == "off" for st in self.hass.states.async_all("climate")):
             lines.append("A temperature-only request must leave an off thermostat off. Only switch it to heat if the "

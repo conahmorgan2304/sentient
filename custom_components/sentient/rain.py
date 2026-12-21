@@ -2,8 +2,12 @@
 
 Every ten minutes, while something chosen is open (or any window or door, if none are chosen), the
 hourly forecast is read — a plain Home Assistant call, no AI. If rain is due in the next hour: "Rain's
-on the way in the next hour, and the bedroom window's open." Once per spell of rain, never in quiet
-hours (it's held like any other remark). Off by default.
+on the way in the next hour, and the bedroom window's open." Never in quiet hours (it's held like any other
+remark). Off by default.
+
+Each open window or door is mentioned once: again only when it has been shut and opened since, or after half a day.
+What was said is kept over a restart. 21 Dec, live: it was said nine times in one day about the same back door,
+because every Home Assistant restart forgot it and three hours was enough to say it again.
 """
 
 from __future__ import annotations
@@ -15,9 +19,10 @@ from typing import Any, Callable
 
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.event import async_track_time_interval
+from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_BRIEFING_WEATHER, CONF_RAIN, CONF_RAIN_ENTITIES
+from .const import CONF_BRIEFING_WEATHER, CONF_RAIN, CONF_RAIN_ENTITIES, DOMAIN
 from .security import OPEN_CLASSES
 from .numeric import finite_float
 
@@ -26,15 +31,18 @@ _LOGGER = logging.getLogger(__name__)
 WET = {"rainy", "pouring", "lightning-rainy", "hail", "snowy-rainy", "snowy"}
 FORECAST_TIMEOUT = 10
 LIKELY = 60  # % chance of rain that counts, when the forecast gives one
-AGAIN_AFTER = timedelta(hours=3)
+AGAIN_AFTER = timedelta(hours=12)  # the same opening, still open
+SETTLE = timedelta(hours=1)  # another opening soon after: the household has just heard that rain is coming
 
 
 class Rain:
-    def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
+    def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any],
+                 entry_id: str | None = None) -> None:
         self.hass = hass
         self.options = options
         self._rt = rt_getter
-        self._last_said: datetime | None = None
+        self.said: dict[str, str] = {}  # open window or door -> when it was last mentioned
+        self._store: Store[dict[str, Any]] | None = Store(hass, 1, f"{DOMAIN}.{entry_id}.rain") if entry_id else None
         self._unsub = None
         self._generation = 0
         self._stopped = False
@@ -42,6 +50,9 @@ class Rain:
 
     async def async_start(self) -> None:
         self._stopped = False
+        saved = (await self._store.async_load() or {}).get("said") if self._store is not None else None
+        if isinstance(saved, dict):
+            self.said = {k: v for k, v in saved.items() if isinstance(v, str) and dt_util.parse_datetime(v)}
         self._unsub = async_track_time_interval(self.hass, self._tick, timedelta(minutes=10))
 
     @callback
@@ -56,15 +67,37 @@ class Rain:
     def enabled(self) -> bool:
         return bool(self.options.get(CONF_RAIN, False))
 
-    def open_now(self) -> list[str]:
+    @callback
+    def _keep(self, said: dict[str, str]) -> None:
+        if said != self.said:
+            self.said = said
+            if self._store is not None:
+                self._store.async_delay_save(lambda: {"said": self.said}, 1)
+
+    def _open(self) -> dict[str, str]:
+        """Open windows and doors, by entity id. One that has been shut is forgotten, so opening it again counts."""
         chosen = self.options.get(CONF_RAIN_ENTITIES) or []
         states = [self.hass.states.get(e) for e in chosen] if chosen else [
             s for s in self.hass.states.async_all("binary_sensor") if s.attributes.get("device_class") in OPEN_CLASSES]
-        return [s.name for s in states if s is not None and s.state == "on"]
+        shut = {s.entity_id for s in states if s is not None and s.state == "off"}
+        if shut & set(self.said):
+            self._keep({k: v for k, v in self.said.items() if k not in shut})
+        return {s.entity_id: s.name for s in states if s is not None and s.state == "on"}
+
+    def _new(self, opened: dict[str, str], now: datetime) -> bool:
+        """Whether any of these is worth a word: not mentioned yet, or not for a long time."""
+        times = [t for v in self.said.values() if (t := dt_util.parse_datetime(v)) is not None]
+        if any(timedelta(0) <= now - t < SETTLE for t in times):
+            return False
+        return any((t := dt_util.parse_datetime(self.said.get(e, ""))) is None or not timedelta(0) <= now - t < AGAIN_AFTER
+                   for e in opened)
+
+    def open_now(self) -> list[str]:
+        return list(self._open().values())
 
     @callback
     def _tick(self, _now: datetime) -> None:
-        if self.enabled and self.open_now():
+        if self.enabled and self.open_now():  # (also forgets the ones shut since)
             self.hass.async_create_task(self.async_check(), eager_start=False)
 
     async def async_rain_due(self) -> bool:
@@ -118,14 +151,15 @@ class Rain:
         if not opened:
             return {"rain": None, "open": []}
         now = dt_util.utcnow()
-        if not force and self._last_said and now - self._last_said < AGAIN_AFTER:
+        if not force and not self._new(self._open(), now):
             return {"skipped": "already said"}
         if not await self.async_rain_due():
             return {"rain": False, "open": opened}
         if (self._stopped or generation != self._generation or self.options is not options
                 or (not force and not self.enabled)):
             return {'skipped': 'rain settings changed while checking'}
-        opened = self.open_now()
+        now_open = self._open()
+        opened = list(now_open.values())
         if not opened:
             return {'rain': True, 'open': [], 'said': False}
         rt = self._rt()
@@ -136,5 +170,5 @@ class Rain:
         result = await rt.speech.async_say(
             f"Rain's on the way in the next hour, and the {things.lower()} {verb} open.", "normal", None, source="rain")
         if result.spoken:
-            self._last_said = dt_util.utcnow()
+            self._keep({**self.said, **dict.fromkeys(now_open, dt_util.utcnow().isoformat())})
         return {"rain": True, "open": opened, "said": result.spoken}

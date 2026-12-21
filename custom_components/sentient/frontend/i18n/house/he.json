@@ -1941,5 +1941,14 @@
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} מוגדר ל-{b} מעלות, אבל הוא כבוי, ולכן לא יחמם עד שיודלק.",
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "כשאתם אומרים כן להצעה של Sentient להעלות את החימום, מילה שלא הובנה באמצע כבר לא עוצרת אותה, וטרמוסטט כבוי מדווח עכשיו מיד ככבוי.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "בטאבלטים שנבחרו אפשר לתת לתצוגת המצלמה החיה עדיפות על פני תמונות קופצות.",
- "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "עכשיו אפשר לבחור כמה זמן תמונות מצלמה יוצגו בחלונות קופצים בטאבלטים. ברירת המחדל היא 15 שניות."
+ "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "עכשיו אפשר לבחור כמה זמן תמונות מצלמה יוצגו בחלונות קופצים בטאבלטים. ברירת המחדל היא 15 שניות.",
+ "Volume is at {b}%.": "העוצמה היא {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ביקשתי עוצמה של {b}%, אבל הרמקול עוד לא אישר.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "השארתי את {a} כמו שהיה, כי צריך לשאול קודם. אפשר לבקש בשם אם רוצים לשנות.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "שיניתי את {a} בלי לשאול ולא הצלחתי להחזיר. כדאי לבדוק.",
+ "{a} {b} devices are back to normal": "{a} מכשירי {b} חזרו לפעול כרגיל",
+ "Checked its answer before speaking, and tried again": "בדק את התשובה לפני שנאמרה וניסה שוב",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" אומר עכשיו 30%: Sentient מכוון מיד את הרמקול שאליו מדברים, וגם \"a bit louder\" עובד.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient בודק את התשובה לפני שהיא נאמרת ומנסה עוד פעם אם משהו לא בוצע או לא נבדק (הגדרות ← קול).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "מכשירים עם התווית \"Sentient: ask first\" שאיש לא ביקש מוחזרים מיד לקדמותם אם ה-AI משנה אותם."
 }

@@ -41,6 +41,7 @@ KINDS = {
     "no_evidence": "Answered about the past without looking",
     "wrong_state": "Said something was on, off, open or closed when it wasn't",
     "put_right": "Would have said something was on, off, open or closed when it wasn't: put right first",
+    "second_look": "Checked its answer before speaking, and tried again",
 }
 
 # "I've turned off…", "Done.", "All set": a claim that something happened
@@ -151,7 +152,8 @@ PAST = re.compile(r"\b(?:has|have|had|did|was|were|last|earlier|yesterday|today|
 # gate camera?"): answered from what was said, not from the house's records (22 Nov: logged as not looking)
 ABOUT_ITSELF = re.compile(
     r"\b(?:what|did|do|were|was|have|had)\s+you\s+(?:not\s+|just\s+|actually\s+)?(?:say|said|mean|meant|ask|asked|"
-    r"tell|told|understand|watching|listening|doing)\b|\bwhat (?:did|was it) i (?:just )?(?:say|said|ask|asked)\b", re.I)
+    r"tell|told|understand|watching|listening|doing)\b|\b(?:did|have)\s+you\s+(?:just\s+|already\s+)?(?:updated?|saved?|"
+    r"remember(?:ed)?|learn(?:ed|t)?|noted?|(?:mark|tick|back|cross|check)(?:ed)?\s+(?:that|it)(?:\s+\w+)?\s*off)\b|\bwhat (?:did|was it) i (?:just )?(?:say|said|ask|asked)\b", re.I)
 # Present-tense lists can contain "have" without asking about past events.
 CURRENT_LIST = re.compile(
     r"^(?:what (?:watches and reminders|reminders and watches) do you have(?: running)? (?:right )?now"
@@ -168,13 +170,29 @@ EVIDENCE_NAMES = ("history", "timeline", "what_happened", "camera_activity", "vi
                   "snapshot", "clip", "recap", "camera_events", "frigate_query")
 
 
+# Something known rather than something that happened: "what was the rabbits' names", "what were we calling the cat"
+_KNOWN = re.compile(r"^(?:and\s+)?(?:what|which|who)(?:\s+(?:is|was|are|were)|['’]s)\b[^?]*\b(?:names?|called|birthdays?)\b", re.I)
+_DAY = re.compile(r"\b(?:today|tonight|this (?:morning|afternoon|evening))\b", re.I)
+_FORECAST = re.compile(r"\b(?:weather|forecast|temperature outside|(?:going to|gonna|will it) (?:rain|snow|be))\b", re.I)
+_CLAUSE = re.compile(r"[^.!?…]+[.!?…]*")
+
+
+def _asks_about_past(asked: str) -> bool:
+    """The past has to be in the question itself. 20 Dec: "I was morphing, uh, upgrades for you… What?" isn't one."""
+    for clause in _CLAUSE.findall(asked):
+        clause = clause.strip()
+        if QUESTION.search(clause) and PAST.search(_DAY.sub(" ", clause) if _FORECAST.search(clause) else clause):
+            return True
+    return False
+
+
 def needs_evidence(asked: str) -> bool:
     """A question about something that happened, which should be looked up rather than answered from memory."""
     from .local_answers import COMING
 
     asked = (asked or "").strip()
-    return bool(asked and QUESTION.search(asked) and PAST.search(asked)
-                and not (COMING.fullmatch(asked) or CURRENT_LIST.fullmatch(asked) or ABOUT_ITSELF.search(asked)))
+    return bool(asked and _asks_about_past(asked)
+                and not (_KNOWN.search(asked) or COMING.fullmatch(asked) or CURRENT_LIST.fullmatch(asked) or ABOUT_ITSELF.search(asked)))
 
 
 def is_evidence(name: str) -> bool:
@@ -463,6 +481,13 @@ class Reliability:
             turn["tools"].append(content)
 
     @callback
+    def relay(self, inner: str, outer: str, content: dict[str, Any]) -> None:
+        """Count a tool towards the conversation its reply is recorded in, and that turn once."""
+        if self.enabled and (turn := self._turn.get(outer)) is not None:
+            turn["tools"].append(content)
+            self._turn.pop(inner, None)
+
+    @callback
     def answered(self, conversation_id: str, text: str, room: str | None = None,
                  device_id: str | None = None, *, when: datetime | None = None) -> None:
         turn = self._turn.pop(conversation_id, None)
@@ -494,10 +519,34 @@ class Reliability:
                 self._save()
             return
         self.turns.append(now)
-        self._last = {"key": key, "at": now_dt, "tools": bool(turn["tools"]),
+        self._last = {"key": key, "at": now_dt, "tools": bool(turn["tools"]), "turn": turn, "conversation": conversation_id,
                       "record": self._record(now, room, turn, text), "room": room, "device_id": device_id}
         self._trim()
         self._save()
+
+    @callback
+    def try_again(self, conversation_id: str) -> None:
+        """The answer just checked won't be said (self_check.py): take it back out and carry on with the same turn."""
+        last = getattr(self, "_last", None)
+        if not self.enabled or last is None or last.get("conversation") != conversation_id:
+            return
+        when = last["at"].isoformat()
+        if last["record"] is not None and last["record"] in self.records:
+            self.records.remove(last["record"])
+            if when in self.flagged_turns:
+                self.flagged_turns.remove(when)
+        if when in self.turns:
+            self.turns.remove(when)
+        self._last = None
+        self._turn[conversation_id] = {**last["turn"], "again": (last["room"], last["device_id"], last["at"])}
+
+    @callback
+    def tried_again(self, conversation_id: str, unsaid: str) -> None:
+        """The second go wrote nothing: the first answer counts after all."""
+        turn = self._turn.get(conversation_id)
+        if turn is not None and "again" in turn:
+            room, device_id, when = turn["again"]
+            self.answered(conversation_id, unsaid, room, device_id, when=when)
 
     def _record(self, now: str, room: str | None, turn: dict[str, Any], text: str) -> dict[str, Any] | None:
         found = classify(turn["asked"], text, turn["tools"], self.actions)
@@ -531,14 +580,14 @@ class Reliability:
         self._save()
         return True
 
-    def add_put_right(self, *, asked: str, said: str, detail: str) -> None:
+    def add_put_right(self, *, asked: str, said: str, detail: str, kind: str = "put_right") -> None:
         """A wrong device statement the truth check put right before it was said. Noted so the Mind page shows how
         often the AI's wording was out of date, but the turn isn't counted as a mistake: nobody heard it."""
         if not self.enabled:
             return
         self.records.insert(0, {"time": dt_util.utcnow().isoformat(), "room": None, "asked": _short(asked, 120),
                                 "said": _short(said, 160), "tools": [],
-                                "problems": [{"kind": "put_right", "detail": _short(detail, 160)}], "caught": True})
+                                "problems": [{"kind": kind, "detail": _short(detail, 160)}], "caught": True})
         self._trim()
         self._save()
 

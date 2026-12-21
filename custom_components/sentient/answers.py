@@ -34,6 +34,12 @@ ECHO_STOP = {"but", "instead", "except", "only", "just", "tomorrow", "later", "f
 # between two clear yeses). Longer than MAX_WORDS, so the AI took it and guessed a device. A reply that opens AND
 # closes with a plain yes, with nothing in between that negates, qualifies or changes the plan, is a yes.
 NOISY_YES_WORDS = 14
+# 21 Dec 19:09: "Yeah. Yes, please. So it was like, oh my God, what's up? ... Like cooker. Yes, please.": 24 words, with
+# the television or another conversation in between. Longer ones count too, as long as nothing in the middle could be a
+# request of its own.
+LONG_NOISY_YES_WORDS = 32
+OWN_REQUEST = {"turn", "switch", "set", "put", "open", "close", "shut", "lock", "unlock", "start", "play", "pause", "tell",
+               "remind", "add", "make", "check", "show", "find", "call", "ask", "send", "also", "degrees", "percent"}
 NOISY_STOP = ECHO_STOP | {"actually", "wait", "hold", "cancel", "stop", "leave", "instead", "rather", "change", "different"}
 
 
@@ -43,11 +49,13 @@ def _bare(word: str) -> str:
 
 def _yes_either_end(words: list[str]) -> bool:
     """A yes said at both ends of a reply with a mishear between, and nothing in the middle that says otherwise."""
-    if not 5 <= len(words) <= NOISY_YES_WORDS:
+    if not 5 <= len(words) <= LONG_NOISY_YES_WORDS:
         return False
     head = next((n for n in (3, 2, 1) if PLAIN_YES.fullmatch(" ".join(words[:n]))), 0)
     tail = next((n for n in (3, 2, 1) if PLAIN_YES.fullmatch(" ".join(words[-n:]))), 0)
     middle = words[head:len(words) - tail] if head and tail else []
+    if len(words) > NOISY_YES_WORDS and any(w in OWN_REQUEST or w.isdigit() for w in middle):
+        return False
     return bool(middle) and not NEGATED.search(" ".join(middle)) and not NOISY_STOP & set(middle)
 
 
