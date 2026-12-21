@@ -515,9 +515,13 @@ class HouseSensor(_Base):
         from .sleep import EVENT_SLEEP
 
         self.async_on_remove(self.hass.bus.async_listen(EVENT_SLEEP, self._changed))
-        listeners = self._entry.runtime_data.sleep.listeners
-        listeners.append(self.async_write_ha_state)
-        self.async_on_remove(lambda: listeners.remove(self.async_write_ha_state) if self.async_write_ha_state in listeners else None)
+        for owner in (self._entry.runtime_data.sleep, self._entry.runtime_data.mornings):
+            if owner is None:
+                continue
+            listeners = owner.listeners  # the mornings tell it when a phone's next alarm moves
+            listeners.append(self.async_write_ha_state)
+            self.async_on_remove(lambda listeners=listeners: listeners.remove(self.async_write_ha_state)
+                                 if self.async_write_ha_state in listeners else None)
 
     @callback
     def _changed(self, _event: Event) -> None:
@@ -535,8 +539,16 @@ class HouseSensor(_Base):
     def extra_state_attributes(self) -> dict[str, Any]:
         sleep = self._entry.runtime_data.sleep
         usual = sleep.usual()
-        return {"since": sleep.since, "usual_bedtime": usual["bedtime"], "usual_up": usual["up"],
-                "ignoring": [r["name"] for r in sleep.never_rests()]}
+        out = {"since": sleep.since, "usual_bedtime": usual["bedtime"], "usual_up": usual["up"],
+               "ignoring": [r["name"] for r in sleep.never_rests()]}
+        mornings = self._entry.runtime_data.mornings
+        if mornings is not None and mornings.enabled:
+            from .const import CONF_PREHEAT
+
+            alarm = mornings.next_alarm()
+            out["next_alarm"] = alarm.isoformat() if alarm is not None else None
+            out["warm_by_alarm"] = bool(alarm is not None and self._entry.runtime_data.options.get(CONF_PREHEAT))
+        return out
 
 
 class ScreenSensor(_Base):

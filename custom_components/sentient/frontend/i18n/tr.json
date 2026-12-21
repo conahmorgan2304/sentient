@@ -1532,5 +1532,9 @@
  "not used yet": "henüz kullanılmadı",
  "nothing has used it for {0} days": "{0} gündür hiçbir şey kullanmadı",
  "Features": "Özellikler",
- "{0} quiet": "{0} sessiz"
+ "{0} quiet": "{0} sessiz",
+ "Air coach": "Hava koçu",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Bulunduğunuz oda on dakikadır havasız ya da tozluysa ve orada açık pencere yoksa bir söz. Evin kendi hava sensörlerini bildirdikçe okur — yapay zekâ yok. Panodaki Isıl sayfası her odanın karbondioksitini gösterir.",
+ "Morning alarm": "Sabah alarmı",
+ "warm by then": "o saate kadar ılık"
 }

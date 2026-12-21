@@ -1532,5 +1532,9 @@
  "not used yet": "pas encore utilisée",
  "nothing has used it for {0} days": "rien ne l'a utilisée depuis {0} jours",
  "Features": "Fonctions",
- "{0} quiet": "{0} au calme"
+ "{0} quiet": "{0} au calme",
+ "Air coach": "Coach de l'air",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Un mot quand une pièce où vous êtes est confinée ou poussiéreuse depuis dix minutes et qu'aucune fenêtre n'y est ouverte. Lit les capteurs d'air de la maison à chaque relevé — sans IA. La page Thermique du tableau de bord montre le dioxyde de carbone de chaque pièce.",
+ "Morning alarm": "Alarme du matin",
+ "warm by then": "chaud d'ici là"
 }

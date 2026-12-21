@@ -56,6 +56,7 @@ _ENTITY_SETTINGS = {
     "camera_security_sensors": {"binary_sensor"},
     "camera_security_inside": {"binary_sensor"},
     "heating_entities": {"climate"},
+    "air_sensors": {"sensor"},
     CONF_DASHBOARD_ROOM_TEMPERATURES: {"sensor"},
     "briefing_weather": {"weather"},
     "appliances": {"switch", "fan", "vacuum", "sensor", "water_heater"},
@@ -154,6 +155,14 @@ def dashboard_settings(
             and "." in entity
             and can_read(entity)
         ))
+    if options.get("air_coach"):
+        # The Thermal page's room tiles show carbon dioxide (or fine dust) only while the air coach is on.
+        from .air import AirCoach
+
+        limits = AirCoach.limits(options)
+        settings["air"] = {"co2": limits["co2"], "pm25": limits["pm25"]}
+    else:
+        settings.pop("air_sensors", None)
     saved = options.get(CONF_DASHBOARD_GROUPS) or {}
     result: dict[str, Any] = {"enabled": True, "settings": settings}
     filtered: dict[str, list] = {}

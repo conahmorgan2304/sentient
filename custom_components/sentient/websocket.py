@@ -360,7 +360,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("quiet", "Quiet & rooms", "mdi:weather-night", "When to keep it down, knowing when the house has gone to bed and woken up, and how rooms are worked out.", [
         CONF_QUIET_START, CONF_QUIET_END, CONF_BUSY_ENTITIES, CONF_SLEEP, CONF_SLEEP_MINUTES, CONF_SLEEP_IGNORE, CONF_BEDTIME_ROUTINES, CONF_SLEEP_ACTIONS,
-        CONF_WAKE_ACTIONS, CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS, "floor_presence", "floor_hold_minutes",
+        CONF_WAKE_ACTIONS, "morning_alarms", "alarm_sensors", CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS, "floor_presence", "floor_hold_minutes",
         CONF_SUPPRESS_ENTITIES, CONF_SUPPRESS_SECONDS,
         CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS,
     ]),
@@ -450,6 +450,9 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("rain", "Rain warnings", "mdi:weather-pouring", "A word when rain's due within the hour and a window or door is left open. Reads the hourly forecast — no AI.", [
         CONF_RAIN, CONF_RAIN_ENTITIES,
+    ]),
+    ("air", "Air coach", "mdi:air-filter", "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.", [
+        "air_coach", "air_sensors", "air_co2_limit", "air_pm25_limit",
     ]),
     ("search", "Web search", "mdi:web", "Questions about the world outside the house. Best with the Voice Satellite LLM Tools companion (web, images, YouTube on the tablets); or Sentient's own voice-only search through your SearXNG.", [
         CONF_SEARCH_HINTS, CONF_WEB_SEARCH, CONF_SEARXNG_URL,
@@ -1850,6 +1853,8 @@ DEPENDS: dict[str, str] = {
                                     "ground_control_share_name", "ground_control_personal_memories")},
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "ask_first_label": "ask_first_by_label",
+    **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
+    "alarm_sensors": "morning_alarms",
     "floor_hold_minutes": "floor_presence",
     "personal_phone_rooms": "personal_find_phone",
     "personal_android_timer_phones": "personal_find_phone",

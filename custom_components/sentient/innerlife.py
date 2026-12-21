@@ -49,7 +49,7 @@ TRUST_AT = 0.6
 TRUST_MIN_TRIES = 30
 LATE_AFTER = 90  # minutes past the usual getting-up time before "nobody's up" is noted
 LATE_UNTIL = 300
-_LATE_WHY = re.compile(r"usually up by (\d{1,2}:\d{2}); still asleep at (\d{1,2}:\d{2})")
+_LATE_WHY = re.compile(r"(usually up by|alarm set for) (\d{1,2}:\d{2}); still asleep at (\d{1,2}:\d{2})")
 
 
 def day_note(thought: dict[str, Any], asleep: bool) -> str:
@@ -59,7 +59,9 @@ def day_note(thought: dict[str, Any], asleep: bool) -> str:
     if asleep or not str(thought.get("key") or "").startswith("late:"):
         return text
     if m := _LATE_WHY.search(str(thought.get("why") or "")):
-        return f"This morning nobody was up yet at {m.group(2)}, when someone usually is by {m.group(1)}."
+        if m.group(1) == "alarm set for":
+            return f"This morning nobody was up yet at {m.group(3)}, though the alarm was set for {m.group(2)}."
+        return f"This morning nobody was up yet at {m.group(3)}, when someone usually is by {m.group(2)}."
     return "Everyone was up later than usual this morning."
 THOUGHTS_KEPT = 40
 THOUGHT_DAYS = 7
@@ -340,7 +342,12 @@ class InnerLife:
         rt = self._rt()
         if rt is None or getattr(rt, "sleep", None) is None or not rt.sleep.enabled or not rt.sleep.asleep:
             return False
-        wake = rt.heating.wake_minute(local) if getattr(rt, "heating", None) is not None else None
+        mornings = getattr(rt, "mornings", None)
+        if mornings is not None and mornings.lie_in(local):
+            return False  # the phones had no alarm this morning: a lie-in isn't late
+        alarm = mornings.alarm_minute(local) if mornings is not None else None
+        wake = alarm if alarm is not None else (
+            rt.heating.wake_minute(local) if getattr(rt, "heating", None) is not None else None)
         if wake is None:
             return False
         minute = local.hour * 60 + local.minute
@@ -352,9 +359,14 @@ class InnerLife:
         if getattr(getattr(rt, "holiday", None), "active", False):
             return False
         usual = f"{wake // 60:02d}:{wake % 60:02d}"
-        text = f"Nobody's up yet, and someone usually is by {usual}. I'm leaving everyone be, but noting it."
-        if self._think(f"late:{local.date().isoformat()}", text, f"usually up by {usual}; still asleep at {local:%H:%M}", "day"):
-            rt.timeline.add("mind", "Later than usual: nobody's up yet", f"usually up by {usual}")
+        if alarm is not None:
+            text = f"Nobody's up yet, and the alarm was set for {usual}. I'm leaving everyone be, but noting it."
+            why = f"alarm set for {usual}"
+        else:
+            text = f"Nobody's up yet, and someone usually is by {usual}. I'm leaving everyone be, but noting it."
+            why = f"usually up by {usual}"
+        if self._think(f"late:{local.date().isoformat()}", text, f"{why}; still asleep at {local:%H:%M}", "day"):
+            rt.timeline.add("mind", "Later than usual: nobody's up yet", why)
         return True
 
     # ----- thoughts ----------------------------------------------------------------------

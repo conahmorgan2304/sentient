@@ -1532,5 +1532,9 @@
  "not used yet": "még nem használt",
  "nothing has used it for {0} days": "{0} napja semmi sem használta",
  "Features": "Funkciók",
- "{0} quiet": "{0} csendes"
+ "{0} quiet": "{0} csendes",
+ "Air coach": "Levegőedző",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Egy szó, ha egy szoba, ahol vagy, tíz perce fülledt vagy poros, és nincs ott nyitott ablak. A ház saját levegőérzékelőit olvassa, ahogy jelentenek — MI nélkül. Az irányítópult Hőmérséklet oldala minden szoba szén-dioxidját mutatja.",
+ "Morning alarm": "Reggeli ébresztő",
+ "warm by then": "addigra meleg"
 }

@@ -60,6 +60,9 @@ export const PAGES_CSS = `
   .room .rh span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .room ha-icon{--mdc-icon-size:17px;color:var(--cyan);flex:none}
   .room b{display:block;font-size:calc(24px * var(--sentient-dash-text-scale,1));font-weight:300;margin:6px 0 2px;color:#eaffff}
+  .room b .air{float:right;margin-top:calc(9px * var(--sentient-dash-text-scale,1));font-size:calc(12px * var(--sentient-dash-text-scale,1));font-weight:400;color:#bfe9f5;letter-spacing:0.6px}
+  .room b .air small{font-size:calc(8px * var(--sentient-dash-text-scale,1));margin-left:3px;color:var(--muted);letter-spacing:0.8px}
+  .room b .air.hi,.room b .air.hi small{color:var(--amber);text-shadow:0 0 6px #ffb02e66}
   .room em{font-style:normal;font-size:calc(9px * var(--sentient-dash-text-scale,1));color:var(--muted);letter-spacing:0.9px}
   .room .br{height:3px;border-radius:2px;background:#00fff71f;margin-top:7px;overflow:hidden}
   .room .br i{display:block;height:100%;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
@@ -239,11 +242,22 @@ export function thermal(ctx) {
     const value = num(ctx.state(match)?.state);
     return Number.isFinite(value) ? Math.round(value) + "%" : "";
   };
+  // The room's air, while the air coach is on: carbon dioxide first, else fine dust; amber from the coach's limit.
+  const airFor = (room) => {
+    if (!room.area) return "";
+    for (const [kind, label] of [["carbon_dioxide", "CO₂"], ["pm25", "PM2.5"]]) {
+      const match = list(p.air).find((id) => ctx.area(id) === room.area && ctx.state(id)?.attributes?.device_class === kind && Number.isFinite(num(ctx.state(id)?.state)));
+      if (!match) continue;
+      const value = num(ctx.state(match).state), limit = num(p.airLimits?.[kind === "pm25" ? "pm25" : "co2"]);
+      return `<span class="air${Number.isFinite(limit) && value >= limit ? " hi" : ""}">${Math.round(value)}<small>${label}</small></span>`;
+    }
+    return "";
+  };
   const grid = rooms.length ? `<div class="rooms">${rooms.map((room) => {
     const symbol = (ROOM_ICONS.find(([test]) => test.test(room.name + " " + room.area)) || [0, "mdi:thermometer"])[1];
     const level = celsius(room.temp) >= 24 ? "hot" : celsius(room.temp) <= 16 ? "cold" : "";
     return `<button type="button" class="room ${level}" data-entity="${esc(room.id)}"><div class="rh"><ha-icon icon="${symbol}"></ha-icon><span>${esc(room.name)}</span></div>
-      <b>${round(room.temp, 1)}°</b><em>${humidityFor(room) ? `${esc(humidityFor(room))} <span>Humidity</span>` : "&nbsp;"}</em><div class="br"><i style="width:${clamp((celsius(room.temp) - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
+      <b>${round(room.temp, 1)}°${airFor(room)}</b><em>${humidityFor(room) ? `${esc(humidityFor(room))} <span>Humidity</span>` : "&nbsp;"}</em><div class="br"><i style="width:${clamp((celsius(room.temp) - 10) / 20 * 100, 4, 100).toFixed(0)}%"></i></div></button>`;
   }).join("")}</div>` : "<p>No room temperature sensors selected.</p>";
   return [
     section("dial", "dial-pane", "Thermal Core", thermostats.length || rooms.length ? left : "<p>No thermostats selected.</p>", heating ? "Heating" : ""),

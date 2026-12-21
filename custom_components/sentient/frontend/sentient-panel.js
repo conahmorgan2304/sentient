@@ -42,7 +42,7 @@
   const SWITCH = { clips: "clip_watch", camsec: "camera_security", nightwatch: "night_watch", away: "away_lights_on", bins: "bins_check",
     rain: "rain_warnings", alexa: "alexa_skill", energy: "energy_insight", autobackup: "auto_backup", screen: "screen", updates: "update_checker",
     party: "party_whole_house", safety: "critical_alerts", heating: "preheat", appliances: "appliance_announce", briefing: "briefings",
-    search: "search_hints", door: "faces", animals: "hutch_check", tidiness: "tidy_checks" };
+    search: "search_hints", door: "faces", animals: "hutch_check", tidiness: "tidy_checks", air: "air_coach" };
   // where each list sits on its tab: a card of rows in the column it belongs with (card id -> [title, pages])
   const MANAGE = {
     hmg1: ["ALARMS &amp; ROUTINES", ["alarms", "schedules", "shortcuts", "maintenance", "games"]],
@@ -980,7 +980,7 @@
         ["extras", "safety", "mdi:shield-home-outline", "Safety", ["safety", "nightwatch"]],
         ["extras", "cameras", "mdi:cctv", "Cameras", ["camsec", "door", "clips", "drive", "tidiness", "camwake"]],
         ["extras", "lights", "mdi:lightbulb-auto-outline", "Routines", ["rules", "trust", "away", "party"]],
-        ["extras", "heat", "mdi:radiator", "Heating", ["heating", "heating_zones", "energy", "appliances"]],
+        ["extras", "heat", "mdi:radiator", "Heating", ["heating", "heating_zones", "air", "energy", "appliances"]],
         ["extras", "outdoors", "mdi:pine-tree", "Outdoors", ["animals", "rain", "warnings", "bins"]],
         ["extras", "media", "mdi:book-open-variant", "Books & docs", ["reading", "manuals"]],
         ["extras", "brain", "mdi:brain", "Brain", ["mind", "memory", "noticing", "skills"]],

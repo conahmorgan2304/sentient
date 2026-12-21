@@ -1532,5 +1532,9 @@
  "not used yet": "zatím nepoužito",
  "nothing has used it for {0} days": "nic ho nepoužilo {0} dní",
  "Features": "Funkce",
- "{0} quiet": "{0} v klidu"
+ "{0} quiet": "{0} v klidu",
+ "Air coach": "Kouč vzduchu",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Slovo, když je v místnosti, kde jste, deset minut vydýcháno nebo prašno a není tam otevřené okno. Čte vlastní vzduchová čidla domu, jakmile hlásí — bez AI. Stránka Teplo na nástěnce ukazuje oxid uhličitý v každé místnosti.",
+ "Morning alarm": "Ranní budík",
+ "warm by then": "do té doby teplo"
 }

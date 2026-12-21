@@ -507,6 +507,16 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_RAIN_ENTITIES, **d(CONF_RAIN_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
             ),
+            vol.Required("air_coach", **d("air_coach", False)): selector.BooleanSelector(),
+            vol.Optional("air_sensors", **d("air_sensors", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class=["carbon_dioxide", "pm25"], multiple=True)
+            ),
+            vol.Required("air_co2_limit", **d("air_co2_limit", 1200)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=800, max=3000, step=50, unit_of_measurement="ppm", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required("air_pm25_limit", **d("air_pm25_limit", 35)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=10, max=150, step=5, unit_of_measurement="µg/m³", mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Required(CONF_UPDATE_CHECKER, **d(CONF_UPDATE_CHECKER, False)): selector.BooleanSelector(),
             vol.Required(CONF_SELF_TEST, **d(CONF_SELF_TEST, "off")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=SELF_TEST_MODES, translation_key="self_test")
@@ -658,6 +668,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_BEDTIME_ROUTINES, **d(CONF_BEDTIME_ROUTINES, "")): selector.TextSelector(),
             vol.Optional(CONF_SLEEP_ACTIONS, **d(CONF_SLEEP_ACTIONS, [])): selector.ActionSelector(),
             vol.Optional(CONF_WAKE_ACTIONS, **d(CONF_WAKE_ACTIONS, [])): selector.ActionSelector(),
+            vol.Required("morning_alarms", **d("morning_alarms", False)): selector.BooleanSelector(),
+            vol.Optional("alarm_sensors", **d("alarm_sensors", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class="timestamp", multiple=True)
+            ),
             vol.Required(CONF_FORESIGHT, **d(CONF_FORESIGHT, True)): selector.BooleanSelector(),
             vol.Required(CONF_FORESIGHT_TIME, **d(CONF_FORESIGHT_TIME, DEFAULT_FORESIGHT_TIME)): selector.TimeSelector(),
             vol.Optional(CONF_APPLIANCES, **d(CONF_APPLIANCES, [])): selector.EntitySelector(

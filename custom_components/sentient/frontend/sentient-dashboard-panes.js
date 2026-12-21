@@ -307,6 +307,12 @@ export function situation(ctx) {
   if (thought) rows.push(["mdi:head-lightbulb-outline", "Sentient observes", String(thought), "b"]);
   const house = ctx.sensor("house"), room = ctx.sensor("likely_room");
   if (ok(house)) rows.push(["mdi:home-heart", "House", String(house.state).replaceAll("_", " "), ""]);
+  // The next morning alarm from the phones (Sentient's mornings follow it), from the evening before until it rings.
+  const alarmAt = new Date(house?.attributes?.next_alarm || "");
+  const ahead = alarmAt.getTime() - Date.now();
+  if (ok(house) && Number.isFinite(ahead) && ahead > -60000 && ahead <= 18 * 3600000) {
+    rows.push(["mdi:alarm", "Morning alarm", `${alarmAt.toLocaleDateString(ctx.locale, {weekday:"short"})} ${clock(alarmAt, ctx.locale)}${house.attributes.warm_by_alarm ? " · warm by then" : ""}`, ""]);
+  }
   if (ok(room)) rows.push(["mdi:map-marker-radius-outline", "Likely room", String(room.state), ""]);
   const html = rows.slice(0, 5).map(([icon, label, text, level]) =>
     `<div class="sit ${level}"><ha-icon icon="${icon}"></ha-icon><div><span class="k">${esc(label)}</span>${esc(text)}</div></div>`).join("");

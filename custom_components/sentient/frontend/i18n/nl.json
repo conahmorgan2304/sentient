@@ -1532,5 +1532,9 @@
  "not used yet": "nog niet gebruikt",
  "nothing has used it for {0} days": "al {0} dagen niet gebruikt",
  "Features": "Functies",
- "{0} quiet": "{0} stil"
+ "{0} quiet": "{0} stil",
+ "Air coach": "Luchtcoach",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Een woord als een kamer waar je bent al tien minuten benauwd of stoffig is en daar geen raam openstaat. Leest de eigen luchtsensoren van het huis zodra ze melden — zonder AI. De pagina Warmte op het dashboard toont de koolstofdioxide van elke kamer.",
+ "Morning alarm": "Ochtendwekker",
+ "warm by then": "dan warm"
 }

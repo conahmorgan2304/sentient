@@ -560,6 +560,36 @@ test("dashboard soak probe measures real rendering and synthetic video through n
   }
 });
 
+test("the next morning alarm shows on the status pane from the evening before, in the viewer's language", async () => {
+  const server = await dashboardServer();
+  let browser;
+  try {
+    browser = await launchDashboardBrowser();
+    const page = await browser.newPage({viewport:{width:1280,height:820}});
+    const show = async (attributes, language) => {
+      await page.goto(`http://127.0.0.1:${server.address().port}`);
+      await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+      const home = structuredClone(house);
+      home.states["sensor.renamed_house"].attributes = attributes;
+      await page.evaluate(([fixture, lang]) => connectHome(fixture, undefined, lang), [home, language]);
+      await page.locator(".sit").first().waitFor({timeout:10000});
+      return page.locator(".sit").filter({has:page.locator("ha-icon[icon='mdi:alarm']")});
+    };
+    const at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
+    let row = await show({next_alarm:at(8), warm_by_alarm:true}, "it");
+    assert.match(await row.textContent(), /Sveglia del mattino/);
+    assert.match(await row.textContent(), /caldo per allora/);
+    row = await show({next_alarm:at(30), warm_by_alarm:true}, "it");
+    assert.equal(await row.count(), 0);  // not until the evening before
+    row = await show({next_alarm:at(8), warm_by_alarm:false}, "en");
+    assert.match(await row.textContent(), /Morning alarm/);
+    assert.doesNotMatch(await row.textContent(), /warm by then/);  // no promise about the heating when it doesn't follow the alarm
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+});
+
 test("Thermal ignores automatically discovered equipment and uses only selected room readings", async () => {
   const server = await dashboardServer();
   let browser;
@@ -594,6 +624,20 @@ test("Thermal ignores automatically discovered equipment and uses only selected 
     await check([], "20.0°");
     home.options.sentient_dashboard_room_temperatures = ["sensor.hall", "sensor.offline"];
     await check(["sensor.hall"], "19.0°");
+    // The room's air shows on its tile only while the air coach is on, amber from the coach's limit, without changing the tile's height.
+    home.states["sensor.study_co2"] = state("sensor.study_co2", "1450", {device_class:"carbon_dioxide", unit_of_measurement:"ppm"});
+    home.entities["sensor.study_co2"] = {area_id:"study"};
+    const tile = page.locator(".deep-page button.room");
+    const height = await tile.evaluate((node) => node.getBoundingClientRect().height);
+    assert.equal(await tile.locator(".air").count(), 0);
+    home.options.air = {co2:1200, pm25:35};
+    await check(["sensor.hall"], "19.0°");
+    assert.equal(await tile.locator(".air").textContent(), "1450CO₂");
+    assert.match(await tile.locator(".air").getAttribute("class"), /\bhi\b/);
+    assert.equal(await tile.evaluate((node) => node.getBoundingClientRect().height), height);
+    home.options.air = {co2:1500, pm25:35};
+    await check(["sensor.hall"], "19.0°");
+    assert.doesNotMatch(await tile.locator(".air").getAttribute("class"), /\bhi\b/);
   } finally {
     await browser?.close();
     server.close();
