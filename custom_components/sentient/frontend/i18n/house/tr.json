@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksler, sonucu doğrulanan İngilizce kapatma isteklerinden öğrenir ancak işlem yapmaz. Refleksleri kapatmak veya yeniden başlatmak bu oturumda öğrenilenleri siler.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} öğrenildi · {b} eşleşebilirdi · {c} sonuçla eşleşti",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Ayarlar artık her değişikliği – Ayarlar sayfasından, sesle, sihirbazdan ya da geri yüklenen bir yedekten – önceki değeriyle birlikte saklıyor. Ayarlar → Son değişiklikler herhangi birini tek dokunuşla geri alır.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient, kayıtlı klipler veya sistem durumu hakkında konuşmadan önce kanıtları kontrol eder ve istediğinizde gerçek bir soru sorar."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient, kayıtlı klipler veya sistem durumu hakkında konuşmadan önce kanıtları kontrol eder ve istediğinizde gerçek bir soru sorar.",
+ "Undo in Settings now leaves newer changes in place.": "Ayarlarda bir değişikliği geri almak artık daha yeni değişiklikleri korur."
 }

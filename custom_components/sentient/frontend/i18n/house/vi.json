@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Phản xạ học từ các yêu cầu tắt bằng tiếng Anh có kết quả đã xác minh, nhưng không tự thực hiện. Tắt Phản xạ hoặc khởi động lại sẽ xoá những gì đã học trong phiên này.",
  "{a} learned · {b} would have matched · {c} agreed": "Đã học {a} · có thể khớp {b} · khớp kết quả {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Cài đặt giờ lưu lại mọi thay đổi – từ trang cài đặt, bằng giọng nói, trình hướng dẫn hay bản sao lưu được khôi phục – cùng giá trị trước đó. Cài đặt → Thay đổi gần đây hoàn tác bất kỳ thay đổi nào chỉ với một chạm.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kiểm tra bằng chứng trước khi nói về đoạn ghi hình hoặc tình trạng hệ thống, và đặt câu hỏi thực sự khi bạn yêu cầu."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kiểm tra bằng chứng trước khi nói về đoạn ghi hình hoặc tình trạng hệ thống, và đặt câu hỏi thực sự khi bạn yêu cầu.",
+ "Undo in Settings now leaves newer changes in place.": "Việc hoàn tác trong phần Cài đặt giờ giữ nguyên các thay đổi mới hơn."
 }

@@ -2316,10 +2316,12 @@ def ws_settings_history(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     options = _current(entry)
-    items = entry.runtime_data.settings_history.listing()
-    # whether each change can still be undone: at least one of its fields still has the value it was given
+    from .settings_history import undo_options
+
+    history = entry.runtime_data.settings_history
+    items = history.listing()
     connection.send_result(msg["id"], {"items": [
-        {**i, "undoable": any(not c.get("too_big") and options.get(c["key"]) == c.get("after") for c in i["changes"])}
+        {**i, "undoable": bool(undo_options(i, options, later=history.later_fields(i["id"]))[1])}
         for i in items]})
 
 
@@ -2340,7 +2342,7 @@ async def ws_settings_undo(hass: HomeAssistant, connection, msg: dict[str, Any])
     if item is None:
         connection.send_error(msg["id"], "not_found", "That change is no longer in the history")
         return
-    options, restored, skipped = undo_options(item, _current(entry), set(entry.data))
+    options, restored, skipped = undo_options(item, _current(entry), set(entry.data), later=history.later_fields(item["id"]))
     if restored:
         options.update(fixed_settings(options))
         with changed_by("undo", connection.user.name):

@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Reflekser lærer av bekreftede engelske forespørsler om å slå av, uten selv å handle. Hvis du slår av reflekser eller starter på nytt, slettes læringen fra denne økten.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} lært · {b} ville passet · {c} stemte med resultatet",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Innstillingene tar nå vare på hver endring – fra innstillingssiden, med stemmen, veiviseren eller en gjenopprettet sikkerhetskopi – med verdien fra før. Innstillinger → Siste endringer angrer hvilken som helst med ett trykk.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient sjekker bevisene før den snakker om opptak eller systemstatus, og stiller et ordentlig spørsmål når du ber om det."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient sjekker bevisene før den snakker om opptak eller systemstatus, og stiller et ordentlig spørsmål når du ber om det.",
+ "Undo in Settings now leaves newer changes in place.": "Angring i innstillingene beholder nå nyere endringer."
 }

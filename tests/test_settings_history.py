@@ -75,3 +75,17 @@ def test_undo_rules():
     options, restored, skipped = undo_options(item, {"a": False, "b": 3, "c": "y", "d": "x"}, {"d"})
     assert options == {"a": True, "c": "y", "d": None}
     assert restored == ["a", "b", "d"] and skipped == ["c"]
+
+
+async def test_undo_does_not_overwrite_a_value_chosen_again_later(hass: HomeAssistant, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await _save(hass, ws, "voice", {"voice_slow_seconds": 6}, 1)
+    await _save(hass, ws, "voice", {"voice_slow_seconds": 8}, 2)
+    await _save(hass, ws, "voice", {"voice_slow_seconds": 6}, 3)
+    await ws.send_json({"id": 4, "type": "sentient/settings/history"})
+    newest, _, oldest = (await ws.receive_json())["result"]["items"]
+    assert newest["undoable"] is True and oldest["undoable"] is False
+    await ws.send_json({"id": 5, "type": "sentient/settings/undo", "change": oldest["id"]})
+    assert (await ws.receive_json())["result"] == {"restored": [], "skipped": ["voice_slow_seconds"]}
+    assert entry.options["voice_slow_seconds"] == 6

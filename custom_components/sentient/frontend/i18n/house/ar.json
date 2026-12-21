@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "تتعلّم ردود الفعل من طلبات الإيقاف الإنجليزية المتحقّق منها دون تنفيذها. إيقاف الميزة أو إعادة التشغيل يمحو ما تعلّمته في هذه الجلسة.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} تم تعلّمها · {b} كانت ستتطابق · {c} وافقت النتيجة",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "صارت الإعدادات تحتفظ بكل تغيير – من صفحة الإعدادات أو بالصوت أو بالمعالج أو من نسخة احتياطية مستعادة – مع القيمة السابقة. الإعدادات ← التغييرات الأخيرة تعيد أيًا منها بلمسة واحدة.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "يتحقق Sentient من الأدلة قبل الحديث عن المقاطع المسجلة أو حالة النظام، ويطرح سؤالاً فعلياً عندما تطلب منه ذلك."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "يتحقق Sentient من الأدلة قبل الحديث عن المقاطع المسجلة أو حالة النظام، ويطرح سؤالاً فعلياً عندما تطلب منه ذلك.",
+ "Undo in Settings now leaves newer changes in place.": "التراجع في الإعدادات لا يغيّر التعديلات الأحدث الآن."
 }
