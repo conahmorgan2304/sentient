@@ -1726,6 +1726,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Reserve live camera view",
+      "description": "Live camera views can take priority over snapshot pop-ups on selected tablets.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Seconds"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Clear the screen",
       "description": "Take a card off the Sentient screen card, or everything.",

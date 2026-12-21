@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioritera kamerans livebild",
+      "description": "På utvalda surfplattor kan kamerans livebild prioriteras framför popupfönster med ögonblicksbilder.",
+      "fields": {
+        "tablets": {
+          "name": "Surfplattor"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Rensa skärmen",
       "description": "Ta bort ett kort från Sentient-skärmkortet, eller allt.",

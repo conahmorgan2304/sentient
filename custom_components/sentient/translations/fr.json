@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Priorité à la caméra en direct",
+      "description": "Sur les tablettes choisies, la caméra en direct peut passer avant les instantanés qui s'affichent par-dessus.",
+      "fields": {
+        "tablets": {
+          "name": "Tablettes"
+        },
+        "seconds": {
+          "name": "Secondes"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Effacer l’écran",
       "description": "Retirer une carte de l’écran Sentient, ou tout effacer.",

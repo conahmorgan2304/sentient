@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "优先显示摄像头实时画面",
+      "description": "在选定的平板电脑上，摄像头实时画面可以优先于抓拍图片弹窗。",
+      "fields": {
+        "tablets": {
+          "name": "平板电脑"
+        },
+        "seconds": {
+          "name": "秒"
+        }
+      }
+    },
     "clear_screen": {
       "name": "清除屏幕",
       "description": "从Sentient屏幕卡上取下一张卡，或者所有东西。",

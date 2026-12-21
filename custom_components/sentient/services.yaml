@@ -458,6 +458,23 @@ show_on_screen:
     alert:
       selector:
         boolean:
+reserve_tablet_camera:
+  fields:
+    tablets:
+      required: true
+      example: '["esphome.hall_tablet_notification"]'
+      selector:
+        text:
+          multiple: true
+    seconds:
+      required: true
+      example: 30
+      selector:
+        number:
+          min: 1
+          max: 600
+          unit_of_measurement: s
+          mode: box
 clear_screen:
   fields:
     card_id:

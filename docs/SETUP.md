@@ -174,3 +174,23 @@ what goes to them. To have the house's questions asked on Telegram instead, see
 ## Conversation sessions and guarded control
 
 See [the voice-control setup guide](VOICE_CONTROL.md) for the optional conversation mode, enforced confirmation, undo, evidence and security incidents. Use only **Sentient guarded** on the dedicated AI agent and route its pipeline through **<persona> with backup** for enforced checks.
+
+
+### Give a live camera view priority over screenshot pop-ups
+
+When an automation opens a live camera view on Kiosk Satellite, call this action immediately before navigation.
+List only the tablets receiving that view and use the same hold duration as the live view. These are the
+ESPHome **notification** action names for the displays, not the dashboard selector entity IDs.
+
+```yaml
+- action: sentient.reserve_tablet_camera
+  data:
+    tablets:
+      - esphome.hall_tablet_notification
+    seconds: 30
+```
+
+New Sentient screenshot cards are skipped on those tablets until the hold expires; other tablets and future
+alerts are unaffected. Where Kiosk Satellite returns a card ID, Sentient dismisses only its own still-active camera
+cards, never all notifications. Older Kiosk Satellite versions without card IDs can still keep out new overlaps.
+This does not open a live view, verify playback or change camera recordings.

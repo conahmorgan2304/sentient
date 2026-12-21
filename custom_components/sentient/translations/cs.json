@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Priorita živého obrazu",
+      "description": "Na vybraných tabletech může mít živý obraz z kamery přednost před vyskakovacími snímky.",
+      "fields": {
+        "tablets": {
+          "name": "Tablety"
+        },
+        "seconds": {
+          "name": "Sekundy"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Vyčistěte obrazovku",
       "description": "Sundejte kartu z karty obrazovky Sentient nebo tak něco.",

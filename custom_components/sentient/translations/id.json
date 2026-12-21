@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioritas tampilan kamera langsung",
+      "description": "Tampilan kamera langsung dapat diprioritaskan daripada cuplikan yang muncul di tablet pilihan.",
+      "fields": {
+        "tablets": {
+          "name": "Tablet"
+        },
+        "seconds": {
+          "name": "Detik"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Bersihkan layar",
       "description": "Ambil kartu dari kartu layar Sentient, atau semuanya.",

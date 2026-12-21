@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Voorrang voor live camerabeeld",
+      "description": "Op geselecteerde tablets kan live camerabeeld voorrang krijgen op pop-ups met momentopnamen.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Seconden"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Scherm leegmaken",
       "description": "Een kaart van de Sentient-schermkaart halen, of alles.",

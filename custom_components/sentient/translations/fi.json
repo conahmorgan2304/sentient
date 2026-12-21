@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Suoran kamerakuvan etusija",
+      "description": "Valituilla tableteilla suora kamerakuva voi ohittaa ponnahdusikkunoissa näkyvät tilannekuvat.",
+      "fields": {
+        "tablets": {
+          "name": "Tabletit"
+        },
+        "seconds": {
+          "name": "Sekunnit"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Tyhjennä näyttö",
       "description": "Ota kortti pois Sentient-näyttökortista tai muusta.",

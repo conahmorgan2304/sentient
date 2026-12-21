@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Vorrang für Livekameras",
+      "description": "Auf ausgewählten Tablets kann die Kamera-Liveansicht Vorrang vor eingeblendeten Schnappschüssen haben.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Sekunden"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Bildschirm leeren",
       "description": "Eine Karte von der Sentient-Bildschirmkarte nehmen, oder alles.",

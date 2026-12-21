@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioridad de la cámara en directo",
+      "description": "En las tabletas seleccionadas, la vista en directo puede tener prioridad sobre las capturas emergentes.",
+      "fields": {
+        "tablets": {
+          "name": "Tabletas"
+        },
+        "seconds": {
+          "name": "Segundos"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Despejar la pantalla",
       "description": "Quita una tarjeta, o todas, de la tarjeta de pantalla de Sentient.",

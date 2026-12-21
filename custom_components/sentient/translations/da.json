@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioritet for livekamera",
+      "description": "Livevisning fra kameraer kan få forrang for pop op-billeder på udvalgte tablets.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Ryd skærmen",
       "description": "Tag et kort af Sentient-skærmkortet eller alt.",
