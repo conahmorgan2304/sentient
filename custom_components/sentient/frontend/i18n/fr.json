@@ -1515,5 +1515,22 @@
  "Undo": "Annulation",
  "Backup restored": "Sauvegarde restaurée",
  "Changed elsewhere": "Modifié ailleurs",
- "Changed again since, so left as they are:": "Modifiés depuis, donc laissés tels quels :"
+ "Changed again since, so left as they are:": "Modifiés depuis, donc laissés tels quels :",
+ "FEATURES": "FONCTIONS",
+ "{0} WORKING": "{0} ACTIVES",
+ "{0} QUIET": "{0} AU CALME",
+ "{0} WITH A PROBLEM": "{0} AVEC UN PROBLÈME",
+ "WORKING": "ACTIVE",
+ "PROBLEM": "PROBLÈME",
+ "used {0}× this week": "utilisée {0}× cette semaine",
+ "{0} AI job this week": "{0} tâche IA cette semaine",
+ "{0} AI jobs this week": "{0} tâches IA cette semaine",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "TÂCHES IA DE SENTIENT LUI-MÊME CETTE SEMAINE",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "AU CALME = ACTIVÉE MAIS INUTILISÉE DEPUIS {0} JOURS",
+ "its AI isn't answering": "son IA ne répond pas",
+ "its AI allowance is used up for today": "son quota d'IA est épuisé pour aujourd'hui",
+ "not used yet": "pas encore utilisée",
+ "nothing has used it for {0} days": "rien ne l'a utilisée depuis {0} jours",
+ "Features": "Fonctions",
+ "{0} quiet": "{0} au calme"
 }

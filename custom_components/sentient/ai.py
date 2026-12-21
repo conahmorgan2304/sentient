@@ -51,6 +51,7 @@ TIMEOUT = 90  # seconds; picture questions can be slow
 FAILING_AFTER = 3  # failures in a row
 ISSUE_UNREACHABLE = "ai_unreachable"  # a Home Assistant Repair while the AI keeps failing
 HISTORY_DAYS = 14
+PURPOSE_DAYS = 7  # days of per-job counts kept before today (feature health)
 SENT_DAYS = 14
 SENT_KEEP = 2000
 
@@ -73,6 +74,7 @@ class AIGate:
         self.day = dt_util.now().date().isoformat()
         self.counts: dict[str, int] = {}
         self.history: dict[str, int] = {}
+        self.purpose_days: dict[str, dict[str, int]] = {}  # the last few days' counts per kind of job (1.78)
         self.failed_today = 0
         self.fails_in_row = 0
         self.outage_started = None  # when the current run of failures began (not kept over a restart)
@@ -110,6 +112,8 @@ class AIGate:
         if data.get("language_phrases") and not getattr(self, "speech_language_cache", None):
             self._save()  # remove disabled, stale or invalid saved phrases
         self.history = dict(data.get("history") or {})
+        self.purpose_days = {d: {str(p): int(n) for p, n in v.items() if isinstance(n, int)}
+                             for d, v in (data.get("purpose_days") or {}).items() if isinstance(v, dict)}
         self.fails_in_row = int(data.get("fails_in_row") or 0)
         self._repair()  # still failing when it stopped: show it again (or clear one left from before)
         self.last_error, self.last_error_at = data.get("last_error"), data.get("last_error_at")
@@ -132,6 +136,7 @@ class AIGate:
             self.capped_at = data.get("capped_at")
         elif data.get("day") and data.get("counts"):
             self.history[data["day"]] = sum(data["counts"].values())
+            self.purpose_days[data["day"]] = dict(data["counts"])
             self._trim()
 
     def _storage_data(self):
@@ -142,7 +147,8 @@ class AIGate:
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
             "estimated_attempts": self.estimated_attempts, "estimated_cost": self.estimated_cost,
-            "day": self.day, "counts": self.counts, "history": self.history, "failed_today": self.failed_today,
+            "day": self.day, "counts": self.counts, "history": self.history, "purpose_days": self.purpose_days,
+            "failed_today": self.failed_today,
             "fails_in_row": self.fails_in_row, "last_error": self.last_error, "last_error_at": self.last_error_at,
             "last_ok_at": self.last_ok_at, "capped_at": self.capped_at, "sent": self.sent,
             "backup_today": self.backup_today,
@@ -157,6 +163,8 @@ class AIGate:
     def _trim(self) -> None:
         for day in sorted(self.history)[:-HISTORY_DAYS]:
             self.history.pop(day, None)
+        for day in sorted(self.purpose_days)[:-PURPOSE_DAYS]:
+            self.purpose_days.pop(day, None)
 
     def _roll(self) -> None:
         today = dt_util.now().date().isoformat()
@@ -164,6 +172,7 @@ class AIGate:
             return
         if self.counts:
             self.history[self.day] = sum(self.counts.values())
+            self.purpose_days[self.day] = dict(self.counts)
             self._trim()
         self.day, self.counts, self.failed_today, self.capped_at = today, {}, 0, None
         self.service_attempts = self.retry_attempts = self.estimated_attempts = self.backup_today = 0
@@ -207,6 +216,17 @@ class AIGate:
         self.counts[purpose] = self.counts.get(purpose, 0) + 1
         self._save()
         return True
+
+    def week_by_purpose(self) -> dict[str, int]:
+        """AI jobs of each kind over the last 7 days, today included (for feature health, usage.py)."""
+        self._roll()
+        since = (dt_util.now().date() - timedelta(days=6)).isoformat()
+        out = dict(self.counts)
+        for day, counts in self.purpose_days.items():
+            if since <= day < self.day:
+                for purpose, n in counts.items():
+                    out[purpose] = out.get(purpose, 0) + n
+        return out
 
     def over_budget(self, purpose: str) -> str | None:
         """This feature has used its own daily allowance (if it has one): the setting's name, else None."""

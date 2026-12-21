@@ -1515,5 +1515,22 @@
  "Undo": "تراجع",
  "Backup restored": "استُعيدت نسخة احتياطية",
  "Changed elsewhere": "تغيّر في مكان آخر",
- "Changed again since, so left as they are:": "تغيّرت مجددًا منذ ذلك الحين، فتُركت كما هي:"
+ "Changed again since, so left as they are:": "تغيّرت مجددًا منذ ذلك الحين، فتُركت كما هي:",
+ "FEATURES": "الميزات",
+ "{0} WORKING": "{0} تعمل",
+ "{0} QUIET": "{0} هادئة",
+ "{0} WITH A PROBLEM": "{0} بها مشكلة",
+ "WORKING": "تعمل",
+ "PROBLEM": "مشكلة",
+ "used {0}× this week": "استُخدمت {0}× هذا الأسبوع",
+ "{0} AI job this week": "{0} مهمة ذكاء اصطناعي هذا الأسبوع",
+ "{0} AI jobs this week": "{0} مهام ذكاء اصطناعي هذا الأسبوع",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "مهام الذكاء الاصطناعي الخاصة بـ SENTIENT هذا الأسبوع",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "هادئة = مفعّلة لكن غير مستخدمة منذ {0} أيام",
+ "its AI isn't answering": "ذكاؤها الاصطناعي لا يجيب",
+ "its AI allowance is used up for today": "انتهت حصتها من الذكاء الاصطناعي لهذا اليوم",
+ "not used yet": "لم تُستخدم بعد",
+ "nothing has used it for {0} days": "لم يستخدمها شيء منذ {0} أيام",
+ "Features": "الميزات",
+ "{0} quiet": "{0} هادئة"
 }

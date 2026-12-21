@@ -1515,5 +1515,22 @@
  "Undo": "Hoàn tác",
  "Backup restored": "Đã khôi phục bản sao lưu",
  "Changed elsewhere": "Đổi ở nơi khác",
- "Changed again since, so left as they are:": "Đã đổi lại từ đó, nên được giữ nguyên:"
+ "Changed again since, so left as they are:": "Đã đổi lại từ đó, nên được giữ nguyên:",
+ "FEATURES": "TÍNH NĂNG",
+ "{0} WORKING": "{0} ĐANG CHẠY",
+ "{0} QUIET": "{0} IM LẶNG",
+ "{0} WITH A PROBLEM": "{0} CÓ VẤN ĐỀ",
+ "WORKING": "ĐANG CHẠY",
+ "PROBLEM": "VẤN ĐỀ",
+ "used {0}× this week": "dùng {0}× tuần này",
+ "{0} AI job this week": "{0} việc AI tuần này",
+ "{0} AI jobs this week": "{0} việc AI tuần này",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "VIỆC AI CỦA CHÍNH SENTIENT TUẦN NÀY",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "IM LẶNG = ĐANG BẬT NHƯNG KHÔNG DÙNG {0} NGÀY",
+ "its AI isn't answering": "AI của nó không trả lời",
+ "its AI allowance is used up for today": "hạn mức AI của nó hôm nay đã hết",
+ "not used yet": "chưa dùng",
+ "nothing has used it for {0} days": "không gì dùng nó trong {0} ngày",
+ "Features": "Tính năng",
+ "{0} quiet": "{0} im lặng"
 }

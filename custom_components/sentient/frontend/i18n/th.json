@@ -1515,5 +1515,22 @@
  "Undo": "เลิกทำ",
  "Backup restored": "กู้คืนข้อมูลสำรองแล้ว",
  "Changed elsewhere": "เปลี่ยนที่อื่น",
- "Changed again since, so left as they are:": "ถูกเปลี่ยนอีกครั้งตั้งแต่นั้น จึงคงไว้ตามเดิม:"
+ "Changed again since, so left as they are:": "ถูกเปลี่ยนอีกครั้งตั้งแต่นั้น จึงคงไว้ตามเดิม:",
+ "FEATURES": "ฟีเจอร์",
+ "{0} WORKING": "{0} ทำงาน",
+ "{0} QUIET": "{0} เงียบ",
+ "{0} WITH A PROBLEM": "{0} มีปัญหา",
+ "WORKING": "ทำงาน",
+ "PROBLEM": "ปัญหา",
+ "used {0}× this week": "ใช้ {0}× สัปดาห์นี้",
+ "{0} AI job this week": "งาน AI {0} งานสัปดาห์นี้",
+ "{0} AI jobs this week": "งาน AI {0} งานสัปดาห์นี้",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "งาน AI ของ SENTIENT เองสัปดาห์นี้",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "เงียบ = เปิดอยู่แต่ไม่ได้ใช้ {0} วัน",
+ "its AI isn't answering": "AI ของมันไม่ตอบ",
+ "its AI allowance is used up for today": "โควตา AI ของมันหมดแล้วสำหรับวันนี้",
+ "not used yet": "ยังไม่ได้ใช้",
+ "nothing has used it for {0} days": "ไม่มีอะไรใช้มาแล้ว {0} วัน",
+ "Features": "ฟีเจอร์",
+ "{0} quiet": "{0} เงียบ"
 }

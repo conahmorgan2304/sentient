@@ -1515,5 +1515,22 @@
  "Undo": "Отмена",
  "Backup restored": "Восстановлена копия",
  "Changed elsewhere": "Изменено в другом месте",
- "Changed again since, so left as they are:": "С тех пор изменены снова, поэтому оставлены как есть:"
+ "Changed again since, so left as they are:": "С тех пор изменены снова, поэтому оставлены как есть:",
+ "FEATURES": "ФУНКЦИИ",
+ "{0} WORKING": "{0} РАБОТАЮТ",
+ "{0} QUIET": "{0} БЕЗДЕЙСТВУЮТ",
+ "{0} WITH A PROBLEM": "{0} С ПРОБЛЕМОЙ",
+ "WORKING": "РАБОТАЕТ",
+ "PROBLEM": "ПРОБЛЕМА",
+ "used {0}× this week": "использована {0}× за неделю",
+ "{0} AI job this week": "{0} задача ИИ за неделю",
+ "{0} AI jobs this week": "{0} задач ИИ за неделю",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "СОБСТВЕННЫЕ ЗАДАЧИ ИИ SENTIENT ЗА НЕДЕЛЮ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "БЕЗДЕЙСТВУЕТ = ВКЛЮЧЕНА, НО НЕ ИСПОЛЬЗУЕТСЯ {0} ДН.",
+ "its AI isn't answering": "её ИИ не отвечает",
+ "its AI allowance is used up for today": "её лимит ИИ на сегодня исчерпан",
+ "not used yet": "ещё не использовалась",
+ "nothing has used it for {0} days": "ничто не использовало её {0} дн.",
+ "Features": "Функции",
+ "{0} quiet": "{0} бездействуют"
 }

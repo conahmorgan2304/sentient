@@ -3,6 +3,11 @@
 A feature counts as used when one of its voice tools is called or it says something (by the source it
 speaks under). Kept per day for 35 days — names and counts only. The "How it's used" page lists what's on
 and used this month, what's on but never used (worth switching off to keep things simple), and what's off.
+
+1.78 feature health: the same counts, plus the AI gate's jobs of the last 7 days (each kind of job belongs to the
+feature it works for), give every feature a badge on the Mind page: working, quiet (on, but nothing has used it for
+"feature_quiet_days"), new (counting began too recently to say), a problem (its AI isn't answering, or its own AI
+allowance is used up today) or off. The Mind sensor carries only the totals, for the dashboard's Features ring.
 """
 
 from __future__ import annotations
@@ -55,6 +60,17 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "energy": ("Energy", "energy_insight", "energy", ("sentient_energy",), ()),
     "meters": ("Water, gas and heat", "utility_insight", "energy", ("sentient_meters",), ()),
 }
+
+# the AI gate's kinds of job (ai.py spend()) -> the feature they work for; the rest are Sentient's own upkeep
+AI_FEATURE = {
+    "briefing": "briefings", "welcome": "welcome", "doorbell": "visitors", "watches": "watches",
+    "question": "cameras", "camera checks": "cameras", "clip watch": "cameras", "clips": "cameras",
+    "tidy checks": "tidy", "book recap": "books", "recipe": "recipes", "manual": "manuals", "tomorrow": "foresight",
+    "animals": "animals", "bins": "bins", "noticing": "noticing",
+}
+CONF_FEATURE_HEALTH = "feature_health"
+CONF_QUIET_DAYS = "feature_quiet_days"
+QUIET_DAYS = 7
 
 
 class Usage:
@@ -131,3 +147,61 @@ class Usage:
             "off": [r for r in rows if not r["on"]],
             "since": min(self.days) if self.days else None,
         }
+
+    def health(self, gate: Any = None) -> dict[str, Any]:
+        """Each feature's badge for the Mind page, with its use and AI jobs over the last 7 days."""
+        try:
+            quiet = max(1, int(float(self.options.get(CONF_QUIET_DAYS, QUIET_DAYS))))
+        except (TypeError, ValueError):
+            quiet = QUIET_DAYS
+        today = dt_util.now().date()
+        week = (today - timedelta(days=6)).isoformat()
+        cutoff = (today - timedelta(days=quiet - 1)).isoformat()
+        since = min(self.days) if self.days else None
+        too_new = since is None or since > cutoff
+        ai_week = gate.week_by_purpose() if gate is not None else {}
+        failing = bool(gate is not None and gate.failing)
+        over = set()
+        if gate is not None:
+            from .ai import BUDGETS
+
+            spent = {k for k, v in gate.budgets().items() if v["used"] >= v["cap"]}
+            over = {AI_FEATURE[p] for p, key in BUDGETS.items() if key.removeprefix("budget_") in spent and p in AI_FEATURE}
+        by_feature: dict[str, int] = {}
+        other: dict[str, int] = {}
+        for purpose, n in ai_week.items():
+            if purpose in AI_FEATURE:
+                by_feature[AI_FEATURE[purpose]] = by_feature.get(AI_FEATURE[purpose], 0) + n
+            elif n:
+                other[purpose] = n
+        rows = []
+        for feature, (name, key, page, _tools, _sources) in FEATURES.items():
+            on = self._on(feature)
+            used = sum(n.get(feature, 0) for d, n in self.days.items() if d >= week)
+            ai = by_feature.get(feature, 0)
+            last = self.last.get(feature)
+            if not on:
+                status, why = "off", ""
+            elif failing and ai:
+                status, why = "problem", "its AI isn't answering"
+            elif feature in over:
+                status, why = "problem", "its AI allowance is used up for today"
+            elif (last and last >= cutoff) or ai:
+                status, why = "working", ""
+            elif too_new:
+                status, why = "new", "not used yet"
+            else:
+                status, why = "quiet", f"nothing has used it for {quiet} days"
+            rows.append({"id": feature, "name": name, "page": page, "setting": key, "on": bool(on), "status": status,
+                         "why": why, "used_week": used, "ai_week": ai, "last_used": last})
+        order = {"problem": 0, "quiet": 1, "working": 2, "new": 3, "off": 4}
+        rows.sort(key=lambda r: (order[r["status"]], -r["used_week"] - r["ai_week"], r["name"]))
+        return {"features": rows, "other_ai": dict(sorted(other.items(), key=lambda kv: -kv[1])),
+                "quiet_days": quiet, "since": since, "totals": totals(rows)}
+
+
+def totals(rows: list[dict[str, Any]]) -> dict[str, int]:
+    """The few numbers the Mind sensor carries for the dashboard."""
+    count = lambda status: sum(1 for r in rows if r["status"] == status)  # noqa: E731
+    return {"on": sum(1 for r in rows if r["on"]), "working": count("working"), "quiet": count("quiet"),
+            "new": count("new"), "problem": count("problem")}

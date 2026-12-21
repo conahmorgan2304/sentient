@@ -1515,5 +1515,22 @@
  "Undo": "復原",
  "Backup restored": "已還原備份",
  "Changed elsewhere": "在別處變更",
- "Changed again since, so left as they are:": "之後又被修改過，因此保持不變："
+ "Changed again since, so left as they are:": "之後又被修改過，因此保持不變：",
+ "FEATURES": "功能",
+ "{0} WORKING": "{0} 個運作中",
+ "{0} QUIET": "{0} 個閒置",
+ "{0} WITH A PROBLEM": "{0} 個有問題",
+ "WORKING": "運作中",
+ "PROBLEM": "問題",
+ "used {0}× this week": "本週使用 {0}×",
+ "{0} AI job this week": "本週 {0} 個 AI 任務",
+ "{0} AI jobs this week": "本週 {0} 個 AI 任務",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "本週 SENTIENT 自身的 AI 任務",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "閒置 = 已開啟但 {0} 天未使用",
+ "its AI isn't answering": "它的 AI 沒有回應",
+ "its AI allowance is used up for today": "它今天的 AI 配額已用完",
+ "not used yet": "尚未使用",
+ "nothing has used it for {0} days": "已有 {0} 天無人使用",
+ "Features": "功能",
+ "{0} quiet": "{0} 個閒置"
 }

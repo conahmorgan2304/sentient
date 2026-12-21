@@ -375,7 +375,7 @@ class MindSensor(_Base):
         "security_incidents", "recent_conversations", "thoughts", "lessons", "appliances", "ai", "cognitive_shadow", "action_intents", "learning_effectiveness",
         "incident_review_quality", "security_review_quality", "cognitive_authority", "conversation_quality",
         "security_events", "security_visits", "security_event_feedback_summary", "reliability", "self_test",
-        "house_language_text", "overnight_learning", "details_revision", "voice_runs",
+        "house_language_text", "overnight_learning", "details_revision", "voice_runs", "features",
     })
 
     # 1.73 (19 Dec): the sensor carries only what cards and dashboards read; the Mind page fetches the rest with
@@ -460,6 +460,8 @@ class MindSensor(_Base):
                                      and not rt.speech.guest_mode else {}),
             # each speaker's usual reply time and runs that heard nothing (Voice Nodes, cards); detail on the Mind page
             "voice_runs": _voice_runs(rt),
+            # 1.78: how many features are working, quiet or in trouble (the dashboard's Features ring)
+            "features": _features(rt),
             # the totals cards show; each flagged turn is on the Mind page (sentient/mind/details)
             "reliability": {k: v for k, v in reliability.items() if k != "recent"},
             "guest_mode": rt.speech.guest_mode,
@@ -649,6 +651,11 @@ def _voice_runs(rt) -> dict[str, Any]:
 
     runs = of(rt)
     return runs.compact() if runs is not None else {}
+
+
+def _features(rt) -> dict[str, int]:
+    usage = getattr(rt, "usage", None)
+    return usage.health(rt.ai)["totals"] if usage is not None else {}
 
 
 def _conversation_quality(rt) -> dict[str, Any]:

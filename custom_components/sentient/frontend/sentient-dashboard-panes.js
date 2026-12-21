@@ -67,6 +67,7 @@ export const PANES_CSS = `
   .sit div{min-width:0;font-size:calc(10.5px * var(--sentient-dash-text-scale,1));line-height:1.4;color:#dff9fb;overflow-wrap:anywhere}
   .sit .k{display:block;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:1.5px;color:var(--muted);text-transform:uppercase;margin-bottom:1px}
   .vit{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px}
+  .vit.v5{grid-template-columns:repeat(5,1fr);gap:2px}
   .vr{position:relative;text-align:center;min-width:0}
   .vr svg{width:100%;max-width:52px;display:block;margin:0 auto}
   .vr .tr{fill:none;stroke:#00fff71a;stroke-width:4}
@@ -334,17 +335,22 @@ export function vitals(ctx) {
   const reliability = mind.reliability || {}, test = mind.self_test || {}, ai = mind.ai || {};
   const clean = typeof reliability.clean_rate === "number" ? reliability.clean_rate : NaN;
   const memories = ctx.sensor("memories");
+  const feats = mind.features || {};
   const rings = [
     ring(clean, Number.isFinite(clean) ? Math.round(clean * 100) + "%" : "—", "Reliable", clean < 0.9 ? "a" : ""),
     ring((test.right || 0) / (test.total || 1), Number.isFinite(test.total) ? `${test.right}/${test.total}` : "—", `Self-test${test.unverified ? `<br>${esc(test.unverified)} not verified` : ""}`, test.right !== test.total ? "a" : ""),
     ring((ai.today || 0) / Math.max(1, (ai.average_per_day || 50) * 1.5), String(ai.today ?? "—"), "AI jobs", ai.failing ? "a" : ""),
     ...(ok(memories) ? [ring(num(memories.state) / 100, String(memories.state), "Memory", "")] : []),
-  ].join("");
+    // 1.78: optional features working this week, out of those switched on (amber when one has a problem)
+    ...(feats.on ? [ring((feats.working || 0) / feats.on, `${feats.working || 0}/${feats.on}`,
+      `Features${feats.problem ? `<br>${esc(feats.problem)} to check` : feats.quiet ? `<br>${esc(feats.quiet)} quiet` : ""}`,
+      feats.problem ? "a" : "")] : []),
+  ];
   const sys = ctx.p.system;
   const reading = (id, unit) => { const value = num(ctx.state(id)?.state); return Number.isFinite(value) ? Math.round(value) + unit : "—"; };
   const legend = sys.cpu || sys.mem || sys.temp ? `<div class="scopes">${scope(ctx.history)}
     <div class="sleg">${sys.cpu ? `<span><i style="background:#00fff7"></i>CPU<b>${reading(sys.cpu, "%")}</b></span>` : ""}${sys.mem ? `<span><i style="background:#2f9bff"></i>Mem<b>${reading(sys.mem, "%")}</b></span>` : ""}${sys.temp ? `<span><i style="background:#ffbe55"></i>Temp<b>${reading(sys.temp, "°")}</b></span>` : ""}</div></div>` : "";
-  return {html:`<div class="vit">${rings}</div>${legend}`};
+  return {html:`<div class="vit${rings.length > 4 ? " v5" : ""}">${rings.join("")}</div>${legend}`};
 }
 
 export function voices(ctx) {

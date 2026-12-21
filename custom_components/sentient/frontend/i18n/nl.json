@@ -1515,5 +1515,22 @@
  "Undo": "Ongedaan maken",
  "Backup restored": "Back-up teruggezet",
  "Changed elsewhere": "Elders gewijzigd",
- "Changed again since, so left as they are:": "Sindsdien opnieuw gewijzigd, dus gelaten zoals ze zijn:"
+ "Changed again since, so left as they are:": "Sindsdien opnieuw gewijzigd, dus gelaten zoals ze zijn:",
+ "FEATURES": "FUNCTIES",
+ "{0} WORKING": "{0} ACTIEF",
+ "{0} QUIET": "{0} STIL",
+ "{0} WITH A PROBLEM": "{0} MET EEN PROBLEEM",
+ "WORKING": "ACTIEF",
+ "PROBLEM": "PROBLEEM",
+ "used {0}× this week": "deze week {0}× gebruikt",
+ "{0} AI job this week": "{0} AI-taak deze week",
+ "{0} AI jobs this week": "{0} AI-taken deze week",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "AI-TAKEN VAN SENTIENT ZELF DEZE WEEK",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "STIL = AAN MAAR {0} DAGEN ONGEBRUIKT",
+ "its AI isn't answering": "de AI antwoordt niet",
+ "its AI allowance is used up for today": "het AI-tegoed is voor vandaag op",
+ "not used yet": "nog niet gebruikt",
+ "nothing has used it for {0} days": "al {0} dagen niet gebruikt",
+ "Features": "Functies",
+ "{0} quiet": "{0} stil"
 }

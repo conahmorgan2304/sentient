@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "Naučeno: {a} · možných shod: {b} · shod s výsledkem: {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Nastavení si teď pamatuje každou změnu – ze stránky nastavení, hlasem, z průvodce nebo z obnovené zálohy – i s předchozí hodnotou. Nastavení → Nedávné změny kteroukoli z nich vrátí jedním klepnutím.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient ověřuje podklady, než promluví o záznamech nebo stavu systému, a na požádání vám položí skutečnou otázku.",
- "Undo in Settings now leaves newer changes in place.": "Vrácení změny v nastavení nyní ponechá novější změny beze změny."
+ "Undo in Settings now leaves newer changes in place.": "Vrácení změny v nastavení nyní ponechá novější změny beze změny.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Stránka Mind teď ukazuje každou funkci se štítkem (funguje, v klidu, nová, problém nebo vypnuto), s tím, jak byla použita a kolik úloh AI tento týden měla. Core Vitals na nástěnce má prstenec Funkce."
 }

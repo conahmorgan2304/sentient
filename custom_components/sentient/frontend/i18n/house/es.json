@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} aprendidos · {b} habrían coincidido · {c} concordaron",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Los ajustes ahora guardan cada cambio – desde la página de ajustes, por voz, con el asistente o al restaurar una copia – junto con el valor anterior. Ajustes → Cambios recientes deshace cualquiera con un toque.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient comprueba las pruebas antes de hablar de grabaciones o del estado del sistema, y hace una pregunta de verdad cuando se lo pides.",
- "Undo in Settings now leaves newer changes in place.": "Al deshacer un cambio en Ajustes, se conservan los cambios más recientes."
+ "Undo in Settings now leaves newer changes in place.": "Al deshacer un cambio en Ajustes, se conservan los cambios más recientes.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "La página Mind muestra ahora cada función con una insignia (funcionando, en reposo, nueva, con un problema o desactivada), con su uso y sus tareas de IA de la semana. Core Vitals en el panel tiene un anillo de Funciones."
 }

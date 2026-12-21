@@ -1515,5 +1515,22 @@
  "Undo": "Скасування",
  "Backup restored": "Відновлено копію",
  "Changed elsewhere": "Змінено деінде",
- "Changed again since, so left as they are:": "Відтоді змінені знову, тож залишені як є:"
+ "Changed again since, so left as they are:": "Відтоді змінені знову, тож залишені як є:",
+ "FEATURES": "ФУНКЦІЇ",
+ "{0} WORKING": "{0} ПРАЦЮЮТЬ",
+ "{0} QUIET": "{0} БЕЗДІЮТЬ",
+ "{0} WITH A PROBLEM": "{0} З ПРОБЛЕМОЮ",
+ "WORKING": "ПРАЦЮЄ",
+ "PROBLEM": "ПРОБЛЕМА",
+ "used {0}× this week": "використано {0}× цього тижня",
+ "{0} AI job this week": "{0} завдання ШІ цього тижня",
+ "{0} AI jobs this week": "{0} завдань ШІ цього тижня",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "ВЛАСНІ ЗАВДАННЯ ШІ SENTIENT ЦЬОГО ТИЖНЯ",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "БЕЗДІЄ = УВІМКНЕНА, АЛЕ НЕ ВИКОРИСТОВУЄТЬСЯ {0} ДН.",
+ "its AI isn't answering": "її ШІ не відповідає",
+ "its AI allowance is used up for today": "її ліміт ШІ на сьогодні вичерпано",
+ "not used yet": "ще не використовувалась",
+ "nothing has used it for {0} days": "ніщо не використовувало її {0} дн.",
+ "Features": "Функції",
+ "{0} quiet": "{0} бездіють"
 }

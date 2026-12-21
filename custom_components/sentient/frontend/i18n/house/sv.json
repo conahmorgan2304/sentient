@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} inlärda · {b} skulle ha matchat · {c} stämde",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Inställningarna sparar nu varje ändring – från inställningssidan, med rösten, guiden eller en återställd säkerhetskopia – med värdet från innan. Inställningar → Senaste ändringar ångrar vilken som helst med ett tryck.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kontrollerar underlaget innan den svarar om inspelningar eller systemstatus och ställer en riktig fråga när du ber om det.",
- "Undo in Settings now leaves newer changes in place.": "När du ångrar en ändring i inställningarna behålls nyare ändringar."
+ "Undo in Settings now leaves newer changes in place.": "När du ångrar en ändring i inställningarna behålls nyare ändringar.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind-sidan visar nu varje funktion med en etikett (i gång, tyst, ny, ett problem eller av), med hur mycket den använts och hur många AI-jobb den gjort denna vecka. Core Vitals på instrumentpanelen har en Funktioner-ring."
 }

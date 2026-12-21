@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} dipelajari · {b} akan cocok · {c} sesuai hasil",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setelan kini menyimpan setiap perubahan – dari halaman setelan, lewat suara, wizard, atau cadangan yang dipulihkan – beserta nilai sebelumnya. Setelan → Perubahan terbaru mengurungkan yang mana pun dengan sekali ketuk.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient memeriksa bukti sebelum membahas rekaman atau kondisi sistem, dan mengajukan pertanyaan sungguhan saat diminta.",
- "Undo in Settings now leaves newer changes in place.": "Membatalkan perubahan di Pengaturan kini tidak mengubah perubahan yang lebih baru."
+ "Undo in Settings now leaves newer changes in place.": "Membatalkan perubahan di Pengaturan kini tidak mengubah perubahan yang lebih baru.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Halaman Mind kini menampilkan setiap fitur dengan lencana (berjalan, senyap, baru, bermasalah, atau mati), beserta pemakaian dan tugas AI-nya minggu ini. Core Vitals di dasbor punya cincin Fitur."
 }

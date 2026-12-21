@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "已學習 {a} 項 · 可能相符 {b} 項 · 結果一致 {c} 項",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定現在會記錄每一項變更（來自設定頁面、語音、精靈或還原的備份），以及變更前的值。設定 → 最近的變更，一點即可復原其中任意一項。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在談到錄影片段或系統狀態前會先查證，並在你要求時提出真正的問題。",
- "Undo in Settings now leaves newer changes in place.": "在設定中復原變更時，現在會保留較新的變更。"
+ "Undo in Settings now leaves newer changes in place.": "在設定中復原變更時，現在會保留較新的變更。",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 頁面現在用徽章顯示每個功能（運作中、閒置、新、有問題或關閉），以及本週的使用次數和 AI 任務數。儀表板的 Core Vitals 新增了功能環。"
 }

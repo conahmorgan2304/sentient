@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "Đã học {a} · có thể khớp {b} · khớp kết quả {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Cài đặt giờ lưu lại mọi thay đổi – từ trang cài đặt, bằng giọng nói, trình hướng dẫn hay bản sao lưu được khôi phục – cùng giá trị trước đó. Cài đặt → Thay đổi gần đây hoàn tác bất kỳ thay đổi nào chỉ với một chạm.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kiểm tra bằng chứng trước khi nói về đoạn ghi hình hoặc tình trạng hệ thống, và đặt câu hỏi thực sự khi bạn yêu cầu.",
- "Undo in Settings now leaves newer changes in place.": "Việc hoàn tác trong phần Cài đặt giờ giữ nguyên các thay đổi mới hơn."
+ "Undo in Settings now leaves newer changes in place.": "Việc hoàn tác trong phần Cài đặt giờ giữ nguyên các thay đổi mới hơn.",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Trang Mind giờ hiện mỗi tính năng kèm huy hiệu (đang chạy, im lặng, mới, có vấn đề hoặc tắt), cùng mức sử dụng và số việc AI tuần này. Core Vitals trên bảng điều khiển có thêm vòng Tính năng."
 }

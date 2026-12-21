@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "เรียนรู้ {a} · น่าจะตรง {b} · ตรงกับผล {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ตอนนี้การตั้งค่าเก็บทุกการเปลี่ยนแปลง ไม่ว่าจากหน้าการตั้งค่า ด้วยเสียง ตัวช่วยตั้งค่า หรือข้อมูลสำรองที่กู้คืน พร้อมค่าก่อนหน้า การตั้งค่า → การเปลี่ยนแปลงล่าสุด เลิกทำรายการใดก็ได้ด้วยการแตะครั้งเดียว",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient ตรวจสอบหลักฐานก่อนตอบเรื่องคลิปที่บันทึกไว้หรือสถานะของระบบ และจะถามคำถามจริง ๆ เมื่อคุณขอ",
- "Undo in Settings now leaves newer changes in place.": "การเลิกทำในหน้าการตั้งค่าจะไม่เปลี่ยนแปลงรายการที่แก้ไขในภายหลังอีกต่อไป"
+ "Undo in Settings now leaves newer changes in place.": "การเลิกทำในหน้าการตั้งค่าจะไม่เปลี่ยนแปลงรายการที่แก้ไขในภายหลังอีกต่อไป",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "หน้า Mind ตอนนี้แสดงทุกฟีเจอร์พร้อมป้าย (ทำงาน เงียบ ใหม่ มีปัญหา หรือปิด) พร้อมการใช้งานและงาน AI ในสัปดาห์นี้ Core Vitals บนแดชบอร์ดมีวงแหวนฟีเจอร์แล้ว"
 }

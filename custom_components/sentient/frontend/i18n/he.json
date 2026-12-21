@@ -1515,5 +1515,22 @@
  "Undo": "ביטול",
  "Backup restored": "גיבוי שוחזר",
  "Changed elsewhere": "שונה במקום אחר",
- "Changed again since, so left as they are:": "שונו שוב מאז, ולכן נשארו כפי שהם:"
+ "Changed again since, so left as they are:": "שונו שוב מאז, ולכן נשארו כפי שהם:",
+ "FEATURES": "תכונות",
+ "{0} WORKING": "{0} פועלות",
+ "{0} QUIET": "{0} שקטות",
+ "{0} WITH A PROBLEM": "{0} עם בעיה",
+ "WORKING": "פועלת",
+ "PROBLEM": "בעיה",
+ "used {0}× this week": "שימוש {0}× השבוע",
+ "{0} AI job this week": "{0} משימת AI השבוע",
+ "{0} AI jobs this week": "{0} משימות AI השבוע",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "משימות ה-AI של SENTIENT עצמו השבוע",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "שקטה = מופעלת אך לא בשימוש {0} ימים",
+ "its AI isn't answering": "ה-AI שלה לא עונה",
+ "its AI allowance is used up for today": "מכסת ה-AI שלה נגמרה להיום",
+ "not used yet": "עוד לא בשימוש",
+ "nothing has used it for {0} days": "שום דבר לא השתמש בה {0} ימים",
+ "Features": "תכונות",
+ "{0} quiet": "{0} שקטות"
 }

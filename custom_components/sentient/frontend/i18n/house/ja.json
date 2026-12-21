@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "学習 {a} 件 · 一致候補 {b} 件 · 結果と一致 {c} 件",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
- "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。"
+ "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind ページで、各機能がバッジ（稼働中・休止中・新規・問題・オフ）と今週の使用回数・AI ジョブ数つきで表示されるようになりました。ダッシュボードの Core Vitals に機能リングが加わりました。"
 }

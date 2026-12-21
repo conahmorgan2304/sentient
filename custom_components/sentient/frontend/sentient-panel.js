@@ -212,7 +212,7 @@
           <div class="lanes ov3">
             <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
             <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="minner" class="card" hidden></div><div id="mlearn" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
-            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div></section>
+            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mfeat" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
           <div class="lanes ov3">
@@ -3992,6 +3992,28 @@
           + (me.adjusted || []).map((a) => `<div class="hint">LAST NIGHT · ${esc(a).toUpperCase()}</div>`).join("")
           + `${statusRows ? `<details class="caps"><summary>${notOk ? "Everything else is working" : "What it can do right now · all working"}</summary>${statusRows}</details>` : ""}`;
       }
+      // 1.78: each feature's badge, with its use and AI jobs this week (usage.py health)
+      const F = mind.features || {};
+      const feats = F.features || [];
+      R("mfeat").hidden = !feats.length;
+      if (feats.length) {
+        const tot = F.totals || {};
+        const badge = { working: "WORKING", quiet: "QUIET", new: "NEW", problem: "PROBLEM", off: "OFF" };
+        const fic = { working: "mdi:check-circle-outline", quiet: "mdi:sleep", new: "mdi:timer-sand", problem: "mdi:alert-circle-outline", off: "mdi:minus-circle-outline" };
+        const week = (f) => [f.used_week ? `used ${f.used_week}× this week` : "", f.ai_week ? (f.ai_week === 1 ? "1 AI job this week" : `${f.ai_week} AI jobs this week`) : ""].filter(Boolean).join(" · ");
+        const row = (f) => `<div class="r${f.status === "problem" || f.status === "quiet" ? " warn" : f.status === "off" ? " dim" : ""}"><ha-icon icon="${fic[f.status] || fic.off}"></ha-icon><b class="wrap">${esc(f.name)}${f.why || week(f) ? `<small>${esc([f.why, week(f)].filter(Boolean).join(" · "))}</small>` : ""}</b>${f.status === "problem" || f.status === "quiet" ? `<button class="btn sm ghost" data-act="goto" data-id="${esc(f.page)}">SETTINGS</button>` : ""}<u>${badge[f.status] || ""}</u></div>`;
+        const look = feats.filter((f) => f.status === "problem" || f.status === "quiet");
+        const fine = feats.filter((f) => f.status === "working" || f.status === "new");
+        const off = feats.filter((f) => f.status === "off");
+        const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
+        const head = [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
+        R("mfeat").innerHTML = this._h("FEATURES", head)
+          + look.map(row).join("")
+          + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
+          + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
+          + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
+          + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : "");
+      }
       const goals = mind.goals || [];
       R("mgoals").hidden = !goals.length;
       R("mgoals").innerHTML = goals.length ? this._h("GOALS", `${goals.length}`) + goals.map((g) => `<div class="r"><ha-icon icon="mdi:flag-checkered"></ha-icon><b class="wrap">${esc(g.title)}<small>${g.progress ? esc(g.progress) : g.follows ? `following ${esc(g.follows)} · first check tonight` : "no sensor to follow"}</small></b><u>UNTIL ${esc(day(g.ends)).toUpperCase()}</u></div>`).join("") : "";
@@ -4176,6 +4198,8 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .r ha-icon{--mdc-icon-size:16px;color:#00fff7;flex:none} .r.dim{opacity:.62} .r.dim ha-icon{color:#5aa9b8}
 .r.bad{border-color:rgba(255,90,120,.35);background:rgba(255,80,110,.06)} .r.bad ha-icon,.r.bad u{color:#ff7088}
 .r.warn{border-color:rgba(255,190,85,.35);background:rgba(255,180,60,.05)} .r.warn ha-icon,.r.warn u{color:#ffbe55}
+.fchips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px} .fchip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid rgba(0,255,247,.28);border-radius:999px;font-size:11px;color:#cfeff5;background:rgba(0,255,247,.05)}
+.fchip b{font-size:10px;color:#00fff7;font-weight:700} .fchip.new{opacity:.6;border-style:dashed}
 .r b{font-weight:400;font-size:12.5px;color:rgba(230,245,250,.93);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r b.wrap{white-space:normal}
 .vrbars{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px;max-width:140px} .vrbars i{flex:1;min-height:3px;border-radius:2px 2px 0 0;background:linear-gradient(#00fff7,rgba(0,255,247,.25));box-shadow:0 0 6px rgba(0,255,247,.35)} .vrbars i.a{background:linear-gradient(#ffbe55,rgba(255,190,85,.25));box-shadow:0 0 6px rgba(255,190,85,.35)}

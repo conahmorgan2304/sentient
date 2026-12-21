@@ -1515,5 +1515,22 @@
  "Undo": "Anulare",
  "Backup restored": "Copie de rezervă restaurată",
  "Changed elsewhere": "Schimbat în altă parte",
- "Changed again since, so left as they are:": "Schimbate din nou între timp, așa că rămân cum sunt:"
+ "Changed again since, so left as they are:": "Schimbate din nou între timp, așa că rămân cum sunt:",
+ "FEATURES": "FUNCȚII",
+ "{0} WORKING": "{0} ACTIVE",
+ "{0} QUIET": "{0} INACTIVE",
+ "{0} WITH A PROBLEM": "{0} CU O PROBLEMĂ",
+ "WORKING": "ACTIVĂ",
+ "PROBLEM": "PROBLEMĂ",
+ "used {0}× this week": "folosită de {0}× săptămâna aceasta",
+ "{0} AI job this week": "{0} sarcină AI săptămâna aceasta",
+ "{0} AI jobs this week": "{0} sarcini AI săptămâna aceasta",
+ "SENTIENT'S OWN AI JOBS THIS WEEK": "SARCINILE AI ALE LUI SENTIENT SĂPTĂMÂNA ACEASTA",
+ "QUIET MEANS ON BUT UNUSED FOR {0} DAYS": "INACTIVĂ = PORNITĂ, DAR NEFOLOSITĂ DE {0} ZILE",
+ "its AI isn't answering": "AI-ul ei nu răspunde",
+ "its AI allowance is used up for today": "limita ei de AI s-a terminat pentru azi",
+ "not used yet": "încă nefolosită",
+ "nothing has used it for {0} days": "nimic n-a folosit-o de {0} zile",
+ "Features": "Funcții",
+ "{0} quiet": "{0} inactive"
 }

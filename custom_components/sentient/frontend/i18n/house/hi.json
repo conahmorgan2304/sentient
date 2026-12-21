@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} सीखे · {b} मेल खाते · {c} परिणाम से मेल खाए",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "सेटिंग्स अब हर बदलाव याद रखती हैं – सेटिंग्स पेज से, आवाज़ से, विज़ार्ड से या बहाल किए गए बैकअप से – पिछले मान के साथ। सेटिंग्स → हाल के बदलाव किसी को भी एक टैप में वापस कर देता है।",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient रिकॉर्ड की गई क्लिप या सिस्टम की स्थिति के बारे में बोलने से पहले सबूत की जाँच करता है और कहने पर एक असली सवाल पूछता है।",
- "Undo in Settings now leaves newer changes in place.": "सेटिंग में किसी बदलाव को वापस लेने पर अब बाद के बदलाव बने रहते हैं।"
+ "Undo in Settings now leaves newer changes in place.": "सेटिंग में किसी बदलाव को वापस लेने पर अब बाद के बदलाव बने रहते हैं।",
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind पेज अब हर सुविधा को एक बैज (चालू, शांत, नई, समस्या या बंद) के साथ दिखाता है, साथ में इस हफ़्ते उसका इस्तेमाल और AI काम। डैशबोर्ड के Core Vitals में अब सुविधाएँ रिंग है।"
 }
