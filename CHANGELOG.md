@@ -8,6 +8,11 @@
   - a learned reflex that would have picked a different device from the one the AI really switched off is dropped and starts again, and "agreed" now means the same device, not just a successful turn;
   - what's learned (room, device, a fingerprint of the words, never the words) is kept in Home Assistant's storage over restarts and updates, and forgotten after a week unused. Switching Reflexes off, guest mode and clearing private data forget it straight away.
 - Reflexes still never act by themselves: this release only makes the Mind page's "would have matched" and "agreed" counts real, so the next step (serving a learned reflex instead of calling the AI) can be judged on the house's own numbers.
+- **Telling Sentient a maintenance job is done resets it.** Live on 21 Dec the morning check said the kettle was due a descale. "OK, uh, descaled the cattle today. Mark that off." (kettle misheard) ticked "descale kettle" off the to-do list, but the maintenance job of the same name stayed due, so it would have gone on being mentioned every few days and in the briefing. The maintenance tool hadn't even been offered: it only came with "descaled … kettle", and the speech-to-text heard "cattle". Now:
+  - any form of "descale", and "mark / tick / cross that off", bring in the maintenance tool alongside the lists tool (`focus.py`);
+  - ticking a to-do item off by voice whose name is exactly a maintenance job's also starts that job's count again, and the tool says so (`maintenance_done`). Only an exact name: "filter" ticked off a list never resets "Purifier filter" (`llm_api.py`);
+  - a maintenance job marked done by voice counts as something done, so the reply's own checks keep its "Done" instead of taking it out as an unbacked claim;
+  - the voice reliability log counts what the lists and maintenance tools really did (their `done`): the same turn had been logged as "Said it was done, but nothing was done" (`reliability.py`).
 
 ## 1.80.5
 

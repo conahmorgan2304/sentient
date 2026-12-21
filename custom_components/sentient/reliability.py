@@ -298,6 +298,11 @@ def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
     return True
 
 
+# Tools whose result lists what they really did in "done". 21 Dec: ticking "descale kettle" off the to-do list worked,
+# but the turn was logged as "Said it was done, but nothing was done" because the lists tool wasn't counted at all.
+DONE_RECEIPTS = frozenset({"sentient_lists", "sentient_maintenance"})
+
+
 def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozenset[str] = frozenset()) -> list[dict[str, str]]:
     """The reliability problems in one turn, by plain rules. ``tools`` is each tool result as the chat log has it;
     ``actions`` are tool names that change something (a successful one counts as having done something)."""
@@ -308,6 +313,8 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
     # reminder, watch or announcement that worked was logged as a voice problem. Home Assistant's own intents still
     # need a named success target, and anything else needs an explicit success.
     def sentient_done(index: int, name: str, err: str | None) -> bool:
+        if name in DONE_RECEIPTS:
+            return not err and bool(tool_payload(tools[index]).get("done"))
         if name not in actions or err:
             return False
         result = tool_payload(tools[index])
@@ -332,7 +339,8 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
         # Keep it distinct from a turn in which no action tool ran at all.
         # an action ran without an error but isn't known to have finished ("pending"); if every action errored,
         # saying it was done is a plain false claim
-        attempted_action = any(name in actions and not err for name, err, _changed in outcomes)
+        attempted_action = any((name in actions or name in DONE_RECEIPTS) and not err
+                               for name, err, _changed in outcomes)
         out.append({"kind": "unverified" if attempted_action else "claimed_done",
                     "detail": "action outcome not verified" if attempted_action else "no action in this turn succeeded"})
     if said_clean and (m := OFFER.search(said_clean)):
