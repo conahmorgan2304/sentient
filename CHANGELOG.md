@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.77.2
+
+- **Settings history.** Undo leaves fields changed again since the selected entry alone, even if their value later returned to the same value. Recent changes is shown only to administrators and distinguishes a failed load from an empty history.
+
 ## 1.77.1
 
 - **Voice evidence and follow-ups.** A request to see a past visitor checks recorded evidence instead of treating a live camera card as the recording. Sentient does not claim the recording was displayed without proof. System-status replies don't give an unchecked all-clear, and an explicit request for a question receives one.

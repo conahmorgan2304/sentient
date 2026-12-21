@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "リフレックスは結果を確認できた英語のオフ要求から学び、操作はしません。リフレックスを無効にするか再起動すると、今回の学習内容は消去されます。",
  "{a} learned · {b} would have matched · {c} agreed": "学習 {a} 件 · 一致候補 {b} 件 · 結果と一致 {c} 件",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。"
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
+ "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。"
 }

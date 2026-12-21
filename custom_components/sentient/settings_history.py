@@ -107,9 +107,15 @@ class SettingsHistory:
     def find(self, item_id: int) -> dict[str, Any] | None:
         return next((i for i in self.items if i.get("id") == item_id), None)
 
+    def later_fields(self, item_id: int) -> set[str]:
+        """Fields touched after this record, even if their values later returned."""
+        return {change["key"] for item in self.items if item["id"] > item_id
+                for change in item["changes"]}
+
 
 def undo_options(item: dict[str, Any], current: dict[str, Any],
-                 first_setup: set[str] | frozenset[str] = frozenset()) -> tuple[dict[str, Any], list[str], list[str]]:
+                 first_setup: set[str] | frozenset[str] = frozenset(),
+                 *, later: set[str] | frozenset[str] = frozenset()) -> tuple[dict[str, Any], list[str], list[str]]:
     """The options with *item*'s changes put back, the keys restored, and the keys left because they changed since.
 
     A field that had no value before is removed again, or set to None when first-time setup stored one (*first_setup*),
@@ -118,7 +124,7 @@ def undo_options(item: dict[str, Any], current: dict[str, Any],
     restored, skipped = [], []
     for change in item.get("changes", []):
         key = change["key"]
-        if change.get("too_big") or current.get(key) != change.get("after"):
+        if key in later or change.get("too_big") or current.get(key) != change.get("after"):
             skipped.append(key)
             continue
         if change.get("before") is None:

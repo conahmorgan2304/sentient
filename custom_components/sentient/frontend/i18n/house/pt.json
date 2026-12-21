@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Os reflexos aprendem com pedidos em inglês para desligar, com resultado confirmado, sem agir. Desativar os reflexos ou reiniciar apaga a aprendizagem desta sessão.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} aprendidos · {b} corresponderiam · {c} coincidiram com o resultado",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "As definições guardam agora cada alteração – na página de definições, por voz, no assistente ou ao restaurar uma cópia – com o valor anterior. Definições → Alterações recentes repõe qualquer uma com um toque.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "O Sentient verifica os dados antes de falar sobre gravações ou o estado do sistema e faz uma pergunta concreta quando lhe pedes."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "O Sentient verifica os dados antes de falar sobre gravações ou o estado do sistema e faz uma pergunta concreta quando lhe pedes.",
+ "Undo in Settings now leaves newer changes in place.": "Ao anular uma alteração nas Definições, as alterações mais recentes são mantidas."
 }

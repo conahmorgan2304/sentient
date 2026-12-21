@@ -1916,5 +1916,6 @@
  "Reflexes: learn from verified English switch-off requests without acting. Switching Reflexes off or restarting clears this run's learning.": "Refleksit oppivat varmennetuista englanninkielisistä sammutuspyynnöistä mutta eivät toimi itse. Refleksien poiskytkentä tai uudelleenkäynnistys poistaa tämän istunnon opit.",
  "{a} learned · {b} would have matched · {c} agreed": "{a} opittu · {b} olisi täsmännyt · {c} oli yhtäpitävää",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Asetukset pitävät nyt kirjaa jokaisesta muutoksesta – asetussivulta, äänellä, ohjatusta asennuksesta tai palautetusta varmuuskopiosta – aiemman arvon kanssa. Asetukset → Viimeisimmät muutokset kumoaa minkä tahansa yhdellä napautuksella.",
- "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient tarkistaa tiedot ennen kuin kertoo tallenteista tai järjestelmän tilasta ja esittää oikean kysymyksen pyydettäessä."
+ "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient tarkistaa tiedot ennen kuin kertoo tallenteista tai järjestelmän tilasta ja esittää oikean kysymyksen pyydettäessä.",
+ "Undo in Settings now leaves newer changes in place.": "Asetuksissa tehty kumoaminen säilyttää nyt uudemmat muutokset."
 }

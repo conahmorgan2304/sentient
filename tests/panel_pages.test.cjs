@@ -33,6 +33,9 @@ for (const file of FIXTURES) {
           await page.evaluate((v) => window.__panel._show(v, true), view);
           await settle(page);
           opened.push(view);
+          if (view === "settings") {
+            assert.equal(await page.evaluate(() => Boolean(window.__panel.shadowRoot.getElementById("shist"))), admin);
+          }
           if (view === "mind" && name === "all_on") {
             await page.waitForFunction(() => window.__panel.shadowRoot.textContent.includes(
               "88% of the prompt opening matched on comparable turns (not a cache hit measure)"));
@@ -289,6 +292,21 @@ test("House inbox starts a private morning-heating investigation for a named roo
     await page.locator('[data-act="taskcancel"][data-id="morning"]').waitFor();
     assert.deepEqual(await page.evaluate(() => window.__morningRequests),
       [{ type: "sentient/tasks/inbox", operation: "investigate", room: "Living room" }]);
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});
+
+test("Settings history reports a failed load instead of an empty history", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[0], "utf8"));
+  const history = fixture.answers.find((answer) => answer.request.type === "sentient/settings/history");
+  history.error = { message: "Temporary connection failure" };
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    await page.evaluate(() => window.__panel._show("settings", true));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#shist [role=status]")?.textContent.includes("This page could not load."));
     assert.deepEqual(errors, []);
   } finally {
     await browser.close();

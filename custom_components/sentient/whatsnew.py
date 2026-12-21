@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.77.2": [
+        "Undo in Settings now leaves newer changes in place.",
+    ],
     "1.77.1": [
         "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.",
     ],

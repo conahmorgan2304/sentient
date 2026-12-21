@@ -1116,7 +1116,7 @@
         <div class="hrow"><button class="hc act" data-act="wizard"><ha-icon icon="mdi:auto-fix"></ha-icon><span><b>Set-up wizard</b><i>Ten short steps, filled in from your house</i></span></button>
           <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
-        <div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>
+        ${this._hass.user?.is_admin ? `<div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>` : ""}
         <div class="hsec">Essentials</div><div class="hgrid">${menus.filter((m) => m[0] === "essentials").map(card).join("")}</div>
         <div class="hsec">Optional features</div><div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>
         <div class="hsec">Kept on their own tabs</div><div class="hgrid">${tabs.map(([tab, icon, name]) => `<button class="hc" data-act="hometab" data-id="${tab}"><ha-icon icon="${icon}"></ha-icon><span><b>${name} tab</b><i>${esc(ON_TABS[tab].filter((id) => pages[id]).map((id) => pages[id][1]).join(" · "))}</i></span><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`).join("")}</div>
@@ -1127,12 +1127,13 @@
     _historyRows() {
       if (this._shist === undefined) {
         this._shist = null;
-        this._hass.callWS({ type: "sentient/settings/history" }).then((r) => { this._shist = r.items || []; }, () => { this._shist = []; })
+        this._hass.callWS({ type: "sentient/settings/history" }).then((r) => { this._shist = r.items || []; }, () => { this._shist = false; })
           .then(() => { const el = this.shadowRoot.getElementById("shist"); if (el) el.innerHTML = this._historyRows(); });
         return '<div class="e">LOADING…</div>';
       }
+      if (this._shist === false) return `<div class="e" role="status">${esc(T("This page could not load."))}</div>`;
       if (!this._shist) return '<div class="e">LOADING…</div>';
-      if (!this._shist.length) return '<div class="e">NO CHANGES YET · EACH CHANGE SHOWS HERE WITH AN UNDO</div>';
+      if (!this._shist.length) return `<div class="e">${esc(T("NO CHANGES YET"))}</div>`;
       const labels = (this._settings && this._settings.labels) || {};
       const cut = (s) => s.length > 40 ? s.slice(0, 39) + "…" : s;
       const shown = (v) => v === true ? "✓" : v === false ? "✕" : v == null || v === "" || (Array.isArray(v) && !v.length) ? "—" : cut(Array.isArray(v) ? v.join(", ") : String(v));
@@ -1143,10 +1144,10 @@
         const name = (k) => labels[k] || k.replaceAll("_", " ");
         const names = i.changes.map((c) => name(c.key));
         const detail = i.changes.slice(0, 3).map((c) => c.too_big ? esc(name(c.key)) : `${esc(name(c.key))}: ${esc(shown(c.before))} → ${esc(shown(c.after))}`).join(" · ");
-        const who = [esc(source[i.source] || "Changed elsewhere"), i.user ? esc(i.user) : ""].filter(Boolean).join(" · ");
+        const who = [esc(T(source[i.source] || "Changed elsewhere")), i.user ? esc(i.user) : ""].filter(Boolean).join(" · ");
         return `<div class="r"><ha-icon icon="${icon[i.source] || "mdi:cog-sync-outline"}"></ha-icon><b class="wrap">${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? " +" + esc(names.length - 3) : ""}<small>${esc(when(i.time))} · ${who}</small><small>${detail}</small></b>${i.undoable ? `<button class="btn ghost sundo" data-act="sundo" data-id="${esc(i.id)}"><ha-icon icon="mdi:undo"></ha-icon>UNDO</button>` : "<u>KEPT</u>"}</div>`;
       }).join("");
-      const more = this._shist.length > 6 && !this._shistAll ? `<button class="lnk" data-act="shistall">SHOW ALL ${esc(this._shist.length)}</button>` : "";
+      const more = this._shist.length > 6 && !this._shistAll ? `<button class="lnk" data-act="shistall">${esc(T("SHOW ALL"))} ${esc(this._shist.length)}</button>` : "";
       return rows + more;
     }
 
@@ -3612,12 +3613,12 @@
       else if (act === "sundo") {
         el.disabled = true;
         this._hass.callWS({ type: "sentient/settings/undo", change: Number(id) }).then(async (res) => {
-          this._settings = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language });
           this._shist = undefined;
+          this._settings = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language });
           const labels = this._settings.labels || {};
           if (res.skipped && res.skipped.length) window.alert(`${T("Changed again since, so left as they are:")} ${res.skipped.map((k) => labels[k] || k.replaceAll("_", " ")).join(", ")}`);
           this._drawSide(); this._drawBody();
-        }, (e) => { el.disabled = false; window.alert(e.message || String(e)); });
+        }).catch((e) => { el.disabled = false; this._drawBody(); window.alert(e.message || String(e)); });
       }
       else if (act === "wizard") this._openWizard();
       else if (act === "wizback") this._wizGo(this._wiz.i - 1);
