@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.77.3": [
+        "Ordinary tablet notices no longer push active alerts out of view.",
+    ],
     "1.77.2": [
         "Undo in Settings now leaves newer changes in place.",
     ],

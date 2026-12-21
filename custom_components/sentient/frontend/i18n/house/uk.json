@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "Вивчено: {a} · могло збігтися: {b} · збіглося з результатом: {c}",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Налаштування тепер зберігають кожну зміну — зі сторінки налаштувань, голосом, майстром чи з відновленої копії — разом із попереднім значенням. Налаштування → Останні зміни скасовує будь-яку одним дотиком.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient перевіряє дані, перш ніж говорити про записи чи стан системи, і ставить справжнє запитання, коли ви про це просите.",
- "Undo in Settings now leaves newer changes in place.": "Скасування зміни в налаштуваннях тепер зберігає новіші зміни."
+ "Undo in Settings now leaves newer changes in place.": "Скасування зміни в налаштуваннях тепер зберігає новіші зміни.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Звичайні сповіщення на планшеті більше не приховують активні попередження."
 }

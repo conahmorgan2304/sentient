@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} lært · {b} ville matche · {c} stemte overens",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Indstillingerne gemmer nu hver ændring – fra indstillingssiden, med stemmen, guiden eller en gendannet backup – med værdien fra før. Indstillinger → Seneste ændringer fortryder enhver af dem med ét tryk.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient tjekker grundlaget, før den taler om optagelser eller systemets tilstand, og stiller et rigtigt spørgsmål, når du beder om det.",
- "Undo in Settings now leaves newer changes in place.": "Når du fortryder i Indstillinger, bevares nyere ændringer nu."
+ "Undo in Settings now leaves newer changes in place.": "Når du fortryder i Indstillinger, bevares nyere ændringer nu.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Almindelige beskeder på tabletten skjuler ikke længere aktive alarmer."
 }

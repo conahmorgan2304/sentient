@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.77.3
+
+- **Tablet screen.** Active alerts keep their place and camera above ordinary notices, even when the wording matches or the list is full. Alert and notice expiry is unchanged.
+
 ## 1.77.2
 
 - **Settings history.** Undo leaves fields changed again since the selected entry alone, even if their value later returned to the same value. Recent changes is shown only to administrators and distinguishes a failed load from an empty history.

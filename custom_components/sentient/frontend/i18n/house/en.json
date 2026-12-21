@@ -661,6 +661,7 @@
  "Optional. Parcel trackers (a parcel out for delivery means the door's watched all day), weather warnings and other readings for the briefing, your electricity price for cheap-electricity nudges, and thermostats to turn down on holiday (none unless you pick them).",
  "Optional. The doorbell camera and what rings it, for visitors and parcels; a camera that sees the drive, for cars.",
  "Or every (0 = not by days)",
+ "Ordinary tablet notices no longer push active alerts out of view.",
  "Other readings could not be confirmed.",
  "Outcome check unavailable for this rule.",
  "Over since {a}: {b} (began {c}).",

@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} נלמדו · {b} היו מתאימים · {c} תאמו לתוצאה",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "ההגדרות שומרות עכשיו כל שינוי – מעמוד ההגדרות, בקול, באשף או מגיבוי ששוחזר – עם הערך הקודם. הגדרות ← שינויים אחרונים מחזיר כל אחד מהם בנגיעה אחת.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient בודק את המידע לפני שהוא מדבר על הקלטות או על מצב המערכת, ושואל שאלה אמיתית כשמבקשים ממנו.",
- "Undo in Settings now leaves newer changes in place.": "ביטול שינוי בהגדרות משאיר כעת שינויים חדשים יותר ללא שינוי."
+ "Undo in Settings now leaves newer changes in place.": "ביטול שינוי בהגדרות משאיר כעת שינויים חדשים יותר ללא שינוי.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "הודעות רגילות בטאבלט כבר לא מסתירות התראות פעילות."
 }

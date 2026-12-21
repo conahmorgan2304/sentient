@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} μαθεύτηκαν · {b} θα ταίριαζαν · {c} συμφώνησαν",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Οι ρυθμίσεις κρατούν πλέον κάθε αλλαγή – από τη σελίδα ρυθμίσεων, με τη φωνή, τον οδηγό ή ένα αντίγραφο που επαναφέρθηκε – με την προηγούμενη τιμή. Ρυθμίσεις → Πρόσφατες αλλαγές αναιρεί οποιαδήποτε με ένα πάτημα.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Το Sentient ελέγχει τα στοιχεία πριν μιλήσει για καταγραφές ή την κατάσταση του συστήματος και κάνει μια πραγματική ερώτηση όταν το ζητάτε.",
- "Undo in Settings now leaves newer changes in place.": "Η αναίρεση στις Ρυθμίσεις διατηρεί πλέον τις νεότερες αλλαγές."
+ "Undo in Settings now leaves newer changes in place.": "Η αναίρεση στις Ρυθμίσεις διατηρεί πλέον τις νεότερες αλλαγές.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Οι απλές ειδοποιήσεις στο τάμπλετ δεν κρύβουν πλέον τις ενεργές προειδοποιήσεις."
 }

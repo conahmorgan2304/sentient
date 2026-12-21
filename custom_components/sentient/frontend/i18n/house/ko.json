@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "학습 {a}개 · 일치 후보 {b}개 · 결과 일치 {c}개",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "이제 설정은 설정 페이지, 음성, 마법사, 복원한 백업에서 온 모든 변경을 이전 값과 함께 기록합니다. 설정 → 최근 변경에서 어느 것이든 한 번 탭으로 되돌릴 수 있습니다.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient는 녹화 영상이나 시스템 상태를 알려 주기 전에 근거를 확인하고, 요청하면 실제로 질문을 합니다.",
- "Undo in Settings now leaves newer changes in place.": "설정에서 변경을 되돌려도 이제 이후 변경 사항은 그대로 유지됩니다."
+ "Undo in Settings now leaves newer changes in place.": "설정에서 변경을 되돌려도 이제 이후 변경 사항은 그대로 유지됩니다.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "태블릿의 일반 알림이 더 이상 활성 경고를 가리지 않습니다."
 }

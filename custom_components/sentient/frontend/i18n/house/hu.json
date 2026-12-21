@@ -1917,5 +1917,6 @@
  "{a} learned · {b} would have matched · {c} agreed": "{a} megtanult · {b} illeszkedett volna · {c} egyezett az eredménnyel",
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "A beállítások most minden módosítást megőriznek – a Beállítások oldalról, hanggal, a varázslóból vagy egy visszaállított mentésből – az előző értékkel együtt. Beállítások → Legutóbbi módosítások bármelyiket egy koppintással visszavonja.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "A Sentient ellenőrzi a bizonyítékokat, mielőtt felvételekről vagy a rendszer állapotáról beszél, és kérésre valódi kérdést tesz fel.",
- "Undo in Settings now leaves newer changes in place.": "A beállításokban a visszavonás mostantól megőrzi az újabb módosításokat."
+ "Undo in Settings now leaves newer changes in place.": "A beállításokban a visszavonás mostantól megőrzi az újabb módosításokat.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "A táblagépen a szokásos értesítések már nem takarják el az aktív riasztásokat."
 }
