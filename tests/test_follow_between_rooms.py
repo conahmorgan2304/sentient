@@ -185,6 +185,8 @@ async def test_when_the_conversation_stays_where_it_is(hass) -> None:
     assert _roam(hass, [_episode("Kitchen", 1)], asked="Turn off the office light") is None
     assert _roam(hass, [_episode("Kitchen", 1), _episode("Bedroom", 2)]) is None  # could be either
     assert _roam(hass, [_episode("Kitchen", 1)], private=(kitchen.id,)) is None
+    office = ar.async_get(hass).async_create("Office")
+    assert _roam(hass, [_episode("Kitchen", 1)], private=(office.id,)) is None  # nor into a private room
     assert _roam(hass, [_episode("Kitchen", 1)], carry_between_rooms=False) is None
 
 

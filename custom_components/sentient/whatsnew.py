@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.86.0": [
+        "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).",
+        "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",
+        "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
+    ],
     "1.81.0": [
         "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.",
         "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).",

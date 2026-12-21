@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Sjekket svaret før det ble sagt, og prøvde igjen",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» betyr nå 30 %: Sentient stiller straks høyttaleren du snakker til, og «a bit louder» virker også.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient sjekker svaret før det sies og prøver én gang til hvis noe ikke var gjort eller slått opp (Innstillinger → Stemme).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheter med etiketten «Sentient: ask first» som ingen ba om, stilles straks tilbake hvis KI-en endrer dem."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheter med etiketten «Sentient: ask first» som ingen ba om, stilles straks tilbake hvis KI-en endrer dem.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Internett er nede, så jeg kan bare gjøre ting hjemme, som lys, varme og tidtakere.",
+ "The internet is down: voice is working from home only": "Internett er nede: stemmen virker bare hjemme",
+ "The internet is back: voice is using the AI again": "Internett er tilbake: stemmen bruker KI-en igjen",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Hvis internett går ned, merker Sentient det og utfører enkle kommandoer hjemme med en gang i stedet for å vente på KI-en (Innstillinger → Stemmesikkerhetskopiering).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Samtaler følger deg: si «turn it off again» i et annet rom, og Sentient vet hva du mener. Å berøre et veggnettbrett viser nå også at noen er der.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient leser situasjonen: lavere svar om natten, kortere når noe spiller eller du har det travelt (Innstillinger → Stemme)."
 }

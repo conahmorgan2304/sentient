@@ -71,7 +71,7 @@ def _private(hass: HomeAssistant, rt: Any, room: str) -> bool:
 def earlier(hass: HomeAssistant, rt: Any, options: dict[str, Any], room: str | None, conversation_id: str | None,
             asked: str) -> dict[str, Any] | None:
     """The exchange in another room that this request carries on, with "same" when the voices match."""
-    if not options.get(CONF_ROAMING, DEFAULT) or not room or not leans_back(asked):
+    if not options.get(CONF_ROAMING, DEFAULT) or not room or not leans_back(asked) or _private(hass, rt, room):
         return None
     if rt.conversations.answered_already(conversation_id):
         return None  # this conversation has its own "it"

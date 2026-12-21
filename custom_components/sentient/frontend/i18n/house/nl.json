@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Controleerde het antwoord voor het spreken en probeerde het opnieuw",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" betekent nu 30%: Sentient stelt de luidspreker waartegen je praat meteen in, en \"a bit louder\" werkt ook.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient controleert het antwoord voor het spreken en probeert het nog één keer als iets niet gedaan of niet opgezocht was (Instellingen → Stem).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Apparaten met het label \"Sentient: ask first\" waar niemand om vroeg, worden meteen teruggezet als de AI ze wijzigt."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Apparaten met het label \"Sentient: ask first\" waar niemand om vroeg, worden meteen teruggezet als de AI ze wijzigt.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Het internet is weg, dus ik kan alleen dingen in huis doen, zoals lampen, verwarming en timers.",
+ "The internet is down: voice is working from home only": "Het internet is weg: spraak werkt alleen in huis",
+ "The internet is back: voice is using the AI again": "Het internet is terug: spraak gebruikt de AI weer",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Als internet uitvalt, merkt Sentient dat en doet het eenvoudige opdrachten meteen in huis in plaats van op de AI te wachten (Instellingen → Stemreserve).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Gesprekken lopen met je mee: zeg \"turn it off again\" in een andere kamer en Sentient weet wat je bedoelt. Een wandtablet aanraken laat nu ook zien dat er iemand is.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient speelt in op het moment: zachtere antwoorden 's nachts, kortere als er iets speelt of je haast hebt (Instellingen → Stem)."
 }

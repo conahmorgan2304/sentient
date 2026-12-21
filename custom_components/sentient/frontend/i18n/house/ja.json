@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "話す前に回答を確認し、やり直しました",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "「Volume 3」は 30% になりました。話しかけているスピーカーをすぐに調整し、「a bit louder」も使えます。",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient は話す前に回答を確認し、実行していないことや調べていないことがあれば一度だけやり直します（設定 → 音声）。",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "「Sentient: ask first」ラベルの機器を、頼まれていないのに AI が変えた場合は、すぐ元に戻します。"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "「Sentient: ask first」ラベルの機器を、頼まれていないのに AI が変えた場合は、すぐ元に戻します。",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "インターネットが切れているので、照明、暖房、タイマーなど家の中のことだけできます。",
+ "The internet is down: voice is working from home only": "インターネットが切れています：音声は家の中だけで動作中",
+ "The internet is back: voice is using the AI again": "インターネットが復旧：音声は再びAIを使っています",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "インターネットが切れるとSentientが気づき、AIを待たずに簡単な命令をすぐ家の中で実行します（設定 → 音声バックアップ）。",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "会話がついてきます。別の部屋で「turn it off again」と言えば、Sentientは何のことかわかります。壁掛けタブレットの操作でも、人がいるとわかるようになりました。",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentientが場の様子に合わせます。夜は静かに、再生中や急いでいるときは短く答えます（設定 → 声）。"
 }

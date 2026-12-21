@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "A verificat răspunsul înainte de a vorbi și a încercat din nou",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3” înseamnă acum 30%: Sentient reglează imediat difuzorul cu care vorbești, iar „a bit louder” merge și el.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient își verifică răspunsul înainte de a vorbi și mai încearcă o dată dacă ceva nu a fost făcut sau căutat (Setări → Voce).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Dispozitivele cu eticheta „Sentient: ask first” pe care nu le-a cerut nimeni sunt puse imediat la loc dacă IA le schimbă."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Dispozitivele cu eticheta „Sentient: ask first” pe care nu le-a cerut nimeni sunt puse imediat la loc dacă IA le schimbă.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Internetul nu merge, așa că pot face doar lucruri în casă, ca lumini, încălzire și cronometre.",
+ "The internet is down: voice is working from home only": "Internetul nu merge: vocea lucrează doar în casă",
+ "The internet is back: voice is using the AI again": "Internetul a revenit: vocea folosește din nou IA",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Dacă pică internetul, Sentient observă și execută imediat în casă comenzile simple, în loc să aștepte IA (Setări → Backup vocal).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Conversațiile te urmează: spune „turn it off again” în altă cameră și Sentient știe la ce te referi. Atingerea unei tablete de perete arată acum și că e cineva acolo.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient ține cont de moment: răspunsuri mai încete noaptea, mai scurte când se aude ceva sau te grăbești (Setări → Voce)."
 }

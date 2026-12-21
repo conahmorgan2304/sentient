@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Konuşmadan önce yanıtını denetledi ve yeniden denedi",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" artık %30 demek: Sentient konuştuğun hoparlörü hemen ayarlar, \"a bit louder\" da çalışır.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient konuşmadan önce yanıtını denetler; bir şey yapılmadıysa ya da bakılmadıysa bir kez daha dener (Ayarlar → Ses).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" etiketli ve kimsenin istemediği cihazlar, yapay zekâ değiştirirse hemen eski hâline döner."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" etiketli ve kimsenin istemediği cihazlar, yapay zekâ değiştirirse hemen eski hâline döner.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "İnternet kesik, bu yüzden yalnızca evdeki işleri yapabilirim: ışıklar, ısıtma ve zamanlayıcılar gibi.",
+ "The internet is down: voice is working from home only": "İnternet kesik: ses yalnızca evden çalışıyor",
+ "The internet is back: voice is using the AI again": "İnternet geri geldi: ses yine yapay zekâyı kullanıyor",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "İnternet kesilirse Sentient bunu fark eder ve yapay zekâyı beklemek yerine basit komutları evde hemen yapar (Ayarlar → Ses yedekleme).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Konuşmalar sizi izler: başka bir odada \"turn it off again\" deyin, Sentient ne demek istediğinizi bilir. Duvar tabletine dokunmak da artık orada biri olduğunu gösterir.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient ortamı gözetir: gece daha kısık, bir şey çalarken veya aceleniz varken daha kısa yanıtlar (Ayarlar → Ses)."
 }

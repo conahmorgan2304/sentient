@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "说话前检查了回答并重试",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "“Volume 3”现在表示 30%：Sentient 会立即调整你正在对话的音箱，“a bit louder”也可以用。",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient 会在说话前检查回答，如果有事情没做或没查询，就再试一次（设置 → 语音）。",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "现在断网了，我只能做家里的事，比如灯光、暖气和定时器。",
+ "The internet is down: voice is working from home only": "已断网：语音仅在家中工作",
+ "The internet is back: voice is using the AI again": "网络已恢复：语音重新使用 AI",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "断网时，Sentient 会察觉，并立即在家中完成简单命令，而不是等待 AI（设置 → 语音备份）。",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "对话会跟着您：在另一个房间说“turn it off again”，Sentient 就知道您指什么。触摸墙面平板现在也表示有人在。",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 会看场合：夜间回答更轻，正在播放内容或您赶时间时回答更短（设置 → 嗓音）。"
 }

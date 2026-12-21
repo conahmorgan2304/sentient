@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Kimondás előtt ellenőrizte a választ, és újra próbálta",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "A „volume 3” most 30%-ot jelent: a Sentient azonnal beállítja a hangszórót, amelyhez beszélsz, és az „a bit louder” is működik.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "A Sentient kimondás előtt ellenőrzi a választ, és még egyszer próbálja, ha valami nem történt meg vagy nem nézett utána (Beállítások → Hang).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "A „Sentient: ask first” címkéjű eszközök, amelyeket senki sem kért, azonnal visszaállnak, ha az MI módosítja őket."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "A „Sentient: ask first” címkéjű eszközök, amelyeket senki sem kért, azonnal visszaállnak, ha az MI módosítja őket.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Nincs internet, ezért csak otthoni dolgokat tudok, például lámpák, fűtés és időzítők.",
+ "The internet is down: voice is working from home only": "Nincs internet: a hang csak otthonról működik",
+ "The internet is back: voice is using the AI again": "Újra van internet: a hang ismét az MI-t használja",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Ha elmegy az internet, a Sentient észreveszi, és az egyszerű parancsokat azonnal otthon elvégzi, nem vár az MI-re (Beállítások → Hangtartalék).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "A beszélgetések követnek: mondd másik szobában, hogy „turn it off again”, és a Sentient tudja, mire gondolsz. A fali tablet érintése is jelzi, hogy van ott valaki.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "A Sentient figyel a helyzetre: éjjel halkabb, rövidebb válaszok, ha szól valami vagy sietsz (Beállítások → Hang)."
 }

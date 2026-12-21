@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Kontrollerade svaret innan det sades och försökte igen",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" betyder nu 30 %: Sentient ställer genast in högtalaren du talar till, och \"a bit louder\" fungerar också.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kontrollerar svaret innan det sägs och försöker en gång till om något inte var gjort eller uppslaget (Inställningar → Röst).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheter med etiketten \"Sentient: ask first\" som ingen bad om ställs genast tillbaka om AI:n ändrar dem."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheter med etiketten \"Sentient: ask first\" som ingen bad om ställs genast tillbaka om AI:n ändrar dem.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Internet ligger nere, så jag kan bara göra saker hemma, som lampor, värme och timrar.",
+ "The internet is down: voice is working from home only": "Internet ligger nere: rösten fungerar bara hemma",
+ "The internet is back: voice is using the AI again": "Internet är tillbaka: rösten använder AI:n igen",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Om internet går ner märker Sentient det och utför enkla kommandon hemma direkt i stället för att vänta på AI:n (Inställningar → Röstbackup).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Samtal följer med dig: säg \"turn it off again\" i ett annat rum så vet Sentient vad du menar. Att röra en väggplatta visar nu också att någon är där.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient känner av läget: lägre svar på natten, kortare när något spelas eller du har bråttom (Inställningar → Röst)."
 }

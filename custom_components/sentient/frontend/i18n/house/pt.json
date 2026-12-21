@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Verificou a resposta antes de falar e tentou de novo",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» significa agora 30%: o Sentient ajusta logo a coluna com que está a falar, e «a bit louder» também funciona.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "O Sentient verifica a resposta antes de falar e tenta mais uma vez se afirmou algo que não foi feito ou não consultou o que aconteceu (Definições → Voz).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Os dispositivos com a etiqueta «Sentient: ask first» que ninguém pediu são logo repostos se a IA os alterar."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Os dispositivos com a etiqueta «Sentient: ask first» que ninguém pediu são logo repostos se a IA os alterar.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "A internet está em baixo, por isso só posso fazer coisas em casa, como luzes, aquecimento e temporizadores.",
+ "The internet is down: voice is working from home only": "A internet está em baixo: a voz funciona só em casa",
+ "The internet is back: voice is using the AI again": "A internet voltou: a voz usa de novo a IA",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Se a internet cair, o Sentient repara e faz logo em casa os comandos simples em vez de esperar pela IA (Definições → Reserva de voz).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "As conversas seguem-no: diga «turn it off again» noutra divisão e o Sentient percebe. Tocar num tablet de parede também mostra que está alguém.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "O Sentient adapta-se ao momento: respostas mais baixas à noite e mais curtas quando algo toca ou tem pressa (Definições → Voz)."
 }

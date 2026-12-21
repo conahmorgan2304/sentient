@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "말하기 전에 답변을 확인하고 다시 시도함",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\"은 이제 30%입니다. Sentient가 말하고 있는 스피커를 바로 조절하고 \"a bit louder\"도 됩니다.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient가 말하기 전에 답변을 확인하고, 하지 않았거나 찾아보지 않은 것이 있으면 한 번 더 시도합니다(설정 → 음성).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" 라벨이 붙은 기기를 아무도 요청하지 않았는데 AI가 바꾸면 바로 되돌립니다."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" 라벨이 붙은 기기를 아무도 요청하지 않았는데 AI가 바꾸면 바로 되돌립니다.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "인터넷이 끊겨서 조명, 난방, 타이머처럼 집 안의 일만 할 수 있어요.",
+ "The internet is down: voice is working from home only": "인터넷이 끊김: 음성은 집 안에서만 작동 중",
+ "The internet is back: voice is using the AI again": "인터넷이 돌아옴: 음성이 다시 AI를 사용함",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "인터넷이 끊기면 Sentient가 알아차리고 AI를 기다리지 않고 간단한 명령을 집에서 바로 처리합니다(설정 → 음성 백업).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "대화가 따라다닙니다. 다른 방에서 \"turn it off again\"이라고 하면 Sentient가 무슨 뜻인지 압니다. 벽 태블릿을 터치해도 이제 사람이 있음을 압니다.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient가 분위기를 파악합니다. 밤에는 더 조용히, 무언가 재생 중이거나 바쁠 때는 더 짧게 답합니다(설정 → 목소리)."
 }

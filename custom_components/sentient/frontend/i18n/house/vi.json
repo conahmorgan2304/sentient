@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Đã kiểm tra câu trả lời trước khi nói và thử lại",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" giờ nghĩa là 30%: Sentient chỉnh ngay loa bạn đang nói chuyện, và \"a bit louder\" cũng dùng được.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kiểm tra câu trả lời trước khi nói và thử thêm một lần nếu có việc chưa làm hoặc chưa tra cứu (Cài đặt → Giọng nói).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Mất internet rồi, nên tôi chỉ làm được việc trong nhà như đèn, sưởi và hẹn giờ.",
+ "The internet is down: voice is working from home only": "Mất internet: giọng nói chỉ hoạt động trong nhà",
+ "The internet is back: voice is using the AI again": "Đã có internet lại: giọng nói dùng AI trở lại",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Nếu mất internet, Sentient nhận ra và làm ngay lệnh đơn giản trong nhà thay vì chờ AI (Cài đặt → Sao lưu giọng nói).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Cuộc trò chuyện đi theo bạn: nói \"turn it off again\" ở phòng khác và Sentient hiểu ý bạn. Chạm máy tính bảng treo tường giờ cũng cho biết có người ở đó.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient hiểu tình huống: trả lời nhỏ hơn ban đêm, ngắn hơn khi đang phát gì đó hoặc bạn đang vội (Cài đặt → Tiếng nói)."
 }

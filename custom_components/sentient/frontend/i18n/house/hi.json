@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "बोलने से पहले जवाब जाँचा और फिर कोशिश की",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" का मतलब अब 30% है: Sentient उसी स्पीकर को तुरंत सेट करता है जिससे आप बात कर रहे हैं, और \"a bit louder\" भी चलता है।",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient बोलने से पहले जवाब जाँचता है और अगर कुछ किया या देखा नहीं गया था तो एक बार फिर कोशिश करता है (सेटिंग्स → आवाज़)।",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" लेबल वाले डिवाइस, जिन्हें किसी ने नहीं माँगा, AI के बदलने पर तुरंत पहले जैसे कर दिए जाते हैं।"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" लेबल वाले डिवाइस, जिन्हें किसी ने नहीं माँगा, AI के बदलने पर तुरंत पहले जैसे कर दिए जाते हैं।",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "इंटरनेट बंद है, इसलिए मैं सिर्फ़ घर के काम कर सकता हूँ, जैसे लाइट, हीटिंग और टाइमर।",
+ "The internet is down: voice is working from home only": "इंटरनेट बंद है: आवाज़ केवल घर से काम कर रही है",
+ "The internet is back: voice is using the AI again": "इंटरनेट वापस आ गया: आवाज़ फिर से AI का उपयोग कर रही है",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "इंटरनेट बंद हो जाए तो Sentient इसे पहचानता है और AI का इंतज़ार करने के बजाय आसान कमांड घर में ही तुरंत करता है (सेटिंग्स → आवाज बैकअप)।",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "बातचीत आपके साथ चलती है: दूसरे कमरे में \"turn it off again\" कहें और Sentient समझ जाता है। दीवार के टैबलेट को छूने से भी अब पता चलता है कि कोई वहाँ है।",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient माहौल समझता है: रात में धीमे जवाब, और कुछ चल रहा हो या आप जल्दी में हों तो छोटे (सेटिंग्स → आवाज़)।"
 }

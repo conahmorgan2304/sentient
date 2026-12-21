@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Ответ проверен перед произнесением, сделана ещё одна попытка",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» теперь означает 30 %: Sentient сразу настраивает колонку, с которой вы говорите, и «a bit louder» тоже работает.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient проверяет ответ перед произнесением и пробует ещё раз, если что-то не было сделано или проверено (Настройки → Голос).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Устройства с меткой «Sentient: ask first», о которых никто не просил, сразу возвращаются как были, если их изменит ИИ."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Устройства с меткой «Sentient: ask first», о которых никто не просил, сразу возвращаются как были, если их изменит ИИ.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Интернета нет, поэтому я могу делать только домашние вещи: свет, отопление и таймеры.",
+ "The internet is down: voice is working from home only": "Интернета нет: голос работает только внутри дома",
+ "The internet is back: voice is using the AI again": "Интернет вернулся: голос снова использует ИИ",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Если пропадёт интернет, Sentient это заметит и сразу выполнит простые команды дома, не дожидаясь ИИ (Настройки → Голосовое резервное копирование).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Разговоры следуют за вами: скажите «turn it off again» в другой комнате, и Sentient поймёт. Касание настенного планшета теперь тоже показывает, что там кто-то есть.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient учитывает обстановку: тише отвечает ночью и короче, когда что-то играет или вы спешите (Настройки → Голос)."
 }

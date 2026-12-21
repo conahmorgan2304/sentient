@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "Sprawdzono odpowiedź przed powiedzeniem i spróbowano ponownie",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3” oznacza teraz 30%: Sentient od razu ustawia głośnik, do którego mówisz, a „a bit louder” też działa.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient sprawdza odpowiedź przed powiedzeniem i próbuje jeszcze raz, jeśli coś nie zostało zrobione albo sprawdzone (Ustawienia → Głos).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Urządzenia z etykietą „Sentient: ask first”, o które nikt nie prosił, od razu wracają do poprzedniego stanu, gdy zmieni je AI."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Urządzenia z etykietą „Sentient: ask first”, o które nikt nie prosił, od razu wracają do poprzedniego stanu, gdy zmieni je AI.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "Nie ma internetu, więc mogę robić tylko rzeczy w domu, jak światła, ogrzewanie i minutniki.",
+ "The internet is down: voice is working from home only": "Nie ma internetu: głos działa tylko w domu",
+ "The internet is back: voice is using the AI again": "Internet wrócił: głos znów korzysta z AI",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "Gdy zniknie internet, Sentient to zauważa i od razu wykonuje proste polecenia w domu zamiast czekać na AI (Ustawienia → Zapas głosu).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "Rozmowy idą za tobą: powiedz „turn it off again” w innym pokoju, a Sentient wie, o co chodzi. Dotknięcie tabletu ściennego też pokazuje, że ktoś tam jest.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient ma wyczucie sytuacji: cichsze odpowiedzi w nocy, krótsze, gdy coś gra lub się spieszysz (Ustawienia → Głos)."
 }

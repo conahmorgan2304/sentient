@@ -1950,5 +1950,11 @@
  "Checked its answer before speaking, and tried again": "বলার আগে উত্তর যাচাই করে আবার চেষ্টা করেছে",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" মানে এখন 30%: যে স্পিকারের সঙ্গে কথা বলছেন Sentient সেটি সঙ্গে সঙ্গে ঠিক করে, \"a bit louder\"-ও কাজ করে।",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient বলার আগে উত্তর যাচাই করে এবং কিছু করা বা দেখা না হয়ে থাকলে আরও একবার চেষ্টা করে (সেটিংস → ভয়েস)।",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" লেবেলের যে ডিভাইস কেউ চায়নি, AI সেটি বদলালে সঙ্গে সঙ্গে আগের মতো করে দেওয়া হয়।"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" লেবেলের যে ডিভাইস কেউ চায়নি, AI সেটি বদলালে সঙ্গে সঙ্গে আগের মতো করে দেওয়া হয়।",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "ইন্টারনেট বন্ধ, তাই আমি শুধু বাড়ির কাজ করতে পারি, যেমন আলো, হিটিং ও টাইমার।",
+ "The internet is down: voice is working from home only": "ইন্টারনেট বন্ধ: ভয়েস শুধু বাড়ি থেকে কাজ করছে",
+ "The internet is back: voice is using the AI again": "ইন্টারনেট ফিরেছে: ভয়েস আবার AI ব্যবহার করছে",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "ইন্টারনেট চলে গেলে Sentient তা টের পায় এবং AI-এর অপেক্ষা না করে সহজ কমান্ড বাড়িতেই সঙ্গে সঙ্গে করে (সেটিংস → ভয়েস ব্যাকআপ)।",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "কথোপকথন আপনার সঙ্গে চলে: অন্য ঘরে \"turn it off again\" বলুন, Sentient বুঝবে। দেয়ালের ট্যাবলেট ছুঁলেও এখন বোঝা যায় কেউ আছে।",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient পরিস্থিতি বোঝে: রাতে আস্তে উত্তর, কিছু চললে বা তাড়া থাকলে ছোট (সেটিংস → ভয়েস)।"
 }
