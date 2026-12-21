@@ -180,8 +180,8 @@ async def test_what_if_the_heating_were_off_or_higher(recorder_mock, hass: HomeA
     lounge = off["rooms"][0]
     assert lounge["room"] == "Lounge" and lounge["at_the_end"] < lounge["as_set_now"]
     assert off["cost"] == "£0.00" and off["cost_is"].startswith("an estimate")
-    up = await what_if.async_heating(hass, rt, temperature=22, hours=12)
-    assert up["thermostat"]["at_the_end"] == pytest.approx(22, abs=0.1) and ":" in up["reaches_it_at"]
+    up = await what_if.async_heating(hass, rt, temperature=25, hours=12)
+    assert up["thermostat"]["at_the_end"] == pytest.approx(25, abs=0.1) and ":" in up["reaches_it_at"]
     assert up["heating_on_hours"] > up["heating_on_hours_as_set_now"]
     assert (await what_if.async_heating(hass, rt, temperature=40, hours=2))["reaches_it_at"] == "not within 2 hours"
     assert hass.states.get(HEATER).attributes["temperature"] == 21  # asking changes nothing
