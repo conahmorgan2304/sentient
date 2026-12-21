@@ -1532,5 +1532,7 @@
  "not used yet": "ยังไม่ได้ใช้",
  "nothing has used it for {0} days": "ไม่มีอะไรใช้มาแล้ว {0} วัน",
  "Features": "ฟีเจอร์",
- "{0} quiet": "{0} เงียบ"
+ "{0} quiet": "{0} เงียบ",
+ "Air coach": "โค้ชอากาศ",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "หนึ่งประโยคเมื่อห้องที่คุณอยู่อับหรือมีฝุ่นมาสิบนาทีแล้วและไม่มีหน้าต่างเปิดอยู่ที่นั่น อ่านเซ็นเซอร์อากาศของบ้านเองทุกครั้งที่รายงาน — ไม่ใช้ AI หน้าอุณหภูมิบนแดชบอร์ดแสดงคาร์บอนไดออกไซด์ของแต่ละห้อง"
 }

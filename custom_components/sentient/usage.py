@@ -53,6 +53,7 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "appliances": ("Appliances finishing", "appliance_announce", "appliances", (), ("appliance",)),
     "bins": ("Bins check", "bins_check", "bins", (), ("bins",)),
     "rain": ("Rain warnings", "rain_warnings", "rain", (), ("rain",)),
+    "air": ("Air coach", "air_coach", "air", (), ("air",)),
     "animals": ("Animals", "hutch_check", "animals", (), ("animals",)),
     "autooff": ("Auto-off", None, "autooff", (), ("autooff",)),
     "cheap_power": ("Cheap-electricity nudges", None, "energy", (), ("cheap electricity",)),

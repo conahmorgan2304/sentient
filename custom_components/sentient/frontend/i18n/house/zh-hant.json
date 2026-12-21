@@ -1918,5 +1918,8 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定現在會記錄每一項變更（來自設定頁面、語音、精靈或還原的備份），以及變更前的值。設定 → 最近的變更，一點即可復原其中任意一項。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在談到錄影片段或系統狀態前會先查證，並在你要求時提出真正的問題。",
  "Undo in Settings now leaves newer changes in place.": "在設定中復原變更時，現在會保留較新的變更。",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 頁面現在用徽章顯示每個功能（運作中、閒置、新、有問題或關閉），以及本週的使用次數和 AI 任務數。儀表板的 Core Vitals 新增了功能環。"
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind 頁面現在用徽章顯示每個功能（運作中、閒置、新、有問題或關閉），以及本週的使用次數和 AI 任務數。儀表板的 Core Vitals 新增了功能環。",
+ "New in Settings: Air coach, a word when a room you're in has been stuffy or dusty for ten minutes. The dashboard's Thermal page then shows each room's carbon dioxide. Off until you switch it on.": "設定新增：空氣助手，當你所在的房間悶了或有灰塵已十分鐘時說一句。儀表板的溫度頁面隨後會顯示每個房間的二氧化碳。開啟前保持關閉。",
+ "The {a} is getting stuffy: carbon dioxide is at {b}. Ten minutes with a window open would freshen it.": "{a}的空氣有點悶了：二氧化碳為 {b}。開窗十分鐘就能換換氣。",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a}的空氣裡灰塵或煙霧很多：細懸浮微粒為 {b}。開窗或打開空氣清淨機就能清除。"
 }

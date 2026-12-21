@@ -1918,5 +1918,8 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
  "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。",
- "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind ページで、各機能がバッジ（稼働中・休止中・新規・問題・オフ）と今週の使用回数・AI ジョブ数つきで表示されるようになりました。ダッシュボードの Core Vitals に機能リングが加わりました。"
+ "The Mind page now shows every feature with a badge (working, quiet, new, a problem or off), with how much it was used and how many AI jobs it made this week. The dashboard's Core Vitals has a Features ring.": "Mind ページで、各機能がバッジ（稼働中・休止中・新規・問題・オフ）と今週の使用回数・AI ジョブ数つきで表示されるようになりました。ダッシュボードの Core Vitals に機能リングが加わりました。",
+ "New in Settings: Air coach, a word when a room you're in has been stuffy or dusty for ten minutes. The dashboard's Thermal page then shows each room's carbon dioxide. Off until you switch it on.": "設定に新機能：空気コーチ。いる部屋の空気が10分間こもったりほこりっぽかったりするとひと言伝えます。ダッシュボードの温度ページには各部屋の二酸化炭素が表示されます。オンにするまではオフです。",
+ "The {a} is getting stuffy: carbon dioxide is at {b}. Ten minutes with a window open would freshen it.": "{a}の空気がこもってきました。二酸化炭素は{b}です。窓を10分開ければ入れ替わります。",
+ "There's a lot of dust or smoke in the {a}: fine particles are at {b}. An open window or the purifier would clear it.": "{a}の空気にほこりや煙が多くなっています。微粒子は{b}です。窓を開けるか空気清浄機できれいになります。"
 }

@@ -27,6 +27,7 @@ _BY_SOURCE: dict[str, str] = {
     "offer": "the '{name}' offer's conditions were met",
     "bins": "the bins go out soon",
     "rain": "rain was on the way",
+    "air": "a room's air had been stuffy for a while with someone in it",
     "left_open": "something had been left open",
     "welcome": "someone had just come home",
     "visitors": "someone was at the door",

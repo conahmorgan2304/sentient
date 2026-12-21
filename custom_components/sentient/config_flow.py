@@ -507,6 +507,16 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_RAIN_ENTITIES, **d(CONF_RAIN_ENTITIES, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="binary_sensor", multiple=True)
             ),
+            vol.Required("air_coach", **d("air_coach", False)): selector.BooleanSelector(),
+            vol.Optional("air_sensors", **d("air_sensors", [])): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="sensor", device_class=["carbon_dioxide", "pm25"], multiple=True)
+            ),
+            vol.Required("air_co2_limit", **d("air_co2_limit", 1200)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=800, max=3000, step=50, unit_of_measurement="ppm", mode=selector.NumberSelectorMode.BOX)
+            ),
+            vol.Required("air_pm25_limit", **d("air_pm25_limit", 35)): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=10, max=150, step=5, unit_of_measurement="µg/m³", mode=selector.NumberSelectorMode.BOX)
+            ),
             vol.Required(CONF_UPDATE_CHECKER, **d(CONF_UPDATE_CHECKER, False)): selector.BooleanSelector(),
             vol.Required(CONF_SELF_TEST, **d(CONF_SELF_TEST, "off")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=SELF_TEST_MODES, translation_key="self_test")

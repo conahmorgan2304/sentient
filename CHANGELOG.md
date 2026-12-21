@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.79.0
+
+- **Air coach (new, off until you switch it on).** Sentient could see every air sensor in the house, but nothing said when a room's air went stale. Now (`air.py`), with Settings → Heating → **Air coach** on:
+  - the house's own carbon dioxide and PM2.5 sensors are read as they report (no polling, no AI). Leave "Air sensors" empty to use every one that is in a room;
+  - when a reading has been at or over its limit for ten minutes (carbon dioxide 1,200 ppm and PM2.5 35 µg/m³ by default, both in Settings), someone is in that room (the same room tracking as speech), no window or door there is open, the house isn't asleep and it isn't quiet hours, Sentient says once: "The living room is getting stuffy: carbon dioxide is at 1450. Ten minutes with a window open would freshen it.";
+  - once per stuffy spell: nothing more until the reading has come back down well under the limit (the room has been aired), and never twice in three hours for the same room. It never opens anything or switches a purifier on by itself. "Why did you say that?" has the answer;
+  - Services → `sentient.check_now` with **Air check** lists each sensor's reading, its limit and, when it is high, why nothing was said.
+- **The Sentient Dashboard's Thermal page** shows each room's carbon dioxide (or fine dust when a room has no carbon dioxide sensor) on its room tile, next to the temperature, amber when it is over the limit. Tile heights are unchanged. It appears only while the air coach is on.
+- The spoken sentences are in the house catalogue, so they are said in the house's language, and "Air coach" shows on the Mind page's feature list.
+
 ## 1.78.0
 
 - **Feature health on the Mind page.** Sentient has about 35 optional features, and the only way to tell whether one was doing anything was the "How it's used" page, which counted a month of use but not AI jobs, and said nothing about trouble. Now (`usage.py`, `ai.py`) each feature gets a badge from what Sentient already counts:

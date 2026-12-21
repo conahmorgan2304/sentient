@@ -1532,5 +1532,7 @@
  "not used yet": "لم تُستخدم بعد",
  "nothing has used it for {0} days": "لم يستخدمها شيء منذ {0} أيام",
  "Features": "الميزات",
- "{0} quiet": "{0} هادئة"
+ "{0} quiet": "{0} هادئة",
+ "Air coach": "مدرب الهواء",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "كلمة عندما تكون الغرفة التي أنت فيها خانقة أو مغبرة منذ عشر دقائق ولا توجد نافذة مفتوحة فيها. يقرأ مستشعرات الهواء في المنزل عند كل قراءة — بلا ذكاء اصطناعي. تعرض صفحة الحرارة في اللوحة ثاني أكسيد الكربون في كل غرفة."
 }

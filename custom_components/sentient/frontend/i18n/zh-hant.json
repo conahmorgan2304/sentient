@@ -1532,5 +1532,7 @@
  "not used yet": "尚未使用",
  "nothing has used it for {0} days": "已有 {0} 天無人使用",
  "Features": "功能",
- "{0} quiet": "{0} 個閒置"
+ "{0} quiet": "{0} 個閒置",
+ "Air coach": "空氣助手",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "當你所在的房間悶了或有灰塵已十分鐘，且那裡沒有開著的窗戶時，說一句。依房屋自己的空氣感測器回報讀數——不用 AI。儀表板的溫度頁面會顯示每個房間的二氧化碳。"
 }

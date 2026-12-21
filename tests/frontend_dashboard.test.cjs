@@ -594,6 +594,20 @@ test("Thermal ignores automatically discovered equipment and uses only selected 
     await check([], "20.0°");
     home.options.sentient_dashboard_room_temperatures = ["sensor.hall", "sensor.offline"];
     await check(["sensor.hall"], "19.0°");
+    // The room's air shows on its tile only while the air coach is on, amber from the coach's limit, without changing the tile's height.
+    home.states["sensor.study_co2"] = state("sensor.study_co2", "1450", {device_class:"carbon_dioxide", unit_of_measurement:"ppm"});
+    home.entities["sensor.study_co2"] = {area_id:"study"};
+    const tile = page.locator(".deep-page button.room");
+    const height = await tile.evaluate((node) => node.getBoundingClientRect().height);
+    assert.equal(await tile.locator(".air").count(), 0);
+    home.options.air = {co2:1200, pm25:35};
+    await check(["sensor.hall"], "19.0°");
+    assert.equal(await tile.locator(".air").textContent(), "1450CO₂");
+    assert.match(await tile.locator(".air").getAttribute("class"), /\bhi\b/);
+    assert.equal(await tile.evaluate((node) => node.getBoundingClientRect().height), height);
+    home.options.air = {co2:1500, pm25:35};
+    await check(["sensor.hall"], "19.0°");
+    assert.doesNotMatch(await tile.locator(".air").getAttribute("class"), /\bhi\b/);
   } finally {
     await browser?.close();
     server.close();

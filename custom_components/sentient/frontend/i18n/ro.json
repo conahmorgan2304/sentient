@@ -1532,5 +1532,7 @@
  "not used yet": "încă nefolosită",
  "nothing has used it for {0} days": "nimic n-a folosit-o de {0} zile",
  "Features": "Funcții",
- "{0} quiet": "{0} inactive"
+ "{0} quiet": "{0} inactive",
+ "Air coach": "Antrenor de aer",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Un cuvânt când o cameră în care ești e de zece minute cu aer stătut sau prăfuit și nu e nicio fereastră deschisă acolo. Citește senzorii de aer ai casei când raportează — fără AI. Pagina Termic din tabloul de bord arată dioxidul de carbon din fiecare cameră."
 }

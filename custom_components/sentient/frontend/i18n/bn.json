@@ -1532,5 +1532,7 @@
  "not used yet": "এখনো ব্যবহার হয়নি",
  "nothing has used it for {0} days": "{0} দিন কিছুই এটি ব্যবহার করেনি",
  "Features": "ফিচার",
- "{0} quiet": "{0}টি নিষ্ক্রিয়"
+ "{0} quiet": "{0}টি নিষ্ক্রিয়",
+ "Air coach": "বাতাস কোচ",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "আপনি যে ঘরে আছেন সেখানে দশ মিনিট ধরে বাতাস গুমোট বা ধুলোময় থাকলে এবং সেখানে কোনো জানালা খোলা না থাকলে একটি কথা। বাড়ির নিজস্ব বাতাস সেন্সরগুলো রিপোর্ট করার সঙ্গে সঙ্গে পড়ে — কোনো AI নয়। ড্যাশবোর্ডের তাপীয় পাতা প্রতিটি ঘরের কার্বন ডাই অক্সাইড দেখায়।"
 }

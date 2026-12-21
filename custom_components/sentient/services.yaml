@@ -473,6 +473,7 @@ check_now:
           options:
             - self_test
             - rain
+            - air
             - hutch
             - cat
             - bins

@@ -1532,5 +1532,7 @@
  "not used yet": "ikke brugt endnu",
  "nothing has used it for {0} days": "intet har brugt den i {0} dage",
  "Features": "Funktioner",
- "{0} quiet": "{0} stille"
+ "{0} quiet": "{0} stille",
+ "Air coach": "Luftcoach",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Et ord, når et rum, du er i, har været indelukket eller støvet i ti minutter, og der ikke er et åbent vindue. Læser husets egne luftsensorer, når de melder — ingen AI. Siden Varme på dashboardet viser kuldioxiden i hvert rum."
 }

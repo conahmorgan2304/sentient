@@ -1532,5 +1532,7 @@
  "not used yet": "belum dipakai",
  "nothing has used it for {0} days": "tidak ada yang memakainya selama {0} hari",
  "Features": "Fitur",
- "{0} quiet": "{0} senyap"
+ "{0} quiet": "{0} senyap",
+ "Air coach": "Pelatih udara",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Satu kalimat saat ruangan tempat Anda berada sudah sepuluh menit pengap atau berdebu dan tidak ada jendela terbuka di sana. Membaca sensor udara rumah sendiri setiap kali melapor — tanpa AI. Halaman Termal di dasbor menampilkan karbon dioksida tiap ruangan."
 }

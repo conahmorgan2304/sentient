@@ -169,6 +169,10 @@
     if (system.mem && states[system.mem].attributes?.unit_of_measurement !== "%") system.mem = "";
     const collections = reading("sensor", (id) => /^sensor\.waste_collection_schedule/.test(id));
     const humidity = byDomain("sensor").filter((id) => species(id) === "humidity" && area(id)).slice(0, 24);
+    // Room air (carbon dioxide, fine dust) for the Thermal page, only while Sentient's air coach is on: its chosen sensors, else every one in a room.
+    const airLimits = settings.air && typeof settings.air === "object" ? settings.air : null;
+    const air = !airLimits ? [] : (list(settings.air_sensors).length ? list(settings.air_sensors).filter((id) => states[id])
+      : byDomain("sensor").filter((id) => ["carbon_dioxide", "pm25"].includes(species(id)) && area(id))).slice(0, 24);
     // Room motion for the Security pop-up: motion or presence sensors, or an occupancy sensor that says it is motion. Not the
     // Frigate "person" sensors above, and not a speaker's "is speaking".
     const motion = byDomain("binary_sensor").filter((id) => ["motion", "presence"].includes(species(id)) || (species(id) === "occupancy" && /motion/.test(id)))
@@ -181,7 +185,7 @@
     }
     // Echo timers are optional and are matched by integration metadata or their entity convention.
     const timers = byDomain("sensor").filter((id) => /(?:^|_)next_timer(?:_|$)/.test(id.slice(7)));
-    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers, batteries, collections, humidity, motion};
+    const groups = {cameras, visionSensors, alarm, climate, roomSensors, weather, lights, kitchen, devices, contacts, speakers, media, timers, batteries, collections, humidity, motion, air, airLimits};
     // The tiles that follow a room or a chosen list of devices: what they switch, and what they read.
     const custom = {};
     for (const tile of tiles) {

@@ -1532,5 +1532,7 @@
  "not used yet": "まだ使われていません",
  "nothing has used it for {0} days": "{0} 日間使われていません",
  "Features": "機能",
- "{0} quiet": "{0} 休止中"
+ "{0} quiet": "{0} 休止中",
+ "Air coach": "空気コーチ",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "いる部屋の空気が10分間こもったりほこりっぽかったりして、そこで窓が開いていないときにひと言伝えます。家の空気センサーを報告のたびに読み取ります（AIなし）。ダッシュボードの温度ページに各部屋の二酸化炭素が表示されます。"
 }

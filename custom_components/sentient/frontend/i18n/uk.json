@@ -1532,5 +1532,7 @@
  "not used yet": "ще не використовувалась",
  "nothing has used it for {0} days": "ніщо не використовувало її {0} дн.",
  "Features": "Функції",
- "{0} quiet": "{0} бездіють"
+ "{0} quiet": "{0} бездіють",
+ "Air coach": "Помічник з повітря",
+ "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Одна фраза, коли в кімнаті, де ви є, вже десять хвилин задушливо або запилено, а вікна там зачинені. Читає власні датчики повітря будинку, щойно вони звітують — без ШІ. Сторінка «Температура» на панелі показує вуглекислий газ у кожній кімнаті."
 }

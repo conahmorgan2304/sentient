@@ -1,0 +1,253 @@
+"""Air coach: one word when a room's air gets stuffy or dusty while someone is in it.
+
+The house's own carbon dioxide and PM2.5 sensors are read as they report (no polling, no AI). When a reading
+stays at or over its limit for ten minutes, someone is in that room, no window or door there is open and it isn't
+quiet hours, Sentient says once: "The living room is getting stuffy: carbon dioxide is at 1450. Ten minutes with a
+window open would freshen it." That is one word per stuffy spell: it isn't said again for that room until
+the reading has come back down well under the limit (the room has been aired), and never twice within three hours.
+It never opens anything or switches a purifier on by itself.
+
+Settings → Heating → Air coach: on or off (off by default), which sensors (every carbon dioxide and PM2.5 sensor
+in a room when none are chosen), and the two limits. The dashboard's Thermal page shows each room's carbon dioxide
+on its tile, amber when it is over the limit. ``check_now`` with ``air`` says what each room's air is doing and
+why nothing was said.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime, timedelta
+import logging
+from typing import Any, Callable
+
+from homeassistant.const import EVENT_STATE_CHANGED
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers import area_registry as ar
+from homeassistant.helpers.event import async_call_later
+
+from homeassistant.util import dt as dt_util
+
+from .numeric import finite_float
+from .presence import area_of
+from .reasons import because
+from .security import OPEN_CLASSES
+
+_LOGGER = logging.getLogger(__name__)
+
+CONF_AIR = "air_coach"
+CONF_AIR_SENSORS = "air_sensors"
+CONF_CO2_LIMIT = "air_co2_limit"
+CONF_PM25_LIMIT = "air_pm25_limit"
+DEFAULT_CO2 = 1200  # ppm: where most guidance says a room is getting stuffy
+DEFAULT_PM25 = 35  # µg/m³: the 24-hour level most guidance calls unhealthy for sensitive people
+KINDS = {"carbon_dioxide": "co2", "pm25": "pm25"}
+KIND_NAMES = {"co2": "carbon dioxide", "pm25": "fine dust"}
+HOLD = timedelta(minutes=10)  # over the limit this long before it counts (a breath on the sensor doesn't)
+AGAIN_AFTER = timedelta(hours=3)
+CLEAR = 0.85  # back under this share of the limit: the room has been aired, so it may be said again
+
+
+@dataclass
+class Reading:
+    entity_id: str
+    kind: str  # co2 | pm25
+    area: str | None
+    value: float
+    high_since: datetime | None = None
+    said_at: datetime | None = None
+    spell_said: bool = False  # said during this spell; cleared once the room has been aired
+
+
+class AirCoach:
+    def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
+        self.hass = hass
+        self.options = options
+        self._rt = rt_getter
+        self.readings: dict[str, Reading] = {}
+        self.said: list[dict[str, Any]] = []  # the last few nudges (time, room, kind, value), for the Mind page
+        self._unsub = None
+        self._timers: dict[str, Callable[[], None]] = {}
+
+    @property
+    def enabled(self) -> bool:
+        return bool(self.options.get(CONF_AIR))
+
+    @staticmethod
+    def limits(options: dict[str, Any]) -> dict[str, float]:
+        out = {}
+        for kind, key, default in (("co2", CONF_CO2_LIMIT, DEFAULT_CO2), ("pm25", CONF_PM25_LIMIT, DEFAULT_PM25)):
+            value = finite_float(options.get(key, default))
+            out[kind] = value if value is not None and value > 0 else float(default)
+        return out
+
+    def limit(self, kind: str) -> float:
+        return self.limits(self.options)[kind]
+
+    def sensors(self) -> dict[str, str]:
+        """entity_id -> kind: the chosen sensors, else every carbon dioxide and PM2.5 sensor."""
+        chosen = self.options.get(CONF_AIR_SENSORS) or []
+        states = [self.hass.states.get(e) for e in chosen] if chosen else self.hass.states.async_all("sensor")
+        out = {}
+        for state in states:
+            if state is not None and (kind := KINDS.get(state.attributes.get("device_class"))):
+                out[state.entity_id] = kind
+        return out
+
+    async def async_start(self) -> None:
+        self._unsub = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed, event_filter=self._wanted)
+        for entity_id, kind in self.sensors().items():
+            self._read(entity_id, kind)
+
+    @callback
+    def async_stop(self) -> None:
+        if self._unsub:
+            self._unsub()
+            self._unsub = None
+        for cancel in self._timers.values():
+            cancel()
+        self._timers.clear()
+        self.readings.clear()
+
+    @callback
+    def _wanted(self, data: dict[str, Any]) -> bool:
+        entity_id = data["entity_id"]
+        if not entity_id.startswith("sensor.") or not self.enabled:
+            return False  # switched off since it started: nothing is read
+        chosen = self.options.get(CONF_AIR_SENSORS) or []
+        if chosen:
+            return entity_id in chosen
+        new = data.get("new_state")
+        return entity_id in self.readings or (new is not None and new.attributes.get("device_class") in KINDS)
+
+    @callback
+    def _changed(self, event: Event) -> None:
+        new = event.data.get("new_state")
+        kind = KINDS.get(new.attributes.get("device_class")) if new is not None else None
+        if kind is None:
+            self.readings.pop(event.data["entity_id"], None)
+            return
+        self._read(event.data["entity_id"], kind)
+
+    @callback
+    def _read(self, entity_id: str, kind: str) -> None:
+        state = self.hass.states.get(entity_id)
+        value = finite_float(state.state) if state is not None else None
+        if value is None or value < 0:
+            return  # unavailable or nonsense: keep the last good reading's clock, but don't move it
+        reading = self.readings.get(entity_id)
+        if reading is None:
+            reading = self.readings[entity_id] = Reading(entity_id, kind, area_of(self.hass, entity_id), value)
+        reading.value = value
+        limit = self.limit(kind)
+        now = dt_util.utcnow()
+        if value >= limit:
+            if reading.high_since is None:
+                reading.high_since = now
+                self._later(entity_id, HOLD)
+            elif now - reading.high_since >= HOLD:
+                self._consider(reading)
+        else:
+            reading.high_since = None
+            if value < limit * CLEAR:
+                reading.spell_said = False  # aired: the next spell may be mentioned
+
+    def _later(self, entity_id: str, delay: timedelta) -> None:
+        """Look again once the reading has been high for long enough, even if the sensor goes quiet."""
+        if cancel := self._timers.pop(entity_id, None):
+            cancel()
+
+        @callback
+        def _again(_now) -> None:
+            self._timers.pop(entity_id, None)
+            reading = self.readings.get(entity_id)
+            if reading is not None and reading.high_since is not None:
+                self._consider(reading)
+
+        self._timers[entity_id] = async_call_later(self.hass, delay.total_seconds() + 1, _again)
+
+    def _room_name(self, area: str | None) -> str | None:
+        entry = ar.async_get(self.hass).async_get_area(area) if area else None
+        return entry.name if entry else None
+
+    def _open_in(self, area: str) -> bool:
+        for state in self.hass.states.async_all("binary_sensor"):
+            if (state.state == "on" and state.attributes.get("device_class") in OPEN_CLASSES
+                    and area_of(self.hass, state.entity_id) == area):
+                return True
+        return False
+
+    def _someone_in(self, area: str) -> bool:
+        rt = self._rt()
+        tracker = getattr(rt, "tracker", None)
+        return bool(tracker is not None and area in tracker.occupied_areas())
+
+    def why_not(self, reading: Reading, now: datetime | None = None) -> str | None:
+        """Why this high reading isn't worth a word now, or None when it is."""
+        now = now or dt_util.utcnow()
+        if not self.enabled:
+            return "the air coach is off"
+        if reading.high_since is None or now - reading.high_since < HOLD:
+            return "not high for long enough"
+        same_room = [other for other in self.readings.values() if other.area == reading.area]
+        if any(other.spell_said for other in same_room):
+            return "already said, and the room hasn't been aired since"
+        if any(other.said_at is not None and now - other.said_at < AGAIN_AFTER for other in same_room):
+            return "said in the last three hours"
+        if not reading.area or not self._room_name(reading.area):
+            return "the sensor isn't in a room"
+        if self._open_in(reading.area):
+            return "a window or door there is already open"
+        if not self._someone_in(reading.area):
+            return "nobody is in that room"
+        rt = self._rt()
+        if rt is not None and getattr(getattr(rt, "sleep", None), "asleep", False):
+            return "the house is asleep"
+        speech = getattr(rt, "speech", None)
+        if speech is not None and speech.quiet_now():
+            return "it's quiet hours"
+        return None
+
+    def sentence(self, reading: Reading) -> str:
+        # Plain numbers (no thousands comma) and the room as a slot, so phrases.py can say it in the house's language.
+        room = (self._room_name(reading.area) or "room").lower().removeprefix("the ")
+        if reading.kind == "co2":
+            return (f"The {room} is getting stuffy: carbon dioxide is at {round(reading.value)}. "
+                    "Ten minutes with a window open would freshen it.")
+        return (f"There's a lot of dust or smoke in the {room}: fine particles are at {round(reading.value)}. "
+                "An open window or the purifier would clear it.")
+
+    @callback
+    def _consider(self, reading: Reading) -> None:
+        if self.why_not(reading) is None:
+            reading.said_at = dt_util.utcnow()  # once, even if the speaker is busy
+            reading.spell_said = True
+            self.hass.async_create_task(self._async_say(reading), eager_start=False)
+
+    async def _async_say(self, reading: Reading) -> None:
+        rt = self._rt()
+        if rt is None:
+            return
+        text = self.sentence(reading)
+        name = KIND_NAMES[reading.kind]
+        with because(f"the {(self._room_name(reading.area) or 'room').lower()}'s {name} had been over "
+                     f"{round(self.limit(reading.kind)):,} for ten minutes with someone in there"):
+            result = await rt.speech.async_say(text, "normal", None, source="air")
+        self.said = ([{"time": dt_util.utcnow().isoformat(), "area": reading.area, "kind": reading.kind,
+                       "value": round(reading.value), "spoken": bool(result.spoken)}] + self.said)[:10]
+
+    def status(self) -> dict[str, Any]:
+        """What each air sensor reads now and, when it is over its limit, why nothing has been said (check_now)."""
+        now = dt_util.utcnow()
+        rows = []
+        for entity_id, kind in self.sensors().items():
+            state = self.hass.states.get(entity_id)
+            value = finite_float(state.state) if state is not None else None
+            reading = self.readings.get(entity_id) or Reading(entity_id, kind, area_of(self.hass, entity_id), value or 0)
+            limit = self.limit(kind)
+            row: dict[str, Any] = {"sensor": entity_id, "room": self._room_name(reading.area), "kind": kind,
+                                   "value": None if value is None else round(value), "limit": round(limit)}
+            if value is not None and value >= limit:
+                row["why_not"] = self.why_not(reading, now) or "about to say so"
+            rows.append(row)
+        rows.sort(key=lambda row: (row["room"] or "~", row["kind"]))
+        return {"on": self.enabled, "sensors": rows, "said": list(self.said)}
