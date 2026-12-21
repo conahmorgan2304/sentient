@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Morgenene kan følge telefonalarmen (Innstillinger → Stille og rom): varmen er varm til da, en morgen uten alarm er en sovemorgen, og dashbordet viser neste morgenalarm.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ingen er oppe ennå, og alarmen var satt til {a}. Jeg lar alle være, men noterer det.",
  "alarm set for {a}": "alarm satt til {a}",
- "alarm set for {a}; still asleep at {b}": "alarm satt til {a}; sover fortsatt kl. {b}"
+ "alarm set for {a}; still asleep at {b}": "alarm satt til {a}; sover fortsatt kl. {b}",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Spør du om noen er sett på et kamera ved dets eget navn, som «kameraet ved inngangsdøren», svares det nå ut fra kameraets opptak i stedet for «Jeg klarte ikke å bekrefte det»."
 }

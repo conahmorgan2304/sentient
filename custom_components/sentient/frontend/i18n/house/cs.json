@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Rána se mohou řídit budíkem v telefonu (Nastavení → Ticho a místnosti): topení je do té doby teplé, ráno bez budíku je přispání a nástěnka ukazuje příští ranní budík.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ještě nikdo nevstal a budík byl nastaven na {a}. Nechám všechny být, ale zaznamenám si to.",
  "alarm set for {a}": "budík na {a}",
- "alarm set for {a}; still asleep at {b}": "budík na {a}; v {b} ještě spí"
+ "alarm set for {a}; still asleep at {b}": "budík na {a}; v {b} ještě spí",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Na otázku, zda někoho viděla kamera nazvaná vlastním jménem, třeba „kamera u předních dveří“, teď přijde odpověď z jejích záznamů místo „Nepodařilo se mi to ověřit“."
 }

@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "सुबहें आपके फ़ोन के अलार्म के हिसाब से चल सकती हैं (सेटिंग्स → शांति और कमरे): हीटिंग तब तक गर्म रहती है, बिना अलार्म वाली सुबह आराम की सुबह है, और डैशबोर्ड अगला सुबह का अलार्म दिखाता है।",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "अभी कोई नहीं उठा है, और अलार्म {a} पर लगा था। मैं सबको आराम करने दे रहा हूँ, पर इसे दर्ज कर रहा हूँ।",
  "alarm set for {a}": "अलार्म {a} पर लगा",
- "alarm set for {a}; still asleep at {b}": "अलार्म {a} पर लगा; {b} पर अभी भी सो रहे हैं"
+ "alarm set for {a}; still asleep at {b}": "अलार्म {a} पर लगा; {b} पर अभी भी सो रहे हैं",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "किसी कैमरे के अपने नाम से, जैसे “सामने के दरवाज़े का कैमरा”, किसी के दिखने के बारे में पूछने पर अब “मैं पुष्टि नहीं कर सका” की जगह उस कैमरे की रिकॉर्डिंग से जवाब मिलता है।"
 }

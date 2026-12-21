@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "يمكن أن يتبع الصباح منبه هاتفك (الإعدادات ← الهدوء والغرف): تكون التدفئة دافئة بحلوله، والصباح بلا منبه يوم للنوم، وتعرض اللوحة منبه الصباح التالي.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "لم يستيقظ أحد بعد، وكان المنبه مضبوطًا على {a}. سأترك الجميع وشأنهم، لكنني أسجل ذلك.",
  "alarm set for {a}": "المنبه مضبوط على {a}",
- "alarm set for {a}; still asleep at {b}": "المنبه مضبوط على {a}؛ ما زالوا نائمين عند {b}"
+ "alarm set for {a}; still asleep at {b}": "المنبه مضبوط على {a}؛ ما زالوا نائمين عند {b}",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "السؤال عمّا إذا رُئي أحد على كاميرا باسمها، مثل «كاميرا الباب الأمامي»، يحصل الآن على إجابة من تسجيلات تلك الكاميرا بدلًا من «لم أستطع التحقق»."
 }

@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "早晨可以跟隨你的手機鬧鐘（設定 → 安靜與房間）：暖氣會在那之前熱好，沒有鬧鐘的早上是賴床日，儀表板會顯示下一個早晨鬧鐘。",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "還沒人起床，鬧鐘定在 {a}。我不打擾大家，但記下了。",
  "alarm set for {a}": "鬧鐘定在 {a}",
- "alarm set for {a}; still asleep at {b}": "鬧鐘定在 {a}；{b} 仍在睡"
+ "alarm set for {a}; still asleep at {b}": "鬧鐘定在 {a}；{b} 仍在睡",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "用攝影機本身的名稱詢問是否看到有人，例如「前門攝影機」，現在會根據該攝影機的錄影回答，而不是「我無法確認」。"
 }

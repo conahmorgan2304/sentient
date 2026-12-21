@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Aamut voivat seurata puhelimen herätystä (Asetukset → Hiljaisuus ja huoneet): lämmitys on lämmin siihen mennessä, aamu ilman herätystä on lepoaamu ja ohjauspaneeli näyttää seuraavan aamuherätyksen.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Kukaan ei ole vielä hereillä, ja herätys oli asetettu kello {a}. Annan kaikkien olla, mutta kirjaan sen.",
  "alarm set for {a}": "herätys kello {a}",
- "alarm set for {a}; still asleep at {b}": "herätys kello {a}; vielä unessa kello {b}"
+ "alarm set for {a}; still asleep at {b}": "herätys kello {a}; vielä unessa kello {b}",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Kun kysyt, onko joku nähty kameralla sen omalla nimellä, kuten ”etuoven kamera”, vastaus tulee nyt kameran tallenteista eikä ”En pystynyt varmistamaan”."
 }

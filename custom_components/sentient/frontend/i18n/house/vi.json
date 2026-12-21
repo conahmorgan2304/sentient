@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Buổi sáng có thể theo báo thức điện thoại của bạn (Cài đặt → Yên tĩnh & phòng): hệ thống sưởi ấm trước lúc đó, buổi sáng không báo thức là để ngủ nướng, và bảng điều khiển hiển thị báo thức sáng tiếp theo.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Chưa ai dậy cả, và báo thức đã đặt lúc {a}. Tôi để mọi người yên, nhưng ghi lại.",
  "alarm set for {a}": "báo thức lúc {a}",
- "alarm set for {a}; still asleep at {b}": "báo thức lúc {a}; lúc {b} vẫn đang ngủ"
+ "alarm set for {a}; still asleep at {b}": "báo thức lúc {a}; lúc {b} vẫn đang ngủ",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Hỏi có ai xuất hiện trên một camera bằng chính tên của nó, như “camera cửa trước”, giờ được trả lời từ bản ghi của camera đó thay vì “Tôi không thể xác minh”."
 }

@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Ochtenden kunnen de wekker van je telefoon volgen (Instellingen → Stilte & kamers): de verwarming is dan warm, een ochtend zonder wekker is uitslapen, en het dashboard toont de volgende ochtendwekker.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Nog niemand is op, en de wekker stond op {a}. Ik laat iedereen met rust, maar noteer het.",
  "alarm set for {a}": "wekker op {a}",
- "alarm set for {a}; still asleep at {b}": "wekker op {a}; om {b} nog in bed"
+ "alarm set for {a}; still asleep at {b}": "wekker op {a}; om {b} nog in bed",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Vraag je of iemand is gezien op een camera bij zijn eigen naam, zoals ‘de voordeurcamera’, dan komt het antwoord nu uit de opnamen van die camera in plaats van ‘Ik kon het niet controleren’."
 }

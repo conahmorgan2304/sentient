@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "朝をスマホのアラームに合わせられるようになりました（設定 → 静かな時間と部屋）。暖房はそれまでに暖まり、アラームのない朝は朝寝坊の日とし、ダッシュボードに次の朝のアラームを表示します。",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "まだ誰も起きていません。アラームは{a}に設定されていました。そっとしておきますが、記録しておきます。",
  "alarm set for {a}": "アラームは{a}",
- "alarm set for {a}; still asleep at {b}": "アラームは{a}；{b}にまだ就寝中"
+ "alarm set for {a}; still asleep at {b}": "アラームは{a}；{b}にまだ就寝中",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "「玄関のカメラ」のようにカメラ自身の名前で誰か映ったかを尋ねると、「確認できませんでした」ではなく、そのカメラの録画から答えるようになりました。"
 }

@@ -1,0 +1,90 @@
+"""A camera asked about by its own name answers from Frigate, even when another camera has that name as an alias."""
+
+from types import SimpleNamespace
+from unittest.mock import patch
+
+from homeassistant.core import Context
+from homeassistant.helpers import entity_registry as er, llm
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+from custom_components.sentient.security_events import SecurityEvents
+from custom_components.sentient.security_voice import CameraActivityTool, checked_history_reply, named_history_cameras
+
+QUESTION = "Has anyone been seen on the front door camera in the last two hours?"
+
+
+def _house(hass, **options):
+    """The live house of 21 Dec: the overview camera is called "Front door camera", and the doorbell
+    (the only one with Sentient's own event records) carries "front door camera" as an alias."""
+    entry = MockConfigEntry(domain="frigate", data={"url": "http://frigate:5000"})
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+
+    def camera(name, label, aliases):
+        made = registry.async_get_or_create("camera", "frigate", f"{entry.entry_id}:camera:{name}",
+                                            config_entry=entry, suggested_object_id=name)
+        registry.async_update_entity(made.entity_id, aliases=set(aliases))
+        hass.states.async_set(made.entity_id, "recording", {"friendly_name": label})
+        return made.entity_id
+
+    overview = camera("frontdoor", "Front door camera", {"front door overview camera", "front porch camera"})
+    doorbell = camera("front_door_doorbell", "Front Door Doorbell", {"front door camera", "doorbell"})
+    rt = SimpleNamespace(spots=None)
+    rt.security_events = SecurityEvents(hass, "test", {"security_event_evidence": True, "door_camera": doorbell,
+                                                        **options}, lambda: rt)
+    return rt, overview, doorbell
+
+
+async def _ask(hass, rt, target, hours=2):
+    tool = CameraActivityTool()
+    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.allowed", return_value=True):
+        result = await tool.async_call(hass, llm.ToolInput(tool.name, {"camera": target, "hours": hours, "label": "person"}),
+                                       context)
+    return getattr(result, "data", result)
+
+
+async def test_front_door_camera_history_reads_that_cameras_frigate_record(hass, aioclient_mock):
+    rt, overview, _doorbell = _house(hass)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    out = await _ask(hass, rt, "front door camera")
+    assert out["camera_id"] == overview and out["visits"] == [] and out["source"] == "Frigate event history"
+    assert aioclient_mock.mock_calls[-1][1].query["cameras"] == "frontdoor"
+    # the spoken answer names the camera that was checked, and the question bound that same camera
+    expected = named_history_cameras(hass, QUESTION)
+    assert expected == {overview}
+    said = checked_history_reply("Nobody.", [{"tool_name": "sentient_camera_activity", "tool_result": out}],
+                                 required=True, expected_cameras=expected, asked=QUESTION)
+    assert said == "The Front door camera saw no people in the last 2 hours."
+    rt.security_events.async_stop()
+
+
+async def test_named_camera_history_still_refuses_an_ignored_camera(hass, aioclient_mock):
+    rt, overview, _doorbell = _house(hass, ignore_cameras=["camera.frontdoor"])
+    # an ignored camera stays out, however plainly it is named
+    assert (await _ask(hass, rt, "front door camera"))["reason"] == "camera_not_configured"
+    assert (await _ask(hass, rt, overview))["reason"] == "camera_not_configured"
+    assert not aioclient_mock.mock_calls
+    rt.security_events.async_stop()
+
+
+async def test_named_camera_history_needs_the_camera_named_outright(hass, aioclient_mock):
+    rt, _overview, doorbell = _house(hass)
+    # a bare word is not naming a camera outright, so it isn't read for history
+    assert (await _ask(hass, rt, "frontdoor"))["reason"] == "camera_not_configured"
+    assert not aioclient_mock.mock_calls
+    # the configured doorbell answers by its own name as before
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    out = await _ask(hass, rt, "Front Door Doorbell")
+    assert out["camera_id"] == doorbell and out["visits"] == []
+    rt.security_events.async_stop()
+
+
+async def test_named_camera_history_stops_when_evidence_is_switched_off(hass, aioclient_mock):
+    rt, _overview, _doorbell = _house(hass)
+    rt.security_events.options["security_event_evidence"] = False
+    out = await _ask(hass, rt, "front door camera")
+    assert out["reason"] in ("evidence_disabled", "camera_not_configured")
+    assert not aioclient_mock.mock_calls
+    rt.security_events.async_stop()

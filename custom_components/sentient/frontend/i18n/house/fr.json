@@ -1925,5 +1925,6 @@
  "Mornings can follow your phone's alarm (Settings → Quiet & rooms): the heating is warm by it, a morning without one is a lie-in, and the dashboard shows the next morning alarm.": "Les matins peuvent suivre l'alarme de votre téléphone (Réglages → Calme et pièces) : le chauffage est chaud à l'heure, un matin sans alarme est une grasse matinée, et le tableau de bord montre la prochaine alarme du matin.",
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Personne n'est encore levé, et l'alarme était réglée sur {a}. Je laisse tout le monde tranquille, mais je le note.",
  "alarm set for {a}": "alarme réglée sur {a}",
- "alarm set for {a}; still asleep at {b}": "alarme réglée sur {a} ; encore endormi à {b}"
+ "alarm set for {a}; still asleep at {b}": "alarme réglée sur {a} ; encore endormi à {b}",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Demander si quelqu'un a été vu sur une caméra par son propre nom, comme « la caméra de la porte d'entrée », obtient désormais une réponse tirée de ses enregistrements au lieu de « Je n'ai pas pu vérifier »."
 }

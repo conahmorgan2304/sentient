@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.80.1
+
+- **Camera history answers for a camera asked about by its own name.** Live on 21 Dec, "Has anyone been seen on the front door camera in the last two hours?" always ended in "I couldn't verify the camera's detection history for that period." "Front door camera" is one camera's own name (the overview camera) and an alias on another (the doorbell). Sentient rightly took the camera with that name, but the history tool only read cameras with Sentient's own event sensors, so it refused a camera Frigate records perfectly well. The tool (`security_voice.py`) now follows the same rule the quick local history answers have used since 1.62.9: a Frigate camera named outright ("… camera" or its entity ID) is read from Frigate's event history, read-only. It isn't added to monitoring, alerts or clips. A camera in "Cameras to ignore", a bare word that doesn't name a camera, or a house with camera event records switched off are still refused. The answer names the camera it checked ("The Front door camera saw no people in the last 2 hours"), and a question that named a different camera still isn't answered from this one.
+
 ## 1.80.0
 
 - **Mornings follow the phones' alarms (new, off until you switch it on).** Sentient worked out mornings from habit alone: the heating's warm-by time was the learned getting-up time (or the one set in Settings), and "Nobody's up yet" was noted 90 minutes after it, so a late alarm or a lie-in read as late. The Home Assistant app on a phone already reports its next alarm. Now (`mornings.py`), with Settings → Quiet & rooms → **Mornings follow phone alarms** on:
