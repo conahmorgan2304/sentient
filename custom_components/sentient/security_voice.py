@@ -410,11 +410,8 @@ def _camera_display_name(state, camera):
     return name if isinstance(name, str) and name.strip() else camera
 
 
-def named_history_cameras(hass, text):
-    """Bind literal camera names, without guessing which camera covers an unnamed place."""
-    explicit = frozenset(re.findall(r"\bcamera\.[a-z0-9_]+\b", text.casefold()))
-    if explicit:
-        return explicit
+def _spoken_history_cameras(hass, text):
+    """Every camera whose own name or alias the words say as "<name> camera", before settling between them."""
     clean = lambda name: " ".join(re.findall(r"[^\W_]+", name.casefold()))  # noqa: E731
     asked = " " + clean(text) + " "
     registry = er.async_get(hass)
@@ -433,8 +430,16 @@ def named_history_cameras(hass, text):
                 if " " + phrase + " " in asked:
                     matches.append((phrase, state.entity_id))
     # A short name inside a longer named camera is not a second request.
-    longest = {phrase for phrase, _ in matches if not any(
-        phrase != longer and f" {phrase} " in f" {longer} " for longer, _ in matches)}
+    return [(phrase, camera) for phrase, camera in matches if not any(
+        phrase != longer and f" {phrase} " in f" {longer} " for longer, _ in matches)]
+
+
+def named_history_cameras(hass, text):
+    """Bind literal camera names, without guessing which camera covers an unnamed place."""
+    explicit = frozenset(re.findall(r"\bcamera\.[a-z0-9_]+\b", text.casefold()))
+    if explicit:
+        return explicit
+    longest = {phrase for phrase, _ in _spoken_history_cameras(hass, text)}
     return frozenset(camera for phrase in longest
                      for camera in _camera_matches(hass, phrase, exact_only=True))
 
@@ -936,7 +941,7 @@ class CameraActivityTool(_Tool):
         if private():
             return {"error": "Camera history is private for this request", "reason": "camera_access"}
         from .camera_reply import explicit_image_request
-        from .focus import current_request
+        from .focus import current_request, turn_flags
 
         request = current_request.get()
         if request and not camera_history_request(request) and explicit_image_request(request, rt.spots):
@@ -957,6 +962,18 @@ class CameraActivityTool(_Tool):
             spoken = named_history_cameras(hass, request)
             if len(chosen := [c for c in matched if c in spoken]) == 1:
                 matched = named_by_person = chosen
+        passed_over = None
+        flags = turn_flags.get() or {}
+        checked_against = (flags.get("camera_history_scope") or {}).get("expected_cameras") or ()
+        question = flags.get("camera_history_question") or request
+        if (len(matched) == 1 and len(checked_against) == 1 and matched[0] not in checked_against and question
+                and matched[0] in {c for _, c in _spoken_history_cameras(hass, question)}):
+            # The person's words fit two cameras ("front door camera" is one camera's own name and the other's
+            # alias) and the AI picked the other one: the answer is checked against the camera whose own name it
+            # is, so the other's record could only end in "I couldn't verify" (live 21 Dec on 1.80.4, 1 in 4).
+            # Read the camera the answer is checked against. A camera the person's words don't fit isn't moved.
+            passed_over, matched = matched[0], list(checked_against)
+            named_by_person = matched
         camera, spot = (matched[0] if len(matched) == 1 else None), None
         spots = getattr(rt, "spots", None)
         # Only an exact spot name may stand in for a camera. A conflicting camera alias
@@ -1003,6 +1020,9 @@ class CameraActivityTool(_Tool):
                     "camera_id": camera, "hours": args["hours"], "label": label, "note": couldnt}
         local = lambda t: dt_util.as_local(dt_util.utc_from_timestamp(t)).strftime("%H:%M") if t else None  # noqa: E731
         state = hass.states.get(camera)
+        instead = (f"The person asked about the {_camera_display_name(state, camera)} by its own name, so this is that "
+                   f"camera's record, not the {_camera_display_name(hass.states.get(passed_over), passed_over)}'s. "
+                   if passed_over else "")
         return {
             "camera": _camera_display_name(state, camera), "camera_id": camera, "source": source, "label": label, "hours": args["hours"],
             "spot": spot["name"] if spot else None,
@@ -1012,7 +1032,7 @@ class CameraActivityTool(_Tool):
                         "zones": v["zones"], "what_was_seen": (v.get("analysis") or {}).get("summary"),
                         "description_event_id": v["description_event_id"],
                         "events": len(v["ids"])} for v in visits],
-            "note": ("Report what this source recorded for this camera and period. An empty result means no matching "
+            "note": (instead + "Report what this source recorded for this camera and period. An empty result means no matching "
                      "records were returned; it does not establish continuous detection coverage. A person detected isn't who it was"
                      + (f"; the {spot['name']} is part of this camera's picture, and visits aren't split by spot." if spot else ".")),
         }

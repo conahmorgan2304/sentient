@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "1.80.6": [
         "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.",
     ],
+    "1.80.5": [
+        "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.",
+    ],
     "1.80.4": [
         "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.",
     ],

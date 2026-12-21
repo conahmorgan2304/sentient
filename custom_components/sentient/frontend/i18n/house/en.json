@@ -181,6 +181,7 @@
  "Camera checks and questions about cars now know the household's saved cars.",
  "Camera checks give more detail and fetch a fresh image when you ask what is there now.",
  "Camera checks of a drawn spot only ever send what's inside it.",
+ "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.",
  "Camera history replies now stick to recorded evidence, and heating follow-ups keep the selected device.",
  "Camera questions find the right camera or ask which one, and say when they can't check. Announcements to several speakers play together.",
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.",

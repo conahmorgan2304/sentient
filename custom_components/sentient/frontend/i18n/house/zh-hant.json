@@ -1935,5 +1935,6 @@
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "用攝影機本身的名稱詢問是否看到有人，例如「前門攝影機」，現在會根據該攝影機的錄影回答，而不是「我無法確認」。",
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "現在以攝影機的簡短名稱（例如「frontdoor」）提及時，也會查看其錄影，因此這類問題能得到真正的回答。",
  "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "當你說出攝影機名稱、但不確定指的是哪一台時，Sentient 現在會以你說出的攝影機為準，因此攝影機歷史問題的回答更可靠。",
+ "Camera history questions now read the camera you named even when the AI first reaches for another camera with a similar name, so you get a real answer instead of “I couldn't verify”.": "攝影機歷史問題現在會讀取你說出的攝影機，即使 AI 一開始選了另一台名稱相近的攝影機，因此你會得到真正的答案，而不是「我無法核實」。",
  "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射現在會從 AI 實際關掉的裝置中學習，不管你怎麼說，重新啟動後也會記得學到的內容。"
 }
