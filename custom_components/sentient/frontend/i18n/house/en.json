@@ -1188,6 +1188,7 @@
  "When to keep it down: nothing but urgent messages between these times.",
  "When you ask to check a marked spot now, Sentient uses a fresh image, not camera history.",
  "When you ask who was seen yesterday, Sentient checks that calendar day.",
+ "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.",
  "Where it talks. Voice speakers are ticked for you; add Echos or other speakers if you like. The default is used when it can't tell where people are.",
  "Which device do you mean?",
  "Which device or announcement are you asking about?",

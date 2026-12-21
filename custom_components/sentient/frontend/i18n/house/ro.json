@@ -1933,5 +1933,6 @@
  "I haven't confirmed that the recorded clip was shown.": "Nu am confirmat că înregistrarea a fost afișată.",
  "What was the best part of your day?": "Care a fost cel mai frumos moment al zilei tale?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Întrebarea dacă s-a văzut cineva pe o cameră după numele ei, cum ar fi „camera de la ușa din față”, primește acum un răspuns din înregistrările ei în loc de „Nu am putut verifica”.",
- "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "Înregistrările unei camere sunt verificate acum și când camera e numită prin numele scurt, cum ar fi „frontdoor”, așa că aceste întrebări primesc un răspuns real."
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "Înregistrările unei camere sunt verificate acum și când camera e numită prin numele scurt, cum ar fi „frontdoor”, așa că aceste întrebări primesc un răspuns real.",
+ "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "Când numești o cameră și nu e clar la care te referi, Sentient se ghidează acum după camera numită, așa că întrebările despre istoricul camerelor primesc răspunsuri mai sigure."
 }

@@ -1933,5 +1933,6 @@
  "I haven't confirmed that the recorded clip was shown.": "Não consegui confirmar se a gravação foi mostrada.",
  "What was the best part of your day?": "Qual foi o melhor momento do teu dia?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Perguntar se alguém foi visto numa câmara pelo próprio nome, como «a câmara da porta da frente», agora obtém resposta das gravações dela em vez de «Não consegui verificar».",
- "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "As gravações de uma câmara passam também a ser consultadas quando é indicada pelo nome curto, como «frontdoor», por isso estas perguntas recebem uma resposta a sério."
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "As gravações de uma câmara passam também a ser consultadas quando é indicada pelo nome curto, como «frontdoor», por isso estas perguntas recebem uma resposta a sério.",
+ "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.": "Quando indica uma câmara e não fica claro qual é, o Sentient passa a seguir a câmara que indicou, por isso as perguntas sobre o histórico das câmaras são respondidas com mais fiabilidade."
 }

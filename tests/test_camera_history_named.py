@@ -8,7 +8,9 @@ from homeassistant.helpers import entity_registry as er, llm
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.security_events import SecurityEvents
-from custom_components.sentient.security_voice import CameraActivityTool, checked_history_reply, named_history_cameras
+from custom_components.sentient.security_voice import (
+    HISTORY_UNVERIFIED, CameraActivityTool, checked_history_reply, named_history_cameras,
+)
 
 QUESTION = "Has anyone been seen on the front door camera in the last two hours?"
 
@@ -109,3 +111,49 @@ async def test_named_camera_history_stops_when_evidence_is_switched_off(hass, ai
     assert out["reason"] in ("evidence_disabled", "camera_not_configured")
     assert not aioclient_mock.mock_calls
     rt.security_events.async_stop()
+
+
+async def test_the_persons_own_words_settle_a_shortened_camera_name(hass, aioclient_mock):
+    """Live 21 Dec on 1.80.3 the AI sometimes asked for camera "front door", which fits both cameras. The person
+    had said "the front door camera", so that camera is read; a question that names neither stays ambiguous."""
+    from custom_components.sentient.focus import current_request
+
+    rt, overview, doorbell = _house(hass)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    token = current_request.set(QUESTION)
+    try:
+        out = await _ask(hass, rt, "front door")
+    finally:
+        current_request.reset(token)
+    assert out["camera_id"] == overview and out["visits"] == []
+    token = current_request.set("Has anyone been at the front door in the last two hours?")
+    try:
+        unsure = await _ask(hass, rt, "front door")
+    finally:
+        current_request.reset(token)
+    assert unsure["reason"] == "camera_unresolved" and doorbell in unsure["cameras"]
+    rt.security_events.async_stop()
+
+
+def test_a_camera_name_the_tool_couldnt_pin_down_doesnt_overrule_a_checked_lookup():
+    unresolved = {"tool_name": "sentient_camera_activity", "tool_result": {
+        "error": "Choose an unambiguous exposed camera with event records", "reason": "camera_unresolved",
+        "cameras": ["camera.front_door_doorbell"]}}
+    frigate = {"tool_name": "frigate_query", "tool_result": {"response": "No people have been detected."}}
+    checked = {"tool_name": "sentient_camera_activity", "tool_result": {
+        "camera": "Front door camera", "camera_id": "camera.frontdoor", "source": "Frigate event history",
+        "label": None, "hours": 2.0, "visits": []}}
+    scope = {"expected_cameras": frozenset({"camera.frontdoor"}), "required": True, "asked": QUESTION}
+    # the live failure: nothing but prose to go on is still not a receipt
+    assert checked_history_reply("Nobody.", [unresolved, frigate], **scope) == HISTORY_UNVERIFIED
+    # a checked lookup of the asked camera after the unresolved name answers
+    assert checked_history_reply("Nobody.", [unresolved, frigate, checked], **scope) == (
+        "The Front door camera saw nothing in the last 2 hours.")
+    # a refusal about access still overrules everything
+    private = {"tool_name": "sentient_camera_activity", "tool_result": {
+        "error": "Camera history is private for this request", "reason": "camera_access"}}
+    assert checked_history_reply("Nobody.", [private, checked], **scope) == HISTORY_UNVERIFIED
+    # and a lookup of another camera than the one asked about doesn't answer it
+    other = {"tool_name": "sentient_camera_activity", "tool_result": {
+        **checked["tool_result"], "camera": "Front Door Doorbell", "camera_id": "camera.front_door_doorbell"}}
+    assert checked_history_reply("Nobody.", [unresolved, other], **scope) == HISTORY_UNVERIFIED
