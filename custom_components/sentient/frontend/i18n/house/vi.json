@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Trên các máy tính bảng đã chọn, hình ảnh camera trực tiếp có thể được ưu tiên hơn cửa sổ ảnh chụp.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Giờ bạn có thể chọn thời gian hiển thị cửa sổ bật lên chứa ảnh chụp từ camera trên máy tính bảng. Mặc định là 15 giây.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Bảng điều khiển Sentient nay có bố cục riêng cho điện thoại: quả cầu ở trên, các ô kích thước đầy đủ bên dưới và mọi khung đều đọc được mà không cần phóng to.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Cài đặt nay chỉ lưu những gì bạn đã thay đổi, nên trang để mở không thể hoàn tác thay đổi ở nơi khác, và tìm kiếm mở đúng cài đặt cần tìm."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Cài đặt nay chỉ lưu những gì bạn đã thay đổi, nên trang để mở không thể hoàn tác thay đổi ở nơi khác, và tìm kiếm mở đúng cài đặt cần tìm.",
+ "Volume is at {b}%.": "Âm lượng ở mức {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Tôi đã yêu cầu âm lượng {b}%, nhưng loa chưa xác nhận.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Tôi đã để {a} như cũ, vì phải hỏi trước. Hãy gọi đúng tên nếu bạn muốn thay đổi.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Tôi đã thay đổi {a} mà chưa hỏi trước và không đưa về như cũ được. Vui lòng kiểm tra.",
+ "{a} {b} devices are back to normal": "{a} thiết bị {b} đã trở lại bình thường",
+ "Checked its answer before speaking, and tried again": "Đã kiểm tra câu trả lời trước khi nói và thử lại",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" giờ nghĩa là 30%: Sentient chỉnh ngay loa bạn đang nói chuyện, và \"a bit louder\" cũng dùng được.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kiểm tra câu trả lời trước khi nói và thử thêm một lần nếu có việc chưa làm hoặc chưa tra cứu (Cài đặt → Giọng nói).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi."
 }

@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Tampilan kamera langsung dapat diprioritaskan daripada cuplikan yang muncul di tablet pilihan.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Kini kamu bisa mengatur berapa lama pop-up cuplikan kamera tampil di tablet. Durasi bawaannya 15 detik.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Dasbor Sentient kini punya tata letak khusus ponsel: bola di atas, ubin berukuran penuh di bawahnya, dan setiap panel terbaca tanpa memperbesar.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Pengaturan kini hanya menyimpan yang Anda ubah, jadi halaman yang dibiarkan terbuka tidak membatalkan perubahan dari tempat lain, dan pencarian membuka pengaturan yang tepat."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Pengaturan kini hanya menyimpan yang Anda ubah, jadi halaman yang dibiarkan terbuka tidak membatalkan perubahan dari tempat lain, dan pencarian membuka pengaturan yang tepat.",
+ "Volume is at {b}%.": "Volume di {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Saya meminta volume {b}%, tetapi speaker belum mengonfirmasinya.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} saya biarkan seperti semula, karena harus bertanya dulu. Sebutkan namanya jika ingin mengubahnya.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a} saya ubah tanpa bertanya dulu dan tidak bisa saya kembalikan. Tolong periksa.",
+ "{a} {b} devices are back to normal": "{a} perangkat {b} kembali normal",
+ "Checked its answer before speaking, and tried again": "Memeriksa jawabannya sebelum berbicara, lalu mencoba lagi",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" kini berarti 30%: Sentient langsung mengatur speaker yang Anda ajak bicara, dan \"a bit louder\" juga bisa.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient memeriksa jawabannya sebelum berbicara dan mencoba sekali lagi jika ada yang belum dilakukan atau diperiksa (Pengaturan → Suara).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Perangkat berlabel \"Sentient: ask first\" yang tidak diminta siapa pun langsung dikembalikan jika AI mengubahnya."
 }

@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "在选定的平板电脑上，摄像头实时画面可以优先于抓拍图片弹窗。",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "现在可以设置平板上摄像头快照弹窗的显示时间。默认为 15 秒。",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient 仪表板现在有专门的手机布局：最上面是光球，下面是完整大小的磁贴，每个面板无需放大即可阅读。",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "设置现在只保存你改过的内容，因此一直开着的页面不会撤销在别处所做的更改，搜索也会直接打开对应的设置。"
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "设置现在只保存你改过的内容，因此一直开着的页面不会撤销在别处所做的更改，搜索也会直接打开对应的设置。",
+ "Volume is at {b}%.": "音量为 {b}%。",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "已请求将音量设为 {b}%，但音箱尚未确认。",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}设为先询问，所以保持原样。如果想更改，请说出它的名字。",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "未经询问就更改了{a}，而且无法恢复。请检查一下。",
+ "{a} {b} devices are back to normal": "{a} 台 {b} 设备已恢复正常",
+ "Checked its answer before speaking, and tried again": "说话前检查了回答并重试",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "“Volume 3”现在表示 30%：Sentient 会立即调整你正在对话的音箱，“a bit louder”也可以用。",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient 会在说话前检查回答，如果有事情没做或没查询，就再试一次（设置 → 语音）。",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。"
 }

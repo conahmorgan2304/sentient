@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Sui tablet selezionati, la diretta della telecamera può avere la precedenza sui riquadri con le istantanee.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Ora puoi scegliere per quanto tempo i popup con le istantanee delle telecamere restano visibili sui tablet. Il valore predefinito è 15 secondi.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "La dashboard di Sentient ha ora un layout per telefono: prima la sfera, sotto i riquadri a grandezza piena, e ogni pannello si legge senza ingrandire.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Le impostazioni ora salvano solo ciò che hai cambiato, quindi una pagina lasciata aperta non può annullare una modifica fatta altrove, e la ricerca apre l'impostazione esatta."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Le impostazioni ora salvano solo ciò che hai cambiato, quindi una pagina lasciata aperta non può annullare una modifica fatta altrove, e la ricerca apre l'impostazione esatta.",
+ "Volume is at {b}%.": "Il volume è al {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Ho chiesto il volume al {b}%, ma l'altoparlante non l'ha ancora confermato.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Ho lasciato {a} com'era, perché bisogna chiedere prima. Chiedilo per nome se vuoi cambiarlo.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Ho cambiato {a} senza chiedere prima e non sono riuscito a rimetterlo com'era. Controllalo, per favore.",
+ "{a} {b} devices are back to normal": "{a} dispositivi {b} sono tornati alla normalità",
+ "Checked its answer before speaking, and tried again": "Ha controllato la risposta prima di parlare e ha riprovato",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» ora significa 30%: Sentient regola subito l'altoparlante a cui parli, e funziona anche «a bit louder».",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient controlla la risposta prima di parlare e riprova una volta se affermava qualcosa di non fatto o non aveva verificato l'accaduto (Impostazioni → Voce).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "I dispositivi con l'etichetta «Sentient: ask first» che nessuno ha chiesto vengono subito rimessi com'erano se l'IA li cambia."
 }

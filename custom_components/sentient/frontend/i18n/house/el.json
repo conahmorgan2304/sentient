@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Στα επιλεγμένα τάμπλετ η ζωντανή εικόνα της κάμερας μπορεί να έχει προτεραιότητα έναντι των αναδυόμενων στιγμιοτύπων.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Τώρα μπορείτε να επιλέξετε πόσο εμφανίζονται τα αναδυόμενα στιγμιότυπα κάμερας στα tablet. Η προεπιλογή είναι 15 δευτερόλεπτα.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Ο πίνακας Sentient έχει πλέον δική του διάταξη για κινητά: πρώτα η σφαίρα, από κάτω πλακίδια σε πλήρες μέγεθος και κάθε πλαίσιο διαβάζεται χωρίς ζουμ.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Οι ρυθμίσεις αποθηκεύουν πλέον μόνο ό,τι αλλάξατε, ώστε μια σελίδα που έμεινε ανοιχτή να μην αναιρεί αλλαγή που έγινε αλλού, και η αναζήτηση ανοίγει την ακριβή ρύθμιση."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Οι ρυθμίσεις αποθηκεύουν πλέον μόνο ό,τι αλλάξατε, ώστε μια σελίδα που έμεινε ανοιχτή να μην αναιρεί αλλαγή που έγινε αλλού, και η αναζήτηση ανοίγει την ακριβή ρύθμιση.",
+ "Volume is at {b}%.": "Η ένταση είναι στο {b}%.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Ζήτησα ένταση {b}%, αλλά το ηχείο δεν το έχει επιβεβαιώσει ακόμα.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}: το άφησα όπως ήταν, γιατί πρέπει πρώτα να ρωτήσω. Πες το όνομά του αν θέλεις να αλλάξει.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a}: το άλλαξα χωρίς να ρωτήσω και δεν μπόρεσα να το επαναφέρω. Έλεγξέ το, παρακαλώ.",
+ "{a} {b} devices are back to normal": "{a} συσκευές {b} λειτουργούν ξανά κανονικά",
+ "Checked its answer before speaking, and tried again": "Έλεγξε την απάντηση πριν μιλήσει και προσπάθησε ξανά",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "Το «volume 3» σημαίνει τώρα 30%: το Sentient ρυθμίζει αμέσως το ηχείο στο οποίο μιλάς, και το «a bit louder» δουλεύει επίσης.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Το Sentient ελέγχει την απάντησή του πριν μιλήσει και προσπαθεί άλλη μία φορά αν κάτι δεν έγινε ή δεν ελέγχθηκε (Ρυθμίσεις → Φωνή).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Συσκευές με την ετικέτα «Sentient: ask first» που δεν ζήτησε κανείς επανέρχονται αμέσως αν τις αλλάξει η ΤΝ."
 }

@@ -9,6 +9,19 @@
 - **Easier to read and reach.** No text on the Sentient page is smaller than 10 pixels, the faint text is brighter, phone tabs are labelled along the bottom, Ask is no longer missing on narrow screens, every control works from a keyboard, and the Overview counts open the card they count.
 - **Dashboard faults.** Camera names were pale text on white; the caption under the orb ran into the tiles beside it; several thermostats read "2 THERMOST…" and now show the range, such as 18.4–20.1°; "1 health issues"; the weather chart's first time was cut off; the lines between orb and tiles were blurred on an upright tablet. A panel with more below it now shows a glow along its bottom edge.
 
+## 1.81.0
+
+- **"Volume 3" means 30%.** It had gone to the AI, which either turned the speaker down to 3% or said "Done" without doing anything. A whole number from 1 to 10 now means tenths; "volume 50 percent", "turn it up", "a bit louder" and "quieter" work too. It is done on the speaker being spoken to, with no AI call, and the reply says what the speaker itself reported. It only acts on a speaker the voice is allowed to control, never one labelled "never touch" or "ask first", and leaves music playing nearby to the AI. English only. New choice under Settings → Voice → the instant commands (`voice_volume.py`).
+- **Sentient checks its answer before speaking.** When a reply says something was done and no tool did anything, or answers a question about something that happened without looking it up, the AI gets one more try and is told what was missing. That is one extra AI call, only for those replies, and never when something may already have been done or the reply is already being spoken. The result is checked again as before. New setting **Check its answers before speaking**, on by default; with it off the older safeguards stay (`self_check.py`).
+- **"Ask first" is now enforced, not only asked for.** The AI had set a heater labelled "Sentient: ask first" although nobody named it. If the AI switches on or turns up a labelled device that nobody asked for, it is put straight back and Sentient says so. Devices changed by your own scripts, scenes and automations are left alone.
+- **"Shall I turn on the heater?" can be answered yes.** The voice was told to ask before touching a labelled device, but its question was then taken out of the reply and a plain "yes" refused. The question is now said for labelled devices and the yes answers it.
+- **A long, noisy "yes" still counts.** Up to 32 words, as long as nothing in the middle is another request or a number.
+- **Rain and open windows: one warning per opening.** A restart had made it warn again about the same window. What was warned about is now kept over restarts, for 12 hours or until the window is shut and opened again.
+- **The heating's time limit survives a blip.** A thermostat that dropped to "off" for a few seconds lost its return to the earlier temperature. It now has to stay off for two minutes, or be off when the return is due.
+- **Camera checks describe the view.** "Check the back gate, what do you see?" was answered only with "nobody there". The view is now described first.
+- **Offline reports in one line.** When three or more devices of one integration drop out or come back together, the timeline has one line for it. An integration entry named after an account's email address is no longer shown by that address.
+- **Fewer false voice faults.** Jobs done inside a nested conversation are counted for the reply they belong to, and general questions, forecasts and questions about Sentient itself are no longer marked as needing evidence.
+
 ## 1.80.9
 
 - **Adjust tablet snapshot pop-up duration.** Settings → Tablet screen now lets you choose 5–120 seconds, defaulting to 15. This changes Sentient snapshot cards only; live camera view timers and reservation holds are unchanged.

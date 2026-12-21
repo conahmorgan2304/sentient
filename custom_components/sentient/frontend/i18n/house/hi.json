@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "चुने गए टैबलेट पर लाइव कैमरा दृश्य को तस्वीर वाले पॉप-अप से प्राथमिकता दी जा सकती है।",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "अब आप तय कर सकते हैं कि टैबलेट पर कैमरे का स्नैपशॉट पॉप-अप कितनी देर दिखे। डिफ़ॉल्ट अवधि 15 सेकंड है।",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient डैशबोर्ड में अब फ़ोन के लिए अपना लेआउट है: पहले गोला, उसके नीचे पूरे आकार की टाइलें, और हर पैनल ज़ूम किए बिना पढ़ा जा सकता है।",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "सेटिंग्स अब केवल वही सहेजती हैं जो आपने बदला है, इसलिए खुला छोड़ा गया पेज कहीं और किया गया बदलाव नहीं पलट सकता, और खोज ठीक वही सेटिंग खोलती है।"
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "सेटिंग्स अब केवल वही सहेजती हैं जो आपने बदला है, इसलिए खुला छोड़ा गया पेज कहीं और किया गया बदलाव नहीं पलट सकता, और खोज ठीक वही सेटिंग खोलती है।",
+ "Volume is at {b}%.": "आवाज़ {b}% पर है।",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "मैंने आवाज़ {b}% करने को कहा, लेकिन स्पीकर ने अभी पुष्टि नहीं की है।",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} को वैसा ही रहने दिया, क्योंकि पहले पूछना ज़रूरी है। बदलना हो तो उसका नाम लेकर कहें।",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "{a} को बिना पूछे बदल दिया गया और वापस नहीं किया जा सका। कृपया जाँच लें।",
+ "{a} {b} devices are back to normal": "{b} के {a} डिवाइस फिर से सामान्य हैं",
+ "Checked its answer before speaking, and tried again": "बोलने से पहले जवाब जाँचा और फिर कोशिश की",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" का मतलब अब 30% है: Sentient उसी स्पीकर को तुरंत सेट करता है जिससे आप बात कर रहे हैं, और \"a bit louder\" भी चलता है।",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient बोलने से पहले जवाब जाँचता है और अगर कुछ किया या देखा नहीं गया था तो एक बार फिर कोशिश करता है (सेटिंग्स → आवाज़)।",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" लेबल वाले डिवाइस, जिन्हें किसी ने नहीं माँगा, AI के बदलने पर तुरंत पहले जैसे कर दिए जाते हैं।"
 }

@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Na vybraných tabletech může mít živý obraz z kamery přednost před vyskakovacími snímky.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Teď můžete nastavit, jak dlouho se snímek z kamery na tabletu zobrazuje. Výchozí doba je 15 sekund.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Panel Sentient má nyní vlastní rozvržení pro telefon: nejdřív koule, pod ní dlaždice v plné velikosti a každý panel čitelný bez přibližování.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Nastavení nyní ukládá jen to, co jste změnili, takže otevřená stránka nevrátí změnu provedenou jinde, a hledání otevře přímo dané nastavení."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Nastavení nyní ukládá jen to, co jste změnili, takže otevřená stránka nevrátí změnu provedenou jinde, a hledání otevře přímo dané nastavení.",
+ "Volume is at {b}%.": "Hlasitost je na {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Požádal jsem o hlasitost {b} %, ale reproduktor to zatím nepotvrdil.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Zařízení {a} zůstalo, jak bylo, protože je třeba se nejdřív zeptat. Pokud ho chcete změnit, řekněte jeho název.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Zařízení {a} se změnilo bez dotazu a nepodařilo se ho vrátit. Zkontrolujte ho, prosím.",
+ "{a} {b} devices are back to normal": "Zařízení {b} ({a}) už zase fungují normálně",
+ "Checked its answer before speaking, and tried again": "Zkontrolováno před vyslovením a zkuseno znovu",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3“ teď znamená 30 %: Sentient hned nastaví reproduktor, na který mluvíte, a funguje i „a bit louder“.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient odpověď před vyslovením zkontroluje a zkusí to ještě jednou, když něco neudělal nebo neověřil (Nastavení → Hlas).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Zařízení se štítkem „Sentient: ask first“, o která nikdo nežádal, se hned vrátí do původního stavu, když je AI změní."
 }

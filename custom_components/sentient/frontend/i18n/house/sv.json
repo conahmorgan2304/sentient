@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "På utvalda surfplattor kan kamerans livebild prioriteras framför popupfönster med ögonblicksbilder.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Nu kan du välja hur länge popupkort med kamerabilder visas på surfplattor. Standard är 15 sekunder.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentients instrumentpanel har nu en egen layout för telefoner: klotet först, rutor i full storlek under det, och alla paneler går att läsa utan att zooma.",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Inställningar sparar nu bara det du har ändrat, så en sida som står öppen kan inte ångra en ändring som gjorts någon annanstans, och sökningen öppnar exakt rätt inställning."
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Inställningar sparar nu bara det du har ändrat, så en sida som står öppen kan inte ångra en ändring som gjorts någon annanstans, och sökningen öppnar exakt rätt inställning.",
+ "Volume is at {b}%.": "Volymen är på {b} %.",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Jag bad om volym {b} %, men högtalaren har inte bekräftat det än.",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Jag lät {a} vara som det var, eftersom man ska fråga först. Säg namnet om du vill ändra det.",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "Jag ändrade {a} utan att fråga först och kunde inte ställa tillbaka det. Kontrollera det, tack.",
+ "{a} {b} devices are back to normal": "{a} {b}-enheter fungerar normalt igen",
+ "Checked its answer before speaking, and tried again": "Kontrollerade svaret innan det sades och försökte igen",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" betyder nu 30 %: Sentient ställer genast in högtalaren du talar till, och \"a bit louder\" fungerar också.",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kontrollerar svaret innan det sägs och försöker en gång till om något inte var gjort eller uppslaget (Inställningar → Röst).",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheter med etiketten \"Sentient: ask first\" som ingen bad om ställs genast tillbaka om AI:n ändrar dem."
 }

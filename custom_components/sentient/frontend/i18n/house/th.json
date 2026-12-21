@@ -1943,5 +1943,14 @@
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "แท็บเล็ตที่เลือกสามารถให้ภาพสดจากกล้องมาก่อนหน้าต่างป๊อปอัปภาพนิ่งได้",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ตอนนี้คุณเลือกได้ว่าจะให้ป๊อปอัปภาพจากกล้องแสดงบนแท็บเล็ตนานเท่าไร ค่าเริ่มต้นคือ 15 วินาที",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "แดชบอร์ด Sentient มีเลย์เอาต์สำหรับโทรศัพท์แล้ว: ลูกแก้วอยู่บนสุด ไทล์ขนาดเต็มอยู่ด้านล่าง และอ่านทุกแผงได้โดยไม่ต้องซูม",
- "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "ตอนนี้การตั้งค่าจะบันทึกเฉพาะสิ่งที่คุณเปลี่ยน หน้าที่เปิดค้างไว้จึงไม่ย้อนการเปลี่ยนแปลงที่ทำจากที่อื่น และการค้นหาจะเปิดการตั้งค่านั้นโดยตรง"
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "ตอนนี้การตั้งค่าจะบันทึกเฉพาะสิ่งที่คุณเปลี่ยน หน้าที่เปิดค้างไว้จึงไม่ย้อนการเปลี่ยนแปลงที่ทำจากที่อื่น และการค้นหาจะเปิดการตั้งค่านั้นโดยตรง",
+ "Volume is at {b}%.": "ระดับเสียงอยู่ที่ {b}%",
+ "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ขอระดับเสียง {b}% แล้ว แต่ลำโพงยังไม่ยืนยัน",
+ "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "ปล่อย {a} ไว้ตามเดิม เพราะต้องถามก่อน หากต้องการเปลี่ยนให้เรียกชื่ออุปกรณ์",
+ "I changed the {a} without asking first and couldn't put it back. Please check it.": "เปลี่ยน {a} โดยไม่ได้ถามก่อนและคืนค่าไม่ได้ โปรดตรวจสอบ",
+ "{a} {b} devices are back to normal": "อุปกรณ์ {b} จำนวน {a} เครื่องกลับมาปกติแล้ว",
+ "Checked its answer before speaking, and tried again": "ตรวจคำตอบก่อนพูดแล้วลองใหม่",
+ "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" หมายถึง 30% แล้ว: Sentient ปรับลำโพงที่คุณกำลังพูดด้วยทันที และ \"a bit louder\" ก็ใช้ได้",
+ "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient ตรวจคำตอบก่อนพูดและลองอีกครั้งหากมีสิ่งที่ยังไม่ได้ทำหรือยังไม่ได้ค้นดู (การตั้งค่า → เสียง)",
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "อุปกรณ์ที่มีป้าย \"Sentient: ask first\" ซึ่งไม่มีใครขอ จะถูกคืนค่าทันทีหาก AI ไปเปลี่ยน"
 }
