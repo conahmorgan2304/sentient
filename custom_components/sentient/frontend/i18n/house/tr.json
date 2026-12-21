@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Henüz kimse kalkmadı ve alarm {a} için kuruluydu. Herkesi rahat bırakıyorum ama not ediyorum.",
  "alarm set for {a}": "alarm {a} için kurulu",
  "alarm set for {a}; still asleep at {b}": "alarm {a} için kurulu; {b} saatinde hâlâ uyuyorlar",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient artık iki ayrı ziyaret için aynı Frigate özetini kullanmıyor.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Yeniden yükleme tamamlanamazsa Sentient artık görev gelen kutusunu erken durdurmaz.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Tabletteki sıradan bildirimler artık etkin uyarıları gizlemiyor.",
+ "I haven't verified the system status.": "Sistemin durumunu doğrulamadım.",
+ "I haven't confirmed that the recorded clip was shown.": "Kaydın gösterildiğini doğrulayamadım.",
+ "What was the best part of your day?": "Gününün en güzel kısmı neydi?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Bir kamerayı kendi adıyla, örneğin “ön kapı kamerası” diye sorup birinin görülüp görülmediğini sorduğunuzda artık “Doğrulayamadım” yerine o kameranın kayıtlarından yanıt geliyor."
 }

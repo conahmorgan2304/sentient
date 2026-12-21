@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Nikt jeszcze nie wstał, a budzik był ustawiony na {a}. Zostawiam wszystkich w spokoju, ale to odnotowuję.",
  "alarm set for {a}": "budzik na {a}",
  "alarm set for {a}; still asleep at {b}": "budzik na {a}; o {b} nadal śpią",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient nie używa już tego samego podsumowania z Frigate dla dwóch osobnych wizyt.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jeśli ponowne wczytanie się nie powiedzie, Sentient nie zatrzymuje już przedwcześnie skrzynki zadań.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Zwykłe powiadomienia na tablecie nie zasłaniają już aktywnych alertów.",
+ "I haven't verified the system status.": "Nie udało mi się potwierdzić stanu systemu.",
+ "I haven't confirmed that the recorded clip was shown.": "Nie udało mi się potwierdzić, że nagranie zostało wyświetlone.",
+ "What was the best part of your day?": "Co było dziś dla Ciebie najlepsze?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Pytanie, czy ktoś był widziany na kamerze nazwanej jej własną nazwą, np. „kamera przy drzwiach wejściowych”, dostaje teraz odpowiedź z jej nagrań zamiast „Nie udało mi się tego sprawdzić”."
 }

@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Никто ещё не встал, а будильник стоял на {a}. Я никого не трогаю, но отмечаю это.",
  "alarm set for {a}": "будильник на {a}",
  "alarm set for {a}; still asleep at {b}": "будильник на {a}; в {b} ещё спят",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient больше не использует одно описание Frigate для двух разных визитов.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Если перезагрузка не завершается, Sentient больше не останавливает очередь задач раньше времени.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Обычные уведомления на планшете больше не скрывают активные предупреждения.",
+ "I haven't verified the system status.": "Я не проверил состояние системы.",
+ "I haven't confirmed that the recorded clip was shown.": "Я не смог подтвердить, что запись была показана.",
+ "What was the best part of your day?": "Что сегодня было самым хорошим?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Вопрос, видела ли кого-нибудь камера, названная своим именем, например «камера у входной двери», теперь получает ответ по её записям, а не «Мне не удалось проверить»."
 }

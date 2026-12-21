@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Chưa ai dậy cả, và báo thức đã đặt lúc {a}. Tôi để mọi người yên, nhưng ghi lại.",
  "alarm set for {a}": "báo thức lúc {a}",
  "alarm set for {a}; still asleep at {b}": "báo thức lúc {a}; lúc {b} vẫn đang ngủ",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient không còn dùng cùng một bản tóm tắt Frigate cho hai lượt ghé thăm riêng biệt.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Nếu không thể tải lại xong, Sentient không còn dừng hộp thư tác vụ quá sớm.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Thông báo thông thường trên máy tính bảng không còn che các cảnh báo đang hoạt động.",
+ "I haven't verified the system status.": "Tôi chưa xác minh trạng thái hệ thống.",
+ "I haven't confirmed that the recorded clip was shown.": "Tôi chưa xác nhận được đoạn ghi hình đã hiển thị.",
+ "What was the best part of your day?": "Điều gì tuyệt nhất trong ngày hôm nay của bạn?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Hỏi có ai xuất hiện trên một camera bằng chính tên của nó, như “camera cửa trước”, giờ được trả lời từ bản ghi của camera đó thay vì “Tôi không thể xác minh”."
 }

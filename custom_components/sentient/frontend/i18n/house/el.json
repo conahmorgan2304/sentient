@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Δεν έχει σηκωθεί κανείς ακόμα, και το ξυπνητήρι ήταν για τις {a}. Αφήνω όλους ήσυχους, αλλά το σημειώνω.",
  "alarm set for {a}": "ξυπνητήρι για τις {a}",
  "alarm set for {a}; still asleep at {b}": "ξυπνητήρι για τις {a}· ακόμα κοιμούνται στις {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Το Sentient δεν χρησιμοποιεί πλέον την ίδια σύνοψη του Frigate για δύο διαφορετικές επισκέψεις.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Αν δεν ολοκληρωθεί η επαναφόρτωση, το Sentient δεν σταματά πλέον πρόωρα τα εισερχόμενα εργασιών.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Οι απλές ειδοποιήσεις στο τάμπλετ δεν κρύβουν πλέον τις ενεργές προειδοποιήσεις.",
+ "I haven't verified the system status.": "Δεν έχω επαληθεύσει την κατάσταση του συστήματος.",
+ "I haven't confirmed that the recorded clip was shown.": "Δεν έχω επιβεβαιώσει ότι προβλήθηκε το καταγεγραμμένο βίντεο.",
+ "What was the best part of your day?": "Ποιο ήταν το καλύτερο πράγμα στη μέρα σου;",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Η ερώτηση αν φάνηκε κάποιος σε μια κάμερα με το δικό της όνομα, όπως «η κάμερα της εξώπορτας», παίρνει τώρα απάντηση από τις καταγραφές της αντί για «Δεν μπόρεσα να το επιβεβαιώσω»."
 }

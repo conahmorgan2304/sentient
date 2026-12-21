@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Kukaan ei ole vielä hereillä, ja herätys oli asetettu kello {a}. Annan kaikkien olla, mutta kirjaan sen.",
  "alarm set for {a}": "herätys kello {a}",
  "alarm set for {a}; still asleep at {b}": "herätys kello {a}; vielä unessa kello {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient ei enää käytä samaa Frigate-yhteenvetoa kahdelle eri käynnille.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jos uudelleenlataus ei onnistu, Sentient ei enää pysäytä tehtävälistaa ennenaikaisesti.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Tabletin tavalliset ilmoitukset eivät enää peitä aktiivisia hälytyksiä.",
+ "I haven't verified the system status.": "En ole varmistanut järjestelmän tilaa.",
+ "I haven't confirmed that the recorded clip was shown.": "En ole varmistanut, että tallenne näytettiin.",
+ "What was the best part of your day?": "Mikä oli päiväsi paras hetki?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Kun kysyt, onko joku nähty kameralla sen omalla nimellä, kuten ”etuoven kamera”, vastaus tulee nyt kameran tallenteista eikä ”En pystynyt varmistamaan”."
 }

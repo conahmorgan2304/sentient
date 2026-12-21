@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ainda ninguém se levantou, e o alarme estava para as {a}. Deixo todos em paz, mas registo.",
  "alarm set for {a}": "alarme para as {a}",
  "alarm set for {a}; still asleep at {b}": "alarme para as {a}; ainda a dormir às {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "O Sentient já não usa o mesmo resumo do Frigate para duas visitas diferentes.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Se o recarregamento não terminar, o Sentient já não interrompe a caixa de tarefas antes de tempo.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "As notificações normais no tablet já não ocultam os alertas ativos.",
+ "I haven't verified the system status.": "Não verifiquei o estado do sistema.",
+ "I haven't confirmed that the recorded clip was shown.": "Não consegui confirmar se a gravação foi mostrada.",
+ "What was the best part of your day?": "Qual foi o melhor momento do teu dia?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Perguntar se alguém foi visto numa câmara pelo próprio nome, como «a câmara da porta da frente», agora obtém resposta das gravações dela em vez de «Não consegui verificar»."
 }

@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ještě nikdo nevstal a budík byl nastaven na {a}. Nechám všechny být, ale zaznamenám si to.",
  "alarm set for {a}": "budík na {a}",
  "alarm set for {a}; still asleep at {b}": "budík na {a}; v {b} ještě spí",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient už nepoužívá jeden souhrn z Frigate pro dvě různé návštěvy.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Pokud se opětovné načtení nedokončí, Sentient už předčasně nezastaví schránku úloh.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Běžná oznámení na tabletu už nezakrývají aktivní výstrahy.",
+ "I haven't verified the system status.": "Stav systému jsem neověřil.",
+ "I haven't confirmed that the recorded clip was shown.": "Nepotvrdil jsem, že se záznam zobrazil.",
+ "What was the best part of your day?": "Co bylo na dnešním dni nejlepší?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Na otázku, zda někoho viděla kamera nazvaná vlastním jménem, třeba „kamera u předních dveří“, teď přijde odpověď z jejích záznamů místo „Nepodařilo se mi to ověřit“."
 }

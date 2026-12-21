@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Nimeni nu s-a trezit încă, iar alarma era pusă la {a}. Îi las pe toți în pace, dar notez.",
  "alarm set for {a}": "alarmă pusă la {a}",
  "alarm set for {a}; still asleep at {b}": "alarmă pusă la {a}; încă dorm la {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient nu mai folosește același rezumat Frigate pentru două vizite separate.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Dacă reîncărcarea nu se poate termina, Sentient nu mai oprește prematur lista de sarcini.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Notificările obişnuite de pe tabletă nu mai ascund alertele active.",
+ "I haven't verified the system status.": "Nu am verificat starea sistemului.",
+ "I haven't confirmed that the recorded clip was shown.": "Nu am confirmat că înregistrarea a fost afișată.",
+ "What was the best part of your day?": "Care a fost cel mai frumos moment al zilei tale?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Întrebarea dacă s-a văzut cineva pe o cameră după numele ei, cum ar fi „camera de la ușa din față”, primește acum un răspuns din înregistrările ei în loc de „Nu am putut verifica”."
 }

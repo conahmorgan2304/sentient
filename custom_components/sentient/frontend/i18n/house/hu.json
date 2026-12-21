@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Még senki sincs fent, pedig az ébresztő {a}-ra volt állítva. Mindenkit békén hagyok, de feljegyzem.",
  "alarm set for {a}": "ébresztő {a}-ra",
  "alarm set for {a}; still asleep at {b}": "ébresztő {a}-ra; {b}-kor még alszanak",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "A Sentient már nem használja ugyanazt a Frigate-összefoglalót két külön látogatáshoz.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Ha az újratöltés nem fejeződik be, a Sentient már nem állítja le idő előtt a feladatlistát.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "A táblagépen a szokásos értesítések már nem takarják el az aktív riasztásokat.",
+ "I haven't verified the system status.": "Nem ellenőriztem a rendszer állapotát.",
+ "I haven't confirmed that the recorded clip was shown.": "Nem tudtam megerősíteni, hogy a felvétel megjelent.",
+ "What was the best part of your day?": "Mi volt a napod legjobb része?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Ha egy kamerát a saját nevén, például „a bejárati ajtó kamerája” néven kérdezel, hogy látott-e valakit, most a felvételei alapján kapsz választ a „Nem tudtam ellenőrizni” helyett."
 }

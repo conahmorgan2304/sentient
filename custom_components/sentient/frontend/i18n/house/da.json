@@ -1926,5 +1926,11 @@
  "Nobody's up yet, and the alarm was set for {a}. I'm leaving everyone be, but noting it.": "Ingen er oppe endnu, og alarmen var sat til {a}. Jeg lader alle være, men noterer det.",
  "alarm set for {a}": "alarm sat til {a}",
  "alarm set for {a}; still asleep at {b}": "alarm sat til {a}; sover stadig kl. {b}",
+ "Sentient no longer uses one Frigate summary for two separate visits.": "Sentient bruger ikke længere den samme Frigate-opsummering til to forskellige besøg.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Hvis en genindlæsning ikke kan fuldføres, stopper Sentient ikke længere opgaveindbakken for tidligt.",
+ "Ordinary tablet notices no longer push active alerts out of view.": "Almindelige beskeder på tabletten skjuler ikke længere aktive alarmer.",
+ "I haven't verified the system status.": "Jeg har ikke tjekket systemets tilstand.",
+ "I haven't confirmed that the recorded clip was shown.": "Jeg har ikke bekræftet, at optagelsen blev vist.",
+ "What was the best part of your day?": "Hvad var det bedste ved din dag?",
  "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Spørger du, om nogen er set på et kamera ved dets eget navn, f.eks. “kameraet ved hoveddøren”, svares der nu ud fra kameraets optagelser i stedet for “Jeg kunne ikke bekræfte det”."
 }
