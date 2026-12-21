@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Ưu tiên hình ảnh camera trực tiếp",
+      "description": "Trên các máy tính bảng đã chọn, hình ảnh camera trực tiếp có thể được ưu tiên hơn cửa sổ ảnh chụp.",
+      "fields": {
+        "tablets": {
+          "name": "Máy tính bảng"
+        },
+        "seconds": {
+          "name": "Giây"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Xóa màn hình",
       "description": "Lấy card màn hình Sentient ra, hay gì cũng được.",

@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Canlı kamera görünümüne öncelik",
+      "description": "Seçilen tabletlerde canlı kamera görüntüsü, anlık görüntü açılır pencerelerinden öncelikli olabilir.",
+      "fields": {
+        "tablets": {
+          "name": "Tabletler"
+        },
+        "seconds": {
+          "name": "Saniye"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Ekranı temizle",
       "description": "Sentient ekran kartından bir kart veya her şeyi çıkarın.",

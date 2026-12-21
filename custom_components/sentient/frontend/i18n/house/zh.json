@@ -1939,5 +1939,6 @@
  "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "反射现在会从 AI 实际关掉的设备中学习，不管你怎么说，重启后也会记得学到的内容。",
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "告诉 Sentient 你已完成一项保养，比如给水壶除垢，现在它的计数会重新开始，即使是在待办清单上勾掉也一样。",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} 已设为 {b} 度，但它处于关闭状态，所以在打开之前不会加热。",
- "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "当你对 Sentient 提出调高暖气的建议回答“好”时，中间听错的一个词不再会让它中断，已关闭的恒温器现在会立刻被说明是关着的。"
+ "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "当你对 Sentient 提出调高暖气的建议回答“好”时，中间听错的一个词不再会让它中断，已关闭的恒温器现在会立刻被说明是关着的。",
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "在选定的平板电脑上，摄像头实时画面可以优先于抓拍图片弹窗。"
 }

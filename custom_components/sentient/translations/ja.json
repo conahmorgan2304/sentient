@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "カメラのライブ映像を優先",
+      "description": "選んだタブレットでは、スナップショットのポップアップよりカメラのライブ映像を優先できます。",
+      "fields": {
+        "tablets": {
+          "name": "タブレット"
+        },
+        "seconds": {
+          "name": "秒"
+        }
+      }
+    },
     "clear_screen": {
       "name": "画面をクリアする",
       "description": "Sentient スクリーンカードまたはすべてからカードを取り外します。",

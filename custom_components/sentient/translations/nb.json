@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioriter direkte kameravisning",
+      "description": "På utvalgte nettbrett kan direkte kameravisning få forrang foran sprettoppbilder.",
+      "fields": {
+        "tablets": {
+          "name": "Nettbrett"
+        },
+        "seconds": {
+          "name": "Sekunder"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Tøm skjermen",
       "description": "Ta et kort av Sentient-skjermkortet, eller alt.",

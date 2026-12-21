@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioridade à câmara em direto",
+      "description": "Nos tablets selecionados, a imagem em direto da câmara pode ter prioridade sobre as janelas de instantâneos.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Segundos"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Limpar o ecrã",
       "description": "Tirar um cartão do cartão de ecrã do Sentient, ou tudo.",

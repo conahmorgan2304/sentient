@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Élő kamerakép elsőbbsége",
+      "description": "A kiválasztott táblagépeken az élő kamerakép elsőbbséget kaphat a felugró pillanatképekkel szemben.",
+      "fields": {
+        "tablets": {
+          "name": "Táblagépek"
+        },
+        "seconds": {
+          "name": "Másodperc"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Képernyő törlése",
       "description": "Egy kártya levétele a Sentient képernyőkártyáról, vagy minden levétele.",

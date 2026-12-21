@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.80.8
+
+- **Give live camera views priority over screenshot pop-ups.** A tablet camera automation can reserve its chosen Kiosk Satellite displays before opening a live view. New Sentient snapshots stay out of the way for the hold; only still-active Sentient camera cards are dismissed by ID, leaving unrelated notifications and other tablets alone.
+
 ## 1.80.7
 
 - **"Yes" to the heating offer set the wrong heater and said it was done.** Live on 21 Dec at 12:18 the house asked in the kitchen "It's 18 degrees in here, and the heating's on at 18. Shall I turn it up to 20?". The answer was heard as "Yes, please. I tried to like people I. Yes, please." Three separate things went wrong, and all three are fixed:

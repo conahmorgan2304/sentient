@@ -1451,6 +1451,17 @@ def _register_services(hass: HomeAssistant) -> None:
     async def clear_screen(call: ServiceCall) -> None:
         _runtime(hass).screen.dismiss(call.data.get("card_id"))
 
+    async def reserve_tablet_camera(call: ServiceCall) -> None:
+        await _runtime(hass).popups.async_reserve(call.data["tablets"], call.data["seconds"])
+
+    async_register_admin_service(
+        hass, DOMAIN, "reserve_tablet_camera", reserve_tablet_camera,
+        schema=vol.Schema({
+            vol.Required("tablets"): vol.All(cv.ensure_list, [cv.string], vol.Length(min=1, max=32)),
+            vol.Required("seconds"): vol.All(vol.Coerce(int), vol.Range(min=1, max=600)),
+        }),
+    )
+
     async def morning_card(call: ServiceCall) -> ServiceResponse:
         rt = _runtime(hass)
         rt.screen.morning = None

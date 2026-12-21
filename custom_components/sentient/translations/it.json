@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Priorità alla telecamera in diretta",
+      "description": "Sui tablet selezionati, la diretta della telecamera può avere la precedenza sui riquadri con le istantanee.",
+      "fields": {
+        "tablets": {
+          "name": "Tablet"
+        },
+        "seconds": {
+          "name": "Secondi"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Pulisci lo schermo",
       "description": "Togli una scheda dalla scheda schermo di Sentient, o tutto.",

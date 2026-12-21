@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioritate pentru imaginea în direct",
+      "description": "Pe tabletele alese, imaginea live a camerei poate avea prioritate față de ferestrele cu instantanee.",
+      "fields": {
+        "tablets": {
+          "name": "Tablete"
+        },
+        "seconds": {
+          "name": "Secunde"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Șterge ecranul",
       "description": "Scoateți un card de pe ecranul Sentient sau orice altceva.",

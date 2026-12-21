@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "優先顯示攝影機即時畫面",
+      "description": "在選定的平板電腦上，攝影機即時畫面可優先於快照彈出視窗。",
+      "fields": {
+        "tablets": {
+          "name": "平板電腦"
+        },
+        "seconds": {
+          "name": "秒"
+        }
+      }
+    },
     "clear_screen": {
       "name": "清除螢幕",
       "description": "從Sentient螢幕卡上取下一張卡，或所有東西。",

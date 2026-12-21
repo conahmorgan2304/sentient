@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "실시간 카메라 화면 우선",
+      "description": "선택한 태블릿에서는 스냅샷 팝업보다 실시간 카메라 화면을 우선할 수 있습니다.",
+      "fields": {
+        "tablets": {
+          "name": "태블릿"
+        },
+        "seconds": {
+          "name": "초"
+        }
+      }
+    },
     "clear_screen": {
       "name": "화면을 지우세요",
       "description": "Sentient 스크린 카드에서 카드를 꺼내거나 모든 것을.",

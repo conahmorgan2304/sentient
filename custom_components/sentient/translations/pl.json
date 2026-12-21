@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Priorytet podglądu na żywo",
+      "description": "Na wybranych tabletach obraz na żywo z kamery może mieć pierwszeństwo przed wyskakującymi zrzutami.",
+      "fields": {
+        "tablets": {
+          "name": "Tablety"
+        },
+        "seconds": {
+          "name": "Sekundy"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Wyczyść ekran",
       "description": "Zdejmij kartę z karty ekranu Sentient albo wszystko.",

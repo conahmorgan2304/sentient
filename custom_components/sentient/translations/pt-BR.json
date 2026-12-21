@@ -1716,6 +1716,18 @@
         }
       }
     },
+    "reserve_tablet_camera": {
+      "name": "Prioridade à câmera ao vivo",
+      "description": "Nos tablets selecionados, a imagem ao vivo da câmera pode ter prioridade sobre os pop-ups com capturas.",
+      "fields": {
+        "tablets": {
+          "name": "Tablets"
+        },
+        "seconds": {
+          "name": "Segundos"
+        }
+      }
+    },
     "clear_screen": {
       "name": "Limpe a tela",
       "description": "Retire um cartão da tela Sentient ou tudo mais.",

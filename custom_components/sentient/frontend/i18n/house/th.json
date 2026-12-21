@@ -1939,5 +1939,6 @@
  "Reflexes now learn from what the AI actually switched off, whatever words you used, and keep what they learned after a restart.": "ตอนนี้รีเฟล็กซ์เรียนรู้จากสิ่งที่ AI ปิดจริง ไม่ว่าคุณจะพูดด้วยคำใด และยังจำสิ่งที่เรียนรู้ไว้หลังรีสตาร์ต",
  "Telling Sentient you've done a maintenance job, such as descaling the kettle, now starts its count again, even when it's ticked off your to-do list.": "เมื่อบอก Sentient ว่าทำงานบำรุงรักษาแล้ว เช่น ขจัดตะกรันในกาต้มน้ำ ตอนนี้การนับของงานนั้นจะเริ่มใหม่ แม้จะติ๊กว่าเสร็จในรายการสิ่งที่ต้องทำก็ตาม",
  "The {a} is set to {b} degrees, but it's switched off, so it won't heat until it's turned on.": "{a} ตั้งไว้ที่ {b} องศา แต่ปิดอยู่ จึงจะไม่ให้ความร้อนจนกว่าจะเปิด",
- "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "เมื่อคุณตอบตกลงกับข้อเสนอของ Sentient ที่จะเพิ่มความร้อน คำที่ฟังผิดตรงกลางจะไม่ขัดขวางอีกต่อไป และเทอร์โมสแตตที่ปิดอยู่จะถูกแจ้งว่าปิดอยู่ทันที"
+ "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "เมื่อคุณตอบตกลงกับข้อเสนอของ Sentient ที่จะเพิ่มความร้อน คำที่ฟังผิดตรงกลางจะไม่ขัดขวางอีกต่อไป และเทอร์โมสแตตที่ปิดอยู่จะถูกแจ้งว่าปิดอยู่ทันที",
+ "Live camera views can take priority over snapshot pop-ups on selected tablets.": "แท็บเล็ตที่เลือกสามารถให้ภาพสดจากกล้องมาก่อนหน้าต่างป๊อปอัปภาพนิ่งได้"
 }

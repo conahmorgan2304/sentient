@@ -4,12 +4,13 @@ Before this, the camera summaries only reached the timeline, the AI VISION page 
 tablets when someone was at the gate or the door.
 """
 
+import asyncio
 import json
 from datetime import timedelta
 from unittest.mock import patch
 
 import voluptuous as vol
-from homeassistant.core import HomeAssistant, ServiceCall
+from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.util import dt as dt_util
 
 from custom_components.sentient import popups
@@ -121,3 +122,82 @@ async def test_one_tablet_offline_doesnt_stop_the_other(hass: HomeAssistant):
     assert Popups(hass, {"tablet_popups": True}, lambda: None).ring("binary_sensor.doorbell", "camera.doorbell")
     await hass.async_block_till_done()
     assert len(upstairs) == 1
+
+
+def _receipt_tablet(hass, name, *, pause=None, card_id=7):
+    calls, dismissed = [], []
+
+    async def show(call):
+        calls.append(call)
+        if pause is not None:
+            await pause.wait()
+        return {"id": card_id}
+
+    async def dismiss(call):
+        dismissed.append(call.data["id"])
+
+    hass.services.async_register("esphome", name, show,
+        schema=vol.Schema({vol.Required(f): object for f in popups.FIELDS}),
+        supports_response=SupportsResponse.OPTIONAL)
+    hass.services.async_register("esphome", f"{name}_dismiss", dismiss)
+    return calls, dismissed
+
+
+async def test_live_camera_reservation_targets_one_tablet_and_keeps_future_popups(hass):
+    entry = await _visitor_setup(hass, tablet_popups=True)
+    shown = entry.runtime_data.popups
+    hall, hall_dismissed = _receipt_tablet(hass, "hall_notification")
+    upstairs, up_dismissed = _receipt_tablet(hass, "up_notification")
+    with patch.object(popups, "monotonic", return_value=100) as clock:
+        assert shown.ring("first", None)
+        await hass.async_block_till_done()
+        await hass.services.async_call("sentient", "reserve_tablet_camera", {
+            "tablets": ["esphome.hall_notification"], "seconds": 30,
+        }, blocking=True)
+        assert hall_dismissed == [7] and up_dismissed == []
+        assert shown.ring("second", None)
+        await hass.async_block_till_done()
+        assert len(hall) == 1 and len(upstairs) == 2
+        clock.return_value = 120
+        await shown.async_reserve(["hall_notification"], 30)
+        clock.return_value = 135
+        assert shown.ring("third", None)
+        await hass.async_block_till_done()
+        assert len(hall) == 1 and len(upstairs) == 3
+        clock.return_value = 151
+        assert shown.ring("fourth", None)
+        await hass.async_block_till_done()
+        assert len(hall) == 2 and len(upstairs) == 4
+
+
+async def test_live_view_reservation_dismisses_a_card_already_in_flight(hass):
+    ready = asyncio.Event()
+    service = "hall_notification"
+    sent, dismissed = _receipt_tablet(hass, service, pause=ready)
+    shown = popups.Popups(hass, {"tablet_popups": True}, lambda: None)
+    assert shown.ring("first", None)
+    async with asyncio.timeout(2):
+        while not sent:
+            await asyncio.sleep(0)
+    task = hass.async_create_task(shown.async_reserve([service], 30))
+    async with asyncio.timeout(2):
+        while not shown._busy(service):
+            await asyncio.sleep(0)
+    assert not shown.ring("second", None)
+    ready.set()
+    await task
+    await hass.async_block_till_done()
+    assert dismissed == [7]
+
+
+async def test_a_clear_all_or_expired_card_id_is_never_dismissed(hass):
+    _sent, dismissed = _receipt_tablet(hass, "hall_notification")
+    _invalid, invalid_dismissed = _receipt_tablet(hass, "other_notification", card_id=0)
+    shown = popups.Popups(hass, {"tablet_popups": True}, lambda: None)
+    with patch.object(popups, "monotonic", return_value=100) as clock:
+        assert shown.ring("first", None)
+        await hass.async_block_till_done()
+        await shown.async_reserve(["other_notification"], 30)
+        clock.return_value = 161
+        await shown.async_reserve(["hall_notification"], 30)
+    assert dismissed == invalid_dismissed == []

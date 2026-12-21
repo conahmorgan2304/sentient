@@ -22,9 +22,10 @@ from __future__ import annotations
 import asyncio
 from datetime import datetime, timedelta
 import logging
+from time import monotonic
 from typing import Any, Callable
 
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import HomeAssistant, SupportsResponse, callback
 from homeassistant.util import dt as dt_util
 
 _LOGGER = logging.getLogger(__name__)
@@ -35,6 +36,8 @@ SECONDS = 60  # how long a card stays up unless tapped
 FRESH = timedelta(minutes=10)  # a summary of something older than this isn't news any more
 RING_GAP = timedelta(seconds=30)  # one ring card per press, not one per bounce of the button
 CALL_TIMEOUT = 10
+CLEAR_TIMEOUT = 1
+MAX_CARDS = 4  # the kiosk only keeps its four latest cards
 # The fields of Kiosk Satellite's notification action: every one is required by ESPHome.
 FIELDS = frozenset({"message", "title", "duration", "type", "chime", "scale", "icon", "chime_file", "volume", "image"})
 _NOT_A_BELL = {"occupancy", "motion", "presence", "moving"}
@@ -72,6 +75,9 @@ class Popups:
         self.options = options
         self._rt = rt_getter
         self._rang: dict[str, datetime] = {}
+        self._reserved: dict[str, float] = {}
+        self._cards: dict[str, dict[int, float]] = {}
+        self._locks: dict[str, asyncio.Lock] = {}
         self.sent: list[dict[str, Any]] = []  # the last few cards, for diagnostics
 
     @property
@@ -120,6 +126,72 @@ class Popups:
                         camera=camera if self.hass.states.get(camera) is not None else None)
         return sent
 
+    async def async_reserve(self, services: list[str], seconds: int) -> None:
+        """Give these kiosks' live view priority without clearing other notifications."""
+        if not self.enabled:
+            return
+        found = set(tablets(self.hass))
+        names = {name.removeprefix("esphome.") for name in services} & found
+        until = monotonic() + seconds
+        for name in names:
+            self._reserved[name] = max(self._reserved.get(name, 0), until)
+        await asyncio.gather(*(self._async_clear(name) for name in names))
+
+    def _busy(self, service: str) -> bool:
+        return self._reserved.get(service, 0) > monotonic()
+
+    def _recent_cards(self, service: str) -> dict[int, float]:
+        now = monotonic()
+        cards = {card_id: until for card_id, until in self._cards.get(service, {}).items() if until > now}
+        self._cards[service] = cards
+        return cards
+
+    async def _async_clear(self, service: str) -> None:
+        try:
+            async with asyncio.timeout(CLEAR_TIMEOUT), self._locks.setdefault(service, asyncio.Lock()):
+                await self._async_dismiss(service)
+        except TimeoutError:
+            _LOGGER.debug("Timed out clearing Sentient camera cards on %s", service)
+
+    async def _async_dismiss(self, service: str) -> None:
+        dismiss = f"{service}_dismiss"
+        if not self.hass.services.has_service("esphome", dismiss):
+            return
+        cards = self._recent_cards(service)
+        for card_id in tuple(cards):
+            try:
+                await self.hass.services.async_call("esphome", dismiss, {"id": card_id}, blocking=True)
+            except Exception as err:  # noqa: BLE001 - an offline kiosk must not delay the live view
+                _LOGGER.debug("Sentient couldn't dismiss a camera card on %s: %s", service, err)
+            else:
+                cards.pop(card_id, None)
+
+    async def _async_send_card(self, service: str, data: dict[str, Any]) -> None:
+        async with self._locks.setdefault(service, asyncio.Lock()):
+            if not self.enabled or self._busy(service):
+                return
+            try:
+                async with asyncio.timeout(CALL_TIMEOUT):
+                    supports_id = self.hass.services.supports_response("esphome", service)
+                    if supports_id is not SupportsResponse.NONE:
+                        response = await self.hass.services.async_call(
+                            "esphome", service, data, blocking=True, return_response=True,
+                        )
+                    else:
+                        await self.hass.services.async_call("esphome", service, data, blocking=True)
+                        response = None
+                card_id = response.get("id") if isinstance(response, dict) else None
+                if type(card_id) is int and card_id > 0:
+                    cards = self._recent_cards(service)
+                    cards[card_id] = monotonic() + SECONDS
+                    while len(cards) > MAX_CARDS:
+                        cards.pop(next(iter(cards)))
+                    if self._busy(service):  # navigation claimed the tablet while this call was in flight
+                        async with asyncio.timeout(CLEAR_TIMEOUT):
+                            await self._async_dismiss(service)
+            except Exception as err:  # noqa: BLE001 - one offline kiosk must not stop the others
+                _LOGGER.debug("Sentient couldn't show a pop-up with %s: %s", service, err)
+
     def _name(self, camera: str) -> str:
         state = self.hass.states.get(camera)
         if state is not None and isinstance(state.name, str) and state.name:
@@ -128,7 +200,7 @@ class Popups:
 
     def _send(self, *, title: str, message: str, kind: str, icon: str, image: str,
               translate_message: bool = False) -> bool:
-        found = tablets(self.hass)
+        found = [service for service in tablets(self.hass) if not self._busy(service)]
         if not found or not message:
             return False
 
@@ -138,14 +210,7 @@ class Popups:
             text = await async_written(self.hass, self.options, message) if translate_message else message
             data = {"title": title, "message": text, "duration": SECONDS, "type": kind, "chime": False,
                     "scale": 1.4, "icon": icon, "chime_file": "", "volume": 0, "image": image}
-            for service in found:
-                if not self.enabled:
-                    return
-                try:
-                    async with asyncio.timeout(CALL_TIMEOUT):
-                        await self.hass.services.async_call("esphome", service, data, blocking=True)
-                except Exception as err:  # noqa: BLE001 - one tablet being offline mustn't stop the others
-                    _LOGGER.debug("Sentient couldn't show a pop-up with %s: %s", service, err)
+            await asyncio.gather(*(self._async_send_card(service, data) for service in found))
 
         self.sent = [{"time": dt_util.utcnow().isoformat(), "title": title, "kind": kind, "tablets": found},
                      *self.sent][:5]
