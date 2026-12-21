@@ -1932,5 +1932,6 @@
  "I haven't verified the system status.": "আমি সিস্টেমের অবস্থা যাচাই করিনি।",
  "I haven't confirmed that the recorded clip was shown.": "রেকর্ড করা ক্লিপটি দেখানো হয়েছে কি না, তা নিশ্চিত করতে পারিনি।",
  "What was the best part of your day?": "আজ আপনার দিনের সবচেয়ে ভালো মুহূর্ত কোনটি ছিল?",
- "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "কোনো ক্যামেরার নিজের নাম ধরে, যেমন “সামনের দরজার ক্যামেরা”, কাউকে দেখা গেছে কিনা জিজ্ঞেস করলে এখন “যাচাই করতে পারিনি”-র বদলে সেই ক্যামেরার রেকর্ডিং থেকে উত্তর মেলে।"
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "কোনো ক্যামেরার নিজের নাম ধরে, যেমন “সামনের দরজার ক্যামেরা”, কাউকে দেখা গেছে কিনা জিজ্ঞেস করলে এখন “যাচাই করতে পারিনি”-র বদলে সেই ক্যামেরার রেকর্ডিং থেকে উত্তর মেলে।",
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "কোনো ক্যামেরাকে তার ছোট নামে, যেমন “frontdoor”, ডাকলেও এখন তার রেকর্ডিং দেখা হয়, তাই এই প্রশ্নগুলোর সত্যিকারের উত্তর মেলে।"
 }

@@ -588,10 +588,17 @@ def _history_camera_source(hass, events, camera, target):
     # An explicitly named, exposed Frigate camera may be queried read-only
     # even if no automation/occupancy sensor is configured for this feed.
     # This does not add it to monitoring, alerting, clips or retained events.
-    if not target or not (target.casefold().startswith("camera.") or target.casefold().endswith(" camera")):
+    if not target:
+        return False
+    config, frigate_name = events._frigate_camera(camera)
+    said = target.strip().casefold()
+    # The camera's own ID, with or without "camera.", or its Frigate name names it as plainly as
+    # "… camera" does: live 21 Dec the voice asked for camera "frontdoor". A place word that only
+    # partly matches a camera ("porch") still doesn't.
+    if not (said.startswith("camera.") or said.endswith(" camera")
+            or said in (camera.removeprefix("camera."), str(frigate_name).casefold())):
         return False
     entry = er.async_get(hass).async_get(camera)
-    config, _ = events._frigate_camera(camera)
     return bool(events.on(CONF_EVENT_EVIDENCE) and entry and not entry.disabled_by and config)
 
 
