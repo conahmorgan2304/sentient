@@ -2662,6 +2662,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         await phrases.async_load(self.hass, lang)
         if self._options() is not options or self._history_generation() != privacy:
             return None
+        if (soft := getattr(self._entry.runtime_data, "soft_replies", None)) is not None and user_input.satellite_id:
+            soft.chosen(user_input.satellite_id)
         level, confirmed = await voice_volume.async_run(self.hass, control, ask, user_input.context)
         text = phrases.label(voice_volume.AT if confirmed else voice_volume.NOT_YET, lang).format(b=level)
         if (meta := TURN.get(None)) is not None:

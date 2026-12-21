@@ -608,6 +608,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("know_people", **d("know_people", False)): selector.BooleanSelector(),
             vol.Required("instant_answers", **d("instant_answers", False)): selector.BooleanSelector(),
             vol.Required("carry_between_rooms", **d("carry_between_rooms", True)): selector.BooleanSelector(),
+            vol.Required("read_the_room", **d("read_the_room", True)): selector.BooleanSelector(),
+            vol.Required("soft_night_replies", **d("soft_night_replies", True)): selector.BooleanSelector(),
             vol.Required("voice_self_check", **d("voice_self_check", True)): selector.BooleanSelector(),
             vol.Required("local_commands", **d("local_commands", True)): selector.BooleanSelector(),
             vol.Required("shadow_reflexes", **d("shadow_reflexes", True)): selector.BooleanSelector(),

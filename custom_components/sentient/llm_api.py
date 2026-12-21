@@ -4249,6 +4249,10 @@ class SentientAPI(llm.API):
             lines.append("The house has been asked to stay quiet: keep replies short and don't announce anything.")
         elif rt.speech.quiet_now():
             lines.append("It is quiet hours: keep replies short and don't announce elsewhere unless urgent.")
+        if not private and not rt.speech.guest_mode:
+            from .manner import lines as manner_lines
+
+            lines.extend(manner_lines(self.hass, rt, opts, room, llm_context.device_id, conversation_id, asked))
         from .topics import words
 
         terms = words(asked)
