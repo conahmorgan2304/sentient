@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.80.4": [
+        "When you name a camera and the answer is unsure which one you meant, Sentient now goes by the camera you named, so camera history questions are answered more reliably.",
+    ],
     "1.80.3": [
         "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.",
     ],

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.80.4
+
+- **Camera history when the AI shortens the camera's name.** On 1.80.3 the live question "Has anyone been seen on the front door camera in the last two hours?" was answered properly two times in four. The conversation debug log of a failing run showed the AI asking `sentient_camera_activity` for camera "front door", which fits both the front door camera and the doorbell (`camera_unresolved`). It then got a prose-only answer from Frigate's `frigate_query`, and the unresolved call turned the whole reply into "I couldn't verify". Two changes (`security_voice.py`):
+  - when the AI's camera name fits several cameras but the person's own words named exactly one of them outright ("the front door camera"), that camera is read. A question that names neither stays ambiguous, as before;
+  - a call whose camera couldn't be pinned down (unresolved, or outside the cameras history can read) no longer overrules a later, checked lookup of the camera the person asked about. A refusal for privacy or access still overrules everything, prose from another tool is still not a receipt, and a lookup of a different camera than the one asked about still doesn't answer it.
+
 ## 1.80.3
 
 - **Camera history by the camera's own ID.** 1.80.2 installed, the same question still ended in "I couldn't verify". The voice's tool calls (Home Assistant's conversation debug log) showed why: the AI asked `sentient_camera_activity` for camera `frontdoor`, the camera's own ID without `camera.`, which 1.80.2 didn't count as naming a camera outright. Frigate's own `frigate_query` then answered correctly, but only in prose, so the refusal still stood. A camera's own ID, with or without `camera.`, and its Frigate camera name now count as naming it, the same as "… camera" and the full entity ID (`_history_camera_source`, shared with the local history answers). A word that only partly matches a camera ("porch" for "front porch camera") still doesn't, and ignored cameras and switched-off event records are still refused.

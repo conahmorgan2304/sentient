@@ -768,7 +768,11 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
             r"(?:please (?:choose|select|name)|which) (?:a |the )?(?:recording|event|snapshot)[.?]?", answer.strip(), re.I)):
         return answer
 
-    failures = [(scope, tool_payload(content)) for (_name, scope), (content, error) in latest.items() if error]
+    # A call that named no camera the tool could pin down ("front door" fitting two) says nothing about any
+    # camera's record: it mustn't overrule a later, checked lookup of the camera the person asked about.
+    failures = [(scope, payload) for (_name, scope), (content, error) in latest.items()
+                if error and not ((payload := tool_payload(content)).get("reason") in ("camera_unresolved", "camera_not_configured")
+                                  and scope == (None, None, None))]
     if any(payload.get("reason") != "evidence_unavailable" for _, payload in failures):
         return HISTORY_UNVERIFIED
     proofs = []
@@ -945,6 +949,14 @@ class CameraActivityTool(_Tool):
         asked = args["camera"]
         matched = _camera_matches(hass, asked, events)
         configured = events.cameras()
+        named_by_person = None
+        if len(matched) > 1 and request:
+            # The AI shortened the name ("front door") but the person's own words named one of these cameras
+            # outright ("the front door camera"): live 21 Dec this ended in "I couldn't verify" half the time.
+            # Only a camera the request itself names may settle it, never a guess between them.
+            spoken = named_history_cameras(hass, request)
+            if len(chosen := [c for c in matched if c in spoken]) == 1:
+                matched = named_by_person = chosen
         camera, spot = (matched[0] if len(matched) == 1 else None), None
         spots = getattr(rt, "spots", None)
         # Only an exact spot name may stand in for a camera. A conflicting camera alias
@@ -971,7 +983,7 @@ class CameraActivityTool(_Tool):
         # here even without its own Sentient sensors, as the local history answers already allow: live 21 Dec
         # "front door camera" was one camera's own name and another's alias, and every history question about it
         # ended in "I couldn't verify". This reads Frigate only; it adds nothing to monitoring or alerts.
-        target = asked if spot is None else spot["name"]
+        target = camera if named_by_person else asked if spot is None else spot["name"]
 
         def recorded():
             return camera.removeprefix("camera.") in events.cameras() or _history_camera_source(hass, events, camera, target)
