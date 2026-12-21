@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.80.5
+
+- **Camera history when the AI reaches for the other camera.** 1.80.4 installed, the live question "Has anyone been seen on the front door camera in the last two hours?" was answered properly in 5 of 7 runs. The conversation debug log showed every failing run the same way: the AI read the doorbell (`front_door_doorbell`), whose alias is "front door camera", while the answer is checked against the camera whose own name is "Front door camera". The doorbell's record could never pass that check, so the reply became "I couldn't verify". When the person's words fit both cameras and the AI picks the one the answer won't be checked against, `sentient_camera_activity` now reads the camera the answer is checked against and says so in its note (`security_voice.py`). Only a camera the person's words also fit is moved: a lookup of another camera altogether (the gate) stays as asked, a question that names the doorbell reads the doorbell, and outside a checked history turn the AI's own choice stands. Access, privacy and ignored-camera checks run on the camera that is actually read.
+
 ## 1.80.4
 
 - **Camera history when the AI shortens the camera's name.** On 1.80.3 the live question "Has anyone been seen on the front door camera in the last two hours?" was answered properly two times in four. The conversation debug log of a failing run showed the AI asking `sentient_camera_activity` for camera "front door", which fits both the front door camera and the doorbell (`camera_unresolved`). It then got a prose-only answer from Frigate's `frigate_query`, and the unresolved call turned the whole reply into "I couldn't verify". Two changes (`security_voice.py`):
