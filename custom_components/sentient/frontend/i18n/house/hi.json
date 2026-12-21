@@ -1932,5 +1932,6 @@
  "I haven't verified the system status.": "मैंने सिस्टम की स्थिति की पुष्टि नहीं की है।",
  "I haven't confirmed that the recorded clip was shown.": "मैं पुष्टि नहीं कर सका कि रिकॉर्डिंग दिखाई गई।",
  "What was the best part of your day?": "आज आपके दिन का सबसे अच्छा पल कौन-सा था?",
- "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "किसी कैमरे के अपने नाम से, जैसे “सामने के दरवाज़े का कैमरा”, किसी के दिखने के बारे में पूछने पर अब “मैं पुष्टि नहीं कर सका” की जगह उस कैमरे की रिकॉर्डिंग से जवाब मिलता है।"
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "किसी कैमरे के अपने नाम से, जैसे “सामने के दरवाज़े का कैमरा”, किसी के दिखने के बारे में पूछने पर अब “मैं पुष्टि नहीं कर सका” की जगह उस कैमरे की रिकॉर्डिंग से जवाब मिलता है।",
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "अब किसी कैमरे को उसके छोटे नाम, जैसे “frontdoor”, से बुलाने पर भी उसकी रिकॉर्डिंग देखी जाती है, इसलिए ऐसे सवालों का असली जवाब मिलता है।"
 }

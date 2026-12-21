@@ -69,10 +69,31 @@ async def test_named_camera_history_still_refuses_an_ignored_camera(hass, aiocli
     rt.security_events.async_stop()
 
 
+async def test_camera_history_by_the_cameras_own_id_as_the_voice_asked_live(hass, aioclient_mock):
+    """Live 21 Dec on 1.80.2 the AI asked for camera "frontdoor" (no label), and Frigate's own tool answered
+    only in prose: the refusal still turned a right answer into "I couldn't verify"."""
+    rt, overview, _doorbell = _house(hass)
+    aioclient_mock.get("http://frigate:5000/api/events", json=[])
+    tool = CameraActivityTool()
+    context = llm.LLMContext(platform="test", context=Context(), language="en", assistant=None, device_id=None)
+    with patch("custom_components.sentient.security_voice._runtime", return_value=rt), \
+            patch("custom_components.sentient.security_voice.allowed", return_value=True):
+        result = await tool.async_call(hass, llm.ToolInput(tool.name, {"camera": "frontdoor", "hours": 2}), context)
+    out = getattr(result, "data", result)
+    assert out["camera_id"] == overview and out["visits"] == [] and out["source"] == "Frigate event history"
+    frigate = {"tool_name": "frigate_query",
+               "tool_result": {"response": "No one has been detected on the Frontdoor camera in the last two hours."}}
+    said = checked_history_reply("No one's been seen on the front door camera over the last two hours.",
+                                 [{"tool_name": "sentient_camera_activity", "tool_result": out}, frigate],
+                                 required=True, expected_cameras=named_history_cameras(hass, QUESTION), asked=QUESTION)
+    assert said == "The Front door camera saw nothing in the last 2 hours."
+    rt.security_events.async_stop()
+
+
 async def test_named_camera_history_needs_the_camera_named_outright(hass, aioclient_mock):
     rt, _overview, doorbell = _house(hass)
-    # a bare word is not naming a camera outright, so it isn't read for history
-    assert (await _ask(hass, rt, "frontdoor"))["reason"] == "camera_not_configured"
+    # a word that only partly matches a camera ("front porch camera") doesn't name it, so it isn't read
+    assert (await _ask(hass, rt, "porch"))["reason"] == "camera_not_configured"
     assert not aioclient_mock.mock_calls
     # the configured doorbell answers by its own name as before
     aioclient_mock.get("http://frigate:5000/api/events", json=[])

@@ -1932,5 +1932,6 @@
  "I haven't verified the system status.": "Je n’ai pas vérifié l’état du système.",
  "I haven't confirmed that the recorded clip was shown.": "Je n’ai pas pu confirmer que l’enregistrement a été affiché.",
  "What was the best part of your day?": "Quel a été ton meilleur moment de la journée ?",
- "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Demander si quelqu'un a été vu sur une caméra par son propre nom, comme « la caméra de la porte d'entrée », obtient désormais une réponse tirée de ses enregistrements au lieu de « Je n'ai pas pu vérifier »."
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Demander si quelqu'un a été vu sur une caméra par son propre nom, comme « la caméra de la porte d'entrée », obtient désormais une réponse tirée de ses enregistrements au lieu de « Je n'ai pas pu vérifier ».",
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "Les enregistrements d'une caméra sont désormais aussi consultés quand elle est désignée par son nom court, comme « frontdoor », et ces questions obtiennent une vraie réponse."
 }

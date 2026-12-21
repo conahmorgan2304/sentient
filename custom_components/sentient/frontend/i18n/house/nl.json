@@ -1932,5 +1932,6 @@
  "I haven't verified the system status.": "Ik heb de systeemstatus niet gecontroleerd.",
  "I haven't confirmed that the recorded clip was shown.": "Ik heb niet kunnen bevestigen dat de opname is getoond.",
  "What was the best part of your day?": "Wat was het leukste aan je dag?",
- "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Vraag je of iemand is gezien op een camera bij zijn eigen naam, zoals ‘de voordeurcamera’, dan komt het antwoord nu uit de opnamen van die camera in plaats van ‘Ik kon het niet controleren’."
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Vraag je of iemand is gezien op een camera bij zijn eigen naam, zoals ‘de voordeurcamera’, dan komt het antwoord nu uit de opnamen van die camera in plaats van ‘Ik kon het niet controleren’.",
+ "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.": "Camera-opnamen worden nu ook bekeken als een camera bij zijn korte naam wordt genoemd, zoals ‘frontdoor’, zodat deze vragen een echt antwoord krijgen."
 }
