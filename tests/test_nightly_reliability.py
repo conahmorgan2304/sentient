@@ -81,7 +81,9 @@ async def test_camera_history_checks_permissions_aliases_and_renamed_frigate_cam
             return getattr(result, "data", result)
 
     assert (await query("doorbell", True))["reason"] == "camera_unresolved"
-    assert (await query(other, True))["reason"] == "camera_not_configured"
+    # 1.80.1: a Frigate camera named outright is read from Frigate even without Sentient's own sensors (live
+    # 21 Dec, "front door camera"). With no answer from Frigate that is "unavailable", never "nobody".
+    assert (await query(other, True))["reason"] == "evidence_unavailable"
     assert (await query(camera, False))["reason"] == "camera_access"
     assert not aioclient_mock.mock_calls
     aioclient_mock.get("http://frigate:5000/api/events", status=503)

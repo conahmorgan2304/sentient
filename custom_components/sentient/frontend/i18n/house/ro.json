@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Notificările obişnuite de pe tabletă nu mai ascund alertele active.",
  "I haven't verified the system status.": "Nu am verificat starea sistemului.",
  "I haven't confirmed that the recorded clip was shown.": "Nu am confirmat că înregistrarea a fost afișată.",
- "What was the best part of your day?": "Care a fost cel mai frumos moment al zilei tale?"
+ "What was the best part of your day?": "Care a fost cel mai frumos moment al zilei tale?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Întrebarea dacă s-a văzut cineva pe o cameră după numele ei, cum ar fi „camera de la ușa din față”, primește acum un răspuns din înregistrările ei în loc de „Nu am putut verifica”."
 }

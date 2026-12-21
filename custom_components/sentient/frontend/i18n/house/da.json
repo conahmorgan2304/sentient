@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Almindelige beskeder på tabletten skjuler ikke længere aktive alarmer.",
  "I haven't verified the system status.": "Jeg har ikke tjekket systemets tilstand.",
  "I haven't confirmed that the recorded clip was shown.": "Jeg har ikke bekræftet, at optagelsen blev vist.",
- "What was the best part of your day?": "Hvad var det bedste ved din dag?"
+ "What was the best part of your day?": "Hvad var det bedste ved din dag?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Spørger du, om nogen er set på et kamera ved dets eget navn, f.eks. “kameraet ved hoveddøren”, svares der nu ud fra kameraets optagelser i stedet for “Jeg kunne ikke bekræfte det”."
 }

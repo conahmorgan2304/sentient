@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Vanliga meddelanden på surfplattan döljer inte längre aktiva varningar.",
  "I haven't verified the system status.": "Jag har inte kontrollerat systemets status.",
  "I haven't confirmed that the recorded clip was shown.": "Jag har inte bekräftat att inspelningen visades.",
- "What was the best part of your day?": "Vad var det bästa med din dag?"
+ "What was the best part of your day?": "Vad var det bästa med din dag?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Frågar du om någon har setts på en kamera med dess eget namn, som ”kameran vid ytterdörren”, svarar den nu utifrån kamerans inspelningar i stället för ”Jag kunde inte bekräfta det”."
 }

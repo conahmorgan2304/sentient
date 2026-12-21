@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "A táblagépen a szokásos értesítések már nem takarják el az aktív riasztásokat.",
  "I haven't verified the system status.": "Nem ellenőriztem a rendszer állapotát.",
  "I haven't confirmed that the recorded clip was shown.": "Nem tudtam megerősíteni, hogy a felvétel megjelent.",
- "What was the best part of your day?": "Mi volt a napod legjobb része?"
+ "What was the best part of your day?": "Mi volt a napod legjobb része?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Ha egy kamerát a saját nevén, például „a bejárati ajtó kamerája” néven kérdezel, hogy látott-e valakit, most a felvételei alapján kapsz választ a „Nem tudtam ellenőrizni” helyett."
 }

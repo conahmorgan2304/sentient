@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Οι απλές ειδοποιήσεις στο τάμπλετ δεν κρύβουν πλέον τις ενεργές προειδοποιήσεις.",
  "I haven't verified the system status.": "Δεν έχω επαληθεύσει την κατάσταση του συστήματος.",
  "I haven't confirmed that the recorded clip was shown.": "Δεν έχω επιβεβαιώσει ότι προβλήθηκε το καταγεγραμμένο βίντεο.",
- "What was the best part of your day?": "Ποιο ήταν το καλύτερο πράγμα στη μέρα σου;"
+ "What was the best part of your day?": "Ποιο ήταν το καλύτερο πράγμα στη μέρα σου;",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Η ερώτηση αν φάνηκε κάποιος σε μια κάμερα με το δικό της όνομα, όπως «η κάμερα της εξώπορτας», παίρνει τώρα απάντηση από τις καταγραφές της αντί για «Δεν μπόρεσα να το επιβεβαιώσω»."
 }

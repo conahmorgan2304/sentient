@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "لم تعد الإشعارات العادية على الجهاز اللوحي تخفي التنبيهات النشطة.",
  "I haven't verified the system status.": "لم أتحقق من حالة النظام.",
  "I haven't confirmed that the recorded clip was shown.": "لم أتأكد من عرض المقطع المسجل.",
- "What was the best part of your day?": "ما أفضل شيء حدث لك اليوم؟"
+ "What was the best part of your day?": "ما أفضل شيء حدث لك اليوم؟",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "السؤال عمّا إذا رُئي أحد على كاميرا باسمها، مثل «كاميرا الباب الأمامي»، يحصل الآن على إجابة من تسجيلات تلك الكاميرا بدلًا من «لم أستطع التحقق»."
 }

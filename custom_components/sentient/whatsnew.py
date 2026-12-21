@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.80.2": [
+        "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.",
+    ],
     "1.80.1": [
         "Sentient no longer uses one Frigate summary for two separate visits.",
         "If a reload cannot finish, Sentient no longer stops the Task inbox early.",

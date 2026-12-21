@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Le normali notifiche del tablet non nascondono più gli avvisi attivi.",
  "I haven't verified the system status.": "Non ho verificato lo stato del sistema.",
  "I haven't confirmed that the recorded clip was shown.": "Non ho potuto confermare che la registrazione sia stata mostrata.",
- "What was the best part of your day?": "Qual è stato il momento più bello della tua giornata?"
+ "What was the best part of your day?": "Qual è stato il momento più bello della tua giornata?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Chiedere se qualcuno è stato visto su una telecamera con il suo nome, come «la telecamera della porta d'ingresso», ora ottiene una risposta dalle sue registrazioni invece di «Non sono riuscito a verificarlo»."
 }

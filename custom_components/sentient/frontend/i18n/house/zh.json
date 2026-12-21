@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "平板上的普通通知不再遮挡仍然有效的警报。",
  "I haven't verified the system status.": "我还没有确认系统状态。",
  "I haven't confirmed that the recorded clip was shown.": "我无法确认录像是否已显示。",
- "What was the best part of your day?": "你今天最开心的是什么？"
+ "What was the best part of your day?": "你今天最开心的是什么？",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "用摄像头本身的名称询问是否看到有人，例如“前门摄像头”，现在会根据该摄像头的录像回答，而不是“我无法核实”。"
 }

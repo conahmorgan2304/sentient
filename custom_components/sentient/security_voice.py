@@ -960,8 +960,16 @@ class CameraActivityTool(_Tool):
         if not await allowed(hass, llm_context, camera) or private():
             return {"error": "That camera is not exposed to Assist or you don't have permission to read it",
                     "reason": "camera_access", "note": couldnt}
-        name = camera.removeprefix("camera.")
-        if name not in configured:
+        # A camera named outright ("front door camera", camera.frontdoor) that Frigate records may be read
+        # here even without its own Sentient sensors, as the local history answers already allow: live 21 Dec
+        # "front door camera" was one camera's own name and another's alias, and every history question about it
+        # ended in "I couldn't verify". This reads Frigate only; it adds nothing to monitoring or alerts.
+        target = asked if spot is None else spot["name"]
+
+        def recorded():
+            return camera.removeprefix("camera.") in events.cameras() or _history_camera_source(hass, events, camera, target)
+
+        if not recorded():
             return {"error": "That camera is outside Sentient's configured event inventory",
                     "reason": "camera_not_configured", "note": couldnt}
         since = dt_util.utcnow().timestamp() - args["hours"] * 3600
@@ -969,7 +977,7 @@ class CameraActivityTool(_Tool):
         stamp = events.stamp()
         visits, source = await events.async_activity(camera, since, label)
         if (not await allowed(hass, llm_context, camera) or private() or stamp != events.stamp()
-                or not events.tracking or name not in events.cameras()):
+                or not events.tracking or not recorded()):
             return {"error": "Camera access or event configuration changed", "reason": "camera_access", "note": couldnt}
         if visits is None:
             return {"error": "Camera history is unavailable for this period", "reason": "evidence_unavailable",

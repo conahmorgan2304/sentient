@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Tabletteki sıradan bildirimler artık etkin uyarıları gizlemiyor.",
  "I haven't verified the system status.": "Sistemin durumunu doğrulamadım.",
  "I haven't confirmed that the recorded clip was shown.": "Kaydın gösterildiğini doğrulayamadım.",
- "What was the best part of your day?": "Gününün en güzel kısmı neydi?"
+ "What was the best part of your day?": "Gününün en güzel kısmı neydi?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Bir kamerayı kendi adıyla, örneğin “ön kapı kamerası” diye sorup birinin görülüp görülmediğini sorduğunuzda artık “Doğrulayamadım” yerine o kameranın kayıtlarından yanıt geliyor."
 }

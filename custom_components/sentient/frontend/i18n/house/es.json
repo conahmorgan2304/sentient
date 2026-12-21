@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Los avisos normales de la tableta ya no ocultan las alertas activas.",
  "I haven't verified the system status.": "No he comprobado el estado del sistema.",
  "I haven't confirmed that the recorded clip was shown.": "No he podido confirmar que se mostrara la grabación.",
- "What was the best part of your day?": "¿Qué ha sido lo mejor de tu día?"
+ "What was the best part of your day?": "¿Qué ha sido lo mejor de tu día?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Preguntar si se ha visto a alguien en una cámara por su propio nombre, como «la cámara de la puerta principal», ahora obtiene respuesta de sus grabaciones en vez de «No he podido comprobarlo»."
 }

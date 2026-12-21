@@ -1931,5 +1931,6 @@
  "Ordinary tablet notices no longer push active alerts out of view.": "Tabletin tavalliset ilmoitukset eivät enää peitä aktiivisia hälytyksiä.",
  "I haven't verified the system status.": "En ole varmistanut järjestelmän tilaa.",
  "I haven't confirmed that the recorded clip was shown.": "En ole varmistanut, että tallenne näytettiin.",
- "What was the best part of your day?": "Mikä oli päiväsi paras hetki?"
+ "What was the best part of your day?": "Mikä oli päiväsi paras hetki?",
+ "Asking whether anyone was seen on a camera by its own name, like “the front door camera”, now gets an answer from that camera's recordings instead of “I couldn't verify”.": "Kun kysyt, onko joku nähty kameralla sen omalla nimellä, kuten ”etuoven kamera”, vastaus tulee nyt kameran tallenteista eikä ”En pystynyt varmistamaan”."
 }
