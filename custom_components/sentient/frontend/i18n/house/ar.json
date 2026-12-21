@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "صارت الإعدادات تحتفظ بكل تغيير – من صفحة الإعدادات أو بالصوت أو بالمعالج أو من نسخة احتياطية مستعادة – مع القيمة السابقة. الإعدادات ← التغييرات الأخيرة تعيد أيًا منها بلمسة واحدة.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "يتحقق Sentient من الأدلة قبل الحديث عن المقاطع المسجلة أو حالة النظام، ويطرح سؤالاً فعلياً عندما تطلب منه ذلك.",
  "Undo in Settings now leaves newer changes in place.": "التراجع في الإعدادات لا يغيّر التعديلات الأحدث الآن.",
- "Ordinary tablet notices no longer push active alerts out of view.": "لم تعد الإشعارات العادية على الجهاز اللوحي تخفي التنبيهات النشطة."
+ "Ordinary tablet notices no longer push active alerts out of view.": "لم تعد الإشعارات العادية على الجهاز اللوحي تخفي التنبيهات النشطة.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "إذا تعذرت إعادة التحميل، فلن يوقف Sentient صندوق المهام قبل الأوان."
 }

@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Inställningarna sparar nu varje ändring – från inställningssidan, med rösten, guiden eller en återställd säkerhetskopia – med värdet från innan. Inställningar → Senaste ändringar ångrar vilken som helst med ett tryck.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient kontrollerar underlaget innan den svarar om inspelningar eller systemstatus och ställer en riktig fråga när du ber om det.",
  "Undo in Settings now leaves newer changes in place.": "När du ångrar en ändring i inställningarna behålls nyare ändringar.",
- "Ordinary tablet notices no longer push active alerts out of view.": "Vanliga meddelanden på surfplattan döljer inte längre aktiva varningar."
+ "Ordinary tablet notices no longer push active alerts out of view.": "Vanliga meddelanden på surfplattan döljer inte längre aktiva varningar.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Om en omladdning inte kan slutföras stoppar Sentient inte längre uppgiftsinkorgen i förtid."
 }

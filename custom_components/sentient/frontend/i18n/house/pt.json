@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "As definições guardam agora cada alteração – na página de definições, por voz, no assistente ou ao restaurar uma cópia – com o valor anterior. Definições → Alterações recentes repõe qualquer uma com um toque.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "O Sentient verifica os dados antes de falar sobre gravações ou o estado do sistema e faz uma pergunta concreta quando lhe pedes.",
  "Undo in Settings now leaves newer changes in place.": "Ao anular uma alteração nas Definições, as alterações mais recentes são mantidas.",
- "Ordinary tablet notices no longer push active alerts out of view.": "As notificações normais no tablet já não ocultam os alertas ativos."
+ "Ordinary tablet notices no longer push active alerts out of view.": "As notificações normais no tablet já não ocultam os alertas ativos.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Se o recarregamento não terminar, o Sentient já não interrompe a caixa de tarefas antes de tempo."
 }

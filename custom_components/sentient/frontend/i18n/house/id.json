@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setelan kini menyimpan setiap perubahan – dari halaman setelan, lewat suara, wizard, atau cadangan yang dipulihkan – beserta nilai sebelumnya. Setelan → Perubahan terbaru mengurungkan yang mana pun dengan sekali ketuk.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient memeriksa bukti sebelum membahas rekaman atau kondisi sistem, dan mengajukan pertanyaan sungguhan saat diminta.",
  "Undo in Settings now leaves newer changes in place.": "Membatalkan perubahan di Pengaturan kini tidak mengubah perubahan yang lebih baru.",
- "Ordinary tablet notices no longer push active alerts out of view.": "Notifikasi biasa di tablet tidak lagi menyembunyikan peringatan aktif."
+ "Ordinary tablet notices no longer push active alerts out of view.": "Notifikasi biasa di tablet tidak lagi menyembunyikan peringatan aktif.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Jika pemuatan ulang tidak dapat selesai, Sentient tidak lagi menghentikan kotak tugas lebih awal."
 }

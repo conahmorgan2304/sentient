@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.77.4
+
+- **Reload safety.** Check pending storage writes before tearing down the runtime and do not stop Task Inbox or clear active runtime state when Home Assistant refuses to unload the platforms.
+
 ## 1.77.3
 
 - **Tablet screen.** Active alerts keep their place and camera above ordinary notices, even when the wording matches or the list is full. Alert and notice expiry is unchanged.

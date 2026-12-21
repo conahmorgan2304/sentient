@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "सेटिंग्स अब हर बदलाव याद रखती हैं – सेटिंग्स पेज से, आवाज़ से, विज़ार्ड से या बहाल किए गए बैकअप से – पिछले मान के साथ। सेटिंग्स → हाल के बदलाव किसी को भी एक टैप में वापस कर देता है।",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient रिकॉर्ड की गई क्लिप या सिस्टम की स्थिति के बारे में बोलने से पहले सबूत की जाँच करता है और कहने पर एक असली सवाल पूछता है।",
  "Undo in Settings now leaves newer changes in place.": "सेटिंग में किसी बदलाव को वापस लेने पर अब बाद के बदलाव बने रहते हैं।",
- "Ordinary tablet notices no longer push active alerts out of view.": "टैबलेट की सामान्य सूचनाएँ अब सक्रिय चेतावनियों को नहीं छिपातीं।"
+ "Ordinary tablet notices no longer push active alerts out of view.": "टैबलेट की सामान्य सूचनाएँ अब सक्रिय चेतावनियों को नहीं छिपातीं।",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "अगर दोबारा लोड करना पूरा न हो सके, तो Sentient अब कार्य इनबॉक्स को समय से पहले बंद नहीं करता।"
 }

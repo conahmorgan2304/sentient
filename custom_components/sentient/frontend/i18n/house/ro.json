@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Setările păstrează acum fiecare modificare – din pagina Setări, prin voce, din asistent sau dintr-o copie de rezervă restaurată – cu valoarea de dinainte. Setări → Modificări recente o anulează pe oricare dintr-o atingere.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient verifică dovezile înainte să răspundă despre înregistrări sau starea sistemului și pune o întrebare adevărată când îi ceri.",
  "Undo in Settings now leaves newer changes in place.": "Anularea unei modificări din Setări păstrează acum modificările mai recente.",
- "Ordinary tablet notices no longer push active alerts out of view.": "Notificările obişnuite de pe tabletă nu mai ascund alertele active."
+ "Ordinary tablet notices no longer push active alerts out of view.": "Notificările obişnuite de pe tabletă nu mai ascund alertele active.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Dacă reîncărcarea nu se poate termina, Sentient nu mai oprește prematur lista de sarcini."
 }

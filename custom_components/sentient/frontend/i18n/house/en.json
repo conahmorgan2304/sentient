@@ -477,6 +477,7 @@
  "I've switched off {a}",
  "I've updated what I know: \"{a}\"",
  "I've updated what I know: {a}.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.",
  "If device choices cannot be checked, guarded voice control asks you to repeat the full request with the device name.",
  "If it's a battery camera, add a wake action under Sleepy cameras.",
  "If the AI fails after a device was switched, the reply now names what was done instead of saying it can't confirm.",

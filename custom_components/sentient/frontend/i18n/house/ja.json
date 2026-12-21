@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "設定ページ、音声、ウィザード、復元したバックアップによる変更を、変更前の値とあわせてすべて記録するようになりました。設定 → 最近の変更 で、どれでもワンタップで元に戻せます。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient は録画やシステムの状態について答える前に根拠を確認し、頼まれたときは実際に質問します。",
  "Undo in Settings now leaves newer changes in place.": "設定で変更を元に戻しても、その後の変更は保持されるようになりました。",
- "Ordinary tablet notices no longer push active alerts out of view.": "タブレットの通常の通知で、対応中の警告が隠れなくなりました。"
+ "Ordinary tablet notices no longer push active alerts out of view.": "タブレットの通常の通知で、対応中の警告が隠れなくなりました。",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "再読み込みが完了できない場合でも、Sentient はタスク受信箱を途中で停止しなくなりました。"
 }

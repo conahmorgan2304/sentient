@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Настройки теперь хранят каждое изменение — со страницы настроек, голосом, мастером или из восстановленной копии — вместе с прежним значением. Настройки → Последние изменения отменяет любое одним касанием.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient проверяет данные, прежде чем говорить о записях или состоянии системы, и задаёт настоящий вопрос, когда вы об этом просите.",
  "Undo in Settings now leaves newer changes in place.": "Отмена изменения в настройках теперь сохраняет более поздние изменения.",
- "Ordinary tablet notices no longer push active alerts out of view.": "Обычные уведомления на планшете больше не скрывают активные предупреждения."
+ "Ordinary tablet notices no longer push active alerts out of view.": "Обычные уведомления на планшете больше не скрывают активные предупреждения.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Если перезагрузка не завершается, Sentient больше не останавливает очередь задач раньше времени."
 }

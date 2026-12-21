@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "Die Einstellungen merken sich jetzt jede Änderung – auf der Einstellungsseite, per Sprache, im Assistenten oder durch eine wiederhergestellte Sicherung – samt dem vorherigen Wert. Einstellungen → Letzte Änderungen macht jede davon mit einem Tipp rückgängig.",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient prüft die Belege, bevor es über Aufnahmen oder den Systemzustand spricht, und stellt auf Wunsch eine echte Frage.",
  "Undo in Settings now leaves newer changes in place.": "Beim Rückgängigmachen in den Einstellungen bleiben neuere Änderungen jetzt erhalten.",
- "Ordinary tablet notices no longer push active alerts out of view.": "Normale Meldungen auf dem Tablet verdrängen keine aktiven Warnungen mehr."
+ "Ordinary tablet notices no longer push active alerts out of view.": "Normale Meldungen auf dem Tablet verdrängen keine aktiven Warnungen mehr.",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "Wenn das Neuladen nicht abgeschlossen werden kann, stoppt Sentient den Aufgabeneingang nicht mehr vorzeitig."
 }

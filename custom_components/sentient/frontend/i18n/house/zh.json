@@ -1918,5 +1918,6 @@
  "Settings now keeps every change, from the Settings page, by voice, the wizard or a restored backup, with what it was before. Settings → Recent changes puts any of them back with one tap.": "设置现在会记录每一项更改（来自设置页面、语音、向导或恢复的备份），以及更改前的值。设置 → 最近的更改，一点即可撤销其中任意一项。",
  "Sentient checks the evidence before speaking about recorded clips or system health, and asks a real question when you ask for one.": "Sentient 在谈到录像片段或系统状态前会先核实，并在你要求时提出真正的问题。",
  "Undo in Settings now leaves newer changes in place.": "在设置中撤销更改时，现在会保留较新的更改。",
- "Ordinary tablet notices no longer push active alerts out of view.": "平板上的普通通知不再遮挡仍然有效的警报。"
+ "Ordinary tablet notices no longer push active alerts out of view.": "平板上的普通通知不再遮挡仍然有效的警报。",
+ "If a reload cannot finish, Sentient no longer stops the Task inbox early.": "如果无法完成重新加载，Sentient 不再提前停止任务收件箱。"
 }
