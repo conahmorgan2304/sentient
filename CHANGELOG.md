@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.93.5
+## 1.93.6
 
 - **The 3D house is smooth on slower tablets.** On a tablet whose page is scaled down, it was drawn with about twice as many pixels as the screen has: 17 frames a second on one wall tablet. It now watches its own speed and draws fewer pixels when that helps, never softer than 0.85 of a pixel for each point on the page. If fewer pixels bring nothing, it goes back to full sharpness.
 - **The orb beside the house** is drawn at the size it's shown there, and gets its own sharpness back on the dashboard.

@@ -15,7 +15,7 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.93.5": [
+    "1.93.6": [
         "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.",
     ],
     "1.93.3": [
