@@ -578,7 +578,7 @@ test("the next morning alarm shows on the status pane from the evening before, i
     };
     const at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
     let row = await show({next_alarm:at(8), warm_by_alarm:true}, "it");
-    assert.match(await row.textContent(), /Sveglia del mattino/);
+    await row.filter({hasText:/Sveglia del mattino/}).waitFor({timeout:10000});  // the wording file arrives after the first draw
     assert.match(await row.textContent(), /caldo per allora/);
     row = await show({next_alarm:at(30), warm_by_alarm:true}, "it");
     assert.equal(await row.count(), 0);  // not until the evening before
