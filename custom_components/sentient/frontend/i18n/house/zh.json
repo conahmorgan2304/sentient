@@ -1956,6 +1956,12 @@
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "问它什么用得最多、某样东西开了多久，或本周与上周相比如何，它会根据家里自己的历史来回答。",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "现在它会在家里安静时于后台思考：当某件事总被撤销时建议更改，并在提出新自动化之前先用过去几周试验。",
  "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修复自身问题（设置 → 想法）：出故障的集成，或指向已改名设备的自动化。它会先询问。",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "现在断网了，我只能做家里的事，比如灯光、暖气和定时器。",
+ "The internet is down: voice is working from home only": "已断网：语音仅在家中工作",
+ "The internet is back: voice is using the AI again": "网络已恢复：语音重新使用 AI",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "断网时，Sentient 会察觉，并立即在家中完成简单命令，而不是等待 AI（设置 → 语音备份）。",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "对话会跟着您：在另一个房间说“turn it off again”，Sentient 就知道您指什么。触摸墙面平板现在也表示有人在。",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 会看场合：夜间回答更轻，正在播放内容或您赶时间时回答更短（设置 → 嗓音）。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 页面换上新外观：中央是鲜活的光球，你的一天以圆环画在它周围。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“想法”现在会以星图向管理员显示 Sentient 的记忆。点一下星星即可阅读。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 仪表板的顶部更清晰，并新增“灯光”面板，点一下就能开关灯。"

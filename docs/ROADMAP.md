@@ -323,7 +323,7 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.17.1 — Situations with a start, evidence, certainty and end (said as over once over); faded adopted routines asked about once; ready-for-tonight follow-ups kept over a restart; repeated prompt rules said once.
 - [x] 1.32.0 — Tidy checks (optional): cameras or spots looked at when a room goes quiet, at set times or by voice ("is the house tidy?"); said out loud with up to three reminders and a thank-you. The Sentient Dashboard has an upright layout for portrait screens.
 - [x] 1.50.0 — Sentient Dashboard pop-ups follow the command-centre layout (Security radar and perimeter, Climate thermal map, Lights/Devices switch tiles with All off, Outside, Sentient status); touch scrolling that is not redrawn under a finger; tap outside closes.
-- [x] 1.83.1 — New look for the sidebar page, Settings and the Sentient Dashboard: living orb with a day ring, memory map, learning rings, one-tap Lights panel.
+- [x] 1.86.1 — New look for the sidebar page, Settings and the Sentient Dashboard: living orb with a day ring, memory map, learning rings, one-tap Lights panel.
 - [x] 1.82.0 — Sentient Dashboard phone layout; Settings saves only changed fields and reads again on opening; search opens at the setting; cards redraw only when their content changes; small text, contrast and keyboard access on the sidebar page.
 - [x] 1.83.0 — Learns, automates and repairs: usage questions from the ledger, background thinking (switch-backs, rehearsed automations, drifting devices) and self-repair, all through one list of ideas.
 
@@ -337,4 +337,5 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [ ] Compare authorised descriptions of the same recorded camera event using structured, non-biometric fields and explicit uncertainty.
 - [x] Optional on-demand investigation of one explicitly paired entry contact and inside camera. Compare retained observations and flag uncertain or competing sequences without activating a route.
 - [x] Voice that checks itself: a reply is compared with what the tools did before it is spoken, with one more try when it falls short; "ask first" devices are put back if the AI changes them unasked; "volume 3" done locally as 30% (1.81.0)
+- [x] Voice that works through an internet outage, follows people and conversations between rooms, and suits its answers to the moment (1.86.0)
 - [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.

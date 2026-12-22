@@ -13,6 +13,18 @@ FROZEN_START = "2026-12-16 20:00:00+00:00"
 
 
 @pytest.fixture(autouse=True)
+def internet_is_up():
+    """No test may look for the real internet; the outage tests say when it's down."""
+    from unittest.mock import patch
+
+    async def connected() -> bool:
+        return True
+
+    with patch("custom_components.sentient.outage._connected", connected):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def auto_enable_custom_integrations(request):
     """Let Home Assistant load custom_components/sentient.
 

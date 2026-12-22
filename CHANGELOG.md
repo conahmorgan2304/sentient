@@ -1,12 +1,23 @@
 # Changelog
 
-## 1.83.1
+## 1.86.1
 
 - **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
 - **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
 - **Learning you can see.** The learning figures are now rings with a trend line under them.
 - **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
 - **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
+## 1.86.0
+
+- **Voice keeps working when the internet doesn't.** Only three exact error phrases used to count as "the AI was never reached", so a lost connection ended in "I couldn't confirm the whole request". A request that never left the house now goes straight to Home Assistant's own agent, as long as nothing was already done. When an AI that needs the internet fails or stays silent, Sentient makes one short connection to two public DNS servers (1.1.1.1 and 8.8.8.8, nothing about the house is sent). If neither answers, requests stop waiting for the AI until a connection works again, and anything only the AI can answer is told "The internet is down, so I can only do things at home". The timeline has a line when it goes and when it's back, and the doctor says which voice parts still need the internet: speech-to-text and text-to-speech in the cloud need the backup below. New setting **Keep working without the internet** (Settings → Voice backup), on by default (`outage.py`).
+- **Backup hearing and speaking.** Assist has no backup for cloud speech. Sentient can now add its own speech-to-text and text-to-speech for an Assist pipeline, each with a main engine and a backup: audio and text go straight through to the main one, and if it fails or stays silent for six seconds after the last word, the same audio or text goes to the backup (such as Speech-to-Phrase or Whisper, and Piper). An engine that needs the internet is skipped while the internet is down. Audio is held in memory for that one request only. New settings under Settings → Voice backup, off by default; switched off, the two only pass things on to the main engines, so a pipeline using them keeps working (`home_speech.py`, `stt.py`, `tts.py`).
+- **The backup agent's work is checked too.** What it does now goes through the same confirmation and put-back checks as the main agent's.
+- **Tablet touches show someone's there.** A wall tablet's "Last interaction" sensor counts as a sign of someone in its room for a few minutes. New setting **Tablet touches show someone's there**, on by default. Kept in memory only (`presence.py`).
+- **Who's where follows people.** Someone last heard in a room can be followed by the movement since, for up to 30 minutes and only when just one other room could be it; it is always called a guess. "Tell Alex tea's ready" can be spoken in the room Alex is in (`whereabouts.py`, `llm_api.py`).
+- **Carry on from another room.** "Turn it off again" in another room within five minutes continues the last conversation when it's clear which. Never between two recognised people, never to or from a private room, and a yes or a confirmation never carries over. New setting **Carry on from another room**, on by default (`roaming.py`).
+- **Read the room.** Answers are shorter when something is playing or several requests come quickly, and the voice knows if its last question went unanswered. Plain rules, no extra AI call. New setting **Read the room**, on by default (`manner.py`).
+- **Softer replies at night.** In quiet hours or when the house is asleep, the speaker being talked to drops to the night volume for the answer, then goes back, also after a restart. It needs a night volume, and a volume chosen by voice is left alone. New setting **Softer replies at night**, on by default.
 
 ## 1.83.0
 

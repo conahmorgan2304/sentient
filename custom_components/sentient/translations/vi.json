@@ -278,6 +278,12 @@
           "voice_agent": "Tác nhân giọng nói AI chính",
           "backup_agent": "Trợ lý dự phòng",
           "offline_answers": "Trả lời các câu hỏi phổ biến mà không cần AI",
+          "work_offline": "Vẫn hoạt động khi mất internet",
+          "home_speech": "Dự phòng nghe và nói",
+          "speech_hears": "Giọng nói thành văn bản chính",
+          "speech_hears_backup": "Giọng nói thành văn bản dự phòng",
+          "speech_speaks": "Văn bản thành giọng nói chính",
+          "speech_speaks_backup": "Văn bản thành giọng nói dự phòng",
           "animal_sensors": "Cảm biến nhiệt độ của động vật",
           "away_lights_on": "Đèn sân khách",
           "holiday_mode": "Chế độ nghỉ lễ",
@@ -353,6 +359,9 @@
           "room_memory": "Bộ nhớ ngắn hạn cho mỗi phòng",
           "know_people": "Biết ai có thể đang nói",
           "instant_answers": "Câu trả lời tức thì",
+          "carry_between_rooms": "Tiếp tục từ phòng khác",
+          "read_the_room": "Hiểu tình huống",
+          "soft_night_replies": "Trả lời nhỏ hơn vào ban đêm",
           "voice_self_check": "Kiểm tra câu trả lời trước khi nói",
           "local_commands": "Lệnh đơn giản không cần AI",
           "shadow_reflexes": "Phản xạ: chỉ học",
@@ -400,6 +409,7 @@
           "watch_actions": "Đồng hồ và lời nhắc có thể hoạt động",
           "memory_time": "Trí nhớ hiểu được thời gian",
           "who_where": "Biết ai ở đâu",
+          "tap_presence": "Chạm máy tính bảng cho biết có người ở đó",
           "big_plans": "Kế hoạch cho những yêu cầu lớn",
           "self_grading": "Chấm điểm câu trả lời của riêng mình",
           "voice_speed_watchdog": "Cơ quan giám sát tốc độ giọng nói",
@@ -716,6 +726,12 @@
           "voice_agent": "Tác nhân AI thường trả lời (ví dụ: Google AI). Trống sử dụng tác nhân trò chuyện của trang.",
           "backup_agent": "Trả lời khi tác nhân chính bị lỗi — Tác nhân riêng của Home Assistant thực hiện chiếu sáng, sưởi ấm và hẹn giờ mà không cần bất kỳ AI nào.",
           "offline_answers": "Khi tác nhân AI thất bại, “ngôi nhà có bị khóa không?”, “khi nào là lần báo thức tiếp theo của tôi?” và “có ai đến đây không?” được trả lời trực tiếp từ nhà, nói một cách đơn giản, trước khi tác nhân dự phòng được thử. Chỉ những câu hỏi, chỉ những gì người ta có thể nhìn thấy; ở chế độ khách chỉ có câu hỏi bảo mật. Tắt: mọi thứ sẽ được chuyển đến tác nhân dự phòng.",
+          "work_offline": "Khi không liên lạc được với AI, Home Assistant tự làm ngay các lệnh đơn giản. Nếu một AI cần internet bị lỗi hoặc im lặng, Sentient kết nối ngắn tới hai máy chủ DNS công cộng (1.1.1.1 và 8.8.8.8, không gửi gì về ngôi nhà) để xem có mất internet không. Trong lúc đó giọng nói không chờ AI. Tắt: không kiểm tra.",
+          "home_speech": "Assist không có dự phòng riêng cho giọng nói. Chọn các công cụ bên dưới, rồi chọn Nghe và Nói của Sentient trong pipeline Assist (Cài đặt → Trợ lý giọng nói). Nếu công cụ chính lỗi hoặc im lặng, cùng những lời đó được chuyển sang dự phòng, ví dụ Speech-to-Phrase hoặc Whisper để nghe và Piper để nói. Âm thanh chỉ giữ trong bộ nhớ cho một yêu cầu đó. Tắt: chỉ dùng công cụ chính.",
+          "speech_hears": "Thứ bạn đang dùng, ví dụ Home Assistant Cloud. Để trống: Sentient không thêm gì.",
+          "speech_hears_backup": "Dùng khi công cụ chính lỗi. Hãy chọn loại chạy tại nhà.",
+          "speech_speaks": "Thứ bạn đang dùng, ví dụ Home Assistant Cloud. Để trống: Sentient không thêm gì.",
+          "speech_speaks_backup": "Dùng khi công cụ chính lỗi. Hãy chọn loại chạy tại nhà.",
           "animal_sensors": "Cảm biến nhiệt độ chuồng, cũi, chuồng hoặc bể.",
           "away_lights_on": "Khi mọi người ra ngoài sau khi trời tối, đèn sẽ sao chép cách họ sử dụng vào cùng thời điểm này vào tuần trước (từ lịch sử của Home Assistant), cách đó vài phút. Không bắt đầu (hoặc dừng) nếu có ai ở nhà hoặc gần đây có chuyển động bên trong, đối với những người không có điện thoại theo dõi và đặt lại những gì nó đã bật. Ngoài ra còn có công tắc 'Đèn sân khách.",
           "away_people": "Trống: tất cả mọi người có một mục nhập người. Bạn có thể chọn điện thoại (trình theo dõi thiết bị) thay vì người.",
@@ -791,6 +807,9 @@
           "room_memory": "Mỗi câu trả lời bằng giọng nói trong một phòng sẽ nhận được những gì đã diễn ra trong một giờ qua: các cuộc trò chuyện trước đó trong phòng đó, những gì đã được chuyển đổi bằng giọng nói ở đó và những gì đã được thông báo ở đó. Nếu ai đó vừa nói chuyện trong một phòng khác cách đây vài phút và kể từ đó không có gì được nói ở đây thì cuộc trò chuyện đó cũng diễn ra để họ có thể tiếp tục nơi họ đã dừng lại. Không có gì mới được lưu trữ. Phòng riêng và chế độ khách chỉ lấy bản ghi phòng riêng. Tắt: không có gì được thêm vào.",
           "know_people": "Khi tính năng nhận dạng giọng nói chưa đặt tên cho người nói, Sentient sẽ xác định xem đó có thể là ai từ những thứ mà nó có thể tin cậy: một tin nhắn được nhập trong ứng dụng Home Assistant đến từ tài khoản của người đó hoặc của họ là chiếc điện thoại duy nhất được theo dõi trong phòng. Giọng nói sẽ cho biết đó có thể là ai và đặt những gì người đó đã nói về bản thân họ lên đầu tiên. Việc đoán không bao giờ cho phép bất kỳ điều gì cần xác nhận và không có gì được lưu dưới tên của họ vì điều đó. Không ở chế độ khách hoặc phòng riêng. Tắt: không cần đoán.",
           "instant_answers": "Các câu hỏi hàng ngày được trả lời ngay từ trong nhà, trước AI: thời gian, thời tiết bên ngoài, thiết bị được đặt tên đang bật, tắt, mở hay khóa, nhiệt độ phòng, báo thức hoặc lời nhắc tiếp theo, khách đến thăm và liệu ngôi nhà có bị khóa hay không. Chỉ những câu hỏi, chỉ một thiết bị duy nhất phù hợp rõ ràng và được tiếp xúc với trợ lý giọng nói; mọi thứ khác sẽ được chuyển đến AI như bình thường. Nội dung trao đổi được thêm vào cuộc trò chuyện để người theo dõi vẫn biết nội dung được hỏi. Khách và phòng riêng chỉ nhận được thông tin về thời gian, thời tiết và trạng thái thiết bị. Tắt: mọi câu hỏi sẽ được chuyển đến AI. Nó cũng trả lời thùng rác nào cần đưa ra ngày mai, danh sách việc cần làm có gì, thiết bị đang theo dõi đã chạy xong chưa và Sentient đang để ý điều gì (không áp dụng cho khách hoặc phòng riêng).",
+          "carry_between_rooms": "Nói \"tắt lại đi\" ở phòng khác trong vòng năm phút sẽ tiếp tục cuộc trò chuyện gần nhất nếu rõ là cuộc nào. Không giữa hai giọng khác nhau và không với phòng riêng tư. Lời đồng ý hay xác nhận không bao giờ được chuyển theo.",
+          "read_the_room": "Câu trả lời ngắn hơn khi đang phát gì đó hoặc bạn yêu cầu nhiều việc nhanh, và Sentient biết nếu câu hỏi gần nhất của nó chưa được trả lời. Quy tắc đơn giản, không thêm AI.",
+          "soft_night_replies": "Trong giờ yên tĩnh hoặc khi cả nhà ngủ, loa giảm xuống âm lượng ban đêm để trả lời rồi trở lại. Cần đặt âm lượng ban đêm.",
           "voice_self_check": "Trước khi nói, Sentient so câu trả lời với những gì thực sự đã làm. Nếu câu trả lời nhận là đã làm điều mà không công cụ nào làm, hoặc nói về việc đã qua mà chưa tra cứu, AI được thử thêm một lần. Chỉ khi đó mới có thêm một lần gọi AI, và không bao giờ khi có thể đã có gì đó được thực hiện. Mặc định bật.",
           "local_commands": "Bật hoặc tắt đèn và quạt, và tắt công tắc, cho một thiết bị được gọi đúng tên (\"tắt đèn bếp\"), được làm ngay mà không gọi AI. Áp dụng cùng các bước kiểm tra như điều khiển có bảo vệ, và câu trả lời nói thiết bị đã báo gì. Mọi thứ khác vẫn đến AI. Bật theo mặc định.",
           "shadow_reflexes": "Theo dõi những yêu cầu giọng nói tiếng Anh ngắn mà AI đáp lại bằng cách tắt một đèn hoặc một quạt. Khi thiết bị thật sự tắt và không có gì bị sửa lại, nó học cách nói đó cho phòng đó. Nó không bao giờ tự hành động: trang Mind cho biết một phản xạ đã học lẽ ra khớp và đồng ý bao nhiêu lần. Những gì đã học (phòng, thiết bị và dấu vân tay của lời nói, không bao giờ là lời nói) được giữ lại sau khi khởi động lại và bị quên nếu một tuần không dùng. Tắt sẽ xóa đi.",
@@ -838,7 +857,8 @@
           "sequence_watches": "Thông báo nếu sự kiện cuối không được ghi lại sau khi các sự kiện trước xảy ra đúng thứ tự. Tắt sẽ huỷ theo dõi.",
           "watch_actions": "Đồng hồ và lời nhắc có thể làm cũng như nói, kiểm tra tình trạng trước và đợi điều gì đó kéo dài: \"nếu cửa sau mở trong mười phút, hãy tắt đèn hành lang và cho tôi biết\", \"khi giặt xong, hãy bật đèn hành lang\", \"lúc 11 giờ, nếu cửa sau vẫn mở, hãy cho tôi biết\". Giọng nói sẽ đọc lại từng thông tin và nó chỉ được thiết lập sau khi bạn đồng ý ở lượt tiếp theo. Chỉ các thiết bị được tiếp xúc với trợ lý giọng nói, không bao giờ có báo thức, khóa, tập lệnh hoặc bất kỳ thứ gì trong danh sách không bao giờ chạm vào; mỗi thiết bị sẽ được kiểm tra sau đó và câu trả lời cho biết điều gì đã không xảy ra. Tắt: đồng hồ và lời nhắc chỉ phát biểu như trước đây và những đồng hồ đã đặt sẽ không hoạt động.",
           "memory_time": "Những điều được nói chỉ đúng trong một thời gian, hãy tự mình xác định ngày kết thúc: \"bây giờ\", \"vào lúc này\", \"tuần này\", \"cho đến thứ Sáu\" và những thứ chỉ xảy ra một lần (\"Tôi đã bật máy sưởi\") được lưu giữ trong một ngày với ngày được ghi vào, thay vì trở thành sự thật vĩnh viễn. Mỗi ngày một lần, một thông tin chưa ai xác nhận hoặc sử dụng trong ba tháng sẽ được kiểm tra với bạn. Phản ánh qua đêm cũng viết một câu chuyện ngắn mỗi ngày (không có cuộc gọi AI bổ sung), được lưu giữ trong 60 ngày, vậy \"thứ Bảy tuần trước chúng ta đã làm gì?\" hoặc \"Lần cuối cùng nồi hơi hoạt động là khi nào?\" có thể được trả lời Cần sự phản ánh qua đêm cho các câu chuyện và kiểm tra. Tắt: ký ức chỉ giữ lại ngày tháng mà chúng đặt tên và không có câu chuyện nào được lưu giữ (những câu chuyện đã lưu sẽ bị xóa).",
-          "who_where": "Tổng hợp những gì mỗi nguồn biết — trình theo dõi phòng điện thoại (đặt trong Giọng nói), người được nhận ra lần cuối đang nói chuyện và ở đâu cũng như chuyển động khi chỉ có một người ở nhà — thành một dự đoán tốt nhất cho mỗi người: phòng nào, mức độ chắc chắn và kể từ khi nào. Giọng nói được đưa ra thay vì dòng theo dõi phòng đơn giản, cho biết mức độ chắc chắn của nó và không bao giờ nói bất cứ điều gì về người không có nhà. Không có gì được lưu trữ. Tắt: giọng nói chỉ có dòng theo dõi phòng như trước.",
+          "who_where": "Tổng hợp những gì mỗi nguồn biết — trình theo dõi phòng điện thoại (đặt trong Giọng nói), người được nhận ra lần cuối đang nói chuyện và ở đâu cũng như chuyển động khi chỉ có một người ở nhà — thành một dự đoán tốt nhất cho mỗi người: phòng nào, mức độ chắc chắn và kể từ khi nào. Giọng nói được đưa ra thay vì dòng theo dõi phòng đơn giản, cho biết mức độ chắc chắn của nó và không bao giờ nói bất cứ điều gì về người không có nhà. Không có gì được lưu trữ. Tắt: giọng nói chỉ có dòng theo dõi phòng như trước. Chuyển động cũng có thể theo một người từ phòng nơi họ được nghe thấy lần cuối.",
+          "tap_presence": "Máy tính bảng treo tường báo lần chạm gần nhất (cảm biến \"Last interaction\") được tính là có người trong phòng trong vài phút. Giúp chọn nơi phát tiếng và biết ai ở đâu. Chỉ lưu trong bộ nhớ tạm.",
           "big_plans": "\"Chuẩn bị sẵn sàng cho buổi tối xem phim ở nhà\" hoặc \"sắp xếp nhà cửa, chúng ta sẽ đi xa\": giọng nói lập ra một kế hoạch ngắn gồm các bước của thiết bị, đọc lại và chỉ thực hiện việc đó sau khi đồng ý ở lượt tiếp theo. Sau đó, mỗi bước sẽ được kiểm tra trên thiết bị và câu trả lời cho biết điều gì đã không xảy ra. Chỉ những thiết bị được tiếp xúc với trợ lý giọng nói; không bao giờ báo động, khóa, tập lệnh hoặc danh sách không bao giờ chạm; lên đến 12 bước. Tắt: các yêu cầu lớn được xử lý từng thiết bị một, như trước đây.",
           "self_grading": "Mỗi đêm, giọng nói nói ngày hôm đó về việc thứ gì đó đang bật, tắt, mở hay đóng sẽ được đối chiếu với những gì ngôi nhà ghi lại vào thời điểm đó. Một lỗi sai sẽ được thêm vào \"Nơi giọng nói bị sai\" trên trang Tâm trí và trở thành một bài học (\"kiểm tra cửa sau trước khi nói xem nó có mở không\"), vì vậy nó sẽ cải thiện mà không cần sửa chữa. Không có AI. Cần nhật ký độ tin cậy. Tắt: không có gì được kiểm tra.",
           "voice_speed_watchdog": "Bật: thông báo khi người nói mất nhiều thời gian để nghe bạn hơn so với thời gian bạn nói (âm thanh của loa đến chậm hơn thời gian thực) và đưa vào dòng thời gian kèm theo đề xuất khởi động lại. Tắt: không kiểm tra.",
@@ -1053,6 +1073,16 @@
       },
       "alexa": {
         "name": "Dành cho Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Nghe"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Nói"
       }
     }
   },
