@@ -415,7 +415,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "goal_plans", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -1834,7 +1834,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Thinking", "open": True, "names": [
             "conversation_memory", "follow_ups", "reflection", "reflection_time", "foresight", "foresight_time"]},
         {"title": "More thinking", "open": False, "names": [
-            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
+            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
             "background_thinker", "house_model", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
@@ -1876,6 +1876,7 @@ DEPENDS: dict[str, str] = {
                                     "ground_control_share_name", "ground_control_personal_memories")},
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "ask_first_label": "ask_first_by_label",
+    "goal_plans": "house_model",
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
     "floor_hold_minutes": "floor_presence",

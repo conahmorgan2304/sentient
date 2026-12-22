@@ -144,8 +144,10 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_maintenance"]),
         ("manuals", r"manual|instructions|warranty|guarantee|receipt|filter|descale|model number|how do (?:i|you) (?:clean|reset|change|fit)",
          ["sentient_manual"]),
-        ("goals", r"\bgoals?\b|\baim\b|target|use less|cut (?:down|back)|reduce|save (?:energy|money)|how are we doing",
-         ["sentient_goal", "sentient_energy", "sentient_heating"]),
+        ("goals", r"\bgoals?\b|\baim\b|target|use less|cut (?:down|back)|reduce|save (?:energy|money)|how are we doing|"
+                  r"\bready (?:for|by|in time)\b|\bby (?:\d|noon|midday|midnight)|\bkeep (?:us|it|me|the (?:house|place|kids))\b|\bbudget\b|"
+                  r"(?:under|below|more than|within) [£$€]?\d|\ba day\b",
+         ["sentient_house_goal", "sentient_goal", "sentient_energy", "sentient_heating"]),
         ("meters", r"\bwater\b|\bgas\b|\bleak\b|burst|\bmeter\b|\bpipes?\b|\btaps?\b|\btoilet\b|\bheating (?:use|cost)\b",
          ["sentient_meters"]),
         ("books", r"\bbook|read (?:to me|me|my|the|some|for|it|on)|carry on (?:reading|with)|keep reading|chapter|audiobook|"

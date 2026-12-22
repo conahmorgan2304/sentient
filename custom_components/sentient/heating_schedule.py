@@ -491,6 +491,8 @@ class HeatingProgrammes:
         window = getattr(rt, "window_heat", None)
         if window is not None and window.holding(heater):
             return True  # turned down for an open window: it puts it back itself when the window's shut
+        if (goals := getattr(rt, "goal_plans", None)) is not None and goals.holding(heater):
+            return True  # a goal has it, and hands it back
         boost = getattr(getattr(rt, "heating", None), "_boosted", {}).get(heater)
         if boost and boost.get("status") in ("active", "pending"):
             until = dt_util.parse_datetime(boost.get("until") or "")
@@ -556,7 +558,8 @@ class HeatingProgrammes:
             if state is None or state.state in ("unknown", "unavailable") or blocked(self.hass, heater) \
                     or heater in (rt.options.get(CONF_NEVER_ENTITIES) or []) \
                     or getattr(getattr(rt, "heating", None), "_boosted", {}).get(heater) is not None \
-                    or (getattr(rt, "window_heat", None) is not None and rt.window_heat.holding(heater)):
+                    or (getattr(rt, "window_heat", None) is not None and rt.window_heat.holding(heater)) \
+                    or (getattr(rt, "goal_plans", None) is not None and rt.goal_plans.holding(heater)):
                 self._manual.pop(heater, None)
                 continue
             active = _active_period(programmes, heater, local)

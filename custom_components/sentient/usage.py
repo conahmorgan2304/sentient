@@ -44,6 +44,7 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "window_heating": ("Open-window heating", "window_heating", "heating", (), ("window heating",)),
     "manuals": ("Manuals", "manuals", "reading", ("sentient_manual",), ()),
     "house_model": ("House model", "house_model", "memory", ("sentient_what_if",), ()),
+    "goal_plans": ("Goals it works at itself", "goal_plans", "mind", ("sentient_house_goal",), ("goals",)),
     "goals": ("Goals", "goals", "mind", ("sentient_goal",), ()),
     "music": ("Music by asking", "music", "voice", ("sentient_music",), ()),
     "search": ("Web search", "web_search", "search", ("sentient_search",), ()),

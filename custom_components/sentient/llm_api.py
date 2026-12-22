@@ -1953,6 +1953,69 @@ class GoalTool(_Tool):
         return await rt.goals.async_set(a["title"], entity, a["aim"], a["days"])
 
 
+class HouseGoalTool(_Tool):
+    acts = True
+    name = "sentient_house_goal"
+    description = (
+        "Goals the house works at by itself until they're done. kind='comfort': 'keep us warm but under £4 a day' "
+        "(temperature; max_cost a day in pounds, or max_hours of heating a day; from/until as HH:MM; for_days). "
+        "kind='ready': 'get the house ready for guests at 7' (by as HH:MM; temperature; steps on devices that exist here, "
+        "like {action: 'light.turn_on', target: 'hall light', brightness_pct: 60}; keep_hours). It plans, starts the "
+        "heating in time, checks what happened and adjusts. If no temperature is given for warmth, ask. action='start' "
+        "with confirmed false first: read back 'read_back' word for word, and only after their yes on the next turn call "
+        "again with exactly the same details and confirmed true. action='list': how they're going. action='stop' with the "
+        "title. Never for changing the heating now (just do that), never locks or alarms."
+    )
+    parameters = vol.Schema({
+        vol.Required("action"): vol.In(["start", "list", "stop"]),
+        vol.Optional("kind"): vol.In(["comfort", "ready"]),
+        vol.Optional("title"): cv.string,
+        vol.Optional("temperature"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("max_cost"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0))),
+        vol.Optional("max_hours"): vol.Any(None, vol.All(vol.Coerce(float), vol.Range(min=0, max=24))),
+        vol.Optional("from"): cv.string,
+        vol.Optional("until"): cv.string,
+        vol.Optional("for_days"): vol.Coerce(int),
+        vol.Optional("by"): cv.string,
+        vol.Optional("keep_hours"): vol.Coerce(float),
+        vol.Optional("steps"): [_STEP],
+        vol.Optional("confirmed", default=False): cv.boolean,
+    })
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        from .readback import current, readbacks
+
+        rt = _runtime(hass)
+        plans = getattr(rt, "goal_plans", None) if rt is not None else None
+        if plans is None or not plans.enabled or not rt.house_model.enabled:
+            return {"error": "Goals the house works at itself are switched off in Settings."}
+        if _household_private(hass, llm_context):
+            return {"error": "Household goals aren't shared with guests or in a private room."}
+        a = tool_input.tool_args
+        if a["action"] == "list":
+            return {"goals": plans.listing()}
+        if a["action"] == "stop":
+            ended = await plans.async_end(str(a.get("title") or ""))
+            return {"stopped": ended["title"]} if ended else {"error": "Which goal?", "goals": plans.listing()}
+        if not a.get("kind") or not a.get("title"):
+            return {"error": "Say which kind of goal it is, with a short title."}
+        goal, words = await plans.async_prepare(a)
+        if goal is None:
+            return {"error": words}
+        # the title and the wording may change on the yes; what will be done may not
+        details = {k: v for k, v in a.items() if k not in ("confirmed", "title", "action")}
+        if not a.get("confirmed"):
+            readbacks(rt).propose("goal", details, current())
+            return {"read_back": f"{words} Shall I?", "next": "Read this back word for word and wait. Only after a clear yes, call "
+                    "sentient_house_goal again with exactly the same details and confirmed true."}
+        if refused := readbacks(rt).confirm("goal", details, current()):
+            return {"error": refused}
+        plans.add(goal)
+        return {"said": "That's set. I'll keep an eye on it.", "goal": goal["title"]}
+
+
 def _exposed(hass: HomeAssistant, entity_id: str) -> bool:
     """Whether voice assistants may use this entity (Settings → Voice assistants → Expose)."""
     try:
@@ -3905,6 +3968,7 @@ class SentientAPI(llm.API):
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([SettingsTool()] if rt0 is not None and rt0.options.get("voice_settings", True) else []), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
                  *([WhatIfTool()] if rt0 is not None and rt0.options.get("house_model") else []),
+                 *([HouseGoalTool()] if rt0 is not None and rt0.options.get("goal_plans") and rt0.options.get("house_model") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),
                  *([GameTool()] if _games(self.hass) is not None else []),
@@ -4218,6 +4282,10 @@ class SentientAPI(llm.API):
                 and (goal_line := rt.goals.prompt_line())):
             lines.append(goal_line)
             changing(len(lines) - 1)  # progress moves on
+        if (getattr(rt, "goal_plans", None) is not None and rt.goal_plans.enabled and has("sentient_house_goal")
+                and (goal_line := rt.goal_plans.prompt_line())):
+            lines.append(goal_line)
+            changing(len(lines) - 1)
         from .capabilities import line as capability_line
 
         if can := capability_line(self.hass, opts):
