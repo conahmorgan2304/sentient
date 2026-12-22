@@ -173,6 +173,7 @@ async def test_it_learns_the_house_from_the_recorder(recorder_mock, hass: HomeAs
     assert model.problem is None and model.learned_at  # nothing learned before: it learned as it started
     lounge = ar.async_get(hass).async_get_area_by_name("Lounge").id
     assert model.room_sensors() == {lounge: [LOUNGE]}  # never the tablet's own chip
+    assert model.usuals[KETTLE]["latest"] == pytest.approx(0.3)  # yesterday: today, half over, is never taken for a whole day
     for learned in (model.room(lounge), model.zone(HEATER)):
         assert learned.loss == pytest.approx(0.03, abs=0.01) and learned.gain == pytest.approx(1.2, abs=0.2)
     kettle = model.device(KETTLE)

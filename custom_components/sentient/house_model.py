@@ -269,7 +269,8 @@ class HouseModel:
             return {
                 "hours": rows(temps, "hour", {"mean"}, until), "used": rows(totals, "hour", {"change"}, until),
                 "peaks": rows(set(power.values()), "hour", {"max"}, until),
-                "days": rows(set(kinds), "day", {"mean", "change"}, dt_util.as_utc(midnight)),
+                # up to a second before midnight: asked by the day, Home Assistant includes the whole day the end falls in
+                "days": rows(set(kinds), "day", {"mean", "change"}, dt_util.as_utc(midnight) - timedelta(seconds=1)),
                 "states": history.get_significant_states(self.hass, since, now, tracked, significant_changes_only=False,
                                                          minimal_response=False) if tracked else {},
             }
