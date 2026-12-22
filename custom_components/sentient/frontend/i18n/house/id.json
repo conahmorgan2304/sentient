@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Saat Anda meminta keterampilan yang sudah dipelajari Sentient, kini langsung dijalankan, bukan dijawab masih belajar.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Halaman Sentient punya tampilan baru: bola hidup di tengah, dengan hari Anda digambar sebagai cincin di sekelilingnya.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Pikiran” kini menampilkan ingatan Sentient kepada administrator sebagai peta bintang. Ketuk bintang untuk membacanya.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Dasbor Sentient punya bagian atas yang lebih jelas dan panel “Lampu”, tempat satu ketukan menyalakan atau mematikan lampu."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Dasbor Sentient punya bagian atas yang lebih jelas dan panel “Lampu”, tempat satu ketukan menyalakan atau mematikan lampu.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Ingatan kini sampai ke suara: yang disematkan ikut dalam setiap permintaan, dan sisanya ditemukan dari apa yang Anda tanyakan, juga dengan kata lain.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Koreksi Anda kini berlaku saat Anda bertanya tentang kamera, dan koreksi tentang hal lain tidak lagi ikut dalam perintah lampu biasa."
 }

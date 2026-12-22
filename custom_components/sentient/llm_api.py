@@ -27,6 +27,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers import llm
 from homeassistant.util import dt as dt_util
 
+from .memory import expiry_for, prompt_note
 from .temperature import ha_unit, to_ha
 from homeassistant.util.json import JsonObjectType
 
@@ -636,6 +637,7 @@ class ForgetTool(_Tool):
 STOPWORDS = {"the", "and", "you", "what", "who", "how", "when", "where", "why", "are", "was", "has", "have", "with", "that",
              "this", "for", "can", "does", "did", "there", "they", "them", "our", "your", "tell", "please", "about", "any",
              "anything", "today", "now", "right", "just", "get", "got", "his", "her", "its", "into", "from", "out", "off"}
+PINNED_CHARS, ABOUT_CHARS = 1600, 1600  # how much of the prompt memories may take: pinned, and about the request
 RECENT_SKIP = {"held", "digest", "mind", "loop", "learned"}
 EVERYWHERE = re.compile(r"(the )?(everywhere|every ?(one|body|room|speaker)s?|all( the)?( (speakers|rooms))?|(the )?whole house|all over( the house)?|house)")
 
@@ -4427,6 +4429,7 @@ class SentientAPI(llm.API):
                          "mode. Never guess an ID. Use sentient_alarm with silent=true and confirmed=false. "
                          "For switch power use turn_on or turn_off, never hvac_mode. Stop after read_back, "
                          "ask the user and wait for their next turn.")
+        preview = getattr(llm_context, "platform", "") == "sentient_preview"  # someone's checking: nothing is used up
         schedule = schedule_request(asked)
         description = camera_description_request(asked)
         history = (history_request(asked) or description) and not schedule
@@ -4495,7 +4498,8 @@ class SentientAPI(llm.API):
             )
             from .sessions import COMMAND
 
-            if not (asked and COMMAND.search(asked)) and not rt.speech.quiet_now() and (due := rt.threads.take_due()):
+            if not preview and not (asked and COMMAND.search(asked)) and not rt.speech.quiet_now() and (
+                    due := rt.threads.take_due()):
                 lines.append(
                     f"Something to ask about, once: \"{due['question']}\" ({due['about']}). After you've answered, "
                     "ask it naturally as your follow-up question, unless the person is dealing with something urgent "
@@ -4545,34 +4549,45 @@ class SentientAPI(llm.API):
         from .lessons import for_prompt as lessons_for
 
         # a correction worked out overnight is a guess, like any other: marked, as the memories below are
-        lessons, lesson_lines = ([], []) if private or camera or schedule else lessons_for(
-            rt.memory, voice_id.speaker_scope(self.hass, opts, rt.memory.items), asked)
+        # one about a day is no evidence of when an event is: the calendar is read for that
+        lessons, lesson_lines = ([], []) if private else lessons_for(
+            rt.memory, [m for m in voice_id.speaker_scope(self.hass, opts, rt.memory.items)
+                        if not schedule or not expiry_for(m.text)], asked)
         if lessons:
             lines.append("You've been corrected on these before — get them right first time:")
             lines.extend(lesson_lines)
-            if asked:
+            if asked and not preview:
                 rt.memory.note_used(lessons)
         if not (private or camera or schedule) and getattr(rt, "tastes", None) is not None and (
                 usual_levels := rt.tastes.prompt_line(asked, room)):
             lines.append(usual_levels)
-        memories = [] if private or schedule or camera else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
-                                                      bool(opts.get(CONF_RELEVANT_MEMORIES, True)))
+        memories = [] if private else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
+                                                     bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=not preview,
+                                                     pinned_only=bool(camera or schedule))
         memories = [m for m in voice_id.speaker_scope(self.hass, opts, memories) if m not in lessons]
         # Keep the best-ranked memories within a character budget. Tool recall remains available.
-        selected = []
-        remaining = 2200
-        for memory in memories:
+        # Pinned ones have their own, so many of them can't crowd out what was asked about, nor the other way round.
+        pinned, about = [], []
+        room_left = {True: PINNED_CHARS, False: ABOUT_CHARS}
+        # newest first, so one just pinned is never the one left out
+        for memory in [*reversed([m for m in memories if m.pinned]), *(m for m in memories if not m.pinned)]:
             size = min(240, len(memory.text)) + 14
-            if size > remaining:
-                break
-            selected.append(memory)
-            remaining -= size
-        memories = selected
-        if memories:
+            if size <= room_left[memory.pinned]:
+                room_left[memory.pinned] -= size
+                (pinned if memory.pinned else about).append(memory)
+        pinned.reverse()
+        if pinned:
+            start = len(lines)
+            lines.append("Always keep these in mind (the household pinned them; they say nothing about what's on a "
+                         "camera now or when an event is):")
+            lines.extend(f"- {m.text[:240]}{prompt_note(m)}" for m in pinned)
+            fixed(start)  # the same whatever was asked
+        if about:
             lines.append("Things you know about this household (marked: a guess worked out from what happened, "
                          "not something a person told you — say so, or check, before relying on it):")
-            lines.extend(f"- {m.text[:240]}" + (" (a guess)" if getattr(m, "basis", "said") == "guess" else "") for m in memories)
-            lines.append("Use sentient_recall for anything not listed here.")
+            lines.extend(f"- {m.text[:240]}{prompt_note(m)}" for m in about)
+        if memories := [*pinned, *about]:
+            lines.append("Use sentient_recall for anything about the household not listed here.")
             from .conversation_quality import TURN
 
             if (meta := TURN.get(None)) is not None:
@@ -4729,16 +4744,27 @@ class SentientAPI(llm.API):
         # not matched by voice: signed in, or their phone in the room (only puts their things first)
         return GUESS.get() if opts.get(CONF_KNOW_PEOPLE) else None
 
-    def _memories(self, rt: Any, limit: int, relevant: bool) -> list[Any]:
-        """The newest memories — or, once there are more than fit, the ones that match what was asked plus the newest."""
-        everything = [m for m in rt.memory.items if m.category != "correction"]
-        newest = list(reversed(everything))
-        if hasattr(rt.memory, "for_prompt") and (relevant or any(getattr(m, "pinned", False) for m in everything)):
+    def _memories(self, rt: Any, limit: int, relevant: bool, *, count: bool = True, pinned_only: bool = False) -> list[Any]:
+        """What the voice is given to know: everything pinned and what's about the request; with that setting off, the
+        pinned, most used and newest. *pinned_only*: for a look at a camera or the calendar, where a stored fact could
+        pass for what's there now. Guests never bring the pinned ones up by just asking for a light."""
+        if hasattr(rt.memory, "always"):
             from .focus import current_request
 
             asked = current_request.get() or self._asked()
-            return rt.memory.for_prompt(asked if relevant else "", limit, owner=self._speaker_owner(rt),
-                                        strict=bool(asked and relevant))
+            if pinned_only:
+                if rt.speech.guest_mode or limit <= 0:
+                    return []
+                return [m for m in rt.memory.always() if not m.expires][-limit:]
+            if asked and relevant:
+                found = rt.memory.for_prompt(asked, limit, owner=self._speaker_owner(rt), strict=True, count=count)
+                if rt.speech.guest_mode:
+                    found = [m for m in found if m in rt.memory.matching(asked, found)]
+                return found
+        everything = [m for m in rt.memory.items if m.category != "correction"]
+        newest = list(reversed(everything))
+        if hasattr(rt.memory, "for_prompt") and (relevant or any(getattr(m, "pinned", False) for m in everything)):
+            return rt.memory.for_prompt("", limit, owner=self._speaker_owner(rt))
         if not relevant or len(everything) <= limit or limit <= 0:
             return [m for m in rt.memory.recent(limit + 20) if m.category != "correction"][:limit]
         words = {w for w in re.findall(r"[a-z]{3,}", self._asked().lower()) if w not in STOPWORDS}

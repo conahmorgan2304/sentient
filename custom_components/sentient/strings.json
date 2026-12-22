@@ -514,7 +514,7 @@
           "rules": "\"When this happens, do that\" rules (the Rules page), and the voice can make them: it reads the rule back and only saves it after a yes. Rules can never arm, disarm or unlock anything. Off: no rules run. The Mind tab also shows whether each simple rule did what it should.",
           "rule_outcomes": "Show local evidence in Mind for enabled rules with one explicit on or off command for a light or switch. Turning this off stops new checks. Existing records expire as usual.",
           "tidy_checks": "Cameras notice when the house needs a tidy — when a room goes quiet, at set times, or when asked “is the house tidy?” — and can say so. Choose the cameras on the Security tab (Camera set-up › Tidy checks). One AI look per check; pictures go to your AI. Off: no tidy checks run.",
-          "relevant_memories": "Once there are more memories than fit in the voice's context, it gets the ones that share words with the question, then the newest. Free, no AI. Off: always the newest.",
+          "relevant_memories": "The voice gets everything pinned, then the memories about what was asked, also when you put it in other words. Free, no AI. Off: the pinned ones, then the most used and newest.",
           "look_cache_minutes": "The same question to the same camera within this time gets the last answer instead of a new AI look. 0 always looks again.",
           "camera_prefilter": "Camera checks and watches compare a tiny picture first (on this machine, free) and only ask the AI when the camera — or its spot — looks different from the last look.",
           "budget_drive": "Its own daily allowance within the overall limit. 0 means it just shares the overall limit.",

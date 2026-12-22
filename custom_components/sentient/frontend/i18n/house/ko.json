@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentient가 배운 기술을 요청하면 아직 배우는 중이라고 하지 않고 이제 바로 실행합니다.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 페이지가 새로워졌습니다. 가운데에 살아 있는 구체가 있고, 하루가 그 둘레에 고리로 그려집니다.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "이제 ‘생각’에서 관리자에게 Sentient의 기억을 별 지도로 보여줍니다. 별을 탭하면 읽을 수 있습니다.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "이제 기억이 음성에 전달됩니다. 고정한 기억은 모든 요청에 함께 가고, 나머지는 다른 말로 물어도 질문 내용에 따라 찾습니다.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "이제 카메라에 대해 물을 때도 수정한 내용이 반영되며, 관련 없는 수정 내용은 단순한 조명 명령에 더 이상 따라오지 않습니다."
 }

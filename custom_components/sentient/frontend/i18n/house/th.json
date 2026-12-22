@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "เมื่อขอทักษะที่ Sentient เรียนรู้แล้ว ตอนนี้จะทำให้ทันที แทนที่จะบอกว่ายังเรียนรู้อยู่",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "หน้า Sentient มีโฉมใหม่: ลูกแก้วที่มีชีวิตอยู่ตรงกลาง และวันของคุณวาดเป็นวงแหวนล้อมรอบ",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“ความคิด” แสดงความทรงจำของ Sentient ให้ผู้ดูแลระบบเห็นเป็นแผนที่ดวงดาวแล้ว แตะดาวเพื่ออ่าน",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "แดชบอร์ด Sentient มีส่วนหัวที่ชัดเจนขึ้นและแผง “ไฟ” ที่แตะครั้งเดียวก็เปิดหรือปิดไฟได้"
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "แดชบอร์ด Sentient มีส่วนหัวที่ชัดเจนขึ้นและแผง “ไฟ” ที่แตะครั้งเดียวก็เปิดหรือปิดไฟได้",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "ตอนนี้ความจำไปถึงเสียงแล้ว: ที่ปักหมุดไว้จะไปกับทุกคำขอ ส่วนที่เหลือจะถูกค้นหาจากสิ่งที่คุณถาม แม้จะใช้คำอื่น",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "ตอนนี้การแก้ไขของคุณมีผลเมื่อถามเกี่ยวกับกล้อง และการแก้ไขเรื่องอื่นจะไม่ติดมากับคำสั่งเปิดปิดไฟธรรมดาอีก"
 }

@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Khi bạn yêu cầu một kỹ năng Sentient đã học, giờ nó sẽ thực hiện thay vì nói rằng vẫn đang học.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Trang Sentient có diện mạo mới: quả cầu sống động ở giữa, với một ngày của bạn được vẽ thành vòng quanh nó.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Suy nghĩ” giờ hiển thị ký ức của Sentient cho quản trị viên dưới dạng bản đồ sao. Chạm vào một ngôi sao để đọc.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Bảng điều khiển Sentient có phần đầu rõ ràng hơn và khung “Đèn”, nơi một lần chạm bật hoặc tắt đèn."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Bảng điều khiển Sentient có phần đầu rõ ràng hơn và khung “Đèn”, nơi một lần chạm bật hoặc tắt đèn.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Ký ức giờ đã đến được với giọng nói: ký ức đã ghim đi cùng mọi yêu cầu, phần còn lại được tìm theo điều bạn hỏi, kể cả bằng từ khác.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Các chỉnh sửa của bạn giờ có hiệu lực khi bạn hỏi về camera, và chỉnh sửa về việc khác không còn đi kèm một lệnh đèn đơn giản."
 }

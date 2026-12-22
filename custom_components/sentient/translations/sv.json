@@ -514,7 +514,7 @@
           "rules": "\"När detta händer, gör det\" regler (sidan Regler), och rösten kan göra dem: den läser regeln tillbaka och sparar den först efter ett ja. Regler kan aldrig aktivera, avaktivera eller låsa upp någonting. Av: inga regler körs. Den här brytaren omfattar nu även inställningarna som låg under den.",
           "rule_outcomes": "Visa lokal dokumentation i Tankar för aktiva regler med ett uttryckligt på- eller avkommando för en lampa eller strömbrytare. Nya kontroller upphör när funktionen stängs av. Tidigare poster förfaller som vanligt.",
           "tidy_checks": "Kameror märker när huset behöver städas – när ett rum blir tyst, vid fasta tider eller när någon frågar ”är huset städat?” – och kan säga det. Välj kamerorna på fliken Säkerhet (Kamerainställningar › Städkollar). En AI-titt per koll; bilderna skickas till din AI. Av: inga städkollar.",
-          "relevant_memories": "När det väl finns fler minnen än vad som passar i röstens sammanhang får den de som delar ord med frågan, sedan den nyaste. Gratis, ingen AI. Av: alltid det nyaste.",
+          "relevant_memories": "Rösten får allt som är fäst och sedan minnena om det du frågar om, även när du säger det med andra ord. Gratis, ingen AI. Av: de fästa, sedan de mest använda och nyaste.",
           "look_cache_minutes": "Samma fråga till samma kamera inom denna tid får det sista svaret istället för en ny AI-look. 0 tittar alltid igen.",
           "camera_prefilter": "Kamerakontroller och klockor jämför en liten bild först (på den här maskinen, gratis) och fråga bara AI:n när kameran — eller dess plats — ser annorlunda ut än den senaste titten.",
           "budget_drive": "Egen dagpenning inom den totala gränsen. 0 betyder att den bara delar den totala gränsen.",

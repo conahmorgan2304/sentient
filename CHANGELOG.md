@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.93.2
+
+- **Memories reach the voice.** A memory was only given to the voice when two of its own words were in the request, so half the pinned ones in one home had never been used. Pinned memories now go with every request, as saving one has always promised. The rest are found by one telling word ("where are the rabbits?") or by the related words worked out overnight ("the kids"). A room, a sort of device or a time of day isn't enough by itself, so a plain light command still brings none.
+- **Facts with a date, and what was learned overnight, are included.** A dated one is given with its day, and a guess is marked as a guess. Announcements and calendar events are still never given as known facts. A pinned note about a day that has passed is given only when it's asked about.
+- **Corrections count for cameras and the calendar.** They were left out of both, including "check the camera first". Other stored facts are still kept out of a look at a camera, so an old note can't pass for what's there now.
+- **Fewer unrelated corrections.** "Turn on the kitchen light" no longer brings every correction that mentions a light, nor one about a speaker named after the room.
+- **Guests** don't hear pinned memories brought up unless they ask about them.
+- **Looking at the voice's context changes nothing.** The preview counted as a use of each memory and could use up a question waiting to be asked.
+
 ## 1.92.2
 
 - **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.

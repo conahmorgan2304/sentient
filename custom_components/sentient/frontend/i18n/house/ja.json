@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentientが覚えたスキルを頼むと、まだ学習中と言わずに実行するようになりました。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentientのページが新しくなりました。中央に生きたオーブがあり、その周りに一日がリングとして描かれます。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「考えていること」では、管理者にSentientの記憶が星の地図として表示されるようになりました。星をタップすると読めます。",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientダッシュボードのヘッダーが見やすくなり、ワンタップで照明を切り替えられる「照明」パネルが加わりました。"
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientダッシュボードのヘッダーが見やすくなり、ワンタップで照明を切り替えられる「照明」パネルが加わりました。",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "記憶が音声に届くようになりました。ピン留めしたものはすべてのリクエストに添えられ、残りは質問の内容から、別の言い方でも見つかります。",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "カメラについて尋ねたときにも訂正が反映されるようになり、無関係な訂正が単純な照明の指示に付くことはなくなりました。"
 }

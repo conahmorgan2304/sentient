@@ -25,7 +25,7 @@ from collections.abc import Iterable
 import re
 from typing import Any
 
-from .memory import Memory, _expand, _normalise, _stem, _WORD, _words
+from .memory import KIND_WORDS, Memory, _expand, _normalise, _stem, _WORD, _words
 
 CONF_KEEP_CORRECTIONS = "keep_corrections"
 LEFT_ALONE = "I've left the {a} as it was, because you've told me not to use it for that."
@@ -99,7 +99,9 @@ class Finder:
         body = memory.text if text is None else text
         plain = _plain(asked)
         total = QUOTED if any(f" {q} " in plain for q in _quoted(body)) else 0.0
-        links = {link for link in self.store.links_for(asked) if not link.startswith(("area:", "person."))}
+        # a speaker called "Kitchen" isn't what "the kitchen light" is about
+        links = {link for name, link in self.names if not link.startswith(("area:", "person."))
+                 and (called := " ".join(_WORD.findall(name))) not in self.places and called and f" {called} " in plain}
         theirs = memory.links if text is None else self.store.links_for(text)
         if links & set(theirs):
             total += DEVICE
@@ -109,7 +111,8 @@ class Finder:
                 wanted -= {_stem(w) for w in place.split()}
         about = self.about.get(memory.id, set()) if text is None else _concepts(text, self.places)
         for word in wanted & about:
-            total += MIN_SCORE if self.common[word] <= self.rare else 1.0
+            # "light" alone would bring every note about a light to every light
+            total += MIN_SCORE if self.common[word] <= self.rare and word not in KIND_WORDS else 1.0
         return total
 
     def pick(self, asked: str, limit: int = LIMIT) -> list[Memory]:

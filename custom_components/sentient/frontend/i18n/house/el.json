@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Όταν ζητάτε μια δεξιότητα που έχει μάθει το Sentient, τώρα την εκτελεί, αντί να λέει ότι ακόμη μαθαίνει.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Η σελίδα του Sentient έχει νέα εμφάνιση: η ζωντανή σφαίρα στο κέντρο και η ημέρα σας σχεδιασμένη σαν δακτύλιος γύρω της.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "Οι «Σκέψεις» δείχνουν πλέον στους διαχειριστές τις αναμνήσεις του Sentient σαν χάρτη αστεριών. Πατήστε ένα αστέρι για να τη διαβάσετε.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Ο πίνακας Sentient έχει πιο καθαρή κεφαλίδα και ένα πλαίσιο «Φώτα», όπου ένα πάτημα ανάβει ή σβήνει ένα φως."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Ο πίνακας Sentient έχει πιο καθαρή κεφαλίδα και ένα πλαίσιο «Φώτα», όπου ένα πάτημα ανάβει ή σβήνει ένα φως.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Οι αναμνήσεις φτάνουν πλέον στη φωνή: οι καρφιτσωμένες συνοδεύουν κάθε αίτημα και οι υπόλοιπες βρίσκονται με βάση αυτό που ρωτάτε, ακόμη και με άλλα λόγια.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Οι διορθώσεις σας ισχύουν πλέον όταν ρωτάτε για κάμερα, και όσες αφορούν κάτι άλλο δεν εμφανίζονται πια σε μια απλή εντολή για φως."
 }

@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Se chiedi un'abilità che Sentient ha imparato, ora la esegue invece di dire che la sta ancora imparando.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "La pagina di Sentient ha un nuovo aspetto: la sfera viva al centro e la tua giornata disegnata come un anello intorno.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Mente» mostra ora agli amministratori i ricordi di Sentient come una mappa di stelle. Tocca una stella per leggerlo.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "La dashboard di Sentient ha un'intestazione più chiara e un riquadro «Luci», dove un tocco accende o spegne una luce."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "La dashboard di Sentient ha un'intestazione più chiara e un riquadro «Luci», dove un tocco accende o spegne una luce.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "I ricordi ora arrivano alla voce: quelli fissati accompagnano ogni richiesta e gli altri vengono trovati in base a ciò che chiedi, anche con altre parole.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Le tue correzioni ora valgono quando chiedi di una telecamera, e quelle su altro non accompagnano più un semplice comando per la luce."
 }

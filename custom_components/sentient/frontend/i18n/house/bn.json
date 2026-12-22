@@ -1993,5 +1993,7 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentient শেখা কোনো দক্ষতা চাইলে এখন সেটি চালায়, এখনও শিখছে বলে না।",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient পৃষ্ঠার নতুন চেহারা: মাঝখানে জীবন্ত গোলক, আর তার চারপাশে বলয়ের মতো আঁকা আপনার দিন।",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“ভাবনা” এখন প্রশাসকদের Sentient-এর স্মৃতিগুলো তারার মানচিত্র হিসেবে দেখায়। পড়তে একটি তারায় ট্যাপ করুন।",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient ড্যাশবোর্ডে এখন আরও স্পষ্ট শিরোনাম অংশ এবং একটি “লাইট” প্যানেল আছে, যেখানে এক ট্যাপেই লাইট জ্বলে বা নেভে।"
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient ড্যাশবোর্ডে এখন আরও স্পষ্ট শিরোনাম অংশ এবং একটি “লাইট” প্যানেল আছে, যেখানে এক ট্যাপেই লাইট জ্বলে বা নেভে।",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "স্মৃতি এখন ভয়েসের কাছে পৌঁছায়: পিন করাগুলো প্রতিটি অনুরোধের সঙ্গে যায়, বাকিগুলো আপনি যা জিজ্ঞেস করেন তা অনুযায়ী খুঁজে নেওয়া হয়, অন্য শব্দে বললেও।",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "ক্যামেরা নিয়ে জিজ্ঞেস করলে এখন আপনার সংশোধনগুলো মানা হয়, আর সাধারণ আলোর নির্দেশের সঙ্গে অন্য বিষয়ের সংশোধন আর আসে না।"
 }
