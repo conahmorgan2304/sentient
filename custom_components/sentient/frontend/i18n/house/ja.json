@@ -1989,5 +1989,6 @@
  "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "「請求が跳ね上がった週は何が違った？」と聞くと、その週を見つけて前の週と比べます。エネルギー、動いていた時間、温度です。設定で「家での暮らしを何年も覚えておく」をオンにしてください。",
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "オンのままだっただけのサーモスタットを、1週間ずっと暖房していたとは言わなくなりました。",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "家を3Dモデルで見られます。実際の照明で照らされた部屋、開いているドア、温度、カメラ、Sentientが覚えていることに加え、直近の一日をさかのぼれます。設定で「家のビュー」をオンにしてください。",
- "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "設定 → このページ で自分の間取りを描けます。部屋、ドア、窓、階段をドラッグして家に合わせてください。ワンタップで家とダッシュボードを切り替えます。"
+ "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "設定 → このページ で自分の間取りを描けます。部屋、ドア、窓、階段をドラッグして家に合わせてください。ワンタップで家とダッシュボードを切り替えます。",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentientが覚えたスキルを頼むと、まだ学習中と言わずに実行するようになりました。"
 }

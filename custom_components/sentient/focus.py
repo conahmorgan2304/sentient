@@ -126,7 +126,11 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
           "sentient_briefing", "sentient_party", "sentient_scene", "sentient_ready_tonight", "sentient_motion_lights", "sentient_make_rule",
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
-        ("skills", r"\b(?:learn|teach)\b|\bskills?\b|\b(?:work|figure) out how\b|\bstop (?:the|that|my|it)\b",
+        # 22 Dec, live: "fade the lamp to off over the next 10 minutes" only reached the timers, so it was set to switch
+        # off in ten minutes instead. A slow change is something to run or learn, not to schedule.
+        ("skills", r"\bfad(?:e|es|ed|ing)\b|\bgradual(?:ly)?\b|\bslowly\b|\b(?:bit by bit|little by little)\b|"
+                   r"\bover (?:the (?:next|course of) )?(?:a|an|\d+|[a-z]+(?:[- ][a-z]+)?) (?:seconds?|minutes?|hours?)\b|"
+                   r"\b(?:learn|teach)\b|\bskills?\b|\b(?:work|figure) out how\b|\bstop (?:the|that|my|it)\b",
          ["sentient_learn_skill", "sentient_run_routine"]),
         ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
                   r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
