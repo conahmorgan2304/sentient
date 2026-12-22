@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Když termostat nepřijme požadovanou teplotu, Sentient ji pošle znovu a neřekne „Hotovo“, dokud se nezmění.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Vzpomínky se nyní dostanou k hlasu: připnuté jdou s každým požadavkem a ostatní se najdou podle toho, na co se ptáte, i jinými slovy.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Vaše opravy nyní platí i při dotazu na kameru a opravy k něčemu jinému se už nepřidávají k obyčejnému příkazu pro světlo.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Panel Sentient teď řekne, co je špatně, když je slabá baterie nebo je zařízení offline.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D dům teď běží plynule i na pomalejších tabletech: kreslí se jen tak ostře, jak obrazovka stíhá."
 }

@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "如果温控器没收到您要求的温度，Sentient 会再发送一次，并且在温度改变前不会说“完成”。",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "记忆现在能传达给语音了：已固定的会随每个请求一起提供，其余的会根据您所问的内容找到，换一种说法也可以。",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "现在询问摄像头时也会遵循您的纠正，而与此无关的纠正不会再出现在简单的灯光指令中。",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "电池电量不足或设备离线时，Sentient 仪表板现在会说明是什么问题。",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D 房屋现在在较慢的平板上也能流畅运行：只按屏幕跟得上的清晰度绘制。"
 }
