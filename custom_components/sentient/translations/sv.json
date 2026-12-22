@@ -725,7 +725,7 @@
           "media_important_only": "På: Echos säger bara larm, påminnelser och säkerhetsvarningar; meddelanden, meddelanden och chatt går till rösthögtalarna istället. Även en \"Echos: endast larm och påminnelser\"-omkopplare.",
           "foresight": "Varje kväll tittar en AI på morgondagens kalendrar, väder, larm och påminnelser. Säger något bara när det finns något att göra ikväll — frost innan en tidig start, regn på tvättdagen. Vanligtvis tyst.",
           "foresight_time": "Innan tysta timmar börjar.",
-          "sleep_detection": "Sover efter en läggdagsrutin, eller i lugna timmar när inget inuti har rört sig på ett tag. Vaken på morgonen när det är rörelse i två rum (eller ett ljus som tänds för hand). En hussensor visar det.",
+          "sleep_detection": "Sover efter en läggdagsrutin, eller i lugna timmar när inget inuti har rört sig på ett tag. Vaken på morgonen när det är rörelse i två rum (eller ett ljus som tänds för hand). En hussensor visar det. Ett god natt som sägs tidigt på kvällen upphör om folk fortfarande rör sig.",
           "bedtime_routines": "Rutiner som innebär att alla har gått och lagt sig, kommaseparerade. Tom: vilken rutin som helst med \"natt\" eller \"säng\" i sitt namn.",
           "sleep_actions": "e.g. surfplattan stängs av, Echo-högtalarna stängs av.",
           "wake_actions": "e.g. Echo-högtalarna är på igen, hallljuset är svagt.",

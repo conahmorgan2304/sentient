@@ -60,12 +60,15 @@ class SituationBook:
 
     # ----- what's true now ----------------------------------------------------------------------------------------
     def _arrivals(self, now: datetime) -> dict[str, dict[str, Any]]:
+        from .comings import there_since
+
         out = {}
         for st in self.hass.states.async_all("person"):
-            if st.state == "home" and now - st.last_changed < ARRIVED_FOR:
+            since = there_since(self.hass, st) if st.state == "home" else None
+            if since is not None and now - since < ARRIVED_FOR:
                 out[f"arrived:{st.entity_id}"] = {
-                    "kind": "arriving", "title": f"{st.name} arriving home", "started": st.last_changed,
-                    "evidence": [f"their person entity went home at {_hm(st.last_changed)}"],
+                    "kind": "arriving", "title": f"{st.name} arriving home", "started": since,
+                    "evidence": [f"their person entity went home at {_hm(since)}"],
                     "sure": "from Home Assistant's people (a phone, usually)",
                     "ends_when": "20 minutes after they got in"}
         return out

@@ -2004,5 +2004,8 @@
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "På Tanker-siden skærer kortene ikke længere en måler eller en linje midt over, og “Om sig selv” er kort igen.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3D-huset holder nu haven på jorden udenfor, også selvom Home Assistant har den på sin egen etage.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-huset kører nu jævnt på langsommere tablets: det tegnes kun så skarpt, som skærmen kan følge med til.",
- "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "I 3D-huset kan du nu placere hvert eneste møbel, sætte dine kameraer på plads og se, hvad de dækker, og tilføje havelåger og skurdøre. Tryk på en have for at åbne den."
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "I 3D-huset kan du nu placere hvert eneste møbel, sætte dine kameraer på plads og se, hvad de dækker, og tilføje havelåger og skurdøre. Tryk på en have for at åbne den.",
+ "still moving about in {a} rooms": "stadig bevægelse i {a} rum",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Et godnat sagt tidligt på aftenen lader ikke længere huset sove til næste morgen: det slutter, når folk stadig går rundt.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "En genstart af Home Assistant ligner ikke længere, at nogen kommer hjem, og problemer, du har ryddet, sendes ikke til din telefon igen."
 }

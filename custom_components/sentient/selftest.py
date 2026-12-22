@@ -53,7 +53,13 @@ WORDS = {"zero": 0, "one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six":
 # every way of saying "there aren't any": "no", "none", "you don't have any", "there aren't any set", "all clear"…
 NONE_SAID = re.compile(
     r"\b(no|none|nothing|not any|not got any|zero|(?:have|has|do|does|is|are)(?:n['’]t| not)(?: \w+)?(?: got)? any|haven['’]t|hasn['’]t|"
-    r"aren['’]t|isn['’]t|all clear|all (shut|closed|off)|everything(['’]s| is) (shut|closed|off))\b", re.I)
+    r"aren['’]t|isn['’]t|all clear|all (shut|closed|off)|everything(['’]s| is) (shut|closed|off)|"
+    # 22 Dec, live: "all monitored doors, windows, and gates are shut" was right and marked wrong
+    r"(?<!not )(all|every)\b[^.!?;]{1,80}?\b(is|are) (?:all |currently |now )?(shut|closed))\b", re.I)
+# "all shut except the gate" isn't all shut; "nothing is open" isn't something open
+LEFT_OUT = re.compile(r"\b(?:except|apart from|other than|aside from|but (?:not )?(?:the|for)\b(?![^.!?]*\b(?:is|are|has|have)\b))", re.I)
+NONE_OPEN = re.compile(r"\b(?:nothing|none|no)\b[^.!?;:,]{0,60}?(?:\b(?:is|are)|['’]s) (?:currently |left )?open\b", re.I)
+SOMETHING_OPEN = re.compile(r"(?:\b(?:is|are)|['’](?:s|re)) (?:still |currently |left |slightly )?(?:open|ajar)\b", re.I)
 OPENINGS = {"door", "window", "garage_door", "opening"}
 HISTORY_KEEP = 30  # runs kept, for the trend on the Mind page
 SAYS_YES = re.compile(r"\b(yes|yeah|someone|somebody|a person|people|(?:one|two|three|four|five|six|\d+) (?:people|visits?|times?|visitors?)|"
@@ -226,13 +232,21 @@ def _camera_receipt(content, camera):
     return person_evidence(content, camera, 2), False, False
 
 
+def says_all_shut(answer: str) -> bool:
+    """Whether an answer says nothing is open, with nothing left out."""
+    return (bool(NONE_SAID.search(answer)) and not DOESNT_KNOW.search(answer) and not LEFT_OUT.search(answer)
+            and not SOMETHING_OPEN.search(NONE_OPEN.sub("", answer)))
+
+
 def _matching_camera_claim(answer):
     """A definite answer with no conflicting yes/no clauses."""
     from .security_offers import sentences
 
     said = yes_no(answer)
     if not (re.fullmatch(r"\s*(?:yes|no)[.!]?\s*", answer, re.I)
-            or re.search(r"\b(?:seen|detected|spotted|person|people|someone|somebody|no one|nobody|anyone)\b", answer, re.I)):
+            or re.search(r"\b(?:seen|detected|spotted|person|people|someone|somebody|no one|nobody|anyone)\b"
+                         # 22 Dec, live: "the camera saw nothing in the last 2 hours" was right and marked wrong
+                         r"|\b(?:saw|spotted|detected|picked up|recorded) nothing\b", answer, re.I)):
         return False
     claims = {seen for sentence in sentences(answer)
               for part in re.split(r"\b(?:but|however|yet)\b", sentence, flags=re.I)
@@ -470,7 +484,7 @@ class SelfTest:
                 if not opens and (not current or any(s.state not in ("on", "off") for s in current)):
                     return bool(DOESNT_KNOW.search(answer)), "opening state unavailable"
                 if not opens:
-                    return not DOESNT_KNOW.search(answer) and bool(NONE_SAID.search(answer)) and not re.search(r"\bis open\b|\bare open\b", answer, re.I), "nothing open"
+                    return says_all_shut(answer), "nothing open"
                 return any(mentions(answer, s.name) for s in opens), "open: " + ", ".join(s.name for s in opens[:4])
 
             return anything_open

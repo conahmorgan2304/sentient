@@ -726,7 +726,7 @@
           "media_important_only": "Päällä: Echos ilmoittaa vain hälytyksiä, muistutuksia ja turvavaroituksia; ilmoitukset, ilmoitukset ja chat menevät sen sijaan äänikaiuttimiin. Myös \"Echos: vain hälytykset ja muistutukset\" -kytkin.",
           "foresight": "Joka ilta yksi tekoäly katsoo huomisen kalentereita, säätietoja, hälytyksiä ja muistutuksia. Sanoo jotain vain, kun tänä iltana on jotain tekemistä — pakkasta ennen aikaista aloitusta, sadetta pesupäivänä. Yleensä hiljaa.",
           "foresight_time": "Ennen hiljaisten tuntien alkamista.",
-          "sleep_detection": "Nukahtaa nukkumaanmenorutiinin jälkeen tai hiljaisina tunteina, kun sisällä ei ole liikkunut vähään aikaan. Herää aamulla, kun kahdessa huoneessa on liikettä (tai käsin sytytetty valo). Talon anturi näyttää sen.",
+          "sleep_detection": "Nukahtaa nukkumaanmenorutiinin jälkeen tai hiljaisina tunteina, kun sisällä ei ole liikkunut vähään aikaan. Herää aamulla, kun kahdessa huoneessa on liikettä (tai käsin sytytetty valo). Talon anturi näyttää sen. Alkuillasta sanottu hyvää yötä päättyy, jos kotona vielä liikutaan.",
           "bedtime_routines": "Rutiinit, jotka tarkoittavat, että kaikki ovat menneet nukkumaan pilkuilla erotettuina. Tyhjä: mikä tahansa rutiini, jonka nimessä on \"yö\" tai \"sänky.",
           "sleep_actions": "e.g. tablet-näytöt sammuvat, Echo-kaiuttimet sammuvat.",
           "wake_actions": "e.g. Echo-kaiuttimet takaisin päälle, käytävän valot vähissä.",

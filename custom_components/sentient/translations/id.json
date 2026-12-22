@@ -725,7 +725,7 @@
           "media_important_only": "Menyala: Echos hanya menyebutkan alarm, pengingat, dan peringatan keselamatan; pengumuman, pemberitahuan, dan obrolan dikirim ke pengeras suara. Juga tombol 'Echos: hanya alarm dan pengingat.",
           "foresight": "Setiap malam, satu AI melihat kalender, cuaca, alarm, dan pengingat besok. Mengatakan sesuatu hanya ketika ada sesuatu yang harus dilakukan malam ini — embun beku sebelum memulai lebih awal, hujan pada hari mencuci. Biasanya diam.",
           "foresight_time": "Sebelum jam tenang dimulai.",
-          "sleep_detection": "Tertidur setelah rutinitas sebelum tidur, atau di jam-jam tenang ketika tidak ada sesuatu pun di dalam yang bergerak selama beberapa waktu. Bangun di pagi hari saat ada pergerakan di dua ruangan (atau lampu dinyalakan dengan tangan). Sensor Rumah menunjukkannya.",
+          "sleep_detection": "Tertidur setelah rutinitas sebelum tidur, atau di jam-jam tenang ketika tidak ada sesuatu pun di dalam yang bergerak selama beberapa waktu. Bangun di pagi hari saat ada pergerakan di dua ruangan (atau lampu dinyalakan dengan tangan). Sensor Rumah menunjukkannya. Selamat malam yang diucapkan di awal malam berakhir jika orang masih bergerak.",
           "bedtime_routines": "Rutinitas yang berarti semua orang sudah tidur, dipisahkan koma. Kosong: rutinitas apa pun yang namanya 'malam' atau 'tidur.",
           "sleep_actions": "misalnya layar tablet mati, speaker Echo mati.",
           "wake_actions": "misalnya speaker Echo menyala kembali, lampu lorong menyala redup.",

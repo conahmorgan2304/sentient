@@ -725,7 +725,7 @@
           "media_important_only": "Til: Echos siger kun alarmer, påmindelser og sikkerhedsadvarsler; meddelelser, meddelelser og chat går i stedet til talehøjttalerne. Også en 'Echos: kun alarmer og påmindelser'-kontakt.",
           "foresight": "Hver aften ser en AI på morgendagens kalendere, vejr, alarmer og påmindelser. Siger kun noget, når der er noget at lave i aften — frost før en tidlig start, regn på vaskedagen. Normalt stille.",
           "foresight_time": "Før stille timer starter.",
-          "sleep_detection": "Sover efter en godnatrutine, eller i rolige timer, når intet indeni har bevæget sig i et stykke tid. Vågen om morgenen, når der er bevægelse i to rum (eller et lys tændt manuelt). En hussensor viser det.",
+          "sleep_detection": "Sover efter en godnatrutine, eller i rolige timer, når intet indeni har bevæget sig i et stykke tid. Vågen om morgenen, når der er bevægelse i to rum (eller et lys tændt manuelt). En hussensor viser det. Et godnat sagt tidligt på aftenen slutter, hvis folk stadig går rundt.",
           "bedtime_routines": "Rutiner, der betyder, at alle er gået i seng med kommasepareret. Tom: enhver rutine med 'nat' eller 'seng' i navnet.",
           "sleep_actions": "e.g. tablet-skærme slukker, Echo-højttalerne slukker.",
           "wake_actions": "e.g. Echo-højttalerne tændes igen, lyset i gangen er lavt.",

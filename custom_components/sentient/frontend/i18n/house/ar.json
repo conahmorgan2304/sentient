@@ -2004,5 +2004,8 @@
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "في صفحة «أفكار» لم تعد البطاقات تقطع مؤشرًا أو سطرًا من منتصفه، وعاد قسم «عن نفسها» مختصرًا.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "يُبقي المنزل ثلاثي الأبعاد الحديقة الآن على الأرض في الخارج، حتى لو كانت في Home Assistant ضمن طابق خاص بها.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "أصبح المنزل ثلاثي الأبعاد يعمل بسلاسة على الأجهزة اللوحية الأبطأ: يُرسم فقط بالقدر من الحدة الذي تستطيع الشاشة مجاراته.",
- "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "في المنزل ثلاثي الأبعاد يمكنك الآن ترتيب كل قطعة أثاث، ووضع كاميراتك في أماكنها لترى ما تغطيه كل واحدة، وإضافة بوابات للحديقة وأبواب للسقيفة. اضغط على حديقة لفتحها."
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "في المنزل ثلاثي الأبعاد يمكنك الآن ترتيب كل قطعة أثاث، ووضع كاميراتك في أماكنها لترى ما تغطيه كل واحدة، وإضافة بوابات للحديقة وأبواب للسقيفة. اضغط على حديقة لفتحها.",
+ "still moving about in {a} rooms": "ما زالت هناك حركة في {a} غرف",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "قول \"تصبح على خير\" في وقت مبكر من المساء لم يعد يُبقي المنزل نائمًا حتى الصباح: ينتهي ذلك إذا كان الناس لا يزالون يتحركون.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "لم تعد إعادة تشغيل Home Assistant تبدو كأن أحدًا عاد إلى المنزل، ولن تُرسل إلى هاتفك مجددًا المشكلات التي مسحتها."
 }

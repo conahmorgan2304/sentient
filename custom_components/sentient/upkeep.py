@@ -488,7 +488,7 @@ class Upkeep:
         straight away. In quiet hours only with "Morning briefing in quiet hours" on; otherwise the first sign
         of someone about after they end gives it."""
         rt = self._rt()
-        if event.data.get("asleep") or rt is None:
+        if not event.data.get("morning", not event.data.get("asleep")) or rt is None:
             return
         if not self._morning_due(rt) or rt.options.get(CONF_MORNING_BRIEFING_AREAS):
             return  # with rooms chosen, it waits for someone to come into one of them

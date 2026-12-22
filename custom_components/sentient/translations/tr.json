@@ -725,7 +725,7 @@
           "media_important_only": "Açık: Echos yalnızca alarmları, hatırlatıcıları ve güvenlik uyarılarını söyler; duyurular, bildirimler ve sohbetler bunun yerine sesli hoparlörlere gider. Ayrıca bir 'Echos: yalnızca alarmlar ve hatırlatıcılar' anahtarı.",
           "foresight": "Her akşam bir yapay zeka yarının takvimlerine, hava durumuna, alarmlarına ve hatırlatıcılarına bakar. Sadece bu gece yapılacak bir şey olduğunda bir şeyler söylüyor — erken başlamadan önce don, çamaşır yıkama gününde yağmur. Genellikle sessiz.",
           "foresight_time": "Sessiz saatler başlamadan önce.",
-          "sleep_detection": "Yatma vakti rutininden sonra veya sessiz saatlerde, içeride bir süre hiçbir şey hareket etmediğinde uykuya dalın. Sabah iki odada hareket olduğunda (veya elle bir ışık açıldığında) uyanırsınız. Bir Ev sensörü bunu gösteriyor.",
+          "sleep_detection": "Yatma vakti rutininden sonra veya sessiz saatlerde, içeride bir süre hiçbir şey hareket etmediğinde uykuya dalın. Sabah iki odada hareket olduğunda (veya elle bir ışık açıldığında) uyanırsınız. Bir Ev sensörü bunu gösteriyor. Akşamın erken saatinde söylenen iyi geceler, insanlar hâlâ hareket ediyorsa sona erer.",
           "bedtime_routines": "Virgülle ayrılmış olarak herkesin yatmaya gittiği anlamına gelen rutinler. Boş: Adında 'gece' veya 'yatak' geçen herhangi bir rutin.",
           "sleep_actions": "e.g. tablet ekranları kapalı, Echo hoparlörler kapanıyor.",
           "wake_actions": "e.g. Echo hoparlörler tekrar açıldı, koridor ışığı kısık.",

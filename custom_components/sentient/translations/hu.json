@@ -725,7 +725,7 @@
           "media_important_only": "Be: az Echók csak ébresztőket, emlékeztetőket és biztonsági riasztásokat mondanak; a bemondások, értesítések és a csevegés a hangasszisztensekre kerülnek. Van hozzá egy „Echók: csak ébresztők és emlékeztetők” kapcsoló is.",
           "foresight": "Minden este egy AI-pillantás a holnapi naptárakra, időjárásra, ébresztőkre és emlékeztetőkre. Csak akkor szól, ha ma este tenni kell valamit – fagy egy korai indulás előtt, eső a mosás napján. Általában csendben marad.",
           "foresight_time": "A csendes idő kezdete előtt.",
-          "sleep_detection": "Alvás egy lefekvési rutin után, vagy csendes időben, ha egy ideje semmi nem mozdult bent. Ébrenlét reggel, ha két szobában van mozgás (vagy valaki kézzel felkapcsol egy lámpát). Egy Ház érzékelő mutatja.",
+          "sleep_detection": "Alvás egy lefekvési rutin után, vagy csendes időben, ha egy ideje semmi nem mozdult bent. Ébrenlét reggel, ha két szobában van mozgás (vagy valaki kézzel felkapcsol egy lámpát). Egy Ház érzékelő mutatja. A kora este mondott jó éjszakát véget ér, ha még mozognak a házban.",
           "bedtime_routines": "Rutinok, amelyek azt jelentik, hogy mindenki lefeküdt, vesszővel elválasztva. Üresen: minden rutin, amelynek nevében szerepel a „night” vagy „bed”.",
           "sleep_actions": "pl. tablet képernyők ki, az Echo hangszórók kapcsoló ki.",
           "wake_actions": "pl. az Echo hangszórók újra be, a folyosói lámpa halványan.",

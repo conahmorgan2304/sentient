@@ -725,7 +725,7 @@
           "media_important_only": "Activado: los Echo solo dicen alarmas, recordatorios y alertas de emergencia; los anuncios, avisos y la charla van a los altavoces de voz. También hay un interruptor 'Echo: solo alarmas y recordatorios'.",
           "foresight": "Cada noche, un vistazo de la IA a los calendarios, el tiempo, las alarmas y los recordatorios de mañana. Solo dice algo cuando hay algo que hacer esta noche — helada antes de madrugar, lluvia el día de tender la ropa. Normalmente no dice nada.",
           "foresight_time": "Antes de que empiecen las horas de silencio.",
-          "sleep_detection": "Dormida: tras una rutina de la hora de dormir, o en horas de silencio cuando nada se ha movido dentro durante un rato. Despierta: por la mañana cuando hay movimiento en dos habitaciones (o alguien enciende una luz a mano). Lo muestra el sensor Casa.",
+          "sleep_detection": "Dormida: tras una rutina de la hora de dormir, o en horas de silencio cuando nada se ha movido dentro durante un rato. Despierta: por la mañana cuando hay movimiento en dos habitaciones (o alguien enciende una luz a mano). Lo muestra el sensor Casa. Un buenas noches dicho a primera hora de la noche termina si todavía hay gente moviéndose.",
           "bedtime_routines": "Rutinas que indican que todos se han acostado, separadas por comas. Vacío: cualquier rutina con 'night' o 'bed' en el nombre.",
           "sleep_actions": "p. ej. apagar las pantallas de las tabletas, apagar el interruptor Altavoces Echo.",
           "wake_actions": "p. ej. volver a encender Altavoces Echo, la luz del pasillo al mínimo.",
