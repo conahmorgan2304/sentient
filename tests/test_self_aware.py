@@ -187,6 +187,25 @@ async def test_the_mind_sensor_never_runs_the_self_check_inside_its_update(hass:
     assert sa._cache is not None and not sa._refreshing
 
 
+async def test_a_kept_summary_gives_way_when_the_faults_change(hass: HomeAssistant) -> None:
+    """22 Dec: minutes after a restart the Mind page still said "everything online" beside three failed questions."""
+    entry = await _setup(hass)
+    sa, health = entry.runtime_data.selfaware, entry.runtime_data.health
+    told = lambda out: next(c["why"] for c in out["status"] if c["name"] == "House health")  # noqa: E731
+    health.issues = []
+    assert told(sa.summary()) == "everything online"
+    kept = sa._cache[1]
+    assert sa.summary() is kept  # nothing changed: not worked out again
+    health.issues = [{"kind": "selftest", "name": "Self-test: rain", "text": "…"}]
+    sa.summary(fresh=False)  # the sensor's own update never waits for it
+    await hass.async_block_till_done()
+    assert told(sa.summary(fresh=False)) == "1 self-test question answered wrongly"
+    kept = sa._cache[1]
+    assert sa.summary(fresh=False) is kept
+    health.issues = []
+    assert told(sa.summary()) == "everything online"
+
+
 async def test_failed_self_test_questions_are_counted_not_quoted(hass: HomeAssistant) -> None:
     """22 Dec: three failed questions filled the Mind page with whole answers and the names of the tools used."""
     entry = await _setup(hass)

@@ -4,6 +4,9 @@
   for a while (20 minutes by default).
 * **Awake** — in the morning (from 05:00), movement (or a light switched on by hand) in two different
   rooms within ten minutes — one trip to the bathroom doesn't count.
+* **Still up** — a "goodnight" said in the afternoon or early evening doesn't last until morning: movement in three
+  rooms (or two and a light switched on by hand) well before the usual bedtime ends it. That isn't a morning: no
+  morning card or briefing, and only what bedtime switched off is switched back on.
 
 A sensor shows it, it goes on the timeline, voices know it ("the house is asleep — keep it down"),
 and you can choose actions for each (screens off and the Echo speakers off at bedtime, the kettle
@@ -33,6 +36,7 @@ from .const import (
     DEFAULT_SLEEP_MINUTES,
     DOMAIN,
 )
+from .own import is_own
 from .presence import area_of, inside_sensors
 
 _LOGGER = logging.getLogger(__name__)
@@ -57,6 +61,27 @@ EARLY_ROOMS = 3
 # samples alone (quiet hours, once a minute), kept across restarts.
 NIGHT_SAMPLES = 600
 MIN_NIGHT_SAMPLES = 120
+# 22 Dec, live: "goodnight" at 16:54 kept the house asleep all evening, with its speakers off, because only a morning
+# could end it
+NOON = time(12, 0)
+SETTLING = timedelta(minutes=15)  # after a goodnight people are still about, on their way to bed
+BEFORE_BED = timedelta(hours=1)  # this close to the usual bedtime, moving about is going to bed
+LATEST_STILL_UP = time(21, 0)  # while the usual bedtime isn't known
+
+
+def _targets(action: Any) -> set[str]:
+    """The entities one action names, or nothing when it does anything else besides (areas, devices, templates)."""
+    if not isinstance(action, dict):
+        return set()
+    target = action.get("target") or {}
+    data = action.get("data") or {}
+    if not isinstance(target, dict) or not isinstance(data, dict) or set(target) - {"entity_id"}:
+        return set()
+    out: set[str] = set()
+    for ids in (target.get("entity_id"), data.get("entity_id"), action.get("entity_id")):
+        ids = [i.strip() for i in ids.split(",")] if isinstance(ids, str) else ids or []
+        out |= {i for i in ids if isinstance(i, str)}
+    return out if all("{" not in i and "." in i for i in out) else set()
 
 
 def one_per_night(history: list[dict[str, str]]) -> list[dict[str, str]]:
@@ -88,6 +113,7 @@ class Sleep:
         self._night: dict[str, deque[bool]] = {}  # quiet-hours samples only
         self.history: list[dict[str, str]] = []
         self._restless_seen: frozenset[str] = frozenset()
+        self._before: dict[str, str] = {}  # what bedtime's own actions were about to change -> its state then
         self.listeners: list[Callable[[], None]] = []  # told when the never-resting list changes
         self._unsubs: list = []
 
@@ -95,6 +121,7 @@ class Sleep:
         data = await self._store.async_load() or {}
         self.asleep, self.since = bool(data.get("asleep")), data.get("since")
         self.history: list[dict[str, str]] = one_per_night(data.get("history", []))  # [{"slept": iso, "woke": iso}]
+        self._before = dict(data.get("before") or {})
         self._night = {e: deque((c == "1" for c in bits), maxlen=NIGHT_SAMPLES)
                        for e, bits in (data.get("night") or {}).items() if isinstance(bits, str)}
         self._unsubs.append(self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed))
@@ -188,7 +215,7 @@ class Sleep:
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {
-            "asleep": self.asleep, "since": self.since, "history": self.history,
+            "asleep": self.asleep, "since": self.since, "history": self.history, "before": self._before,
             "night": {e: "".join("1" if x else "0" for x in d) for e, d in self._night.items()}}, 1)
 
     def never_rests(self) -> list[dict[str, Any]]:
@@ -213,7 +240,18 @@ class Sleep:
 
     @callback
     def routine_ran(self, name: str) -> None:
-        if self.enabled and not self.asleep and self.is_bedtime_routine(name):
+        if not self.enabled or not self.is_bedtime_routine(name):
+            return
+        if self.asleep:
+            if self._slept_this_afternoon(dt_util.now()):  # said again later: this is the real bedtime
+                self.since = dt_util.utcnow().isoformat()
+                self._moves = []
+                if self.history and "woke" not in self.history[-1]:
+                    self.history[-1]["slept"] = self.since
+                self._save()
+                for cb in list(self.listeners):
+                    cb()
+        else:
             self.hass.async_create_task(self.async_set(True, f"the {name} routine"), eager_start=False)
 
     @callback
@@ -252,12 +290,15 @@ class Sleep:
         if not self.enabled or not self.asleep:
             return
         new, old = event.data.get("new_state"), event.data.get("old_state")
-        if new is None or old is None or new.state == old.state:
-            return
+        if new is None or old is None or new.state == old.state or old.state in ("unavailable", "unknown"):
+            return  # back after a restart or a dropout: nobody moved
         now = dt_util.now()
-        if now.time() < EARLIEST_UP or now.time() > time(12, 0):
+        late = now.time() > NOON
+        if now.time() < EARLIEST_UP or late and not self._could_be_still_up(now):
             return
         by_hand = new.domain == "light" and new.state == "on" and not new.context.parent_id
+        if by_hand and late:  # nor Sentient's own motion lights, nor a group of lights that belongs to no room
+            by_hand = not is_own(self.hass, new.context) and area_of(self.hass, new.entity_id) is not None
         if not by_hand and (new.state != "on" or new.entity_id not in inside_sensors(self.hass, self.options)
                             or new.entity_id in set(self.options.get(CONF_SLEEP_IGNORE) or [])
                             or new.entity_id in self._restless()
@@ -271,10 +312,39 @@ class Sleep:
         rooms = len({a for _, a in self._moves})
         # a cat can't switch a light on: with one by hand, two rooms will do even early
         person = getattr(self, "_by_hand", None) is not None and self._by_hand > cutoff
-        needed = EARLY_ROOMS if self._early(now) and not person else 2
-        if rooms >= needed:
+        needed = EARLY_ROOMS if (late or self._early(now)) and not person else 2
+        if rooms >= needed and late:
+            self.hass.async_create_task(self.async_set(False, f"still moving about in {rooms} rooms", late=True), eager_start=False)
+        elif rooms >= needed:
             why = f"moving about in {rooms} rooms" + (", well before the usual time" if needed == EARLY_ROOMS else "")
             self.hass.async_create_task(self.async_set(False, why), eager_start=False)
+
+    def _slept_this_afternoon(self, now: datetime) -> bool:
+        """Marked asleep today, after noon."""
+        since = dt_util.parse_datetime(self.since or "")
+        if since is None:
+            return False
+        since = dt_util.as_local(since)
+        return since.date() == now.date() and since.time() >= NOON
+
+    def _could_be_still_up(self, now: datetime) -> bool:
+        """After noon: whether movement now means the house isn't really asleep, rather than people going to bed."""
+        rt = self._rt()
+        if rt is None or rt.speech.quiet_hours_now():
+            return False
+        if not self._slept_this_afternoon(now):
+            return True  # still marked asleep from last night
+        since = dt_util.parse_datetime(self.since or "")
+        if since is None or now - since < SETTLING:
+            return False
+        bedtime = self.usual().get("bedtime")
+        if bedtime is None:
+            return now.time() < LATEST_STILL_UP
+        hour, minute = (int(x) for x in bedtime.split(":"))
+        usual = now.replace(hour=hour, minute=minute, second=0, microsecond=0)
+        if hour < NOON.hour:
+            usual += timedelta(days=1)
+        return now < usual - BEFORE_BED
 
     def _early(self, now: datetime) -> bool:
         """Well before the usual getting-up time (once it's known)."""
@@ -286,9 +356,21 @@ class Sleep:
         return now < usual - EARLY_MARGIN
 
     # ----- changing --------------------------------------------------------------------
-    async def async_set(self, asleep: bool, why: str = "") -> dict[str, Any]:
+    def _undo_bedtime(self) -> list[Any]:
+        """The getting-up actions that only switch back on what bedtime switched off. Never the rest: nobody wants the
+        kettle on at 7 in the evening."""
+        on_before = {e for e, state in self._before.items() if state == "on"}
+        return [a for a in self.options.get(CONF_WAKE_ACTIONS) or []
+                if str((a.get("action") or a.get("service") or "") if isinstance(a, dict) else "").endswith(".turn_on")
+                and (ids := _targets(a)) and ids <= on_before]
+
+    async def async_set(self, asleep: bool, why: str = "", late: bool = False) -> dict[str, Any]:
+        """late: found still up in the afternoon or evening, which isn't a morning."""
         if asleep == self.asleep:
             return self.describe()
+        now = dt_util.now()
+        nap = (not asleep and (late or now.time() < LATEST_STILL_UP) and self._slept_this_afternoon(now)
+               and bool(self.history) and self.history[-1].get("slept") == self.since)
         self.asleep = asleep
         self.since = dt_util.utcnow().isoformat()
         self._moves = []
@@ -299,15 +381,20 @@ class Sleep:
                 last.pop("woke")  # back to bed: the same night carries on
             else:
                 self.history.append({"slept": self.since})
-        elif self.history and "woke" not in self.history[-1]:
+        elif nap:
+            self.history.pop()  # an early goodnight or a nap was no night: it mustn't teach a 5pm bedtime
+        elif not late and self.history and "woke" not in self.history[-1]:
             self.history[-1]["woke"] = self.since
         del self.history[:-21]
+        if asleep:
+            self._before = {e: st.state for a in self.options.get(CONF_SLEEP_ACTIONS) or [] for e in _targets(a)
+                            if (st := self.hass.states.get(e)) is not None}
         self._save()
         rt = self._rt()
         if rt is not None:
             rt.timeline.add("mode", "House asleep" if asleep else "Up and about", why or None)
-        self.hass.bus.async_fire(EVENT_SLEEP, {"asleep": asleep, "why": why})
-        actions = self.options.get(CONF_SLEEP_ACTIONS if asleep else CONF_WAKE_ACTIONS) or []
+        self.hass.bus.async_fire(EVENT_SLEEP, {"asleep": asleep, "why": why, "morning": not asleep and not late})
+        actions = self._undo_bedtime() if late else self.options.get(CONF_SLEEP_ACTIONS if asleep else CONF_WAKE_ACTIONS) or []
         if actions:
             from .shortcuts import async_run_actions
 

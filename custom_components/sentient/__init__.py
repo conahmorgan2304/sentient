@@ -354,13 +354,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         from homeassistant.components.http import StaticPathConfig
 
+        from .static import FrontendFiles
+
         try:
             await hass.http.async_register_static_paths(
                 [
                     StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "brand"), True),
-                    StaticPathConfig(FRONTEND_URL, str(Path(__file__).parent / "frontend"), False),
                 ]
             )
+            hass.http.register_view(FrontendFiles(hass))
         except RuntimeError:  # already registered (e.g. after a reload)
             pass
     hass.data[DOMAIN]["unregister_api"] = llm.async_register_api(hass, SentientAPI(hass))
@@ -708,6 +710,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     speech.on_unheard = followyou.unheard
     welcome = Welcome(hass, options, lambda: entry.runtime_data, entry.entry_id)
     await welcome.async_load()
+    from .comings import Comings
+
+    comings = Comings(hass, entry.entry_id)
+    await comings.async_start()
+    entry.async_on_unload(comings.async_stop)
     evidence = Evidence(hass, entry.entry_id, options)
     await evidence.async_start()
     entry.async_on_unload(evidence.async_stop)

@@ -725,7 +725,7 @@
           "media_important_only": "Aan: de Echo's zeggen alleen alarmen, herinneringen en veiligheidsmeldingen; aankondigingen, mededelingen en gesprekken gaan in plaats daarvan naar de spraakspeakers. Ook een schakelaar 'Echo's: alleen alarmen en herinneringen'.",
           "foresight": "Elke avond één AI-blik op de agenda's, het weer, de wekkers en herinneringen van morgen. Zegt alleen iets als er vanavond iets te doen is — vorst voor een vroeg vertrek, regen op wasdag. Meestal stil.",
           "foresight_time": "Voordat de stille uren beginnen.",
-          "sleep_detection": "Slapend na een bedtijdroutine, of tijdens stille uren zodra er binnen een tijdje niets heeft bewogen. Wakker 's ochtends als er beweging is in twee kamers (of een lamp met de hand wordt aangezet). Een Huis-sensor toont het.",
+          "sleep_detection": "Slapend na een bedtijdroutine, of tijdens stille uren zodra er binnen een tijdje niets heeft bewogen. Wakker 's ochtends als er beweging is in twee kamers (of een lamp met de hand wordt aangezet). Een Huis-sensor toont het. Een welterusten vroeg op de avond eindigt als er nog mensen rondlopen.",
           "bedtime_routines": "Routines die betekenen dat iedereen naar bed is, gescheiden door komma's. Leeg: elke routine met 'night' of 'bed' in de naam.",
           "sleep_actions": "bijv. tabletschermen uit, de schakelaar van de Echo-speakers uit.",
           "wake_actions": "bijv. de Echo-speakers weer aan, de ganglamp gedimd aan.",

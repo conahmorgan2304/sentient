@@ -60,6 +60,8 @@ def household_signals(hass, now, faces=None, *, source: str | None = None) -> li
     activity: a household person (a Home Assistant person) who arrived home in the last few minutes, or a face
     Frigate named as one of them just now. A door opening or someone being in doesn't count: a visitor can do
     both. Short plain notes, no AI."""
+    from .comings import there_since
+
     people: dict[str, str] = {}
     out: list[str] = []
     for st in hass.states.async_all('person'):
@@ -67,8 +69,9 @@ def household_signals(hass, now, faces=None, *, source: str | None = None) -> li
         if not name:
             continue
         people[name.casefold()] = name
-        if st.state == 'home' and st.last_changed is not None and timedelta(0) <= now - st.last_changed <= ARRIVED_WITHIN:
-            out.append(f"{name} arrived home {max(1, round((now - st.last_changed).total_seconds() / 60))} min before")
+        since = there_since(hass, st) if st.state == 'home' else None
+        if since is not None and timedelta(0) <= now - since <= ARRIVED_WITHIN:
+            out.append(f"{name} arrived home {max(1, round((now - since).total_seconds() / 60))} min before")
     from .faces import _norm
 
     cameras = None

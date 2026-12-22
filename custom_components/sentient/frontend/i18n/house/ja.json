@@ -2004,5 +2004,10 @@
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "「考えていること」ページで、カードがダイヤルや行の途中で切れなくなり、「それ自体について」も短く戻りました。",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3Dの家で、Home Assistantで庭が独立した階になっていても、庭は屋外の地面に表示されるようになりました。",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "動作の遅いタブレットでも3Dの家が滑らかに動くようになりました。画面が追いつける範囲の細かさで描画します。",
- "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "3Dの家で、家具を一つずつ配置し、カメラを置いてそれぞれの見える範囲を確認し、庭の門や物置のドアを追加できるようになりました。庭をタップすると開きます。"
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "3Dの家で、家具を一つずつ配置し、カメラを置いてそれぞれの見える範囲を確認し、庭の門や物置のドアを追加できるようになりました。庭をタップすると開きます。",
+ "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.": "「考えていること」ページの「それ自体について」に、新しい問題が1〜2分以内に表示されるようになりました。再起動の直後でも同じです。",
+ "still moving about in {a} rooms": "まだ{a}部屋で動きがあります",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "夕方の早い時間に「おやすみ」と言っても、家が朝まで就寝中のままになることはなくなりました。まだ人が動いていれば終了します。",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistantを再起動しても誰かが帰宅したようには見えなくなり、消去した問題がスマートフォンに再送されることもなくなりました。",
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "アップデート後、タブレットやスマートフォンに、保存された古いコピーではなくSentientの新しいページがすぐ表示されるようになりました。"
 }

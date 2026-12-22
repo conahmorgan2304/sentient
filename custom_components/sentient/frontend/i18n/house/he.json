@@ -2004,5 +2004,10 @@
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "בדף ”מחשבות” הכרטיסים כבר לא חותכים מחוון או שורה באמצע, והחלק ”על עצמו” שוב קצר.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "הבית בתלת־ממד משאיר עכשיו את הגינה בחוץ על הקרקע, גם אם ב-Home Assistant יש לה קומה משלה.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "הבית התלת־ממדי פועל עכשיו בצורה חלקה גם בטאבלטים איטיים יותר: הוא מצויר רק בחדות שהמסך מסוגל לעמוד בה.",
- "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "בבית התלת־ממדי אפשר עכשיו לסדר כל רהיט, להציב את המצלמות ולראות מה כל אחת מכסה, ולהוסיף שערי גינה ודלתות מחסן. הקישו על גינה כדי לפתוח אותה."
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "בבית התלת־ממדי אפשר עכשיו לסדר כל רהיט, להציב את המצלמות ולראות מה כל אחת מכסה, ולהוסיף שערי גינה ודלתות מחסן. הקישו על גינה כדי לפתוח אותה.",
+ "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.": "בדף ”מחשבות”, החלק ”על עצמו” מציג עכשיו בעיה חדשה תוך דקה או שתיים, גם מיד אחרי הפעלה מחדש.",
+ "still moving about in {a} rooms": "עדיין יש תנועה ב-{a} חדרים",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "\"לילה טוב\" שנאמר מוקדם בערב כבר לא משאיר את הבית ישן עד הבוקר: הוא מסתיים אם אנשים עדיין מסתובבים.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "הפעלה מחדש של Home Assistant כבר לא נראית כאילו מישהו חזר הביתה, ובעיות שניקית לא נשלחות שוב לטלפון.",
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "אחרי עדכון, טאבלטים וטלפונים מציגים עכשיו מיד את הדפים החדשים של Sentient, ולא עותק ישן שנשמר."
 }

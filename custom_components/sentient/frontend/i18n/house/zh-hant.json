@@ -2004,5 +2004,10 @@
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "在「想法」頁面，卡片不再把儀表或文字列從中間切斷，「關於它自己」也恢復簡短。",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "即使花園在 Home Assistant 中有自己的樓層，3D 房屋現在也會把它放在屋外的地面上。",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D 房屋現在在較慢的平板上也能流暢運作：只會以螢幕跟得上的清晰度繪製。",
- "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "在 3D 房屋中，您現在可以擺放每件家具、放置攝影機查看各自涵蓋的範圍，並新增花園大門和棚屋門。點一下花園即可打開。"
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "在 3D 房屋中，您現在可以擺放每件家具、放置攝影機查看各自涵蓋的範圍，並新增花園大門和棚屋門。點一下花園即可打開。",
+ "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.": "在「想法」頁面，「關於它自己」現在會在一兩分鐘內顯示新問題，剛重新啟動後也一樣。",
+ "still moving about in {a} rooms": "仍有 {a} 個房間有動靜",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "傍晚說「晚安」不會再讓房屋一直處於睡眠狀態到早上：如果仍有人走動，它就會結束。",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "重新啟動 Home Assistant 不再看起來像有人回家，您已清除的問題也不會再次傳送到手機。",
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "更新後，平板和手機現在會立即顯示 Sentient 的新頁面，而不是先前儲存的舊副本。"
 }

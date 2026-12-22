@@ -31,6 +31,7 @@ from .const import (
 
 OFFLINE_AFTER = timedelta(minutes=10)
 CHECK_EVERY = timedelta(minutes=5)
+SETTLING = timedelta(minutes=15)  # after starting, a problem not seen yet may only be not read yet
 LOOK_BACK = timedelta(days=7)  # an entity that hasn't had a real reading in this long isn't evidence
 RECHECK = timedelta(hours=6)
 SPEECH_FAILED_FOR = timedelta(hours=6)  # a speaker that failed shows until it works again, or this long
@@ -103,6 +104,7 @@ class HouseHealth:
         self._went_off: dict[str, datetime] = {}  # entity -> when it last lost a real reading (from history)
         self._checking = False
         self._started = dt_util.utcnow()
+        self._seen: set[str] = set()  # problems seen since starting
         # names already reported offline before a restart (from the timeline); those are reported straight away
         self.was_offline_before: Callable[[], set[str]] = lambda: set()
         # problems cleared from the list by hand ("kind:name" -> when). One stays cleared while it carries on; once
@@ -309,7 +311,11 @@ class HouseHealth:
             issues += duplicates(self.hass, ignore)
         self._raw = issues
         present = {self.key(i) for i in issues}
-        if gone := [k for k in self.dismissed if k not in present]:
+        self._seen |= present
+        # just after a restart, batteries aren't back and the self-test isn't read yet: that isn't the problem going away.
+        # 22 Dec, live: three cleared self-test answers went to the phone again after each of two restarts
+        settled = now - self._started >= SETTLING
+        if gone := [k for k in self.dismissed if k not in present and (settled or k in self._seen)]:
             for k in gone:
                 self.dismissed.pop(k)
             self._store.async_delay_save(lambda: {"dismissed": self.dismissed}, 1)
@@ -333,6 +339,8 @@ class HouseHealth:
                         device_id = entity.device_id
                     if device_id in ignored_devices and (key := self.key(issue)) not in reported:
                         suppressed.append(key)
+            # cleared by hand isn't "fine again"
+            suppressed += [k for i in self._fired_issues if (k := self.key(i)) in self.dismissed and k not in suppressed]
             self.issues = issues
             self.updates = updates
             self.score = score

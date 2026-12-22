@@ -725,7 +725,7 @@
           "media_important_only": "Pornit: Echos spun doar alarme, memento-uri și alerte de siguranță; anunțurile, notificările și chatul merg la difuzoarele vocale. De asemenea, un comutator „Echos: numai alarme și mementouri.",
           "foresight": "În fiecare seară, un AI se uită la calendarele, vremea, alarmele și mementourile de mâine. Spune ceva doar atunci când este ceva de făcut în seara asta — îngheț înainte de începerea devreme, ploaie în ziua spălării. De obicei tăcut.",
           "foresight_time": "Înainte de a începe orele de liniște.",
-          "sleep_detection": "Adormit după o rutină de culcare sau în ore liniștite, după ce nimic din interior nu s-a mișcat o vreme. Trezește-te dimineața când există mișcare în două camere (sau o lumină aprinsă manual). Un senzor House o arată.",
+          "sleep_detection": "Adormit după o rutină de culcare sau în ore liniștite, după ce nimic din interior nu s-a mișcat o vreme. Trezește-te dimineața când există mișcare în două camere (sau o lumină aprinsă manual). Un senzor House o arată. Un noapte bună spus devreme seara se încheie dacă oamenii încă se mișcă prin casă.",
           "bedtime_routines": "Rutine care înseamnă că toată lumea s-a culcat, separate prin virgulă. Gol: orice rutină cu „noapte” sau „pat” în nume.",
           "sleep_actions": "e.g. ecranele tabletei sunt oprite, difuzoarele Echo se opresc.",
           "wake_actions": "e.g. difuzoarele Echo aprinse din nou, lumina de la hol aprinsă scăzută.",

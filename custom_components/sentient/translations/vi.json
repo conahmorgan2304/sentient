@@ -725,7 +725,7 @@
           "media_important_only": "Bật: Echos chỉ nói báo động, nhắc nhở và cảnh báo an toàn; thay vào đó, các thông báo, thông báo và trò chuyện sẽ được chuyển đến loa thoại. Đồng thời là nút chuyển 'Echos: chỉ báo thức và nhắc nhở.",
           "foresight": "Mỗi buổi tối, một AI sẽ xem lịch, thời tiết, báo thức và lời nhắc của ngày mai. Chỉ nói điều gì đó khi có việc gì đó phải làm tối nay — sương giá trước khi bắt đầu sớm, mưa vào ngày giặt giũ. Thường im lặng.",
           "foresight_time": "Trước khi giờ yên tĩnh bắt đầu.",
-          "sleep_detection": "Ngủ sau thói quen đi ngủ hoặc trong những giờ yên tĩnh khi bên trong không có gì chuyển động trong một thời gian. Thức dậy vào buổi sáng khi có chuyển động trong hai phòng (hoặc bật đèn bằng tay). Cảm biến của Ngôi nhà cho thấy điều đó.",
+          "sleep_detection": "Ngủ sau thói quen đi ngủ hoặc trong những giờ yên tĩnh khi bên trong không có gì chuyển động trong một thời gian. Thức dậy vào buổi sáng khi có chuyển động trong hai phòng (hoặc bật đèn bằng tay). Cảm biến của Ngôi nhà cho thấy điều đó. Lời chúc ngủ ngon nói vào đầu buổi tối sẽ kết thúc nếu mọi người vẫn còn đi lại.",
           "bedtime_routines": "Các thói quen có nghĩa là mọi người đều đã đi ngủ, được phân tách bằng dấu phẩy. Trống: mọi quy trình có 'đêm' hoặc 'giường' trong tên.",
           "sleep_actions": "ví dụ. màn hình máy tính bảng tắt, loa Echo tắt.",
           "wake_actions": "ví dụ. loa Echo bật lại, đèn hành lang tắt.",

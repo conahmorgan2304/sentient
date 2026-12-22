@@ -726,7 +726,7 @@
           "media_important_only": "An: Die Echos sagen nur Alarme, Erinnerungen und Sicherheitswarnungen; Durchsagen, Hinweise und Unterhaltungen gehen stattdessen an die Sprachlautsprecher. Außerdem ein Schalter „Echos: nur Alarme und Erinnerungen“.",
           "foresight": "Jeden Abend ein KI-Blick auf die Kalender, das Wetter, die Wecker und Erinnerungen von morgen. Sagt nur etwas, wenn heute Abend etwas zu tun ist — Frost vor einem frühen Aufbruch, Regen am Waschtag. Meist still.",
           "foresight_time": "Bevor die Ruhezeiten beginnen.",
-          "sleep_detection": "Schlafend nach einer Schlafenszeit-Routine oder in Ruhezeiten, sobald sich drinnen eine Weile nichts bewegt hat. Wach am Morgen, wenn es in zwei Räumen Bewegung gibt (oder ein Licht von Hand eingeschaltet wird). Ein Haus-Sensor zeigt es an.",
+          "sleep_detection": "Schlafend nach einer Schlafenszeit-Routine oder in Ruhezeiten, sobald sich drinnen eine Weile nichts bewegt hat. Wach am Morgen, wenn es in zwei Räumen Bewegung gibt (oder ein Licht von Hand eingeschaltet wird). Ein Haus-Sensor zeigt es an. Ein früh am Abend gesagtes „Gute Nacht“ endet, wenn sich noch Leute im Haus bewegen.",
           "bedtime_routines": "Routinen, die bedeuten, dass alle ins Bett gegangen sind, durch Kommas getrennt. Leer: jede Routine mit „night“ oder „bed“ im Namen.",
           "sleep_actions": "z. B. Tablet-Bildschirme aus, der Schalter für die Echo-Lautsprecher aus.",
           "wake_actions": "z. B. die Echo-Lautsprecher wieder an, das Flurlicht gedimmt an.",

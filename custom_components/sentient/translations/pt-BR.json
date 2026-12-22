@@ -725,7 +725,7 @@
           "media_important_only": "Ligado: o Echos diz apenas alarmes, lembretes e alertas de segurança; anúncios, avisos e bate-papo vão para os alto-falantes de voz. Também uma opção 'Echos: somente alarmes e lembretes.",
           "foresight": "Todas as noites, uma IA analisa os calendários, o clima, os alarmes e os lembretes de amanhã. Só diz alguma coisa quando há algo para fazer hoje à noite — geada antes de começar cedo, chuva no dia da lavagem. Geralmente silencioso.",
           "foresight_time": "Antes do horário de silêncio começar.",
-          "sleep_detection": "Dormir depois de uma rotina de hora de dormir ou em horas tranquilas, quando nada dentro de você se move por um tempo. Acordar de manhã quando há movimento em dois quartos (ou uma luz acesa manualmente). Um sensor da casa mostra isso.",
+          "sleep_detection": "Dormir depois de uma rotina de hora de dormir ou em horas tranquilas, quando nada dentro de você se move por um tempo. Acordar de manhã quando há movimento em dois quartos (ou uma luz acesa manualmente). Um sensor da casa mostra isso. Um boa noite dito no começo da noite termina se ainda houver gente se movimentando.",
           "bedtime_routines": "Rotinas que significam que todos foram para a cama, separados por vírgula. Vazio: qualquer rotina com 'noite' ou 'cama' no nome.",
           "sleep_actions": "por exemplo telas do tablet desligadas, os alto-falantes Echo são desligados.",
           "wake_actions": "por exemplo os alto-falantes Echo ligados novamente, a luz do corredor acesa.",

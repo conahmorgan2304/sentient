@@ -28,9 +28,12 @@ async def _prompt(hass) -> str:
 async def test_the_moment_is_in_every_reply(hass: HomeAssistant, freezer) -> None:
     await hass.config.async_set_time_zone("Europe/London")
     freezer.move_to("2026-11-22T18:00:00+00:00")
+    hass.states.async_set("person.sam", "not_home", {"friendly_name": "Sam"})
+    hass.states.async_set("person.alex", "home", {"friendly_name": "Alex"})
+    entry = await _setup(hass, moment_awareness=True)
     hass.states.async_set("person.sam", "home", {"friendly_name": "Sam"})
     hass.states.async_set("person.alex", "not_home", {"friendly_name": "Alex"})
-    entry = await _setup(hass, moment_awareness=True)
+    await hass.async_block_till_done()
     rt = entry.runtime_data
     rt.timeline.add("drive", "A black SUV arrived on the drive")
     rt.timeline.add("mind", "Thinking out loud")  # the house talking to itself: not an event
