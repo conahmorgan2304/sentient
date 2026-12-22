@@ -1964,6 +1964,10 @@
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient가 분위기를 파악합니다. 밤에는 더 조용히, 무언가 재생 중이거나 바쁠 때는 더 짧게 답합니다(설정 → 목소리).",
  "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient가 집의 기록에서 각 방이 얼마나 빨리 따뜻해지고 식는지, 기기 비용이 얼마인지 배울 수 있습니다. 설정에서 \"집의 특성 학습하기\"를 켜면 마음 페이지에 표시됩니다.",
  "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "\"지금 난방을 끄면 어떻게 돼?\" 또는 \"21도까지 얼마나 걸려?\"라고 물으면 우리 집 방을 바탕으로 답을 계산하거나 아직 할 수 없는 이유를 말해 줍니다.",
+ "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient가 이제 작업 종류별로 자유를 얻습니다. 잘한 일이 이어지면 묻지 않고 더 많이 하고, 한 번 잘못하면 바로 더 조심합니다.",
+ "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient가 이제 스스로 기술을 만듭니다. 아직 못 하는 일을 요청하면 방법을 찾아 아무것도 건드리지 않고 시험한 뒤 생각 페이지에 보여 줍니다. 동의하면 영원히 할 줄 알게 됩니다.",
+ "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "배운 기술은 실행할 때마다 먼저 확인하며, 잠금장치, 경보, 차고 문, 대문은 절대 쓸 수 없고, 두 번 잘못되면 동의를 받아 스스로 고칩니다.",
+ "Couldn't learn a skill: {a}": "기술을 배우지 못했습니다: {a}",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 페이지가 새로워졌습니다. 가운데에 살아 있는 구체가 있고, 하루가 그 둘레에 고리로 그려집니다.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "이제 ‘생각’에서 관리자에게 Sentient의 기억을 별 지도로 보여줍니다. 별을 탭하면 읽을 수 있습니다.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다."

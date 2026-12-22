@@ -265,7 +265,7 @@ class SelfRepair:
             worked = rec.get("worked", 0)
             data = {"entry_id": entry_id, "title": title, "devices": fault["devices"]}
             size = len(dr.async_entries_for_config_entry(dr.async_get(self.hass), entry_id))
-            if self.mode == "auto" and worked >= PROVEN and not rec.get("failed_running") and size <= BIG:
+            if self.mode == "auto" and (self.ideas.freedom is None or self.ideas.level("repair_reload") == "do") and worked >= PROVEN and not rec.get("failed_running") and size <= BIG:
                 self.hass.async_create_background_task(self._by_itself(idea, title, fault["why"], worked, data),
                                                        "sentient self-repair reload")
                 continue
@@ -279,7 +279,7 @@ class SelfRepair:
         if data["entry_id"] in self._checks or not self.ideas.wanted(idea) and not any(i["id"] == idea for i in self.ideas.open):
             return
         await self.ideas.async_do({"id": idea, "kind": "repair_reload", "change": f"Restart the {title} integration",
-                                   "because": why, "data": {**data, "by_itself": worked}})
+                                   "because": why, "data": {**data, "by_itself": worked}, "by_itself": True})
 
     async def _do_reload(self, data: dict[str, Any]) -> dict[str, Any]:
         entry_id = data["entry_id"]

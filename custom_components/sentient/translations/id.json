@@ -487,7 +487,9 @@
           "personal_memory_limit": "Memori pribadi per akun",
           "shared_memory_api": "API memori bersama",
           "telegram_enabled": "Pesan dan pesan suara Telegram",
-          "telegram_contacts": "Kontak Telegram"
+          "telegram_contacts": "Kontak Telegram",
+          "earned_freedom": "Mendapatkan kebebasannya",
+          "learn_skills": "Belajar hal baru saat diminta"
         },
         "data_description": {
           "motion_window": "Berapa menit riwayat pergerakan yang perlu dipertimbangkan saat memutuskan di mana orang berada.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Pilih entitas notifikasi bot Telegram untuk orang atau obrolan yang ingin Anda kirimi pesan. Gunakan nama obrolan yang berbeda untuk permintaan suara.",
           "background_thinker": "Saat rumah tenang, ia meninjau riwayat rumah: lampu yang terus langsung dimatikan lagi, kebiasaan yang layak dijadikan otomatisasi (dicoba dulu pada minggu-minggu lalu), dan perangkat yang mulai bermasalah. Ia hanya menyarankan; tidak ada yang berubah sampai Anda setuju. Mematikannya menghapus ide yang menunggu dan menyimpan perubahan yang disetujui.",
           "house_model": "Menghitung sekali setiap malam, dari riwayat Home Assistant sendiri, seberapa cepat setiap ruangan menghangat dan mendingin, berapa pemakaian dan biaya perangkat, dan apa yang normal untuk setiap pembacaan. Lalu tanyakan \"bagaimana kalau pemanas dimatikan sekarang?\" atau \"berapa lama sampai 21?\". Sebuah ruangan baru dipakai setelah perkiraannya lebih baik daripada menganggap tidak ada yang berubah. Tanpa AI, dan tidak ada yang dinyalakan atau dimatikan. Nonaktif: tidak ada yang dibaca, dan yang sudah dipelajari disimpan.",
-          "self_repair": "Memuat ulang integrasi yang gagal dan memperbaiki otomatisasi yang menunjuk perangkat yang berganti nama atau hilang. Kunci, alarm, dan sirene hanya dilaporkan. Perbaikan otomatisasi bisa dibatalkan. Mematikannya menghapus perbaikan yang menunggu dan menyimpan yang sudah dilakukan."
+          "self_repair": "Memuat ulang integrasi yang gagal dan memperbaiki otomatisasi yang menunjuk perangkat yang berganti nama atau hilang. Kunci, alarm, dan sirene hanya dilaporkan. Perbaikan otomatisasi bisa dibatalkan. Mematikannya menghapus perbaikan yang menunggu dan menyimpan yang sudah dilakukan.",
+          "earned_freedom": "Satu keputusan buruk, misalnya seseorang langsung mengembalikan lampu, dan jenis tugas itu langsung turun satu tingkat: dari langsung melakukan, ke memberi tahu dulu, ke bertanya. Rangkaian yang baik mengembalikannya, tidak pernah melebihi yang diatur di atas. Jam tenang untuk lampu geraknya sendiri dimulai sebagai saran dan juga bisa didapatkan. Perubahan pada otomatisasi Anda selalu menunggu persetujuan. Jika dimatikan, tingkat di atas berlaku dan yang sudah didapat tetap tersimpan.",
+          "learn_skills": "Mintalah sesuatu yang belum bisa dilakukannya dan ia mencari caranya, hanya dengan perangkat yang boleh dipakai suara. Ia mencobanya tanpa menyentuh apa pun, lalu menunjukkan di halaman Pikiran apa yang akan terjadi; baru disimpan setelah administrator setuju. Keterampilan yang gagal dua kali diperbaiki dan ditunjukkan lagi. AI hanya dipakai saat belajar, paling banyak enam kali sehari. Mematikannya menghentikan yang baru dan menghapus yang menunggu; yang sudah dipelajari tetap ada di rutinitas Anda."
         }
       },
       "memories": {

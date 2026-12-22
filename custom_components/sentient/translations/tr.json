@@ -487,7 +487,9 @@
           "personal_memory_limit": "Hesap başına kişisel anılar",
           "shared_memory_api": "Ortak anı API'si",
           "telegram_enabled": "Telegram mesajları ve sesli notlar",
-          "telegram_contacts": "Telegram kişileri"
+          "telegram_contacts": "Telegram kişileri",
+          "earned_freedom": "Özgürlüğünü kazansın",
+          "learn_skills": "İstenince yeni şeyler öğren"
         },
         "data_description": {
           "motion_window": "İnsanların nerede olacağına karar verirken kaç dakikalık hareket geçmişi dikkate alınmalıdır.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Mesaj göndermek istediğiniz kişiler veya sohbetler için Telegram botunun bildirim varlıklarını seçin. Sesli istekler için birbirinden farklı sohbet adları kullanın.",
           "background_thinker": "Ev sessizken geçmişe bakar: insanların hemen geri kapattığı ışıklar, otomasyona değer alışkanlıklar (önce geçmiş haftalarda denenir) ve bozulmaya başlayan cihazlar. Yalnızca önerir; siz evet diyene kadar hiçbir şey değişmez. Kapatmak bekleyen fikirleri siler, kabul edilen değişiklikleri korur.",
           "house_model": "Her gece bir kez, Home Assistant'ın kendi geçmişinden her odanın ne kadar hızlı ısınıp soğuduğunu, cihazların ne kadar tükettiğini ve kaça mal olduğunu ve her ölçüm için neyin normal olduğunu hesaplar. Sonra \"ısıtmayı şimdi kapatırsam ne olur?\" ya da \"21 dereceye ulaşmak ne kadar sürer?\" diye sorun. Bir oda ancak tahminleri hiçbir şeyin değişmediğini varsaymaktan daha iyi olduğunda kullanılır. Yapay zeka yok ve hiçbir şey açılıp kapatılmaz. Kapalı: hiçbir şey okunmaz, öğrenilenler saklanır.",
-          "self_repair": "Çöken bir entegrasyonu yeniden yükler ve adı değişmiş ya da eksik bir cihaza işaret eden otomasyonları düzeltir. Kilitler, alarmlar ve sirenler yalnızca bildirilir. Otomasyon düzeltmeleri geri alınabilir. Kapatmak bekleyen onarımları siler, yapılanları korur."
+          "self_repair": "Çöken bir entegrasyonu yeniden yükler ve adı değişmiş ya da eksik bir cihaza işaret eden otomasyonları düzeltir. Kilitler, alarmlar ve sirenler yalnızca bildirilir. Otomasyon düzeltmeleri geri alınabilir. Kapatmak bekleyen onarımları siler, yapılanları korur.",
+          "earned_freedom": "Birinin ışığı hemen geri alması gibi tek bir kötü karar, o iş türünü hemen bir basamak indirir: doğrudan yapmaktan önce söylemeye, oradan sormaya. İyi bir seri bunu geri kazandırır, ama yukarıda ayarlananı asla aşmaz. Kendi hareket ışıklarının sessiz saatleri öneri olarak başlar ve o da kazanılabilir. Otomasyonlarınızdaki değişiklikler her zaman onayınızı bekler. Kapalıyken yukarıdaki düzeyler geçerlidir ve kazandıkları saklanır.",
+          "learn_skills": "Henüz yapamadığı bir şey isteyin; yalnızca sesin kullanabildiği cihazlarla nasıl yapılacağını bulur. Hiçbir şeye dokunmadan dener ve Düşünceler sayfasında ne yapacağını gösterir; ancak bir yönetici evet deyince saklanır. İki kez ters giden beceri onarılır ve yeniden gösterilir. Yapay zekayı yalnızca öğrenirken, günde en çok altı kez kullanır. Kapatmak yenileri durdurur ve bekleyenleri siler; öğrenilenler rutinlerinizde kalır."
         }
       },
       "memories": {

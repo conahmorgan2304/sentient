@@ -487,7 +487,9 @@
           "personal_memory_limit": "Persönliche Erinnerungen pro Konto",
           "shared_memory_api": "API für gemeinsame Erinnerungen",
           "telegram_enabled": "Telegram-Nachrichten und Sprachnachrichten",
-          "telegram_contacts": "Telegram-Kontakte"
+          "telegram_contacts": "Telegram-Kontakte",
+          "earned_freedom": "Freiheit verdienen",
+          "learn_skills": "Auf Wunsch Neues lernen"
         },
         "data_description": {
           "motion_window": "Wie viele Minuten Bewegungsverlauf berücksichtigt werden, um zu entscheiden, wo Leute sind.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Wähle die Notify-Entitäten des Telegram-Bots für die Personen oder Chats, denen du schreiben willst. Verwende für Sprachanfragen eindeutige Chatnamen.",
           "background_thinker": "Wenn es im Haus ruhig ist, schaut es den Verlauf durch: Lichter, die immer gleich wieder ausgeschaltet werden, Gewohnheiten, die eine Automation wert sind (zuerst an vergangenen Wochen erprobt), und Geräte, die Probleme machen. Es schlägt nur vor; nichts ändert sich, bevor du Ja sagst. Ausschalten löscht wartende Ideen und behält vereinbarte Änderungen.",
           "house_model": "Berechnet einmal pro Nacht aus dem Verlauf von Home Assistant, wie schnell jeder Raum warm wird und abkühlt, was Geräte verbrauchen und kosten und was für jeden Messwert normal ist. Danach kannst du fragen: „Was ist, wenn ich die Heizung jetzt ausschalte?“ oder „Wie lange dauert es bis 21 Grad?“. Ein Raum wird erst verwendet, wenn seine Vorhersagen besser sind als die Annahme, dass sich nichts ändert. Keine KI, und nichts wird geschaltet. Aus: Es wird nichts gelesen, und das Gelernte bleibt erhalten.",
-          "self_repair": "Lädt eine ausgefallene Integration neu und repariert Automationen, die auf ein umbenanntes oder fehlendes Gerät zeigen. Schlösser, Alarme und Sirenen werden nur gemeldet. Reparaturen an Automationen lassen sich rückgängig machen. Ausschalten löscht wartende Reparaturen und behält erledigte."
+          "self_repair": "Lädt eine ausgefallene Integration neu und repariert Automationen, die auf ein umbenanntes oder fehlendes Gerät zeigen. Schlösser, Alarme und Sirenen werden nur gemeldet. Reparaturen an Automationen lassen sich rückgängig machen. Ausschalten löscht wartende Reparaturen und behält erledigte.",
+          "earned_freedom": "Eine falsche Entscheidung, etwa wenn jemand ein Licht sofort zurückschaltet, und diese Art Aufgabe geht gleich eine Stufe zurück: vom einfachen Tun über das Ansagen zum Fragen. Eine gute Serie verdient sie zurück, nie über das oben Eingestellte hinaus. Ruhezeiten für eigene Bewegungslichter beginnen als Vorschläge und lassen sich ebenfalls verdienen. Änderungen an deinen Automationen warten immer auf dein Ja. Ausgeschaltet gelten die Stufen oben, und das Verdiente bleibt gespeichert.",
+          "learn_skills": "Bitte um etwas, das es noch nicht kann, und es findet heraus, wie es geht, nur mit Geräten, die die Sprachsteuerung nutzen darf. Es probiert die Fähigkeit aus, ohne etwas zu verändern, und zeigt dir auf der Geist-Seite, was sie tun würde; behalten wird sie erst nach dem Ja eines Administrators. Geht sie zweimal schief, wird sie repariert und erneut gezeigt. Nutzt die KI nur beim Lernen, bis zu sechsmal am Tag. Ausschalten stoppt neue und löscht wartende; Gelerntes bleibt bei deinen Routinen."
         }
       },
       "memories": {

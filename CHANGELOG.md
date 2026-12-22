@@ -1,12 +1,22 @@
 # Changelog
 
-## 1.87.1
+## 1.88.1
 
 - **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
 - **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
 - **Learning you can see.** The learning figures are now rings with a trend line under them.
 - **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
 - **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
+## 1.88.0
+
+- **Sentient builds its own skills** (Settings → Mind → Learn new skills when asked, on by default). Ask for something it can't do yet and it works out the steps, checks them, tries them without touching anything and puts them on the Mind page with what they would do and say. An administrator's yes keeps the skill, as one of the house's routines, so it can be asked for by name, edited or deleted like any other.
+  - A skill may only use named devices shared with the voice. Locks, alarms, valves, garage doors, gates, scripts, commands, never-touch and ask-first devices are refused, templates can only read those same devices, and waits add up to an hour at most. All of this is checked again before every run.
+  - The trial run really reads (calendar, lists, forecast, statistics) but only writes down what it would change. A problem goes back to the AI, three tries at most, six skills a day.
+  - Longer skills carry on by themselves after the reply, and can be stopped by name.
+  - Each run is counted. Twice wrong in a row and a mended version is worked out and offered.
+  - Once a night, one request it couldn't answer that week is looked at to see if a skill would cover it.
+- **Each type of job earns its freedom** (Settings → What the house does by itself → Earn its freedom, on by default). One bad call, such as someone putting a light straight back, drops that type of job a step at once: doing it, saying so first, asking. A run of good ones earns it back, never past the level set in Settings. Quiet times for Sentient's own motion lights start as suggestions, then may be asked aloud, then done and owned up to. Changes to automations always wait for an administrator, and locks, alarms, garage doors and gates stay out of reach. Off: the levels work as before and what was earned is kept.
 
 ## 1.87.0
 

@@ -15,10 +15,15 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.87.1": [
+    "1.88.1": [
         "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
         "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.",
         "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.",
+    ],
+    "1.88.0": [
+        "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.",
+        "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.",
+        "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.",
     ],
     "1.87.0": [
         "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.",

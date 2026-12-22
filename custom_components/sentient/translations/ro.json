@@ -487,7 +487,9 @@
           "personal_memory_limit": "Amintiri personale per cont",
           "shared_memory_api": "API pentru amintiri comune",
           "telegram_enabled": "Mesaje și note vocale Telegram",
-          "telegram_contacts": "Contacte Telegram"
+          "telegram_contacts": "Contacte Telegram",
+          "earned_freedom": "Își câștigă libertatea",
+          "learn_skills": "Învață lucruri noi la cerere"
         },
         "data_description": {
           "motion_window": "Câte minute de istoric al mișcării să cântăriți atunci când decideți unde sunt oamenii.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale.",
           "background_thinker": "Când casa e liniștită, își revede istoricul: lumini pe care oamenii le sting imediat, obiceiuri care merită o automatizare (încercată întâi pe săptămânile trecute) și dispozitive care încep să se strice. Doar propune; nimic nu se schimbă până nu spui da. Oprirea șterge ideile în așteptare și păstrează schimbările acceptate.",
           "house_model": "Calculează o dată pe noapte, din istoricul Home Assistant, cât de repede se încălzește și se răcește fiecare cameră, cât consumă și cât costă dispozitivele și ce este normal pentru fiecare măsurătoare. Apoi întreabă „ce-ar fi dacă opresc căldura acum?” sau „cât durează până la 21?”. O cameră este folosită doar când previziunile ei sunt mai bune decât presupunerea că nu se schimbă nimic. Fără AI și nimic nu este pornit sau oprit. Dezactivat: nu se citește nimic, iar ce a învățat se păstrează.",
-          "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute."
+          "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute.",
+          "earned_freedom": "O decizie proastă, cum ar fi o lumină pusă imediat la loc, și acel tip de sarcină coboară pe loc o treaptă: de la a face, la a anunța întâi, la a întreba. O serie bună o recâștigă, niciodată peste ce e setat mai sus. Orele de liniște pentru luminile lui de mișcare încep ca sugestii și pot fi și ele câștigate. Schimbările la automatizările tale așteaptă mereu acordul tău. Oprit, se aplică nivelurile de mai sus, iar ce a câștigat se păstrează.",
+          "learn_skills": "Cere ceva ce nu știe încă și află cum, folosind doar dispozitivele permise vocii. Încearcă fără să atingă nimic, apoi arată pe pagina Gânduri ce ar face; se păstrează doar după acordul unui administrator. Dacă dă greș de două ori, e reparată și arătată din nou. Folosește AI doar când învață, de cel mult șase ori pe zi. Oprirea oprește cele noi și șterge cele în așteptare; cele învățate rămân la rutinele tale."
         }
       },
       "memories": {
