@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Панель Sentient тепер показує, що не так, коли батарея розряджена або пристрій не в мережі.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "На сторінці «Думки» картки більше не обрізають шкалу чи рядок посередині, а розділ «Про себе» знову короткий.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "У 3D-будинку сад тепер завжди надворі, на землі, навіть якщо в Home Assistant він має власний поверх.",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-будинок тепер плавно працює й на повільніших планшетах: він малюється лише з тією чіткістю, за якою встигає екран."
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-будинок тепер плавно працює й на повільніших планшетах: він малюється лише з тією чіткістю, за якою встигає екран.",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "У 3D-будинку тепер можна розставити всі меблі, розмістити камери й побачити, що охоплює кожна, а також додати садові хвіртки та двері сараю. Торкніться саду, щоб відкрити його."
 }

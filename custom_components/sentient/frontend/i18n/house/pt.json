@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "O painel do Sentient mostra agora o que está errado quando uma bateria está fraca ou um dispositivo está offline.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Na página “Mente”, os cartões já não cortam um mostrador ou uma linha a meio, e “Sobre si próprio” voltou a ser curto.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "A casa em 3D mantém agora o jardim lá fora, no chão, mesmo que no Home Assistant tenha um piso próprio.",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "A casa 3D funciona agora com fluidez em tablets mais lentos: é desenhada apenas com a nitidez que o ecrã consegue acompanhar."
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "A casa 3D funciona agora com fluidez em tablets mais lentos: é desenhada apenas com a nitidez que o ecrã consegue acompanhar.",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "Na casa 3D já pode arrumar cada móvel, colocar as câmaras no sítio para ver o que cada uma cobre e adicionar portões de jardim e portas de barracão. Toque num jardim para o abrir."
 }

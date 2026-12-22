@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient-hallintapaneeli kertoo nyt, mikä on vialla, kun akku on vähissä tai laite on offline-tilassa.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Ajatukset-sivulla kortit eivät enää katkaise mittaria tai riviä keskeltä, ja ”Itsestään” on taas lyhyt.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3D-talo pitää puutarhan nyt ulkona maan tasalla, vaikka Home Assistantissa sillä olisi oma kerroksensa.",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-talo toimii nyt sujuvasti hitaammillakin tableteilla: se piirretään vain niin tarkasti kuin näyttö ehtii."
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-talo toimii nyt sujuvasti hitaammillakin tableteilla: se piirretään vain niin tarkasti kuin näyttö ehtii.",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "3D-talossa voit nyt sijoittaa jokaisen huonekalun, asettaa kamerat paikoilleen ja nähdä, mitä kukin kattaa, sekä lisätä puutarhaportteja ja vajan ovia. Avaa puutarha napauttamalla sitä."
 }

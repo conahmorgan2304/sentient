@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Bảng điều khiển Sentient giờ cho biết có vấn đề gì khi pin yếu hoặc thiết bị ngoại tuyến.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Trên trang “Suy nghĩ”, các thẻ không còn cắt đôi một mặt số hay một dòng, và phần “Về chính nó” lại ngắn gọn.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Ngôi nhà 3D giờ luôn đặt khu vườn trên mặt đất bên ngoài, kể cả khi trong Home Assistant vườn có tầng riêng.",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Ngôi nhà 3D giờ chạy mượt trên cả máy tính bảng chậm hơn: hình chỉ được vẽ sắc nét ở mức màn hình theo kịp."
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Ngôi nhà 3D giờ chạy mượt trên cả máy tính bảng chậm hơn: hình chỉ được vẽ sắc nét ở mức màn hình theo kịp.",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "Trong ngôi nhà 3D, giờ bạn có thể sắp xếp từng món nội thất, đặt camera vào chỗ để xem mỗi camera bao quát đến đâu, và thêm cổng vườn cùng cửa nhà kho. Chạm vào một khu vườn để mở."
 }
