@@ -1541,5 +1541,18 @@
  "Reflexes": "Reflexen",
  "Learning only": "Alleen leren",
  "{0} changes": "{0} wijzigingen",
- "{0} health issue": "{0} probleem in huis"
+ "{0} health issue": "{0} probleem in huis",
+ "HOW THE HOUSE BEHAVES": "HOE HET HUIS ZICH GEDRAAGT",
+ "{a} warms {b}° an hour": "{a} wordt {b}° per uur warmer",
+ "loses {a}° an hour when it's 10° colder outside": "verliest {a}° per uur als het buiten 10° kouder is",
+ "forecasts miss by {a}° over 3 hours": "voorspellingen zitten er over 3 uur {a}° naast",
+ "Rooms it can't forecast yet": "Kamers die nog niet te voorspellen zijn",
+ "{a} uses {b} kWh a day": "{a} verbruikt {b} kWh per dag",
+ "{a} a day": "{a} per dag",
+ "{a} an hour while it runs": "{a} per uur als het aanstaat",
+ "{a} isn't its usual": "{a} is anders dan normaal",
+ "{a} on the last full day, usually {b}": "{a} op de laatste volle dag, normaal {b}",
+ "Reading the last four weeks of history": "De laatste vier weken geschiedenis worden gelezen",
+ "The history couldn't be read last time, so this may be old": "De geschiedenis kon de laatste keer niet worden gelezen, dus dit kan oud zijn",
+ "House model": "Huismodel"
 }

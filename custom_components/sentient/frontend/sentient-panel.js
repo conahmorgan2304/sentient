@@ -249,7 +249,7 @@
         <div class="page" id="mp" hidden><div id="aiwarn2" class="warnbar" role="status" hidden></div><div id="mbrain" class="card brain"><div id="mbtop"></div><div id="mmap" class="mmap" hidden><div id="mmapc" class="mmapc"></div><div id="mmapl"></div><div id="mmapt" class="mmapt" role="status" hidden></div></div><div id="mbinfo"></div></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="minner" class="card" hidden></div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
-            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
+            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
             <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mfeat" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
@@ -2341,9 +2341,10 @@
       if (key !== this._innerScopeKey) {
         this._innerScopeKey = key;
         this._innerAt = 0;
-        this._inner = this._brain = this._mcheck = null;
+        this._inner = this._brain = this._mcheck = this._house = null;
         this._drawInner();
         this._drawBrain();
+        this._drawHouse();
         this._drawCheck();
       }
       if (this._innerAt && Date.now() - this._innerAt < 60000) return;
@@ -2357,8 +2358,33 @@
       if (!guest) {
         load("sentient/inner", (result) => { this._inner = result; this._drawInner(); });
         load("sentient/memory/review", (result) => { this._mcheck = result?.pairs || []; this._drawCheck(); });
+        load("sentient/house_model", (result) => { this._house = result; this._drawHouse(); });
       }
       load("sentient/brain", (result) => { this._brain = result; this._drawBrain(); });
+    }
+
+    // HOW THE HOUSE BEHAVES: how each room warms and cools, what devices cost and readings that aren't their usual
+    _drawHouse() {
+      const el = this._$("mhouse");
+      if (!el) return;
+      const m = this._house;
+      el.hidden = !(m && m.on);
+      if (!m || !m.on) { paint(el, ""); return; }
+      const row = (icon, title, small, cls = "") => `<div class="r${cls}"><ha-icon icon="mdi:${icon}"></ha-icon><b class="wrap">${esc(title)}<small>${esc(small)}</small></b></div>`;
+      const num = (v, places) => Number(v).toLocaleString(LOCALE, { maximumFractionDigits: places });
+      const cash = (v) => `${m.symbol || ""}${Number(v).toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const rooms = m.rooms || [], rows = [];
+      rooms.filter((r) => r.learned).forEach((r) => rows.push(row("home-thermometer-outline", sentence("{a} warms {b}° an hour", r.room, num(r.warms_an_hour, 1)),
+        `${sentence("loses {a}° an hour when it's 10° colder outside", num(r.loses_a_tenth, 1))} · ${sentence("forecasts miss by {a}° over 3 hours", num(r.off_by, 1))}`)));
+      const waiting = rooms.filter((r) => !r.learned).map((r) => r.room);
+      if (waiting.length) rows.push(row("timer-sand", T("Rooms it can't forecast yet"), waiting.join(" · "), " dim"));
+      (m.devices || []).slice(0, 5).forEach((d) => rows.push(row("lightning-bolt-outline", sentence("{a} uses {b} kWh a day", d.name, num(d.kwh_a_day, 2)),
+        [d.cost_a_day != null ? sentence("{a} a day", cash(d.cost_a_day)) : "", d.cost_an_hour != null ? sentence("{a} an hour while it runs", cash(d.cost_an_hour)) : ""].filter(Boolean).join(" · "))));
+      (m.unusual || []).slice(0, 4).forEach((u) => rows.push(row("chart-bell-curve", sentence("{a} isn't its usual", u.name),
+        sentence("{a} on the last full day, usually {b}", `${num(u.latest, 2)} ${u.unit || ""}`.trim(), `${num(u.usual, 2)} ${u.unit || ""}`.trim()), " warn")));
+      if (!m.learned_at) rows.push(`<div class="e">${esc(T("Reading the last four weeks of history"))}</div>`);
+      if (m.problem) rows.push(`<div class="e">${esc(T("The history couldn't be read last time, so this may be old"))}</div>`);
+      paint(el, this._h("HOW THE HOUSE BEHAVES", "") + rows.join(""));
     }
 
     // HOW I'M LEARNING: how much of the day it expected, how its remarks and actions landed, AI calls saved

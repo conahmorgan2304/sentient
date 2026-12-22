@@ -1541,5 +1541,18 @@
  "Reflexes": "Рефлекси",
  "Learning only": "Лише навчання",
  "{0} changes": "Змін: {0}",
- "{0} health issue": "{0} проблема в домі"
+ "{0} health issue": "{0} проблема в домі",
+ "HOW THE HOUSE BEHAVES": "ЯК ПОВОДИТЬСЯ ДІМ",
+ "{a} warms {b}° an hour": "{a}: нагрівання на {b}° за годину",
+ "loses {a}° an hour when it's 10° colder outside": "втрачає {a}° за годину, коли надворі на 10° холодніше",
+ "forecasts miss by {a}° over 3 hours": "прогнози помиляються на {a}° за 3 години",
+ "Rooms it can't forecast yet": "Кімнати, які поки не можна передбачити",
+ "{a} uses {b} kWh a day": "{a}: {b} кВт⋅год на день",
+ "{a} a day": "{a} на день",
+ "{a} an hour while it runs": "{a} за годину роботи",
+ "{a} isn't its usual": "{a}: не як зазвичай",
+ "{a} on the last full day, usually {b}": "{a} за останній повний день, зазвичай {b}",
+ "Reading the last four weeks of history": "Читається історія за останні чотири тижні",
+ "The history couldn't be read last time, so this may be old": "Минулого разу історію не вдалося прочитати, тож дані можуть бути старими",
+ "House model": "Модель дому"
 }

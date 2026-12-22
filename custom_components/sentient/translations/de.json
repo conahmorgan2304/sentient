@@ -134,6 +134,7 @@
           "self_adjust": "Sich selbst anpassen",
           "proposals": "Änderungen an seinen Einstellungen vorschlagen",
           "background_thinker": "Im Hintergrund nachdenken",
+          "house_model": "Lernen, wie sich das Haus verhält",
           "self_repair": "Eigene Probleme beheben",
           "privacy_log": "Aufzeichnen, was das Haus verlässt",
           "feature_quiet_days": "Funktion gilt als ruhig nach",
@@ -447,6 +448,7 @@
           "task_inbox": "Aufgabenpostfach",
           "heating_measurement_date": "Datum zum Vergleich des Heizenergieverbrauchs",
           "heating_energy_price_kwh": "Heizpreis pro kWh",
+          "heating_burn_kw": "Leistung der Hauptheizung",
           "autooff_respect_recent_voice": "Automatisches Ausschalten berücksichtigt kürzliche Sprachbefehle zum Einschalten",
           "sentient_dashboard": "Sentient-Dashboard aktivieren",
           "sentient_dashboard_alarm": "Alarmpanel für das Dashboard",
@@ -896,6 +898,7 @@
           "task_inbox": "Speichert deine angeforderten Heizenergievergleiche bis zu sieben Tage im Haus-Tab. Beim Ausschalten werden die gespeicherten Ergebnisse gelöscht.",
           "heating_measurement_date": "Das Datum der Änderung, die du untersuchen willst. Sentient vergleicht bis zu 14 Tage davor und danach mit denselben Wochentagen; es kann nicht beweisen, dass Sentient den Unterschied verursacht hat.",
           "heating_energy_price_kwh": "Optionale Schätzung, nur genutzt, um beobachtete kWh-Unterschiede in ungefähre tägliche Kostenänderungen umzurechnen, nicht in tatsächliche Rechnungen oder nachgewiesene Einsparungen.",
+          "heating_burn_kw": "Was der Kessel oder die Wärmepumpe bei laufender Heizung verbraucht, in Kilowatt. Zusammen mit dem Heizpreis pro kWh ergibt das geschätzte Kosten, wenn es keinen Zähler gibt. Leer lassen, wenn du es nicht weißt: Die Kosten gelten dann als unbekannt.",
           "autooff_respect_recent_voice": "Standardmäßig aus. Wenn aktiviert, wird ein automatisches Ausschalten eines Lichts oder Schalters bis zu zwei Minuten nach einem höher priorisierten geschützten Sprachbefehl zum Einschalten zurückgehalten. Gilt nicht für manuelle Stopp-Anfragen, Heizung, Schlösser oder Alarmanlagen.",
           "sentient_dashboard": "Ein eigenes Sentient-Dashboard in der Seitenleiste anzeigen. Es nutzt diese Einstellungen und die Geräte, die in Home Assistant bereits verfügbar sind.",
           "sentient_dashboard_alarm": "Wähle den Alarm, der auf dem Dashboard angezeigt wird, wenn das Haus mehr als ein Panel hat.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Erlaubt angemeldeten Assist-Nutzern, nach Bestätigung Telegram-Nachrichten oder Sprachnachrichten an gewählte Kontakte zu senden. Ausschalten behält die gewählten Kontakte.",
           "telegram_contacts": "Wähle die Notify-Entitäten des Telegram-Bots für die Personen oder Chats, denen du schreiben willst. Verwende für Sprachanfragen eindeutige Chatnamen.",
           "background_thinker": "Wenn es im Haus ruhig ist, schaut es den Verlauf durch: Lichter, die immer gleich wieder ausgeschaltet werden, Gewohnheiten, die eine Automation wert sind (zuerst an vergangenen Wochen erprobt), und Geräte, die Probleme machen. Es schlägt nur vor; nichts ändert sich, bevor du Ja sagst. Ausschalten löscht wartende Ideen und behält vereinbarte Änderungen.",
+          "house_model": "Berechnet einmal pro Nacht aus dem Verlauf von Home Assistant, wie schnell jeder Raum warm wird und abkühlt, was Geräte verbrauchen und kosten und was für jeden Messwert normal ist. Danach kannst du fragen: „Was ist, wenn ich die Heizung jetzt ausschalte?“ oder „Wie lange dauert es bis 21 Grad?“. Ein Raum wird erst verwendet, wenn seine Vorhersagen besser sind als die Annahme, dass sich nichts ändert. Keine KI, und nichts wird geschaltet. Aus: Es wird nichts gelesen, und das Gelernte bleibt erhalten.",
           "self_repair": "Lädt eine ausgefallene Integration neu und repariert Automationen, die auf ein umbenanntes oder fehlendes Gerät zeigen. Schlösser, Alarme und Sirenen werden nur gemeldet. Reparaturen an Automationen lassen sich rückgängig machen. Ausschalten löscht wartende Reparaturen und behält erledigte."
         }
       },

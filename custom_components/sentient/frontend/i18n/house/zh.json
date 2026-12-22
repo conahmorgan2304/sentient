@@ -1962,6 +1962,8 @@
  "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "断网时，Sentient 会察觉，并立即在家中完成简单命令，而不是等待 AI（设置 → 语音备份）。",
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "对话会跟着您：在另一个房间说“turn it off again”，Sentient 就知道您指什么。触摸墙面平板现在也表示有人在。",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 会看场合：夜间回答更轻，正在播放内容或您赶时间时回答更短（设置 → 嗓音）。",
+ "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient 可以从家里的历史记录中学习每个房间升温和降温的速度以及设备的费用。在设置中打开“学习房屋的特性”，随后思维页面会显示。",
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”，它会根据您自己的房间计算答案，或说明为什么暂时还不能。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 页面换上新外观：中央是鲜活的光球，你的一天以圆环画在它周围。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“想法”现在会以星图向管理员显示 Sentient 的记忆。点一下星星即可阅读。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 仪表板的顶部更清晰，并新增“灯光”面板，点一下就能开关灯。"

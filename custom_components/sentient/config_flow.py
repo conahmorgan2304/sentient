@@ -735,6 +735,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_TASK_INBOX, **d(CONF_TASK_INBOX, False)): selector.BooleanSelector(),
             vol.Optional("heating_energy_price_kwh", **d("heating_energy_price_kwh")): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=0, max=10, step=.001, mode=selector.NumberSelectorMode.BOX)),
+            vol.Optional("heating_burn_kw", **d("heating_burn_kw")): selector.NumberSelector(
+                selector.NumberSelectorConfig(min=0, max=60, step=.1, unit_of_measurement="kW", mode=selector.NumberSelectorMode.BOX)),
             vol.Required(CONF_HEATING_SCHEDULE, **d(CONF_HEATING_SCHEDULE, False)): selector.BooleanSelector(),
             vol.Required(CONF_HEATING_GRAPH, **d(CONF_HEATING_GRAPH, True)): selector.BooleanSelector(),
             vol.Required(CONF_WARMING_CHECK, **d(CONF_WARMING_CHECK, False)): selector.BooleanSelector(),
@@ -1173,6 +1175,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("who_where", **d("who_where", False)): selector.BooleanSelector(),
             vol.Required("tap_presence", **d("tap_presence", True)): selector.BooleanSelector(),
             vol.Required("big_plans", **d("big_plans", False)): selector.BooleanSelector(),
+            vol.Required("house_model", **d("house_model", False)): selector.BooleanSelector(),
             vol.Required("self_grading", **d("self_grading", False)): selector.BooleanSelector(),
             vol.Required("memory_semantic_enabled", **d("memory_semantic_enabled", False)): selector.BooleanSelector(),
             vol.Optional("memory_semantic_url", **d("memory_semantic_url", "")): selector.TextSelector(),

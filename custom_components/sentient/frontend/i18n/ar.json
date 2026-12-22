@@ -1541,5 +1541,18 @@
  "Reflexes": "ردود الفعل",
  "Learning only": "تعلّم فقط",
  "{0} changes": "{0} تغييرات",
- "{0} health issue": "{0} مشكلة في سلامة المنزل"
+ "{0} health issue": "{0} مشكلة في سلامة المنزل",
+ "HOW THE HOUSE BEHAVES": "كيف يتصرف المنزل",
+ "{a} warms {b}° an hour": "{a} تزداد دفئًا {b}° في الساعة",
+ "loses {a}° an hour when it's 10° colder outside": "تفقد {a}° في الساعة عندما يكون الخارج أبرد بـ 10°",
+ "forecasts miss by {a}° over 3 hours": "التوقعات تخطئ بمقدار {a}° خلال 3 ساعات",
+ "Rooms it can't forecast yet": "غرف لا يمكنه توقعها بعد",
+ "{a} uses {b} kWh a day": "{a} يستهلك {b} كيلوواط ساعة في اليوم",
+ "{a} a day": "{a} في اليوم",
+ "{a} an hour while it runs": "{a} في الساعة أثناء التشغيل",
+ "{a} isn't its usual": "{a} ليس كالمعتاد",
+ "{a} on the last full day, usually {b}": "{a} في آخر يوم كامل، والمعتاد {b}",
+ "Reading the last four weeks of history": "جارٍ قراءة سجل الأسابيع الأربعة الأخيرة",
+ "The history couldn't be read last time, so this may be old": "تعذرت قراءة السجل في المرة الأخيرة، لذا قد يكون هذا قديمًا",
+ "House model": "نموذج المنزل"
 }

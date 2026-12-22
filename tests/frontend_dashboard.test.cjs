@@ -587,6 +587,7 @@ test("the next morning alarm shows on the status pane from the evening before, i
     };
     const at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
     let row = await show({next_alarm:at(8), warm_by_alarm:true}, "it");
+    await row.filter({hasText:/Sveglia del mattino.*caldo per allora/s}).waitFor({timeout:10000});  // the words load after the row
     assert.match(await row.textContent(), /Sveglia del mattino/);
     assert.match(await row.textContent(), /caldo per allora/);
     row = await show({next_alarm:at(30), warm_by_alarm:true}, "it");

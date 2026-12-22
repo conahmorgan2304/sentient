@@ -43,6 +43,7 @@ FEATURES: dict[str, tuple[str, str | None, str, tuple[str, ...], tuple[str, ...]
     "tonight": ("Ready for tonight", "ready_tonight", "safety", ("sentient_ready_tonight",), ("ready for tonight",)),
     "window_heating": ("Open-window heating", "window_heating", "heating", (), ("window heating",)),
     "manuals": ("Manuals", "manuals", "reading", ("sentient_manual",), ()),
+    "house_model": ("House model", "house_model", "memory", ("sentient_what_if",), ()),
     "goals": ("Goals", "goals", "mind", ("sentient_goal",), ()),
     "music": ("Music by asking", "music", "voice", ("sentient_music",), ()),
     "search": ("Web search", "web_search", "search", ("sentient_search",), ()),

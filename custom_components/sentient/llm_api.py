@@ -2590,6 +2590,66 @@ class HeatingTool(_Tool):
         return out
 
 
+class WhatIfTool(_Tool):
+    name = "sentient_what_if"
+    description = (
+        "What would happen, worked out from what the house has learned about itself (nothing is changed). about='heating': "
+        "'what if I turn the heating off now?', 'how long to get to 21?', 'what would 20 all evening cost?': temperature "
+        "(omit it for off), hours to look ahead, start_in_hours, for_hours. about='device': what a named device costs to "
+        "run for so many hours. about='rooms': how fast rooms warm and cool. about='unusual': readings outside what's "
+        "normal here, or 'device' = one sensor for its usual value. Give the answer as an estimate; say what isn't known "
+        "or learned yet exactly as returned, and never guess a figure it doesn't give. Read-only."
+    )
+    parameters = vol.Schema({
+        vol.Required("about"): vol.In(["heating", "device", "rooms", "unusual"]),
+        vol.Optional("temperature"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("hours", default=6): vol.All(vol.Coerce(float), vol.Clamp(min=0.25, max=24)),
+        vol.Optional("start_in_hours", default=0): vol.All(vol.Coerce(float), vol.Clamp(min=0, max=23)),
+        vol.Optional("for_hours"): vol.Any(None, vol.All(vol.Coerce(float), vol.Clamp(min=0.25, max=24))),
+        vol.Optional("device"): cv.string,
+    })
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None or getattr(rt, "house_model", None) is None or not rt.house_model.enabled:
+            return {"error": "The house model is switched off in Settings."}
+        if _household_private(hass, llm_context):
+            return {"error": "Household details aren't shared with guests or in a private room."}
+        from . import what_if
+        from .watches import resolve_entity
+
+        a, model = tool_input.tool_args, rt.house_model
+        if model.learned_at is None:
+            return {"error": "Still learning the house: it reads the last four weeks overnight." if not model.problem
+                    else f"Nothing learned yet: {model.problem}."}
+        readable = await _history_read_permission(hass, llm_context)
+        if a["about"] == "heating":
+            if not all(readable(e) for e in model.main_heating()):
+                return {"error": "The heating isn't shared with voice assistants."}
+            return await what_if.async_heating(hass, rt, temperature=a.get("temperature"), hours=a["hours"],
+                                               start_in=a["start_in_hours"], for_hours=a.get("for_hours"))
+        named = str(a.get("device") or "").strip()
+        if a["about"] == "rooms":
+            report = model.report()
+            return {"rooms": report["rooms"], "learned_at": report["learned_at"],
+                    "note": "warms_an_hour: degrees with the heating on, before what is lost outside; loses_a_tenth: how "
+                            "much it drops in an hour for every 10 degrees warmer than outside."}
+        entity = resolve_entity(hass, named) if named else None
+        if named and (entity is None or not readable(entity)):
+            return {"error": f"No device called '{named}' that voice assistants may use."}
+        if a["about"] == "device":
+            return what_if.device(hass, rt, entity, a["hours"]) if entity else {"error": "Which device?"}
+        if entity:
+            usual = model.normal(entity)
+            return {"name": hass.states.get(entity).name, "now": hass.states.get(entity).state, **usual,
+                    "note": "usual, low, high and latest are whole-day figures; latest is the last full day."} if usual else {
+                    "error": "Not enough history to say what's normal for that yet."}
+        return {"unusual": [u for u in model.unusual() if readable(u["sensor"])][:8], "readings_known": len(model.usuals)}
+
+
 class RoomWarmingTool(_Tool):
     name = "sentient_room_warming"
     description = (
@@ -3844,6 +3904,7 @@ class SentientAPI(llm.API):
                    RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([SettingsTool()] if rt0 is not None and rt0.options.get("voice_settings", True) else []), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
+                 *([WhatIfTool()] if rt0 is not None and rt0.options.get("house_model") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
                  *([BookTool()] if rt0 is not None and rt0.options.get("books") else []),
                  *([GameTool()] if _games(self.hass) is not None else []),

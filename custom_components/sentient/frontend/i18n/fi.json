@@ -1541,5 +1541,18 @@
  "Reflexes": "Refleksit",
  "Learning only": "Vain oppiminen",
  "{0} changes": "{0} muutosta",
- "{0} health issue": "{0} ongelma talossa"
+ "{0} health issue": "{0} ongelma talossa",
+ "HOW THE HOUSE BEHAVES": "MITEN TALO KÄYTTÄYTYY",
+ "{a} warms {b}° an hour": "{a} lämpenee {b}° tunnissa",
+ "loses {a}° an hour when it's 10° colder outside": "menettää {a}° tunnissa, kun ulkona on 10° kylmempää",
+ "forecasts miss by {a}° over 3 hours": "ennusteet heittävät {a}° kolmessa tunnissa",
+ "Rooms it can't forecast yet": "Huoneet, joita se ei vielä osaa ennustaa",
+ "{a} uses {b} kWh a day": "{a} kuluttaa {b} kWh päivässä",
+ "{a} a day": "{a} päivässä",
+ "{a} an hour while it runs": "{a} tunnissa käydessään",
+ "{a} isn't its usual": "{a} ei ole kuten tavallisesti",
+ "{a} on the last full day, usually {b}": "{a} viimeisenä kokonaisena päivänä, tavallisesti {b}",
+ "Reading the last four weeks of history": "Luetaan viimeisten neljän viikon historiaa",
+ "The history couldn't be read last time, so this may be old": "Historiaa ei voitu lukea viimeksi, joten tämä voi olla vanhaa",
+ "House model": "Talon malli"
 }

@@ -1962,6 +1962,8 @@
  "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "인터넷이 끊기면 Sentient가 알아차리고 AI를 기다리지 않고 간단한 명령을 집에서 바로 처리합니다(설정 → 음성 백업).",
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "대화가 따라다닙니다. 다른 방에서 \"turn it off again\"이라고 하면 Sentient가 무슨 뜻인지 압니다. 벽 태블릿을 터치해도 이제 사람이 있음을 압니다.",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient가 분위기를 파악합니다. 밤에는 더 조용히, 무언가 재생 중이거나 바쁠 때는 더 짧게 답합니다(설정 → 목소리).",
+ "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient가 집의 기록에서 각 방이 얼마나 빨리 따뜻해지고 식는지, 기기 비용이 얼마인지 배울 수 있습니다. 설정에서 \"집의 특성 학습하기\"를 켜면 마음 페이지에 표시됩니다.",
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "\"지금 난방을 끄면 어떻게 돼?\" 또는 \"21도까지 얼마나 걸려?\"라고 물으면 우리 집 방을 바탕으로 답을 계산하거나 아직 할 수 없는 이유를 말해 줍니다.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 페이지가 새로워졌습니다. 가운데에 살아 있는 구체가 있고, 하루가 그 둘레에 고리로 그려집니다.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "이제 ‘생각’에서 관리자에게 Sentient의 기억을 별 지도로 보여줍니다. 별을 탭하면 읽을 수 있습니다.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다."

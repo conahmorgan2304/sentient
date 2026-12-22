@@ -1,12 +1,22 @@
 # Changelog
 
-## 1.86.1
+## 1.87.1
 
 - **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
 - **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
 - **Learning you can see.** The learning figures are now rings with a trend line under them.
 - **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
 - **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
+## 1.87.0
+
+- **A model of the house, learned from its own history** (Settings → Mind → Learn how the house behaves, off by default). Once a night it reads up to four weeks from Home Assistant's recorder, on this machine and without any AI, and works out:
+  - how fast each room warms with the main heating on and loses heat to the outside. The last days are kept out of the sums and used to check them: a room counts as learned only when forecasts three hours ahead beat "it stays as it is" by at least a tenth. Until then the page and the voice say it can't be forecast yet;
+  - what each device on the Energy dashboard uses in a day and while it runs, and what that costs;
+  - what is normal for each measured reading, so a day well outside it can be pointed out on the Mind page.
+- **"What if I turn the heating off now?", "how long to get to 21?", "what would the heater cost overnight?"** A new tool, `sentient_what_if`, runs the learned rooms forward twice, as things are set and with the change, using the hourly forecast. It switches nothing. The answer gives each room, how far out forecasts have been, and the cost.
+- **Costs are never made up.** With no meter for the main heating, set its power in Settings → Heating (Main heating power) next to the price per kWh for an estimate. Without both, the answer says the cost isn't known.
+- Turning it off stops the reading and hides the card and the tool. What was learned is kept.
 
 ## 1.86.0
 
