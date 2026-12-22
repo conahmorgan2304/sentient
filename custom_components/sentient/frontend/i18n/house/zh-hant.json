@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "傍晚說「晚安」不會再讓房屋一直處於睡眠狀態到早上：如果仍有人走動，它就會結束。",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "重新啟動 Home Assistant 不再看起來像有人回家，您已清除的問題也不會再次傳送到手機。",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "更新後，平板和手機現在會立即顯示 Sentient 的新頁面，而不是先前儲存的舊副本。",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "早晨鬧鐘響了，但對應的手機不在家，因此沒有打開任何裝置",
+ "What you set for the morning alarm didn't run": "你為早晨鬧鐘設定的動作沒有執行",
+ "Something you set for the morning alarm was offline": "你為早晨鬧鐘設定的某個裝置處於離線狀態",
+ "The morning alarm rang, so what you set for it was done": "早晨鬧鐘響了，已執行你為它設定的動作",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "手機的早晨鬧鐘現在可以打開裝置，例如電熱水壺或燈。在 設定 → 安靜&房間 中選擇。",
+ "Someone from the house was at the front door": "家裡有人在前門",
+ "not a visitor: recognised on the camera": "不是訪客：攝影機認出來了",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "攝影機紀錄現在能區分送貨、路人和訪客。若也想認出家裡的人，請在設定中開啟「看不出是誰時再看一次」：每個不清楚的片段 AI 看一次。",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "手機上的門口通知現在會更新為攝影機看到的內容。",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "重新啟動後，安靜的房間不再顯示有動靜，3D 房屋中攝影機的視野也不會蓋住畫面和按鈕。"
 }

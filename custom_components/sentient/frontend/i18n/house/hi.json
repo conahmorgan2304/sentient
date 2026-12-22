@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "शाम को जल्दी कही गई शुभ रात्रि अब घर को सुबह तक सोया नहीं रखती: लोग चल-फिर रहे हों तो वह समाप्त हो जाती है।",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant को फिर से शुरू करना अब किसी के घर आने जैसा नहीं दिखता, और जो समस्याएँ आपने हटा दी हैं वे फ़ोन पर दोबारा नहीं भेजी जातीं।",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "अपडेट के बाद टैबलेट और फ़ोन अब Sentient के नए पेज तुरंत दिखाते हैं, पुरानी सहेजी गई कॉपी नहीं।",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "सुबह का अलार्म बजा, लेकिन उसका फ़ोन घर पर नहीं है, इसलिए कुछ चालू नहीं किया गया",
+ "What you set for the morning alarm didn't run": "सुबह के अलार्म के लिए आपने जो सेट किया था, वह नहीं चला",
+ "Something you set for the morning alarm was offline": "सुबह के अलार्म के लिए सेट की गई कोई चीज़ ऑफ़लाइन थी",
+ "The morning alarm rang, so what you set for it was done": "सुबह का अलार्म बजा, इसलिए उसके लिए सेट किया गया काम कर दिया गया",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "आपके फ़ोन का सुबह का अलार्म अब केतली या लाइट जैसी चीज़ें चालू कर सकता है। उन्हें सेटिंग्स → शांत और कमरे में चुनें।",
+ "Someone from the house was at the front door": "घर का कोई व्यक्ति सामने के दरवाज़े पर था",
+ "not a visitor: recognised on the camera": "मेहमान नहीं: कैमरे पर पहचाना गया",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "कैमरा नोट अब डिलीवरी, राहगीर और मेहमान में फ़र्क करते हैं। घर के लोगों को भी पहचानने के लिए सेटिंग्स में “जब पता न चले कि कौन था, तो दोबारा देखें” चालू करें: हर अस्पष्ट क्लिप पर AI की एक नज़र।",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "आपके फ़ोन की “दरवाज़े पर” सूचना अब कैमरे ने जो देखा उससे अपडेट होती है।",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "रीस्टार्ट के बाद शांत कमरों में अब हलचल नहीं दिखती, और 3D घर में कैमरे का दृश्य क्षेत्र तस्वीरों और बटनों पर नहीं आता।"
 }

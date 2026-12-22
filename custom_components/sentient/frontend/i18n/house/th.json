@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "การพูดราตรีสวัสดิ์ตั้งแต่หัวค่ำจะไม่ทำให้บ้านอยู่ในโหมดหลับไปจนถึงเช้าอีกต่อไป แต่จะสิ้นสุดลงเมื่อยังมีคนเคลื่อนไหวอยู่",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "การรีสตาร์ท Home Assistant จะไม่ดูเหมือนมีคนกลับบ้านอีกต่อไป และปัญหาที่คุณล้างแล้วจะไม่ถูกส่งไปยังโทรศัพท์อีก",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "หลังอัปเดต แท็บเล็ตและโทรศัพท์จะแสดงหน้าใหม่ของ Sentient ทันที ไม่ใช่สำเนาเก่าที่บันทึกไว้",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "นาฬิกาปลุกตอนเช้าดังแล้ว แต่โทรศัพท์ไม่อยู่ที่บ้าน จึงไม่ได้เปิดอะไร",
+ "What you set for the morning alarm didn't run": "สิ่งที่คุณตั้งไว้สำหรับนาฬิกาปลุกตอนเช้าไม่ทำงาน",
+ "Something you set for the morning alarm was offline": "บางอย่างที่คุณตั้งไว้สำหรับนาฬิกาปลุกตอนเช้าออฟไลน์อยู่",
+ "The morning alarm rang, so what you set for it was done": "นาฬิกาปลุกตอนเช้าดังแล้ว จึงทำสิ่งที่คุณตั้งไว้",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "ตอนนี้นาฬิกาปลุกตอนเช้าของโทรศัพท์เปิดสิ่งต่าง ๆ ได้ เช่น กาต้มน้ำหรือไฟ เลือกได้ที่ การตั้งค่า → เงียบสงบและห้องพัก",
+ "Someone from the house was at the front door": "คนในบ้านอยู่ที่ประตูหน้า",
+ "not a visitor: recognised on the camera": "ไม่ใช่ผู้มาเยือน: จำได้จากกล้อง",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "บันทึกกล้องแยกการส่งของ คนเดินผ่าน และผู้มาเยือนได้แล้ว หากต้องการให้จำคนในบ้านได้ด้วย ให้เปิด “ดูอีกครั้งเมื่อไม่ชัดว่าเป็นใคร” ในการตั้งค่า: AI ดูหนึ่งครั้งต่อคลิปที่ไม่ชัด",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "การแจ้งเตือน “ที่ประตู” บนโทรศัพท์ของคุณอัปเดตด้วยสิ่งที่กล้องเห็นแล้ว",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "หลังรีสตาร์ต ห้องที่เงียบจะไม่แสดงว่ามีการเคลื่อนไหวอีก และมุมมองของกล้องในบ้าน 3 มิติจะไม่บังภาพและปุ่มต่าง ๆ"
 }

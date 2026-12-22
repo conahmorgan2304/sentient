@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "«На добраніч», сказане рано ввечері, більше не залишає дім сплячим до ранку: режим сну скасовується, якщо люди ще ходять по дому.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Перезапуск Home Assistant більше не виглядає так, ніби хтось прийшов додому, а прибрані вами проблеми не надсилаються на телефон знову.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Після оновлення планшети й телефони тепер одразу показують нові сторінки Sentient, а не стару збережену копію.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Ранковий будильник продзвонив, але його телефона немає вдома, тож нічого не ввімкнено",
+ "What you set for the morning alarm didn't run": "Те, що ви задали для ранкового будильника, не виконано",
+ "Something you set for the morning alarm was offline": "Щось із заданого для ранкового будильника було не в мережі",
+ "The morning alarm rang, so what you set for it was done": "Ранковий будильник продзвонив, тож задане для нього виконано",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Ранковий будильник телефона тепер може вмикати пристрої, наприклад чайник або світло. Виберіть їх у Налаштування → Тиша та кімнати.",
+ "Someone from the house was at the front door": "Хтось із домашніх був біля вхідних дверей",
+ "not a visitor: recognised on the camera": "не гість: упізнано на камері",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Нотатки з камер тепер розрізняють доставки, перехожих і гостей. Щоб упізнавати й домашніх, увімкніть у Налаштуваннях «Подивитися ще раз, якщо неясно, хто це був»: один перегляд ШІ на кожен неясний кліп.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Сповіщення «Біля дверей» на вашому телефоні тепер доповнюється тим, що побачила камера.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Після перезапуску в тихих кімнатах більше не показується рух, а огляд камери у 3D-будинку не заходить на зображення та кнопки."
 }

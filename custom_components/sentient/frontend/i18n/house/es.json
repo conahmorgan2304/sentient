@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Un buenas noches dicho a primera hora de la noche ya no deja la casa dormida hasta la mañana: termina si todavía hay gente moviéndose.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Reiniciar Home Assistant ya no parece que alguien haya llegado a casa, y los problemas que has borrado no se vuelven a enviar a tu teléfono.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Tras una actualización, las tabletas y los móviles muestran al momento las páginas nuevas de Sentient, no una copia antigua guardada.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Sonó la alarma de la mañana, pero su teléfono no está en casa, así que no se encendió nada",
+ "What you set for the morning alarm didn't run": "Lo que configuraste para la alarma de la mañana no se ejecutó",
+ "Something you set for the morning alarm was offline": "Algo que configuraste para la alarma de la mañana estaba sin conexión",
+ "The morning alarm rang, so what you set for it was done": "Sonó la alarma de la mañana, así que se hizo lo que configuraste",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "La alarma de la mañana de tu teléfono ya puede encender cosas, como el hervidor o una luz. Elígelas en Ajustes → Silencio y habitaciones.",
+ "Someone from the house was at the front door": "Alguien de la casa estaba en la puerta principal",
+ "not a visitor: recognised on the camera": "no es una visita: reconocido en la cámara",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Las notas de las cámaras ya distinguen entregas, gente que pasa y visitas. Para reconocer también a las personas de la casa, activa «Mirar otra vez cuando no se sabe quién era» en Ajustes: una mirada de la IA por cada clip dudoso.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "El aviso «En la puerta» de tu móvil ahora se actualiza con lo que vio la cámara.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Tras un reinicio, las habitaciones tranquilas ya no indican movimiento, y la vista de una cámara en la casa 3D no tapa las imágenes ni los botones."
 }

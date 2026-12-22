@@ -2010,5 +2010,14 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Μια καληνύχτα νωρίς το βράδυ δεν κρατά πια το σπίτι σε ύπνο μέχρι το πρωί: τελειώνει όταν υπάρχει ακόμα κόσμος που κινείται.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Η επανεκκίνηση του Home Assistant δεν μοιάζει πια σαν να γύρισε κάποιος σπίτι, και τα προβλήματα που έχετε διαγράψει δεν στέλνονται ξανά στο τηλέφωνό σας.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Μετά από μια ενημέρωση, τα tablet και τα κινητά δείχνουν πλέον αμέσως τις νέες σελίδες του Sentient, όχι ένα παλιό αποθηκευμένο αντίγραφο.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Το πρωινό ξυπνητήρι χτύπησε, αλλά το τηλέφωνό του δεν είναι στο σπίτι, οπότε δεν άναψε τίποτα",
+ "What you set for the morning alarm didn't run": "Αυτό που ορίσατε για το πρωινό ξυπνητήρι δεν εκτελέστηκε",
+ "Something you set for the morning alarm was offline": "Κάτι που ορίσατε για το πρωινό ξυπνητήρι ήταν εκτός σύνδεσης",
+ "The morning alarm rang, so what you set for it was done": "Το πρωινό ξυπνητήρι χτύπησε, οπότε έγινε ό,τι είχατε ορίσει",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Το πρωινό ξυπνητήρι του τηλεφώνου σας μπορεί πλέον να ανάβει πράγματα, όπως τον βραστήρα ή ένα φως. Επιλέξτε τα στο Ρυθμίσεις → Ησυχία & δωμάτια.",
+ "Someone from the house was at the front door": "Κάποιος από το σπίτι ήταν στην εξώπορτα",
+ "not a visitor: recognised on the camera": "όχι επισκέπτης: αναγνωρίστηκε στην κάμερα",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Οι σημειώσεις από τις κάμερες ξεχωρίζουν πλέον παραδόσεις, περαστικούς και επισκέπτες. Για να αναγνωρίζονται και οι άνθρωποι του σπιτιού, ενεργοποίησε στις Ρυθμίσεις το «Δεύτερη ματιά όταν δεν φαίνεται ποιος ήταν»: μία ματιά AI για κάθε ασαφές κλιπ.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Η ειδοποίηση «Στην πόρτα» στο τηλέφωνό σου ενημερώνεται πλέον με όσα είδε η κάμερα.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Μετά από επανεκκίνηση, τα ήσυχα δωμάτια δεν δείχνουν πια κίνηση και το πεδίο μιας κάμερας στο τρισδιάστατο σπίτι δεν καλύπτει τις εικόνες και τα κουμπιά."
 }

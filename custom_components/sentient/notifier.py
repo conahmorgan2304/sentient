@@ -18,6 +18,7 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
 from .const import (
+    CONF_DOOR_ALERT_DETAILS,
     CONF_DOOR_CAMERA,
     CONF_NOTIFY_TARGETS,
     CONF_NOTIFY_WHEN,
@@ -32,6 +33,7 @@ from .timeline import EVENT_TIMELINE
 
 _LOGGER = logging.getLogger(__name__)
 _REPEAT = timedelta(minutes=10)
+DOOR_TAG = "sentient-door"
 ACTION = "SENTIENT"  # prefix of this integration's notification buttons
 SNOOZE = timedelta(minutes=10)
 PHONE_QUESTION_OPEN = timedelta(hours=2)  # a Yes tapped later than this does nothing
@@ -138,6 +140,7 @@ class Notifier:
         self.hass = hass
         self.options = options
         self._sent: dict[str, datetime] = {}
+        self._door_alerts: dict[str, list[str]] = {}  # door alerts still on the phones: item time -> the apps it went to
         self._pending: dict[str, str] = {}  # snooze token -> what to remind about
         self.on_snooze = None  # set by the runtime: (what, delay) -> remind again
         self._questions: dict[str, dict[str, Any]] = {}  # token -> {on_answer, until, tag}: yes/no asked on phones
@@ -185,7 +188,7 @@ class Notifier:
             return None
         if kind == "door":
             camera = self.options.get(CONF_DOOR_CAMERA)
-            data: dict[str, Any] = {"tag": "sentient-door"}
+            data: dict[str, Any] = {"tag": DOOR_TAG}
             if camera:
                 data["image"] = f"/api/camera_proxy/{camera}"
                 data["actions"] = [{"action": "URI", "title": "Show camera", "uri": f"entityId:{camera}"}]
@@ -272,9 +275,13 @@ class Notifier:
         tap = {"url": link, "clickAction": link, "group": "sentient"}  # iOS opens url, Android clickAction
         if event.data.get("kind") == "security":
             tap["tag"] = alert_tag(event.data)  # so the picture check can update this notification in place
+        if kind == "door":
+            tap["tag"] = alert_tag(event.data)  # so what was seen can be added to this alert
         rich = self._with_buttons(kind, event.data) if kind else None
         if rich is not None:
             apps, data = rich
+            if kind == "door":
+                self._door_alerts = {str(event.data.get("time")): apps}  # with buttons, one door alert at a time
             registry = er.async_get(self.hass)
             telegram_targets = [
                 target for target in targets
@@ -286,6 +293,10 @@ class Notifier:
         # Phones use the Companion action for tap links; other targets receive the text.
         apps = {t: app for t in targets if (app := app_service_for(self.hass, t)) is not None}
         others = [t for t in targets if t not in apps]
+        if kind == "door" and apps:
+            self._door_alerts[str(event.data.get("time"))] = sorted(set(apps.values()))
+            while len(self._door_alerts) > 10:
+                self._door_alerts.pop(next(iter(self._door_alerts)))
         self.hass.async_create_task(self._deliver_item(event.data.get("time"), title, text,
                                     sorted(set(apps.values())), others, tap), eager_start=True)
 
@@ -319,6 +330,24 @@ class Notifier:
         data = {"url": link, "clickAction": link, "group": "sentient", "tag": alert_tag(item), "alert_once": True}
         self.hass.async_create_task(self._send_app(apps, f"{persona} · {item['phoned']}",
                                                    f"{item.get('text', '')}\n{line}", data), eager_start=True)
+
+    @callback
+    def door_update(self, item: dict[str, Any] | None, line: str, kind: str | None = None) -> None:
+        """What was seen at the door, added to the door alert already on the phones (same alert, no new buzz)."""
+        if not self.options.get(CONF_DOOR_ALERT_DETAILS, True) or not item or not item.get("phoned") or not line:
+            return
+        if not (apps := self._door_alerts.get(str(item.get("time")))):
+            return  # it went as plain text, or a newer caller's alert has taken its place
+        rich = self._with_buttons("door", item)
+        persona = self.options.get(CONF_PERSONA) or DEFAULT_PERSONA
+        title = "Parcel left" if item.get("parcel") else "Delivery" if kind == "delivery" else "At the door"
+        link = tap_link(item)
+        data = {"url": link, "clickAction": link, "group": "sentient", "tag": alert_tag(item)}
+        if rich:
+            data.update(rich[1])
+        # Android keeps quiet with alert_once, iOS with a passive interruption level.
+        data.update(alert_once=True, push={"interruption-level": "passive"})
+        self.hass.async_create_task(self._send_app(apps, f"{persona} · {title}", line, data), eager_start=True)
 
     async def _send(self, targets: list[str], title: str, message: str) -> bool:
         from .phrases import async_written
