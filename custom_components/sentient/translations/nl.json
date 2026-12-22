@@ -77,6 +77,7 @@
           "trust_switches": "Schakelaars, stekkers en ventilatoren",
           "trust_covers": "Zonwering en gordijnen",
           "trust_heating": "Verwarming",
+          "earned_freedom": "Vrijheid verdienen",
           "offer_together": "Gewoontes die samen gaan als één aanbieden",
           "link_triggers": "Ook leren wat hierop volgt",
           "suggest_routines": "Aanbieden om routines over te nemen",
@@ -134,6 +135,7 @@
           "self_adjust": "Zichzelf bijstellen",
           "proposals": "Wijzigingen in zijn instellingen voorstellen",
           "background_thinker": "Op de achtergrond nadenken",
+          "learn_skills": "Nieuwe dingen leren als je erom vraagt",
           "self_repair": "Eigen problemen herstellen",
           "privacy_log": "Bijhouden wat het huis verlaat",
           "feature_quiet_days": "Noem een functie stil na",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Laat aangemelde Assist-gebruikers na bevestiging Telegram-berichten of spraakberichten naar gekozen contacten sturen. Uitzetten bewaart de gekozen contacten.",
           "telegram_contacts": "Kies de notify-entiteiten van de Telegram-bot voor de personen of chats die je wilt berichten. Gebruik duidelijk verschillende chatnamen voor spraakverzoeken.",
           "background_thinker": "Als het rustig is in huis kijkt het terug in de geschiedenis: lampen die mensen steeds meteen weer uitdoen, gewoontes die een automatisering waard zijn (eerst getest op eerdere weken) en apparaten die problemen krijgen. Het stelt alleen voor; er verandert niets tot jij ja zegt. Uitzetten wist wachtende ideeën en bewaart afgesproken wijzigingen.",
-          "self_repair": "Herlaadt een integratie die is uitgevallen en herstelt automatiseringen die naar een hernoemd of ontbrekend apparaat wijzen. Sloten, alarmen en sirenes worden alleen gemeld. Herstelde automatiseringen kun je terugzetten. Uitzetten wist wachtende reparaties en bewaart wat gedaan is."
+          "self_repair": "Herlaadt een integratie die is uitgevallen en herstelt automatiseringen die naar een hernoemd of ontbrekend apparaat wijzen. Sloten, alarmen en sirenes worden alleen gemeld. Herstelde automatiseringen kun je terugzetten. Uitzetten wist wachtende reparaties en bewaart wat gedaan is.",
+          "earned_freedom": "Eén verkeerde keuze, zoals een lamp die iemand meteen terugzet, en dat soort klus gaat direct een stap terug: van gewoon doen, naar eerst zeggen, naar vragen. Een goede reeks verdient het terug, nooit verder dan hierboven is ingesteld. Stille tijden voor de eigen bewegingslampen beginnen als voorstel en kunnen ook verdiend worden. Wijzigingen aan je automatiseringen wachten altijd op je ja. Uitgeschakeld gelden de niveaus hierboven en blijft het verdiende bewaard.",
+          "learn_skills": "Vraag iets dat het nog niet kan en het zoekt uit hoe, met alleen apparaten die de stem mag gebruiken. Het probeert de vaardigheid zonder iets aan te raken en toont op de Geest-pagina wat die zou doen; bewaard wordt die pas na het ja van een beheerder. Gaat het twee keer mis, dan wordt die hersteld en opnieuw getoond. Gebruikt de AI alleen bij het leren, hooguit zes keer per dag. Uitzetten stopt nieuwe en wist wachtende; geleerde blijven bij je routines."
         }
       },
       "memories": {

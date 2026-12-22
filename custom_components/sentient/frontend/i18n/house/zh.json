@@ -1955,5 +1955,9 @@
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "问它什么用得最多、某样东西开了多久，或本周与上周相比如何，它会根据家里自己的历史来回答。",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "现在它会在家里安静时于后台思考：当某件事总被撤销时建议更改，并在提出新自动化之前先用过去几周试验。",
- "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修复自身问题（设置 → 想法）：出故障的集成，或指向已改名设备的自动化。它会先询问。"
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修复自身问题（设置 → 想法）：出故障的集成，或指向已改名设备的自动化。它会先询问。",
+ "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient 现在按任务类型逐项赢得自主权：连续表现良好就能在不询问的情况下做更多，一次错误判断会让它立即更谨慎。",
+ "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient 现在可以自己创建技能。提出它还不会的事；它会想出办法，在不触碰任何东西的情况下试验，并在“想法”页展示给你。同意后它就永远会了。",
+ "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "学会的技能每次运行前都会检查，绝不能使用门锁、警报、车库门或大门；如果出错两次，会在你同意后自行修复。",
+ "Couldn't learn a skill: {a}": "无法学会技能：{a}"
 }

@@ -44,6 +44,8 @@ class Shortcut:
     inputs: str = ""  # details it can be told, one per line: "rooms: which rooms"
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:6])
     last_run: str | None = None
+    answer: str = ""  # a skill's answer: a template worked out after the steps (learned_skills.py)
+    learned: dict[str, Any] | None = None  # set on a skill Sentient built: what was asked, and how its runs have gone
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> Shortcut:
@@ -64,6 +66,7 @@ class Shortcut:
 
 class Shortcuts:
     verify = None  # () -> bool: check the routine worked (setting "Check routines worked")
+    learned: Any = None  # the skill maker: checks a learned skill before each run and keeps count
     intents = None  # the action-intent monitor, so motion lights and auto-off give a routine's changes time
 
     def __init__(self, hass: HomeAssistant, entry_id: str) -> None:
@@ -169,6 +172,25 @@ class Shortcuts:
         if missing:
             return {"routine": item.name, "error": "It needs to know: " + "; ".join(f"{k} ({wanted[k]})" for k in missing),
                     "needs": {k: wanted[k] for k in missing}}
+        if item.learned and self.learned is not None:
+            if self.learned.running(item):
+                return {"routine": item.name, "error": f"{item.name} is already going"}
+            if why := self.learned.problems(item):  # the house may have changed since it was learned
+                self.learned.ran(item, why)
+                return {"routine": item.name, "error": f"Not run: {why}"}
+            from .learned_skills import QUICK, _long
+
+            if (seconds := float(item.learned.get("seconds") or 0)) > QUICK:
+                self.learned.by_itself(item, self.hass.async_create_background_task(
+                    self._async_carry_out(item, variables, context, requested_by_person), f"sentient skill {item.name}"))
+                return {"routine": item.name, "started": True, "steps": len(item.actions), "notes": [],
+                        "said": f"I've started it. It takes about {_long(seconds)}."}
+        return await self._async_carry_out(item, variables, context, requested_by_person)
+
+    async def _async_carry_out(self, item: Shortcut, variables: dict[str, Any], context: Context | None,
+                               requested_by_person: bool) -> dict[str, Any]:
+        from homeassistant.util import dt as dt_util
+
         from .plans import async_verify, describe, plan
 
         verify = bool(self.verify()) if self.verify is not None else False
@@ -179,13 +201,17 @@ class Shortcuts:
 
         if hit := touches(self.hass, item.actions):
             return {"routine": item.name, "error": f"Not run: it would change {names(self.hass, hit)}, which is on the never-touch list"}
+        results: dict[str, Any] = {}
         if item.actions:
             try:
                 sequence = await async_validate_actions_config(self.hass, cv.SCRIPT_SCHEMA(item.actions))
                 script = Script(self.hass, sequence, f"Sentient: {item.name}", DOMAIN, running_description="routine")
-                await script.async_run(run_variables=variables, context=context or own_context(self.hass, f"routine: {item.name}"))
+                ran = await script.async_run(run_variables=variables, context=context or own_context(self.hass, f"routine: {item.name}"))
+                results = dict(getattr(ran, "variables", None) or {})
             except Exception as err:  # noqa: BLE001 - report it, don't crash the caller
                 _LOGGER.warning("Routine %s failed: %s", item.name, err)
+                if item.learned and self.learned is not None:
+                    self.learned.ran(item, str(err))
                 return {"routine": item.name, "error": str(err)}
         item.last_run = dt_util.utcnow().isoformat()
         if self.on_run is not None:
@@ -205,10 +231,22 @@ class Shortcuts:
         said = item.say.strip()
         for k, v in variables.items():
             said = said.replace("{" + k + "}", _join([str(x) for x in v]) if isinstance(v, list) and v else str(v))
+        problem = None
+        if item.answer:
+            from homeassistant.helpers.template import Template
+
+            try:
+                said = str(Template(item.answer, self.hass).async_render({**variables, **results}, limited=False)).strip()
+            except Exception as err:  # noqa: BLE001 - what it did still stands
+                problem = f"its answer couldn't be worked out ({err})"
+                said = "I couldn't work out the answer."
         parts = [said] if said else []
         if checked and (missed := describe(self.hass, checked)):
             parts.append(missed)
+            problem = problem or missed
         parts += [n[0].upper() + n[1:] + "." for n in notes]
+        if item.learned and self.learned is not None:
+            self.learned.ran(item, problem)
         result = {"routine": item.name, "steps": len(item.actions), "said": " ".join(parts), "notes": notes}
         if checked is not None:
             result["checked"] = checked

@@ -77,6 +77,7 @@
           "trust_switches": "Switches, plugs and fans",
           "trust_covers": "Blinds and curtains",
           "trust_heating": "Heating",
+          "earned_freedom": "Earn its freedom",
           "offer_together": "Offer habits done together as one",
           "link_triggers": "Also learn what follows these",
           "suggest_routines": "Offer to take over routines",
@@ -139,6 +140,7 @@
           "self_adjust": "Adjust itself",
           "proposals": "Suggest changes to its settings",
           "background_thinker": "Think in the background",
+          "learn_skills": "Learn new skills when asked",
           "self_repair": "Repair its own problems",
           "privacy_log": "Keep a record of what leaves the house",
           "feature_quiet_days": "Call a feature quiet after",
@@ -916,7 +918,9 @@
           "heating_energy_price_kwh": "Optional estimate used only to translate observed kWh differences into approximate daily currency changes, not actual bills or proven savings.",
           "autooff_respect_recent_voice": "Off by default. When enabled, an automatic turn-off of a light or switch is held for up to two minutes after a higher-priority guarded voice-on command. Does not apply to manual stop requests, heating, locks or alarms.",
           "background_thinker": "When the house is quiet it looks back over the home's history: lights people keep switching straight back off, habits worth an automation (tried against past weeks first) and devices going wrong. It only suggests; nothing changes until you say yes. Turning it off clears waiting ideas and keeps the changes you've agreed.",
-          "self_repair": "Reloads an integration that has failed and fixes automations that point at a renamed or missing device. Locks, alarms and sirens are only ever reported. Automation fixes can be put back. Turning it off clears waiting fixes and keeps what's been done."
+          "self_repair": "Reloads an integration that has failed and fixes automations that point at a renamed or missing device. Locks, alarms and sirens are only ever reported. Automation fixes can be put back. Turning it off clears waiting fixes and keeps what's been done.",
+          "earned_freedom": "One bad call, such as someone putting a light straight back, and that type of job drops a step at once: from just doing it, to saying so first, to asking. A run of good ones earns it back, never past what's set above. Quiet times for its own motion lights start as suggestions and can be earned too. Changes to your automations always wait for your yes. Turning it off uses the levels above as they are and keeps what it has earned.",
+          "learn_skills": "Ask for something it can't do yet and it works out how, using only the devices the voice may use. It tries the skill without touching anything, then shows you what it would do on the Mind page; it's only kept once an administrator says yes. A skill that goes wrong twice is mended and shown again. Uses the AI only while learning, up to six times a day. Turning it off stops new ones and clears those waiting; skills already learned stay with your routines."
         }
       },
       "memories": {

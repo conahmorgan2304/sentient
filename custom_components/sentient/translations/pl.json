@@ -77,6 +77,7 @@
           "trust_switches": "Przełączniki, gniazdka i wentylatory",
           "trust_covers": "Rolety i zasłony",
           "trust_heating": "Ogrzewanie",
+          "earned_freedom": "Zasłużona swoboda",
           "offer_together": "Proponuj wspólne nawyki jako jeden",
           "link_triggers": "Ucz się też tego, co następuje po tych",
           "suggest_routines": "Proponuj przejęcie rutyn",
@@ -134,6 +135,7 @@
           "self_adjust": "Dostosowuj się",
           "proposals": "Proponuj zmiany w swoich ustawieniach",
           "background_thinker": "Myślenie w tle",
+          "learn_skills": "Uczenie się nowych rzeczy na prośbę",
           "self_repair": "Naprawianie własnych problemów",
           "privacy_log": "Prowadź zapis tego, co opuszcza dom",
           "feature_quiet_days": "Uznaj funkcję za bezczynną po",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Pozwól zalogowanym użytkownikom Assist wysyłać wiadomości lub notatki głosowe w Telegramie do wybranych kontaktów po potwierdzeniu. Wyłączenie zachowuje wybrane kontakty.",
           "telegram_contacts": "Wybierz encje powiadomień bota Telegram dla osób lub czatów, do których chcesz pisać. Używaj różnych nazw czatów dla poleceń głosowych.",
           "background_thinker": "Gdy w domu jest cicho, przegląda jego historię: światła, które ludzie od razu gaszą, nawyki warte automatyzacji (najpierw sprawdzonej na minionych tygodniach) i urządzenia, które zaczynają szwankować. Tylko proponuje; nic się nie zmieni, dopóki się nie zgodzisz. Wyłączenie usuwa oczekujące pomysły i zachowuje uzgodnione zmiany.",
-          "self_repair": "Przeładowuje integrację, która zawiodła, i naprawia automatyzacje wskazujące urządzenie o zmienionej nazwie lub nieistniejące. Zamki, alarmy i syreny są tylko zgłaszane. Poprawki automatyzacji można cofnąć. Wyłączenie usuwa oczekujące naprawy i zachowuje wykonane."
+          "self_repair": "Przeładowuje integrację, która zawiodła, i naprawia automatyzacje wskazujące urządzenie o zmienionej nazwie lub nieistniejące. Zamki, alarmy i syreny są tylko zgłaszane. Poprawki automatyzacji można cofnąć. Wyłączenie usuwa oczekujące naprawy i zachowuje wykonane.",
+          "earned_freedom": "Jedna zła decyzja, na przykład gdy ktoś od razu przywróci światło, i ten rodzaj zadań natychmiast cofa się o krok: od samego działania, przez uprzedzanie, do pytania. Dobra seria pozwala to odzyskać, nigdy ponad to, co ustawiono wyżej. Ciche godziny jego własnych świateł na ruch zaczynają jako propozycje i też można na nie zasłużyć. Zmiany w automatyzacjach zawsze czekają na twoją zgodę. Po wyłączeniu obowiązują poziomy powyżej, a to, co zdobył, zostaje zapisane.",
+          "learn_skills": "Poproś o coś, czego jeszcze nie potrafi, a znajdzie sposób, używając tylko urządzeń dostępnych dla głosu. Próbuje niczego nie dotykając, a potem pokazuje na stronie Umysł, co by zrobiło; zachowuje to dopiero po zgodzie administratora. Umiejętność, która dwa razy zawiedzie, jest naprawiana i pokazywana ponownie. Używa AI tylko podczas nauki, do sześciu razy dziennie. Wyłączenie wstrzymuje nowe i usuwa oczekujące; poznane zostają wśród twoich rutyn."
         }
       },
       "memories": {

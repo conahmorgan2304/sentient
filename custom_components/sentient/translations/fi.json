@@ -77,6 +77,7 @@
           "trust_switches": "Kytkimet, pistokkeet ja tuulettimet",
           "trust_covers": "Kaihtimet ja verhot",
           "trust_heating": "Lämmitys",
+          "earned_freedom": "Ansaitsee vapautensa",
           "offer_together": "Tarjoa yhdessä tehtyjä tapoja",
           "link_triggers": "Opi myös, mitä näistä seuraa",
           "suggest_routines": "Tarjoa rutiinien ottamista",
@@ -134,6 +135,7 @@
           "self_adjust": "Säädä itseään",
           "proposals": "Ehdota muutoksia sen asetuksiin",
           "background_thinker": "Ajattele taustalla",
+          "learn_skills": "Opettele uutta pyydettäessä",
           "self_repair": "Korjaa omat ongelmansa",
           "privacy_log": "Pidä kirjaa siitä, mitä talosta lähtee",
           "feature_quiet_days": "Merkitse ominaisuus hiljaiseksi",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Sallii kirjautuneiden Assist-käyttäjien lähettää vahvistuksen jälkeen Telegram-viestejä tai ääniviestejä valituille yhteystiedoille. Pois kytkeminen säilyttää valitut yhteystiedot.",
           "telegram_contacts": "Valitse Telegram-botin ilmoitusentiteetit niille henkilöille tai keskusteluille, joille haluat kirjoittaa. Käytä äänipyyntöjä varten toisistaan erottuvia keskustelujen nimiä.",
           "background_thinker": "Kun talossa on hiljaista, se käy historiaa läpi: valot, jotka sammutetaan heti uudelleen, tavat, jotka ansaitsisivat automaation (kokeillaan ensin menneillä viikoilla), ja laitteet, jotka alkavat oireilla. Se vain ehdottaa; mikään ei muutu ennen kuin sanot kyllä. Pois kytkeminen tyhjentää odottavat ideat ja säilyttää sovitut muutokset.",
-          "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt."
+          "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt.",
+          "earned_freedom": "Yksi huono päätös, kuten valon palauttaminen heti, ja sen tyyppinen tehtävä putoaa heti askeleen: pelkästä tekemisestä ensin kertomiseen ja siitä kysymiseen. Hyvä putki ansaitsee sen takaisin, ei koskaan yli edellä asetetun. Sen omien liikevalojen hiljaiset ajat alkavat ehdotuksina ja ovat myös ansaittavissa. Automaatioidesi muutokset odottavat aina kyllääsi. Pois päältä käytetään edellä olevia tasoja, ja ansaittu säilyy.",
+          "learn_skills": "Pyydä jotain, mitä se ei vielä osaa, niin se selvittää miten, vain laitteilla, joita ääni saa käyttää. Se kokeilee koskematta mihinkään ja näyttää Ajatukset-sivulla, mitä tapahtuisi; taito säilyy vasta ylläpitäjän hyväksynnällä. Kahdesti epäonnistunut taito korjataan ja näytetään uudelleen. Käyttää tekoälyä vain oppiessaan, enintään kuusi kertaa päivässä. Pois kytkeminen lopettaa uudet ja tyhjentää odottavat; opitut jäävät rutiineihisi."
         }
       },
       "memories": {

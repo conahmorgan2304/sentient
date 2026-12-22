@@ -31,6 +31,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_SHARE_LEARNING, CONF_THOUGHTS, DOMAIN
 from .own import own_actions
+from .reasons import because
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -318,8 +319,18 @@ class InnerLife:
         for i in (ideas.open if ideas is not None else []):  # the thinker's idea, passed on by the part that talks
             when = dt_util.parse_datetime(i["made"])
             if when and when.timestamp() >= since and f"idea:{i['id']}" not in self.shared:
+                if ideas.level(i["kind"]) == "ask":  # earned: it may ask out loud, and a yes here is enough
+                    fresh.append({"key": f"idea:{i['id']}", "t": when.timestamp(), "idea": i["id"],
+                                  "text": f"I have a suggestion. Shall I {i['change'][0].lower()}{i['change'][1:]}?"})
+                    continue
                 fresh.append({"key": f"idea:{i['id']}", "t": when.timestamp(),
                               "text": f"I have a suggestion: {i['change'][0].lower()}{i['change'][1:]}. It's on the Mind page if you want it."})
+        for d in (ideas.done if ideas is not None else []):  # done without asking: it's always owned up to
+            when = dt_util.parse_datetime(d.get("time") or "")
+            key = f"did:{d['id']}:{d.get('time')}"
+            if d.get("by_itself") and d.get("undo") is not None and when and when.timestamp() >= since and key not in self.shared:
+                fresh.append({"key": key, "t": when.timestamp(),
+                              "text": f"I changed something by myself: {d['change'][0].lower()}{d['change'][1:]}. You can put it back on the Mind page."})
         p = self.prediction()
         if p["trusted"] and "guess:trusted" not in self.shared:
             fresh.append({"key": "guess:trusted", "t": dt_util.utcnow().timestamp(),
@@ -332,7 +343,18 @@ class InnerLife:
             return False
         try:
             text = pick["text"] if pick["text"].startswith("I") else f"Something I've learned: {pick['text']}"
-            result = await rt.speech.async_say(text, "normal", source="learning")
+            if pick.get("idea"):
+                async def answered(answer: str) -> str:
+                    if answer == "done":
+                        return "Right, I'll leave it."
+                    result = await rt.ideas.async_answer(pick["idea"], answer == "yes")
+                    return result.get("error") or ("Okay, I'll leave it." if answer == "no" else "Done.")
+
+                with because(next((i["because"] for i in rt.ideas.open if i["id"] == pick["idea"]), "")):
+                    result = await rt.speech.async_ask(text, source="learning", on_answer=answered,
+                                                       extra_prompt="A plain yes or no is dealt with by the house. Change nothing yourself.")
+            else:
+                result = await rt.speech.async_say(text, "normal", source="learning")
         except Exception as err:  # noqa: BLE001 - no speaker answered: try again later this evening
             _LOGGER.debug("Couldn't say what it learned: %s", err)
             return False

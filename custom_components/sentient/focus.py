@@ -123,7 +123,9 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
           "sentient_briefing", "sentient_party", "sentient_scene", "sentient_ready_tonight", "sentient_motion_lights", "sentient_make_rule",
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
-        ("ideas", r"\bideas?\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
+        ("skills", r"\b(?:learn|teach)\b|\bskills?\b|\b(?:work|figure) out how\b|\bstop (?:the|that|my|it)\b",
+         ["sentient_learn_skill", "sentient_run_routine"]),
+        ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
                   r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
          ["sentient_ideas"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",

@@ -77,6 +77,7 @@
           "trust_switches": "Vypínače, zástrčky a ventilátory",
           "trust_covers": "Žaluzie a závěsy",
           "trust_heating": "Topení",
+          "earned_freedom": "Zasloužit si volnost",
           "offer_together": "Nabídněte návyky prováděné společně jako jeden",
           "link_triggers": "Přečti si také, co následuje po těchto",
           "suggest_routines": "Nabídněte, že převezmete rutiny",
@@ -134,6 +135,7 @@
           "self_adjust": "Uprav se",
           "proposals": "Navrhněte změny v jeho nastavení",
           "background_thinker": "Přemýšlet na pozadí",
+          "learn_skills": "Učit se nové věci na požádání",
           "self_repair": "Opravovat vlastní problémy",
           "privacy_log": "Zaznamenejte si, co opouští dům",
           "feature_quiet_days": "Označit funkci jako v klidu po",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Umožní přihlášeným uživatelům Assist po potvrzení posílat zprávy nebo hlasové zprávy Telegram vybraným kontaktům. Vypnutí zachová vybrané kontakty.",
           "telegram_contacts": "Vyberte entity oznámení bota Telegram pro lidi nebo chaty, kterým chcete psát. Pro hlasové požadavky používejte odlišné názvy chatů.",
           "background_thinker": "Když je v domě klid, prochází jeho historii: světla, která lidé hned zase zhasínají, zvyky, které stojí za automatizaci (nejdřív vyzkoušenou na minulých týdnech), a zařízení, která začínají zlobit. Jen navrhuje; nic se nezmění, dokud neřeknete ano. Vypnutí smaže čekající nápady a ponechá schválené změny.",
-          "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené."
+          "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené.",
+          "earned_freedom": "Jedno špatné rozhodnutí, třeba když někdo světlo hned vrátí, a tento druh úkolu klesne hned o stupeň: od pouhého provedení přes oznámení předem až k dotazu. Dobrá série ji získá zpět, nikdy nad to, co je nastaveno výše. Tiché časy jeho vlastních pohybových světel začínají jako návrhy a dají se také zasloužit. Změny vašich automatizací vždy čekají na vaše ano. Při vypnutí platí úrovně výše a co si zasloužil, zůstává uloženo.",
+          "learn_skills": "Požádejte o něco, co ještě neumí, a zjistí jak, jen se zařízeními, která smí používat hlas. Vyzkouší to, aniž by na cokoli sáhl, a na stránce Myšlenky ukáže, co by udělal; uloží se až po souhlasu správce. Co se dvakrát nepovede, opraví a ukáže znovu. AI používá jen při učení, nejvýš šestkrát denně. Vypnutí zastaví nové a smaže čekající; naučené zůstanou mezi vašimi rutinami."
         }
       },
       "memories": {

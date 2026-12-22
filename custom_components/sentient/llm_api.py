@@ -1732,7 +1732,7 @@ class CreateAutomationTool(_Tool):
 
 
 def _has_ideas(rt: Any) -> bool:
-    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled)
+    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled or rt.skill_maker.enabled)
 
 
 class IdeasTool(_Tool):
@@ -1740,7 +1740,7 @@ class IdeasTool(_Tool):
     name = "sentient_ideas"
     description = (
         "What the house brain would change or repair, worked out by itself from the house's history: for 'any ideas?', "
-        "'what would you improve?', 'is there anything you can fix?', 'put that change back'. action list gives each one "
+        "'what would you improve?', 'is there anything you can fix?', 'put that change back', 'what are you allowed to do by yourself?'. action list gives each one "
         "with its evidence, and what came of earlier ones. To answer one, call with action yes, no or undo and its id: the "
         "first call gives words to read back, and only after the person says yes in their next turn call it again with "
         "confirm true. Nothing is changed until then. Never invent an idea that isn't listed."
@@ -1758,7 +1758,9 @@ class IdeasTool(_Tool):
         if a["action"] == "list":
             return {"ideas": rt.ideas.listing(), "can_put_back": [{"id": d["id"], "change": d["change"]} for d in rt.ideas.undoable()[:3]],
                     "earlier": [{"change": d["change"], "outcome": d.get("outcome") or "too soon to tell"} for d in rt.ideas.done[-3:]],
-                    "thinker": rt.thinker.summary(), "repairs": rt.self_repair.summary()}
+                    "thinker": rt.thinker.summary(), "repairs": rt.self_repair.summary(),
+                    **({"freedom": [{"job": f["name"], "now": f["says"], "good": f["good"], "bad": f["bad"]} for f in rt.freedom.listing()]}
+                       if rt.freedom is not None and rt.freedom.enabled else {})}
         if not await _signed_in_admin(hass, llm_context):
             return {"error": "Only an administrator signed in to Home Assistant can answer these: use the Mind page or the app."}
         if a["action"] == "undo":
@@ -1773,11 +1775,47 @@ class IdeasTool(_Tool):
         if not a["confirm"]:
             _propose_automation(rt, llm_context, asked)
             return {"read_back": ("Put back: " if a["action"] == "undo" else "") + item["change"],
+                    **({"because": item["because"]} if a["action"] == "yes" else {}),
                     "next": "Read this back and do it only after a yes in their next turn."}
         if why := _confirmed_automation(rt, llm_context, asked):
             return {"error": why}
         rt.automation_pending.pop(_owner(llm_context), None)
         return await (rt.ideas.async_undo(item["id"]) if a["action"] == "undo" else rt.ideas.async_answer(item["id"], True))
+
+
+class LearnSkillTool(_Tool):
+    acts = True
+    name = "sentient_learn_skill"
+    description = (
+        "Teach the house something new. When someone asks for something none of your tools or routines can do, but this "
+        "house's devices or readings might (a fade over ten minutes, a colour scene in steps, a figure worked out from "
+        "sensors), say you can't do it yet and offer to learn it; on a yes, or when asked to 'learn' or 'work out how to', "
+        "call with action learn and request: what they want, complete, in their words with any 'it' or 'that' filled in. "
+        "It's worked out in the background, tried without touching anything, and then waits on the Mind page for an "
+        "administrator's yes: say it's being worked on, never that it's learned or done. action list gives the skills "
+        "learned, how they've gone and what's being worked on. action stop with a name ends one that's still running. Not "
+        "for something a tool can already do, for things on a schedule (that's an automation), or for locks and alarms."
+    )
+    parameters = vol.Schema({vol.Required("action"): vol.In(["learn", "list", "stop"]), vol.Optional("request"): cv.string,
+                             vol.Optional("name"): cv.string})
+
+    async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
+        rt = _runtime(hass)
+        if rt is None or rt.skill_maker is None:
+            return {"error": "Sentient is not loaded"}
+        a = tool_input.tool_args
+        if a["action"] == "stop":  # always allowed: it only ends what the house is doing
+            stopped = rt.skill_maker.stop(a.get("name"))
+            return {"stopped": stopped} if stopped else {"error": "None of the learned skills is running."}
+        if _household_private(hass, llm_context):
+            return {"error": "That isn't shared with guests or in a private room."}
+        if a["action"] == "list":
+            return rt.skill_maker.summary()
+        if len(str(a.get("request") or "").split()) < 2:
+            return {"error": "Ask them what they'd like it to do."}
+        started = rt.skill_maker.start(a["request"])
+        return started if "error" in started else {
+            "started": True, "say": "You're working out how, and it'll be on the Mind page to check when it's ready."}
 
 
 class SearchTool(_Tool):
@@ -3855,6 +3893,7 @@ class SentientAPI(llm.API):
                  *([CalendarClashesTool()] if rt0 is not None and rt0.options.get("calendar_clashes") else []),
                  *([SecurityAuditTool()] if rt0 is not None and rt0.options.get("security_audit", True) else []),
                  *([CreateAutomationTool()] if rt0 is not None and rt0.options.get("automation_builder") else []),
+                 *([LearnSkillTool()] if rt0 is not None and rt0.skill_maker is not None and (rt0.skill_maker.enabled or rt0.skill_maker.skills()) else []),
                  *([IdeasTool()] if rt0 is not None and _has_ideas(rt0) else [])]
         if rt0 is not None and getattr(rt0, "security_events", None) is not None and rt0.security_events.tracking:
             tools.append(SecurityEventTool())
@@ -4402,7 +4441,7 @@ class SentientAPI(llm.API):
             lines.append(
                 "Named routines you can run with sentient_run_routine: "
                 + "; ".join(
-                    s.name + (" (details: " + ", ".join(f"{k} = {w}" for k, w in s.input_names().items()) + ")"
+                    s.name + (f" (also: {s.aliases})" if s.learned and s.aliases else "") + (" (details: " + ", ".join(f"{k} = {w}" for k, w in s.input_names().items()) + ")"
                               if s.input_names() else "")
                     for s in rt.shortcuts.items.values()
                 ) + "."

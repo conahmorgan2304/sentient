@@ -77,6 +77,7 @@
           "trust_switches": "Công tắc, phích cắm và quạt",
           "trust_covers": "Rèm và rèm cửa",
           "trust_heating": "sưởi ấm",
+          "earned_freedom": "Tự giành quyền tự chủ",
           "offer_together": "Đưa ra những thói quen được thực hiện cùng nhau như một",
           "link_triggers": "Đồng thời tìm hiểu những gì tiếp theo",
           "suggest_routines": "Đề nghị tiếp quản các thói quen",
@@ -134,6 +135,7 @@
           "self_adjust": "Tự điều chỉnh",
           "proposals": "Đề xuất thay đổi cài đặt của nó",
           "background_thinker": "Suy nghĩ ở chế độ nền",
+          "learn_skills": "Học điều mới khi được yêu cầu",
           "self_repair": "Tự sửa lỗi của mình",
           "privacy_log": "Ghi lại những gì rời khỏi nhà",
           "feature_quiet_days": "Coi tính năng là im lặng sau",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Cho phép người dùng Assist đã đăng nhập gửi tin nhắn hoặc ghi chú thoại Telegram tới danh bạ đã chọn sau khi xác nhận. Tắt mục này giữ danh bạ đã chọn.",
           "telegram_contacts": "Chọn thực thể thông báo của bot Telegram cho những người hoặc cuộc trò chuyện bạn muốn nhắn. Dùng tên trò chuyện khác nhau cho yêu cầu giọng nói.",
           "background_thinker": "Khi nhà yên tĩnh, nó xem lại lịch sử: đèn cứ bị tắt ngay sau khi bật, thói quen đáng để tự động hóa (thử trước với các tuần đã qua) và thiết bị bắt đầu trục trặc. Nó chỉ gợi ý; không có gì thay đổi cho đến khi bạn đồng ý. Tắt đi sẽ xóa các ý tưởng đang chờ và giữ lại thay đổi đã đồng ý.",
-          "self_repair": "Tải lại tích hợp bị lỗi và sửa các tự động hóa trỏ đến thiết bị đã đổi tên hoặc không còn. Khóa, báo động và còi chỉ được báo lại. Có thể hoàn tác các sửa đổi tự động hóa. Tắt đi sẽ xóa các sửa chữa đang chờ và giữ lại những gì đã làm."
+          "self_repair": "Tải lại tích hợp bị lỗi và sửa các tự động hóa trỏ đến thiết bị đã đổi tên hoặc không còn. Khóa, báo động và còi chỉ được báo lại. Có thể hoàn tác các sửa đổi tự động hóa. Tắt đi sẽ xóa các sửa chữa đang chờ và giữ lại những gì đã làm.",
+          "earned_freedom": "Chỉ một quyết định sai, như ai đó bật tắt đèn trở lại ngay, và loại việc đó lập tức lùi một bậc: từ tự làm, sang báo trước, sang hỏi. Một chuỗi tốt sẽ giành lại, không bao giờ vượt mức đặt ở trên. Giờ yên tĩnh cho đèn chuyển động của chính nó bắt đầu là gợi ý và cũng có thể giành được. Thay đổi tự động hóa của bạn luôn chờ bạn đồng ý. Khi tắt, các mức ở trên được áp dụng và những gì đã giành được vẫn lưu.",
+          "learn_skills": "Hãy yêu cầu điều nó chưa làm được và nó tìm ra cách, chỉ với thiết bị mà giọng nói được dùng. Nó thử mà không chạm vào gì, rồi cho xem trên trang Suy nghĩ nó sẽ làm gì; chỉ được giữ khi quản trị viên đồng ý. Kỹ năng sai hai lần sẽ được sửa và cho xem lại. Chỉ dùng AI khi học, tối đa sáu lần mỗi ngày. Tắt đi sẽ dừng kỹ năng mới và xóa những cái đang chờ; những gì đã học vẫn nằm trong quy trình của bạn."
         }
       },
       "memories": {

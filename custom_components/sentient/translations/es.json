@@ -77,6 +77,7 @@
           "trust_switches": "Interruptores, enchufes y ventiladores",
           "trust_covers": "Persianas y cortinas",
           "trust_heating": "Calefacción",
+          "earned_freedom": "Ganarse la libertad",
           "offer_together": "Ofrecer como uno solo los hábitos que van juntos",
           "link_triggers": "Aprender también lo que sigue a estos",
           "suggest_routines": "Ofrecerse a encargarse de rutinas",
@@ -134,6 +135,7 @@
           "self_adjust": "Ajustarse solo",
           "proposals": "Sugerir cambios en sus ajustes",
           "background_thinker": "Pensar en segundo plano",
+          "learn_skills": "Aprender cosas nuevas cuando se lo pidas",
           "self_repair": "Reparar sus propios problemas",
           "privacy_log": "Registrar lo que sale de casa",
           "feature_quiet_days": "Considerar una función en reposo tras",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Permite que los usuarios de Assist con sesión iniciada envíen mensajes o notas de voz de Telegram a los contactos elegidos tras confirmar. Desactivarlo conserva los contactos elegidos.",
           "telegram_contacts": "Elige las entidades de notificación del bot de Telegram de las personas o chats a los que quieres escribir. Usa nombres de chat distintos para las peticiones por voz.",
           "background_thinker": "Cuando la casa está tranquila repasa su historial: luces que la gente apaga enseguida, hábitos que merecen una automatización (probada antes con semanas pasadas) y dispositivos que empiezan a fallar. Solo sugiere; nada cambia hasta que digas que sí. Desactivarlo borra las ideas pendientes y conserva los cambios aceptados.",
-          "self_repair": "Recarga una integración que ha fallado y corrige automatizaciones que apuntan a un dispositivo renombrado o desaparecido. Cerraduras, alarmas y sirenas solo se notifican. Los arreglos de automatizaciones se pueden deshacer. Desactivarlo borra los arreglos pendientes y conserva los hechos."
+          "self_repair": "Recarga una integración que ha fallado y corrige automatizaciones que apuntan a un dispositivo renombrado o desaparecido. Cerraduras, alarmas y sirenas solo se notifican. Los arreglos de automatizaciones se pueden deshacer. Desactivarlo borra los arreglos pendientes y conserva los hechos.",
+          "earned_freedom": "Una mala decisión, como que alguien vuelva a dejar una luz como estaba, y ese tipo de tarea baja un nivel al momento: de hacerlo, a avisar antes, a preguntar. Una buena racha lo recupera, sin pasar nunca de lo ajustado arriba. Las horas tranquilas de sus luces de movimiento empiezan como sugerencias y también se ganan. Los cambios en tus automatizaciones siempre esperan tu sí. Desactivado, se usan los niveles de arriba tal cual y se conserva lo ganado.",
+          "learn_skills": "Pide algo que aún no sabe hacer y averigua cómo, solo con los dispositivos que la voz puede usar. Lo prueba sin tocar nada y muestra en la página Mente lo que haría; solo se guarda cuando un administrador dice que sí. Si falla dos veces, se repara y se muestra de nuevo. Usa la IA solo al aprender, hasta seis veces al día. Desactivarlo detiene las nuevas y borra las pendientes; las aprendidas siguen en tus rutinas."
         }
       },
       "memories": {

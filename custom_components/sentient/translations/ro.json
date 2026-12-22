@@ -77,6 +77,7 @@
           "trust_switches": "Întrerupătoare, prize și ventilatoare",
           "trust_covers": "Jaluzele și perdele",
           "trust_heating": "Încălzire",
+          "earned_freedom": "Își câștigă libertatea",
           "offer_together": "Oferă obiceiuri făcute împreună ca una singură",
           "link_triggers": "Învață, de asemenea, ce urmează",
           "suggest_routines": "Oferă să preia rutinele",
@@ -134,6 +135,7 @@
           "self_adjust": "Reglare automată",
           "proposals": "Sugerați modificări ale setărilor sale",
           "background_thinker": "Gândește în fundal",
+          "learn_skills": "Învață lucruri noi la cerere",
           "self_repair": "Își repară propriile probleme",
           "privacy_log": "Păstrează o evidență a ceea ce iese din casă",
           "feature_quiet_days": "Consideră o funcție inactivă după",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Permite utilizatorilor Assist conectați să trimită, după confirmare, mesaje sau note vocale Telegram contactelor alese. Dezactivarea păstrează contactele alese.",
           "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale.",
           "background_thinker": "Când casa e liniștită, își revede istoricul: lumini pe care oamenii le sting imediat, obiceiuri care merită o automatizare (încercată întâi pe săptămânile trecute) și dispozitive care încep să se strice. Doar propune; nimic nu se schimbă până nu spui da. Oprirea șterge ideile în așteptare și păstrează schimbările acceptate.",
-          "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute."
+          "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute.",
+          "earned_freedom": "O decizie proastă, cum ar fi o lumină pusă imediat la loc, și acel tip de sarcină coboară pe loc o treaptă: de la a face, la a anunța întâi, la a întreba. O serie bună o recâștigă, niciodată peste ce e setat mai sus. Orele de liniște pentru luminile lui de mișcare încep ca sugestii și pot fi și ele câștigate. Schimbările la automatizările tale așteaptă mereu acordul tău. Oprit, se aplică nivelurile de mai sus, iar ce a câștigat se păstrează.",
+          "learn_skills": "Cere ceva ce nu știe încă și află cum, folosind doar dispozitivele permise vocii. Încearcă fără să atingă nimic, apoi arată pe pagina Gânduri ce ar face; se păstrează doar după acordul unui administrator. Dacă dă greș de două ori, e reparată și arătată din nou. Folosește AI doar când învață, de cel mult șase ori pe zi. Oprirea oprește cele noi și șterge cele în așteptare; cele învățate rămân la rutinele tale."
         }
       },
       "memories": {

@@ -77,6 +77,7 @@
           "trust_switches": "Kontakter, stik og blæsere",
           "trust_covers": "Persienner og gardiner",
           "trust_heating": "Opvarmning",
+          "earned_freedom": "Gøre sig fortjent til frihed",
           "offer_together": "Tilbyd vaner udført sammen som én",
           "link_triggers": "Lær også, hvad der følger efter disse",
           "suggest_routines": "Tilbyd at overtage rutiner",
@@ -134,6 +135,7 @@
           "self_adjust": "Juster sig selv",
           "proposals": "Foreslå ændringer af dens indstillinger",
           "background_thinker": "Tænke i baggrunden",
+          "learn_skills": "Lære nyt, når du beder om det",
           "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold et register over, hvad der forlader huset",
           "feature_quiet_days": "Kald en funktion stille efter",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Lad loggede ind Assist-brugere sende Telegram-beskeder eller talebeskeder til valgte kontakter efter bekræftelse. Slås det fra, beholdes de valgte kontakter.",
           "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger.",
           "background_thinker": "Når huset er stille, gennemgår den historikken: lys, som folk straks slukker igen, vaner der fortjener en automatisering (først prøvet mod tidligere uger) og enheder, der begynder at drille. Den foreslår kun; intet ændres, før du siger ja. Slukkes den, ryddes ventende idéer, og aftalte ændringer beholdes.",
-          "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes."
+          "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes.",
+          "earned_freedom": "Én dårlig beslutning, for eksempel at nogen straks sætter et lys tilbage, og den slags opgave går med det samme et trin ned: fra bare at gøre det, til at sige det først, til at spørge. En god stime giver det tilbage, aldrig ud over det, der er valgt ovenfor. Stille tider for dens egne bevægelseslys starter som forslag og kan også fortjenes. Ændringer i dine automatiseringer venter altid på dit ja. Slået fra gælder niveauerne ovenfor, og det fortjente gemmes.",
+          "learn_skills": "Bed om noget, den ikke kan endnu, så finder den ud af hvordan, kun med de enheder stemmen må bruge. Den prøver uden at røre noget og viser på siden Tanker, hvad der ville ske; det gemmes først, når en administrator siger ja. Går den galt to gange, repareres den og vises igen. Bruger kun AI, mens den lærer, højst seks gange om dagen. Slukkes den, stopper nye og ventende ryddes; lærte bliver hos dine rutiner."
         }
       },
       "memories": {

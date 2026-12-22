@@ -77,6 +77,7 @@
           "trust_switches": "Kapcsolók, konnektorok és ventilátorok",
           "trust_covers": "Redőnyök és függönyök",
           "trust_heating": "Fűtés",
+          "earned_freedom": "Szabadság kiérdemlése",
           "offer_together": "Az együtt végzett szokások felajánlása egyben",
           "link_triggers": "Azt is tanulja meg, mi követi ezeket",
           "suggest_routines": "Felajánlja a rutinok átvételét",
@@ -134,6 +135,7 @@
           "self_adjust": "Önbeállítás",
           "proposals": "Javasoljon változtatásokat a beállításaiban",
           "background_thinker": "Gondolkodás a háttérben",
+          "learn_skills": "Új dolgok tanulása kérésre",
           "self_repair": "Saját hibáinak javítása",
           "privacy_log": "Napló arról, mi hagyja el a házat",
           "feature_quiet_days": "Funkció csendes ennyi idő után",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Lehetővé teszi, hogy bejelentkezett Assist-felhasználók megerősítés után Telegram-üzenetet vagy hangüzenetet küldjenek a kiválasztott névjegyeknek. Kikapcsolva a kiválasztott névjegyek megmaradnak.",
           "telegram_contacts": "Válaszd ki a Telegram-bot értesítési entitásait azokhoz a személyekhez vagy csevegésekhez, akiknek írni szeretnél. Hangkérésekhez használj egymástól eltérő csevegésneveket.",
           "background_thinker": "Amikor csend van a házban, átnézi az előzményeket: a lámpákat, amelyeket rögtön visszakapcsolnak, az automatizálást érdemlő szokásokat (előbb a múlt heteken kipróbálva) és a hibásodó eszközöket. Csak javasol; semmi sem változik, amíg igent nem mondasz. Kikapcsolva törli a várakozó ötleteket, és megtartja az elfogadott változtatásokat.",
-          "self_repair": "Újratölti a leállt integrációt, és kijavítja azokat az automatizálásokat, amelyek átnevezett vagy hiányzó eszközre mutatnak. Zárakat, riasztókat és szirénákat csak jelez. Az automatizálások javítása visszavonható. Kikapcsolva törli a várakozó javításokat, és megtartja az elvégzetteket."
+          "self_repair": "Újratölti a leállt integrációt, és kijavítja azokat az automatizálásokat, amelyek átnevezett vagy hiányzó eszközre mutatnak. Zárakat, riasztókat és szirénákat csak jelez. Az automatizálások javítása visszavonható. Kikapcsolva törli a várakozó javításokat, és megtartja az elvégzetteket.",
+          "earned_freedom": "Egyetlen rossz döntés, például ha valaki rögtön visszakapcsol egy lámpát, és az a feladattípus azonnal egy szinttel lejjebb kerül: az egyszerű elvégzésről az előzetes szólásra, onnan a kérdezésre. Egy jó sorozat visszaszerzi, de sosem a fent beállítottnál többet. A saját mozgásérzékelős lámpáinak csendes ideje javaslatként indul, és szintén kiérdemelhető. Az automatizálásaid változtatásai mindig az igenedre várnak. Kikapcsolva a fenti szintek érvényesek, és a kiérdemelt megmarad.",
+          "learn_skills": "Kérj olyat, amit még nem tud, és kitalálja, hogyan, csak a hanggal használható eszközökkel. Kipróbálja anélkül, hogy bármihez nyúlna, majd az Elme oldalon megmutatja, mit tenne; csak egy rendszergazda igenje után marad meg. Ha kétszer hibázik, megjavítja és újra megmutatja. Csak tanuláskor használ MI-t, naponta legfeljebb hatszor. Kikapcsolva nem tanul újat, és törli a várakozókat; a megtanultak a rutinjaid között maradnak."
         }
       },
       "memories": {

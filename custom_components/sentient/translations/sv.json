@@ -77,6 +77,7 @@
           "trust_switches": "Strömställare, pluggar och fläktar",
           "trust_covers": "Persienner och gardiner",
           "trust_heating": "Uppvärmning",
+          "earned_freedom": "Förtjäna sin frihet",
           "offer_together": "Erbjud vanor som görs tillsammans som en",
           "link_triggers": "Lär dig också vad som följer på dessa",
           "suggest_routines": "Erbjud dig att ta över rutiner",
@@ -134,6 +135,7 @@
           "self_adjust": "Justera sig själv",
           "proposals": "Föreslå ändringar av dess inställningar",
           "background_thinker": "Tänka i bakgrunden",
+          "learn_skills": "Lära sig nytt på begäran",
           "self_repair": "Laga sina egna problem",
           "privacy_log": "Håll ett register över vad som lämnar huset",
           "feature_quiet_days": "Kalla en funktion tyst efter",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Låt inloggade Assist-användare skicka Telegram-meddelanden eller röstmeddelanden till valda kontakter efter bekräftelse. Stängs det av behålls de valda kontakterna.",
           "telegram_contacts": "Välj Telegram-bottens notify-entiteter för de personer eller chattar du vill skriva till. Använd olika chattnamn för röstförfrågningar.",
           "background_thinker": "När huset är lugnt går den igenom historiken: lampor som folk genast släcker igen, vanor värda en automation (först provad mot tidigare veckor) och enheter som börjar krångla. Den föreslår bara; inget ändras förrän du säger ja. Avstängning rensar väntande idéer och behåller ändringar du godkänt.",
-          "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts."
+          "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts.",
+          "earned_freedom": "Ett dåligt beslut, som att någon genast återställer en lampa, och den sortens uppgift går direkt ner ett steg: från att bara göra, till att säga till först, till att fråga. En bra svit förtjänar det tillbaka, aldrig förbi det som är inställt ovan. Tysta tider för dess egna rörelselampor börjar som förslag och kan också förtjänas. Ändringar i dina automationer väntar alltid på ditt ja. Avstängt gäller nivåerna ovan och det förtjänade sparas.",
+          "learn_skills": "Be om något den inte kan än så räknar den ut hur, med bara de enheter som rösten får använda. Den provar utan att röra något och visar på sidan Tankar vad som skulle hända; det sparas först när en administratör säger ja. Går den fel två gånger lagas den och visas igen. Använder AI bara när den lär sig, högst sex gånger om dagen. Avstängning stoppar nya och rensar väntande; inlärda blir kvar bland dina rutiner."
         }
       },
       "memories": {

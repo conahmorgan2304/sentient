@@ -1955,5 +1955,9 @@
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "「Sentient: ask first」ラベルの機器を、頼まれていないのに AI が変えた場合は、すぐ元に戻します。",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "いちばん使われているもの、何かがついていた時間、今週と先週の違いを聞くと、家の履歴から答えます。",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "家が静かなときに裏で考えるようになりました。何度も元に戻されることがあれば変更を提案し、新しい自動化は過去の数週間で試してから提案します。",
- "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "自分の問題を直せるようになりました（設定 → 考えていること）。停止した統合や、名前が変わった機器を指す自動化が対象です。先に確認します。"
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "自分の問題を直せるようになりました（設定 → 考えていること）。停止した統合や、名前が変わった機器を指す自動化が対象です。先に確認します。",
+ "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient は作業の種類ごとに信頼を積んで自由を得るようになりました。うまくいくことが続けば尋ねずにできることが増え、一度の誤りですぐ慎重になります。",
+ "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient が自分でスキルを作れるようになりました。まだできないことを頼むと、やり方を考え、何にも触れずに試して「考えていること」ページに表示します。「はい」と言えばずっと覚えています。",
+ "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "覚えたスキルは実行のたびに確認され、鍵、警報、ガレージドア、門は決して使えません。2 回失敗すると、あなたの「はい」で自分を直します。",
+ "Couldn't learn a skill: {a}": "スキルを覚えられませんでした: {a}"
 }

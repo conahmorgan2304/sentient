@@ -77,6 +77,7 @@
           "trust_switches": "Interruttori, prese e ventilatori",
           "trust_covers": "Tapparelle e tende",
           "trust_heating": "Riscaldamento",
+          "earned_freedom": "Guadagnarsi la libertà",
           "offer_together": "Proponi insieme le abitudini che vanno insieme",
           "link_triggers": "Impara anche cosa segue questi",
           "suggest_routines": "Offriti di prendere in carico le routine",
@@ -134,6 +135,7 @@
           "self_adjust": "Regolati da solo",
           "proposals": "Suggerisci modifiche alle sue impostazioni",
           "background_thinker": "Pensare in background",
+          "learn_skills": "Imparare cose nuove su richiesta",
           "self_repair": "Riparare i propri problemi",
           "privacy_log": "Tieni traccia di ciò che esce dalla casa",
           "feature_quiet_days": "Considera ferma una funzione dopo",
@@ -916,7 +918,9 @@
           "telegram_enabled": "Permette agli utenti Assist connessi di inviare messaggi o note vocali Telegram ai contatti scelti dopo conferma. Disattivando si conservano i contatti scelti.",
           "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali.",
           "background_thinker": "Quando la casa è tranquilla ripercorre la sua cronologia: luci che vengono subito rispente, abitudini che meritano un'automazione (prima provata sulle settimane passate) e dispositivi che iniziano a guastarsi. Suggerisce soltanto; nulla cambia finché non dici di sì. Disattivarlo cancella le idee in attesa e conserva le modifiche accettate.",
-          "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte."
+          "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte.",
+          "earned_freedom": "Una decisione sbagliata, come una luce rimessa subito com'era, e quel tipo di compito scende subito di un gradino: dal farlo, all'avvisare prima, al chiedere. Una buona serie lo riconquista, mai oltre quanto impostato sopra. Gli orari tranquilli delle sue luci a movimento iniziano come suggerimenti e si possono guadagnare. Le modifiche alle tue automazioni aspettano sempre il tuo sì. Disattivato, valgono i livelli sopra e ciò che ha guadagnato resta salvato.",
+          "learn_skills": "Chiedi qualcosa che non sa ancora fare e scopre come, usando solo i dispositivi accessibili alla voce. Lo prova senza toccare nulla, poi mostra nella pagina Mente cosa farebbe; viene conservata solo dopo il sì di un amministratore. Se sbaglia due volte viene riparata e mostrata di nuovo. Usa l'IA solo per imparare, al massimo sei volte al giorno. Disattivarlo ferma le nuove e cancella quelle in attesa; quelle imparate restano tra le tue routine."
         }
       },
       "memories": {

@@ -10,7 +10,8 @@ the heating before people get up — each kind of device has a level:
 Garage doors and gates always ask; locks and the alarm are never done by the house at all. After a run of
 yeses, the self-check suggests it stops asking — on the Mind page, changed only on a yes. The other way too:
 when people keep putting back what it did on its own (three times, on two different days, in a fortnight), the
-self-check suggests one rung more caution. It never changes a level by itself.
+self-check suggests one rung more caution. With "Earn its freedom" on (freedom.py) one put-back drops a rung at once
+and a good run earns it back; the setting itself, the most it may do, is only ever changed on a yes.
 """
 
 from __future__ import annotations
@@ -23,6 +24,7 @@ from typing import Any
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.event import async_call_later
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -61,6 +63,8 @@ class Trust:
         self._stopped = False
         self._busy: set[str] = set()
         self._unsub = None
+        self._settling: dict[str, Callable[[], None]] = {}  # entity -> the check that nobody put it back
+        self.freedom: Any = None  # set by the runtime: what each kind has earned, within what Settings allows
 
     async def async_start(self) -> None:
         self._stopped = False
@@ -76,6 +80,9 @@ class Trust:
     def async_stop(self) -> None:
         self._stopped = True
         self._acted.clear()
+        for cancel in self._settling.values():
+            cancel()
+        self._settling.clear()
         if self._unsub is not None:
             self._unsub()
             self._unsub = None
@@ -105,6 +112,21 @@ class Trust:
         landed = now is not None and self._look(now) != self._look(before)
         self._acted[entity_id] = {"kind": kind, "level": level, "before": self._look(before),
                                   "at": dt_util.utcnow(), "landed": landed}
+        if self.freedom is None or not self.freedom.enabled:
+            return
+        if (cancel := self._settling.pop(entity_id, None)) is not None:
+            cancel()
+        mine = self._acted[entity_id]
+
+        @callback
+        def _stood(_now: Any) -> None:
+            """Two minutes on and nobody put it back: a good one."""
+            self._settling.pop(entity_id, None)
+            if self._acted.get(entity_id) is mine and mine["landed"]:
+                self._acted.pop(entity_id, None)
+                self.freedom.good(kind, "nobody put it back")
+
+        self._settling[entity_id] = async_call_later(self.hass, UNDO_WINDOW.total_seconds() + 1, _stood)
 
     @callback
     def _changed(self, event: Event) -> None:
@@ -133,6 +155,8 @@ class Trust:
         self.reversals.setdefault(acted["kind"], []).append([dt_util.utcnow().timestamp(), acted["level"]])
         self._trim()
         self._save()
+        if self.freedom is not None:
+            self.freedom.bad(acted["kind"], f"someone put the {new.name} back")
 
     def answered_step_down(self, kind: str) -> None:
         """The suggestion was answered (or the level changed): start counting afresh for that kind."""
@@ -147,7 +171,10 @@ class Trust:
 
         if asks_first(self.hass, self.options, entity_id):
             return "ask"  # labelled "ask first" in Home Assistant
-        value = self.options.get(KINDS[kind_of(self.hass, entity_id)], "do")
+        kind = kind_of(self.hass, entity_id)
+        if self.freedom is not None:
+            return self.freedom.level(kind)
+        value = self.options.get(KINDS[kind], "do")
         return value if value in LEVELS else "do"
 
     async def async_act(self, entity_id: str, doing: str, asking: str, run: Callable[[], Awaitable[Any]],
@@ -218,9 +245,13 @@ class Trust:
                 if policy_current():
                     self.yes_run[kind] = self.yes_run.get(kind, 0) + 1
                     self._save()
+                    if self.freedom is not None:
+                        self.freedom.good(kind, "you said yes")
                 return "Request sent."
             self.yes_run[kind] = 0
             self._save()
+            if answer == "no" and self.freedom is not None:
+                self.freedom.no(kind)
             return "Okay, I'll leave it." if answer == "no" else "Right, it's already sorted."
         with because(why):
             result = await speech.async_ask(asking, source="trust", on_answer=answered,
@@ -243,6 +274,8 @@ class Trust:
         self._trim()
         for kind, found in self.reversals.items():
             level = self.options.get(KINDS.get(kind, ""), "do")
+            if self.freedom is not None and self.freedom.enabled:
+                break  # it has already dropped back by itself
             if kind not in STEP_DOWN_KINDS or level not in ("do", "tell"):
                 continue  # already asks: nothing more cautious to suggest
             times = [r[0] for r in found if r[1] == level]  # only what was put back at the level it's at now

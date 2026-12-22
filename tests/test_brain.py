@@ -1452,3 +1452,15 @@ async def test_only_what_the_household_does_counts_towards_the_score(hass: HomeA
         "a setting": ({"entity": "switch.heating_switch", "domain": "switch", "cause": "device"}, False),
     }
     assert {name: brain._household(row) for name, (row, _) in rows.items()} == {name: want for name, (_, want) in rows.items()}
+
+
+async def test_overnight_learning_carries_on_through_a_reload(hass):
+    """A reload while it was working left it asking for a runtime that had gone (22 Dec, in the test suite)."""
+    entry = await _setup(hass, house_ledger=True)
+    brain = entry.runtime_data.brain
+    held = entry.runtime_data
+    del entry.runtime_data
+    try:
+        assert isinstance(await brain.async_think_overnight(), dict)
+    finally:
+        entry.runtime_data = held

@@ -1955,5 +1955,9 @@
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" 라벨이 붙은 기기를 아무도 요청하지 않았는데 AI가 바꾸면 바로 되돌립니다.",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "무엇을 가장 많이 쓰는지, 무언가가 얼마나 오래 켜져 있었는지, 이번 주가 지난주와 어떻게 다른지 물으면 집의 기록에서 답합니다.",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "이제 집이 조용할 때 백그라운드에서 생각합니다. 무언가가 계속 되돌려지면 변경을 제안하고, 새 자동화는 지난 몇 주에 대입해 시험한 뒤 제안합니다.",
- "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "스스로 문제를 고칠 수 있습니다(설정 → 생각): 실패한 통합이나 이름이 바뀐 기기를 가리키는 자동화. 먼저 물어봅니다."
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "스스로 문제를 고칠 수 있습니다(설정 → 생각): 실패한 통합이나 이름이 바뀐 기기를 가리키는 자동화. 먼저 물어봅니다.",
+ "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient가 이제 작업 종류별로 자유를 얻습니다. 잘한 일이 이어지면 묻지 않고 더 많이 하고, 한 번 잘못하면 바로 더 조심합니다.",
+ "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient가 이제 스스로 기술을 만듭니다. 아직 못 하는 일을 요청하면 방법을 찾아 아무것도 건드리지 않고 시험한 뒤 생각 페이지에 보여 줍니다. 동의하면 영원히 할 줄 알게 됩니다.",
+ "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "배운 기술은 실행할 때마다 먼저 확인하며, 잠금장치, 경보, 차고 문, 대문은 절대 쓸 수 없고, 두 번 잘못되면 동의를 받아 스스로 고칩니다.",
+ "Couldn't learn a skill: {a}": "기술을 배우지 못했습니다: {a}"
 }
