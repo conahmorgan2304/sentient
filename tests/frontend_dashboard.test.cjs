@@ -215,7 +215,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await text("cameras"), "Person");
     assert.equal((await page.locator(".brand").textContent()).trim(), "");
     assert.deepEqual(await page.locator(".rail h2 .ttl").allTextContents(),
-      ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
+      ["Perimeter","Attention","Sentient Stream","Situation","Lights","Core Vitals","Voice Nodes"]);
     // 1.78: the Features ring (working out of switched on), amber with a problem, on the same row as the others
     const rings = await page.evaluate(() => [...card.shadowRoot.querySelectorAll(".vit .vr")].map((r) => ({
       text:r.textContent.trim(), amber:r.classList.contains("a"), top:Math.round(r.getBoundingClientRect().top)})));
