@@ -151,6 +151,7 @@
  "Ask \"anyone upstairs?\" or \"is the house empty?\": Sentient answers by floor from your presence sensors (Settings, off by default).",
  "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.",
  "Ask before doing anything with the {a} by myself",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.",
  "Ask me if I need anything else.",
  "Ask what the house stayed quiet about to hear the decisions recorded in the timeline.",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.",

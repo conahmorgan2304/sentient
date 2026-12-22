@@ -19,7 +19,7 @@ def _mind_id(hass: HomeAssistant, entry) -> str:
     return er.async_get(hass).async_get_entity_id("sensor", "sentient", f"{entry.entry_id}_mind")
 
 
-async def test_a_quiet_minute_sends_nothing(hass: HomeAssistant) -> None:
+async def test_a_quiet_minute_sends_nothing(hass: HomeAssistant, freezer) -> None:
     entry = await _setup(hass, voice_timing_diagnostics=True)
     mind = _mind_id(hass, entry)
     async_fire_time_changed(hass, dt_util.utcnow() + timedelta(minutes=1, seconds=1))  # its self-checks fill in once
