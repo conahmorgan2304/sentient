@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "إذا فات منظّم الحرارة درجة الحرارة التي طلبتها، يرسلها Sentient مرة أخرى، ولا يقول «تم» حتى تتغيّر.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "أصبحت الذكريات تصل إلى الصوت: المثبّتة ترافق كل طلب، والبقية يُعثر عليها حسب ما تسأل عنه، حتى بكلمات أخرى.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "أصبحت تصحيحاتك تُراعى عند السؤال عن كاميرا، ولم تعد التصحيحات المتعلقة بأمر آخر تظهر مع أمر إضاءة بسيط.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "تعرض لوحة Sentient الآن المشكلة بوضوح عندما تكون البطارية منخفضة أو يكون جهاز غير متصل."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "تعرض لوحة Sentient الآن المشكلة بوضوح عندما تكون البطارية منخفضة أو يكون جهاز غير متصل.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "في صفحة «أفكار» لم تعد البطاقات تقطع مؤشرًا أو سطرًا من منتصفه، وعاد قسم «عن نفسها» مختصرًا."
 }

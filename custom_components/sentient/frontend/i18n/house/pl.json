@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Gdy termostat nie przyjmie żądanej temperatury, Sentient wysyła ją ponownie i nie mówi „Gotowe”, dopóki się nie zmieni.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Wspomnienia docierają teraz do głosu: przypięte towarzyszą każdej prośbie, a pozostałe są znajdowane według tego, o co pytasz, także innymi słowami.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Twoje poprawki działają teraz także przy pytaniu o kamerę, a te dotyczące czegoś innego nie pojawiają się już przy zwykłym poleceniu dla światła.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Pulpit Sentient pokazuje teraz, co jest nie tak, gdy bateria jest słaba lub urządzenie jest offline."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Pulpit Sentient pokazuje teraz, co jest nie tak, gdy bateria jest słaba lub urządzenie jest offline.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Na stronie „Umysł” karty nie ucinają już wskaźnika ani wiersza w połowie, a część „O sobie” znów jest krótka."
 }
