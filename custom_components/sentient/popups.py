@@ -121,7 +121,8 @@ class Popups:
             return False  # a check now on an old review, or a late summary: not news
         camera = f"camera.{item['camera']}"
         threat = item.get("threat")
-        warning = item.get("kind") == "suspicious" or (isinstance(threat, int) and threat >= 1)
+        kind = item.get("kind")  # someone from the house, or a delivery, isn't a warning whatever Frigate first thought
+        warning = kind == "suspicious" or (isinstance(threat, int) and threat >= 1 and kind not in ("household", "delivery"))
         if event := item.get("event"):
             image = f"/api/frigate/notifications/{event}/thumbnail.jpg"  # what Frigate saw, not the scene now
         else:

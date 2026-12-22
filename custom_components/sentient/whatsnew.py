@@ -15,8 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.95.1": [
+    "1.96.1": [
         "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.",
+    ],
+    "1.96.0": [
+        "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.",
+        "The “At the door” alert on your phone is now updated with what the camera saw.",
     ],
     "1.95.0": [
         "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.",
