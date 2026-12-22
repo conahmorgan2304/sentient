@@ -1986,5 +1986,6 @@
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "난방이 오늘의 {a}을(를) 이미 다 써서 {b}°로 낮췄습니다.",
  "I didn't do the rest: Home Assistant wasn't running at the time.": "나머지는 하지 않았습니다. 그때 Home Assistant가 실행 중이 아니었습니다.",
  "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "집에서 보낸 몇 주, 몇 달에 대해 물어보세요. \"마지막으로 밤새 난방을 켠 게 언제야?\" 또는 \"매달 건조기를 얼마나 썼어?\". 답은 실제 기록에서 나오며 언제부터의 기록인지도 알려 줍니다.",
- "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"요금이 뛴 주에는 뭐가 달랐어?\"라고 하면 그 주를 찾아 이전 주들과 비교합니다. 에너지, 켜져 있던 시간, 온도입니다. 설정에서 \"집에서의 생활을 여러 해 동안 기억하기\"를 켜세요."
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"요금이 뛴 주에는 뭐가 달랐어?\"라고 하면 그 주를 찾아 이전 주들과 비교합니다. 에너지, 켜져 있던 시간, 온도입니다. 설정에서 \"집에서의 생활을 여러 해 동안 기억하기\"를 켜세요.",
+ "A thermostat that was only left switched on is no longer said to have been heating all week.": "켜져 있기만 했던 온도 조절기를 일주일 내내 난방했다고 더 이상 말하지 않습니다."
 }

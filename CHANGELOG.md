@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.91.1
+
+- **A thermostat left on is no longer said to have been running.** "What's been used the most this week?" could end with the heating "running continuously for the whole week", when it had only been switched on. Thermostats and water heaters no longer count towards what was on longest, and a question about one says how long it was switched on, not how long it was heating.
+
 ## 1.91.0
 
 - **Life at home, remembered for years** (Settings → Mind → Remember life at home for years, off by default). Home Assistant keeps states for about ten days and the house ledger for ninety, so longer questions had no answer. One line a day is now kept for each device: how long it was on, how long during the night, how often it came on and how much of the day was really recorded. It starts with the ninety days already in the ledger and keeps five years.

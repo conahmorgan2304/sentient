@@ -31,6 +31,8 @@ MAX_DAYS = 90
 CAUSES = {"person": "someone in the app or a dashboard", "voice": "voice", "automation": "automations", "script": "scripts",
           "sentient": "Sentient", "device": "the device itself or by hand", "home_assistant": "other integrations"}
 
+SET_FOR = "how long it was switched on, not how long it was heating or cooling: never say it ran or heated that long"
+
 
 def busy(state: str | None) -> bool:
     return str(state or "").casefold() not in RESTING and state not in DEAD
@@ -43,7 +45,7 @@ def tally(rows: Iterable[dict[str, Any]], start: float, end: float, on_now: dict
     for row in rows:
         e, ts = row["entity"], row["ts"]
         if e not in out:
-            out[e] = {"name": row.get("name") or e, "times": 0, "seconds": 0.0, "by": {}, "holes": 0, "last": None}
+            out[e] = {"entity": e, "name": row.get("name") or e, "times": 0, "seconds": 0.0, "by": {}, "holes": 0, "last": None}
             since[e] = start if busy(row["old"]) else None
         item = out[e]
         item["name"] = row.get("name") or item["name"]
@@ -78,8 +80,16 @@ def spell(seconds: float) -> str:
     return f"{hours} h" + (f" {rest} min" if rest and hours < 48 else "")
 
 
+def _only_set(item: dict[str, Any]) -> bool:
+    """A thermostat's state is the mode it's set to: "heat" all week isn't heating all week."""
+    return item["entity"].split(".", 1)[0] in ("climate", "water_heater")
+
+
 def _line(item: dict[str, Any]) -> dict[str, Any]:
     out = {"device": item["name"], "times_on": item["times"], "time_on": spell(item["seconds"])}
+    if _only_set(item):
+        out["switched_on_for"] = out.pop("time_on")
+        out["means"] = SET_FOR
     if item["by"]:
         out["put_on_by"] = {CAUSES.get(k, k): n for k, n in sorted(item["by"].items(), key=lambda kv: -kv[1])}
     if item["holes"]:
@@ -131,17 +141,20 @@ async def async_usage(hass: HomeAssistant, ledger: Any, summary: str, entities: 
         for e in entities:
             st = hass.states.get(e)
             if e not in current and st is not None:
-                current[e] = {"name": st.name, "times": 0, "seconds": now - max(start, begins) if busy(st.state) else 0.0,
+                current[e] = {"entity": e, "name": st.name, "times": 0, "seconds": now - max(start, begins) if busy(st.state) else 0.0,
                               "by": {}, "holes": 0, "last": None}
     if summary == "most_used":
         used = [i for i in current.values() if i["times"] or i["seconds"]]
         out["most_often"] = [_line(i) for i in sorted(used, key=lambda i: (-i["times"], -i["seconds"]))[:TOP] if i["times"]]
-        out["longest_on"] = [_line(i) for i in sorted(used, key=lambda i: -i["seconds"])[:TOP] if i["seconds"]]
+        out["longest_on"] = [_line(i) for i in sorted(used, key=lambda i: -i["seconds"])
+                             if i["seconds"] and not _only_set(i)][:TOP]
         out["devices_used"] = len(used)
         out["say"] = "Give the top one by times used, and mention the longest on if it's a different device."
     elif summary == "by_day":
         out["days"] = _by_day(rows, max(start, begins), now, on_now)
         out["devices"] = [i["name"] for i in list(current.values())[:TOP]]
+        if any(_only_set(i) for i in current.values()):
+            out["means"] = f"for a thermostat, time_on is {SET_FOR}"
     elif summary == "compare":
         if begins > earliest + 3600:
             out["error"] = "The record doesn't go back far enough to compare with the period before."
