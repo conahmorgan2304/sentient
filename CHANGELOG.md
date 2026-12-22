@@ -1,9 +1,15 @@
 # Changelog
 
-## 1.94.2
+## 1.95.1
 
 - **The map of memories fills its card.** It kept a place for each of six kinds of memory, so a house with none of a kind had an empty corner with a line running into it. Now only the kinds that hold something get a slice, wider the more they hold, and a branch runs from the middle through each kind to every one of its memories.
 - **Memories are spread evenly** over their slice instead of bunching up, and none sits under a label or the number in the middle.
+
+## 1.95.0
+
+- **Your phone's morning alarm can switch things on.** Choose what happens when it rings, such as the kettle coming on, under Settings → Quiet & rooms → "Do something when the alarm rings" (off by default, and it needs "Mornings follow phone alarms"). It follows the alarm on the phone: move it or switch it off there and Sentient does the same.
+- **Once a morning, and only for someone at home.** It counts alarms from 3 am to midday. A snooze or a second alarm does nothing more, even after a restart. If Home Assistant tracks the phone the alarm is on, that phone has to be at home.
+- **It says if it couldn't.** The timeline notes when it was done, when the phone was out, and when something you chose was offline, failed or is on the never-touch list. Switching the setting off keeps your choice.
 
 ## 1.94.1
 

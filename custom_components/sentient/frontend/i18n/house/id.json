@@ -2010,5 +2010,10 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Selamat malam yang diucapkan di awal malam tidak lagi membuat rumah tertidur sampai pagi: ini berakhir jika orang masih bergerak.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Memulai ulang Home Assistant tidak lagi terlihat seperti seseorang pulang, dan masalah yang sudah Anda hapus tidak dikirim lagi ke ponsel.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Setelah pembaruan, tablet dan ponsel kini langsung menampilkan halaman baru Sentient, bukan salinan lama yang tersimpan.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Alarm pagi berbunyi, tetapi ponselnya tidak di rumah, jadi tidak ada yang dinyalakan",
+ "What you set for the morning alarm didn't run": "Yang Anda atur untuk alarm pagi tidak berjalan",
+ "Something you set for the morning alarm was offline": "Sesuatu yang Anda atur untuk alarm pagi sedang offline",
+ "The morning alarm rang, so what you set for it was done": "Alarm pagi berbunyi, jadi yang Anda atur untuknya sudah dilakukan",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Alarm pagi ponsel Anda kini dapat menyalakan sesuatu, seperti ketel atau lampu. Pilih di Pengaturan → Tenang & kamar.",
  "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.": "Peta ingatan di halaman “Pikiran” kini memenuhi kartunya: hanya jenis yang berisi sesuatu yang ditampilkan, dan setiap garis berakhir di sebuah ingatan."
 }

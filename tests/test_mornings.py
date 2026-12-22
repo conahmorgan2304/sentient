@@ -1,12 +1,14 @@
 """Mornings that follow the phones' alarms: the heating's warm-by time, the late-morning note, a lie-in, the House
-sensor's next alarm for the dashboard, and nothing at all when switched off."""
+sensor's next alarm for the dashboard, and nothing at all when switched off; and what someone
+chose to happen when the alarm rings."""
 
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import device_registry as dr, entity_registry as er
 from homeassistant.util import dt as dt_util
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_fire_time_changed, async_mock_service
 
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.innerlife import InnerLife, day_note
@@ -119,3 +121,120 @@ async def test_late_note_waits_for_the_alarm_and_a_lie_in_isnt_late(hass: HomeAs
     assert not mornings.lie_in(dt_util.now())
     assert inner.check_day(dt_util.now())
     mornings.async_stop()
+
+
+# ----- what happens when it rings ----------------------------------------------------------
+KETTLE = {"action": "switch.turn_on", "target": {"entity_id": "switch.kettle"}}
+RING = {"morning_alarms": True, "alarm_sensors": [PHONE], "alarm_ring": True, "alarm_actions": [KETTLE]}
+
+
+async def _ring_house(hass: HomeAssistant, freezer, at: str = "2026-12-21T05:00:00+00:00", **extra):
+    """A house with an alarm at 07:00 and a kettle: the entry, its runtime and the kettle's calls."""
+    await hass.config.async_set_time_zone("Europe/London")
+    freezer.move_to(at)
+    hass.states.async_set("switch.kettle", "off", {"friendly_name": "Kettle"})
+    _alarm(hass, _at(0, 7))
+    entry = await _setup(hass, **{**RING, **extra})
+    return entry, entry.runtime_data, async_mock_service(hass, "switch", "turn_on")  # after setup, which adds the real one
+
+
+async def _go(hass: HomeAssistant, freezer, at: str) -> None:
+    freezer.move_to(at)
+    async_fire_time_changed(hass, dt_util.utcnow())
+    await hass.async_block_till_done(wait_background_tasks=True)
+
+
+def _said(rt) -> list[str]:
+    return [e["text"] for e in rt.timeline.since(hours=1) if "morning alarm" in e["text"].lower()]
+
+
+async def test_the_alarm_puts_the_kettle_on_once_and_a_snooze_does_not(hass: HomeAssistant, freezer) -> None:
+    _, rt, calls = await _ring_house(hass, freezer)
+    await _go(hass, freezer, "2026-12-21T06:59:50+00:00")
+    assert not calls
+    await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
+    assert [c.data["entity_id"] for c in calls] == [["switch.kettle"]]
+    assert _said(rt) == ["The morning alarm rang, so what you set for it was done"]
+
+    _alarm(hass, _at(0, 7, 5))  # snoozed
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T07:05:01+00:00")
+    assert len(calls) == 1
+    _alarm(hass, _at(1, 6, 45))  # and tomorrow it works again
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-22T06:45:01+00:00")
+    assert len(calls) == 2
+
+
+async def test_a_restart_during_the_snooze_does_not_do_it_twice(hass: HomeAssistant, freezer) -> None:
+    entry, _, calls = await _ring_house(hass, freezer)
+    await _go(hass, freezer, "2026-12-21T07:00:00+00:00")
+    assert len(calls) == 1
+    _alarm(hass, _at(0, 7, 10))
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T07:10:01+00:00")
+    assert len(calls) == 1
+
+
+async def test_an_alarm_moved_or_switched_off_takes_the_kettle_with_it(hass: HomeAssistant, freezer) -> None:
+    _, _, calls = await _ring_house(hass, freezer)
+    _alarm(hass, _at(0, 8))
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T07:00:30+00:00")
+    assert not calls
+    _alarm(hass, None)
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T08:00:30+00:00")
+    assert not calls
+
+
+async def test_an_afternoon_alarm_or_the_setting_off_does_nothing(hass: HomeAssistant, freezer) -> None:
+    entry, rt, calls = await _ring_house(hass, freezer, alarm_ring=False)
+    await _go(hass, freezer, "2026-12-21T07:00:30+00:00")
+    assert not calls and not _said(rt)
+    # switched on without a restart: the next one counts, but not a nap's
+    _alarm(hass, _at(0, 14, 30))
+    hass.config_entries.async_update_entry(entry, options={**entry.data, "alarm_ring": True})
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T14:30:30+00:00")
+    assert not calls
+    _alarm(hass, _at(1, 7))
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-22T07:00:00+00:00")
+    assert len(calls) == 1
+
+
+async def test_a_phone_that_is_out_leaves_the_house_alone(hass: HomeAssistant, freezer) -> None:
+    phone = MockConfigEntry(domain="mobile_app", title="Pixel")
+    phone.add_to_hass(hass)
+    device = dr.async_get(hass).async_get_or_create(config_entry_id=phone.entry_id, identifiers={("mobile_app", "pixel")})
+    registry = er.async_get(hass)
+    registry.async_get_or_create("sensor", "mobile_app", "next", suggested_object_id="pixel_next_alarm", device_id=device.id)
+    registry.async_get_or_create("device_tracker", "mobile_app", "where", suggested_object_id="pixel", device_id=device.id)
+    hass.states.async_set("device_tracker.pixel", "not_home")
+    _, rt, calls = await _ring_house(hass, freezer)
+    await _go(hass, freezer, "2026-12-21T07:00:00+00:00")
+    assert not calls
+    assert _said(rt) == ["The morning alarm rang, but its phone isn't at home, so nothing was switched on"]
+
+    hass.states.async_set("device_tracker.pixel", "home")
+    _alarm(hass, _at(0, 7, 30))  # back home before a later alarm the same morning
+    await hass.async_block_till_done()
+    await _go(hass, freezer, "2026-12-21T07:30:00+00:00")
+    assert len(calls) == 1
+
+
+async def test_it_says_when_the_kettle_was_offline_or_never_to_be_touched(hass: HomeAssistant, freezer) -> None:
+    entry, rt, calls = await _ring_house(hass, freezer)
+    hass.states.async_set("switch.kettle", "unavailable", {"friendly_name": "Kettle"})
+    await _go(hass, freezer, "2026-12-21T07:00:00+00:00")
+    assert _said(rt) == ["Something you set for the morning alarm was offline"]
+
+    hass.config_entries.async_update_entry(entry, options={**entry.data, "never_entities": ["switch.kettle"]})
+    _alarm(hass, _at(1, 7))
+    await hass.async_block_till_done()
+    before = len(calls)
+    await _go(hass, freezer, "2026-12-22T07:00:00+00:00")
+    assert len(calls) == before
+    assert _said(rt) == ["What you set for the morning alarm didn't run"]

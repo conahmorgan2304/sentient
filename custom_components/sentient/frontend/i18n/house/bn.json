@@ -2010,5 +2010,10 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "সন্ধ্যার শুরুতে শুভরাত্রি বললে বাড়ি আর সকাল পর্যন্ত ঘুমন্ত থাকে না: মানুষ তখনও চলাফেরা করলে তা শেষ হয়ে যায়।",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant পুনরায় চালু হলে আর কেউ বাড়ি ফিরেছে বলে মনে হয় না, আর আপনার মুছে দেওয়া সমস্যাগুলো আবার ফোনে পাঠানো হয় না।",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "আপডেটের পর ট্যাবলেট ও ফোনে এখন Sentient-এর নতুন পাতাগুলো সঙ্গে সঙ্গে দেখা যায়, পুরোনো সংরক্ষিত কপি নয়।",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "সকালের অ্যালার্ম বেজেছে, কিন্তু ফোনটি বাড়িতে নেই, তাই কিছু চালু করা হয়নি",
+ "What you set for the morning alarm didn't run": "সকালের অ্যালার্মের জন্য আপনি যা ঠিক করেছিলেন তা চলেনি",
+ "Something you set for the morning alarm was offline": "সকালের অ্যালার্মের জন্য ঠিক করা কিছু একটা অফলাইন ছিল",
+ "The morning alarm rang, so what you set for it was done": "সকালের অ্যালার্ম বেজেছে, তাই এর জন্য ঠিক করা কাজটি করা হয়েছে",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "আপনার ফোনের সকালের অ্যালার্ম এখন কেটলি বা আলোর মতো জিনিস চালু করতে পারে। সেটিংস → শান্ত এবং রুম-এ সেগুলো বেছে নিন।",
  "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.": "“ভাবনা” পৃষ্ঠার স্মৃতির মানচিত্র এখন পুরো কার্ড জুড়ে থাকে: যে ধরনে কিছু আছে শুধু সেগুলোই দেখায়, আর প্রতিটি রেখা একটি স্মৃতিতে গিয়ে শেষ হয়।"
 }

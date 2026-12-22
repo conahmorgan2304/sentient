@@ -2010,5 +2010,10 @@
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Dobrá noc vyslovená brzy večer už neudrží dům ve spánku až do rána: skončí, když se lidé stále pohybují.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Restart Home Assistantu už nevypadá, jako by někdo přišel domů, a problémy, které jste odstranili, se do telefonu znovu neposílají.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Po aktualizaci teď tablety a telefony hned ukážou nové stránky Sentient, ne starou uloženou kopii.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Ranní budík zazvonil, ale jeho telefon není doma, takže se nic nezapnulo",
+ "What you set for the morning alarm didn't run": "To, co jste nastavili pro ranní budík, se neprovedlo",
+ "Something you set for the morning alarm was offline": "Něco, co jste nastavili pro ranní budík, bylo offline",
+ "The morning alarm rang, so what you set for it was done": "Ranní budík zazvonil, a tak se provedlo, co jste pro něj nastavili",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Ranní budík na telefonu teď může zapínat věci, třeba konvici nebo světlo. Vyberte je v Nastavení → Ticho & pokoje.",
  "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.": "Mapa vzpomínek na stránce Myšlenky teď vyplní celou kartu: ukazuje jen druhy, ve kterých něco je, a každá čára končí u vzpomínky."
 }
