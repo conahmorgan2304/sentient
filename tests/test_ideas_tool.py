@@ -11,6 +11,11 @@ from tests.test_history_stats import _record, row
 from tests.test_thinker import _motion, at, switched
 
 
+@pytest.fixture(autouse=True)
+def midday(freezer):
+    """Days are counted back from now, so the time of day the tests run at mustn't matter (conftest pins it)."""
+
+
 def _ctx(context=None):
     return llm.LLMContext(platform="test", context=context or Context(), language="en", assistant="conversation", device_id=None)
 

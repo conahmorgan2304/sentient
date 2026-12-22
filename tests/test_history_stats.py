@@ -1,11 +1,17 @@
 """Counting from the house ledger: most used, how long, by day, compared with before."""
 from datetime import timedelta
 
+import pytest
 from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from custom_components.sentient.history_stats import spell, tally
 from tests.test_brain import _setup
+
+
+@pytest.fixture(autouse=True)
+def midday(freezer):
+    """Days are counted back from now, so the time of day the tests run at mustn't matter (conftest pins it)."""
 
 
 def row(entity, ts, old, new, cause="person", name=None):
