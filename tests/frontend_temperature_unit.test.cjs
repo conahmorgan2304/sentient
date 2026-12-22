@@ -55,6 +55,8 @@ test("saving Fahrenheit updates the Settings form and the heating form without a
       const hass = window.__hass;
       const original = hass.callWS.bind(hass);
       hass.callWS = async (msg) => {
+        // settings read again after the save come back as they were saved, as the integration sends them
+        if (msg.type === "sentient/settings" && window.__savedTemperature) return structuredClone(window.__panel._settings);
         if (msg.type !== "sentient/settings/save") return original(msg);
         window.__savedTemperature = msg;
         const settings = window.__panel._settings;

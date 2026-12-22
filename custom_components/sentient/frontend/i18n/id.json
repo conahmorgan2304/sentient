@@ -1536,5 +1536,10 @@
  "Air coach": "Pelatih udara",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Satu kalimat saat ruangan tempat Anda berada sudah sepuluh menit pengap atau berdebu dan tidak ada jendela terbuka di sana. Membaca sensor udara rumah sendiri setiap kali melapor — tanpa AI. Halaman Termal di dasbor menampilkan karbon dioksida tiap ruangan.",
  "Morning alarm": "Alarm pagi",
- "warm by then": "hangat saat itu"
+ "warm by then": "hangat saat itu",
+ "Nothing to save": "Tidak ada yang perlu disimpan",
+ "Reflexes": "Refleks",
+ "Learning only": "Hanya belajar",
+ "{0} changes": "{0} perubahan",
+ "{0} health issue": "{0} masalah rumah"
 }

@@ -1536,5 +1536,10 @@
  "Air coach": "공기 코치",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "지금 있는 방의 공기가 10분째 답답하거나 먼지가 많고 그곳 창문이 모두 닫혀 있을 때 한마디 합니다. 집의 공기 센서를 보고할 때마다 읽습니다 — AI 없음. 대시보드의 온도 페이지에 방마다 이산화탄소가 표시됩니다.",
  "Morning alarm": "아침 알람",
- "warm by then": "그때까지 따뜻하게"
+ "warm by then": "그때까지 따뜻하게",
+ "Nothing to save": "저장할 내용 없음",
+ "Reflexes": "반사 동작",
+ "Learning only": "학습만",
+ "{0} changes": "변경 {0}건",
+ "{0} health issue": "집 문제 {0}건"
 }

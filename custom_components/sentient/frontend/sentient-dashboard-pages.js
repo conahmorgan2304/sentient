@@ -38,6 +38,13 @@ export const PAGES_CSS = `
   .pg.vision{grid-template-columns:minmax(0,1fr);align-content:start}
   .stage.portrait .pg.climate,.stage.portrait .pg.weather,.stage.portrait .pg.mind{grid-template-columns:minmax(0,1fr);grid-template-rows:none}
   .stage.portrait .pg.weather>.pane{grid-column:auto!important;grid-row:auto!important}
+  .stage.phone .pg.vision{grid-template-columns:minmax(0,1fr)}
+  .stage.phone .pg .chart{height:150px}
+  .stage.phone .chart text{font-size:16px}
+  .stage.phone .days{gap:4px;height:auto}
+  .stage.phone .rooms{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage.phone .vc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage.phone :is(.rd span,.room b .air small,.wst span,.sun span,.sec,.mr span,.vc span,.inc span){font-size:calc(9px * var(--sentient-dash-text-scale,1))}
   .dial{display:block;width:100%;max-width:300px;margin:0 auto}
   .dial .tk{stroke-width:3;stroke-linecap:round}
   .dial .off{stroke:#1d3c47}
@@ -99,6 +106,7 @@ export const PAGES_CSS = `
   .wst .arrow{--mdc-icon-size:20px;transition:transform .6s}
   .chart{display:block;width:100%;height:100%;max-height:300px}
   .chart text{fill:var(--muted);font-size:calc(9px * var(--sentient-dash-text-scale,1));text-anchor:middle}
+  .chart .fst{text-anchor:start}
   .chart .tl{fill:none;stroke:var(--cyan);stroke-width:2;filter:drop-shadow(0 0 4px var(--cyan))}
   .chart .ta{fill:url(#tg);opacity:.35}
   .chart .pb{fill:#2f9bff;opacity:.7}
@@ -299,7 +307,7 @@ function scene(ctx, weather, night) {
 function hourlyChart(ctx) {
   const rows = list(ctx.hourly).slice(0, 24).filter((row) => Number.isFinite(num(row.temperature)));
   if (rows.length < 2) return "<p>Hourly forecast unavailable.</p>";
-  const w = 560, h = 240, left = 8, top = 22, bottom = 30, span = w - 2 * left;
+  const w = 560, h = 240, left = 14, top = 22, bottom = 30, span = w - 2 * left;
   const temps = rows.map((row) => num(row.temperature));
   const low = Math.min(...temps) - 1, high = Math.max(...temps) + 1;
   const x = (i) => left + i / (rows.length - 1) * span;
@@ -311,7 +319,7 @@ function hourlyChart(ctx) {
     return level > 0.02 ? `<rect class="pb" x="${(x(i) - 5).toFixed(1)}" y="${(h - bottom - level * 38).toFixed(1)}" width="10" height="${(level * 38).toFixed(1)}" rx="2"/>` : "";
   }).join("");
   const labels = rows.map((row, i) => i % 4 === 0
-    ? `<text x="${x(i).toFixed(1)}" y="${h - 10}">${esc(hm(row.datetime, ctx.locale).replace(/^0/, ""))}</text><text class="tv" x="${x(i).toFixed(1)}" y="${(y(temps[i]) - 8).toFixed(1)}">${Math.round(temps[i])}°</text>` : "").join("");
+    ? `<text${i ? "" : ' class="fst"'} x="${(i ? x(i) : 0).toFixed(1)}" y="${h - 10}">${esc(hm(row.datetime, ctx.locale).replace(/^0/, ""))}</text><text class="tv" x="${x(i).toFixed(1)}" y="${(y(temps[i]) - 8).toFixed(1)}">${Math.round(temps[i])}°</text>` : "").join("");
   return `<svg class="chart" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#00fff7"/><stop offset="1" stop-color="#00fff700"/></linearGradient></defs>
     <line class="gl" x1="${left}" x2="${w - left}" y1="${h - bottom}" y2="${h - bottom}"/>${rain}<path class="ta" d="${path}L${x(rows.length - 1).toFixed(1)},${h - bottom}L${left},${h - bottom}Z"/><path class="tl" d="${path}"/>${labels}</svg>`;
 }
