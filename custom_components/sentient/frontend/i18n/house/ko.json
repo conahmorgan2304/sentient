@@ -1990,6 +1990,7 @@
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "켜져 있기만 했던 온도 조절기를 일주일 내내 난방했다고 더 이상 말하지 않습니다.",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "집을 3D 모델로 보세요. 실제 조명으로 밝혀진 방, 열린 문, 온도, 카메라, Sentient가 기억하는 내용과 함께 최근 하루를 되돌아볼 수 있습니다. 설정에서 ‘집 보기’를 켜세요.",
  "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "설정 → 이 페이지에서 직접 평면도를 그리세요. 우리 집과 맞을 때까지 방, 문, 창문, 계단을 끌면 됩니다. 한 번 눌러 집과 대시보드를 오갈 수 있습니다.",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentient가 배운 기술을 요청하면 아직 배우는 중이라고 하지 않고 이제 바로 실행합니다.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 페이지가 새로워졌습니다. 가운데에 살아 있는 구체가 있고, 하루가 그 둘레에 고리로 그려집니다.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "이제 ‘생각’에서 관리자에게 Sentient의 기억을 별 지도로 보여줍니다. 별을 탭하면 읽을 수 있습니다.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다."

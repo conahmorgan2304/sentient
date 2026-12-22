@@ -1990,6 +1990,7 @@
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "只是保持開啟的溫控器，不會再被說成整個星期都在供暖。",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "以 3D 模型檢視您的家：由真實燈光照亮的房間、開啟的門、溫度、攝影機和 Sentient 記得的內容，還可回顧最近一天。請在設定中開啟「房屋檢視」。",
  "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "在 設定 → 本頁 中繪製您自己的配置圖：拖曳房間、門、窗和樓梯，直到與您的家一致。點一下即可在房屋和儀表板之間切換。",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "要求 Sentient 執行已學會的技能時，現在會直接執行，不再說還在學習。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 頁面換上新外觀：中央是活靈活現的光球，你的一天以圓環畫在它周圍。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「想法」現在會以星圖向管理員顯示 Sentient 的記憶。點一下星星即可閱讀。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 儀表板的頂部更清楚，並新增「燈光」面板，點一下就能開關燈。"

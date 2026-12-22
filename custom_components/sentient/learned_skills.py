@@ -46,6 +46,7 @@ TRIES = 3
 A_DAY = 6  # times a day it may be asked to learn something
 MAX_STEPS = 40
 MAX_SECONDS = 3600  # waits in one skill, all together
+SLOWEST_TRANSITION = 30  # seconds; many bulbs cut a longer one short, and nothing can stop or check it
 QUICK = 5  # longer than this and it carries on by itself while the reply is given
 WRONG_IN_A_ROW = 2
 MEND_AGAIN = timedelta(days=7)
@@ -68,6 +69,7 @@ FILTERS = {"default", "d", "int", "float", "round", "sum", "min", "max", "list",
 TESTS = {"defined", "undefined", "none", "equalto", "eq", "ne", "gt", "ge", "lt", "le", "in", "number", "string", "mapping",
          "sequence", "greaterthan", "lessthan", "odd", "even", "true", "false", "search", "match", "is_number", "boolean",
          "datetime"}
+SMALL_WORDS = {"the", "a", "an", "to", "my", "our", "in", "of", "for", "it", "and", "please", "can", "could", "you", "over", "next"}
 CONDITIONS = {"state", "numeric_state", "template", "time", "sun", "and", "or", "not"}
 WHERE = {"entity_id", "device_id", "area_id", "label_id", "floor_id"}
 _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
@@ -417,6 +419,13 @@ class Trial:
                 handler.schema(dict(data))
             except vol.Invalid as err:
                 raise Problem(f"{service} wouldn't accept that: {err}") from err
+        try:
+            slow = float(data.get("transition") or 0)
+        except (TypeError, ValueError):
+            slow = 0
+        if slow > SLOWEST_TRANSITION:
+            raise Problem(f"a transition of {_long(slow)} can't be relied on or stopped. Use a repeat of small steps with a delay "
+                          "between them, each only while the light is still on")
         if service in READS:
             try:
                 answer = await self.hass.services.async_call(domain, name, data, blocking=True, return_response=True)
@@ -490,6 +499,16 @@ class SkillMaker:
 
     def skills(self) -> list[Shortcut]:
         return [s for s in self.shortcuts.items.values() if s.learned]
+
+    def already(self, request: str) -> Shortcut | None:
+        """A skill already learned that sounds like this request."""
+        wanted = set(_norm(request).split()) - SMALL_WORDS
+        for item in self.skills():
+            for words in (*item.names(), _norm(str(item.learned.get("asked") or ""))):
+                known = set(words.split()) - SMALL_WORDS
+                if len(known) >= 2 and len(known & wanted) >= 0.75 * len(known):
+                    return item
+        return None
 
     # ----- checking and trying ----------------------------------------------------------------
     def problems(self, item: Shortcut) -> str | None:
@@ -581,6 +600,10 @@ class SkillMaker:
             "- Templates may use states('x.y'), state_attr, is_state, now(), today_at() and ordinary filters, always with "
             "the device id written out, and always with a default for numbers (| float(0)).\n"
             "- All the waits together: an hour at most.\n"
+            f"- For a slow change, such as a fade, never use a transition over {SLOWEST_TRANSITION} seconds. First keep where it "
+            "starts in variables, then use a repeat of 20 to 60 small steps with a delay, working out each level from "
+            "repeat.index. Put a condition inside the repeat so that it leaves the device alone once someone switches it "
+            "off. The answer is said at the start, so say what is happening, not that it's finished.\n"
             "- The answer is spoken aloud in British English: short, with units in words, no symbols. Work out figures in "
             "the template from real readings; never write a figure yourself.\n\n"
             "Devices (id | name | now | more):\n" + "\n".join(d[3] for d in shown)
