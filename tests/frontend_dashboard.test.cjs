@@ -194,10 +194,14 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
   try {
     browser = await launchDashboardBrowser();
     const url = `http://127.0.0.1:${server.address().port}`;
-    const page = await browser.newPage({viewport:{width:1280,height:820}});
     const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => {if (m.type() === "error" && /WebGL|THREE/.test(m.text())) errors.push(m.text());});
+    const newPage = async () => {
+      const page = await browser.newPage({viewport:{width:1280,height:820}});
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {if (m.type() === "error" && /WebGL|THREE/.test(m.text())) errors.push(m.text());});
+      return page;
+    };
+    let page = await newPage();
     const open = async (profile, mode, language) => {
       await page.goto(url);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
@@ -338,8 +342,11 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => Boolean(card._holo)), false);
     assert.deepEqual(errors,[]);
 
-    // The 3D centre is covered above. The homes below are about cameras and languages, so it isn't loaded for them:
-    // drawn in software on a slow runner, one home's centre held up loading the next past 30 seconds.
+    // The 3D centre is covered above. The homes below are about cameras and languages, so they get a new browser that
+    // never loads it: after minutes of drawing it in software, a slow runner's browser could stall for 30 seconds.
+    await browser.close();
+    browser = await launchDashboardBrowser();
+    page = await newPage();
     await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
     // Nine cameras: the tile counts all of them, and only the asked-for number of live pictures open.
     await open(many);
