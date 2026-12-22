@@ -2009,5 +2009,10 @@
  "still moving about in {a} rooms": "всё ещё есть движение, комнат: {a}",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "«Спокойной ночи», сказанное ранним вечером, больше не оставляет дом спящим до утра: режим сна отменяется, если люди ещё ходят по дому.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Перезапуск Home Assistant больше не выглядит так, будто кто-то пришёл домой, а убранные вами проблемы не приходят на телефон повторно.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "После обновления планшеты и телефоны теперь сразу показывают новые страницы Sentient, а не старую сохранённую копию."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "После обновления планшеты и телефоны теперь сразу показывают новые страницы Sentient, а не старую сохранённую копию.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Утренний будильник прозвонил, но его телефона нет дома, поэтому ничего не включено",
+ "What you set for the morning alarm didn't run": "То, что вы задали для утреннего будильника, не выполнено",
+ "Something you set for the morning alarm was offline": "Что-то из заданного для утреннего будильника было не в сети",
+ "The morning alarm rang, so what you set for it was done": "Утренний будильник прозвонил, и заданное для него выполнено",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Утренний будильник телефона теперь может включать устройства, например чайник или свет. Выберите их в Настройки → Тихий и номера."
 }

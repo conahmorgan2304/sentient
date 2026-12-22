@@ -2009,5 +2009,10 @@
  "still moving about in {a} rooms": "fortfarande rörelse i {a} rum",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Ett god natt som sägs tidigt på kvällen låter inte längre huset sova till morgonen: det upphör när folk fortfarande rör sig.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "En omstart av Home Assistant ser inte längre ut som att någon kommer hem, och problem du har rensat skickas inte till telefonen igen.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Efter en uppdatering visar surfplattor och telefoner nu Sentients nya sidor direkt, inte en gammal sparad kopia."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Efter en uppdatering visar surfplattor och telefoner nu Sentients nya sidor direkt, inte en gammal sparad kopia.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Morgonalarmet ringde, men telefonen är inte hemma, så inget slogs på",
+ "What you set for the morning alarm didn't run": "Det du har valt för morgonalarmet kördes inte",
+ "Something you set for the morning alarm was offline": "Något du har valt för morgonalarmet var offline",
+ "The morning alarm rang, so what you set for it was done": "Morgonalarmet ringde, så det du har valt för det gjordes",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Telefonens morgonalarm kan nu slå på saker, som vattenkokaren eller en lampa. Välj dem i Inställningar → Tyst & rum."
 }

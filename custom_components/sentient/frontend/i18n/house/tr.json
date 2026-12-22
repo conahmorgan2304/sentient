@@ -2009,5 +2009,10 @@
  "still moving about in {a} rooms": "hâlâ {a} odada hareket var",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Akşamın erken saatinde söylenen iyi geceler artık evi sabaha kadar uykuda tutmuyor: insanlar hâlâ hareket ediyorsa sona eriyor.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant'ı yeniden başlatmak artık biri eve gelmiş gibi görünmüyor ve temizlediğiniz sorunlar telefonunuza yeniden gönderilmiyor.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Bir güncellemeden sonra tabletler ve telefonlar artık eski kayıtlı kopyayı değil, Sentient'in yeni sayfalarını hemen gösteriyor."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Bir güncellemeden sonra tabletler ve telefonlar artık eski kayıtlı kopyayı değil, Sentient'in yeni sayfalarını hemen gösteriyor.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "Sabah alarmı çaldı ama telefonu evde değil, bu yüzden hiçbir şey açılmadı",
+ "What you set for the morning alarm didn't run": "Sabah alarmı için ayarladığınız işlem çalışmadı",
+ "Something you set for the morning alarm was offline": "Sabah alarmı için ayarladığınız bir şey çevrimdışıydı",
+ "The morning alarm rang, so what you set for it was done": "Sabah alarmı çaldı, bu yüzden onun için ayarladığınız işlem yapıldı",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Telefonunuzun sabah alarmı artık su ısıtıcısı veya ışık gibi şeyleri açabilir. Bunları Ayarlar → Sessizlik & odalar bölümünden seçin."
 }

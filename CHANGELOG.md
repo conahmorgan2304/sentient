@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.95.0
+
+- **Your phone's morning alarm can switch things on.** Choose what happens when it rings, such as the kettle coming on, under Settings → Quiet & rooms → "Do something when the alarm rings" (off by default, and it needs "Mornings follow phone alarms"). It follows the alarm on the phone: move it or switch it off there and Sentient does the same.
+- **Once a morning, and only for someone at home.** It counts alarms from 3 am to midday. A snooze or a second alarm does nothing more, even after a restart. If Home Assistant tracks the phone the alarm is on, that phone has to be at home.
+- **It says if it couldn't.** The timeline notes when it was done, when the phone was out, and when something you chose was offline, failed or is on the never-touch list. Switching the setting off keeps your choice.
+
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.
