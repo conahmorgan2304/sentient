@@ -124,6 +124,7 @@ class Visitors:
         self.on_ring: Callable[[str], Any] | None = None  # set by the runtime: tablet pop-ups
         self.expecting: Callable[[], bool] = lambda: False  # set by the runtime: a parcel's out for delivery today
         self.on_household: Callable[[dict[str, Any]], Any] | None = None  # set by the runtime: a visit relabelled
+        self.on_described: Callable[[dict[str, Any], str], Any] | None = None  # set by the runtime: (visit, line) once more is known
         self.on_visit: Callable[[str, str], Any] | None = None  # set by the runtime: (camera, text) for the security timeline
         # set by the runtime: Frigate writes the door camera's review summaries and clip watch reads them
         self.frigate_describes: Callable[[], bool] = lambda: False
@@ -400,13 +401,13 @@ class Visitors:
         if visit.get("trigger") in self.doorstep and when is not None and abs(when - self._zone_last) <= DOOR_AFTER_ZONE:
             self._mark_household(visit)
 
-    def _mark_household(self, visit: dict[str, Any]) -> None:
+    def _mark_household(self, visit: dict[str, Any], seen: str | None = None) -> None:
         """Not a visitor after all: kept off the briefing, today's visitors and the phone."""
         if visit.get("household"):
             return
         visit["household"] = True
         visit["kind"] = "household"
-        visit["description"] = "someone from the house going out the front door"
+        visit["description"] = seen or "someone from the house going out the front door"
         visit.pop("written_caption", None)
         self._save()
         if self.on_household is not None:
@@ -720,6 +721,18 @@ class Visitors:
             self._schedule(PARCEL_RECHECK, lambda: self._async_parcel_check(visit, scope, requested), visit=scope)
         return visit
 
+    def awaiting(self, camera: str) -> bool:
+        """A door visit is waiting for Frigate's description from this camera."""
+        if not self.camera or camera != self.camera.split(".", 1)[-1]:
+            return False
+        now = dt_util.utcnow()
+        return any(v.get("summary_pending") and (t := dt_util.parse_datetime(v.get("time") or "")) and now - t <= SUMMARY_WAIT
+                   for v in list(self.log)[:10])
+
+    def _described(self, visit: dict[str, Any], line: str) -> None:
+        if self.on_described is not None:
+            self.on_described(visit, line)
+
     @callback
     def summary_arrived(self, item: dict[str, Any]) -> None:
         """Clip watch recorded a summary: describe the door visits that were waiting for Frigate's."""
@@ -743,6 +756,10 @@ class Visitors:
         if len(described) != 1:
             return
         kind = FROM_CLIP_KIND.get(item.get("kind"), "unknown")
+        whose = item.get("whose") if kind == "household" else None
+        if kind == "household" and not whose:
+            kind = "unknown"  # "someone who lives there", without knowing who, isn't enough to drop a caller
+        full = f"{summary}."
         if kind in ("visitor", "unknown") and DELIVERY_WORDS.search(summary):
             kind = "delivery"
         parcel = bool(PARCEL_WORDS.search(summary))
@@ -755,10 +772,13 @@ class Visitors:
             if visit.get("household"):
                 continue  # the front door opened from inside: already relabelled
             if kind == "household":
-                self._mark_household(visit)
+                # The name goes to the phone and the camera notes only: this log is read out in briefings.
+                self._described(visit, f"Probably {whose}, not a visitor. {full}")
+                self._mark_household(visit, "someone from the house at the front door")
                 continue
             visit.update(kind=kind, description=summary, parcel=parcel or visit.get("parcel") is True)
             visit.pop("written_caption", None)
+            self._described(visit, full)
         self._save()
         newest = described[0]
         scope = self._visit if self._visit is not None and self._visit.row is newest and self._current(self._visit) else None
@@ -810,6 +830,8 @@ class Visitors:
         self.parcel_waiting = there
         if there and not was:
             visit["parcel_left"] = True
+            text = visit.get("description") or "someone at the door"
+            self._described(visit, f"{text[0].upper()}{text[1:]}. A parcel has been left.")
         self._save()
         if there and not was:
             await self.speech.async_say("A parcel's been left at the front door.", "normal", None, source="visitors")

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.96.0
+
+- **Camera notes say what kind of caller it was.** With Frigate's own summaries as the source, every note was filed as "visitor" or "suspicious". Deliveries, passers-by, animals and vehicles are now told apart by Frigate's words and what it detected, with no AI call. The words are understood in English; other languages rely on the second look below.
+- **"Look again when a note doesn't say who it was"** (off by default, Settings → Cameras). One AI look at the clip when the words don't settle it, within the camera clips' daily allowance and at most once in two minutes for each camera. With "Say which household member it was" on, someone from the house is named in the camera notes and on the phone, never aloud, and isn't called suspicious. A stranger Frigate warned about stays a warning, and its highest warning is written down at once without a look. If the look fails, Frigate's note stays as it was.
+- **The "At the door" alert says what was seen.** When the camera's summary arrives, or a parcel turns out to have been left, the alert on the phone is updated in place without another sound, and so is the timeline. "Add what was seen to the door alert" turns the phone part off.
+- **Two callers close together are both described.** Frigate's summary of a second caller within five minutes was dropped, which left that visit as "someone at the door".
+
 ## 1.95.0
 
 - **Your phone's morning alarm can switch things on.** Choose what happens when it rings, such as the kettle coming on, under Settings → Quiet & rooms → "Do something when the alarm rings" (off by default, and it needs "Mornings follow phone alarms"). It follows the alarm on the phone: move it or switch it off there and Sentient does the same.

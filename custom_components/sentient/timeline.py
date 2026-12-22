@@ -239,16 +239,37 @@ class Timeline:
 
     def relabel_household_visit(self, visit: dict) -> bool:
         """A visitor entry that turned out to be someone from the house: changed in place, not left as a visit."""
+        if (item := self.visit_entry(visit)) is None:
+            return False
+        if visit.get("described_by"):
+            text, detail = "Someone from the house was at the front door", "not a visitor: recognised on the camera"
+        else:
+            text = "Someone from the house went out the front door"
+            detail = "not a visitor: the front door opened as the camera saw them"
+        item.update(kind="noticed", text=text, detail=detail)
+        item.pop("phoned", None)
+        self._save()
+        return True
+
+    def visit_entry(self, visit: dict) -> dict | None:
+        """The timeline's entry for a visit in the door log."""
         when = dt_util.parse_datetime(visit.get("time") or "")
         for item in list(self.items)[:30]:
             t = dt_util.parse_datetime(item.get("time") or "")
             if item.get("kind") == "visitor" and when is not None and t is not None and abs(t - when) <= timedelta(minutes=2):
-                item.update(kind="noticed", text="Someone from the house went out the front door",
-                            detail="not a visitor: the front door opened as the camera saw them")
-                item.pop("phoned", None)
-                self._save()
-                return True
-        return False
+                return item
+        return None
+
+    def describe_visit(self, visit: dict) -> dict | None:
+        """More is known about a visit now (Frigate's note, a parcel left): its entry says so."""
+        if (item := self.visit_entry(visit)) is None:
+            return None
+        who = f"{visit['name']} — " if visit.get("name") else ""
+        item.update(text=f"{who}{visit.get('description') or item['text']}", detail=visit.get("kind"))
+        if visit.get("parcel_left"):
+            item["parcel"] = True
+        self._save()
+        return item
 
     @callback
     def _watch(self, event: Event) -> None:

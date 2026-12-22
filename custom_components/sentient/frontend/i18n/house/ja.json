@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "朝のアラームに設定した動作は実行されませんでした",
  "Something you set for the morning alarm was offline": "朝のアラームに設定したもののうち、オフラインのものがありました",
  "The morning alarm rang, so what you set for it was done": "朝のアラームが鳴ったので、設定した動作を実行しました",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "スマートフォンの朝のアラームで、電気ケトルや照明などをオンにできるようになりました。設定 → 静かで部屋も広い で選べます。"
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "スマートフォンの朝のアラームで、電気ケトルや照明などをオンにできるようになりました。設定 → 静かで部屋も広い で選べます。",
+ "Someone from the house was at the front door": "家の人が玄関にいました",
+ "not a visitor: recognised on the camera": "来客ではありません：カメラで認識しました",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "カメラのメモが配達・通行人・来客を区別するようになりました。家の人も認識するには、設定で「誰だったか分からないときにもう一度見る」をオンにしてください。はっきりしないクリップごとに AI が一度確認します。",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "スマホの玄関の通知に、カメラが見た内容が追加されるようになりました。"
 }

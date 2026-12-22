@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "你为早晨闹钟设置的操作没有执行",
  "Something you set for the morning alarm was offline": "你为早晨闹钟设置的某个设备处于离线状态",
  "The morning alarm rang, so what you set for it was done": "早晨闹钟响了，已执行你为它设置的操作",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "手机的早晨闹钟现在可以打开设备，例如电热水壶或灯。在 设置 → 安静&房间 中选择。"
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "手机的早晨闹钟现在可以打开设备，例如电热水壶或灯。在 设置 → 安静&房间 中选择。",
+ "Someone from the house was at the front door": "家里有人在前门",
+ "not a visitor: recognised on the camera": "不是访客：摄像头认出来了",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "摄像头记录现在能区分送货、路人和访客。若也想认出家里人，请在设置中打开“看不出是谁时再看一次”：每个不清楚的片段 AI 看一次。",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "手机上的门口提醒现在会更新为摄像头看到的内容。"
 }

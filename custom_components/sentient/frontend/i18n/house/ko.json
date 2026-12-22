@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "아침 알람에 설정한 동작이 실행되지 않았습니다",
  "Something you set for the morning alarm was offline": "아침 알람에 설정한 기기 중 오프라인인 것이 있었습니다",
  "The morning alarm rang, so what you set for it was done": "아침 알람이 울려 설정한 동작을 실행했습니다",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "이제 휴대폰의 아침 알람으로 전기 주전자나 조명 같은 것을 켤 수 있습니다. 설정 → 조용하고 객실에서 선택하세요."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "이제 휴대폰의 아침 알람으로 전기 주전자나 조명 같은 것을 켤 수 있습니다. 설정 → 조용하고 객실에서 선택하세요.",
+ "Someone from the house was at the front door": "집에 사는 사람이 현관에 있었습니다",
+ "not a visitor: recognised on the camera": "방문객 아님: 카메라에서 알아봄",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "이제 카메라 메모가 배달, 지나가는 사람, 방문객을 구분합니다. 집에 사는 사람도 알아보게 하려면 설정에서 “누구였는지 알 수 없을 때 다시 보기”를 켜세요. 불분명한 클립마다 AI가 한 번 봅니다.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "이제 휴대폰의 “문 앞” 알림이 카메라가 본 내용으로 업데이트됩니다."
 }

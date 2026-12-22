@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "מה שהגדרתם לשעון המעורר של הבוקר לא בוצע",
  "Something you set for the morning alarm was offline": "משהו שהגדרתם לשעון המעורר של הבוקר היה לא מקוון",
  "The morning alarm rang, so what you set for it was done": "השעון המעורר של הבוקר צלצל, ולכן בוצע מה שהגדרתם לו",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "השעון המעורר של הבוקר בטלפון יכול עכשיו להפעיל דברים, כמו הקומקום או אור. בחרו אותם ב-הגדרות → שקט וחדרים."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "השעון המעורר של הבוקר בטלפון יכול עכשיו להפעיל דברים, כמו הקומקום או אור. בחרו אותם ב-הגדרות → שקט וחדרים.",
+ "Someone from the house was at the front door": "מישהו מהבית היה בדלת הכניסה",
+ "not a visitor: recognised on the camera": "לא אורח: זוהה במצלמה",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "הערות המצלמות מבדילות עכשיו בין משלוחים, עוברי אורח ואורחים. כדי לזהות גם את אנשי הבית, הפעילו בהגדרות את „להסתכל שוב כשלא ברור מי זה היה”: מבט AI אחד לכל קליפ לא ברור.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "ההתראה „בדלת” בטלפון שלך מתעדכנת עכשיו במה שהמצלמה ראתה."
 }

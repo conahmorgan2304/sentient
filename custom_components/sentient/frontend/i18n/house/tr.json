@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "Sabah alarmı için ayarladığınız işlem çalışmadı",
  "Something you set for the morning alarm was offline": "Sabah alarmı için ayarladığınız bir şey çevrimdışıydı",
  "The morning alarm rang, so what you set for it was done": "Sabah alarmı çaldı, bu yüzden onun için ayarladığınız işlem yapıldı",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Telefonunuzun sabah alarmı artık su ısıtıcısı veya ışık gibi şeyleri açabilir. Bunları Ayarlar → Sessizlik & odalar bölümünden seçin."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Telefonunuzun sabah alarmı artık su ısıtıcısı veya ışık gibi şeyleri açabilir. Bunları Ayarlar → Sessizlik & odalar bölümünden seçin.",
+ "Someone from the house was at the front door": "Evden biri ön kapıdaydı",
+ "not a visitor: recognised on the camera": "ziyaretçi değil: kamerada tanındı",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kamera notları artık teslimatları, yoldan geçenleri ve ziyaretçileri ayırt ediyor. Evdekileri de tanıması için Ayarlar'da “Kim olduğu anlaşılmayınca yeniden bak” seçeneğini açın: belirsiz her klip için bir yapay zekâ bakışı.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Telefonunuzdaki “Kapıda” bildirimi artık kameranın gördükleriyle güncelleniyor."
 }

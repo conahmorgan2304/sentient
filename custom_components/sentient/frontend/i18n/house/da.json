@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "Det, du har valgt til morgenalarmen, blev ikke udført",
  "Something you set for the morning alarm was offline": "Noget, du har valgt til morgenalarmen, var offline",
  "The morning alarm rang, so what you set for it was done": "Morgenalarmen ringede, så det, du har valgt til den, blev udført",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Din telefons morgenalarm kan nu tænde ting, f.eks. elkedlen eller en lampe. Vælg dem i Indstillinger → Stille & værelser."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Din telefons morgenalarm kan nu tænde ting, f.eks. elkedlen eller en lampe. Vælg dem i Indstillinger → Stille & værelser.",
+ "Someone from the house was at the front door": "En fra huset var ved hoveddøren",
+ "not a visitor: recognised on the camera": "ikke en gæst: genkendt på kameraet",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameranoter skelner nu mellem leveringer, forbipasserende og gæster. Vil du også have folk fra huset genkendt, så slå “Se igen, når det ikke fremgår, hvem det var” til i Indstillinger: ét AI-kig for hvert uklart klip.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Beskeden “Ved døren” på din telefon opdateres nu med det, kameraet så."
 }

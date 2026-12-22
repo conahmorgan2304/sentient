@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "สิ่งที่คุณตั้งไว้สำหรับนาฬิกาปลุกตอนเช้าไม่ทำงาน",
  "Something you set for the morning alarm was offline": "บางอย่างที่คุณตั้งไว้สำหรับนาฬิกาปลุกตอนเช้าออฟไลน์อยู่",
  "The morning alarm rang, so what you set for it was done": "นาฬิกาปลุกตอนเช้าดังแล้ว จึงทำสิ่งที่คุณตั้งไว้",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "ตอนนี้นาฬิกาปลุกตอนเช้าของโทรศัพท์เปิดสิ่งต่าง ๆ ได้ เช่น กาต้มน้ำหรือไฟ เลือกได้ที่ การตั้งค่า → เงียบสงบและห้องพัก"
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "ตอนนี้นาฬิกาปลุกตอนเช้าของโทรศัพท์เปิดสิ่งต่าง ๆ ได้ เช่น กาต้มน้ำหรือไฟ เลือกได้ที่ การตั้งค่า → เงียบสงบและห้องพัก",
+ "Someone from the house was at the front door": "คนในบ้านอยู่ที่ประตูหน้า",
+ "not a visitor: recognised on the camera": "ไม่ใช่ผู้มาเยือน: จำได้จากกล้อง",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "บันทึกกล้องแยกการส่งของ คนเดินผ่าน และผู้มาเยือนได้แล้ว หากต้องการให้จำคนในบ้านได้ด้วย ให้เปิด “ดูอีกครั้งเมื่อไม่ชัดว่าเป็นใคร” ในการตั้งค่า: AI ดูหนึ่งครั้งต่อคลิปที่ไม่ชัด",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "การแจ้งเตือน “ที่ประตู” บนโทรศัพท์ของคุณอัปเดตด้วยสิ่งที่กล้องเห็นแล้ว"
 }

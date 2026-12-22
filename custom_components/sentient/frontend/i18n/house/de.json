@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "Was du für den Morgenwecker eingestellt hast, wurde nicht ausgeführt",
  "Something you set for the morning alarm was offline": "Etwas, das du für den Morgenwecker eingestellt hast, war offline",
  "The morning alarm rang, so what you set for it was done": "Der Morgenwecker hat geklingelt, also wurde ausgeführt, was du dafür eingestellt hast",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Der Morgenwecker deines Handys kann jetzt Dinge einschalten, etwa den Wasserkocher oder ein Licht. Wähle sie unter Einstellungen → Ruhe & Räume."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Der Morgenwecker deines Handys kann jetzt Dinge einschalten, etwa den Wasserkocher oder ein Licht. Wähle sie unter Einstellungen → Ruhe & Räume.",
+ "Someone from the house was at the front door": "Jemand aus dem Haus war an der Haustür",
+ "not a visitor: recognised on the camera": "kein Besucher: auf der Kamera erkannt",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameranotizen unterscheiden jetzt Lieferungen, Passanten und Besucher. Damit auch Personen aus dem Haus erkannt werden, schalte in den Einstellungen „Noch einmal hinsehen, wenn unklar ist, wer es war“ ein: ein KI-Blick pro unklarem Clip.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Die Benachrichtigung „An der Tür“ auf deinem Handy wird jetzt um das ergänzt, was die Kamera gesehen hat."
 }

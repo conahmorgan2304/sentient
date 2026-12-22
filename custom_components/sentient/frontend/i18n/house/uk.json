@@ -2014,5 +2014,9 @@
  "What you set for the morning alarm didn't run": "Те, що ви задали для ранкового будильника, не виконано",
  "Something you set for the morning alarm was offline": "Щось із заданого для ранкового будильника було не в мережі",
  "The morning alarm rang, so what you set for it was done": "Ранковий будильник продзвонив, тож задане для нього виконано",
- "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Ранковий будильник телефона тепер може вмикати пристрої, наприклад чайник або світло. Виберіть їх у Налаштування → Тиша та кімнати."
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "Ранковий будильник телефона тепер може вмикати пристрої, наприклад чайник або світло. Виберіть їх у Налаштування → Тиша та кімнати.",
+ "Someone from the house was at the front door": "Хтось із домашніх був біля вхідних дверей",
+ "not a visitor: recognised on the camera": "не гість: упізнано на камері",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Нотатки з камер тепер розрізняють доставки, перехожих і гостей. Щоб упізнавати й домашніх, увімкніть у Налаштуваннях «Подивитися ще раз, якщо неясно, хто це був»: один перегляд ШІ на кожен неясний кліп.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Сповіщення «Біля дверей» на вашому телефоні тепер доповнюється тим, що побачила камера."
 }
