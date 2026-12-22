@@ -379,7 +379,8 @@ export function createHouse(app) {
       if (room.out) {
         const same = mains.filter((q) => q.out && q.f === room.f && inFront(home, q) === inFront(home, room)), h = FL[room.f].house;
         const x = same.length > 1 ? h[0] + (h[2] - h[0]) * (same.indexOf(room) + .5) / same.length : (h[0] + h[2]) / 2;
-        tag("y-" + room.id, own(room.name), "yard", room.f, beside(room, x, inFront(home, room) ? AHEAD - .4 : .75), room.name, {look:room.id});
+        const watched = app.cameraViews() ? home.cameras.filter((camera) => whole(camera.room) === room) : [], person = watched.some((camera) => seen(camera.id));
+        tag("y-" + room.id, (watched.length ? picture("camera") : "") + own(room.name), "yard" + (person ? " on" : ""), room.f, beside(room, x, inFront(home, room) ? AHEAD - .4 : .75), room.name, {look:room.id});
         continue;
       }
       const [a, b, c, d] = room.r, big = Math.max(...parts(room).map((q) => (q.r[2] - q.r[0]) * (q.r[3] - q.r[1])));
@@ -448,7 +449,7 @@ export function createHouse(app) {
       if (!rank) {
         x = clamp(x, w / 2 + 8, W - w / 2 - 8);
         for (let i = 0; i < 4; i++) for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < (u[3] + h) / 2 + 2) y = u[1] - (u[3] + h) / 2 - 4;
-      } else if (node._c === "yard") {   // a garden's name goes beside an open gate's
+      } else if (node._c.startsWith("yard")) {   // a garden's name goes beside an open gate's
         for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < (u[3] + h) / 2) x = u[0] + (u[2] + w) / 2 + 8;
       } else if (rank > 1 && shown) {
         // how far it may move and still be in its own room
@@ -467,8 +468,8 @@ export function createHouse(app) {
     }
   }
 
-  /* the cameras to show, on the floors they are on: under Watch, and only the open room's own when one is open */
-  const eyes = () => lens !== "watch" || !app.cameraViews() ? [] : FL.flatMap((F) => F.sight.views.filter(({camera}) => focus ? whole(camera.room) === focus : shut || !roomOf(camera.room).out).map((view) => [F, view]));
+  /* the cameras to show, on the floors they are on: only the open room's own when one is open. What each one covers is drawn under Watch. */
+  const eyes = () => lens === "mind" || !app.cameraViews() ? [] : FL.flatMap((F) => F.sight.views.filter(({camera}) => focus ? whole(camera.room) === focus : shut || !roomOf(camera.room).out).map((view) => [F, view]));
   const watching = () => lens === "watch" && app.cameraViews() && home.cameras.length > 0;   // on a phone held sideways the model is worth more than a row of stills
   const eyeHeight = (camera) => shut ? camera.h : Math.min(camera.h, 1.2);
   const ray2 = new T.Ray(), wallBox = new T.Box3(), turned = new T.Matrix4();
@@ -598,7 +599,7 @@ export function createHouse(app) {
     if (lens === "mind" && !focus) for (const node of tags.values()) {
       if (node._c === "star" && node._f === F.f) L.seg([node._p[0], 0, node._p[2]], node._p, CY, node.getAttribute("aria-pressed") === "true" ? .9 : .35, 1.6);
     }
-    if (F.sight) for (const [G, {camera, x, z, edge}] of eyes()) {
+    if (F.sight && lens === "watch") for (const [G, {camera, x, z, edge}] of eyes()) {
       if (G !== F) continue;
       const colour = seen(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
       L.seg(from, ground(edge[0]), colour, .55, 1.6); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6);
@@ -608,7 +609,7 @@ export function createHouse(app) {
   }
   /* what the cameras see: cyan, and the warning colour while one sees a person */
   function drawSights() {
-    const now = new Map(eyes().map(([, view]) => [view, 1]));
+    const now = new Map(lens === "watch" ? eyes().map(([, view]) => [view, 1]) : []);
     for (const F of FL) {
       F.sight.mesh.visible = F.sight.views.some((view) => now.has(view));
       F.sight.views.forEach((view, i) => {

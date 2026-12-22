@@ -431,10 +431,14 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
 
     await page.locator("[data-house]").click();
     await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
-    await page.evaluate(() => {inHouse('[data-lens-to="watch"]').click();});
     const settle = () => page.waitForFunction(() => card._house.inspect().settled), shown = (selector) => page.evaluate((s) => [...card._house.el.shadowRoot.querySelectorAll("#tags " + s)].filter((n) => +n.style.opacity).length, selector);
     await settle();
-    assert.equal(await shown(".eye.on"), 1, "the camera is on the shut house, and somebody is in front of it");
+    assert.equal(await shown(".eye.on"), 1, "the camera is on the shut house without looking for it, and somebody is in front of it");
+    await page.evaluate(() => {inHouse('[data-lens-to="mind"]').click();});
+    await page.waitForFunction(() => !inHouse("#tags .eye"));
+    await page.evaluate(() => {inHouse('[data-lens-to="watch"]').click();});
+    await settle();
+    assert.equal(await shown(".eye.on"), 1);
     await page.evaluate(() => {inHouse("[data-fold]").click();});
     await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
     assert.deepEqual([await shown(".eye"), await shown(".yard"), await page.evaluate(() => card._house.inspect().gardens)], [0, 1, false], "the open house is only its rooms");
@@ -442,11 +446,12 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     const solid = await page.evaluate(() => shaders.filter((source) => source.includes("uAmb") && source.includes("gl_FragColor")));
     assert(solid.length && solid.every((source) => !/\bdiscard\b/.test(source.slice(source.indexOf("uAmb")))), "rooms and gardens are drawn without a discard");
     assert.deepEqual(crossing(await drawn(page)), []);
+    assert(await page.evaluate(() => inHouse("#tags .yard.on svg") !== null), "the garden's name says there is a camera, and that it sees somebody");
     await page.evaluate(() => {inHouse("#tags .yard").click();});
     await page.waitForFunction(() => card._house.inspect().focus === "Lawn" && card._house.inspect().settled);
     assert.deepEqual([await shown(".eye"), await page.evaluate(() => card._house.inspect().gardens)], [1, true]);
     await page.evaluate(() => {settings.house = {...settings.house, cameras:false}; for (const notify of subscribers) notify();});
-    await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#tags .eye"));
+    await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#tags .eye, #tags .yard svg"));
   }));
 }
 
