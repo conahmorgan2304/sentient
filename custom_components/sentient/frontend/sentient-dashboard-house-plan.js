@@ -25,7 +25,7 @@ const BY_NAME = [
   [/bath|shower|toilet|\bwc\b|en.?suite|badezimmer|salle de bain|baño|bagno|badkamer|badrum|łazienka|banheiro|banyo/, "bath"],
   [/hall|landing|corridor|stairs|porch|\bflur\b|couloir|pasillo|corridoio|ingresso|\bgang\b|korytarz|corredor/, "none"],
   [/child|kids|nursery|boys|girls|baby|kinder|enfant|niñ|bambin/, "kids"],
-  [/bed|guest|schlaf|chambre|dormitorio|camera|slaapkamer|sovrum|soverom|sypialnia|quarto/, "bedroom"],
+  [/bed|guest|schlaf|chambre|dormitorio|\bcamera\b|slaapkamer|sovrum|soverom|sypialnia|quarto/, "bedroom"],
   [/living|lounge|sitting|family|snug|wohnzimmer|salon|soggiorno|woonkamer|vardagsrum|\bstue\b|olohuone|sala\b/, "living"],
   [/study|office|büro|arbeitszimmer|bureau|oficina|ufficio|kantoor|kontor/, "study"],
   [/garden|patio|yard|balcony|drive|outside|outdoor|terrace|garten|jardin|jardín|giardino|tuin|trädgård|ogród|jardim|bahçe/, "garden"],
@@ -85,7 +85,7 @@ export const areaIdOf = (hass, id) => {
 };
 const nameOf = (hass, id) => hass.states?.[id]?.attributes?.friendly_name || id.split(".").at(-1).replaceAll("_", " ");
 
-/* what: the lights, devices, contacts, thermostats and chosen room sensors the dashboard shows. */
+/* what: the lights, devices, contacts, thermostats and chosen room sensors the dashboard shows, and the areas that are outside. */
 export function inventory(hass, what = {}) {
   const states = hass.states || {}, registry = hass.entities || {};
   const usable = Object.keys(states).filter((id) => {
@@ -103,6 +103,7 @@ export function inventory(hass, what = {}) {
     .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id));
   const chip = (id) => `${id} ${nameOf(hass, id)}`.toLowerCase().split(/[\s._]+/).some((word) => CHIPS.has(word));
   return {
+    outdoor:list(what.outdoor),
     lamps:[
       ...lights.map((id) => ({...of(id), onoff:list(states[id]?.attributes?.supported_color_modes).join() === "onoff" ? 1 : 0})),
       ...switches.filter((id) => id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))).map((id) => ({...of(id), onoff:1})),
@@ -132,6 +133,21 @@ export function inventory(hass, what = {}) {
 export const isOpening = (state) => OPENS.includes(state?.attributes?.device_class);
 
 /* ---------- A first plan from nothing but floors and areas ---------- */
+const FRONT = /front|drive|street|porch|vorgarten|einfahrt|devant|allée|entrada|ingresso|oprit|voortuin|podjazd/;   // these go before the house, other outside places behind it
+const ROOF = /roof|dach|toit|tetto|azotea|\bdak/;
+
+/* Which areas are outside: a garden by its name, one picked under Outdoor areas in Settings, and everything on a floor that
+   is only a name for the outdoors ("Garden", with the garden and the front door on it). Such a floor is no storey. */
+function outsideOf(floors, areas, outdoor) {
+  const outside = new Set(areas.filter((area) => outdoor.includes(area.id) || kindOf(area.name, area.icon) === "garden").map((area) => area.id));
+  for (const floor of floors) {
+    const here = areas.filter((area) => area.floor === floor.id);
+    if (kindOf(floor.name) !== "garden" || ROOF.test(plain(floor.name)) || !here.some((area) => outside.has(area.id))) continue;
+    if (here.every((area) => outside.has(area.id) || ["none", "plain"].includes(kindOf(area.name, area.icon)))) here.forEach((area) => outside.add(area.id));
+  }
+  return outside;
+}
+
 export function firstPlan(hass, stock) {
   const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:area.name || key, icon:area.icon || "", floor:area.floor_id || ""}));
   const used = new Set([...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion, ...stock.climate].map((row) => row.area).filter(Boolean));
@@ -139,8 +155,9 @@ export function firstPlan(hass, stock) {
   if (!shown.length) shown = areas;
   if (!shown.length) shown = [{id:"", name:"Home", icon:"", floor:""}];
   shown = shown.slice(0, 40).sort((a, b) => a.name.localeCompare(b.name));
-  const levels = Object.entries(hass.floors || {}).map(([key, floor]) => ({id:floor.floor_id || key, name:floor.name || key, level:floor.level ?? 0}))
-    .filter((floor) => shown.some((area) => area.floor === floor.id && kindOf(area.name, area.icon) !== "garden")).sort((a, b) => a.level - b.level).slice(0, 4);
+  const known = Object.entries(hass.floors || {}).map(([key, floor]) => ({id:floor.floor_id || key, name:floor.name || key, level:floor.level ?? 0}));
+  const outside = outsideOf(known, shown, stock.outdoor);
+  const levels = known.filter((floor) => shown.some((area) => area.floor === floor.id && !outside.has(area.id))).sort((a, b) => a.level - b.level).slice(0, 4);
   const ground = Math.max(0, levels.findIndex((floor) => floor.level === 0));
   const plan = {floors:[], rooms:[], openings:[], stairs:[], items:[], places:{}};
   const floors = levels.length ? levels : [{id:"", name:"Home"}];
@@ -150,7 +167,7 @@ export function firstPlan(hass, stock) {
     const here = shown.filter((area) => {
       const at = floors.findIndex((other) => other.id === area.floor);
       return (at < 0 ? ground : at) === f;
-    }).map((area) => ({...area, kind:kindOf(area.name, area.icon)}));
+    }).map((area) => ({...area, kind:outside.has(area.id) ? "garden" : kindOf(area.name, area.icon)}));
     const halls = here.filter((area) => area.kind === "none"), yards = here.filter((area) => area.kind === "garden");
     const rooms = here.filter((area) => !["none", "garden"].includes(area.kind)).sort((a, b) => SIZE[b.kind] - SIZE[a.kind]);
     if (!rooms.length && !halls.length) rooms.push({id:"", name:floor.name, kind:"plain"});   // a floor with only a garden still needs a house on it
@@ -171,7 +188,10 @@ export function firstPlan(hass, stock) {
         z += hub;
       }
     });
-    yards.forEach((area, j) => add(area, [-W / 2 + W * j / yards.length, z, -W / 2 + W * (j + 1) / yards.length, z + 2.9], {out:1}));
+    const before = yards.filter((area) => FRONT.test(plain(area.name))), behind = yards.filter((area) => !before.includes(area)), front = -(deep[0] + deep[1] + hub) / 2;
+    for (const [row, from, to] of [[before, front - 2, front], [behind, z, z + 2.9]]) {
+      row.forEach((area, j) => add(area, [-W / 2 + W * j / row.length, from, -W / 2 + W * (j + 1) / row.length, to], {out:1}));
+    }
   });
   if (plan.floors.length > 1) {   // a flight up from the middle of each hall
     plan.floors.slice(0, -1).forEach((_, f) => {
@@ -231,6 +251,37 @@ function openingsFor(plan, stock) {
   });
 }
 
+/* A layout saved from a first plan that took the outdoors for a storey (up to 1.93.3): a floor with nothing on it but outside
+   places comes off the house, and they go on the ground, before or behind it, in the shapes they had. */
+function grounded(plan, outdoor) {
+  const isOut = (room) => { const main = partOf(plan, room); return main.out || outdoor.includes(main.area); };
+  const only = (f) => plan.rooms.some((room) => room.f === f) && plan.rooms.every((room) => room.f !== f || isOut(room));
+  for (let f = plan.floors.length - 1; f >= 0; f--) {
+    if (!only(f)) continue;
+    const others = plan.floors.map((_, i) => i).filter((i) => i !== f && !only(i)), to = others.filter((i) => i < f).at(-1) ?? others[0];
+    if (to === undefined) break;
+    const bounds = (rooms) => [0, 1, 2, 3].map((i) => Math[i < 2 ? "min" : "max"](...rooms.map((room) => room.r[i])));
+    const moved = plan.rooms.filter((room) => room.f === f), ahead = (room) => FRONT.test(plain(partOf(plan, room).name));
+    const house = bounds(plan.rooms.filter((room) => room.f === to)), items = plan.items.filter((item) => item.f === f);
+    for (const group of [moved.filter(ahead), moved.filter((room) => !ahead(room))]) {
+      if (!group.length) continue;
+      const box = bounds(group), by = [(house[0] + house[2] - box[0] - box[2]) / 2, ahead(group[0]) ? house[1] - box[3] : house[3] - box[1]];
+      const inside = items.filter((item) => group.some(({r:[a, b, c, d]}) => {
+        const x = (item.r[0] + item.r[2]) / 2, z = (item.r[1] + item.r[3]) / 2;
+        return x >= a && x <= c && z >= b && z <= d;
+      }));
+      for (const row of [...group, ...inside]) Object.assign(row, {f:to, r:row.r.map((v, i) => +(v + by[i % 2]).toFixed(3))});
+      for (const room of group) { Object.assign(room, {out:1, kind:"garden"}); delete room.hub; }
+    }
+    const gone = new Set(moved.map((room) => room.id));
+    plan.openings = plan.openings.filter((opening) => !gone.has(opening.room));
+    for (const key of ["stairs", "items"]) plan[key] = plan[key].filter((row) => row.f !== f);
+    plan.floors.splice(f, 1);
+    for (const row of [...plan.rooms, ...plan.stairs, ...plan.items]) if (row.f > f) row.f--;
+  }
+  return plan;
+}
+
 /* ---------- Putting the house's things into the plan ---------- */
 const SPOTS = [[.12, .2], [.12, .5], [.12, .8], [.88, .28], [.88, .55], [.88, .82], [.4, .13], [.62, .13], [.4, .88], [.62, .88]];
 
@@ -239,6 +290,7 @@ export function houseOf(hass, stock, saved) {
   const home = copy(saved || firstPlan(hass, stock));
   for (const key of PARTS) home[key] ??= [];
   home.places ??= {};
+  if (saved) grounded(home, stock.outdoor);
   const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:plain(area.name)}));
   const mains = home.rooms.filter((room) => !room.of);
   for (const room of mains) {   // a room drawn by hand follows the area it was given, else the one with its name

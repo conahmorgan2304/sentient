@@ -2001,5 +2001,7 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Οι αναμνήσεις φτάνουν πλέον στη φωνή: οι καρφιτσωμένες συνοδεύουν κάθε αίτημα και οι υπόλοιπες βρίσκονται με βάση αυτό που ρωτάτε, ακόμη και με άλλα λόγια.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Οι διορθώσεις σας ισχύουν πλέον όταν ρωτάτε για κάμερα, και όσες αφορούν κάτι άλλο δεν εμφανίζονται πια σε μια απλή εντολή για φως.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Ο πίνακας του Sentient λέει πλέον τι συμβαίνει όταν μια μπαταρία είναι χαμηλή ή μια συσκευή είναι εκτός σύνδεσης.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Στη σελίδα «Σκέψεις» οι κάρτες δεν κόβουν πια έναν δείκτη ή μια γραμμή στη μέση, και το «Για τον εαυτό του» είναι ξανά σύντομο.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Το τρισδιάστατο σπίτι κρατά πλέον τον κήπο έξω στο έδαφος, ακόμη κι αν το Home Assistant τον έχει σε δικό του όροφο.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Το τρισδιάστατο σπίτι κινείται πλέον ομαλά και σε πιο αργά tablet: σχεδιάζεται μόνο όσο ευκρινώς προλαβαίνει η οθόνη."
 }

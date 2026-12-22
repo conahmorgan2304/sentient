@@ -2001,5 +2001,7 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Anılar artık sese ulaşıyor: sabitlenenler her istekle birlikte gider, diğerleri başka sözcüklerle bile sorduğunuz şeye göre bulunur.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Düzeltmeleriniz artık bir kamera hakkında sorduğunuzda da geçerli ve başka konulardaki düzeltmeler artık basit bir ışık komutuna eklenmiyor.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient panosu artık pil zayıfladığında veya bir cihaz çevrimdışı olduğunda sorunun ne olduğunu söylüyor.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "“Düşünceler” sayfasında kartlar artık bir göstergeyi veya satırı ortadan kesmiyor ve “Kendisi hakkında” yeniden kısa.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3B ev artık bahçeyi dışarıda, zeminde tutuyor; Home Assistant'ta bahçenin kendi katı olsa bile.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D ev artık daha yavaş tabletlerde de akıcı çalışıyor: yalnızca ekranın yetişebildiği keskinlikte çiziliyor."
 }

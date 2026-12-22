@@ -18,6 +18,12 @@ NOTES: dict[str, list[str]] = {
     "1.93.6": [
         "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.",
     ],
+    "1.93.5": [
+        "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.",
+    ],
+    "1.93.4": [
+        "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.",
+    ],
     "1.93.3": [
         "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.",
     ],
