@@ -397,3 +397,77 @@ async def test_a_setpoint_that_never_took_on_an_off_thermostat_is_still_reported
         await hass.async_block_till_done()
     assert [c.data["message"] for c in said] == [
         "I couldn't confirm the heating was set to 21 degrees after the request. It may not have received the command."]
+
+
+# ----- a thermostat that didn't take its temperature gets it once more ------------------------------------------------
+
+async def _lost(hass: HomeAssistant, freezer, setpoint=21):
+    """A voice request for 18 that the thermostat never takes (live 22 Dec 14:27)."""
+    entry = await _setup(hass)
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    sent = async_mock_service(hass, "climate", "set_temperature")
+    hass.states.async_set("climate.heating", "heat_cool", {"temperature": setpoint, "friendly_name": "Heating"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 18},
+                                   blocking=True, context=Context())
+
+    async def tick(seconds):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+
+    return entry, said, sent, tick
+
+
+async def test_a_lost_temperature_is_sent_once_more_and_nothing_is_said_when_that_works(hass: HomeAssistant, freezer):
+    entry, said, sent, tick = await _lost(hass, freezer)
+    await tick(21)
+    assert len(sent) == 2
+    assert sent[1].data["temperature"] == 18 and entry.runtime_data.own.is_own(sent[1].context)
+    hass.states.async_set("climate.heating", "heat_cool", {"temperature": 18, "friendly_name": "Heating"})
+    await tick(91)
+    assert len(sent) == 2 and not said
+    assert entry.runtime_data.followthrough.records[-1]["sent_again"] is True
+
+
+async def test_it_is_sent_only_once_more_and_then_it_says_so(hass: HomeAssistant, freezer):
+    _, said, sent, tick = await _lost(hass, freezer)
+    for seconds in (21, 91, 200):
+        await tick(seconds)
+    assert len(sent) == 2
+    assert [c.data["message"] for c in said] == [
+        "I couldn't confirm the heating was set to 18 degrees after the request. I sent it twice, but it hasn't changed."]
+
+
+async def test_never_sent_again_once_someone_has_changed_the_thermostat(hass: HomeAssistant, freezer):
+    _, _, sent, tick = await _lost(hass, freezer)
+    hass.states.async_set("climate.heating", "heat_cool", {"temperature": 20, "friendly_name": "Heating"})  # by hand
+    await tick(21)
+    assert len(sent) == 1
+
+
+async def test_never_sent_again_once_something_else_has_set_it(hass: HomeAssistant, freezer):
+    """A put-back ("ask first"), a schedule or an automation has the last word, even before the thermostat shows it."""
+    from custom_components.sentient.own import own_context
+
+    _, _, sent, tick = await _lost(hass, freezer)
+    await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
+                                   blocking=True, context=own_context(hass, "put back"))
+    await tick(21)
+    assert len(sent) == 2  # the request and the put-back, no third
+
+
+async def test_switching_on_is_never_repeated(hass: HomeAssistant, freezer):
+    await _setup(hass)
+    async_mock_service(hass, "assist_satellite", "announce")
+    sent = async_mock_service(hass, "light", "turn_on")
+    hass.states.async_set("light.lamp", "off", {"friendly_name": "Lamp"})
+    hass.states.async_set("assist_satellite.kitchen", "listening")
+    hass.states.async_set("assist_satellite.kitchen", "idle")
+    await hass.services.async_call("light", "turn_on", {"entity_id": "light.lamp"}, blocking=True, context=Context())
+    for seconds in (21, 91):
+        freezer.tick(timedelta(seconds=seconds))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done()
+    assert len(sent) == 1

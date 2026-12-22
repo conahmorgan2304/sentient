@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Trang Sentient có diện mạo mới: quả cầu sống động ở giữa, với một ngày của bạn được vẽ thành vòng quanh nó.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Suy nghĩ” giờ hiển thị ký ức của Sentient cho quản trị viên dưới dạng bản đồ sao. Chạm vào một ngôi sao để đọc.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Bảng điều khiển Sentient có phần đầu rõ ràng hơn và khung “Đèn”, nơi một lần chạm bật hoặc tắt đèn.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Ngôi nhà 3D giờ có thể đặt trên bảng điều khiển do bạn tự tạo, với cùng bố cục và cùng công tắc trong Cài đặt."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Ngôi nhà 3D giờ có thể đặt trên bảng điều khiển do bạn tự tạo, với cùng bố cục và cùng công tắc trong Cài đặt.",
+ "I sent it twice, but it hasn't changed.": "Tôi đã gửi hai lần nhưng vẫn chưa thay đổi.",
+ " I sent it twice, but it hasn't changed.": " Tôi đã gửi hai lần nhưng vẫn chưa thay đổi.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Nếu bộ điều nhiệt bỏ lỡ nhiệt độ bạn yêu cầu, Sentient sẽ gửi lại và không nói “Xong” cho đến khi nhiệt độ thay đổi."
 }

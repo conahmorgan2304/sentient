@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Сторінка Sentient має новий вигляд: у центрі жива сфера, а навколо неї кільцем намальовано ваш день.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Думки» тепер показують адміністраторам спогади Sentient як карту зірок. Торкніться зірки, щоб прочитати.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Панель Sentient має зрозумілішу шапку та блок «Світло», де світло перемикається одним дотиком.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Тривимірний будинок тепер можна розмістити й на панелі, яку ви створили самі, з тим самим плануванням і тим самим перемикачем у налаштуваннях."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Тривимірний будинок тепер можна розмістити й на панелі, яку ви створили самі, з тим самим плануванням і тим самим перемикачем у налаштуваннях.",
+ "I sent it twice, but it hasn't changed.": "Я надіслав це двічі, але нічого не змінилося.",
+ " I sent it twice, but it hasn't changed.": " Я надіслав це двічі, але нічого не змінилося.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Якщо термостат не прийняв потрібну температуру, Sentient надсилає її знову й не каже «Готово», доки вона не зміниться."
 }

@@ -230,7 +230,7 @@ async def _heaters(hass, **options):
 def _heat(hass, entity_id, on=True):
     async def act(context):
         await hass.services.async_call("climate", "set_temperature", {"entity_id": entity_id, "temperature": 20},
-                                       blocking=True, context=context)
+                                       blocking=True)  # no context, exactly like Home Assistant's own tool
         if on:
             await hass.services.async_call("climate", "set_hvac_mode", {"entity_id": entity_id, "hvac_mode": "heat"},
                                            blocking=True, context=context)

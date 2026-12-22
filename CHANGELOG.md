@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.93.1
+
+- **A lost heating command is sent again.** "Turn the heating back down to normal" was understood as 18°, but the command never reached the thermostat and nothing tried again. If a thermostat hasn't taken the temperature you asked for after 20 seconds, Sentient now sends it once more. It doesn't if anyone, a schedule or an automation has touched that thermostat since, if it is off, or if it is offline. If the second try fails too, it says it sent it twice.
+- **No more "Done" before the heating has changed.** Home Assistant's own temperature tool doesn't say which request it is working for, so the check that stops a false "Done" missed it. It is now caught, and the reply says the heating hasn't changed yet.
+- **"Ask first" and your corrections now cover that tool too.** A heater set to ask first, or ruled out by a correction, is put back when that tool turns it up unasked.
+
 ## 1.93.0
 
 - **The house view on your own dashboard.** The Sentient Dashboard card can now show only the 3D house, so a dashboard you made yourself can have it too. The layout, and whether it's on, still come from Sentient's settings, so there's one of each to look after.

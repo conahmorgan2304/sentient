@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Η σελίδα του Sentient έχει νέα εμφάνιση: η ζωντανή σφαίρα στο κέντρο και η ημέρα σας σχεδιασμένη σαν δακτύλιος γύρω της.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "Οι «Σκέψεις» δείχνουν πλέον στους διαχειριστές τις αναμνήσεις του Sentient σαν χάρτη αστεριών. Πατήστε ένα αστέρι για να τη διαβάσετε.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Ο πίνακας Sentient έχει πιο καθαρή κεφαλίδα και ένα πλαίσιο «Φώτα», όπου ένα πάτημα ανάβει ή σβήνει ένα φως.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Το τρισδιάστατο σπίτι μπορεί πλέον να μπει και σε πίνακα που φτιάξατε εσείς, με την ίδια διάταξη και τον ίδιο διακόπτη στις Ρυθμίσεις."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Το τρισδιάστατο σπίτι μπορεί πλέον να μπει και σε πίνακα που φτιάξατε εσείς, με την ίδια διάταξη και τον ίδιο διακόπτη στις Ρυθμίσεις.",
+ "I sent it twice, but it hasn't changed.": "Το έστειλα δύο φορές, αλλά δεν άλλαξε.",
+ " I sent it twice, but it hasn't changed.": " Το έστειλα δύο φορές, αλλά δεν άλλαξε.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Αν ένας θερμοστάτης δεν λάβει τη θερμοκρασία που ζητήσατε, το Sentient τη στέλνει ξανά και δεν λέει «Έγινε» μέχρι να αλλάξει."
 }

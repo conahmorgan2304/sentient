@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "De Sentient-pagina heeft een nieuw uiterlijk: de levende bol in het midden, met je dag als een ring eromheen getekend.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "‘Geest’ toont beheerders nu Sentients herinneringen als een sterrenkaart. Tik op een ster om die te lezen.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Het Sentient-dashboard heeft een duidelijkere kop en een paneel ‘Lampen’, waar één tik een lamp schakelt.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Het 3D-huis kan nu ook op een dashboard dat je zelf hebt gemaakt, met dezelfde indeling en dezelfde schakelaar in Instellingen."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Het 3D-huis kan nu ook op een dashboard dat je zelf hebt gemaakt, met dezelfde indeling en dezelfde schakelaar in Instellingen.",
+ "I sent it twice, but it hasn't changed.": "Ik heb het twee keer verstuurd, maar het is niet veranderd.",
+ " I sent it twice, but it hasn't changed.": " Ik heb het twee keer verstuurd, maar het is niet veranderd.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Als een thermostaat de gevraagde temperatuur mist, stuurt Sentient die opnieuw en zegt pas “Klaar” als die is veranderd."
 }

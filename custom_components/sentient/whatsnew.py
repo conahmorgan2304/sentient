@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.93.1": [
+        "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.",
+    ],
     "1.93.0": [
         "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.",
     ],

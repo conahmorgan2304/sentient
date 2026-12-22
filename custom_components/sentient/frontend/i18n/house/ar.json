@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "لصفحة Sentient مظهر جديد: الكرة الحية في الوسط، ويومك مرسوم كحلقة حولها.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "يعرض قسم «أفكار» الآن للمسؤولين ذكريات Sentient كخريطة من النجوم. اضغط على نجمة لقراءتها.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "للوحة Sentient الآن شريط علوي أوضح ولوحة «الأضواء»، حيث تكفي ضغطة واحدة لتشغيل ضوء أو إطفائه.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "يمكن الآن وضع المنزل ثلاثي الأبعاد على لوحة تحكم أنشأتها بنفسك، بالتخطيط نفسه والمفتاح نفسه في الإعدادات."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "يمكن الآن وضع المنزل ثلاثي الأبعاد على لوحة تحكم أنشأتها بنفسك، بالتخطيط نفسه والمفتاح نفسه في الإعدادات.",
+ "I sent it twice, but it hasn't changed.": "أرسلته مرتين، لكنه لم يتغيّر.",
+ " I sent it twice, but it hasn't changed.": " أرسلته مرتين، لكنه لم يتغيّر.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "إذا فات منظّم الحرارة درجة الحرارة التي طلبتها، يرسلها Sentient مرة أخرى، ولا يقول «تم» حتى تتغيّر."
 }

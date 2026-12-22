@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Stránka Sentient má nový vzhled: uprostřed živá koule a kolem ní váš den nakreslený jako prstenec.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "„Myšlenky“ nyní správcům ukazují vzpomínky Sentientu jako mapu hvězd. Klepnutím na hvězdu si ji přečtete.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Panel Sentient má přehlednější záhlaví a panel „Světla“, kde světlo přepnete jedním klepnutím.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D dům teď můžete dát i na ovládací panel, který jste si sami vytvořili, se stejným rozvržením a stejným přepínačem v Nastavení."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D dům teď můžete dát i na ovládací panel, který jste si sami vytvořili, se stejným rozvržením a stejným přepínačem v Nastavení.",
+ "I sent it twice, but it hasn't changed.": "Poslal jsem to dvakrát, ale nezměnilo se to.",
+ " I sent it twice, but it hasn't changed.": " Poslal jsem to dvakrát, ale nezměnilo se to.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Když termostat nepřijme požadovanou teplotu, Sentient ji pošle znovu a neřekne „Hotovo“, dokud se nezmění."
 }

@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Halaman Sentient punya tampilan baru: bola hidup di tengah, dengan hari Anda digambar sebagai cincin di sekelilingnya.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Pikiran” kini menampilkan ingatan Sentient kepada administrator sebagai peta bintang. Ketuk bintang untuk membacanya.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Dasbor Sentient punya bagian atas yang lebih jelas dan panel “Lampu”, tempat satu ketukan menyalakan atau mematikan lampu.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Rumah 3D kini bisa dipasang di dasbor buatan Anda sendiri, dengan tata letak yang sama dan sakelar yang sama di Pengaturan."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Rumah 3D kini bisa dipasang di dasbor buatan Anda sendiri, dengan tata letak yang sama dan sakelar yang sama di Pengaturan.",
+ "I sent it twice, but it hasn't changed.": "Saya sudah mengirimnya dua kali, tetapi belum berubah.",
+ " I sent it twice, but it hasn't changed.": " Saya sudah mengirimnya dua kali, tetapi belum berubah.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Jika termostat melewatkan suhu yang Anda minta, Sentient mengirimnya lagi, dan tidak berkata “Selesai” sampai suhunya berubah."
 }

@@ -1994,5 +1994,8 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "La pagina di Sentient ha un nuovo aspetto: la sfera viva al centro e la tua giornata disegnata come un anello intorno.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Mente» mostra ora agli amministratori i ricordi di Sentient come una mappa di stelle. Tocca una stella per leggerlo.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "La dashboard di Sentient ha un'intestazione più chiara e un riquadro «Luci», dove un tocco accende o spegne una luce.",
- "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "La casa in 3D ora può stare anche su una dashboard creata da te, con la stessa disposizione e lo stesso interruttore nelle Impostazioni."
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "La casa in 3D ora può stare anche su una dashboard creata da te, con la stessa disposizione e lo stesso interruttore nelle Impostazioni.",
+ "I sent it twice, but it hasn't changed.": "L'ho inviato due volte, ma non è cambiato.",
+ " I sent it twice, but it hasn't changed.": " L'ho inviato due volte, ma non è cambiato.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Se un termostato non riceve la temperatura richiesta, Sentient la invia di nuovo e non dice «Fatto» finché non è cambiata."
 }
