@@ -315,4 +315,6 @@ export const POPUPS_CSS = `
   .pp-bars div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:2px;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));color:var(--muted)}
   .pp-bars i{width:100%;border-radius:4px 4px 0 0;background:linear-gradient(0deg,#00fff726,var(--cyan))}
   @media (prefers-reduced-motion:reduce){.pp-radar .sweep,.pp-radar .o .pulse{animation:none}}
+  .stage.phone :is(.pp-tiles,.pp-tiles.c4){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stage.phone .pp-tl i:not(.big){font-size:calc(9px * var(--sentient-dash-text-scale,1))}
 `;

@@ -1536,5 +1536,10 @@
  "Air coach": "空气助手",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "当你所在的房间闷了或有灰尘已十分钟，且那里没有开着的窗户时，说一句。按房屋自己的空气传感器上报读数——不用 AI。仪表盘的温度页面会显示每个房间的二氧化碳。",
  "Morning alarm": "早晨闹钟",
- "warm by then": "届时已热好"
+ "warm by then": "届时已热好",
+ "Nothing to save": "没有需要保存的内容",
+ "Reflexes": "反射动作",
+ "Learning only": "仅学习",
+ "{0} changes": "{0} 项更改",
+ "{0} health issue": "{0} 个家居问题"
 }

@@ -1536,5 +1536,10 @@
  "Air coach": "Luftcoach",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Et ord, når et rum, du er i, har været indelukket eller støvet i ti minutter, og der ikke er et åbent vindue. Læser husets egne luftsensorer, når de melder — ingen AI. Siden Varme på dashboardet viser kuldioxiden i hvert rum.",
  "Morning alarm": "Morgenalarm",
- "warm by then": "varmt til da"
+ "warm by then": "varmt til da",
+ "Nothing to save": "Intet at gemme",
+ "Reflexes": "Reflekser",
+ "Learning only": "Kun læring",
+ "{0} changes": "{0} ændringer",
+ "{0} health issue": "{0} problem i huset"
 }

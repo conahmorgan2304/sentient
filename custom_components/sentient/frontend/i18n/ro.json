@@ -1536,5 +1536,10 @@
  "Air coach": "Antrenor de aer",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Un cuvânt când o cameră în care ești e de zece minute cu aer stătut sau prăfuit și nu e nicio fereastră deschisă acolo. Citește senzorii de aer ai casei când raportează — fără AI. Pagina Termic din tabloul de bord arată dioxidul de carbon din fiecare cameră.",
  "Morning alarm": "Alarma de dimineață",
- "warm by then": "cald până atunci"
+ "warm by then": "cald până atunci",
+ "Nothing to save": "Nimic de salvat",
+ "Reflexes": "Reflexe",
+ "Learning only": "Doar învățare",
+ "{0} changes": "{0} modificări",
+ "{0} health issue": "{0} problemă în casă"
 }

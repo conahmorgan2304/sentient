@@ -20,6 +20,10 @@ NOTES: dict[str, list[str]] = {
         "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",
         "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
     ],
+    "1.82.0": [
+        "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
+        "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.",
+    ],
     "1.81.0": [
         "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.",
         "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).",

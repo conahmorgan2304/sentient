@@ -1536,5 +1536,10 @@
  "Air coach": "हवा कोच",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "जब जिस कमरे में आप हैं वहाँ दस मिनट से हवा घुटन भरी या धूल भरी हो और वहाँ कोई खिड़की खुली न हो, तो एक बात। घर के अपने हवा सेंसरों को उनकी रिपोर्ट के साथ पढ़ता है — बिना AI। डैशबोर्ड का तापीय पेज हर कमरे की कार्बन डाइऑक्साइड दिखाता है।",
  "Morning alarm": "सुबह का अलार्म",
- "warm by then": "तब तक गर्म"
+ "warm by then": "तब तक गर्म",
+ "Nothing to save": "सहेजने के लिए कुछ नहीं",
+ "Reflexes": "रिफ्लेक्स",
+ "Learning only": "केवल सीखना",
+ "{0} changes": "{0} बदलाव",
+ "{0} health issue": "घर की {0} समस्या"
 }

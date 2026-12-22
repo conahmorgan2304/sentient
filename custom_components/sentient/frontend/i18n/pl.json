@@ -1536,5 +1536,10 @@
  "Air coach": "Doradca powietrza",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "Słowo, gdy w pokoju, w którym jesteś, od dziesięciu minut jest duszno lub pyliście, a nie ma tam otwartego okna. Odczytuje własne czujniki powietrza domu, gdy zgłaszają odczyt — bez AI. Strona Ciepło na pulpicie pokazuje dwutlenek węgla w każdym pokoju.",
  "Morning alarm": "Poranny alarm",
- "warm by then": "ciepło do tej pory"
+ "warm by then": "ciepło do tej pory",
+ "Nothing to save": "Nie ma nic do zapisania",
+ "Reflexes": "Odruchy",
+ "Learning only": "Tylko nauka",
+ "{0} changes": "{0} zmian",
+ "{0} health issue": "{0} problem w domu"
 }
