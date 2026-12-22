@@ -1963,5 +1963,9 @@
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "对话会跟着您：在另一个房间说“turn it off again”，Sentient 就知道您指什么。触摸墙面平板现在也表示有人在。",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 会看场合：夜间回答更轻，正在播放内容或您赶时间时回答更短（设置 → 嗓音）。",
  "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient 可以从家里的历史记录中学习每个房间升温和降温的速度以及设备的费用。在设置中打开“学习房屋的特性”，随后思维页面会显示。",
- "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”，它会根据您自己的房间计算答案，或说明为什么暂时还不能。"
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”，它会根据您自己的房间计算答案，或说明为什么暂时还不能。",
+ "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient 现在按任务类型逐项赢得自主权：连续表现良好就能在不询问的情况下做更多，一次错误判断会让它立即更谨慎。",
+ "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient 现在可以自己创建技能。提出它还不会的事；它会想出办法，在不触碰任何东西的情况下试验，并在“想法”页展示给你。同意后它就永远会了。",
+ "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "学会的技能每次运行前都会检查，绝不能使用门锁、警报、车库门或大门；如果出错两次，会在你同意后自行修复。",
+ "Couldn't learn a skill: {a}": "无法学会技能：{a}"
 }

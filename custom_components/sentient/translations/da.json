@@ -487,7 +487,9 @@
           "personal_memory_limit": "Personlige minder pr. konto",
           "shared_memory_api": "API til delte minder",
           "telegram_enabled": "Telegram-beskeder og talebeskeder",
-          "telegram_contacts": "Telegram-kontakter"
+          "telegram_contacts": "Telegram-kontakter",
+          "earned_freedom": "Gøre sig fortjent til frihed",
+          "learn_skills": "Lære nyt, når du beder om det"
         },
         "data_description": {
           "motion_window": "Hvor mange minutters bevægelseshistorie skal man veje op, når man beslutter, hvor folk er.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger.",
           "background_thinker": "Når huset er stille, gennemgår den historikken: lys, som folk straks slukker igen, vaner der fortjener en automatisering (først prøvet mod tidligere uger) og enheder, der begynder at drille. Den foreslår kun; intet ændres, før du siger ja. Slukkes den, ryddes ventende idéer, og aftalte ændringer beholdes.",
           "house_model": "Beregner én gang hver nat ud fra Home Assistants egen historik, hvor hurtigt hvert rum bliver varmt og køler ned, hvad enheder bruger og koster, og hvad der er normalt for hver måling. Spørg så \"hvad hvis jeg slukker for varmen nu?\" eller \"hvor længe går der, før vi når 21?\". Et rum bruges først, når dets forudsigelser er bedre end at antage, at intet ændrer sig. Ingen AI, og intet tændes eller slukkes. Fra: intet læses, og det lærte beholdes.",
-          "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes."
+          "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes.",
+          "earned_freedom": "Én dårlig beslutning, for eksempel at nogen straks sætter et lys tilbage, og den slags opgave går med det samme et trin ned: fra bare at gøre det, til at sige det først, til at spørge. En god stime giver det tilbage, aldrig ud over det, der er valgt ovenfor. Stille tider for dens egne bevægelseslys starter som forslag og kan også fortjenes. Ændringer i dine automatiseringer venter altid på dit ja. Slået fra gælder niveauerne ovenfor, og det fortjente gemmes.",
+          "learn_skills": "Bed om noget, den ikke kan endnu, så finder den ud af hvordan, kun med de enheder stemmen må bruge. Den prøver uden at røre noget og viser på siden Tanker, hvad der ville ske; det gemmes først, når en administrator siger ja. Går den galt to gange, repareres den og vises igen. Bruger kun AI, mens den lærer, højst seks gange om dagen. Slukkes den, stopper nye og ventende ryddes; lærte bliver hos dine rutiner."
         }
       },
       "memories": {

@@ -487,7 +487,9 @@
           "personal_memory_limit": "Memórias pessoais por conta",
           "shared_memory_api": "API de memórias partilhadas",
           "telegram_enabled": "Mensagens e notas de voz do Telegram",
-          "telegram_contacts": "Contactos do Telegram"
+          "telegram_contacts": "Contactos do Telegram",
+          "earned_freedom": "Ganhar liberdade",
+          "learn_skills": "Aprender coisas novas a pedido"
         },
         "data_description": {
           "motion_window": "Quantos minutos de histórico de movimento ponderar para decidir onde estão as pessoas.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Escolha as entidades de notificação do bot do Telegram das pessoas ou conversas a quem quer escrever. Use nomes de conversa distintos para pedidos de voz.",
           "background_thinker": "Quando a casa está sossegada, revê o seu histórico: luzes que as pessoas apagam logo a seguir, hábitos que merecem uma automação (testada primeiro com semanas passadas) e dispositivos a falhar. Só sugere; nada muda até dizer que sim. Desligar apaga as ideias pendentes e mantém as alterações aceites.",
           "house_model": "Calcula uma vez por noite, a partir do histórico do Home Assistant, a que velocidade cada divisão aquece e arrefece, quanto os aparelhos consomem e custam e o que é normal em cada medição. Depois pergunte «e se eu desligar o aquecimento agora?» ou «quanto tempo até chegar aos 21?». Uma divisão só é usada quando as suas previsões são melhores do que assumir que nada muda. Sem IA, e nada é ligado nem desligado. Desativado: nada é lido e o que foi aprendido é mantido.",
-          "self_repair": "Recarrega uma integração que falhou e corrige automações que apontam para um dispositivo renomeado ou em falta. Fechaduras, alarmes e sirenes são apenas comunicados. As correções de automações podem ser anuladas. Desligar apaga as reparações pendentes e mantém as feitas."
+          "self_repair": "Recarrega uma integração que falhou e corrige automações que apontam para um dispositivo renomeado ou em falta. Fechaduras, alarmes e sirenes são apenas comunicados. As correções de automações podem ser anuladas. Desligar apaga as reparações pendentes e mantém as feitas.",
+          "earned_freedom": "Uma má decisão, como alguém repor logo uma luz, e esse tipo de tarefa desce logo um nível: de fazer, a avisar primeiro, a perguntar. Uma boa série recupera-o, nunca além do definido acima. As horas de sossego das suas luzes de movimento começam como sugestões e também se ganham. Alterações às suas automações esperam sempre pelo seu sim. Desligado, aplicam-se os níveis acima e o que ganhou fica guardado.",
+          "learn_skills": "Peça algo que ainda não sabe fazer e ele descobre como, só com os dispositivos que a voz pode usar. Experimenta sem tocar em nada e mostra na página Mente o que faria; só fica guardado depois do sim de um administrador. Se falhar duas vezes, é reparado e mostrado de novo. Usa a IA só para aprender, até seis vezes por dia. Desligar para as novas e apaga as pendentes; as aprendidas ficam nas suas rotinas."
         }
       },
       "memories": {

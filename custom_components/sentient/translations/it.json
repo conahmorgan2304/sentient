@@ -487,7 +487,9 @@
           "personal_memory_limit": "Ricordi personali per account",
           "shared_memory_api": "API dei ricordi condivisi",
           "telegram_enabled": "Messaggi e note vocali Telegram",
-          "telegram_contacts": "Contatti Telegram"
+          "telegram_contacts": "Contatti Telegram",
+          "earned_freedom": "Guadagnarsi la libertà",
+          "learn_skills": "Imparare cose nuove su richiesta"
         },
         "data_description": {
           "motion_window": "Quanti minuti di cronologia del movimento considerare per decidere dove sono le persone.",
@@ -940,7 +942,9 @@
           "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali.",
           "background_thinker": "Quando la casa è tranquilla ripercorre la sua cronologia: luci che vengono subito rispente, abitudini che meritano un'automazione (prima provata sulle settimane passate) e dispositivi che iniziano a guastarsi. Suggerisce soltanto; nulla cambia finché non dici di sì. Disattivarlo cancella le idee in attesa e conserva le modifiche accettate.",
           "house_model": "Calcola una volta per notte, dalla cronologia di Home Assistant, quanto velocemente ogni stanza si scalda e si raffredda, quanto consumano e costano i dispositivi e cosa è normale per ogni misura. Poi chiedi «e se spengo il riscaldamento adesso?» o «quanto ci vuole per arrivare a 21?». Una stanza viene usata solo quando le sue previsioni sono migliori del supporre che non cambi nulla. Niente IA, e non viene acceso o spento nulla. Disattivato: non viene letto nulla e ciò che ha imparato resta.",
-          "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte."
+          "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte.",
+          "earned_freedom": "Una decisione sbagliata, come una luce rimessa subito com'era, e quel tipo di compito scende subito di un gradino: dal farlo, all'avvisare prima, al chiedere. Una buona serie lo riconquista, mai oltre quanto impostato sopra. Gli orari tranquilli delle sue luci a movimento iniziano come suggerimenti e si possono guadagnare. Le modifiche alle tue automazioni aspettano sempre il tuo sì. Disattivato, valgono i livelli sopra e ciò che ha guadagnato resta salvato.",
+          "learn_skills": "Chiedi qualcosa che non sa ancora fare e scopre come, usando solo i dispositivi accessibili alla voce. Lo prova senza toccare nulla, poi mostra nella pagina Mente cosa farebbe; viene conservata solo dopo il sì di un amministratore. Se sbaglia due volte viene riparata e mostrata di nuovo. Usa l'IA solo per imparare, al massimo sei volte al giorno. Disattivarlo ferma le nuove e cancella quelle in attesa; quelle imparate restano tra le tue routine."
         }
       },
       "memories": {

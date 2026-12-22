@@ -85,8 +85,9 @@ async def _done_then_put_back(hass, rt, *, by=None) -> None:
     await hass.async_block_till_done()
 
 
+# with "Earn its freedom" off, step-downs are only suggested; with it on they happen at once (tests/test_freedom.py)
 async def test_put_back_on_two_days_suggests_one_rung_more_caution(hass: HomeAssistant, freezer) -> None:
-    entry = await _setup(hass)
+    entry = await _setup(hass, earned_freedom=False)
     rt = entry.runtime_data
     async_mock_service(hass, "light", "turn_on")
     for _ in range(3):  # three on the same day: not yet
@@ -106,7 +107,7 @@ async def test_put_back_on_two_days_suggests_one_rung_more_caution(hass: HomeAss
 
 
 async def test_a_no_starts_counting_afresh(hass: HomeAssistant, freezer) -> None:
-    entry = await _setup(hass)
+    entry = await _setup(hass, earned_freedom=False)
     rt = entry.runtime_data
     async_mock_service(hass, "light", "turn_on")
     for _ in range(3):
@@ -140,7 +141,7 @@ async def test_automations_and_late_changes_are_not_reversals(hass: HomeAssistan
 
 
 async def test_already_asking_gets_no_step_down_and_level_changes_reset(hass: HomeAssistant, freezer) -> None:
-    entry = await _setup(hass)
+    entry = await _setup(hass, earned_freedom=False)
     rt = entry.runtime_data
     async_mock_service(hass, "light", "turn_on")
     for _ in range(3):
@@ -157,7 +158,7 @@ async def test_already_asking_gets_no_step_down_and_level_changes_reset(hass: Ho
 
 
 async def test_reversals_survive_a_restart(hass: HomeAssistant, freezer) -> None:
-    entry = await _setup(hass)
+    entry = await _setup(hass, earned_freedom=False)
     rt = entry.runtime_data
     async_mock_service(hass, "light", "turn_on")
     for _ in range(3):

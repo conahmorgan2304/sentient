@@ -39,6 +39,7 @@ class Ideas:
         self._do: dict[str, Handler] = {}
         self._undo: dict[str, Handler] = {}
         self._busy: set[str] = set()
+        self.freedom: Any = None  # set by the runtime: how much of this it may do without asking
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -86,6 +87,14 @@ class Ideas:
         self._save()
         return True
 
+    def replace(self, idea_id: str, kind: str, change: str, because: str, data: dict[str, Any]) -> None:
+        """One somebody asked for: it takes the place of an earlier version, and is never left out for want of room."""
+        self.open = [i for i in self.open if self._valid(i) and i["id"] != idea_id]
+        self.open.append({"id": idea_id, "kind": kind, "change": change, "because": because, "data": data,
+                          "made": dt_util.utcnow().isoformat()})
+        self._note(f"I have an idea: {change[0].lower()}{change[1:]}", f"because {because}")
+        self._save()
+
     def drop(self, kinds: set[str], keep: set[str] | None = None) -> None:
         """Let go of waiting ideas of these kinds that no longer apply (or whose feature was switched off)."""
         left = [i for i in self.open if i["kind"] not in kinds or i["id"] in (keep or set())]
@@ -105,9 +114,21 @@ class Ideas:
             self.open.remove(item)
             self.declined[idea_id] = dt_util.utcnow().isoformat()
             self._note(f"Left as it is: {item['change'][0].lower()}{item['change'][1:]}", "you said no")
+            if self.freedom is not None:
+                self.freedom.no(item["kind"])
             self._save()
             return {"changed": False}
         return await self.async_do(item)
+
+    def level(self, kind: str) -> str:
+        return self.freedom.level(kind) if self.freedom is not None else "suggest"
+
+    async def async_by_itself(self, idea_id: str) -> bool:
+        """Do a waiting one without asking, when that type of job has earned it. It can still be put back."""
+        item = next((i for i in self.open if i["id"] == idea_id and self._valid(i)), None)
+        if item is None or idea_id in self._busy or self.level(item["kind"]) != "do":
+            return False
+        return bool((await self.async_do({**item, "by_itself": True})).get("changed"))
 
     async def async_do(self, item: dict[str, Any]) -> dict[str, Any]:
         """Carry one out. It leaves the list only once it's settled, and what it replaced is kept."""
@@ -126,9 +147,10 @@ class Ideas:
             self._save()
             return result
         self.done.append({"id": idea_id, "kind": item["kind"], "change": item["change"], "data": item["data"],
-                          "undo": result.get("undo"), "time": dt_util.utcnow().isoformat(), "outcome": None})
+                          "undo": result.get("undo"), "time": dt_util.utcnow().isoformat(), "outcome": None,
+                          "by_itself": bool(item.get("by_itself"))})
         self.done = self.done[-KEEP_DONE:]
-        self._note(f"Done: {item['change'][0].lower()}{item['change'][1:]}", result.get("note") or "you said yes")
+        self._note(f"Done: {item['change'][0].lower()}{item['change'][1:]}", result.get("note") or ("by myself: this has gone well before" if item.get("by_itself") else "you said yes"))
         self._save()
         return {"changed": True, **({"note": result["note"]} if result.get("note") else {})}
 
@@ -150,12 +172,16 @@ class Ideas:
         item["outcome"] = "put back"
         self.declined[item["id"]] = dt_util.utcnow().isoformat()  # put back: not suggested again for a month
         self._note(f"Put back: {item['change'][0].lower()}{item['change'][1:]}", "you asked")
+        if self.freedom is not None:
+            self.freedom.bad(item["kind"], "you put one back")
         self._save()
         return {"changed": True, "put_back": item["change"]}
 
     def settle(self, item: dict[str, Any], outcome: str, why: str) -> None:
         """What came of something that was done, once it could be told."""
         item["outcome"] = outcome
+        if self.freedom is not None:
+            (self.freedom.good if outcome == "helped" else self.freedom.bad)(item["kind"], why)
         self._note(f"{'It helped' if outcome == 'helped' else 'It did not help'}: {item['change'][0].lower()}{item['change'][1:]}", why)
         self._save()
 
