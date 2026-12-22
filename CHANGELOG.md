@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.93.4
+
+- **Nothing on the Sentient page is sliced in half.** A card too long for its column is now cut after its last whole row, on Overview, House, Mind and Security. Before, "How I'm learning" could stop halfway through its dials.
+- **The learning dials come first**, with the trend line under them, and stay in view on shorter screens.
+- **About itself is short again.** Failed self-test questions were pasted in whole, with the names of the tools used. It now says how many were answered wrongly; each one is under "Household questions".
+
 ## 1.93.3
 
 - **The Attention panel says what's wrong.** On the Sentient Dashboard, a low battery, an offline device, a sensor that has gone quiet and other House health problems without a sentence of their own showed "[object Object]". They now show the battery level, since when, or what happened. The Sentient tile's pop-up gives the same details instead of only a name.

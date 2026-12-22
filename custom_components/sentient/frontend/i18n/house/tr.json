@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Bir termostat istediğiniz sıcaklığı almazsa Sentient yeniden gönderir ve değişene kadar “Tamam” demez.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Anılar artık sese ulaşıyor: sabitlenenler her istekle birlikte gider, diğerleri başka sözcüklerle bile sorduğunuz şeye göre bulunur.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Düzeltmeleriniz artık bir kamera hakkında sorduğunuzda da geçerli ve başka konulardaki düzeltmeler artık basit bir ışık komutuna eklenmiyor.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient panosu artık pil zayıfladığında veya bir cihaz çevrimdışı olduğunda sorunun ne olduğunu söylüyor."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient panosu artık pil zayıfladığında veya bir cihaz çevrimdışı olduğunda sorunun ne olduğunu söylüyor.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "“Düşünceler” sayfasında kartlar artık bir göstergeyi veya satırı ortadan kesmiyor ve “Kendisi hakkında” yeniden kısa."
 }

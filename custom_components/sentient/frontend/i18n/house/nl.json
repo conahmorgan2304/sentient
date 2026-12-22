@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Als een thermostaat de gevraagde temperatuur mist, stuurt Sentient die opnieuw en zegt pas “Klaar” als die is veranderd.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Herinneringen bereiken nu de stem: vastgezette gaan met elk verzoek mee en de rest wordt gevonden op basis van wat je vraagt, ook in andere woorden.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Je correcties tellen nu mee als je naar een camera vraagt, en correcties over iets anders komen niet meer mee met een gewone lampopdracht.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Het Sentient-dashboard laat nu zien wat er mis is als een batterij bijna leeg is of een apparaat offline is."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Het Sentient-dashboard laat nu zien wat er mis is als een batterij bijna leeg is of een apparaat offline is.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Op de pagina ‘Geest’ snijden kaarten geen meter of regel meer doormidden, en ‘Over zichzelf’ is weer kort."
 }

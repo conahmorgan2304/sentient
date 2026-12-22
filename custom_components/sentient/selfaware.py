@@ -412,7 +412,12 @@ class SelfAware:
             + (f"; {len(never)} on the never-touch list" if never else ""))
         health = rt.health.issues
         if health:
-            add("House health", "limited", "; ".join(rt.health.describe()[:4]))
+            # failed self-test questions have a card of their own on this page; here, how many is enough
+            wrong = sum(i["kind"] == "selftest" for i in health)
+            told = [text for i, text in zip(health, rt.health.describe(), strict=True) if i["kind"] != "selftest"][:4]
+            if wrong:
+                told.append(f"{wrong} self-test question{'s' if wrong != 1 else ''} answered wrongly")
+            add("House health", "limited", "; ".join(told))
         else:
             add("House health", "ok", "everything online")
         return out
