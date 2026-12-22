@@ -620,7 +620,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     heating.schedule_hours = heat_prog.hold_hours
     from .mornings import Mornings
 
-    mornings = Mornings(hass, options)
+    mornings = Mornings(hass, options, entry.entry_id, get_rt)
     heating.alarm_minute = mornings.alarm_minute
     checks = CameraChecks(hass, lists["checks"], get_rt)
     from .tidy import TidyChecks
