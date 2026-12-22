@@ -133,6 +133,8 @@
           "share_learning": "Spune ce a învățat",
           "self_adjust": "Reglare automată",
           "proposals": "Sugerați modificări ale setărilor sale",
+          "background_thinker": "Gândește în fundal",
+          "self_repair": "Își repară propriile probleme",
           "privacy_log": "Păstrează o evidență a ceea ce iese din casă",
           "feature_quiet_days": "Consideră o funcție inactivă după",
           "goals": "Goluri",
@@ -912,7 +914,9 @@
           "personal_memory_limit": "Numărul maxim de notițe salvate per cont. Scăderea limitei păstrează notițele existente și pune pe pauză importurile noi până se face loc.",
           "shared_memory_api": "Permite administratorilor conectați să caute sau să exporte amintirile comune ale casei din aplicații externe. Notițele conturilor și amintirile atribuite unei voci rămân private.",
           "telegram_enabled": "Permite utilizatorilor Assist conectați să trimită, după confirmare, mesaje sau note vocale Telegram contactelor alese. Dezactivarea păstrează contactele alese.",
-          "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale."
+          "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale.",
+          "background_thinker": "Când casa e liniștită, își revede istoricul: lumini pe care oamenii le sting imediat, obiceiuri care merită o automatizare (încercată întâi pe săptămânile trecute) și dispozitive care încep să se strice. Doar propune; nimic nu se schimbă până nu spui da. Oprirea șterge ideile în așteptare și păstrează schimbările acceptate.",
+          "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute."
         }
       },
       "memories": {
@@ -1247,6 +1251,13 @@
         "auto": "Urmează Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Oprit",
+        "ask": "Întreabă-mă întâi",
+        "auto": "Repară dacă a mai funcționat"
       }
     }
   },

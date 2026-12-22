@@ -732,17 +732,24 @@ class Brain:
 
     # ----- recall -----------------------------------------------------------------------------
     async def async_history(self, what: str | None = None, hours: float = 24, cause: str | None = None,
-                            changed_to: str | None = None, limit: int = 20) -> dict[str, Any]:
+                            changed_to: str | None = None, limit: int = 20,
+                            allowed: Callable[[str], bool] | None = None, summary: str | None = None) -> dict[str, Any]:
         if self.ledger is None or not self.ledger.enabled:
             return {"error": "The house ledger is switched off (Settings → Memory & learning)."}
         entities = resolve_entities(self.hass, what) if what else None
         if what and not entities:
             return {"error": f"No device or room called '{what}'."}
+        if summary:
+            from .history_stats import async_usage
+
+            return await async_usage(self.hass, self.ledger, summary, entities, hours, allowed or (lambda _e: True), what)
         since = dt_util.utcnow().timestamp() - max(0.1, hours) * 3600
-        rows = await self.ledger.async_changes(entities=entities, since=since,
-                                               causes=[cause] if cause else None, limit=200)
-        if changed_to:
-            rows = [r for r in rows if str(r["new"]).casefold() == changed_to.casefold()]
+        # who may see it is decided before the newest are picked: the 20 newest of a whole house are often all things
+        # the voice may not read, and the answer used to come back as if nothing had happened
+        rows = await self.ledger.async_changes(entities=entities, since=since, causes=[cause] if cause else None,
+                                               changed_to=changed_to, limit=5000 if allowed is not None else limit)
+        if allowed is not None:
+            rows = [r for r in rows if allowed(r["entity"])]
         rows = rows[:limit]
         changes = [{
             "when": _local(r["ts"]).strftime("%a %d %b %H:%M"), "device": r.get("name") or r["entity"],

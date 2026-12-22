@@ -133,6 +133,8 @@
           "share_learning": "Nói những gì nó đã học được",
           "self_adjust": "Tự điều chỉnh",
           "proposals": "Đề xuất thay đổi cài đặt của nó",
+          "background_thinker": "Suy nghĩ ở chế độ nền",
+          "self_repair": "Tự sửa lỗi của mình",
           "privacy_log": "Ghi lại những gì rời khỏi nhà",
           "feature_quiet_days": "Coi tính năng là im lặng sau",
           "goals": "Bàn thắng",
@@ -912,7 +914,9 @@
           "personal_memory_limit": "Số ghi chú tối đa lưu cho mỗi tài khoản. Giảm giới hạn vẫn giữ ghi chú hiện có và tạm dừng nhập mới cho đến khi còn chỗ.",
           "shared_memory_api": "Cho phép quản trị viên đã đăng nhập tìm hoặc xuất ký ức chung của gia đình từ ứng dụng bên ngoài. Ghi chú tài khoản và ký ức gán theo giọng nói vẫn riêng tư.",
           "telegram_enabled": "Cho phép người dùng Assist đã đăng nhập gửi tin nhắn hoặc ghi chú thoại Telegram tới danh bạ đã chọn sau khi xác nhận. Tắt mục này giữ danh bạ đã chọn.",
-          "telegram_contacts": "Chọn thực thể thông báo của bot Telegram cho những người hoặc cuộc trò chuyện bạn muốn nhắn. Dùng tên trò chuyện khác nhau cho yêu cầu giọng nói."
+          "telegram_contacts": "Chọn thực thể thông báo của bot Telegram cho những người hoặc cuộc trò chuyện bạn muốn nhắn. Dùng tên trò chuyện khác nhau cho yêu cầu giọng nói.",
+          "background_thinker": "Khi nhà yên tĩnh, nó xem lại lịch sử: đèn cứ bị tắt ngay sau khi bật, thói quen đáng để tự động hóa (thử trước với các tuần đã qua) và thiết bị bắt đầu trục trặc. Nó chỉ gợi ý; không có gì thay đổi cho đến khi bạn đồng ý. Tắt đi sẽ xóa các ý tưởng đang chờ và giữ lại thay đổi đã đồng ý.",
+          "self_repair": "Tải lại tích hợp bị lỗi và sửa các tự động hóa trỏ đến thiết bị đã đổi tên hoặc không còn. Khóa, báo động và còi chỉ được báo lại. Có thể hoàn tác các sửa đổi tự động hóa. Tắt đi sẽ xóa các sửa chữa đang chờ và giữ lại những gì đã làm."
         }
       },
       "memories": {
@@ -1247,6 +1251,13 @@
         "auto": "Theo Home Assistant",
         "celsius": "Độ C (°C)",
         "fahrenheit": "Độ F (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Tắt",
+        "ask": "Hỏi tôi trước",
+        "auto": "Sửa nếu trước đây đã hiệu quả"
       }
     }
   },
