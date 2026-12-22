@@ -18,6 +18,8 @@ from .const import (
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TILES,
     CONF_PAGE_ADMIN_ONLY,
     DEFAULT_DASHBOARD_CAMERAS,
@@ -65,7 +67,7 @@ _ENTITY_SETTINGS = {
 }
 
 
-def group_revision(groups: list | None) -> str:
+def group_revision(groups: list | dict | None) -> str:
     """Distinguish auto-discovery from an intentionally empty set of groups."""
     payload = json.dumps(groups, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(payload).hexdigest()
@@ -114,6 +116,136 @@ def validate_tiles(tiles: list[dict[str, Any]]) -> None:
             raise ValueError("A device tile does not take a room.")
         if tile.get("icon") and not _ICON.match(tile["icon"]):
             raise ValueError("That icon name is not valid.")
+
+
+# ----- the house view's layout ---------------------------------------------------------
+ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "none", "well", "plain", "garden")
+ITEM_KINDS = ("shed", "round", "pond", "box")
+_PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
+_PLACE = re.compile(r"^(?:light|switch|fan)\.[a-z0-9_]+$")
+_SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
+_PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 60}
+_PLAN_METRES = 200  # nothing in a home is drawn further out than this
+
+
+def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
+    """A layout as it is kept: only its own fields, each checked, so a bad one can't stop the view from drawing."""
+    wrong = ValueError("That isn’t a house layout.")
+
+    def rows(key: str) -> list[dict[str, Any]]:
+        value = plan.get(key, [])
+        if not isinstance(value, list) or not all(isinstance(row, dict) for row in value):
+            raise wrong
+        if len(value) > _PLAN_LIMITS[key]:
+            raise ValueError("That isn’t a house layout.")
+        ids = [row.get("id") for row in value]
+        if not all(isinstance(i, str) and _PLAN_ID.match(i) for i in ids) or len(set(ids)) != len(ids):
+            raise wrong
+        return value
+
+    def number(value: Any, low: float, high: float) -> float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not low <= value <= high:  # NaN fails too
+            raise wrong
+        return round(float(value), 4)
+
+    def box(value: Any) -> list[float]:
+        if not isinstance(value, list) or len(value) != 4:
+            raise wrong
+        x0, z0, x1, z1 = (number(v, -_PLAN_METRES, _PLAN_METRES) for v in value)
+        if x1 - x0 < 0.05 or z1 - z0 < 0.05:
+            raise wrong
+        return [x0, z0, x1, z1]
+
+    def text(value: Any, longest: int = 60) -> str:
+        if not isinstance(value, str) or not value.strip():
+            raise wrong
+        return value.strip()[:longest]
+
+    def one_of(value: Any, choices: tuple[str, ...]) -> str:
+        if value not in choices:
+            raise wrong
+        return value
+
+    floors = [{"id": row["id"], "name": text(row.get("name"))} for row in rows("floors")]
+    if not floors:
+        raise wrong
+
+    def floor(value: Any) -> int:
+        if isinstance(value, bool) or not isinstance(value, int) or not 0 <= value < len(floors):
+            raise wrong
+        return value
+
+    rooms = []
+    for row in rows("rooms"):
+        room = {"id": row["id"], "name": text(row.get("name")), "f": floor(row.get("f")), "r": box(row.get("r")),
+                "kind": one_of(row.get("kind", "plain"), ROOM_KINDS)}
+        if row.get("area"):
+            room["area"] = text(row["area"], 255)
+        if row.get("turn"):
+            room["turn"] = int(number(row["turn"], 0, 3))
+        for flag in ("hub", "out"):
+            if row.get(flag):
+                room[flag] = 1
+        if row.get("of"):
+            room["of"] = row["of"]
+        rooms.append(room)
+    by_id = {room["id"]: room for room in rooms}
+    for index in range(len(floors)):
+        if not any(room["f"] == index and not room.get("out") for room in rooms):
+            raise ValueError("Each floor needs at least one room.")
+    for room in rooms:  # a part belongs to a whole room, never to another part or to itself
+        if "of" in room and (room["of"] not in by_id or "of" in by_id[room["of"]]):
+            raise wrong
+
+    openings = []
+    for row in rows("openings"):
+        if row.get("room") not in by_id:
+            raise wrong
+        opening = {"id": row["id"], "name": text(row.get("name")), "room": row["room"],
+                   "side": one_of(row.get("side"), ("N", "E", "S", "W")), "at": number(row.get("at"), 0, 1),
+                   "w": number(row.get("w"), 0.2, 12)}
+        for flag in ("door", "inner"):
+            if row.get(flag):
+                opening[flag] = 1
+        if row.get("sensor"):
+            if not isinstance(row["sensor"], str) or not _SENSOR.match(row["sensor"]):
+                raise wrong
+            opening["sensor"] = row["sensor"]
+        openings.append(opening)
+    stairs = [{"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
+               "up": one_of(row.get("up"), ("N", "E", "S", "W"))} for row in rows("stairs")]
+    items = [{"id": row["id"], "name": text(row.get("name")), "kind": one_of(row.get("kind"), ITEM_KINDS),
+              "f": floor(row.get("f")), "r": box(row.get("r"))} for row in rows("items")]
+
+    places: dict[str, Any] = {}
+    raw = plan.get("places") or {}
+    if not isinstance(raw, dict) or len(raw) > 400:
+        raise wrong
+    for entity_id, place in raw.items():
+        if not isinstance(entity_id, str) or not _PLACE.match(entity_id) or not isinstance(place, dict):
+            raise wrong
+        point = place.get("p")
+        if place.get("room") not in by_id:
+            continue  # its room has been taken away since; it goes back to where its area puts it
+        if not isinstance(point, list) or len(point) != 2:
+            raise wrong
+        places[entity_id] = {"room": place["room"], "p": [number(v, 0, 1) for v in point]}
+    return {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
+
+
+def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | None:
+    """The saved layout as this person may see it: no mention of an entity they may not read."""
+    if not isinstance(plan, dict):
+        return None
+    try:
+        plan = clean_plan(plan)
+    except ValueError:
+        return None  # an old or damaged one: the view draws the layout it makes from the rooms
+    for opening in plan["openings"]:
+        if "sensor" in opening and not can_read(opening["sensor"]):
+            del opening["sensor"]
+    plan["places"] = {entity: place for entity, place in plan["places"].items() if can_read(entity)}
+    return plan
 
 
 def _shown_tile(tile: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | None:
@@ -182,6 +314,10 @@ def dashboard_settings(
         shown = [t for t in (_shown_tile(tile, can_read) for tile in tiles) if t]
         if shown:
             settings["dashboard_tiles"] = shown[:MAX_TILES]
+    if options.get(CONF_DASHBOARD_HOUSE):
+        settings["house"] = {"plan": _shown_plan(options.get(CONF_DASHBOARD_HOUSE_PLAN), can_read)}
+        if can_edit:
+            result["house_revision"] = group_revision(options.get(CONF_DASHBOARD_HOUSE_PLAN))
     if can_edit:
         result["group_revisions"] = {
             section: group_revision(saved.get(section)) for section in GROUP_DOMAINS

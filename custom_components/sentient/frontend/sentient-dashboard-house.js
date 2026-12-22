@@ -1,0 +1,1077 @@
+/* The house view: the home as a lit scale model beside the real orb, one tap from the Sentient Dashboard.
+ *
+ * Shut, it is one house with its windows lit by the lights that are really on. A tap opens it into its floors, either side of
+ * the orb; a tap on a room works its lights, and sliding along a room dims them. Four ways of looking: light, warmth, watch
+ * (what's open, where something moved, the cameras) and mind (what Sentient remembers, in the room it is about). The strip
+ * along the bottom goes back through the last day in Home Assistant's own history. After "now" it shows only what is really set.
+ *
+ * The dashboard card owns this: it hands over Home Assistant, the entities it already found, its orb and what the buttons do.
+ * Nothing runs unless the house view is on in Settings and this screen is showing it.
+ */
+import {T} from "./vendor/three-r170.js";
+import {houseOf, inventory, partOf, picture, pictureOf, squeeze} from "./sentient-dashboard-house-plan.js";
+import {buildFloor, CY, figures, glows, H as WALL_HEIGHT, HEED, ICE, Lines, RIDGE, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
+import {CSS, useFont} from "./sentient-dashboard-house-style.js";
+
+const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
+const LENSES = [["light", "Light"], ["warmth", "Warmth"], ["watch", "Watch"], ["mind", "Mind"]];
+const FIRES = {light:"lights", warmth:"climate", watch:"security", mind:"ai"};
+const WET = ["rainy", "pouring", "lightning-rainy", "snowy-rainy", "hail"];
+const DOWN = ["unavailable", "unknown", undefined, null, ""];
+const list = (value) => Array.isArray(value) ? value : [];
+const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+const mix = (a, b, k) => a + (b - a) * k;
+const plain = (text) => String(text || "").toLocaleLowerCase().replace(/[’']/g, "");
+const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
+const own = (text) => `<span data-no-i18n>${esc(text)}</span>`;   // the house's own names and words: never translated
+
+/* ---------- Colour ---------- */
+const along = (stops, v) => {
+  let i = 1;
+  while (i < stops.length - 1 && v > stops[i][0]) i++;
+  const a = stops[i - 1], b = stops[i], u = clamp((v - a[0]) / (b[0] - a[0]), 0, 1);
+  return [1, 2, 3].map((j) => mix(a[j], b[j], u));
+};
+const kelvin = (k) => along([[2200, 1, .42, .1], [2700, 1, .56, .24], [4000, 1, .82, .6], [6500, .82, .93, 1]], k);
+const heat = (c) => along([[14, .02, .16, .95], [16.5, 0, .5, .95], [18.5, 0, .85, .75], [19.5, .85, .72, .3], [20.6, 1, .56, .1], [22, 1, .26, .05], [24, .95, .1, .08]], c);
+const css = (c, white = 0) => `rgb(${c.map((v) => Math.round(255 * (Math.pow(v, .6) * (1 - white) + white))).join()})`;
+
+export function createHouse(app) {
+  const el = document.createElement("div");
+  el.className = "house-view";
+  const root = el.attachShadow({mode:"open"});
+  root.innerHTML = `<style>${CSS}</style><main id="app" data-lens="light">
+    <div id="orb" aria-hidden="true"></div><canvas id="house" aria-hidden="true"></canvas><div id="tags"></div>
+    <button id="talk" type="button" aria-label="Tap to talk"></button>
+    <button id="clock" type="button" aria-label="Open"><b id="time" data-no-i18n></b><span id="date" data-no-i18n></span></button>
+    <p id="voice" aria-live="polite"></p>
+    <div id="sky"><b id="out" data-no-i18n></b><span id="next"></span></div>
+    <p id="state"></p><section id="shelf"></section><section id="open" hidden></section>
+    <footer><nav id="lens" aria-label="House">${LENSES.map(([key, name]) => `<button type="button" data-lens-to="${key}">${picture(key)}<span>${name}</span></button>`).join("")}</nav>
+      <form id="ask" autocomplete="off"><input id="q" type="text" enterkeyhint="send" maxlength="500" aria-label="Ask or tell Sentient something" placeholder="Ask or tell Sentient something"><button id="send" aria-label="Send">${picture("send")}</button></form>
+      <div id="modes"><button type="button" data-quick="hush" hidden>${picture("hush")}<span>Hush</span></button><button type="button" data-quick="guest_mode" hidden>${picture("guest")}<span>Guest</span></button><button type="button" data-quick="security" hidden>${picture("alarm")}<span>Security</span></button><button type="button" id="flip" data-leave>${picture("grid")}<span>Dashboard</span></button><button type="button" id="foldw" data-fold>${picture("house")}<span>Open</span></button></div></footer>
+    <div id="day" hidden><svg id="trace" preserveAspectRatio="none" aria-hidden="true"></svg><div id="hours" aria-hidden="true"></div><input id="when" type="range" min="0" max="${SPAN}" step="1" value="${NOW}" aria-label="Go back through the day"></div>
+    <button id="flipn" type="button" data-leave hidden>${picture("grid")}<span>Dashboard</span></button><button id="fold" type="button" data-fold hidden>${picture("house")}<span>Close</span></button>
+    <p id="hint" hidden>Tap the house to open it, or drag to turn it</p><button id="now" type="button" hidden>Back to now</button>
+    <div id="broken" role="status" hidden><p>This screen can’t draw the 3D house.</p><button type="button" class="go" data-leave>Dashboard</button></div></main>`;
+  useFont();
+  const $ = (id) => root.getElementById(id);
+  const stage = $("app"), calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const hass = () => app.hass(), states = () => hass().states || {}, profile = () => app.profile() || {};
+
+  /* ---------- The house as it is now ---------- */
+  let home, stock, mains = [], homeKey = "";
+  const roomOf = (id) => home.rooms.find((room) => room.id === id), whole = (id) => partOf(home, roomOf(id));
+  const parts = (room) => home.rooms.filter((q) => q === room || q.of === room.id);
+  const lampsIn = (room) => home.lamps.filter((lamp) => whole(lamp.room) === room), thingsIn = (room) => home.things.filter((thing) => whole(thing.room) === room);
+  let t = NOW, lens = "light", focus = null, shut = true, star = null, said = null, asking = false, conversation = null;
+  const live = () => t === NOW, stamp = (m) => Date.now() - (NOW - m) * MINUTE;
+
+  /* ---------- The last day, from Home Assistant's history ---------- */
+  let past = null, pastAt = 0, pastLoading = false;
+  let minded = new Set();   // every entity this view shows: anything else changing draws nothing
+  const watched = () => [...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion].map((row) => row.id)
+    .concat(mains.flatMap((room) => room.temps).filter((id) => id.startsWith("sensor.")), list(profile().weather).slice(0, 1));
+  async function loadPast() {
+    if (pastLoading || !showing || Date.now() - pastAt < 30 * MINUTE) return;
+    pastLoading = true;
+    try {
+      const entity_ids = [...new Set(watched())];
+      const rows = entity_ids.length ? await hass().callWS({type:"history/history_during_period", start_time:new Date(Date.now() - NOW * MINUTE).toISOString(), entity_ids, minimal_response:true, no_attributes:true, significant_changes_only:false}) : {};
+      past = Object.fromEntries(Object.entries(rows || {}).map(([id, changes]) => [id, list(changes).map((row) => [(row.lu ?? row.lc ?? 0) * 1000, row.s])]));
+    } catch { past ??= null; }   // no recorder, or not allowed: the view stays live only
+    pastAt = Date.now();
+    pastLoading = false;
+    if (gone) return;
+    trace(); layout(); paint();
+  }
+  // the change that was in force at minute m: [when, state]
+  const changeAt = (id, m) => {
+    const rows = past?.[id];
+    if (!rows?.length) return null;
+    const at = stamp(m);
+    let low = 0, high = rows.length;
+    while (low < high) { const mid = low + high >> 1; if (rows[mid][0] <= at) low = mid + 1; else high = mid; }
+    return low ? rows[low - 1] : null;
+  };
+  const stateOf = (id) => live() ? waiting.get(id)?.state ?? states()[id]?.state : changeAt(id, t)?.[1];
+  const minutesSince = (when) => Math.max(0, (stamp(t) - when) / MINUTE);
+
+  /* ---------- What the house is doing ---------- */
+  const waiting = new Map();   // what was just asked for, shown until Home Assistant answers
+  const hope = (id, state, v) => { waiting.set(id, {state, v, until:Date.now() + 5000}); };
+  function lampNow(lamp) {
+    const state = states()[lamp.id], ask = live() && waiting.get(lamp.id), on = stateOf(lamp.id) === "on";
+    if (!live()) return {on, v:on ? .9 : 0, c:kelvin(2700)};
+    const more = state?.attributes || {}, v = ask?.v ?? (Number.isFinite(more.brightness) ? more.brightness / 255 : 1);
+    const colour = ["hs", "xy", "rgb", "rgbw", "rgbww"].includes(more.color_mode) && list(more.rgb_color).length === 3
+      ? more.rgb_color.map((x) => Math.pow(x / 255, 1.7)) : kelvin(more.color_temp_kelvin || 2700);
+    return {on, v:on ? Math.max(.02, v) : 0, c:colour};
+  }
+  const lit = (lamp) => stateOf(lamp.id) === "on";
+  const fahrenheit = () => hass().config?.unit_system?.temperature === "°F", celsius = (v) => fahrenheit() ? (v - 32) / 1.8 : v;
+  const number = (v, digits = 1) => Number(v).toLocaleString(locale(), {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  function degrees(room) {   // in the house's own unit
+    const values = room.temps.map((id) => {
+      if (id.startsWith("climate.")) return live() ? parseFloat(states()[id]?.attributes?.current_temperature) : NaN;
+      const unit = states()[id]?.attributes?.unit_of_measurement, v = parseFloat(stateOf(id));
+      return unit === "°F" && !fahrenheit() ? (v - 32) / 1.8 : unit === "°C" && fahrenheit() ? v * 1.8 + 32 : v;
+    }).filter(Number.isFinite);
+    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
+  }
+  // minutes since something moved in a room, or null where nothing can tell
+  function moved(room) {
+    const ages = room.motion.map((id) => {
+      const state = stateOf(id);
+      if (state === "on") return 0;
+      if (live()) return state === "off" ? minutesSince(Date.parse(states()[id].last_changed)) : NaN;
+      const rows = past?.[id] || [], at = stamp(t);
+      for (let i = rows.length - 1; i >= 0; i--) if (rows[i][0] <= at && rows[i][1] === "on") return minutesSince(rows[i + 1]?.[0] ?? at);
+      return NaN;
+    }).filter(Number.isFinite);
+    return ages.length ? Math.min(...ages) : null;
+  }
+  const openNow = () => home.contacts.filter((contact) => stateOf(contact.id) === "on").map((contact) => {
+    const since = live() ? Date.parse(states()[contact.id]?.last_changed) : changeAt(contact.id, t)?.[0];
+    const drawn = home.openings.find((opening) => opening.sensor === contact.id);
+    return {...contact, room:drawn ? drawn.room : contact.room, opening:drawn, minutes:Number.isFinite(since) ? minutesSince(since) : 0};
+  });
+  const weather = () => states()[list(profile().weather)[0]];
+  const raining = () => WET.includes(live() ? weather()?.state : changeAt(list(profile().weather)[0], t)?.[1]);
+  const guests = () => app.sensor("guest_mode")?.state === "on";
+  const seen = (camera) => {   // a Frigate camera's own "person" sensor, when it has one
+    const sensor = `binary_sensor.${camera.split(".")[1]}_person_occupancy`;
+    return live() && states()[sensor]?.state === "on";
+  };
+
+  /* ---------- What Sentient remembers, in the room it is about ---------- */
+  let known = [], knownAt = 0;
+  async function loadKnown() {
+    if (Date.now() - knownAt < 2 * MINUTE) return;
+    knownAt = Date.now();
+    try {
+      const {items} = await hass().callWS({type:"sentient/memories"});
+      if (gone) return;
+      known = list(items).filter((item) => item.text && !item.owner);   // a note about one person isn't put on a wall
+      settleKnown(); paint();
+    } catch { /* not allowed for this person, or not set up: the view says there is nothing to show */ }
+  }
+  let memories = [];
+  function settleKnown() {
+    const count = new Map();
+    memories = [];
+    for (const item of known) {
+      const links = list(item.links).map(String);
+      const room = mains.find((q) => q.area && links.includes("area:" + q.area))
+        || mains.find((q) => links.some((id) => id.includes(".") && [...lampsIn(q), ...thingsIn(q)].some((row) => row.id === id)))
+        || mains.find((q) => plain(item.text).includes(plain(q.name)));
+      if (!room || (count.get(room) || 0) >= 6) continue;
+      count.set(room, (count.get(room) || 0) + 1);
+      memories.push({id:item.id, text:item.text, room});
+    }
+    if (star != null && !memories[star]) star = null;
+  }
+  const remembered = () => guests() ? [] : memories;
+
+  /* ---------- Words ---------- */
+  const locale = () => { const l = hass().locale?.language || hass().language || "en"; return l === "en" ? "en-GB" : l; };
+  const twelve = () => ({"12":true, "24":false})[hass().locale?.time_format];
+  const clockAt = (when) => new Date(when).toLocaleTimeString(locale(), {hour:"2-digit", minute:"2-digit", ...(twelve() !== undefined && {hour12:twelve()})});
+  const span = (m) => m < 90 ? `${Math.max(1, Math.round(m))} min` : `${Math.round(m / 60)} h`;
+  const line = (text) => `<span>${esc(text)}</span>`;
+
+  /* ---------- The stage ---------- */
+  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}};
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 12000), canvas = $("house");
+  const gl = new T.WebGLRenderer({canvas, antialias:true, alpha:true, premultipliedAlpha:true, powerPreference:"high-performance"});
+  gl.setClearColor(0, 0);
+  const FL = [], beam = new Lines(240, uni, {value:1});
+  beam.mesh.material.depthTest = false;
+  scene.add(beam.mesh);
+  let outline = [], TOP = 0, cut = null, baked = false;
+  const free = (floor) => { scene.remove(floor.group); floor.group.traverse((o) => { o.geometry?.dispose(); o.material?.dispose(); }); };
+
+  function build() {
+    FL.splice(0).forEach(free);
+    FL.push(...home.floors.map((_, f) => buildFloor(home, f, uni)));
+    const top = FL.length - 1;
+    const box = (rooms, y0, y1, edge) => {
+      const at = (k, fn) => fn(...rooms.map((r) => r[k]));
+      return [at(0, Math.min) - edge, at(2, Math.max) + edge].flatMap((x) => [at(1, Math.min) - edge, at(3, Math.max) + edge].flatMap((z) => [[x, y0, z], [x, y1, z]]));
+    };
+    outline = [];
+    for (const F of FL) {
+      F.glow = glows(24, uni);
+      F.fig = figures(12, uni, F.u.uDim);
+      F.shell = shellOf(home, F.f, uni, F);
+      F.group.add(F.glow.mesh, F.fig.mesh, F.shell.mesh, F.shell.lines);
+      F.levels = F.lamps.map(() => 0);
+      F.group.rotation.order = "XYZ";
+      F.c = {x:0, y:0, z:0, s:50, a:.4, b:0, d:0};
+      F.g = {...F.c};
+      scene.add(F.group);
+      const all = F.rooms.map((q) => q.r), inside = F.inside.map((q) => q.r), up = F.f * STOREY;
+      F.pts = [...box(all, -.2, 0, .22), ...box(inside, 0, 1.1, .1)];   // the corners used to fit it to the screen
+      const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
+        (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
+      outline.push(...[...(F.f ? [] : box(all, -.2, .55, .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
+    }
+    TOP = top * STOREY + WALL_HEIGHT + RIDGE + .3;
+    cut = shut ? TOP : Math.min(cut ?? 0, TOP);
+    baked = false;
+  }
+  // light is worked out a slice at a time, so the screen never waits for it
+  function bake(budget) {
+    const end = performance.now() + budget;
+    for (const F of FL) {
+      F.at ??= 0;
+      while (F.at < F.count) {
+        F.bake(F.at++);
+        if (!(F.at & 63) && performance.now() > end) { F.done(); return false; }
+      }
+      if (!F.ok) { F.ok = true; F.done(); }
+    }
+    return true;
+  }
+
+  /* ---------- Where everything sits ---------- */
+  let W = 0, V = 0, orb = {x:0, y:0, r:0}, orbNow = null, narrow = false, squat = false, spin = .62, turning = false, shutBox = [0, 0, 0, 0];
+  /* the biggest and best-centred way to get these points inside a box on the screen */
+  function fit(points, a, b, [x0, y0, x1, y1], max = 1e9) {
+    const D = V / 2 / Math.tan(Math.PI / 18), ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b);
+    const q = points.map(([x, y, z]) => { const X = x * cb + z * sb, Z = z * cb - x * sb; return [X, y * ca - Z * sa, y * sa + Z * ca]; });
+    let s = 40, x = 0, y = 0;
+    for (let n = 0; n < 6; n++) {
+      const u = q.map(([X, Y, Z]) => { const k = D / (D - Z * s); return [(x + X * s) * k, (y + Y * s) * k]; });
+      const l = Math.min(...u.map((p) => p[0])), r = Math.max(...u.map((p) => p[0])), d = Math.min(...u.map((p) => p[1])), top = Math.max(...u.map((p) => p[1]));
+      const f = n < 5 ? Math.min((x1 - x0) / (r - l), (y1 - y0) / (top - d), max / s) : 1;
+      x = x * f + ((x0 + x1) / 2 - W / 2) - (l + r) / 2 * f;
+      y = y * f + (V / 2 - (y0 + y1) / 2) - (d + top) / 2 * f;
+      s *= f;
+    }
+    return {x, y, s};
+  }
+  const place = (id, style) => { const node = $(id); if (node._at !== style) node.style.cssText = node._at = style; };
+  function layout() {
+    if (!W || !FL.length) return;
+    const bare = lens === "light", day = $("day").hidden ? 0 : 1;
+    const foot = (narrow ? bare ? 178 : 268 : squat && bare ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
+    stage.classList.toggle("no-day", !day);
+    if (focus) {
+      const all = parts(focus).map((p) => p.r), F = FL[focus.f], side = (i) => all.map((r) => r[i]), a = Math.min(...side(0)), b = Math.min(...side(1)), c = Math.max(...side(2)), d = Math.max(...side(3));
+      const wide = narrow ? W - 40 : Math.min(W * .42, 760), tall = narrow ? V * .3 : V * .52, tilt = .86, yaw = narrow ? 0 : .16;
+      const s = Math.min(wide / 3.4, wide / (c - a + .6), tall / ((d - b) * Math.sin(tilt) + 1.1)), px = narrow ? W / 2 : W * .31, py = narrow ? V * .33 : V * .47;
+      const cx = (a + c) / 2, cz = (b + d) / 2, X = cx * Math.cos(yaw) + cz * Math.sin(yaw), Z = -cx * Math.sin(yaw) + cz * Math.cos(yaw);
+      for (const G of FL) Object.assign(G.g, G === F ? {x:px - W / 2 - X * s, y:V / 2 - py + Z * Math.sin(tilt) * s, s, a:tilt, b:yaw, d:1} : {d:0});
+      orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
+      uni.uM.value = s;
+    } else if (shut) {
+      const low = V - (bare && !narrow ? 158 - (day ? 0 : 50) : foot) - 30, tilt = narrow ? .5 : .44;
+      if (narrow) { const r = Math.min(V * .066, 62); orb = {x:W / 2, y:152 + r, r}; }
+      else { const r = Math.min((low - top) * .4, W * .135); orb = {x:Math.max(W * .2, r * 1.15 + 18), y:(top + low) / 2, r}; }
+      shutBox = narrow ? [14, orb.y + orb.r + 18, W - 14, low] : [orb.x + orb.r * 1.13 + 24, top, W - 26, low];
+      const g = fit(outline, tilt, spin, shutBox);
+      for (const F of FL) { const up = F.f * STOREY * g.s; Object.assign(F.g, {x:g.x, y:g.y + up * Math.cos(tilt), z:up * Math.sin(tilt), s:g.s, a:tilt, b:spin, d:1}); }
+      uni.uM.value = g.s;
+      place("hint", `left:${(shutBox[0] + shutBox[2]) / 2}px;top:${low + 4}px`);
+    } else {
+      /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
+      const tall = (F) => (Math.max(...F.rooms.map((q) => q.r[3])) - Math.min(...F.rooms.map((q) => q.r[1]))) * .8 + 1.1, gap = 14;
+      const stack = (floors, [x0, y0, x1, y1]) => {
+        const all = floors.reduce((n, F) => n + tall(F), 0), room = y1 - y0 - gap * (floors.length - 1);
+        let y = y0;
+        return floors.slice().sort((a, b) => b.f - a.f).map((F) => { const h = room * tall(F) / all, row = [F, [x0, y, x1, y + h]]; y += h + gap; return row; });
+      };
+      let boxes, tilt, side;
+      if (narrow) {
+        const r = Math.min(V * .066, 62);
+        orb = {x:W / 2, y:152 + r, r};
+        boxes = stack(FL, [13, orb.y + r + 22, W - 13, V - foot]);
+        tilt = .92; side = () => 0;
+      } else {
+        const h = V - foot - top, r = Math.min(h * .46, W * .135), ring = r * 1.13, half = Math.floor(FL.length / 2), left = FL.slice(0, half), right = FL.slice(half);
+        orb = left.length ? {x:W / 2, y:top + h * .5, r} : {x:Math.max(W * .2, ring + 18), y:top + h * .5, r};
+        boxes = left.length ? [...stack(left, [16, top, W / 2 - ring - 18, V - foot]), ...stack(right, [W / 2 + ring + 18, top, W - 16, V - foot])] : [[FL[0], [orb.x + ring + 30, top, W - 26, V - foot]]];
+        tilt = .9; side = (F) => left.length ? left.includes(F) ? .075 : -.075 : 0;
+      }
+      const s = Math.min(...boxes.map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
+      for (const [F, box] of boxes) Object.assign(F.g, fit(F.pts, tilt, side(F), box, s), {a:tilt, b:side(F), d:1});
+      uni.uM.value = s;
+    }
+    if (!shut) for (const F of FL) F.g.z = 0;
+    const D0 = V / 2 / Math.tan(Math.PI / 18);
+    cam.aspect = W / V; cam.position.set(0, 0, D0); cam.near = D0 * .3; cam.far = D0 * 2.4;
+    cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    place("talk", `left:${orb.x - orb.r}px;top:${orb.y - orb.r}px;width:${orb.r * 2}px;height:${orb.r * 2}px`);
+    place("flipn", `top:${orb.y - 22}px`); place("fold", `top:${orb.y - 22}px`);
+    $("flipn").hidden = !narrow || !!focus; $("fold").hidden = !narrow || !!focus || shut; $("hint").hidden = !shut;
+    place("state", `top:${orb.y + orb.r + (narrow ? 4 : 30)}px;left:${orb.x}px`);
+    $("state").hidden = !!focus || narrow || orb.y + orb.r + 58 > V - (shut ? 158 : 262);
+    place("now", `left:${orb.x}px;top:${orb.y + orb.r + (narrow ? -20 : 14)}px`);
+    const drop = day ? 0 : 50;
+    place("shelf", narrow ? `bottom:${176 - drop}px;height:84px` : `bottom:${152 - drop}px;height:116px`);
+    place("open", narrow ? `left:16px;right:16px;top:${V * .52}px;bottom:${180 - drop}px;overflow:auto`
+      : `left:${W * .57}px;width:${Math.min(W * .36, 600)}px;top:${V * .36}px;max-height:${V * .64 - 146}px;overflow:hidden auto`);
+    wake();
+  }
+  function size() {
+    W = stage.clientWidth; V = stage.clientHeight;
+    if (!W || !V) return;
+    narrow = W < 761; squat = !narrow && V < 520;
+    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    gl.setSize(W, V, false);
+    uni.uRes.value.set(W, V);
+    for (const node of tags.values()) node._w = undefined;
+    layout();
+    if (home) paint();
+  }
+
+  /* ---------- Names, things and warnings pinned to the model ---------- */
+  const tags = new Map(), v3 = new T.Vector3();
+  function tag(id, html, cls, floor, point, label, data) {
+    let node = tags.get(id);
+    if (!node) {
+      node = document.createElement("button");
+      node.type = "button";
+      node.style.opacity = node._o = 0;   // placeTags brings it in once it knows where it goes
+      Object.assign(node.dataset, data);
+      $("tags").append(node);
+      tags.set(id, node);
+    }
+    if (node._h !== html) { node.innerHTML = node._h = html; node._w = undefined; }
+    if (node._c !== cls) { node.className = "tag " + (node._c = cls); node._w = undefined; }
+    if (node._l !== label) { node.setAttribute("aria-label", node._l = label); node.title = label; }
+    Object.assign(node, {_f:floor, _p:point, _on:true});
+    return node;
+  }
+  const spot = (row) => { const [a, b, c, d] = roomOf(row.room).r; return [a + (c - a) * row.p[0], row.y ? Math.min(row.y, 1.2) : .95, b + (d - b) * row.p[1]]; };
+  const pictured = (row) => row.y ? picture("bulb") : /^mdi:[a-z0-9-]+$/.test(row.icon || "") ? `<ha-icon icon="${row.icon}"></ha-icon>` : picture(pictureOf(row));
+  // on the model itself: everything in a room with a few things, only what is on in a crowded one or on a small screen
+  function pinned() {
+    const rows = [];
+    for (const room of mains) {
+      const lamps = lampsIn(room), all = [...thingsIn(room), ...(lamps.length > 1 ? lamps : [])], crowded = narrow || squat || all.length > 6;
+      rows.push(...all.filter((row) => !crowded || stateOf(row.id) === "on").slice(0, 8));
+    }
+    return rows;
+  }
+  function drawTags() {
+    for (const node of tags.values()) node._on = false;
+    const open = openNow(), px = uni.uM.value, things = !shut && !focus && lens === "light" ? pinned() : [];
+    const doorAt = (contact) => FL[whole(contact.room)?.f]?.openings.find((opening) => opening.sensor === contact.id);
+    if (!shut && !focus) for (const room of mains) {
+      const [a, b, c, d] = room.r, big = Math.max(...parts(room).map((q) => (q.r[2] - q.r[0]) * (q.r[3] - q.r[1])));
+      if ((narrow || squat) && big < (squat ? 7 : 3)) continue;
+      const v = degrees(room), age = moved(room);
+      let info = "";
+      if (lens === "warmth") info = v == null ? "" : `<i data-no-i18n>${number(v)}°</i>`;
+      else if (narrow) info = "";
+      else if (lens === "light" && live()) {
+        const on = lampsIn(room).filter(lit), top = on.length ? Math.max(...on.map((lamp) => lampNow(lamp).v)) : 0;
+        info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
+      } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
+      const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
+      const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [(a + c) / 2, 0, room.out ? d - .55 : (b + d) / 2],
+        room.name, {look:room.id});
+      node._room = [-wide / 2, -deep / 2, wide / 2, deep / 2];
+      const most = room.out ? "" : Math.max(54, wide * .98) + "px";
+      if (node.style.maxWidth !== most) node.style.maxWidth = most;
+    }
+    for (const row of things) {
+      const on = stateOf(row.id) === "on", node = tag("d-" + row.id, pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, {flip:row.id});
+      node.setAttribute("aria-pressed", on);
+      const [a, b, c, d] = roomOf(row.room).r, [x, , z] = node._p;
+      node._room = [Math.min(0, (a + .35 - x) * px), Math.min(0, (b + .5 - z) * px * .78), Math.max(0, (c - .35 - x) * px), Math.max(0, (d - .2 - z) * px * .78)];
+    }
+    if (!shut && !focus && lens === "mind") {
+      const nth = new Map(), all = remembered();
+      all.forEach((item, i) => {
+        const room = item.room, k = nth.get(room) || 0, n = all.filter((q) => q.room === room).length, [a, b, c, d] = room.r;
+        nth.set(room, k + 1);
+        tag("s-" + item.id, "", "star", room.f, [a + (c - a) * ((k + 1) / (n + 1)), 1.7 + (k % 2) * .7, b + (d - b) * (.28 + .2 * (k % 3))], "Memory", {star:i}).setAttribute("aria-pressed", star === i);
+      });
+    }
+    if (lens !== "mind") for (const contact of open) {
+      const room = whole(contact.room);
+      if (!room || focus && focus !== room) continue;
+      const q = doorAt(contact);
+      const point = q ? shut ? q.ns ? [q.m, 1.5, q.k + q.out[1] * .5] : [q.k + q.out[0] * .5, 1.5, q.m]
+        : q.ns ? [q.m, q.door ? .1 : 1.5, q.k + q.out[1] * (q.door ? .75 : .25)] : [q.k + q.out[0] * .5, 1.3, q.m]
+        : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
+      tag("o-" + contact.id, `${own(contact.name)} <i>${lens === "watch" || focus ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, shut ? {fold:""} : {look:room.id});
+      tags.get("o-" + contact.id).toggleAttribute("data-fold", shut);
+      if (!shut) tags.get("o-" + contact.id).dataset.look = room.id;
+    }
+    for (const [id, node] of tags) if (!node._on) { node.remove(); tags.delete(id); }
+  }
+  /* warnings go exactly where they belong, then things, then names: each steps aside for what is already there, and one
+     that fits nowhere in its room is left out (the room itself still answers a tap, and holds everything in it) */
+  const RANK = {warn:0, star:1, thing:2, room:3}, rankOf = (node) => RANK[node._c.split(" ")[0]];
+  const NUDGE = [0, .2, -.2, .4, -.4, .7, -.7, 1, -1], STEPS = NUDGE.flatMap((dy) => NUDGE.map((dx) => [dx, dy])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
+  function placeTags() {
+    const used = [], shown = !shut && cut <= .4;
+    for (const F of FL) F.group.updateMatrixWorld();
+    for (const node of [...tags.values()].sort((a, b) => rankOf(a) - rankOf(b))) {
+      const F = FL[node._f], rank = rankOf(node);
+      v3.set(...node._p).applyMatrix4(F.group.matrixWorld).project(cam);
+      let x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * V, fits = true;
+      if (node._w === undefined) { node._w = node.offsetWidth; node._t = node.offsetHeight; node._step = 0; }
+      const w = rank === 1 || rank === 2 ? 30 : node._w, h = rank === 1 || rank === 2 ? 30 : node._t - (rank ? 6 : 0);
+      const free = (px, py) => used.every((u) => Math.abs(u[0] - px) >= (u[2] + w) / 2 || Math.abs(u[1] - py) >= (u[3] + h) / 2);
+      if (!rank) {
+        x = clamp(x, w / 2 + 8, W - w / 2 - 8);
+        for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < h + 2) y = u[1] - h - 4;
+      } else if (rank > 1 && shown) {
+        // how far it may move and still be in its own room
+        const [left, up, right, down] = node._room, go = ([dx, dy]) => rank === 2 ? [x + clamp(dx * 200, left, right), y + clamp(dy * 60, up, down)]
+          : [x + dx * Math.max(0, right - w / 2 - 4), y + dy * Math.max(0, down - h / 2)];
+        const at = [node._step, ...STEPS.keys()].find((i) => free(...go(STEPS[i])));
+        fits = at !== undefined;
+        node._step = at ?? 0;
+        [x, y] = go(STEPS[node._step]);
+      }
+      if (fits) used.push([x, y, w, h]);
+      node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
+      const o = !rank && shut ? 1 : !shown || !fits ? 0 : Math.max(0, (F.c.d - .3) / .7);
+      if (node._o !== o) { node.style.opacity = node._o = o; node.style.pointerEvents = o ? "" : "none"; }
+    }
+  }
+
+  /* ---------- One picture of the house ---------- */
+  let clock = 0, dirty = 2, hot = null;
+  const wake = () => { dirty = 2; };
+  const world = (p) => [p.x - W / 2, V / 2 - p.y, 0];
+  function frame(dt) {
+    clock += dt;
+    uni.uT.value = calm.matches ? 0 : clock;
+    const k = calm.matches ? 1 : 1 - Math.exp(-dt * 5.2), quick = calm.matches ? 1 : 1 - Math.exp(-dt * 11);
+    let move = false;
+    /* opening: the slice runs down from the ridge first, then the floors part. Shutting: the floors meet, then it runs back up. */
+    const met = FL.every((F) => Math.hypot(F.c.x - F.g.x, F.c.y - F.g.y) < F.g.s * .3), goal = shut ? met || calm.matches ? TOP : cut : 0;
+    if (cut !== goal) { cut = calm.matches ? goal : goal > cut ? Math.min(goal, cut + dt * 9) : Math.max(goal, cut - dt * 9); move = true; }
+    const held = !shut && cut > STOREY * (FL.length - 1) + .4 && FL.length > 1;
+    for (const F of FL) {
+      if (held) move = true;
+      else for (const q of ["x", "y", "z", "s", "a", "b", "d"]) {
+        const g = F.g[q] ?? 0, n = mix(F.c[q], g, turning ? 1 : k);
+        if (Math.abs(n - g) > (q < "x" ? .002 : .15)) move = true;
+        F.c[q] = n;
+      }
+      F.group.position.set(F.c.x, F.c.y, F.c.z); F.group.scale.setScalar(F.c.s); F.group.rotation.set(F.c.a, F.c.b, 0);
+      F.u.uDim.value = F.c.d; F.group.visible = F.c.d > .01; F.group.renderOrder = F.f;
+      const S = F.shell, slice = cut - F.f * STOREY;
+      S.u.uCut.value = slice; S.mesh.visible = S.lines.visible = slice > .02;
+      S.u.uLine.value = clamp(slice / (F.f === FL.length - 1 ? WALL_HEIGHT + RIDGE : WALL_HEIGHT), 0, 1) ** 2;
+      F.u.uAmb.value = mix(F.u.uAmb.value, lens === "light" ? 1 : .7, k);
+    }
+    orbNow ??= {...orb};
+    for (const q of ["x", "y", "r"]) { const n = mix(orbNow[q], orb[q], k); if (Math.abs(n - orb[q]) > .2) move = true; orbNow[q] = n; }
+    placeOrb();
+    uni.uRain.value = mix(uni.uRain.value, raining() ? 1 : 0, quick);
+    const open = openNow(), strength = lens === "light" || focus ? 1 : lens === "warmth" ? .16 : .34;
+    for (const F of FL) {
+      F.glow.start();
+      F.lamps.forEach((source, i) => {
+        const ls = source.ids.map((id) => lampNow(home.lamps.find((lamp) => lamp.id === id)));
+        const goalNow = ls.reduce((sum, l) => sum + l.v, 0) / ls.length, on = ls.filter((l) => l.on);
+        let s = mix(F.levels[i], goalNow, quick);
+        if (Math.abs(s - goalNow) > .004) move = true; else s = goalNow;
+        F.levels[i] = s;
+        const c = on.length ? [0, 1, 2].map((j) => on.reduce((sum, l) => sum + l.c[j], 0) / on.length) : source.last || kelvin(2700), b = s * strength;
+        source.last = c;
+        F.u.uL.value[i].set(c[0] * b, c[1] * b, c[2] * b);
+        if (s > .01) F.glow.put(F.lampAt[i], c.map((x) => x * b * (.55 + .45 * s)), 2.6 * (.7 + .3 * source.pow));
+      });
+      if (lens === "light" || focus) for (const row of home.things) {
+        if (roomOf(row.room).f !== F.f || stateOf(row.id) !== "on") continue;
+        const p = spot(row);
+        F.glow.put([p[0], .7, p[2]], ["wax", "heat", "bed"].includes(pictureOf(row)) ? [.5, .16, .03] : [0, .4, .42], 1.5);
+      }
+      F.glow.end();
+      if (F.shell.mesh.visible) {
+        const w = F.shell.u.uW.value;
+        for (const v of w) v.set(0, 0, 0);
+        F.lamps.forEach((source, i) => { const v = w[F.slot.get(source.room)], q = F.u.uL.value[i]; v.set(Math.min(1.1, v.x + q.x), Math.min(1.1, v.y + q.y), Math.min(1.1, v.z + q.z)); });
+      }
+      for (const room of F.rooms) {
+        if (room.of) continue;
+        const i = F.slot.get(room.id), tint = F.u.uR.value[i], v = lens === "warmth" && !focus && !room.out ? degrees(room) : null;
+        let c = [0, .5, .5], a = 0;
+        if (v != null) { c = heat(celsius(v)); a = .82; }
+        else if (lens === "mind" && !focus && remembered().some((item) => item.room === room)) { c = [0, .55, .6]; a = .25; }
+        tint.set(mix(tint.x, c[0], quick), mix(tint.y, c[1], quick), mix(tint.z, c[2], quick), mix(tint.w, a, quick));
+        if (Math.abs(tint.w - a) > .005) move = true;
+        const h = hot === room ? 1 : 0;
+        F.u.uH.value[i] = mix(F.u.uH.value[i], h, quick);
+        if (Math.abs(F.u.uH.value[i] - h) > .01) move = true;
+      }
+      drawMoving(F, open);
+    }
+    drawBeams(open);
+    placeTags();
+    if (move) wake();
+    gl.render(scene, cam);
+  }
+  /* what changes by itself: doors and windows, where something moved, the rain */
+  function drawMoving(F, open) {
+    const walls = cut - F.f * STOREY > 1.6, off = walls ? .1 : 0, L = F.live, pulse = .75 + .25 * Math.sin(clock * 3);
+    L.start(); F.fig.start();
+    for (const o of F.openings) {
+      const ajar = o.sensor && open.some((contact) => contact.id === o.sensor);
+      const q = (m, y, e = 0) => o.ns ? [m, y, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y, m];
+      const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.door ? 1.05 : 1.2;
+      if (!ajar) {
+        if (o.door) L.path([q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0)], CY, .9, 2);
+        else L.path(walls ? [q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0), q(o.a, y0)] : [q(o.a, y0), q(o.a, y1 - .3), q(o.b, y1 - .3), q(o.b, y0)], CY, .7, 2);
+        continue;
+      }
+      const wide = o.b - o.a, end = [o.a + Math.cos(1.15) * wide, Math.sin(1.15) * wide];
+      L.path([q(o.a, y0), q(o.a, y1), q(end[0], y1, end[1]), q(end[0], y0, end[1]), q(o.a, y0)], HEED, pulse * 1.1, 3.4);
+      L.path([q(o.a, y0), q(o.b, y0), q(o.b, y1)], HEED, pulse * .77, 3.4);
+    }
+    if (lens === "light" || lens === "watch") for (const room of F.inside) {
+      if (room.of) continue;
+      const age = moved(room), hold = lens === "watch" ? 12 : 4;
+      if (age == null || age >= hold) continue;
+      const [a, b, c, d] = room.r, j = room.id.length * 1.9 + a, x = (a + c) / 2 + Math.sin(j) * (c - a) * .16, z = (b + d) / 2 + (d - b) * .12;
+      const strong = (1 - age / hold) * (lens === "watch" ? 1.2 : .6), u = calm.matches ? .4 : (((clock * .5 + j) % 1) + 1) % 1;
+      F.fig.put(x, 0, z, age < 1.5 ? [.35, 1, 1] : CY, strong);
+      L.ring(x, .02, z, .22 + u * .5, CY, (1 - u) * strong, 2);
+    }
+    const yard = F.rooms.find((room) => room.out);
+    if (yard && uni.uRain.value > .5) for (let i = 0; i < 46; i++) {
+      const h = (i * 7.31) % 1, x = yard.r[0] + ((i * 3.77) % 1) * (yard.r[2] - yard.r[0]), z = yard.r[1] + ((i * 5.13) % 1) * (yard.r[3] - yard.r[1]);
+      const y = (cut > 3 ? 7 : 2.6) * (1 - ((clock * (cut > 3 ? .75 : 1.5) + h * 9.7) % 1));
+      if (!F.inside.some((q) => x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3])) L.seg([x, y, z], [x, y + .26, z], [.4, .85, 1], .42, 1.3);
+    }
+    if (lens === "mind" && !focus) for (const node of tags.values()) {
+      if (node._c === "star" && node._f === F.f) L.seg([node._p[0], 0, node._p[2]], node._p, CY, node.getAttribute("aria-pressed") === "true" ? .9 : .35, 1.6);
+    }
+    L.end(); F.fig.end();
+  }
+  /* Sentient reaching into the rooms it is talking about */
+  function beams(open) {
+    if (said?.rooms.length) return said.rooms.map((room) => [room, CY, 1]);
+    if (lens === "mind") return [...new Set(remembered().map((item) => item.room))].map((room) => [room, CY, star != null && remembered()[star]?.room === room ? 1.2 : .55]);
+    return narrow ? [] : open.filter((contact) => contact.room).map((contact) => [whole(contact.room), HEED, .7, contact.id]);
+  }
+  function drawBeams(open) {
+    beam.start();
+    if (!shut && !focus && cut < .4) {
+      const from = world(orbNow);
+      for (const [room, colour, strong, contact] of beams(open)) {
+        const F = FL[room.f], pin = contact && tags.get("o-" + contact);
+        F.group.updateMatrixWorld();
+        if (pin) v3.set(...pin._p); else v3.set((room.r[0] + room.r[2]) / 2, .02, (room.r[1] + room.r[3]) / 2);
+        v3.applyMatrix4(F.group.matrixWorld);
+        const dx = v3.x - from[0], dy = v3.y - from[1], l = Math.hypot(dx, dy) || 1, s = orbNow.r * 1.02 / l, a = [from[0] + dx * s, from[1] + dy * s], pts = [];
+        for (let i = 0; i <= 18; i++) { const u = i / 18; pts.push([a[0] + (v3.x - a[0]) * u, a[1] + (v3.y - a[1]) * u + Math.sin(u * Math.PI) * l * .12, 0]); }
+        for (let i = 1; i < pts.length; i++) {
+          beam.seg(pts[i - 1], pts[i], colour, strong * (.35 + .3 * Math.sin(i / 18 * Math.PI)), 2);
+          const head = ((clock * .55 + l * .003) % 1.25) * 18;
+          if (Math.abs(i - head) < 2.6) beam.seg(pts[i - 1], pts[i], ICE, strong * (1 - Math.abs(i - head) / 2.6), 4);
+        }
+      }
+    }
+    beam.end();
+  }
+
+  /* ---------- The orb: the dashboard's own, borrowed while this view shows ---------- */
+  let holo = null;
+  function placeOrb() {
+    const {width, height} = app.orbSize, k = orbNow.r / .9 * 2 / height;
+    $("orb").style.cssText = `width:${width}px;height:${height}px;transform:translate(${(orbNow.x - width / 2).toFixed(1)}px,${(orbNow.y - height / 2).toFixed(1)}px) scale(${k.toFixed(4)})`;
+  }
+  function borrowOrb() {
+    const now = app.holo();
+    if (!now || now === holo && app.canvas().parentNode === $("orb")) return;
+    holo = now;
+    $("orb").replaceChildren(app.canvas());
+    if (holo.cam) { holo._fov ??= holo.cam.fov; holo.cam.fov = 13.4; holo.cam.updateProjectionMatrix(); }
+  }
+  function returnOrb() {
+    if (holo?.cam && holo._fov) { holo.cam.fov = holo._fov; holo.cam.updateProjectionMatrix(); }
+    holo = null;
+  }
+  const mode = () => asking ? "think" : app.mode() || (said ? "speak" : "");
+
+  /* ---------- What it says along the top, and the shelf under the house ---------- */
+  function headline() {
+    if (said) return said.ours ? line(said.text) : own(said.text);
+    if (asking) return line("Thinking");
+    const open = openNow(), rows = [], warm = mains.filter((room) => !room.out && degrees(room) != null).sort((a, b) => degrees(a) - degrees(b));
+    const opened = () => {
+      if (open.length && open.length < 4) rows.push(...open.map((contact) => `<button type="button" ${contact.room ? `data-look="${whole(contact.room).id}"` : `data-info="${esc(contact.id)}"`}>${esc(contact.name)} is open.</button>`));
+      else if (open.length) rows.push(`<button type="button" data-lens-to="watch">${open.length} doors and windows are open.</button>`);
+      else if (home.contacts.length) rows.push(line("Everything is shut."));
+    };
+    if (lens === "mind") {
+      if (guests()) return line("Guest mode is on, so what Sentient remembers stays off the screen.");
+      const all = remembered();
+      return star != null && all[star] ? own(all[star].text) : line(all.length ? "What Sentient remembers, in the room it’s about. Touch a light to read it." : "Nothing remembered about one room yet.");
+    }
+    if (lens === "warmth") return warm.length ? `${line("Coolest room")} ${own(`${warm[0].name} ${number(degrees(warm[0]))}°`)}` : line("No room has a temperature sensor.");
+    if (lens === "light" && raining()) rows.push(line("It’s raining."));
+    opened();
+    if (lens === "light") {
+      const n = [...home.lamps, ...home.looseLamps].filter(lit).length;
+      if (home.lamps.length + home.looseLamps.length) rows.push(line(n === 1 ? "1 light is on." : n ? `${n} lights are on.` : "The lights are off."));
+    } else {
+      const last = mains.map((room) => [moved(room), room]).filter((row) => row[0] != null).sort((a, b) => a[0] - b[0])[0];
+      if (last && !narrow) rows.push(`${line("Last movement")} ${own(last[1].name)}`);
+    }
+    return rows.join(" ");
+  }
+  function thermostat() {
+    const all = list(profile().climate).filter((id) => !DOWN.includes(states()[id]?.state));
+    const id = all.find((q) => Number.isFinite(states()[q].attributes?.temperature)) || "";
+    return id && all.length === 1 ? {id, state:states()[id]} : null;
+  }
+  const canvasHeat = (lo) => Array.from({length:11}, (_, i) => `<stop offset="${i * 10}%" stop-color="${css(heat(lo + i))}"/>`).join("");
+  function shelf() {
+    const node = $("shelf");
+    node.hidden = !!focus || (narrow || shut || squat) && lens === "light";
+    if (node.hidden) return "";
+    if (lens === "light") {
+      const on = [...home.lamps, ...home.looseLamps].filter(lit).map((lamp) => [lamp, lampNow(lamp)]).map(([lamp, l]) => [lamp, l.v, css(l.c, .45)])
+        .concat([...home.things, ...home.looseThings].filter((row) => stateOf(row.id) === "on").map((row) => [row, 1, "var(--cy)"]));
+      if (!on.length) return !home.lamps.length ? "" : "<p class=\"quiet\">Nothing is on. Tap a room to light it.</p>";
+      const room = Math.max(4, Math.floor((W - 200) / 112));
+      return on.slice(0, room).map(([row, v, c]) => `<button type="button" class="on-item" aria-pressed="true" data-flip="${esc(row.id)}" style="--v:${v.toFixed(2)};--c:${c}"><u>${pictured(row)}</u>${own(row.name)}</button>`).join("")
+        + (on.length > room ? `<p class="quiet">+${on.length - room}</p>` : "") + (live() && home.lamps.some(lit) ? "<button type=\"button\" class=\"pill\" data-all-off>Lights off</button>" : "");
+    }
+    if (lens === "warmth") {
+      const rooms = mains.filter((room) => !room.out && degrees(room) != null).sort((a, b) => degrees(a) - degrees(b));
+      const low = Math.min(14, ...rooms.map((room) => Math.floor(celsius(degrees(room))))), high = Math.max(24, ...rooms.map((room) => Math.ceil(celsius(degrees(room))))), x = (v) => (celsius(v) - low) / (high - low) * 100;
+      const last = [-99, -99], names = rooms.map((room) => {
+        const p = x(degrees(room)), row = p - last[0] > 9 ? 0 : p - last[1] > 9 ? 1 : -1;
+        if (row < 0) return "";
+        last[row] = p;
+        return `<span class="r" data-no-i18n style="left:${p.toFixed(1)}%;top:${row ? 20 : 0}px">${esc(room.name)}</span>`;
+      }).join("");
+      const heating = live() && thermostat(), a = heating?.state.attributes, back = (c) => fahrenheit() ? c * 1.8 + 32 : c;
+      const from = a && Math.max(a.min_temp ?? -99, back(low)), to = a && Math.min(a.max_temp ?? 99, back(high)), target = a && clamp(aim ?? a.temperature, from, to);
+      return `<div id="therm"><svg viewBox="0 0 1000 128" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hg">${canvasHeat(low)}</linearGradient></defs><rect y="70" width="1000" height="7" rx="3" fill="url(#hg)"/>${rooms.map((room) => `<rect x="${(x(degrees(room)) * 10 - 1.5).toFixed(1)}" y="46" width="3" height="24" fill="${css(heat(celsius(degrees(room))))}"/>`).join("")}${a ? `<rect id="mark" x="${(x(target) * 10 - 2.5).toFixed(1)}" y="58" width="5" height="32" fill="#fff"/>` : ""}</svg>${names}${a ? `<input id="target" type="range" min="${from}" max="${to}" step="${a.target_temp_step || .5}" value="${target}" style="left:${x(from)}%;width:${x(to) - x(from)}%" aria-label="Heating"><output style="left:${x(target)}%"><span>Heating</span> <span data-no-i18n>${number(target)}°</span></output>` : ""}</div>`;
+    }
+    if (lens === "watch") {
+      const cameras = list(profile().cameras).slice(0, narrow ? 8 : Math.max(3, Math.floor((W - 72) / 184)));
+      return cameras.map(cameraTile).join("") || "";
+    }
+    const lines = guests() ? [] : list(app.sensor("last_spoken")?.attributes?.log).filter((row) => row.said && Date.parse(row.time) <= stamp(t)).sort((a, b) => Date.parse(b.time) - Date.parse(a.time)).slice(0, 4);
+    return lines.map((row) => `<p class="line">${own(`“${row.said}”`)}<small data-no-i18n>${clockAt(row.time)}</small></p>`).join("");
+  }
+  const cameraTile = (id) => {
+    const url = states()[id]?.attributes?.entity_picture, still = url?.startsWith("/api/") ? (hass().hassUrl ? hass().hassUrl(url) : url) : "";
+    return `<button type="button" class="cam ${seen(id) ? "hot" : ""}" data-camera="${esc(id)}">${still ? `<img data-still="${esc(still)}" alt="">` : "<s></s>"}<span>${own(app.name(id))}${seen(id) ? " <em>Person</em>" : ""}</span></button>`;
+  };
+  // camera stills, taken again every ten seconds while they are on screen; tapping one opens the dashboard's own live pictures
+  let stillsAt = 0;
+  function stills(force) {
+    if (!force && Date.now() - stillsAt < 10000) return;
+    stillsAt = Date.now();
+    for (const img of root.querySelectorAll("img[data-still]")) {
+      const url = img.dataset.still, next = new Image();
+      next.onload = () => { if (img.isConnected && img.dataset.still === url) img.src = next.src; };
+      next.src = url + (url.includes("?") ? "&" : "?") + "_=" + stillsAt;
+      if (!img.src) img.src = next.src;
+    }
+  }
+  function opened() {
+    if (!focus) return "";
+    const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), notes = remembered().filter((item) => item.room === focus);
+    return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p></div>
+      ${lamps.map((lamp) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0; return `<div class="dimmer" style="--v:${p}%"><span></span><label>${own(lamp.name)}<b>${l.on ? lamp.onoff ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}></div>`; }).join("")}
+      ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${on}">${pictured(row)}${own(row.name)}</button>`; }).join("")}</div>` : ""}
+      ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}
+      ${notes.length ? `<ul class="know" data-no-i18n>${notes.map((item) => `<li>${esc(item.text)}</li>`).join("")}</ul>` : ""}`;
+  }
+  const drawn = {}, put = (id, html) => { if (drawn[id] === html) return false; $(id).innerHTML = drawn[id] = html; return true; };
+  let holding = false;   // a slider under a finger isn't redrawn: it would be let go
+  function paint() {
+    if (!home || !showing) return;
+    stage.dataset.lens = lens;
+    stage.classList.toggle("near", !!focus);
+    const label = shut ? "Open" : "Close", fold = $("foldw").lastElementChild;
+    if (fold._s !== label) { fold._s = label; fold.textContent = label; $("clock").setAttribute("aria-label", label); }
+    const at = stamp(t), date = new Date(at).toLocaleDateString(locale(), {weekday:"long", day:"numeric", month:"long"});
+    if ($("time").textContent !== clockAt(at)) $("time").textContent = clockAt(at);
+    if ($("date").textContent !== date) $("date").textContent = date;
+    put("voice", headline());
+    $("voice").classList.toggle("long", (said?.text || (star != null && lens === "mind" && remembered()[star]?.text) || "").length > 150);
+    $("voice").hidden = !!focus && !said && !asking;
+    if (!holding) { if (put("shelf", shelf())) stills(true); $("open").hidden = !focus; if (put("open", opened())) stills(true); }
+    put("state", live() ? app.mode() === "listen" ? "Listening" : app.mode() === "think" || asking ? "Thinking" : app.mode() === "speak" ? "Speaking" : "Tap to talk" : "");
+    const sky = weather(), out = live() && Number.isFinite(sky?.attributes?.temperature) ? `${number(sky.attributes.temperature)}°` : "";
+    if ($("out").textContent !== out) $("out").textContent = out;
+    const next = ahead().find((row) => row.alarm);
+    put("next", live() && next ? `Alarm <span data-no-i18n>${clockAt(next.at)}</span>` : out ? "Outside" : "");
+    for (const button of $("lens").children) button.setAttribute("aria-pressed", button.dataset.lensTo === lens);
+    for (const button of $("modes").querySelectorAll("[data-quick]")) {
+      const key = button.dataset.quick, state = key === "security" ? states()[list(profile().alarm)[0]] : app.sensor(key);
+      button.hidden = key === "security" ? list(profile().alarm).length !== 1 : !state?.entity_id?.startsWith("switch.");
+      button.setAttribute("aria-pressed", key === "security" ? /^armed/.test(state?.state || "") : state?.state === "on");
+    }
+    $("now").hidden = live();
+    if (+$("when").value !== t) $("when").value = t;
+    $("when").setAttribute("aria-valuetext", clockAt(at));
+    drawTags();
+    wake();
+  }
+
+  /* ---------- The day along the bottom ---------- */
+  // only what is really set: the alarm, what Sentient has coming up, sunrise and sunset
+  function ahead() {
+    const end = Date.now() + AHEAD * MINUTE, sun = states()["sun.sun"]?.attributes || {}, rows = [];
+    const add = (at, more) => { const when = Date.parse(at); if (when > Date.now() && when < end) rows.push({at:when, ...more}); };
+    add(app.sensor("house")?.attributes?.next_alarm, {alarm:true, name:"Alarm"});
+    for (const next of guests() ? [] : list(app.sensor("screen")?.attributes?.coming_up)) if (next?.what) add(next.at, {what:next.what});
+    add(sun.next_rising, {name:"Sunrise"}); add(sun.next_setting, {name:"Sunset"});
+    return rows.sort((a, b) => a.at - b.at);
+  }
+  let traced = "";
+  function trace() {
+    const had = !$("day").hidden, moves = (stock?.motion || []).map((row) => past?.[row.id]).filter(Boolean);
+    $("day").hidden = !past;
+    if (!past) return;
+    const from = Date.now() - NOW * MINUTE, slots = new Array(NOW / 10).fill(0);
+    for (const rows of moves) rows.forEach(([when, state], i) => {
+      if (state !== "on") return;
+      const a = Math.max(0, (when - from) / MINUTE), b = Math.max(a + .5, Math.min(NOW, ((rows[i + 1]?.[0] ?? Date.now()) - from) / MINUTE));
+      for (let s = Math.floor(a / 10); s < slots.length && s * 10 < b; s++) slots[s] += Math.max(0, Math.min(b, s * 10 + 10) - Math.max(a, s * 10));
+    });
+    const top = Math.max(1, ...slots), to = ahead(), minute = (at) => NOW + (at - Date.now()) / MINUTE;
+    const bars = slots.map((v, i) => { const h = v ? 3 + 21 * Math.sqrt(v / top) : 1.5; return `<rect x="${i * 10 + 2}" y="${(25 - h).toFixed(1)}" width="6" height="${h.toFixed(1)}" fill="#00fff7" opacity="${v ? .72 : .25}"/>`; }).join("");
+    $("trace").setAttribute("viewBox", `0 0 ${SPAN} 26`);
+    $("trace").innerHTML = `${bars}<path d="M${NOW + 6} 24.5H${SPAN}" stroke="#86b4bd" stroke-dasharray="5 9" stroke-width="1.5"/>${to.map((row) => `<rect x="${(minute(row.at) - 2).toFixed(1)}" y="4" width="4" height="20" fill="#fff"/>`).join("")}`;
+    const each = W < 761 ? 360 : W < 1100 ? 240 : 120, first = new Date(from), marks = [];
+    first.setMinutes(0, 0, 0); first.setHours(first.getHours() + 1);
+    for (let at = first.getTime(); minute(at) < NOW - 60; at += each * MINUTE) marks.push(`<span data-no-i18n style="left:${(minute(at) / SPAN * 100).toFixed(2)}%">${clockAt(at)}</span>`);
+    marks.push(`<span class="hi" style="left:${NOW / SPAN * 100}%">Now</span>`);
+    let last = NOW + (W < 761 ? 160 : 60);
+    for (const row of to) {   // named only where there is room for the name
+      const x = minute(row.at), half = (row.what ? Math.min(28, row.what.length) * 3.4 + 24 : 46) * SPAN / Math.max(320, W);
+      if (x - half < last || x + half > SPAN + 30) continue;
+      last = x + half;
+      marks.push(`<span class="hi" style="left:${(x / SPAN * 100).toFixed(2)}%"><i data-no-i18n>${clockAt(row.at)}</i> ${row.what ? own(row.what.slice(0, 28)) : row.name}</span>`);
+    }
+    const html = marks.join("");
+    if (traced !== html) $("hours").innerHTML = traced = html;
+    if (!had) layout();
+  }
+
+  /* ---------- Doing things ---------- */
+  const fire = (what) => { try { app.holo()?.fireSynapses(what); } catch { /* the orb is only decoration here */ } };
+  const send = (id, on, more = {}) => {
+    const domain = id.split(".", 1)[0];
+    hope(id, on ? "on" : "off", more.brightness_pct ? more.brightness_pct / 100 : undefined);
+    Promise.resolve(hass().callService(domain, on ? "turn_on" : "turn_off", {entity_id:id, ...more})).catch(() => { waiting.delete(id); paint(); });
+  };
+  const flip = (id) => {
+    if (!live()) return backNow();
+    if (DOWN.includes(states()[id]?.state)) return app.info(id);
+    send(id, stateOf(id) !== "on");
+    fire(id.startsWith("light.") ? "lights" : "devices");
+    if (navigator.vibrate) navigator.vibrate(15);
+    paint();
+  };
+  const dim = (lamp, v) => v < .02 ? send(lamp.id, false) : send(lamp.id, true, lamp.id.startsWith("light.") && !lamp.onoff ? {brightness_pct:Math.max(1, Math.round(v * 100))} : {});
+  const tapRoom = (room) => {
+    if (!live()) return backNow();
+    const lamps = lampsIn(room).filter((lamp) => !DOWN.includes(states()[lamp.id]?.state));
+    if (!lamps.length) return look(room);
+    const on = lamps.some(lit);
+    for (const lamp of lamps) if (lit(lamp) === on) send(lamp.id, !on);
+    hot = room;
+    setTimeout(() => { if (hot === room) { hot = null; wake(); } }, 260);
+    fire("lights"); paint();
+  };
+  const look = (room) => { focus = room; star = null; hot = null; if (room) shut = false; layout(); paint(); };
+  const backNow = () => { t = NOW; layout(); paint(); };
+  const setLens = (to) => { lens = to; star = null; focus = null; fire(FIRES[to]); if (to === "mind") loadKnown(); layout(); paint(); };
+  const fold = (to = !shut) => { shut = to; if (shut) focus = null; layout(); paint(); };
+  let quiet = 0;
+  const say = (text, ours) => {
+    const words = plain(text);
+    said = {ours, text:text.slice(0, 600), rooms:mains.filter((room) => plain(room.name).length > 2 && words.includes(plain(room.name))).slice(0, 4)};
+    clearTimeout(quiet);
+    quiet = setTimeout(() => { said = null; paint(); }, clamp(text.length * 70, 7500, 40000));
+    layout(); paint();
+  };
+  /* words typed here go through the house's own preferred Assist pipeline, the same one a speaker uses */
+  async function ask(text) {
+    if (asking) return;
+    asking = true; said = null; t = NOW;
+    paint();
+    let stop = null, done = false, timer = 0;
+    const end = (reply, ours = !reply) => { if (done) return; done = true; asking = false; clearTimeout(timer); stop?.(); if (!gone) say(reply || "No answer came back. Try again.", ours); };
+    timer = setTimeout(() => end(), 90000);
+    try {
+      stop = await hass().connection.subscribeMessage((event) => {
+        if (event.type === "intent-end") {
+          const output = event.data?.intent_output || {};
+          conversation = output.conversation_id || conversation;
+          end(output.response?.speech?.plain?.speech || "Done.", !output.response?.speech?.plain?.speech);
+        } else if (event.type === "error") end(event.data?.message);
+        else if (event.type === "run-end") end();
+      }, {type:"assist_pipeline/run", start_stage:"intent", end_stage:"intent", input:{text}, ...(conversation && {conversation_id:conversation})});
+      if (done) stop?.();
+    } catch { end(); }
+  }
+
+  /* ---------- Fingers ---------- */
+  let aim = null, held = 0, heldFired = false, rest = 0, closing = false;
+  // with a pop-up open over the house, the first tap outside only closes it
+  root.addEventListener("pointerdown", (event) => { closing = app.closeDrawer(); if (closing) event.stopPropagation(); }, true);
+  root.addEventListener("click", (event) => { if (closing) { closing = false; event.stopPropagation(); event.preventDefault(); } }, true);
+  root.addEventListener("click", (event) => {
+    const button = event.target.closest("button");
+    if (!button) return;
+    if (heldFired) { heldFired = false; return; }
+    const x = button.dataset;
+    if ("leave" in x) app.leave();
+    else if (button.id === "talk") app.talk();
+    else if ("fold" in x) fold();
+    else if (button.id === "clock") fold();
+    else if (button.id === "now") backNow();
+    else if (x.lensTo) setLens(x.lensTo);
+    else if (x.quick) app.quick(x.quick);
+    else if (x.flip) flip(x.flip);
+    else if (x.look) look(roomOf(x.look));
+    else if ("back" in x) look(null);
+    else if (x.star) { star = star === +x.star ? null : +x.star; if (star != null) fire("ai"); paint(); }
+    else if (x.camera) app.cameras(x.camera);
+    else if (x.info) app.info(x.info);
+    else if ("allOff" in x) { for (const lamp of [...home.lamps, ...home.looseLamps].filter(lit)) send(lamp.id, false); fire("lights"); paint(); }
+  });
+  // press and hold a lamp or a thing for Home Assistant's own details
+  root.addEventListener("pointerdown", (event) => {
+    heldFired = false; clearTimeout(held);
+    const id = event.target.closest?.("[data-flip]")?.dataset.flip;
+    if (id) held = setTimeout(() => { heldFired = true; if (navigator.vibrate) navigator.vibrate(30); app.info(id); }, 550);
+  });
+  for (const type of ["pointerup", "pointercancel", "pointerleave"]) root.addEventListener(type, () => clearTimeout(held));
+  root.addEventListener("input", (event) => {
+    const input = event.target;
+    if (input.dataset.dim) {
+      holding = true;
+      const lamp = home.lamps.find((q) => q.id === input.dataset.dim), v = input.value / 100, box = input.parentNode;
+      hope(lamp.id, v > .01 ? "on" : "off", v);
+      box.style.setProperty("--v", input.value + "%");
+      box.querySelector("b").textContent = v > .01 ? lamp.onoff ? "On" : input.value + "%" : "Off";
+      wake();
+    } else if (input.id === "target") {
+      holding = true;
+      aim = +input.value;
+      const share = (aim - input.min) / (input.max - input.min), left = parseFloat(input.style.left) + share * parseFloat(input.style.width);
+      input.nextSibling.style.left = left + "%";
+      input.nextSibling.lastElementChild.textContent = number(aim) + "°";
+      $("mark").setAttribute("x", left * 10 - 2.5);
+    } else if (input.id === "when") {
+      const v = Math.min(NOW, +input.value);
+      t = v > NOW - 4 ? NOW : v;
+      input.value = t;
+      said = null;
+      if (focus) { focus = null; layout(); }
+      paint();
+    }
+  });
+  root.addEventListener("change", (event) => {
+    const input = event.target;
+    holding = false;
+    if (input.dataset.dim) { dim(home.lamps.find((q) => q.id === input.dataset.dim), input.value / 100); fire("lights"); }
+    else if (input.id === "target") {
+      const heating = thermostat();
+      if (heating) hass().callService("climate", "set_temperature", {entity_id:heating.id, temperature:+input.value});
+      setTimeout(() => { aim = null; paint(); }, 4000);
+      fire("climate");
+    } else return;
+    paint();
+  });
+  root.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && focus) look(null);
+    event.stopPropagation();   // Home Assistant's own one-letter shortcuts aren't for words being typed here
+  });
+  $("ask").addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = $("q").value.trim();
+    if (!text) return $("q").focus();
+    $("q").value = ""; $("q").blur();
+    ask(text);
+  });
+
+  /* touching the model: tap a room for its lights, slide along it to dim them; shut, drag to turn it and tap to open it */
+  const ray = new T.Raycaster(), inverse = new T.Matrix4(), line3 = new T.Ray(), plane = new T.Plane(new T.Vector3(0, 1, 0), -.15);
+  let grab = null;
+  const at = (event) => { const b = canvas.getBoundingClientRect(); return [(event.clientX - b.left) / b.width * W, (event.clientY - b.top) / b.height * V]; };
+  const inBox = ([x, y]) => x > shutBox[0] && x < shutBox[2] && y > shutBox[1] && y < shutBox[3];
+  function under([x, y]) {
+    ray.setFromCamera(new T.Vector2(x / W * 2 - 1, 1 - y / V * 2), cam);
+    for (const F of FL) {
+      if (F.c.d < .5) continue;
+      F.group.updateMatrixWorld();
+      line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
+      for (const height of [.15, .6, 1]) {
+        plane.constant = -height;
+        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...F.rooms].find((q) => p.x > q.r[0] && p.x < q.r[2] && p.z > q.r[1] && p.z < q.r[3]);
+        if (room) return partOf(home, room);
+      }
+    }
+    return null;
+  }
+  canvas.addEventListener("pointerdown", (event) => {
+    const p = at(event);
+    if (shut && !inBox(p)) return;
+    canvas.setPointerCapture(event.pointerId);
+    grab = shut ? {turn:true, x:p[0], from:spin} : {room:under(p), x:p[0]};
+    if (grab.room) { hot = grab.room; wake(); }
+  });
+  canvas.addEventListener("pointermove", (event) => {
+    const p = at(event);
+    if (!grab) {
+      if (event.pointerType !== "mouse") return;
+      const room = shut || focus ? null : under(p);
+      canvas.style.cursor = shut ? inBox(p) ? "pointer" : "" : room ? "pointer" : "";
+      if (room !== hot) { hot = room; wake(); }
+      return;
+    }
+    const dx = p[0] - grab.x;
+    if (grab.turn) {
+      if (Math.abs(dx) > 8) grab.moved = turning = true;
+      if (grab.moved) { spin = grab.from + dx / 160; layout(); }
+      return;
+    }
+    if (Math.abs(dx) > 14) grab.moved = true;
+    if (!grab.moved || !grab.room || !live()) return;
+    grab.lamps ??= lampsIn(grab.room).filter((lamp) => !lamp.onoff && !DOWN.includes(states()[lamp.id]?.state)).map((lamp) => [lamp, lampNow(lamp).v]);
+    for (const row of grab.lamps) { row[2] = clamp(row[1] + dx / 260, 0, 1); hope(row[0].id, row[2] > .02 ? "on" : "off", row[2]); }
+    paint();
+  });
+  const letGo = (tapped) => {
+    const g = grab;
+    grab = null; turning = false; hot = null;
+    wake();
+    if (!g || !tapped) return;
+    if (g.turn) { if (!g.moved) fold(false); return; }
+    if (g.moved) { for (const [lamp, , v] of g.lamps || []) if (v !== undefined) dim(lamp, v); return; }
+    if (g.room && focus) { if (g.room === focus) tapRoom(focus); else look(null); }
+    else if (g.room) { if (lens === "light") tapRoom(g.room); else look(g.room); }
+    else if (focus) look(null);
+  };
+  canvas.addEventListener("pointerup", () => letGo(true));
+  canvas.addEventListener("pointercancel", () => letGo(false));
+
+  /* ---------- Running ---------- */
+  let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
+  const lively = () => raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
+  let idle = false, idleAt = 0;
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    if (document.hidden || !W) return;
+    if (!baked) { baked = bake(9); wake(); }
+    if (stale && now - paintedAt > 200) { stale = 0; paintedAt = now; paint(); }
+    if (now - idleAt > 500) {
+      idleAt = now;
+      idle = !lively();
+      for (const [id, ask] of waiting) if (Date.now() > ask.until) { waiting.delete(id); stale = 1; }
+      if (lens === "watch" || focus?.cameras.length) stills();
+      const minute = Math.floor(Date.now() / MINUTE);
+      if (minute !== minuteNow) {
+        if (minuteNow) { if (minute % 5 === 0) trace(); loadPast(); }
+        minuteNow = minute; stale = 1;
+      }
+    }
+    if (now - houseAt >= (dirty ? 14 : idle ? 1e9 : 48)) {
+      const dt = Math.min(.1, (now - houseAt) / 1000 || .016);
+      houseAt = now;
+      if (dirty) dirty--;
+      frame(dt);
+    }
+    if (now - orbAt > 31) {
+      orbAt = now;
+      borrowOrb();
+      if (holo) try { holo.render({mode:mode(), boot:1, activity:app.busy(), heldSynapses:app.held()}); } catch { app.orbFailed(); holo = null; }
+    }
+  }
+  const resize = new ResizeObserver(size);
+  const poke = () => { clearTimeout(rest); if (showing) rest = setTimeout(() => { t = NOW; said = null; fold(true); }, 120000); };   // left alone, it closes itself up
+  for (const type of ["pointerdown", "keydown", "input"]) root.addEventListener(type, poke, true);
+  canvas.addEventListener("webglcontextlost", (event) => { event.preventDefault(); broken = true; $("broken").hidden = false; });
+  canvas.addEventListener("webglcontextrestored", () => { broken = false; $("broken").hidden = true; homeKey = ""; api.refresh(); });
+
+  const api = {
+    el,
+    get showing() { return showing; },
+    show() {
+      if (showing || gone) return;
+      showing = true;
+      resize.observe(stage);
+      size();
+      api.refresh();
+      raf = requestAnimationFrame(loop);
+      setTimeout(loadPast, 900);
+      if (lens === "mind") loadKnown();
+      poke();
+    },
+    hide() {
+      if (!showing) return;
+      showing = false;
+      cancelAnimationFrame(raf);
+      clearTimeout(rest);
+      resize.disconnect();
+      returnOrb();
+    },
+    /* the rooms, the plan or the entities changed: put the house together again, but only if something in it is different */
+    refresh() {
+      if (!showing) return;
+      const next = inventory(hass(), profile()), made = houseOf(hass(), next, app.plan());
+      const key = JSON.stringify(made);
+      stock = next;
+      if (key === homeKey) return paint();
+      const was = focus?.id, first = !homeKey;
+      homeKey = key;
+      home = squeeze(made);
+      mains = home.rooms.filter((room) => !room.of);
+      focus = mains.find((room) => room.id === was) || null;
+      hot = null;
+      for (const node of tags.values()) node.remove();
+      tags.clear();
+      const p = profile(), cameras = list(p.cameras);
+      minded = new Set([...watched(), ...home.looseLamps.map((row) => row.id), ...home.looseThings.map((row) => row.id), ...mains.flatMap((room) => room.temps),
+        ...list(p.climate), ...cameras, ...cameras.map((id) => `binary_sensor.${id.split(".")[1]}_person_occupancy`), ...list(p.alarm), ...list(p.speakers), ...Object.values(p.sensors || {}).filter(Boolean)]);
+      build(); settleKnown(); layout();
+      if (first) orbNow = {...orb};
+      for (const F of FL) Object.assign(F.c, F.g, first && {d:0});
+      paint();
+    },
+    /* new states: remembered for the strip, and drawn at the next chance */
+    changed(before, after) {
+      if (!home || ![...minded].some((id) => before[id] !== after[id])) return;
+      for (const id of waiting.keys()) if (before[id] !== after[id]) waiting.delete(id);
+      if (past) for (const id of Object.keys(past)) if (before[id]?.state !== after[id]?.state && after[id]) past[id].push([Date.now(), after[id].state]);
+      stale = 1;
+    },
+    dispose() {
+      api.hide();
+      gone = true;
+      clearTimeout(quiet);
+      FL.splice(0).forEach(free);
+      beam.mesh.geometry.dispose(); beam.mesh.material.dispose();
+      gl.dispose();
+      gl.forceContextLoss();
+      el.remove();
+    },
+    /* for the page checks: what is showing and where */
+    inspect() {
+      const onScreen = (F, points) => {
+        F.group.updateMatrixWorld();
+        const q = points.map((p) => new T.Vector3(...p).applyMatrix4(F.group.matrixWorld).project(cam)).map((v) => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * V]);
+        return [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))];
+      };
+      return {shut, lens, focus:focus?.name || null, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name), lamps:home.lamps.length, things:home.things.length,
+        calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty,
+        parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};
+    },
+    at:(room) => { const q = mains.find((r) => r.name === room), F = FL[q.f]; F.group.updateMatrixWorld(); v3.set((q.r[0] + q.r[2]) / 2, .15, (q.r[1] + q.r[3]) / 2).applyMatrix4(F.group.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * V]; },
+  };
+  return api;
+}
