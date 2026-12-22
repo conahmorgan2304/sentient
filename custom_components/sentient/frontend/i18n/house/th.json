@@ -2005,6 +2005,7 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "บ้าน 3 มิติจะวางสวนไว้บนพื้นด้านนอกเสมอ แม้ใน Home Assistant สวนจะมีชั้นของตัวเอง",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "บ้าน 3 มิติทำงานลื่นไหลบนแท็บเล็ตที่ช้ากว่าแล้ว โดยจะวาดให้คมชัดเท่าที่หน้าจอตามทันเท่านั้น",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "ในบ้าน 3 มิติ ตอนนี้คุณจัดเฟอร์นิเจอร์ได้ทุกชิ้น วางกล้องเพื่อดูว่าแต่ละตัวเห็นตรงไหน และเพิ่มประตูรั้วสวนกับประตูโรงเก็บของได้ แตะที่สวนเพื่อเปิดดู",
+ "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.": "ในหน้า “ความคิด” ส่วน “เกี่ยวกับตัวมันเอง” จะแสดงปัญหาใหม่ภายในหนึ่งถึงสองนาที แม้เพิ่งเริ่มระบบใหม่",
  "still moving about in {a} rooms": "ยังมีการเคลื่อนไหวใน {a} ห้อง",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "การพูดราตรีสวัสดิ์ตั้งแต่หัวค่ำจะไม่ทำให้บ้านอยู่ในโหมดหลับไปจนถึงเช้าอีกต่อไป แต่จะสิ้นสุดลงเมื่อยังมีคนเคลื่อนไหวอยู่",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "การรีสตาร์ท Home Assistant จะไม่ดูเหมือนมีคนกลับบ้านอีกต่อไป และปัญหาที่คุณล้างแล้วจะไม่ถูกส่งไปยังโทรศัพท์อีก",

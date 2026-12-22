@@ -13,6 +13,11 @@
 - **Problems you've cleared stay cleared after a restart.** They were forgotten in the first minutes, before everything had loaded, and sent to the phone again. Clearing one is no longer noted as "is fine again".
 - **The self-test marks more right answers as right:** "all doors, windows and gates are shut", "nothing is open" and "the camera saw nothing". An answer that leaves something out ("all shut except the gate") is still wrong.
 
+## 1.94.3
+
+- **"About itself" keeps up with House health.** Its line was kept for five minutes, and just after a restart it was worked out before the faults were known, so it could say "everything online" beside three failed self-test questions. A change in the faults now makes it look again.
+- **A card cut short keeps the bottom edge of its last row.** In "Where the voice went wrong" the last entry lost its border and padding.
+
 ## 1.94.0
 
 - **Furnish the 3D house yourself.** Edit house layout has a Furniture tab: drag, turn, resize, add or remove every piece, bunk beds included. A room is yours once you change something in it.

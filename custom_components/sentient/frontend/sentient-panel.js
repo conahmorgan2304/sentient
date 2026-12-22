@@ -1101,9 +1101,22 @@
       const innermost = (all) => all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
       const rows = innermost([...card.querySelectorAll(".r, .e, .hint, .lgs, .ltrend, .chips, .row, summary")].filter(seen));
       const loose = innermost([...card.querySelectorAll(":scope > *, img, input, button")].filter((e) => seen(e) && !rows.some((o) => o === e || o.contains(e) || e.contains(o))));
-      const spans = [...rows, ...loose].map((e) => { const b = e.getBoundingClientRect(); return [b.top - top, b.bottom - top]; });
+      const parts = [...rows, ...loose];
+      const spans = parts.map((e) => {
+        // the last thing in a box reaches down to the box's own edge, or its border would be left behind
+        let box = e, from = e.getBoundingClientRect().top;
+        while (box.parentElement !== card) {
+          const up = box.parentElement, others = parts.filter((o) => o !== e && up.contains(o)), end = box.getBoundingClientRect().bottom;
+          if (others.some((o) => o.getBoundingClientRect().bottom > end + 1)) break;
+          box = up;
+          if (!others.length) from = Math.min(from, up.getBoundingClientRect().top);
+        }
+        return [from - top, box.getBoundingClientRect().bottom - top];
+      });
       const cuts = spans.map(([, bottom]) => bottom).filter((y) => y <= room - 4 && !spans.some(([a, b]) => a < y - 1 && b > y + 1));
-      return cuts.length ? Math.ceil(Math.max(...cuts)) + 4 : 0;
+      if (!cuts.length) return 0;
+      const last = Math.max(...cuts), next = Math.min(Infinity, ...spans.map(([a]) => a).filter((a) => a >= last - 1));
+      return Math.ceil(last + Math.max(0, Math.min(4, next - last)));  // a little air, but none of the next row
     }
 
     _foldHead(card, can, open) {
