@@ -70,7 +70,7 @@ Tell one assistant and they all know. Memories are sorted into facts, preference
 
 ![The Memories page, listing remembered facts, preferences, routines and corrections with their type, date and how often each was used](docs/images/sentient-memories.webp)
 
-- **The right memories come up.** Pinned ones go with every request. The rest are brought in when they fit what was asked.
+- **The right memories come up.** Pinned ones go with every request. The rest are brought in when they fit what was asked, so "where are the rabbits?" finds the note about the hutch.
 - **It understands time.** "This week" and "until Friday" get an end date by themselves.
 - **Corrections are kept to.** Say "the heating means the boiler, not the fan heater" and, if the AI uses the wrong one again, it is put back and tried properly.
 - **It tidies itself.** Overnight it spots duplicates and contradictions and offers to merge them.
@@ -262,27 +262,39 @@ A separate, full-screen dashboard for a wall tablet, built from your own devices
 | ![Weather view with current conditions, a 24-hour chart and a seven-day outlook](docs/images/sentient-dashboard-weather.webp) | ![Mind view with self-checks, a knowledge graph, response times and current thoughts](docs/images/sentient-dashboard-mind.webp) |
 | **Weather.** The next 24 hours, seven days, daylight and collections, with an optional rain radar. | **Mind.** Self-checks, response times, thoughts and lessons. |
 
-Tap a tile for its controls. You can choose the tiles, their order and the light and device groups.
+Core also lists what needs attention, such as a low battery or a device that has gone offline, and says what is wrong. Tap a tile for its controls. You can choose the tiles, their order and the light and device groups.
 
 ![The Security pop-up over the dashboard, with a sweep of the doors and windows, the alarm keypad and each contact](docs/images/sentient-dashboard-popup.webp)
 
 ## The 3D house
 
-An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights and with its open windows marked. Tap it and it opens into its floors.
+An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its open doors, windows and gates marked. Tap it and it opens into its floors.
 
-![The house as a closed 3D model in the rain, with two open windows marked and the orb beside it](docs/images/sentient-house-view.webp)
+![The house as a closed 3D model in the rain, with two open windows marked, a fenced garden with a shed, pond and trampoline, and the orb beside it](docs/images/sentient-house-view.webp)
 
-![The house opened into two floors either side of the orb, with lit rooms, device buttons and the day's activity along the bottom](docs/images/sentient-house-view-open.webp)
+![The house opened into two floors either side of the orb, with furnished, lit rooms, a button for each light and the day's activity along the bottom](docs/images/sentient-house-view-open.webp)
 
-Tap a room to light it, slide across it to dim, or drag along the bottom to see the last day again. The other views show **Warmth**, **Watch** (movement, openings and cameras) and **Mind** (memories in the room they are about), and any room opens up close.
+Tap a room to light it, slide across it to dim, or drag along the bottom to look back over the last day. Looking back never switches anything. There are four views:
 
-![Four views of the house: rooms coloured by temperature, movement with cameras, memories as points of light, and one room close up](docs/images/sentient-house-view-lenses.webp)
+- **Light:** each room at its real brightness and colour, with the lamps and plugs in it.
+- **Warmth:** every room's temperature, which is coolest, and the heating.
+- **Watch:** open doors and windows, where something last moved, and the ground each camera covers. Tap a camera for its live picture.
+- **Mind:** what Sentient remembers, in the room it's about.
 
-The first layout comes from your Home Assistant floors and areas. Redraw it to match your home in the editor.
+Any room opens up close with its own controls. Tap a garden's name to open that too.
 
-![The layout editor: a floor plan with rooms to drag, and buttons to add rooms, floors, doors and windows](docs/images/sentient-house-view-editor.webp)
+![Six pictures: rooms coloured by temperature, movement and cameras, memories as points of light, a living room and a child's room with a bunk bed up close, and the garden with the area its camera covers](docs/images/sentient-house-view-lenses.webp)
 
-**Off until you switch it on**, in **Settings → System → This page → House view**. To use only the house on your own dashboard, add `/sentient_frontend/sentient-dashboard-card.js` as a dashboard resource (JavaScript module), then a card with `type: custom:sentient-dashboard-card`, `view: house` and `back: /your-dashboard/page`.
+The first layout comes from your Home Assistant floors and areas, with rooms furnished to suit what they are. In the editor you can make it match your home:
+
+- **Rooms:** drag, resize, add or remove rooms and floors, with gardens at the back and the front.
+- **Doors and windows:** put them where they are, including gates in the fence and shed doors, and choose the sensor for each.
+- **Furniture:** 27 kinds, from corner sofas to bunk beds, to drag, turn and resize.
+- **Things:** place lights, plugs, stairs, sheds and ponds. Set where each camera is fixed, which way it looks and how far it sees.
+
+![The layout editor twice: the Furniture tab with a floor plan of furnished rooms, and the Things tab with lights, plugs and three cameras with the areas they cover](docs/images/sentient-house-view-editor.webp)
+
+**Off until you switch it on**, in **Settings → System → This page → House view**. **Cameras in the House view** has its own switch, and a camera appears only once you've put it in place. To use only the house on your own dashboard, add `/sentient_frontend/sentient-dashboard-card.js` as a dashboard resource (JavaScript module), then a card with `type: custom:sentient-dashboard-card`, `view: house` and `back: /your-dashboard/page`.
 
 ## Cards and wall tablets
 
