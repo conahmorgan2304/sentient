@@ -304,3 +304,35 @@ test("the house alone on someone's own dashboard: its own way back, and Settings
   await page.evaluate(() => {window.history.back = () => moves.push("back"); inHouse("[data-leave]").click();});
   assert.deepEqual(await page.evaluate(() => moves), ["back"]);
 }));
+
+test("a slow screen gets fewer pixels only when that makes it smoother, and the orb its own sharpness back", async () => withPage({width:1280, height:800}, async ({page, open}) => {
+  const run = async (slowAbove) => {
+    await open(true);
+    await page.evaluate((slowAbove) => {
+      const next = window.requestAnimationFrame.bind(window);
+      let at = 0, seen = 0;
+      window.requestAnimationFrame = (draw) => next((now) => {   // the clock of a screen that is slow while it draws more than this
+        if (now !== seen) { seen = now; at += (card._house?.el.shadowRoot.getElementById("house").width || 0) > slowAbove ? 40 : 17; }
+        draw(at);
+      });
+      window.widths = [];
+      setInterval(() => {const {width} = card._house?.el.shadowRoot.getElementById("house") || {}; if (width && widths.at(-1) !== width) widths.push(width);}, 5);
+    }, slowAbove);
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  };
+
+  await run(1100);
+  await page.waitForFunction(() => card._house.inspect().density === .85);
+  const {density, orbDensity} = await page.evaluate(() => card._house.inspect()), own = await page.evaluate(() => card._holo.pr);
+  assert.equal(density, .85);
+  assert(orbDensity < own, `the orb is drawn at the size it is seen (${orbDensity})`);
+  await page.evaluate(() => inHouse("[data-leave]").click());
+  await page.waitForFunction(() => !card._house.showing);
+  assert.equal(await page.evaluate(() => card._holo.r.getPixelRatio()), own);
+
+  // slow whatever it draws: sharp again, and it stays so
+  await run(0);
+  await page.waitForFunction(() => widths.length >= 3);
+  assert.deepEqual(await page.evaluate(() => widths.filter((w) => w !== 300).slice(-3)), [1280, 1088, 1280]);
+}));

@@ -36,6 +36,11 @@ const kelvin = (k) => along([[2200, 1, .42, .1], [2700, 1, .56, .24], [4000, 1, 
 const heat = (c) => along([[14, .02, .16, .95], [16.5, 0, .5, .95], [18.5, 0, .85, .75], [19.5, .85, .72, .3], [20.6, 1, .56, .1], [22, 1, .26, .05], [24, .95, .1, .08]], c);
 const css = (c, white = 0) => `rgb(${c.map((v) => Math.round(255 * (Math.pow(v, .6) * (1 - white) + white))).join()})`;
 
+/* ---------- How sharply to draw: as sharp as the screen, unless that makes this one slow ---------- */
+const SHARPEST = 1.5, SOFTEST = .85, SMOOTH = 21;   // pixels drawn per layout pixel, and a frame in milliseconds
+let sharp = SHARPEST, tried = null, enough = false;   // kept while the page is open, so the view doesn't start slow twice
+const density = () => Math.min(window.devicePixelRatio || 1, sharp);
+
 export function createHouse(app) {
   const el = document.createElement("div");
   el.className = "house-view";
@@ -318,7 +323,7 @@ export function createHouse(app) {
     W = stage.clientWidth; V = stage.clientHeight;
     if (!W || !V) return;
     narrow = W < 761; squat = !narrow && V < 520;
-    gl.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    gl.setPixelRatio(density());
     gl.setSize(W, V, false);
     uni.uRes.value.set(W, V);
     for (const node of tags.values()) node._w = undefined;
@@ -587,9 +592,15 @@ export function createHouse(app) {
     if (!now || now === holo && app.canvas().parentNode === $("orb")) return;
     holo = now;
     $("orb").replaceChildren(app.canvas());
+    sharpenOrb();
     if (holo.cam) { holo._fov ??= holo.cam.fov; holo.cam.fov = 13.4; holo.cam.updateProjectionMatrix(); }
   }
+  /* here the orb is shown smaller than the dashboard draws it, so draw it at the size it is seen */
+  function sharpenOrb() {
+    holo?.sharpness?.(orb.r / .9 * 2 / app.orbSize.height * Math.max(density(), Math.min(window.devicePixelRatio || 1, 1.1)));
+  }
   function returnOrb() {
+    holo?.sharpness?.();
     if (holo?.cam && holo._fov) { holo.cam.fov = holo._fov; holo.cam.updateProjectionMatrix(); }
     holo = null;
   }
@@ -963,10 +974,26 @@ export function createHouse(app) {
   /* ---------- Running ---------- */
   let showing = false, gone = false, raf = 0, houseAt = 0, orbAt = 0, stale = 0, paintedAt = 0, minuteNow = 0, broken = false;
   const lively = () => raining() || openNow().length || said || lens === "mind" || mains.some((room) => (moved(room) ?? 99) < 12);
-  let idle = false, idleAt = 0;
+  let idle = false, idleAt = 0, frameAt = 0, frames = 0, spent = 0;
+  /* Too slow: draw fewer pixels. If that brings nothing, the pixels weren't what was slow, so put them back and leave it. */
+  function ease(now) {
+    const took = now - frameAt;
+    frameAt = now;
+    if (enough || took <= 0 || took > 1000) return;
+    if (++frames <= 10) return;   // the first few after a change are spent on the change
+    spent += took;
+    if (frames < 50) return;
+    const each = spent / (frames - 10);
+    frames = spent = 0;
+    if (tried && each > tried.each * .93) { sharp = tried.sharp; enough = true; }
+    else if (each > SMOOTH && density() > SOFTEST) { tried = {each, sharp}; sharp = Math.max(SOFTEST, density() * .8); }
+    else { tried = null; return; }
+    size();
+  }
   function loop(now) {
     raf = requestAnimationFrame(loop);
     if (document.hidden || !W) return;
+    ease(now);
     if (!baked) { baked = bake(9); wake(); }
     if (stale && now - paintedAt > 200) { stale = 0; paintedAt = now; paint(); }
     if (now - idleAt > 500) {
@@ -989,6 +1016,7 @@ export function createHouse(app) {
     if (now - orbAt > 31) {
       orbAt = now;
       borrowOrb();
+      sharpenOrb();
       if (holo) try { holo.render({mode:mode(), boot:1, activity:app.busy(), heldSynapses:app.held()}); } catch { app.orbFailed(); holo = null; }
     }
   }
@@ -1004,6 +1032,7 @@ export function createHouse(app) {
     show() {
       if (showing || gone) return;
       showing = true;
+      frames = spent = 0;
       resize.observe(stage);
       size();
       api.refresh();
@@ -1068,7 +1097,7 @@ export function createHouse(app) {
         return [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))];
       };
       return {shut, lens, focus:focus?.name || null, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name), lamps:home.lamps.length, things:home.things.length,
-        calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty,
+        calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
         parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};
     },
     at:(room) => { const q = mains.find((r) => r.name === room), F = FL[q.f]; F.group.updateMatrixWorld(); v3.set((q.r[0] + q.r[2]) / 2, .15, (q.r[1] + q.r[3]) / 2).applyMatrix4(F.group.matrixWorld).project(cam); return [(v3.x + 1) / 2 * W, (1 - v3.y) / 2 * V]; },

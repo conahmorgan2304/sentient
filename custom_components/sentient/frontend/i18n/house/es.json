@@ -2002,5 +2002,6 @@
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Tus correcciones ahora cuentan cuando preguntas por una cámara, y las que tratan de otra cosa ya no aparecen con una simple orden de luz.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "El panel de Sentient ahora indica qué ocurre cuando una batería está baja o un dispositivo está sin conexión.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "En la página «Mente», las tarjetas ya no cortan un indicador o una línea por la mitad, y «Sobre sí mismo» vuelve a ser breve.",
- "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "La casa en 3D ahora mantiene el jardín fuera, a ras de suelo, aunque Home Assistant lo tenga en una planta propia."
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "La casa en 3D ahora mantiene el jardín fuera, a ras de suelo, aunque Home Assistant lo tenga en una planta propia.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "La casa 3D ya va fluida en tabletas más lentas: se dibuja solo con la nitidez que la pantalla puede seguir."
 }

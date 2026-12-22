@@ -2002,5 +2002,6 @@
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Các chỉnh sửa của bạn giờ có hiệu lực khi bạn hỏi về camera, và chỉnh sửa về việc khác không còn đi kèm một lệnh đèn đơn giản.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Bảng điều khiển Sentient giờ cho biết có vấn đề gì khi pin yếu hoặc thiết bị ngoại tuyến.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Trên trang “Suy nghĩ”, các thẻ không còn cắt đôi một mặt số hay một dòng, và phần “Về chính nó” lại ngắn gọn.",
- "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Ngôi nhà 3D giờ luôn đặt khu vườn trên mặt đất bên ngoài, kể cả khi trong Home Assistant vườn có tầng riêng."
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Ngôi nhà 3D giờ luôn đặt khu vườn trên mặt đất bên ngoài, kể cả khi trong Home Assistant vườn có tầng riêng.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Ngôi nhà 3D giờ chạy mượt trên cả máy tính bảng chậm hơn: hình chỉ được vẽ sắc nét ở mức màn hình theo kịp."
 }

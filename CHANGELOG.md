@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.93.6
+
+- **The 3D house is smooth on slower tablets.** On a tablet whose page is scaled down, it was drawn with about twice as many pixels as the screen has: 17 frames a second on one wall tablet. It now watches its own speed and draws fewer pixels when that helps, never softer than 0.85 of a pixel for each point on the page. If fewer pixels bring nothing, it goes back to full sharpness.
+- **The orb beside the house** is drawn at the size it's shown there, and gets its own sharpness back on the dashboard.
+
 ## 1.93.5
 
 - **The garden is outside again in the 3D house.** If Home Assistant has the garden on a floor of its own, the first layout drew that floor as a storey, so the house looked pulled apart with a lawn in the middle. The garden, any area picked under Outdoor areas in Settings and anything else on a floor that is only a name for the outdoors now sit on the ground: a front door or drive area before the house, the rest behind it. A roof garden stays on the roof.
