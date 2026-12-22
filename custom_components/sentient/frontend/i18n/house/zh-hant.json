@@ -1994,6 +1994,10 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 頁面換上新外觀：中央是活靈活現的光球，你的一天以圓環畫在它周圍。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「想法」現在會以星圖向管理員顯示 Sentient 的記憶。點一下星星即可閱讀。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 儀表板的頂部更清楚，並新增「燈光」面板，點一下就能開關燈。",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "現在也可以把 3D 房屋放到您自己建立的儀表板上，使用相同的格局和設定中的同一個開關。",
+ "I sent it twice, but it hasn't changed.": "我送出了兩次，但沒有改變。",
+ " I sent it twice, but it hasn't changed.": " 我送出了兩次，但沒有改變。",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "如果溫控器沒收到您要求的溫度，Sentient 會再送一次，並且在溫度改變前不會說「完成」。",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "記憶現在能傳達給語音了：已釘選的會隨每個請求一起提供，其餘的會依您所問的內容找到，換一種說法也可以。",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "現在詢問攝影機時也會遵循您的更正，而與此無關的更正不會再出現在簡單的燈光指令中。"
 }

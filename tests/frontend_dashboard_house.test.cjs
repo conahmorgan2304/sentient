@@ -16,7 +16,7 @@ const fixture = `<!doctype html>
 window.calls = [];
 window.subscribers = [];
 window.loadCardHelpers = async () => ({createCardElement() {return document.createElement("div");}});
-window.connectHome = (home, on) => {
+window.connectHome = (home, on, config = {}) => {
   window.settings = {persona:"Orbit", ...(on && {house:{plan:null}})};
   const connection = {subscribeEvents:async (fn) => {subscribers.push(fn); return () => {};}, subscribeMessage:async () => () => {}};
   const base = {...home, devices:{}, connection, user:{is_admin:true}, language:"en", locale:{language:"en", time_format:"24"},
@@ -37,7 +37,7 @@ window.connectHome = (home, on) => {
   const deck = document.createElement("sentient-dashboard-card");
   deck.setAttribute("panel", "");
   document.body.append(deck);
-  deck.setConfig({});
+  deck.setConfig(config);
   deck.hass = base;
   window.card = deck;
 };
@@ -211,3 +211,38 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     assert.deepEqual(saved.plan.rooms.find((room) => room.id === kitchen.id).r.map((v) => v.toFixed(2)), moved.r.map((v) => v.toFixed(2)));
   }));
 }
+
+test("the house alone on someone's own dashboard: its own way back, and Settings still decides", async () => withPage({width:1280, height:800}, async ({page, open, asked}) => {
+  await open(false);   // the page, then the card again as another dashboard would hold it
+  const only = (on, back) => page.evaluate(([home, on, back]) => {
+    card.remove(); subscribers.length = 0;
+    history.replaceState(null, "", "/wall/house#cameras");   // a page name in the address opens nothing but the house here
+    localStorage.setItem("sentient-dashboard-view", "dashboard");
+    window.moves = [];
+    window.onlocation ??= addEventListener("location-changed", () => moves.push(location.pathname)) || true;
+    connectHome(home, on, {view:"house", back});
+  }, [makeHome(), on, back]);
+
+  // switched off: it says so, shows no dashboard in its place and loads nothing of the house
+  await only(false, "/wall/home");
+  await page.waitForFunction(() => card._status.textContent.startsWith("Switch on House view"));
+  assert.equal(await page.locator(".config-status").isVisible(), true);
+  assert.equal(await page.locator(".core").isVisible(), false);
+  assert(!asked.some((path) => path.includes("-house")));
+
+  // switched on in Settings while it is on the screen
+  await page.evaluate(() => {settings.house = {plan:null}; for (const notify of subscribers) notify();});
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+  assert.equal(await page.locator(".config-status").isVisible(), false);
+
+  // its Dashboard button goes to the page asked for, and what the other dashboard remembers is left alone
+  await page.evaluate(() => inHouse("[data-leave]").click());
+  assert.deepEqual(await page.evaluate(() => moves), ["/wall/home"]);
+  assert.equal(await page.evaluate(() => localStorage.getItem("sentient-dashboard-view")), "dashboard");
+
+  // never to another site
+  await only(true, "//example.com/");
+  await page.waitForFunction(() => card._house?.showing);
+  await page.evaluate(() => {window.history.back = () => moves.push("back"); inHouse("[data-leave]").click();});
+  assert.deepEqual(await page.evaluate(() => moves), ["back"]);
+}));

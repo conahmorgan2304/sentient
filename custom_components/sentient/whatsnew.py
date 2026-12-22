@@ -19,6 +19,12 @@ NOTES: dict[str, list[str]] = {
         "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.",
         "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.",
     ],
+    "1.93.1": [
+        "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.",
+    ],
+    "1.93.0": [
+        "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.",
+    ],
     "1.92.2": [
         "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
         "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.",

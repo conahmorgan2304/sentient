@@ -1994,6 +1994,10 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Pagina Sentient are un aspect nou: sfera vie în centru, cu ziua ta desenată ca un inel în jurul ei.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "„Gânduri” le arată acum administratorilor amintirile lui Sentient ca o hartă de stele. Atinge o stea ca să o citești.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Panoul Sentient are un antet mai clar și un panou „Lumini”, unde o atingere aprinde sau stinge o lumină.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Casa 3D poate fi pusă acum și pe un panou creat de tine, cu aceeași dispunere și același comutator în Setări.",
+ "I sent it twice, but it hasn't changed.": "Am trimis de două ori, dar nu s-a schimbat.",
+ " I sent it twice, but it hasn't changed.": " Am trimis de două ori, dar nu s-a schimbat.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Dacă un termostat nu preia temperatura cerută, Sentient o trimite din nou și nu spune „Gata” până nu s-a schimbat.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Amintirile ajung acum la voce: cele fixate însoțesc fiecare cerere, iar restul sunt găsite după ce întrebi, chiar și cu alte cuvinte.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Corecturile tale contează acum când întrebi despre o cameră video, iar cele despre altceva nu mai însoțesc o simplă comandă pentru lumină."
 }

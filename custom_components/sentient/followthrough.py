@@ -5,6 +5,10 @@ voice assistant, Sentient looks again a little later. If the device is offline
 or didn't change, it says so on the speaker they used ("the heating didn't
 respond, so it isn't on — it may be offline or its batteries may be flat").
 Silent when it worked. No AI.
+
+A temperature a thermostat hasn't taken by the first look is sent once more (battery thermostats on a slow radio or
+a cloud service lose commands). Setting the same temperature twice does no harm, so only that is repeated, and only while
+nobody and nothing else has touched the thermostat since.
 """
 
 from __future__ import annotations
@@ -189,7 +193,7 @@ class FollowThrough:
         if getattr(self.speech, "guest_mode", False) or self._records_stamp != self._stamp():
             return []
         keep = ("service", "wanted", "job", "step", "status", "sent", "closed", "observed", "report_age_s",
-                "reached_at", "moved_again", "superseded_by")
+                "sent_again", "reached_at", "moved_again", "superseded_by")
         return [{k: r[k] for k in keep if r.get(k) is not None}
                 for r in reversed(self.records) if r.get("entity_id") == entity_id][:5]
 
@@ -244,6 +248,44 @@ class FollowThrough:
             return self._voice[0]
         return None
 
+    @staticmethod
+    def _again(domain: str, service: str, data: dict[str, Any], state) -> dict[str, Any] | None:
+        """What to send once more if a thermostat doesn't take its temperature, and how it stood when asked."""
+        if domain != "climate" or service != "set_temperature" or state is None or state.state == "off":
+            return None  # a temperature never starts a heater that's off, so there's nothing to repeat there
+        return {"data": {k: data[k] for k in ("temperature", "hvac_mode") if k in data},
+                "state": state.state, "setpoint": finite_float(state.attributes.get("temperature"))}
+
+    @callback
+    def _touched(self, event: Event) -> None:
+        """Something else has since told a thermostat what to do (a put-back, a schedule, an automation): the voice's
+        temperature is no longer the last word, so it must not be sent again."""
+        if event.data.get("domain") not in ("climate", "homeassistant"):
+            return
+        waiting = [eid for eid, pending in self._pending.items() if pending.get("again")]
+        if not waiting:
+            return
+        from .verify import targets
+
+        data = dict(event.data.get("service_data") or {})
+        named = data.get("entity_id")
+        named = {named} if isinstance(named, str) else {e for e in named or () if isinstance(e, str)}
+        named.update(targets(self.hass, "climate", str(event.data.get("service")), data))
+        for entity_id in waiting:
+            if entity_id in named or "all" in named:
+                self._pending[entity_id]["again"] = None
+
+    async def _async_send_again(self, entity_id: str, pending: dict[str, Any], again: dict[str, Any]) -> None:
+        from .own import own_context
+
+        _LOGGER.info("Sentient: %s hadn't taken the temperature asked for; sending it once more", entity_id)
+        try:
+            await self.hass.services.async_call(
+                "climate", "set_temperature", {"entity_id": entity_id, **again["data"]}, blocking=True,
+                context=own_context(self.hass, "asked for by voice; sent again because the thermostat hadn't changed"))
+        except Exception as err:  # noqa: BLE001 - the later look reports it
+            _LOGGER.debug("Could not send a temperature again: %s", err)
+
     @callback
     def _call(self, event: Event) -> None:
         domain, service = event.data.get("domain"), event.data.get("service")
@@ -251,6 +293,7 @@ class FollowThrough:
 
         if self._stopped:
             return
+        self._touched(event)
         if (domain not in DOMAINS or event.context.parent_id or event.context.id in self.own_contexts
                 or is_own(self.hass, event.context)):
             return  # automations and scripts have a parent; the house's own changes are its business
@@ -289,6 +332,7 @@ class FollowThrough:
                 str(v) for v in want if v is not None), "job": job, "step": step, "status": "sent",
                 "sent": dt_util.utcnow().isoformat()}
             pending = {"want": want, "satellite": satellite, "reached": False, 'stamp': self._stamp(),
+                       "again": self._again(domain, service, data, state),
                        'name': state.name if state else entity_id, "record": record}
             self._pending[entity_id] = pending
             pending["cancel"] = async_call_later(self.hass, CHECK_AFTER, self._later(entity_id, pending, late=False))
@@ -323,6 +367,11 @@ class FollowThrough:
         if not late and not offline:
             # not there yet but still talking to us: some devices report back slowly — look again later
             pending["cancel"] = async_call_later(self.hass, LATE_CHECK, self._later(entity_id, pending, late=True))
+            again, pending["again"] = pending.get("again"), None  # once only
+            if (again and st.state == again["state"]
+                    and finite_float(st.attributes.get("temperature")) == again["setpoint"]):
+                pending["record"]["sent_again"] = pending["sent_again"] = True
+                pending["task"] = self.hass.async_create_task(self._async_send_again(entity_id, pending, again))
             return
         pending['reporting'] = True
         pending['task'] = self.hass.async_create_task(self._async_report([st], pending["want"], pending["satellite"], entity_id, pending))
@@ -360,6 +409,7 @@ class FollowThrough:
         verb = f"set to {value:g} degrees" if kind == "temperature" else str(value) if kind == "state" else kind
         why = (
             " It looks offline. If it runs on batteries, they may be flat." if offline
+            else " I sent it twice, but it hasn't changed." if (pending or {}).get("sent_again")
             else " It may not have received the command."
         )
         message = f"I couldn't confirm the {what.lower()} was {verb} after the request.{why}"
@@ -372,7 +422,7 @@ class FollowThrough:
                           entity_id=entity_id, spoken_too=None if told else True, decision={
                               "kind": "request_evidence", "ai_used": False,
                               "evidence": {k: record.get(k) for k in ("service", "wanted", "job", "step", "observed",
-                                                                         "report_age_s") if record.get(k) is not None},
+                                                                         "report_age_s", "sent_again") if record.get(k) is not None},
                               "gaps": ["an unconfirmed request is not proof the device failed"]})
         if told:
             if pending is not None and self._pending.get(entity_id) is pending:

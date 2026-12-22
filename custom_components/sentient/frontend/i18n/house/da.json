@@ -1994,6 +1994,10 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient-siden har fået et nyt udseende: den levende kugle i midten med din dag tegnet som en ring omkring den.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Tanker” viser nu administratorer Sentients minder som et stjernekort. Tryk på en stjerne for at læse den.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient-dashboardet har en tydeligere top og et “Lys”-panel, hvor ét tryk tænder eller slukker et lys.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-huset kan nu også ligge på et dashboard, du selv har lavet, med samme indretning og samme kontakt i Indstillinger.",
+ "I sent it twice, but it hasn't changed.": "Jeg sendte det to gange, men det har ikke ændret sig.",
+ " I sent it twice, but it hasn't changed.": " Jeg sendte det to gange, men det har ikke ændret sig.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Hvis en termostat ikke får den temperatur, du bad om, sender Sentient den igen og siger ikke “Færdig”, før den er ændret.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Minder når nu frem til stemmen: de fastgjorte følger med hver anmodning, og resten findes ud fra det, du spørger om, også med andre ord.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Dine rettelser gælder nu, når du spørger om et kamera, og rettelser om noget andet følger ikke længere med en almindelig lyskommando."
 }

@@ -1994,6 +1994,10 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "У страницы Sentient новый вид: в центре живая сфера, а вокруг неё кольцом нарисован ваш день.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Мысли» теперь показывают администраторам воспоминания Sentient в виде карты звёзд. Нажмите на звезду, чтобы прочитать.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "У панели Sentient более понятная шапка и блок «Свет», где свет переключается одним нажатием.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "Трёхмерный дом теперь можно разместить и на панели, которую вы создали сами, с той же планировкой и тем же переключателем в настройках.",
+ "I sent it twice, but it hasn't changed.": "Я отправил это дважды, но ничего не изменилось.",
+ " I sent it twice, but it hasn't changed.": " Я отправил это дважды, но ничего не изменилось.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Если термостат не принял запрошенную температуру, Sentient отправляет её снова и не говорит «Готово», пока она не изменится.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Воспоминания теперь доходят до голоса: закреплённые сопровождают каждый запрос, а остальные находятся по тому, о чём вы спрашиваете, даже другими словами.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Ваши исправления теперь учитываются при вопросах о камере, а исправления о другом больше не попадают в простую команду для света."
 }

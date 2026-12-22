@@ -1994,6 +1994,10 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "A página do Sentient tem um novo aspeto: a esfera viva no centro e o seu dia desenhado como um anel à volta dela.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Mente” mostra agora aos administradores as memórias do Sentient como um mapa de estrelas. Toque numa estrela para ler.",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "O painel do Sentient tem um cabeçalho mais claro e um painel “Luzes”, onde um toque acende ou apaga uma luz.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "A casa em 3D pode agora ficar num painel criado por si, com a mesma disposição e o mesmo interruptor nas Definições.",
+ "I sent it twice, but it hasn't changed.": "Enviei duas vezes, mas não mudou.",
+ " I sent it twice, but it hasn't changed.": " Enviei duas vezes, mas não mudou.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Se um termóstato não receber a temperatura pedida, o Sentient envia-a de novo e só diz “Feito” quando ela mudar.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "As memórias chegam agora à voz: as afixadas acompanham cada pedido e as restantes são encontradas pelo que pergunta, mesmo por outras palavras.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "As suas correções contam agora quando pergunta sobre uma câmara, e as que tratam de outra coisa já não acompanham uma simples ordem de luz."
 }
