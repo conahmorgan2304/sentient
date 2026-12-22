@@ -1654,5 +1654,7 @@
  "Less": "น้อยลง",
  "More": "มากขึ้น",
  "Show the whole floor": "แสดงทั้งชั้น",
- "Redo": "ทำซ้ำ"
+ "Redo": "ทำซ้ำ",
+ "Switch on House view in Sentient settings.": "เปิด “มุมมองบ้าน” ในการตั้งค่า Sentient",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "ตอนนี้วางบ้าน 3 มิติบนแดชบอร์ดที่คุณสร้างเองได้แล้ว โดยใช้ผังและสวิตช์เดียวกันในการตั้งค่า"
 }

@@ -668,15 +668,17 @@
       if (cycle !== this._loadCycle || !this.isConnected) return;
       this._settingsLoading = false;
       this._settings = result || {enabled:false};
-      this._stage.classList.toggle("inactive", !result?.enabled);
-      this._status.hidden = Boolean(result?.enabled);
-      this._stage.querySelector(".tiles").hidden = !result?.enabled;
-      this._coreButton.hidden = !result?.enabled;
-      this._summary.hidden = !result?.enabled;
-      if (!result?.enabled) {
+      const ready = Boolean(result?.enabled && (!this._houseOnly || this._houseOn));
+      this._stage.classList.toggle("inactive", !ready);
+      this._status.hidden = ready;
+      this._stage.querySelector(".tiles").hidden = !ready;
+      this._coreButton.hidden = !ready;
+      this._summary.hidden = !ready;
+      if (!ready) {
         this._profile = null;
         this._stop();
-        this._status.textContent = result ? "Enable Sentient Dashboard in Sentient settings." : "Sentient Dashboard settings are unavailable.";
+        this._status.textContent = !result ? "Sentient Dashboard settings are unavailable."
+          : result.enabled ? "Switch on House view in Sentient settings." : "Enable Sentient Dashboard in Sentient settings.";
       } else {
         this._bind();
         this._loadHolo();
@@ -727,14 +729,17 @@
       this._house?.refresh();
     }
     /* The house view (Settings, This page): another way of looking at the same home, one tap away. Which of the two a screen
-       shows is remembered on that screen; #house opens it once without changing that. Nothing of it loads until it is shown. */
+       shows is remembered on that screen; #house opens it once without changing that. Nothing of it loads until it is shown.
+       On someone's own dashboard, `view: house` on the card shows only the house, and `back: /their-dashboard/page` is where
+       its Dashboard button goes. The layout and the switch stay in Sentient's settings, so there is one of each. */
+    get _houseOnly() { return this._config.view === "house"; }
     get _houseOn() { return Boolean(this._settings?.settings?.house && !this._config.preview_settings); }
     _chooseView() {
       const hash = location.hash.slice(1);
       let kept = "";
       try { kept = localStorage.getItem("sentient-dashboard-view"); } catch { /* storage switched off: the dashboard shows first */ }
       this._nav.querySelector("[data-house]").hidden = !this._houseOn;
-      const show = this._houseOn && Boolean(this._profile) && (hash === "house" || !hash && kept === "house");
+      const show = this._houseOn && Boolean(this._profile) && (this._houseOnly || hash === "house" || !hash && kept === "house");
       if (!this._houseOn) this._dropHouse();
       if (show === this._houseShown) return;
       this._houseShown = show;
@@ -744,6 +749,14 @@
       if (show) this._openHouse(); else this._leaveHouse();
     }
     _setView(house) {
+      if (this._houseOnly) {
+        if (house) return;
+        const back = this._config.back;
+        if (typeof back !== "string" || !/^\/(?![/\\])/.test(back)) { history.back(); return; }
+        history.pushState(null, "", back);
+        window.dispatchEvent(new CustomEvent("location-changed", {detail:{replace:false}}));
+        return;
+      }
       try { localStorage.setItem("sentient-dashboard-view", house ? "house" : "dashboard"); } catch { /* not remembered, but still shown */ }
       if (location.hash) location.hash = ""; else this._chooseView();
     }
@@ -871,7 +884,7 @@
 
     _readPage = () => {
       const page = location.hash.slice(1);
-      this._page = PAGES.some(([key]) => key === page) ? page : "home";
+      this._page = !this._houseOnly && PAGES.some(([key]) => key === page) ? page : "home";
       if (this._page !== "weather") this._radar = false;  // the rain radar is another site: it opens only when asked, on each visit
       this._stage.classList.toggle("deeper", this._page !== "home");
       this._stage.classList.toggle("vision-page", this._page === "cameras");

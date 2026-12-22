@@ -1654,5 +1654,7 @@
  "Less": "적게",
  "More": "많게",
  "Show the whole floor": "층 전체 보기",
- "Redo": "다시 실행"
+ "Redo": "다시 실행",
+ "Switch on House view in Sentient settings.": "Sentient 설정에서 ‘집 보기’를 켜세요.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "이제 직접 만든 대시보드에도 3D 집을 넣을 수 있습니다. 평면도와 스위치는 설정에 있는 것을 그대로 씁니다."
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.93.0
+
+- **The house view on your own dashboard.** The Sentient Dashboard card can now show only the 3D house, so a dashboard you made yourself can have it too. The layout, and whether it's on, still come from Sentient's settings, so there's one of each to look after.
+  - Card options: `view: house` shows only the house, and `back: /your-dashboard/page` is where its Dashboard button goes (without it, the page before).
+  - With House view switched off, the card says so and loads none of it.
+
 ## 1.92.0
 
 - **House view: your home as a 3D model, one tap from the Sentient Dashboard** (Settings → System → This page → House view, off by default). It sits beside the dashboard and doesn't replace it: "House" on the dashboard and "Dashboard" in the house switch between them, and each screen opens on the one it last showed. The house is in one piece until it's tapped, then opens into its floors on either side of the same orb.

@@ -1654,5 +1654,7 @@
  "Less": "Меньше",
  "More": "Больше",
  "Show the whole floor": "Показать весь этаж",
- "Redo": "Повторить"
+ "Redo": "Повторить",
+ "Switch on House view in Sentient settings.": "Включите «Вид дома» в настройках Sentient.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-дом теперь можно добавить и на собственную панель: план и переключатель те же, в Настройках."
 }

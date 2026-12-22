@@ -1654,5 +1654,7 @@
  "Less": "减少",
  "More": "增加",
  "Show the whole floor": "显示整个楼层",
- "Redo": "重做"
+ "Redo": "重做",
+ "Switch on House view in Sentient settings.": "请在 Sentient 设置中打开“房屋视图”。",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D 房屋现在也能放到您自己创建的仪表板上，使用设置中的同一份布局和同一个开关。"
 }

@@ -1654,5 +1654,7 @@
  "Less": "أقل",
  "More": "أكثر",
  "Show the whole floor": "إظهار الطابق كله",
- "Redo": "إعادة"
+ "Redo": "إعادة",
+ "Switch on House view in Sentient settings.": "فعّل «عرض المنزل» في إعدادات Sentient.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "يمكن الآن إضافة المنزل ثلاثي الأبعاد إلى لوحة صنعتها بنفسك، بالمخطط نفسه ومفتاح التشغيل نفسه في الإعدادات."
 }

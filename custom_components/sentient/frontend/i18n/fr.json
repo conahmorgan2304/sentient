@@ -1654,5 +1654,7 @@
  "Less": "Moins",
  "More": "Plus",
  "Show the whole floor": "Afficher tout l’étage",
- "Redo": "Rétablir"
+ "Redo": "Rétablir",
+ "Switch on House view in Sentient settings.": "Activez la Vue maison dans les réglages de Sentient.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "La maison en 3D peut maintenant s’ajouter à un tableau de bord que vous avez créé, avec le même plan et le même interrupteur dans les Réglages."
 }

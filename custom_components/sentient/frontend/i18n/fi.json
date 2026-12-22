@@ -1654,5 +1654,7 @@
  "Less": "Vähemmän",
  "More": "Enemmän",
  "Show the whole floor": "Näytä koko kerros",
- "Redo": "Tee uudelleen"
+ "Redo": "Tee uudelleen",
+ "Switch on House view in Sentient settings.": "Ota Talonäkymä käyttöön Sentientin asetuksissa.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-talon voi nyt lisätä myös itse tehtyyn kojelautaan. Pohjapiirros ja kytkin ovat samat, asetuksissa."
 }
