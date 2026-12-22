@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "még mozgás van {a} szobában",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "A kora este mondott jó éjszakát már nem tartja reggelig alvó állapotban a házat: véget ér, ha még mozognak benne.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "A Home Assistant újraindítása már nem tűnik úgy, mintha valaki hazaért volna, és a törölt problémákat nem küldi el újra a telefonodra.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Frissítés után a táblagépek és telefonok mostantól azonnal a Sentient új oldalait mutatják, nem egy régi mentett másolatot."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Frissítés után a táblagépek és telefonok mostantól azonnal a Sentient új oldalait mutatják, nem egy régi mentett másolatot.",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Újraindítás után a csendes szobák már nem jeleznek mozgást, és a 3D házban a kamera látómezője nem takarja a képeket és a gombokat."
 }

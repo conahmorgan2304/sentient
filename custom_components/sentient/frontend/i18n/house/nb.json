@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "fortsatt bevegelse i {a} rom",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Et god natt sagt tidlig på kvelden lar ikke lenger huset sove til morgenen: det avsluttes når folk fortsatt er på beina.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "En omstart av Home Assistant ser ikke lenger ut som at noen kommer hjem, og problemer du har fjernet, sendes ikke til telefonen på nytt.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Etter en oppdatering viser nettbrett og telefoner nå Sentients nye sider med en gang, ikke en gammel lagret kopi."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Etter en oppdatering viser nettbrett og telefoner nå Sentients nye sider med en gang, ikke en gammel lagret kopi.",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Etter en omstart viser stille rom ikke lenger bevegelse, og et kameras synsfelt i 3D-huset holder seg unna bilder og knapper."
 }

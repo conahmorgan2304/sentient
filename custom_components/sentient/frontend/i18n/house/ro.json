@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "încă este mișcare în {a} camere",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Un noapte bună spus devreme seara nu mai ține casa adormită până dimineața: se încheie dacă oamenii încă se mișcă prin casă.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Repornirea Home Assistant nu mai arată ca și cum cineva ar veni acasă, iar problemele pe care le-ai șters nu mai sunt trimise din nou pe telefon.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "După o actualizare, tabletele și telefoanele arată acum imediat paginile noi ale Sentient, nu o copie veche salvată."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "După o actualizare, tabletele și telefoanele arată acum imediat paginile noi ale Sentient, nu o copie veche salvată.",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "După o repornire, camerele liniștite nu mai indică mișcare, iar câmpul vizual al unei camere video din casa 3D nu mai acoperă imaginile și butoanele."
 }

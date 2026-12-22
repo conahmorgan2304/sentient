@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "ยังมีการเคลื่อนไหวใน {a} ห้อง",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "การพูดราตรีสวัสดิ์ตั้งแต่หัวค่ำจะไม่ทำให้บ้านอยู่ในโหมดหลับไปจนถึงเช้าอีกต่อไป แต่จะสิ้นสุดลงเมื่อยังมีคนเคลื่อนไหวอยู่",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "การรีสตาร์ท Home Assistant จะไม่ดูเหมือนมีคนกลับบ้านอีกต่อไป และปัญหาที่คุณล้างแล้วจะไม่ถูกส่งไปยังโทรศัพท์อีก",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "หลังอัปเดต แท็บเล็ตและโทรศัพท์จะแสดงหน้าใหม่ของ Sentient ทันที ไม่ใช่สำเนาเก่าที่บันทึกไว้"
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "หลังอัปเดต แท็บเล็ตและโทรศัพท์จะแสดงหน้าใหม่ของ Sentient ทันที ไม่ใช่สำเนาเก่าที่บันทึกไว้",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "หลังรีสตาร์ต ห้องที่เงียบจะไม่แสดงว่ามีการเคลื่อนไหวอีก และมุมมองของกล้องในบ้าน 3 มิติจะไม่บังภาพและปุ่มต่าง ๆ"
 }

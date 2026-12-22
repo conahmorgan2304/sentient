@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.94.3
+
+- **A restart no longer looks like movement in every room.** Home Assistant starts each sensor's "last changed" again when it restarts, so the 3D house said "Moving" in rooms where nothing had stirred, and the House page said "just now". The 3D house now goes by the last day's history, and the House page by movement Sentient saw end. When neither knows, a room says nothing.
+- **A door that was open before a restart keeps its real time** in the 3D house, instead of starting again from a minute.
+- **A camera's view stays clear of the pictures and buttons.** Under Watch, a camera that looks out past the end of a garden drew its view down over them. It now fades out above.
+
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.

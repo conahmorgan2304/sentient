@@ -1062,7 +1062,7 @@ def ws_glance(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         likely = None
     sleep = getattr(rt, "sleep", None)
     restless = {r["entity_id"] for r in sleep.never_rests()} if sleep is not None else set()
-    rows = rooms(hass, likely, restless, set(rt.options.get(CONF_OUTDOOR_AREAS) or []))
+    rows = rooms(hass, likely, restless, set(rt.options.get(CONF_OUTDOOR_AREAS) or []), rt.tracker.ended)
     connection.send_result(msg["id"], {"on": True, "rooms": rows, "summary": summary(rows)})
 
 

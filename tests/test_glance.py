@@ -51,6 +51,38 @@ async def test_rooms_and_summary(hass: HomeAssistant):
     assert s["open"] == [{"room": "Lounge", "what": "Lounge window"}]
 
 
+async def test_a_restart_isnt_movement(hass: HomeAssistant):
+    """Every sensor's last change starts again at a restart: only movement that was seen to end counts."""
+    from datetime import timedelta
+
+    from homeassistant.util import dt as dt_util
+
+    from custom_components.sentient.presence import ActivityTracker
+
+    _, kitchen = await _house(hass)
+    tracker = ActivityTracker(hass, {})
+    await tracker.async_start()
+
+    def row():
+        return next(r for r in rooms(hass, ended=tracker.ended) if r["area_id"] == kitchen)
+
+    pir = ("binary_sensor.kitchen_pir", {"device_class": "motion"})
+    try:
+        assert not row()["moving"] and row()["moved_mins"] is None
+        for state in ("unavailable", "off"):  # it dropped out and came back
+            hass.states.async_set(pir[0], state, pir[1])
+            await hass.async_block_till_done()
+        assert row()["moved_mins"] is None
+        for state in ("on", "off"):
+            hass.states.async_set(pir[0], state, pir[1])
+            await hass.async_block_till_done()
+        assert row()["moved_mins"] == 0
+        tracker.ended[pir[0]] = dt_util.utcnow() - timedelta(minutes=95)  # still known after the short history has gone
+        assert row()["moved_mins"] == 95
+    finally:
+        tracker.async_stop()
+
+
 async def test_a_sensor_that_never_rests_isnt_movement(hass: HomeAssistant):
     lounge, _ = await _house(hass)
     lo = next(r for r in rooms(hass, restless={"binary_sensor.lounge_pir"}) if r["area_id"] == lounge)

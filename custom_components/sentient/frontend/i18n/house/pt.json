@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "ainda há movimento em {a} divisões",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Um boa noite dito ao início da noite já não deixa a casa a dormir até de manhã: termina se ainda houver pessoas a mexer-se.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Reiniciar o Home Assistant já não parece alguém a chegar a casa, e os problemas que limpou não voltam a ser enviados para o telemóvel.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, os tablets e telemóveis mostram agora de imediato as novas páginas do Sentient, e não uma cópia antiga guardada."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, os tablets e telemóveis mostram agora de imediato as novas páginas do Sentient, e não uma cópia antiga guardada.",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Após um reinício, as divisões sossegadas já não indicam movimento, e o campo de visão de uma câmara na casa 3D não tapa as imagens nem os botões."
 }
