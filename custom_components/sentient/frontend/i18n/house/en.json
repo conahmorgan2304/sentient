@@ -991,6 +991,7 @@
  "The Sentient Dashboard now follows your Home Assistant language, and an alarm without its own message is spoken and sent in that language too.",
  "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
  "The Sentient Dashboard now has an upright layout for screens that are taller than they are wide.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.",
  "The Sentient page and cards follow your Home Assistant language: tabs, headings, buttons, editors and messages are translated into Polish, German, Dutch, Italian, Portuguese, Spanish, French and Hungarian. Dates and times use your language too. English stays as it was.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
  "The Sentient page's top bar now stays clear of a phone's status bar and notch, so the menu can always be opened in the Home Assistant app.",

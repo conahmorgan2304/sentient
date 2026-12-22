@@ -165,3 +165,22 @@ test("Every column fits the screen: what doesn't fit folds to its title, warning
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await page.close();
 });
+
+test("House health names each problem for what it is, not as a low battery", async () => {
+  const {page, errors} = await openPage(browser, house(), true, "en-GB");
+  await page.evaluate(() => {
+    const p = window.__panel;
+    p._st("health").attributes.issues = [
+      {kind:"wiring", name:"light.old", gone:true}, {kind:"voice", name:"Kitchen", text:"Kitchen keeps hearing no words"},
+      {kind:"selftest", name:"Self-test: rain", text:"The rain question was answered wrongly"}, {kind:"battery", name:"Loft sensor", level:null}];
+    p._show("overview", true); p._render();
+  });
+  const rows = await page.locator("#health .r").allTextContents();
+  assert.match(rows[0], /light\.old\s*NO LONGER EXISTS/);
+  assert.match(rows[1], /Kitchen keeps hearing no words/);
+  assert.match(rows[2], /The rain question was answered wrongly/);
+  assert.match(rows[3], /Loft sensor\s*LOW/);
+  assert.equal(rows.filter((r) => r.includes("LOW")).length, 1);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await page.close();
+});

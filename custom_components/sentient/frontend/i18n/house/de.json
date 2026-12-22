@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " Ich habe es zweimal gesendet, aber es hat sich nicht geändert.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Wenn ein Thermostat die gewünschte Temperatur nicht übernimmt, sendet Sentient sie erneut und sagt erst „Erledigt“, wenn sie sich geändert hat.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Erinnerungen erreichen jetzt die Stimme: Angeheftete sind bei jeder Anfrage dabei, die übrigen werden nach dem gefunden, wonach du fragst, auch in anderen Worten.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Deine Korrekturen gelten jetzt auch bei Fragen zu einer Kamera, und solche zu etwas anderem kommen bei einem einfachen Lichtbefehl nicht mehr mit."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Deine Korrekturen gelten jetzt auch bei Fragen zu einer Kamera, und solche zu etwas anderem kommen bei einem einfachen Lichtbefehl nicht mehr mit.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Das Sentient-Dashboard zeigt jetzt an, was los ist, wenn eine Batterie schwach oder ein Gerät offline ist."
 }
