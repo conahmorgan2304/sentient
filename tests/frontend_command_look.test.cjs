@@ -188,6 +188,33 @@ test("House health names each problem for what it is, not as a low battery", asy
   await page.close();
 });
 
+test("A row with a closed list inside keeps its bottom edge when the card is cut short", async () => {
+  const {page, errors} = await openPage(browser, house(), true, "en-GB");
+  await page.evaluate(() => {
+    const p = window.__panel; p._show("mind", true);
+    const lane = p._$("mself").parentElement;
+    const away = document.createElement("div"); away.hidden = true; away.append(...lane.children); lane.parentElement.append(away);  // the page still draws its own cards
+    lane.insertAdjacentHTML("beforeend", ["a", "b"].map((id) => `<div class="card" id="t${id}"><div class="h"><span class="t">${id}</span><i></i></div>${'<div class="r warn"><b class="wrap">asked<small>why</small><details><summary>What happened</summary><small>said</small></details></b></div>'.repeat(14)}</div>`).join(""));
+  });
+  let cuts = 0;
+  for (let height = 760; height <= 960; height += 10) {
+    await page.setViewportSize({width:1280, height});
+    const [cut, sliced] = await page.evaluate(() => {
+      window.__panel._fit();
+      const cards = [...window.__panel.shadowRoot.querySelectorAll("#mp .card.peek")];
+      return [cards.length, cards.flatMap((card) => {
+        const end = card.getBoundingClientRect().bottom;
+        return [...card.querySelectorAll(".r")].filter((e) => { const b = e.getBoundingClientRect(); return b.top < end - 2 && b.bottom > end + 1; }).map(() => card.id);
+      })];
+    });
+    cuts += cut;
+    assert.deepEqual(sliced, [], `1280x${height}`);
+  }
+  assert.ok(cuts > 0, "nothing was cut short");
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await page.close();
+});
+
 test("A card cut short ends after a whole row, at every size", async () => {
   const {page, errors} = await openPage(browser, house(), true, "en-GB");
   await page.evaluate(() => {

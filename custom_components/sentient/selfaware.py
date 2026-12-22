@@ -99,6 +99,7 @@ class SelfAware:
         self.last: dict[str, Any] | None = None
         self._unsub = None
         self._cache: tuple[Any, dict[str, Any]] | None = None
+        self._cache_faults: list[tuple[Any, Any]] = []  # the faults health listed when it was worked out
         self._refreshing = False
 
     @property
@@ -330,7 +331,9 @@ class SelfAware:
         sensor), an out-of-date check is never run during the sensor's update: the last one is shown (or just the
         status), and a new one is worked out straight after, outside the update."""
         now = dt_util.utcnow()
-        if self._cache and now - self._cache[0] < timedelta(minutes=5):
+        faults = self._faults()
+        # health has its say soon after a restart: "everything online" mustn't outlive it
+        if self._cache and now - self._cache[0] < timedelta(minutes=5) and faults == self._cache_faults:
             return self._cache[1]
         if not fresh:
             if not self._refreshing:
@@ -343,8 +346,12 @@ class SelfAware:
             out["findings"] = [{"text": f["text"], "kind": f["kind"]} for f in report["findings"]]
             out["numbers"] = {k: report["numbers"][k] for k in ("said", "held", "thumbs_down")}
             out["adjusted"] = (self.last or {}).get("adjusted") or []
-        self._cache = (now, out)
+        self._cache, self._cache_faults = (now, out), faults
         return out
+
+    def _faults(self) -> list[tuple[Any, Any]]:
+        health = getattr(self._rt(), "health", None)
+        return [(i.get("kind"), i.get("name")) for i in getattr(health, "issues", None) or []]
 
     def _refresh(self) -> None:
         self._refreshing = False
