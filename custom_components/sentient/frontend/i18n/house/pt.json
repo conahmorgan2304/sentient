@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Verificou a resposta antes de falar e tentou de novo",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» significa agora 30%: o Sentient ajusta logo a coluna com que está a falar, e «a bit louder» também funciona.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "O Sentient verifica a resposta antes de falar e tenta mais uma vez se afirmou algo que não foi feito ou não consultou o que aconteceu (Definições → Voz).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Os dispositivos com a etiqueta «Sentient: ask first» que ninguém pediu são logo repostos se a IA os alterar."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Os dispositivos com a etiqueta «Sentient: ask first» que ninguém pediu são logo repostos se a IA os alterar.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "A página do Sentient tem um novo aspeto: a esfera viva no centro e o seu dia desenhado como um anel à volta dela.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Mente” mostra agora aos administradores as memórias do Sentient como um mapa de estrelas. Toque numa estrela para ler.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "O painel do Sentient tem um cabeçalho mais claro e um painel “Luzes”, onde um toque acende ou apaga uma luz."
 }

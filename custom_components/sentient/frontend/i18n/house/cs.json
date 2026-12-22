@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Zkontrolováno před vyslovením a zkuseno znovu",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "„Volume 3“ teď znamená 30 %: Sentient hned nastaví reproduktor, na který mluvíte, a funguje i „a bit louder“.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient odpověď před vyslovením zkontroluje a zkusí to ještě jednou, když něco neudělal nebo neověřil (Nastavení → Hlas).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Zařízení se štítkem „Sentient: ask first“, o která nikdo nežádal, se hned vrátí do původního stavu, když je AI změní."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Zařízení se štítkem „Sentient: ask first“, o která nikdo nežádal, se hned vrátí do původního stavu, když je AI změní.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Stránka Sentient má nový vzhled: uprostřed živá koule a kolem ní váš den nakreslený jako prstenec.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "„Myšlenky“ nyní správcům ukazují vzpomínky Sentientu jako mapu hvězd. Klepnutím na hvězdu si ji přečtete.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Panel Sentient má přehlednější záhlaví a panel „Světla“, kde světlo přepnete jedním klepnutím."
 }

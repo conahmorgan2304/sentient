@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.82.1": [
+        "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
+        "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.",
+        "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.",
+    ],
     "1.82.0": [
         "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
         "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.",

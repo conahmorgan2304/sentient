@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "تحقق من إجابته قبل النطق وحاول مرة أخرى",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» تعني الآن 30%: يضبط Sentient فورًا السماعة التي تتحدث إليها، و«a bit louder» تعمل أيضًا.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "يتحقق Sentient من إجابته قبل النطق ويحاول مرة أخرى إذا لم يُنفّذ شيء أو لم يُراجَع (الإعدادات ← الصوت).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "الأجهزة ذات الملصق «Sentient: ask first» التي لم يطلبها أحد تُعاد فورًا كما كانت إذا غيّرها الذكاء الاصطناعي."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "الأجهزة ذات الملصق «Sentient: ask first» التي لم يطلبها أحد تُعاد فورًا كما كانت إذا غيّرها الذكاء الاصطناعي.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "لصفحة Sentient مظهر جديد: الكرة الحية في الوسط، ويومك مرسوم كحلقة حولها.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "يعرض قسم «أفكار» الآن للمسؤولين ذكريات Sentient كخريطة من النجوم. اضغط على نجمة لقراءتها.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "للوحة Sentient الآن شريط علوي أوضح ولوحة «الأضواء»، حيث تكفي ضغطة واحدة لتشغيل ضوء أو إطفائه."
 }

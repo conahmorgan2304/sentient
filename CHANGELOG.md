@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.82.1
+
+- **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
+- **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
+- **Learning you can see.** The learning figures are now rings with a trend line under them.
+- **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
+- **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
 ## 1.82.0
 
 - **The Sentient Dashboard on a phone.** An upright phone used to get the tablet picture shrunk to fit, with text about 6 pixels tall and large empty bands. Below 600 pixels wide it now has its own page that scrolls: the orb and its timer rings, the tiles in two columns at their normal size, then each panel at full width. The views stay at the top and the quick controls at the bottom, pop-ups fill the screen, and closing one returns to the same place. Tablets and wall screens keep the layout they had.

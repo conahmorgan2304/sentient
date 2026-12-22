@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Έλεγξε την απάντηση πριν μιλήσει και προσπάθησε ξανά",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "Το «volume 3» σημαίνει τώρα 30%: το Sentient ρυθμίζει αμέσως το ηχείο στο οποίο μιλάς, και το «a bit louder» δουλεύει επίσης.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Το Sentient ελέγχει την απάντησή του πριν μιλήσει και προσπαθεί άλλη μία φορά αν κάτι δεν έγινε ή δεν ελέγχθηκε (Ρυθμίσεις → Φωνή).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Συσκευές με την ετικέτα «Sentient: ask first» που δεν ζήτησε κανείς επανέρχονται αμέσως αν τις αλλάξει η ΤΝ."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Συσκευές με την ετικέτα «Sentient: ask first» που δεν ζήτησε κανείς επανέρχονται αμέσως αν τις αλλάξει η ΤΝ.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Η σελίδα του Sentient έχει νέα εμφάνιση: η ζωντανή σφαίρα στο κέντρο και η ημέρα σας σχεδιασμένη σαν δακτύλιος γύρω της.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "Οι «Σκέψεις» δείχνουν πλέον στους διαχειριστές τις αναμνήσεις του Sentient σαν χάρτη αστεριών. Πατήστε ένα αστέρι για να τη διαβάσετε.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Ο πίνακας Sentient έχει πιο καθαρή κεφαλίδα και ένα πλαίσιο «Φώτα», όπου ένα πάτημα ανάβει ή σβήνει ένα φως."
 }

@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Відповідь перевірено перед озвученням, зроблено ще одну спробу",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "«Volume 3» тепер означає 30 %: Sentient одразу налаштовує колонку, з якою ви говорите, і «a bit louder» теж працює.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient перевіряє відповідь перед озвученням і пробує ще раз, якщо щось не було зроблено чи перевірено (Налаштування → Голос).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Пристрої з міткою «Sentient: ask first», про які ніхто не просив, одразу повертаються як були, якщо їх змінить ШІ."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Пристрої з міткою «Sentient: ask first», про які ніхто не просив, одразу повертаються як були, якщо їх змінить ШІ.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Сторінка Sentient має новий вигляд: у центрі жива сфера, а навколо неї кільцем намальовано ваш день.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Думки» тепер показують адміністраторам спогади Sentient як карту зірок. Торкніться зірки, щоб прочитати.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Панель Sentient має зрозумілішу шапку та блок «Світло», де світло перемикається одним дотиком."
 }

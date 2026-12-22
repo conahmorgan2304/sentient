@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "말하기 전에 답변을 확인하고 다시 시도함",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\"은 이제 30%입니다. Sentient가 말하고 있는 스피커를 바로 조절하고 \"a bit louder\"도 됩니다.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient가 말하기 전에 답변을 확인하고, 하지 않았거나 찾아보지 않은 것이 있으면 한 번 더 시도합니다(설정 → 음성).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" 라벨이 붙은 기기를 아무도 요청하지 않았는데 AI가 바꾸면 바로 되돌립니다."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "\"Sentient: ask first\" 라벨이 붙은 기기를 아무도 요청하지 않았는데 AI가 바꾸면 바로 되돌립니다.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 페이지가 새로워졌습니다. 가운데에 살아 있는 구체가 있고, 하루가 그 둘레에 고리로 그려집니다.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "이제 ‘생각’에서 관리자에게 Sentient의 기억을 별 지도로 보여줍니다. 별을 탭하면 읽을 수 있습니다.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 대시보드의 상단이 더 보기 쉬워졌고, 한 번 탭하면 조명을 켜고 끄는 ‘조명’ 패널이 생겼습니다."
 }

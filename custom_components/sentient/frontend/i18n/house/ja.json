@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "話す前に回答を確認し、やり直しました",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "「Volume 3」は 30% になりました。話しかけているスピーカーをすぐに調整し、「a bit louder」も使えます。",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient は話す前に回答を確認し、実行していないことや調べていないことがあれば一度だけやり直します（設定 → 音声）。",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "「Sentient: ask first」ラベルの機器を、頼まれていないのに AI が変えた場合は、すぐ元に戻します。"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "「Sentient: ask first」ラベルの機器を、頼まれていないのに AI が変えた場合は、すぐ元に戻します。",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentientのページが新しくなりました。中央に生きたオーブがあり、その周りに一日がリングとして描かれます。",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「考えていること」では、管理者にSentientの記憶が星の地図として表示されるようになりました。星をタップすると読めます。",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientダッシュボードのヘッダーが見やすくなり、ワンタップで照明を切り替えられる「照明」パネルが加わりました。"
 }

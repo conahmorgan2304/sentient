@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Kimondás előtt ellenőrizte a választ, és újra próbálta",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "A „volume 3” most 30%-ot jelent: a Sentient azonnal beállítja a hangszórót, amelyhez beszélsz, és az „a bit louder” is működik.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "A Sentient kimondás előtt ellenőrzi a választ, és még egyszer próbálja, ha valami nem történt meg vagy nem nézett utána (Beállítások → Hang).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "A „Sentient: ask first” címkéjű eszközök, amelyeket senki sem kért, azonnal visszaállnak, ha az MI módosítja őket."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "A „Sentient: ask first” címkéjű eszközök, amelyeket senki sem kért, azonnal visszaállnak, ha az MI módosítja őket.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "A Sentient oldal új külsőt kapott: középen az élő gömb, körülötte gyűrűként megrajzolva a napod.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "Az „Elme” mostantól csillagtérképként mutatja a rendszergazdáknak a Sentient emlékeit. Koppints egy csillagra az elolvasásához.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "A Sentient irányítópult fejléce áttekinthetőbb, és van egy „Lámpák” panelje, ahol egy koppintás kapcsol egy lámpát."
 }

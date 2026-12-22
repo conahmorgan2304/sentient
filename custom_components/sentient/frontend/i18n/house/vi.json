@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Đã kiểm tra câu trả lời trước khi nói và thử lại",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" giờ nghĩa là 30%: Sentient chỉnh ngay loa bạn đang nói chuyện, và \"a bit louder\" cũng dùng được.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient kiểm tra câu trả lời trước khi nói và thử thêm một lần nếu có việc chưa làm hoặc chưa tra cứu (Cài đặt → Giọng nói).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Thiết bị có nhãn \"Sentient: ask first\" mà không ai yêu cầu sẽ được đưa về như cũ ngay nếu AI thay đổi.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Trang Sentient có diện mạo mới: quả cầu sống động ở giữa, với một ngày của bạn được vẽ thành vòng quanh nó.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Suy nghĩ” giờ hiển thị ký ức của Sentient cho quản trị viên dưới dạng bản đồ sao. Chạm vào một ngôi sao để đọc.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Bảng điều khiển Sentient có phần đầu rõ ràng hơn và khung “Đèn”, nơi một lần chạm bật hoặc tắt đèn."
 }

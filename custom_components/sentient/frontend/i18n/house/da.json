@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "Tjekkede svaret, før det blev sagt, og prøvede igen",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "\"Volume 3\" betyder nu 30 %: Sentient indstiller straks den højttaler, du taler til, og \"a bit louder\" virker også.",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient tjekker sit svar, før det siges, og prøver én gang til, hvis noget ikke var gjort eller slået op (Indstillinger → Stemme).",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheder med etiketten \"Sentient: ask first\", som ingen bad om, stilles straks tilbage, hvis AI'en ændrer dem."
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "Enheder med etiketten \"Sentient: ask first\", som ingen bad om, stilles straks tilbage, hvis AI'en ændrer dem.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient-siden har fået et nyt udseende: den levende kugle i midten med din dag tegnet som en ring omkring den.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Tanker” viser nu administratorer Sentients minder som et stjernekort. Tryk på en stjerne for at læse den.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient-dashboardet har en tydeligere top og et “Lys”-panel, hvor ét tryk tænder eller slukker et lys."
 }

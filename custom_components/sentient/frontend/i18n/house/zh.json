@@ -1952,5 +1952,8 @@
  "Checked its answer before speaking, and tried again": "说话前检查了回答并重试",
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "“Volume 3”现在表示 30%：Sentient 会立即调整你正在对话的音箱，“a bit louder”也可以用。",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient 会在说话前检查回答，如果有事情没做或没查询，就再试一次（设置 → 语音）。",
- "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。"
+ "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "带有“Sentient: ask first”标签的设备，如果没人要求却被 AI 更改，会立即恢复原样。",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 页面换上新外观：中央是鲜活的光球，你的一天以圆环画在它周围。",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“想法”现在会以星图向管理员显示 Sentient 的记忆。点一下星星即可阅读。",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 仪表板的顶部更清晰，并新增“灯光”面板，点一下就能开关灯。"
 }
