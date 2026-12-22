@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "Đang là {a}°, chưa đến {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Để hôm nay không quá {a}, tôi đã đặt sưởi ở {b}° thay vì {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "Hệ thống sưởi đã dùng hết {a} của hôm nay, nên tôi đã giảm xuống {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "Tôi chưa làm phần còn lại: lúc đó Home Assistant không chạy."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Tôi chưa làm phần còn lại: lúc đó Home Assistant không chạy.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Hỏi về những tuần và tháng ở nhà: \"lần cuối hệ thống sưởi bật cả đêm là khi nào?\" hoặc \"mỗi tháng chúng ta dùng máy sấy bao nhiêu?\". Câu trả lời lấy từ bản ghi thật và cho biết chúng có từ bao giờ.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"Tuần hóa đơn tăng vọt có gì khác?\" tìm ra tuần đó và so với các tuần trước: năng lượng, thời gian bật và nhiệt độ. Bật \"Ghi nhớ cuộc sống ở nhà trong nhiều năm\" trong Cài đặt."
 }

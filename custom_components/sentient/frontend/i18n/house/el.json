@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "Έχει {a}°, όχι ακόμη {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Για να μείνουμε κάτω από {a} σήμερα, έβαλα τη θέρμανση στους {b}° αντί για {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "Η θέρμανση χρησιμοποίησε ήδη τα σημερινά {a}, οπότε τη χαμήλωσα στους {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "Δεν έκανα τα υπόλοιπα: το Home Assistant δεν λειτουργούσε εκείνη την ώρα."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Δεν έκανα τα υπόλοιπα: το Home Assistant δεν λειτουργούσε εκείνη την ώρα.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Ρωτήστε για εβδομάδες και μήνες στο σπίτι: «πότε είχαμε τελευταία φορά τη θέρμανση όλη τη νύχτα;» ή «πόσο χρησιμοποιήσαμε το στεγνωτήριο κάθε μήνα;». Οι απαντήσεις προέρχονται από πραγματικές καταγραφές και λένε πόσο πίσω φτάνουν.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "Το «τι ήταν διαφορετικό την εβδομάδα που ανέβηκε ο λογαριασμός;» βρίσκει την εβδομάδα και τη συγκρίνει με τις προηγούμενες: ενέργεια, ώρες λειτουργίας και θερμοκρασίες. Ενεργοποιήστε το «Να θυμάται τη ζωή στο σπίτι για χρόνια» στις ρυθμίσεις."
 }

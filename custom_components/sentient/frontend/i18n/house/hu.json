@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "{a}° van, még nem {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Hogy ma {a} alatt maradjunk, a fűtést {b}°-ra állítottam {c}° helyett.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "A fűtés már elhasználta a mai {a} keretet, ezért {b}°-ra vettem le.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "A többit nem csináltam meg: a Home Assistant akkor nem futott."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "A többit nem csináltam meg: a Home Assistant akkor nem futott.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Kérdezz az otthoni hetekről és hónapokról: „mikor ment utoljára egész éjjel a fűtés?” vagy „mennyit használtuk a szárítót havonta?”. A válaszok valódi feljegyzésekből jönnek, és megmondják, meddig nyúlnak vissza.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "A „mi volt más azon a héten, amikor megugrott a számla?” megkeresi a hetet, és összeveti az előzőekkel: energia, bekapcsolt idő és hőmérséklet. Kapcsold be az „Emlékezzen az otthoni életre évekig” beállítást."
 }

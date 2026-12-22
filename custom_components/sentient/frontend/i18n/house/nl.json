@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "Het is {a}°, nog geen {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Om vandaag onder {a} te blijven heb ik de verwarming op {b}° gezet in plaats van {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "De verwarming heeft de {a} van vandaag al gebruikt, dus ik heb die lager gezet op {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "De rest heb ik niet gedaan: Home Assistant draaide toen niet."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "De rest heb ik niet gedaan: Home Assistant draaide toen niet.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Vraag naar weken en maanden thuis: ‘wanneer stond de verwarming voor het laatst de hele nacht aan?’ of ‘hoeveel gebruikten we de droger elke maand?’. De antwoorden komen uit echte gegevens en zeggen hoe ver die teruggaan.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "‘Wat was er anders in de week dat de rekening omhoogschoot?’ vindt de week en vergelijkt die met de weken ervoor: energie, hoe lang dingen aan stonden en temperaturen. Zet ‘Jarenlang onthouden hoe het thuis ging’ aan bij de instellingen."
 }

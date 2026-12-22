@@ -2691,6 +2691,58 @@ class HeatingTool(_Tool):
         return out
 
 
+class LookBackTool(_Tool):
+    name = "sentient_look_back"
+    description = (
+        "Life at home over weeks, months and years, from real records only. ask='last_time': when something last happened "
+        "and how often: 'when did we last have the heating on all night?' (what='heating', how='all_night'), 'when was the "
+        "dryer last on for three hours?' (min_hours), 'when was it last below 5 outside?' (a reading, below=5). ask='by_month': "
+        "a device or reading month by month. ask='what_changed': a week or other period against the time before it, 'what was "
+        "different last week?' (from and to as dates; without them, the last seven full days). ask='biggest_week': the week "
+        "electricity use jumped and what was different in it; use it for 'the week the bill jumped' when no date is given. Say "
+        "how far back the record goes when it matters, never fill a gap with a guess, and don't call two things that happened "
+        "together cause and effect. Read-only."
+    )
+    parameters = vol.Schema({
+        vol.Required("ask"): vol.In(["last_time", "by_month", "what_changed", "biggest_week"]),
+        vol.Optional("what"): cv.string,
+        vol.Optional("how", default="on"): vol.In(["on", "all_night", "all_day"]),
+        vol.Optional("min_hours"): vol.Any(None, vol.All(vol.Coerce(float), vol.Clamp(min=0.1, max=24))),
+        vol.Optional("above"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("below"): vol.Any(None, vol.Coerce(float)),
+        vol.Optional("from"): cv.string,
+        vol.Optional("to"): cv.string,
+        vol.Optional("months", default=12): vol.All(vol.Coerce(int), vol.Clamp(min=1, max=60)),
+    })
+    annotations = _read_only()
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        rt = _runtime(hass)
+        life = getattr(rt, "life", None) if rt is not None else None
+        if life is None or not life.enabled:
+            return {"error": "Remembering life at home is switched off in Settings."}
+        if _household_private(hass, llm_context):
+            return {"error": "Household history isn't shared with guests or in a private room."}
+        from .reflection import parse_day
+
+        a, readable = tool_input.tool_args, await _history_read_permission(hass, llm_context)
+        if a["ask"] == "last_time":
+            return await life.async_last_time(a.get("what"), readable, a["how"], a.get("min_hours"), a.get("above"), a.get("below"))
+        if a["ask"] == "by_month":
+            return await life.async_by_month(a.get("what"), readable, a["months"])
+        if a["ask"] == "biggest_week":
+            return await life.async_biggest_week(readable)
+        today = dt_util.now().date()
+        start = parse_day(a["from"]) if a.get("from") else None
+        end = parse_day(a["to"]) if a.get("to") else None
+        if (a.get("from") and start is None) or (a.get("to") and end is None):
+            return {"error": "Give 'from' and 'to' as dates like 2026-03-31; ask them which week if it isn't clear."}
+        end = end or (min(start + timedelta(days=6), today - timedelta(days=1)) if start else today - timedelta(days=1))
+        return await life.async_what_changed(start or end - timedelta(days=6), end, readable)
+
+
 class WhatIfTool(_Tool):
     name = "sentient_what_if"
     description = (
@@ -4005,6 +4057,7 @@ class SentientAPI(llm.API):
                    RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([SettingsTool()] if rt0 is not None and rt0.options.get("voice_settings", True) else []), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
                  *([ManualTool()] if rt0 is not None and rt0.options.get("manuals") else []),
+                 *([LookBackTool()] if rt0 is not None and rt0.options.get("life_memory") else []),
                  *([WhatIfTool()] if rt0 is not None and rt0.options.get("house_model") else []),
                  *([HouseGoalTool()] if rt0 is not None and rt0.options.get("goal_plans") and rt0.options.get("house_model") else []),
                  *([GoalTool()] if rt0 is not None and rt0.options.get("goals") else []),
