@@ -278,6 +278,12 @@
           "voice_agent": "Fő AI hangügynök",
           "backup_agent": "Tartalék ügynök",
           "offline_answers": "Gyakori kérdések megválaszolása MI nélkül",
+          "work_offline": "Működjön internet nélkül is",
+          "home_speech": "Tartalék a halláshoz és a beszédhez",
+          "speech_hears": "Fő beszédfelismerés",
+          "speech_hears_backup": "Tartalék beszédfelismerés",
+          "speech_speaks": "Fő beszédszintézis",
+          "speech_speaks_backup": "Tartalék beszédszintézis",
           "animal_sensors": "Állatok hőmérséklet-érzékelői",
           "away_lights_on": "Távollét-világítás",
           "holiday_mode": "Szabadság mód",
@@ -353,6 +359,9 @@
           "room_memory": "Szobánkénti rövid távú memória",
           "know_people": "Tudja, ki beszél valószínűleg",
           "instant_answers": "Azonnali válaszok",
+          "carry_between_rooms": "Folytatás másik szobából",
+          "read_the_room": "Figyeljen a helyzetre",
+          "soft_night_replies": "Halkabb válaszok éjjel",
           "voice_self_check": "Válaszok ellenőrzése kimondás előtt",
           "local_commands": "Egyszerű parancsok MI nélkül",
           "shadow_reflexes": "Reflexek: csak tanulás",
@@ -400,6 +409,7 @@
           "watch_actions": "A figyelések és emlékeztetők cselekedhetnek",
           "memory_time": "Időt értő memória",
           "who_where": "Tudja, ki hol van",
+          "tap_presence": "A tablet érintése jelzi, hogy van ott valaki",
           "big_plans": "Tervek nagy kérésekhez",
           "self_grading": "Saját válaszainak értékelése",
           "voice_speed_watchdog": "A hang sebességének figyelése",
@@ -716,6 +726,12 @@
           "voice_agent": "Az AI-ügynök, amely normál esetben válaszol (pl. Google AI). Üresen az oldal csevegő ügynökét használja.",
           "backup_agent": "Akkor válaszol, ha a fő ügynök hibázik – a Home Assistant saját ügynöke AI nélkül is kezeli a lámpákat, a fűtést és az időzítőket.",
           "offline_answers": "Ha az MI-ügynök nem válaszol, a „be van zárva a ház?”, „mikor szól a következő ébresztő?” és „járt itt valaki?” kérdésekre a ház maga válaszol, a tartalék ügynök előtt. Kikapcsolva: minden a tartalék ügynökhöz megy.",
+          "work_offline": "Ha az MI nem érhető el, az egyszerű parancsokat a Home Assistant azonnal maga végzi el. Ha egy internetet igénylő MI hibázik vagy hallgat, a Sentient röviden kapcsolódik két nyilvános DNS-szerverhez (1.1.1.1 és 8.8.8.8, az otthonról semmit nem küld), hogy lássa, nincs-e internet. Addig a hang nem vár az MI-re. Kikapcsolva: nincs ellenőrzés.",
+          "home_speech": "Az Assistnak nincs saját tartaléka a beszédhez. Válaszd ki alább a motorokat, majd az Assist-folyamatodban (Beállítások → Hangasszisztensek) a Sentient Hallás és Beszéd elemét. Ha a fő motor hibázik vagy hallgat, ugyanazok a szavak a tartalékhoz kerülnek, például Speech-to-Phrase vagy Whisper a halláshoz és Piper a beszédhez. A hang csak az adott kérés idejére marad a memóriában. Kikapcsolva: csak a fő motorok.",
+          "speech_hears": "Amit most használsz, például Home Assistant Cloud. Üres: a Sentient nem ad hozzá semmit.",
+          "speech_hears_backup": "Akkor használja, ha a fő hibázik. Olyat válassz, amely otthon fut.",
+          "speech_speaks": "Amit most használsz, például Home Assistant Cloud. Üres: a Sentient nem ad hozzá semmit.",
+          "speech_speaks_backup": "Akkor használja, ha a fő hibázik. Olyat válassz, amely otthon fut.",
           "animal_sensors": "Ól-, kennel-, tyúkól- vagy akvárium-hőmérők.",
           "away_lights_on": "Ha sötétedés után mindenki házon kívül van, a lámpák úgy működnek, ahogy egy héttel korábban ugyanebben az időben (a Home Assistant előzményei alapján), pár perc eltéréssel. Nem indul el (vagy leáll), ha valaki otthon van, vagy nemrég mozgás volt bent – olyanok miatt, akiknek nincs követett telefonja –, és visszaállítja, amit bekapcsolt. Van hozzá egy „Távollét-világítás” kapcsoló is.",
           "away_people": "Üresen: mindenki, akinek van személy-bejegyzése. Emberek helyett telefonokat (eszközkövetőket) is választhatsz.",
@@ -791,6 +807,9 @@
           "room_memory": "Egy szobában adott minden hangos válasz megkapja, mi történt ott az elmúlt órában: korábbi beszélgetések abban a szobában, mit kapcsoltak ott hanggal, és mit jelentettek be ott. Ha valaki néhány perce egy másik szobában beszélt, és itt azóta semmi sem hangzott el, az a beszélgetés is jön, hogy ott lehessen folytatni, ahol abbamaradt. Semmi újat nem tárol. A privát szobák és a vendég mód csak a saját szobájuk feljegyzését kapják. Ki: ezek közül semmi sem kerül hozzá.",
           "know_people": "Ha a hangfelismerés nem nevezte meg a beszélőt, a Sentient megbízható jelekből kikövetkezteti, ki lehet az: a Home Assistant alkalmazásban begépelt üzenet az illető fiókjából jön, vagy az övé az egyetlen szobakövetett telefon a szobában. A hang megtudja, ki lehet az, és előre veszi, amit az illető magáról mondott neki. A tipp soha nem enged meg semmit, ami megerősítést igényel, és emiatt semmi sem tárolódik az illető nevén. Vendég módban és privát szobákban nem. Ki: nincs tippelés.",
           "instant_answers": "A hétköznapi kérdésekre közvetlenül a ház válaszol, még az MI előtt: az idő, a kinti időjárás, hogy egy megnevezett eszköz be- vagy kikapcsolt, nyitva vagy zárva van-e, egy szoba hőmérséklete, a következő ébresztő vagy emlékeztető, a látogatók, és hogy be van-e zárva a ház. Csak kérdések, csak egyetlen, egyértelműen egyező és hangasszisztensek számára elérhető eszköz; minden más a szokásos módon az MI-hez megy. A váltás bekerül a beszélgetésbe, így egy követő kérdés is tudja, mit kérdeztek. A vendégek és a privát szobák csak az időt, az időjárást és az eszközök állapotát kapják. Ki: minden kérdés az MI-hez megy. Azt is megválaszolja, melyik kuka megy ki holnap, mi van egy teendőlistán, végzett-e egy figyelt készülék, és mit figyel a Sentient (vendégeknek és privát szobákban nem).",
+          "carry_between_rooms": "A „kapcsold ki megint” másik szobában, öt percen belül az utolsó beszélgetést folytatja, ha egyértelmű, melyiket. Két különböző hang között és privát szobával nem. Igen vagy megerősítés soha nem megy át.",
+          "read_the_room": "Rövidebb a válasz, ha szól valami, vagy gyorsan több dolgot kérsz, és a Sentient tudja, ha az utolsó kérdésére nem jött válasz. Egyszerű szabályok, nincs plusz MI.",
+          "soft_night_replies": "Csendes órákban, vagy ha a ház alszik, a hangszóró a válasz idejére éjszakai hangerőre vált, majd vissza. Éjszakai hangerő kell hozzá.",
           "voice_self_check": "Kimondás előtt a Sentient összeveti a választ azzal, ami tényleg történt. Ha olyat állít, amit egyetlen eszköz sem végzett el, vagy utánanézés nélkül beszél a múltról, az MI kap még egy próbát. Csak ilyenkor van egy plusz MI-hívás, és soha, ha valami talán már megtörtént. Alapból bekapcsolva.",
           "local_commands": "Lámpák és ventilátorok be- vagy kikapcsolása, illetve kapcsolók kikapcsolása egy pontosan megnevezett eszköznél („kapcsold le a konyhai lámpát”) azonnal megtörténik, MI-hívás nélkül. Ugyanazok az ellenőrzések érvényesek, mint a védett vezérlésnél, és a válasz azt mondja, amit az eszköz jelentett. Minden más az MI-hez kerül. Alapértelmezés szerint bekapcsolva.",
           "shadow_reflexes": "Figyeli azokat a rövid angol hangkéréseket, amelyekre az MI egy lámpa vagy ventilátor lekapcsolásával válaszol. Ha az eszköz tényleg kikapcsol, és semmit sem javítanak ki, megtanulja ezt a megfogalmazást az adott helyiséghez. Soha nem cselekszik magától: a Mind oldal mutatja, hányszor illett volna egy megtanult reflex, és hányszor értett volna egyet. A tanultak (a helyiség, az eszköz és a szavak ujjlenyomata, soha nem maguk a szavak) újraindítás után is megmaradnak, és egy hét használat nélkül feledésbe merülnek. Kikapcsolva törlődnek.",
@@ -838,7 +857,8 @@
           "sequence_watches": "Jelez, ha az előző események megfelelő sorrendje után az utolsót nem rögzítették. Kikapcsoláskor a figyelések megszűnnek.",
           "watch_actions": "A figyelések és emlékeztetők nemcsak mondani tudnak valamit, hanem tenni is, előbb ellenőrizhetnek egy feltételt, és megvárhatják, hogy valami tartósan fennálljon: „ha a hátsó ajtó tíz percig nyitva van, kapcsold le az előszobai lámpát, és szólj”, „ha kész a mosás, kapcsold fel a folyosói lámpát”, „este 11-kor, ha a hátsó ajtó még nyitva van, szólj”. A hang mindegyiket felolvassa, és csak a következő körben adott igen után állítja be. Csak a hangasszisztensek számára elérhető eszközök, soha riasztók, zárak, szkriptek vagy bármi a Soha ne nyúljon hozzá listáról; utána minden eszközt ellenőriz, és a válasz megmondja, mi nem történt meg. Kikapcsolva: a figyelések és emlékeztetők csak beszélnek, mint eddig, a már beállítottak pedig nem cselekszenek.",
           "memory_time": "Az elhangzott dolgok, amelyek csak egy ideig igazak, maguktól kapnak lejárati dátumot: „egyelőre”, „jelenleg”, „ezen a héten”, „péntekig”, az egyszeri dolgokat („bekapcsoltam a fűtést”) pedig egy napig tartja meg beírt dátummal, ahelyett hogy állandó tényekké válnának. Naponta egyszer egy olyan tényt, amelyet három hónapja senki nem erősített meg és nem használt, veled ellenőriz. Az éjszakai átgondolás minden napról egy rövid történetet is ír (további AI-hívás nélkül), 60 napig megőrizve, így megválaszolható, hogy „mit csináltunk múlt szombaton?” vagy „mikor rakoncátlankodott utoljára a kazán?”. A történetekhez és ellenőrzésekhez az éjszakai átgondolás kell. Kikapcsolva: az emlékek csak a bennük szereplő dátumokat őrzik meg, és nem őriz meg történeteket (a már megőrzötteket törli).",
-          "who_where": "Összerakja, amit az egyes források tudnak — a telefonok szobakövetői (a Hang alatt beállítva), kit ismert fel utoljára beszéd közben és hol, valamint a mozgás, amikor csak egy ember van otthon —, és személyenként egyetlen legjobb tippet ad: melyik szoba, mennyire biztos, és mióta. A hang ezt kapja a sima szobakövető-sor helyett, megmondja, mennyire biztos, és soha nem mond semmit arról, aki nincs otthon. Semmit nem tárol. Kikapcsolva: a hangnak csak a szobakövetők sora van meg, mint eddig.",
+          "who_where": "Összerakja, amit az egyes források tudnak — a telefonok szobakövetői (a Hang alatt beállítva), kit ismert fel utoljára beszéd közben és hol, valamint a mozgás, amikor csak egy ember van otthon —, és személyenként egyetlen legjobb tippet ad: melyik szoba, mennyire biztos, és mióta. A hang ezt kapja a sima szobakövető-sor helyett, megmondja, mennyire biztos, és soha nem mond semmit arról, aki nincs otthon. Semmit nem tárol. Kikapcsolva: a hangnak csak a szobakövetők sora van meg, mint eddig. A mozgás követhet is valakit abból a szobából, ahol utoljára hallották.",
+          "tap_presence": "Az a fali tablet, amely jelzi az utolsó érintést („Last interaction” érzékelő), néhány percig úgy számít, mintha valaki a szobában lenne. Segít eldönteni, hol szóljon, és ki hol van. Csak a memóriában.",
           "big_plans": "„Készítsd elő a házat a filmestére” vagy „rendezd el a házat, elutazunk”: a hang rövid tervet állít össze eszközlépésekből, felolvassa, és csak a következő körben adott igen után hajtja végre. Utána minden lépést ellenőriz az eszközön, és a válasz megmondja, mi nem történt meg. Csak a hangasszisztensek számára elérhető eszközök; soha riasztók, zárak, szkriptek vagy a Soha ne nyúljon hozzá lista; legfeljebb 12 lépés. Kikapcsolva: a nagy kéréseket eszközönként egyesével intézi, mint eddig.",
           "self_grading": "Minden éjjel összeveti, amit a hang aznap arról mondott, hogy valami be volt-e kapcsolva, ki volt-e kapcsolva, nyitva vagy zárva volt-e, azzal, amit a ház abban a pillanatban rögzített. A hibás válasz a „Hol tévedett a hang” részbe kerül az Elme oldalon, és lecke lesz belőle („ellenőrizd a hátsó ajtót, mielőtt megmondod, nyitva van-e”), így javul anélkül, hogy ki kellene javítani. AI nélkül. A megbízhatósági napló kell hozzá. Kikapcsolva: semmit nem ellenőriz.",
           "voice_speed_watchdog": "Bekapcsolva: észreveszi, ha egy hangszórónak sokkal tovább tart meghallani téged, mint neked kimondani (a hangja lassabban érkezik, mint valós időben), és újraindítási javaslattal az idővonalra teszi. Kikapcsolva: nincs ellenőrzés.",
@@ -1053,6 +1073,16 @@
       },
       "alexa": {
         "name": "Alexához"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Hallás"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Beszéd"
       }
     }
   },

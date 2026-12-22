@@ -351,6 +351,10 @@ class Conversations:
         out = sorted(open_eps, key=lambda e: e["start"], reverse=True) + self.episodes
         return [e for e in out if e["start"] >= cutoff][:limit]
 
+    def answered_already(self, conversation_id: str | None) -> bool:
+        """Whether this conversation already has an answer in it (so a follow-up belongs to that)."""
+        return any(t["who"] == "me" for t in (self._open.get(conversation_id or "") or {}).get("turns", ()))
+
     def search(self, query: str | None, days: float = 7, limit: int = 8) -> list[dict[str, Any]]:
         eps = self.recent(hours=days * 24, limit=KEEP_MAX)
         words = {w for w in _WORD.findall((query or "").lower()) if len(w) > 2}

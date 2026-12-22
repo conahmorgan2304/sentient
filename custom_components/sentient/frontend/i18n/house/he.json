@@ -1955,5 +1955,11 @@
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "מכשירים עם התווית \"Sentient: ask first\" שאיש לא ביקש מוחזרים מיד לקדמותם אם ה-AI משנה אותם.",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "שאלו במה משתמשים הכי הרבה, כמה זמן משהו היה דלוק או איך השבוע לעומת השבוע שעבר, והוא עונה מההיסטוריה של הבית.",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "עכשיו הוא חושב ברקע כשהבית שקט: מציע שינוי כשמשהו מבוטל שוב ושוב, ובודק אוטומציה חדשה על שבועות קודמים לפני שהוא מציע אותה.",
- "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "הוא יכול לתקן את הבעיות של עצמו (הגדרות ← מחשבות): אינטגרציה שנכשלה או אוטומציה שמפנה למכשיר ששמו שונה. הוא שואל קודם."
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "הוא יכול לתקן את הבעיות של עצמו (הגדרות ← מחשבות): אינטגרציה שנכשלה או אוטומציה שמפנה למכשיר ששמו שונה. הוא שואל קודם.",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "האינטרנט נפל, אז אפשר לעשות רק דברים בבית, כמו אורות, חימום וטיימרים.",
+ "The internet is down: voice is working from home only": "האינטרנט נפל: הקול עובד רק מהבית",
+ "The internet is back: voice is using the AI again": "האינטרנט חזר: הקול משתמש שוב בבינה המלאכותית",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "אם האינטרנט נופל, Sentient שם לב ומבצע פקודות פשוטות בבית מיד במקום לחכות לבינה המלאכותית (הגדרות ← גיבוי קולי).",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "השיחות עוברות איתך: אמירת \"turn it off again\" בחדר אחר, ו-Sentient יודע למה הכוונה. גם מגע בטאבלט קיר מראה עכשיו שמישהו שם.",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient מתאים את עצמו לרגע: תשובות שקטות יותר בלילה וקצרות יותר כשמשהו מתנגן או כשממהרים (הגדרות ← קוֹל)."
 }

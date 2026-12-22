@@ -9,6 +9,7 @@ it says plainly that the AI isn't answering. Failures count towards the self-che
 
 from __future__ import annotations
 
+from contextlib import contextmanager, nullcontext
 import asyncio
 import logging
 import re
@@ -258,7 +259,6 @@ class BackedUpAgent(conversation.ConversationEntity):
 
     async def _call_agent(self, agent_id, user_input, guarded_reply=None):
         """Collect tool results for this provider call, independently of chat history."""
-        from contextlib import nullcontext
 
         from homeassistant.components.conversation import chat_log
         from homeassistant.helpers import llm
@@ -761,7 +761,6 @@ class BackedUpAgent(conversation.ConversationEntity):
 
     async def async_process(self, user_input):
         """Observe only the final response, including translated and early-exit replies."""
-        from contextlib import nullcontext
         from .voice_timing import VoiceTimings
 
         rt = self._entry.runtime_data
@@ -2111,6 +2110,29 @@ class BackedUpAgent(conversation.ConversationEntity):
         finally:
             speech_attempt.reset(token)
 
+    def _nothing_done(self, attempt) -> bool:
+        """No tool was used, nothing in the house was asked to change and nothing has been said this turn."""
+        return not (any(attempt.get(key) for key in ("started", "action_started", "dispatched", "tools_used", "tool_results"))
+                    or self._reply_started())
+
+    @contextmanager
+    def _watch_internet(self, limit, internet, attempt):
+        """While an internet agent is silent, check the internet once; if it's down, stop waiting for the agent."""
+        from .outage import PATIENCE
+
+        rt = getattr(self._entry, "runtime_data", None)
+
+        async def watch() -> None:
+            await asyncio.sleep(PATIENCE)
+            if self._nothing_done(attempt) and await internet.check(rt) and self._nothing_done(attempt):
+                limit.reschedule(asyncio.get_running_loop().time())
+
+        task = self.hass.async_create_background_task(watch(), "sentient internet check")
+        try:
+            yield
+        finally:
+            task.cancel()
+
     @staticmethod
     def _worth_retrying(user_input, attempt, why: str) -> bool:
         """The AI service was only busy, nothing was spoken or done, and the request isn't a command.
@@ -2640,6 +2662,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         await phrases.async_load(self.hass, lang)
         if self._options() is not options or self._history_generation() != privacy:
             return None
+        if (soft := getattr(self._entry.runtime_data, "soft_replies", None)) is not None and user_input.satellite_id:
+            soft.chosen(user_input.satellite_id)
         level, confirmed = await voice_volume.async_run(self.hass, control, ask, user_input.context)
         text = phrases.label(voice_volume.AT if confirmed else voice_volume.NOT_YET, lang).format(b=level)
         if (meta := TURN.get(None)) is not None:
@@ -2739,14 +2763,27 @@ class BackedUpAgent(conversation.ConversationEntity):
         may_change = bool(track or COMMAND.search(user_input.text) or classify(user_input.text) in ('adjustment', 'correction')
                           or (LIST_WORDS.search(user_input.text) and not SHOW.fullmatch(user_input.text))
                           or language != "en" or future_device)
-        if self.main_agent:
+        from . import outage
+
+        rt_now = getattr(self._entry, "runtime_data", None)
+        work_offline = (bool(self._options().get(outage.CONF_WORK_OFFLINE, outage.DEFAULT))
+                        and not self._is_selftest(user_input))
+        internet = outage.of(self.hass)
+        cloud = bool(work_offline and self.main_agent and await outage.needs_internet(self.hass, self.main_agent))
+        never_sent = False  # the request didn't reach the AI, so nothing can have been done with it
+        if cloud and await internet.still(rt_now):
+            never_sent, why = True, "no internet"
+        elif self.main_agent:
             for tries_left in (1, 0):
+                failure: BaseException | None = None
                 try:
-                    async with asyncio.timeout(MAIN_TIMEOUT):
-                        result, completed = await self._call_agent(self.main_agent, user_input)
+                    async with asyncio.timeout(MAIN_TIMEOUT) as limit:
+                        with self._watch_internet(limit, internet, attempt) if cloud else nullcontext():
+                            result, completed = await self._call_agent(self.main_agent, user_input)
                 except Exception as err:  # noqa: BLE001 - provider failure may allow a backup
                     if (reply := await self._camera_agent_reply(user_input)) is not None:
                         return reply
+                    failure = err
                     why = "timed out" if isinstance(err, TimeoutError) else str(err) or type(err).__name__
                 else:
                     if (turn_flags.get() or {}).get("camera_reply_text"):
@@ -2774,6 +2811,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                     if completed or (response.as_dict().get("data") or {}).get("success"):
                         attempt["action_started"] = True
                     why = spoken_text(response) or NO_AGENT_REPLY
+                if self._nothing_done(attempt):
+                    never_sent = _definitely_offline(why) or outage.unreachable(failure)
+                    if cloud and (internet.on or await internet.check(rt_now)):
+                        never_sent, why = True, "no internet"
+                    if never_sent:
+                        break
                 if track is None and not self._is_selftest(user_input) and tries_left and EMPTY_TURN in why.lower() and not attempt.get('started') \
                         and not attempt.get('action_started') and repair_chat_log(self.hass, user_input.conversation_id):
                     # 19 Nov 18:31: an earlier reply with nothing in it was left in the conversation, and Google
@@ -2808,7 +2851,7 @@ class BackedUpAgent(conversation.ConversationEntity):
             return conversation.ConversationResult(response=response, conversation_id=user_input.conversation_id)
         if (reply := await self._recover_track_reply(user_input, attempt)) is not None:
             return reply
-        if attempt.get('action_started') or future_device or (self.main_agent and may_change and not _definitely_offline(why)):
+        if attempt.get('action_started') or future_device or (self.main_agent and may_change and not never_sent):
             from . import phrases
             from .action_recovery import POWER_REPLIES
             from .focus import turn_flags
@@ -2868,6 +2911,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                                          and _COMMAND.search(user_input.text or "") else [])
         for backup in backups:
             backup_failure = ""
+            if internet.on and work_offline and await outage.needs_internet(self.hass, backup):
+                continue
             try:
                 async with asyncio.timeout(BACKUP_TIMEOUT):
                     result, completed = await self._call_agent(backup, user_input)
@@ -2877,7 +2922,11 @@ class BackedUpAgent(conversation.ConversationEntity):
                 backup_failure = str(err)
             else:
                 if result.response.response_type != intent.IntentResponseType.ERROR:
+                    left_alone = await self._put_back_unasked(user_input, result, attempt)
+                    await self._verify_devices(user_input, result, attempt)
                     reply = self._checked_reply(user_input, result, completed)
+                    if left_alone:
+                        await self._say_left_alone(user_input, reply, left_alone, only=not attempt.get("dispatched"))
                     if self._has_agent_reply(reply):
                         return reply
                     if completed or (result.response.as_dict().get("data") or {}).get("success"):
@@ -2887,14 +2936,21 @@ class BackedUpAgent(conversation.ConversationEntity):
                 return reply
             if may_change and (attempt.get("started") or attempt.get("action_started") or not _definitely_offline(backup_failure)):
                 break  # a backup may have performed the action before failing
+        sorry = NOT_ANSWERING
+        if internet.on and work_offline:
+            from . import phrases
+
+            lang = self._reply_language(user_input) or user_input.language
+            await phrases.async_load(self.hass, lang)
+            sorry = phrases.label(outage.NO_INTERNET, lang)
         response = intent.IntentResponse(language=user_input.language)
-        response.async_set_error(intent.IntentResponseErrorCode.UNKNOWN, NOT_ANSWERING)
+        response.async_set_error(intent.IntentResponseErrorCode.UNKNOWN, sorry)
         try:  # so a streaming pipeline speaks it too
             from homeassistant.components.conversation.chat_log import current_chat_log
 
             if (log := current_chat_log.get()) is not None:
                 log.async_add_assistant_content_without_tools(
-                    conversation.AssistantContent(agent_id=self.entity_id, content=NOT_ANSWERING)
+                    conversation.AssistantContent(agent_id=self.entity_id, content=sorry)
                 )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("Couldn't add to the chat log: %s", err)
@@ -2915,7 +2971,9 @@ CALLED_WITHIN = 20  # seconds: the Echo spoken to most recently, if this recent,
 
 def _definitely_offline(reason: str) -> bool:
     """Explicit connection failures, unlike timeouts, can use the offline fallback."""
-    return reason.strip().casefold() in {"no internet", "network is unreachable", "connection refused"}
+    from .outage import unreachable
+
+    return unreachable(reason)
 
 
 def calling_echo(hass: HomeAssistant, within: float = CALLED_WITHIN) -> str | None:

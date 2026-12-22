@@ -685,7 +685,11 @@ class AnnounceTool(_Tool):
                 for part in re.split(r",|\band\b|&|\+", wanted):
                     if not (part := part.strip()):
                         continue
+                    from .whereabouts import room_of
+
                     found = rt.speech.find_speaker(part)
+                    if found is None and not rt.speech.guest_mode and (theirs := room_of(hass, rt, part)):
+                        found = rt.speech.find_speaker(theirs)  # "tell Alex …": the room Alex is in
                     if found is None:
                         return {"spoken": False, "reason": f"no speaker matches '{part}'",
                                 "speakers": rt.speech.describe_rooms()}
@@ -4303,6 +4307,10 @@ class SentientAPI(llm.API):
             lines.append("The house has been asked to stay quiet: keep replies short and don't announce anything.")
         elif rt.speech.quiet_now():
             lines.append("It is quiet hours: keep replies short and don't announce elsewhere unless urgent.")
+        if not private and not rt.speech.guest_mode:
+            from .manner import lines as manner_lines
+
+            lines.extend(manner_lines(self.hass, rt, opts, room, llm_context.device_id, conversation_id, asked))
         from .topics import words
 
         terms = words(asked)
@@ -4344,6 +4352,11 @@ class SentientAPI(llm.API):
                 "anything seen or that happened (a camera, a visitor, a car), look it up with a tool, not from these:"
             )
             lines.extend(line[:300] for line in talk[:4])
+        from .roaming import prompt_line as roaming_line
+
+        if not private and not rt.speech.guest_mode and (
+                earlier := roaming_line(self.hass, rt, opts, room, conversation_id, asked)):
+            lines.append(earlier)
         if not asked and opts.get("vary_replies") and not rt.speech.guest_mode and not private and (mine := own_recent_replies(rt)):
             # 19 Nov: "it repeats the same thing". Shown its own recent wording, it can say it another way.
             lines.append("Your own recent replies (the last day). Don't reuse their sentences or openings — if the "

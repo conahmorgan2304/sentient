@@ -1955,5 +1955,11 @@
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "帶有「Sentient: ask first」標籤的裝置，如果沒人要求卻被 AI 更改，會立即恢復原狀。",
  "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "問它什麼用得最多、某樣東西開了多久，或本週與上週相比如何，它會根據家裡自己的歷史來回答。",
  "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "現在它會在家裡安靜時於背景思考：當某件事總被復原時建議變更，並在提出新自動化之前先用過去幾週試驗。",
- "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修復自身問題（設定 → 想法）：故障的整合，或指向已改名裝置的自動化。它會先詢問。"
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修復自身問題（設定 → 想法）：故障的整合，或指向已改名裝置的自動化。它會先詢問。",
+ "The internet is down, so I can only do things at home, like lights, heating and timers.": "現在斷網了，我只能做家裡的事，例如燈光、暖氣和計時器。",
+ "The internet is down: voice is working from home only": "已斷網：語音僅在家中運作",
+ "The internet is back: voice is using the AI again": "網路已恢復：語音重新使用 AI",
+ "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "斷網時，Sentient 會察覺，並立即在家中完成簡單指令，而不是等待 AI（設定 → 語音備份）。",
+ "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "對話會跟著您：在另一個房間說「turn it off again」，Sentient 就知道您指什麼。觸碰牆面平板現在也表示有人在。",
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 會看場合：夜間回答更輕，正在播放內容或您趕時間時回答更短（設定 → 嗓音）。"
 }
