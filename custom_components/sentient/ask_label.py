@@ -63,12 +63,14 @@ def _number(value: Any) -> float | None:
     return finite_float(value)
 
 
-def note_change(hass: HomeAssistant, options: dict[str, Any], event: Any, held: dict[str, dict[str, Any]]) -> None:
-    """Before a device call from this turn runs: keep how each labelled device it switches on or turns up is now."""
+def note_change(hass: HomeAssistant, options: dict[str, Any], event: Any, held: dict[str, dict[str, Any]],
+                also: Any = ()) -> None:
+    """Before a device call from this turn runs: keep how each labelled device it switches on or turns up is now, and
+    each in *also* (devices a correction rules out, lessons.py)."""
     domain, service = event.data.get("domain"), event.data.get("service")
     if domain not in _SWITCHED | {"climate", "homeassistant"}:
         return
-    marked = labelled(hass, options)
+    marked = labelled(hass, options) | set(also)
     if not marked:
         return
     from .verify import targets
@@ -116,7 +118,8 @@ def named(hass: HomeAssistant, entity_id: str, text: str) -> bool:
     return False
 
 
-async def async_put_back(hass: HomeAssistant, held: dict[str, dict[str, Any]]) -> list[tuple[str, str, bool]]:
+async def async_put_back(hass: HomeAssistant, held: dict[str, dict[str, Any]], *,
+                         why: str = "put back: it's set to ask first") -> list[tuple[str, str, bool]]:
     """Put each device back once: (entity id, name, whether it reports being back)."""
     from . import verify
     from .own import own_context
@@ -138,7 +141,7 @@ async def async_put_back(hass: HomeAssistant, held: dict[str, dict[str, Any]]) -
             try:
                 async with asyncio.timeout(10):
                     await hass.services.async_call(domain, service, {"entity_id": entity_id, **data}, blocking=True,
-                                                   context=own_context(hass, "put back: it's set to ask first"))
+                                                   context=own_context(hass, why))
             except Exception:  # noqa: BLE001 - what the device reports decides what's said
                 _LOGGER.debug("Couldn't put %s back", entity_id, exc_info=True)
             calls.append(verify.Call(entity_id, want, time.monotonic()))

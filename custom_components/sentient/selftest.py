@@ -798,8 +798,28 @@ class SelfTest:
         finally:
             self._running = False
 
-    async def _run(self, force: bool = False) -> dict[str, Any]:
-        if self.mode == "off" and not force:
+    async def async_again(self, asked: str) -> dict[str, Any] | None:
+        """Ask one question somebody asked before, as the test asks its own: {said, why it's still wrong or None}.
+        None when it couldn't be asked. Only for a question that can't be taken for a command (writeups.py)."""
+        if self._running:
+            return None
+        self._running = True
+        try:
+            out = await self._run(only=[Question("again", asked, lambda _answer: (True, "an answer"))])
+        finally:
+            self._running = False
+        row = next(iter(out.get("results") or []), None)
+        if row is None or row["outcome"] == "conversation_failure":
+            return None
+        from .reliability import KINDS, classify
+
+        if not row["right"]:
+            return {"said": row["answer"], "why": row["expected"]}
+        problems = classify(asked, row["answer"], row["raw"])
+        return {"said": row["answer"], "why": "; ".join(KINDS.get(p["kind"], p["kind"]).lower() for p in problems) or None}
+
+    async def _run(self, force: bool = False, only: list[Question] | None = None) -> dict[str, Any]:
+        if self.mode == "off" and not force and only is None:
             return {"skipped": "the self-test is turned off"}
         agent, rt = self.agent(), self._rt()
         if not agent or rt is None:
@@ -814,7 +834,7 @@ class SelfTest:
         import time
 
         results = []
-        for q in self.questions():
+        for q in self.questions() if only is None else only:
             refresh = q.refresh or (_clock_check if q.key == "time" else None)
             check = refresh() if refresh else q.check
             tools: list[str] = []
@@ -867,7 +887,10 @@ class SelfTest:
             # Camera and reminder detail stays on the Mind page. Provider errors are kept as fixed codes.
             results.append({"key": q.key, "kind": q.kind, "question": q.ask, "answer": answer[:200],
                             "right": right, "expected": expected, "outcome": outcome, "tools": tools,
-                            "tool_errors": errors, "ms": round((time.monotonic() - began) * 1000)})
+                            "tool_errors": errors, "ms": round((time.monotonic() - began) * 1000),
+                            **({"raw": results_seen} if only is not None else {})})
+        if only is not None:
+            return {"results": results}  # not part of the test: nothing kept, no score
         if not results:
             return {"skipped": "no self-test questions could be run"}
         finished = dt_util.utcnow().isoformat()

@@ -415,7 +415,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "learn_skills", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -1006,6 +1006,8 @@ async def ws_brain(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
     connection.send_result(msg["id"], {"on": True, **status, "warnings": warnings.listing() if warnings is not None else None,
                                        "corrections": feedback.stuck() if feedback is not None else None,
                                        "freedom": entry.runtime_data.freedom.listing() if entry.runtime_data.freedom is not None else [],
+                                       "levels": entry.runtime_data.tastes.summary()
+                                       if entry.runtime_data.tastes is not None and not entry.runtime_data.speech.guest_mode else [],
                                        "skills": entry.runtime_data.skill_maker.summary()
                                        if entry.runtime_data.skill_maker is not None and not entry.runtime_data.speech.guest_mode else {}})
 
@@ -1438,6 +1440,29 @@ def ws_sleep_forget(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
     connection.send_result(msg["id"], {"forgotten": dropped})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sentient/writeups"})
+@websocket_api.require_admin
+@callback
+def ws_writeups(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Faults written up with their evidence and a suggested change (writeups.py)."""
+    entry = _entry(hass)
+    writeups = getattr(entry.runtime_data, "writeups", None) if entry is not None else None
+    connection.send_result(msg["id"], {"on": bool(writeups and writeups.enabled),
+                                       "items": writeups.listing() if writeups and writeups.enabled else []})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/writeups/dismiss", vol.Required("item"): vol.All(str, vol.Length(max=40))})
+@websocket_api.require_admin
+@callback
+def ws_writeups_dismiss(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    entry = _entry(hass)
+    writeups = getattr(entry.runtime_data, "writeups", None) if entry is not None else None
+    if writeups is None or not writeups.dismiss(msg["item"]):
+        connection.send_error(msg["id"], "not_found", "That write-up has gone")
+        return
+    connection.send_result(msg["id"], {"dismissed": True})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/reliability/clear"})
 @websocket_api.require_admin
 @callback
@@ -1448,6 +1473,8 @@ def ws_reliability_clear(hass: HomeAssistant, connection, msg: dict[str, Any]) -
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     entry.runtime_data.reliability.clear()
+    if entry.runtime_data.writeups is not None:
+        entry.runtime_data.writeups.clear()  # they quote the same turns
     connection.send_result(msg["id"], {"cleared": True})
 
 
@@ -1593,6 +1620,8 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_settings_undo)
     websocket_api.async_register_command(hass, ws_update_memory)
     websocket_api.async_register_command(hass, ws_list_memories)
+    websocket_api.async_register_command(hass, ws_writeups)
+    websocket_api.async_register_command(hass, ws_writeups_dismiss)
     websocket_api.async_register_command(hass, ws_list_spots)
     websocket_api.async_register_command(hass, ws_learn_spot)
     websocket_api.async_register_command(hass, ws_set_spot)
@@ -1839,7 +1868,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", "learn_skills", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},
@@ -2423,10 +2452,14 @@ def ws_list_memories(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     items = sorted(entry.runtime_data.memory.items, key=lambda m: m.created, reverse=True)
+    from .lessons import Finder
+
+    finder = Finder(entry.runtime_data.memory, items)
+    again = {m.id: len(finder.repeats(m)) for m in finder.rules}  # corrections given more than once
     connection.send_result(
         msg["id"],
         {
-            "items": [m.as_dict() for m in items],
+            "items": [{**m.as_dict(), "told_again": again.get(m.id, 0)} for m in items],
             "categories": MEMORY_CATEGORIES,
             "admin": connection.user.is_admin,
         },

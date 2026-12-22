@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "{a} viimeisenä kokonaisena päivänä, tavallisesti {b}",
  "Reading the last four weeks of history": "Luetaan viimeisten neljän viikon historiaa",
  "The history couldn't be read last time, so this may be old": "Historiaa ei voitu lukea viimeksi, joten tämä voi olla vanhaa",
- "House model": "Talon malli"
+ "House model": "Talon malli",
+ "Written up, with a suggested fix": "Kirjattu, mukana korjausehdotus",
+ "Read it": "Lue",
+ "Copy": "Kopioi",
+ "Copied": "Kopioitu"
 }

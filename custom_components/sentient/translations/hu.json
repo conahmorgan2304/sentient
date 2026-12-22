@@ -489,7 +489,10 @@
           "telegram_enabled": "Telegram-üzenetek és hangüzenetek",
           "telegram_contacts": "Telegram-névjegyek",
           "earned_freedom": "Szabadság kiérdemlése",
-          "learn_skills": "Új dolgok tanulása kérésre"
+          "learn_skills": "Új dolgok tanulása kérésre",
+          "keep_corrections": "Tartsa magát a javításaidhoz",
+          "learn_levels": "Tanulja meg, hogyan szereted",
+          "write_ups": "Írja le, amit nem tud megjavítani"
         },
         "data_description": {
           "motion_window": "Hány percnyi mozgás-előzményt vegyen figyelembe, amikor eldönti, hol vannak az emberek.",
@@ -944,7 +947,10 @@
           "house_model": "Éjszakánként egyszer kiszámolja a Home Assistant saját előzményeiből, milyen gyorsan melegszik és hűl minden szoba, mennyit fogyasztanak és mennyibe kerülnek az eszközök, és mi a szokásos az egyes méréseknél. Utána kérdezd meg: „mi lenne, ha most kikapcsolnám a fűtést?” vagy „mennyi idő, míg 21 fok lesz?”. Egy szobát csak akkor használ, ha az előrejelzései jobbak annál, mintha semmi sem változna. Nincs MI, és semmit sem kapcsol. Kikapcsolva: semmit sem olvas, és megtartja, amit megtanult.",
           "self_repair": "Újratölti a leállt integrációt, és kijavítja azokat az automatizálásokat, amelyek átnevezett vagy hiányzó eszközre mutatnak. Zárakat, riasztókat és szirénákat csak jelez. Az automatizálások javítása visszavonható. Kikapcsolva törli a várakozó javításokat, és megtartja az elvégzetteket.",
           "earned_freedom": "Egyetlen rossz döntés, például ha valaki rögtön visszakapcsol egy lámpát, és az a feladattípus azonnal egy szinttel lejjebb kerül: az egyszerű elvégzésről az előzetes szólásra, onnan a kérdezésre. Egy jó sorozat visszaszerzi, de sosem a fent beállítottnál többet. A saját mozgásérzékelős lámpáinak csendes ideje javaslatként indul, és szintén kiérdemelhető. Az automatizálásaid változtatásai mindig az igenedre várnak. Kikapcsolva a fenti szintek érvényesek, és a kiérdemelt megmarad.",
-          "learn_skills": "Kérj olyat, amit még nem tud, és kitalálja, hogyan, csak a hanggal használható eszközökkel. Kipróbálja anélkül, hogy bármihez nyúlna, majd az Elme oldalon megmutatja, mit tenne; csak egy rendszergazda igenje után marad meg. Ha kétszer hibázik, megjavítja és újra megmutatja. Csak tanuláskor használ MI-t, naponta legfeljebb hatszor. Kikapcsolva nem tanul újat, és törli a várakozókat; a megtanultak a rutinjaid között maradnak."
+          "learn_skills": "Kérj olyat, amit még nem tud, és kitalálja, hogyan, csak a hanggal használható eszközökkel. Kipróbálja anélkül, hogy bármihez nyúlna, majd az Elme oldalon megmutatja, mit tenne; csak egy rendszergazda igenje után marad meg. Ha kétszer hibázik, megjavítja és újra megmutatja. Csak tanuláskor használ MI-t, naponta legfeljebb hatszor. Kikapcsolva nem tanul újat, és törli a várakozókat; a megtanultak a rutinjaid között maradnak.",
+          "keep_corrections": "Ha megmondtad, melyik eszközt ne használja („a fűtés a kazán, nem a hősugárzó”), és az MI mégis azt használja, azonnal visszaállítja, és a megfelelőt használja. Az általad megnevezett eszközt soha nem állítja vissza. Kikapcsolva: az MI továbbra is megkapja a javításokat, de nem tartatja be őket.",
+          "learn_levels": "Megtanulja, milyen fényerőt és hőmérsékletet választanak az itthoniak a nap különböző szakaiban, és ehhez igazodik, ha nem mondasz szintet. Magától semmit sem változtat, és vendégek mellett nem tanul. Kikapcsoláskor törli a tanultakat.",
+          "write_ups": "Ha valami újra meg újra elromlik, és egyetlen beállítás sem segít, leírja, mi történt, mi a valószínű ok, és javasol egy módosítást, amelyet az Elme oldalról másolhatsz ki. Az egyszerű kérdést előbb újra megpróbálja. Semmit sem módosít és nem küld el. Kell hozzá a megbízhatósági napló és a háttérben gondolkodás; éjszakánként legfeljebb egy MI-feladat. Kikapcsoláskor törli a leírásokat."
         }
       },
       "memories": {

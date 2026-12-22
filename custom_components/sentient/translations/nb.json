@@ -489,7 +489,10 @@
           "telegram_enabled": "Telegram-meldinger og talemeldinger",
           "telegram_contacts": "Telegram-kontakter",
           "earned_freedom": "Gjøre seg fortjent til frihet",
-          "learn_skills": "Lære nytt når du ber om det"
+          "learn_skills": "Lære nytt når du ber om det",
+          "keep_corrections": "Holde seg til rettelsene dine",
+          "learn_levels": "Lære hvordan du liker det",
+          "write_ups": "Skrive opp det den ikke kan fikse"
         },
         "data_description": {
           "motion_window": "Hvor mange minutter med bevegelseshistorie som skal veies opp når man bestemmer hvor folk er.",
@@ -944,7 +947,10 @@
           "house_model": "Regner ut én gang hver natt, fra Home Assistants egen historikk, hvor raskt hvert rom blir varmt og kjøles ned, hva enheter bruker og koster, og hva som er normalt for hver måling. Spør så «hva om jeg slår av varmen nå?» eller «hvor lang tid tar det å komme til 21?». Et rom brukes først når prognosene er bedre enn å anta at ingenting endrer seg. Ingen KI, og ingenting slås av eller på. Av: ingenting leses, og det som er lært, beholdes.",
           "self_repair": "Laster inn igjen en integrasjon som har sviktet, og retter automasjoner som peker på en omdøpt eller manglende enhet. Låser, alarmer og sirener blir bare meldt. Rettede automasjoner kan settes tilbake. Slås den av, tømmes ventende reparasjoner, og utførte beholdes.",
           "earned_freedom": "Én dårlig avgjørelse, som at noen straks setter et lys tilbake, og den typen oppgave går rett ned et trinn: fra å bare gjøre det, til å si fra først, til å spørre. En god rekke gir det tilbake, aldri forbi det som er valgt over. Stille tider for dens egne bevegelseslys starter som forslag og kan også fortjenes. Endringer i automasjonene dine venter alltid på ditt ja. Avslått gjelder nivåene over, og det fortjente lagres.",
-          "learn_skills": "Be om noe den ikke kan ennå, så finner den ut hvordan, bare med enhetene stemmen får bruke. Den prøver uten å røre noe og viser på siden Tanker hva som ville skjedd; det lagres først når en administrator sier ja. Går den galt to ganger, repareres den og vises igjen. Bruker bare KI mens den lærer, høyst seks ganger om dagen. Slås den av, stopper nye og ventende tømmes; lærte blir hos rutinene dine."
+          "learn_skills": "Be om noe den ikke kan ennå, så finner den ut hvordan, bare med enhetene stemmen får bruke. Den prøver uten å røre noe og viser på siden Tanker hva som ville skjedd; det lagres først når en administrator sier ja. Går den galt to ganger, repareres den og vises igjen. Bruker bare KI mens den lærer, høyst seks ganger om dagen. Slås den av, stopper nye og ventende tømmes; lærte blir hos rutinene dine.",
+          "keep_corrections": "Når du har sagt hvilken enhet som ikke skal brukes («varmen er kjelen, ikke ovnen») og KI-en bruker den likevel, settes den straks tilbake og riktig enhet brukes. En enhet du selv nevner, settes aldri tilbake. Av: KI-en får fortsatt rettelsene, men de håndheves ikke.",
+          "learn_levels": "Lærer hvilken lysstyrke og temperatur folk selv velger til ulike tider av døgnet, og går etter det når du ikke oppgir et nivå. Ingenting endres av seg selv, og ingenting læres med gjester i huset. Slår du av, slettes det som er lært.",
+          "write_ups": "Når noe stadig går galt og ingen innstilling hjelper, skriver den ned hva som skjedde, den sannsynlige årsaken og en foreslått endring, som du kan kopiere fra Tanker-siden. Et vanlig spørsmål prøves først på nytt. Ingenting endres eller sendes. Krever pålitelighetsloggen og tenking i bakgrunnen; høyst én KI-jobb per natt. Slår du av, slettes rapportene."
         }
       },
       "memories": {
