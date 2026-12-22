@@ -35,8 +35,13 @@ from .heating_schedule import MAX_TEMP, MIN_TEMP
 from .temperature import (CELSIUS, FAHRENHEIT, display_unit, setting_in_unit, settings_in_unit,
                           settings_to_celsius)
 from .floors import CONF_FLOOR_HOLD, CONF_FLOOR_PRESENCE, DEFAULT_FLOOR_HOLD
+from .freedom import CONF_FREEDOM
+from .learned_skills import CONF_LEARN_SKILLS
+from .lessons import CONF_KEEP_CORRECTIONS
 from .self_repair import CONF_SELF_REPAIR, DEFAULT_SELF_REPAIR, SELF_REPAIR_MODES
+from .tastes import CONF_TASTES
 from .thinker import CONF_THINKER
+from .writeups import CONF_WRITE_UPS
 from .ask_label import CONF_ASK_FIRST_LABEL, CONF_ASK_FIRST_LABEL_ON, DEFAULT_ASK_FIRST_LABEL
 from .const import (
     ACCOUNT_MEMORY_DEFAULT_LIMIT,
@@ -919,6 +924,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             **{vol.Required(key, **d(key, "do")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=TRUST_LEVELS, translation_key="trust_level"))
                for key in (CONF_TRUST_LIGHTS, CONF_TRUST_SWITCHES, CONF_TRUST_COVERS, CONF_TRUST_HEATING)},
+            vol.Required(CONF_FREEDOM, **d(CONF_FREEDOM, True)): selector.BooleanSelector(),
             vol.Required(CONF_WELCOME, **d(CONF_WELCOME, False)): selector.BooleanSelector(),
             vol.Optional(CONF_WELCOME_PEOPLE, **d(CONF_WELCOME_PEOPLE, [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain=["person", "device_tracker"], multiple=True)
@@ -1015,6 +1021,10 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_SELF_ADJUST, **d(CONF_SELF_ADJUST, False)): selector.BooleanSelector(),
             vol.Required(CONF_PROPOSALS, **d(CONF_PROPOSALS, True)): selector.BooleanSelector(),
             vol.Required(CONF_THINKER, **d(CONF_THINKER, True)): selector.BooleanSelector(),
+            vol.Required(CONF_LEARN_SKILLS, **d(CONF_LEARN_SKILLS, True)): selector.BooleanSelector(),
+            vol.Required(CONF_KEEP_CORRECTIONS, **d(CONF_KEEP_CORRECTIONS, True)): selector.BooleanSelector(),
+            vol.Required(CONF_TASTES, **d(CONF_TASTES, True)): selector.BooleanSelector(),
+            vol.Required(CONF_WRITE_UPS, **d(CONF_WRITE_UPS, True)): selector.BooleanSelector(),
             vol.Required(CONF_SELF_REPAIR, **d(CONF_SELF_REPAIR, DEFAULT_SELF_REPAIR)): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=SELF_REPAIR_MODES, translation_key="self_repair")
             ),

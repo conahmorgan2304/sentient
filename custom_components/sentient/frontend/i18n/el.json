@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "Διαβάζεται το ιστορικό των τελευταίων τεσσάρων εβδομάδων",
  "The history couldn't be read last time, so this may be old": "Το ιστορικό δεν διαβάστηκε την τελευταία φορά, οπότε αυτά μπορεί να είναι παλιά",
  "House model": "Μοντέλο του σπιτιού",
+ "Written up, with a suggested fix": "Καταγράφηκε, με προτεινόμενη διόρθωση",
+ "Read it": "Διάβασέ το",
+ "Copy": "Αντιγραφή",
+ "Copied": "Αντιγράφηκε",
  "Goals it works at itself": "Στόχοι στους οποίους δουλεύει μόνο του"
 }

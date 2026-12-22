@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "Leyendo las últimas cuatro semanas del historial",
  "The history couldn't be read last time, so this may be old": "La última vez no se pudo leer el historial, así que esto puede ser antiguo",
  "House model": "Modelo de la casa",
+ "Written up, with a suggested fix": "Redactado, con un arreglo sugerido",
+ "Read it": "Leer",
+ "Copy": "Copiar",
+ "Copied": "Copiado",
  "Goals it works at itself": "Objetivos en los que trabaja solo"
 }

@@ -61,6 +61,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/clips"},
     {"type": "sentient/cameras"},
     {"type": "sentient/brain"},
+    {"type": "sentient/writeups"},
     {"type": "sentient/backups"},
     {"type": "sentient/settings/history"},
     *({"type": "sentient/items", "kind": kind} for kind in KINDS),
@@ -217,6 +218,11 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
     }
     rt.reliability.asked("fixture-turn", "Did anyone visit?")
     rt.reliability.answered("fixture-turn", "They did.")
+    rt.writeups.items = [{
+        "id": "fixture", "made": finished, "version": "1.0", "kind": "claimed_done", "again": None, "sure": "low", "caution": None,
+        "title": "Said it was done, but nothing was done: \"Mark that off\"", "cause": "The list tool wasn't counted.",
+        "where": "reliability.py", "fix": "DONE = {\"sentient_lists\"}", "test": "Tick something off by voice.",
+        "turns": [{"time": finished, "asked": "Mark that off", "said": "Done.", "tools": ["sentient_lists"], "detail": "nothing succeeded"}]}]
 
     events = rt.security_events
     events.cameras = lambda: {"gate"}

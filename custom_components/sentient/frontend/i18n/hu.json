@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "Az utolsó négy hét előzményeinek olvasása",
  "The history couldn't be read last time, so this may be old": "Legutóbb nem sikerült beolvasni az előzményeket, ezért ez régi lehet",
  "House model": "Házmodell",
+ "Written up, with a suggested fix": "Leírva, javasolt megoldással",
+ "Read it": "Elolvasás",
+ "Copy": "Másolás",
+ "Copied": "Másolva",
  "Goals it works at itself": "Célok, amelyeken önállóan dolgozik"
 }

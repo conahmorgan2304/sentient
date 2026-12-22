@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "पिछले चार हफ़्तों का इतिहास पढ़ा जा रहा है",
  "The history couldn't be read last time, so this may be old": "पिछली बार इतिहास नहीं पढ़ा जा सका, इसलिए यह पुराना हो सकता है",
  "House model": "घर का मॉडल",
+ "Written up, with a suggested fix": "लिखा गया, सुझाए गए सुधार के साथ",
+ "Read it": "पढ़ें",
+ "Copy": "कॉपी करें",
+ "Copied": "कॉपी हो गया",
  "Goals it works at itself": "लक्ष्य जिन पर यह खुद काम करता है"
 }

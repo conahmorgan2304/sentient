@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.89.0
+## 1.90.0
 
 - **Goals Sentient works at itself** (Settings → Mind → Work at goals by itself, off by default; needs Learn how the house behaves). Until now a goal only followed a sensor. Two kinds now act, once the plan has been read back and agreed:
   - "Keep us warm, but under £4 a day": holds the main heating at the temperature during the hours people are up. Every five minutes it works out what the rest of the day needs and turns down in half degrees, early enough to stay within the limit, never below the night temperature. It says so once a day. The limit can also be hours of heating, for a home where the cost isn't known.
@@ -9,6 +9,25 @@
 - **People come first.** A change by hand or by voice is left alone for as long as the heating schedule would leave it. The schedule waits while a goal has the heating and gets it back afterwards. Open windows and holiday mode still win.
 - Only the main heating, and devices the voice may use. Never locks, alarms, scripts, or anything on the never-touch list or marked "ask first". No AI is used to run a goal.
 - Turning it off ends every goal, removes it and hands the heating back.
+
+## 1.89.0
+
+- **Corrections hold.** Some had to be given again and again, because a correction was only shown to the AI when the request shared two longer words with it: "put the heating on" never brought up "the heating means the boiler, not the heater". It's now found by the words you quoted, the device it's about, or a word few corrections use, and a room's name alone no longer drags in every note about that room.
+- **And they're kept to** (Settings → Mind → Hold it to your corrections, on by default). When a correction says which device not to use and the AI switches it on or turns it up anyway, it's put straight back, the AI gets one more go with the correction in front of it, and the correction counts how often that was needed. Never for a device you named, an overnight guess, or a correction with a condition in it.
+- Corrections given more than once are marked, come first, and are offered in the memory check-up to be made into one.
+- **Learns how people like it** (Settings → Mind → Learn how you like it, on by default). The brightness and temperature someone picks themselves and keeps for five minutes is learned by time of day; after four on three or more days it's what the AI goes by when nobody gives a level. Each new choice is checked against what it would have said, and a light where that's mostly wrong is left out. Turning it off deletes what was learned.
+- **Writes up what it can't fix** (Settings → Mind → Write up what it can't fix, on by default). A fault that keeps happening is taken once a night: a plain question is asked again first, and let go if it's answered properly now. Otherwise the evidence and the code it happened in go to the AI, which suggests a cause, a change and a test. It's on the Mind page for administrators to copy or dismiss; nothing is changed or sent anywhere. A suggested change to a file that doesn't exist, or code that isn't valid, says so.
+- Memories given to the AI are counted as used again; since it was given only what matches, nothing had been.
+
+## 1.88.0
+
+- **Sentient builds its own skills** (Settings → Mind → Learn new skills when asked, on by default). Ask for something it can't do yet and it works out the steps, checks them, tries them without touching anything and puts them on the Mind page with what they would do and say. An administrator's yes keeps the skill, as one of the house's routines, so it can be asked for by name, edited or deleted like any other.
+  - A skill may only use named devices shared with the voice. Locks, alarms, valves, garage doors, gates, scripts, commands, never-touch and ask-first devices are refused, templates can only read those same devices, and waits add up to an hour at most. All of this is checked again before every run.
+  - The trial run really reads (calendar, lists, forecast, statistics) but only writes down what it would change. A problem goes back to the AI, three tries at most, six skills a day.
+  - Longer skills carry on by themselves after the reply, and can be stopped by name.
+  - Each run is counted. Twice wrong in a row and a mended version is worked out and offered.
+  - Once a night, one request it couldn't answer that week is looked at to see if a skill would cover it.
+- **Each type of job earns its freedom** (Settings → What the house does by itself → Earn its freedom, on by default). One bad call, such as someone putting a light straight back, drops that type of job a step at once: doing it, saying so first, asking. A run of good ones earns it back, never past the level set in Settings. Quiet times for Sentient's own motion lights start as suggestions, then may be asked aloud, then done and owned up to. Changes to automations always wait for an administrator, and locks, alarms, garage doors and gates stay out of reach. Off: the levels work as before and what was earned is kept.
 
 ## 1.87.0
 

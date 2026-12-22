@@ -326,7 +326,9 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.82.0 — Sentient Dashboard phone layout; Settings saves only changed fields and reads again on opening; search opens at the setting; cards redraw only when their content changes; small text, contrast and keyboard access on the sidebar page.
 - [x] 1.83.0 — Learns, automates and repairs: usage questions from the ledger, background thinking (switch-backs, rehearsed automations, drifting devices) and self-repair, all through one list of ideas.
 - [x] 1.87.0 — House model: how each room warms and cools (checked on days it never saw before it is used), what devices cost and what is normal, learned nightly from the recorder; "what if?" answered from it without AI.
-- [x] 1.89.0 — Goals that act: warm within a daily limit, or ready by a time; planned with the house model, checked, adjusted and handed back.
+- [x] 1.88.0 — Skills Sentient builds itself (worked out, checked, tried without touching anything, approved, mended) and freedom earned job by job.
+- [x] 1.89.0 — Corrections that hold (found properly, enforced, counted) and the brightness and temperature people choose, learned by time of day; faults it can't fix written up with a suggested change.
+- [x] 1.90.0 — Goals that act: warm within a daily limit, or ready by a time; planned with the house model, checked, adjusted and handed back.
 
 ### Local household event retrieval
 

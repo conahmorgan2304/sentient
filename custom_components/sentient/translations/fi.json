@@ -488,7 +488,12 @@
           "personal_memory_limit": "Henkilökohtaisia muistoja tiliä kohden",
           "shared_memory_api": "Jaettujen muistojen API",
           "telegram_enabled": "Telegram-viestit ja ääniviestit",
-          "telegram_contacts": "Telegram-yhteystiedot"
+          "telegram_contacts": "Telegram-yhteystiedot",
+          "earned_freedom": "Ansaitsee vapautensa",
+          "learn_skills": "Opettele uutta pyydettäessä",
+          "keep_corrections": "Pidä kiinni korjauksistani",
+          "learn_levels": "Opi, mistä pidän",
+          "write_ups": "Kirjaa, mitä se ei osaa korjata"
         },
         "data_description": {
           "motion_window": "Kuinka monta minuuttia liikehistoriaa on punnittava, kun päätetään, missä ihmiset ovat.",
@@ -942,7 +947,12 @@
           "background_thinker": "Kun talossa on hiljaista, se käy historiaa läpi: valot, jotka sammutetaan heti uudelleen, tavat, jotka ansaitsisivat automaation (kokeillaan ensin menneillä viikoilla), ja laitteet, jotka alkavat oireilla. Se vain ehdottaa; mikään ei muutu ennen kuin sanot kyllä. Pois kytkeminen tyhjentää odottavat ideat ja säilyttää sovitut muutokset.",
           "house_model": "Laskee kerran yössä Home Assistantin omasta historiasta, kuinka nopeasti kukin huone lämpenee ja jäähtyy, mitä laitteet kuluttavat ja maksavat ja mikä on normaalia kullekin mittaukselle. Kysy sitten ”mitä jos sammutan lämmityksen nyt?” tai ”kauanko kestää päästä 21 asteeseen?”. Huonetta käytetään vasta, kun sen ennusteet ovat parempia kuin oletus, ettei mikään muutu. Ei tekoälyä, eikä mitään kytketä. Pois: mitään ei lueta, ja opittu säilytetään.",
           "goal_plans": "Sano ”pidä meidät lämpiminä, mutta alle 4 £ päivässä” tai ”laita talo valmiiksi vieraille kello 7”. Sentient lukee suunnitelmansa ääneen ja aloittaa myöntävän vastauksen jälkeen. Sitten se säätää päälämmitystä, tarkistaa termostaatin ja korjaa, kunnes on valmista. Käsin tehty muutos voittaa aina, ja lopuksi lämmitys palautetaan. Vaatii asetuksen ”Opi, miten talo käyttäytyy”. Ei koskaan lukkoja, hälyttimiä tai laitteita, joissa on merkintä ”kysy ensin”. Pois: kaikki tavoitteet päättyvät ja lämmitys palautetaan.",
-          "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt."
+          "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt.",
+          "earned_freedom": "Yksi huono päätös, kuten valon palauttaminen heti, ja sen tyyppinen tehtävä putoaa heti askeleen: pelkästä tekemisestä ensin kertomiseen ja siitä kysymiseen. Hyvä putki ansaitsee sen takaisin, ei koskaan yli edellä asetetun. Sen omien liikevalojen hiljaiset ajat alkavat ehdotuksina ja ovat myös ansaittavissa. Automaatioidesi muutokset odottavat aina kyllääsi. Pois päältä käytetään edellä olevia tasoja, ja ansaittu säilyy.",
+          "learn_skills": "Pyydä jotain, mitä se ei vielä osaa, niin se selvittää miten, vain laitteilla, joita ääni saa käyttää. Se kokeilee koskematta mihinkään ja näyttää Ajatukset-sivulla, mitä tapahtuisi; taito säilyy vasta ylläpitäjän hyväksynnällä. Kahdesti epäonnistunut taito korjataan ja näytetään uudelleen. Käyttää tekoälyä vain oppiessaan, enintään kuusi kertaa päivässä. Pois kytkeminen lopettaa uudet ja tyhjentää odottavat; opitut jäävät rutiineihisi.",
+          "keep_corrections": "Kun olet kertonut, mitä laitetta ei saa käyttää (”lämmitys tarkoittaa kattilaa, ei lämmitintä”), ja tekoäly käyttää sitä silti, se palautetaan heti ja käytetään oikeaa. Itse nimeämääsi laitetta ei koskaan palauteta. Pois: tekoäly saa korjaukset yhä, mutta niitä ei valvota.",
+          "learn_levels": "Oppii kirkkauden ja lämpötilan, jotka ihmiset itse valitsevat eri vuorokaudenaikoina, ja käyttää niitä, kun et sano tasoa. Mikään ei muutu itsestään, eikä vieraiden aikana opita mitään. Poistaminen käytöstä poistaa opitun.",
+          "write_ups": "Kun jokin menee toistuvasti vikaan eikä mikään asetus auta, se kirjaa, mitä tapahtui, todennäköisen syyn ja muutosehdotuksen, jonka voi kopioida Ajatukset-sivulta. Tavallista kysymystä yritetään ensin uudelleen. Mitään ei muuteta eikä lähetetä. Vaatii luotettavuuslokin ja taustalla ajattelun; enintään yksi tekoälytehtävä yössä. Poistaminen käytöstä poistaa kirjaukset."
         }
       },
       "memories": {

@@ -167,6 +167,8 @@ EVIDENCE_NAMES = ("history", "timeline", "what_happened", "camera_activity", "vi
                   # answering without looking; "What did you say?" is answered from what was said
                   "calendar", "said", "spoken",
                   # 22 Nov: "What did the person look like at 6:14?" looked at a saved picture
+                  # a skill it learned works its answer out from the house's own readings
+                  "run_routine",
                   "snapshot", "clip", "recap", "camera_events", "frigate_query")
 
 

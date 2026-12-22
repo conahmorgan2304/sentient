@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "Читається історія за останні чотири тижні",
  "The history couldn't be read last time, so this may be old": "Минулого разу історію не вдалося прочитати, тож дані можуть бути старими",
  "House model": "Модель дому",
+ "Written up, with a suggested fix": "Описано, з пропонованим виправленням",
+ "Read it": "Прочитати",
+ "Copy": "Копіювати",
+ "Copied": "Скопійовано",
  "Goals it works at itself": "Цілі, яких він досягає сам"
 }

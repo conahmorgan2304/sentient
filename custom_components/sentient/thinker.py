@@ -11,7 +11,8 @@ through what the house recorded and looks for things worth changing:
 * automations that point at devices that are gone, or keep failing (self_repair.py);
 * what came of the ideas already said yes to. One of its own automations that people keep undoing is offered back.
 
-It never acts. Everything it finds goes to the one list of ideas (ideas.py), and nothing happens without a yes.
+Everything it finds goes to the one list of ideas (ideas.py) and waits for a yes. The one exception is quiet times for
+its own motion lights, once enough of those have helped to earn it (freedom.py); it says so, and they can be put back.
 
 Setting "Background thinker" (Settings → Mind), on by default. Off: it stops looking and its waiting ideas are cleared;
 changes already said yes to stay, with what's needed to put them back.
@@ -130,6 +131,10 @@ class Thinker:
                     wanted.add(idea)
                 self._drifting = await self._drift(brain)
                 report["drifting"] = len(self._drifting)
+            if (skills := getattr(rt, "skill_maker", None)) is not None and self.enabled:
+                report["skill"] = await skills.async_from_failures()
+            if (writeups := getattr(rt, "writeups", None)) is not None and self.enabled:
+                report["written_up"] = await writeups.async_look()
             if self.enabled:  # not switched off meanwhile
                 self.ideas.drop(KINDS, keep=wanted)
                 self.last = report
@@ -169,6 +174,7 @@ class Thinker:
             self.ideas.add(idea, "adapt_motion",
                            f"Leave the {habit['name']} off between {adapt.clock(start)} and {adapt.clock(end)} when there's movement",
                            because, {**habit, "quiet_start": adapt.clock(start), "quiet_end": adapt.clock(end)})
+            await self.ideas.async_by_itself(idea)
             return idea
         config, item_id = await self._automation(habit["who"])
         if config is None:

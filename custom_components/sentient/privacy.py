@@ -33,7 +33,8 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "followyou", None), getattr(rt, "incidents", None),
               getattr(rt, "security_events", None), getattr(rt, "threads", None),
               getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None),
-              getattr(rt, "reflexes", None))
+              getattr(rt, "reflexes", None), getattr(rt, "skill_maker", None),
+              getattr(rt, "tastes", None), getattr(rt, "writeups", None))
     await async_flush_pending([
         *(getattr(owner, "_store", None) for owner in owners),
         rt.speech._remark_store, rt.speech._delivery_store, rt.sessions.memory.store,
@@ -109,6 +110,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     # Ephemeral cross-feature intent history may reflect private activity.
     if (intents := getattr(rt, "intents", None)) is not None:
         intents.clear()
+    if (skills := getattr(rt, "skill_maker", None)) is not None:
+        skills.forget()  # requests it had a go at; learned skills are settings, and stay
     if (shadow := getattr(rt, "reflexes", None)) is not None:
         shadow.clear()
     if followthrough := getattr(rt, 'followthrough', None):
@@ -124,6 +127,10 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         rt.automation_pending.clear()  # automations read back and waiting for a yes
     hours = max(1.0, min(float(hours), MAX_HOURS))
     since = _since if _since is not None else dt_util.utcnow() - timedelta(hours=hours)
+    if (tastes := getattr(rt, "tastes", None)) is not None:
+        tastes.forget(since.timestamp(), _until)
+    if (writeups := getattr(rt, "writeups", None)) is not None:
+        writeups.clear()  # they quote what was said
     gone: dict[str, int] = {'action_checks': gone_checks}
     if (brain := getattr(rt, "brain", None)) is not None:
         # the database's copies (house ledger, conversations, timeline) for the same period, and anything still queued

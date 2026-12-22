@@ -247,6 +247,10 @@ class SentientRuntime:
     inbox: Any = None  # read-only email from Home Assistant's IMAP integration
     recipes: Any = None  # recipes and cooking mode
     focus: Any = None  # focused voice tools
+    freedom: Any = None  # how much each type of job may do without asking (freedom.py)
+    skill_maker: Any = None  # skills it builds for itself when asked (learned_skills.py)
+    tastes: Any = None  # the brightness and temperature people usually choose (tastes.py)
+    writeups: Any = None  # faults written up with a suggested change (writeups.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
     self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
     thinker: Any = None  # what it does with a quiet house (thinker.py)
@@ -915,6 +919,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     ideas = entry.runtime_data.ideas = Ideas(hass, entry.entry_id, get_rt)
     await ideas.async_load()
+    from .freedom import Freedom
+
+    freedom = entry.runtime_data.freedom = Freedom(hass, entry.entry_id, options, get_rt)
+    await freedom.async_load()
+    ideas.freedom = trust.freedom = freedom
+    from .learned_skills import SkillMaker
+
+    skill_maker = entry.runtime_data.skill_maker = SkillMaker(hass, entry.entry_id, options, ideas, shortcuts, get_rt)
+    await skill_maker.async_load()
+    entry.async_on_unload(skill_maker.async_stop)
+    from .tastes import Tastes
+
+    tastes = entry.runtime_data.tastes = Tastes(hass, entry.entry_id, options, get_rt)
+    await tastes.async_load()
+    entry.async_on_unload(tastes.async_stop)
+    from .writeups import WriteUps
+
+    entry.runtime_data.writeups = WriteUps(hass, entry.entry_id, options, get_rt)
+    await entry.runtime_data.writeups.async_load()
     self_repair = entry.runtime_data.self_repair = SelfRepair(hass, entry.entry_id, options, ideas, get_rt)
     thinker = entry.runtime_data.thinker = Thinker(hass, options, ideas, get_rt)
     engines = {"self_repair": self_repair, "thinker": thinker, "followyou": followyou, "loops": loops, "conversations": conversations, "reliability": reliability, "curiosity": curiosity,
@@ -958,7 +981,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     from .skills import Inbox
     from .warnings_feed import Warnings
 
-    brain = Brain(hass, entry.entry_id, options, lambda: entry.runtime_data)
+    brain = Brain(hass, entry.entry_id, options, lambda: getattr(entry, "runtime_data", None))  # None once unloaded, as during a reload
     entry.runtime_data.brain = brain
     try:
         await brain.async_start()
@@ -1229,7 +1252,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     if entry.runtime_data.window_heat is not None and not entry.runtime_data.window_heat.enabled:
         await entry.runtime_data.window_heat.async_disable()
     await entry.runtime_data.goal_plans.async_configure()
-    for name in ("self_repair", "thinker"):
+    entry.runtime_data.freedom.options = options
+    for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups"):
         part = getattr(entry.runtime_data, name)
         part.options = options
         part.configure()  # switched off: what it had waiting goes

@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "جارٍ قراءة سجل الأسابيع الأربعة الأخيرة",
  "The history couldn't be read last time, so this may be old": "تعذرت قراءة السجل في المرة الأخيرة، لذا قد يكون هذا قديمًا",
  "House model": "نموذج المنزل",
+ "Written up, with a suggested fix": "تم تدوينه، مع إصلاح مقترح",
+ "Read it": "اقرأه",
+ "Copy": "نسخ",
+ "Copied": "تم النسخ",
  "Goals it works at itself": "أهداف يعمل عليها بنفسه"
 }

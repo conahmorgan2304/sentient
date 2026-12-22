@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "正在讀取最近四週的歷史記錄",
  "The history couldn't be read last time, so this may be old": "上次無法讀取歷史記錄，因此這些資訊可能已過時",
  "House model": "房屋模型",
+ "Written up, with a suggested fix": "已寫明，附建議的修正方法",
+ "Read it": "閱讀",
+ "Copy": "複製",
+ "Copied": "已複製",
  "Goals it works at itself": "它自行完成的目標"
 }

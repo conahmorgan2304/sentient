@@ -488,7 +488,12 @@
           "personal_memory_limit": "Osobní vzpomínky na účet",
           "shared_memory_api": "API sdílených vzpomínek",
           "telegram_enabled": "Zprávy a hlasové zprávy Telegram",
-          "telegram_contacts": "Kontakty Telegram"
+          "telegram_contacts": "Kontakty Telegram",
+          "earned_freedom": "Zasloužit si volnost",
+          "learn_skills": "Učit se nové věci na požádání",
+          "keep_corrections": "Držet se tvých oprav",
+          "learn_levels": "Učit se, jak to máš rád",
+          "write_ups": "Sepsat, co neumí opravit"
         },
         "data_description": {
           "motion_window": "Kolik minut historie pohybu zvážit při rozhodování, kde se lidé nacházejí.",
@@ -942,7 +947,12 @@
           "background_thinker": "Když je v domě klid, prochází jeho historii: světla, která lidé hned zase zhasínají, zvyky, které stojí za automatizaci (nejdřív vyzkoušenou na minulých týdnech), a zařízení, která začínají zlobit. Jen navrhuje; nic se nezmění, dokud neřeknete ano. Vypnutí smaže čekající nápady a ponechá schválené změny.",
           "house_model": "Jednou za noc spočítá z historie Home Assistantu, jak rychle se každá místnost ohřívá a chladne, kolik zařízení spotřebují a stojí a co je pro každý údaj normální. Pak se zeptejte „co když teď vypnu topení?“ nebo „za jak dlouho bude 21?“. Místnost se použije, až když jsou její předpovědi lepší než předpoklad, že se nic nezmění. Bez AI a nic se nepřepíná. Vypnuto: nic se nečte a naučené zůstává.",
           "goal_plans": "Řekněte „udržuj nás v teple, ale do 4 £ na den“ nebo „připrav dům pro hosty na 7“. Sentient přečte svůj plán a začne po souhlasu. Pak nastaví hlavní topení, zkontroluje termostat a upravuje, dokud není hotovo. Ruční změna má vždy přednost a nakonec se topení vrátí zpět. Vyžaduje „Učit se, jak se dům chová“. Nikdy zámky, alarmy ani zařízení označená „nejdřív se zeptat“. Vypnuto: všechny cíle skončí a topení se vrátí.",
-          "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené."
+          "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené.",
+          "earned_freedom": "Jedno špatné rozhodnutí, třeba když někdo světlo hned vrátí, a tento druh úkolu klesne hned o stupeň: od pouhého provedení přes oznámení předem až k dotazu. Dobrá série ji získá zpět, nikdy nad to, co je nastaveno výše. Tiché časy jeho vlastních pohybových světel začínají jako návrhy a dají se také zasloužit. Změny vašich automatizací vždy čekají na vaše ano. Při vypnutí platí úrovně výše a co si zasloužil, zůstává uloženo.",
+          "learn_skills": "Požádejte o něco, co ještě neumí, a zjistí jak, jen se zařízeními, která smí používat hlas. Vyzkouší to, aniž by na cokoli sáhl, a na stránce Myšlenky ukáže, co by udělal; uloží se až po souhlasu správce. Co se dvakrát nepovede, opraví a ukáže znovu. AI používá jen při učení, nejvýš šestkrát denně. Vypnutí zastaví nové a smaže čekající; naučené zůstanou mezi vašimi rutinami.",
+          "keep_corrections": "Když jsi řekl, které zařízení nepoužívat („topení je kotel, ne přímotop“), a AI ho přesto použije, hned se vrátí zpět a použije se to správné. Zařízení, které sám jmenuješ, se nikdy nevrací. Vypnuto: AI opravy dál dostává, ale nevynucují se.",
+          "learn_levels": "Učí se jas a teplotu, které si lidé sami volí v různou denní dobu, a řídí se jimi, když neřekneš úroveň. Nic se nemění samo a s hosty v domě se nic neučí. Vypnutí smaže, co se naučil.",
+          "write_ups": "Když se něco pořád nedaří a žádné nastavení to nespraví, sepíše, co se stalo, pravděpodobnou příčinu a navrhovanou změnu, kterou si zkopíruješ ze stránky Myšlenky. Obyčejnou otázku nejdřív zkusí znovu. Nic se nemění ani neodesílá. Potřebuje záznam spolehlivosti a přemýšlení na pozadí; nejvýš jedna úloha AI za noc. Vypnutí zápisy smaže."
         }
       },
       "memories": {

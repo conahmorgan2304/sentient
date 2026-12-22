@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "Läser de senaste fyra veckornas historik",
  "The history couldn't be read last time, so this may be old": "Historiken kunde inte läsas senast, så detta kan vara gammalt",
  "House model": "Husmodell",
+ "Written up, with a suggested fix": "Uppskrivet, med ett förslag till lösning",
+ "Read it": "Läs",
+ "Copy": "Kopiera",
+ "Copied": "Kopierat",
  "Goals it works at itself": "Mål den själv arbetar med"
 }

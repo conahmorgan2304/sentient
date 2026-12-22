@@ -488,7 +488,12 @@
           "personal_memory_limit": "Souvenirs personnels par compte",
           "shared_memory_api": "API des souvenirs partagés",
           "telegram_enabled": "Messages et notes vocales Telegram",
-          "telegram_contacts": "Contacts Telegram"
+          "telegram_contacts": "Contacts Telegram",
+          "earned_freedom": "Gagner sa liberté",
+          "learn_skills": "Apprendre sur demande",
+          "keep_corrections": "Respecter tes corrections",
+          "learn_levels": "Apprendre tes préférences",
+          "write_ups": "Rédiger ce qu'il ne peut pas réparer"
         },
         "data_description": {
           "motion_window": "Nombre de minutes d’historique de mouvement utilisées pour déterminer où se trouvent les personnes.",
@@ -942,7 +947,12 @@
           "background_thinker": "Quand la maison est calme, il parcourt son historique : lumières que l'on éteint aussitôt, habitudes qui méritent une automatisation (d'abord essayée sur les semaines passées) et appareils qui se dégradent. Il ne fait que proposer ; rien ne change sans votre accord. Désactiver efface les idées en attente et garde les changements acceptés.",
           "house_model": "Calcule une fois par nuit, à partir de l'historique de Home Assistant, à quelle vitesse chaque pièce chauffe et refroidit, ce que les appareils consomment et coûtent, et ce qui est normal pour chaque mesure. Demandez ensuite « et si j'éteins le chauffage maintenant ? » ou « combien de temps pour arriver à 21 ? ». Une pièce n'est utilisée que lorsque ses prévisions font mieux que supposer que rien ne change. Sans IA, et rien n'est allumé ni éteint. Désactivé : rien n'est lu, et ce qui a été appris est conservé.",
           "goal_plans": "Dites « garde-nous au chaud, mais sous 4 £ par jour » ou « prépare la maison pour les invités à 19 h ». Sentient relit son plan et commence après un oui. Il règle ensuite le chauffage principal, vérifie le thermostat et ajuste jusqu'à la fin. Un changement à la main l'emporte toujours, et le chauffage revient ensuite à son réglage. Nécessite « Apprendre comment la maison se comporte ». Jamais les serrures, les alarmes ni les appareils marqués « demander d'abord ». Désactivé : tous les objectifs s'arrêtent et le chauffage est rendu.",
-          "self_repair": "Recharge une intégration en panne et corrige les automatisations qui visent un appareil renommé ou disparu. Serrures, alarmes et sirènes sont seulement signalées. Les corrections d'automatisations peuvent être annulées. Désactiver efface les réparations en attente et garde celles déjà faites."
+          "self_repair": "Recharge une intégration en panne et corrige les automatisations qui visent un appareil renommé ou disparu. Serrures, alarmes et sirènes sont seulement signalées. Les corrections d'automatisations peuvent être annulées. Désactiver efface les réparations en attente et garde celles déjà faites.",
+          "earned_freedom": "Une mauvaise décision, par exemple une lumière aussitôt remise comme avant, et ce type de tâche recule d'un cran : de faire directement, à prévenir, puis à demander. Une bonne série le regagne, sans jamais dépasser les réglages ci-dessus. Les heures calmes de ses propres lumières à détection commencent en suggestions et se gagnent aussi. Les changements de vos automatisations attendent toujours votre oui. Désactivé, les niveaux ci-dessus s'appliquent tels quels et l'acquis est gardé.",
+          "learn_skills": "Demandez ce qu'il ne sait pas encore faire et il trouve comment, avec les seuls appareils accessibles à la voix. Il essaie sans rien toucher, puis montre sur la page Esprit ce que cela ferait ; ce n'est gardé qu'après le oui d'un administrateur. Une compétence qui échoue deux fois est réparée et montrée à nouveau. N'utilise l'IA que pour apprendre, six fois par jour au plus. Désactiver arrête les nouvelles et efface celles en attente ; celles déjà apprises restent dans vos routines.",
+          "keep_corrections": "Quand tu as dit quel appareil ne pas utiliser (« le chauffage, c'est la chaudière, pas le radiateur d'appoint ») et que l'IA l'utilise quand même, il est aussitôt remis comme avant et le bon est utilisé. Un appareil que tu nommes toi-même n'est jamais remis. Désactivé : l'IA reçoit toujours les corrections, sans qu'elles soient imposées.",
+          "learn_levels": "Apprend la luminosité et la température que chacun choisit à chaque moment de la journée, et s'y fie quand tu ne donnes pas de niveau. Rien n'est changé tout seul et rien n'est appris en présence d'invités. Désactiver efface ce qui a été appris.",
+          "write_ups": "Quand quelque chose échoue sans cesse et qu'aucun réglage n'y remédie, il rédige ce qui s'est passé, la cause probable et une modification suggérée, à copier depuis la page Esprit. Une simple question est d'abord réessayée. Rien n'est modifié ni envoyé. Nécessite le journal de fiabilité et la réflexion en arrière-plan ; une tâche d'IA par nuit au plus. Désactiver efface les comptes rendus."
         }
       },
       "memories": {

@@ -1555,5 +1555,9 @@
  "Reading the last four weeks of history": "กำลังอ่านประวัติสี่สัปดาห์ล่าสุด",
  "The history couldn't be read last time, so this may be old": "ครั้งล่าสุดอ่านประวัติไม่ได้ ข้อมูลนี้จึงอาจเก่า",
  "House model": "แบบจำลองบ้าน",
+ "Written up, with a suggested fix": "เขียนบันทึกแล้ว พร้อมวิธีแก้ที่แนะนำ",
+ "Read it": "อ่าน",
+ "Copy": "คัดลอก",
+ "Copied": "คัดลอกแล้ว",
  "Goals it works at itself": "เป้าหมายที่ระบบทำเอง"
 }

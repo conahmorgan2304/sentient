@@ -11,7 +11,7 @@ Home Assistant custom integration (domain `sentient`). An evolving AI "brain" sh
 
 ## Layout
 - `custom_components/sentient/` — `memory.py` (store), `speech.py` (router and rules), `llm_api.py` (tools and prompt), `config_flow.py`, `sensor.py`, `__init__.py` (runtime and services)
-- Learning and repair: `thinker.py` (background look), `adapt.py` (switch-backs), `rehearse.py` (automation against history), `drift.py`, `self_repair.py`; all suggest through `ideas.py`
+- Learning and repair: `thinker.py` (background look), `adapt.py` (switch-backs), `rehearse.py` (automation against history), `drift.py`, `self_repair.py`; all suggest through `ideas.py`; `freedom.py` (what each type of job has earned), `learned_skills.py` (skills it builds; saved as `shortcuts.py` routines), `lessons.py` (corrections found and enforced), `tastes.py` (levels people choose), `writeups.py` (faults written up)
 - `tests/` — pytest with `pytest-homeassistant-custom-component`; run `pytest -q`
 - `docs/ROADMAP.md` — stages; tick items off as they land
 
