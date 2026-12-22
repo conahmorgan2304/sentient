@@ -524,13 +524,18 @@ test("dashboard soak probe measures real rendering and synthetic video through n
     // Use the standard capture window: software WebGL under parallel CI load
     // may not submit three real frames in a 1.5-second window.
     const sampleMs = Number(process.env.SENTIENT_DASHBOARD_SAMPLE_MS || 8000);
-    const frames = await page.evaluate(async (ms) => {
+    const measure = () => page.evaluate(async (ms) => {
       const timer = setInterval(() => {
         change("climate.downstairs", "heat", {current_temperature:19 + (Math.round(performance.now() / 200) % 9) / 10});
       }, 250);
       try { return await sentientDashboardSoak.run(card, {minutes:[0], sampleMs:ms}); }
       finally { clearInterval(timer); }
     }, sampleMs);
+    // A shared CI machine can stall its software graphics for a whole window (one frame in eight seconds on GitHub,
+    // 22 December 2026), which leaves nothing to measure. Take another window then; a dashboard that has really
+    // stopped drawing gives no frames in any of them and still fails below.
+    let frames = await measure();
+    for (let again = 0; again < 3 && frames[0].sample.calls.draws <= 2; again++) frames = await measure();
     const output = process.env.SENTIENT_DASHBOARD_SAMPLE_OUTPUT;
     if (output) await fs.writeFile(output + "-window.json", JSON.stringify(frames, null, 2));
     const [{sample, navigation}] = frames;

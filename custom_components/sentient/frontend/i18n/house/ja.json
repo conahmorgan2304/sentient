@@ -1994,6 +1994,7 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentientのページが新しくなりました。中央に生きたオーブがあり、その周りに一日がリングとして描かれます。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「考えていること」では、管理者にSentientの記憶が星の地図として表示されるようになりました。星をタップすると読めます。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientダッシュボードのヘッダーが見やすくなり、ワンタップで照明を切り替えられる「照明」パネルが加わりました。",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3Dの家を、自分で作ったダッシュボードにも置けるようになりました。間取りも設定のスイッチも共通です。",
  "I sent it twice, but it hasn't changed.": "2回送りましたが、変わっていません。",
  " I sent it twice, but it hasn't changed.": " 2回送りましたが、変わっていません。",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "サーモスタットが頼んだ温度を受け取れなかったとき、Sentientがもう一度送り、変わるまで「完了」と言わなくなりました。"
