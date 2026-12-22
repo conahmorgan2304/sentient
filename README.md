@@ -268,9 +268,9 @@ Core also lists what needs attention, such as a low battery or a device that has
 
 ## The 3D house
 
-An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its open doors, windows and gates marked. Tap it and it opens into its floors.
+An optional **House view** beside the dashboard shows your home as a 3D model, lit by its real lights, with its gardens around it and its cameras and open doors, windows and gates marked. Tap it and it opens into its floors.
 
-![The house as a closed 3D model in the rain, with two open windows marked, a fenced garden with a shed, pond and trampoline, and the orb beside it](docs/images/sentient-house-view.webp)
+![The house as a closed 3D model in the rain, with two open windows and a camera marked, a fenced garden with a shed, pond and trampoline, and the orb beside it](docs/images/sentient-house-view.webp)
 
 ![The house opened into two floors either side of the orb, with furnished, lit rooms, a button for each light and the day's activity along the bottom](docs/images/sentient-house-view-open.webp)
 
