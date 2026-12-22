@@ -279,6 +279,12 @@
           "voice_agent": "Agente vocale IA principale",
           "backup_agent": "Agente di riserva",
           "offline_answers": "Rispondi alle domande comuni senza IA",
+          "work_offline": "Continua a funzionare senza internet",
+          "home_speech": "Riserva per ascolto e voce",
+          "speech_hears": "Riconoscimento vocale principale",
+          "speech_hears_backup": "Riconoscimento vocale di riserva",
+          "speech_speaks": "Sintesi vocale principale",
+          "speech_speaks_backup": "Sintesi vocale di riserva",
           "animal_sensors": "Sensori di temperatura degli animali",
           "away_lights_on": "Luci di assenza",
           "holiday_mode": "Modalità vacanza",
@@ -354,6 +360,9 @@
           "room_memory": "Memoria a breve termine per stanza",
           "know_people": "Sapere chi probabilmente sta parlando",
           "instant_answers": "Risposte immediate",
+          "carry_between_rooms": "Riprendi da un'altra stanza",
+          "read_the_room": "Adattati al momento",
+          "soft_night_replies": "Risposte più basse di notte",
           "voice_self_check": "Controlla le risposte prima di parlare",
           "local_commands": "Comandi semplici senza l'IA",
           "shadow_reflexes": "Riflessi: solo apprendimento",
@@ -401,6 +410,7 @@
           "watch_actions": "Osservazioni e promemoria possono agire",
           "memory_time": "Una memoria che capisce il tempo",
           "who_where": "Sapere chi è dove",
+          "tap_presence": "Toccare un tablet indica che c'è qualcuno",
           "big_plans": "Piani per le grandi richieste",
           "self_grading": "Valuta le proprie risposte",
           "voice_speed_watchdog": "Sorveglianza della velocità della voce",
@@ -718,6 +728,12 @@
           "voice_agent": "L'agente IA che risponde normalmente (es. Google AI). Vuoto usa l'agente di chat della pagina.",
           "backup_agent": "Risponde quando l'agente principale non risponde — l'agente di Home Assistant gestisce luci, riscaldamento e timer senza IA.",
           "offline_answers": "Quando l'agente IA non risponde, \"la casa è chiusa?\", \"quando suona la prossima sveglia?\" e \"è passato qualcuno?\" ricevono risposta direttamente dalla casa, in parole semplici, prima di provare l'agente di riserva. Solo domande, solo ciò che la persona può vedere; in modalità ospiti solo la domanda sulla sicurezza. Spento: tutto va all'agente di riserva.",
+          "work_offline": "Quando l'IA non è raggiungibile, Home Assistant esegue subito da solo i comandi semplici. Se un'IA che richiede internet fallisce o tace, Sentient apre una breve connessione a due server DNS pubblici (1.1.1.1 e 8.8.8.8, senza inviare nulla della casa) per capire se internet è assente. Nel frattempo la voce non aspetta l'IA. Disattivato: nessun controllo.",
+          "home_speech": "Assist non ha una riserva propria per la voce. Scegli i motori qui sotto, poi «Ascolto» e «Voce» di Sentient nella pipeline di Assist (Impostazioni → Assistenti vocali). Se il motore principale fallisce o tace, le stesse parole passano alla riserva, per esempio Speech-to-Phrase o Whisper per ascoltare e Piper per parlare. L'audio resta in memoria solo per quella richiesta. Disattivato: solo i motori principali.",
+          "speech_hears": "Quello che usi oggi, per esempio Home Assistant Cloud. Vuoto: Sentient non aggiunge nulla.",
+          "speech_hears_backup": "Usato quando il principale fallisce. Scegline uno che funziona in casa.",
+          "speech_speaks": "Quello che usi oggi, per esempio Home Assistant Cloud. Vuoto: Sentient non aggiunge nulla.",
+          "speech_speaks_backup": "Usato quando il principale fallisce. Scegline uno che funziona in casa.",
           "animal_sensors": "Sensori di temperatura di conigliera, cuccia, pollaio o vasca.",
           "away_lights_on": "Quando tutti sono fuori dopo il tramonto, le luci copiano come sono state usate alla stessa ora la settimana scorsa (dalla cronologia di Home Assistant), qualche minuto prima o dopo. Non parte (o si ferma) se qualcuno è a casa o c'è stato movimento dentro di recente, per chi non ha un telefono tracciato, e rimette com'era ciò che ha acceso. C'è anche un interruttore 'Luci di assenza'.",
           "away_people": "Vuoto: tutti quelli con una voce persona. Puoi scegliere i telefoni (tracker dei dispositivi) invece delle persone.",
@@ -793,6 +809,9 @@
           "room_memory": "Ogni risposta vocale in una stanza riceve ciò che è successo lì nell'ultima ora: conversazioni precedenti in quella stanza, cosa è stato azionato lì a voce e cosa è stato annunciato lì. Se qualcuno parlava in un'altra stanza pochi minuti fa e qui non si è detto nulla da allora, arriva anche quella conversazione, così si può continuare da dove si era rimasti. Non viene salvato nulla di nuovo. Stanze private e modalità ospiti ricevono solo il registro della propria stanza. Spento: non si aggiunge nulla.",
           "know_people": "Quando il riconoscimento vocale non ha nominato chi parla, Sentient deduce chi probabilmente è da elementi affidabili: un messaggio scritto nell'app Home Assistant viene dall'account di quella persona, oppure il suo è l'unico telefono tracciato nella stanza. Alla voce viene detto chi probabilmente è e mette al primo posto ciò che quella persona ha detto di sé. Un'ipotesi non consente mai nulla che richieda conferma, e per questo non si salva nulla a suo nome. Non in modalità ospiti o nelle stanze private. Spento: nessuna ipotesi.",
           "instant_answers": "Alle domande quotidiane si risponde direttamente dalla casa, prima dell'IA: l'ora, il tempo fuori, se un dispositivo nominato è acceso, spento, aperto o chiuso, la temperatura di una stanza, la prossima sveglia o promemoria, i visitatori e se la casa è chiusa. Solo domande, solo un unico dispositivo che corrisponde chiaramente ed è esposto agli assistenti vocali; tutto il resto va all'IA come al solito. Lo scambio viene aggiunto alla conversazione così una domanda successiva sa cosa era stato chiesto. Ospiti e stanze private ricevono solo ora, meteo e stati dei dispositivi. Spento: ogni domanda va all'IA. Risponde anche su quale bidone va fuori domani, cosa c'è in una lista di cose da fare, se un elettrodomestico controllato ha finito e cosa sta tenendo d'occhio Sentient (non per ospiti o stanze private).",
+          "carry_between_rooms": "«Spegnila di nuovo» detto in un'altra stanza entro cinque minuti continua l'ultima conversazione, se è chiaro quale. Non tra due voci diverse né con una stanza privata. Un sì o una conferma non si trasferisce mai.",
+          "read_the_room": "Le risposte sono più brevi quando c'è qualcosa in riproduzione o chiedi più cose di fila, e Sentient sa se la sua ultima domanda è rimasta senza risposta. Regole semplici, senza altra IA.",
+          "soft_night_replies": "Nelle ore di silenzio, o quando la casa dorme, l'altoparlante passa al volume notturno per rispondere e poi torna com'era. Serve un volume notturno.",
           "voice_self_check": "Prima di parlare, Sentient confronta la risposta con ciò che è stato fatto davvero. Se afferma qualcosa che nessuno strumento ha fatto, o risponde su un fatto passato senza controllare, l'IA ha un altro tentativo. Una chiamata all'IA in più solo in quel caso, e mai se qualcosa potrebbe essere già stato fatto. Attivo per impostazione predefinita.",
           "local_commands": "Accendere o spegnere luci e ventilatori, e spegnere interruttori, per un dispositivo nominato esattamente («spegni la luce della cucina»), avviene subito, senza chiamare l'IA. Valgono gli stessi controlli del controllo protetto, e la risposta dice cosa ha segnalato il dispositivo. Tutto il resto va all'IA. Attivo per impostazione predefinita.",
           "shadow_reflexes": "Osserva le brevi richieste vocali in inglese a cui l'IA risponde spegnendo una luce o un ventilatore. Quando il dispositivo si spegne davvero e nulla viene corretto, impara quella formulazione per quella stanza. Non agisce mai da solo: la pagina Mind mostra quante volte un riflesso appreso avrebbe corrisposto e sarebbe stato d'accordo. Ciò che impara (la stanza, il dispositivo e un'impronta delle parole, mai le parole) resta dopo un riavvio e viene dimenticato dopo una settimana senza uso. Disattivandolo si cancella.",
@@ -840,7 +859,8 @@
           "sequence_watches": "Avvisa se l’ultimo evento non è registrato dopo i precedenti nell’ordine previsto. La disattivazione annulla i monitoraggi.",
           "watch_actions": "Osservazioni e promemoria possono fare qualcosa oltre a dirlo, controllare prima una condizione e aspettare che qualcosa duri: \"se la porta sul retro resta aperta dieci minuti, spegni la luce dell'ingresso e dimmelo\", \"quando il bucato finisce, accendi la luce del corridoio\", \"alle 23, se la porta sul retro è ancora aperta, dimmelo\". La voce rilegge ciascuno e viene impostato solo dopo un sì al turno successivo. Solo dispositivi esposti agli assistenti vocali, mai allarmi, serrature, script o qualsiasi cosa nell'elenco Non toccare mai; ogni dispositivo viene controllato dopo e la risposta dice cosa non è successo. Disattivato: osservazioni e promemoria parlano soltanto, come prima, e quelli già impostati non agiscono.",
           "memory_time": "Le cose dette che sono vere solo per un po' ricevono da sole una data di fine: \"per ora\", \"al momento\", \"questa settimana\", \"fino a venerdì\", e le cose occasionali (\"ho acceso il riscaldamento\") vengono tenute per un giorno con la data scritta, invece di diventare fatti permanenti. Una volta al giorno un fatto che nessuno ha confermato o usato da tre mesi viene verificato con te. La riflessione notturna scrive anche una breve storia di ogni giorno (senza chiamate IA in più), conservata 60 giorni, così si può rispondere a \"cosa abbiamo fatto sabato scorso?\" o \"quando ha fatto i capricci l'ultima volta la caldaia?\". Storie e verifiche richiedono la riflessione notturna. Disattivato: i ricordi conservano solo le date che indicano, e non vengono conservate storie (quelle già conservate vengono eliminate).",
-          "who_where": "Mette insieme ciò che ogni fonte sa — i tracker di stanza dei telefoni (impostati in Voce), chi è stato riconosciuto l'ultima volta mentre parlava e dove, e il movimento quando in casa c'è una sola persona — in un'unica ipotesi migliore per persona: quale stanza, quanto è sicura e da quando. La voce riceve questo invece della semplice riga del tracker di stanza, dice quanto è sicura e non dice mai nulla di qualcuno che non è in casa. Non viene salvato nulla. Disattivato: la voce ha solo la riga dei tracker di stanza, come prima.",
+          "who_where": "Mette insieme ciò che ogni fonte sa — i tracker di stanza dei telefoni (impostati in Voce), chi è stato riconosciuto l'ultima volta mentre parlava e dove, e il movimento quando in casa c'è una sola persona — in un'unica ipotesi migliore per persona: quale stanza, quanto è sicura e da quando. La voce riceve questo invece della semplice riga del tracker di stanza, dice quanto è sicura e non dice mai nulla di qualcuno che non è in casa. Non viene salvato nulla. Disattivato: la voce ha solo la riga dei tracker di stanza, come prima. Il movimento può anche seguire qualcuno dalla stanza in cui è stato sentito l'ultima volta.",
+          "tap_presence": "Un tablet a parete che segnala l'ultimo tocco (sensore «Last interaction») vale come qualcuno nella stanza per qualche minuto. Serve a scegliere dove parlare e a capire chi è dove. Solo in memoria.",
           "big_plans": "\"Prepara la casa per la serata film\" o \"sistema la casa, partiamo\": la voce elabora un breve piano di passaggi sui dispositivi, lo rilegge e lo esegue solo dopo un sì al turno successivo. Ogni passaggio viene poi controllato sul dispositivo e la risposta dice cosa non è successo. Solo dispositivi esposti agli assistenti vocali; mai allarmi, serrature, script o l'elenco Non toccare mai; fino a 12 passaggi. Disattivato: le richieste grandi vengono gestite un dispositivo alla volta, come prima.",
           "self_grading": "Ogni notte, ciò che la voce ha detto quel giorno su qualcosa acceso, spento, aperto o chiuso viene confrontato con ciò che la casa aveva registrato in quel momento. Una risposta sbagliata viene aggiunta a \"Dove la voce ha sbagliato\" nella pagina Mente e diventa una lezione (\"controlla la porta sul retro prima di dire se è aperta\"), così migliora senza essere corretta. Niente IA. Richiede il registro di affidabilità. Disattivato: non viene controllato nulla.",
           "voice_speed_watchdog": "Attivato: nota quando un altoparlante impiega molto più tempo a sentirti di quanto tu ne abbia impiegato a parlare (il suo audio arriva più lentamente del tempo reale) e lo mette nella cronologia con un suggerimento di riavvio. Disattivato: nessun controllo.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Per Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Ascolto"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Voce"
       }
     }
   },

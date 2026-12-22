@@ -280,6 +280,12 @@
           "voice_agent": "AI-ääniagentti",
           "backup_agent": "Vara-avustaja",
           "offline_answers": "Vastaa yleisiin kysymyksiin ilman tekoälyä",
+          "work_offline": "Jatka toimintaa ilman internetiä",
+          "home_speech": "Kuulemisen ja puhumisen vara",
+          "speech_hears": "Ensisijainen puheentunnistus",
+          "speech_hears_backup": "Varalla oleva puheentunnistus",
+          "speech_speaks": "Ensisijainen puhesynteesi",
+          "speech_speaks_backup": "Varalla oleva puhesynteesi",
           "animal_sensors": "Eläinten lämpötila-anturit",
           "away_lights_on": "Pois valot",
           "holiday_mode": "Lomatila",
@@ -355,6 +361,9 @@
           "room_memory": "Lyhytaikainen muisti per huone",
           "know_people": "Tiedä kuka luultavasti puhuu",
           "instant_answers": "Välittömät vastaukset",
+          "carry_between_rooms": "Jatka toisesta huoneesta",
+          "read_the_room": "Lue tilanne",
+          "soft_night_replies": "Hiljaisemmat vastaukset yöllä",
           "voice_self_check": "Tarkista vastaukset ennen puhumista",
           "local_commands": "Yksinkertaiset komennot ilman tekoälyä",
           "shadow_reflexes": "Refleksit: vain oppiminen",
@@ -402,6 +411,7 @@
           "watch_actions": "Kellot ja muistutukset voivat toimia",
           "memory_time": "Muisti, joka ymmärtää aikaa",
           "who_where": "Tiedä kuka on missä",
+          "tap_presence": "Tabletin kosketus kertoo, että joku on paikalla",
           "big_plans": "Suunnitelmia suuria pyyntöjä varten",
           "self_grading": "Arvioi omat vastauksensa",
           "voice_speed_watchdog": "Äänen nopeuden vahtikoira",
@@ -719,6 +729,12 @@
           "voice_agent": "Tekoälyagentti, joka vastaa normaalisti (e.g. Google AI). Tyhjä käyttää sivun chat-agenttia.",
           "backup_agent": "Vastaa, kun pääagentti epäonnistuu — Home Assistant:n oma agentti tekee valot, lämmityksen ja ajastimet ilman tekoälyä.",
           "offline_answers": "Kun tekoälyagentti epäonnistuu, “onko talo lukossa?”, “Milloin on seuraava hälytys?” ja “tuliko joku ympärille?” Vastataan suoraan kotoa, selkein sanoin, ennen kuin vara-agenttia kokeillaan. Vain kysymyksiä, vain mitä henkilö voi nähdä; vierastilassa vain turvakysymys. Pois päältä: kaikki menee vara-agentille.",
+          "work_offline": "Kun tekoälyyn ei saada yhteyttä, Home Assistant tekee yksinkertaiset komennot heti itse. Jos internetiä tarvitseva tekoäly epäonnistuu tai on hiljaa, Sentient ottaa lyhyen yhteyden kahteen julkiseen DNS-palvelimeen (1.1.1.1 ja 8.8.8.8, kodista ei lähetetä mitään) nähdäkseen, onko internet poikki. Sinä aikana puhe ei odota tekoälyä. Pois: ei tarkistusta.",
+          "home_speech": "Assistilla ei ole omaa varaa puheelle. Valitse moottorit alta ja sitten Sentientin Kuuleminen ja Puhuminen Assist-putkessasi (Asetukset → Puheavustajat). Jos päämoottori epäonnistuu tai on hiljaa, samat sanat menevät varalle, esimerkiksi Speech-to-Phraselle tai Whisperille kuulemiseen ja Piperille puhumiseen. Ääni on muistissa vain yhden pyynnön ajan. Pois: vain päämoottorit.",
+          "speech_hears": "Se, mitä käytät nyt, esimerkiksi Home Assistant Cloud. Tyhjä: Sentient ei lisää mitään.",
+          "speech_hears_backup": "Käytetään, kun ensisijainen epäonnistuu. Valitse kotona toimiva.",
+          "speech_speaks": "Se, mitä käytät nyt, esimerkiksi Home Assistant Cloud. Tyhjä: Sentient ei lisää mitään.",
+          "speech_speaks_backup": "Käytetään, kun ensisijainen epäonnistuu. Valitse kotona toimiva.",
           "animal_sensors": "Koton, kennelin, koukun tai säiliön lämpötila-anturit.",
           "away_lights_on": "Kun kaikki ovat ulkona pimeän jälkeen, valot jäljittelevät sitä, miten niitä käytettiin samaan aikaan viime viikolla (Home Assistant:n historiasta), muutaman minuutin kumpaankin suuntaan. Ei käynnisty (tai pysähdy), jos joku on kotona tai sisällä on ollut liikettä viime aikoina, henkilöille, joilla ei ole puhelinta jäljitettynä, ja laittaa takaisin sen, minkä on kytkenyt päälle. Myös \"Away lights\" -kytkin.",
           "away_people": "Tyhjä: kaikki, joilla on henkilömerkintä. Voit valita puhelimet (laiteseurantalaitteet) ihmisten sijasta.",
@@ -794,6 +810,9 @@
           "room_memory": "Jokainen äänivastaus huoneessa saa mitä siellä tapahtui viimeisen tunnin aikana: aikaisemmat keskustelut siinä huoneessa, mitä siellä äänellä vaihdettiin ja mitä siellä ilmoitettiin. Jos joku juuri puhui toisessa huoneessa muutama minuutti sitten, eikä täällä ole sen jälkeen sanottu mitään, sekin keskustelu tulee, jotta he voivat jatkaa siitä, mihin jäivät. Mitään uutta ei tallenneta. Yksityishuoneet ja vierastila saavat vain oman huoneensa tietueen. Pois päältä: mitään ei ole lisätty.",
           "know_people": "Kun puheentunnistus ei ole nimennyt kaiutinta, Sentient selvittää, kenen se luultavasti on, asioista, joihin se voi luottaa: Home Assistant-sovellukseen kirjoitettu viesti tulee kyseisen henkilön tililtä tai hänen oma on huoneen ainoa puhelin, jota seurataan. Äänelle kerrotaan, kuka se luultavasti on, ja se asettaa ensin sen, mitä tämä henkilö kertoi itsestään. Arvaus ei koskaan salli mitään, mikä vaatii vahvistusta, eikä heidän nimensä alle sen vuoksi tallenneta mitään. Ei vierastilassa tai yksityisissä huoneissa. Pois: ei arvauksia.",
           "instant_answers": "Arkisiin kysymyksiin vastataan suoraan kotoa käsin ennen tekoälyä: kellonaika, sää ulkona, onko jokin nimetty laite päällä, pois päältä, auki vai lukittu, huoneen lämpötila, seuraava hälytys tai muistutus, vierailijat ja onko talo lukossa. Vain kysymyksiä, vain yksi laite, joka täsmää selvästi ja on alttiina ääniavustajalle; kaikki muu menee tekoälyyn tavalliseen tapaan. Vaihto lisätään keskusteluun, joten jatko tietää, mitä kysyttiin. Vieraat ja yksityishuoneet näkevät vain ajan, sään ja laitteen tilat. Pois päältä: jokainen kysymys menee tekoälylle. Se kertoo myös, mikä roska-astia viedään huomenna, mitä tehtävälistalla on, onko seurattu laite valmis ja mitä Sentient pitää silmällä (ei vieraille eikä yksityisiin huoneisiin).",
+          "carry_between_rooms": "\"Sammuta se taas\" toisessa huoneessa viiden minuutin sisällä jatkaa viimeisintä keskustelua, jos on selvää mitä. Ei kahden eri äänen välillä eikä yksityisen huoneen kanssa. Kyllä tai vahvistus ei koskaan siirry.",
+          "read_the_room": "Vastaukset ovat lyhyempiä, kun jokin soi tai pyydät monta asiaa nopeasti, ja Sentient tietää, jäikö sen viime kysymys vastaamatta. Yksinkertaiset säännöt, ei lisää tekoälyä.",
+          "soft_night_replies": "Hiljaisina tunteina tai talon nukkuessa kaiutin lasketaan vastauksen ajaksi yöäänenvoimakkuuteen ja palautetaan sitten. Vaatii yöäänenvoimakkuuden.",
           "voice_self_check": "Ennen puhumista Sentient vertaa vastausta siihen, mitä oikeasti tehtiin. Jos vastaus väittää jotain, mitä mikään työkalu ei tehnyt, tai kertoo aiemmasta tarkistamatta sitä, tekoäly saa vielä yhden yrityksen. Vain silloin tehdään yksi ylimääräinen tekoälykutsu, eikä koskaan, jos jotain on ehkä jo tehty. Oletuksena päällä.",
           "local_commands": "Valot ja tuulettimet päälle tai pois sekä kytkimet pois, yhdelle tarkalla nimellä mainitulle laitteelle (\"sammuta keittiön valo\"), hoidetaan heti ilman tekoälykutsua. Samat tarkistukset kuin suojatussa ohjauksessa pätevät, ja vastaus kertoo, mitä laite ilmoitti. Kaikki muu menee tekoälylle. Oletuksena päällä.",
           "shadow_reflexes": "Seuraa lyhyitä englanninkielisiä äänipyyntöjä, joihin tekoäly vastaa sammuttamalla yhden valon tai tuulettimen. Kun laite todella sammuu eikä mitään korjata, se oppii sanamuodon kyseiselle huoneelle. Se ei koskaan toimi itse: Mind-sivu näyttää, kuinka usein opittu refleksi olisi osunut ja ollut samaa mieltä. Opittu (huone, laite ja sanojen sormenjälki, ei koskaan sanoja) säilyy uudelleenkäynnistysten yli ja unohtuu viikon käyttämättömyyden jälkeen. Pois päältä tyhjentää sen.",
@@ -841,7 +860,8 @@
           "sequence_watches": "Ilmoittaa, jos viimeistä tapahtumaa ei tallenneta edellisten tapahduttua järjestyksessä. Poistaminen käytöstä peruu seurannat.",
           "watch_actions": "Kellot ja muistutukset voivat tehdä jotain ja sanoa sen, tarkistaa ensin kunto ja odottaa, että jokin kestää: \"jos takaovi on auki kymmenen minuuttia, sammuta aulan valo ja kerro minulle\", \"kun pesu on valmis, laita käytävän valo päälle\", \"kello 11, jos takaovi on vielä auki, kerro minulle\". Ääni lukee jokaisen takaisin ja se otetaan käyttöön vasta, kun olet antanut kyllä ​​seuraavan käännöksen. Vain puheavusteille altistetut laitteet, ei koskaan hälytyksiä, lukkoja, komentosarjoja tai mitään ei kosketa -luettelossa; jokainen laite tarkistetaan jälkeenpäin ja vastaus kertoo mitä ei tapahtunut. Pois päältä: kellot ja muistutukset vain puhuvat, kuten ennenkin, ja jo asetetut eivät toimi.",
           "memory_time": "Asioita, jotka ovat totta vain hetken aikaa, saavat päättymispäivän itsestään: \"toistaiseksi\", \"tällä hetkellä\", \"tällä viikolla\", \"perjantaihin asti\" ja kertaluonteisia asioita (\"Käytin lämmityksen päälle\") säilytetään päivän ajan, jolloin päivämäärä on kirjoitettu, sen sijaan, että niistä tulisi pysyviä faktoja. Kerran päivässä sinulta tarkistetaan yksi fakta, jota kukaan ei ole vahvistanut tai käyttänyt kolmeen kuukauteen. Yön heijastus kirjoittaa myös lyhyen tarinan jokaisesta päivästä (ei ylimääräistä tekoälypuhelua), säilytetään 60 päivää, joten \"mitä teimme viime lauantaina?\" tai \"milloin kattila viimeksi käynnistyi?\" voidaan vastata. Tarvitsee yön pohdiskelun tarinoita ja tarkistuksia varten. Pois päältä: muistoissa säilytetään vain nimeämät päivämäärät, eikä tarinoita säilytetä (jo säilytetyt poistetaan).",
-          "who_where": "Kokoaa sen, mitä kukin lähde tietää — puhelinhuoneen seurantalaitteet (asetettu kohdassa Voice), kuka tunnistettiin viimeksi puhumaan ja missä ja liikkeet, kun vain yksi henkilö on kotona — yhdeksi parhaaksi arvaukseksi henkilöä kohden: mikä huone, kuinka varma ja mistä lähtien. Ääni annetaan tavallisen huoneen jäljityslinjan sijaan, kertoo kuinka varma se on, eikä koskaan sano mitään ihmisestä, joka ei ole kotona. Mitään ei tallenneta. Pois: äänessä on vain huoneseurannan linja, kuten ennenkin.",
+          "who_where": "Kokoaa sen, mitä kukin lähde tietää — puhelinhuoneen seurantalaitteet (asetettu kohdassa Voice), kuka tunnistettiin viimeksi puhumaan ja missä ja liikkeet, kun vain yksi henkilö on kotona — yhdeksi parhaaksi arvaukseksi henkilöä kohden: mikä huone, kuinka varma ja mistä lähtien. Ääni annetaan tavallisen huoneen jäljityslinjan sijaan, kertoo kuinka varma se on, eikä koskaan sano mitään ihmisestä, joka ei ole kotona. Mitään ei tallenneta. Pois: äänessä on vain huoneseurannan linja, kuten ennenkin. Liike voi myös seurata henkilöä huoneesta, jossa hänet viimeksi kuultiin.",
+          "tap_presence": "Seinätabletti, joka ilmoittaa viimeisen kosketuksen (anturi \"Last interaction\"), lasketaan muutaman minuutin ajan huoneessa olijaksi. Auttaa valitsemaan, missä puhutaan ja kuka on missä. Vain muistissa.",
           "big_plans": "\"Laita talo valmiiksi elokuvailtaan\" tai \"selvitä talo, lähdemme pois\": ääni laatii lyhyen suunnitelman laitteen vaiheista, lukee sen takaisin ja tekee sen vasta seuraavan käännöksen kyllä-lauseen jälkeen. Jokainen vaihe tarkistetaan sitten laitteesta ja vastaus kertoo mitä ei tapahtunut. Vain ääniavusteille altistuneet laitteet; ei koskaan hälytyksiä, lukkoja, skriptejä tai ei kosketa -luetteloa; jopa 12 askelta. Pois: Suuret pyynnöt käsitellään yksi laite kerrallaan, kuten ennenkin.",
           "self_grading": "Joka ilta, mitä ääni sanoi sinä päivänä siitä, oliko jokin päällä, pois, auki vai kiinni, verrataan siihen, mitä talo sillä hetkellä tallensi. Väärä lisätään Mieli-sivun kohtaan \"Missä ääni meni pieleen\" ja siitä tulee oppitunti (\"tarkista takaovi ennen kuin sanot, onko se auki\"), joten se paranee ilman korjausta. Ei AI. Tarvitsee luotettavuuslokin. Pois päältä: mitään ei ole tarkistettu.",
           "voice_speed_watchdog": "Päällä: Huomioi, kun kaiuttimella kestää paljon kauemmin kuulla sinua kuin sinä kestit puhuaksesi (sen ääni saapuu hitaammin kuin reaaliaikaisesti), ja asettaa sen aikajanalle uudelleenkäynnistysehdotuksella. Pois päältä: ei shekkiä.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Alexa:lle"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Kuuleminen"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Puhuminen"
       }
     }
   },

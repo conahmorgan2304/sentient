@@ -18,6 +18,7 @@ from contextvars import ContextVar
 from typing import Any
 
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 
 CONF_KNOW_PEOPLE = "know_people"
 # who this turn is probably from (casefolded), for putting their own memories first; set while the prompt is built
@@ -37,6 +38,14 @@ def _owner_of_tracker(hass: HomeAssistant, tracker: str) -> str | None:
     """'Conah's phone' -> 'Conah', when that is a person in Home Assistant."""
     from .room_trackers import whose
 
+    # A phone's own device tracker, added to a person in Home Assistant, says whose it is whatever it's called.
+    reg = er.async_get(hass)
+    entry = reg.async_get(tracker)
+    if entry is not None and entry.device_id:
+        owners = {st.name for st in hass.states.async_all("person") for eid in st.attributes.get("device_trackers") or ()
+                  if (own := reg.async_get(eid)) is not None and own.device_id == entry.device_id}
+        if len(owners) == 1:
+            return owners.pop()
     state = hass.states.get(tracker)
     label = whose(state.name if state else tracker)
     people = {(st.name or "").casefold(): st.name for st in hass.states.async_all("person")}

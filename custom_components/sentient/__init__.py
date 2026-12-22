@@ -113,7 +113,18 @@ from .speech import SpeechRouter
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.CONVERSATION, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [Platform.CONVERSATION, Platform.SENSOR, Platform.STT, Platform.SWITCH, Platform.TTS]
+
+
+def _platforms(options: dict[str, Any]) -> list[Platform]:
+    """Speech-to-text and text-to-speech are only loaded once an engine for them is chosen (home_speech.py)."""
+    from .home_speech import CONF_STT, CONF_TTS
+
+    unused = {Platform.STT} if not options.get(CONF_STT) else set()
+    if not options.get(CONF_TTS):
+        unused.add(Platform.TTS)
+    return [platform for platform in PLATFORMS if platform not in unused]
+
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -226,6 +237,7 @@ class SentientRuntime:
     tidy: Any = None  # tidy checks: cameras that notice mess
     brain: Any = None  # the database, house ledger, expectations, beliefs and learning (brain.py)
     window_heat: Any = None  # an open window turns its room's heater down (window_heating.py)
+    soft_replies: Any = None  # quieter answers at night (manner.py)
     voice_runs: Any = None  # every speaker run timed end to end (voice_runs.py)
     settings_history: Any = None  # every Settings change, with undo (settings_history.py)
     reflexes: Any = None  # learn-only voice reflexes, kept over restarts (reflexes.py)
@@ -872,6 +884,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.runtime_data.voice_runs = voice_runs
     voice_runs.async_start()
     entry.async_on_unload(voice_runs.async_stop)
+    from .manner import SoftReplies
+
+    soft_replies = SoftReplies(hass, entry.entry_id, entry.runtime_data)
+    entry.runtime_data.soft_replies = soft_replies
+    await soft_replies.async_start()
+    entry.async_on_unload(soft_replies.async_stop)
     from .window_heating import WindowHeating
 
     window_heat = WindowHeating(hass, entry.entry_id, options, get_rt)
@@ -963,7 +981,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     await async_register_dashboard(hass, entry)
     entry.async_on_unload(lambda: unregister_dashboard(hass, entry))
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry.runtime_data.options))
     entry.runtime_data.startup = {
         "seconds": round(time.monotonic() - started_at, 2),
         "slowest_parts": {k: round(v, 2) for k, v in sorted(timings.items(), key=lambda kv: -kv[1])[:5]},
@@ -994,7 +1012,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
         _LOGGER.warning("Sentient could not save pending settings or watch data; keeping the integration loaded")
         return False
 
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+    if not await hass.config_entries.async_unload_platforms(entry, _platforms(runtime.options)):
         return False
 
     clear_camera_wakes(hass)
