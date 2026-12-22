@@ -2009,5 +2009,6 @@
  "still moving about in {a} rooms": "아직 방 {a}곳에서 움직임이 있음",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "이른 저녁에 \"잘 자\"라고 말해도 더 이상 집이 아침까지 취침 상태로 남지 않습니다. 사람들이 아직 움직이고 있으면 끝납니다.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant를 다시 시작해도 더 이상 누군가 귀가한 것처럼 보이지 않으며, 지운 문제가 휴대전화로 다시 전송되지 않습니다.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "이제 업데이트 후 태블릿과 휴대폰에 저장된 예전 사본이 아니라 Sentient의 새 페이지가 바로 표시됩니다."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "이제 업데이트 후 태블릿과 휴대폰에 저장된 예전 사본이 아니라 Sentient의 새 페이지가 바로 표시됩니다.",
+ "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.": "‘생각’ 페이지의 기억 지도가 이제 카드를 가득 채웁니다. 내용이 있는 종류만 보여 주고, 모든 선은 기억에서 끝납니다."
 }

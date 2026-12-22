@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.94.2
+
+- **The map of memories fills its card.** It kept a place for each of six kinds of memory, so a house with none of a kind had an empty corner with a line running into it. Now only the kinds that hold something get a slice, wider the more they hold, and a branch runs from the middle through each kind to every one of its memories.
+- **Memories are spread evenly** over their slice instead of bunching up, and none sits under a label or the number in the middle.
+
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.

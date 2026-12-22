@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.94.2": [
+        "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.",
+    ],
     "1.94.1": [
         "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.",
         "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.",
