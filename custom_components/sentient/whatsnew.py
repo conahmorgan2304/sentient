@@ -17,12 +17,8 @@ from .const import CONF_WHATS_NEW, DOMAIN
 NOTES: dict[str, list[str]] = {
     "1.94.1": [
         "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.",
-    ],
-    "1.94.2": [
         "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.",
         "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.",
-    ],
-    "1.94.3": [
         "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.",
     ],
     "1.94.0": [

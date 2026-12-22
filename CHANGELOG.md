@@ -3,18 +3,12 @@
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.
-
-## 1.94.2
-
 - **An early goodnight ends when people are still up.** One said in the afternoon or early evening kept the house "asleep" until the next morning, with whatever bedtime switches off left off. Now movement in three rooms, or in two with a light switched on by hand, ends it: from 15 minutes after the goodnight until an hour before the usual bedtime, or 9 pm while that isn't known, and never in quiet hours. This isn't a morning, so there is no morning card or briefing, and it isn't learned as a bedtime. Only getting-up actions that switch back on something that was on before bedtime are run.
 - **A goodnight said again later the same evening** counts as the bedtime. A house still marked asleep at midday is put right in the same way when people are about.
 - **Sensors and lights that come back after a restart** no longer count as movement.
 - **A restart no longer looks like someone coming home.** Home Assistant sets each person's state again when it starts, so the voice was told they had just arrived. The real time is now kept across restarts. If someone moved while Home Assistant was off, no time is given.
 - **Problems you've cleared stay cleared after a restart.** They were forgotten in the first minutes, before everything had loaded, and sent to the phone again. Clearing one is no longer noted as "is fine again".
 - **The self-test marks more right answers as right:** "all doors, windows and gates are shut", "nothing is open" and "the camera saw nothing". An answer that leaves something out ("all shut except the gate") is still wrong.
-
-## 1.94.3
-
 - **"About itself" keeps up with House health.** Its line was kept for five minutes, and just after a restart it was worked out before the faults were known, so it could say "everything online" beside three failed self-test questions. A change in the faults now makes it look again.
 - **A card cut short keeps the bottom edge of its last row.** In "Where the voice went wrong" the last entry lost its border and padding.
 
