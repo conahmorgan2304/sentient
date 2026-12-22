@@ -102,6 +102,7 @@ CONF_THOUGHTS = "thoughts"  # first-person "what I'm thinking" notes and next-ro
 CONF_SELF_CHECK = "self_check"  # nightly self-check from its own records (no AI)
 CONF_SELF_ADJUST = "self_adjust"  # quieten remark kinds the house keeps hushing
 CONF_TRUST_LIGHTS = "trust_lights"  # do / tell / ask before the house switches these by itself
+CONF_OFFERS_FROM_NOW_ON = "offers_from_now_on"  # an offer always accepted may, on a yes, stop asking
 CONF_TRUST_SWITCHES = "trust_switches"
 CONF_TRUST_COVERS = "trust_covers"
 CONF_TRUST_HEATING = "trust_heating"

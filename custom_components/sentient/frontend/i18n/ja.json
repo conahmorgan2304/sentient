@@ -1698,5 +1698,6 @@
  "Show the whole floor": "階全体を表示",
  "Redo": "やり直す",
  "Switch on House view in Sentient settings.": "Sentientの設定で「家のビュー」をオンにしてください。",
- "NO LONGER EXISTS": "存在しません"
+ "NO LONGER EXISTS": "存在しません",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "聞かずに、伝えてから実行する（照明・スイッチ・ブラインド・暖房・プレーヤーのみ）"
 }

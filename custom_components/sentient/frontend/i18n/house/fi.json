@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "Joku talon väestä oli etuovella",
  "not a visitor: recognised on the camera": "ei vieras: tunnistettu kamerasta",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameroiden muistiinpanot erottavat nyt toimitukset, ohikulkijat ja vieraat. Jos haluat tunnistaa myös talon väen, ota asetuksissa käyttöön ”Katso uudelleen, kun ei selviä, kuka se oli”: yksi tekoälyn katsaus jokaista epäselvää leikettä kohti.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "Puhelimesi ”Ovella”-ilmoitus päivittyy nyt sillä, mitä kamera näki."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Puhelimesi ”Ovella”-ilmoitus päivittyy nyt sillä, mitä kamera näki.",
+ "“{a}”: I'll ask first again": "”{a}”: kysyn taas ensin",
+ "“{a}”: I'll do it from now on, without asking": "”{a}”: teen sen jatkossa kysymättä",
+ "“{a}”: I'll keep asking first": "”{a}”: kysyn edelleen ensin",
+ "Did: {a}": "Tehty: {a}",
+ "without asking: you said to do it from now on": "kysymättä: sanoit, että näin tehdään jatkossa",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Vastaa samaan ehdotukseen kyllä viisi kertaa peräkkäin, niin Sentient kysyy kerran, tekeekö se sen jatkossa kysymättä. Peru se heti, niin se kysyy taas.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Valo, jonka sammutat toistuvasti seinäkytkimestä, lasketaan nyt kielloksi, joten Sentient voi ehdottaa sen jättämistä pois päältä niihin aikoihin."
 }

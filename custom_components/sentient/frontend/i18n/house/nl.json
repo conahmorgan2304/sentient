@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "Iemand uit het huis was bij de voordeur",
  "not a visitor: recognised on the camera": "geen bezoeker: herkend op de camera",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Cameranotities maken nu onderscheid tussen bezorgingen, voorbijgangers en bezoekers. Wil je ook huisgenoten herkennen, zet dan “Nog eens kijken als niet duidelijk is wie het was” aan in Instellingen: één keer kijken door de AI per onduidelijke clip.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "De melding “Aan de deur” op je telefoon wordt nu bijgewerkt met wat de camera zag."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "De melding “Aan de deur” op je telefoon wordt nu bijgewerkt met wat de camera zag.",
+ "“{a}”: I'll ask first again": "“{a}”: ik vraag het weer eerst",
+ "“{a}”: I'll do it from now on, without asking": "“{a}”: ik doe het voortaan zonder te vragen",
+ "“{a}”: I'll keep asking first": "“{a}”: ik blijf het eerst vragen",
+ "Did: {a}": "Gedaan: {a}",
+ "without asking: you said to do it from now on": "zonder te vragen: je zei het voortaan te doen",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Zeg vijf keer achter elkaar ja op hetzelfde aanbod en Sentient vraagt één keer of het dat voortaan zonder vragen moet doen. Draai het meteen terug en het vraagt weer.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Een lamp die je steeds aan de muur uitzet telt nu als een nee, zodat Sentient kan voorstellen die op die tijden uit te laten."
 }

@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "מישהו מהבית היה בדלת הכניסה",
  "not a visitor: recognised on the camera": "לא אורח: זוהה במצלמה",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "הערות המצלמות מבדילות עכשיו בין משלוחים, עוברי אורח ואורחים. כדי לזהות גם את אנשי הבית, הפעילו בהגדרות את „להסתכל שוב כשלא ברור מי זה היה”: מבט AI אחד לכל קליפ לא ברור.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "ההתראה „בדלת” בטלפון שלך מתעדכנת עכשיו במה שהמצלמה ראתה."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "ההתראה „בדלת” בטלפון שלך מתעדכנת עכשיו במה שהמצלמה ראתה.",
+ "“{a}”: I'll ask first again": "„{a}”: אשאל שוב קודם",
+ "“{a}”: I'll do it from now on, without asking": "„{a}”: אעשה זאת מעכשיו בלי לשאול",
+ "“{a}”: I'll keep asking first": "„{a}”: אמשיך לשאול קודם",
+ "Did: {a}": "בוצע: {a}",
+ "without asking: you said to do it from now on": "בלי לשאול: אמרת לעשות זאת מעכשיו",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "אמרו כן לאותה הצעה חמש פעמים ברצף ו-Sentient ישאל פעם אחת אם לעשות זאת מעכשיו בלי לשאול. החזירו מיד והוא ישאל שוב.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "אור שאתם מכבים שוב ושוב במתג שבקיר נחשב עכשיו כלא, ולכן Sentient יכול להציע להשאיר אותו כבוי בשעות האלה."
 }

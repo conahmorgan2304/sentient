@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "U vchodových dveří byl někdo z domu",
  "not a visitor: recognised on the camera": "není to návštěva: rozpoznáno na kameře",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Poznámky z kamer teď rozlišují doručení, kolemjdoucí a návštěvy. Chcete-li poznat i lidi z domu, zapněte v Nastavení „Podívat se znovu, když není jasné, kdo to byl“: jeden pohled AI na každý nejasný záznam.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "Upozornění „U dveří“ v telefonu se teď doplní o to, co kamera viděla."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Upozornění „U dveří“ v telefonu se teď doplní o to, co kamera viděla.",
+ "“{a}”: I'll ask first again": "„{a}“: zase se nejdřív zeptám",
+ "“{a}”: I'll do it from now on, without asking": "„{a}“: odteď to udělám bez ptaní",
+ "“{a}”: I'll keep asking first": "„{a}“: budu se dál nejdřív ptát",
+ "Did: {a}": "Hotovo: {a}",
+ "without asking: you said to do it from now on": "bez ptaní: řekli jste, že to mám odteď dělat",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Řekněte na stejnou nabídku pětkrát za sebou ano a Sentient se jednou zeptá, zda to má odteď dělat bez ptaní. Vraťte to hned zpět a začne se zase ptát.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Světlo, které stále zhasínáte vypínačem na zdi, se teď počítá jako ne, takže Sentient může navrhnout nechat ho v tu dobu zhasnuté."
 }

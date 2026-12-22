@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "Хтось із домашніх був біля вхідних дверей",
  "not a visitor: recognised on the camera": "не гість: упізнано на камері",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Нотатки з камер тепер розрізняють доставки, перехожих і гостей. Щоб упізнавати й домашніх, увімкніть у Налаштуваннях «Подивитися ще раз, якщо неясно, хто це був»: один перегляд ШІ на кожен неясний кліп.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "Сповіщення «Біля дверей» на вашому телефоні тепер доповнюється тим, що побачила камера."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Сповіщення «Біля дверей» на вашому телефоні тепер доповнюється тим, що побачила камера.",
+ "“{a}”: I'll ask first again": "«{a}»: знову спершу питатиму",
+ "“{a}”: I'll do it from now on, without asking": "«{a}»: надалі зроблю це без запитання",
+ "“{a}”: I'll keep asking first": "«{a}»: і далі спершу питатиму",
+ "Did: {a}": "Зроблено: {a}",
+ "without asking: you said to do it from now on": "без запитання: ви дозволили робити це надалі",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Скажіть «так» на ту саму пропозицію п’ять разів поспіль, і Sentient один раз запитає, чи робити це надалі без запитання. Одразу поверніть назад, і він знову питатиме.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Світло, яке ви раз у раз вимикаєте на стіні, тепер рахується як «ні», тож Sentient може запропонувати не вмикати його в цей час."
 }
