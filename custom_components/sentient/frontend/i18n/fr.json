@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} le dernier jour complet, d'habitude {b}",
  "Reading the last four weeks of history": "Lecture des quatre dernières semaines d'historique",
  "The history couldn't be read last time, so this may be old": "L'historique n'a pas pu être lu la dernière fois, ceci peut donc être ancien",
- "House model": "Modèle de la maison"
+ "House model": "Modèle de la maison",
+ "Goals it works at itself": "Objectifs qu'il poursuit seul"
 }

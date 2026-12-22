@@ -135,6 +135,7 @@
           "proposals": "Foreslå endringer i innstillingene",
           "background_thinker": "Tenke i bakgrunnen",
           "house_model": "Lær hvordan huset oppfører seg",
+          "goal_plans": "Jobb med mål på egen hånd",
           "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold oversikt over hva som forlater huset",
           "feature_quiet_days": "Kall en funksjon stille etter",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Velg Telegram-bottens notify-entiteter for personene eller chattene du vil skrive til. Bruk ulike chattenavn for stemmeforespørsler.",
           "background_thinker": "Når huset er stille, går den gjennom historikken: lys folk straks slår av igjen, vaner som fortjener en automasjon (først prøvd mot tidligere uker) og enheter som begynner å svikte. Den foreslår bare; ingenting endres før du sier ja. Slås den av, tømmes ventende ideer, og avtalte endringer beholdes.",
           "house_model": "Regner ut én gang hver natt, fra Home Assistants egen historikk, hvor raskt hvert rom blir varmt og kjøles ned, hva enheter bruker og koster, og hva som er normalt for hver måling. Spør så «hva om jeg slår av varmen nå?» eller «hvor lang tid tar det å komme til 21?». Et rom brukes først når prognosene er bedre enn å anta at ingenting endrer seg. Ingen KI, og ingenting slås av eller på. Av: ingenting leses, og det som er lært, beholdes.",
+          "goal_plans": "Si «hold oss varme, men under 4 £ om dagen» eller «gjør huset klart til gjester klokken 7». Sentient leser opp planen og begynner etter et ja. Så stiller den hovedvarmen, sjekker termostaten og justerer til den er ferdig. En endring for hånd vinner alltid, og etterpå stilles varmen tilbake. Krever «Lær hvordan huset oppfører seg». Aldri låser, alarmer eller enheter merket «spør først». Av: alle mål avsluttes, og varmen gis tilbake.",
           "self_repair": "Laster inn igjen en integrasjon som har sviktet, og retter automasjoner som peker på en omdøpt eller manglende enhet. Låser, alarmer og sirener blir bare meldt. Rettede automasjoner kan settes tilbake. Slås den av, tømmes ventende reparasjoner, og utførte beholdes."
         }
       },

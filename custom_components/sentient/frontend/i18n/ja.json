@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "直近の丸一日は{a}、普段は{b}",
  "Reading the last four weeks of history": "過去4週間の履歴を読み取り中",
  "The history couldn't be read last time, so this may be old": "前回は履歴を読み取れなかったため、古い情報の可能性があります",
- "House model": "家のモデル"
+ "House model": "家のモデル",
+ "Goals it works at itself": "自分で取り組む目標"
 }

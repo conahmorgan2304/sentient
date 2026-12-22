@@ -135,6 +135,7 @@
           "proposals": "Proposer des changements à ses réglages",
           "background_thinker": "Réfléchir en arrière-plan",
           "house_model": "Apprendre comment la maison se comporte",
+          "goal_plans": "Travailler seul à des objectifs",
           "self_repair": "Réparer ses propres problèmes",
           "privacy_log": "Garder une trace de ce qui sort de la maison",
           "feature_quiet_days": "Dire qu'une fonction est au calme après",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Choisissez les entités de notification du bot Telegram pour les personnes ou discussions à qui écrire. Utilisez des noms de discussion distincts pour les demandes vocales.",
           "background_thinker": "Quand la maison est calme, il parcourt son historique : lumières que l'on éteint aussitôt, habitudes qui méritent une automatisation (d'abord essayée sur les semaines passées) et appareils qui se dégradent. Il ne fait que proposer ; rien ne change sans votre accord. Désactiver efface les idées en attente et garde les changements acceptés.",
           "house_model": "Calcule une fois par nuit, à partir de l'historique de Home Assistant, à quelle vitesse chaque pièce chauffe et refroidit, ce que les appareils consomment et coûtent, et ce qui est normal pour chaque mesure. Demandez ensuite « et si j'éteins le chauffage maintenant ? » ou « combien de temps pour arriver à 21 ? ». Une pièce n'est utilisée que lorsque ses prévisions font mieux que supposer que rien ne change. Sans IA, et rien n'est allumé ni éteint. Désactivé : rien n'est lu, et ce qui a été appris est conservé.",
+          "goal_plans": "Dites « garde-nous au chaud, mais sous 4 £ par jour » ou « prépare la maison pour les invités à 19 h ». Sentient relit son plan et commence après un oui. Il règle ensuite le chauffage principal, vérifie le thermostat et ajuste jusqu'à la fin. Un changement à la main l'emporte toujours, et le chauffage revient ensuite à son réglage. Nécessite « Apprendre comment la maison se comporte ». Jamais les serrures, les alarmes ni les appareils marqués « demander d'abord ». Désactivé : tous les objectifs s'arrêtent et le chauffage est rendu.",
           "self_repair": "Recharge une intégration en panne et corrige les automatisations qui visent un appareil renommé ou disparu. Serrures, alarmes et sirènes sont seulement signalées. Les corrections d'automatisations peuvent être annulées. Désactiver efface les réparations en attente et garde celles déjà faites."
         }
       },

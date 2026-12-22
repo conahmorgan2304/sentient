@@ -135,6 +135,7 @@
           "proposals": "Wijzigingen in zijn instellingen voorstellen",
           "background_thinker": "Op de achtergrond nadenken",
           "house_model": "Leren hoe het huis zich gedraagt",
+          "goal_plans": "Zelf aan doelen werken",
           "self_repair": "Eigen problemen herstellen",
           "privacy_log": "Bijhouden wat het huis verlaat",
           "feature_quiet_days": "Noem een functie stil na",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Kies de notify-entiteiten van de Telegram-bot voor de personen of chats die je wilt berichten. Gebruik duidelijk verschillende chatnamen voor spraakverzoeken.",
           "background_thinker": "Als het rustig is in huis kijkt het terug in de geschiedenis: lampen die mensen steeds meteen weer uitdoen, gewoontes die een automatisering waard zijn (eerst getest op eerdere weken) en apparaten die problemen krijgen. Het stelt alleen voor; er verandert niets tot jij ja zegt. Uitzetten wist wachtende ideeën en bewaart afgesproken wijzigingen.",
           "house_model": "Berekent één keer per nacht uit de geschiedenis van Home Assistant hoe snel elke kamer opwarmt en afkoelt, wat apparaten verbruiken en kosten en wat normaal is voor elke meting. Vraag daarna ‘wat als ik de verwarming nu uitzet?’ of ‘hoe lang duurt het tot 21 graden?’. Een kamer wordt pas gebruikt als de voorspellingen beter zijn dan aannemen dat er niets verandert. Geen AI, en er wordt niets geschakeld. Uit: er wordt niets gelezen en wat geleerd is, blijft bewaard.",
+          "goal_plans": "Zeg ‘houd ons warm, maar onder £ 4 per dag’ of ‘maak het huis klaar voor gasten om 7 uur’. Sentient leest zijn plan voor en begint na een ja. Daarna stelt het de hoofdverwarming in, controleert de thermostaat en past aan tot het klaar is. Een wijziging met de hand gaat altijd voor, en daarna gaat de verwarming terug. Vereist ‘Leren hoe het huis zich gedraagt’. Nooit sloten, alarmen of apparaten met ‘eerst vragen’. Uit: elk doel stopt en de verwarming wordt teruggegeven.",
           "self_repair": "Herlaadt een integratie die is uitgevallen en herstelt automatiseringen die naar een hernoemd of ontbrekend apparaat wijzen. Sloten, alarmen en sirenes worden alleen gemeld. Herstelde automatiseringen kun je terugzetten. Uitzetten wist wachtende reparaties en bewaart wat gedaan is."
         }
       },

@@ -1963,5 +1963,12 @@
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "会話がついてきます。別の部屋で「turn it off again」と言えば、Sentientは何のことかわかります。壁掛けタブレットの操作でも、人がいるとわかるようになりました。",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentientが場の様子に合わせます。夜は静かに、再生中や急いでいるときは短く答えます（設定 → 声）。",
  "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient は、各部屋の暖まる速さと冷める速さ、機器の費用を家の履歴から学べます。設定で「家のふるまいを学ぶ」をオンにすると、マインドのページに表示されます。",
- "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "「今暖房を切ったらどうなる？」「21度になるまでどのくらい？」と聞くと、ご自宅の部屋のデータから答えを計算するか、まだ答えられない理由を伝えます。"
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "「今暖房を切ったらどうなる？」「21度になるまでどのくらい？」と聞くと、ご自宅の部屋のデータから答えを計算するか、まだ答えられない理由を伝えます。",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "「暖かくして、でも1日4ポンド以内で」のような目標を Sentient に伝えられます。暖房を計画して確認し、上限を超えないよう早めに下げます。",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "「7時にお客さんを迎える準備をして」も使えます。家に必要な時刻に暖房が始まり、照明は時間どおりに点き、間に合わないものがあれば伝えます。設定で「目標に自分で取り組む」をオンにしてください。",
+ "The house is ready: the heating says {a}°.": "家の準備ができました。暖房の表示は{a}°です。",
+ "It's {a}°, not {b}° yet.": "今は{a}°で、まだ{b}°になっていません。",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "今日を{a}以内に収めるため、暖房を{c}°ではなく{b}°にしました。",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "暖房が今日の{a}をもう使い切ったので、{b}°に下げました。",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "残りは行いませんでした。その時刻に Home Assistant が動いていませんでした。"
 }

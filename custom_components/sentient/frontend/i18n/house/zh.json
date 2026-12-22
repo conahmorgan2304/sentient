@@ -1963,5 +1963,12 @@
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "对话会跟着您：在另一个房间说“turn it off again”，Sentient 就知道您指什么。触摸墙面平板现在也表示有人在。",
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentient 会看场合：夜间回答更轻，正在播放内容或您赶时间时回答更短（设置 → 嗓音）。",
  "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient 可以从家里的历史记录中学习每个房间升温和降温的速度以及设备的费用。在设置中打开“学习房屋的特性”，随后思维页面会显示。",
- "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”，它会根据您自己的房间计算答案，或说明为什么暂时还不能。"
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”，它会根据您自己的房间计算答案，或说明为什么暂时还不能。",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "给 Sentient 一个目标，例如“让我们暖和，但每天不超过 4 英镑”。它会规划供暖、检查效果，并及时调低以保持在限额内。",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "“7 点前为客人准备好房子”也可以：供暖在您的房子需要时启动，灯按时打开，如果有什么没准备好它会告诉您。在设置中打开“自行完成目标”。",
+ "The house is ready: the heating says {a}°.": "房子准备好了：供暖显示 {a}°。",
+ "It's {a}°, not {b}° yet.": "现在是 {a}°，还没到 {b}°。",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "为了今天不超过 {a}，我把供暖设为 {b}° 而不是 {c}°。",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "供暖已经用完今天的 {a}，所以我把它调低到 {b}°。",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "其余的我没有做：当时 Home Assistant 没有运行。"
 }

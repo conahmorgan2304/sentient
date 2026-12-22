@@ -135,6 +135,7 @@
           "proposals": "Föreslå ändringar av dess inställningar",
           "background_thinker": "Tänka i bakgrunden",
           "house_model": "Lär dig hur huset beter sig",
+          "goal_plans": "Arbeta själv med mål",
           "self_repair": "Laga sina egna problem",
           "privacy_log": "Håll ett register över vad som lämnar huset",
           "feature_quiet_days": "Kalla en funktion tyst efter",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Välj Telegram-bottens notify-entiteter för de personer eller chattar du vill skriva till. Använd olika chattnamn för röstförfrågningar.",
           "background_thinker": "När huset är lugnt går den igenom historiken: lampor som folk genast släcker igen, vanor värda en automation (först provad mot tidigare veckor) och enheter som börjar krångla. Den föreslår bara; inget ändras förrän du säger ja. Avstängning rensar väntande idéer och behåller ändringar du godkänt.",
           "house_model": "Räknar en gång per natt ut, från Home Assistants egen historik, hur snabbt varje rum blir varmt och svalnar, vad enheter drar och kostar och vad som är normalt för varje mätvärde. Fråga sedan ”vad händer om jag stänger av värmen nu?” eller ”hur lång tid tar det till 21?”. Ett rum används först när dess prognoser är bättre än att anta att inget ändras. Ingen AI, och inget slås på eller av. Av: inget läses, och det som lärts in behålls.",
+          "goal_plans": "Säg ”håll oss varma, men under 4 £ om dagen” eller ”gör huset redo för gäster klockan 7”. Sentient läser upp sin plan och börjar efter ett ja. Sedan ställer den in huvudvärmen, kontrollerar termostaten och justerar tills den är klar. En ändring för hand vinner alltid, och efteråt ställs värmen tillbaka. Kräver ”Lär dig hur huset beter sig”. Aldrig lås, larm eller enheter märkta ”fråga först”. Av: alla mål avslutas och värmen lämnas tillbaka.",
           "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts."
         }
       },

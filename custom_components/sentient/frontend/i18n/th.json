@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} ในวันเต็มล่าสุด ปกติ {b}",
  "Reading the last four weeks of history": "กำลังอ่านประวัติสี่สัปดาห์ล่าสุด",
  "The history couldn't be read last time, so this may be old": "ครั้งล่าสุดอ่านประวัติไม่ได้ ข้อมูลนี้จึงอาจเก่า",
- "House model": "แบบจำลองบ้าน"
+ "House model": "แบบจำลองบ้าน",
+ "Goals it works at itself": "เป้าหมายที่ระบบทำเอง"
 }

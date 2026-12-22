@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} siste hele dag, vanligvis {b}",
  "Reading the last four weeks of history": "Leser de siste fire ukene med historikk",
  "The history couldn't be read last time, so this may be old": "Historikken kunne ikke leses sist, så dette kan være gammelt",
- "House model": "Husmodell"
+ "House model": "Husmodell",
+ "Goals it works at itself": "Mål den jobber med selv"
 }

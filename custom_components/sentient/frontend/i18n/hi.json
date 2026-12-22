@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "पिछले पूरे दिन {a}, आमतौर पर {b}",
  "Reading the last four weeks of history": "पिछले चार हफ़्तों का इतिहास पढ़ा जा रहा है",
  "The history couldn't be read last time, so this may be old": "पिछली बार इतिहास नहीं पढ़ा जा सका, इसलिए यह पुराना हो सकता है",
- "House model": "घर का मॉडल"
+ "House model": "घर का मॉडल",
+ "Goals it works at itself": "लक्ष्य जिन पर यह खुद काम करता है"
 }

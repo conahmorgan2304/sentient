@@ -135,6 +135,7 @@
           "proposals": "Foreslå ændringer af dens indstillinger",
           "background_thinker": "Tænke i baggrunden",
           "house_model": "Lær hvordan huset opfører sig",
+          "goal_plans": "Arbejd selv på mål",
           "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold et register over, hvad der forlader huset",
           "feature_quiet_days": "Kald en funktion stille efter",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger.",
           "background_thinker": "Når huset er stille, gennemgår den historikken: lys, som folk straks slukker igen, vaner der fortjener en automatisering (først prøvet mod tidligere uger) og enheder, der begynder at drille. Den foreslår kun; intet ændres, før du siger ja. Slukkes den, ryddes ventende idéer, og aftalte ændringer beholdes.",
           "house_model": "Beregner én gang hver nat ud fra Home Assistants egen historik, hvor hurtigt hvert rum bliver varmt og køler ned, hvad enheder bruger og koster, og hvad der er normalt for hver måling. Spørg så \"hvad hvis jeg slukker for varmen nu?\" eller \"hvor længe går der, før vi når 21?\". Et rum bruges først, når dets forudsigelser er bedre end at antage, at intet ændrer sig. Ingen AI, og intet tændes eller slukkes. Fra: intet læses, og det lærte beholdes.",
+          "goal_plans": "Sig \"hold os varme, men under 4 £ om dagen\" eller \"gør huset klar til gæster klokken 7\". Sentient læser sin plan op og går i gang efter et ja. Derefter indstiller den hovedvarmen, tjekker termostaten og justerer, til den er færdig. En ændring i hånden vinder altid, og bagefter stilles varmen tilbage. Kræver \"Lær hvordan huset opfører sig\". Aldrig låse, alarmer eller enheder mærket \"spørg først\". Fra: alle mål slutter, og varmen gives tilbage.",
           "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes."
         }
       },

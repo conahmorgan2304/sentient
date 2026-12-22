@@ -135,6 +135,7 @@
           "proposals": "Suggerisci modifiche alle sue impostazioni",
           "background_thinker": "Pensare in background",
           "house_model": "Imparare come si comporta la casa",
+          "goal_plans": "Lavorare da solo agli obiettivi",
           "self_repair": "Riparare i propri problemi",
           "privacy_log": "Tieni traccia di ciò che esce dalla casa",
           "feature_quiet_days": "Considera ferma una funzione dopo",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Scegli le entità di notifica del bot Telegram per le persone o le chat a cui vuoi scrivere. Usa nomi di chat diversi per le richieste vocali.",
           "background_thinker": "Quando la casa è tranquilla ripercorre la sua cronologia: luci che vengono subito rispente, abitudini che meritano un'automazione (prima provata sulle settimane passate) e dispositivi che iniziano a guastarsi. Suggerisce soltanto; nulla cambia finché non dici di sì. Disattivarlo cancella le idee in attesa e conserva le modifiche accettate.",
           "house_model": "Calcola una volta per notte, dalla cronologia di Home Assistant, quanto velocemente ogni stanza si scalda e si raffredda, quanto consumano e costano i dispositivi e cosa è normale per ogni misura. Poi chiedi «e se spengo il riscaldamento adesso?» o «quanto ci vuole per arrivare a 21?». Una stanza viene usata solo quando le sue previsioni sono migliori del supporre che non cambi nulla. Niente IA, e non viene acceso o spento nulla. Disattivato: non viene letto nulla e ciò che ha imparato resta.",
+          "goal_plans": "Di' «tienici al caldo, ma sotto le 4 £ al giorno» o «prepara la casa per gli ospiti alle 7». Sentient rilegge il suo piano e comincia dopo un sì. Poi regola il riscaldamento principale, controlla il termostato e corregge finché non ha finito. Una modifica a mano vince sempre, e dopo il riscaldamento torna com'era. Richiede «Imparare come si comporta la casa». Mai serrature, allarmi o dispositivi segnati «chiedi prima». Disattivato: ogni obiettivo finisce e il riscaldamento viene restituito.",
           "self_repair": "Ricarica un'integrazione guasta e corregge le automazioni che puntano a un dispositivo rinominato o mancante. Serrature, allarmi e sirene vengono solo segnalati. Le correzioni alle automazioni si possono annullare. Disattivarlo cancella le riparazioni in attesa e conserva quelle fatte."
         }
       },

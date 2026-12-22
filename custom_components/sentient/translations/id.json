@@ -135,6 +135,7 @@
           "proposals": "Sarankan perubahan pada pengaturannya",
           "background_thinker": "Berpikir di latar belakang",
           "house_model": "Pelajari bagaimana rumah berperilaku",
+          "goal_plans": "Mengejar tujuan sendiri",
           "self_repair": "Memperbaiki masalahnya sendiri",
           "privacy_log": "Catat apa saja yang keluar rumah",
           "feature_quiet_days": "Anggap fitur senyap setelah",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Pilih entitas notifikasi bot Telegram untuk orang atau obrolan yang ingin Anda kirimi pesan. Gunakan nama obrolan yang berbeda untuk permintaan suara.",
           "background_thinker": "Saat rumah tenang, ia meninjau riwayat rumah: lampu yang terus langsung dimatikan lagi, kebiasaan yang layak dijadikan otomatisasi (dicoba dulu pada minggu-minggu lalu), dan perangkat yang mulai bermasalah. Ia hanya menyarankan; tidak ada yang berubah sampai Anda setuju. Mematikannya menghapus ide yang menunggu dan menyimpan perubahan yang disetujui.",
           "house_model": "Menghitung sekali setiap malam, dari riwayat Home Assistant sendiri, seberapa cepat setiap ruangan menghangat dan mendingin, berapa pemakaian dan biaya perangkat, dan apa yang normal untuk setiap pembacaan. Lalu tanyakan \"bagaimana kalau pemanas dimatikan sekarang?\" atau \"berapa lama sampai 21?\". Sebuah ruangan baru dipakai setelah perkiraannya lebih baik daripada menganggap tidak ada yang berubah. Tanpa AI, dan tidak ada yang dinyalakan atau dimatikan. Nonaktif: tidak ada yang dibaca, dan yang sudah dipelajari disimpan.",
+          "goal_plans": "Katakan \"jaga kami tetap hangat, tapi di bawah £4 sehari\" atau \"siapkan rumah untuk tamu jam 7\". Sentient membacakan rencananya dan mulai setelah dijawab ya. Lalu ia mengatur pemanas utama, memeriksa termostat, dan menyesuaikan sampai selesai. Perubahan manual selalu diutamakan, dan setelahnya pemanas dikembalikan. Memerlukan \"Pelajari bagaimana rumah berperilaku\". Tidak pernah kunci, alarm, atau perangkat bertanda tanya dulu. Nonaktif: semua tujuan berakhir dan pemanas dikembalikan.",
           "self_repair": "Memuat ulang integrasi yang gagal dan memperbaiki otomatisasi yang menunjuk perangkat yang berganti nama atau hilang. Kunci, alarm, dan sirene hanya dilaporkan. Perbaikan otomatisasi bisa dibatalkan. Mematikannya menghapus perbaikan yang menunggu dan menyimpan yang sudah dilakukan."
         }
       },

@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "শেষ পূর্ণ দিনে {a}, সাধারণত {b}",
  "Reading the last four weeks of history": "গত চার সপ্তাহের ইতিহাস পড়া হচ্ছে",
  "The history couldn't be read last time, so this may be old": "গতবার ইতিহাস পড়া যায়নি, তাই এটি পুরোনো হতে পারে",
- "House model": "বাড়ির মডেল"
+ "House model": "বাড়ির মডেল",
+ "Goals it works at itself": "যেসব লক্ষ্যে এটি নিজে কাজ করে"
 }

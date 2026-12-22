@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} vào ngày trọn vẹn gần nhất, thường là {b}",
  "Reading the last four weeks of history": "Đang đọc lịch sử bốn tuần gần nhất",
  "The history couldn't be read last time, so this may be old": "Lần trước không đọc được lịch sử nên thông tin này có thể đã cũ",
- "House model": "Mô hình ngôi nhà"
+ "House model": "Mô hình ngôi nhà",
+ "Goals it works at itself": "Mục tiêu nó tự thực hiện"
 }

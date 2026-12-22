@@ -135,6 +135,7 @@
           "proposals": "Sugira alterações em suas configurações",
           "background_thinker": "Pensar em segundo plano",
           "house_model": "Aprender como a casa se comporta",
+          "goal_plans": "Trabalhar sozinho nos objetivos",
           "self_repair": "Consertar os próprios problemas",
           "privacy_log": "Mantenha um registro do que sai de casa",
           "feature_quiet_days": "Considerar um recurso parado após",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Escolha as entidades de notificação do bot do Telegram das pessoas ou conversas a quem quer escrever. Use nomes de conversa distintos para solicitações de voz.",
           "background_thinker": "Quando a casa está quieta, ele revê o histórico: luzes que as pessoas apagam logo em seguida, hábitos que merecem uma automação (testada antes com semanas passadas) e dispositivos começando a falhar. Ele só sugere; nada muda até você dizer sim. Desligar apaga as ideias pendentes e mantém as mudanças aceitas.",
           "house_model": "Calcula uma vez por noite, a partir do histórico do Home Assistant, a velocidade com que cada cômodo aquece e esfria, quanto os aparelhos consomem e custam e o que é normal em cada medição. Depois pergunte \"e se eu desligar o aquecimento agora?\" ou \"quanto tempo até chegar a 21?\". Um cômodo só é usado quando suas previsões são melhores do que supor que nada muda. Sem IA, e nada é ligado ou desligado. Desativado: nada é lido e o que foi aprendido é mantido.",
+          "goal_plans": "Diga \"mantenha a gente aquecido, mas por menos de £4 por dia\" ou \"prepare a casa para os convidados às 7\". O Sentient lê o plano e começa depois de um sim. Depois ajusta o aquecimento principal, confere o termostato e corrige até terminar. Uma mudança à mão sempre vence, e no fim o aquecimento volta ao que era. Precisa de \"Aprender como a casa se comporta\". Nunca fechaduras, alarmes nem aparelhos marcados \"perguntar primeiro\". Desativado: todos os objetivos terminam e o aquecimento é devolvido.",
           "self_repair": "Recarrega uma integração que falhou e corrige automações que apontam para um dispositivo renomeado ou ausente. Fechaduras, alarmes e sirenes são apenas informados. Os consertos de automações podem ser desfeitos. Desligar apaga os consertos pendentes e mantém os feitos."
         }
       },

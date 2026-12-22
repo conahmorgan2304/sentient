@@ -140,6 +140,7 @@
           "proposals": "Suggest changes to its settings",
           "background_thinker": "Think in the background",
           "house_model": "Learn how the house behaves",
+          "goal_plans": "Work at goals by itself",
           "self_repair": "Repair its own problems",
           "privacy_log": "Keep a record of what leaves the house",
           "feature_quiet_days": "Call a feature quiet after",
@@ -940,6 +941,7 @@
           "autooff_respect_recent_voice": "Off by default. When enabled, an automatic turn-off of a light or switch is held for up to two minutes after a higher-priority guarded voice-on command. Does not apply to manual stop requests, heating, locks or alarms.",
           "background_thinker": "When the house is quiet it looks back over the home's history: lights people keep switching straight back off, habits worth an automation (tried against past weeks first) and devices going wrong. It only suggests; nothing changes until you say yes. Turning it off clears waiting ideas and keeps the changes you've agreed.",
           "house_model": "Works out once a night, from Home Assistant's own history, how fast each room warms and cools, what devices use and cost, and what's normal for each reading. Then ask \"what if I turn the heating off now?\" or \"how long to get to 21?\". A room is only used once its forecasts beat assuming nothing changes. No AI, and nothing is switched. Off: nothing is read, and what was learned is kept.",
+          "goal_plans": "Say \"keep us warm, but under £4 a day\" or \"get the house ready for guests at 7\". Sentient reads its plan back and starts after a yes. It then sets the main heating, checks the thermostat and adjusts until it's done. A change by hand always wins, and the heating goes back afterwards. Needs \"Learn how the house behaves\". Never locks, alarms or devices marked ask first. Off: every goal ends and the heating is handed back.",
           "self_repair": "Reloads an integration that has failed and fixes automations that point at a renamed or missing device. Locks, alarms and sirens are only ever reported. Automation fixes can be put back. Turning it off clears waiting fixes and keeps what's been done."
         }
       },

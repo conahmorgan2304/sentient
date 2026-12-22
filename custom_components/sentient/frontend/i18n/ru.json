@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} за последний полный день, обычно {b}",
  "Reading the last four weeks of history": "Читается история за последние четыре недели",
  "The history couldn't be read last time, so this may be old": "В прошлый раз историю прочитать не удалось, поэтому данные могут быть старыми",
- "House model": "Модель дома"
+ "House model": "Модель дома",
+ "Goals it works at itself": "Цели, которых он добивается сам"
 }

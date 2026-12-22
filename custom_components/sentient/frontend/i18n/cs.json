@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} za poslední celý den, obvykle {b}",
  "Reading the last four weeks of history": "Čte se historie za poslední čtyři týdny",
  "The history couldn't be read last time, so this may be old": "Historii se naposledy nepodařilo přečíst, takže údaje mohou být staré",
- "House model": "Model domu"
+ "House model": "Model domu",
+ "Goals it works at itself": "Cíle, na kterých pracuje sám"
 }

@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "{a} في آخر يوم كامل، والمعتاد {b}",
  "Reading the last four weeks of history": "جارٍ قراءة سجل الأسابيع الأربعة الأخيرة",
  "The history couldn't be read last time, so this may be old": "تعذرت قراءة السجل في المرة الأخيرة، لذا قد يكون هذا قديمًا",
- "House model": "نموذج المنزل"
+ "House model": "نموذج المنزل",
+ "Goals it works at itself": "أهداف يعمل عليها بنفسه"
 }

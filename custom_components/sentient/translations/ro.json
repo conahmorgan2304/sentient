@@ -135,6 +135,7 @@
           "proposals": "Sugerați modificări ale setărilor sale",
           "background_thinker": "Gândește în fundal",
           "house_model": "Învață cum se comportă casa",
+          "goal_plans": "Lucrează singur la obiective",
           "self_repair": "Își repară propriile probleme",
           "privacy_log": "Păstrează o evidență a ceea ce iese din casă",
           "feature_quiet_days": "Consideră o funcție inactivă după",
@@ -940,6 +941,7 @@
           "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale.",
           "background_thinker": "Când casa e liniștită, își revede istoricul: lumini pe care oamenii le sting imediat, obiceiuri care merită o automatizare (încercată întâi pe săptămânile trecute) și dispozitive care încep să se strice. Doar propune; nimic nu se schimbă până nu spui da. Oprirea șterge ideile în așteptare și păstrează schimbările acceptate.",
           "house_model": "Calculează o dată pe noapte, din istoricul Home Assistant, cât de repede se încălzește și se răcește fiecare cameră, cât consumă și cât costă dispozitivele și ce este normal pentru fiecare măsurătoare. Apoi întreabă „ce-ar fi dacă opresc căldura acum?” sau „cât durează până la 21?”. O cameră este folosită doar când previziunile ei sunt mai bune decât presupunerea că nu se schimbă nimic. Fără AI și nimic nu este pornit sau oprit. Dezactivat: nu se citește nimic, iar ce a învățat se păstrează.",
+          "goal_plans": "Spune „ține-ne la cald, dar sub 4 £ pe zi” sau „pregătește casa pentru musafiri la 7”. Sentient își citește planul și începe după un da. Apoi reglează încălzirea principală, verifică termostatul și ajustează până termină. O schimbare făcută manual are mereu prioritate, iar la final încălzirea revine. Necesită „Învață cum se comportă casa”. Niciodată încuietori, alarme sau dispozitive marcate „întreabă întâi”. Dezactivat: toate obiectivele se încheie și încălzirea este redată.",
           "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute."
         }
       },

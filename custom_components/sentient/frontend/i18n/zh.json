@@ -1554,5 +1554,6 @@
  "{a} on the last full day, usually {b}": "最近一整天为 {a}，平时为 {b}",
  "Reading the last four weeks of history": "正在读取最近四周的历史记录",
  "The history couldn't be read last time, so this may be old": "上次无法读取历史记录，因此这些信息可能已过时",
- "House model": "房屋模型"
+ "House model": "房屋模型",
+ "Goals it works at itself": "它自行完成的目标"
 }
