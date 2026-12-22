@@ -20,6 +20,10 @@ NOTES: dict[str, list[str]] = {
         "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.",
         "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.",
     ],
+    "1.82.0": [
+        "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
+        "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.",
+    ],
     "1.81.0": [
         "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.",
         "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).",

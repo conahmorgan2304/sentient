@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "เมื่อคุณตอบตกลงกับข้อเสนอของ Sentient ที่จะเพิ่มความร้อน คำที่ฟังผิดตรงกลางจะไม่ขัดขวางอีกต่อไป และเทอร์โมสแตตที่ปิดอยู่จะถูกแจ้งว่าปิดอยู่ทันที",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "แท็บเล็ตที่เลือกสามารถให้ภาพสดจากกล้องมาก่อนหน้าต่างป๊อปอัปภาพนิ่งได้",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ตอนนี้คุณเลือกได้ว่าจะให้ป๊อปอัปภาพจากกล้องแสดงบนแท็บเล็ตนานเท่าไร ค่าเริ่มต้นคือ 15 วินาที",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "แดชบอร์ด Sentient มีเลย์เอาต์สำหรับโทรศัพท์แล้ว: ลูกแก้วอยู่บนสุด ไทล์ขนาดเต็มอยู่ด้านล่าง และอ่านทุกแผงได้โดยไม่ต้องซูม",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "ตอนนี้การตั้งค่าจะบันทึกเฉพาะสิ่งที่คุณเปลี่ยน หน้าที่เปิดค้างไว้จึงไม่ย้อนการเปลี่ยนแปลงที่ทำจากที่อื่น และการค้นหาจะเปิดการตั้งค่านั้นโดยตรง",
  "Volume is at {b}%.": "ระดับเสียงอยู่ที่ {b}%",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ขอระดับเสียง {b}% แล้ว แต่ลำโพงยังไม่ยืนยัน",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "ปล่อย {a} ไว้ตามเดิม เพราะต้องถามก่อน หากต้องการเปลี่ยนให้เรียกชื่ออุปกรณ์",

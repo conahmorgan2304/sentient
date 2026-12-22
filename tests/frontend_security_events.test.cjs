@@ -118,7 +118,7 @@ test('motion cannot select an excluded camera and leaving Security removes the s
 
 test('an offline gate is unconfirmed, and open doors and triggered alarms remain visible', () => {
   const panel = new Panel();
-  const el = {};
+  const el = { querySelectorAll: () => [], getRootNode: () => ({ activeElement: null }) };
   panel._hass = { states: {
     'binary_sensor.gate': { entity_id: 'binary_sensor.gate', state: 'unavailable', attributes: { device_class: 'door', friendly_name: 'Gate' } },
     'binary_sensor.back': { entity_id: 'binary_sensor.back', state: 'on', attributes: { device_class: 'door', friendly_name: 'Back' } },

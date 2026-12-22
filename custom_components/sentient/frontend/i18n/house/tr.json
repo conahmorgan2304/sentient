@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Sentient'in ısıtmayı artırma önerisine evet dediğinizde, aradaki yanlış duyulan bir sözcük artık engel olmaz ve kapalı bir termostatın kapalı olduğu hemen söylenir.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Seçilen tabletlerde canlı kamera görüntüsü, anlık görüntü açılır pencerelerinden öncelikli olabilir.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Artık kamera görüntülerinin tabletlerdeki açılır pencerelerde ne kadar kalacağını seçebilirsiniz. Varsayılan süre 15 saniyedir.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient panosunun artık telefona özel bir düzeni var: önce küre, altında tam boy kutucuklar ve yakınlaştırmadan okunabilen paneller.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Ayarlar artık yalnızca değiştirdiklerinizi kaydediyor; açık bırakılan bir sayfa başka yerde yapılan değişikliği geri alamıyor ve arama tam istenen ayarı açıyor.",
  "Volume is at {b}%.": "Ses düzeyi %{b}.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Ses düzeyini %{b} yapmasını istedim, ama hoparlör henüz onaylamadı.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} olduğu gibi kaldı, çünkü önce sorulması gerekiyor. Değiştirmek istersen adını söyle.",

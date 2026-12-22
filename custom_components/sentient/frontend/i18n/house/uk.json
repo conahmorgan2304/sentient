@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Коли ви кажете «так» на пропозицію Sentient підвищити опалення, неправильно почуте слово посередині більше не заважає, а вимкнений термостат тепер одразу називається вимкненим.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "На вибраних планшетах пряма трансляція з камери може мати пріоритет над спливними знімками.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Тепер можна вибрати, як довго спливні знімки з камер відображатимуться на планшетах. Типове значення — 15 секунд.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Панель Sentient тепер має окремий вигляд для телефону: спершу сфера, під нею плитки в повний розмір, і кожен блок читається без збільшення.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Налаштування тепер зберігають лише те, що ви змінили, тож відкрита сторінка не скасує зміну, зроблену деінде, а пошук відкриває саме потрібне налаштування.",
  "Volume is at {b}%.": "Гучність: {b} %.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Запитано гучність {b} %, але колонка ще не підтвердила.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}: залишено як було, бо спершу треба запитати. Назвіть пристрій, якщо хочете його змінити.",

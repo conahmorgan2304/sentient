@@ -141,6 +141,11 @@ test("House health bell opens the device exclusion in Settings and allows undo",
       const call = hass.callWS.bind(hass);
       hass.callWS = (msg) => {
         if (msg.type === "sentient/settings/save") window.__healthSave = msg;
+        if (msg.type === "sentient/health/ignore") window.__ignored = true;
+        // the integration remembers the exclusion, so settings read again have it
+        if (msg.type === "sentient/settings" && window.__ignored) {
+          return call(msg).then((answer) => ({...answer, data: {...answer.data, health_ignore: ["switch.plug"]}}));
+        }
         return call(msg);
       };
     });

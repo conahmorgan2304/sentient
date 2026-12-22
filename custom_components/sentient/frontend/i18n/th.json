@@ -1536,5 +1536,10 @@
  "Air coach": "โค้ชอากาศ",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "หนึ่งประโยคเมื่อห้องที่คุณอยู่อับหรือมีฝุ่นมาสิบนาทีแล้วและไม่มีหน้าต่างเปิดอยู่ที่นั่น อ่านเซ็นเซอร์อากาศของบ้านเองทุกครั้งที่รายงาน — ไม่ใช้ AI หน้าอุณหภูมิบนแดชบอร์ดแสดงคาร์บอนไดออกไซด์ของแต่ละห้อง",
  "Morning alarm": "นาฬิกาปลุกตอนเช้า",
- "warm by then": "อุ่นทันเวลานั้น"
+ "warm by then": "อุ่นทันเวลานั้น",
+ "Nothing to save": "ไม่มีอะไรให้บันทึก",
+ "Reflexes": "รีเฟล็กซ์",
+ "Learning only": "เรียนรู้เท่านั้น",
+ "{0} changes": "การเปลี่ยนแปลง {0} รายการ",
+ "{0} health issue": "ปัญหาในบ้าน {0} รายการ"
 }

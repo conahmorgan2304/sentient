@@ -3,6 +3,8 @@
   if (customElements.get("sentient-dashboard-card")) return;
 
   const STAGE = {width:1280, height:768, x:640, y:360};
+  // The phone layout: used below this width when upright, how wide it is drawn, and the height and middle of the orb's part.
+  const PHONE = {below:600, width:340, hero:398, x:170, y:183};
   const CANVAS = {width:900, height:760, left:190, top:-20};
   // The built-in tiles, clockwise from the top: label, icon and the hologram ring each one lights.
   const BUILTIN_TILES = {
@@ -255,12 +257,14 @@
     .core{position:absolute;left:640px;top:360px;transform:translate(-50%,-50%);width:155px;height:155px;border:0;border-radius:50%;background:none}
     .status{position:absolute;left:50%;top:525px;transform:translateX(-50%);text-align:center;text-transform:uppercase;pointer-events:none;white-space:nowrap}
     .status b{display:block;color:var(--cyan);font-size:calc(16px * var(--sentient-dash-text-scale,1));font-weight:800;letter-spacing:5.76px;text-shadow:0 0 10px #00fff799}
-    .status small{display:block;margin-top:5px;color:var(--muted);font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:2.34px}
+    .status small{display:block;max-width:196px;overflow:hidden;text-overflow:ellipsis;margin:5px auto 0;color:var(--muted);font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:750;letter-spacing:2.34px}
     .status small.countdown{color:var(--amber);transform:translateY(7px)}
     .rail{position:absolute;width:290px;top:68px;bottom:72px;display:flex;flex-direction:column;gap:10px}
     .left{left:20px}.right{right:20px}
     .pane{padding:14px;min-height:0;overflow:auto;scrollbar-width:thin;border-color:#00fff735}
     .rail .pane{flex:1}
+    /* A cyan glow along the bottom edge while a panel has more below; the first layer moves with the text and covers it at the end. */
+    .rail .pane,.pg>.pane{background:linear-gradient(#0a111b00,#0a111b 45%) 0 100%/100% 24px no-repeat local,linear-gradient(transparent,#00fff72e) 0 100%/100% 14px no-repeat scroll,linear-gradient(145deg,#0d1724f7,#080e18fa)}
     .pane h2,.drawer h2{margin:0 0 10px;color:#d7fcff;letter-spacing:1.98px;font-size:calc(11px * var(--sentient-dash-text-scale,1));text-transform:uppercase;display:flex;align-items:center;gap:8px}
     .pane h2::after{content:"";height:1px;flex:1;background:linear-gradient(90deg,#00fff74f,transparent)}
     .pane p{line-height:1.55;color:var(--muted);margin:5px 0 8px;overflow-wrap:anywhere}
@@ -300,7 +304,7 @@
     .detail-row span:last-child{color:#9edbe1}
     .camera-deck{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
     .camera-frame{min-width:0;color:var(--muted);font-size:calc(11px * var(--sentient-dash-text-scale,1))}
-    .camera-frame button{display:block;margin-top:4px;width:100%;text-align:left}
+    .camera-frame button{display:block;margin-top:4px;width:100%;padding:6px 8px;text-align:left;color:#d4eeff;background:#0d202b;border:1px solid #255462;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .camera-frame>img,.camera-frame>.camera-holder{display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:#020509;border-radius:8px}
     .camera-frame img{object-fit:cover}
     .camera-deck.parked,.native-actions{position:absolute;left:0;top:0;width:560px;opacity:0;pointer-events:none;z-index:-1}
@@ -317,6 +321,40 @@
     .stage.portrait .camera-deck.visible{left:40px;right:40px}
     .stage.portrait .camera-deck.page-feeds{left:20px;right:auto;width:728px;max-height:560px}
     .stage.portrait.vision-page .deep-page{left:20px;top:640px}
+    /* phones held upright: the page scrolls instead of shrinking to fit. The orb leads, the tiles sit in two columns
+       at their usual size, the panels follow at full width, and the views and quick controls stay in reach. */
+    .stage.phone{width:340px;height:var(--tall,700px);display:flex;flex-direction:column;overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:none}
+    .stage.phone::-webkit-scrollbar{display:none}
+    .stage.phone.popup{overflow:hidden}
+    .stage.phone>*{flex:none}
+    .stage.phone .stars{height:100%}
+    .stage.phone .top{position:sticky;top:0;left:auto;right:auto;order:-1;z-index:2;padding:6px;gap:4px;background:#060c13f5;border-bottom:1px solid #1a4451}
+    .stage.phone .brand>ha-icon,.stage.phone .top time{display:none}
+    .stage.phone .navs{flex:1;margin:0;gap:4px}
+    .stage.phone :is(.navs,.dock) button{flex:1 1 0;min-width:0;min-height:44px;padding:5px 1px;flex-direction:column;justify-content:center;gap:3px;letter-spacing:0;line-height:1.1;text-align:center;font-size:calc(9px * var(--sentient-dash-text-scale,1))}
+    .stage.phone :is(.navs,.dock) ha-icon{--mdc-icon-size:18px}
+    .stage.phone .cluster{position:relative;left:0;top:0;width:auto;height:auto;padding-top:398px;overflow:clip}
+    .stage.phone .holo{left:-280px;top:-197px}
+    .stage.phone .wires{inset:auto;left:0;top:0;width:340px;height:398px}
+    .stage.phone .fallback{left:18px;top:31px}
+    .stage.phone .core{left:170px;top:183px}
+    .stage.phone .status{top:350px}
+    .stage.phone .status small{max-width:300px}
+    .stage.phone .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 12px 12px}
+    .stage.phone .tile{position:static;transform:none;width:auto;height:96px}
+    .stage.phone .tile:last-child:nth-child(odd){grid-column:1/-1}
+    .stage.phone .rail{position:static;width:auto;height:auto;margin:0 12px 10px}
+    .stage.phone .pane{overflow:visible}
+    .stage.phone .rail .pane{flex:none}
+    .stage.phone .dock{position:sticky;bottom:0;left:auto;transform:none;margin-top:auto;gap:4px;padding:6px;border-width:1px 0 0;border-radius:0;white-space:normal}
+    .stage.phone.deeper :is(.cluster,.rail){display:none}
+    .stage.phone .deep-page,.stage.phone.vision-page .deep-page{position:static;overflow:visible;margin:12px}
+    .stage.phone .drawer{left:8px;right:8px;top:8px;bottom:8px;width:auto;padding:14px;transform:none;background:#0a111b}
+    .stage.phone .camera-deck{grid-template-columns:minmax(0,1fr)}
+    .stage.phone .camera-deck.visible{left:22px;right:22px;top:66px;max-height:none;bottom:22px}
+    .stage.phone .camera-deck.page-feeds{position:static;width:auto;max-height:none;margin:12px 12px 0;padding:0;overflow:visible;z-index:auto}
+    .stage.phone.vision-page .deep-page{order:1}
+    .stage.phone.vision-page .dock{order:2}
     .config-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#b6d7e5;text-align:center}
     .stage.inactive :is(canvas,.fallback,.rail,.dock,.navs,.chips,.deep-page){visibility:hidden}
   `;
@@ -536,15 +574,24 @@
       // a screen taller than it is wide gets the upright layout; the house's own screen decides, nothing to set
       const portrait = height > width;
       this._stage.classList.toggle("portrait", portrait);
+      // An upright phone is too narrow to shrink the whole picture into, so its page is laid out to scroll instead.
+      const phone = portrait && width < PHONE.below;
+      if (this._phone !== phone) {
+        this._phone = phone;
+        this._stage.classList.toggle("phone", phone);
+        this._stage.scrollTop = this._scrolled = 0;
+      }
       const [w, h] = portrait ? [STAGE.height, STAGE.width] : [STAGE.width, STAGE.height];
-      const scale = Math.min(width/w, height/h);
+      const scale = phone ? width/PHONE.width : Math.min(width/w, height/h);
+      this._stage.style.setProperty("--tall", height/scale + "px");
       this._stage.style.setProperty("--scale", scale);
       this._fitText(scale);
       // The wires are drawn on a canvas, so give it one pixel per screen pixel instead of 1280x768 stretched up.
+      // It covers the whole ring of tiles whichever way up the screen is; a phone has only the orb and its timer rings.
       const wires = this._wires?.canvas;
       if (wires) {
         const density = Math.min(3, scale * (window.devicePixelRatio || 1));
-        const [cw, ch] = [Math.round(w * density), Math.round(h * density)];
+        const [cw, ch] = (phone ? [PHONE.width, PHONE.hero] : [STAGE.width, STAGE.height]).map((size) => Math.round(size * density));
         if (wires.width !== cw || wires.height !== ch) {wires.width = cw; wires.height = ch;}
       }
     }
@@ -751,6 +798,7 @@
         else button.removeAttribute("aria-current");
       }
       this._setDrawer("");
+      this._stage.scrollTop = 0;
       this._renderPage();
       this._syncForecast();
     };
@@ -969,7 +1017,7 @@
       const badge = this._summary.querySelector("small");
       badge.classList.toggle("countdown", this._timerActive);
       const label = next ? `${next.name} ${Math.floor(next.left/60)}:${String(next.left%60).padStart(2,"0")}`
-        : this._speaker ? this._name(this._speaker) : "Tap to talk";
+        : this._speaker ? this._name(this._speaker).replace(/\s*assist satellite$/i, "") : "Tap to talk";
       if (this._clockLabel !== label) {
         this._clockLabel = label;
         badge.textContent = label;
@@ -990,6 +1038,10 @@
       const climate = p.climate.length === 1 ? this._first(p.climate) : undefined;
       const thermal = p.climate.filter((id) => ["heating","cooling"].includes(this._state(id)?.attributes?.hvac_action));
       const thermalAction = thermal.length ? this._state(thermal[0]).attributes.hvac_action : null;
+      // several thermostats: how cool to how warm the rooms are, since one number would be a guess at which matters
+      const temperatures = states(p.climate).filter(available).map((state) => parseFloat(state.attributes?.current_temperature)).filter(Number.isFinite);
+      const [coolest, warmest] = [Math.min(...temperatures), Math.max(...temperatures)].map((value) => fmt(value));
+      const spread = !temperatures.length ? String(p.climate.length) : coolest === warmest ? coolest + "°" : `${coolest}–${warmest}°`;
       const weather = this._first(p.weather);
       const mind = this._state(p.sensors.mind);
       const health = this._state(p.sensors.health);
@@ -1017,12 +1069,12 @@
       const info = {
         security:[alert ? "Alert" : (this._displayState(alarm) || alarm?.state?.replaceAll("_"," ")) || (p.contacts.length ? "Perimeter" : dash), p.contacts.length ? (activeContacts ? `${activeContacts} open` : "All closed") : "No contacts", activeContacts > 0 || alert, p.contacts, true],
         cameras:[detected ? "Person" : (p.cameras.length ? `${cameraCount}/${p.cameras.length} live` : dash), detected ? `${detected} active detector${detected === 1 ? "" : "s"}` : "Camera feeds", detected > 0, p.cameras],
-        climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? `${p.climate.length} thermostats` : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heatLabel || climate.state}` : (heatLabel || (p.climate.length ? "Thermostats" : "No thermostat")), thermal.length > 0, p.climate],
+        climate:[climate ? fmt(climate.attributes?.current_temperature) + "°" : (p.climate.length > 1 ? spread : dash), climate ? `Set ${fmt(climate.attributes?.temperature)}° · ${heatLabel || climate.state}` : (heatLabel || (p.climate.length > 1 ? `${p.climate.length} thermostats` : p.climate.length ? "Thermostats" : "No thermostat")), thermal.length > 0, p.climate],
         kitchen:[boiling ? "Heating" : kitchen ? (on(p.kitchen) || 0) + " on" : dash, kitchen ? this._name(kitchen.entity_id) : "No devices", boiling, p.kitchen],
         weather:[weather ? fmt(weather.attributes?.temperature) + "°" : dash, this._displayState(weather) || weather?.state?.replaceAll("_"," ") || "No weather source", false, []],
         devices:[p.devices.length ? `${activeDevices}/${p.devices.length}` : dash, "Devices on", false, p.devices],
         lights:[p.lights.length ? `${on(p.lights)}/${p.lights.length}` : dash, "Lights on", false, p.lights],
-        ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issues` : health ? "All healthy" : "Sentient status", activeSpeakers.length > 0, p.speakers],
+        ai:[ai?.today !== undefined ? `${ai.today} jobs` : available(mind) ? mind.state : dash, issues ? `${issues} health issue${issues === 1 ? "" : "s"}` : health ? "All healthy" : "Sentient status", activeSpeakers.length > 0, p.speakers],
       };
       for (const tile of this._tileMeta.values()) {
         const group = p.custom?.[tile.id];
@@ -1083,7 +1135,7 @@
     // An arc round the orb for each running Echo timer: amber and shrinking, red once it has run out.
     _drawTimers(ctx) {
       for (const [index, timer] of (this._timers || []).slice(0, 4).entries()) {
-        const radius = 176 + 11 * index;
+        const radius = (this._phone ? 132 : 176) + 11 * index;
         const share = Math.max(0, Math.min(1, timer.left / Math.max(1, timer.total)));
         const colour = timer.left <= 0 ? "255,75,92" : "255,190,85";
         ctx.lineCap = "round";
@@ -1110,9 +1162,13 @@
       if (!ctx) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
-      ctx.setTransform(ctx.canvas.width / STAGE.width, 0, 0, ctx.canvas.height / STAGE.height, 0, 0);
+      if (this._phone) {
+        const size = ctx.canvas.width / PHONE.width;
+        ctx.setTransform(size, 0, 0, size, (PHONE.x - STAGE.x) * size, (PHONE.y - STAGE.y) * size);
+      } else ctx.setTransform(ctx.canvas.width / STAGE.width, 0, 0, ctx.canvas.height / STAGE.height, 0, 0);
       if (this._open) return;
       this._drawTimers(ctx);
+      if (this._phone) return;  // the tiles are a list below the orb there, with nothing to wire up
       if (!this._rays) {
         this._rays = [...this._tileElements].map(([key, tile]) => {
           const {x,y,angle,ring} = tile;
@@ -1194,10 +1250,10 @@
       stream.holder.replaceChildren(img);
     }
     _setDrawer(key) {
-      if (this._open !== key) {
-      }
+      const opened = this._open;
       this._open = key;
       if (!this._drawer) return;
+      this._holdPage(Boolean(key), Boolean(opened));
       this._drawer.hidden = !key;
       const pageFeeds = Boolean(this._profile && !key && this._page === "cameras");
       const showFeeds = key === "cameras" || pageFeeds;
@@ -1208,6 +1264,14 @@
       this._cameraDeck.setAttribute("aria-hidden", String(!showFeeds));
       for (const [tile, {button}] of this._tileElements) button.setAttribute("aria-expanded", String(tile === key));
       if (key) this._renderDrawer();
+    }
+    // On a phone the page behind a pop-up stays still, and is where it was when the pop-up closes.
+    _holdPage(open, was) {
+      if (open === was) return;
+      if (open) this._scrolled = this._stage.scrollTop;
+      if (open && this._phone) this._stage.scrollTop = 0;
+      this._stage.classList.toggle("popup", open);
+      if (!open && this._phone) this._stage.scrollTop = this._scrolled || 0;
     }
     _renderDrawer() {
       const key = this._open;

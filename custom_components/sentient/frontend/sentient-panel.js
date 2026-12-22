@@ -104,6 +104,41 @@
     return d.toDateString() === t.toDateString() ? "TODAY" : d.toLocaleDateString(LOCALE, { weekday: "short" }).toUpperCase();
   };
 
+  // Write a card's HTML only when it differs from what it already shows. The page redraws on every sensor change and
+  // every 30 seconds; rewriting an unchanged card closed whatever was unfolded in it, dropped the keyboard's place
+  // and made the translator read it all again. A card something else has written into since is always redrawn.
+  const painted = new WeakMap();
+  const foldKeys = (el) => {
+    const seen = {};
+    return [...el.querySelectorAll("details")].map((d) => {
+      const name = (d.querySelector("summary")?.textContent || "").replace(/\d+/g, "#").trim();
+      seen[name] = (seen[name] || 0) + 1;
+      return [d, `${name}|${seen[name]}`];
+    });
+  };
+  const controlKey = (n) => [n.dataset.act, n.dataset.id, n.dataset.text, n.dataset.value].join("|");
+  const paint = (el, html) => {
+    const was = painted.get(el);
+    if (was && was.html === html && was.last === el.lastElementChild) return;
+    const open = was ? new Set(foldKeys(el).filter(([d]) => d.open).map(([, key]) => key)) : new Set();
+    const focus = el.getRootNode().activeElement;
+    const back = focus && el.contains(focus) && focus.dataset.act ? controlKey(focus) : null;
+    el.innerHTML = html;
+    painted.set(el, { html, last: el.lastElementChild });
+    if (open.size) for (const [d, key] of foldKeys(el)) if (open.has(key)) d.open = true;
+    if (back) [...el.querySelectorAll("[data-act]")].find((n) => controlKey(n) === back)?.focus({ preventScroll: true });
+  };
+  // Links and rows that act like buttons get a place in the tab order and say what they are.
+  const LOOSE = "[data-act]:not(button):not(summary):not(input):not(select):not([href]):not([role])";
+  const makeReachable = (root) => {
+    const list = root.matches?.(LOOSE) ? [root, ...root.querySelectorAll(LOOSE)] : root.querySelectorAll?.(LOOSE) || [];
+    for (const el of list) {
+      el.setAttribute("role", "button");
+      if (!el.hasAttribute("tabindex")) el.tabIndex = 0;
+    }
+  };
+  const same = (a, b) => JSON.stringify(a ?? "") === JSON.stringify(b ?? "");
+
   class SentientPanel extends HTMLElement {
     set hass(hass) {
       this._hass = hass;
@@ -193,12 +228,12 @@
       this.attachShadow({ mode: "open" });
       this.shadowRoot.innerHTML = `<style>${CSS}</style>
         <div class="top"><span id="menu"></span><span class="ttl" id="ttl">SENTIENT</span>
-          <nav class="tabs"><button data-view="overview" class="on"><ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>OVERVIEW</span></button>
-            <button data-view="house"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>HOUSE</span></button>
-            <button data-view="mind"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon><span>MIND</span></button>
-            <button data-view="security"><ha-icon icon="mdi:shield-home-outline"></ha-icon><span>SECURITY</span></button>
-            <button data-view="timeline"><ha-icon icon="mdi:timeline-clock-outline"></ha-icon><span>TIMELINE</span></button>
-            <button data-view="settings"><ha-icon icon="mdi:cog-outline"></ha-icon><span>SETTINGS</span></button></nav>
+          <nav class="tabs"><button data-view="overview" class="on" aria-label="OVERVIEW"><ha-icon icon="mdi:view-dashboard-outline"></ha-icon><span>OVERVIEW</span></button>
+            <button data-view="house" aria-label="HOUSE"><ha-icon icon="mdi:home-lightning-bolt-outline"></ha-icon><span>HOUSE</span></button>
+            <button data-view="mind" aria-label="MIND"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon><span>MIND</span></button>
+            <button data-view="security" aria-label="SECURITY"><ha-icon icon="mdi:shield-home-outline"></ha-icon><span>SECURITY</span></button>
+            <button data-view="timeline" aria-label="TIMELINE"><ha-icon icon="mdi:timeline-clock-outline"></ha-icon><span>TIMELINE</span></button>
+            <button data-view="settings" aria-label="SETTINGS"><ha-icon icon="mdi:cog-outline"></ha-icon><span>SETTINGS</span></button></nav>
           <form class="ask" id="askf"><ha-icon icon="mdi:creation-outline"></ha-icon><input id="ask" placeholder="Ask anything…" autocomplete="off"></form>
           <button class="brief" id="brief"><ha-icon icon="mdi:text-box-outline"></ha-icon><span>BRIEFING</span></button></div>
         <div class="reply" id="reply" hidden></div>
@@ -232,6 +267,9 @@
         <div class="wiz sheet" id="sheet" hidden><div class="card sheetc" role="dialog" aria-modal="true"><button class="wsx" data-act="tabpageclose" title="Close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div id="sheetb" class="body"></div></div></div>
         <div class="wiz" id="wiz" hidden><div class="card wizc" id="wizc"></div></div>`;
       this._initLayouts();
+      new MutationObserver((records) => {
+        for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) makeReachable(n);
+      }).observe(this.shadowRoot, { subtree: true, childList: true });
       const menu = document.createElement("ha-menu-button");
       menu.hass = this._hass; menu.narrow = this._narrow;
       this._$("menu").appendChild(menu);
@@ -243,7 +281,10 @@
         const done = () => { brief.classList.remove("busy"); brief.querySelector("span").textContent = "BRIEFING"; };
         this._hass.callService("sentient", "briefing", { priority: "urgent" }).then(() => setTimeout(done, 4000), (e) => { done(); window.alert(e.message || e); });
       });
-      this.shadowRoot.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => this._show(b.dataset.view, true)));
+      this.shadowRoot.querySelectorAll(".tabs button").forEach((b) => b.addEventListener("click", () => {
+        if (this._dirty && b.dataset.view !== this._view && !confirmT("Leave without saving your changes?")) return;
+        this._show(b.dataset.view, true);
+      }));
       this._$("askf").addEventListener("submit", (ev) => { ev.preventDefault(); this._ask(); });
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       this.shadowRoot.addEventListener("dragstart", (ev) => this._layoutDragStart(ev));
@@ -267,6 +308,12 @@
         if (ev.target.id === "sfind") { this._sq = ev.target.value; this._drawSide(); }
       });
       this.shadowRoot.addEventListener("keydown", (ev) => {
+        if ((ev.key === "Enter" || ev.key === " ") && ev.target.matches?.('[data-act][role="button"]:not(button)')) {
+          ev.preventDefault(); ev.target.click(); return;
+        }
+        if (ev.key === "Enter" && ev.target.id === "sfind" && this._sq) {
+          this._$("snav").querySelector(".nav")?.click(); return;
+        }
         if (ev.key === "Escape" && this._editing) { this._editing = null; this._drawMemories(); }
         else if (ev.key === "Escape" && this._host && (!this._dirty || confirmT("Leave without saving your changes?"))) { this._dirty = false; this._closeTabPage(); }
       });
@@ -278,12 +325,15 @@
       if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
-      if (view !== this._view) this._closeTabPage();
+      if (view !== this._view) { this._closeTabPage(); this._dirty = false; }
       if (view === "settings" && (TAB_OF[this._group] || view !== this._view)) this._group = "home";  // Settings opens on its front page
       this._view = view;
       this.setAttribute("view", view);
       if (this._layoutRoots && this._layoutRoots[view]) { this._layoutFetched = false; this._loadLayouts(); }
-      this.shadowRoot.querySelectorAll(".tabs button").forEach((b) => b.classList.toggle("on", b.dataset.view === view));
+      this.shadowRoot.querySelectorAll(".tabs button").forEach((b) => {
+        b.classList.toggle("on", b.dataset.view === view);
+        if (b.dataset.view === view) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+      });
       this._$("ov").hidden = view !== "overview";
       this._$("set").hidden = view !== "settings";
       this._$("tl").hidden = view !== "timeline";
@@ -297,6 +347,22 @@
       if (view === "settings") this._openSettings();
       else if (view === "timeline") this._openTimeline();
       else this._render();
+    }
+
+    // "house:rout": open that tab and bring the card into view
+    _jump(where) {
+      const [view, id] = where.split(":");
+      if (view !== this._view) this._show(view, true);
+      const card = this._$(id);
+      if (card && !card.hidden) this._point(card);
+    }
+
+    // Bring something into view and light its edge for a moment.
+    _point(el, block = "nearest") {
+      const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      el.scrollIntoView({ behavior: still ? "auto" : "smooth", block });
+      el.animate?.([{ outline: "2px solid rgba(0,255,247,.95)", outlineOffset: "3px" }, { outline: "2px solid rgba(0,255,247,0)", outlineOffset: "3px" }],
+        { duration: 2200, easing: "ease-in" });
     }
 
     // ---------- optional saved card arrangements ----------
@@ -542,29 +608,29 @@
       }
 
       if (!room) {
-        R("head").innerHTML = `<div class="e">SENTIENT IS STARTING — OR ISN'T SET UP YET</div>`;
+        paint(R("head"), `<div class="e">SENTIENT IS STARTING — OR ISN'T SET UP YET</div>`);
         return;
       }
       const scores = this._attr("likely_room", "scores", {});
       const top = Math.max(1, ...Object.values(scores));
       const bars = Object.entries(scores).slice(0, 5).map(([k, v]) =>
         `<div class="b"><span>${esc(k).toUpperCase()}</span><div><i style="width:${Math.round((v / top) * 100)}%"></i></div></div>`).join("");
-      const stat = (n, l, go) => `<div class="s"${go ? ` data-act="goto" data-id="${esc(go)}"` : ""}><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`;
+      const stat = (n, l, go, act = "jump") => `<div class="s"${go ? ` data-act="${act}" data-id="${esc(go)}"` : ""}><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`;
       const st = (k) => (this._st(k) ? this._st(k).state : "—");
       const ai = ((this._st("mind") || {}).attributes || {}).ai || {};
       const aiTxt = ai.failing && ai.backup ? "USUAL AI DOWN · BACKUP ANSWERING" : ai.failing ? "AI NOT ANSWERING · PLAIN WORDS" : ai.capped ? "AI LIMIT REACHED · PLAIN WORDS" : `AI ${ai.today ?? this._attr("likely_room", "ai_checks_today", 0)}${ai.limit ? "/" + ai.limit : ""} TODAY`;
-      R("head").innerHTML = `<img src="/sentient_static/logo.png" alt="">
+      paint(R("head"), `<img src="/sentient_static/logo.png" alt="">
         <div class="m"><div class="ti">${esc(persona).toUpperCase()}</div>
           <div class="sub">${(this._st("house") || {}).state === "asleep" ? "HOUSE ASLEEP" : this._attr("likely_room", "quiet_hours") ? "QUIET HOURS" : "AWAKE"} · PEOPLE IN ${esc(room.state).toUpperCase()} · ${aiTxt}</div>
           <div class="modes">${this._modeChip("hush", "mdi:volume-off", "HUSH 1 HOUR", "HUSHED")}${this._modeChip("guest_mode", "mdi:account-multiple", "GUEST MODE", "GUESTS IN")}${this._holidayChip()}${this._showChips()}${this._chimeChip()}${(this._sc || []).map((r) => `<button class="mode run" data-act="scrun" data-id="${esc(r.id)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon>${esc(r.name).toUpperCase()}</button>`).join("")}</div>
-          <div class="st">${stat(st("memories"), "MEMORIES ›", "memories")}${stat(st("watches"), "WATCHING")}${stat(st("routines"), "ROUTINES")}${stat(st("visitors"), "VISITORS")}${stat(st("health"), "PROBLEMS")}${stat(ai.today ?? 0, ai.limit ? `AI TASKS / ${ai.limit}` : "AI TASKS")}</div></div>
-        <div class="rm"><div class="t">WHERE PEOPLE ARE</div>${bars || '<div class="b">NO RECENT MOTION</div>'}</div>`;
+          <div class="st">${stat(st("memories"), "MEMORIES ›", "memories", "goto")}${stat(st("watches"), "WATCHING", "overview:watch")}${stat(st("routines"), "ROUTINES", "house:rout")}${stat(st("visitors"), "VISITORS", "security:visit")}${stat(st("health"), "PROBLEMS", "overview:health")}${stat(ai.today ?? 0, ai.limit ? `AI TASKS / ${ai.limit}` : "AI TASKS")}</div></div>
+        <div class="rm"><div class="t">WHERE PEOPLE ARE</div>${bars || '<div class="b">NO RECENT MOTION</div>'}</div>`);
 
       // when the AI keeps failing or today's calls are used up, say so plainly at the top
       const warn = ai.failing && ai.backup ? `<ha-icon icon="mdi:robot-confused-outline"></ha-icon><b>The usual AI isn't answering<small>The backup AI is answering background jobs until it's back</small></b>`
         : ai.failing ? `<ha-icon icon="mdi:robot-confused-outline"></ha-icon><b>The AI isn't answering right now<small>Remarks, camera looks and briefings use plain words until it's back${ai.last_error ? " · " + esc(String(ai.last_error).slice(0, 140)) : ""}</small></b>`
         : ai.capped ? `<ha-icon icon="mdi:counter"></ha-icon><b>Today's ${esc(String(ai.limit))} AI tasks are used up<small>Plain words until midnight · the limit is in Settings → Mind</small></b>` : "";
-      for (const id of ["aiwarn", "aiwarn2"]) { R(id).hidden = !warn; R(id).innerHTML = warn; }
+      for (const id of ["aiwarn", "aiwarn2"]) { R(id).hidden = !warn; paint(R(id), warn); }
 
       // what's new since the last update it was seen (loaded once; GOT IT hides it)
       if (this._newAt === undefined) {
@@ -573,8 +639,8 @@
       }
       const news = this._new || [];
       R("whatsnew").hidden = !news.length;
-      R("whatsnew").innerHTML = news.length ? this._h("WHAT'S NEW", esc(news[0].version)) + news.map((rel) => rel.items.map((t) => `<div class="r"><ha-icon icon="mdi:creation-outline"></ha-icon><b class="wrap">${esc(t)}</b></div>`).join("")).join("")
-        + `<div class="row"><button class="btn sm" data-act="newseen">GOT IT</button></div>` : "";
+      paint(R("whatsnew"), news.length ? this._h("WHAT'S NEW", esc(news[0].version)) + news.map((rel) => rel.items.map((t) => `<div class="r"><ha-icon icon="mdi:creation-outline"></ha-icon><b class="wrap">${esc(t)}</b></div>`).join("")).join("")
+        + `<div class="row"><button class="btn sm" data-act="newseen">GOT IT</button></div>` : "");
 
       // suggestions: things it could use but isn't (refreshed every ten minutes; empty when turned off)
       if (!this._sugAt || Date.now() - this._sugAt > 600000) {
@@ -583,8 +649,8 @@
       }
       const sug = this._sug || [];
       R("sug").hidden = !sug.length;
-      R("sug").innerHTML = sug.length ? this._h("SUGGESTIONS", `${sug.length}`) + sug.map((s) => `<div class="r"><ha-icon icon="mdi:lightbulb-auto-outline"></ha-icon><b class="wrap">${esc(s.text)}</b>
-          ${s.url ? `<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">HOW</a>` : `<button class="btn sm" data-act="sugyes" data-id="${esc(s.id)}">USE IT</button>`}<a class="x" data-act="sugno" data-id="${esc(s.id)}" title="Don't suggest again">✕</a></div>`).join("") : "";
+      paint(R("sug"), sug.length ? this._h("SUGGESTIONS", `${sug.length}`) + sug.map((s) => `<div class="r"><ha-icon icon="mdi:lightbulb-auto-outline"></ha-icon><b class="wrap">${esc(s.text)}</b>
+          ${s.url ? `<a class="btn sm" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">HOW</a>` : `<button class="btn sm" data-act="sugyes" data-id="${esc(s.id)}">USE IT</button>`}<a class="x" data-act="sugno" data-id="${esc(s.id)}" title="Don't suggest again">✕</a></div>`).join("") : "");
 
       // the TODAY and COMING UP cards (refreshed every minute while the overview is open)
       if (this._view === "overview" && (!this._todayAt || Date.now() - this._todayAt > 60000)) this._loadToday();
@@ -614,34 +680,34 @@
       const cl = this._clips || { on: false, items: [] };
       const clipIc = { delivery: "mdi:package-variant-closed", visitor: "mdi:account", household: "mdi:home-account", "passer-by": "mdi:walk", animal: "mdi:paw", vehicle: "mdi:car", suspicious: "mdi:alert-outline", nothing: "mdi:minus" };
       R("clipc").hidden = !cl.on && !(cl.items || []).length;
-      R("clipc").innerHTML = this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event ? `<a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4" target="_blank" rel="noopener">PLAY</a>` : ""}</div>`).join("")
-        || `<div class="e">NOTHING WATCHED YET${Object.keys(cl.skipped || {}).length ? " · SKIPPED: " + Object.entries(cl.skipped).map(([k, v]) => `${v} ${esc(k).toUpperCase()}`).join(", ") : " · IT WRITES HERE WHEN THE CAMERAS SEE SOMEONE"}</div>`);
+      paint(R("clipc"), this._h("CLIPS WATCHED", `${(cl.items || []).length}`) + ((cl.items || []).slice(0, 12).map((c) => `<div class="r"><ha-icon icon="${esc(clipIc[c.kind] || "mdi:filmstrip-box")}"></ha-icon><b class="wrap">${esc(c.local)} · ${esc(c.camera.replace(/_/g, " ").toUpperCase())} — ${esc(c.summary)}${c.whose ? ` <i>(probably ${esc(c.whose)})</i>` : ""}</b>${c.event ? `<a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(c.event)}/clip.mp4" target="_blank" rel="noopener">PLAY</a>` : ""}</div>`).join("")
+        || `<div class="e">NOTHING WATCHED YET${Object.keys(cl.skipped || {}).length ? " · SKIPPED: " + Object.entries(cl.skipped).map(([k, v]) => `${v} ${esc(k).toUpperCase()}`).join(", ") : " · IT WRITES HERE WHEN THE CAMERAS SEE SOMEONE"}</div>`));
 
       // routines
       const routines = this._attr("routines", "routines", []);
       const on = routines.filter((r) => r.adopted).length;
       const gone = this._attr("routines", "deleted", []);
       const back = gone.length ? `<a class="lnk" data-act="unforget" data-text="Let ${gone.length} deleted routine${gone.length > 1 ? "s" : ""} be learned again?">${gone.length} DELETED · BRING BACK</a>` : "";
-      R("rout").innerHTML = this._h("ROUTINES &amp; HABITS", `${on} AUTOMATED · ${routines.length} LEARNED`) + back +
+      paint(R("rout"), this._h("ROUTINES &amp; HABITS", `${on} AUTOMATED · ${routines.length} LEARNED`) + back +
         (routines.slice(0, 6).map((r) => {
           const tag = r.adopted ? "HOUSE DOES IT" : r.declined ? "DECLINED" : r.offered ? "OFFERED" : "LEARNED";
           const cls = r.adopted ? "on" : r.declined ? "off" : "";
           const ask = r.adopted ? `Stop the house doing: ${r.routine}` : `Let the house do this from now on: ${r.routine}`;
           return `<div class="r rtr ${cls}" data-act="adopt" data-id="${esc(r.id)}" data-text="${esc(ask)}"><ha-icon icon="${esc(r.adopted ? "mdi:robot-happy-outline" : "mdi:repeat")}"></ha-icon>
             <b class="wrap">${esc(r.routine)}<small>${esc(r.how_sure)}${r.proved && (!r.adopted || r.review_suggested) ? " · " + esc(r.proved) : ""} · tap to ${r.adopted ? "stop" : "let the house do it"}</small></b><s>${tag}</s><a class="x" data-act="unlearn" data-id="${esc(r.id)}" data-text="${esc(r.routine)}" title="Delete">✕</a></div>`;
-        }).join("") || '<div class="e">NO ROUTINES LEARNED YET · CHECKED EACH NIGHT</div>');
+        }).join("") || '<div class="e">NO ROUTINES LEARNED YET · CHECKED EACH NIGHT</div>'));
 
       // watches (left alone while a reminder is being typed)
       const act = this.shadowRoot.activeElement;
       const typing = act && act.closest && act.closest('form[data-form="remind"]');
       const watches = this._attr("watches", "watches", []);
-      if (!typing) R("watch").innerHTML = this._h("WATCHES &amp; REMINDERS", `${watches.length} ACTIVE`) + (watches.map((w) => {
+      if (!typing) paint(R("watch"), this._h("WATCHES &amp; REMINDERS", `${watches.length} ACTIVE`) + (watches.map((w) => {
         const ic = w.kind === "reminder" ? "mdi:bell-ring-outline" : w.kind === "camera" ? "mdi:cctv" : "mdi:eye-outline";
         return `<div class="r"><ha-icon icon="${esc(ic)}"></ha-icon><b>${esc(w.what)}${w.spot ? " · " + esc(w.spot) : ""}${w.for_minutes ? " · for " + esc(w.for_minutes) + " min" : ""}${w.only_if ? " · if " + esc(w.only_if) : ""}${w.then ? " · then " + esc(w.then) : ""}</b><u>${left(w.ends, w.minutes_left)}</u>
           <a class="x" data-act="cancel" data-id="${esc(w.id)}" data-text="${esc(w.what)}" title="Cancel">✕</a></div>`;
       }).join("") || '<div class="e">NOTHING BEING WATCHED · SAY “KEEP AN EYE ON…”</div>')
         + `<form class="add" data-form="remind"><ha-icon icon="mdi:bell-plus-outline"></ha-icon><input name="msg" placeholder="Remind…, e.g. take the bins out" autocomplete="off">
-            <input name="when" class="when" placeholder="20m · 1h · 18:30" autocomplete="off"><button class="btn sm" type="submit">SET</button></form>`;
+            <input name="when" class="when" placeholder="20m · 1h · 18:30" autocomplete="off"><button class="btn sm" type="submit">SET</button></form>`);
 
       if (this._sc === undefined) { this._sc = null; this._loadShortcuts(); }
       if (ON_TABS[this._view] && this._hass.user && this._hass.user.is_admin && Date.now() - (this._mgrAt || 0) > 60000) {
@@ -652,7 +718,7 @@
           ...(ON_TABS[this._view].includes("spots") ? [this._loadSpots()] : []),
           ...(ON_TABS[this._view].includes("mutes") ? [this._loadMutes(true)] : []),
           ...(ON_TABS[this._view].includes("games") ? [this._hass.callWS({ type: "sentient/games" }).then((r) => { this._games = r; }, () => {})] : []),
-          ...(!this._settings && !this._settingsErr ? [this._hass.callWS({ type: "sentient/settings", language: this._hass.language }).then((r) => { this._settings = r; }, (e) => { this._settingsErr = e.message || String(e); })] : []),
+          ...(!this._settings ? [this._hass.callWS({ type: "sentient/settings", language: this._hass.language }).then((r) => { this._settings = r; this._settingsErr = null; }, (e) => { this._settingsErr = e.message || String(e); })] : []),
         ]).then(() => this._drawManage());
       }
       if (ON_TABS[this._view]) this._drawManage();
@@ -708,8 +774,8 @@
       const sc = this._attr("health", "score", null);
       const taken = sc ? [...(sc.neglect || []), ...(sc.load || [])] : [];
       const scoreBlock = sc ? `<details class="hscore"><summary>${esc(sentence("Health score {a}", sc.score))} · ${esc(sentence("neglect −{a}", sc.neglect_points || 0))} · ${esc(sentence("load right now −{a}", sc.load_points || 0))}</summary>${taken.map((d) => `<div class="r ${["processor", "memory"].includes(d.kind) ? "" : "warn"}"><b class="wrap" data-no-i18n>−${esc(d.points)} ${esc(d.cause)}<small>${esc(d.fix)}</small></b></div>`).join("") || `<div class="e">${esc(sentence("Nothing taken off"))}</div>`}${(sc.not_measured || []).length ? `<small class="hsn">${esc(sentence("Not measured: {a}", sc.not_measured.join(", ")))}</small>` : ""}</details>` : "";
-      R("health").innerHTML = this._h("HOUSE HEALTH", issues.length ? `${issues.length} PROBLEM${issues.length > 1 ? "S" : ""}` : "ALL GOOD")
-        + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>');
+      paint(R("health"), this._h("HOUSE HEALTH", issues.length ? `${issues.length} PROBLEM${issues.length > 1 ? "S" : ""}` : "ALL GOOD")
+        + scoreBlock + (healthRows || '<div class="e">EVERYTHING ONLINE · BATTERIES FINE</div>'));
 
       // mind: what it's thinking, wondering, waiting to check and pass on
       const mindState = this._st("mind");
@@ -838,29 +904,29 @@
         return `<div class="hint meter">${esc(parts.filter(Boolean).join(" · "))}</div>`;
       };
       // the overview keeps a short summary; everything else lives on the MIND tab
-      R("mind").innerHTML = this._h("MIND", mindTitle)
+      paint(R("mind"), this._h("MIND", mindTitle)
         + (thinkList.slice(0, 4).join("") || '<div class="e">NOTHING ON ITS MIND · THINKS IT OVER EACH NIGHT</div>')
         + `<div class="row lh"><button class="btn sm ghost" data-act="openmind"><ha-icon icon="mdi:head-lightbulb-outline"></ha-icon> OPEN MIND ›</button></div>`
-        + meter(3);
-      R("mthink").innerHTML = this._h("ON ITS MIND", mindTitle)
+        + meter(3));
+      paint(R("mthink"), this._h("ON ITS MIND", mindTitle)
         + (mindRows || '<div class="e">NOTHING ON ITS MIND · THINKS IT OVER EACH NIGHT</div>')
         + `<div class="row lh"><button class="btn sm ghost" data-act="lasthour"><ha-icon icon="mdi:history"></ha-icon> ${this._lh ? "HIDE THE LAST HOUR" : "WHAT HAPPENED THIS LAST HOUR?"}</button></div>`
-        + lastHour + meter(12);
-      R("mvoice").innerHTML = this._h("VOICE", (mind.voice_sessions || []).length ? `${mind.voice_sessions.length} TALKING` : "")
-        + (voiceRows || '<div class="e">NO RECENT VOICE CONVERSATIONS · TURN ON CONVERSATION SESSIONS IN SETTINGS → VOICE TO SEE THEM HERE</div>');
+        + lastHour + meter(12));
+      paint(R("mvoice"), this._h("VOICE", (mind.voice_sessions || []).length ? `${mind.voice_sessions.length} TALKING` : "")
+        + (voiceRows || '<div class="e">NO RECENT VOICE CONVERSATIONS · TURN ON CONVERSATION SESSIONS IN SETTINGS → VOICE TO SEE THEM HERE</div>'));
       const rel = mind.reliability || {}, quiz = mind.self_test || {};
       R("mquiz").hidden = !quiz.total;
-      R("mquiz").innerHTML = quiz.total ? this._questionsCard(quiz) : "";
+      paint(R("mquiz"), quiz.total ? this._questionsCard(quiz) : "");
       R("mrel").hidden = !rel.enabled;
-      R("mrel").innerHTML = rel.enabled ? this._reliabilityCard(rel) : "";
+      paint(R("mrel"), rel.enabled ? this._reliabilityCard(rel) : "");
       const roomRules = (mind.announcement_room_rules || []).filter((rule) => rule.areas.length);
-      R("mdeliv").innerHTML = this._h("SPEAKER DELIVERIES", (mind.speech_deliveries || []).length ? `${mind.speech_deliveries.length} RECENT` : "")
+      paint(R("mdeliv"), this._h("SPEAKER DELIVERIES", (mind.speech_deliveries || []).length ? `${mind.speech_deliveries.length} RECENT` : "")
         + (deliveryRows || '<div class="e">NO RECENT ANNOUNCEMENTS · OR DELIVERY HISTORY IS OFF IN SETTINGS → VOICE</div>')
         + (roomRules.length ? this._h(esc(T("Announcement room exclusions")), "") + roomRules.map((rule) =>
           `<div class="r"><ha-icon icon="mdi:volume-off"></ha-icon><b class="wrap">${esc(rule.announcement)}<small>${esc(rule.areas.join(", "))}</small></b></div>`
-        ).join("") : "");
+        ).join("") : ""));
       R("minc").hidden = !incidentList;
-      R("minc").innerHTML = incidentList ? this._h("EVENT DETAILS", "") + incidentList : "";
+      paint(R("minc"), incidentList ? this._h("EVENT DETAILS", "") + incidentList : "");
       if (this._view === "security") {
         this._drawLive(mind); this._drawSecTimeline(mind); this._drawSnaps(mind);
         const scope = this._innerScope();
@@ -869,21 +935,21 @@
         if (Date.now() - (this._frigateHealthAt || 0) > 15000) this._loadFrigateHealth();
       }
       R("mupd").hidden = !updateRow;
-      R("mupd").innerHTML = updateRow ? this._h("UPDATES", "") + updateRow : "";
+      paint(R("mupd"), updateRow ? this._h("UPDATES", "") + updateRow : "");
       const reflexes = privateDetails && mind.shadow_reflexes;
       R("mreflex").hidden = !reflexes;
-      R("mreflex").innerHTML = reflexes ? this._h("Reflexes: learn only", "") +
-        `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` : "";
+      paint(R("mreflex"), reflexes ? this._h("REFLEXES", "LEARNING ONLY") +
+        `<div class="r"><ha-icon icon="mdi:flash-outline"></ha-icon><b class="wrap">${esc(sentence("{a} learned · {b} would have matched · {c} agreed", reflexes.learned, reflexes.would_match, reflexes.agreed))}</b></div>` : "");
       if (this._view === "mind") this._loadInner();
       this._drawBrainStrip(mind, ai);
       this._drawAppliances(mind.appliances || []);
 
       // visitors
       const visits = this._attr("visitors", "recent", []);
-      R("visit").innerHTML = this._h("VISITORS", `${st("visitors")} TODAY`) + (visits.slice(0, 8).map((v) =>
+      paint(R("visit"), this._h("VISITORS", `${st("visitors")} TODAY`) + (visits.slice(0, 8).map((v) =>
         `<div class="r"><ha-icon icon="${esc(v.kind === "delivery" ? "mdi:package-variant-closed" : "mdi:doorbell-video")}"></ha-icon>
           <b>${v.name ? esc(v.name) + " — " : ""}${esc(v.description)}${v.parcel_left ? " · PARCEL LEFT" : ""}</b><u>${hm(v.time)}</u></div>`).join("")
-        || '<div class="e">NO ONE AT THE DOOR YET</div>');
+        || '<div class="e">NO ONE AT THE DOOR YET</div>'));
 
       // said & noticed (left alone while a "say it differently" note is being typed)
       const styleOn = !!((this._st("mind") || {}).attributes || {}).style_feedback && !!(this._hass.user && this._hass.user.is_admin);  // it changes settings: admins only
@@ -912,7 +978,7 @@
       };
       const noticed = fold(this._attr("last_spoken", "noticed", []), (d) => noticedText(d).replace(/^\d\d:\d\d /, "") + "|" + d.result).slice(0, 6).map((d) =>
         `<div class="r dim"><ha-icon icon="mdi:radar"></ha-icon><b>${esc(noticedText(d))}</b><u>${esc(d.result).toUpperCase()}${d.n > 1 ? ` · ×${d.n}` : ""}</u></div>`).join("");
-      R("said").innerHTML = this._h("SAID &amp; NOTICED", "") + (log + noticed || '<div class="e">QUIET SO FAR</div>');
+      paint(R("said"), this._h("SAID &amp; NOTICED", "") + (log + noticed || '<div class="e">QUIET SO FAR</div>'));
       this._applyLayouts();
     }
 
@@ -925,15 +991,28 @@
       this._loadMutes(true);
       this._loadShortcuts();
       ["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules"].forEach((k) => this._loadItems(k));
-      if (!this._settings && !this._settingsErr) {
-        try {
-          this._settings = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language });
-        } catch (e) {
-          this._settingsErr = e.code === "unauthorized" ? "Only an administrator can change settings." : (e.message || String(e));
-        }
-        this._drawSide();
+      if (this._settings && !this._dirty) this._drawBody();
+      // Always asked for again: a setting may have been changed by voice, on another screen or by an undo since,
+      // and a failed load (Home Assistant restarting) is tried again rather than remembered.
+      const changed = await this._refreshSettings();
+      if (this._$("set").hidden || this._dirty) return;
+      if (changed) { this._drawSide(); this._drawBody(); }
+    }
+
+    /** Fetch the settings again; true when what's shown should be drawn again. Unsaved edits are never replaced. */
+    async _refreshSettings() {
+      const first = !this._settings, error = this._settingsErr;
+      try {
+        const fresh = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language });
+        if (this._dirty) return false;
+        const changed = first || Boolean(error) || !same(fresh, this._settings);
+        this._settings = fresh; this._settingsErr = null;
+        return changed;
+      } catch (e) {
+        if (!first) return false;
+        this._settingsErr = e.code === "unauthorized" ? "Only an administrator can change settings." : (e.message || String(e));
+        return true;
       }
-      this._drawBody();
     }
 
     _phone() { return window.matchMedia("(max-width: 720px)").matches; }
@@ -1013,15 +1092,20 @@
       const q = (this._sq || "").trim().toLowerCase();
       let html;
       if (q) {
-        // pages whose title or blurb match, then single settings whose label or description match
+        // pages whose title or blurb match, then single settings: every word has to be there, in any order, and a
+        // setting named that way comes before one that only mentions it. Tapping one opens its page at that setting.
         const labels = (this._settings && this._settings.labels) || {}, helpers = (this._settings && this._settings.helpers) || {};
-        const hit = (t) => String(t || "").toLowerCase().includes(q);
-        const pageHits = Object.keys(pages).filter((id) => hit(pages[id][1]) || hit(pages[id][2]));
-        const fieldHits = [];
+        const words = q.split(/\s+/);
+        const hit = (...texts) => { const all = texts.join(" ").toLowerCase(); return words.every((w) => all.includes(w)); };
+        const pageHits = Object.keys(pages).filter((id) => hit(pages[id][1], pages[id][2]));
+        const named = [], mentioned = [];
         for (const g of groups) for (const f of g.schema || []) {
-          if (hit(labels[f.name]) || hit(helpers[f.name])) fieldHits.push([g.id, labels[f.name] || f.name]);
+          const label = labels[f.name] || f.name, page = pages[g.id] ? pages[g.id][1] : g.id;
+          if (hit(label)) named.push([g.id, f.name, label, page]);
+          else if (hit(label, page, helpers[f.name] || "")) mentioned.push([g.id, f.name, label, page]);
         }
-        html = (pageHits.map((id) => item(id)).join("") + fieldHits.slice(0, 30).map(([gid, label]) => `<button class="nav" data-act="group" data-id="${esc(gid)}"><ha-icon icon="mdi:tune-variant"></ha-icon><span><b>${esc(label)}</b><i>in ${esc(pages[gid] ? pages[gid][1] : gid)}</i></span></button>`).join(""))
+        const state = (name) => typeof data[name] === "boolean" ? `<em class="onoff${data[name] ? " on" : ""}">${data[name] ? "ON" : "OFF"}</em>` : "";
+        html = (pageHits.map((id) => item(id)).join("") + [...named, ...mentioned].slice(0, 30).map(([gid, field, label, page]) => `<button class="nav" data-act="group" data-id="${esc(gid)}" data-field="${esc(field)}"><ha-icon icon="mdi:tune-variant"></ha-icon><span><b>${esc(label)}</b><i>in ${esc(page)}</i></span>${state(field)}</button>`).join(""))
           || '<div class="e">NOTHING MATCHES · TRY ANOTHER WORD</div>';
       } else {
         let section = "";
@@ -1044,6 +1128,8 @@
         html += this._showAll ? `<button class="btn ghost wizbtn" data-act="showless">SHOW LESS</button>`
           : `<button class="btn ghost wizbtn" data-act="showall"><ha-icon icon="mdi:plus-circle-outline"></ha-icon>SHOW EVERYTHING</button>`;
       }
+      // a phone shows the groups once: the front page has them all, and a page keeps only its own group here
+      side.dataset.at = q ? "search" : this._group === "home" ? "home" : "page";
       this._$("snav").innerHTML = html + (this._settingsErr ? `<div class="note">${esc(this._settingsErr)}</div>` : "");
       this._drawManage();
     }
@@ -1060,10 +1146,10 @@
         const list = ids.filter((id) => pages[id]);
         el.hidden = !admin || !list.length;
         if (el.hidden) continue;
-        el.innerHTML = this._h(title, "TAP TO EDIT") + list.map((id) => {
+        paint(el, this._h(title, "TAP TO EDIT") + list.map((id) => {
           const [icon, name, sub] = pages[id];
           return `<button class="r mgrow" data-act="tabpage" data-id="${esc(id)}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(name)}</b><u>${esc(sub || "")}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
-        }).join("");
+        }).join(""));
       }
     }
 
@@ -1076,10 +1162,7 @@
       this._group = id; this._editing = null; this._mlEdit = null; this._scEdit = null; this._itEdit = null; this._form = null;
       sheet.hidden = false;
       host.innerHTML = '<div class="e">LOADING…</div>';
-      if (!this._settings && !this._settingsErr) {
-        try { this._settings = await this._hass.callWS({ type: "sentient/settings", language: this._hass.language }); }
-        catch (e) { this._settingsErr = e.message || String(e); }
-      }
+      if (!this._settings) await this._refreshSettings();
       if (this._host !== host || this._group !== id) return;
       if (id === "memories") this._loadMemories();
       else if (id === "spots") this._loadSpots();
@@ -1116,10 +1199,10 @@
         <div class="hrow"><button class="hc act" data-act="wizard"><ha-icon icon="mdi:auto-fix"></ha-icon><span><b>Set-up wizard</b><i>Ten short steps, filled in from your house</i></span></button>
           <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
-        ${this._hass.user?.is_admin ? `<div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>` : ""}
         <div class="hsec">Essentials</div><div class="hgrid">${menus.filter((m) => m[0] === "essentials").map(card).join("")}</div>
         <div class="hsec">Optional features</div><div class="hgrid">${menus.filter((m) => m[0] === "extras").map(card).join("")}</div>
         <div class="hsec">Kept on their own tabs</div><div class="hgrid">${tabs.map(([tab, icon, name]) => `<button class="hc" data-act="hometab" data-id="${tab}"><ha-icon icon="${icon}"></ha-icon><span><b>${name} tab</b><i>${esc(ON_TABS[tab].filter((id) => pages[id]).map((id) => pages[id][1]).join(" · "))}</i></span><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`).join("")}</div>
+        ${this._hass.user?.is_admin ? `<div class="hsec">Recent changes</div><div id="shist" class="card shist">${this._historyRows()}</div>` : ""}
         ${this._settingsErr ? `<div class="note">${esc(this._settingsErr)}</div>` : ""}`;
     }
 
@@ -1136,18 +1219,22 @@
       if (!this._shist.length) return `<div class="e">${esc(T("NO CHANGES YET"))}</div>`;
       const labels = (this._settings && this._settings.labels) || {};
       const cut = (s) => s.length > 40 ? s.slice(0, 39) + "…" : s;
-      const shown = (v) => v === true ? "✓" : v === false ? "✕" : v == null || v === "" || (Array.isArray(v) && !v.length) ? "—" : cut(Array.isArray(v) ? v.join(", ") : String(v));
+      const shown = (v) => v === true ? T("ON") : v === false ? T("OFF") : v == null || v === "" || (Array.isArray(v) && !v.length) ? "—" : cut(Array.isArray(v) ? v.join(", ") : String(v));
       const source = { settings: "Settings page", voice: "By voice", wizard: "Set-up wizard", undo: "Undo", restore: "Backup restored" };
       const icon = { settings: "mdi:tune-variant", voice: "mdi:account-voice", wizard: "mdi:auto-fix", undo: "mdi:undo", restore: "mdi:backup-restore" };
       const when = (iso) => { const d = new Date(iso), today = new Date(); const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === today.toDateString() ? tm : d.toLocaleDateString(LOCALE, { weekday: "short", day: "numeric", month: "short" }) + " " + tm; };
-      const rows = this._shist.slice(0, this._shistAll ? 50 : 6).map((i) => {
+      const rows = this._shist.slice(0, this._shistAll ? 50 : 4).map((i) => {
         const name = (k) => labels[k] || k.replaceAll("_", " ");
         const names = i.changes.map((c) => name(c.key));
-        const detail = i.changes.slice(0, 3).map((c) => c.too_big ? esc(name(c.key)) : `${esc(name(c.key))}: ${esc(shown(c.before))} → ${esc(shown(c.after))}`).join(" · ");
+        // a value that wasn't set before has nothing worth showing on the left of an arrow
+        const value = (c) => c.too_big ? "" : shown(c.before) === "—" ? shown(c.after) : `${shown(c.before)} → ${shown(c.after)}`;
+        const line = (c) => `${esc(name(c.key))}${c.too_big ? "" : `: ${esc(value(c))}`}`;
+        const title = i.changes.length === 1 ? line(i.changes[0]) : `${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? " +" + esc(names.length - 3) : ""}`;
+        const detail = i.changes.length > 1 ? `<details><summary>${esc(sentence("{a} CHANGES", i.changes.length))}</summary>${i.changes.map((c) => `<small>${line(c)}</small>`).join("")}</details>` : "";
         const who = [esc(T(source[i.source] || "Changed elsewhere")), i.user ? esc(i.user) : ""].filter(Boolean).join(" · ");
-        return `<div class="r"><ha-icon icon="${icon[i.source] || "mdi:cog-sync-outline"}"></ha-icon><b class="wrap">${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? " +" + esc(names.length - 3) : ""}<small>${esc(when(i.time))} · ${who}</small><small>${detail}</small></b>${i.undoable ? `<button class="btn ghost sundo" data-act="sundo" data-id="${esc(i.id)}"><ha-icon icon="mdi:undo"></ha-icon>UNDO</button>` : "<u>KEPT</u>"}</div>`;
+        return `<div class="r"><ha-icon icon="${icon[i.source] || "mdi:cog-sync-outline"}"></ha-icon><b class="wrap">${title}<small>${esc(when(i.time))} · ${who}</small>${detail}</b>${i.undoable ? `<button class="btn ghost sundo" data-act="sundo" data-id="${esc(i.id)}"><ha-icon icon="mdi:undo"></ha-icon>UNDO</button>` : "<u>KEPT</u>"}</div>`;
       }).join("");
-      const more = this._shist.length > 6 && !this._shistAll ? `<button class="lnk" data-act="shistall">${esc(T("SHOW ALL"))} ${esc(this._shist.length)}</button>` : "";
+      const more = this._shist.length > 4 && !this._shistAll ? `<button class="lnk" data-act="shistall">${esc(T("SHOW ALL"))} ${esc(this._shist.length)}</button>` : "";
       return rows + more;
     }
 
@@ -1191,7 +1278,7 @@
       }
       const vid = g.id === "voiceid" && g.voice_id ? g.voice_id : null;
       body.innerHTML = `<div class="bh"><ha-icon icon="${esc(g.icon)}"></ha-icon><div><div class="bt">${esc(g.title).toUpperCase()}</div><div class="bs">${esc(g.blurb)}</div></div></div>
-        ${vid ? `<div class="vidcard ok"><div class="vidt">SENTIENT VOICE RECOGNITION IS RUNNING</div><div class="vids">${vid.heard ? "Last heard: " + esc(vid.heard.name || "an unrecognised voice") + " · " + esc(new Date(vid.heard.at).toLocaleString()) + "<br>" + esc(vid.heard.why) + (vid.heard.similarity != null ? " · similarity " + esc(String(vid.heard.similarity)) : "") + (vid.heard.gap != null ? " · lead over the next voice " + esc(String(vid.heard.gap)) : "") : vid.last ? "Last heard: " + esc(vid.last.name || "an unrecognised voice") + " · " + esc(new Date(vid.last.at).toLocaleString()) : "No voice heard yet since Sentient started."}</div>${vid.enabled ? `<div class="vids">${(vid.recent || []).length ? "<b>Recent voices</b><br>" + vid.recent.map((h) => esc(new Date(h.at).toLocaleTimeString()) + " · " + esc(h.name || "not matched") + " · " + esc(h.why) + (h.similarity != null ? " · " + esc(String(h.similarity)) : "")).join("<br>") : ""}</div>
+        ${vid ? `<div class="vidcard ok"><div class="vidt">SENTIENT VOICE RECOGNITION IS RUNNING</div><div class="vids">${vid.heard ? "Last heard: " + esc(vid.heard.name || "an unrecognised voice") + " · " + esc(new Date(vid.heard.at).toLocaleString(LOCALE)) + "<br>" + esc(vid.heard.why) + (vid.heard.similarity != null ? " · similarity " + esc(String(vid.heard.similarity)) : "") + (vid.heard.gap != null ? " · lead over the next voice " + esc(String(vid.heard.gap)) : "") : vid.last ? "Last heard: " + esc(vid.last.name || "an unrecognised voice") + " · " + esc(new Date(vid.last.at).toLocaleString(LOCALE)) : "No voice heard yet since Sentient started."}</div>${vid.enabled ? `<div class="vids">${(vid.recent || []).length ? "<b>Recent voices</b><br>" + vid.recent.map((h) => esc(new Date(h.at).toLocaleTimeString(LOCALE)) + " · " + esc(h.name || "not matched") + " · " + esc(h.why) + (h.similarity != null ? " · " + esc(String(h.similarity)) : "")).join("<br>") : ""}</div>
           <div class="row"><select id="vidsatellite" aria-label="Assist speaker"><option value="">Select an Assist speaker</option>${Object.values(this._hass.states).filter((state) => state.entity_id.startsWith("assist_satellite.") && !["unavailable", "unknown"].includes(state.state)).map((state) => `<option value="${esc(state.entity_id)}">${esc(state.attributes.friendly_name || state.entity_id)}</option>`).join("")}</select><input id="vidname" style="flex:1;min-width:140px" placeholder="Name to record" maxlength="40"><button class="btn" data-act="videnrol">RECORD FROM A SPEAKER</button><button class="btn ghost" data-act="videnrolx">CANCEL</button></div>
           <label class="vids"><input type="checkbox" id="vidconsent"> The person agreed to enrol their voice</label><div class="vids">The selected pipeline’s speech-to-text provider transcribes each sample.</div>
           <div class="vids" id="vidsay" role="status"></div>
@@ -1212,8 +1299,9 @@
            <button class="btn sm ghost" data-act="routecalreset" data-provider="alternative">RETRY ALTERNATIVE JOBS</button></div>
           <div class="vids" id="routingcalstatus" role="status">Calibration is off until requested.</div></div>` : ""}
         ${g.id === "games" ? '<div id="gamewrap" class="gamewrap"></div>' : ""}
-        <div class="bar"><span id="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset">UNDO CHANGES</button><button class="btn" data-act="save">SAVE</button></div>`;
+        <div class="bar savebar"><span id="status" role="status"></span>${g.id === "safety" ? '<button class="btn ghost" data-act="critest">TEST ALERT</button>' : ""}${g.id === "reading" ? '<button class="btn ghost" data-act="stopread">STOP READING</button><button class="btn ghost" data-act="trytts">TRY THE VOICE</button>' : ""}<button class="btn ghost" data-act="reset" disabled>UNDO CHANGES</button><button class="btn" data-act="save" disabled>SAVE</button></div>`;
       this._draft = { ...this._settings.data };
+      this._base = { ...this._settings.data };
       this._healthIgnoreBaseline = [...(this._draft.health_ignore || [])];
       this._dirty = false;
       this._status("");
@@ -1260,8 +1348,9 @@
           form.addEventListener("value-changed", (ev) => {
             this._draft = { ...this._draft, ...ev.detail.value };
             refresh();
-            this._dirty = true;
-            this._status("UNSAVED CHANGES", "warn");
+            const edited = g.schema.some((f) => !same(this._draft[f.name], this._base[f.name]));
+            this._setDirty(edited);
+            this._status(edited ? "UNSAVED CHANGES" : "", "warn");
           });
           let box = null;
           if (part.title) {
@@ -1276,6 +1365,9 @@
         }
         this._forms = forms.map((x) => x.form);
         this._form = forms[0] ? forms[0].form : null;
+        const want = this._want;
+        this._want = null;
+        if (want) this._revealField(want);
       });
     }
 
@@ -1407,6 +1499,33 @@
       if (el) { el.textContent = text; el.className = kind || ""; }
     }
 
+    // SAVE and UNDO CHANGES wake up once something on the page differs from what's saved
+    _setDirty(on) {
+      this._dirty = on;
+      const bar = this._$("body")?.querySelector(".bar.savebar");
+      if (!bar) return;
+      bar.classList.toggle("dirty", on);
+      for (const b of bar.querySelectorAll('[data-act="save"],[data-act="reset"]')) b.disabled = !on;
+    }
+
+    // Open the section a setting is in, bring it into view and light it for a moment. Home Assistant's form draws its
+    // rows a moment after it is given them, so this waits for the row; a setting hidden until another is on shows that one.
+    async _revealField(name) {
+      const forms = this._forms || [];
+      let form = forms.find((f) => f.schema.some((x) => x.name === name));
+      const parent = (this._settings.depends || {})[name];
+      if (!form && parent) { name = parent; form = forms.find((f) => f.schema.some((x) => x.name === name)); }
+      if (!form) return;
+      const box = form.closest("details.sec");
+      if (box) box.open = true;
+      for (let i = 0; i < 20 && form.isConnected; i++) {
+        const row = [...(form.shadowRoot || form).querySelectorAll("*")].find((n) => n.name === name || n.schema?.name === name);
+        if (row && row.getBoundingClientRect().height) { this._point(row, "center"); return; }
+        await new Promise((r) => setTimeout(r, 100));
+      }
+      if (form.isConnected) this._point(box || form);
+    }
+
     _settingsHelper(field) {
       const S = this._settings;
       return (S.helpers[field.name] || "").replace("{night_temperature_range}", S.night_temperature_range);
@@ -1425,10 +1544,11 @@
     async _save() {
       const g = this._settings.groups.find((x) => x.id === this._group);
       if (!g) return;
-      const names = g.schema.map((s) => s.name);
+      // Only what was changed on this page is sent (an emptied field as "", which clears it). Sending every field put
+      // back older values over anything changed by voice or on another screen since the page was opened.
       const data = {};
-      // every field is sent: an emptied one as "", which clears it (a field left out keeps its saved value)
-      for (const n of names) data[n] = this._draft[n] === undefined || this._draft[n] === null ? "" : this._draft[n];
+      for (const { name } of g.schema) if (!same(this._draft[name], this._base[name])) data[name] = this._draft[name] ?? "";
+      if (!Object.keys(data).length) { this._setDirty(false); this._status("NOTHING TO SAVE", "ok"); return; }
       this._status("SAVING…");
       try {
         const res = await this._hass.callWS({
@@ -1443,13 +1563,18 @@
         if (res.temperature_fields) this._drawBody();
         else {
           this._draft = { ...res.data };
+          this._base = { ...res.data };
           this._healthIgnoreBaseline = [...(this._draft.health_ignore || [])];
           for (const f of (this._forms && this._forms.length ? this._forms : [this._form])) if (f) f.data = this._draft;
         }
-        this._dirty = false;
+        this._setDirty(false);
         this._status("SAVED ✓", "ok");
       } catch (e) {
-        this._status(e.message || String(e), "bad");
+        // the integration names the field it wouldn't take ("… @ data['night_volume']"): say it in the page's words and show it
+        const text = e.message || String(e), field = /@ data\['([^']+)'\]/.exec(text)?.[1];
+        const label = field && this._settings.labels[field];
+        this._status(label ? `${label}: ${text.replace(/ for dictionary value.*| @ data\[.*/s, "")}` : text, "bad");
+        if (label) this._revealField(field);
       }
     }
 
@@ -1995,14 +2120,14 @@
       const top = en.devices.slice(0, 5), max = Math.max(0.01, ...top.map((d) => Math.max(d.kwh, d.usual)));
       const pct = en.usual_kwh > 0 ? Math.round((en.total_kwh / en.usual_kwh) * 100) : null;
       const house = en.house, hmax = house ? Math.max(0.01, house.kwh, house.usual) : 0;
-      el.innerHTML = this._h(house ? "GRID IMPORT TODAY" : "TRACKED DEVICES TODAY", `${en.total_kwh} KWH${en.cost_today != null ? ` · ${en.currency_symbol || "£"}${en.cost_today.toFixed(2)}` : ""}${pct != null ? ` · ${pct}% OF USUAL` : ""}`)
+      paint(el, this._h(house ? "GRID IMPORT TODAY" : "TRACKED DEVICES TODAY", `${en.total_kwh} KWH${en.cost_today != null ? ` · ${en.currency_symbol || "£"}${en.cost_today.toFixed(2)}` : ""}${pct != null ? ` · ${pct}% OF USUAL` : ""}`)
         + (house ? `<div class="en${house.unusual ? " hot" : ""}"><span>GRID IMPORT</span>
             <div class="bar2"><i style="width:${Math.round((house.kwh / hmax) * 100)}%"></i><b style="left:${Math.min(100, Math.round((house.usual / hmax) * 100))}%" title="Usual by now"></b></div>
             <u>${house.kwh}${house.unusual ? " ↑" : ""}</u></div>` : "")
         + top.map((d) => `<div class="en${d.unusual ? " hot" : ""}"><span>${esc(d.name)}</span>
             <div class="bar2"><i style="width:${Math.round((d.kwh / max) * 100)}%"></i><b style="left:${Math.min(100, Math.round((d.usual / max) * 100))}%" title="Usual by now"></b></div>
             <u>${d.kwh}${d.unusual ? " ↑" : ""}</u></div>`).join("")
-        + `<div class="hint" title="Energy: grid imports are not total household consumption. Without a grid meter, the total is tracked devices only. Estimated cost uses the displayed total and the configured rate.">UP TO ${esc(en.up_to)} · MARKER = USUAL BY NOW · ${pct != null ? "% AGAINST A NORMAL DAY SO FAR" : ""}</div>`;
+        + `<div class="hint" title="Energy: grid imports are not total household consumption. Without a grid meter, the total is tracked devices only. Estimated cost uses the displayed total and the configured rate.">UP TO ${esc(en.up_to)} · MARKER = USUAL BY NOW · ${pct != null ? "% AGAINST A NORMAL DAY SO FAR" : ""}</div>`);
     }
 
     _drawMeters() {
@@ -2028,7 +2153,7 @@
       }).join("");
       const only = alerts.filter((a) => !media.some((sec) => (sec.meters || []).some((x) => x.id === a.id)))
         .map((a) => `<div class="en hot"><span>LEAK?</span><u>${esc(a.litres || a.litres_per_hour || "")}</u></div>`).join("");
-      el.innerHTML = rows + only + `<div class="hint" title="Water, gas and heat from the Energy dashboard, compared with the same time over the past week. A marker shows the usual amount by now.">UP TO ${esc((m && m.up_to) || "")}</div>`;
+      paint(el, rows + only + `<div class="hint" title="Water, gas and heat from the Energy dashboard, compared with the same time over the past week. A marker shows the usual amount by now.">UP TO ${esc((m && m.up_to) || "")}</div>`);
     }
 
     _drawAppliances(list) {
@@ -2038,12 +2163,12 @@
       el.hidden = false;
       const dur = (m) => (m >= 60 ? `${Math.floor(m / 60)}H${m % 60 ? " " + (m % 60) + "M" : ""}` : `${m} MIN`);
       const running = list.filter((a) => a.running).length;
-      el.innerHTML = this._h("APPLIANCES", running ? `${running} RUNNING` : "ALL IDLE") + list.slice(0, 6).map((a) => {
+      paint(el, this._h("APPLIANCES", running ? `${running} RUNNING` : "ALL IDLE") + list.slice(0, 6).map((a) => {
         const icon = a.entity_id.startsWith("vacuum.") ? "mdi:robot-vacuum" : /dish/i.test(a.name) ? "mdi:dishwasher" : /dry/i.test(a.name) ? "mdi:tumble-dryer" : "mdi:washing-machine";
         const tag = a.running ? `RUNNING ${dur(a.minutes_so_far || 0)}${a.done_about ? " · DONE ~" + esc(a.done_about) : ""}`
           : a.usual_minutes ? `USUALLY ${dur(a.usual_minutes)}` : `LEARNING · ${a.runs_seen}/3 RUNS`;
         return `<div class="r${a.running ? " on" : " dim"}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(a.name)}</b><u>${tag}</u></div>`;
-      }).join("");
+      }).join(""));
     }
 
     _drawInsights() {
@@ -2063,7 +2188,7 @@
       const nwRows = nw.on ? `<div class="r"><ha-icon icon="mdi:shield-moon-outline"></ha-icon><b>Night watch</b>
           <u>${nw.learning ? `LEARNING · ${nw.days_of_history} DAYS` : `${(nw.watching || []).length} WATCHED`}${nw.announces ? " · SPEAKS" : ""}</u></div>`
         + (recent.length ? recent.map((t) => `<div class="hint">${esc(t).toUpperCase()}</div>`).join("") : '<div class="hint">NOTHING UNUSUAL IN THE LAST 3 DAYS</div>') : "";
-      el.innerHTML = this._h("HEATING &amp; NIGHT WATCH", upTxt ? "WARM BY " + upTxt : "") + zoneRows + nwRows;
+      paint(el, this._h("HEATING &amp; NIGHT WATCH", upTxt ? "WARM BY " + upTxt : "") + zoneRows + nwRows);
     }
 
     _security() {
@@ -2116,15 +2241,15 @@
       if (w) tiles.push(`<div class="tt"><ha-icon icon="${esc(ic[w.condition] || "mdi:weather-partly-cloudy")}"></ha-icon><b>${esc(w.temp)}${esc(w.unit || "°")}</b><span>${esc(String(w.condition).replace(/-/g, " ").toUpperCase())}${w.wind != null ? " · WIND " + esc(w.wind) : ""}</span></div>`);
       for (const z of hz.slice(0, 2)) tiles.push(`<div class="tt${z.action === "heating" ? " warm" : ""}"><ha-icon icon="mdi:thermometer"></ha-icon><b>${esc(z.now ?? "–")}°</b><span>${esc(z.name.toUpperCase())}${z.state === "off" ? " · HEATING OFF" : z.target != null ? " · SET " + esc(z.target) + "°" : ""}</span></div>`);
       const ppl = (t.people || []).map((p) => `<span class="pp${p.home ? " home" : ""}">${esc(p.name.toUpperCase())} · ${p.home ? "HOME" : esc(String(p.where).replace(/_/g, " ").toUpperCase())}</span>`).join("");
-      el.innerHTML = this._h("TODAY", new Date().toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "short" }).toUpperCase())
+      paint(el, this._h("TODAY", new Date().toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "short" }).toUpperCase())
         + `<div class="ttiles">${tiles.join("") || '<div class="e">CHOOSE A WEATHER ENTITY IN SETTINGS → BRIEFINGS</div>'}</div>`
         + (ppl ? `<div class="ppl">${ppl}</div>` : "")
-        + (nx ? `<div class="hint">HEATING NEXT: ${esc(new Date(nx.time).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" }).toUpperCase())} ${nx.what === "on" ? "ON TO " + esc(nx.temp) + "°" : "NIGHT TEMPERATURE" + (nx.night != null ? " " + esc(nx.night) + "°" : "")} · ${esc(nx.name.toUpperCase())}</div>` : "");
+        + (nx ? `<div class="hint">HEATING NEXT: ${esc(new Date(nx.time).toLocaleString(LOCALE, { weekday: "short", hour: "2-digit", minute: "2-digit" }).toUpperCase())} ${nx.what === "on" ? "ON TO " + esc(nx.temp) + "°" : "NIGHT TEMPERATURE" + (nx.night != null ? " " + esc(nx.night) + "°" : "")} · ${esc(nx.name.toUpperCase())}</div>` : ""));
       const kic = { alarm: "mdi:alarm", routine: "mdi:calendar-sync", bins: "mdi:trash-can-outline", watch: "mdi:eye-outline" };
       const when = (iso) => { const d = new Date(iso), today = new Date(); const tm = d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); return d.toDateString() === today.toDateString() ? tm : d.toLocaleDateString(LOCALE, { weekday: "short" }).toUpperCase() + " " + tm; };
-      el2.innerHTML = this._h("COMING UP", (t.soon || []).length ? `${t.soon.length}` : "")
+      paint(el2, this._h("COMING UP", (t.soon || []).length ? `${t.soon.length}` : "")
         + ((t.soon || []).map((x) => `<div class="r${x.kind === "routine" ? " dim" : ""}"><ha-icon icon="${esc(kic[x.kind] || "mdi:clock-outline")}"></ha-icon><b>${esc(x.what)}</b><u>${esc(when(x.when))}</u></div>`).join("")
-          || '<div class="e">NOTHING DUE IN THE NEXT DAY OR SO</div>');
+          || '<div class="e">NOTHING DUE IN THE NEXT DAY OR SO</div>'));
     }
 
     // ---------- the day so far (overview) ----------
@@ -2138,7 +2263,7 @@
       if (!el) return;
       const d = this._day;
       el.hidden = !(d && d.on);
-      if (!d || !d.on) { el.innerHTML = ""; return; }
+      if (!d || !d.on) { paint(el, ""); return; }
       const G = [["movement", "MOVEMENT"], ["spoke", "SAID"], ["outside", "OUTSIDE"], ["you", "YOU ASKED"]];
       const top = Math.max(1, ...d.hours.map((h) => G.reduce((n, [k]) => n + h[k], 0)));
       const cols = d.hours.map((h, i) => {
@@ -2148,9 +2273,9 @@
       }).join("");
       const ticks = [0, 6, 12, 18].map((h) => `<span style="left:${(h / 24 * 100).toFixed(2)}%">${String(h).padStart(2, "0")}</span>`).join("");
       const facts = [d.first_move ? esc(sentence("FIRST UP {a}", d.first_move)) : "", d.busiest ? esc(sentence("BUSIEST {a}", d.busiest)) : ""].filter(Boolean).join(" · ");
-      el.innerHTML = this._h("THE DAY SO FAR", facts)
+      paint(el, this._h("THE DAY SO FAR", facts)
         + `<div class="dchart">${cols}</div><div class="dticks">${ticks}</div>`
-        + `<div class="dkey">${G.map(([k, l]) => `<span class="${k}"><i></i>${d.totals[k]} ${l}</span>`).join("")}</div>`;
+        + `<div class="dkey">${G.map(([k, l]) => `<span class="${k}"><i></i>${d.totals[k]} ${l}</span>`).join("")}</div>`);
     }
 
     // ---------- what it's thinking (Mind tab) ----------
@@ -2190,7 +2315,7 @@
       if (!el) return;
       const b = this._brain;
       el.hidden = !(b && b.on);
-      if (!b || !b.on) { el.innerHTML = ""; return; }
+      if (!b || !b.on) { paint(el, ""); return; }
       const pct = (v) => (v == null ? "—" : `${v}%`);
       const p = b.prediction || {}, o = b.outcome || {}, ind = b.independence || {};
       const rows = [];
@@ -2238,9 +2363,9 @@
           rows.push(`<div class="r" data-rule-outcome="${esc(rule.id)}"><b class="wrap" data-no-i18n>${esc(name)}<small>${details.map(esc).join("<br>")}</small></b></div>`);
         }
       }
-      el.innerHTML = this._h("HOW I'M LEARNING", b.gating === "on" ? "SKIPPING THE USUAL" : b.gating === "watch" ? "WATCHING" : "")
+      paint(el, this._h("HOW I'M LEARNING", b.gating === "on" ? "SKIPPING THE USUAL" : b.gating === "watch" ? "WATCHING" : "")
         + rows.join("")
-        + (admin ? `<div class="r dim"><ha-icon icon="mdi:eraser"></ha-icon><b class="wrap">Start again<small><a class="lnk" data-act="brainclear" data-id="ledger">Clear the ledger</a> · <a class="lnk" data-act="brainclear" data-id="learning">Clear what it learned</a></small></b></div>` : "");
+        + (admin ? `<div class="r dim"><ha-icon icon="mdi:eraser"></ha-icon><b class="wrap">Start again<small><a class="lnk" data-act="brainclear" data-id="ledger">Clear the ledger</a> · <a class="lnk" data-act="brainclear" data-id="learning">Clear what it learned</a></small></b></div>` : ""));
     }
 
     _drawCheck() {
@@ -2248,14 +2373,14 @@
       if (!el) return;
       const pairs = this._mcheck || [];
       el.hidden = !pairs.length;
-      if (!pairs.length) { el.innerHTML = ""; return; }
+      if (!pairs.length) { paint(el, ""); return; }
       const admin = this._hass.user && this._hass.user.is_admin;
-      el.innerHTML = this._h("MEMORY CHECK-UP", `${pairs.length} TO LOOK AT`)
+      paint(el, this._h("MEMORY CHECK-UP", `${pairs.length} TO LOOK AT`)
         + pairs.map((p) => `<div class="mc"><div class="mck">${p.kind === "conflict" ? "THESE SAY DIFFERENT THINGS" : "THE SAME THING TWICE"}</div>`
           + `<div class="mct"><b>${esc(p.newer.text)}</b><small>NEWER · ${esc(p.newer.category.toUpperCase())}${p.newer.pinned ? " · PINNED" : ""}</small></div>`
           + `<div class="mct"><b>${esc(p.older.text)}</b><small>OLDER · ${esc(p.older.category.toUpperCase())}${p.older.pinned ? " · PINNED" : ""}</small></div>`
           + (admin ? `<div class="row"><button class="btn sm" data-act="mckeep" data-id="${esc(p.pair)}" data-keep="${esc(p.newer.id)}">KEEP NEWER</button><button class="btn sm ghost" data-act="mckeep" data-id="${esc(p.pair)}" data-keep="${esc(p.older.id)}">KEEP OLDER</button><button class="btn sm ghost" data-act="mckeep" data-id="${esc(p.pair)}" data-keep="">BOTH ARE RIGHT</button></div>` : "")
-          + `</div>`).join("");
+          + `</div>`).join(""));
     }
 
     _drawInner() {
@@ -2265,16 +2390,16 @@
       this._drawKnow();
       const off = !i || !(i.learn || i.day || i.thoughts_on);
       el.hidden = off;
-      if (off) { el.innerHTML = ""; return; }
+      if (off) { paint(el, ""); return; }
       const icon = { lesson: "mdi:school-outline", day: "mdi:weather-sunset-up", guess: "mdi:crystal-ball", memory: "mdi:brain" };
       const admin = this._hass.user && this._hass.user.is_admin;
       const th = i.thoughts || [];
       const bits = [i.corrections != null ? `${i.corrections} CORRECTIONS · 2 WEEKS` : "", i.prediction && i.prediction.tried ? `NEXT ROOM ${Math.round((i.prediction.rate || 0) * 100)}% RIGHT` : ""].filter(Boolean).join(" · ");
-      el.innerHTML = this._h("WHAT I'M THINKING", th.length ? `${th.length}` : "")
+      paint(el, this._h("WHAT I'M THINKING", th.length ? `${th.length}` : "")
         + (th.map((t) => `<div class="r"><ha-icon icon="${esc(icon[t.kind] || "mdi:thought-bubble-outline")}"></ha-icon><b class="wrap">${esc(t.text)}<small>${esc(t.why || "")}</small></b>${admin && !["guess", "memory"].includes(t.kind) ? `<button class="btn sm ghost" data-act="innerno" data-id="${esc(t.key)}" title="Dismiss">✕</button>` : ""}</div>`).join("")
           || '<div class="e">NOTHING TO REPORT · IT SAYS SO WHEN IT LEARNS SOMETHING</div>')
         + (i.noisy || []).map((n) => `<div class="r dim"><ha-icon icon="mdi:volume-off"></ha-icon><b class="wrap">I keep deciding the ${esc(n.name.toLowerCase())} isn't worth mentioning (${n.times} times this week)<small>each look costs an AI call</small></b>${admin ? `<button class="btn sm ghost" data-act="unwatch" data-id="${esc(n.entity_id)}">STOP WATCHING</button>` : ""}</div>`).join("")
-        + (bits ? `<div class="hint">${esc(bits)}</div>` : "");
+        + (bits ? `<div class="hint">${esc(bits)}</div>` : ""));
     }
 
     // ---------- rooms at a glance (House tab) and around the house (overview) ----------
@@ -2292,7 +2417,7 @@
       if (!el) return;
       const rows = this._gl && this._gl.on ? this._gl.rooms || [] : [];
       el.hidden = !rows.length;
-      if (!rows.length) { el.innerHTML = ""; return; }
+      if (!rows.length) { paint(el, ""); return; }
       const lit = rows.reduce((n, r) => n + r.lights_on.length, 0), open = rows.reduce((n, r) => n + r.open.length, 0);
       const tile = (r) => {
         const on = r.lights_on.length;
@@ -2306,7 +2431,7 @@
           + `<div class="rv"><span class="rtemp" title="${r.temp != null ? esc((r.temp_set ? "Chosen in the area's settings: " : "From ") + (r.temp_from || []).join(", ")) : "No room temperature sensor. Choose one in Home Assistant: Settings > Areas, labels &amp; zones > this area > Temperature sensor"}">${r.temp != null ? esc(r.temp) + "°" : "–"}</span>${r.humidity != null ? `<span class="rh">${esc(r.humidity)}%</span>` : ""}${r.heating ? `<ha-icon class="fl" icon="mdi:fire" title="${esc(r.heating)} heating"></ha-icon>` : ""}</div>`
           + `<div class="rs">${chips}</div></div>`;
       };
-      el.innerHTML = this._h("ROOMS", `${rows.length} ROOMS${lit ? ` · ${lit} LIGHT${lit > 1 ? "S" : ""} ON` : ""}${open ? ` · ${open} OPEN` : ""}`) + `<div class="rgrid">${rows.map(tile).join("")}</div>`;
+      paint(el, this._h("ROOMS", `${rows.length} ROOMS${lit ? ` · ${lit} LIGHT${lit > 1 ? "S" : ""} ON` : ""}${open ? ` · ${open} OPEN` : ""}`) + `<div class="rgrid">${rows.map(tile).join("")}</div>`);
     }
 
     _drawAround() {
@@ -2314,7 +2439,7 @@
       if (!el) return;
       const s = this._gl && this._gl.on ? this._gl.summary : null;
       el.hidden = !s;
-      if (!s) { el.innerHTML = ""; return; }
+      if (!s) { paint(el, ""); return; }
       const rows = [];
       if (s.lights_on.length) rows.push(`<div class="r"><ha-icon icon="mdi:lightbulb-on"></ha-icon><b class="wrap">Lights on<small>${s.lights_on.map((l) => `<a class="lnk" data-act="roomlights" data-id="${esc(l.area_id)}" title="Turn them off">${esc(l.room)}${l.count > 1 ? " ×" + l.count : ""}</a>`).join(" · ")}</small></b><u>TAP A ROOM · OFF</u></div>`);
       else rows.push(`<div class="r dim"><ha-icon icon="mdi:lightbulb-outline"></ha-icon><b>All the lights are off</b></div>`);
@@ -2323,7 +2448,7 @@
       if (s.playing.length) rows.push(`<div class="r"><ha-icon icon="mdi:music"></ha-icon><b class="wrap">Playing<small>${esc(s.playing.join(" · "))}</small></b></div>`);
       if (s.warmest) rows.push(`<div class="r"><ha-icon icon="mdi:thermometer-lines"></ha-icon><b class="wrap">Warmest ${esc(s.warmest.room)} ${esc(s.warmest.temp)}°<small>coolest ${esc(s.coolest.room)} ${esc(s.coolest.temp)}°</small></b></div>`);
       if ((s.outside || []).length) rows.push(`<div class="r"><ha-icon icon="mdi:tree-outline"></ha-icon><b class="wrap">Outside<small>${s.outside.map((o) => `${esc(o.room)} ${esc(o.temp)}°`).join(" · ")}</small></b></div>`);
-      el.innerHTML = this._h("AROUND THE HOUSE", s.open.length ? `${s.open.length} OPEN` : "NONE REPORTED OPEN") + rows.join("");
+      paint(el, this._h("AROUND THE HOUSE", s.open.length ? `${s.open.length} OPEN` : "NONE REPORTED OPEN") + rows.join(""));
     }
 
     _drawKnow() {
@@ -2331,10 +2456,10 @@
       if (!el) return;
       const k = this._inner && this._inner.knows;
       el.hidden = !k;
-      if (!k) { el.innerHTML = ""; return; }
-      el.innerHTML = this._h("WHAT I KNOW", `${k.length}`)
+      if (!k) { paint(el, ""); return; }
+      paint(el, this._h("WHAT I KNOW", `${k.length}`)
         + (k.map((x) => `<div class="r${x.warn ? " warn" : ""}"><ha-icon icon="${esc(x.icon)}"></ha-icon><b class="wrap">${esc(x.text)}${x.why ? `<small>${esc(x.why)}</small>` : ""}</b></div>`).join("")
-          || '<div class="e">NOTHING LEARNED YET · GIVE IT A FEW DAYS</div>');
+          || '<div class="e">NOTHING LEARNED YET · GIVE IT A FEW DAYS</div>'));
     }
 
     // the heating's last day: temperature against the setting, with the times it was heating shaded
@@ -2390,7 +2515,7 @@
       const el = this._$("heat");
       if (!el || this._heatEdit) return;
       const h = this._heat;
-      if (!h) { el.innerHTML = this._h("HEATING", "") + '<div class="e">LOADING THE HEATING…</div>'; return; }
+      if (!h) { paint(el, this._h("HEATING", "") + '<div class="e">LOADING THE HEATING…</div>'); return; }
       const D = ["mon", "tue", "wed", "thu", "fri", "sat", "sun"];
       const daysTxt = (d) => (d.length === 7 ? "EVERY DAY" : d.join() === D.slice(0, 5).join() ? "WEEKDAYS" : d.join() === "sat,sun" ? "WEEKENDS" : d.map((x) => x.toUpperCase()).join(" "));
       const zname = (id) => ((h.zones.find((z) => z.entity_id === id) || {}).name || id);
@@ -2437,7 +2562,7 @@
           + (!guest && !h.task_inbox && observed ? `<div class="hint">${observed}<small>Recorded before/after energy use; weather, occupancy and price can change independently.</small></div>` : "")
           + (h.task_inbox && !guest ? '<div id="taskinbox"></div>' : "");
       }
-      el.innerHTML = html;
+      paint(el, html);
       if (this._heatZonesOpen) this._openHeatZones(true);
       this._drawTaskInbox();
       if (this._taskScope()) this._loadTaskInbox();
@@ -2509,8 +2634,8 @@
       const prerequisite = loaded && this._taskPrerequisite;
       const disabled = !loaded || pending || prerequisite || this._taskError;
       el.innerHTML = `<div class="row"><b>${esc(T("Task inbox"))}</b><button class="btn sm ghost" data-act="taskstart"${disabled ? " disabled" : ""}>${esc(T("Compare recorded kWh"))}</button></div>`
-        + `<div class="hint" data-no-i18n>${esc(T("The comparison needs five day pairs 14 days apart in Recorder's raw history."))}${prerequisite ? `<small>${esc(T(details[prerequisite]))}</small>` : ""}</div>`
-        + (loaded && this._taskMorning ? `<div class="row"><input id="taskroom" type="text" maxlength="64" aria-label="${esc(T("Room"))}" placeholder="${esc(T("Room"))}"><button class="btn sm ghost" data-act="taskinvestigate"${pending ? " disabled" : ""}>${esc(T("Investigate morning heating"))}</button></div>` : "")
+        + `<div class="hint" data-no-i18n>${esc(T("The comparison needs five day pairs 14 days apart in Recorder's raw history."))} ${prerequisite ? `<small>${esc(T(details[prerequisite]))}</small>` : ""}</div>`
+        + (loaded && this._taskMorning ? `<div class="row"><input id="taskroom" class="tin" type="text" maxlength="64" aria-label="${esc(T("Room"))}" placeholder="${esc(T("Room"))}"><button class="btn sm ghost" data-act="taskinvestigate"${pending ? " disabled" : ""}>${esc(T("Investigate morning heating"))}</button></div>` : "")
         + `<div role="status" data-no-i18n>${(this._taskKey === scope && this._taskError) ? `<div class="hint">${esc(T("Couldn't open or update the task inbox."))}</div>` : ""}
           ${rows.map((row) => {
             const detail = row.kind === "morning" && row.status === "pending"
@@ -2879,11 +3004,11 @@
       svg += dotsHtml + `<div class="tlticks">${ticks}</div>`;
       const labels = [...lanes.keys()].map((src) => `<div style="top:${y(lanes.get(src)) - 7}px">${esc(name(src))}</div>`).join("");
       const legend = Object.entries({ person: "PERSON", car: "CAR", bicycle: "BIKE", motorcycle: "MOTORBIKE", cat: "ANIMAL" }).map(([k, v]) => `<span><i style="background:${col[k]}"></i>${v}</span>`).join("");
-      el.innerHTML = this._h("LINKED EVENTS", `${incidents.length} INCIDENT${incidents.length === 1 ? "" : "S"} · ${dots.length} SIGHTINGS`)
+      paint(el, this._h("LINKED EVENTS", `${incidents.length} INCIDENT${incidents.length === 1 ? "" : "S"} · ${dots.length} SIGHTINGS`)
         + `<div class="tchips">${[1, 3, 6, 12].map((hh) => `<a class="tchip${hh === hours ? " on" : ""}" data-act="sectlh" data-id="${hh}">${hh}H</a>`).join("")}</div>`
         + (dots.length ? `<div class="tlw"><div class="tlnames">${labels}</div><div class="tlplot" style="height:${H}px">${svg}</div></div><div class="tlleg">${legend}<span><b>—</b> SAME INCIDENT, ANOTHER CAMERA</span></div>`
           : '<div class="e">NOTHING SEEN IN THIS TIME</div>')
-        + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4" target="_blank" rel="noopener">PLAY CLIP</a><a class="x" data-act="secsnap" data-id="">✕</a></div>` : "");
+        + (this._secSnap ? `<div class="snapbig"><img alt="" src="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/thumbnail.jpg"><a class="btn sm ghost" href="/api/frigate/notifications/${encodeURIComponent(this._secSnap)}/clip.mp4" target="_blank" rel="noopener">PLAY CLIP</a><a class="x" data-act="secsnap" data-id="">✕</a></div>` : ""));
     }
 
     _drawSnaps(mind) {
@@ -2892,7 +3017,7 @@
       const evs = (mind.security_events || []).filter((e) => e.has_snapshot && !e.parked).slice(0, 8);
       el.hidden = !evs.length;
       if (!evs.length) return;
-      el.innerHTML = this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`;
+      paint(el, this._h("LATEST SNAPSHOTS", `${evs.length}`) + `<div class="sgrid">${evs.map((e) => `<a class="sg" data-act="secsnap" data-id="${esc(e.id)}"><img loading="lazy" alt="" src="/api/frigate/notifications/${encodeURIComponent(e.id)}/thumbnail.jpg"><span>${esc(e.camera.replace(/_/g, " ").toUpperCase())} · ${esc(e.label.toUpperCase())} · ${esc(new Date(e.start * 1000).toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }))}</span></a>`).join("")}</div>`);
     }
 
     _drawCameras() {
@@ -2902,14 +3027,14 @@
       if (!c || !(c.cameras || []).length) { el.hidden = true; return; }
       el.hidden = false;
       const busy = c.cameras.reduce((n, x) => n + (x.today || 0), 0);
-      el.innerHTML = this._h("CAMERAS", esc([c.cameras.length, sentence("{a} DETECTIONS TODAY", busy)].join(" · ")))
+      paint(el, this._h("CAMERAS", esc([c.cameras.length, sentence("{a} DETECTIONS TODAY", busy)].join(" · ")))
         + c.cameras.map((x) => {
           const live = this._hass.states[x.entity_id] || { state: x.state };
           const ok = !["unavailable", "unknown"].includes(live.state);
           return `<div class="r rtr${ok ? "" : " bad"}${this._liveCam === x.entity_id ? " on" : ""}" data-act="livecam" data-id="${esc(x.entity_id)}"><ha-icon icon="${esc(ok ? "mdi:cctv" : "mdi:video-off-outline")}"></ha-icon><b>${esc(x.name)}</b>`
             + `<u>${esc(ok ? stateLabel(this._hass, x.entity_id, live.state).toUpperCase() : "OFFLINE")}${x.today ? " · " + esc(sentence("{a} TODAY", x.today)) : ""}</u></div>`;
         }).join("")
-        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "");
+        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : ""));
     }
 
     _drawSecurity() {
@@ -2923,7 +3048,7 @@
       const alarmActive = alarms.some((alarm) => ["triggered", "pending"].includes(alarm.state));
       const perimeter = openings + locks;
       const uncertain = unknown.length || !perimeter;
-      el.innerHTML = this._h("SECURITY", alarmActive ? "ALARM ACTIVE" : bad ? `${bad} TO CHECK` : uncertain ? "UNCONFIRMED" : openings ? "ALL SHUT" : "LOCKS REPORT LOCKED")
+      paint(el, this._h("SECURITY", alarmActive ? "ALARM ACTIVE" : bad ? `${bad} TO CHECK` : uncertain ? "UNCONFIRMED" : openings ? "ALL SHUT" : "LOCKS REPORT LOCKED")
         + open.map((o) => `<div class="r warn"><ha-icon icon="${esc(o.icon)}"></ha-icon><b>${esc(o.name)}</b><u>OPEN</u></div>`).join("")
         + unlocked.map((u) => `<div class="r bad"><ha-icon icon="mdi:lock-open-variant-outline"></ha-icon><b>${esc(u.name)}</b><u>${esc(u.state.toUpperCase())}</u></div>`).join("")
         + unknown.map((name) => `<div class="r warn"><ha-icon icon="mdi:help-circle-outline"></ha-icon><b>${esc(name)}</b><u>STATUS UNKNOWN</u></div>`).join("")
@@ -2932,7 +3057,7 @@
         + alarms.map((alarm) => {
           const armed = alarm.state.startsWith("armed");
           return `<div class="r${["triggered", "pending"].includes(alarm.state) ? " bad" : armed ? "" : " dim"}"><ha-icon icon="${armed ? "mdi:shield-lock" : "mdi:shield-outline"}"></ha-icon><b>${esc(alarm.name)}</b><u>${esc(alarm.state.replace("armed_", "SET · ").replace("_", " ").toUpperCase())}</u></div>`;
-        }).join("");
+        }).join(""));
     }
 
     _drawMlCard() {
@@ -2940,13 +3065,13 @@
       if (!el || !ml || !ml.rules.length) { if (el) el.hidden = true; return; }
       el.hidden = false;
       const on = ml.rules.filter((r) => r.managing).length;
-      el.innerHTML = this._h("MOTION LIGHTS", ml.dark ? (ml.late_night ? "LATE NIGHT · DIMMED" : ml.quiet ? "QUIET HOURS" : "DARK · ACTIVE") : "DAYLIGHT · RESTING")
+      paint(el, this._h("MOTION LIGHTS", ml.dark ? (ml.late_night ? "LATE NIGHT · DIMMED" : ml.quiet ? "QUIET HOURS" : "DARK · ACTIVE") : "DAYLIGHT · RESTING")
         + ml.rules.map((r) => {
           const st = this._hass.states[r.light], lit = st && st.state === "on";
           return `<div class="r${r.enabled ? "" : " dim"}"><ha-icon icon="${esc(lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline")}"${lit ? ' class="lit"' : ""}></ha-icon><b>${esc(this._name(r.light))}</b>
             <u>${!r.enabled ? "OFF" : r.managing ? (r.timer ? "COUNTING DOWN" : "ON BY MOTION") : (r.quiet_now ?? (r.respect_quiet && ml.quiet)) ? "QUIET" : "READY"}</u>
             <label class="tg"><input type="checkbox" data-mltoggle="${esc(r.id)}"${r.enabled ? " checked" : ""}><i></i></label></div>`;
-        }).join("") + (on ? `<div class="hint">${on} ON BY MOTION NOW</div>` : "");
+        }).join("") + (on ? `<div class="hint">${on} ON BY MOTION NOW</div>` : ""));
     }
 
     _name(id) { const s = this._hass.states[id]; return s ? (s.attributes.friendly_name || id) : id; }
@@ -3459,6 +3584,7 @@
         return;
       }
       if (act.startsWith("layout")) { this._layoutAction(act, id, el.dataset.dir); return; }
+      if (act === "jump") { this._jump(id); return; }
       if (act === "checkupdates") this._checkUpdates();
       else if (act === "frigatelabels") this._loadFrigateLabels();
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
@@ -3645,6 +3771,7 @@
       } else if (act === "group") {
         if (this._dirty && !confirmT("Leave without saving your changes?")) return;
         this._dirty = false; this._group = id; this._editing = null; this._mlEdit = null; this._scEdit = null;
+        this._want = el.dataset.field || null;
         if (this._phone() && this._openMenus) this._openMenus.clear();
         this._drawSide(); this._drawBody();
         if (this._phone()) this._$("body").scrollIntoView({ behavior: "smooth", block: "start" });
@@ -3968,11 +4095,11 @@
       const chip = (onNow, text) => `<span class="tchip${onNow ? " on" : ""}">${text}</span>`;
       const later = mind.ask_later || [];
       const used = ai.limit ? Math.min(100, Math.round(((ai.today || 0) / ai.limit) * 100)) : 0;
-      R("mbrain").innerHTML = `<div class="brh"><div class="brl">${this._h("MIND", ai.failing ? "AI NOT ANSWERING" : ai.capped ? "AI LIMIT REACHED" : "THINKING NORMALLY")}
+      paint(R("mbrain"), `<div class="brh"><div class="brl">${this._h("MIND", ai.failing ? "AI NOT ANSWERING" : ai.capped ? "AI LIMIT REACHED" : "THINKING NORMALLY")}
           <div class="st">${tile(ai.today ?? 0, ai.limit ? `AI TASKS OF ${ai.limit}` : "AI TASKS")}${tile(ai.failed_today || 0, "FAILED TODAY", ai.failed_today ? "warn" : "")}${tile(this._st("mind") ? this._st("mind").state : 0, "TALKS TODAY")}${tile(this._st("memories") ? this._st("memories").state : 0, "MEMORIES")}${tile((mind.follow_ups || []).length + later.length, "TO COME BACK TO")}</div>
           ${ai.limit ? `<div class="use"><i style="width:${used}%"></i></div>` : ""}
           <div class="tchips">${chip(tk.style === "natural", tk.style === "natural" ? "NATURAL TALK" : "BRIEF TALK")}${chip(tk.carry_on_minutes > 0, tk.carry_on_minutes > 0 ? esc(sentence("CARRIES ON {a} MIN", tk.carry_on_minutes)) : "NEW CHAT EACH TIME")}${chip(tk.focused_tools, "FOCUSED TOOLS")}${chip(tk.ask_later, "ASKS HOW THINGS WENT")}</div></div>
-        <div class="week"><div class="wt">AI TASKS · LAST WEEK${ai.average_per_day != null ? " · " + esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : ""}</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`;
+        <div class="week"><div class="wt">AI TASKS · LAST WEEK${ai.average_per_day != null ? " · " + esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : ""}</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`);
       // about itself: what works right now, and what its own records show
       const me = mind.self;
       R("mself").hidden = !me;
@@ -3987,10 +4114,10 @@
         const props = (mind.proposals || []).filter((p) => !gone.has(p.id)).map((p) => `<div class="r prop"><ha-icon icon="mdi:tune-variant"></ha-icon>
           <b class="wrap">I'd change: ${esc(p.change.charAt(0).toLowerCase() + p.change.slice(1))}<small>Because ${esc(p.because)}</small></b>
           <button class="btn sm" data-act="propyes" data-id="${esc(p.id)}">YES</button><button class="btn sm ghost" data-act="propno" data-id="${esc(p.id)}">NO</button></div>`).join("");
-        R("mself").innerHTML = this._h("ABOUT ITSELF", limited ? esc(sentence("{a} LIMITED", limited)) : "ALL WORKING")
+        paint(R("mself"), this._h("ABOUT ITSELF", limited ? esc(sentence("{a} LIMITED", limited)) : "ALL WORKING")
           + notOk + props + found + (me.enabled === false ? "" : (found ? "" : '<div class="hint">NOTHING STANDS OUT IN ITS OWN RECORDS THIS WEEK</div>'))
           + (me.adjusted || []).map((a) => `<div class="hint">LAST NIGHT · ${esc(a).toUpperCase()}</div>`).join("")
-          + `${statusRows ? `<details class="caps"><summary>${notOk ? "Everything else is working" : "What it can do right now · all working"}</summary>${statusRows}</details>` : ""}`;
+          + `${statusRows ? `<details class="caps"><summary>${notOk ? "Everything else is working" : "What it can do right now · all working"}</summary>${statusRows}</details>` : ""}`);
       }
       // 1.78: each feature's badge, with its use and AI jobs this week (usage.py health)
       const F = mind.features || {};
@@ -4007,18 +4134,18 @@
         const off = feats.filter((f) => f.status === "off");
         const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
         const head = [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
-        R("mfeat").innerHTML = this._h("FEATURES", head)
+        paint(R("mfeat"), this._h("FEATURES", head)
           + look.map(row).join("")
           + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
           + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
           + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
-          + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : "");
+          + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : ""));
       }
       const goals = mind.goals || [];
       R("mgoals").hidden = !goals.length;
-      R("mgoals").innerHTML = goals.length ? this._h("GOALS", `${goals.length}`) + goals.map((g) => `<div class="r"><ha-icon icon="mdi:flag-checkered"></ha-icon><b class="wrap">${esc(g.title)}<small>${g.progress ? esc(g.progress) : g.follows ? `following ${esc(g.follows)} · first check tonight` : "no sensor to follow"}</small></b><u>UNTIL ${esc(day(g.ends)).toUpperCase()}</u></div>`).join("") : "";
+      paint(R("mgoals"), goals.length ? this._h("GOALS", `${goals.length}`) + goals.map((g) => `<div class="r"><ha-icon icon="mdi:flag-checkered"></ha-icon><b class="wrap">${esc(g.title)}<small>${g.progress ? esc(g.progress) : g.follows ? `following ${esc(g.follows)} · first check tonight` : "no sensor to follow"}</small></b><u>UNTIL ${esc(day(g.ends)).toUpperCase()}</u></div>`).join("") : "");
       R("mlater").hidden = !later.length;
-      R("mlater").innerHTML = later.length ? this._h("WILL ASK HOW IT WENT", `${later.length}`) + later.map((t) => `<div class="r"><ha-icon icon="mdi:comment-question-outline"></ha-icon><b class="wrap">${esc(t.question)}<small>${esc(t.about)}</small></b><u>${new Date(t.due) > new Date() ? "FROM " + (Date.now() - new Date(t.due) > -864e5 ? hm(t.due) : day(t.due)) : "NEXT CHAT"}</u></div>`).join("") : "";
+      paint(R("mlater"), later.length ? this._h("WILL ASK HOW IT WENT", `${later.length}`) + later.map((t) => `<div class="r"><ha-icon icon="mdi:comment-question-outline"></ha-icon><b class="wrap">${esc(t.question)}<small>${esc(t.about)}</small></b><u>${new Date(t.due) > new Date() ? "FROM " + (Date.now() - new Date(t.due) > -864e5 ? hm(t.due) : day(t.due)) : "NEXT CHAT"}</u></div>`).join("") : "");
     }
 
     _h(title, pill, tight) {
@@ -4039,7 +4166,7 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 .top{display:flex;align-items:center;gap:10px;height:calc(56px + var(--sat));padding:var(--sat) max(16px, var(--sar)) 0 max(16px, var(--sal));box-sizing:border-box;border-bottom:1px solid rgba(0,255,255,.12);background:rgba(7,11,22,.85);position:sticky;top:0;z-index:2}
 .top .ttl{flex:none;font-size:14px;font-weight:600;letter-spacing:.42em;color:#00fff7;text-shadow:0 0 8px rgba(0,255,247,.5)}
 .tabs{display:flex;gap:4px;margin-left:8px;padding:3px;border-radius:14px;border:1px solid rgba(0,255,247,.18);background:rgba(0,255,247,.03)}
-.tabs button{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:11px;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.7)}
+.tabs button{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:11px;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.74)}
 .tabs button ha-icon{--mdc-icon-size:15px}
 .tabs button.on{color:#00fff7;background:rgba(0,255,247,.12);box-shadow:0 0 10px rgba(0,255,247,.2) inset}
 .brief{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.16em;padding:6px 12px;border-radius:12px;color:#7fefff;border:1px solid rgba(0,255,247,.5);background:rgba(0,255,247,.08);box-shadow:0 0 10px rgba(0,255,247,.18)}
@@ -4049,12 +4176,12 @@ button{font:inherit;color:inherit;background:none;border:none;padding:0;cursor:p
 input,select{font:inherit;font-size:13px;color:#e6f5fa}
 .ask input,.add input,.find input{flex:1;min-width:0;width:0;background:none;border:none;outline:none}
 .cols>*,.set>*{min-width:0}
-input::placeholder{color:rgba(150,220,235,.45)}
+input::placeholder{color:rgba(150,220,235,.74)}
 select{color-scheme:dark}
 select option,select optgroup{background:#0d1626;color:#e6f5fa}
 select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:5px 8px;outline:none}
 .reply{display:flex;align-items:flex-start;gap:12px;max-width:1564px;margin:12px auto 0;padding:12px 16px;border-radius:16px;border:1px solid rgba(0,255,247,.3);background:rgba(0,255,247,.06);box-shadow:0 0 14px rgba(0,255,247,.12)}
-.reply .q{flex:none;max-width:35%;font-size:11px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.7)}
+.reply .q{flex:none;max-width:35%;font-size:11px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.74)}
 .reply .a{flex:1;font-size:14px;line-height:1.45;color:#e6f5fa} .reply .a.thinking{color:#00fff7;letter-spacing:.2em;font-size:11px;font-weight:700}
 .reply .a.err{color:#ff8fa3}
 .page{max-width:2200px;margin:0 auto;padding:18px}
@@ -4070,9 +4197,9 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .s{flex:1 1 0;min-width:0;padding:7px 9px;border-radius:12px;border:1px solid rgba(0,255,247,.22);background:rgba(0,255,247,.06)}
 .s[data-act]{cursor:pointer} .s[data-act]:hover{border-color:rgba(0,255,247,.55)}
 .s .l{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.s .n{font-size:20px;color:#fff;text-shadow:0 0 8px rgba(0,255,247,.5)} .s .l{font-size:8.5px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.7);margin-top:2px}
+.s .n{font-size:20px;color:#fff;text-shadow:0 0 8px rgba(0,255,247,.5)} .s .l{font-size:10px;font-weight:700;letter-spacing:.10em;color:rgba(150,220,235,.74);margin-top:2px}
 .rm{width:250px;flex:none} .rm .t{font-size:10px;font-weight:700;letter-spacing:.24em;color:#00fff7;margin-bottom:8px}
-.b{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:9px;font-weight:700;letter-spacing:.1em;color:rgba(180,220,235,.8)}
+.b{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(180,220,235,.80)}
 .b span{width:92px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .b div{flex:1;height:6px;border-radius:3px;background:rgba(0,255,247,.1);overflow:hidden}
 .b i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,#00a8ff,#00fff7);box-shadow:0 0 6px rgba(0,255,247,.6)}
 .cols{display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:16px;margin-top:16px;align-items:start}
@@ -4081,7 +4208,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .wizc{width:100%;max-width:760px;padding:20px 22px}
 .wizh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 .wizdots{display:flex;gap:6px} .wizdots i{width:22px;height:4px;border-radius:2px;background:rgba(0,255,247,.15)} .wizdots i.done{background:rgba(0,255,247,.5)} .wizdots i.on{background:#00fff7;box-shadow:0 0 8px rgba(0,255,247,.7)}
-.wizn{font-size:9.5px;font-weight:700;letter-spacing:.2em;color:rgba(150,220,235,.6)}
+.wizn{font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.74)}
 .wizsug{display:flex;align-items:center;gap:8px;margin:12px 0 4px;padding:8px 12px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.14em;color:#7fefff;border:1px dashed rgba(0,255,247,.35);background:rgba(0,255,247,.05)} .wizsug ha-icon{--mdc-icon-size:16px;color:#00fff7}
 .wizbar{display:flex;align-items:center;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,255,247,.15)} .wizbar span{flex:1;font-size:10px;font-weight:700;letter-spacing:.14em} .wizbar span.warn{color:#ffb86b}
 .wizbar .btn ha-icon{--mdc-icon-size:14px;vertical-align:-2px}
@@ -4104,12 +4231,12 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .lane>.card{flex:none;display:flex;flex-direction:column}
 .lane>.card>.hint.meter{margin-top:auto}
 .lane>.card>.e:last-child{margin:auto 0}
-.lt{display:flex;align-items:center;gap:10px;margin:2px 4px -4px;font-size:9.5px;font-weight:700;letter-spacing:.3em;color:rgba(127,239,255,.55)}
+.lt{display:flex;align-items:center;gap:10px;margin:2px 4px -4px;font-size:10px;font-weight:700;letter-spacing:.18em;color:rgba(127,239,255,.74)}
 .lt::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(0,255,247,.22),transparent)}
 .caps{margin-top:6px} .caps>summary{cursor:pointer;font-size:10px;font-weight:700;letter-spacing:.16em;color:#7fefff;padding:6px 2px;list-style:none}
 .caps>summary::-webkit-details-marker{display:none} .caps>summary::before{content:"▸ "} .caps[open]>summary::before{content:"▾ "}
 .rtr{cursor:pointer} .rtr.on{border-color:rgba(0,255,247,.45);background:rgba(0,255,247,.09)} .rtr.off{opacity:.55}
-.rtr s{text-decoration:none;font-size:8.5px;font-weight:700;letter-spacing:.14em;color:#7fefff;white-space:nowrap}
+.rtr s{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.08em;color:#7fefff;white-space:nowrap}
 .brain{margin-top:0}
 .brh{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(260px,1fr);gap:22px;align-items:stretch}
 .brh .st{margin-top:4px}
@@ -4117,16 +4244,16 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .use{height:4px;margin-top:10px;border-radius:2px;background:rgba(0,255,247,.1);overflow:hidden}
 .use i{display:block;height:100%;background:linear-gradient(90deg,#00a8ff,#00fff7);box-shadow:0 0 6px rgba(0,255,247,.6)}
 .tchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:flex-start}
-.tchip{font-size:8.5px;font-weight:700;letter-spacing:.14em;padding:4px 9px;border-radius:10px;color:rgba(150,220,235,.45);border:1px solid rgba(150,220,235,.18)}
+.tchip{font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 9px;border-radius:10px;color:rgba(150,220,235,.74);border:1px solid rgba(150,220,235,.18)}
 .tchip.on{color:#7fefff;border-color:rgba(0,255,247,.45);background:rgba(0,255,247,.08)}
 .week{display:flex;flex-direction:column;padding-left:22px;border-left:1px solid rgba(0,255,247,.12)}
-.wt{font-size:9px;font-weight:700;letter-spacing:.18em;color:rgba(150,220,235,.65);margin-bottom:10px}
+.wt{font-size:10px;font-weight:700;letter-spacing:.11em;color:rgba(150,220,235,.74);margin-bottom:10px}
 .wbars{flex:1;display:flex;align-items:flex-end;gap:8px;min-height:104px}
 .wbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
 .wbar i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(0,255,247,.55),rgba(0,168,255,.25));flex:none}
 .wbar.now i{background:linear-gradient(180deg,#00fff7,#00a8ff);box-shadow:0 0 10px rgba(0,255,247,.55)}
 .wbar b{font-size:10px;font-weight:600;color:#bff8ff}
-.wbar span{font-size:8px;font-weight:700;letter-spacing:.1em;color:rgba(150,220,235,.55)} .wbar.now span{color:#00fff7}
+.wbar span{font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)} .wbar.now span{color:#00fff7}
 @media (max-width: 1100px){
   .ov3{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ov3>.lane:nth-child(3){grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
@@ -4149,42 +4276,42 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .lv{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid rgba(0,255,247,.25)}
 .lv img{display:block;width:100%;height:100%;object-fit:contain} .lvc{width:100%;height:100%} .lvc>*{display:block;width:100%;height:100%;--ha-card-border-radius:0;--ha-card-border-width:0}
 .lvo{position:absolute;left:8px;top:8px;right:8px;display:flex;gap:6px}
-.lbadge{font-size:9.5px;font-weight:700;letter-spacing:.14em;padding:4px 8px;border-radius:8px;color:#041014;background:#00fff7;box-shadow:0 0 10px rgba(0,255,247,.6)} .lbadge.dim{color:#cfeff5;background:rgba(0,0,0,.55);box-shadow:none}
+.lbadge{font-size:10px;font-weight:700;letter-spacing:.08em;padding:4px 8px;border-radius:8px;color:#041014;background:#00fff7;box-shadow:0 0 10px rgba(0,255,247,.6)} .lbadge.dim{color:#cfeff5;background:rgba(0,0,0,.55);box-shadow:none}
 .tchip[data-act]{cursor:pointer}
-.tlw{display:flex;gap:8px;margin-top:10px} .tlnames{position:relative;flex:none;width:92px} .tlnames div{position:absolute;left:0;right:0;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tlw{display:flex;gap:8px;margin-top:10px} .tlnames{position:relative;flex:none;width:92px} .tlnames div{position:absolute;left:0;right:0;font-size:10px;font-weight:700;letter-spacing:.05em;color:rgba(150,220,235,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tlplot{flex:1;min-width:0} .tlsvg{width:100%;height:100%;overflow:visible}
 .tll{stroke:rgba(0,255,247,.12);stroke-width:1} .tlg{stroke:rgba(0,255,247,.08);stroke-dasharray:3 4}
 .tlk{stroke:rgba(0,255,247,.55);stroke-width:1.5;fill:none} .tlplot{position:relative} .tlsvg{position:absolute;inset:0}
 .tld{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1.5px solid #041014;cursor:pointer;box-shadow:0 0 6px rgba(0,255,247,.4)} .tld:hover{border-color:#fff}
-.tlticks{position:absolute;left:0;right:0;bottom:0;height:14px} .tlticks span{position:absolute;transform:translateX(-50%);font-size:8.5px;color:rgba(150,220,235,.5)}
-.tlleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:8.5px;font-weight:700;letter-spacing:.1em;color:rgba(150,220,235,.6)} .tlleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.tlticks{position:absolute;left:0;right:0;bottom:0;height:14px} .tlticks span{position:absolute;transform:translateX(-50%);font-size:10px;color:rgba(150,220,235,.74)}
+.tlleg{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)} .tlleg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 .snapbig{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid rgba(0,255,247,.3)} .snapbig img{display:block;width:100%} .snapbig .btn{position:absolute;left:8px;bottom:8px} .snapbig .x{position:absolute;right:8px;top:6px}
 .sgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .sg{display:block;position:relative;border-radius:10px;overflow:hidden;border:1px solid rgba(0,255,247,.2);cursor:pointer;background:#000;aspect-ratio:16/10}
-.sg img{display:block;width:100%;height:100%;object-fit:cover} .sg span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:8.5px;font-weight:700;letter-spacing:.08em;color:#dff6fa;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+.sg img{display:block;width:100%;height:100%;object-fit:cover} .sg span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:10px;font-weight:700;letter-spacing:.05em;color:#dff6fa;background:linear-gradient(transparent,rgba(0,0,0,.8))}
 .r b .btn{margin:6px 6px 0 0;display:inline-flex} .r b>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px} .r b>div .btn{margin:0}
 .ttiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
-.tt{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;border:1px solid rgba(0,255,247,.18);background:rgba(0,255,247,.05)} .tt ha-icon{--mdc-icon-size:20px;color:#00fff7} .tt b{font-size:20px;font-weight:300;color:#fff} .tt span{font-size:8.5px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.7)}
+.tt{display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;border:1px solid rgba(0,255,247,.18);background:rgba(0,255,247,.05)} .tt ha-icon{--mdc-icon-size:20px;color:#00fff7} .tt b{font-size:20px;font-weight:300;color:#fff} .tt span{font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(150,220,235,.74)}
 .tt.warm{border-color:rgba(255,170,80,.5)} .tt.warm ha-icon{color:#ffbe55}
-.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .pp{font-size:9px;font-weight:700;letter-spacing:.12em;padding:4px 9px;border-radius:10px;color:rgba(150,220,235,.55);border:1px solid rgba(150,220,235,.18)} .pp.home{color:#7fefff;border-color:rgba(0,255,247,.45);background:rgba(0,255,247,.08)}
-.mc{padding:8px 10px;margin-bottom:8px;border-radius:10px;border:1px solid rgba(255,190,85,.3);background:rgba(255,190,85,.04)} .mck{font-size:9px;font-weight:700;letter-spacing:.16em;color:#ffbe55;margin-bottom:6px}
-.mct{padding:4px 0} .mct b{display:block;font-weight:400;font-size:12.5px} .mct small{font-size:8.5px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.6)}
-.sub{font-size:9px;font-weight:700;letter-spacing:.2em;color:rgba(150,220,235,.7);margin:12px 2px 4px}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .pp{font-size:10px;font-weight:700;letter-spacing:.07em;padding:4px 9px;border-radius:10px;color:rgba(150,220,235,.74);border:1px solid rgba(150,220,235,.18)} .pp.home{color:#7fefff;border-color:rgba(0,255,247,.45);background:rgba(0,255,247,.08)}
+.mc{padding:8px 10px;margin-bottom:8px;border-radius:10px;border:1px solid rgba(255,190,85,.3);background:rgba(255,190,85,.04)} .mck{font-size:10px;font-weight:700;letter-spacing:.10em;color:#ffbe55;margin-bottom:6px}
+.mct{padding:4px 0} .mct b{display:block;font-weight:400;font-size:12.5px} .mct small{font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(150,220,235,.74)}
+.sub{font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.74);margin:12px 2px 4px}
 .hform{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
 .hform select,.hform input[type=time],.hform input[type=number]{background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:6px 8px;color:#cfeff5;color-scheme:dark;font:inherit;font-size:12px}
-.hform input[type=number]{width:70px}.offl{font-size:10px;letter-spacing:.12em;color:rgba(150,220,235,.8)}
+.hform input[type=number]{width:70px}.offl{font-size:10px;letter-spacing:.12em;color:rgba(150,220,235,.80)}
 .dchips{display:flex;gap:4px;flex-wrap:wrap;flex-basis:100%}.dchips label{cursor:pointer}.dchips input{position:absolute;opacity:0;pointer-events:none}
-.dchips span{display:inline-block;font-size:9px;font-weight:700;letter-spacing:.1em;padding:4px 7px;border-radius:8px;border:1px solid rgba(0,255,247,.25);color:rgba(150,220,235,.6)}
+.dchips span{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.06em;padding:4px 7px;border-radius:8px;border:1px solid rgba(0,255,247,.25);color:rgba(150,220,235,.74)}
 .dchips input:checked+span{color:#041014;background:#7fefff;border-color:#7fefff}
 .prog{padding:8px 10px;margin-bottom:6px;border-radius:10px;border:1px solid rgba(0,255,247,.12);background:rgba(0,255,247,.035)} .prog.dim{opacity:.55} .prog.sug{border-style:dashed;border-color:rgba(255,190,85,.4)}
-.prog .ph{display:flex;align-items:center;gap:8px} .prog .ph b{font-weight:500;font-size:12.5px} .prog .ph u{flex:1;text-decoration:none;font-size:9px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.7)}
+.prog .ph{display:flex;align-items:center;gap:8px} .prog .ph b{font-weight:500;font-size:12.5px} .prog .ph u{flex:1;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.05em;color:rgba(150,220,235,.74)}
 .pbar{position:relative;height:14px;margin:8px 0 4px;border-radius:4px;background:rgba(0,255,247,.06);overflow:hidden}
 .pbar i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,#ff9e57,#ffbe55);box-shadow:0 0 6px rgba(255,170,80,.6)}
-.pbar s{position:absolute;z-index:1;top:1px;transform:translateX(-50%);text-decoration:none;font-size:8px;color:rgba(200,235,245,.55)}
-.pchips{display:flex;flex-wrap:wrap;gap:4px} .pchips span{font-size:9px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:8px;color:#ffd9a8;border:1px solid rgba(255,190,85,.35)}
-.pper{display:flex;align-items:center;gap:6px;flex-basis:100%} .pper span{font-size:9px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.7)}
+.pbar s{position:absolute;z-index:1;top:1px;transform:translateX(-50%);text-decoration:none;font-size:10px;color:rgba(200,235,245,.55)}
+.pchips{display:flex;flex-wrap:wrap;gap:4px} .pchips span{font-size:10px;font-weight:700;letter-spacing:.06em;padding:3px 7px;border-radius:8px;color:#ffd9a8;border:1px solid rgba(255,190,85,.35)}
+.pper{display:flex;align-items:center;gap:6px;flex-basis:100%} .pper span{font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(150,220,235,.74)}
 .hform input[type=text]{background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:6px 8px;color:#cfeff5;font:inherit;font-size:12px}
-.r b small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:rgba(150,220,235,.62);white-space:normal}
+.r b small{display:block;margin-top:3px;font-size:11px;line-height:1.35;color:rgba(150,220,235,.74);white-space:normal}
 .r b details{display:block;margin-top:3px} .r b summary{cursor:pointer;font-size:11px;color:#7fefff;list-style:none}
 .r b summary::-webkit-details-marker{display:none} .r b summary::before{content:"▸ "} .r b details[open] summary::before{content:"▾ "}
 @media (min-width: 2200px){ .flow{columns:4} #mp .flow{columns:3} }
@@ -4193,7 +4320,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .h{display:flex;align-items:center;gap:10px;margin-bottom:10px} .h.tight{margin:0}
 .h .t{flex:none;white-space:nowrap;font-size:12px;font-weight:700;letter-spacing:.26em;color:#00fff7;text-shadow:0 0 6px rgba(0,255,247,.5)}
 .h i{flex:1;height:1px;background:linear-gradient(90deg,rgba(0,255,247,.45),transparent)}
-.h em{font-style:normal;font-size:9px;font-weight:700;letter-spacing:.14em;padding:3px 9px;border-radius:10px;color:#7fefff;border:1px solid rgba(0,255,247,.45);background:rgba(0,255,247,.08);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.h em{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;padding:3px 9px;border-radius:10px;color:#7fefff;border:1px solid rgba(0,255,247,.45);background:rgba(0,255,247,.08);white-space:nowrap;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .r{display:flex;align-items:center;gap:10px;padding:7px 10px;margin-bottom:5px;border-radius:10px;border:1px solid rgba(0,255,247,.10);background:rgba(0,255,247,.035)}
 .r ha-icon{--mdc-icon-size:16px;color:#00fff7;flex:none} .r.dim{opacity:.62} .r.dim ha-icon{color:#5aa9b8}
 .r.bad{border-color:rgba(255,90,120,.35);background:rgba(255,80,110,.06)} .r.bad ha-icon,.r.bad u{color:#ff7088}
@@ -4203,36 +4330,36 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .r b{font-weight:400;font-size:12.5px;color:rgba(230,245,250,.93);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .r b.wrap{white-space:normal}
 .vrbars{display:flex;align-items:flex-end;gap:3px;height:26px;margin-top:4px;max-width:140px} .vrbars i{flex:1;min-height:3px;border-radius:2px 2px 0 0;background:linear-gradient(#00fff7,rgba(0,255,247,.25));box-shadow:0 0 6px rgba(0,255,247,.35)} .vrbars i.a{background:linear-gradient(#ffbe55,rgba(255,190,85,.25));box-shadow:0 0 6px rgba(255,190,85,.35)}
-.r s{text-decoration:none;flex:none;font-size:8.5px;font-weight:700;letter-spacing:.12em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.35)}
-.r u{text-decoration:none;flex:none;font-size:9px;font-weight:700;letter-spacing:.08em;color:rgba(150,220,235,.7)}
-.x{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;color:rgba(150,220,235,.5);cursor:pointer}
+.r s{text-decoration:none;flex:none;font-size:10px;font-weight:700;letter-spacing:.07em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.35)}
+.r u{text-decoration:none;flex:none;font-size:10px;font-weight:700;letter-spacing:.05em;color:rgba(150,220,235,.74)}
+.x{flex:none;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:12px;color:rgba(150,220,235,.74);cursor:pointer}
 .x:hover{color:#ff7088;background:rgba(255,80,110,.12)}
 .rt{cursor:pointer;padding:10px 12px} .rt .r{margin:0} .rt:active{transform:scale(.99)}
 .rt.on{border-color:rgba(61,255,168,.55)} .rt.on s{color:#3dffa8;border-color:#3dffa8}
 .rt.off s{color:rgba(255,120,140,.85);border-color:rgba(255,120,140,.6)}
 .rt .x{margin-left:8px} .lnk{display:inline-block;margin-top:6px;font-size:11px;letter-spacing:.12em;color:var(--ac,#00fff7);cursor:pointer;opacity:.8} .lnk:hover{opacity:1}
 .gmsg{margin:8px 2px;padding:8px 10px;border-radius:8px;font-size:12px;letter-spacing:.08em;border:1px solid rgba(0,255,247,.25);color:#7fffe9} .gmsg.warn{color:#ffd166;border-color:rgba(255,209,102,.4)} .gmsg.bad{color:#ff6b7a;border-color:rgba(255,107,122,.5)} .gmsg[hidden]{display:none}
-.hint{font-size:8.5px;letter-spacing:.14em;color:rgba(150,220,235,.55);margin:6px 2px 0}
+.hint small{font-size:inherit} .hint{font-size:10px;letter-spacing:.08em;color:rgba(150,220,235,.74);margin:6px 2px 0}
 .rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:7px}
 .rt{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px 9px;border-radius:12px;border:1px solid rgba(0,255,247,.14);background:rgba(0,255,247,.035)}
 .rt.here{border-color:rgba(0,255,247,.6);box-shadow:inset 0 0 14px rgba(0,255,247,.14)} .rt.lit{background:linear-gradient(160deg,rgba(255,200,90,.09),rgba(0,255,247,.03))}
-.rn{display:flex;align-items:center;gap:6px;min-width:0} .rn ha-icon{--mdc-icon-size:15px;color:#00fff7;flex:none} .rn b{font-size:10px;font-weight:700;letter-spacing:.12em;color:#e6f5fa;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rn s{margin-left:auto;text-decoration:none;font-size:7.5px;font-weight:700;letter-spacing:.14em;color:#00fff7}
-.rv{display:flex;align-items:baseline;gap:8px} .rtemp{font-size:19px;font-weight:300;color:#fff;line-height:1.1} .rh{font-size:10px;letter-spacing:.06em;color:rgba(150,220,235,.7)} .rv .fl{--mdc-icon-size:15px;color:#ffa94d;align-self:center}
-.rs{display:flex;flex-wrap:wrap;gap:3px} .rc{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:7.5px;font-weight:700;letter-spacing:.08em;padding:2px 6px;border-radius:9px;border:1px solid rgba(150,220,235,.16);color:rgba(150,220,235,.55);background:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .rc ha-icon{--mdc-icon-size:12px;flex:none}
+.rn{display:flex;align-items:center;gap:6px;min-width:0} .rn ha-icon{--mdc-icon-size:15px;color:#00fff7;flex:none} .rn b{font-size:10px;font-weight:700;letter-spacing:.12em;color:#e6f5fa;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .rn s{margin-left:auto;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.08em;color:#00fff7}
+.rv{display:flex;align-items:baseline;gap:8px} .rtemp{font-size:19px;font-weight:300;color:#fff;line-height:1.1} .rh{font-size:10px;letter-spacing:.06em;color:rgba(150,220,235,.74)} .rv .fl{--mdc-icon-size:15px;color:#ffa94d;align-self:center}
+.rs{display:flex;flex-wrap:wrap;gap:3px} .rc{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:10px;font-weight:700;letter-spacing:.05em;padding:2px 6px;border-radius:9px;border:1px solid rgba(150,220,235,.16);color:rgba(150,220,235,.74);background:none;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis} .rc ha-icon{--mdc-icon-size:12px;flex:none}
 .rc.on{color:#ffd27f;border-color:rgba(255,200,90,.45);background:rgba(255,200,90,.08);cursor:pointer} .rc.on:hover{background:rgba(255,200,90,.18)} .rc.live{color:#7fefff;border-color:rgba(0,255,247,.4)} .rc.warn{color:#ffbe55;border-color:rgba(255,190,85,.5)}
 .r.warn{border-color:rgba(255,190,85,.4)} .r.warn ha-icon{color:#ffbe55}
 #hgraph{margin:2px 0 4px} .hg{position:relative;height:86px;margin-bottom:6px;border-radius:10px;background:rgba(0,0,0,.2);border:1px solid rgba(0,255,247,.1);overflow:hidden}
 .hg svg{position:absolute;inset:0;width:100%;height:100%} .hg .heat rect{fill:rgba(255,169,77,.16)} .hg .set{fill:none;stroke:#ffa94d;stroke-width:1.5;stroke-dasharray:5 4;vector-effect:non-scaling-stroke} .hg .now{fill:none;stroke:#00fff7;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 3px rgba(0,255,247,.6))}
-.hgl{position:absolute;font-size:8px;font-weight:700;letter-spacing:.1em;color:rgba(150,220,235,.6);pointer-events:none} .hgl.tk{bottom:3px;transform:translateX(-50%)} .hgl.nm{left:8px;top:4px;color:#7fefff}
-.hgk{display:flex;align-items:center;gap:6px;font-size:7.5px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.55);margin:0 2px 4px} .hgk .k{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px} .hgk .k.now{background:#00fff7} .hgk .k.set{background:#ffa94d} .hgk .k.heat{height:8px;background:rgba(255,169,77,.3)}
+.hgl{position:absolute;font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74);pointer-events:none} .hgl.tk{bottom:3px;transform:translateX(-50%)} .hgl.nm{left:8px;top:4px;color:#7fefff}
+.hgk{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(150,220,235,.74);margin:0 2px 4px} .hgk .k{display:inline-block;width:14px;height:3px;border-radius:2px;margin-left:6px} .hgk .k.now{background:#00fff7} .hgk .k.set{background:#ffa94d} .hgk .k.heat{height:8px;background:rgba(255,169,77,.3)}
 .row.vc{margin:-2px 0 8px 30px}
 .dchart{display:grid;grid-template-columns:repeat(24,1fr);gap:3px;align-items:end;height:84px;padding:4px 2px 0;border-bottom:1px solid rgba(0,255,247,.18)}
 .dc{display:flex;flex-direction:column-reverse;height:100%;border-radius:3px 3px 0 0;background:rgba(0,255,247,.03);overflow:hidden} .dc.later{background:transparent;opacity:.35} .dc.nowc{box-shadow:0 0 0 1px rgba(0,255,247,.5)}
 .dc i{display:block;flex:none;min-height:2px} .dc i.movement,.dkey .movement i{background:#00b8d9} .dc i.spoke,.dkey .spoke i{background:#b48cff} .dc i.outside,.dkey .outside i{background:#ffa94d} .dc i.you,.dkey .you i{background:#3dffa8}
-.dticks{position:relative;height:12px;margin:2px 2px 0} .dticks span{position:absolute;font-size:7.5px;font-weight:700;letter-spacing:.1em;color:rgba(150,220,235,.5)}
-.dkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px} .dkey span{display:inline-flex;align-items:center;gap:5px;font-size:8px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.7)} .dkey i{display:inline-block;width:8px;height:8px;border-radius:2px}
-.pran{font-size:8px;font-weight:700;letter-spacing:.12em;color:rgba(61,255,168,.75);margin-top:5px} .pran.bad{color:#ff6b80}
-.e{padding:10px 12px;text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(150,200,215,.45)}
+.dticks{position:relative;height:12px;margin:2px 2px 0} .dticks span{position:absolute;font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)}
+.dkey{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:4px} .dkey span{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(150,220,235,.74)} .dkey i{display:inline-block;width:8px;height:8px;border-radius:2px}
+.pran{font-size:10px;font-weight:700;letter-spacing:.07em;color:rgba(61,255,168,.75);margin-top:5px} .pran.bad{color:#ff6b80}
+.e{padding:10px 12px;text-align:center;font-size:11px;letter-spacing:.2em;color:rgba(150,200,215,.74)}
 /* settings */
 .set{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;align-items:start}
 .side{position:sticky;top:calc(74px + var(--sat));padding:12px;display:flex;flex-direction:column;gap:4px}
@@ -4241,19 +4368,19 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .menu.here{border-color:rgba(0,255,247,.22)}
 .mh{display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:14px;text-align:left;font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:#bfefff}
 .mh ha-icon{--mdc-icon-size:19px;color:#5fd8e6;flex:none} .mh span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mh u{text-decoration:none;font-size:10px;letter-spacing:0;font-weight:600;color:rgba(150,220,235,.7);border:1px solid rgba(0,255,247,.2);border-radius:9px;padding:1px 7px}
+.mh u{text-decoration:none;font-size:10px;letter-spacing:0;font-weight:600;color:rgba(150,220,235,.74);border:1px solid rgba(0,255,247,.2);border-radius:9px;padding:1px 7px}
 .mh .chev{--mdc-icon-size:18px;transition:transform .2s} .menu.open .chev{transform:rotate(180deg)}
 .mh:hover{background:rgba(0,255,247,.05)} .menu.here .mh>ha-icon:first-child{color:#00fff7}
 .mi{display:none;flex-direction:column;gap:2px;padding:0 6px 8px 14px} .menu.open .mi{display:flex}
 .nav{display:flex;align-items:center;gap:12px;text-align:left;padding:10px 12px;border-radius:12px;border:1px solid transparent}
 .nav ha-icon{--mdc-icon-size:20px;color:#5fd8e6;flex:none}
 .nav span{display:flex;flex-direction:column;min-width:0} .nav b{font-weight:500;font-size:13.5px;color:#e6f5fa}
-.nav i{font-style:normal;font-size:10.5px;color:rgba(150,220,235,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav i{font-style:normal;font-size:10.5px;color:rgba(150,220,235,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nav:hover{background:rgba(0,255,247,.05)}
 .nav span{flex:1}
-.onoff{flex:none;font-style:normal;font-size:8.5px;font-weight:700;letter-spacing:.14em;padding:2px 7px;border-radius:8px;color:rgba(150,220,235,.45);border:1px solid rgba(150,220,235,.18)}
+.onoff{flex:none;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:8px;color:rgba(150,220,235,.74);border:1px solid rgba(150,220,235,.18)}
 .onoff.on{color:#7fefff;border-color:rgba(0,255,247,.45);background:rgba(0,255,247,.08)}
-.ssec{margin:12px 10px 4px;font-size:9px;font-weight:700;letter-spacing:.26em;color:rgba(127,239,255,.55)}
+.ssec{margin:12px 10px 4px;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(127,239,255,.74)}
 .sfind{display:flex;align-items:center;gap:8px;margin:2px 0 6px;padding:7px 11px;border-radius:12px;border:1px solid rgba(0,255,247,.25);background:rgba(0,255,247,.04)}
 .sfind input{flex:1;min-width:0;background:none;border:none;outline:none} .sfind:focus-within{border-color:rgba(0,255,247,.6)}
 #snav{display:flex;flex-direction:column;gap:4px}
@@ -4263,9 +4390,9 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .bh{display:flex;align-items:center;gap:14px;margin-bottom:16px}
 .bh>ha-icon{--mdc-icon-size:28px;color:#00fff7;filter:drop-shadow(0 0 6px rgba(0,255,247,.6))}
 .bh>div:not(.chips){flex:1}
-.bt{font-size:15px;font-weight:700;letter-spacing:.32em;color:#dff6fa} .bs{font-size:12px;color:rgba(150,220,235,.7);margin-top:3px}
+.bt{font-size:15px;font-weight:700;letter-spacing:.32em;color:#dff6fa} .bs{font-size:12px;color:rgba(150,220,235,.74);margin-top:3px}
 .chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.chips span{font-size:8.5px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:9px;color:#7fefff;border:1px solid rgba(0,255,247,.3)}
+.chips span{font-size:10px;font-weight:700;letter-spacing:.07em;padding:3px 8px;border-radius:9px;color:#7fefff;border:1px solid rgba(0,255,247,.3)}
 .add,.find{display:flex;align-items:center;gap:10px;margin-bottom:10px;padding:8px 12px;border-radius:12px;border:1px dashed rgba(0,255,247,.35);background:rgba(0,255,247,.03)}
 .add .when{flex:none;width:120px;border-left:1px solid rgba(0,255,247,.2);padding-left:10px}
 .find{border-style:solid;border-color:rgba(0,255,247,.15)}
@@ -4276,7 +4403,15 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .btn{flex:none;font-size:10px;font-weight:700;letter-spacing:.16em;padding:8px 16px;border-radius:10px;color:#041016;background:linear-gradient(90deg,#00c8ff,#00fff7);box-shadow:0 0 12px rgba(0,255,247,.35)}
 .btn.sm{padding:6px 12px} .r.prop{flex-wrap:wrap;gap:8px} .r.prop .btn{flex:none} .btn[disabled]{opacity:.35;cursor:default} .btn.ghost{color:#7fefff;background:none;border:1px solid rgba(0,255,247,.35);box-shadow:none}
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,255,247,.15);position:sticky;bottom:0}
-#status{flex:1;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.6)}
+/* Save stays in reach while a long page is scrolled. The card may not clip, or the bar sticks to the card instead of the screen. */
+.set>.body{overflow:visible}
+.savebar{z-index:1;margin:18px -12px 0;padding:12px;border-radius:14px;border:1px solid transparent;border-top-color:rgba(0,255,247,.15);background:#0b1322;flex-wrap:wrap}
+.savebar.dirty{bottom:10px;border-color:rgba(255,190,85,.5);background:#0b1322;box-shadow:0 8px 30px #000a}
+#status{overflow-wrap:anywhere}
+.tin{min-width:0;padding:7px 10px;border-radius:10px;border:1px solid rgba(0,255,247,.3);background:rgba(0,0,0,.25)}
+.lane>.card,.set>.body{scroll-margin:120px 0 90px}
+[data-act]:focus-visible,.tabs button:focus-visible,.brief:focus-visible{outline:2px solid #00fff7;outline-offset:2px}
+#status{flex:1;font-size:10px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.74)}
 #status.ok{color:#3dffa8} #status.warn{color:#ffbe55} #status.bad{color:#ff7088;letter-spacing:.02em;font-weight:400;font-size:12px}
 .formwrap{--primary-color:#00fff7;--accent-color:#00fff7;--primary-text-color:#e6f5fa;--secondary-text-color:rgba(150,220,235,.75);
   --disabled-text-color:rgba(150,220,235,.4);--divider-color:rgba(0,255,247,.18);--card-background-color:#0c1424;--secondary-background-color:#0c1424;
@@ -4337,24 +4472,24 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .box.new{border-style:dashed;border-color:#ffbe55;box-shadow:0 0 10px rgba(255,190,85,.5)} .box.new span{background:#ffbe55}
 .spmsg{min-height:16px;font-size:12px;color:#7fefff;margin:4px 2px} .spmsg.ans{font-size:13.5px;line-height:1.45;color:#e6f5fa}
 @media (max-width: 1100px){ .spotgrid{grid-template-columns:1fr} }
-.pill{font-size:8.5px;font-weight:700;letter-spacing:.12em;padding:3px 8px;border-radius:9px;color:rgba(150,220,235,.5);border:1px solid rgba(150,220,235,.2)}
+.pill{font-size:10px;font-weight:700;letter-spacing:.07em;padding:3px 8px;border-radius:9px;color:rgba(150,220,235,.74);border:1px solid rgba(150,220,235,.2)}
 .pill.on{color:#00fff7;border-color:rgba(0,255,247,.5)} .pill.warn{color:#ffbe55;border-color:rgba(255,190,85,.5)}
-.night{flex-wrap:wrap} .night span{font-size:12px;color:rgba(150,220,235,.8)} .night input[type=time]{flex:none;width:auto;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:4px 8px;color-scheme:dark}
+.night{flex-wrap:wrap} .night span{font-size:12px;color:rgba(150,220,235,.80)} .night input[type=time]{flex:none;width:auto;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:4px 8px;color-scheme:dark}
 .mllist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(360px,100%),1fr));gap:12px;margin-top:6px}
 .ml{padding:12px 14px} .ml .r{margin:0;background:none;border:none;padding:0 0 6px} .ml.off{opacity:.55} .doc.bad{border-left:3px solid var(--bad,#ff6b80)} .doc.warn{border-left:3px solid var(--warn,#ffbe55)} .doc.ok ha-icon{color:var(--ok,#3dffa8)} .x.pin ha-icon{color:var(--accent,#00fff7)} .x ha-icon{--mdc-icon-size:16px}
 .r ha-icon.lit,.ml ha-icon.lit{color:#ffd76a;filter:drop-shadow(0 0 6px rgba(255,215,106,.7))}
 .mlsub{display:flex;align-items:center;gap:6px;font-size:11.5px;color:rgba(150,220,235,.75);margin:2px 0 8px} .mlsub ha-icon{--mdc-icon-size:14px;color:#5fd8e6}
 .doclist{display:flex;flex-direction:column;gap:18px;margin-top:6px}
 .docsum{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid rgba(61,255,168,.35);border-radius:14px;background:rgba(61,255,168,.06)}
-.docsum ha-icon{color:var(--ok,#3dffa8)} .docsum b{font-size:14px} .docsum span{margin-left:auto;font-size:11px;letter-spacing:.08em;color:rgba(150,220,235,.7)}
+.docsum ha-icon{color:var(--ok,#3dffa8)} .docsum b{font-size:14px} .docsum span{margin-left:auto;font-size:11px;letter-spacing:.08em;color:rgba(150,220,235,.74)}
 .docsum.warn{border-color:rgba(255,190,85,.45);background:rgba(255,190,85,.07)} .docsum.warn ha-icon{color:var(--warn,#ffbe55)}
 .docprobs{display:grid;gap:10px} .docprob{padding:12px 14px} .docprob .r{margin:0;background:none;border:none;padding:0 0 6px}
 .docfix{font-size:12px;color:#e6f7fa;padding:8px 10px;border-radius:8px;background:rgba(255,255,255,.04)}
-.docarea .h{margin-top:0} .docshared{font-size:11.5px;color:rgba(150,220,235,.7);margin:-2px 2px 8px}
+.docarea .h{margin-top:0} .docshared{font-size:11.5px;color:rgba(150,220,235,.74);margin:-2px 2px 8px}
 .docgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(230px,100%),1fr));gap:8px}
 .doctile{display:flex;align-items:flex-start;gap:8px;padding:9px 12px;border:1px solid rgba(0,255,247,.14);border-radius:10px;background:rgba(0,255,247,.03);min-width:0}
 .doctile ha-icon{--mdc-icon-size:16px;color:var(--ok,#3dffa8);flex:0 0 auto;margin-top:1px}
-.doctile span{display:flex;flex-direction:column;gap:2px;min-width:0} .doctile b{font-size:12.5px;font-weight:500;overflow-wrap:anywhere} .doctile i{font-style:normal;font-size:11px;color:rgba(150,220,235,.65);overflow-wrap:anywhere}
+.doctile span{display:flex;flex-direction:column;gap:2px;min-width:0} .doctile b{font-size:12.5px;font-weight:500;overflow-wrap:anywhere} .doctile i{font-style:normal;font-size:11px;color:rgba(150,220,235,.74);overflow-wrap:anywhere}
 .chips.left{justify-content:flex-start}
 .mlform{margin-top:14px;border-color:rgba(0,255,247,.55)} .row.end{justify-content:flex-end;margin-top:10px} .row.end .spmsg{flex:1;color:#ff7088}
 .tg{position:relative;flex:none;width:34px;height:18px;cursor:pointer} .tg input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
@@ -4363,24 +4498,24 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .tg input:checked+i{background:rgba(0,255,247,.35)} .tg input:checked+i::after{left:18px;background:#00fff7;box-shadow:0 0 6px #00fff7}
 .tlp{max-width:1100px}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.filters button{font-size:9.5px;font-weight:700;letter-spacing:.14em;padding:5px 10px;border-radius:10px;color:rgba(150,220,235,.7);border:1px solid rgba(0,255,247,.18)}
+.filters button{font-size:10px;font-weight:700;letter-spacing:.08em;padding:5px 10px;border-radius:10px;color:rgba(150,220,235,.74);border:1px solid rgba(0,255,247,.18)}
 .filters button b{font-weight:700;color:#7fefff;margin-left:4px} .filters button.on{color:#041016;background:#00fff7;border-color:#00fff7} .filters button.on b{color:#041016}
 .day{font-size:10px;font-weight:700;letter-spacing:.3em;color:#00fff7;margin:16px 0 8px;padding-bottom:6px;border-bottom:1px solid rgba(0,255,247,.18)}
 .tli{display:grid;grid-template-columns:48px 30px minmax(0,1fr) auto;align-items:center;gap:10px;padding:6px 4px;position:relative}
 .tli.focus{background:rgba(0,255,247,.08);outline:1px solid rgba(0,255,247,.45);border-radius:10px}
-.tli .tm{font-size:11px;font-weight:700;color:rgba(150,220,235,.7);text-align:right}
+.tli .tm{font-size:11px;font-weight:700;color:rgba(150,220,235,.74);text-align:right}
 .tli .dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid rgba(0,255,247,.35);background:rgba(0,255,247,.06)}
 .tli .dot ha-icon{--mdc-icon-size:15px;color:#00fff7}
-.tli .tx{min-width:0} .tli .tx b{display:block;font-weight:400;font-size:13px;line-height:1.4;color:#e6f5fa;overflow-wrap:anywhere} .tli .tx i{display:block;font-style:normal;font-size:11px;line-height:1.35;color:rgba(150,220,235,.6);margin-top:2px;overflow-wrap:anywhere}
-.tli s{text-decoration:none;font-size:8.5px;font-weight:700;letter-spacing:.12em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.3)}
+.tli .tx{min-width:0} .tli .tx b{display:block;font-weight:400;font-size:13px;line-height:1.4;color:#e6f5fa;overflow-wrap:anywhere} .tli .tx i{display:block;font-style:normal;font-size:11px;line-height:1.35;color:rgba(150,220,235,.74);margin-top:2px;overflow-wrap:anywhere}
+.tli s{text-decoration:none;font-size:10px;font-weight:700;letter-spacing:.07em;padding:2px 7px;border-radius:8px;color:#7fefff;border:1px solid rgba(0,255,247,.3)}
 .tli.k-held,.tli.k-noticed{opacity:.65} .tli.k-health .dot{border-color:rgba(255,190,85,.5)} .tli.k-health .dot ha-icon{color:#ffbe55}
 .tli.k-visitor .dot{border-color:rgba(61,255,168,.5)} .tli.k-visitor .dot ha-icon{color:#3dffa8} .tli.k-light .dot ha-icon{color:#ffd76a} .tli.k-critical .dot{border-color:#ff5a78;background:rgba(255,80,110,.15)} .tli.k-critical .dot ha-icon{color:#ff5a78}
 .modes{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
-.mode{display:flex;align-items:center;gap:6px;font-size:9.5px;font-weight:700;letter-spacing:.14em;padding:5px 11px;border-radius:12px;color:rgba(150,220,235,.75);border:1px solid rgba(0,255,247,.25)}
+.mode{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;letter-spacing:.08em;padding:5px 11px;border-radius:12px;color:rgba(150,220,235,.75);border:1px solid rgba(0,255,247,.25)}
 .mode ha-icon{--mdc-icon-size:14px} .mode.lit{color:#00fff7;border-color:rgba(0,255,247,.55)} .mode.run{color:#e6f5fa;border-color:rgba(0,255,247,.4);background:rgba(0,255,247,.06)} .mode.on{color:#041016;background:#ffbe55;border-color:#ffbe55;box-shadow:0 0 12px rgba(255,190,85,.45)}
 .digest{display:flex;align-items:center;gap:12px;margin-bottom:14px;padding:12px 14px;border-radius:14px;border:1px solid rgba(0,255,247,.35);background:rgba(0,255,247,.06)}
 .digest>ha-icon{--mdc-icon-size:22px;color:#00fff7;flex:none} .digest .dt{flex:1;min-width:0}
-.digest .dt b{display:block;font-weight:400;font-size:13.5px;line-height:1.45;color:#e6f5fa} .digest .dt i{display:block;font-style:normal;font-size:9px;font-weight:700;letter-spacing:.16em;color:rgba(150,220,235,.6);margin-top:4px}
+.digest .dt b{display:block;font-weight:400;font-size:13.5px;line-height:1.45;color:#e6f5fa} .digest .dt i{display:block;font-style:normal;font-size:10px;font-weight:700;letter-spacing:.10em;color:rgba(150,220,235,.74);margin-top:4px}
 .en{display:grid;grid-template-columns:120px minmax(0,1fr) 54px;align-items:center;gap:8px;margin-bottom:7px;font-size:11.5px}
 .en span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:rgba(230,245,250,.9)} .en u{text-decoration:none;text-align:right;font-weight:700;font-size:10.5px;color:#7fefff}
 .bar2{position:relative;height:7px;border-radius:4px;background:rgba(0,255,247,.08)} .bar2 i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:linear-gradient(90deg,#00a8ff,#00fff7)}
@@ -4390,7 +4525,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 /* lists on the House, Mind and Security tabs: rows in a card in the column they belong with */
 .mgrow{width:100%;text-align:left;cursor:pointer;font:inherit}
 .mgrow u{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mgrow .go,.hc .go{--mdc-icon-size:18px;color:rgba(150,220,235,.5);flex:none}
+.mgrow .go,.hc .go{--mdc-icon-size:18px;color:rgba(150,220,235,.74);flex:none}
 .mgrow:hover{border-color:rgba(0,255,247,.4);background:rgba(0,255,247,.07)} .mgrow:hover .go{color:#00fff7}
 .mgrow:focus-visible,.hc:focus-visible,.shb:focus-visible{outline:2px solid #00fff7;outline-offset:2px}
 /* the editor for one of those lists: a sheet over the page */
@@ -4404,18 +4539,18 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 /* Settings front page */
 .shist{padding:8px} .shist .r{margin-bottom:5px} .shist small{display:block} .sundo{flex:none;display:flex;align-items:center;gap:5px;padding:5px 10px;font-size:10px;letter-spacing:.12em} .sundo ha-icon{--mdc-icon-size:14px}
 .shb{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border-radius:10px} .shb ha-icon{--mdc-icon-size:16px} .shb:hover{background:rgba(0,255,247,.05)}
-.hsec{margin:20px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(127,239,255,.6)}
+.hsec{margin:20px 2px 8px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:rgba(127,239,255,.74)}
 .hrow,.hgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .hc{display:flex;align-items:center;gap:12px;min-width:0;padding:13px 14px;border-radius:14px;text-align:left;border:1px solid rgba(0,255,247,.14);background:rgba(0,255,247,.03)}
 .hc>ha-icon:first-child{--mdc-icon-size:22px;color:#5fd8e6;flex:none}
 .hc span{display:flex;flex-direction:column;gap:2px;flex:1;min-width:0}
 .hc b{font-size:14px;font-weight:500;color:#e6f5fa}
-.hc i{font-style:normal;font-size:11px;line-height:1.35;color:rgba(150,220,235,.62);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.hc i{font-style:normal;font-size:11px;line-height:1.35;color:rgba(150,220,235,.74);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .hc em{flex:none;font-style:normal;font-size:10px;font-weight:600;color:rgba(150,220,235,.75);border:1px solid rgba(0,255,247,.2);border-radius:9px;padding:1px 8px}
 .hc:hover{border-color:rgba(0,255,247,.4);background:rgba(0,255,247,.07)} .hc:hover>ha-icon:first-child{color:#00fff7}
 .hc.act{border-color:rgba(0,255,247,.3);background:linear-gradient(160deg,rgba(0,200,255,.09),rgba(0,255,247,.03))}
 @media (max-width: 1100px){ .hrow,.hgrid{grid-template-columns:repeat(2,minmax(0,1fr))} }
-.hx{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;border-radius:8px;color:rgba(150,220,235,.55);border:1px solid rgba(0,255,247,.14);background:transparent}
+.hx{flex:none;display:flex;align-items:center;justify-content:center;width:28px;height:28px;margin-left:6px;border-radius:8px;color:rgba(150,220,235,.74);border:1px solid rgba(0,255,247,.14);background:transparent}
 .hx ha-icon{--mdc-icon-size:16px} .hx:hover,.hx:focus-visible{color:#00fff7;border-color:rgba(0,255,247,.45);outline:none} .hx:disabled{opacity:.4}
 /* the longest settings pages fold into sections */
 .sec{margin:0 0 10px;border-radius:14px;border:1px solid rgba(0,255,247,.1);background:rgba(0,255,247,.015)}
@@ -4425,17 +4560,22 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .sec>summary::-webkit-details-marker{display:none}
 .sec>summary:hover{background:rgba(0,255,247,.04)} .sec>summary:focus-visible{outline:2px solid #00fff7;outline-offset:-2px}
 .sec>summary span{flex:1}
-.sec>summary em{font-style:normal;font-size:10px;letter-spacing:0;font-weight:600;color:rgba(150,220,235,.7);border:1px solid rgba(0,255,247,.2);border-radius:9px;padding:1px 7px}
-.sec>summary .chev{--mdc-icon-size:18px;color:rgba(150,220,235,.55);transition:transform .2s} .sec[open]>summary .chev{transform:rotate(180deg)}
+.sec>summary em{font-style:normal;font-size:10px;letter-spacing:0;font-weight:600;color:rgba(150,220,235,.74);border:1px solid rgba(0,255,247,.2);border-radius:9px;padding:1px 7px}
+.sec>summary .chev{--mdc-icon-size:18px;color:rgba(150,220,235,.74);transition:transform .2s} .sec[open]>summary .chev{transform:rotate(180deg)}
 .sec>ha-form{display:block;padding:2px 14px 14px}
 @media (max-width: 720px){ .hrow,.hgrid{grid-template-columns:1fr} .sheet{padding:0} .sheetc{max-height:100dvh;height:100dvh;border-radius:0} .sheetc>.body{padding:14px 12px} .sh.shb{display:flex} .mgrow u{display:none} }
 @media (prefers-reduced-motion: reduce){ .sec>summary .chev{transition:none} }
 @media (max-width: 1100px){ .cols{grid-template-columns:1fr 1fr} .rm{display:none} .set{grid-template-columns:230px minmax(0,1fr)} .nav i{display:none} }
-@media (max-width: 900px){ .ask{display:none} }
+/* narrow screens: asking gets its own row instead of going away */
+@media (max-width: 899px){ .top{flex-wrap:wrap;height:auto;min-height:calc(56px + var(--sat));row-gap:0;padding-bottom:8px !important} .top .ttl{flex:0 1 auto;min-width:0;letter-spacing:.2em;overflow:hidden;text-overflow:ellipsis} .tabs button{letter-spacing:.06em;padding:5px 8px} .top .brief{margin-left:auto} .ask{order:9;flex:1 1 100%;max-width:none;margin:0} .side{top:calc(118px + var(--sat))} }
 @media (max-width: 720px){ .page{padding:10px} .top{padding:var(--sat) max(8px, var(--sar)) 0 max(8px, var(--sal));gap:6px} .top .ttl{letter-spacing:.2em;font-size:12px;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1} .tabs{margin-left:0} .tabs button{padding:6px 9px} .brief span{display:none} .brief{padding:6px 8px}
   .tli{align-items:start} .tli .tm{padding-top:6px} .card{padding:12px} .body{padding:14px 12px} .en{grid-template-columns:90px minmax(0,1fr) 46px} .reply{margin:8px 10px 0} .reply .q{display:none}
   .r{flex-wrap:wrap} .r b{white-space:normal} .formwrap ha-form{max-width:100%} .spotgrid{gap:12px} .digest{flex-wrap:wrap;align-items:flex-start} .digest .dt{flex:1 1 calc(100% - 40px)} .digest .dt b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;cursor:pointer} .digest.open .dt b{-webkit-line-clamp:unset;display:block} .digest .btn{flex:1 1 100%;text-align:center;justify-content:center} .filters{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px} .filters button{flex:none} .modes{justify-content:center} .tli{grid-template-columns:40px 28px minmax(0,1fr)} .tli s{display:none} .add .when{width:84px}  .cols{grid-template-columns:1fr} .head{flex-direction:column;text-align:center} .head img{width:120px;height:120px} .ti{font-size:22px} .st{justify-content:center;flex-wrap:wrap} .st .s{flex:1 1 calc(33.3% - 8px)}
-  .set{grid-template-columns:1fr} .side{position:static;padding:8px 0} .sh{display:none} .nav i{display:none} .nav{padding:8px 10px} .tabs span{display:none} }
+  .set{grid-template-columns:1fr} .side{position:static;padding:8px 0} .sh{display:none} .nav i{display:none} .nav{padding:8px 10px} .top{padding-top:calc(var(--sat) + 8px)}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;gap:0;padding:4px max(4px,var(--sar)) calc(4px + var(--sab)) max(4px,var(--sal));border-radius:0;border-width:1px 0 0;background:#080d19}
+  .tabs button{flex:1 1 0;min-width:0;flex-direction:column;gap:3px;min-height:48px;justify-content:center;padding:4px 0;letter-spacing:.02em} .tabs button ha-icon{--mdc-icon-size:20px}
+  .side[data-at="home"] #snav>:not(.note),.side[data-at="page"] #snav>:not(.here,.note){display:none}
+  .page{padding-bottom:calc(74px + var(--sab))} .savebar{bottom:calc(58px + var(--sab))} .savebar.dirty{bottom:calc(66px + var(--sab))} .sheetc .savebar{bottom:0} }
 .frigatehealth summary{cursor:pointer;font-size:11px;color:#9be4e9}
 .hscore summary{cursor:pointer;font-size:11px;color:#9be4e9;margin:4px 0} .hscore .hsn{display:block;font-size:10px;color:#a8bccb;margin-top:4px}
 .frigatehealth small{display:block;flex-basis:100%;font-size:10px;color:#a8bccb;overflow-wrap:anywhere}

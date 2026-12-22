@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Ha igent mondasz a Sentient fűtésemelési ajánlatára, a közben félrehallott szó már nem akadályozza meg, és a kikapcsolt termosztátról most azonnal elhangzik, hogy ki van kapcsolva.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "A kiválasztott táblagépeken az élő kamerakép elsőbbséget kaphat a felugró pillanatképekkel szemben.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Mostantól beállíthatod, mennyi ideig látszanak a felugró kameraképek a tableteken. Az alapérték 15 másodperc.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "A Sentient irányítópultnak mostantól saját telefonos elrendezése van: elöl a gömb, alatta teljes méretű csempék, és minden panel nagyítás nélkül olvasható.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "A Beállítások mostantól csak azt menti, amit módosítottál, így egy nyitva hagyott oldal nem vonhat vissza máshol végzett módosítást, a keresés pedig a pontos beállítást nyitja meg.",
  "Volume is at {b}%.": "A hangerő {b}%.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "{b}% hangerőt kértem, de a hangszóró még nem erősítette meg.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}: változatlanul hagytam, mert előbb kérdezni kell. Mondd a nevét, ha módosítanád.",

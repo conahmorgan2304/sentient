@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "当你对 Sentient 提出调高暖气的建议回答“好”时，中间听错的一个词不再会让它中断，已关闭的恒温器现在会立刻被说明是关着的。",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "在选定的平板电脑上，摄像头实时画面可以优先于抓拍图片弹窗。",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "现在可以设置平板上摄像头快照弹窗的显示时间。默认为 15 秒。",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient 仪表板现在有专门的手机布局：最上面是光球，下面是完整大小的磁贴，每个面板无需放大即可阅读。",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "设置现在只保存你改过的内容，因此一直开着的页面不会撤销在别处所做的更改，搜索也会直接打开对应的设置。",
  "Volume is at {b}%.": "音量为 {b}%。",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "已请求将音量设为 {b}%，但音箱尚未确认。",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}设为先询问，所以保持原样。如果想更改，请说出它的名字。",

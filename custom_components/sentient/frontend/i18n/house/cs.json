@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Když řeknete ano na nabídku Sentient zvýšit topení, nepřekazí to už zkomolené slovo uprostřed a vypnutý termostat se teď ohlásí hned.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Na vybraných tabletech může mít živý obraz z kamery přednost před vyskakovacími snímky.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Teď můžete nastavit, jak dlouho se snímek z kamery na tabletu zobrazuje. Výchozí doba je 15 sekund.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Panel Sentient má nyní vlastní rozvržení pro telefon: nejdřív koule, pod ní dlaždice v plné velikosti a každý panel čitelný bez přibližování.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Nastavení nyní ukládá jen to, co jste změnili, takže otevřená stránka nevrátí změnu provedenou jinde, a hledání otevře přímo dané nastavení.",
  "Volume is at {b}%.": "Hlasitost je na {b} %.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Požádal jsem o hlasitost {b} %, ale reproduktor to zatím nepotvrdil.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Zařízení {a} zůstalo, jak bylo, protože je třeba se nejdřív zeptat. Pokud ho chcete změnit, řekněte jeho název.",

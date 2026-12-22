@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "暖房を上げましょうかという Sentient の提案に「はい」と答えたとき、途中の聞き間違いで止まらなくなり、電源が切れているサーモスタットはすぐに「切れています」と伝えられるようになりました。",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "選んだタブレットでは、スナップショットのポップアップよりカメラのライブ映像を優先できます。",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "タブレットでカメラのスナップショットを表示する時間を選べるようになりました。既定値は15秒です。",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentientダッシュボードにスマートフォン専用のレイアウトができました。最初にオーブ、その下に通常サイズのタイルが並び、どのパネルも拡大せずに読めます。",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "設定は変更した項目だけを保存するようになりました。開いたままのページが別の場所での変更を元に戻すことはなく、検索から目的の設定が直接開きます。",
  "Volume is at {b}%.": "音量は {b}% です。",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "音量を {b}% にするよう頼みましたが、スピーカーからまだ確認がありません。",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a}は先に確認する設定なので、そのままにしました。変えたいときは名前を言ってください。",

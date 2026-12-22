@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Când spui da la oferta lui Sentient de a mări încălzirea, un cuvânt înțeles greșit pe la mijloc nu o mai oprește, iar un termostat oprit este acum anunțat imediat ca oprit.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Pe tabletele alese, imaginea live a camerei poate avea prioritate față de ferestrele cu instantanee.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Acum poți alege cât timp rămân pe ecran capturile de pe camere afișate pe tablete. Valoarea implicită este de 15 secunde.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Panoul Sentient are acum un aspect propriu pentru telefon: întâi sfera, sub ea dalele la mărime completă, iar fiecare panou se citește fără mărire.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Setările salvează acum doar ce ai schimbat, așa că o pagină lăsată deschisă nu poate anula o modificare făcută în altă parte, iar căutarea deschide exact setarea dorită.",
  "Volume is at {b}%.": "Volumul este la {b}%.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Am cerut volumul {b}%, dar difuzorul nu a confirmat încă.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Am lăsat {a} așa cum era, pentru că trebuie întrebat mai întâi. Cere-l pe nume dacă vrei să-l schimbi.",

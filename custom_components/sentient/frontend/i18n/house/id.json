@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Saat Anda menjawab ya pada tawaran Sentient untuk menaikkan pemanas, satu kata yang salah dengar di tengah tidak lagi menghalanginya, dan termostat yang mati kini langsung disebut sedang mati.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Tampilan kamera langsung dapat diprioritaskan daripada cuplikan yang muncul di tablet pilihan.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Kini kamu bisa mengatur berapa lama pop-up cuplikan kamera tampil di tablet. Durasi bawaannya 15 detik.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Dasbor Sentient kini punya tata letak khusus ponsel: bola di atas, ubin berukuran penuh di bawahnya, dan setiap panel terbaca tanpa memperbesar.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Pengaturan kini hanya menyimpan yang Anda ubah, jadi halaman yang dibiarkan terbuka tidak membatalkan perubahan dari tempat lain, dan pencarian membuka pengaturan yang tepat.",
  "Volume is at {b}%.": "Volume di {b}%.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Saya meminta volume {b}%, tetapi speaker belum mengonfirmasinya.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} saya biarkan seperti semula, karena harus bertanya dulu. Sebutkan namanya jika ingin mengubahnya.",

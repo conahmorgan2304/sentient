@@ -1536,5 +1536,10 @@
  "Air coach": "空気コーチ",
  "A word when a room you're in has been stuffy or dusty for ten minutes and no window there is open. Reads the house's own air sensors as they report — no AI. The dashboard's Thermal page shows each room's carbon dioxide.": "いる部屋の空気が10分間こもったりほこりっぽかったりして、そこで窓が開いていないときにひと言伝えます。家の空気センサーを報告のたびに読み取ります（AIなし）。ダッシュボードの温度ページに各部屋の二酸化炭素が表示されます。",
  "Morning alarm": "朝のアラーム",
- "warm by then": "それまでに暖まります"
+ "warm by then": "それまでに暖まります",
+ "Nothing to save": "保存する変更はありません",
+ "Reflexes": "リフレックス",
+ "Learning only": "学習のみ",
+ "{0} changes": "{0}件の変更",
+ "{0} health issue": "家の問題 {0}件"
 }

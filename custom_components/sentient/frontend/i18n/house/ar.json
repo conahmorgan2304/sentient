@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "عندما تقول نعم لعرض Sentient برفع التدفئة، لم تعد كلمة غير واضحة في الوسط توقفه، ويُقال الآن فورًا إن المنظّم مطفأ.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "يمكن إعطاء أولوية للبث المباشر للكاميرا على نوافذ اللقطات في الأجهزة اللوحية المحددة.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "يمكنك الآن تحديد مدة ظهور لقطات الكاميرا المنبثقة على الأجهزة اللوحية. المدة الافتراضية 15 ثانية.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "أصبح للوحة Sentient تخطيط خاص بالهاتف: الكرة أولاً، ثم مربعات بالحجم الكامل تحتها، وكل لوحة مقروءة من دون تكبير.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "تحفظ الإعدادات الآن ما غيّرته فقط، فلا تُلغي صفحة تُركت مفتوحة تغييراً أُجري في مكان آخر، ويفتح البحث الإعداد المطلوب مباشرة.",
  "Volume is at {b}%.": "مستوى الصوت {b}%.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "طلبت مستوى صوت {b}%، لكن السماعة لم تؤكد ذلك بعد.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "تركت {a} كما كان، لأنه يجب السؤال أولًا. اذكر اسمه إذا أردت تغييره.",

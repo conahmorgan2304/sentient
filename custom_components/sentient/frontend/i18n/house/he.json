@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "כשאתם אומרים כן להצעה של Sentient להעלות את החימום, מילה שלא הובנה באמצע כבר לא עוצרת אותה, וטרמוסטט כבוי מדווח עכשיו מיד ככבוי.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "בטאבלטים שנבחרו אפשר לתת לתצוגת המצלמה החיה עדיפות על פני תמונות קופצות.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "עכשיו אפשר לבחור כמה זמן תמונות מצלמה יוצגו בחלונות קופצים בטאבלטים. ברירת המחדל היא 15 שניות.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "ללוח המחוונים של Sentient יש עכשיו פריסה משלו לטלפון: קודם הכדור, מתחתיו אריחים בגודל מלא, וכל חלונית קריאה בלי להגדיל.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "ההגדרות שומרות עכשיו רק את מה ששינית, כך שדף שנשאר פתוח לא יבטל שינוי שנעשה במקום אחר, והחיפוש פותח בדיוק את ההגדרה המבוקשת.",
  "Volume is at {b}%.": "העוצמה היא {b}%.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ביקשתי עוצמה של {b}%, אבל הרמקול עוד לא אישר.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "השארתי את {a} כמו שהיה, כי צריך לשאול קודם. אפשר לבקש בשם אם רוצים לשנות.",

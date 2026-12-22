@@ -13,6 +13,15 @@
 - **One list of ideas.** Suggestions from both appear with the existing ones on the Mind page (YES / NO), and by voice with "any ideas?". Saying yes by voice needs an administrator and a separate confirmation; changes can be put back. "No" is remembered for 30 days.
 - Turning either setting off clears its waiting ideas. Changes already agreed, how to undo them and what worked before are kept.
 
+## 1.82.0
+
+- **The Sentient Dashboard on a phone.** An upright phone used to get the tablet picture shrunk to fit, with text about 6 pixels tall and large empty bands. Below 600 pixels wide it now has its own page that scrolls: the orb and its timer rings, the tiles in two columns at their normal size, then each panel at full width. The views stay at the top and the quick controls at the bottom, pop-ups fill the screen, and closing one returns to the same place. Tablets and wall screens keep the layout they had.
+- **Settings could undo a newer change.** Saving sent every field on the page, as it was when the page opened. A page left open on a tablet would put back anything changed since by voice or on another screen. Only the fields you changed are sent now, settings are read again each time you open them, and a failed load is tried again instead of needing a refresh.
+- **Settings is easier to use.** SAVE and UNDO CHANGES stay in reach on a long page and light up only when there is something to save. Leaving with unsaved changes asks first. Search finds words in any order, shows whether a setting is on, and opens its page at that setting. A value that can't be saved is named and shown. Recent changes sit below the groups and read as "old → new".
+- **The page no longer redraws cards that haven't changed.** Every sensor change and every 30 seconds each card was rewritten, which closed whatever was unfolded and lost the keyboard's place.
+- **Easier to read and reach.** No text on the Sentient page is smaller than 10 pixels, the faint text is brighter, phone tabs are labelled along the bottom, Ask is no longer missing on narrow screens, every control works from a keyboard, and the Overview counts open the card they count.
+- **Dashboard faults.** Camera names were pale text on white; the caption under the orb ran into the tiles beside it; several thermostats read "2 THERMOST…" and now show the range, such as 18.4–20.1°; "1 health issues"; the weather chart's first time was cut off; the lines between orb and tiles were blurred on an upright tablet. A panel with more below it now shows a glow along its bottom edge.
+
 ## 1.81.0
 
 - **"Volume 3" means 30%.** It had gone to the AI, which either turned the speaker down to 3% or said "Done" without doing anything. A whole number from 1 to 10 now means tenths; "volume 50 percent", "turn it up", "a bit louder" and "quieter" work too. It is done on the speaker being spoken to, with no AI call, and the reply says what the speaker itself reported. It only acts on a speaker the voice is allowed to control, never one labelled "never touch" or "ask first", and leaves music playing nearby to the AI. English only. New choice under Settings → Voice → the instant commands (`voice_volume.py`).

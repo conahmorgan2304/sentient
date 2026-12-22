@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Sentient হিটিং বাড়ানোর প্রস্তাব দিলে আপনি হ্যাঁ বললে মাঝের একটি অস্পষ্ট শব্দ আর তা আটকায় না, আর বন্ধ থাকা থার্মোস্ট্যাটের কথা এখন সঙ্গে সঙ্গেই জানানো হয়।",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "নির্বাচিত ট্যাবলেটে স্থির ছবির পপ-আপের চেয়ে লাইভ ক্যামেরা ভিউ অগ্রাধিকার পেতে পারে।",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "ট্যাবলেটে ক্যামেরার স্ন্যাপশট পপ-আপ কতক্ষণ থাকবে, তা এখন ঠিক করা যায়। ডিফল্ট সময় ১৫ সেকেন্ড।",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient ড্যাশবোর্ডে এখন ফোনের জন্য আলাদা বিন্যাস আছে: প্রথমে গোলক, তার নিচে পূর্ণ আকারের টাইল, আর জুম না করেই প্রতিটি প্যানেল পড়া যায়।",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "সেটিংস এখন শুধু আপনার বদলানো জিনিসই সংরক্ষণ করে, তাই খোলা রাখা পাতা অন্য কোথাও করা পরিবর্তন মুছে দেয় না, আর অনুসন্ধান ঠিক সেই সেটিংটিই খোলে।",
  "Volume is at {b}%.": "ভলিউম {b}%-এ আছে।",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "ভলিউম {b}% করতে বলেছি, কিন্তু স্পিকার এখনও নিশ্চিত করেনি।",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "{a} যেমন ছিল তেমনই রেখেছি, কারণ আগে জিজ্ঞাসা করতে হয়। বদলাতে চাইলে নাম ধরে বলুন।",

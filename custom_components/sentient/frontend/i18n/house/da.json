@@ -1942,6 +1942,8 @@
  "When you say yes to Sentient's offer to turn the heating up, a garbled word in between no longer stops it, and a thermostat that is switched off is now said to be off straight away.": "Når du siger ja til Sentients tilbud om at skrue op for varmen, stopper et uklart ord midt i det ikke længere, og en termostat der er slukket bliver nu meldt slukket med det samme.",
  "Live camera views can take priority over snapshot pop-ups on selected tablets.": "Livevisning fra kameraer kan få forrang for pop op-billeder på udvalgte tablets.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.": "Du kan nu vælge, hvor længe pop op-kort med kamerabilleder vises på tablets. Standard er 15 sekunder.",
+ "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.": "Sentient-dashboardet har nu sit eget telefonlayout: kuglen først, felter i fuld størrelse under den, og alle paneler kan læses uden at zoome.",
+ "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.": "Indstillinger gemmer nu kun det, du har ændret, så en side, der står åben, ikke kan fortryde en ændring lavet et andet sted, og søgning åbner den præcise indstilling.",
  "Volume is at {b}%.": "Lydstyrken er på {b} %.",
  "I asked for volume {b}%, but the speaker hasn't confirmed it yet.": "Jeg bad om lydstyrke {b} %, men højttaleren har ikke bekræftet det endnu.",
  "I've left the {a} as it was, because it's set to ask first. Ask for it by name if you want it changed.": "Jeg har ladet {a} være, fordi der skal spørges først. Nævn navnet, hvis det skal ændres.",

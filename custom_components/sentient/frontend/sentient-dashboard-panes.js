@@ -133,6 +133,7 @@ export const PANES_CSS = `
   .strip .si.r ha-icon,.strip .si.r b{color:var(--red)}
   .strip .si.b ha-icon,.strip .si.b b{color:#7fd8ff}
   .stage.portrait .strip{display:none}
+  .stage.phone :is(.pc span,.ev .k,.sit .k,.vr .l,.sleg,.sat span,.sat small,.np .npv,.np .nptt,.np .npm){font-size:calc(9px * var(--sentient-dash-text-scale,1))}
 `;
 
 const contactKind = (id, state) => {
