@@ -468,16 +468,18 @@ export function buildFloor(home, f, uni) {
     uDim: { value: 1 },
     uAmb: { value: 1 },
   };
+  // What isn't shown is put out of sight as a whole, never with a discard here: with one in it, a tablet's graphics chip
+  // can no longer skip what is hidden behind something else (19 frames a second instead of 60 on one wall tablet).
   const mat = new T.ShaderMaterial({
     uniforms: u,
     vertexShader: `
     attribute vec4 aA,l0,l1,l2; attribute float ao; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
     varying vec3 vI,vP,vN; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uOut;
     void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vO=ao; vP=position; vN=normal;
-      vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vQ<.004) gl_Position=vec4(0.,0.,2.,1.); }`,
     fragmentShader: `varying vec3 vI,vP,vN; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uDim,uAmb,uT,uRain;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-    void main(){ if(vQ<.004) discard; vec3 alb=vec3(.30,.34,.36)*vS; float amb=1.;
+    void main(){ vec3 alb=vec3(.30,.34,.36)*vS; float amb=1.;
       if(vK>.5&&vK<1.5){ float r=floor(vP.x/.17); float j=fract(vP.z/1.3+h1(vec2(r,3.))); float gap=smoothstep(0.,.05,fract(vP.x/.17))*smoothstep(0.,.012,j); alb=mix(vec3(.30,.27,.25),vec3(.40,.35,.31),h1(vec2(r,floor(vP.z/1.3+h1(vec2(r,3.))))))*(.55+.45*gap); }
       else if(vK>1.5&&vK<2.5){ vec2 g=abs(fract(vP.xz/.42)-.5); alb=vec3(.36,.40,.42)*(1.-.4*smoothstep(.47,.49,max(g.x,g.y))); }
       else if(vK>2.5&&vK<3.5){ float n=h1(floor(vP.xz*14.)); alb=mix(vec3(.13,.21,.18),vec3(.2,.3,.24),n); amb=1.25;

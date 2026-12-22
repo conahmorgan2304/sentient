@@ -3,6 +3,8 @@
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.
+- **The furnished 3D house is smooth on wall tablets.** The way the open house left its gardens out stopped a tablet's graphics chip skipping what is hidden: 19 frames a second on one wall tablet, and 60 without it.
+- **Cameras show on the 3D house straight away.** Watch adds what each one covers. A garden with a camera says so beside its name.
 - **An early goodnight ends when people are still up.** One said in the afternoon or early evening kept the house "asleep" until the next morning, with whatever bedtime switches off left off. Now movement in three rooms, or in two with a light switched on by hand, ends it: from 15 minutes after the goodnight until an hour before the usual bedtime, or 9 pm while that isn't known, and never in quiet hours. This isn't a morning, so there is no morning card or briefing, and it isn't learned as a bedtime. Only getting-up actions that switch back on something that was on before bedtime are run.
 - **A goodnight said again later the same evening** counts as the bedtime. A house still marked asleep at midday is put right in the same way when people are about.
 - **Sensors and lights that come back after a restart** no longer count as movement.

@@ -15,6 +15,11 @@ const fixture = `<!doctype html>
 <script>
 window.calls = [];
 window.subscribers = [];
+window.shaders = [];
+for (const kind of [window.WebGLRenderingContext, window.WebGL2RenderingContext]) if (kind) {
+  const real = kind.prototype.shaderSource;
+  kind.prototype.shaderSource = function (shader, source) { shaders.push(source); return real.call(this, shader, source); };
+}
 window.loadCardHelpers = async () => ({createCardElement() {return document.createElement("div");}});
 window.connectHome = (home, on, config = {}) => {
   window.settings = {persona:"Orbit", ...(on && {house:{plan:null}})};
@@ -433,6 +438,9 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     await page.evaluate(() => {inHouse("[data-fold]").click();});
     await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
     assert.deepEqual([await shown(".eye"), await shown(".yard"), await page.evaluate(() => card._house.inspect().gardens)], [0, 1, false], "the open house is only its rooms");
+    // a tablet's graphics chip only skips what is hidden while the big solid surfaces never discard a pixel
+    const solid = await page.evaluate(() => shaders.filter((source) => source.includes("uAmb") && source.includes("gl_FragColor")));
+    assert(solid.length && solid.every((source) => !/\bdiscard\b/.test(source.slice(source.indexOf("uAmb")))), "rooms and gardens are drawn without a discard");
     assert.deepEqual(crossing(await drawn(page)), []);
     await page.evaluate(() => {inHouse("#tags .yard").click();});
     await page.waitForFunction(() => card._house.inspect().focus === "Lawn" && card._house.inspect().settled);
