@@ -354,13 +354,15 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         from homeassistant.components.http import StaticPathConfig
 
+        from .static import FrontendFiles
+
         try:
             await hass.http.async_register_static_paths(
                 [
                     StaticPathConfig(STATIC_URL, str(Path(__file__).parent / "brand"), True),
-                    StaticPathConfig(FRONTEND_URL, str(Path(__file__).parent / "frontend"), False),
                 ]
             )
+            hass.http.register_view(FrontendFiles(hass))
         except RuntimeError:  # already registered (e.g. after a reload)
             pass
     hass.data[DOMAIN]["unregister_api"] = llm.async_register_api(hass, SentientAPI(hass))

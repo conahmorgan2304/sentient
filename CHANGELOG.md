@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.94.1
+
+- **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.
+
 ## 1.94.0
 
 - **Furnish the 3D house yourself.** Edit house layout has a Furniture tab: drag, turn, resize, add or remove every piece, bunk beds included. A room is yours once you change something in it.
