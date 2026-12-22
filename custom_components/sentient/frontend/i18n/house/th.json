@@ -2001,5 +2001,6 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "ตอนนี้ความจำไปถึงเสียงแล้ว: ที่ปักหมุดไว้จะไปกับทุกคำขอ ส่วนที่เหลือจะถูกค้นหาจากสิ่งที่คุณถาม แม้จะใช้คำอื่น",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "ตอนนี้การแก้ไขของคุณมีผลเมื่อถามเกี่ยวกับกล้อง และการแก้ไขเรื่องอื่นจะไม่ติดมากับคำสั่งเปิดปิดไฟธรรมดาอีก",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "แดชบอร์ด Sentient บอกแล้วว่ามีปัญหาอะไรเมื่อแบตเตอรี่อ่อนหรืออุปกรณ์ออฟไลน์",
- "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "ในหน้า “ความคิด” การ์ดจะไม่ตัดหน้าปัดหรือบรรทัดครึ่งกลางอีก และ “เกี่ยวกับตัวมันเอง” กลับมาสั้นแล้ว"
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "ในหน้า “ความคิด” การ์ดจะไม่ตัดหน้าปัดหรือบรรทัดครึ่งกลางอีก และ “เกี่ยวกับตัวมันเอง” กลับมาสั้นแล้ว",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "บ้าน 3 มิติจะวางสวนไว้บนพื้นด้านนอกเสมอ แม้ใน Home Assistant สวนจะมีชั้นของตัวเอง"
 }

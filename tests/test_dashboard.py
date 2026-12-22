@@ -336,9 +336,13 @@ def test_house_view_is_sent_only_when_it_is_on():
 
     options[CONF_DASHBOARD_HOUSE] = True
     result = dashboard_settings(options, lambda _id: True, can_edit=True)
-    assert result["settings"]["house"] == {"plan": HOUSE_PLAN}
+    assert result["settings"]["house"] == {"plan": HOUSE_PLAN, "outdoor": []}
     assert result["house_revision"] == group_revision(HOUSE_PLAN)
     assert "house_revision" not in dashboard_settings(options, lambda _id: True)
+
+    # the areas picked as outside go with it, so the model never makes a storey of them
+    outside = dashboard_settings({**options, "outdoor_areas": ["yard", "porch", 3]}, lambda _id: True)["settings"]["house"]
+    assert outside["outdoor"] == ["yard", "porch"]
 
     # someone who may not read an entity isn't told of it by the layout either
     shown = dashboard_settings(options, lambda entity: entity != "binary_sensor.back_door" and entity != "light.island")
@@ -347,7 +351,7 @@ def test_house_view_is_sent_only_when_it_is_on():
 
     # nothing drawn yet, or something unusable kept: the view makes its own from the rooms
     for kept in (None, {"rooms": []}, "x"):
-        assert dashboard_settings({**options, CONF_DASHBOARD_HOUSE_PLAN: kept}, lambda _id: True)["settings"]["house"] == {"plan": None}
+        assert dashboard_settings({**options, CONF_DASHBOARD_HOUSE_PLAN: kept}, lambda _id: True)["settings"]["house"]["plan"] is None
 
 
 async def test_house_layout_is_saved_by_administrators_only(

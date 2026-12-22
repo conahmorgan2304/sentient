@@ -203,7 +203,7 @@
       }
     }
     return {
-      ...groups, system, custom, sensors, automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
+      ...groups, system, custom, sensors, outdoor:list(settings.house?.outdoor), automaticGroups, drawerGroups, cameraLimit, persona:typeof settings.persona === "string" ? settings.persona : "Sentient",
       watched:unique([...Object.values(groups).flat(), ...Object.values(system).filter(Boolean), ...Object.values(custom).flatMap((group) => [...group.controls, ...group.readings]), ...Object.values(sensors)]),
     };
   }

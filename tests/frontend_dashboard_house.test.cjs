@@ -84,6 +84,64 @@ test("a first layout comes from the home's own floors and areas, and a saved one
   assert(plans.firstPlan({...hass, areas:{}, floors:{}, entities:{}, states:{}}, plans.inventory({...hass, areas:{}, floors:{}, entities:{}, states:{}})).rooms.length > 0);
 });
 
+// A home with a floor called "Garden" between its two storeys, holding the garden and the front door.
+const withGardenFloor = (name = "Garden") => {
+  const hass = makeHome();
+  hass.floors = {down:{...hass.floors.down}, out:{floor_id:"out", name, level:1}, up:{...hass.floors.up, level:2}};
+  for (const [area_id, area] of [["yard", "Garden"], ["step", "Front door"]]) {
+    hass.areas[area_id] = {area_id, name:area, floor_id:"out"};
+    hass.states["light." + area_id] = {entity_id:"light." + area_id, state:"off", attributes:light(area)};
+    hass.entities["light." + area_id] = {entity_id:"light." + area_id, area_id};
+  }
+  return hass;
+};
+const crossed = (rooms) => rooms.flatMap((a, i) => rooms.slice(i + 1).filter((b) => a.f === b.f
+  && Math.min(a.r[2], b.r[2]) - Math.max(a.r[0], b.r[0]) > .01 && Math.min(a.r[3], b.r[3]) - Math.max(a.r[1], b.r[1]) > .01).map((b) => `${a.name} over ${b.name}`));
+
+test("the garden is on the ground outside, never a storey of the house", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const stockOf = (hass, outdoor) => plans.inventory(hass, {lights:Object.keys(hass.states).filter((id) => id.startsWith("light.")), outdoor});
+  const check = (plan, why) => {
+    assert.deepEqual(plan.floors.map((floor) => floor.name), ["Downstairs", "Upstairs"], why);
+    for (const name of ["Garden", "Front door"]) {
+      const place = plan.rooms.find((room) => room.name === name);
+      assert(place.out && place.f === 0, `${why}: ${name} is outside on the ground`);
+    }
+    assert.equal(plan.rooms.find((room) => room.name === "Bedroom").f, 1, why);
+    assert.deepEqual(crossed(plan.rooms), [], why);
+    assert(plan.stairs.every((flight) => flight.f === 0), `${why}: no stairs from the garden`);
+  };
+  const named = withGardenFloor(), picked = withGardenFloor("Level B");
+  check(plans.firstPlan(named, stockOf(named)), "a floor named for the garden");
+  check(plans.firstPlan(picked, stockOf(picked, ["yard", "step"])), "areas picked as outside in Settings");
+
+  // a layout saved while the garden was still drawn as a storey is put right too, with what stood in it
+  const before = {
+    floors:[{id:"f0", name:"Downstairs"}, {id:"f1", name:"Garden"}, {id:"f2", name:"Upstairs"}],
+    rooms:[{id:"a", name:"Kitchen", f:0, r:[-4, -3, 4, 3], kind:"kitchen", area:"cucina"}, {id:"b", name:"Front door", f:1, r:[-2.8, -.6, 2.8, .6], kind:"none", area:"step", hub:1},
+      {id:"c", name:"Garden", f:1, r:[-2.8, .6, 2.8, 3.5], kind:"garden", area:"yard", out:1}, {id:"d", name:"Bedroom", f:2, r:[-4, -3, 4, 3], kind:"bedroom", area:"letto"}],
+    openings:[{id:"o", name:"Window", room:"d", side:"N", at:.5, w:1.3}], stairs:[{id:"s0", f:0, r:[-1, -1, 1, 0], up:"E"}, {id:"s1", f:1, r:[-1, -.4, 1, .4], up:"E"}],
+    items:[{id:"i", name:"Shed", kind:"shed", f:1, r:[-2, 1, 0, 3]}], places:{},
+  };
+  const kept = structuredClone(before), home = plans.houseOf(named, stockOf(named, ["yard", "step"]), before);
+  check(home, "a layout saved earlier");
+  assert.deepEqual(before, kept, "the saved layout itself isn't changed");
+  const yard = home.rooms.find((room) => room.id === "c").r, shed = home.items[0];
+  assert.equal(yard[1], 3, "the garden starts at the back wall");
+  assert.equal(home.rooms.find((room) => room.id === "b").r[3], -3, "the front door area ends at the front wall");
+  assert(shed.f === 0 && shed.r[1] > yard[1] && shed.r[3] < yard[3], "the shed is still in the garden");
+
+  assert.equal(plans.kindOf("Cameras"), "plain");
+  assert.equal(plans.kindOf("Camera da letto"), "bedroom");
+
+  // a roof garden and a balcony are where they say they are
+  const roof = withGardenFloor("Roof garden");
+  assert.deepEqual(plans.firstPlan(roof, stockOf(roof)).floors.map((floor) => floor.name), ["Downstairs", "Roof garden", "Upstairs"]);
+  const balcony = structuredClone(before);
+  balcony.rooms.push({id:"e", name:"Study", f:1, r:[-2.8, -3, 2.8, -.6], kind:"study"});
+  assert.equal(plans.houseOf(named, stockOf(named, ["yard", "step"]), balcony).floors.length, 3, "a floor with a real room on it stays");
+});
+
 const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
 async function withPage(size, run) {
   const asked = [];
