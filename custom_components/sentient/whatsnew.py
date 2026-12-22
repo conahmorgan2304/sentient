@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.93.3": [
+        "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.",
+    ],
     "1.93.2": [
         "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.",
         "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.",

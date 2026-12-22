@@ -81,6 +81,31 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     assert.deepEqual(await page.evaluate(() => [...card.shadowRoot.querySelectorAll(".rail .pane")]
       .filter((pane) => pane.clientHeight && pane.scrollHeight > pane.clientHeight + 3).map((pane) => pane.dataset.pane)), []);
     assert.doesNotMatch(await root("[data-rail=situation]").textContent(), /Security/);
+    // House health problems carry what was measured, not always a sentence: each still says what's wrong
+    const health = await page.evaluate(() => card._hass.states["sensor.aisent_health"]);
+    const said = async (...issues) => {
+      await page.evaluate((issues) => {
+        const id = "sensor.aisent_health", hass = card._hass;
+        card.hass = {...hass, states:{...hass.states, [id]:{...hass.states[id], attributes:{...hass.states[id].attributes, issues}}}};
+      }, issues);
+      await page.waitForFunction((name) => card.shadowRoot.querySelector("[data-rail=attention]").textContent.includes(name), issues[0].title || issues[0].name);
+      return root("[data-rail=attention]").textContent();
+    };
+    const since = new Date(Date.now() - 3 * 864e5).toISOString();
+    assert.match(await said({kind:"battery", name:"Loft sensor", level:7, entity_id:"sensor.loft"}, {kind:"offline", name:"Shed plug", since, device_id:"d"}),
+      /Loft sensor7%.*Shed plugOFFLINE · \w/);
+    assert.match(await said({kind:"battery", name:"Remote", level:null, entity_id:"binary_sensor.remote"}, {kind:"stuck", name:"Landing", since}), /RemoteLOW.*LandingNOTHING SINCE \w/);
+    assert.match(await said({kind:"wiring", name:"light.old", gone:true}, {kind:"speaker", name:"Kitchen", since}), /light\.oldNO LONGER EXISTS.*Couldn't speak on Kitchen/);
+    assert.match(await said({kind:"ai", name:"The AI", title:"AI isn't answering"}, {kind:"limit", name:"AI calls", level:150}), /The AI isn't answeringPLAIN WORDS.*used up/);
+    assert.match(await said({kind:"wear", name:"Boiler sensor dropping", text:"Boiler sensor keeps dropping out"}), /keeps dropping out/);
+    assert.match(await said({kind:"something new", name:"A later kind"}), /A later kind/);
+    assert.doesNotMatch(await said({kind:"battery", name:"Loft sensor", level:7}, {kind:"offline", name:"Shed plug"}), /object Object|undefined|Invalid/);
+    // a battery House health lists isn't listed again below it
+    const battery = await page.evaluate(() => card._profile.batteries.find((id) => parseFloat(card._hass.states[id].state) < 15));
+    assert.ok(battery);
+    await said({kind:"battery", name:"Listed once", level:9, entity_id:battery});
+    assert.equal(await root("[data-rail=attention] .att").filter({hasText:"9%"}).count(), 1);
+    await page.evaluate((health) => { card.hass = {...card._hass, states:{...card._hass.states, "sensor.aisent_health":health}}; }, health);
     const left = await root(".rail").nth(0).textContent(), right = await root(".rail").nth(1).textContent();
     assert.match(left, /Everything In Its Right Place/);
     assert.match(left, /Radiohead/);

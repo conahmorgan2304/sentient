@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " שלחתי את זה פעמיים, אבל זה לא השתנה.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "אם תרמוסטט לא קלט את הטמפרטורה שביקשתם, Sentient שולח אותה שוב ולא אומר ”בוצע“ עד שהיא השתנתה.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "זיכרונות מגיעים עכשיו אל הקול: המוצמדים מצורפים לכל בקשה, והשאר נמצאים לפי מה ששואלים, גם במילים אחרות.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "התיקונים שלך נלקחים עכשיו בחשבון גם בשאלה על מצלמה, ותיקונים על משהו אחר כבר לא מצטרפים לפקודת אור פשוטה."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "התיקונים שלך נלקחים עכשיו בחשבון גם בשאלה על מצלמה, ותיקונים על משהו אחר כבר לא מצטרפים לפקודת אור פשוטה.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "לוח המחוונים של Sentient מציג עכשיו מה הבעיה כשסוללה חלשה או כשמכשיר לא מחובר."
 }
