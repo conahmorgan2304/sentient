@@ -46,9 +46,10 @@ function automaticGroups(hass, settings, section) {
   return [...rooms].map(([title, entities]) => ({title, entities}));
 }
 
-/* what: "tiles", "lights" or "devices". host: where to put the window. Resolves once it is closed. */
+/* what: "tiles", "lights", "devices" or "house". host: where to put the window. Resolves once it is closed. */
 export async function openEditor(hass, what, host) {
   if (!hass?.user?.is_admin) return;
+  if (what === "house") return (await import("/sentient_frontend/sentient-dashboard-house-editor.js")).openHouseEditor(hass, host);
   const result = await hass.callWS({type:"sentient/dashboard"});
   if (!result?.enabled) throw new Error("The dashboard is switched off.");
   const settings = result.settings || {};

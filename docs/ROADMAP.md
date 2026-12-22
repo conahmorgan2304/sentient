@@ -323,12 +323,15 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.17.1 — Situations with a start, evidence, certainty and end (said as over once over); faded adopted routines asked about once; ready-for-tonight follow-ups kept over a restart; repeated prompt rules said once.
 - [x] 1.32.0 — Tidy checks (optional): cameras or spots looked at when a room goes quiet, at set times or by voice ("is the house tidy?"); said out loud with up to three reminders and a thank-you. The Sentient Dashboard has an upright layout for portrait screens.
 - [x] 1.50.0 — Sentient Dashboard pop-ups follow the command-centre layout (Security radar and perimeter, Climate thermal map, Lights/Devices switch tiles with All off, Outside, Sentient status); touch scrolling that is not redrawn under a finger; tap outside closes.
-- [x] 1.89.1 — New look for the sidebar page, Settings and the Sentient Dashboard: living orb with a day ring, memory map, learning rings, one-tap Lights panel.
+- [x] 1.92.1 — New look for the sidebar page, Settings and the Sentient Dashboard: living orb with a day ring, memory map, learning rings, one-tap Lights panel.
 - [x] 1.82.0 — Sentient Dashboard phone layout; Settings saves only changed fields and reads again on opening; search opens at the setting; cards redraw only when their content changes; small text, contrast and keyboard access on the sidebar page.
 - [x] 1.83.0 — Learns, automates and repairs: usage questions from the ledger, background thinking (switch-backs, rehearsed automations, drifting devices) and self-repair, all through one list of ideas.
 - [x] 1.87.0 — House model: how each room warms and cools (checked on days it never saw before it is used), what devices cost and what is normal, learned nightly from the recorder; "what if?" answered from it without AI.
 - [x] 1.88.0 — Skills Sentient builds itself (worked out, checked, tried without touching anything, approved, mended) and freedom earned job by job.
 - [x] 1.89.0 — Corrections that hold (found properly, enforced, counted) and the brightness and temperature people choose, learned by time of day; faults it can't fix written up with a suggested change.
+- [x] 1.90.0 — Goals that act: warm within a daily limit, or ready by a time; planned with the house model, checked, adjusted and handed back.
+- [x] 1.91.0 — Life at home for years: one line a day for each device, "when did we last…?", month by month, and what was different in a period.
+- [x] 1.92.0 — House view (optional): a 3D model of the home beside the Sentient Dashboard, lit by its real lights, with temperatures, doors, cameras, memories and the last day; the layout is drawn in Settings.
 
 ### Local household event retrieval
 

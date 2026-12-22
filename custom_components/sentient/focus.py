@@ -146,8 +146,10 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_maintenance"]),
         ("manuals", r"manual|instructions|warranty|guarantee|receipt|filter|descale|model number|how do (?:i|you) (?:clean|reset|change|fit)",
          ["sentient_manual"]),
-        ("goals", r"\bgoals?\b|\baim\b|target|use less|cut (?:down|back)|reduce|save (?:energy|money)|how are we doing",
-         ["sentient_goal", "sentient_energy", "sentient_heating"]),
+        ("goals", r"\bgoals?\b|\baim\b|target|use less|cut (?:down|back)|reduce|save (?:energy|money)|how are we doing|"
+                  r"\bready (?:for|by|in time)\b|\bby (?:\d|noon|midday|midnight)|\bkeep (?:us|it|me|the (?:house|place|kids))\b|\bbudget\b|"
+                  r"(?:under|below|more than|within) [£$€]?\d|\ba day\b",
+         ["sentient_house_goal", "sentient_goal", "sentient_energy", "sentient_heating"]),
         ("meters", r"\bwater\b|\bgas\b|\bleak\b|burst|\bmeter\b|\bpipes?\b|\btaps?\b|\btoilet\b|\bheating (?:use|cost)\b",
          ["sentient_meters"]),
         ("books", r"\bbook|read (?:to me|me|my|the|some|for|it|on)|carry on (?:reading|with)|keep reading|chapter|audiobook|"
@@ -158,6 +160,11 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
         ("past", r"yesterday|last (?:mon|tues|wednes|thurs|fri|satur|sun)day|last week|days? ago|when did|"
                  r"what did (?:we|i|you)|what happened (?:on|yesterday|last)|\bon (?:mon|tues|wednes|thurs|fri|satur|sun)day\b",
          ["sentient_past_days", "sentient_timeline", "sentient_conversations"]),
+        # questions about weeks and months of life at home (life.py)
+        ("look_back", r"\blast (?:time|have|had|leave|left|use|used|run|ran|need|needed)\b|\b(?:did|have|has|was|were|had) (?:we|it|the [\w ]{1,40}?) (?:ever|last)\b|"
+                      r"\ball (?:night|day)\b|\bmonths?\b|\b(?:this|last) (?:year|winter|summer|spring|autumn)\b|\bweeks?\b|"
+                      r"\bdifferent\b|\bcompared? (?:to|with)\b|\bbill\b|\bjump(?:ed)?\b|\bthis time last\b",
+         ["sentient_look_back"]),
         ("plans", r"get (?:the )?(?:house|home|place|everything) ready|ready for|film night|movie night|going away|"
                   r"sort (?:the house|the place|everything) out|set (?:the house |things )?up for|\bplan\b|bedtime for everyone|"
                   r"sorted for (?:the night|tonight)",

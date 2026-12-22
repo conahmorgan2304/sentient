@@ -7,6 +7,7 @@ never in Home Assistant's event loop.
 What lives here:
 
 * ``ledger`` — every change in the house and what (or who) caused it, kept for 90 days, then summarised by day;
+* ``life_days`` — one line a day for each device, kept for years when that is switched on (life.py);
 * ``memories`` — facts, conversations and the timeline, copied here as they happen and kept for a year, with
   full-text search (FTS5, ranked by BM25) across all of them;
 * ``beliefs`` — claims it has formed about the house and how well they hold up;
@@ -40,6 +41,10 @@ SCHEMA = [
     "CREATE INDEX IF NOT EXISTS ledger_ts ON ledger(ts)",
     """CREATE TABLE IF NOT EXISTS ledger_days (day TEXT NOT NULL, entity TEXT NOT NULL, changes INTEGER,
         unexplained INTEGER, PRIMARY KEY (day, entity))""",
+    # life at home (life.py): one line a day for each device, kept for years. A row with no entity: that day is done with.
+    """CREATE TABLE IF NOT EXISTS life_days (day TEXT NOT NULL, entity TEXT NOT NULL, name TEXT, on_s INTEGER,
+        known_s INTEGER, night_s INTEGER, night_known_s INTEGER, times INTEGER, PRIMARY KEY (day, entity))""",
+    "CREATE INDEX IF NOT EXISTS life_days_entity ON life_days(entity, day)",
     """CREATE TABLE IF NOT EXISTS memories (kind TEXT NOT NULL, ref TEXT NOT NULL, ts TEXT, body TEXT, data TEXT,
         PRIMARY KEY (kind, ref))""",
     "CREATE INDEX IF NOT EXISTS memories_ts ON memories(kind, ts)",
@@ -342,6 +347,9 @@ class Database:
         """Everything timestamped in the window: ledger rows, copied conversations and timeline entries (and their
         search index). Facts are copied from the live store, so a fact forgotten there goes at the next copy."""
         gone = {"ledger": conn.execute("DELETE FROM ledger WHERE ts >= ? AND ts <= ?", (start, end)).rowcount}
+        from . import life
+
+        gone["life_days"] = life.forget(conn, start, end)
         for kind in ("conversation", "timeline"):
             refs = [r[0] for r in conn.execute("SELECT ref, ts FROM memories WHERE kind = ?", (kind,))
                     if (t := _epoch(r[1])) is not None and start <= t <= end]
@@ -356,6 +364,9 @@ class Database:
         if what in ("ledger", "all"):
             conn.execute("DELETE FROM ledger")
             conn.execute("DELETE FROM ledger_days")
+            from . import life
+
+            life.forget(conn, 0, time.time())
         if what in ("learning", "all"):
             conn.execute("DELETE FROM beliefs")
             conn.execute("DELETE FROM kv")

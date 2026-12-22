@@ -436,6 +436,7 @@ test("dashboard clears retired timers and ignores a subscription resolving after
     await page.waitForFunction(() => card._holo?.r.info.render.calls > 0);
     // A renderer that has recovered from earlier losses must get a fresh retry budget.
     await page.evaluate(() => { card._retries = 3; });
+    // The next drawn frame does it. How long a frame takes isn't tested: a busy runner drawing in software can need over 5 s.
     await page.waitForFunction(() => card._retries === 0);
     const timers = await page.evaluate(() => {
       const hass = card._hass;

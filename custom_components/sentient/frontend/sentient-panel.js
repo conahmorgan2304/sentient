@@ -9,7 +9,7 @@
   // list pages you use day to day live on the tab they belong to; their switches stay in Settings
   const ON_TABS = {
     house: ["alarms", "schedules", "shortcuts", "motion", "autooff", "maintenance", "games"],
-    mind: ["memories", "mutes", "usage", "privacy"],
+    mind: ["memories", "mutes", "features", "usage", "privacy"],
     security: ["spots", "checks", "tidy"],
   };
   const AI_PURPOSE_COUNTS = {
@@ -48,7 +48,7 @@
   const MANAGE = {
     hmg1: ["ALARMS &amp; ROUTINES", ["alarms", "schedules", "shortcuts", "maintenance", "games"]],
     hmg2: ["MOTION &amp; AUTO-OFF", ["motion", "autooff"]],
-    mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "usage", "privacy"]],
+    mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "features", "usage", "privacy"]],
     smg: ["CAMERA SET-UP", ["spots", "checks", "tidy"]],
   };
   // the house's language (sentient-i18n.js swaps the page's words; LOCALE formats dates and times)
@@ -250,7 +250,7 @@
           <div class="lanes ov3">
             <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="minner" class="card" hidden></div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
             <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
-            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mfeat" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div></section>
+            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div><div id="mai" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
           <div class="lanes ov3">
@@ -268,11 +268,17 @@
           <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
         <div class="page set" id="set" hidden><nav class="card side" id="side"></nav><div class="card body" id="body"></div></div>
         <div class="wiz sheet" id="sheet" hidden><div class="card sheetc" role="dialog" aria-modal="true"><button class="wsx" data-act="tabpageclose" title="Close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div id="sheetb" class="body"></div></div></div>
+        <div class="foldbk" id="foldbk" data-act="foldclose" hidden></div><button class="wsx foldx" id="foldx" data-act="foldclose" title="Close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
         <div class="wiz" id="wiz" hidden><div class="card wizc" id="wizc"></div></div>`;
       this._initLayouts();
       new MutationObserver((records) => {
         for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) makeReachable(n);
       }).observe(this.shadowRoot, { subtree: true, childList: true });
+      new MutationObserver((records) => {
+        // only what changes a column or the page it's on: not the clock, the header or Settings
+        if (records.some(({ target }) => { const el = target.nodeType === 1 ? target : target.parentElement; return el && (el.classList.contains("page") || el.closest(".lanes") || el.closest(".brain,.rooms,.warnbar")); })) this._fitSoon();
+      }).observe(this.shadowRoot, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
+      if (window.ResizeObserver) new ResizeObserver(() => this._fitSoon()).observe(this);
       const menu = document.createElement("ha-menu-button");
       menu.hass = this._hass; menu.narrow = this._narrow;
       this._$("menu").appendChild(menu);
@@ -317,6 +323,7 @@
         if (ev.key === "Enter" && ev.target.id === "sfind" && this._sq) {
           this._$("snav").querySelector(".nav")?.click(); return;
         }
+        if (ev.key === "Escape" && this._big) { this._cardClose(); return; }
         if (ev.key === "Escape" && this._editing) { this._editing = null; this._drawMemories(); }
         else if (ev.key === "Escape" && this._host && (!this._dirty || confirmT("Leave without saving your changes?"))) { this._dirty = false; this._closeTabPage(); }
       });
@@ -328,7 +335,7 @@
       if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
-      if (view !== this._view) { this._closeTabPage(); this._dirty = false; }
+      if (view !== this._view) { this._closeTabPage(); this._dirty = false; this._cardClose(); this._folds = null; }
       if (view === "settings" && (TAB_OF[this._group] || view !== this._view)) this._group = "home";  // Settings opens on its front page
       this._view = view;
       this.setAttribute("view", view);
@@ -357,7 +364,10 @@
       const [view, id] = where.split(":");
       if (view !== this._view) this._show(view, true);
       const card = this._$(id);
-      if (card && !card.hidden) this._point(card);
+      if (!card || card.hidden) return;
+      this._fit();
+      if (card.classList.contains("fold") || card.classList.contains("peek")) this._cardOpen(id);
+      this._point(card);
     }
 
     // Bring something into view and light its edge for a moment.
@@ -374,6 +384,7 @@
       this._layoutData = {};
       this._layoutEnabled = false;
       this._layoutEdit = false;
+      this._fitSoon();
       this._layoutRoots = { overview: "ov", house: "hp", mind: "mp", security: "scp" };
       for (const [page, id] of Object.entries(this._layoutRoots)) {
         const root = this._$(id);
@@ -547,6 +558,7 @@
           this._layoutEnabled = response.enabled === true;
           this._layoutData = response.layout || {};
           this._layoutEdit = false;
+          this._fitSoon();
           this._applyLayouts(true);
         } catch (error) {
           const root = this._$(this._layoutRoots[page]);
@@ -557,6 +569,7 @@
       }
       if (act === "layouttoggle") {  // DONE EDITING: the toolbar and card tools go away, the layout stays
         this._layoutEdit = false;
+        this._fitSoon();
         this._applyLayouts();
         return;
       }
@@ -1023,6 +1036,102 @@
       }
     }
 
+    // ---------- every lane fits the screen ----------
+    // A lane shows as many of its cards as there is room for. One that only partly fits is cut short with a fade, and the
+    // rest keep their title and count; tapping any of them opens it in full over the page. Warnings get room first.
+    _fitSoon() {
+      if (this._fitDue) return;
+      this._fitDue = true;
+      requestAnimationFrame(() => { this._fitDue = false; if (this.isConnected) this._fit(); });
+    }
+
+    _fit() {
+      const page = this._layoutRoots && this._$(this._layoutRoots[this._view]);
+      if (!page || page.hidden || this._big) return;
+      const editing = this._layoutEdit;  // moving cards about needs all of them whole
+      const lanes = [...page.querySelectorAll(".lanes > .lane")].filter((l) => l.offsetHeight).map((lane) => {
+        const cards = [...lane.children].filter((c) => c.classList.contains("card") && c.offsetHeight);
+        return { lane, cards, top: lane.scrollTop };
+      });
+      const all = lanes.flatMap((l) => l.cards);
+      all.forEach((c) => { c.classList.remove("fold", "peek"); c.style.maxHeight = ""; });
+      if (editing) { all.forEach((c) => this._foldHead(c, false)); return; }
+      const flows = lanes.map(({ lane }) => getComputedStyle(lane).overflowY !== "auto");  // a phone: the page scrolls
+      const kept = this._folds || (this._folds = {});
+      const typing = this.shadowRoot.activeElement && this.shadowRoot.activeElement.closest("input,textarea,select") && this.shadowRoot.activeElement.closest(".lane > .card");
+      const plans = lanes.map(({ lane, cards }, i) => {
+        const gap = parseFloat(getComputedStyle(lane).rowGap) || 0;
+        const label = lane.querySelector(":scope > .lt");
+        const size = cards.map((c) => c.classList.contains("said") ? c.scrollHeight + 2 : c.offsetHeight);
+        const least = cards.map((c, n) => { const h = c.firstElementChild; return h && h.classList.contains("h") ? Math.min(size[n], h.offsetHeight + 26) : size[n]; });
+        const room = flows[i] ? Math.max(380, window.innerHeight * 0.55) : lane.clientHeight - (label ? label.offsetHeight + gap : 0);
+        let left = room - least.reduce((sum, h) => sum + h + gap, -gap);
+        const order = cards.map((c, n) => n).sort((a, b) => !!cards[b].querySelector(".r.warn") - !!cards[a].querySelector(".r.warn") || a - b);
+        const plan = [];
+        for (const n of order) {
+          const id = cards[n].id, more = size[n] - least[n];
+          if (cards[n] === typing || (this._openCards && this._openCards.has(id))) { plan[n] = "open"; left -= more; }  // never folds away under someone typing
+          else if (!more || more <= left - (kept[id] === "fold" ? 40 : 0)) { plan[n] = "open"; left -= more; }  // one that was folded needs room to spare, so it doesn't flicker
+          else if (left + least[n] >= 118) { plan[n] = least[n] + left; left = 0; }
+          else plan[n] = "fold";
+          kept[id] = plan[n];
+        }
+        return plan;
+      });
+      lanes.forEach(({ lane, cards, top }, i) => {
+        cards.forEach((c, n) => {
+          const how = plans[i][n];
+          if (how === "fold") c.classList.add("fold");
+          else if (how !== "open") { c.classList.add("peek"); c.style.maxHeight = `${Math.floor(how)}px`; }
+          this._foldHead(c, how !== "open" || !!(this._openCards && this._openCards.has(c.id)), how === "open");
+        });
+        if (lane.scrollTop !== top) lane.scrollTop = top;
+      });
+    }
+
+    _foldHead(card, can, open) {
+      const h = card.firstElementChild;
+      if (!h || !h.classList.contains("h")) return;
+      if (!can) {
+        if (h.dataset.act === "foldopen") { delete h.dataset.act; delete h.dataset.id; ["role", "tabindex", "aria-expanded"].forEach((a) => h.removeAttribute(a)); }
+        return;
+      }
+      h.dataset.act = "foldopen"; h.dataset.id = card.id;
+      h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", String(!!open));
+    }
+
+    _cardOpen(id) {
+      const card = this._$(id);
+      if (!card) return;
+      if (this._big) { this._cardClose(); return; }
+      if (getComputedStyle(card.parentElement).overflowY !== "auto") {  // on a phone it opens where it is
+        const open = this._openCards || (this._openCards = new Set());
+        if (!open.delete(id)) open.add(id);
+        this._fit();
+        return;
+      }
+      const hold = document.createElement("div");
+      hold.className = "foldhold"; hold.style.height = `${card.offsetHeight}px`;
+      card.before(hold);
+      this._big = { card, hold };
+      card.classList.remove("fold", "peek"); card.style.maxHeight = "";
+      card.classList.add("big");
+      this._foldHead(card, true, true);
+      this._$("foldbk").hidden = this._$("foldx").hidden = false;
+      this._$("foldx").focus();
+    }
+
+    _cardClose() {
+      if (!this._big) return;
+      const { card, hold } = this._big;
+      this._big = null;
+      card.classList.remove("big"); hold.remove();
+      this._$("foldbk").hidden = this._$("foldx").hidden = true;
+      this._fit();
+      const h = card.firstElementChild;
+      if (h && h.dataset.act === "foldopen") h.focus({ preventScroll: true });
+    }
+
     _phone() { return window.matchMedia("(max-width: 720px)").matches; }
 
     _pages() {
@@ -1050,6 +1159,7 @@
           ? { tidy: ["mdi:broom", "Tidy checks", n("tidy") !== null ? `${n("tidy")} watching` : "Is the house tidy?"] } : {}),
         backup: ["mdi:backup-restore", "Backup", "Download or restore everything"],
         usage: ["mdi:chart-timeline-variant-shimmer", "How it's used", this._use ? `${this._use.never.length} on but never used` : "What's used, and what isn't"],
+        ...(this._features().length ? { features: ["mdi:puzzle-check-outline", "Features", this._featuresHead()] } : {}),
         privacy: ["mdi:shield-lock-outline", "What leaves the house", this._priv ? `${this._priv.totals.times} sent this week` : "AI calls and searches, and forgetting"],
         doctor: ["mdi:stethoscope", "Setup doctor", this._doc ? (this._doc.status === "ok" ? "All good" : `${this._doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"],
       };
@@ -1156,7 +1266,8 @@
         if (el.hidden) continue;
         paint(el, this._h(title, "TAP TO EDIT") + list.map((id) => {
           const [icon, name, sub] = pages[id];
-          return `<button class="r mgrow" data-act="tabpage" data-id="${esc(id)}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(name)}</b><u>${esc(sub || "")}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
+          const warn = id === "features" && this._features().some((f) => f.status === "problem");  // a problem still shows without opening it
+          return `<button class="r mgrow${warn ? " warn" : ""}" data-act="tabpage" data-id="${esc(id)}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(name)}</b><u>${esc(sub || "")}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
         }).join(""));
       }
     }
@@ -1274,6 +1385,7 @@
       if (this._group === "doctor") { this._form = null; this._drawDoctor(); return; }
       if (this._group === "privacy") { this._form = null; this._drawPrivacy(); return; }
       if (this._group === "usage") { this._form = null; this._drawUsage(); return; }
+      if (this._group === "features") { this._form = null; this._drawFeatures(); return; }
       if (["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules", "rooms", "maintenance", "tidy"].includes(this._group)) { this._form = null; this._itEdit = null; this._loadItems(this._group); return; }
       const g = this._settings && this._settings.groups.find((x) => x.id === this._group);
       if (!g) { this._group = "home"; this._drawHome(); return; }
@@ -1302,7 +1414,7 @@
           <div class="row"><button class="btn sm" data-act="layoutstart">EDIT PAGE LAYOUT</button></div></div>` : ""}
         ${g.id === "page" && this._hass.user?.is_admin && this._settings.data.sentient_dashboard === true ? `<div class="vidcard"><div class="vidt">DASHBOARD LAYOUT</div>
           <div class="vids">Choose the tiles around the orb, and how the lights and devices are grouped in their drawers. Saved in Sentient, so every screen shows the same.</div>
-          <div class="row"><button class="btn sm" data-act="dashedit" data-what="tiles">EDIT TILES</button><button class="btn sm ghost" data-act="dashedit" data-what="lights">EDIT LIGHT GROUPS</button><button class="btn sm ghost" data-act="dashedit" data-what="devices">EDIT DEVICE GROUPS</button></div>
+          <div class="row"><button class="btn sm" data-act="dashedit" data-what="tiles">EDIT TILES</button><button class="btn sm ghost" data-act="dashedit" data-what="lights">EDIT LIGHT GROUPS</button><button class="btn sm ghost" data-act="dashedit" data-what="devices">EDIT DEVICE GROUPS</button>${this._settings.data.sentient_dashboard_house === true ? '<button class="btn sm ghost" data-act="dashedit" data-what="house">EDIT HOUSE LAYOUT</button>' : ""}</div>
           <div class="vids" id="dashsay" role="status"></div></div>` : ""}
         ${g.id === "door" && this._hass.user?.is_admin && this._settings.data.ai_routing_enabled === true ? `<div class="vidcard"><div class="vidt">AI ROUTING CALIBRATION</div>
           <div class="vids">Only an administrator can send one generic, potentially billable test at a time. No household information is included. Save routing options before testing. Twenty measured calls per provider are needed, and service availability does not verify answer accuracy.</div>
@@ -1986,6 +2098,34 @@
         <div class="card ml" style="margin-top:12px">${this._h("USED THIS MONTH", String(U.used.length))}${U.used.map((r) => row(r, "mdi:check-circle-outline", `<u>${esc(String(r.used_this_month))}×</u>`)).join("") || '<div class="e">NOTHING COUNTED YET</div>'}</div>
         ${U.off.length ? `<details class="caps"><summary>Switched off (${esc(String(U.off.length))})</summary>${U.off.map((r) => row(r, "mdi:minus-circle-outline", "", true)).join("")}</details>` : ""}
         <div class="bar"><span id="status"></span><button class="btn ghost" data-act="userun">REFRESH</button></div>`;
+    }
+
+    // ---------- features: each one's badge, with its use and AI jobs this week (usage.py health) ----------
+    _featureHealth() { return (this._mindDetails && this._mindDetails.features) || this._attr("mind", "features") || {}; }  // the list itself comes over the websocket
+
+    _features() { return this._featureHealth().features || []; }
+
+    _featuresHead() {
+      const tot = this._featureHealth().totals || {};
+      return [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
+    }
+
+    _drawFeatures() {
+      const F = this._featureHealth(), feats = this._features();
+      const badge = { working: "WORKING", quiet: "QUIET", new: "NEW", problem: "PROBLEM", off: "OFF" };
+      const fic = { working: "mdi:check-circle-outline", quiet: "mdi:sleep", new: "mdi:timer-sand", problem: "mdi:alert-circle-outline", off: "mdi:minus-circle-outline" };
+      const week = (f) => [f.used_week ? `used ${f.used_week}× this week` : "", f.ai_week ? (f.ai_week === 1 ? "1 AI job this week" : `${f.ai_week} AI jobs this week`) : ""].filter(Boolean).join(" · ");
+      const row = (f) => `<div class="r${f.status === "problem" || f.status === "quiet" ? " warn" : f.status === "off" ? " dim" : ""}"><ha-icon icon="${fic[f.status] || fic.off}"></ha-icon><b class="wrap">${esc(f.name)}${f.why || week(f) ? `<small>${esc([f.why, week(f)].filter(Boolean).join(" · "))}</small>` : ""}</b>${f.status === "problem" || f.status === "quiet" ? `<button class="btn sm ghost" data-act="goto" data-id="${esc(f.page)}">SETTINGS</button>` : ""}<u>${badge[f.status] || ""}</u></div>`;
+      const look = feats.filter((f) => f.status === "problem" || f.status === "quiet");
+      const fine = feats.filter((f) => f.status === "working" || f.status === "new");
+      const off = feats.filter((f) => f.status === "off");
+      const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
+      paint(this._$("body"), this._h("FEATURES", this._featuresHead())
+        + look.map(row).join("")
+        + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
+        + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
+        + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
+        + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : ""));
     }
 
     // ---------- what leaves the house ----------
@@ -3687,7 +3827,11 @@
     }
     _click(ev) {
       const el = ev.target.closest("[data-act]");
-      if (!el) return;
+      if (!el) {
+        const cut = ev.target.closest(".card.peek");  // anywhere on a card that's cut short opens it
+        if (cut && !ev.target.closest("a,button,input,select,textarea,summary,label")) this._cardOpen(cut.id);
+        return;
+      }
       const { act, id, text } = el.dataset;
       if (act === "dashedit") {  // from Settings → This page: the dashboard's tiles and groups
         this._dashEdit(el.dataset.what);
@@ -3696,6 +3840,7 @@
       if (act === "layoutstart") {  // from Settings → This page
         if (!this._hass.user?.is_admin) return;
         this._layoutEdit = true;
+        this._fitSoon();
         this._show("overview", true);
         return;
       }
@@ -3853,6 +3998,8 @@
       }
       else if (act === "hometab") this._show(id, true);
       else if (act === "tabpage") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._openTabPage(id); }
+      else if (act === "foldopen") this._cardOpen(id);
+      else if (act === "foldclose") this._cardClose();
       else if (act === "tabpageclose") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._closeTabPage(); }
       else if (act === "shistall") { this._shistAll = true; const box = this.shadowRoot.getElementById("shist"); if (box) box.innerHTML = this._historyRows(); }
       else if (act === "sundo") {
@@ -4219,8 +4366,9 @@
       paint(R("mbinfo"), `<div class="brh"><div class="brl">
           <div class="st">${tile(ai.today ?? 0, ai.limit ? `AI TASKS OF ${ai.limit}` : "AI TASKS")}${tile(ai.failed_today || 0, "FAILED TODAY", ai.failed_today ? "warn" : "")}${tile(this._st("mind") ? this._st("mind").state : 0, "TALKS TODAY")}${tile(this._st("memories") ? this._st("memories").state : 0, "MEMORIES", "mem")}${tile((mind.follow_ups || []).length + later.length, "TO COME BACK TO")}</div>
           ${ai.limit ? `<div class="use"><i style="width:${used}%"></i></div>` : ""}
-          <div class="tchips">${chip(tk.style === "natural", tk.style === "natural" ? "NATURAL TALK" : "BRIEF TALK")}${chip(tk.carry_on_minutes > 0, tk.carry_on_minutes > 0 ? esc(sentence("CARRIES ON {a} MIN", tk.carry_on_minutes)) : "NEW CHAT EACH TIME")}${chip(tk.focused_tools, "FOCUSED TOOLS")}${chip(tk.ask_later, "ASKS HOW THINGS WENT")}</div></div>
-        <div class="week"><div class="wt">AI TASKS · LAST WEEK${ai.average_per_day != null ? " · " + esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : ""}</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`);
+</div></div>`);
+      paint(R("mai"), this._h("AI TASKS", ai.average_per_day != null ? esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : "") + `<div class="brh"><div class="brl"><div class="tchips">${chip(tk.style === "natural", tk.style === "natural" ? "NATURAL TALK" : "BRIEF TALK")}${chip(tk.carry_on_minutes > 0, tk.carry_on_minutes > 0 ? esc(sentence("CARRIES ON {a} MIN", tk.carry_on_minutes)) : "NEW CHAT EACH TIME")}${chip(tk.focused_tools, "FOCUSED TOOLS")}${chip(tk.ask_later, "ASKS HOW THINGS WENT")}</div></div>
+        <div class="week"><div class="wt">LAST WEEK</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`);
       // about itself: what works right now, and what its own records show
       const me = mind.self;
       R("mself").hidden = !me;
@@ -4240,28 +4388,8 @@
           + (me.adjusted || []).map((a) => `<div class="hint">LAST NIGHT · ${esc(a).toUpperCase()}</div>`).join("")
           + `${statusRows ? `<details class="caps"><summary>${notOk ? "Everything else is working" : "What it can do right now · all working"}</summary>${statusRows}</details>` : ""}`);
       }
-      // 1.78: each feature's badge, with its use and AI jobs this week (usage.py health)
-      const F = mind.features || {};
-      const feats = F.features || [];
-      R("mfeat").hidden = !feats.length;
-      if (feats.length) {
-        const tot = F.totals || {};
-        const badge = { working: "WORKING", quiet: "QUIET", new: "NEW", problem: "PROBLEM", off: "OFF" };
-        const fic = { working: "mdi:check-circle-outline", quiet: "mdi:sleep", new: "mdi:timer-sand", problem: "mdi:alert-circle-outline", off: "mdi:minus-circle-outline" };
-        const week = (f) => [f.used_week ? `used ${f.used_week}× this week` : "", f.ai_week ? (f.ai_week === 1 ? "1 AI job this week" : `${f.ai_week} AI jobs this week`) : ""].filter(Boolean).join(" · ");
-        const row = (f) => `<div class="r${f.status === "problem" || f.status === "quiet" ? " warn" : f.status === "off" ? " dim" : ""}"><ha-icon icon="${fic[f.status] || fic.off}"></ha-icon><b class="wrap">${esc(f.name)}${f.why || week(f) ? `<small>${esc([f.why, week(f)].filter(Boolean).join(" · "))}</small>` : ""}</b>${f.status === "problem" || f.status === "quiet" ? `<button class="btn sm ghost" data-act="goto" data-id="${esc(f.page)}">SETTINGS</button>` : ""}<u>${badge[f.status] || ""}</u></div>`;
-        const look = feats.filter((f) => f.status === "problem" || f.status === "quiet");
-        const fine = feats.filter((f) => f.status === "working" || f.status === "new");
-        const off = feats.filter((f) => f.status === "off");
-        const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
-        const head = [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
-        paint(R("mfeat"), this._h("FEATURES", head)
-          + look.map(row).join("")
-          + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
-          + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
-          + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
-          + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : ""));
-      }
+      if (this._group === "features" && this._editorOpen()) this._drawFeatures();
+      if (this._view === "mind") this._drawManage();
       const goals = mind.goals || [];
       R("mgoals").hidden = !goals.length;
       paint(R("mgoals"), goals.length ? this._h("GOALS", `${goals.length}`) + goals.map((g) => `<div class="r"><ha-icon icon="mdi:flag-checkered"></ha-icon><b class="wrap">${esc(g.title)}<small>${g.progress ? esc(g.progress) : g.follows ? `following ${esc(g.follows)} · first check tonight` : "no sensor to follow"}</small></b><u>UNTIL ${esc(day(g.ends)).toUpperCase()}</u></div>`).join("") : "");
@@ -4863,6 +4991,19 @@ button.sat:hover{border-color:rgba(0,255,247,.6);background:rgba(0,255,247,.09)}
 .said .r:not(.restyle)::before{content:"";position:absolute;left:17.5px;top:0;bottom:0;width:1px;background:rgba(0,255,247,.22)} .said .r:last-child::before{bottom:auto;height:14px}
 @media (min-width: 900px){ .brh{grid-template-columns:minmax(0,1fr);gap:10px} .brh .week{padding:0;border:none;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:end} .brh .wt{margin:0} .brh .wbars{min-height:0;height:62px} .brh .wbars{--wh:30px} }
 .mmap:not([hidden])~#mbinfo .s.mem{display:none}
+/* cards that don't fit their lane: just the title, or cut short with a fade; opened in full over the page */
+.lane>.card.fold>:not(.h:first-child){display:none !important} .lane>.card.fold>.h{margin-bottom:0}
+.lane>.card.fold{padding-top:11px;padding-bottom:11px;min-height:0} .lane>.card.peek{overflow:hidden !important;cursor:pointer}
+.lane>.card.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;border-radius:0 0 18px 18px;background:linear-gradient(180deg,transparent,#04101a 82%)}
+.lane>.card>.h[data-act="foldopen"]{cursor:pointer} .lane>.card>.h[data-act="foldopen"]::after{content:"";flex:none;width:7px;height:7px;margin:-3px 4px 0 2px;border:solid #7fefff;border-width:0 2px 2px 0;transform:rotate(45deg)} .lane>.card>.h[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:4px}
+.lane>.card.fold:hover,.lane>.card.peek:hover{border-color:rgba(0,255,247,.5)} .lane>.card>.h[data-act="foldopen"]:focus-visible{outline:2px solid #00fff7;outline-offset:4px;border-radius:8px}
+.lane>.card.fold:has(.r.warn)>.h em{color:#ffb84d;border-color:rgba(255,184,77,.6)}
+.lane>.card.said{flex:none !important;min-height:0 !important}
+.foldbk[hidden],.foldx[hidden]{display:none !important} .foldbk{position:fixed;inset:0;z-index:20;background:rgba(1,5,10,.8)} .foldx{position:fixed;top:calc(7vh + 8px);right:calc(50vw - min(440px,46vw) + 10px);z-index:22}
+.lane>.card.big{position:fixed;z-index:21;top:7vh;left:calc(50vw - min(440px,46vw));width:min(880px,92vw);max-height:86vh;overflow-y:auto !important;padding:18px 22px;background:#04101a;border-color:rgba(0,255,247,.5);box-shadow:0 0 60px rgba(0,255,247,.2);scrollbar-width:thin} .lane>.card.big>.h{padding-right:44px} .lane>.card.big>.h::after{display:none}
+/* Settings front page on one screen */
+@media (min-width: 1300px){ .hrow,.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} .hc{padding:10px 13px} .hc.deck{padding-bottom:21px} .hc i{-webkit-line-clamp:1} .hsec{margin:11px 2px 6px} .shist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px} .shist>.btn,.shist>.e{grid-column:1/-1} }
+@media (max-width: 720px){ .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .hgrid .hc span i,.hrow .hc span i,.hgrid .hc .go{display:none} .hgrid .hc{padding:10px} .hgrid .hc.deck{padding-bottom:22px} .hgrid .hc b{font-size:13px} .hgrid .hc>ha-icon:first-child,.hrow .hc>ha-icon:first-child{padding:7px} .hrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .hrow .hc{flex-direction:column;gap:6px;padding:10px 6px;text-align:center} .hrow .hc b{font-size:12.5px} .hrow .hc .go{display:none} .brh .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
 @media (max-width: 720px){ .tabs{background:#040b14;border-color:rgba(0,255,247,.2);border-radius:0} .tabs button{padding:4px 0} .hclk{text-align:left} }
 `;
   customElements.define("sentient-panel", SentientPanel);

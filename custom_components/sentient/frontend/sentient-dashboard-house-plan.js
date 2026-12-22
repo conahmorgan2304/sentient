@@ -1,0 +1,333 @@
+/* The house view's plan: which rooms there are, where they stand, and what Home Assistant has in each of them.
+ *
+ * Nothing about any one home is written here. A house nobody has drawn yet gets a plan made from Home Assistant's own
+ * floors and areas; a layout drawn in Settings replaces it. Either way the lights, sensors and switches in each room come
+ * from the areas as they are now, so moving a lamp to another room in Home Assistant moves it here too.
+ *
+ * Metres. x runs left to right, z from the front of the house (-) to the back (+). Shared by the view and the editor.
+ */
+export const PARTS = ["floors", "rooms", "openings", "stairs", "items"];
+const copy = (value) => JSON.parse(JSON.stringify(value));
+const list = (value) => Array.isArray(value) ? value : [];
+const plain = (text) => String(text || "").toLocaleLowerCase().replace(/[’']/g, "").trim();
+
+/* ---------- What kind of room it is, from its icon or its name, and roughly how big one of those is ---------- */
+const SIZE = {kitchen:14, dining:10, bath:6, none:6, bedroom:14, kids:11, living:20, study:9, garden:14, plain:10};
+const BY_ICON = [
+  [/silverware|fridge|stove|kettle|chef|countertop|toaster/, "kitchen"], [/table-(chair|furniture)/, "dining"],
+  [/shower|toilet|bath|paper-roll/, "bath"], [/stairs|door|coat-rack|foot-print/, "none"],
+  [/teddy|baby|human-child/, "kids"], [/bed/, "bedroom"], [/sofa|television|fireplace/, "living"],
+  [/desk|laptop|monitor|briefcase|bookshelf/, "study"], [/tree|flower|grass|grill|fence|garage|car|pool|patio/, "garden"],
+];
+const BY_NAME = [
+  [/kitchen|utility|küche|cuisine|cocina|cucina|keuken|kök|køkken|kjøkken|keittiö|kuchnia|cozinha|kuchyn|konyha|mutfak/, "kitchen"],
+  [/dining|esszimmer|salle à manger|comedor|sala da pranzo|eetkamer/, "dining"],
+  [/bath|shower|toilet|\bwc\b|en.?suite|badezimmer|salle de bain|baño|bagno|badkamer|badrum|łazienka|banheiro|banyo/, "bath"],
+  [/hall|landing|corridor|stairs|porch|\bflur\b|couloir|pasillo|corridoio|ingresso|\bgang\b|korytarz|corredor/, "none"],
+  [/child|kids|nursery|boys|girls|baby|kinder|enfant|niñ|bambin/, "kids"],
+  [/bed|guest|schlaf|chambre|dormitorio|camera|slaapkamer|sovrum|soverom|sypialnia|quarto/, "bedroom"],
+  [/living|lounge|sitting|family|snug|wohnzimmer|salon|soggiorno|woonkamer|vardagsrum|\bstue\b|olohuone|sala\b/, "living"],
+  [/study|office|büro|arbeitszimmer|bureau|oficina|ufficio|kantoor|kontor/, "study"],
+  [/garden|patio|yard|balcony|drive|outside|outdoor|terrace|garten|jardin|jardín|giardino|tuin|trädgård|ogród|jardim|bahçe/, "garden"],
+];
+export function kindOf(name, icon = "") {
+  const text = plain(name);
+  return BY_NAME.find(([re]) => re.test(text))?.[1] || BY_ICON.find(([re]) => re.test(icon))?.[1] || "plain";
+}
+
+/* ---------- Walls: every room edge, joined where rooms share one ---------- */
+export const partOf = (home, room) => room?.of ? home.rooms.find((r) => r.id === room.of) || room : room;
+const same = (a, b) => (a.of || a.id) === (b.of || b.id);
+
+export function wallsOf(home, floor) {
+  const runs = new Map();
+  for (const room of home.rooms) {
+    if (room.f !== floor || room.out) continue;
+    const [a, b, c, d] = room.r;
+    for (const [along, at, from, to] of [["x", b, a, c], ["x", d, a, c], ["z", a, b, d], ["z", c, b, d]]) {
+      const key = along + Math.round(at * 20);
+      if (!runs.has(key)) runs.set(key, {along, at, list:[]});
+      runs.get(key).list.push([from, to, room]);
+    }
+  }
+  const walls = [];
+  for (const run of runs.values()) {
+    const points = [...new Set(run.list.flatMap(([from, to]) => [from, to]))].sort((a, b) => a - b);
+    for (let i = 1; i < points.length; i++) {
+      const [from, to] = [points[i - 1], points[i]];
+      if (to - from < .04) continue;
+      const rooms = run.list.filter(([a, b]) => a <= from + .01 && b >= to - .01).map((row) => row[2]);
+      if (!rooms.length || rooms.length > 1 && same(rooms[0], rooms[1])) continue;   // two parts of one room: no wall between them
+      walls.push({o:run.along, c:run.at, a:from, b:to, holes:[], outer:rooms.length === 1, rooms});
+    }
+  }
+  return walls;
+}
+
+/* Which side of its room a stretch of wall is, and how far along that side a point on it comes. */
+function sideOf(wall, room, middle) {
+  const flat = wall.o === "x", [a, b, c, d] = room.r;
+  const side = flat ? Math.abs(b - wall.c) < .03 ? "N" : "S" : Math.abs(a - wall.c) < .03 ? "W" : "E";
+  return {side, at:+(flat ? (middle - a) / (c - a) : (middle - b) / (d - b)).toFixed(4)};
+}
+
+/* ---------- What Home Assistant has in each room ---------- */
+const OPENS = ["door", "window", "opening", "garage_door"];
+// The same rules as the rooms at a glance (glance.py): a device that speaks, plays or films has a screen or a ring of its own,
+// not a lamp, and its temperature, or one named after a chip or an appliance, isn't the room's.
+const GADGETS = ["media_player", "camera", "assist_satellite"], SCREENS = ["browser_mod", "fully_kiosk"];
+const CHIPS = new Set(("cpu processor chip soc board core internal esp wifi system device chamber nozzle hotend extruder heatbed printer spool filament "
+  + "ams fridge freezer oven probe meat water tank boiler flow battery motor inverter cylinder pool aquarium sauna").split(" "));
+const LAMP_NAME = /\b(light|lights|lamp|lamps)\b/i;
+export const areaIdOf = (hass, id) => {
+  const row = hass.entities?.[id];
+  return row?.area_id || hass.devices?.[row?.device_id]?.area_id || "";
+};
+const nameOf = (hass, id) => hass.states?.[id]?.attributes?.friendly_name || id.split(".").at(-1).replaceAll("_", " ");
+
+/* what: the lights, devices, contacts, thermostats and chosen room sensors the dashboard shows. */
+export function inventory(hass, what = {}) {
+  const states = hass.states || {}, registry = hass.entities || {};
+  const usable = Object.keys(states).filter((id) => {
+    const row = registry[id];
+    return !row?.hidden_by && !row?.hidden && !row?.disabled_by && !row?.entity_category;
+  });
+  const cls = (id) => states[id]?.attributes?.device_class;
+  const of = (id) => ({id, name:nameOf(hass, id), area:areaIdOf(hass, id)});
+  const gadgets = new Set(Object.keys(registry).filter((id) => GADGETS.includes(id.split(".", 1)[0])).map((id) => registry[id].device_id).filter(Boolean));
+  const sensors = usable.filter((id) => id.startsWith("sensor.") && cls(id) === "temperature");
+  const chosen = new Set(list(what.roomSensors));
+  const switches = [...new Set([...list(what.devices), ...list(what.kitchen)])]
+    .filter((id) => /^(switch|fan)\./.test(id) && registry[id]?.platform !== "sentient");
+  const lights = [...new Set([...list(what.lights), ...list(what.kitchen).filter((id) => id.startsWith("light."))])]
+    .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id));
+  const chip = (id) => `${id} ${nameOf(hass, id)}`.toLowerCase().split(/[\s._]+/).some((word) => CHIPS.has(word));
+  return {
+    lamps:[
+      ...lights.map((id) => ({...of(id), onoff:list(states[id]?.attributes?.supported_color_modes).join() === "onoff" ? 1 : 0})),
+      ...switches.filter((id) => id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))).map((id) => ({...of(id), onoff:1})),
+    ],
+    things:switches.filter((id) => !(id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))))
+      .map((id) => ({...of(id), icon:states[id]?.attributes?.icon || registry[id]?.icon || ""})),
+    contacts:list(what.contacts).filter((id) => states[id]).map((id) => {
+      const kind = cls(id), name = nameOf(hass, id);
+      return {...of(id), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
+    }),
+    motion:usable.filter((id) => id.startsWith("binary_sensor.") && ["motion", "occupancy", "presence"].includes(cls(id))
+      && !/_(person|face|cat|dog|car|bird|animal|package)_occupancy$/.test(id)).map(of),
+    climate:list(what.climate).filter((id) => states[id]).map(of),
+    cameras:list(what.cameras).map(of),
+    /* A room's temperature: the sensor its area names, else the ones picked for the dashboard, else any in the room that
+       isn't a speaker's or a camera's own. A thermostat's own reading comes last. */
+    temperature(area) {
+      const named = hass.areas?.[area]?.temperature_entity_id;
+      if (named && states[named]) return [named];
+      const here = sensors.filter((id) => areaIdOf(hass, id) === area), picked = here.filter((id) => chosen.has(id));
+      if (picked.length) return picked;
+      const room = here.filter((id) => !gadgets.has(registry[id]?.device_id) && !chip(id));
+      return room.length ? room : list(what.climate).filter((id) => areaIdOf(hass, id) === area);
+    },
+  };
+}
+export const isOpening = (state) => OPENS.includes(state?.attributes?.device_class);
+
+/* ---------- A first plan from nothing but floors and areas ---------- */
+export function firstPlan(hass, stock) {
+  const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:area.name || key, icon:area.icon || "", floor:area.floor_id || ""}));
+  const used = new Set([...stock.lamps, ...stock.things, ...stock.contacts, ...stock.motion, ...stock.climate].map((row) => row.area).filter(Boolean));
+  let shown = areas.filter((area) => used.has(area.id) || stock.temperature(area.id).length);
+  if (!shown.length) shown = areas;
+  if (!shown.length) shown = [{id:"", name:"Home", icon:"", floor:""}];
+  shown = shown.slice(0, 40).sort((a, b) => a.name.localeCompare(b.name));
+  const levels = Object.entries(hass.floors || {}).map(([key, floor]) => ({id:floor.floor_id || key, name:floor.name || key, level:floor.level ?? 0}))
+    .filter((floor) => shown.some((area) => area.floor === floor.id && kindOf(area.name, area.icon) !== "garden")).sort((a, b) => a.level - b.level).slice(0, 4);
+  const ground = Math.max(0, levels.findIndex((floor) => floor.level === 0));
+  const plan = {floors:[], rooms:[], openings:[], stairs:[], items:[], places:{}};
+  const floors = levels.length ? levels : [{id:"", name:"Home"}];
+  let n = 0;
+  floors.forEach((floor, f) => {
+    plan.floors.push({id:"f" + f, name:floor.name});
+    const here = shown.filter((area) => {
+      const at = floors.findIndex((other) => other.id === area.floor);
+      return (at < 0 ? ground : at) === f;
+    }).map((area) => ({...area, kind:kindOf(area.name, area.icon)}));
+    const halls = here.filter((area) => area.kind === "none"), yards = here.filter((area) => area.kind === "garden");
+    const rooms = here.filter((area) => !["none", "garden"].includes(area.kind)).sort((a, b) => SIZE[b.kind] - SIZE[a.kind]);
+    if (!rooms.length && !halls.length) rooms.push({id:"", name:floor.name, kind:"plain"});   // a floor with only a garden still needs a house on it
+    const add = (area, r, more = {}) => plan.rooms.push({id:"r" + n++, name:area.name, f, r:r.map((v) => +v.toFixed(3)), kind:area.kind, ...(area.id && {area:area.id}), ...more});
+    const total = rooms.reduce((sum, area) => sum + SIZE[area.kind], 0);
+    const W = Math.max(5.6, Math.min(9.6, Math.sqrt(Math.max(total, 12) * 1.75))), hub = halls.length ? 1.2 : 0;
+    // two rows of rooms, front and back, with any halls between them
+    const rows = [[], []], sum = (row) => row.reduce((all, area) => all + SIZE[area.kind], 0);
+    for (const area of rooms) rows[sum(rows[0]) <= sum(rows[1]) ? 0 : 1].push(area);
+    const deep = rows.map((row) => row.length ? Math.max(rows[1].length ? 2.1 : 3.2, Math.min(3.9, sum(row) / W)) : 0);
+    let z = -(deep[0] + deep[1] + hub) / 2;
+    rows.forEach((row, i) => {
+      let x = -W / 2;
+      for (const area of row) { const w = W * SIZE[area.kind] / sum(row); add(area, [x, z, x + w, z + deep[i]]); x += w; }
+      z += deep[i];
+      if (!i && hub) {
+        halls.forEach((area, j) => add(area, [-W / 2 + W * j / halls.length, z, -W / 2 + W * (j + 1) / halls.length, z + hub], {hub:1}));
+        z += hub;
+      }
+    });
+    yards.forEach((area, j) => add(area, [-W / 2 + W * j / yards.length, z, -W / 2 + W * (j + 1) / yards.length, z + 2.9], {out:1}));
+  });
+  if (plan.floors.length > 1) {   // a flight up from the middle of each hall
+    plan.floors.slice(0, -1).forEach((_, f) => {
+      const hall = plan.rooms.find((room) => room.f === f && room.hub);
+      if (!hall) return;
+      const [a, b, c, d] = hall.r, long = Math.min(2.1, (c - a) * .4), x = (a + c) / 2, z = (b + d) / 2;
+      plan.stairs.push({id:"s" + f, f, r:[x - long / 2, z - .42, x + long / 2, z + .42].map((v) => +v.toFixed(3)), up:"E"});
+    });
+  }
+  openingsFor(plan, stock);
+  return plan;
+}
+
+/* Doors and windows for a first plan: one for every sensor in a room that has an outside wall, a window for the rooms with
+   none, a front door, and a way through between rooms that touch a hall. */
+function openingsFor(plan, stock) {
+  let n = 0;
+  const taken = new Map();
+  const place = (room, name, w, more, prefer = "NSEW") => {
+    const spots = wallsOf(plan, room.f).filter((wall) => wall.outer && wall.rooms[0] === room && wall.b - wall.a > w + .2)
+      .map((wall) => ({wall, side:sideOf(wall, room, (wall.a + wall.b) / 2).side}))
+      .sort((p, q) => prefer.indexOf(p.side) - prefer.indexOf(q.side));
+    for (const {wall} of spots) {
+      for (const part of [.5, .25, .75]) {
+        const middle = wall.a + (wall.b - wall.a) * part, key = `${room.f}${wall.o}${wall.c.toFixed(2)}`, used = taken.get(key) || [];
+        if (middle - w / 2 < wall.a + .1 || middle + w / 2 > wall.b - .1 || used.some(([a, b]) => middle + w / 2 > a - .15 && middle - w / 2 < b + .15)) continue;
+        taken.set(key, [...used, [middle - w / 2, middle + w / 2]]);
+        plan.openings.push({id:"o" + n++, name, room:room.id, ...sideOf(wall, room, middle), w, ...more});
+        return true;
+      }
+    }
+    return false;
+  };
+  for (const contact of stock.contacts) {
+    const room = plan.rooms.find((row) => row.area && row.area === contact.area && !row.out);
+    if (room) place(room, contact.name, contact.door ? .9 : 1.3, {...(contact.door && {door:1}), sensor:contact.id}, contact.door ? "NSWE" : "SNEW");
+  }
+  for (const room of plan.rooms) {
+    if (room.out || room.hub || plan.openings.some((opening) => opening.room === room.id && !opening.door)) continue;
+    place(room, "Window", room.kind === "bath" ? .8 : 1.4, {}, "NSEW");
+  }
+  if (!plan.openings.some((opening) => opening.door)) {
+    const room = plan.rooms.find((row) => row.f === 0 && row.hub) || plan.rooms.find((row) => row.f === 0 && !row.out);
+    if (room) place(room, "Front door", .9, {door:1}, "NWES");
+  }
+  plan.floors.forEach((_, f) => {
+    const joined = new Set();
+    for (const wall of wallsOf(plan, f)) {
+      if (wall.outer || wall.b - wall.a < .9) continue;
+      const [one, two] = wall.rooms, hall = one.hub || two.hub;
+      const reached = (room) => plan.rooms.some((row) => row.hub && row.f === f) && wallsOf(plan, f).some((w) => !w.outer && w.rooms.includes(room) && w.rooms.some((row) => row.hub));
+      const key = [one.id, two.id].sort().join();
+      if (joined.has(key) || !hall && reached(one) && reached(two)) continue;
+      joined.add(key);
+      plan.openings.push({id:"o" + n++, name:"Door", room:one.id, ...sideOf(wall, one, (wall.a + wall.b) / 2), w:.8, door:1, inner:1});
+    }
+  });
+}
+
+/* ---------- Putting the house's things into the plan ---------- */
+const SPOTS = [[.12, .2], [.12, .5], [.12, .8], [.88, .28], [.88, .55], [.88, .82], [.4, .13], [.62, .13], [.4, .88], [.62, .88]];
+
+/* The whole house, ready to draw: a copy of the plan with every lamp, switch and sensor in its room. */
+export function houseOf(hass, stock, saved) {
+  const home = copy(saved || firstPlan(hass, stock));
+  for (const key of PARTS) home[key] ??= [];
+  home.places ??= {};
+  const areas = Object.entries(hass.areas || {}).map(([key, area]) => ({id:area.area_id || key, name:plain(area.name)}));
+  const mains = home.rooms.filter((room) => !room.of);
+  for (const room of mains) {   // a room drawn by hand follows the area it was given, else the one with its name
+    if (!room.area || !areas.some((area) => area.id === room.area)) room.area = areas.find((area) => area.name === plain(room.name))?.id || "";
+  }
+  const roomFor = (row) => row.area && mains.find((room) => room.area === row.area);
+  const put = (rows, spread) => {
+    const placed = [], loose = [];
+    for (const row of rows) {
+      const place = home.places[row.id], room = place && home.rooms.find((r) => r.id === place.room);
+      if (room && (!row.area || partOf(home, room).area === row.area || !roomFor(row))) placed.push({...row, room:room.id, p:place.p, set:1});
+      else if (roomFor(row)) placed.push({...row, room:roomFor(row).id});
+      else loose.push(row);
+    }
+    for (const room of home.rooms) spread(placed.filter((row) => row.room === room.id && !row.p));
+    return [placed, loose];
+  };
+  [home.lamps, home.looseLamps] = put(stock.lamps, (rows) => rows.forEach((row, i) => { row.p = [(i + 1) / (rows.length + 1), .5]; }));
+  [home.things, home.looseThings] = put(stock.things, (rows) => rows.forEach((row, i) => { row.p = SPOTS[i % SPOTS.length]; }));
+  for (const lamp of home.lamps) lamp.y = /table|bedside|floor|desk|lamp/i.test(lamp.name) && !/ceiling/i.test(lamp.name) ? 1.2 : 2.1;
+  for (const room of mains) {
+    const here = (rows) => rows.filter((row) => row.area && row.area === room.area);
+    room.temps = room.area ? stock.temperature(room.area) : [];
+    room.motion = here(stock.motion).map((row) => row.id);
+    room.cameras = here(stock.cameras).map((row) => row.id);
+  }
+  const linked = new Set(home.openings.map((opening) => opening.sensor).filter(Boolean));
+  home.contacts = stock.contacts.map((contact) => ({...contact, room:roomFor(contact)?.id || "", drawn:linked.has(contact.id)}));
+  return home;
+}
+
+/* A long garden would shrink the house, so the model draws only its first few metres to scale and squeezes the rest. The
+   plan itself keeps the true size. Everything is then centred on the house. */
+export function squeeze(home) {
+  const inside = home.rooms.filter((room) => !room.out), outside = home.rooms.filter((room) => room.out), LONG = 3.2;
+  const low = [0, 1].map((i) => Math.min(...inside.map((room) => room.r[i]))), high = [2, 3].map((i) => Math.max(...inside.map((room) => room.r[i])));
+  const before = low.map((v, i) => Math.min(1, LONG / Math.max(.01, v - Math.min(v, ...outside.map((room) => room.r[i])))));
+  const after = high.map((v, i) => Math.min(1, LONG / Math.max(.01, Math.max(v, ...outside.map((room) => room.r[i + 2])) - v)));
+  const at = (v, i) => v < low[i] ? low[i] - (low[i] - v) * before[i] : v > high[i] ? high[i] + (v - high[i]) * after[i] : v;
+  const scale = (v, i) => v < low[i] ? before[i] : v > high[i] ? after[i] : 1;
+  for (const row of [...home.lamps, ...home.things]) {
+    const room = outside.find((r) => r.id === row.room);
+    if (!room) continue;
+    const [a, b, c, d] = room.r, to = room.r.map((v, i) => at(v, i % 2));
+    row.p = [(at(a + (c - a) * row.p[0], 0) - to[0]) / (to[2] - to[0]), (at(b + (d - b) * row.p[1], 1) - to[1]) / (to[3] - to[1])];
+  }
+  for (const item of home.items) {
+    const [a, b, c, d] = item.r, x = (a + c) / 2, z = (b + d) / 2, n = Math.max(.5, Math.min(scale(x, 0), scale(z, 1)));
+    const X = at(x, 0), Z = at(z, 1), w = (c - a) / 2 * n, h = (d - b) / 2 * n;
+    item.r = [X - w, Z - h, X + w, Z + h];
+  }
+  for (const room of outside) room.r = room.r.map((v, i) => at(v, i % 2));
+  const middle = [0, 1].map((i) => (low[i] + high[i]) / 2);
+  for (const row of [...home.rooms, ...home.stairs, ...home.items]) row.r = row.r.map((v, i) => v - middle[i % 2]);
+  return home;
+}
+
+/* ---------- Pictures for things ---------- */
+export const PICTURES = {
+  bulb:"M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z",
+  kettle:"M7 20h9l1.5-11H6zM9 9a2.5 2.5 0 0 1 5 0M17 11h2.5v5H17M6 11 3.5 9.5",
+  coffee:"M5 9h11v6a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10.5h2a2 2 0 0 1 0 4h-2M8.5 3v2.5M12.5 3v2.5",
+  fan:"M12 12c0-4 .5-7 3-7s2.5 4-3 7zM12 12c4 0 7 .5 7 3s-4 2.5-7-3zM12 12c0 4-.5 7-3 7s-2.5-4 3-7zM12 12c-4 0-7-.5-7-3s4-2.5 7 3z",
+  sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M18.4 5.6l-1 1M6.6 17.4l-1 1",
+  wax:"M6 20h12M8 20v-5h8v5M12 11c-1.8-1.6-1.8-3.2 0-5 1.8 1.8 1.8 3.4 0 5z",
+  heat:"M7 20c-2.5-3 2.5-5 0-8s2.5-5 0-8M12 20c-2.5-3 2.5-5 0-8s2.5-5 0-8M17 20c-2.5-3 2.5-5 0-8s2.5-5 0-8",
+  plug:"M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21",
+  mist:"M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
+  water:"M12 20v-9M12 11c0-4-5-5-6-1M12 11c0-4 5-5 6-1M12 8c0-2.5-2-4-2-4M5 20h14",
+  bed:"M3 18v-6h18v6M3 15h18M5 12V8h14v4M8 5c-1 1 1 1.5 0 3M12 5c-1 1 1 1.5 0 3M16 5c-1 1 1 1.5 0 3",
+  light:"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3zM9.5 19h5",
+  warmth:"M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0zM12 9v8",
+  watch:"M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
+  mind:"M12 4v3M12 17v3M4 12h3M17 12h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6.3 6.3l2.2 2.2M15.5 15.5l2.2 2.2M17.7 6.3l-2.2 2.2M8.5 15.5l-2.2 2.2",
+  hush:"M4 10v4h3l5 4V6l-5 4zM16 9.5l5 5M21 9.5l-5 5",
+  guest:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.2c1.9.6 3 2.3 3 4.8",
+  grid:"M4 4h7v7H4zM13 4h7v4h-7zM13 10h7v10h-7zM4 13h7v7H4z",
+  house:"M4 11.5 12 5l8 6.5M6 10v9h12v-9M10 19v-5h4v5",
+  fit:"M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  undo:"M8 5 4 9l4 4M4 9h10a5.5 5.5 0 0 1 0 11h-4",
+  redo:"M16 5l4 4-4 4M20 9H10a5.5 5.5 0 0 0 0 11h4",
+  alarm:"M12 3l7 2.5V11c0 4.5-3 8-7 10-4-2-7-5.5-7-10V5.5z",
+  plus:"M12 5v14M5 12h14",
+  send:"M4 12h15M13 6l6 6-6 6",
+};
+const BY_THING = [
+  [/kettle|wasserkocher|bouilloire|hervidor/i, "kettle"], [/coffee|kaffee|café|caffè|koffie/i, "coffee"], [/fan\b|purifier|ventilator/i, "fan"],
+  [/\buv\b/i, "sun"], [/wax|candle|melt/i, "wax"], [/blanket|\bbed\b/i, "bed"], [/heater|radiator|heating|heizung/i, "heat"],
+  [/humidifier|diffuser|vapori[sz]er|mist/i, "mist"], [/fountain|pump|sprinkler|irrigation/i, "water"],
+];
+export const pictureOf = (thing) => BY_THING.find(([re]) => re.test(thing.name))?.[1] || (thing.id.startsWith("fan.") ? "fan" : "plug");
+export const picture = (key) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PICTURES[key]}"/></svg>`;

@@ -15,10 +15,25 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.89.1": [
+    "1.92.1": [
         "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
         "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.",
         "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.",
+    ],
+    "1.92.0": [
+        "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.",
+        "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.",
+    ],
+    "1.91.1": [
+        "A thermostat that was only left switched on is no longer said to have been heating all week.",
+    ],
+    "1.91.0": [
+        "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.",
+        "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.",
+    ],
+    "1.90.0": [
+        "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.",
+        "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.",
     ],
     "1.89.0": [
         "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.",

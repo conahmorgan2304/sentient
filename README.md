@@ -64,7 +64,7 @@ Setup doctor flags missing inputs and shows what to check next. In this demo it 
 
 ### Dashboard and cards
 
-Enable **Settings → System → This page → Enable Sentient Dashboard** to add a separate dashboard with **Core**, **Thermal**, **Vision**, **Weather** and **Mind** views. The side panels show what needs attention, who is around, the music playing, system vitals and the next collections. It displays configured Home Assistant data, can open Assist from the centre orb (or run your own script, button, automation or scene) and makes no AI calls itself. You can also add the **Hub**, **Screen** and **Shows** cards to your own Home Assistant dashboards. [Dashboard and card setup](docs/SETUP.md#4-dashboard-cards)
+Enable **Settings → System → This page → Enable Sentient Dashboard** to add a separate dashboard with **Core**, **Thermal**, **Vision**, **Weather** and **Mind** views. The side panels show what needs attention, who is around, the music playing, system vitals and the next collections. It displays configured Home Assistant data, can open Assist from the centre orb (or run your own script, button, automation or scene) and makes no AI calls itself. An optional **House view** shows your home as a 3D model lit by its real lights, one tap from the dashboard, with a layout you draw yourself. You can also add the **Hub**, **Screen** and **Shows** cards to your own Home Assistant dashboards. [Dashboard and card setup](docs/SETUP.md#4-dashboard-cards)
 
 | | |
 | --- | --- |

@@ -1,12 +1,51 @@
 # Changelog
 
-## 1.89.1
+## 1.92.1
 
 - **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
 - **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
+- **Far less scrolling.** On a tablet or computer, Overview, House, Mind and Security now fit the screen. Each column gives its room to what needs attention first; a card that doesn't fit keeps its title and count, or shows its first lines, and opens in full with one tap. On a phone the pages are much shorter, and a tap opens a card where it is. The side panels on the Sentient Dashboard show everything in one line each instead of scrolling.
+- **Features moved.** The long list on Mind is now one row under “Memory & privacy” that opens its own page. It turns amber when something has a problem.
 - **Learning you can see.** The learning figures are now rings with a trend line under them.
 - **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
 - **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
+## 1.92.0
+
+- **House view: your home as a 3D model, one tap from the Sentient Dashboard** (Settings → System → This page → House view, off by default). It sits beside the dashboard and doesn't replace it: "House" on the dashboard and "Dashboard" in the house switch between them, and each screen opens on the one it last showed. The house is in one piece until it's tapped, then opens into its floors on either side of the same orb.
+  - **Light**: rooms glow with their real lights, colour and brightness. Tap a room to light it, slide across it to dim, tap a device to switch it.
+  - **Warmth**: each room's temperature, the coolest one, and the heating to set.
+  - **Watch**: open doors and windows, where something last moved, and the cameras.
+  - **Mind**: what Sentient remembers, in the room it's about. Hidden in guest mode.
+  - The strip along the bottom goes back through the last day from Home Assistant's own records. After now it shows only what is really set, such as an alarm or sunset. Looking back never operates anything.
+  - Type a question or tap the orb to talk; both use Assist as the dashboard does.
+- **Draw your own layout** (Edit house layout, beside the other dashboard layouts in Settings; administrators only). The first layout comes from your floors and areas. Drag rooms and their edges, let one stick out further than another, join parts into an L shape, add floors, doors, windows, stairs and garden things, and copy a layout as text. Nothing changes until Save.
+- Turning it off removes the button and loads none of it; the layout you drew is kept. No AI is used to draw it, and nothing is fetched from the internet.
+- Tried in a test browser from phone to wall-tablet sizes. Not yet timed on a real tablet.
+
+## 1.91.1
+
+- **A thermostat left on is no longer said to have been running.** "What's been used the most this week?" could end with the heating "running continuously for the whole week", when it had only been switched on. Thermostats and water heaters no longer count towards what was on longest, and a question about one says how long it was switched on, not how long it was heating.
+
+## 1.91.0
+
+- **Life at home, remembered for years** (Settings → Mind → Remember life at home for years, off by default). Home Assistant keeps states for about ten days and the house ledger for ninety, so longer questions had no answer. One line a day is now kept for each device: how long it was on, how long during the night, how often it came on and how much of the day was really recorded. It starts with the ninety days already in the ledger and keeps five years.
+  - "When did we last have the heating on all night?" gives the night, how many times since the record starts, and the ones before. For a thermostat, on means asking for heat; pauses of under two hours in the night count as still on.
+  - "When was it last below zero outside?" and "how much did we use the dryer each month?" also use Home Assistant's own long-term statistics.
+  - "What was different the week the bill jumped?" finds the week electricity use rose most, or takes the dates given, and compares it with up to four like it before: energy and cost, time on, time at home, temperatures.
+- **Honest about gaps.** Time nobody recorded counts as not known, never as off. Every answer can say when its record starts, and two things that happened together aren't called cause and effect. A bill can't be seen, and anything not measured (often gas) is said to be missing.
+- Private in guest mode and private rooms, and only devices the voice may read. "Forget the last hours" removes the days it touches; clearing the house ledger removes it all. No AI is used to keep or compare anything.
+- Turning it off stops the keeping and hides the voice tool. What was kept stays.
+
+## 1.90.0
+
+- **Goals Sentient works at itself** (Settings → Mind → Work at goals by itself, off by default; needs Learn how the house behaves). Until now a goal only followed a sensor. Two kinds now act, once the plan has been read back and agreed:
+  - "Keep us warm, but under £4 a day": holds the main heating at the temperature during the hours people are up. Every five minutes it works out what the rest of the day needs and turns down in half degrees, early enough to stay within the limit, never below the night temperature. It says so once a day. The limit can also be hours of heating, for a home where the cost isn't known.
+  - "Get the house ready for guests at 7": starts the heating when this house needs it to, does the other steps at the time, says what is and isn't ready, then hands the heating back.
+- **It checks itself.** The thermostat's setting is read back and asked for up to three times; after that it stops for an hour and says so on the timeline. "How are our goals going?" gives hours of heating, cost, days within the limit and the coldest it got.
+- **People come first.** A change by hand or by voice is left alone for as long as the heating schedule would leave it. The schedule waits while a goal has the heating and gets it back afterwards. Open windows and holiday mode still win.
+- Only the main heating, and devices the voice may use. Never locks, alarms, scripts, or anything on the never-touch list or marked "ask first". No AI is used to run a goal.
+- Turning it off ends every goal, removes it and hands the heating back.
 
 ## 1.89.0
 

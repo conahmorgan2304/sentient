@@ -64,6 +64,8 @@ from .const import (
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TILES,
+    CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_PLAN,
     CONF_HEALTH_IGNORE,
     CONF_HEALTH_IGNORE_DEVICES,
     CONF_PAGE_ADMIN_ONLY,
@@ -230,6 +232,8 @@ class SentientRuntime:
     dormant: set = field(default_factory=set)  # optional parts not started because they're switched off
     startup: dict = field(default_factory=dict)  # how long start-up took (for diagnostics)
     goals: Any = None  # goals over days or weeks
+    goal_plans: Any = None  # goals it works at itself: warm within a limit, ready by a time (goal_plans.py)
+    life: Any = None  # one line a day for each device, kept for years (life.py)
     house_model: Any = None  # how the rooms warm and cool, what devices cost, what's normal (house_model.py)
     meters: Any = None  # water, gas and heat meters, and the leak watch (meters.py)
     books: Any = None  # audiobooks and ebooks with bookmarks
@@ -498,7 +502,9 @@ DORMANT_WHEN_OFF: dict[str, Callable[[dict[str, Any]], bool]] = {
     "games": lambda o: bool(o.get("games")),
     "recipes": lambda o: bool(o.get("recipes")),
     "goals": lambda o: bool(o.get("goals")),
+    "life": lambda o: bool(o.get("life_memory")),
     "house_model": lambda o: bool(o.get("house_model")),
+    "goal_plans": lambda o: bool(o.get("goal_plans") and o.get("house_model")),
     "clipwatch": lambda o: bool(o.get("clip_watch")),
     "faces": lambda o: bool(o.get("faces") or o.get("face_teach") or float(o.get("face_forget_hours") or 0) > 0),
     "rain": lambda o: bool(o.get("rain_warnings")),
@@ -902,6 +908,13 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     house_model = HouseModel(hass, entry.entry_id, options, get_rt)
     entry.runtime_data.house_model = house_model
+    from .life import Life
+
+    life = entry.runtime_data.life = Life(hass, options, get_rt)
+    from .goal_plans import GoalPlans
+
+    goal_plans = GoalPlans(hass, entry.entry_id, options, get_rt)
+    entry.runtime_data.goal_plans = goal_plans
     from .tonight import Tonight
 
     entry.runtime_data.tonight = Tonight(hass, options, get_rt, entry.entry_id)
@@ -940,7 +953,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
                "pets": pets, "autobackup": autobackup, "bins": bins, "faces": faces, "clipwatch": clipwatch,
                "selfaware": selfaware, "inner": inner, "heat_prog": heat_prog, "goals": goals, "books": books, "games": games, "recipes": recipes, "holiday": holiday, "trust": trust,
                "parcels": parcels, "maintenance": maintenance, "cheap_power": cheap_power, "whats_new": whats_new, "usage": usage,
-               "window_heat": window_heat, "tidy": tidy, "house_model": house_model}
+               "window_heat": window_heat, "tidy": tidy, "house_model": house_model, "goal_plans": goal_plans, "life": life}
     timings: dict[str, float] = {}
     for name, engine in engines.items():
         if name in DORMANT_WHEN_OFF and not DORMANT_WHEN_OFF[name](options):
@@ -1124,7 +1137,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         await async_register_dashboard(hass, entry)
     if options.get(CONF_DASHBOARD) or old.get(CONF_DASHBOARD):
         hass.bus.async_fire(CHANGE_EVENT)
-    if changed <= {CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_GROUPS, CONF_DASHBOARD_TILES}:
+    if changed <= {CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_GROUPS, CONF_DASHBOARD_TILES,
+                   CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_PLAN}:
         old.update({k: options[k] for k in changed if k in options})
         for k in changed - options.keys():
             old.pop(k, None)
@@ -1233,7 +1247,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.camsec.options = options
     entry.runtime_data.party.options = options
     entry.runtime_data.reliability.update_options(options)
-    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters", "house_model"):
+    for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters", "house_model", "goal_plans", "life"):
         getattr(entry.runtime_data, name).options = options
     entry.runtime_data.ai._save()  # persist generic-pack opt-in/out after options have changed
     if not options.get(CONF_SPEECH_DELIVERY_HISTORY, True):
@@ -1245,6 +1259,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         await entry.runtime_data.holiday.async_end("disabled in settings")
     if entry.runtime_data.window_heat is not None and not entry.runtime_data.window_heat.enabled:
         await entry.runtime_data.window_heat.async_disable()
+    await entry.runtime_data.goal_plans.async_configure()
     entry.runtime_data.freedom.options = options
     for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups"):
         part = getattr(entry.runtime_data, name)

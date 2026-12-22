@@ -333,6 +333,8 @@ from .const import (
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TILES,
+    CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_PLAN,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_SCRIPTS,
@@ -415,7 +417,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -508,7 +510,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1559,6 +1561,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
+    websocket_api.async_register_command(hass, ws_dashboard_save_house)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_route_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
@@ -1777,6 +1780,42 @@ def ws_dashboard_save_tiles(hass: HomeAssistant, connection, msg: dict[str, Any]
     connection.send_result(msg["id"], {"revision": group_revision(tiles)})
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/dashboard/save_house",
+    vol.Required("revision"): str,
+    vol.Required("plan"): vol.Any(None, dict),
+})
+@websocket_api.require_admin
+@callback
+def ws_dashboard_save_house(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Keep the layout drawn in the house view's editor, or forget it (None) and go back to the one made from the rooms."""
+    from .dashboard import clean_plan, group_revision
+
+    options = _current(entry) if (entry := _entry(hass)) is not None else {}
+    if not (options.get(CONF_DASHBOARD) and options.get(CONF_DASHBOARD_HOUSE)):
+        connection.send_error(msg["id"], "not_enabled", "Enable the house view first.")
+        return
+    saved = options.get(CONF_DASHBOARD_HOUSE_PLAN)
+    if msg["revision"] != group_revision(saved):
+        connection.send_error(msg["id"], "layout_changed", "Someone changed this layout. Reopen the editor and try again.")
+        return
+    plan = msg["plan"]
+    if plan is not None:
+        try:
+            plan = clean_plan(plan)
+        except ValueError as err:
+            connection.send_error(msg["id"], "invalid_layout", str(err))
+            return
+    if plan != saved:
+        new = {**entry.options}
+        if plan is None:
+            new.pop(CONF_DASHBOARD_HOUSE_PLAN, None)
+        else:
+            new[CONF_DASHBOARD_HOUSE_PLAN] = plan
+        hass.config_entries.async_update_entry(entry, options=new)
+    connection.send_result(msg["id"], {"revision": group_revision(plan)})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/settings", vol.Optional("language"): str})
 @websocket_api.require_admin
 @websocket_api.async_response
@@ -1866,9 +1905,9 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Thinking", "open": True, "names": [
             "conversation_memory", "follow_ups", "reflection", "reflection_time", "foresight", "foresight_time"]},
         {"title": "More thinking", "open": False, "names": [
-            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
+            "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},
@@ -1908,6 +1947,7 @@ DEPENDS: dict[str, str] = {
                                     "ground_control_share_name", "ground_control_personal_memories")},
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "ask_first_label": "ask_first_by_label",
+    "goal_plans": "house_model",
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
     "floor_hold_minutes": "floor_presence",

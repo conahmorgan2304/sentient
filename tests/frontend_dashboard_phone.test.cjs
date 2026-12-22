@@ -53,7 +53,7 @@ test("an upright phone gets a page that scrolls, at a size that can be read", as
         inside:parts.every((r) => r.left >= -1 && r.right <= innerWidth + 1),
         overlaps:parts.slice(1).filter((a, i) => parts.slice(1).some((b, j) => j > i && overlap(a, b))).length,
         columns:new Set($(".tile").map((r) => Math.round(r.left))).size, tile:Math.round($(".tile")[0].width),
-        buttons:$(".navs button, .dock button:not([hidden])").every((r) => r.width >= 44 && r.height >= 44),
+        buttons:$(":is(.navs, .dock) button:not([hidden])").every((r) => r.width >= 44 && r.height >= 44),
       };
     });
     assert.deepEqual(layout, {width:390, scrolls:true, sideways:false, inside:true, overlaps:0, columns:2, tile:layout.tile, buttons:true});
