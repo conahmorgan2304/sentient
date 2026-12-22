@@ -2001,5 +2001,7 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Az emlékek most már eljutnak a hanghoz: a kitűzöttek minden kéréssel mennek, a többit pedig aszerint találja meg, amiről kérdezel, más szavakkal is.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "A javításaid most már akkor is számítanak, ha egy kameráról kérdezel, a másról szólók pedig nem kerülnek többé egy egyszerű lámpaparancs mellé.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "A Sentient irányítópult most már kiírja, mi a baj, ha egy elem merül vagy egy eszköz offline.",
- "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Az „Elme” oldalon a kártyák már nem vágnak ketté egy számlapot vagy sort, és az „Önmagáról” rész újra rövid."
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Az „Elme” oldalon a kártyák már nem vágnak ketté egy számlapot vagy sort, és az „Önmagáról” rész újra rövid.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "A 3D ház mostantól kint, a földszinten tartja a kertet, akkor is, ha a Home Assistantban külön szintje van.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "A 3D-s ház mostantól a lassabb táblagépeken is simán fut: csak olyan élesen rajzolja ki, amennyivel a képernyő lépést tud tartani."
 }

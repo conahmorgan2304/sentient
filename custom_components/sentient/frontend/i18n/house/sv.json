@@ -2001,5 +2001,7 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Minnen når nu rösten: de fästa följer med varje begäran och resten hittas utifrån det du frågar om, även med andra ord.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Dina rättelser gäller nu när du frågar om en kamera, och rättelser om något annat följer inte längre med ett vanligt ljuskommando.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient-panelen visar nu vad som är fel när ett batteri är lågt eller en enhet är offline.",
- "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "På sidan ”Tankar” kapar korten inte längre en mätare eller en rad på mitten, och ”Om sig själv” är kort igen."
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "På sidan ”Tankar” kapar korten inte längre en mätare eller en rad på mitten, och ”Om sig själv” är kort igen.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3D-huset håller nu trädgården på marken utanför, även om den har ett eget våningsplan i Home Assistant.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-huset flyter nu på bra även på långsammare surfplattor: det ritas bara så skarpt som skärmen hinner med."
 }

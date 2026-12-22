@@ -2001,5 +2001,7 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "أصبحت الذكريات تصل إلى الصوت: المثبّتة ترافق كل طلب، والبقية يُعثر عليها حسب ما تسأل عنه، حتى بكلمات أخرى.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "أصبحت تصحيحاتك تُراعى عند السؤال عن كاميرا، ولم تعد التصحيحات المتعلقة بأمر آخر تظهر مع أمر إضاءة بسيط.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "تعرض لوحة Sentient الآن المشكلة بوضوح عندما تكون البطارية منخفضة أو يكون جهاز غير متصل.",
- "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "في صفحة «أفكار» لم تعد البطاقات تقطع مؤشرًا أو سطرًا من منتصفه، وعاد قسم «عن نفسها» مختصرًا."
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "في صفحة «أفكار» لم تعد البطاقات تقطع مؤشرًا أو سطرًا من منتصفه، وعاد قسم «عن نفسها» مختصرًا.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "يُبقي المنزل ثلاثي الأبعاد الحديقة الآن على الأرض في الخارج، حتى لو كانت في Home Assistant ضمن طابق خاص بها.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "أصبح المنزل ثلاثي الأبعاد يعمل بسلاسة على الأجهزة اللوحية الأبطأ: يُرسم فقط بالقدر من الحدة الذي تستطيع الشاشة مجاراته."
 }

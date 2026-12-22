@@ -21,6 +21,7 @@ from .const import (
     CONF_DASHBOARD_HOUSE,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TILES,
+    CONF_OUTDOOR_AREAS,
     CONF_PAGE_ADMIN_ONLY,
     DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
@@ -315,7 +316,12 @@ def dashboard_settings(
         if shown:
             settings["dashboard_tiles"] = shown[:MAX_TILES]
     if options.get(CONF_DASHBOARD_HOUSE):
-        settings["house"] = {"plan": _shown_plan(options.get(CONF_DASHBOARD_HOUSE_PLAN), can_read)}
+        outdoor = options.get(CONF_OUTDOOR_AREAS)
+        settings["house"] = {
+            "plan": _shown_plan(options.get(CONF_DASHBOARD_HOUSE_PLAN), can_read),
+            # areas that stand outside the model, whatever floor Home Assistant has them on
+            "outdoor": [a for a in outdoor if isinstance(a, str)] if isinstance(outdoor, (list, tuple)) else [],
+        }
         if can_edit:
             result["house_revision"] = group_revision(options.get(CONF_DASHBOARD_HOUSE_PLAN))
     if can_edit:
