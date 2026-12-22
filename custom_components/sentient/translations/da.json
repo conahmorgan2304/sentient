@@ -133,6 +133,8 @@
           "share_learning": "Sig, hvad den har lært",
           "self_adjust": "Juster sig selv",
           "proposals": "Foreslå ændringer af dens indstillinger",
+          "background_thinker": "Tænke i baggrunden",
+          "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold et register over, hvad der forlader huset",
           "feature_quiet_days": "Kald en funktion stille efter",
           "goals": "Mål",
@@ -932,7 +934,9 @@
           "personal_memory_limit": "Højeste antal gemte noter pr. konto. En lavere grænse beholder eksisterende noter og sætter nye importer på pause, indtil der er plads.",
           "shared_memory_api": "Lad loggede ind administratorer søge i eller eksportere husstandens delte minder fra eksterne apps. Kontonoter og minder knyttet til en stemme forbliver private.",
           "telegram_enabled": "Lad loggede ind Assist-brugere sende Telegram-beskeder eller talebeskeder til valgte kontakter efter bekræftelse. Slås det fra, beholdes de valgte kontakter.",
-          "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger."
+          "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger.",
+          "background_thinker": "Når huset er stille, gennemgår den historikken: lys, som folk straks slukker igen, vaner der fortjener en automatisering (først prøvet mod tidligere uger) og enheder, der begynder at drille. Den foreslår kun; intet ændres, før du siger ja. Slukkes den, ryddes ventende idéer, og aftalte ændringer beholdes.",
+          "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes."
         }
       },
       "memories": {
@@ -1277,6 +1281,13 @@
         "auto": "Følg Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Slukket",
+        "ask": "Spørg mig først",
+        "auto": "Ret det, hvis det har virket før"
       }
     }
   },

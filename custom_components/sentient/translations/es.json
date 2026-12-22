@@ -133,6 +133,8 @@
           "share_learning": "Contar lo que ha aprendido",
           "self_adjust": "Ajustarse solo",
           "proposals": "Sugerir cambios en sus ajustes",
+          "background_thinker": "Pensar en segundo plano",
+          "self_repair": "Reparar sus propios problemas",
           "privacy_log": "Registrar lo que sale de casa",
           "feature_quiet_days": "Considerar una función en reposo tras",
           "goals": "Objetivos",
@@ -932,7 +934,9 @@
           "personal_memory_limit": "Máximo de notas guardadas por cuenta. Bajar el límite conserva las notas existentes y pausa nuevas importaciones hasta que haya espacio.",
           "shared_memory_api": "Permite que los administradores con sesión iniciada busquen o exporten recuerdos compartidos de la casa desde aplicaciones externas. Las notas de las cuentas y los recuerdos atribuidos a una voz siguen siendo privados.",
           "telegram_enabled": "Permite que los usuarios de Assist con sesión iniciada envíen mensajes o notas de voz de Telegram a los contactos elegidos tras confirmar. Desactivarlo conserva los contactos elegidos.",
-          "telegram_contacts": "Elige las entidades de notificación del bot de Telegram de las personas o chats a los que quieres escribir. Usa nombres de chat distintos para las peticiones por voz."
+          "telegram_contacts": "Elige las entidades de notificación del bot de Telegram de las personas o chats a los que quieres escribir. Usa nombres de chat distintos para las peticiones por voz.",
+          "background_thinker": "Cuando la casa está tranquila repasa su historial: luces que la gente apaga enseguida, hábitos que merecen una automatización (probada antes con semanas pasadas) y dispositivos que empiezan a fallar. Solo sugiere; nada cambia hasta que digas que sí. Desactivarlo borra las ideas pendientes y conserva los cambios aceptados.",
+          "self_repair": "Recarga una integración que ha fallado y corrige automatizaciones que apuntan a un dispositivo renombrado o desaparecido. Cerraduras, alarmas y sirenas solo se notifican. Los arreglos de automatizaciones se pueden deshacer. Desactivarlo borra los arreglos pendientes y conserva los hechos."
         }
       },
       "memories": {
@@ -1277,6 +1281,13 @@
         "auto": "Seguir Home Assistant",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Desactivado",
+        "ask": "Preguntarme antes",
+        "auto": "Arreglarlo si ya funcionó antes"
       }
     }
   },

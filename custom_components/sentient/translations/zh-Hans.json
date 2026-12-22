@@ -133,6 +133,8 @@
           "share_learning": "说说它学到了什么",
           "self_adjust": "自行调整",
           "proposals": "建议更改其设置",
+          "background_thinker": "在后台思考",
+          "self_repair": "修复自身问题",
           "privacy_log": "记录离开房屋的物品",
           "feature_quiet_days": "功能多久未用算闲置",
           "goals": "目标",
@@ -932,7 +934,9 @@
           "personal_memory_limit": "每个账户可保存的最大笔记数。降低上限会保留现有笔记，并暂停新的导入直到有空间。",
           "shared_memory_api": "允许已登录的管理员从外部应用搜索或导出家庭共享记忆。账户笔记和归于某个声音的记忆保持私密。",
           "telegram_enabled": "允许已登录的 Assist 用户在确认后向所选联系人发送 Telegram 消息或语音消息。关闭后保留所选联系人。",
-          "telegram_contacts": "为你想发消息的人或聊天选择 Telegram 机器人的通知实体。语音请求请使用彼此不同的聊天名称。"
+          "telegram_contacts": "为你想发消息的人或聊天选择 Telegram 机器人的通知实体。语音请求请使用彼此不同的聊天名称。",
+          "background_thinker": "家里安静时，它会回顾家中的历史：总是被人马上关掉的灯、值得自动化的习惯（先用过去几周试验）以及开始出问题的设备。它只提建议；在你同意之前什么都不会改变。关闭会清除等待中的想法，并保留你已同意的更改。",
+          "self_repair": "重新加载出故障的集成，并修复指向已改名或缺失设备的自动化。门锁、警报和警笛只会报告。自动化的修复可以撤销。关闭会清除等待中的修复，并保留已完成的。"
         }
       },
       "memories": {
@@ -1277,6 +1281,13 @@
         "auto": "跟随 Home Assistant",
         "celsius": "摄氏度（°C）",
         "fahrenheit": "华氏度（°F）"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "离开",
+        "ask": "先问我",
+        "auto": "以前有效就直接修复"
       }
     }
   },

@@ -133,6 +133,8 @@
           "share_learning": "Ne öğrendiğini söyle",
           "self_adjust": "Kendini ayarla",
           "proposals": "Ayarlarında değişiklik önerin",
+          "background_thinker": "Arka planda düşün",
+          "self_repair": "Kendi sorunlarını onar",
           "privacy_log": "Evden çıkanların kaydını tutun",
           "feature_quiet_days": "Bir özelliği şu süreden sonra sessiz say",
           "goals": "Hedefler",
@@ -932,7 +934,9 @@
           "personal_memory_limit": "Hesap başına en fazla kayıtlı not sayısı. Sınırı düşürmek mevcut notları korur ve yer açılana kadar yeni içe aktarmaları duraklatır.",
           "shared_memory_api": "Oturum açmış yöneticilerin dış uygulamalardan evin ortak anılarını aramasına veya dışa aktarmasına izin verir. Hesap notları ve bir sese atanmış anılar gizli kalır.",
           "telegram_enabled": "Oturum açmış Assist kullanıcılarının onayladıktan sonra seçili kişilere Telegram mesajı veya sesli not göndermesine izin verir. Kapatmak seçili kişileri korur.",
-          "telegram_contacts": "Mesaj göndermek istediğiniz kişiler veya sohbetler için Telegram botunun bildirim varlıklarını seçin. Sesli istekler için birbirinden farklı sohbet adları kullanın."
+          "telegram_contacts": "Mesaj göndermek istediğiniz kişiler veya sohbetler için Telegram botunun bildirim varlıklarını seçin. Sesli istekler için birbirinden farklı sohbet adları kullanın.",
+          "background_thinker": "Ev sessizken geçmişe bakar: insanların hemen geri kapattığı ışıklar, otomasyona değer alışkanlıklar (önce geçmiş haftalarda denenir) ve bozulmaya başlayan cihazlar. Yalnızca önerir; siz evet diyene kadar hiçbir şey değişmez. Kapatmak bekleyen fikirleri siler, kabul edilen değişiklikleri korur.",
+          "self_repair": "Çöken bir entegrasyonu yeniden yükler ve adı değişmiş ya da eksik bir cihaza işaret eden otomasyonları düzeltir. Kilitler, alarmlar ve sirenler yalnızca bildirilir. Otomasyon düzeltmeleri geri alınabilir. Kapatmak bekleyen onarımları siler, yapılanları korur."
         }
       },
       "memories": {
@@ -1277,6 +1281,13 @@
         "auto": "Home Assistant'ı izle",
         "celsius": "Celsius (°C)",
         "fahrenheit": "Fahrenheit (°F)"
+      }
+    },
+    "self_repair": {
+      "options": {
+        "off": "Kapalı",
+        "ask": "Önce bana sor",
+        "auto": "Daha önce işe yaradıysa onar"
       }
     }
   },

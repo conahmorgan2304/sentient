@@ -314,6 +314,12 @@ class InnerLife:
             when = dt_util.parse_datetime(getattr(r, "learned", "") or "")
             if when and when.timestamp() >= since and f"habit:{r.id}" not in self.shared and not getattr(r, "declined", False):
                 fresh.append({"key": f"habit:{r.id}", "t": when.timestamp(), "text": f"I've spotted a habit: {r.describe().rstrip('.')}."})
+        ideas = getattr(rt, "ideas", None) if rt is not None else None
+        for i in (ideas.open if ideas is not None else []):  # the thinker's idea, passed on by the part that talks
+            when = dt_util.parse_datetime(i["made"])
+            if when and when.timestamp() >= since and f"idea:{i['id']}" not in self.shared:
+                fresh.append({"key": f"idea:{i['id']}", "t": when.timestamp(),
+                              "text": f"I have a suggestion: {i['change'][0].lower()}{i['change'][1:]}. It's on the Mind page if you want it."})
         p = self.prediction()
         if p["trusted"] and "guess:trusted" not in self.shared:
             fresh.append({"key": "guess:trusted", "t": dt_util.utcnow().timestamp(),

@@ -11,6 +11,19 @@
 - **Read the room.** Answers are shorter when something is playing or several requests come quickly, and the voice knows if its last question went unanswered. Plain rules, no extra AI call. New setting **Read the room**, on by default (`manner.py`).
 - **Softer replies at night.** In quiet hours or when the house is asleep, the speaker being talked to drops to the night volume for the answer, then goes back, also after a restart. It needs a night volume, and a volume chosen by voice is left alone. New setting **Softer replies at night**, on by default.
 
+## 1.83.0
+
+- **Questions about use are answered from the home's history.** "What's the most used device in this house?" was answered "I don't track usage counts" on a house with some 445,000 recorded changes. `sentient_history` takes a `summary`: most used, how often and how long, day by day, or this period against the one before. Counts leave out changes to and from unavailable, and only cover devices the assistant may see.
+- **History filters no longer lose rows.** The row limit was applied before the "changed to" and permission filters, so a busy device could answer "nothing recorded" wrongly.
+- **Thinks in the background** (Settings → Mind, on by default). When the house is asleep or still, at most every six hours and without any AI, it looks for:
+  - switch-backs: a light a person puts back off within two minutes of a motion rule or automation turning it on, on three or more days at about the same time. It suggests leaving the light alone during those hours, and checks a week later whether that helped;
+  - habits worth an automation, drafted only when Home Assistant's own automations are allowed;
+  - early warnings: a device dropping off the network more than it used to, a sensor gone quiet, a sensor chattering. These appear in House health.
+- **New automations are rehearsed.** Time, sun and state triggers and conditions are run against the past four weeks, so the read-back says how often the automation would have run and how often what it does had already happened. When that can't be worked out it says why.
+- **Repairs its own problems** (Settings → Mind: off, ask first, or fix it if that has worked before; ask first by default). It reloads an integration that failed or lost several devices at once, and points automations and scripts at a device's new name. An edited automation is checked, reloaded and put back if it doesn't load. Locks, alarms, sirens and valves are only ever reported. It gives up after two failed reloads and says so.
+- **One list of ideas.** Suggestions from both appear with the existing ones on the Mind page (YES / NO), and by voice with "any ideas?". Saying yes by voice needs an administrator and a separate confirmation; changes can be put back. "No" is remembered for 30 days.
+- Turning either setting off clears its waiting ideas. Changes already agreed, how to undo them and what worked before are kept.
+
 ## 1.82.0
 
 - **The Sentient Dashboard on a phone.** An upright phone used to get the tablet picture shrunk to fit, with text about 6 pixels tall and large empty bands. Below 600 pixels wide it now has its own page that scrolls: the orb and its timer rings, the tiles in two columns at their normal size, then each panel at full width. The views stay at the top and the quick controls at the bottom, pop-ups fill the screen, and closing one returns to the same place. Tablets and wall screens keep the layout they had.

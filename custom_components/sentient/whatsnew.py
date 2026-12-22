@@ -20,6 +20,11 @@ NOTES: dict[str, list[str]] = {
         "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",
         "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
     ],
+    "1.83.0": [
+        "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.",
+        "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.",
+        "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.",
+    ],
     "1.82.0": [
         "The Sentient Dashboard now has a proper phone layout: the orb first, full-size tiles below it, and every panel readable without zooming.",
         "Settings now saves only what you changed, so a page left open can't undo a change made elsewhere, and search opens the exact setting.",
