@@ -18,6 +18,11 @@ from tests.test_brain import _setup
 from tests.test_history_stats import _record, row
 
 
+@pytest.fixture(autouse=True)
+def midday(freezer):
+    """Days are counted back from now, so the time of day the tests run at mustn't matter (conftest pins it)."""
+
+
 def at(days_ago, hour, minute=0, second=0):
     day = dt_util.now().date() - timedelta(days=days_ago)
     return datetime(day.year, day.month, day.day, hour, minute, second, tzinfo=dt_util.get_default_time_zone()).timestamp()
