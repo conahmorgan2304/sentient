@@ -277,6 +277,11 @@
           "backup_agent": "Tartalék ügynök",
           "offline_answers": "Gyakori kérdések megválaszolása MI nélkül",
           "work_offline": "Működjön internet nélkül is",
+          "home_speech": "Tartalék a halláshoz és a beszédhez",
+          "speech_hears": "Fő beszédfelismerés",
+          "speech_hears_backup": "Tartalék beszédfelismerés",
+          "speech_speaks": "Fő beszédszintézis",
+          "speech_speaks_backup": "Tartalék beszédszintézis",
           "animal_sensors": "Állatok hőmérséklet-érzékelői",
           "away_lights_on": "Távollét-világítás",
           "holiday_mode": "Szabadság mód",
@@ -720,6 +725,11 @@
           "backup_agent": "Akkor válaszol, ha a fő ügynök hibázik – a Home Assistant saját ügynöke AI nélkül is kezeli a lámpákat, a fűtést és az időzítőket.",
           "offline_answers": "Ha az MI-ügynök nem válaszol, a „be van zárva a ház?”, „mikor szól a következő ébresztő?” és „járt itt valaki?” kérdésekre a ház maga válaszol, a tartalék ügynök előtt. Kikapcsolva: minden a tartalék ügynökhöz megy.",
           "work_offline": "Ha az MI nem érhető el, az egyszerű parancsokat a Home Assistant azonnal maga végzi el. Ha egy internetet igénylő MI hibázik vagy hallgat, a Sentient röviden kapcsolódik két nyilvános DNS-szerverhez (1.1.1.1 és 8.8.8.8, az otthonról semmit nem küld), hogy lássa, nincs-e internet. Addig a hang nem vár az MI-re. Kikapcsolva: nincs ellenőrzés.",
+          "home_speech": "Az Assistnak nincs saját tartaléka a beszédhez. Válaszd ki alább a motorokat, majd az Assist-folyamatodban (Beállítások → Hangasszisztensek) a Sentient Hallás és Beszéd elemét. Ha a fő motor hibázik vagy hallgat, ugyanazok a szavak a tartalékhoz kerülnek, például Speech-to-Phrase vagy Whisper a halláshoz és Piper a beszédhez. A hang csak az adott kérés idejére marad a memóriában. Kikapcsolva: csak a fő motorok.",
+          "speech_hears": "Amit most használsz, például Home Assistant Cloud. Üres: a Sentient nem ad hozzá semmit.",
+          "speech_hears_backup": "Akkor használja, ha a fő hibázik. Olyat válassz, amely otthon fut.",
+          "speech_speaks": "Amit most használsz, például Home Assistant Cloud. Üres: a Sentient nem ad hozzá semmit.",
+          "speech_speaks_backup": "Akkor használja, ha a fő hibázik. Olyat válassz, amely otthon fut.",
           "animal_sensors": "Ól-, kennel-, tyúkól- vagy akvárium-hőmérők.",
           "away_lights_on": "Ha sötétedés után mindenki házon kívül van, a lámpák úgy működnek, ahogy egy héttel korábban ugyanebben az időben (a Home Assistant előzményei alapján), pár perc eltéréssel. Nem indul el (vagy leáll), ha valaki otthon van, vagy nemrég mozgás volt bent – olyanok miatt, akiknek nincs követett telefonja –, és visszaállítja, amit bekapcsolt. Van hozzá egy „Távollét-világítás” kapcsoló is.",
           "away_people": "Üresen: mindenki, akinek van személy-bejegyzése. Emberek helyett telefonokat (eszközkövetőket) is választhatsz.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Alexához"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Hallás"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Beszéd"
       }
     }
   },

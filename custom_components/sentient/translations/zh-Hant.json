@@ -277,6 +277,11 @@
           "backup_agent": "備用助理",
           "offline_answers": "無需人工智慧即可回答常見問題",
           "work_offline": "斷網時繼續運作",
+          "home_speech": "聽和說的備援",
+          "speech_hears": "主語音轉文字",
+          "speech_hears_backup": "備援語音轉文字",
+          "speech_speaks": "主文字轉語音",
+          "speech_speaks_backup": "備援文字轉語音",
           "animal_sensors": "動物的溫度感測器",
           "away_lights_on": "遠燈",
           "holiday_mode": "假期模式",
@@ -720,6 +725,11 @@
           "backup_agent": "當主代理出現故障時進行回應－Home Assistant自己的代理負責照明、加熱和定時器，無需任何AI.",
           "offline_answers": "當AI代理失敗時，“房子鎖起來了嗎？”，“我的下一個警報是什麼時候？”以及“有人過來嗎？”在嘗試備用代理之前，直接從家裡用簡單的語言回答。只有問題，只有人們可能看到的內容；在訪客模式下只有安全問題。關：所有內容都轉到備份代理。",
           "work_offline": "無法連線 AI 時，簡單指令由 Home Assistant 立即自行完成。如果需要網際網路的 AI 出錯或沒有回應，Sentient 會短暫連線兩個公共 DNS 伺服器（1.1.1.1 和 8.8.8.8，不傳送任何家中資訊），以判斷是否斷網。斷網期間，語音不會等待 AI。關閉：不檢查。",
+          "home_speech": "Assist 本身沒有語音備援。請在下方選擇引擎，然後在 Assist 管線（設定 → 語音助理）中選擇 Sentient 的「聽」和「說」。如果主引擎出錯或沒有回應，同樣的話會交給備援引擎，例如用 Speech-to-Phrase 或 Whisper 聽，用 Piper 說。音訊只在這一次請求期間保存在記憶體中。關閉：只使用主引擎。",
+          "speech_hears": "您現在使用的引擎，例如 Home Assistant Cloud。留空：Sentient 不新增任何內容。",
+          "speech_hears_backup": "主引擎出錯時使用。請選擇在家中執行的引擎。",
+          "speech_speaks": "您現在使用的引擎，例如 Home Assistant Cloud。留空：Sentient 不新增任何內容。",
+          "speech_speaks_backup": "主引擎出錯時使用。請選擇在家中執行的引擎。",
           "animal_sensors": "雞舍、狗舍、雞舍或水箱溫度感測器。",
           "away_lights_on": "天黑後每個人都出去時，燈光會複製上周同一時間的使用方式（來自 Home Assistant 的歷史記錄），無論哪種方式都是幾分鐘。如果有人在家或最近內部有移動，對於沒有追蹤電話的人，則不會啟動（或停止），並恢復打開的功能。還有一個「遠燈」開關。",
           "away_people": "空：每個人都有一個人進入。您可以選擇手機（裝置追蹤器）而不是人。",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "對於Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "聽"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "說"
       }
     }
   },

@@ -277,6 +277,11 @@
           "backup_agent": "Asistent de rezervă",
           "offline_answers": "Răspunde la întrebări frecvente fără AI",
           "work_offline": "Funcționează și fără internet",
+          "home_speech": "Rezervă pentru auz și vorbire",
+          "speech_hears": "Voce în text principal",
+          "speech_hears_backup": "Voce în text de rezervă",
+          "speech_speaks": "Text în voce principal",
+          "speech_speaks_backup": "Text în voce de rezervă",
           "animal_sensors": "Senzori de temperatură pentru animale",
           "away_lights_on": "Lumini departe",
           "holiday_mode": "Modul vacanță",
@@ -720,6 +725,11 @@
           "backup_agent": "Răspunde atunci când agentul principal eșuează — agentul propriu al lui Home Assistant face lumini, încălzire și temporizatoare fără AI.",
           "offline_answers": "Când agentul AI eșuează, “casa este închisă?”, “când este următoarea mea alarmă?” și “a venit cineva?” primesc răspuns direct din casă, în cuvinte simple, înainte ca agentul de rezervă să fie judecat. Doar întrebări, doar ceea ce poate vedea persoana; în modul invitat doar întrebarea de securitate. Oprit: totul merge la agentul de rezervă.",
           "work_offline": "Când IA nu poate fi contactată, Home Assistant execută singur, imediat, comenzile simple. Dacă o IA care are nevoie de internet eșuează sau tace, Sentient face o conexiune scurtă la două servere DNS publice (1.1.1.1 și 8.8.8.8, fără nimic despre casă) ca să vadă dacă internetul a căzut. Între timp vocea nu așteaptă IA. Oprit: fără verificare.",
+          "home_speech": "Assist nu are o rezervă proprie pentru voce. Alege motoarele mai jos, apoi „Auz” și „Vorbire” de la Sentient în pipeline-ul Assist (Setări → Asistenți vocali). Dacă motorul principal eșuează sau tace, aceleași cuvinte ajung la rezervă, de exemplu Speech-to-Phrase sau Whisper pentru auz și Piper pentru vorbire. Sunetul rămâne în memorie doar pentru acea cerere. Oprit: doar motoarele principale.",
+          "speech_hears": "Ce folosești azi, de exemplu Home Assistant Cloud. Gol: Sentient nu adaugă nimic.",
+          "speech_hears_backup": "Folosit când cel principal eșuează. Alege unul care rulează acasă.",
+          "speech_speaks": "Ce folosești azi, de exemplu Home Assistant Cloud. Gol: Sentient nu adaugă nimic.",
+          "speech_speaks_backup": "Folosit când cel principal eșuează. Alege unul care rulează acasă.",
           "animal_sensors": "Senzori de temperatură pentru colibă, canisa, coop sau rezervor.",
           "away_lights_on": "Când toată lumea iese după lăsarea întunericului, luminile copiază modul în care au fost folosite în același timp săptămâna trecută (din istoria Home Assistant), în câteva minute în orice caz. Nu pornește (sau se oprește) dacă este cineva acasă sau s-a produs mișcare înăuntru în ultima vreme, pentru persoanele fără telefon urmărite și pune înapoi ceea ce a pornit. De asemenea, un comutator „Away lights.",
           "away_people": "Gol: toată lumea cu o intrare de persoană. Poți alege telefoane (device trackers) în loc de persoane.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Pentru Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Auz"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Vorbire"
       }
     }
   },

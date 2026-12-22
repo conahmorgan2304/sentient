@@ -284,6 +284,11 @@
           "backup_agent": "Backup agent",
           "offline_answers": "Answer common questions without the AI",
           "work_offline": "Keep working without the internet",
+          "home_speech": "Backup hearing and speaking",
+          "speech_hears": "Main speech-to-text",
+          "speech_hears_backup": "Backup speech-to-text",
+          "speech_speaks": "Main text-to-speech",
+          "speech_speaks_backup": "Backup text-to-speech",
           "animal_sensors": "Animals' temperature sensors",
           "away_lights_on": "Away lights",
           "holiday_mode": "Holiday mode",
@@ -727,6 +732,11 @@
           "backup_agent": "Answers when the main agent fails — Home Assistant's own agent does lights, heating and timers without any AI.",
           "offline_answers": "When the AI agent fails, “is the house locked up?”, “when's my next alarm?” and “did anyone come round?” are answered straight from the house, in plain words, before the backup agent is tried. Only questions, only what the person may see; in guest mode only the security question. Off: everything goes to the backup agent.",
           "work_offline": "When the AI can't be reached, simple commands are done by Home Assistant itself straight away. If an AI that needs the internet fails or stays silent, Sentient makes one short connection to two public DNS servers (1.1.1.1 and 8.8.8.8, nothing about your house is sent) to see whether the internet is down. While it is, voice requests don't wait for the AI. Off: no check, and a failed command isn't tried at home.",
+          "home_speech": "Assist has no backup of its own for speech. Choose the engines below, then pick Sentient's Hearing and Speaking in your Assist pipeline (Settings → Voice assistants). If the main engine fails or stays silent, the same words go to the backup, such as Speech-to-Phrase or Whisper for hearing and Piper for speaking. Audio is held in memory for that one request only. Off: only the main engines are used.",
+          "speech_hears": "What you use today, for example Home Assistant Cloud. Empty: Sentient doesn't add its own.",
+          "speech_hears_backup": "Used when the main one fails. Choose one that runs at home.",
+          "speech_speaks": "What you use today, for example Home Assistant Cloud. Empty: Sentient doesn't add its own.",
+          "speech_speaks_backup": "Used when the main one fails. Choose one that runs at home.",
           "animal_sensors": "Hutch, kennel, coop or tank temperature sensors.",
           "away_lights_on": "When everyone's out after dark, the lights copy how they were used at the same time last week (from Home Assistant's history), a few minutes either way. Doesn't start (or stops) if anyone's home or there's been movement inside lately, for people without a phone tracked, and puts back what it switched on. Also an 'Away lights' switch.",
           "away_people": "Empty: everyone with a person entry. You can pick phones (device trackers) instead of people.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "For Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Hearing"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Speaking"
       }
     }
   },

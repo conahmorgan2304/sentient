@@ -144,10 +144,29 @@ def of(hass: HomeAssistant) -> Outage:
     return hass.data.setdefault(_DATA, Outage())
 
 
-async def cloud_parts(hass: HomeAssistant, pipeline: Any) -> list[str]:
-    """Which parts of an Assist pipeline stop without the internet: "hearing", "speaking"."""
-    parts = []
-    for part, entity_id in (("hearing", getattr(pipeline, "stt_engine", None)), ("speaking", getattr(pipeline, "tts_engine", None))):
+async def _stops_offline(hass: HomeAssistant, rt: Any, domain: str, entity_id: str | None) -> bool:
+    """Whether hearing or speaking through this engine needs the internet, followed through engines that wrap another."""
+    from .const import DOMAIN
+    from .home_speech import ENGINES, ready
+
+    seen: set[str] = set()
+    while entity_id and entity_id not in seen:
+        seen.add(entity_id)
+        entry = er.async_get(hass).async_get(entity_id)
+        if entry is not None and entry.platform == DOMAIN:
+            if ready(hass, rt, domain):
+                return False
+            entity_id = rt.options.get(ENGINES[domain][0])
+            continue
         if await needs_internet(hass, entity_id):
-            parts.append(part)
-    return parts
+            return True
+        config = hass.config_entries.async_get_entry(entry.config_entry_id) if entry and entry.config_entry_id else None
+        settings = {**config.data, **config.options} if config else {}
+        entity_id = next((v for v in settings.values() if isinstance(v, str) and v.startswith(f"{domain}.")), None)
+    return False
+
+
+async def cloud_parts(hass: HomeAssistant, rt: Any, pipeline: Any) -> list[str]:
+    """Which parts of an Assist pipeline stop without the internet: "hearing", "speaking"."""
+    return [part for part, domain in (("hearing", "stt"), ("speaking", "tts"))
+            if await _stops_offline(hass, rt, domain, getattr(pipeline, f"{domain}_engine", None))]

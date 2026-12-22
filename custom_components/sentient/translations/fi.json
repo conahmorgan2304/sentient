@@ -278,6 +278,11 @@
           "backup_agent": "Vara-avustaja",
           "offline_answers": "Vastaa yleisiin kysymyksiin ilman tekoälyä",
           "work_offline": "Jatka toimintaa ilman internetiä",
+          "home_speech": "Kuulemisen ja puhumisen vara",
+          "speech_hears": "Ensisijainen puheentunnistus",
+          "speech_hears_backup": "Varalla oleva puheentunnistus",
+          "speech_speaks": "Ensisijainen puhesynteesi",
+          "speech_speaks_backup": "Varalla oleva puhesynteesi",
           "animal_sensors": "Eläinten lämpötila-anturit",
           "away_lights_on": "Pois valot",
           "holiday_mode": "Lomatila",
@@ -721,6 +726,11 @@
           "backup_agent": "Vastaa, kun pääagentti epäonnistuu — Home Assistant:n oma agentti tekee valot, lämmityksen ja ajastimet ilman tekoälyä.",
           "offline_answers": "Kun tekoälyagentti epäonnistuu, “onko talo lukossa?”, “Milloin on seuraava hälytys?” ja “tuliko joku ympärille?” Vastataan suoraan kotoa, selkein sanoin, ennen kuin vara-agenttia kokeillaan. Vain kysymyksiä, vain mitä henkilö voi nähdä; vierastilassa vain turvakysymys. Pois päältä: kaikki menee vara-agentille.",
           "work_offline": "Kun tekoälyyn ei saada yhteyttä, Home Assistant tekee yksinkertaiset komennot heti itse. Jos internetiä tarvitseva tekoäly epäonnistuu tai on hiljaa, Sentient ottaa lyhyen yhteyden kahteen julkiseen DNS-palvelimeen (1.1.1.1 ja 8.8.8.8, kodista ei lähetetä mitään) nähdäkseen, onko internet poikki. Sinä aikana puhe ei odota tekoälyä. Pois: ei tarkistusta.",
+          "home_speech": "Assistilla ei ole omaa varaa puheelle. Valitse moottorit alta ja sitten Sentientin Kuuleminen ja Puhuminen Assist-putkessasi (Asetukset → Puheavustajat). Jos päämoottori epäonnistuu tai on hiljaa, samat sanat menevät varalle, esimerkiksi Speech-to-Phraselle tai Whisperille kuulemiseen ja Piperille puhumiseen. Ääni on muistissa vain yhden pyynnön ajan. Pois: vain päämoottorit.",
+          "speech_hears": "Se, mitä käytät nyt, esimerkiksi Home Assistant Cloud. Tyhjä: Sentient ei lisää mitään.",
+          "speech_hears_backup": "Käytetään, kun ensisijainen epäonnistuu. Valitse kotona toimiva.",
+          "speech_speaks": "Se, mitä käytät nyt, esimerkiksi Home Assistant Cloud. Tyhjä: Sentient ei lisää mitään.",
+          "speech_speaks_backup": "Käytetään, kun ensisijainen epäonnistuu. Valitse kotona toimiva.",
           "animal_sensors": "Koton, kennelin, koukun tai säiliön lämpötila-anturit.",
           "away_lights_on": "Kun kaikki ovat ulkona pimeän jälkeen, valot jäljittelevät sitä, miten niitä käytettiin samaan aikaan viime viikolla (Home Assistant:n historiasta), muutaman minuutin kumpaankin suuntaan. Ei käynnisty (tai pysähdy), jos joku on kotona tai sisällä on ollut liikettä viime aikoina, henkilöille, joilla ei ole puhelinta jäljitettynä, ja laittaa takaisin sen, minkä on kytkenyt päälle. Myös \"Away lights\" -kytkin.",
           "away_people": "Tyhjä: kaikki, joilla on henkilömerkintä. Voit valita puhelimet (laiteseurantalaitteet) ihmisten sijasta.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Alexa:lle"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Kuuleminen"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Puhuminen"
       }
     }
   },

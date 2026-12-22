@@ -420,6 +420,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
         CONF_VOICE_AGENT, CONF_BACKUP_AGENT, "offline_answers", "work_offline",
+        "home_speech", "speech_hears", "speech_hears_backup", "speech_speaks", "speech_speaks_backup",
     ]),
     ("screen", "Tablet screen", "mdi:tablet-dashboard", "What the Sentient screen card shows: alerts with the camera, notices, a morning card and the house at a glance. Actions can wake a tablet and switch it to that page.", [
         CONF_SCREEN, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,

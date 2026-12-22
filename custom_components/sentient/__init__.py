@@ -113,7 +113,18 @@ from .speech import SpeechRouter
 
 _LOGGER = logging.getLogger(__name__)
 
-PLATFORMS: list[Platform] = [Platform.CONVERSATION, Platform.SENSOR, Platform.SWITCH]
+PLATFORMS: list[Platform] = [Platform.CONVERSATION, Platform.SENSOR, Platform.STT, Platform.SWITCH, Platform.TTS]
+
+
+def _platforms(options: dict[str, Any]) -> list[Platform]:
+    """Speech-to-text and text-to-speech are only loaded once an engine for them is chosen (home_speech.py)."""
+    from .home_speech import CONF_STT, CONF_TTS
+
+    unused = {Platform.STT} if not options.get(CONF_STT) else set()
+    if not options.get(CONF_TTS):
+        unused.add(Platform.TTS)
+    return [platform for platform in PLATFORMS if platform not in unused]
+
 
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
@@ -953,7 +964,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     await async_register_dashboard(hass, entry)
     entry.async_on_unload(lambda: unregister_dashboard(hass, entry))
-    await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry.runtime_data.options))
     entry.runtime_data.startup = {
         "seconds": round(time.monotonic() - started_at, 2),
         "slowest_parts": {k: round(v, 2) for k, v in sorted(timings.items(), key=lambda kv: -kv[1])[:5]},
@@ -984,7 +995,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
         _LOGGER.warning("Sentient could not save pending settings or watch data; keeping the integration loaded")
         return False
 
-    if not await hass.config_entries.async_unload_platforms(entry, PLATFORMS):
+    if not await hass.config_entries.async_unload_platforms(entry, _platforms(runtime.options)):
         return False
 
     clear_camera_wakes(hass)

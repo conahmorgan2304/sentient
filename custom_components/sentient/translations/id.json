@@ -277,6 +277,11 @@
           "backup_agent": "Asisten cadangan",
           "offline_answers": "Jawab pertanyaan umum tanpa AI",
           "work_offline": "Tetap bekerja tanpa internet",
+          "home_speech": "Cadangan untuk mendengar dan berbicara",
+          "speech_hears": "Ucapan-ke-teks utama",
+          "speech_hears_backup": "Ucapan-ke-teks cadangan",
+          "speech_speaks": "Teks-ke-ucapan utama",
+          "speech_speaks_backup": "Teks-ke-ucapan cadangan",
           "animal_sensors": "Sensor suhu hewan",
           "away_lights_on": "Lampu jauh",
           "holiday_mode": "Modus liburan",
@@ -720,6 +725,11 @@
           "backup_agent": "Menjawab ketika agen utama gagal — Agen Home Assistant sendiri yang menyalakan lampu, pemanas, dan pengatur waktu tanpa AI apa pun.",
           "offline_answers": "Ketika agen AI gagal, “apakah rumah terkunci?”, “kapan alarm saya berikutnya?” dan “apakah ada yang datang?” dijawab langsung dari rumah, dengan kata sederhana, sebelum agen cadangan diadili. Hanya pertanyaan, hanya apa yang dilihat orang tersebut; dalam mode tamu hanya pertanyaan keamanan. Mati: semuanya masuk ke agen cadangan.",
           "work_offline": "Saat AI tidak bisa dihubungi, perintah sederhana langsung dilakukan Home Assistant sendiri. Jika AI yang butuh internet gagal atau diam, Sentient membuat satu koneksi singkat ke dua server DNS publik (1.1.1.1 dan 8.8.8.8, tanpa mengirim apa pun tentang rumah) untuk melihat apakah internet mati. Selama itu suara tidak menunggu AI. Mati: tanpa pemeriksaan.",
+          "home_speech": "Assist tidak punya cadangan sendiri untuk ucapan. Pilih mesin di bawah, lalu pilih Mendengar dan Berbicara milik Sentient di pipeline Assist Anda (Pengaturan → Asisten suara). Jika mesin utama gagal atau diam, kata yang sama diteruskan ke cadangan, misalnya Speech-to-Phrase atau Whisper untuk mendengar dan Piper untuk berbicara. Audio hanya disimpan di memori untuk satu permintaan itu. Mati: hanya mesin utama.",
+          "speech_hears": "Yang Anda pakai sekarang, misalnya Home Assistant Cloud. Kosong: Sentient tidak menambahkan apa pun.",
+          "speech_hears_backup": "Dipakai saat yang utama gagal. Pilih yang berjalan di rumah.",
+          "speech_speaks": "Yang Anda pakai sekarang, misalnya Home Assistant Cloud. Kosong: Sentient tidak menambahkan apa pun.",
+          "speech_speaks_backup": "Dipakai saat yang utama gagal. Pilih yang berjalan di rumah.",
           "animal_sensors": "Sensor suhu kandang, kandang, kandang atau tangki.",
           "away_lights_on": "Saat semua orang keluar setelah gelap, lampu meniru cara mereka digunakan pada waktu yang sama minggu lalu (dari riwayat Home Assistant), dalam beberapa menit saja. Tidak memulai (atau berhenti) jika ada orang di rumah atau ada pergerakan di dalam akhir-akhir ini, untuk orang-orang yang ponselnya tidak terlacak, dan mengaktifkan kembali ponsel tersebut. Juga tombol 'Lampu jauh.",
           "away_people": "Kosong: semua orang dengan entri orang. Kamu bisa memilih telepon (pelacak perangkat) daripada orang.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Untuk Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Mendengar"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Berbicara"
       }
     }
   },

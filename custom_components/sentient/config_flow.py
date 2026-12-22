@@ -486,6 +486,11 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required("offline_answers", **d("offline_answers", True)): selector.BooleanSelector(),
             vol.Required("work_offline", **d("work_offline", True)): selector.BooleanSelector(),
+            vol.Required("home_speech", **d("home_speech", False)): selector.BooleanSelector(),
+            vol.Optional("speech_hears", **d("speech_hears")): selector.EntitySelector(selector.EntitySelectorConfig(domain="stt")),
+            vol.Optional("speech_hears_backup", **d("speech_hears_backup")): selector.EntitySelector(selector.EntitySelectorConfig(domain="stt")),
+            vol.Optional("speech_speaks", **d("speech_speaks")): selector.EntitySelector(selector.EntitySelectorConfig(domain="tts")),
+            vol.Optional("speech_speaks_backup", **d("speech_speaks_backup")): selector.EntitySelector(selector.EntitySelectorConfig(domain="tts")),
             vol.Required(CONF_SCREEN, **d(CONF_SCREEN, True)): selector.BooleanSelector(),
             vol.Required(CONF_POPUPS, **d(CONF_POPUPS, False)): selector.BooleanSelector(),
             vol.Required(CONF_POPUP_SECONDS, **d(CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS)): selector.NumberSelector(

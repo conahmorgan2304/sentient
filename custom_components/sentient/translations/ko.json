@@ -277,6 +277,11 @@
           "backup_agent": "예비 어시스턴트",
           "offline_answers": "AI 없이 일반적인 질문에 답변",
           "work_offline": "인터넷 없이도 작동",
+          "home_speech": "듣기와 말하기 백업",
+          "speech_hears": "기본 음성-텍스트 변환",
+          "speech_hears_backup": "백업 음성-텍스트 변환",
+          "speech_speaks": "기본 텍스트-음성 변환",
+          "speech_speaks_backup": "백업 텍스트-음성 변환",
           "animal_sensors": "동물의 온도 센서",
           "away_lights_on": "어웨이 조명",
           "holiday_mode": "휴일 모드",
@@ -720,6 +725,11 @@
           "backup_agent": "주 에이전트가 실패할 때 응답 — Home Assistant의 자체 에이전트가 AI 없이 조명, 난방 및 타이머를 수행합니다.",
           "offline_answers": "AI 에이전트가 실패하면 “집이 잠겨 있는 걸까?”, “다음 알람은 언제야?” 그리고 “누구 왔어?” 백업 에이전트가 시도되기 전에 집에서 곧바로 응답을 받습니다. 오직 질문만, 그 사람이 볼 수 있는 것만; 게스트 모드에서는 보안 질문만 가능합니다. 끄기: 모든 것이 백업 에이전트로 이동합니다.",
           "work_offline": "AI에 연결할 수 없으면 간단한 명령은 Home Assistant가 바로 직접 처리합니다. 인터넷이 필요한 AI가 실패하거나 응답이 없으면 Sentient가 공개 DNS 서버 두 곳(1.1.1.1과 8.8.8.8, 집에 관한 정보는 보내지 않음)에 짧게 연결해 인터넷이 끊겼는지 확인합니다. 그동안 음성은 AI를 기다리지 않습니다. 끔: 확인하지 않습니다.",
+          "home_speech": "Assist에는 음성용 자체 백업이 없습니다. 아래에서 엔진을 고른 다음 Assist 파이프라인(설정 → 음성 어시스턴트)에서 Sentient의 듣기와 말하기를 선택하세요. 기본 엔진이 실패하거나 응답이 없으면 같은 말이 백업으로 갑니다. 예를 들어 듣기는 Speech-to-Phrase나 Whisper, 말하기는 Piper입니다. 오디오는 그 요청 동안만 메모리에 있습니다. 끔: 기본 엔진만 사용합니다.",
+          "speech_hears": "지금 쓰는 것, 예를 들어 Home Assistant Cloud. 비워 두면 Sentient가 아무것도 추가하지 않습니다.",
+          "speech_hears_backup": "기본 엔진이 실패할 때 씁니다. 집에서 실행되는 것을 고르세요.",
+          "speech_speaks": "지금 쓰는 것, 예를 들어 Home Assistant Cloud. 비워 두면 Sentient가 아무것도 추가하지 않습니다.",
+          "speech_speaks_backup": "기본 엔진이 실패할 때 씁니다. 집에서 실행되는 것을 고르세요.",
           "animal_sensors": "우리, 개집, 닭장 또는 탱크 온도 센서.",
           "away_lights_on": "어두워진 후 모두가 밖으로 나갈 때 조명은 지난 주 같은 시간에 어떻게 사용되었는지(Home Assistant의 기록에서) 어느 쪽이든 몇 분씩 복사합니다. 집에 사람이 있거나 최근 내부에 움직임이 있어도 시작(또는 중지)되지 않습니다. 휴대폰이 추적되지 않는 사람을 위해 전원을 켠 상태로 되돌립니다. 또한 '외등' 스위치.",
           "away_people": "비어 있음: 개인 항목이 있는 모든 사람입니다. 사람 대신 전화(장치 추적기)를 선택할 수 있습니다.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Alexa의 경우"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "듣기"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "말하기"
       }
     }
   },

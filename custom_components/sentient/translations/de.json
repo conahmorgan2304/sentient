@@ -278,6 +278,11 @@
           "backup_agent": "Ersatzagent",
           "offline_answers": "Häufige Fragen ohne KI beantworten",
           "work_offline": "Ohne Internet weiterarbeiten",
+          "home_speech": "Ersatz fürs Hören und Sprechen",
+          "speech_hears": "Haupt-Spracherkennung",
+          "speech_hears_backup": "Ersatz-Spracherkennung",
+          "speech_speaks": "Haupt-Sprachausgabe",
+          "speech_speaks_backup": "Ersatz-Sprachausgabe",
           "animal_sensors": "Temperatursensoren der Tiere",
           "away_lights_on": "Abwesenheitslichter",
           "holiday_mode": "Urlaubsmodus",
@@ -721,6 +726,11 @@
           "backup_agent": "Antwortet, wenn der Hauptagent ausfällt — der eigene Agent von Home Assistant erledigt Lichter, Heizung und Timer ganz ohne KI.",
           "offline_answers": "Wenn der KI-Agent ausfällt, werden „Ist das Haus abgeschlossen?“, „Wann ist mein nächster Wecker?“ und „War jemand da?“ direkt aus dem Haus in einfachen Worten beantwortet, bevor der Ersatzagent versucht wird. Nur Fragen, nur was die Person sehen darf; im Gästemodus nur die Sicherheitsfrage. Aus: Alles geht an den Ersatzagenten.",
           "work_offline": "Ist die KI nicht erreichbar, führt Home Assistant einfache Befehle sofort selbst aus. Wenn eine KI, die das Internet braucht, ausfällt oder schweigt, prüft Sentient mit einer kurzen Verbindung zu zwei öffentlichen DNS-Servern (1.1.1.1 und 8.8.8.8, ohne Daten über dein Haus), ob das Internet ausgefallen ist. Solange wartet die Sprache nicht auf die KI. Aus: keine Prüfung.",
+          "home_speech": "Assist hat für Sprache keinen eigenen Ersatz. Wähle unten die Engines und dann in deiner Assist-Pipeline (Einstellungen → Sprachassistenten) „Hören“ und „Sprechen“ von Sentient. Fällt die Haupt-Engine aus oder schweigt sie, gehen dieselben Worte an den Ersatz, etwa Speech-to-Phrase oder Whisper zum Hören und Piper zum Sprechen. Ton bleibt nur für diese eine Anfrage im Arbeitsspeicher. Aus: nur die Haupt-Engines.",
+          "speech_hears": "Was du heute nutzt, zum Beispiel Home Assistant Cloud. Leer: Sentient fügt nichts hinzu.",
+          "speech_hears_backup": "Wird genutzt, wenn die Hauptlösung ausfällt. Wähle eine, die zu Hause läuft.",
+          "speech_speaks": "Was du heute nutzt, zum Beispiel Home Assistant Cloud. Leer: Sentient fügt nichts hinzu.",
+          "speech_speaks_backup": "Wird genutzt, wenn die Hauptlösung ausfällt. Wähle eine, die zu Hause läuft.",
           "animal_sensors": "Temperatursensoren für Stall, Hütte, Hühnerstall oder Becken.",
           "away_lights_on": "Wenn nach Einbruch der Dunkelheit alle weg sind, ahmen die Lichter nach, wie sie letzte Woche zur selben Zeit genutzt wurden (aus dem Verlauf von Home Assistant), ein paar Minuten früher oder später. Startet nicht (oder stoppt), wenn jemand zu Hause ist oder drinnen kürzlich Bewegung war — für Leute ohne erfasstes Handy — und stellt wieder her, was es eingeschaltet hat. Auch ein Schalter „Abwesenheitslichter“.",
           "away_people": "Leer: alle mit einem Personeneintrag. Du kannst statt Personen auch Handys (Geräte-Tracker) wählen.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Für Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Hören"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Sprechen"
       }
     }
   },

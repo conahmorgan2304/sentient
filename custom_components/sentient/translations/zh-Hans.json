@@ -277,6 +277,11 @@
           "backup_agent": "备用助手",
           "offline_answers": "无需人工智能即可回答常见问题",
           "work_offline": "断网时继续工作",
+          "home_speech": "听和说的备用",
+          "speech_hears": "主语音转文字",
+          "speech_hears_backup": "备用语音转文字",
+          "speech_speaks": "主文字转语音",
+          "speech_speaks_backup": "备用文字转语音",
           "animal_sensors": "动物的温度传感器",
           "away_lights_on": "远灯",
           "holiday_mode": "假期模式",
@@ -720,6 +725,11 @@
           "backup_agent": "当主代理出现故障时进行响应——Home Assistant自己的代理负责照明、加热和定时器，无需任何AI.",
           "offline_answers": "当AI代理失败时，“房子锁起来了吗？”，“我的下一个警报是什么时候？”以及“有人过来吗？”在尝试备用代理之前，直接从家里用简单的语言回答。只有问题，只有人们可能看到的内容；在访客模式下只有安全问题。关：所有内容都转到备份代理。",
           "work_offline": "无法连接 AI 时，简单命令由 Home Assistant 立即自行完成。如果需要互联网的 AI 出错或没有回应，Sentient 会短暂连接两个公共 DNS 服务器（1.1.1.1 和 8.8.8.8，不发送任何家中信息），以判断是否断网。断网期间，语音不会等待 AI。关闭：不检查。",
+          "home_speech": "Assist 本身没有语音备用。请在下方选择引擎，然后在 Assist 流水线（设置 → 语音助手）中选择 Sentient 的“听”和“说”。如果主引擎出错或没有回应，同样的话会交给备用引擎，例如用 Speech-to-Phrase 或 Whisper 听，用 Piper 说。音频只在这一次请求期间保存在内存中。关闭：只使用主引擎。",
+          "speech_hears": "您现在使用的引擎，例如 Home Assistant Cloud。留空：Sentient 不添加任何内容。",
+          "speech_hears_backup": "主引擎出错时使用。请选择在家中运行的引擎。",
+          "speech_speaks": "您现在使用的引擎，例如 Home Assistant Cloud。留空：Sentient 不添加任何内容。",
+          "speech_speaks_backup": "主引擎出错时使用。请选择在家中运行的引擎。",
           "animal_sensors": "鸡舍、狗舍、鸡舍或水箱温度传感器。",
           "away_lights_on": "天黑后每个人都出去时，灯光会复制上周同一时间的使用方式（来自 Home Assistant 的历史记录），无论哪种方式都是几分钟。如果有人在家或最近内部有移动，对于没有跟踪电话的人，则不会启动（或停止），并恢复打开的功能。还有一个“远灯”开关。",
           "away_people": "空：每个人都有一个人进入。您可以选择手机（设备跟踪器）而不是人。",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "对于Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "听"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "说"
       }
     }
   },

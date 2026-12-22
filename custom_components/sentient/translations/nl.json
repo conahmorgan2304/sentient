@@ -277,6 +277,11 @@
           "backup_agent": "Reserveagent",
           "offline_answers": "Veelgestelde vragen beantwoorden zonder AI",
           "work_offline": "Doorwerken zonder internet",
+          "home_speech": "Reserve voor horen en spreken",
+          "speech_hears": "Hoofdspraakherkenning",
+          "speech_hears_backup": "Reservespraakherkenning",
+          "speech_speaks": "Hoofdspraakuitvoer",
+          "speech_speaks_backup": "Reservespraakuitvoer",
           "animal_sensors": "Temperatuursensoren van de dieren",
           "away_lights_on": "Afwezigheidslichten",
           "holiday_mode": "Vakantiemodus",
@@ -720,6 +725,11 @@
           "backup_agent": "Antwoordt als de hoofdagent faalt — de eigen agent van Home Assistant doet lichten, verwarming en timers zonder enige AI.",
           "offline_answers": "Als de AI-agent faalt, worden \"is het huis afgesloten?\", \"wanneer gaat mijn volgende wekker?\" en \"is er iemand langs geweest?\" rechtstreeks vanuit het huis beantwoord, in gewone woorden, voordat de reserveagent wordt geprobeerd. Alleen vragen, alleen wat de persoon mag zien; in gastenmodus alleen de beveiligingsvraag. Uit: alles gaat naar de reserveagent.",
           "work_offline": "Als de AI onbereikbaar is, voert Home Assistant eenvoudige opdrachten meteen zelf uit. Als een AI die internet nodig heeft faalt of stil blijft, maakt Sentient kort verbinding met twee openbare DNS-servers (1.1.1.1 en 8.8.8.8, zonder iets over je huis te sturen) om te zien of internet weg is. Zolang wacht spraak niet op de AI. Uit: geen controle.",
+          "home_speech": "Assist heeft zelf geen reserve voor spraak. Kies hieronder de engines en daarna Horen en Spreken van Sentient in je Assist-pipeline (Instellingen → Spraakassistenten). Als de hoofdengine faalt of stil blijft, gaan dezelfde woorden naar de reserve, zoals Speech-to-Phrase of Whisper voor horen en Piper voor spreken. Audio blijft alleen voor dat ene verzoek in het geheugen. Uit: alleen de hoofdengines.",
+          "speech_hears": "Wat je nu gebruikt, bijvoorbeeld Home Assistant Cloud. Leeg: Sentient voegt niets toe.",
+          "speech_hears_backup": "Gebruikt als de hoofdengine faalt. Kies er een die thuis draait.",
+          "speech_speaks": "Wat je nu gebruikt, bijvoorbeeld Home Assistant Cloud. Leeg: Sentient voegt niets toe.",
+          "speech_speaks_backup": "Gebruikt als de hoofdengine faalt. Kies er een die thuis draait.",
           "animal_sensors": "Temperatuursensoren van hok, kennel, kippenhok of bak.",
           "away_lights_on": "Als iedereen na donker weg is, doen de lichten na hoe ze vorige week op hetzelfde tijdstip gebruikt werden (uit de geschiedenis van Home Assistant), een paar minuten eerder of later. Start niet (of stopt) als er iemand thuis is of er binnen recent beweging was, voor mensen zonder gevolgde telefoon, en zet terug wat het aanzette. Ook een schakelaar 'Afwezigheidslichten'.",
           "away_people": "Leeg: iedereen met een persoonsitem. Je kunt in plaats van personen ook telefoons (apparaattrackers) kiezen.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Voor Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Horen"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Spreken"
       }
     }
   },

@@ -277,6 +277,11 @@
           "backup_agent": "Reservassistent",
           "offline_answers": "Svara på vanliga frågor utan AI",
           "work_offline": "Fortsätt fungera utan internet",
+          "home_speech": "Reserv för att höra och tala",
+          "speech_hears": "Primär tal till text",
+          "speech_hears_backup": "Reserv för tal till text",
+          "speech_speaks": "Primär text till tal",
+          "speech_speaks_backup": "Reserv för text till tal",
           "animal_sensors": "Djurens temperatursensorer",
           "away_lights_on": "Borta ljus",
           "holiday_mode": "Semesterläge",
@@ -720,6 +725,11 @@
           "backup_agent": "Svarar när huvudagenten misslyckas — Home Assistants egen agent gör lampor, värme och timers utan någon AI.",
           "offline_answers": "När AI-agenten misslyckas, “är huset låst?”, “när är mitt nästa larm?” och “har någon kommit runt?” besvaras direkt från huset, i klartext, innan backupagenten prövas. Bara frågor, bara vad personen får se; i gästläge bara säkerhetsfrågan. Av: allt går till backupagenten.",
           "work_offline": "När AI:n inte kan nås utför Home Assistant själv enkla kommandon direkt. Om en AI som behöver internet misslyckas eller är tyst gör Sentient en kort anslutning till två offentliga DNS-servrar (1.1.1.1 och 8.8.8.8, inget om ditt hem skickas) för att se om internet ligger nere. Under tiden väntar rösten inte på AI:n. Av: ingen kontroll.",
+          "home_speech": "Assist har ingen egen reserv för tal. Välj motorerna nedan och sedan Höra och Tala från Sentient i din Assist-pipeline (Inställningar → Röstassistenter). Om huvudmotorn misslyckas eller är tyst går samma ord till reserven, till exempel Speech-to-Phrase eller Whisper för att höra och Piper för att tala. Ljudet finns bara i minnet under den enda begäran. Av: bara huvudmotorerna.",
+          "speech_hears": "Det du använder i dag, till exempel Home Assistant Cloud. Tomt: Sentient lägger inte till något.",
+          "speech_hears_backup": "Används när den primära misslyckas. Välj en som körs hemma.",
+          "speech_speaks": "Det du använder i dag, till exempel Home Assistant Cloud. Tomt: Sentient lägger inte till något.",
+          "speech_speaks_backup": "Används när den primära misslyckas. Välj en som körs hemma.",
           "animal_sensors": "Hutch, kennel, coop eller tank temperatursensorer.",
           "away_lights_on": "När alla är ute efter mörkrets inbrott, kopierar lamporna hur de användes vid samma tidpunkt förra veckan (från Home Assistants historia), några minuter åt båda hållen. Startar (eller stannar) inte om någon är hemma eller om det har varit rörelse inne på sistone, för personer som inte har en telefon spårad, och sätter tillbaka det som har slagits på. Även en \"Away lights\"-brytare.",
           "away_people": "Tom: alla med en personpost. Du kan välja telefoner (enhetsspårare) istället för personer.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "För Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Höra"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Tala"
       }
     }
   },

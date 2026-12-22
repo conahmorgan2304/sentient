@@ -277,6 +277,11 @@
           "backup_agent": "Agent de secours",
           "offline_answers": "Répondre aux questions courantes sans l’IA",
           "work_offline": "Continuer sans Internet",
+          "home_speech": "Secours pour l'écoute et la parole",
+          "speech_hears": "Reconnaissance vocale principale",
+          "speech_hears_backup": "Reconnaissance vocale de secours",
+          "speech_speaks": "Synthèse vocale principale",
+          "speech_speaks_backup": "Synthèse vocale de secours",
           "animal_sensors": "Capteurs de température des animaux",
           "away_lights_on": "Éclairage en cas d’absence",
           "holiday_mode": "Mode vacances",
@@ -720,6 +725,11 @@
           "backup_agent": "Prend le relais si l’agent principal échoue. L’agent natif Home Assistant peut gérer les lumières, le chauffage et les minuteries sans IA.",
           "offline_answers": "Si l’agent IA échoue, « la maison est-elle fermée ? », « quelle est ma prochaine alarme ? » et « quelqu’un est-il passé ? » sont répondues directement par la maison, avant l’agent de secours. Désactivé : tout va à l’agent de secours.",
           "work_offline": "Quand l'IA est injoignable, Home Assistant exécute lui-même les commandes simples, tout de suite. Si une IA qui a besoin d'Internet échoue ou reste muette, Sentient ouvre une brève connexion vers deux serveurs DNS publics (1.1.1.1 et 8.8.8.8, rien sur votre maison n'est envoyé) pour savoir si Internet est coupé. Pendant ce temps, la voix n'attend pas l'IA. Désactivé : aucune vérification.",
+          "home_speech": "Assist n'a pas de secours pour la voix. Choisissez les moteurs ci-dessous, puis « Écoute » et « Parole » de Sentient dans votre pipeline Assist (Paramètres → Assistants vocaux). Si le moteur principal échoue ou reste muet, les mêmes mots passent au secours, par exemple Speech-to-Phrase ou Whisper pour l'écoute et Piper pour la parole. L'audio reste en mémoire le temps de cette demande. Désactivé : seuls les moteurs principaux servent.",
+          "speech_hears": "Ce que vous utilisez aujourd'hui, par exemple Home Assistant Cloud. Vide : Sentient n'ajoute rien.",
+          "speech_hears_backup": "Utilisé quand le principal échoue. Choisissez-en un qui fonctionne à la maison.",
+          "speech_speaks": "Ce que vous utilisez aujourd'hui, par exemple Home Assistant Cloud. Vide : Sentient n'ajoute rien.",
+          "speech_speaks_backup": "Utilisé quand le principal échoue. Choisissez-en un qui fonctionne à la maison.",
           "animal_sensors": "Capteurs de température du clapier, de la niche, du poulailler ou de l’aquarium.",
           "away_lights_on": "Lorsque tout le monde est absent après la tombée de la nuit, les lumières reproduisent leur utilisation à la même heure la semaine précédente, selon l’historique Home Assistant. Le mode ne démarre pas ou s’arrête si quelqu’un est présent ou si un mouvement intérieur récent est détecté. Les lumières allumées sont ensuite remises dans leur état initial. Un interrupteur « Éclairage d’absence » est également disponible.",
           "away_people": "Si vide : toutes les personnes configurées. Vous pouvez choisir des téléphones (suivi d’appareil) à la place.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Pour Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Écoute"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Parole"
       }
     }
   },

@@ -277,6 +277,11 @@
           "backup_agent": "Yedek asistan",
           "offline_answers": "Sık sorulan soruları AI olmadan yanıtla",
           "work_offline": "İnternet olmadan çalışmaya devam et",
+          "home_speech": "Duyma ve konuşma yedeği",
+          "speech_hears": "Ana konuşma tanıma",
+          "speech_hears_backup": "Yedek konuşma tanıma",
+          "speech_speaks": "Ana metin okuma",
+          "speech_speaks_backup": "Yedek metin okuma",
           "animal_sensors": "Hayvanların sıcaklık sensörleri",
           "away_lights_on": "Uzak ışıklar",
           "holiday_mode": "Tatil modu",
@@ -720,6 +725,11 @@
           "backup_agent": "Ana temsilci başarısız olduğunda yanıt verir — Home Assistant'nin kendi temsilcisi herhangi bir yapay zeka olmadan aydınlatma, ısıtma ve zamanlayıcıları gerçekleştirir.",
           "offline_answers": "Yapay zeka ajanı başarısız olduğunda “ev kilitli mi?”, “bir sonraki alarmım ne zaman?” ve “kimse geldi mi?” Yedek ajan yargılanmadan önce, doğrudan evden, açık bir ifadeyle yanıtlanıyor. Yalnızca sorular, yalnızca kişinin görebildiği şeyler; misafir modunda yalnızca güvenlik sorusu. Kapalı: her şey yedekleme aracısına gider.",
           "work_offline": "Yapay zekâya ulaşılamadığında basit komutları Home Assistant hemen kendisi yapar. İnternet gerektiren bir yapay zekâ hata verir veya sessiz kalırsa Sentient, internetin kesik olup olmadığını görmek için iki herkese açık DNS sunucusuna (1.1.1.1 ve 8.8.8.8, eviniz hakkında hiçbir şey gönderilmez) kısa bir bağlantı kurar. Bu sürede ses yapay zekâyı beklemez. Kapalı: denetim yapılmaz.",
+          "home_speech": "Assist'in konuşma için kendi yedeği yoktur. Aşağıdan motorları seçin, sonra Assist hattınızda (Ayarlar → Sesli asistanlar) Sentient'in Duyma ve Konuşma seçeneklerini kullanın. Ana motor hata verir veya sessiz kalırsa aynı sözler yedeğe gider; örneğin duymak için Speech-to-Phrase ya da Whisper, konuşmak için Piper. Ses yalnızca o istek süresince bellekte tutulur. Kapalı: yalnızca ana motorlar.",
+          "speech_hears": "Bugün kullandığınız, örneğin Home Assistant Cloud. Boş: Sentient bir şey eklemez.",
+          "speech_hears_backup": "Ana motor hata verince kullanılır. Evde çalışan birini seçin.",
+          "speech_speaks": "Bugün kullandığınız, örneğin Home Assistant Cloud. Boş: Sentient bir şey eklemez.",
+          "speech_speaks_backup": "Ana motor hata verince kullanılır. Evde çalışan birini seçin.",
           "animal_sensors": "Baraka, köpek kulübesi, kümes veya tank sıcaklık sensörleri.",
           "away_lights_on": "Hava karardıktan sonra herkes dışarı çıktığında, ışıklar geçen hafta aynı saatte nasıl kullanıldığını kopyalıyor (Home Assistant'nin geçmişinden), her iki durumda da birkaç dakika. Evde herhangi biri varsa veya son zamanlarda içeride hareket varsa, telefonu takip edilmeyen kişiler için başlamaz (veya durmaz) ve açtığı şeyi geri getirir. Ayrıca bir 'Dışarıda ışıklar' düğmesi.",
           "away_people": "Boş: Kişi girişi olan herkes. Kişiler yerine telefonları (cihaz izleyicileri) seçebilirsin.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Alexa için"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Duyma"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Konuşma"
       }
     }
   },

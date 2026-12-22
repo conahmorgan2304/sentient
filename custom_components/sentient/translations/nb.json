@@ -277,6 +277,11 @@
           "backup_agent": "Reserveassistent",
           "offline_answers": "Svar på vanlige spørsmål uten AI",
           "work_offline": "Fortsett uten internett",
+          "home_speech": "Reserve for å høre og snakke",
+          "speech_hears": "Primær tale til tekst",
+          "speech_hears_backup": "Reserve for tale til tekst",
+          "speech_speaks": "Primær tekst til tale",
+          "speech_speaks_backup": "Reserve for tekst til tale",
           "animal_sensors": "Dyrenes temperatursensorer",
           "away_lights_on": "Bortelys",
           "holiday_mode": "Feriemodus",
@@ -720,6 +725,11 @@
           "backup_agent": "Svarer når hovedagenten svikter — Home Assistants egen agent gjør lys, oppvarming og tidtakere uten AI.",
           "offline_answers": "Når AI-agenten mislykkes, “er huset låst?”, “når er neste alarm?” og “kom noen rundt?” blir besvart rett fra huset, i rene ord, før backup-agenten prøves. Bare spørsmål, bare hva personen kan se; i gjestemodus kun sikkerhetsspørsmålet. Av: alt går til backup-agenten.",
           "work_offline": "Når KI-en ikke kan nås, utfører Home Assistant selv enkle kommandoer med en gang. Hvis en KI som trenger internett svikter eller er taus, lager Sentient en kort forbindelse til to offentlige DNS-servere (1.1.1.1 og 8.8.8.8, ingenting om hjemmet sendes) for å se om internett er nede. Imens venter ikke stemmen på KI-en. Av: ingen kontroll.",
+          "home_speech": "Assist har ingen egen reserve for tale. Velg motorene under og deretter Høre og Snakke fra Sentient i Assist-pipelinen din (Innstillinger → Stemmeassistenter). Hvis hovedmotoren svikter eller er taus, går de samme ordene til reserven, for eksempel Speech-to-Phrase eller Whisper for å høre og Piper for å snakke. Lyden er bare i minnet under den ene forespørselen. Av: bare hovedmotorene.",
+          "speech_hears": "Det du bruker i dag, for eksempel Home Assistant Cloud. Tom: Sentient legger ikke til noe.",
+          "speech_hears_backup": "Brukes når den primære svikter. Velg en som kjører hjemme.",
+          "speech_speaks": "Det du bruker i dag, for eksempel Home Assistant Cloud. Tom: Sentient legger ikke til noe.",
+          "speech_speaks_backup": "Brukes når den primære svikter. Velg en som kjører hjemme.",
           "animal_sensors": "Hutch, kennel, coop eller tank temperatursensorer.",
           "away_lights_on": "Når alle er ute etter mørkets frembrudd, kopierer lysene hvordan de ble brukt på samme tid forrige uke (fra Home Assistants historie), noen få minutter uansett. Starter (eller stopper) ikke hvis noen er hjemme eller det har vært bevegelse inne i det siste, for folk som ikke har sporet telefon, og setter tilbake det den slått på. Også en \"Bortelys\"-bryter.",
           "away_people": "Tom: alle med en personinngang. Du kan velge telefoner (enhetssporere) i stedet for personer.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Til Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Høre"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Snakke"
       }
     }
   },

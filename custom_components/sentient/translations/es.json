@@ -277,6 +277,11 @@
           "backup_agent": "Agente de reserva",
           "offline_answers": "Responder preguntas habituales sin la IA",
           "work_offline": "Seguir funcionando sin internet",
+          "home_speech": "Respaldo para oír y hablar",
+          "speech_hears": "Voz a texto principal",
+          "speech_hears_backup": "Voz a texto de respaldo",
+          "speech_speaks": "Texto a voz principal",
+          "speech_speaks_backup": "Texto a voz de respaldo",
           "animal_sensors": "Sensores de temperatura de los animales",
           "away_lights_on": "Luces de ausencia",
           "holiday_mode": "Modo vacaciones",
@@ -720,6 +725,11 @@
           "backup_agent": "Responde cuando falla el agente principal: el agente propio de Home Assistant gestiona luces, calefacción y temporizadores sin IA.",
           "offline_answers": "Cuando falla el agente de IA, “¿está la casa cerrada?”, “¿cuándo es mi próxima alarma?” y “¿ha venido alguien?” se responden directamente desde la casa, con palabras sencillas, antes de probar con el agente de reserva. Solo preguntas, y solo lo que esa persona puede ver; en modo invitados, solo la pregunta de seguridad. Desactivado: todo va al agente de reserva.",
           "work_offline": "Si no se puede contactar con la IA, Home Assistant hace enseguida las órdenes sencillas. Si una IA que necesita internet falla o no responde, Sentient abre una conexión breve a dos servidores DNS públicos (1.1.1.1 y 8.8.8.8, sin enviar nada de tu casa) para ver si no hay internet. Mientras tanto, la voz no espera a la IA. Desactivado: sin comprobación.",
+          "home_speech": "Assist no tiene respaldo propio para la voz. Elige los motores abajo y luego «Oír» y «Hablar» de Sentient en tu canalización de Assist (Ajustes → Asistentes de voz). Si el motor principal falla o no responde, las mismas palabras pasan al respaldo, por ejemplo Speech-to-Phrase o Whisper para oír y Piper para hablar. El audio solo se guarda en memoria durante esa petición. Desactivado: solo los motores principales.",
+          "speech_hears": "Lo que usas hoy, por ejemplo Home Assistant Cloud. Vacío: Sentient no añade nada.",
+          "speech_hears_backup": "Se usa cuando falla el principal. Elige uno que funcione en casa.",
+          "speech_speaks": "Lo que usas hoy, por ejemplo Home Assistant Cloud. Vacío: Sentient no añade nada.",
+          "speech_speaks_backup": "Se usa cuando falla el principal. Elige uno que funcione en casa.",
           "animal_sensors": "Sensores de temperatura de conejeras, casetas, gallineros o acuarios.",
           "away_lights_on": "Cuando todos han salido después de anochecer, las luces imitan cómo se usaron a la misma hora la semana anterior (según el historial de Home Assistant), con unos minutos de margen. No empieza (o se detiene) si hay alguien en casa o ha habido movimiento dentro hace poco, para personas sin móvil localizado, y vuelve a apagar lo que encendió. También hay un interruptor 'Luces de ausencia'.",
           "away_people": "Vacío: todas las personas con una entidad de persona. Puedes elegir móviles (rastreadores de dispositivos) en lugar de personas.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "para Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Oír"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Hablar"
       }
     }
   },

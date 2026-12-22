@@ -149,5 +149,5 @@ async def test_the_setup_doctor_says_what_stops_in_an_outage(hass) -> None:
         return entity_id == "tts.cloud"
 
     with patch("homeassistant.components.assist_pipeline.async_get_pipeline", return_value=pipeline), patch(CLOUD, needs):
-        row, = await _offline_rows(hass)
+        row, = await _offline_rows(hass, SimpleNamespace(options={}))
     assert "can't answer out loud in an outage" in row["detail"]

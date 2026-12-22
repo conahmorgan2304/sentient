@@ -45,16 +45,19 @@ async def test_picks_up_a_question_nobody_answered(hass) -> None:
 
 
 @pytest.mark.parametrize("why_not", [
-    {"episodes": [_talk(40, ("them", "I'm cold"), ("me", "Shall I turn the heating on?"))]},  # an offer is never carried on
-    {"episodes": [_talk(2, ("them", "Hi"), ("me", "How are you?"))]},  # still the same moment
-    {"episodes": [_talk(200, ("them", "Hi"), ("me", "How are you?"))]},
-    {"episodes": [_talk(40, ("them", "Hi"), ("me", "How are you?"), ("them", "Fine"), ("me", "Good."))]},
-    {"episodes": [_talk(40, ("them", "Hi"), ("me", "How are you?"), room="Office")]},
-    {"episodes": [_talk(40, ("them", "Hi"), ("me", "How are you?"))], "asleep": True},
-    {"episodes": [_talk(40, ("them", "Hi"), ("me", "How are you?"))], "begun": True},
+    {"talk": (40, ("them", "I'm cold"), ("me", "Shall I turn the heating on?"))},  # an offer is never carried on
+    {"talk": (2, ("them", "Hi"), ("me", "How are you?"))},  # still the same moment
+    {"talk": (200, ("them", "Hi"), ("me", "How are you?"))},
+    {"talk": (40, ("them", "Hi"), ("me", "How are you?"), ("them", "Fine"), ("me", "Good."))},
+    {"talk": (40, ("them", "Hi"), ("me", "How are you?")), "room": "Office"},
+    {"talk": (40, ("them", "Hi"), ("me", "How are you?")), "asleep": True},
+    {"talk": (40, ("them", "Hi"), ("me", "How are you?")), "begun": True},
 ])
 async def test_when_an_old_question_is_left_alone(hass, why_not) -> None:
-    assert _lines(hass, **why_not) == []
+    # the times are set here, not when the tests are collected: a slow run is minutes further on by now
+    ago, *turns = why_not["talk"]
+    episode = _talk(ago, *turns, room=why_not.get("room", "Kitchen"))
+    assert _lines(hass, [episode], asleep=why_not.get("asleep", False), begun=why_not.get("begun", False)) == []
 
 
 async def _soft(hass: HomeAssistant, *, night=True, level=0.8, **options):

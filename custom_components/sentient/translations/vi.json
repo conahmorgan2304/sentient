@@ -277,6 +277,11 @@
           "backup_agent": "Trợ lý dự phòng",
           "offline_answers": "Trả lời các câu hỏi phổ biến mà không cần AI",
           "work_offline": "Vẫn hoạt động khi mất internet",
+          "home_speech": "Dự phòng nghe và nói",
+          "speech_hears": "Giọng nói thành văn bản chính",
+          "speech_hears_backup": "Giọng nói thành văn bản dự phòng",
+          "speech_speaks": "Văn bản thành giọng nói chính",
+          "speech_speaks_backup": "Văn bản thành giọng nói dự phòng",
           "animal_sensors": "Cảm biến nhiệt độ của động vật",
           "away_lights_on": "Đèn sân khách",
           "holiday_mode": "Chế độ nghỉ lễ",
@@ -720,6 +725,11 @@
           "backup_agent": "Trả lời khi tác nhân chính bị lỗi — Tác nhân riêng của Home Assistant thực hiện chiếu sáng, sưởi ấm và hẹn giờ mà không cần bất kỳ AI nào.",
           "offline_answers": "Khi tác nhân AI thất bại, “ngôi nhà có bị khóa không?”, “khi nào là lần báo thức tiếp theo của tôi?” và “có ai đến đây không?” được trả lời trực tiếp từ nhà, nói một cách đơn giản, trước khi tác nhân dự phòng được thử. Chỉ những câu hỏi, chỉ những gì người ta có thể nhìn thấy; ở chế độ khách chỉ có câu hỏi bảo mật. Tắt: mọi thứ sẽ được chuyển đến tác nhân dự phòng.",
           "work_offline": "Khi không liên lạc được với AI, Home Assistant tự làm ngay các lệnh đơn giản. Nếu một AI cần internet bị lỗi hoặc im lặng, Sentient kết nối ngắn tới hai máy chủ DNS công cộng (1.1.1.1 và 8.8.8.8, không gửi gì về ngôi nhà) để xem có mất internet không. Trong lúc đó giọng nói không chờ AI. Tắt: không kiểm tra.",
+          "home_speech": "Assist không có dự phòng riêng cho giọng nói. Chọn các công cụ bên dưới, rồi chọn Nghe và Nói của Sentient trong pipeline Assist (Cài đặt → Trợ lý giọng nói). Nếu công cụ chính lỗi hoặc im lặng, cùng những lời đó được chuyển sang dự phòng, ví dụ Speech-to-Phrase hoặc Whisper để nghe và Piper để nói. Âm thanh chỉ giữ trong bộ nhớ cho một yêu cầu đó. Tắt: chỉ dùng công cụ chính.",
+          "speech_hears": "Thứ bạn đang dùng, ví dụ Home Assistant Cloud. Để trống: Sentient không thêm gì.",
+          "speech_hears_backup": "Dùng khi công cụ chính lỗi. Hãy chọn loại chạy tại nhà.",
+          "speech_speaks": "Thứ bạn đang dùng, ví dụ Home Assistant Cloud. Để trống: Sentient không thêm gì.",
+          "speech_speaks_backup": "Dùng khi công cụ chính lỗi. Hãy chọn loại chạy tại nhà.",
           "animal_sensors": "Cảm biến nhiệt độ chuồng, cũi, chuồng hoặc bể.",
           "away_lights_on": "Khi mọi người ra ngoài sau khi trời tối, đèn sẽ sao chép cách họ sử dụng vào cùng thời điểm này vào tuần trước (từ lịch sử của Home Assistant), cách đó vài phút. Không bắt đầu (hoặc dừng) nếu có ai ở nhà hoặc gần đây có chuyển động bên trong, đối với những người không có điện thoại theo dõi và đặt lại những gì nó đã bật. Ngoài ra còn có công tắc 'Đèn sân khách.",
           "away_people": "Trống: tất cả mọi người có một mục nhập người. Bạn có thể chọn điện thoại (trình theo dõi thiết bị) thay vì người.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Dành cho Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Nghe"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Nói"
       }
     }
   },

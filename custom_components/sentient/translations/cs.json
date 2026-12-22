@@ -277,6 +277,11 @@
           "backup_agent": "Záložní asistent",
           "offline_answers": "Odpověz na běžné otázky bez AI",
           "work_offline": "Fungovat i bez internetu",
+          "home_speech": "Záloha pro poslech a řeč",
+          "speech_hears": "Hlavní převod řeči na text",
+          "speech_hears_backup": "Záložní převod řeči na text",
+          "speech_speaks": "Hlavní převod textu na řeč",
+          "speech_speaks_backup": "Záložní převod textu na řeč",
           "animal_sensors": "Teplotní senzory zvířat",
           "away_lights_on": "Pryč světla",
           "holiday_mode": "Prázdninový režim",
@@ -720,6 +725,11 @@
           "backup_agent": "Odpovídá, když hlavní agent selže — vlastní agent Home Assistant dělá světla, topení a časovače bez jakékoli AI.",
           "offline_answers": "Když agent AI selže, “je dům zamčený?”, “kdy mám další alarm?” a “přišel někdo?” jsou zodpovězeny přímo z domu, prostými slovy, než je záložní agent vyzkoušen. Jen otázky, jen to, co ten člověk může vidět; v režimu hosta pouze bezpečnostní otázka. Vypnuto: vše přejde na záložního agenta.",
           "work_offline": "Když je AI nedostupná, jednoduché příkazy hned provede sám Home Assistant. Pokud AI, která potřebuje internet, selže nebo mlčí, Sentient se krátce připojí ke dvěma veřejným serverům DNS (1.1.1.1 a 8.8.8.8, bez jakýchkoli údajů o domě), aby zjistil, zda internet nejde. Po tu dobu hlas na AI nečeká. Vypnuto: bez kontroly.",
+          "home_speech": "Assist nemá pro řeč vlastní zálohu. Vyberte níže služby a pak v pipeline Assist (Nastavení → Hlasoví asistenti) zvolte Poslech a Řeč od Sentientu. Když hlavní služba selže nebo mlčí, stejná slova dostane záloha, třeba Speech-to-Phrase nebo Whisper pro poslech a Piper pro řeč. Zvuk zůstává v paměti jen pro tento jeden požadavek. Vypnuto: jen hlavní služby.",
+          "speech_hears": "Co používáte dnes, například Home Assistant Cloud. Prázdné: Sentient nic nepřidá.",
+          "speech_hears_backup": "Použije se, když hlavní selže. Vyberte takovou, která běží doma.",
+          "speech_speaks": "Co používáte dnes, například Home Assistant Cloud. Prázdné: Sentient nic nepřidá.",
+          "speech_speaks_backup": "Použije se, když hlavní selže. Vyberte takovou, která běží doma.",
           "animal_sensors": "Senzory teploty boudy, psí boudy, kotce nebo nádrže.",
           "away_lights_on": "Když jsou všichni po setmění venku, světla zkopírují, jak se používali ve stejnou dobu minulý týden (z historie Home Assistant), a to několik minut v obou směrech. Nespustí se (nebo se nezastaví), pokud je někdo doma nebo došlo v poslední době uvnitř k pohybu, pro lidi bez sledování telefonu a vrátí to, co zapnul. Také spínač 'Away lights.",
           "away_people": "Prázdné: všichni se záznamem osoby. Místo lidí si můžeš vybrat telefony (sledovače zařízení.",
@@ -1059,6 +1069,16 @@
       },
       "alexa": {
         "name": "Pro Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Poslech"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Řeč"
       }
     }
   },

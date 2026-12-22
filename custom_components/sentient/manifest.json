@@ -13,8 +13,10 @@
     "mqtt",
     "panel_custom",
     "recorder",
+    "stt",
     "telegram_bot",
     "trace",
+    "tts",
     "websocket_api",
     "zone"
   ],
