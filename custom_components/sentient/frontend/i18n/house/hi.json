@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "एक सवाल जो पहले गलत हुआ था",
  "Wrote up something I keep getting wrong: {a}": "मैंने वह बात लिखी जो मुझसे बार-बार गलत होती है: {a}",
  "on the Mind page, with a suggested fix": "ख़याल पेज पर, सुझाए गए सुधार के साथ",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "जब इससे कुछ बार-बार गलत हो जिसे कोई सेटिंग ठीक न करे, तो यह रात में दोबारा कोशिश करता है और फिर सबूत व सुझाए गए बदलाव के साथ उसे ख़याल पेज पर लिखता है।"
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "जब इससे कुछ बार-बार गलत हो जिसे कोई सेटिंग ठीक न करे, तो यह रात में दोबारा कोशिश करता है और फिर सबूत व सुझाए गए बदलाव के साथ उसे ख़याल पेज पर लिखता है।",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Sentient को लक्ष्य दें, जैसे \"हमें गर्म रखो, पर रोज़ £4 से कम में\"। यह हीटिंग की योजना बनाता है, जाँचता है और सीमा में रहने के लिए समय रहते कम करता है।",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "\"7 बजे मेहमानों के लिए घर तैयार करो\" भी चलता है: हीटिंग तब शुरू होती है जब आपके घर को ज़रूरत हो, लाइटें समय पर जलती हैं, और कुछ तैयार न हो तो यह बताता है। सेटिंग्स में \"लक्ष्यों पर खुद काम करना\" चालू करें।",
+ "The house is ready: the heating says {a}°.": "घर तैयार है: हीटिंग {a}° दिखा रही है।",
+ "It's {a}°, not {b}° yet.": "अभी {a}° है, {b}° नहीं हुआ।",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "आज {a} से कम में रहने के लिए मैंने हीटिंग {c}° की जगह {b}° पर कर दी है।",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "हीटिंग आज के {a} पहले ही इस्तेमाल कर चुकी है, इसलिए मैंने इसे {b}° पर कर दिया है।",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "बाकी मैंने नहीं किया: उस समय Home Assistant चल नहीं रहा था।"
 }

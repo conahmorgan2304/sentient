@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.90.0
+
+- **Goals Sentient works at itself** (Settings → Mind → Work at goals by itself, off by default; needs Learn how the house behaves). Until now a goal only followed a sensor. Two kinds now act, once the plan has been read back and agreed:
+  - "Keep us warm, but under £4 a day": holds the main heating at the temperature during the hours people are up. Every five minutes it works out what the rest of the day needs and turns down in half degrees, early enough to stay within the limit, never below the night temperature. It says so once a day. The limit can also be hours of heating, for a home where the cost isn't known.
+  - "Get the house ready for guests at 7": starts the heating when this house needs it to, does the other steps at the time, says what is and isn't ready, then hands the heating back.
+- **It checks itself.** The thermostat's setting is read back and asked for up to three times; after that it stops for an hour and says so on the timeline. "How are our goals going?" gives hours of heating, cost, days within the limit and the coldest it got.
+- **People come first.** A change by hand or by voice is left alone for as long as the heating schedule would leave it. The schedule waits while a goal has the heating and gets it back afterwards. Open windows and holiday mode still win.
+- Only the main heating, and devices the voice may use. Never locks, alarms, scripts, or anything on the never-touch list or marked "ask first". No AI is used to run a goal.
+- Turning it off ends every goal, removes it and hands the heating back.
+
 ## 1.89.0
 
 - **Corrections hold.** Some had to be given again and again, because a correction was only shown to the AI when the request shared two longer words with it: "put the heating on" never brought up "the heating means the boiler, not the heater". It's now found by the words you quoted, the device it's about, or a word few corrections use, and a room's name alone no longer drags in every note about that room.

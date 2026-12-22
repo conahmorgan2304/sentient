@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "pertanyaan yang sebelumnya salah",
  "Wrote up something I keep getting wrong: {a}": "Aku menuliskan sesuatu yang terus salah: {a}",
  "on the Mind page, with a suggested fix": "di halaman Pikiran, dengan saran perbaikan",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Saat terus salah pada sesuatu yang tidak bisa diperbaiki lewat pengaturan, ia mencoba lagi di malam hari, lalu menuliskannya di halaman Pikiran dengan bukti dan perubahan yang disarankan."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Saat terus salah pada sesuatu yang tidak bisa diperbaiki lewat pengaturan, ia mencoba lagi di malam hari, lalu menuliskannya di halaman Pikiran dengan bukti dan perubahan yang disarankan.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Beri Sentient tujuan, misalnya \"jaga kami tetap hangat, tapi di bawah £4 sehari\". Ia merencanakan pemanas, memeriksanya, dan menurunkannya tepat waktu agar tetap dalam batas.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "\"Siapkan rumah untuk tamu jam 7\" juga bisa: pemanas mulai saat rumah Anda membutuhkannya, lampu menyala tepat waktu, dan ia memberi tahu jika ada yang belum siap. Aktifkan \"Mengejar tujuan sendiri\" di Pengaturan.",
+ "The house is ready: the heating says {a}°.": "Rumah sudah siap: pemanas menunjukkan {a}°.",
+ "It's {a}°, not {b}° yet.": "Sekarang {a}°, belum {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Agar tetap di bawah {a} hari ini, saya menyetel pemanas ke {b}°, bukan {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Pemanas sudah memakai {a} untuk hari ini, jadi saya menurunkannya ke {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Sisanya tidak saya lakukan: Home Assistant tidak berjalan saat itu."
 }

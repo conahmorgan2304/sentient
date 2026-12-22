@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "một câu hỏi trước đây trả lời sai",
  "Wrote up something I keep getting wrong: {a}": "Tôi đã ghi lại điều mình cứ làm sai: {a}",
  "on the Mind page, with a suggested fix": "trên trang Suy nghĩ, kèm cách sửa đề xuất",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Khi cứ làm sai điều mà không cài đặt nào sửa được, nó thử lại vào ban đêm rồi ghi lại trên trang Suy nghĩ cùng bằng chứng và thay đổi đề xuất."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Khi cứ làm sai điều mà không cài đặt nào sửa được, nó thử lại vào ban đêm rồi ghi lại trên trang Suy nghĩ cùng bằng chứng và thay đổi đề xuất.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Hãy giao cho Sentient một mục tiêu, như \"giữ nhà ấm nhưng dưới 4 £ mỗi ngày\". Nó lên kế hoạch sưởi, kiểm tra và giảm kịp thời để không vượt giới hạn.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "\"Chuẩn bị nhà đón khách lúc 7 giờ\" cũng được: sưởi bắt đầu khi ngôi nhà của bạn cần, đèn bật đúng giờ, và nó báo nếu có gì chưa sẵn sàng. Bật \"Tự thực hiện mục tiêu\" trong Cài đặt.",
+ "The house is ready: the heating says {a}°.": "Ngôi nhà đã sẵn sàng: hệ thống sưởi báo {a}°.",
+ "It's {a}°, not {b}° yet.": "Đang là {a}°, chưa đến {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Để hôm nay không quá {a}, tôi đã đặt sưởi ở {b}° thay vì {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Hệ thống sưởi đã dùng hết {a} của hôm nay, nên tôi đã giảm xuống {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Tôi chưa làm phần còn lại: lúc đó Home Assistant không chạy."
 }

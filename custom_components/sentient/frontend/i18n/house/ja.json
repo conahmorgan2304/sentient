@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "以前うまくいかなかった質問",
  "Wrote up something I keep getting wrong: {a}": "何度も間違えることをまとめました: {a}",
  "on the Mind page, with a suggested fix": "「考えていること」ページに修正案つきで",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "どの設定でも直らない失敗が続くと、夜にもう一度試し、証拠と変更案をつけて「考えていること」ページにまとめます。"
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "どの設定でも直らない失敗が続くと、夜にもう一度試し、証拠と変更案をつけて「考えていること」ページにまとめます。",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "「暖かくして、でも1日4ポンド以内で」のような目標を Sentient に伝えられます。暖房を計画して確認し、上限を超えないよう早めに下げます。",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "「7時にお客さんを迎える準備をして」も使えます。家に必要な時刻に暖房が始まり、照明は時間どおりに点き、間に合わないものがあれば伝えます。設定で「目標に自分で取り組む」をオンにしてください。",
+ "The house is ready: the heating says {a}°.": "家の準備ができました。暖房の表示は{a}°です。",
+ "It's {a}°, not {b}° yet.": "今は{a}°で、まだ{b}°になっていません。",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "今日を{a}以内に収めるため、暖房を{c}°ではなく{b}°にしました。",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "暖房が今日の{a}をもう使い切ったので、{b}°に下げました。",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "残りは行いませんでした。その時刻に Home Assistant が動いていませんでした。"
 }

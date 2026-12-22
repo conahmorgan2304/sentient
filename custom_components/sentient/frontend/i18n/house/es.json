@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "una pregunta que antes salió mal",
  "Wrote up something I keep getting wrong: {a}": "He redactado algo que sigo haciendo mal: {a}",
  "on the Mind page, with a suggested fix": "en la página Mente, con un arreglo sugerido",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Cuando sigue fallando en algo que ningún ajuste arregla, lo intenta de nuevo por la noche y luego lo redacta en la página Mente con las pruebas y un cambio sugerido."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Cuando sigue fallando en algo que ningún ajuste arregla, lo intenta de nuevo por la noche y luego lo redacta en la página Mente con las pruebas y un cambio sugerido.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Dale un objetivo a Sentient, como «mantennos calientes, pero por menos de 4 £ al día». Planifica la calefacción, la comprueba y la baja a tiempo para no pasarse del límite.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "«Prepara la casa para los invitados a las 7» también funciona: la calefacción arranca cuando tu casa lo necesita, las luces se encienden a tiempo y avisa si algo no está listo. Activa «Trabajar solo en los objetivos» en Ajustes.",
+ "The house is ready: the heating says {a}°.": "La casa está lista: la calefacción marca {a}°.",
+ "It's {a}°, not {b}° yet.": "Hay {a}°, todavía no {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Para no pasar de {a} hoy, he puesto la calefacción a {b}° en vez de {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "La calefacción ya ha gastado los {a} de hoy, así que la he bajado a {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "No hice el resto: Home Assistant no estaba funcionando a esa hora."
 }

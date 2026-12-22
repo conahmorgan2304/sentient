@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "سؤال أخطأ فيه من قبل",
  "Wrote up something I keep getting wrong: {a}": "دوّنتُ شيئًا أخطئ فيه باستمرار: {a}",
  "on the Mind page, with a suggested fix": "في صفحة أفكار، مع إصلاح مقترح",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "عندما يستمر في الخطأ في أمر لا يصلحه أي إعداد، يحاول مجددًا ليلًا ثم يدوّنه في صفحة أفكار مع الأدلة وتغيير مقترح."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "عندما يستمر في الخطأ في أمر لا يصلحه أي إعداد، يحاول مجددًا ليلًا ثم يدوّنه في صفحة أفكار مع الأدلة وتغيير مقترح.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "أعطِ Sentient هدفًا، مثل \"أبقنا دافئين، لكن بأقل من 4 £ في اليوم\". يخطط للتدفئة ويفحصها ويخفضها في الوقت المناسب ليبقى ضمن الحد.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "\"جهّز المنزل للضيوف في الساعة 7\" يعمل أيضًا: تبدأ التدفئة عندما يحتاج منزلك، وتُضاء الأنوار في الوقت المحدد، ويخبرك إذا لم يكن شيء جاهزًا. فعّل \"العمل على الأهداف بنفسه\" في الإعدادات.",
+ "The house is ready: the heating says {a}°.": "المنزل جاهز: التدفئة تشير إلى {a}°.",
+ "It's {a}°, not {b}° yet.": "الحرارة {a}°، وليست {b}° بعد.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "للبقاء تحت {a} اليوم ضبطت التدفئة على {b}° بدلًا من {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "استهلكت التدفئة {a} المخصصة لليوم بالفعل، لذا خفضتها إلى {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "لم أنفذ الباقي: لم يكن Home Assistant يعمل في ذلك الوقت."
 }

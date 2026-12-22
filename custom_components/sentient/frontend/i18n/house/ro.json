@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "o întrebare greșită înainte",
  "Wrote up something I keep getting wrong: {a}": "Am scris despre ceva ce tot greșesc: {a}",
  "on the Mind page, with a suggested fix": "în pagina Gânduri, cu o remediere sugerată",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Când tot greșește ceva ce nicio setare nu rezolvă, încearcă din nou noaptea, apoi scrie totul în pagina Gânduri, cu dovezi și o modificare sugerată."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Când tot greșește ceva ce nicio setare nu rezolvă, încearcă din nou noaptea, apoi scrie totul în pagina Gânduri, cu dovezi și o modificare sugerată.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Dă-i lui Sentient un obiectiv, de exemplu „ține-ne la cald, dar sub 4 £ pe zi”. Planifică încălzirea, o verifică și o reduce din timp ca să rămână în limită.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "Merge și „pregătește casa pentru musafiri la 7”: încălzirea pornește când are nevoie casa ta, luminile se aprind la timp și spune dacă ceva nu e gata. Activează „Lucrează singur la obiective” în setări.",
+ "The house is ready: the heating says {a}°.": "Casa este gata: încălzirea arată {a}°.",
+ "It's {a}°, not {b}° yet.": "Sunt {a}°, încă nu {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Ca să rămânem sub {a} azi, am pus încălzirea la {b}° în loc de {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Încălzirea a folosit deja cele {a} de azi, așa că am redus-o la {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Nu am făcut restul: Home Assistant nu rula la ora aceea."
 }

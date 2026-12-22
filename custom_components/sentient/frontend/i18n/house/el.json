@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "μια ερώτηση που είχε πάει στραβά",
  "Wrote up something I keep getting wrong: {a}": "Κατέγραψα κάτι που κάνω συνεχώς λάθος: {a}",
  "on the Mind page, with a suggested fix": "στη σελίδα Σκέψεις, με προτεινόμενη διόρθωση",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Όταν κάνει συνεχώς λάθος κάτι που καμία ρύθμιση δεν λύνει, δοκιμάζει ξανά τη νύχτα και μετά το καταγράφει στη σελίδα Σκέψεις με τα στοιχεία και μια προτεινόμενη αλλαγή."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Όταν κάνει συνεχώς λάθος κάτι που καμία ρύθμιση δεν λύνει, δοκιμάζει ξανά τη νύχτα και μετά το καταγράφει στη σελίδα Σκέψεις με τα στοιχεία και μια προτεινόμενη αλλαγή.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Δώστε στο Sentient έναν στόχο, όπως «κράτα μας ζεστούς, αλλά κάτω από 4 £ τη μέρα». Σχεδιάζει τη θέρμανση, την ελέγχει και τη χαμηλώνει εγκαίρως για να μείνει μέσα στο όριο.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "Λειτουργεί και το «ετοίμασε το σπίτι για καλεσμένους στις 7»: η θέρμανση ξεκινά όταν το χρειάζεται το σπίτι σας, τα φώτα ανάβουν στην ώρα τους και λέει αν κάτι δεν είναι έτοιμο. Ενεργοποιήστε το «Να δουλεύει μόνο του σε στόχους» στις ρυθμίσεις.",
+ "The house is ready: the heating says {a}°.": "Το σπίτι είναι έτοιμο: η θέρμανση δείχνει {a}°.",
+ "It's {a}°, not {b}° yet.": "Έχει {a}°, όχι ακόμη {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Για να μείνουμε κάτω από {a} σήμερα, έβαλα τη θέρμανση στους {b}° αντί για {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Η θέρμανση χρησιμοποίησε ήδη τα σημερινά {a}, οπότε τη χαμήλωσα στους {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Δεν έκανα τα υπόλοιπα: το Home Assistant δεν λειτουργούσε εκείνη την ώρα."
 }

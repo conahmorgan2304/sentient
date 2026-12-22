@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "একটি প্রশ্ন যা আগে ভুল হয়েছিল",
  "Wrote up something I keep getting wrong: {a}": "যা বারবার ভুল করি তা লিখে রেখেছি: {a}",
  "on the Mind page, with a suggested fix": "ভাবনা পাতায়, প্রস্তাবিত সমাধানসহ",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "কোনো সেটিংসে ঠিক হয় না এভাবনা কিছু বারবার ভুল হলে, এটি রাতে আবার চেষ্টা করে, তারপর প্রমাণ ও প্রস্তাবিত পরিবর্তনসহ ভাবনা পাতায় লিখে রাখে।"
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "কোনো সেটিংসে ঠিক হয় না এভাবনা কিছু বারবার ভুল হলে, এটি রাতে আবার চেষ্টা করে, তারপর প্রমাণ ও প্রস্তাবিত পরিবর্তনসহ ভাবনা পাতায় লিখে রাখে।",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Sentient-কে একটি লক্ষ্য দিন, যেমন \"আমাদের গরম রাখো, তবে দিনে £4-এর কমে\"। এটি হিটিংয়ের পরিকল্পনা করে, যাচাই করে এবং সীমার মধ্যে থাকতে সময়মতো কমায়।",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "\"৭টায় অতিথিদের জন্য বাড়ি প্রস্তুত করো\"-ও কাজ করে: আপনার বাড়ির যখন দরকার তখন হিটিং শুরু হয়, আলো সময়মতো জ্বলে, আর কিছু প্রস্তুত না হলে জানায়। সেটিংসে \"নিজে থেকে লক্ষ্যে কাজ করা\" চালু করুন।",
+ "The house is ready: the heating says {a}°.": "বাড়ি প্রস্তুত: হিটিং দেখাচ্ছে {a}°।",
+ "It's {a}°, not {b}° yet.": "এখন {a}°, এখনও {b}° হয়নি।",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "আজ {a}-এর নিচে থাকতে আমি হিটিং {c}°-এর বদলে {b}°-এ রেখেছি।",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "হিটিং আজকের {a} ইতিমধ্যে ব্যবহার করেছে, তাই আমি এটি {b}°-এ নামিয়েছি।",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "বাকিটা করিনি: তখন Home Assistant চলছিল না।"
 }

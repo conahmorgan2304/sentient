@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "en fråga som blev fel tidigare",
  "Wrote up something I keep getting wrong: {a}": "Skrev upp något jag fortsätter göra fel: {a}",
  "on the Mind page, with a suggested fix": "på Tankar-sidan, med ett förslag till lösning",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "När den fortsätter göra fel på något som ingen inställning löser försöker den igen på natten och skriver sedan upp det på Tankar-sidan med bevis och en föreslagen ändring."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "När den fortsätter göra fel på något som ingen inställning löser försöker den igen på natten och skriver sedan upp det på Tankar-sidan med bevis och en föreslagen ändring.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Ge Sentient ett mål, till exempel ”håll oss varma, men under 4 £ om dagen”. Den planerar värmen, kontrollerar den och sänker i god tid för att hålla gränsen.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "”Gör huset redo för gäster klockan 7” fungerar också: värmen startar när ditt hus behöver det, lamporna tänds i tid och den säger till om något inte är klart. Slå på ”Arbeta själv med mål” i inställningarna.",
+ "The house is ready: the heating says {a}°.": "Huset är redo: värmen visar {a}°.",
+ "It's {a}°, not {b}° yet.": "Det är {a}°, inte {b}° än.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "För att hålla oss under {a} i dag har jag ställt värmen på {b}° i stället för {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Värmen har redan använt dagens {a}, så jag har sänkt den till {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Jag gjorde inte resten: Home Assistant var inte igång då."
 }

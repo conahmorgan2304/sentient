@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "une question ratée auparavant",
  "Wrote up something I keep getting wrong: {a}": "J'ai rédigé quelque chose que je rate sans cesse : {a}",
  "on the Mind page, with a suggested fix": "sur la page Esprit, avec une correction suggérée",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Quand il rate sans cesse quelque chose qu'aucun réglage ne corrige, il réessaie la nuit, puis le rédige sur la page Esprit avec les preuves et une modification suggérée."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Quand il rate sans cesse quelque chose qu'aucun réglage ne corrige, il réessaie la nuit, puis le rédige sur la page Esprit avec les preuves et une modification suggérée.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Donnez un objectif à Sentient, par exemple « garde-nous au chaud, mais sous 4 £ par jour ». Il planifie le chauffage, le vérifie et le baisse à temps pour rester dans la limite.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "« Prépare la maison pour les invités à 19 h » marche aussi : le chauffage démarre quand votre maison en a besoin, les lumières s'allument à l'heure, et il dit si quelque chose n'est pas prêt. Activez « Travailler seul à des objectifs » dans les réglages.",
+ "The house is ready: the heating says {a}°.": "La maison est prête : le chauffage indique {a}°.",
+ "It's {a}°, not {b}° yet.": "Il fait {a}°, pas encore {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Pour rester sous {a} aujourd'hui, j'ai réglé le chauffage sur {b}° au lieu de {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Le chauffage a déjà utilisé les {a} d'aujourd'hui, je l'ai donc baissé à {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Je n'ai pas fait le reste : Home Assistant ne fonctionnait pas à ce moment-là."
 }

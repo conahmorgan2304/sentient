@@ -1977,5 +1977,12 @@
  "a question it got wrong before": "otázka, která se dřív nepovedla",
  "Wrote up something I keep getting wrong: {a}": "Sepsal jsem něco, co pořád dělám špatně: {a}",
  "on the Mind page, with a suggested fix": "na stránce Myšlenky, s navrhovanou opravou",
- "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Když pořád dělá špatně něco, co žádné nastavení nespraví, v noci to zkusí znovu a pak to sepíše na stránce Myšlenky s důkazy a navrhovanou změnou."
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Když pořád dělá špatně něco, co žádné nastavení nespraví, v noci to zkusí znovu a pak to sepíše na stránce Myšlenky s důkazy a navrhovanou změnou.",
+ "Give Sentient a goal, such as “keep us warm, but under £4 a day”. It plans the heating, checks it and turns it down in good time to stay within the limit.": "Dejte Sentientu cíl, třeba „udržuj nás v teple, ale do 4 £ na den“. Naplánuje topení, kontroluje ho a včas ho ztlumí, aby se vešel do limitu.",
+ "“Get the house ready for guests at 7” works too: the heating starts when your house needs it to, the lights come on in time, and it says if something isn't ready. Switch on “Work at goals by itself” in Settings.": "Funguje i „připrav dům pro hosty na 7“: topení se spustí, když to váš dům potřebuje, světla se rozsvítí včas a řekne, když něco není hotové. Zapněte v nastavení „Pracovat na cílech samostatně“.",
+ "The house is ready: the heating says {a}°.": "Dům je připravený: topení ukazuje {a}°.",
+ "It's {a}°, not {b}° yet.": "Je {a}°, ještě ne {b}°.",
+ "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Abychom dnes zůstali do {a}, nastavil jsem topení na {b}° místo {c}°.",
+ "The heating has used today's {a} already, so I've turned it down to {b}°.": "Topení už dnešních {a} spotřebovalo, tak jsem ho snížil na {b}°.",
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Zbytek jsem neudělal: Home Assistant v tu dobu neběžel."
 }
