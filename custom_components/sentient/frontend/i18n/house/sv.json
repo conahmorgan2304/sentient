@@ -1997,5 +1997,9 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-huset kan nu också ligga på en instrumentpanel du har gjort själv, med samma planlösning och samma reglage i Inställningar.",
  "I sent it twice, but it hasn't changed.": "Jag skickade det två gånger, men det har inte ändrats.",
  " I sent it twice, but it hasn't changed.": " Jag skickade det två gånger, men det har inte ändrats.",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Om en termostat missar temperaturen du bad om skickar Sentient den igen och säger inte ”Klart” förrän den har ändrats."
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Om en termostat missar temperaturen du bad om skickar Sentient den igen och säger inte ”Klart” förrän den har ändrats.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Minnen når nu rösten: de fästa följer med varje begäran och resten hittas utifrån det du frågar om, även med andra ord.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Dina rättelser gäller nu när du frågar om en kamera, och rättelser om något annat följer inte längre med ett vanligt ljuskommando.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient-panelen visar nu vad som är fel när ett batteri är lågt eller en enhet är offline.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "På sidan ”Tankar” kapar korten inte längre en mätare eller en rad på mitten, och ”Om sig själv” är kort igen."
 }

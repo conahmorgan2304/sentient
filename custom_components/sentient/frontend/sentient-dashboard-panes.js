@@ -213,8 +213,27 @@ export function perimeter(ctx) {
   return {html:html ? `<div class="per">${html}</div>` : "", tag:open ? `${open} open` : ctx.p.contacts.length ? "Secure" : "", warn:open > 0};
 }
 
+/* A House health problem as [level, icon, title, detail]. Most kinds carry no sentence of their own, only what was measured. */
+export function healthRow(issue, locale, now) {
+  const name = String(issue?.name || issue?.key || "Sentient");
+  if (typeof issue === "string") return ["", "mdi:heart-pulse", "Sentient", issue];
+  if (issue?.text) return ["", "mdi:heart-pulse", name, String(issue.text)];
+  const at = new Date(issue?.since || "");
+  const since = Number.isNaN(at.getTime()) ? "" : now - at.getTime() > 864e5 ? at.toLocaleDateString(locale, {weekday:"short", day:"numeric", month:"short"}) : clock(at, locale);
+  switch (issue?.kind) {
+    case "battery": return ["a", "mdi:battery-alert-variant-outline", name, issue.level == null ? "LOW" : `${issue.level}%`];
+    case "offline": return ["r", "mdi:lan-disconnect", name, `OFFLINE${since ? ` · ${since}` : ""}`];
+    case "wiring": return ["a", "mdi:link-variant-off", name, issue.gone ? "NO LONGER EXISTS" : "OFFLINE"];
+    case "stuck": return ["a", "mdi:motion-sensor-off", name, issue.on ? "STUCK ON" : `NOTHING SINCE${since ? ` ${since}` : ""}`];
+    case "speaker": return ["r", "mdi:speaker-off", `Couldn't speak on ${name}`, since];
+    case "ai": return ["r", "mdi:robot-confused-outline", "The AI isn't answering", "PLAIN WORDS"];
+    case "limit": return ["a", "mdi:counter", "Today's AI tasks are used up", "PLAIN WORDS"];
+    default: return ["", "mdi:heart-pulse", name, ""];
+  }
+}
+
 export function attention(ctx) {
-  const rows = [];
+  const rows = [], listed = new Set();
   for (const id of ctx.p.alarm) {
     if (["triggered", "pending"].includes(ctx.state(id)?.state)) rows.push(["r", "mdi:alarm-light", ctx.state(id).state === "triggered" ? "Alarm triggered" : "Alarm pending", ctx.name(id), id]);
   }
@@ -228,9 +247,11 @@ export function attention(ctx) {
     if (!ok(ctx.state(id))) rows.push(["r", "mdi:cctv-off", `${ctx.name(id)} offline`, "No feed", id]);
   }
   for (const issue of list(ctx.sensor("health")?.attributes?.issues).slice(0, 2)) {
-    rows.push(["", "mdi:heart-pulse", String(issue?.name || issue?.key || "Sentient"), String(issue?.text || issue || ""), ctx.p.sensors.health]);
+    rows.push([...healthRow(issue, ctx.locale, ctx.now), ctx.p.sensors.health]);
+    if (issue?.kind === "battery") listed.add(issue.entity_id);
   }
   for (const id of ctx.p.batteries) {
+    if (listed.has(id)) continue;  // House health already has it
     const level = num(ctx.state(id)?.state);
     if (level < 15) rows.push(["a", "mdi:battery-alert-variant-outline", ctx.name(id), `${Math.round(level)}%`, id]);
   }

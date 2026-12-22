@@ -1997,5 +1997,9 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "La casa in 3D ora può stare anche su una dashboard creata da te, con la stessa disposizione e lo stesso interruttore nelle Impostazioni.",
  "I sent it twice, but it hasn't changed.": "L'ho inviato due volte, ma non è cambiato.",
  " I sent it twice, but it hasn't changed.": " L'ho inviato due volte, ma non è cambiato.",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Se un termostato non riceve la temperatura richiesta, Sentient la invia di nuovo e non dice «Fatto» finché non è cambiata."
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Se un termostato non riceve la temperatura richiesta, Sentient la invia di nuovo e non dice «Fatto» finché non è cambiata.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "I ricordi ora arrivano alla voce: quelli fissati accompagnano ogni richiesta e gli altri vengono trovati in base a ciò che chiedi, anche con altre parole.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Le tue correzioni ora valgono quando chiedi di una telecamera, e quelle su altro non accompagnano più un semplice comando per la luce.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "La dashboard di Sentient ora dice cosa non va quando una batteria è scarica o un dispositivo è offline.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Nella pagina «Mente» le schede non tagliano più a metà un indicatore o una riga, e «Su di sé» è di nuovo breve."
 }

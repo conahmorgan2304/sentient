@@ -136,10 +136,11 @@ test("Every column fits the screen: what doesn't fit folds to its title, warning
   await page.evaluate(() => {
     const p = window.__panel; p._show("mind", true);
     const lane = p._$("mself").parentElement;
-    lane.innerHTML = '<div class="lt">T</div>' + ["a", "b", "c"].map((id) => `<div class="card" id="t${id}"><div class="h"><span class="t">${id}</span><i></i><em>9</em></div>${`<div class="r${id === "c" ? " warn" : ""}"><b>row</b></div>`.repeat(9)}</div>`).join("");
+    const away = document.createElement("div"); away.hidden = true; away.append(...lane.children); lane.parentElement.append(away);  // the page still draws its own cards
+    lane.insertAdjacentHTML("beforeend", ["a", "b", "c"].map((id) => `<div class="card" id="t${id}"><div class="h"><span class="t">${id}</span><i></i><em>9</em></div>${`<div class="r${id === "c" ? " warn" : ""}"><b>row</b></div>`.repeat(9)}</div>`).join(""));
   });
   const how = () => page.evaluate(() => ["ta", "tb", "tc"].map((id) => window.__panel._$(id).className));
-  await page.waitForFunction(() => window.__panel._$("tb").classList.contains("fold"));
+  await page.waitForFunction(() => /fold|peek/.test(window.__panel._$("tb").className));
   assert.deepEqual((await how())[2], "card");
   const head = page.locator("#tb > .h");
   assert.equal(await head.getAttribute("aria-expanded"), "false");
@@ -147,21 +148,65 @@ test("Every column fits the screen: what doesn't fit folds to its title, warning
   assert.match((await how())[1], /big/);
   assert.equal(await page.locator("#tb .r").last().isVisible(), true);
   await page.keyboard.press("Escape");
-  assert.match((await how())[1], /fold/);
+  assert.match((await how())[1], /fold|peek/);
   await head.click(); await page.locator("#foldx").click();
-  assert.match((await how())[1], /fold/);
+  assert.match((await how())[1], /fold|peek/);
   // while cards are being moved about they are all whole
   await page.evaluate(() => { window.__panel._layoutEdit = true; window.__panel._fit(); });
   assert.deepEqual(await how(), ["card", "card", "card"]);
   await page.evaluate(() => { window.__panel._layoutEdit = false; });
   // on a phone a tap opens it where it is
   await page.setViewportSize({width:390, height:844});
-  await page.waitForFunction(() => window.__panel._$("tb").classList.contains("fold"));
+  await page.waitForFunction(() => /fold|peek/.test(window.__panel._$("tb").className));
   await head.click();
   assert.deepEqual((await how())[1], "card");
   assert.equal(await head.getAttribute("aria-expanded"), "true");
   await head.click();
-  assert.match((await how())[1], /fold/);
+  assert.match((await how())[1], /fold|peek/);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await page.close();
+});
+
+test("House health names each problem for what it is, not as a low battery", async () => {
+  const {page, errors} = await openPage(browser, house(), true, "en-GB");
+  await page.evaluate(() => {
+    const p = window.__panel;
+    p._st("health").attributes.issues = [
+      {kind:"wiring", name:"light.old", gone:true}, {kind:"voice", name:"Kitchen", text:"Kitchen keeps hearing no words"},
+      {kind:"selftest", name:"Self-test: rain", text:"The rain question was answered wrongly"}, {kind:"battery", name:"Loft sensor", level:null}];
+    p._show("overview", true); p._render();
+  });
+  const rows = await page.locator("#health .r").allTextContents();
+  assert.match(rows[0], /light\.old\s*NO LONGER EXISTS/);
+  assert.match(rows[1], /Kitchen keeps hearing no words/);
+  assert.match(rows[2], /The rain question was answered wrongly/);
+  assert.match(rows[3], /Loft sensor\s*LOW/);
+  assert.equal(rows.filter((r) => r.includes("LOW")).length, 1);
+  assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
+  await page.close();
+});
+
+test("A card cut short ends after a whole row, at every size", async () => {
+  const {page, errors} = await openPage(browser, house(), true, "en-GB");
+  await page.evaluate(() => {
+    const p = window.__panel; p._show("mind", true);
+    const lane = p._$("mself").parentElement;
+    const away = document.createElement("div"); away.hidden = true; away.append(...lane.children); lane.parentElement.append(away);  // the page still draws its own cards
+    lane.insertAdjacentHTML("beforeend", ["a", "b", "c"].map((id) => `<div class="card" id="t${id}"><div class="h"><span class="t">${id}</span><i></i></div><div class="lgs">${`<div class="lg"><span class="ring"></span><b>dial</b></div>`.repeat(3)}</div>${'<div class="r"><b class="wrap">row<small>two lines</small></b></div>'.repeat(14)}<details open><summary>More</summary>${'<div class="r"><b>inside</b></div>'.repeat(5)}</details></div>`).join(""));
+  });
+  for (const [width, height] of [[1920, 970], [1779, 1068], [1440, 800], [1280, 800], [1024, 600], [390, 844]]) {
+    await page.setViewportSize({width, height});
+    await page.evaluate(() => window.__panel._fit());
+    const bad = await page.evaluate(() => {
+      const cut = [...window.__panel.shadowRoot.querySelectorAll("#mp .card.peek")];
+      return {cut:cut.length, sliced:cut.flatMap((card) => {
+        const end = card.getBoundingClientRect().bottom;
+        return [...card.querySelectorAll(".r, .lgs, .ltrend, summary")].filter((e) => { const b = e.getBoundingClientRect(); return b.top < end - 2 && b.bottom > end + 1; }).map((e) => `${card.id} ${e.className}`);
+      })};
+    });
+    assert.ok(bad.cut > 0, `nothing was cut short at ${width}x${height}`);
+    assert.deepEqual(bad.sliced, [], `${width}x${height}`);
+  }
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await page.close();
 });

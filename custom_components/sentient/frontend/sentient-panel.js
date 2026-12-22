@@ -789,6 +789,8 @@
         : ["wear", "fight", "frozen", "snapshot_failed", "hidden_camera"].includes(i.kind) ? `<div class="r warn"><ha-icon icon="${esc(i.kind === "fight" ? "mdi:sword-cross" : ["frozen", "snapshot_failed", "hidden_camera"].includes(i.kind) ? "mdi:cctv-off" : "mdi:wrench-clock")}"></ha-icon><b class="wrap">${esc(i.text)}</b>${stop(i)}</div>`
         : i.kind === "duplicate" ? `<div class="r warn"><ha-icon icon="mdi:content-duplicate"></ha-icon><b class="wrap">${esc(i.text)}</b>${this._hass.user && this._hass.user.is_admin ? `<button class="hx" data-act="hdupe" data-id="${esc(i.device_id)}" data-name="${esc(i.name)}" title="Disable the empty copy" aria-label="Disable the empty copy of ${esc(i.name)}"><ha-icon icon="mdi:eye-off-outline"></ha-icon></button>` : ""}</div>`
         : i.kind === "stuck" ? `<div class="r warn"><ha-icon icon="mdi:motion-sensor-off"></ha-icon><b>${esc(i.name)}</b><u>${i.on ? "STUCK ON" : "NOTHING SINCE " + ago(i.since)}</u></div>`
+        : i.kind === "wiring" ? `<div class="r warn"><ha-icon icon="mdi:link-variant-off"></ha-icon><b class="wrap">${esc(i.name)}</b><u>${i.gone ? "NO LONGER EXISTS" : "OFFLINE"}</u></div>`
+        : i.text ? `<div class="r warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><b class="wrap">${esc(i.text)}</b></div>`
         : `<div class="r warn"><ha-icon icon="mdi:battery-alert-variant-outline"></ha-icon><b>${esc(i.name)}</b><u>${i.level == null ? "LOW" : i.level + "%"}</u></div>`).replace(/<\/div>$/, `${clear(i)}</div>`)).join("")
         + (updates.length ? `<div class="r"><ha-icon icon="mdi:package-up"></ha-icon><b>${updates.length} update${updates.length > 1 ? "s" : ""} waiting · ${esc(updates.slice(0, 3).join(", "))}</b></div>` : "");
       // the explained score (Settings → House health), when it's on: every point taken off names its cause and fix
@@ -1072,8 +1074,11 @@
           const id = cards[n].id, more = size[n] - least[n];
           if (cards[n] === typing || (this._openCards && this._openCards.has(id))) { plan[n] = "open"; left -= more; }  // never folds away under someone typing
           else if (!more || more <= left - (kept[id] === "fold" ? 40 : 0)) { plan[n] = "open"; left -= more; }  // one that was folded needs room to spare, so it doesn't flicker
-          else if (left + least[n] >= 118) { plan[n] = least[n] + left; left = 0; }
-          else plan[n] = "fold";
+          else {
+            const cut = this._foldCut(cards[n], least[n] + left);
+            plan[n] = cut ? cut : "fold";
+            if (cut) left -= cut - least[n];
+          }
           kept[id] = plan[n];
         }
         return plan;
@@ -1087,6 +1092,18 @@
         });
         if (lane.scrollTop !== top) lane.scrollTop = top;
       });
+    }
+
+    // The most of a card that fits in `room` without slicing through anything: the bottom of its last whole row. 0 if not even one fits.
+    _foldCut(card, room) {
+      const top = card.getBoundingClientRect().top, head = card.firstElementChild;
+      const seen = (e) => !head.contains(e) && (e.checkVisibility ? e.checkVisibility() : e.offsetHeight);  // not what's inside a closed list
+      const innermost = (all) => all.filter((e) => !all.some((o) => o !== e && e.contains(o)));
+      const rows = innermost([...card.querySelectorAll(".r, .e, .hint, .lgs, .ltrend, .chips, .row, summary")].filter(seen));
+      const loose = innermost([...card.querySelectorAll(":scope > *, img, input, button")].filter((e) => seen(e) && !rows.some((o) => o === e || o.contains(e) || e.contains(o))));
+      const spans = [...rows, ...loose].map((e) => { const b = e.getBoundingClientRect(); return [b.top - top, b.bottom - top]; });
+      const cuts = spans.map(([, bottom]) => bottom).filter((y) => y <= room - 4 && !spans.some(([a, b]) => a < y - 1 && b > y + 1));
+      return cuts.length ? Math.ceil(Math.max(...cuts)) + 4 : 0;
     }
 
     _foldHead(card, can, open) {
@@ -2590,7 +2607,7 @@
         }
       }
       paint(el, this._h("HOW I'M LEARNING", b.gating === "on" ? "SKIPPING THE USUAL" : b.gating === "watch" ? "WATCHING" : "")
-        + trend + `<div class="lgs">${rings.join("")}</div>` + rows.join("")
+        + `<div class="lgs">${rings.join("")}</div>` + trend + rows.join("")
         + (admin ? `<div class="r dim"><ha-icon icon="mdi:eraser"></ha-icon><b class="wrap">Start again<small><a class="lnk" data-act="brainclear" data-id="ledger">Clear the ledger</a> · <a class="lnk" data-act="brainclear" data-id="learning">Clear what it learned</a></small></b></div>` : ""));
     }
 
@@ -4994,13 +5011,15 @@ button.sat:hover{border-color:rgba(0,255,247,.6);background:rgba(0,255,247,.09)}
 /* cards that don't fit their lane: just the title, or cut short with a fade; opened in full over the page */
 .lane>.card.fold>:not(.h:first-child){display:none !important} .lane>.card.fold>.h{margin-bottom:0}
 .lane>.card.fold{padding-top:11px;padding-bottom:11px;min-height:0} .lane>.card.peek{overflow:hidden !important;cursor:pointer}
-.lane>.card.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;border-radius:0 0 18px 18px;background:linear-gradient(180deg,transparent,#04101a 82%)}
+.lane>.card.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;pointer-events:none;border-radius:0 0 18px 18px;background:linear-gradient(180deg,transparent,rgba(0,255,247,.2))}
 .lane>.card>.h[data-act="foldopen"]{cursor:pointer} .lane>.card>.h[data-act="foldopen"]::after{content:"";flex:none;width:7px;height:7px;margin:-3px 4px 0 2px;border:solid #7fefff;border-width:0 2px 2px 0;transform:rotate(45deg)} .lane>.card>.h[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:4px}
 .lane>.card.fold:hover,.lane>.card.peek:hover{border-color:rgba(0,255,247,.5)} .lane>.card>.h[data-act="foldopen"]:focus-visible{outline:2px solid #00fff7;outline-offset:4px;border-radius:8px}
 .lane>.card.fold:has(.r.warn)>.h em{color:#ffb84d;border-color:rgba(255,184,77,.6)}
 .lane>.card.said{flex:none !important;min-height:0 !important}
 .foldbk[hidden],.foldx[hidden]{display:none !important} .foldbk{position:fixed;inset:0;z-index:20;background:rgba(1,5,10,.8)} .foldx{position:fixed;top:calc(7vh + 8px);right:calc(50vw - min(440px,46vw) + 10px);z-index:22}
 .lane>.card.big{position:fixed;z-index:21;top:7vh;left:calc(50vw - min(440px,46vw));width:min(880px,92vw);max-height:86vh;overflow-y:auto !important;padding:18px 22px;background:#04101a;border-color:rgba(0,255,247,.5);box-shadow:0 0 60px rgba(0,255,247,.2);scrollbar-width:thin} .lane>.card.big>.h{padding-right:44px} .lane>.card.big>.h::after{display:none}
+/* a short screen keeps the three learning dials in view */
+@media (min-width: 900px) and (min-height: 520px) and (max-height: 900px){ .mmap{height:min(400px,34vh)} .ring{width:60px;height:60px} .lg{gap:4px} .lgs{margin-bottom:6px} }
 /* Settings front page on one screen */
 @media (min-width: 1300px){ .hrow,.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} .hc{padding:10px 13px} .hc.deck{padding-bottom:21px} .hc i{-webkit-line-clamp:1} .hsec{margin:11px 2px 6px} .shist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px} .shist>.btn,.shist>.e{grid-column:1/-1} }
 @media (max-width: 720px){ .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .hgrid .hc span i,.hrow .hc span i,.hgrid .hc .go{display:none} .hgrid .hc{padding:10px} .hgrid .hc.deck{padding-bottom:22px} .hgrid .hc b{font-size:13px} .hgrid .hc>ha-icon:first-child,.hrow .hc>ha-icon:first-child{padding:7px} .hrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .hrow .hc{flex-direction:column;gap:6px;padding:10px 6px;text-align:center} .hrow .hc b{font-size:12.5px} .hrow .hc .go{display:none} .brh .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }

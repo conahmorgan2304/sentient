@@ -1997,5 +1997,9 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D घर अब आपके अपने बनाए डैशबोर्ड पर भी लग सकता है, उसी लेआउट और सेटिंग्स के उसी स्विच के साथ।",
  "I sent it twice, but it hasn't changed.": "मैंने इसे दो बार भेजा, लेकिन यह नहीं बदला।",
  " I sent it twice, but it hasn't changed.": " मैंने इसे दो बार भेजा, लेकिन यह नहीं बदला।",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "अगर थर्मोस्टैट आपका माँगा तापमान नहीं लेता, तो Sentient उसे दोबारा भेजता है और बदलने तक “हो गया” नहीं कहता।"
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "अगर थर्मोस्टैट आपका माँगा तापमान नहीं लेता, तो Sentient उसे दोबारा भेजता है और बदलने तक “हो गया” नहीं कहता।",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "यादें अब आवाज़ तक पहुँचती हैं: पिन की गई यादें हर अनुरोध के साथ जाती हैं, और बाकी आपके सवाल के हिसाब से मिलती हैं, दूसरे शब्दों में भी।",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "कैमरे के बारे में पूछने पर अब आपके सुधार माने जाते हैं, और किसी और चीज़ के सुधार अब लाइट के साधारण आदेश के साथ नहीं आते।",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "बैटरी कम होने या कोई डिवाइस ऑफ़लाइन होने पर Sentient डैशबोर्ड अब बताता है कि समस्या क्या है।",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "“ख़याल” पेज पर कार्ड अब किसी डायल या पंक्ति को बीच से नहीं काटते, और “अपने बारे में” फिर से छोटा है।"
 }

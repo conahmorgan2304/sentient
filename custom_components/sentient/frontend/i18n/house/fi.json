@@ -1997,5 +1997,9 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-talon voi nyt lisätä myös itse tekemääsi kojelautaan. Pohjapiirros ja asetusten kytkin ovat samat.",
  "I sent it twice, but it hasn't changed.": "Lähetin sen kahdesti, mutta se ei ole muuttunut.",
  " I sent it twice, but it hasn't changed.": " Lähetin sen kahdesti, mutta se ei ole muuttunut.",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Jos termostaatti ei ota pyytämääsi lämpötilaa vastaan, Sentient lähettää sen uudelleen eikä sano ”Valmis” ennen kuin se on muuttunut."
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Jos termostaatti ei ota pyytämääsi lämpötilaa vastaan, Sentient lähettää sen uudelleen eikä sano ”Valmis” ennen kuin se on muuttunut.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Muistot tavoittavat nyt äänen: kiinnitetyt ovat mukana jokaisessa pyynnössä, ja muut löytyvät sen mukaan, mitä kysyt, myös toisin sanoin.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Korjauksesi otetaan nyt huomioon, kun kysyt kamerasta, eivätkä muita asioita koskevat korjaukset enää tule mukaan tavalliseen valokomentoon.",
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Sentient-hallintapaneeli kertoo nyt, mikä on vialla, kun akku on vähissä tai laite on offline-tilassa.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Ajatukset-sivulla kortit eivät enää katkaise mittaria tai riviä keskeltä, ja ”Itsestään” on taas lyhyt."
 }

@@ -1,5 +1,26 @@
 # Changelog
 
+## 1.93.4
+
+- **Nothing on the Sentient page is sliced in half.** A card too long for its column is now cut after its last whole row, on Overview, House, Mind and Security. Before, "How I'm learning" could stop halfway through its dials.
+- **The learning dials come first**, with the trend line under them, and stay in view on shorter screens.
+- **About itself is short again.** Failed self-test questions were pasted in whole, with the names of the tools used. It now says how many were answered wrongly; each one is under "Household questions".
+
+## 1.93.3
+
+- **The Attention panel says what's wrong.** On the Sentient Dashboard, a low battery, an offline device, a sensor that has gone quiet and other House health problems without a sentence of their own showed "[object Object]". They now show the battery level, since when, or what happened. The Sentient tile's pop-up gives the same details instead of only a name.
+- **A low battery is listed once** in that panel, not twice.
+- **House health on the Sentient page.** A device chosen in Settings that has gone missing, a self-test failure and a speaker that stops hearing words were shown as a battery marked "LOW". Each now says what it is.
+
+## 1.93.2
+
+- **Memories reach the voice.** A memory was only given to the voice when two of its own words were in the request, so half the pinned ones in one home had never been used. Pinned memories now go with every request, as saving one has always promised. The rest are found by one telling word ("where are the rabbits?") or by the related words worked out overnight ("the kids"). A room, a sort of device or a time of day isn't enough by itself, so a plain light command still brings none.
+- **Facts with a date, and what was learned overnight, are included.** A dated one is given with its day, and a guess is marked as a guess. Announcements and calendar events are still never given as known facts. A pinned note about a day that has passed is given only when it's asked about.
+- **Corrections count for cameras and the calendar.** They were left out of both, including "check the camera first". Other stored facts are still kept out of a look at a camera, so an old note can't pass for what's there now.
+- **Fewer unrelated corrections.** "Turn on the kitchen light" no longer brings every correction that mentions a light, nor one about a speaker named after the room.
+- **Guests** don't hear pinned memories brought up unless they ask about them.
+- **Looking at the voice's context changes nothing.** The preview counted as a use of each memory and could use up a question waiting to be asked.
+
 ## 1.93.1
 
 - **A lost heating command is sent again.** "Turn the heating back down to normal" was understood as 18°, but the command never reached the thermostat and nothing tried again. If a thermostat hasn't taken the temperature you asked for after 20 seconds, Sentient now sends it once more. It doesn't if anyone, a schedule or an automation has touched that thermostat since, if it is off, or if it is offline. If the second try fails too, it says it sent it twice.

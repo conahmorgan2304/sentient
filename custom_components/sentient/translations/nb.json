@@ -514,7 +514,7 @@
           "rules": "\"Når dette skjer, gjør det\"-regler (Regler-siden), og stemmen kan lage dem: den leser regelen tilbake og lagrer den bare etter et ja. Regler kan aldri aktivere, deaktivere eller låse opp noe. Av: ingen regler kjører. Denne bryteren dekker nå også innstillingene som lå under den.",
           "rule_outcomes": "Vis lokal dokumentasjon i Tanker for aktive regler med én tydelig av- eller på-kommando for et lys eller en bryter. Nye kontroller stopper når funksjonen slås av. Lagrede registreringer utløper som vanlig.",
           "tidy_checks": "Kameraer legger merke til når huset trenger å ryddes – når et rom blir stille, til faste tider eller når noen spør «er huset ryddig?» – og kan si det. Velg kameraene på fanen Sikkerhet (Kameraoppsett › Ryddesjekk). Ett AI-blikk per sjekk; bildene sendes til din AI. Av: ingen ryddesjekk.",
-          "relevant_memories": "Når det er flere minner enn det som passer i stemmens kontekst, får den de som deler ord med spørsmålet, deretter de nyeste. Gratis, ingen AI. Av: alltid den nyeste.",
+          "relevant_memories": "Stemmen får alt som er festet, og deretter minnene om det du spør om, også når du sier det med andre ord. Gratis, ingen KI. Av: de festede, deretter de mest brukte og nyeste.",
           "look_cache_minutes": "Det samme spørsmålet til det samme kameraet innen denne tiden får det siste svaret i stedet for et nytt AI-utseende. 0 ser alltid ut igjen.",
           "camera_prefilter": "Kamerasjekker og klokker sammenligner først et lite bilde (på denne maskinen, gratis) og spør kun AI når kameraet — eller punktet — ser annerledes ut enn det forrige utseendet.",
           "budget_drive": "Egen dagpenger innenfor totalgrensen. 0 betyr at den bare deler den totale grensen.",

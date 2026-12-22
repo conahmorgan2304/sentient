@@ -83,6 +83,11 @@ test("each pop-up has the command centre's layout", async () => {
     assert.deepEqual(await texts(page, ".pp-tl.static b"), ["Speaking", "Hearing", "Cameras", "Heating"]);
     assert.equal(await page.evaluate(() => card.shadowRoot.querySelectorAll(".pp-tl.static.wa").length), 1);
     assert.match(await page.evaluate(() => card.shadowRoot.querySelector(".pp-li.a").textContent), /Garden camera is offline/);
+    await page.evaluate(() => {
+      const id = card._profile.sensors.health, hass = card._hass;
+      card.hass = {...hass, states:{...hass.states, [id]:{...hass.states[id], attributes:{issues:[{kind:"battery", name:"Loft sensor", level:7}]}}}};
+    });
+    await page.waitForFunction(() => /Loft sensor\s*7%/.test(card.shadowRoot.querySelector(".pp-li.a")?.textContent || ""));
 
     // Vision keeps its live pictures, and gets the Grid button
     await page.evaluate(() => card._setDrawer("cameras"));

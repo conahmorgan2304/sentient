@@ -7,6 +7,8 @@
  * and anything the house doesn't have is left out.
  */
 
+import { healthRow } from "./sentient-dashboard-panes.js";
+
 const unavailable = new Set(["unknown", "unavailable", "none", ""]);
 const ok = (state) => Boolean(state && !unavailable.has(String(state.state).toLowerCase()));
 const list = (value) => Array.isArray(value) ? value : [];
@@ -243,7 +245,10 @@ export function sentient(ctx) {
   const days = Object.entries(ai.last_7_days || {}).concat([["NOW", ai.today || 0]]);
   const peak = Math.max(1, ...days.map(([, value]) => num(value) || 0));
   const bars = days.map(([day, value]) => `<div><span>${esc(value)}</span><i style="height:${Math.round((num(value) || 0) / peak * 100)}%"></i>${day === "NOW" ? "NOW" : esc(new Date(day).toLocaleDateString(ctx.locale, {weekday:"narrow"}))}</div>`).join("");
-  const issues = list(ctx.sensor("health")?.attributes?.issues).map((issue) => `<button type="button" class="pp-li a" data-entity="${esc(p.sensors.health || "")}"><ha-icon icon="mdi:heart-pulse"></ha-icon><b>${esc(issue.text || issue.name)}</b></button>`).join("");
+  const issues = list(ctx.sensor("health")?.attributes?.issues).map((issue) => {
+    const [, icon, title, detail] = healthRow(issue, ctx.locale, ctx.now ?? Date.now());
+    return `<button type="button" class="pp-li a" data-entity="${esc(p.sensors.health || "")}"><ha-icon icon="${icon}"></ha-icon><b>${esc(issue?.text || title)}</b>${issue?.text || !detail ? "" : `<em>${esc(detail)}</em>`}</button>`;
+  }).join("");
   const asked = list(mind.asked).slice(0, 2);
   const talks = list(mind.recent_conversations).slice(0, 2).map((item) => `<div class="pp-txt"><span class="pp-lb">${esc(item.room)} · ${esc(item.when)}</span><br>${list(item.conversation).slice(0, 2).map((line) => esc(line)).join("<br>")}</div>`).join("");
   return `${switches.length ? `<div class="pp-tiles c2" style="margin-bottom:14px">${switches.map((id) => tile(ctx, id)).join("")}</div>` : ""}
