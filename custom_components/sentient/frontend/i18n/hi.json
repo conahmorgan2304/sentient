@@ -1541,5 +1541,18 @@
  "Reflexes": "रिफ्लेक्स",
  "Learning only": "केवल सीखना",
  "{0} changes": "{0} बदलाव",
- "{0} health issue": "घर की {0} समस्या"
+ "{0} health issue": "घर की {0} समस्या",
+ "HOW THE HOUSE BEHAVES": "घर कैसे व्यवहार करता है",
+ "{a} warms {b}° an hour": "{a} हर घंटे {b}° गर्म होता है",
+ "loses {a}° an hour when it's 10° colder outside": "बाहर 10° ज़्यादा ठंड हो तो हर घंटे {a}° खोता है",
+ "forecasts miss by {a}° over 3 hours": "पूर्वानुमान 3 घंटे में {a}° चूकते हैं",
+ "Rooms it can't forecast yet": "कमरे जिनका पूर्वानुमान अभी नहीं हो सकता",
+ "{a} uses {b} kWh a day": "{a} रोज़ {b} kWh लेता है",
+ "{a} a day": "{a} प्रतिदिन",
+ "{a} an hour while it runs": "चलते समय {a} प्रति घंटा",
+ "{a} isn't its usual": "{a} हमेशा जैसा नहीं है",
+ "{a} on the last full day, usually {b}": "पिछले पूरे दिन {a}, आमतौर पर {b}",
+ "Reading the last four weeks of history": "पिछले चार हफ़्तों का इतिहास पढ़ा जा रहा है",
+ "The history couldn't be read last time, so this may be old": "पिछली बार इतिहास नहीं पढ़ा जा सका, इसलिए यह पुराना हो सकता है",
+ "House model": "घर का मॉडल"
 }

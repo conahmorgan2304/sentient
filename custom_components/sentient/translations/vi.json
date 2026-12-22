@@ -134,6 +134,7 @@
           "self_adjust": "Tự điều chỉnh",
           "proposals": "Đề xuất thay đổi cài đặt của nó",
           "background_thinker": "Suy nghĩ ở chế độ nền",
+          "house_model": "Học cách ngôi nhà vận hành",
           "self_repair": "Tự sửa lỗi của mình",
           "privacy_log": "Ghi lại những gì rời khỏi nhà",
           "feature_quiet_days": "Coi tính năng là im lặng sau",
@@ -446,6 +447,7 @@
           "task_inbox": "Hộp thư tác vụ",
           "heating_measurement_date": "Ngày so sánh việc sử dụng năng lượng sưởi ấm",
           "heating_energy_price_kwh": "Giá sưởi ấm mỗi kWh",
+          "heating_burn_kw": "Công suất sưởi chính",
           "autooff_respect_recent_voice": "Cho phép tính năng tự động tắt tuân theo các lệnh bật giọng nói gần đây",
           "sentient_dashboard": "Bật bảng điều khiển Sentient",
           "sentient_dashboard_alarm": "Bảng báo động cho bảng điều khiển",
@@ -895,6 +897,7 @@
           "task_inbox": "Giữ các so sánh năng lượng sưởi mà bạn yêu cầu trong thẻ Nhà tối đa bảy ngày. Tắt tính năng sẽ xoá kết quả đã lưu.",
           "heating_measurement_date": "Ngày thay đổi mà bạn muốn kiểm tra. Sentient so sánh tới 14 ngày trước và sau với cùng ngày trong tuần; nó không thể chứng minh Sentient gây ra sự khác biệt.",
           "heating_energy_price_kwh": "Ước tính tùy chọn chỉ được sử dụng để chuyển những khác biệt kWh quan sát được thành những thay đổi tiền tệ gần đúng hàng ngày, không phải hóa đơn thực tế hoặc khoản tiết kiệm đã được chứng minh.",
+          "heating_burn_kw": "Mức nồi hơi hoặc bơm nhiệt tiêu thụ khi sưởi đang bật, tính bằng kilowatt. Cùng với giá sưởi mỗi kWh, số này cho chi phí ước tính khi không có đồng hồ đo. Để trống nếu bạn không biết: khi đó chi phí được báo là không rõ.",
           "autooff_respect_recent_voice": "Tắt theo mặc định. Khi được bật, tính năng tự động tắt đèn hoặc công tắc sẽ được giữ trong tối đa hai phút sau khi có lệnh bật bằng giọng nói được bảo vệ ở mức ưu tiên cao hơn. Không áp dụng cho các yêu cầu dừng thủ công, sưởi ấm, khóa hoặc báo động.",
           "sentient_dashboard": "Hiển thị bảng điều khiển Sentient riêng ở thanh bên. Bảng dùng các cài đặt này và các thiết bị đã có trong Home Assistant.",
           "sentient_dashboard_alarm": "Chọn báo động hiển thị trên bảng điều khiển nếu nhà có nhiều hơn một bảng.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Cho phép người dùng Assist đã đăng nhập gửi tin nhắn hoặc ghi chú thoại Telegram tới danh bạ đã chọn sau khi xác nhận. Tắt mục này giữ danh bạ đã chọn.",
           "telegram_contacts": "Chọn thực thể thông báo của bot Telegram cho những người hoặc cuộc trò chuyện bạn muốn nhắn. Dùng tên trò chuyện khác nhau cho yêu cầu giọng nói.",
           "background_thinker": "Khi nhà yên tĩnh, nó xem lại lịch sử: đèn cứ bị tắt ngay sau khi bật, thói quen đáng để tự động hóa (thử trước với các tuần đã qua) và thiết bị bắt đầu trục trặc. Nó chỉ gợi ý; không có gì thay đổi cho đến khi bạn đồng ý. Tắt đi sẽ xóa các ý tưởng đang chờ và giữ lại thay đổi đã đồng ý.",
+          "house_model": "Mỗi đêm một lần, tính từ lịch sử của chính Home Assistant xem mỗi phòng ấm lên và nguội đi nhanh thế nào, thiết bị dùng bao nhiêu và tốn bao nhiêu, và mức nào là bình thường cho từng chỉ số. Sau đó hãy hỏi \"nếu tắt sưởi bây giờ thì sao?\" hoặc \"bao lâu thì đến 21 độ?\". Một phòng chỉ được dùng khi dự báo của nó tốt hơn việc giả định không có gì thay đổi. Không dùng AI và không bật tắt gì. Tắt: không đọc gì, và những gì đã học được giữ lại.",
           "self_repair": "Tải lại tích hợp bị lỗi và sửa các tự động hóa trỏ đến thiết bị đã đổi tên hoặc không còn. Khóa, báo động và còi chỉ được báo lại. Có thể hoàn tác các sửa đổi tự động hóa. Tắt đi sẽ xóa các sửa chữa đang chờ và giữ lại những gì đã làm."
         }
       },

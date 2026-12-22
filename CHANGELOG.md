@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.87.0
+
+- **A model of the house, learned from its own history** (Settings → Mind → Learn how the house behaves, off by default). Once a night it reads up to four weeks from Home Assistant's recorder, on this machine and without any AI, and works out:
+  - how fast each room warms with the main heating on and loses heat to the outside. The last days are kept out of the sums and used to check them: a room counts as learned only when forecasts three hours ahead beat "it stays as it is" by at least a tenth. Until then the page and the voice say it can't be forecast yet;
+  - what each device on the Energy dashboard uses in a day and while it runs, and what that costs;
+  - what is normal for each measured reading, so a day well outside it can be pointed out on the Mind page.
+- **"What if I turn the heating off now?", "how long to get to 21?", "what would the heater cost overnight?"** A new tool, `sentient_what_if`, runs the learned rooms forward twice, as things are set and with the change, using the hourly forecast. It switches nothing. The answer gives each room, how far out forecasts have been, and the cost.
+- **Costs are never made up.** With no meter for the main heating, set its power in Settings → Heating (Main heating power) next to the price per kWh for an estimate. Without both, the answer says the cost isn't known.
+- Turning it off stops the reading and hides the card and the tool. What was learned is kept.
+
 ## 1.86.0
 
 - **Voice keeps working when the internet doesn't.** Only three exact error phrases used to count as "the AI was never reached", so a lost connection ended in "I couldn't confirm the whole request". A request that never left the house now goes straight to Home Assistant's own agent, as long as nothing was already done. When an AI that needs the internet fails or stays silent, Sentient makes one short connection to two public DNS servers (1.1.1.1 and 8.8.8.8, nothing about the house is sent). If neither answers, requests stop waiting for the AI until a connection works again, and anything only the AI can answer is told "The internet is down, so I can only do things at home". The timeline has a line when it goes and when it's back, and the doctor says which voice parts still need the internet: speech-to-text and text-to-speech in the cloud need the backup below. New setting **Keep working without the internet** (Settings → Voice backup), on by default (`outage.py`).

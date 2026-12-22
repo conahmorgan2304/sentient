@@ -386,7 +386,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
-        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", CONF_TASK_INBOX,
+        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", "heating_burn_kw", CONF_TASK_INBOX,
     ]),
     ("heating_zones", "Heating zones", "mdi:radiator", "Which thermostats Sentient looks after, the comfort temperature, the time limit and when the house should be warm by. Shown on the House tab.", [
         CONF_HEATING_ENTITIES, CONF_HEATING_NIGHT_TEMP, CONF_HEATING_REVERT_DAY, CONF_HEATING_REVERT_NIGHT, CONF_HEATING_LIMIT, CONF_COMFORT_TEMP, CONF_WARM_BY_WEEKDAYS, CONF_WARM_BY_WEEKENDS,
@@ -415,7 +415,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -1021,6 +1021,21 @@ async def ws_brain_clear(hass: HomeAssistant, connection, msg: dict[str, Any]) -
     connection.send_result(msg["id"], {"cleared": msg["what"]})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sentient/house_model"})
+@page_access
+@callback
+def ws_house_model(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """What the house model has learned (house_model.py), for the Mind page's card."""
+    entry = _entry(hass)
+    model = getattr(entry.runtime_data, "house_model", None) if entry is not None else None
+    if model is None or not model.enabled or entry.runtime_data.speech.guest_mode:
+        connection.send_result(msg["id"], {"on": False})
+        return
+    from .energy import currency
+
+    connection.send_result(msg["id"], {**model.report(), "symbol": currency(hass)[1]})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/glance"})
 @page_access
 @callback
@@ -1546,6 +1561,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
+    websocket_api.async_register_command(hass, ws_house_model)
     websocket_api.async_register_command(hass, ws_memory_resolve)
     websocket_api.async_register_command(hass, ws_today)
     websocket_api.async_register_command(hass, ws_glance)
@@ -1820,7 +1836,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},

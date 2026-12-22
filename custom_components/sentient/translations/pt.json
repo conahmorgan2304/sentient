@@ -134,6 +134,7 @@
           "self_adjust": "Ajustar-se",
           "proposals": "Sugerir alterações às suas definições",
           "background_thinker": "Pensar em segundo plano",
+          "house_model": "Aprender como a casa se comporta",
           "self_repair": "Reparar os próprios problemas",
           "privacy_log": "Registar o que sai de casa",
           "feature_quiet_days": "Considerar uma função parada após",
@@ -446,6 +447,7 @@
           "task_inbox": "Caixa de tarefas",
           "heating_measurement_date": "Data para comparar o consumo de energia do aquecimento",
           "heating_energy_price_kwh": "Preço do aquecimento por kWh",
+          "heating_burn_kw": "Potência do aquecimento principal",
           "autooff_respect_recent_voice": "O desligar automático respeita os comandos de voz recentes para ligar",
           "sentient_dashboard": "Ativar o painel do Sentient",
           "sentient_dashboard_alarm": "Painel de alarme para o painel",
@@ -895,6 +897,7 @@
           "task_inbox": "Mantém no separador Casa as comparações de energia de aquecimento que pedir até sete dias. Desativar apaga os resultados guardados.",
           "heating_measurement_date": "A data da alteração que queres analisar. O Sentient compara até 14 dias antes e depois com os mesmos dias da semana; não consegue provar que foi o Sentient a causar a diferença.",
           "heating_energy_price_kwh": "Estimativa opcional usada só para converter diferenças de kWh observadas em variações de custo diárias aproximadas, não em faturas reais nem poupanças comprovadas.",
+          "heating_burn_kw": "O que a caldeira ou a bomba de calor consome com o aquecimento ligado, em quilowatts. Com o preço do aquecimento por kWh dá um custo estimado quando não há contador. Deixe vazio se não souber: o custo é então dado como desconhecido.",
           "autooff_respect_recent_voice": "Desligado por predefinição. Quando ativado, o desligar automático de uma luz ou interruptor é retido até dois minutos após um comando de voz protegido para ligar com prioridade mais alta. Não se aplica a pedidos manuais de paragem, aquecimento, fechaduras ou alarmes.",
           "sentient_dashboard": "Mostra um painel do Sentient separado na barra lateral. Usa estas definições e os dispositivos já disponíveis no Home Assistant.",
           "sentient_dashboard_alarm": "Escolha o alarme mostrado no painel se a casa tiver mais de um.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Permite que utilizadores do Assist com sessão iniciada enviem mensagens ou notas de voz do Telegram aos contactos escolhidos depois de confirmarem. Desativar mantém os contactos escolhidos.",
           "telegram_contacts": "Escolha as entidades de notificação do bot do Telegram das pessoas ou conversas a quem quer escrever. Use nomes de conversa distintos para pedidos de voz.",
           "background_thinker": "Quando a casa está sossegada, revê o seu histórico: luzes que as pessoas apagam logo a seguir, hábitos que merecem uma automação (testada primeiro com semanas passadas) e dispositivos a falhar. Só sugere; nada muda até dizer que sim. Desligar apaga as ideias pendentes e mantém as alterações aceites.",
+          "house_model": "Calcula uma vez por noite, a partir do histórico do Home Assistant, a que velocidade cada divisão aquece e arrefece, quanto os aparelhos consomem e custam e o que é normal em cada medição. Depois pergunte «e se eu desligar o aquecimento agora?» ou «quanto tempo até chegar aos 21?». Uma divisão só é usada quando as suas previsões são melhores do que assumir que nada muda. Sem IA, e nada é ligado nem desligado. Desativado: nada é lido e o que foi aprendido é mantido.",
           "self_repair": "Recarrega uma integração que falhou e corrige automações que apontam para um dispositivo renomeado ou em falta. Fechaduras, alarmes e sirenes são apenas comunicados. As correções de automações podem ser anuladas. Desligar apaga as reparações pendentes e mantém as feitas."
         }
       },

@@ -1961,5 +1961,7 @@
  "The internet is back: voice is using the AI again": "インターネットが復旧：音声は再びAIを使っています",
  "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).": "インターネットが切れるとSentientが気づき、AIを待たずに簡単な命令をすぐ家の中で実行します（設定 → 音声バックアップ）。",
  "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.": "会話がついてきます。別の部屋で「turn it off again」と言えば、Sentientは何のことかわかります。壁掛けタブレットの操作でも、人がいるとわかるようになりました。",
- "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentientが場の様子に合わせます。夜は静かに、再生中や急いでいるときは短く答えます（設定 → 声）。"
+ "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).": "Sentientが場の様子に合わせます。夜は静かに、再生中や急いでいるときは短く答えます（設定 → 声）。",
+ "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.": "Sentient は、各部屋の暖まる速さと冷める速さ、機器の費用を家の履歴から学べます。設定で「家のふるまいを学ぶ」をオンにすると、マインドのページに表示されます。",
+ "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.": "「今暖房を切ったらどうなる？」「21度になるまでどのくらい？」と聞くと、ご自宅の部屋のデータから答えを計算するか、まだ答えられない理由を伝えます。"
 }

@@ -134,6 +134,7 @@
           "self_adjust": "S’ajuster",
           "proposals": "Proposer des changements à ses réglages",
           "background_thinker": "Réfléchir en arrière-plan",
+          "house_model": "Apprendre comment la maison se comporte",
           "self_repair": "Réparer ses propres problèmes",
           "privacy_log": "Garder une trace de ce qui sort de la maison",
           "feature_quiet_days": "Dire qu'une fonction est au calme après",
@@ -446,6 +447,7 @@
           "task_inbox": "Boîte des tâches",
           "heating_measurement_date": "Date de comparaison de la consommation du chauffage",
           "heating_energy_price_kwh": "Prix du chauffage par kWh",
+          "heating_burn_kw": "Puissance du chauffage principal",
           "autooff_respect_recent_voice": "L'extinction automatique respecte les commandes vocales d'allumage récentes",
           "sentient_dashboard": "Activer le tableau de bord Sentient",
           "sentient_dashboard_alarm": "Panneau d'alarme du tableau de bord",
@@ -895,6 +897,7 @@
           "task_inbox": "Conserve jusqu’à sept jours dans l’onglet Maison les comparaisons d’énergie de chauffage que vous demandez. La désactivation efface les résultats enregistrés.",
           "heating_measurement_date": "La date du changement que vous voulez examiner. Sentient compare jusqu'à 14 jours avant et après avec les mêmes jours de la semaine ; il ne peut pas prouver que Sentient est à l'origine de la différence.",
           "heating_energy_price_kwh": "Estimation facultative utilisée uniquement pour convertir les différences de kWh observées en variations de coût quotidiennes approximatives, pas en factures réelles ni en économies prouvées.",
+          "heating_burn_kw": "Ce que la chaudière ou la pompe à chaleur consomme quand le chauffage est en marche, en kilowatts. Avec le prix du chauffage par kWh, cela donne un coût estimé quand il n'y a pas de compteur. Laissez vide si vous ne savez pas : le coût est alors annoncé comme inconnu.",
           "autooff_respect_recent_voice": "Désactivé par défaut. Une fois activé, l'extinction automatique d'une lumière ou d'un interrupteur est retenue jusqu'à deux minutes après une commande vocale protégée d'allumage plus prioritaire. Ne s'applique pas aux demandes d'arrêt manuelles, au chauffage, aux serrures ni aux alarmes.",
           "sentient_dashboard": "Affiche un tableau de bord Sentient distinct dans la barre latérale. Il utilise ces réglages et les appareils déjà disponibles dans Home Assistant.",
           "sentient_dashboard_alarm": "Choisissez l'alarme affichée sur le tableau de bord si la maison a plus d'un panneau.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Permet aux utilisateurs Assist connectés d'envoyer des messages ou notes vocales Telegram aux contacts choisis après confirmation. Désactiver garde les contacts choisis.",
           "telegram_contacts": "Choisissez les entités de notification du bot Telegram pour les personnes ou discussions à qui écrire. Utilisez des noms de discussion distincts pour les demandes vocales.",
           "background_thinker": "Quand la maison est calme, il parcourt son historique : lumières que l'on éteint aussitôt, habitudes qui méritent une automatisation (d'abord essayée sur les semaines passées) et appareils qui se dégradent. Il ne fait que proposer ; rien ne change sans votre accord. Désactiver efface les idées en attente et garde les changements acceptés.",
+          "house_model": "Calcule une fois par nuit, à partir de l'historique de Home Assistant, à quelle vitesse chaque pièce chauffe et refroidit, ce que les appareils consomment et coûtent, et ce qui est normal pour chaque mesure. Demandez ensuite « et si j'éteins le chauffage maintenant ? » ou « combien de temps pour arriver à 21 ? ». Une pièce n'est utilisée que lorsque ses prévisions font mieux que supposer que rien ne change. Sans IA, et rien n'est allumé ni éteint. Désactivé : rien n'est lu, et ce qui a été appris est conservé.",
           "self_repair": "Recharge une intégration en panne et corrige les automatisations qui visent un appareil renommé ou disparu. Serrures, alarmes et sirènes sont seulement signalées. Les corrections d'automatisations peuvent être annulées. Désactiver efface les réparations en attente et garde celles déjà faites."
         }
       },

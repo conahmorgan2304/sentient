@@ -134,6 +134,7 @@
           "self_adjust": "Uprav se",
           "proposals": "Navrhněte změny v jeho nastavení",
           "background_thinker": "Přemýšlet na pozadí",
+          "house_model": "Učit se, jak se dům chová",
           "self_repair": "Opravovat vlastní problémy",
           "privacy_log": "Zaznamenejte si, co opouští dům",
           "feature_quiet_days": "Označit funkci jako v klidu po",
@@ -446,6 +447,7 @@
           "task_inbox": "Schránka úloh",
           "heating_measurement_date": "Datum pro porovnání spotřeby energie na vytápění",
           "heating_energy_price_kwh": "Cena topení za kWh",
+          "heating_burn_kw": "Výkon hlavního topení",
           "autooff_respect_recent_voice": "Nech automatické vypnutí respektovat poslední hlasové příkazy",
           "sentient_dashboard": "Zapnout nástěnku Sentient",
           "sentient_dashboard_alarm": "Panel alarmu pro nástěnku",
@@ -895,6 +897,7 @@
           "task_inbox": "V kartě Domácnost uchovává vyžádaná porovnání energie na vytápění až sedm dní. Vypnutí uložené výsledky smaže.",
           "heating_measurement_date": "Datum změny, kterou chceš prozkoumat. Sentient porovnává až 14 dní před a po se stejnými dny v týdnu; nemůže dokázat, že Sentient způsobil rozdíl.",
           "heating_energy_price_kwh": "Nepovinný odhad používaný pouze k převodu pozorovaných rozdílů v kWh na přibližné denní změny měny, nikoli na skutečné účty nebo prokázané úspory.",
+          "heating_burn_kw": "Kolik spotřebuje kotel nebo tepelné čerpadlo, když topení běží, v kilowattech. Spolu s cenou topení za kWh to dá odhad nákladů, když není měřič. Pokud nevíte, nechte prázdné: náklady se pak uvedou jako neznámé.",
           "autooff_respect_recent_voice": "Ve výchozím nastavení vypnuto. Je-li tato funkce povolena, po hlídaném hlasovém příkazu s vyšší prioritou je podrženo automatické zhasnutí světla nebo vypínače po dobu až dvou minut. Nevztahuje se na požadavky na ruční zastavení, topení, zámky nebo alarmy.",
           "sentient_dashboard": "Zobrazit samostatnou nástěnku Sentient v postranním panelu. Používá tato nastavení a zařízení, která už jsou v Home Assistant k dispozici.",
           "sentient_dashboard_alarm": "Vyberte alarm zobrazený na nástěnce, pokud má dům více panelů.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Umožní přihlášeným uživatelům Assist po potvrzení posílat zprávy nebo hlasové zprávy Telegram vybraným kontaktům. Vypnutí zachová vybrané kontakty.",
           "telegram_contacts": "Vyberte entity oznámení bota Telegram pro lidi nebo chaty, kterým chcete psát. Pro hlasové požadavky používejte odlišné názvy chatů.",
           "background_thinker": "Když je v domě klid, prochází jeho historii: světla, která lidé hned zase zhasínají, zvyky, které stojí za automatizaci (nejdřív vyzkoušenou na minulých týdnech), a zařízení, která začínají zlobit. Jen navrhuje; nic se nezmění, dokud neřeknete ano. Vypnutí smaže čekající nápady a ponechá schválené změny.",
+          "house_model": "Jednou za noc spočítá z historie Home Assistantu, jak rychle se každá místnost ohřívá a chladne, kolik zařízení spotřebují a stojí a co je pro každý údaj normální. Pak se zeptejte „co když teď vypnu topení?“ nebo „za jak dlouho bude 21?“. Místnost se použije, až když jsou její předpovědi lepší než předpoklad, že se nic nezmění. Bez AI a nic se nepřepíná. Vypnuto: nic se nečte a naučené zůstává.",
           "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené."
         }
       },

@@ -1541,5 +1541,18 @@
  "Reflexes": "รีเฟล็กซ์",
  "Learning only": "เรียนรู้เท่านั้น",
  "{0} changes": "การเปลี่ยนแปลง {0} รายการ",
- "{0} health issue": "ปัญหาในบ้าน {0} รายการ"
+ "{0} health issue": "ปัญหาในบ้าน {0} รายการ",
+ "HOW THE HOUSE BEHAVES": "พฤติกรรมของบ้าน",
+ "{a} warms {b}° an hour": "{a} อุ่นขึ้น {b}° ต่อชั่วโมง",
+ "loses {a}° an hour when it's 10° colder outside": "เสียความร้อน {a}° ต่อชั่วโมงเมื่อข้างนอกเย็นกว่า 10°",
+ "forecasts miss by {a}° over 3 hours": "การพยากรณ์คลาดเคลื่อน {a}° ใน 3 ชั่วโมง",
+ "Rooms it can't forecast yet": "ห้องที่ยังพยากรณ์ไม่ได้",
+ "{a} uses {b} kWh a day": "{a} ใช้ {b} kWh ต่อวัน",
+ "{a} a day": "{a} ต่อวัน",
+ "{a} an hour while it runs": "{a} ต่อชั่วโมงขณะทำงาน",
+ "{a} isn't its usual": "{a} ไม่เหมือนปกติ",
+ "{a} on the last full day, usually {b}": "{a} ในวันเต็มล่าสุด ปกติ {b}",
+ "Reading the last four weeks of history": "กำลังอ่านประวัติสี่สัปดาห์ล่าสุด",
+ "The history couldn't be read last time, so this may be old": "ครั้งล่าสุดอ่านประวัติไม่ได้ ข้อมูลนี้จึงอาจเก่า",
+ "House model": "แบบจำลองบ้าน"
 }

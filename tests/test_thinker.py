@@ -257,7 +257,7 @@ async def test_a_habit_not_worth_drafting(hass: HomeAssistant, tmp_path, why):
 
 
 # ----- rehearsing ----------------------------------------------------------------------------
-async def test_rehearsal_counts_what_people_did(hass: HomeAssistant):
+async def test_rehearsal_counts_what_people_did(hass: HomeAssistant, freezer):  # an 18:00 trigger: the clock has to stand still
     rt = (await _setup(hass)).runtime_data
     hass.states.async_set("light.porch", "off")
     rows = [row("light.porch", at(9, 9), "off", "on"), row("light.porch", at(9, 10), "on", "off")]

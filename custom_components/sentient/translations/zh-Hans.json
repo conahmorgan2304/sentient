@@ -134,6 +134,7 @@
           "self_adjust": "自行调整",
           "proposals": "建议更改其设置",
           "background_thinker": "在后台思考",
+          "house_model": "学习房屋的特性",
           "self_repair": "修复自身问题",
           "privacy_log": "记录离开房屋的物品",
           "feature_quiet_days": "功能多久未用算闲置",
@@ -446,6 +447,7 @@
           "task_inbox": "任务收件箱",
           "heating_measurement_date": "比较供暖能源使用的日期",
           "heating_energy_price_kwh": "每千瓦时供暖价格",
+          "heating_burn_kw": "主供暖功率",
           "autooff_respect_recent_voice": "让自动关闭尊重最近的语音命令",
           "sentient_dashboard": "启用 Sentient 仪表板",
           "sentient_dashboard_alarm": "仪表板的警报面板",
@@ -895,6 +897,7 @@
           "task_inbox": "将你请求的供暖能耗比较保存在“房屋”标签页中，最多七天。关闭后会清除已保存的结果。",
           "heating_measurement_date": "您要检查的更改日期。Sentient 最多可将前后 14 天与同一工作日进行比较；不能证明Sentient造成差异。",
           "heating_energy_price_kwh": "可选估算仅用于将观察到的千瓦时差异转换为近似的每日货币变化，而不是实际账单或经证实的节省。",
+          "heating_burn_kw": "供暖开启时锅炉或热泵的用量，单位为千瓦。与每 kWh 供暖价格一起，在没有计量表时给出估算费用。不知道就留空：费用会说明为未知。",
           "autooff_respect_recent_voice": "默认关闭。启用后，在发出更高优先级的受保护语音命令后，灯或开关的自动关闭将保持最多两分钟。不适用于手动停止请求、加热、锁定或警报。",
           "sentient_dashboard": "在侧边栏显示单独的 Sentient 仪表板。它使用这些设置以及 Home Assistant 中已有的设备。",
           "sentient_dashboard_alarm": "如果家里有多个面板，请选择在仪表板上显示的警报。",
@@ -936,6 +939,7 @@
           "telegram_enabled": "允许已登录的 Assist 用户在确认后向所选联系人发送 Telegram 消息或语音消息。关闭后保留所选联系人。",
           "telegram_contacts": "为你想发消息的人或聊天选择 Telegram 机器人的通知实体。语音请求请使用彼此不同的聊天名称。",
           "background_thinker": "家里安静时，它会回顾家中的历史：总是被人马上关掉的灯、值得自动化的习惯（先用过去几周试验）以及开始出问题的设备。它只提建议；在你同意之前什么都不会改变。关闭会清除等待中的想法，并保留你已同意的更改。",
+          "house_model": "每晚一次，根据 Home Assistant 自己的历史记录计算每个房间升温和降温的速度、设备的用电量和费用，以及每个读数的正常范围。然后可以问“如果现在关掉暖气会怎样？”或“到 21 度要多久？”。只有当某个房间的预测比假设什么都不变更准确时才会使用它。不使用 AI，也不会开关任何设备。关闭：不读取任何内容，已学到的会保留。",
           "self_repair": "重新加载出故障的集成，并修复指向已改名或缺失设备的自动化。门锁、警报和警笛只会报告。自动化的修复可以撤销。关闭会清除等待中的修复，并保留已完成的。"
         }
       },

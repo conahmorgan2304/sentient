@@ -134,6 +134,7 @@
           "self_adjust": "Reglare automată",
           "proposals": "Sugerați modificări ale setărilor sale",
           "background_thinker": "Gândește în fundal",
+          "house_model": "Învață cum se comportă casa",
           "self_repair": "Își repară propriile probleme",
           "privacy_log": "Păstrează o evidență a ceea ce iese din casă",
           "feature_quiet_days": "Consideră o funcție inactivă după",
@@ -446,6 +447,7 @@
           "task_inbox": "Căsuță de sarcini",
           "heating_measurement_date": "Data pentru a compara consumul de energie termică",
           "heating_energy_price_kwh": "Pretul incalzirii pe kWh",
+          "heating_burn_kw": "Puterea încălzirii principale",
           "autooff_respect_recent_voice": "Permite oprirea automată să respecte comenzile vocale recente",
           "sentient_dashboard": "Activează tabloul de bord Sentient",
           "sentient_dashboard_alarm": "Panou de alarmă pentru tabloul de bord",
@@ -895,6 +897,7 @@
           "task_inbox": "Păstrează pe fila Casă, timp de până la șapte zile, comparațiile energiei de încălzire pe care le solicitați. Dezactivarea șterge rezultatele salvate.",
           "heating_measurement_date": "Data modificării pe care vrei să o examinați. Sentient compară până la 14 zile înainte și după cu aceleași zile lucrătoare; nu poate dovedi că Sentient a cauzat diferența.",
           "heating_energy_price_kwh": "Estimare opțională folosită numai pentru a traduce diferențele observate în kWh în schimbări zilnice aproximative ale monedei, nu facturi reale sau economii dovedite.",
+          "heating_burn_kw": "Cât consumă centrala sau pompa de căldură cât timp încălzirea este pornită, în kilowați. Împreună cu prețul încălzirii pe kWh dă un cost estimat când nu există contor. Lasă gol dacă nu știi: costul este atunci declarat necunoscut.",
           "autooff_respect_recent_voice": "Oprit implicit. Când este activată, stingerea automată a unei lumini sau a unui comutator este menținută timp de până la două minute după o comandă vocală protejată cu prioritate mai mare. Nu se aplică solicitărilor de oprire manuală, încălzire, încuietori sau alarme.",
           "sentient_dashboard": "Afișează un tablou de bord Sentient separat în bara laterală. Folosește aceste setări și dispozitivele deja disponibile în Home Assistant.",
           "sentient_dashboard_alarm": "Alege alarma afișată pe tabloul de bord dacă locuința are mai multe panouri.",
@@ -936,6 +939,7 @@
           "telegram_enabled": "Permite utilizatorilor Assist conectați să trimită, după confirmare, mesaje sau note vocale Telegram contactelor alese. Dezactivarea păstrează contactele alese.",
           "telegram_contacts": "Alege entitățile de notificare ale botului Telegram pentru persoanele sau conversațiile cărora vrei să le scrii. Folosește nume de conversații diferite pentru cererile vocale.",
           "background_thinker": "Când casa e liniștită, își revede istoricul: lumini pe care oamenii le sting imediat, obiceiuri care merită o automatizare (încercată întâi pe săptămânile trecute) și dispozitive care încep să se strice. Doar propune; nimic nu se schimbă până nu spui da. Oprirea șterge ideile în așteptare și păstrează schimbările acceptate.",
+          "house_model": "Calculează o dată pe noapte, din istoricul Home Assistant, cât de repede se încălzește și se răcește fiecare cameră, cât consumă și cât costă dispozitivele și ce este normal pentru fiecare măsurătoare. Apoi întreabă „ce-ar fi dacă opresc căldura acum?” sau „cât durează până la 21?”. O cameră este folosită doar când previziunile ei sunt mai bune decât presupunerea că nu se schimbă nimic. Fără AI și nimic nu este pornit sau oprit. Dezactivat: nu se citește nimic, iar ce a învățat se păstrează.",
           "self_repair": "Reîncarcă o integrare căzută și repară automatizările care indică un dispozitiv redenumit sau lipsă. Încuietorile, alarmele și sirenele sunt doar semnalate. Reparațiile automatizărilor pot fi anulate. Oprirea șterge reparațiile în așteptare și le păstrează pe cele făcute."
         }
       },
