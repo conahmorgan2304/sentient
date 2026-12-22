@@ -98,7 +98,8 @@ async def _finish(hass: HomeAssistant, entity_id: str = SAT) -> None:
     await hass.async_block_till_done()
 
 
-async def test_runs_are_kept_when_a_speaker_finishes_and_shown(hass: HomeAssistant):
+async def test_runs_are_kept_when_a_speaker_finishes_and_shown(hass: HomeAssistant, freezer):
+    # starts at midday: just after midnight, runs from five minutes ago belong to yesterday
     debug = _debug(hass)
     old_start = dt_util.utcnow() - timedelta(minutes=30)
     _add(debug, "before", answered(old_start))  # already there when Sentient starts: not counted again
