@@ -298,11 +298,18 @@ class BackedUpAgent(conversation.ConversationEntity):
         native_light = attempt.get("native_light") if attempt is not None else None
         # every device call this turn makes, so the reply can be checked against what the devices did (verify.py)
         device_calls = attempt.setdefault("device_calls", []) if attempt is not None else None
+        unlinked_ids = set()  # contexts of temperatures this turn set without saying so (see _unlinked_temperature)
 
         @callback
         def dispatched(event: Event) -> None:
-            if turn_id is None or turn_id not in (event.context.id, event.context.parent_id):
+            if turn_id is None:
                 return
+            unlinked = self._unlinked_temperature(event, attempt)
+            if unlinked:
+                unlinked_ids.add(event.context.id)
+            if not unlinked and turn_id not in (event.context.id, event.context.parent_id):
+                return
+            ours = unlinked or turn_id == event.context.id
             if reflex is not None:
                 reflex.dispatched(event)
             domain = event.data["domain"]
@@ -311,9 +318,9 @@ class BackedUpAgent(conversation.ConversationEntity):
                 from .verify import record
 
                 record(self.hass, event, device_calls)
-                if turn_id == event.context.id and domain in ("script", "scene", "automation"):
+                if ours and domain in ("script", "scene", "automation"):
                     attempt["ran_routine"] = True  # what someone's own routine changes was asked for with it
-                elif turn_id == event.context.id and not attempt.get("ran_routine"):
+                elif ours and not attempt.get("ran_routine"):
                     from .ask_label import note_change
 
                     note_change(self.hass, self._options(), event, attempt.setdefault("ask_first", {}),
@@ -347,7 +354,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 return  # a thermostat's room reading, a player's position or a device reconnecting isn't an action
             context = event.context
             # An unlinked state change could be a person or an automation, not this voice turn.
-            if turn_id is not None and turn_id in (context.id, context.parent_id):
+            if turn_id is not None and (turn_id in (context.id, context.parent_id) or context.id in unlinked_ids):
                 eid = event.data["entity_id"]
                 changed.append(eid)
                 if native_light is not None:
@@ -2565,6 +2572,21 @@ class BackedUpAgent(conversation.ConversationEntity):
         rt = self._entry.runtime_data
         if result.conversation_id and (records := getattr(rt, "conversations", None)):
             records.amend_said(result.conversation_id, [plain], replacement=text)
+
+    def _unlinked_temperature(self, event: Event, attempt) -> bool:
+        """A temperature this turn set through Home Assistant's own tool, which doesn't say who asked.
+
+        Live 22 Dec 14:27: "turn heating back down to normal" set 18 with HassClimateSetTemperature. That intent calls
+        climate.set_temperature without the turn's context, so nothing here saw it: the voice said "Done" with the
+        thermostat still at 21, and "ask first" and corrections couldn't rule on it either. The call is made inside this
+        turn's own task, which is what ties it to the turn.
+        """
+        from .own import is_own
+
+        context = event.context
+        return (attempt is not None and speech_attempt.get() is attempt
+                and (event.data.get("domain"), event.data.get("service")) == ("climate", "set_temperature")
+                and context.parent_id is None and context.user_id is None and not is_own(self.hass, context))
 
     async def _verify_devices(self, user_input, result, attempt) -> None:
         """Done means done (verify.py): a device the voice says it changed has to have reported the change. One that

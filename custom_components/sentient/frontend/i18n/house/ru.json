@@ -1993,5 +1993,8 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Если попросить о навыке, который Sentient уже освоил, он теперь выполняет его, а не говорит, что ещё учится.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "У страницы Sentient новый вид: в центре живая сфера, а вокруг неё кольцом нарисован ваш день.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Мысли» теперь показывают администраторам воспоминания Sentient в виде карты звёзд. Нажмите на звезду, чтобы прочитать.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "У панели Sentient более понятная шапка и блок «Свет», где свет переключается одним нажатием."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "У панели Sentient более понятная шапка и блок «Свет», где свет переключается одним нажатием.",
+ "I sent it twice, but it hasn't changed.": "Я отправил это дважды, но ничего не изменилось.",
+ " I sent it twice, but it hasn't changed.": " Я отправил это дважды, но ничего не изменилось.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Если термостат не принял запрошенную температуру, Sentient отправляет её снова и не говорит «Готово», пока она не изменится."
 }

@@ -1993,5 +1993,8 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Demandez une compétence que Sentient a apprise : il l'exécute désormais, au lieu de dire qu'il apprend encore.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "La page Sentient change de look : l'orbe vivante au centre, et votre journée dessinée en anneau autour d'elle.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "« Esprit » montre maintenant aux administrateurs les souvenirs de Sentient comme une carte d'étoiles. Touchez une étoile pour le lire.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Le tableau de bord Sentient a un en-tête plus clair et un panneau « Lumières », où un appui allume ou éteint une lumière."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Le tableau de bord Sentient a un en-tête plus clair et un panneau « Lumières », où un appui allume ou éteint une lumière.",
+ "I sent it twice, but it hasn't changed.": "Je l'ai envoyé deux fois, mais rien n'a changé.",
+ " I sent it twice, but it hasn't changed.": " Je l'ai envoyé deux fois, mais rien n'a changé.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Si un thermostat manque la température demandée, Sentient la renvoie et ne dit pas « C'est fait » avant qu'elle ait changé."
 }

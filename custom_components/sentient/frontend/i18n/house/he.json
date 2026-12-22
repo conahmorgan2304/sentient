@@ -1993,5 +1993,8 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "כשמבקשים מיומנות ש-Sentient כבר למד, הוא מפעיל אותה עכשיו במקום לומר שהוא עדיין לומד.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "לדף של Sentient יש מראה חדש: הכדור החי במרכז, והיום שלכם מצויר כטבעת סביבו.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "”מחשבות” מציג עכשיו למנהלים את הזיכרונות של Sentient כמפת כוכבים. הקישו על כוכב כדי לקרוא אותו.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "ללוח המחוונים של Sentient יש כותרת ברורה יותר ולוח ”תאורה”, שבו הקשה אחת מדליקה או מכבה אור."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "ללוח המחוונים של Sentient יש כותרת ברורה יותר ולוח ”תאורה”, שבו הקשה אחת מדליקה או מכבה אור.",
+ "I sent it twice, but it hasn't changed.": "שלחתי את זה פעמיים, אבל זה לא השתנה.",
+ " I sent it twice, but it hasn't changed.": " שלחתי את זה פעמיים, אבל זה לא השתנה.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "אם תרמוסטט לא קלט את הטמפרטורה שביקשתם, Sentient שולח אותה שוב ולא אומר ”בוצע“ עד שהיא השתנתה."
 }

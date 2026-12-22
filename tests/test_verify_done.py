@@ -78,8 +78,12 @@ async def test_a_garage_door_on_its_way_is_not_a_failure(hass: HomeAssistant):
     assert out[0]["status"] is True
 
 
-async def _voice(hass: HomeAssistant, applies: bool, mode: str = "heat"):
-    """The real Sentient agent with a synthetic AI that sets the heating and says it's done."""
+async def _voice(hass: HomeAssistant, applies: bool, mode: str = "heat", linked: bool = False):
+    """The real Sentient agent with a synthetic AI that sets the heating and says it's done.
+
+    Like Home Assistant's HassClimateSetTemperature, it doesn't say which request the call is for (*linked* does). Live 22
+    Dec 14:27 that hid the call from the check, and "Done, I've set the heating back down to 18 degrees" was said with the
+    thermostat still at 21."""
     assert await async_setup_component(hass, "homeassistant", {})
     assert await async_setup_component(hass, "conversation", {})
     hass.states.async_set("climate.heating", mode, {"temperature": 19, "friendly_name": "Heating"})
@@ -99,7 +103,7 @@ async def _voice(hass: HomeAssistant, applies: bool, mode: str = "heat"):
 
     async def model(self, agent, user_input):
         await hass.services.async_call("climate", "set_temperature", {"entity_id": "climate.heating", "temperature": 21},
-                                       blocking=True, context=user_input.context)
+                                       blocking=True, context=user_input.context if linked else None)
         reply = intent.IntentResponse(language="en")
         reply.async_set_speech(DONE)
         return conversation.ConversationResult(response=reply)
@@ -117,6 +121,33 @@ async def test_the_voice_doesnt_say_done_when_the_thermostat_ignored_it(hass: Ho
     assert said == "I asked the heating for 21 degrees, but it hasn't changed yet."
     caught = [r for r in entry.runtime_data.reliability.records if r.get("caught")]
     assert caught and caught[0]["said"] == DONE and caught[0]["problems"][0]["kind"] == "put_right"
+
+
+async def test_a_temperature_linked_to_the_request_is_checked_too(hass: HomeAssistant):
+    """Sentient's own tools pass the request's context on; Home Assistant's doesn't (see _voice)."""
+    _, said = await _voice(hass, applies=False, linked=True)
+    assert said == "I asked the heating for 21 degrees, but it hasn't changed yet."
+
+
+async def test_somebody_elses_heating_change_is_not_this_requests(hass: HomeAssistant):
+    """An unrelated call while the voice is working isn't tied to the request."""
+    from unittest.mock import Mock
+
+    from homeassistant.core import Event
+
+    from custom_components.sentient.conversation import speech_attempt
+
+    data = {"domain": "climate", "service": "set_temperature"}
+    attempt = {}
+    agent = Mock(hass=hass)
+    tied = lambda ctx: BackedUpAgent._unlinked_temperature(agent, Event("call_service", data, context=ctx), attempt)  # noqa: E731
+    assert not tied(Context())  # made outside this turn
+    token = speech_attempt.set(attempt)
+    try:
+        assert tied(Context())
+        assert not tied(Context(parent_id="automation")) and not tied(Context(user_id="someone"))
+    finally:
+        speech_attempt.reset(token)
 
 
 async def test_the_voice_keeps_done_when_the_thermostat_did_it(hass: HomeAssistant):

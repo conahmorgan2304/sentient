@@ -1993,5 +1993,8 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Ber du om en färdighet som Sentient har lärt sig utförs den nu, i stället för att den säger att den fortfarande lär sig.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient-sidan har fått ett nytt utseende: det levande klotet i mitten, med din dag ritad som en ring runt det.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "”Tankar” visar nu administratörer Sentients minnen som en stjärnkarta. Tryck på en stjärna för att läsa det.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentients instrumentpanel har ett tydligare sidhuvud och en panel ”Lampor”, där ett tryck tänder eller släcker en lampa."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentients instrumentpanel har ett tydligare sidhuvud och en panel ”Lampor”, där ett tryck tänder eller släcker en lampa.",
+ "I sent it twice, but it hasn't changed.": "Jag skickade det två gånger, men det har inte ändrats.",
+ " I sent it twice, but it hasn't changed.": " Jag skickade det två gånger, men det har inte ändrats.",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Om en termostat missar temperaturen du bad om skickar Sentient den igen och säger inte ”Klart” förrän den har ändrats."
 }

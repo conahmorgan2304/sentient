@@ -1993,5 +1993,8 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "要求 Sentient 執行已學會的技能時，現在會直接執行，不再說還在學習。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 頁面換上新外觀：中央是活靈活現的光球，你的一天以圓環畫在它周圍。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「想法」現在會以星圖向管理員顯示 Sentient 的記憶。點一下星星即可閱讀。",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 儀表板的頂部更清楚，並新增「燈光」面板，點一下就能開關燈。"
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 儀表板的頂部更清楚，並新增「燈光」面板，點一下就能開關燈。",
+ "I sent it twice, but it hasn't changed.": "我送出了兩次，但沒有改變。",
+ " I sent it twice, but it hasn't changed.": " 我送出了兩次，但沒有改變。",
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "如果溫控器沒收到您要求的溫度，Sentient 會再送一次，並且在溫度改變前不會說「完成」。"
 }
