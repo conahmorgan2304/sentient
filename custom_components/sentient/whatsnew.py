@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.84.0": [
+        "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.",
+        "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.",
+    ],
     "1.83.0": [
         "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.",
         "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.",

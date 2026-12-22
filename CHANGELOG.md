@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.84.0
+
+- **A model of the house, learned from its own history** (Settings → Mind → Learn how the house behaves, off by default). Once a night it reads up to four weeks from Home Assistant's recorder, on this machine and without any AI, and works out:
+  - how fast each room warms with the main heating on and loses heat to the outside. The last days are kept out of the sums and used to check them: a room counts as learned only when forecasts three hours ahead beat "it stays as it is" by at least a tenth. Until then the page and the voice say it can't be forecast yet;
+  - what each device on the Energy dashboard uses in a day and while it runs, and what that costs;
+  - what is normal for each measured reading, so a day well outside it can be pointed out on the Mind page.
+- **"What if I turn the heating off now?", "how long to get to 21?", "what would the heater cost overnight?"** A new tool, `sentient_what_if`, runs the learned rooms forward twice, as things are set and with the change, using the hourly forecast. It switches nothing. The answer gives each room, how far out forecasts have been, and the cost.
+- **Costs are never made up.** With no meter for the main heating, set its power in Settings → Heating (Main heating power) next to the price per kWh for an estimate. Without both, the answer says the cost isn't known.
+- Turning it off stops the reading and hides the card and the tool. What was learned is kept.
+
 ## 1.83.0
 
 - **Questions about use are answered from the home's history.** "What's the most used device in this house?" was answered "I don't track usage counts" on a house with some 445,000 recorded changes. `sentient_history` takes a `summary`: most used, how often and how long, day by day, or this period against the one before. Counts leave out changes to and from unavailable, and only cover devices the assistant may see.

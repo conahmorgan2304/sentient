@@ -134,6 +134,7 @@
           "self_adjust": "Säädä itseään",
           "proposals": "Ehdota muutoksia sen asetuksiin",
           "background_thinker": "Ajattele taustalla",
+          "house_model": "Opi, miten talo käyttäytyy",
           "self_repair": "Korjaa omat ongelmansa",
           "privacy_log": "Pidä kirjaa siitä, mitä talosta lähtee",
           "feature_quiet_days": "Merkitse ominaisuus hiljaiseksi",
@@ -437,6 +438,7 @@
           "task_inbox": "Tehtävien postilaatikko",
           "heating_measurement_date": "Päivämäärä lämmitysenergian käytön vertailuun",
           "heating_energy_price_kwh": "Lämmön hinta per kWh",
+          "heating_burn_kw": "Päälämmityksen teho",
           "autooff_respect_recent_voice": "Anna automaattisen virrankatkaisun noudattaa viimeaikaisia ​​äänikomentoja",
           "sentient_dashboard": "Ota Sentient-kojelauta käyttöön",
           "sentient_dashboard_alarm": "Kojelaudan hälytyspaneeli",
@@ -876,6 +878,7 @@
           "task_inbox": "Säilyttää pyytämäsi lämmitysenergian vertailut Koti-välilehdellä enintään seitsemän päivää. Poistaminen käytöstä tyhjentää tallennetut tulokset.",
           "heating_measurement_date": "Tarkastelun muutoksen päivämäärä. Sentient vertaa jopa 14 päivää ennen ja jälkeen samoihin arkipäiviin; se ei voi todistaa, että Sentient aiheutti eron.",
           "heating_energy_price_kwh": "Valinnainen arvio, jota käytetään vain muuttamaan havaitut kWh-erot likimääräisiksi päivittäisiksi valuuttamuutoksiksi, ei todellisiksi laskuiksi tai todistetuiksi säästöiksi.",
+          "heating_burn_kw": "Mitä kattila tai lämpöpumppu kuluttaa lämmityksen ollessa päällä, kilowatteina. Lämmityksen kWh-hinnan kanssa tästä saadaan arvioitu hinta, kun mittaria ei ole. Jätä tyhjäksi, jos et tiedä: silloin hinta ilmoitetaan tuntemattomaksi.",
           "autooff_respect_recent_voice": "Oletuksena pois päältä. Kun tämä on käytössä, valon tai kytkimen automaattinen sammutus pidetään enintään kahden minuutin ajan korkeamman prioriteetin vartioidun äänikomennon jälkeen. Ei koske manuaalisia pysäytyspyyntöjä, lämmitystä, lukkoja tai hälytyksiä.",
           "sentient_dashboard": "Näytä erillinen Sentient-kojelauta sivupalkissa. Se käyttää näitä asetuksia ja Home Assistantissa jo olevia laitteita.",
           "sentient_dashboard_alarm": "Valitse kojelaudalla näytettävä hälytin, jos talossa on useampi paneeli.",
@@ -916,6 +919,7 @@
           "telegram_enabled": "Sallii kirjautuneiden Assist-käyttäjien lähettää vahvistuksen jälkeen Telegram-viestejä tai ääniviestejä valituille yhteystiedoille. Pois kytkeminen säilyttää valitut yhteystiedot.",
           "telegram_contacts": "Valitse Telegram-botin ilmoitusentiteetit niille henkilöille tai keskusteluille, joille haluat kirjoittaa. Käytä äänipyyntöjä varten toisistaan erottuvia keskustelujen nimiä.",
           "background_thinker": "Kun talossa on hiljaista, se käy historiaa läpi: valot, jotka sammutetaan heti uudelleen, tavat, jotka ansaitsisivat automaation (kokeillaan ensin menneillä viikoilla), ja laitteet, jotka alkavat oireilla. Se vain ehdottaa; mikään ei muutu ennen kuin sanot kyllä. Pois kytkeminen tyhjentää odottavat ideat ja säilyttää sovitut muutokset.",
+          "house_model": "Laskee kerran yössä Home Assistantin omasta historiasta, kuinka nopeasti kukin huone lämpenee ja jäähtyy, mitä laitteet kuluttavat ja maksavat ja mikä on normaalia kullekin mittaukselle. Kysy sitten ”mitä jos sammutan lämmityksen nyt?” tai ”kauanko kestää päästä 21 asteeseen?”. Huonetta käytetään vasta, kun sen ennusteet ovat parempia kuin oletus, ettei mikään muutu. Ei tekoälyä, eikä mitään kytketä. Pois: mitään ei lueta, ja opittu säilytetään.",
           "self_repair": "Lataa uudelleen kaatuneen integraation ja korjaa automaatiot, jotka viittaavat uudelleennimettyyn tai puuttuvaan laitteeseen. Lukoista, hälyttimistä ja sireeneistä vain ilmoitetaan. Automaatioiden korjaukset voi perua. Pois kytkeminen tyhjentää odottavat korjaukset ja säilyttää tehdyt."
         }
       },

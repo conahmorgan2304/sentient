@@ -134,6 +134,7 @@
           "self_adjust": "Ajustarse solo",
           "proposals": "Sugerir cambios en sus ajustes",
           "background_thinker": "Pensar en segundo plano",
+          "house_model": "Aprender cómo se comporta la casa",
           "self_repair": "Reparar sus propios problemas",
           "privacy_log": "Registrar lo que sale de casa",
           "feature_quiet_days": "Considerar una función en reposo tras",
@@ -436,6 +437,7 @@
           "task_inbox": "Bandeja de tareas",
           "heating_measurement_date": "Fecha para comparar el consumo de la calefacción",
           "heating_energy_price_kwh": "Precio de la calefacción por kWh",
+          "heating_burn_kw": "Potencia de la calefacción principal",
           "autooff_respect_recent_voice": "Que el apagado automático respete los encendidos recientes por voz",
           "sentient_dashboard": "Activar el panel de Sentient",
           "sentient_dashboard_alarm": "Panel de alarma para el panel",
@@ -875,6 +877,7 @@
           "task_inbox": "Conserva hasta siete días en la pestaña Casa las comparaciones de energía de calefacción que solicites. Al desactivarla se borran los resultados guardados.",
           "heating_measurement_date": "La fecha del cambio que quieres analizar. Sentient compara hasta 14 días antes y después con los mismos días de la semana; no puede demostrar que la diferencia la haya causado Sentient.",
           "heating_energy_price_kwh": "Estimación opcional que solo se usa para convertir las diferencias de kWh observadas en cambios aproximados de dinero al día, no en facturas reales ni ahorros demostrados.",
+          "heating_burn_kw": "Lo que consume la caldera o la bomba de calor con la calefacción encendida, en kilovatios. Con el precio de la calefacción por kWh da un coste estimado cuando no hay contador. Déjalo vacío si no lo sabes: entonces se dirá que el coste es desconocido.",
           "autooff_respect_recent_voice": "Desactivado por defecto. Si se activa, el apagado automático de una luz o un interruptor se retrasa hasta dos minutos tras una orden protegida de encendido por voz con más prioridad. No se aplica a peticiones manuales de parada, calefacción, cerraduras ni alarmas.",
           "sentient_dashboard": "Muestra un panel de Sentient aparte en la barra lateral. Usa estos ajustes y los dispositivos ya disponibles en Home Assistant.",
           "sentient_dashboard_alarm": "Elige la alarma que se muestra en el panel si la casa tiene más de una.",
@@ -916,6 +919,7 @@
           "telegram_enabled": "Permite que los usuarios de Assist con sesión iniciada envíen mensajes o notas de voz de Telegram a los contactos elegidos tras confirmar. Desactivarlo conserva los contactos elegidos.",
           "telegram_contacts": "Elige las entidades de notificación del bot de Telegram de las personas o chats a los que quieres escribir. Usa nombres de chat distintos para las peticiones por voz.",
           "background_thinker": "Cuando la casa está tranquila repasa su historial: luces que la gente apaga enseguida, hábitos que merecen una automatización (probada antes con semanas pasadas) y dispositivos que empiezan a fallar. Solo sugiere; nada cambia hasta que digas que sí. Desactivarlo borra las ideas pendientes y conserva los cambios aceptados.",
+          "house_model": "Calcula una vez por noche, con el historial de Home Assistant, a qué velocidad se calienta y se enfría cada habitación, cuánto consumen y cuestan los aparatos y qué es normal en cada medida. Después pregunta «¿y si apago la calefacción ahora?» o «¿cuánto tarda en llegar a 21?». Una habitación solo se usa cuando sus previsiones aciertan más que suponer que nada cambia. Sin IA, y no se enciende ni apaga nada. Desactivado: no se lee nada y se conserva lo aprendido.",
           "self_repair": "Recarga una integración que ha fallado y corrige automatizaciones que apuntan a un dispositivo renombrado o desaparecido. Cerraduras, alarmas y sirenas solo se notifican. Los arreglos de automatizaciones se pueden deshacer. Desactivarlo borra los arreglos pendientes y conserva los hechos."
         }
       },

@@ -1541,5 +1541,18 @@
  "Reflexes": "רפלקסים",
  "Learning only": "למידה בלבד",
  "{0} changes": "{0} שינויים",
- "{0} health issue": "{0} בעיה בבית"
+ "{0} health issue": "{0} בעיה בבית",
+ "HOW THE HOUSE BEHAVES": "איך הבית מתנהג",
+ "{a} warms {b}° an hour": "{a} מתחמם ב-{b}° בשעה",
+ "loses {a}° an hour when it's 10° colder outside": "מאבד {a}° בשעה כשבחוץ קר ב-10° יותר",
+ "forecasts miss by {a}° over 3 hours": "התחזיות טועות ב-{a}° על פני 3 שעות",
+ "Rooms it can't forecast yet": "חדרים שעדיין אי אפשר לחזות",
+ "{a} uses {b} kWh a day": "{a} צורך {b} קוט\"ש ביום",
+ "{a} a day": "{a} ביום",
+ "{a} an hour while it runs": "{a} לשעת פעולה",
+ "{a} isn't its usual": "{a} לא כרגיל",
+ "{a} on the last full day, usually {b}": "{a} ביום המלא האחרון, בדרך כלל {b}",
+ "Reading the last four weeks of history": "קורא את ארבעת השבועות האחרונים בהיסטוריה",
+ "The history couldn't be read last time, so this may be old": "לא ניתן היה לקרוא את ההיסטוריה בפעם האחרונה, ולכן ייתכן שזה ישן",
+ "House model": "מודל הבית"
 }

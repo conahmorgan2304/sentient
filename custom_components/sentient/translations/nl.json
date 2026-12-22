@@ -134,6 +134,7 @@
           "self_adjust": "Zichzelf bijstellen",
           "proposals": "Wijzigingen in zijn instellingen voorstellen",
           "background_thinker": "Op de achtergrond nadenken",
+          "house_model": "Leren hoe het huis zich gedraagt",
           "self_repair": "Eigen problemen herstellen",
           "privacy_log": "Bijhouden wat het huis verlaat",
           "feature_quiet_days": "Noem een functie stil na",
@@ -436,6 +437,7 @@
           "task_inbox": "Takeninbox",
           "heating_measurement_date": "Datum om het energieverbruik van de verwarming te vergelijken",
           "heating_energy_price_kwh": "Verwarmingsprijs per kWh",
+          "heating_burn_kw": "Vermogen van de hoofdverwarming",
           "autooff_respect_recent_voice": "Automatisch uitschakelen houdt rekening met recente spraakopdrachten om aan te zetten",
           "sentient_dashboard": "Sentient-dashboard inschakelen",
           "sentient_dashboard_alarm": "Alarmpaneel voor het dashboard",
@@ -875,6 +877,7 @@
           "task_inbox": "Bewaart je gevraagde vergelijkingen van verwarmingsenergie maximaal zeven dagen op het tabblad Huis. Uitschakelen wist de opgeslagen resultaten.",
           "heating_measurement_date": "De datum van de wijziging die je wilt onderzoeken. Sentient vergelijkt tot 14 dagen ervoor en erna met dezelfde weekdagen; het kan niet bewijzen dat Sentient het verschil veroorzaakte.",
           "heating_energy_price_kwh": "Optionele schatting die alleen wordt gebruikt om waargenomen kWh-verschillen om te rekenen naar geschatte dagelijkse kostenverschillen, niet naar werkelijke rekeningen of bewezen besparingen.",
+          "heating_burn_kw": "Wat de ketel of warmtepomp verbruikt terwijl de verwarming aan is, in kilowatt. Samen met de verwarmingsprijs per kWh geeft dit geschatte kosten als er geen meter is. Laat leeg als je het niet weet: de kosten heten dan onbekend.",
           "autooff_respect_recent_voice": "Standaard uit. Indien ingeschakeld, wordt automatisch uitschakelen van een lamp of schakelaar tot twee minuten uitgesteld na een beveiligde spraakopdracht om aan te zetten met hogere prioriteit. Geldt niet voor handmatige stopverzoeken, verwarming, sloten of alarmen.",
           "sentient_dashboard": "Toon een apart Sentient-dashboard in de zijbalk. Het dashboard gebruikt deze instellingen en de apparaten die al in Home Assistant beschikbaar zijn.",
           "sentient_dashboard_alarm": "Kies het alarm dat op het dashboard wordt getoond als het huis meer dan één paneel heeft.",
@@ -916,6 +919,7 @@
           "telegram_enabled": "Laat aangemelde Assist-gebruikers na bevestiging Telegram-berichten of spraakberichten naar gekozen contacten sturen. Uitzetten bewaart de gekozen contacten.",
           "telegram_contacts": "Kies de notify-entiteiten van de Telegram-bot voor de personen of chats die je wilt berichten. Gebruik duidelijk verschillende chatnamen voor spraakverzoeken.",
           "background_thinker": "Als het rustig is in huis kijkt het terug in de geschiedenis: lampen die mensen steeds meteen weer uitdoen, gewoontes die een automatisering waard zijn (eerst getest op eerdere weken) en apparaten die problemen krijgen. Het stelt alleen voor; er verandert niets tot jij ja zegt. Uitzetten wist wachtende ideeën en bewaart afgesproken wijzigingen.",
+          "house_model": "Berekent één keer per nacht uit de geschiedenis van Home Assistant hoe snel elke kamer opwarmt en afkoelt, wat apparaten verbruiken en kosten en wat normaal is voor elke meting. Vraag daarna ‘wat als ik de verwarming nu uitzet?’ of ‘hoe lang duurt het tot 21 graden?’. Een kamer wordt pas gebruikt als de voorspellingen beter zijn dan aannemen dat er niets verandert. Geen AI, en er wordt niets geschakeld. Uit: er wordt niets gelezen en wat geleerd is, blijft bewaard.",
           "self_repair": "Herlaadt een integratie die is uitgevallen en herstelt automatiseringen die naar een hernoemd of ontbrekend apparaat wijzen. Sloten, alarmen en sirenes worden alleen gemeld. Herstelde automatiseringen kun je terugzetten. Uitzetten wist wachtende reparaties en bewaart wat gedaan is."
         }
       },

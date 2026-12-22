@@ -1541,5 +1541,18 @@
  "Reflexes": "Réflexes",
  "Learning only": "Apprentissage seul",
  "{0} changes": "{0} modifications",
- "{0} health issue": "{0} problème dans la maison"
+ "{0} health issue": "{0} problème dans la maison",
+ "HOW THE HOUSE BEHAVES": "COMMENT LA MAISON SE COMPORTE",
+ "{a} warms {b}° an hour": "{a} gagne {b}° par heure",
+ "loses {a}° an hour when it's 10° colder outside": "perd {a}° par heure quand il fait 10° de moins dehors",
+ "forecasts miss by {a}° over 3 hours": "les prévisions se trompent de {a}° sur 3 heures",
+ "Rooms it can't forecast yet": "Pièces encore impossibles à prévoir",
+ "{a} uses {b} kWh a day": "{a} consomme {b} kWh par jour",
+ "{a} a day": "{a} par jour",
+ "{a} an hour while it runs": "{a} par heure en marche",
+ "{a} isn't its usual": "{a} n'est pas comme d'habitude",
+ "{a} on the last full day, usually {b}": "{a} le dernier jour complet, d'habitude {b}",
+ "Reading the last four weeks of history": "Lecture des quatre dernières semaines d'historique",
+ "The history couldn't be read last time, so this may be old": "L'historique n'a pas pu être lu la dernière fois, ceci peut donc être ancien",
+ "House model": "Modèle de la maison"
 }

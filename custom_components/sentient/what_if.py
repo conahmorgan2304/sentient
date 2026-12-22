@@ -135,7 +135,7 @@ async def async_heating(hass: HomeAssistant, rt: Any, *, temperature: float | No
         "from": _clock(start_in), "until": _clock(end), "looking_ahead_hours": hours,
         "thermostat": {"now": round(here, 1), "at_the_end": round(then["zone"][-1], 1), "as_set_now": round(now["zone"][-1], 1)},
         "rooms": [{"room": names.get(a, a), "now": round(track[0], 1), "at_the_end": round(track[-1], 1),
-                   "as_set_now": round(now["rooms"][a][-1], 1), "usually_within": round(max(0.1, rooms[a].error), 1)}
+                   "as_set_now": round(now["rooms"][a][-1], 1), "usually_within_over_3_hours": round(max(0.1, rooms[a].error), 1)}
                   for a, track in then["rooms"].items()],
         "heating_on_hours": round(then["hours_on"], 1), "heating_on_hours_as_set_now": round(now["hours_on"], 1),
         "weather": weather, "estimate": True,

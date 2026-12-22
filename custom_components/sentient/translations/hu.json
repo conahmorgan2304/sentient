@@ -134,6 +134,7 @@
           "self_adjust": "Önbeállítás",
           "proposals": "Javasoljon változtatásokat a beállításaiban",
           "background_thinker": "Gondolkodás a háttérben",
+          "house_model": "Tanulja meg, hogyan viselkedik a ház",
           "self_repair": "Saját hibáinak javítása",
           "privacy_log": "Napló arról, mi hagyja el a házat",
           "feature_quiet_days": "Funkció csendes ennyi idő után",
@@ -436,6 +437,7 @@
           "task_inbox": "Feladatok beérkező mappája",
           "heating_measurement_date": "Dátum a fűtés energiafogyasztásának összevetéséhez",
           "heating_energy_price_kwh": "Fűtési ár kWh-nként",
+          "heating_burn_kw": "A fő fűtés teljesítménye",
           "autooff_respect_recent_voice": "Az automatikus kikapcsolás vegye figyelembe a friss hangos bekapcsolási parancsokat",
           "sentient_dashboard": "Sentient irányítópult bekapcsolása",
           "sentient_dashboard_alarm": "Riasztópanel az irányítópulthoz",
@@ -875,6 +877,7 @@
           "task_inbox": "Az általad kért fűtésienergia-összehasonlításokat legfeljebb hét napig őrzi az Otthon fülön. Kikapcsoláskor törli a mentett eredményeket.",
           "heating_measurement_date": "A vizsgálni kívánt változtatás dátuma. A Sentient legfeljebb 14 napot hasonlít össze előtte és utána, ugyanazokkal a hétköznapokkal; azt nem tudja bizonyítani, hogy a különbséget a Sentient okozta.",
           "heating_energy_price_kwh": "Opcionális becslés, amelyet csak arra használ, hogy a megfigyelt kWh-különbségeket hozzávetőleges napi költségváltozásra számolja át, nem valós számlákra vagy bizonyított megtakarításra.",
+          "heating_burn_kw": "Amennyit a kazán vagy a hőszivattyú fogyaszt, amíg a fűtés megy, kilowattban. A fűtés kWh-árával együtt becsült költséget ad, ha nincs mérő. Hagyd üresen, ha nem tudod: ekkor a költség ismeretlen lesz.",
           "autooff_respect_recent_voice": "Alapból ki van kapcsolva. Bekapcsolva egy lámpa vagy kapcsoló automatikus kikapcsolását legfeljebb két percig visszatartja egy magasabb prioritású, védett hangos bekapcsolási parancs után. Nem vonatkozik a kézi leállítási kérésekre, a fűtésre, a zárakra és a riasztókra.",
           "sentient_dashboard": "Külön Sentient irányítópult megjelenítése az oldalsávon. Ezeket a beállításokat és a Home Assistantben már elérhető eszközöket használja.",
           "sentient_dashboard_alarm": "Válaszd ki az irányítópulton megjelenő riasztót, ha a háznak több panelje van.",
@@ -916,6 +919,7 @@
           "telegram_enabled": "Lehetővé teszi, hogy bejelentkezett Assist-felhasználók megerősítés után Telegram-üzenetet vagy hangüzenetet küldjenek a kiválasztott névjegyeknek. Kikapcsolva a kiválasztott névjegyek megmaradnak.",
           "telegram_contacts": "Válaszd ki a Telegram-bot értesítési entitásait azokhoz a személyekhez vagy csevegésekhez, akiknek írni szeretnél. Hangkérésekhez használj egymástól eltérő csevegésneveket.",
           "background_thinker": "Amikor csend van a házban, átnézi az előzményeket: a lámpákat, amelyeket rögtön visszakapcsolnak, az automatizálást érdemlő szokásokat (előbb a múlt heteken kipróbálva) és a hibásodó eszközöket. Csak javasol; semmi sem változik, amíg igent nem mondasz. Kikapcsolva törli a várakozó ötleteket, és megtartja az elfogadott változtatásokat.",
+          "house_model": "Éjszakánként egyszer kiszámolja a Home Assistant saját előzményeiből, milyen gyorsan melegszik és hűl minden szoba, mennyit fogyasztanak és mennyibe kerülnek az eszközök, és mi a szokásos az egyes méréseknél. Utána kérdezd meg: „mi lenne, ha most kikapcsolnám a fűtést?” vagy „mennyi idő, míg 21 fok lesz?”. Egy szobát csak akkor használ, ha az előrejelzései jobbak annál, mintha semmi sem változna. Nincs MI, és semmit sem kapcsol. Kikapcsolva: semmit sem olvas, és megtartja, amit megtanult.",
           "self_repair": "Újratölti a leállt integrációt, és kijavítja azokat az automatizálásokat, amelyek átnevezett vagy hiányzó eszközre mutatnak. Zárakat, riasztókat és szirénákat csak jelez. Az automatizálások javítása visszavonható. Kikapcsolva törli a várakozó javításokat, és megtartja az elvégzetteket."
         }
       },

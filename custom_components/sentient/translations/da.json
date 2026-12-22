@@ -134,6 +134,7 @@
           "self_adjust": "Juster sig selv",
           "proposals": "Foreslå ændringer af dens indstillinger",
           "background_thinker": "Tænke i baggrunden",
+          "house_model": "Lær hvordan huset opfører sig",
           "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold et register over, hvad der forlader huset",
           "feature_quiet_days": "Kald en funktion stille efter",
@@ -436,6 +437,7 @@
           "task_inbox": "Opgaveindbakke",
           "heating_measurement_date": "Dato for at sammenligne brugen af ​​varmeenergi",
           "heating_energy_price_kwh": "Varmepris pr. kWh",
+          "heating_burn_kw": "Hovedvarmens effekt",
           "autooff_respect_recent_voice": "Lad automatisk sluk respektere de seneste stemmekommandoer",
           "sentient_dashboard": "Slå Sentient-dashboard til",
           "sentient_dashboard_alarm": "Alarmpanel til dashboardet",
@@ -875,6 +877,7 @@
           "task_inbox": "Gemmer dine ønskede sammenligninger af varmeforbrug i op til syv dage på fanen Hjem. Slår du det fra, slettes de gemte resultater.",
           "heating_measurement_date": "Datoen for den ændring, du vil undersøge. Sentient sammenligner op til 14 dage før og efter med de samme hverdage; det kan ikke bevise, at Sentient forårsagede forskellen.",
           "heating_energy_price_kwh": "Valgfrit estimat bruges kun til at omsætte observerede kWh-forskelle til omtrentlige daglige valutaændringer, ikke faktiske regninger eller dokumenterede besparelser.",
+          "heating_burn_kw": "Hvad kedlen eller varmepumpen bruger, mens varmen er tændt, i kilowatt. Sammen med varmeprisen pr. kWh giver det en anslået pris, når der ikke er en måler. Lad feltet stå tomt, hvis du ikke ved det: så siges prisen at være ukendt.",
           "autooff_respect_recent_voice": "Fra som standard. Når den er aktiveret, holdes en automatisk slukning af et lys eller en kontakt i op til to minutter efter en bevogtet stemme-on-kommando med højere prioritet. Gælder ikke manuelle stopanmodninger, varme, låse eller alarmer.",
           "sentient_dashboard": "Vis et separat Sentient-dashboard i sidepanelet. Det bruger disse indstillinger og de enheder, der allerede findes i Home Assistant.",
           "sentient_dashboard_alarm": "Vælg den alarm, der vises på dashboardet, hvis huset har mere end ét panel.",
@@ -916,6 +919,7 @@
           "telegram_enabled": "Lad loggede ind Assist-brugere sende Telegram-beskeder eller talebeskeder til valgte kontakter efter bekræftelse. Slås det fra, beholdes de valgte kontakter.",
           "telegram_contacts": "Vælg Telegram-bottens notify-entiteter for de personer eller chats, du vil skrive til. Brug forskellige chatnavne til stemmeanmodninger.",
           "background_thinker": "Når huset er stille, gennemgår den historikken: lys, som folk straks slukker igen, vaner der fortjener en automatisering (først prøvet mod tidligere uger) og enheder, der begynder at drille. Den foreslår kun; intet ændres, før du siger ja. Slukkes den, ryddes ventende idéer, og aftalte ændringer beholdes.",
+          "house_model": "Beregner én gang hver nat ud fra Home Assistants egen historik, hvor hurtigt hvert rum bliver varmt og køler ned, hvad enheder bruger og koster, og hvad der er normalt for hver måling. Spørg så \"hvad hvis jeg slukker for varmen nu?\" eller \"hvor længe går der, før vi når 21?\". Et rum bruges først, når dets forudsigelser er bedre end at antage, at intet ændrer sig. Ingen AI, og intet tændes eller slukkes. Fra: intet læses, og det lærte beholdes.",
           "self_repair": "Genindlæser en integration, der er gået ned, og retter automatiseringer, der peger på en omdøbt eller manglende enhed. Låse, alarmer og sirener bliver kun rapporteret. Rettelser af automatiseringer kan fortrydes. Slukkes den, ryddes ventende reparationer, og udførte beholdes."
         }
       },

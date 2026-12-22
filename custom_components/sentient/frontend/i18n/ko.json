@@ -1541,5 +1541,18 @@
  "Reflexes": "반사 동작",
  "Learning only": "학습만",
  "{0} changes": "변경 {0}건",
- "{0} health issue": "집 문제 {0}건"
+ "{0} health issue": "집 문제 {0}건",
+ "HOW THE HOUSE BEHAVES": "집의 특성",
+ "{a} warms {b}° an hour": "{a} 시간당 {b}° 따뜻해짐",
+ "loses {a}° an hour when it's 10° colder outside": "바깥이 10° 더 추우면 시간당 {a}° 떨어짐",
+ "forecasts miss by {a}° over 3 hours": "예측 오차 3시간에 {a}°",
+ "Rooms it can't forecast yet": "아직 예측할 수 없는 방",
+ "{a} uses {b} kWh a day": "{a} 하루 {b} kWh 사용",
+ "{a} a day": "하루 {a}",
+ "{a} an hour while it runs": "작동 중 시간당 {a}",
+ "{a} isn't its usual": "{a} 평소와 다름",
+ "{a} on the last full day, usually {b}": "마지막 하루 전체 {a}, 평소 {b}",
+ "Reading the last four weeks of history": "지난 4주간의 기록을 읽는 중",
+ "The history couldn't be read last time, so this may be old": "지난번에 기록을 읽지 못해 오래된 정보일 수 있습니다",
+ "House model": "집 모델"
 }

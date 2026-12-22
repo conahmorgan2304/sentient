@@ -107,7 +107,6 @@ async def _setup(hass: HomeAssistant, freezer, **extra) -> MockConfigEntry:
         entry = registry.async_get_or_create("sensor", "zha", name, suggested_object_id=name)
         registry.async_update_entity(entry.entity_id, area_id=lounge.id)
     now = dt_util.utcnow().replace(minute=0, second=0, microsecond=0)
-    freezer.move_to(now + timedelta(minutes=5))
     hours = 24 * 14
     first = int(now.timestamp() // 3600) - hours
     temps, outside, on, _ = made_up(hours, first)
@@ -158,11 +157,6 @@ async def _setup(hass: HomeAssistant, freezer, **extra) -> MockConfigEntry:
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done(wait_background_tasks=True)
     return entry
-
-
-@pytest.fixture
-def recorder_config():
-    return {"commit_interval": 5}  # one commit for the fortnight of thermostat states, not one each
 
 
 @pytest.fixture
