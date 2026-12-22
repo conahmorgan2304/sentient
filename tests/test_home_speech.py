@@ -86,7 +86,7 @@ class Streams(Speaks):
 
 
 @pytest.fixture
-async def house(hass):
+async def house(hass, tmp_path):
     """Sentient with a cloud engine and a local one for each, as Home Assistant loads them."""
     made = SimpleNamespace(
         hear=Hears("cloud", ["en-GB"]), hear_local=Hears("local", ["en"]),
@@ -109,7 +109,7 @@ async def house(hass):
 
     mock_platform(hass, "speechtest.stt", platform(made.hear, made.hear_local))
     mock_platform(hass, "speechtest.tts", platform(made.speak, made.speak_local))
-    with mock_config_flow("speechtest", Flow):
+    with mock_config_flow("speechtest", Flow), patch("homeassistant.components.tts._init_tts_cache_dir", return_value=str(tmp_path)):
         entry = MockConfigEntry(domain="speechtest")
         entry.add_to_hass(hass)
         assert await hass.config_entries.async_setup(entry.entry_id)
@@ -198,6 +198,20 @@ async def test_the_backup_says_the_same_words(hass, house, fails) -> None:
     assert language == "en_GB" and "voice" not in options  # the voice was the main engine's
 
 
+async def test_the_backups_voice_isnt_kept_for_later(hass, house) -> None:
+    made = await house.setup()
+    assert await _say(hass, made, "Tea's ready") == b"Tea's ready"
+    made.speak.fails = ConnectionError("no route")
+    with patch(ONLINE, AsyncMock(return_value=True)):
+        assert await _say(hass, made, "Bins tonight") == b"local: Bins tonight"
+        await hass.async_block_till_done(wait_background_tasks=True)
+    made.speak.fails = None
+    assert await _say(hass, made, "Bins tonight") == b"Bins tonight"  # Home Assistant had saved the other one
+    assert not [k for call in made.speak.calls for k in call[2] if k.startswith("backup")]
+    ours = hass.data[tts.DATA_COMPONENT].get_entity(made.tts)
+    assert ours.extra_restore_state_data.as_dict()["stepped_in"]  # also after a restart
+
+
 async def test_an_outage_is_noticed_and_the_cloud_left_alone_until_its_over(hass, house) -> None:
     made = await house.setup()
     made.hear.answer = ConnectionError("no route")
@@ -220,7 +234,8 @@ async def test_switched_off_it_only_passes_things_on(hass, house) -> None:
     made.hear.answer = None
     assert (await _hear(made)).result == stt.SpeechResultState.ERROR and made.hear_local.calls == 0
     made.speak.fails = ConnectionError("no route")
-    assert await _say(hass, made) == b""  # Home Assistant logs the error, as it does for the engine itself
+    with pytest.raises((HomeAssistantError, ConnectionError)):
+        await _say(hass, made)
     assert made.speak.calls and not made.speak_local.calls
 
 

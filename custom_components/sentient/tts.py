@@ -15,9 +15,13 @@ from homeassistant.components.tts import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
+from homeassistant.helpers.restore_state import ExtraStoredData, RestoredExtraData
+from homeassistant.util import dt as dt_util
 
 from . import SentientConfigEntry
 from .home_speech import _INSIDE, CONF_TTS, HomeSpeech, Kept, language_for, patience
+
+STEPPED_IN = "backup_stepped_in"
 
 
 async def async_setup_entry(
@@ -32,6 +36,15 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
 
     def __init__(self, entry: SentientConfigEntry) -> None:
         self._setup(entry)
+        self._stepped_in: str | None = None
+
+    async def async_added_to_hass(self) -> None:
+        if (kept := await self.async_get_last_extra_data()) is not None:
+            self._stepped_in = kept.as_dict().get("stepped_in")
+
+    @property
+    def extra_restore_state_data(self) -> ExtraStoredData:
+        return RestoredExtraData({"stepped_in": self._stepped_in})
 
     # read each time, not cached: the main engine may load after this one
     @property
@@ -48,7 +61,10 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
 
     @property
     def default_options(self) -> Mapping[str, Any] | None:
-        return self.described.default_options if self.described else None
+        # Home Assistant keeps spoken sentences on disk by their words and options. When the backup has stepped in, this
+        # changes, so a sentence it said isn't played back in its voice once the main engine works again.
+        options = dict(self.described.default_options or {}) if self.described else {}
+        return {**options, STEPPED_IN: self._stepped_in} if self._stepped_in else options
 
     @callback
     def async_get_supported_voices(self, language: str) -> list[Voice] | None:
@@ -66,6 +82,7 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
         return said.extension, b"".join([part async for part in said.data_gen])
 
     async def async_stream_tts_audio(self, request: TTSAudioRequest) -> TTSAudioResponse:
+        request = TTSAudioRequest(request.language, {k: v for k, v in request.options.items() if k != STEPPED_IN}, request.message_gen)
         main, backup = self.main, self.backup
         if main is None and backup is None:
             raise HomeAssistantError(f"Neither {self._main_id} nor a backup can speak at the moment")
@@ -90,6 +107,7 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
                             raise
                         failure = err
                     self._went_wrong(failure)
+                self._stepped_in = dt_util.utcnow().isoformat()
                 if (language := language_for(request.language, backup.supported_languages)) is None:
                     raise HomeAssistantError(f"The backup voice doesn't speak {request.language}")
                 # the voice and style were chosen for the main engine; Home Assistant converts the sound itself
