@@ -66,6 +66,33 @@ def _expand(words: set[str]) -> set[str]:
     return out
 
 
+# Words that say little by themselves: what sort of thing it is, or when. "Light" alone doesn't tell one note from another.
+KIND_WORDS = {"light", "lamp", "switch", "plug", "socket", "speaker", "media", "player", "colour", "color"}
+_DULL_WORDS = KIND_WORDS | {"camera", "sensor", "screen", "door", "window", "front", "back", "side", "room"}
+_WEAK_WORDS = {"play", "open", "close", "closed", "start", "stop", "run", "find", "come", "came", "read", "help", "happen",
+               "morning", "afternoon", "evening", "night", "tonight", "today", "tomorrow", "yesterday", "day", "week",
+               "weekend", "month", "year", "time", "hour", "minute", "last", "next", "earlier", "later", "soon", "ago",
+               "good", "nice", "much", "many", "more", "less", "long", "know", "think", "please", "thank", "hello", "did",
+               "had", "his", "her", "him", "your", "were", "am", "let", "really", "something", "anything", "happened",
+               "who's", "what's", "where's", "when's", "how's", "there's", "here", "here's", "let's", "it'll", "i'll", "i've"}
+EVENT_SOURCES = ("briefing", "calendar", "notification")  # what was announced once: never given as something known
+
+
+def prompt_note(memory: "Memory") -> str:
+    """What has to be said with a memory: that it's a guess, and the day it's about when it has one."""
+    notes = ["a guess"] if memory.basis == "guess" else []
+    # a guess is let go of after two months: that date says nothing about what the memory is about
+    if memory.expires and (memory.basis != "guess" or expiry_for(memory.text)):
+        try:
+            day = date.fromisoformat(memory.expires) - timedelta(days=1)
+        except ValueError:
+            pass
+        else:
+            past = day < dt_util.now().date()
+            notes.append(f"{'about' if past else 'up to'} {day.strftime('%A')} {day.day} {day.strftime('%B %Y')}")
+    return f" ({'; '.join(notes)})" if notes else ""
+
+
 def relevant_text(asked: str, text: str) -> bool:
     """A passive recall needs two independent concepts, not a shared word or stem."""
     query = _words(asked) - {"check", "look", "tell", "show", "did", "can", "today", "tomorrow", "earlier"}
@@ -725,21 +752,73 @@ class MemoryStore:
             self._save()
         return memory
 
-    def for_prompt(self, asked: str, limit: int, owner: str | None = None, *, strict: bool = False) -> list[Memory]:
+    def always(self, memories: list[Memory] | None = None) -> list[Memory]:
+        """Pinned: given every time, whatever was asked, oldest first. One about a day that has passed ("the battery was
+        changed on 30 November") is only given when it's asked about, and a pinned event from the calendar never is."""
+        today = dt_util.now().date().isoformat()
+        return [m for m in (self._items if memories is None else memories)
+                if m.pinned and m.category != "correction" and m.source not in EVENT_SOURCES
+                and (not m.expires or today < m.expires)]
+
+    def matching(self, asked: str, memories: list[Memory] | None = None, owner: str | None = None) -> list[Memory]:
+        """The memories about what was asked, best first. Plain rules, no AI.
+
+        One telling word is enough ("are the rabbits all right?"); a word lots of memories share needs a second one, and
+        a room or the sort of device isn't enough however many there are ("the front door"). The related words worked
+        out overnight ("kids" for "Alex is the oldest son") count for less than the memory's own, so by themselves they
+        have to be most of what was asked.
+
+        22 Dec, live: two shared words were needed, and only from the memory's own wording. Half the pinned memories
+        had never been given to the voice, nor anything with a date or worked out overnight."""
+        from .lessons import _FILLER
+
+        pool = [m for m in (self._items if memories is None else memories)
+                if self.live(m) and m.source not in EVENT_SOURCES]
+        words = {w.removesuffix("'s") for w in _words(asked)} - _FILLER - _WEAK_WORDS
+        concepts = {frozenset(_stem(w) for w in _expand({word})) for word in words if _stem(word) not in _WEAK_WORDS}
+        if not concepts or not pool:
+            return []
+        places = {_stem(w) for name, link in self._names() if link.startswith("area:") for w in _WORD.findall(name)}
+        dull = _DULL_WORDS | places
+        known = [m for m in self._items if m.category != "correction" and self.live(m)]
+        texts = {m.id: {_stem(w) for w in _words(m.text)} for m in [*known, *pool]}
+        tags = {m.id: {_stem(t) for t in m.tags if isinstance(t, str)} if self.use_tags else set() for m in [*known, *pool]}
+        rare = max(3, len(known) * 0.15)
+        devices = {link for name, link in self._names() if not link.startswith(("area:", "person."))
+                   and not {_stem(w) for w in _WORD.findall(name)} <= places
+                   and f" {' '.join(_WORD.findall(name))} " in " " + " ".join(_WORD.findall(_normalise(asked))) + " "}
+        scored = []
+        for order, m in enumerate(pool):
+            score = 2.0 if devices & set(m.links) else 0.0
+            hits = [(c, bool(c & texts[m.id])) for c in concepts if c & (texts[m.id] | tags[m.id])]
+            for concept, own in hits:
+                seen = sum(1 for k in known if concept & (texts[k.id] if own else texts[k.id] | tags[k.id]))
+                telling = seen <= rare and not concept & dull and (own or len(hits) * 2 >= len(concepts))
+                score += 2.0 if telling else 1.0
+            if score >= 2 and (devices & set(m.links) or any(not concept & dull for concept, _own in hits)):
+                scored.append((score, bool(owner and (m.owner or "").casefold() == owner.casefold()),
+                               _STRENGTH.get(m.basis, 0), order, m))
+        scored.sort(key=lambda s: s[:4], reverse=True)
+        return [m for *_, m in scored]
+
+    def for_prompt(self, asked: str, limit: int, owner: str | None = None, *, strict: bool = False,
+                   count: bool = True) -> list[Memory]:
         """What the voice is given: pinned ones, the speaker's own (when *owner* is known), then those matching
         what was asked (words and word stems), then the most used lately, then the newest — never more than
-        *limit*."""
+        *limit*. *strict*: only the pinned ones and those about what was asked. *count* off: just looking, so
+        nothing is marked as used."""
         everything = [m for m in self._items if m.category != "correction" and self.live(m)]
         if limit <= 0:
             return []
         if strict:
-            terms = _words(asked)
-            everything = [m for m in everything if relevant_text(asked, m.text)
-                          and not m.expires and m.source not in ("briefing", "calendar", "notification", "reflection")]
-            everything.sort(key=lambda m: (m.pinned, bool(owner and m.owner == owner),
-                                           len(terms & _words(m.text)), m.created), reverse=True)
-            self.note_used(everything[:limit])
-            return everything[:limit]
+            always = self.always(everything)
+            matched = [m for m in self.matching(asked, everything, owner) if m not in always]
+            always = always[-max(1, limit - min(len(matched), limit // 2)):]  # a very small limit still leaves room for both
+            matched = matched[: limit - len(always)]
+            if count:
+                about = {m.id for m in self.matching(asked, always, owner)} if always else set()
+                self.note_used([*(m for m in always if m.id in about), *matched])
+            return always + matched
         pinned = [m for m in everything if m.pinned][:limit]
         rest = [m for m in everything if not m.pinned]
         if owner:

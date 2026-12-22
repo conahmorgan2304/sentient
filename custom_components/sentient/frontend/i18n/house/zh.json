@@ -1997,5 +1997,7 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "现在也可以把 3D 房屋放到您自己创建的仪表板上，使用相同的布局和设置中的同一个开关。",
  "I sent it twice, but it hasn't changed.": "我发送了两次，但没有改变。",
  " I sent it twice, but it hasn't changed.": " 我发送了两次，但没有改变。",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "如果温控器没收到您要求的温度，Sentient 会再发送一次，并且在温度改变前不会说“完成”。"
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "如果温控器没收到您要求的温度，Sentient 会再发送一次，并且在温度改变前不会说“完成”。",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "记忆现在能传达给语音了：已固定的会随每个请求一起提供，其余的会根据您所问的内容找到，换一种说法也可以。",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "现在询问摄像头时也会遵循您的纠正，而与此无关的纠正不会再出现在简单的灯光指令中。"
 }

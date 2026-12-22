@@ -1997,5 +1997,7 @@
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "이제 직접 만든 대시보드에도 3D 집을 넣을 수 있습니다. 배치와 설정의 스위치는 그대로 함께 씁니다.",
  "I sent it twice, but it hasn't changed.": "두 번 보냈지만 바뀌지 않았습니다.",
  " I sent it twice, but it hasn't changed.": " 두 번 보냈지만 바뀌지 않았습니다.",
- "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "온도 조절기가 요청한 온도를 받지 못하면 Sentient가 다시 보내고, 바뀔 때까지 “완료”라고 말하지 않습니다."
+ "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "온도 조절기가 요청한 온도를 받지 못하면 Sentient가 다시 보내고, 바뀔 때까지 “완료”라고 말하지 않습니다.",
+ "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "이제 기억이 음성에 전달됩니다. 고정한 기억은 모든 요청에 함께 가고, 나머지는 다른 말로 물어도 질문 내용에 따라 찾습니다.",
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "이제 카메라에 대해 물을 때도 수정한 내용이 반영되며, 관련 없는 수정 내용은 단순한 조명 명령에 더 이상 따라오지 않습니다."
 }
