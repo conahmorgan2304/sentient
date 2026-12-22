@@ -389,6 +389,12 @@ class i{constructor(t,e,o,i){const{T:s}=t;this.T=s,this.w=o,this.h=i,this.c=e,th
     throw error;
   }
 }
+// The sidebar page shows the core by itself: closer, and without the dashboard's rings.
+coreOnly(){
+  this.stack.visible=false;
+  this.cam.fov=7;
+  this.cam.updateProjectionMatrix();
+}
 dispose(){
   if(this.disposed)return;
   this.disposed=true;

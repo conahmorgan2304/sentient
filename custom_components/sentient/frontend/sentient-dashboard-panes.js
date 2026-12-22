@@ -29,7 +29,7 @@ export const PANES_CSS = `
   .pane h2::after{order:2}
   .per{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
   .pc{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:38px;padding:7px 3px;border-radius:11px;border:1px solid #00fff724;background:#00fff708;min-width:0;text-align:center}
-  .pc ha-icon{display:none}  /* the command centre's perimeter tiles carry a name and a state, no icon */
+  .pc ha-icon{--mdc-icon-size:16px;color:var(--cyan)}
   .pc b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--sentient-dash-text-scale,1));letter-spacing:0.54px;color:#e6ffff}
   .pc span{font-size:calc(8px * var(--sentient-dash-text-scale,1));letter-spacing:1.12px;color:var(--muted);text-transform:uppercase}
   .stage.text-compensated .pc b{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
@@ -75,7 +75,7 @@ export const PANES_CSS = `
   .vr.a .pr{stroke:var(--amber);filter:drop-shadow(0 0 3px var(--amber))}
   .vr .n{position:absolute;left:0;right:0;top:15px;font-size:calc(10px * var(--sentient-dash-text-scale,1));font-weight:700;color:#eaffff}
   .vr .l{margin-top:2px;font-size:calc(6.5px * var(--sentient-dash-text-scale,1));letter-spacing:0.91px;color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .scope{display:block;width:100%;height:58px;border-radius:9px;background:#00fff706;border:1px solid #00fff718}
+  .scope{display:block;width:100%;height:34px;border-radius:9px;background:#00fff706;border:1px solid #00fff718}
   .scope polyline{fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
   .sleg{display:flex;gap:9px;margin-top:6px;font-size:calc(7.5px * var(--sentient-dash-text-scale,1));letter-spacing:0.9px;color:var(--muted);text-transform:uppercase;flex-wrap:wrap}
   .sleg span{display:flex;align-items:center;gap:4px}
@@ -98,7 +98,7 @@ export const PANES_CSS = `
   @keyframes meter{0%,100%{height:3px}50%{height:14px}}
   .np{display:flex;flex-direction:column;gap:7px}
   .np .npa{display:flex;gap:11px;align-items:center}
-  .pane:has(.np){flex:1.55}
+  .pane:has(.np){flex:1 1 auto}
   .np .npa img,.np .npz{width:64px;height:64px;flex:none;border-radius:12px;object-fit:cover;border:1px solid #00fff759;box-shadow:0 0 20px #00fff72e;background:#071018}
   .np .npt{font-size:calc(13px * var(--sentient-dash-text-scale,1));font-weight:700;color:#eaffff;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
   .np .npr{font-size:calc(10.5px * var(--sentient-dash-text-scale,1));color:var(--cyan);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -121,6 +121,15 @@ export const PANES_CSS = `
   .top .chips .chip.r{color:var(--red);border-color:#ff4b5c99}
   .top .chips .chip.g{color:var(--green);border-color:#3dffa866}
   .top .chips .chip.b{color:#7fd8ff;border-color:#2f9bff80}
+  .qls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .ql{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;min-height:58px;padding:8px 3px 9px;border-radius:12px;border:1px solid #00fff724;background:#00fff708;color:#c9dfe6;overflow:hidden}
+  .ql ha-icon{--mdc-icon-size:19px;color:#7d9aa6}
+  .ql b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(9px * var(--sentient-dash-text-scale,1));font-weight:650}
+  .ql span{font-size:calc(7.5px * var(--sentient-dash-text-scale,1));font-weight:700;letter-spacing:.9px;color:var(--muted);text-transform:uppercase}
+  .ql i{position:absolute;left:0;bottom:0;height:2px;background:var(--cyan);box-shadow:0 0 7px var(--cyan)}
+  .ql.on{border-color:#00fff7b0;background:radial-gradient(circle at 50% 20%,#00fff730,#00fff70d);box-shadow:0 0 13px #00fff72e}
+  .ql.on ha-icon,.ql.on span{color:var(--cyan)} .ql.on ha-icon{filter:drop-shadow(0 0 6px #00fff7)} .ql.on b{color:#fff}
+  .ql.x{opacity:.45}
   .strip{display:flex;flex:1;min-width:0;margin:0 12px;border:1px solid #00fff724;border-radius:11px;background:#00fff706;overflow:hidden}
   .strip .si{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;min-width:0;padding:4px 6px;border:0;border-left:1px solid #00fff71f;background:none}
   .strip .si:first-child{border-left:0}
@@ -133,6 +142,31 @@ export const PANES_CSS = `
   .strip .si.r ha-icon,.strip .si.r b{color:var(--red)}
   .strip .si.b ha-icon,.strip .si.b b{color:#7fd8ff}
   .stage.portrait .strip{display:none}
+  /* Beside the orb the columns are short: one line for each thing, so a panel shows all of it without scrolling. */
+  .stage:not(.phone) .rail .pane{padding:12px 14px 10px}
+  .stage:not(.phone) .rail .pane h2{margin-bottom:8px}
+  .stage:not(.phone) .rail .att{padding:5px 9px;margin-bottom:4px}
+  .stage:not(.phone) .rail .att>div{flex:1;min-width:0;display:flex;align-items:baseline;gap:10px}
+  .stage:not(.phone) .rail .att b{flex:1 1 auto;letter-spacing:.7px}
+  .stage:not(.phone) .rail .att span{flex:0 1 auto;max-width:60%;min-width:0;margin:0;text-align:right}
+  .stage:not(.phone) .rail .sit{padding:4px 0;gap:8px}
+  .stage:not(.phone) .rail .sit ha-icon{--mdc-icon-size:16px}
+  .stage:not(.phone) .rail .sit div{line-height:1.25}
+  .stage:not(.phone) .rail [data-rail=voices]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  .stage:not(.phone) .rail .sat{margin:0;padding:6px 8px;gap:7px}
+  .stage:not(.phone) .rail .sat em{display:none}
+  .stage:not(.phone) .rail .sat span{min-width:0}
+  .stage:not(.phone) .rail .sat:not(.x,.l,.p,.s) span{display:none}
+  .stage:not(.phone) .rail .ql{min-height:50px;padding:5px 3px 6px;gap:2px}
+  .stage:not(.phone) .rail .vr svg{max-width:44px}
+  .stage:not(.phone) .rail .vr .n{top:12px}
+  .stage:not(.phone) .rail .scope{height:22px}
+  .stage.portrait:not(.phone) .rail .per{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+  .stage.portrait:not(.phone) .rail .pc{padding:5px 2px}
+  .stage.portrait:not(.phone) .rail .np :is(.npq,.npm){display:none}
+  .stage.portrait:not(.phone) .rail .pane{padding:10px 14px 7px}
+  .stage.portrait:not(.phone) .rail .att{padding:4px 9px}
+  .stage.portrait:not(.phone) .rail .np :is(.npa img,.npz){width:48px;height:48px}
   .stage.phone :is(.pc span,.ev .k,.sit .k,.vr .l,.sleg,.sat span,.sat small,.np .npv,.np .nptt,.np .npm){font-size:calc(9px * var(--sentient-dash-text-scale,1))}
 `;
 
@@ -291,9 +325,8 @@ export function tick(root, now) {
 export function situation(ctx) {
   const rows = [];
   const alarm = ctx.p.alarm.map((id) => ctx.state(id)).find(ok);
-  const open = ctx.p.contacts.filter((id) => ctx.state(id)?.state === "on");
-  if (alarm) {
-    rows.push(["mdi:shield-half-full", "Security", `${ctx.displayState?.(alarm) || (alarm.state === "disarmed" ? "Disarmed" : String(alarm.state).replaceAll("_", " "))}${open.length ? ` · ${open.map((id) => shortName(ctx.name(id)).toLowerCase()).join(", ")} open` : ""}`, open.length ? "a" : ""]);
+  if (alarm && !ctx.p.contacts.length) {  // with doors and windows chosen, Perimeter beside it already says this
+    rows.push(["mdi:shield-half-full", "Security", ctx.displayState?.(alarm) || (alarm.state === "disarmed" ? "Disarmed" : String(alarm.state).replaceAll("_", " ")), ""]);
   }
   const said = list(ctx.sensor("last_spoken")?.attributes?.log).find((line) => line.said);
   if (said) rows.push(["mdi:account-voice", `Last said · ${clock(said.time, ctx.locale)}`, `“${said.said}”`, ""]);
@@ -307,17 +340,30 @@ export function situation(ctx) {
   const thought = list(ctx.sensor("mind")?.attributes?.thoughts)[0];
   if (thought) rows.push(["mdi:head-lightbulb-outline", "Sentient observes", String(thought), "b"]);
   const house = ctx.sensor("house"), room = ctx.sensor("likely_room");
-  if (ok(house)) rows.push(["mdi:home-heart", "House", String(house.state).replaceAll("_", " "), ""]);
   // The next morning alarm from the phones (Sentient's mornings follow it), from the evening before until it rings.
   const alarmAt = new Date(house?.attributes?.next_alarm || "");
   const ahead = alarmAt.getTime() - Date.now();
   if (ok(house) && Number.isFinite(ahead) && ahead > -60000 && ahead <= 18 * 3600000) {
     rows.push(["mdi:alarm", "Morning alarm", `${alarmAt.toLocaleDateString(ctx.locale, {weekday:"short"})} ${clock(alarmAt, ctx.locale)}${house.attributes.warm_by_alarm ? " · warm by then" : ""}`, ""]);
   }
+  if (ok(house)) rows.push(["mdi:home-heart", "House", String(house.state).replaceAll("_", " "), ""]);
   if (ok(room)) rows.push(["mdi:map-marker-radius-outline", "Likely room", String(room.state), ""]);
-  const html = rows.slice(0, 5).map(([icon, label, text, level]) =>
+  const html = rows.slice(0, 4).map(([icon, label, text, level]) =>
     `<div class="sit ${level}"><ha-icon icon="${icon}"></ha-icon><div><span class="k">${esc(label)}</span>${esc(text)}</div></div>`).join("");
   return {html:html || "<p>No house status yet.</p>"};
+}
+
+/* One tap for each light, up to eight, the ones that are on first in their glow. */
+export function quick(ctx) {
+  const lights = ctx.p.lights.filter((id) => ctx.state(id));
+  const on = lights.filter((id) => ctx.state(id).state === "on").length;
+  const html = lights.slice(0, 8).map((id) => {
+    const state = ctx.state(id), lit = state.state === "on";
+    const level = lit ? Math.round((num(state.attributes?.brightness) || 255) / 2.55) : 0;
+    const label = !ok(state) ? "Offline" : lit ? (state.attributes?.brightness ? `${level}%` : "On") : "Off";
+    return `<button type="button" class="ql${lit ? " on" : ""}${ok(state) ? "" : " x"}" data-toggle="${esc(id)}" data-hold="${esc(id)}" aria-pressed="${lit}"><ha-icon icon="${esc(state.attributes?.icon || (lit ? "mdi:lightbulb-on" : "mdi:lightbulb-outline"))}"></ha-icon><b>${esc(ctx.name(id).replace(/\s+lights?$/i, "") || ctx.name(id))}</b><span>${esc(label)}</span><i style="width:${level}%"></i></button>`;
+  }).join("");
+  return {html:html ? `<div class="qls">${html}</div>` : "", none:!html, tag:lights.length ? `${on} / ${lights.length}` : ""};
 }
 
 const ring = (fraction, value, label, level) => {

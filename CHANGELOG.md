@@ -6,6 +6,16 @@
   - Card options: `view: house` shows only the house, and `back: /your-dashboard/page` is where its Dashboard button goes (without it, the page before).
   - With House view switched off, the card says so and loads none of it.
 
+## 1.92.2
+
+- **A new look for the Sentient page.** The Overview opens with the same living orb the Sentient Dashboard uses, inside a ring that shows today hour by hour. The clock, what Sentient is doing, who is where and the modes sit around it. The orb draws only while it is on screen and holds still when the device asks for reduced motion.
+- **Memories as a map.** Mind draws each memory as a star, grouped by kind. A bigger star is used more, a brighter one was used more recently, and lines join memories about the same person, room or thing. Tapping one opens it. Only administrators see the map, and it is hidden while guests are in.
+- **Far less scrolling.** On a tablet or computer, Overview, House, Mind and Security now fit the screen. Each column gives its room to what needs attention first; a card that doesn't fit keeps its title and count, or shows its first lines, and opens in full with one tap. On a phone the pages are much shorter, and a tap opens a card where it is. The side panels on the Sentient Dashboard show everything in one line each instead of scrolling.
+- **Features moved.** The long list on Mind is now one row under “Memory & privacy” that opens its own page. It turns amber when something has a problem.
+- **Learning you can see.** The learning figures are now rings with a trend line under them.
+- **Settings.** The front page shows at a glance which pages have something switched on, and how many optional features are in use.
+- **The Sentient Dashboard.** A larger clock and date, the views centred, the status at the right, and a Lights panel where one tap switches a light and a hold opens its controls. The animation in the centre is unchanged.
+
 ## 1.92.1
 
 - **A skill it has learned now runs when you ask for it.** After a new skill was agreed to, asking for it could still get "I'm still learning how to do that". The request had the words "10 minutes" in it, so the voice was given its timers but neither the list of routines nor the tool that runs them. Your routines are now always offered to the voice, and learned skills are marked as ready.

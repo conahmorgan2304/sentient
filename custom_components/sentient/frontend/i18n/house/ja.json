@@ -1991,5 +1991,8 @@
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "家を3Dモデルで見られます。実際の照明で照らされた部屋、開いているドア、温度、カメラ、Sentientが覚えていることに加え、直近の一日をさかのぼれます。設定で「家のビュー」をオンにしてください。",
  "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "設定 → このページ で自分の間取りを描けます。部屋、ドア、窓、階段をドラッグして家に合わせてください。ワンタップで家とダッシュボードを切り替えます。",
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentientが覚えたスキルを頼むと、まだ学習中と言わずに実行するようになりました。",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentientのページが新しくなりました。中央に生きたオーブがあり、その周りに一日がリングとして描かれます。",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「考えていること」では、管理者にSentientの記憶が星の地図として表示されるようになりました。星をタップすると読めます。",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientダッシュボードのヘッダーが見やすくなり、ワンタップで照明を切り替えられる「照明」パネルが加わりました。",
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3Dの家を、自分で作ったダッシュボードにも置けるようになりました。間取りも設定のスイッチも共通です。"
 }

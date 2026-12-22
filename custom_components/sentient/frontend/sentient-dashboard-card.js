@@ -27,7 +27,7 @@
   ];
   const RAILS = [
     [["perimeter","Perimeter"],["attention","Attention"],["stream","Sentient Stream"]],
-    [["situation","Situation"],["vitals","Core Vitals"],["voices","Voice Nodes"]],
+    [["situation","Situation"],["quick","Lights"],["vitals","Core Vitals"],["voices","Voice Nodes"]],
   ];
   const panel = (title, contents) => `<section class="pane"><h2><span class="ttl">${esc(title)}</span><span class="tag"></span></h2><div class="pane-body">${contents}</div></section>`;
   const dash = "—";
@@ -264,7 +264,7 @@
     .rail{position:absolute;width:290px;top:68px;bottom:72px;display:flex;flex-direction:column;gap:10px}
     .left{left:20px}.right{right:20px}
     .pane{padding:14px;min-height:0;overflow:auto;scrollbar-width:thin;border-color:#00fff735}
-    .rail .pane{flex:1}
+    .rail .pane{flex:1 1 auto}  /* room by need: a long list gets what a short one leaves */
     /* A cyan glow along the bottom edge while a panel has more below; the first layer moves with the text and covers it at the end. */
     .rail .pane,.pg>.pane{background:linear-gradient(#0a111b00,#0a111b 45%) 0 100%/100% 24px no-repeat local,linear-gradient(transparent,#00fff72e) 0 100%/100% 14px no-repeat scroll,linear-gradient(145deg,#0d1724f7,#080e18fa)}
     .pane h2,.drawer h2{margin:0 0 10px;color:#d7fcff;letter-spacing:1.98px;font-size:calc(11px * var(--sentient-dash-text-scale,1));text-transform:uppercase;display:flex;align-items:center;gap:8px}
@@ -316,7 +316,7 @@
     /* portrait screens (a tablet or fridge screen stood upright): the orb on top, the two rails side by side below */
     .stage.portrait{width:768px;height:1280px}
     .stage.portrait .cluster{left:-256px;top:48px}  /* moved, not transformed: a transform would cut the hologram off from the blend behind it */
-    .stage.portrait .rail{top:auto;bottom:80px;height:400px;width:calc(50% - 26px)}
+    .stage.portrait .rail{top:auto;bottom:80px;height:450px;width:calc(50% - 26px)}
     .stage.portrait .top .chips{display:none}
     .stage.portrait .navs{margin-left:8px}
     .stage.portrait .navs button{padding:8px 9px}
@@ -365,6 +365,44 @@
     .stage.under>:not(.drawer,.camera-deck,.native-actions){visibility:hidden}
     .stage.under :is(.drawer,.camera-deck.visible){pointer-events:auto}
     .stage.inactive :is(canvas,.fallback,.rail,.dock,.navs,.chips,.deep-page){visibility:hidden}
+    /* ---------- the command-centre look: a clock, the views in the middle, and cards lit along their top edge ---------- */
+    .stage{background:radial-gradient(ellipse at 50% 47%,#06202b 0%,#040d15 42%,#02060d 78%)}
+    .top{top:14px;left:20px;right:20px;height:46px;justify-content:flex-start;gap:12px}
+    .top .brand>ha-icon{display:none}
+    .brand{gap:0}
+    .now{order:1;flex:none;white-space:nowrap}
+    .top time{display:block;font-size:calc(30px * var(--sentient-dash-text-scale,1));line-height:1;font-weight:700;letter-spacing:.8px;color:#fff;text-shadow:0 0 16px #00fff780}
+    .now small{display:block;margin-top:5px;font-size:calc(8px * var(--sentient-dash-text-scale,1));font-weight:700;letter-spacing:1.6px;color:var(--muted);text-transform:uppercase}
+    .top .chips{order:2;margin:0;gap:4px 5px;flex-wrap:wrap;width:214px;max-height:50px;overflow:hidden;align-content:center}
+    .top .chips span.chip{padding:3px 8px;background:#04111acc}
+    .navs{position:absolute;left:50%;transform:translateX(-50%);margin:0;gap:3px;padding:4px;border-radius:15px;border:1px solid #00fff733;background:#030e16e6}
+    .navs button{padding:9px 10px;border-color:transparent;border-radius:11px;background:none;color:#9cc4d0}
+    .navs button[aria-current=page]{color:#eaffff;border-color:#00fff7b0;background:linear-gradient(180deg,#00fff738,#00fff712);box-shadow:0 0 14px #00fff738,inset 0 0 10px #00fff71f}
+    .top .strip{order:3;flex:none;width:384px;margin:0 0 0 auto;border-color:#00fff72b;border-radius:13px;background:#030e16b3}
+    .tile,.pane,.drawer{background:linear-gradient(170deg,#061823f5,#030a12f5);border-color:#00fff738;border-radius:15px}
+    .rail .pane,.pg>.pane{background:linear-gradient(#050f1700,#050f17 45%) 0 100%/100% 24px no-repeat local,linear-gradient(transparent,#00fff72e) 0 100%/100% 14px no-repeat scroll,linear-gradient(170deg,#061823f5,#030a12f5)}
+    .rail .pane{position:relative}
+    .drawer,.stage.phone .drawer{background:linear-gradient(170deg,#071b26,#030a12)}
+    .top .strip .si{flex:1 1 auto;gap:5px;padding:4px 5px}
+    .top .strip .si span{letter-spacing:.5px}
+    .tile::before,.rail .pane h2::before,.drawer::before{content:"";position:absolute;top:-1px;left:16px;width:34px;height:2px;border-radius:2px;background:var(--cyan);box-shadow:0 0 9px 1px #00fff7b8}
+    .tile.held::before{background:var(--amber);box-shadow:0 0 9px 1px #ffbe55b8}
+    .tile{box-shadow:0 0 18px #00c8dc12}
+    .tile output{font-weight:700;letter-spacing:.6px;text-shadow:0 0 12px #00fff773}
+    .tile.held output{text-shadow:0 0 12px #ffbe5573}
+    .bars i{height:3px;flex:0 1 20px}
+    .pane h2{color:var(--cyan);text-shadow:0 0 8px #00fff766}
+    .rail .pane[data-pane=quick],.rail .pane[data-pane=vitals]{flex:none}
+    .dock{border-color:#00fff733;background:#030e16f2}
+    .dock button{padding:11px 15px;border-color:#00fff733;border-radius:13px;background:linear-gradient(170deg,#06182399,#030a1299)}
+    .dock button[aria-pressed=true]{color:#fff;border-color:#ffbe55b0;background:#ffbe5522}
+    .stage.portrait .top .chips,.stage.portrait .rail .pane[data-pane=quick]{display:none}
+    .stage.portrait .navs{margin:0;left:auto;right:0;transform:none}
+    .stage.phone .now{display:none}
+    .stage.phone :is(.top,.dock){background:#040c14}
+    .stage.phone .top{height:auto}
+    .stage.phone .navs{position:static;transform:none;padding:0;border:0;background:none}
+    .stage.phone .tile{position:relative;left:auto!important;top:auto!important}
   `;
 
   class SentientDashboard extends HTMLElement {
@@ -504,7 +542,7 @@
         <div class="status"><b>Standby</b><small>Tap to talk</small></div></div>
         <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
           <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}<button type="button" data-house hidden><ha-icon icon="mdi:home-variant-outline"></ha-icon>House</button></nav>
-          <div class="strip"></div><div class="chips"></div><time></time></div>
+          <div class="strip"></div><div class="chips"></div><div class="now"><time></time><small></small></div></div>
         ${RAILS.map((items,i) => `<aside class="rail ${i===0?"left":"right"}">${items.map(([id,label]) => panel(label,`<div data-rail="${id}"></div>`)).join("")}</aside>`).join("")}
         <section class="deep-page" hidden></section>
         <footer class="dock" aria-label="Quick controls">
@@ -955,7 +993,7 @@
         return;
       }
       const ctx = this._paneContext();
-      const titles = {perimeter:"Perimeter", attention:"Attention", stream:"Sentient Stream", situation:"Situation", vitals:"Core Vitals", voices:"Voice Nodes"};
+      const titles = {perimeter:"Perimeter", attention:"Attention", stream:"Sentient Stream", situation:"Situation", quick:"Lights", vitals:"Core Vitals", voices:"Voice Nodes"};
       const empty = {
         perimeter:"No contact sensors selected.", stream:"No recent Sentient activity.", situation:"No house status yet.", voices:"No Assist satellites selected.",
       };
@@ -964,6 +1002,8 @@
         const element = this._rails.get(key);
         this._replace(element, out.html || `<p>${empty[key] || ""}</p>`);
         const pane = element.closest(".pane");
+        pane.dataset.pane = key;
+        pane.hidden = Boolean(out.none);
         const heading = pane.querySelector(".ttl"), tag = pane.querySelector(".tag");
         const title = out.title || titles[key];
         if (heading.dataset.title !== title) { heading.dataset.title = title; heading.textContent = title; }
@@ -1090,6 +1130,7 @@
         this._displayMinute = minute;
         this._clockLocale = locale;
         this._time.textContent = new Date(now).toLocaleTimeString(locale, {hour:"2-digit", minute:"2-digit"});
+        this._time.nextElementSibling.textContent = new Date(now).toLocaleDateString(locale, {weekday:"long", day:"numeric", month:"long"});
       }
       const totals = this._timerTotals;
       const timers = [];

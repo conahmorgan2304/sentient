@@ -1991,5 +1991,8 @@
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "ดูบ้านของคุณเป็นแบบจำลอง 3 มิติ: ห้องที่สว่างด้วยไฟจริง ประตูที่เปิดอยู่ อุณหภูมิ กล้อง และสิ่งที่ Sentient จำไว้ พร้อมย้อนดูวันล่าสุดได้ เปิด “มุมมองบ้าน” ในการตั้งค่า",
  "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "วาดผังของคุณเองในการตั้งค่า → หน้านี้: ลากห้อง ประตู หน้าต่าง และบันไดจนตรงกับบ้านของคุณ แตะครั้งเดียวเพื่อสลับระหว่างบ้านกับแดชบอร์ด",
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "เมื่อขอทักษะที่ Sentient เรียนรู้แล้ว ตอนนี้จะทำให้ทันที แทนที่จะบอกว่ายังเรียนรู้อยู่",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "หน้า Sentient มีโฉมใหม่: ลูกแก้วที่มีชีวิตอยู่ตรงกลาง และวันของคุณวาดเป็นวงแหวนล้อมรอบ",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“ความคิด” แสดงความทรงจำของ Sentient ให้ผู้ดูแลระบบเห็นเป็นแผนที่ดวงดาวแล้ว แตะดาวเพื่ออ่าน",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "แดชบอร์ด Sentient มีส่วนหัวที่ชัดเจนขึ้นและแผง “ไฟ” ที่แตะครั้งเดียวก็เปิดหรือปิดไฟได้",
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "ตอนนี้วางบ้าน 3 มิติบนแดชบอร์ดที่คุณสร้างเองได้แล้ว โดยใช้ผังเดียวกันและสวิตช์เดียวกันในการตั้งค่า"
 }

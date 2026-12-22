@@ -18,6 +18,11 @@ NOTES: dict[str, list[str]] = {
     "1.93.0": [
         "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.",
     ],
+    "1.92.2": [
+        "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
+        "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.",
+        "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.",
+    ],
     "1.92.1": [
         "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.",
     ],
