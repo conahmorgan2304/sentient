@@ -2009,5 +2009,10 @@
  "still moving about in {a} rooms": "まだ{a}部屋で動きがあります",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "夕方の早い時間に「おやすみ」と言っても、家が朝まで就寝中のままになることはなくなりました。まだ人が動いていれば終了します。",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistantを再起動しても誰かが帰宅したようには見えなくなり、消去した問題がスマートフォンに再送されることもなくなりました。",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "アップデート後、タブレットやスマートフォンに、保存された古いコピーではなくSentientの新しいページがすぐ表示されるようになりました。"
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "アップデート後、タブレットやスマートフォンに、保存された古いコピーではなくSentientの新しいページがすぐ表示されるようになりました。",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "朝のアラームが鳴りましたが、そのスマートフォンが家にないため、何もオンにしませんでした",
+ "What you set for the morning alarm didn't run": "朝のアラームに設定した動作は実行されませんでした",
+ "Something you set for the morning alarm was offline": "朝のアラームに設定したもののうち、オフラインのものがありました",
+ "The morning alarm rang, so what you set for it was done": "朝のアラームが鳴ったので、設定した動作を実行しました",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "スマートフォンの朝のアラームで、電気ケトルや照明などをオンにできるようになりました。設定 → 静かで部屋も広い で選べます。"
 }

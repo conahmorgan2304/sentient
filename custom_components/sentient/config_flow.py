@@ -698,6 +698,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("alarm_sensors", **d("alarm_sensors", [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="timestamp", multiple=True)
             ),
+            vol.Required("alarm_ring", **d("alarm_ring", False)): selector.BooleanSelector(),
+            vol.Optional("alarm_actions", **d("alarm_actions", [])): selector.ActionSelector(),
             vol.Required(CONF_FORESIGHT, **d(CONF_FORESIGHT, True)): selector.BooleanSelector(),
             vol.Required(CONF_FORESIGHT_TIME, **d(CONF_FORESIGHT_TIME, DEFAULT_FORESIGHT_TIME)): selector.TimeSelector(),
             vol.Optional(CONF_APPLIANCES, **d(CONF_APPLIANCES, [])): selector.EntitySelector(

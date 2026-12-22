@@ -2009,5 +2009,10 @@
  "still moving about in {a} rooms": "ainda há movimento em {a} cômodos",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Um boa noite dito no começo da noite não deixa mais a casa dormindo até de manhã: ele termina se ainda houver gente se movimentando.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Reiniciar o Home Assistant não parece mais alguém chegando em casa, e os problemas que você limpou não são enviados de novo ao seu celular.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, tablets e celulares agora mostram na hora as páginas novas do Sentient, e não uma cópia antiga salva."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, tablets e celulares agora mostram na hora as páginas novas do Sentient, e não uma cópia antiga salva.",
+ "The morning alarm rang, but its phone isn't at home, so nothing was switched on": "O alarme da manhã tocou, mas o celular não está em casa, então nada foi ligado",
+ "What you set for the morning alarm didn't run": "O que você definiu para o alarme da manhã não foi executado",
+ "Something you set for the morning alarm was offline": "Algo que você definiu para o alarme da manhã estava offline",
+ "The morning alarm rang, so what you set for it was done": "O alarme da manhã tocou, então foi feito o que você definiu para ele",
+ "Your phone's morning alarm can now switch things on, such as the kettle or a light. Choose them in Settings → Quiet & rooms.": "O alarme da manhã do seu celular agora pode ligar coisas, como a chaleira ou uma luz. Escolha em Configurações → Silêncio e quartos."
 }
