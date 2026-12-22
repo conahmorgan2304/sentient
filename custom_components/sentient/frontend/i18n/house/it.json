@@ -2001,5 +2001,6 @@
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "I ricordi ora arrivano alla voce: quelli fissati accompagnano ogni richiesta e gli altri vengono trovati in base a ciò che chiedi, anche con altre parole.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Le tue correzioni ora valgono quando chiedi di una telecamera, e quelle su altro non accompagnano più un semplice comando per la luce.",
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "La dashboard di Sentient ora dice cosa non va quando una batteria è scarica o un dispositivo è offline.",
+ "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "Nella pagina «Mente» le schede non tagliano più a metà un indicatore o una riga, e «Su di sé» è di nuovo breve.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "La casa in 3D ora tiene il giardino fuori, a terra, anche se in Home Assistant ha un piano tutto suo."
 }

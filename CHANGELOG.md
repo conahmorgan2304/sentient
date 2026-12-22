@@ -1,10 +1,16 @@
 # Changelog
 
-## 1.93.4
+## 1.93.5
 
 - **The garden is outside again in the 3D house.** If Home Assistant has the garden on a floor of its own, the first layout drew that floor as a storey, so the house looked pulled apart with a lawn in the middle. The garden, any area picked under Outdoor areas in Settings and anything else on a floor that is only a name for the outdoors now sit on the ground: a front door or drive area before the house, the rest behind it. A roof garden stays on the roof.
 - **A layout already saved that way is put right** when it's shown and in the editor, if its areas are picked under Outdoor areas. Otherwise, "Back to the first layout" in the editor does it.
 - **A room called "Cameras" no longer gets a bed.** The name was taken for the Italian for bedroom.
+
+## 1.93.4
+
+- **Nothing on the Sentient page is sliced in half.** A card too long for its column is now cut after its last whole row, on Overview, House, Mind and Security. Before, "How I'm learning" could stop halfway through its dials.
+- **The learning dials come first**, with the trend line under them, and stay in view on shorter screens.
+- **About itself is short again.** Failed self-test questions were pasted in whole, with the names of the tools used. It now says how many were answered wrongly; each one is under "Household questions".
 
 ## 1.93.3
 

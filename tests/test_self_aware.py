@@ -185,3 +185,16 @@ async def test_the_mind_sensor_never_runs_the_self_check_inside_its_update(hass:
         await hass.async_block_till_done()
         assert check.call_count >= 1  # worked out straight after, outside the update
     assert sa._cache is not None and not sa._refreshing
+
+
+async def test_failed_self_test_questions_are_counted_not_quoted(hass: HomeAssistant) -> None:
+    """22 Dec: three failed questions filled the Mind page with whole answers and the names of the tools used."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    asked = [{"kind": "selftest", "name": f"Self-test: {n}", "text": f"Asked “{n}”, the voice said “…” (it used GetLiveContext)"} for n in range(3)]
+    rt.health.issues = [{"kind": "battery", "name": "Loft sensor", "level": 7, "entity_id": "sensor.loft"}, *asked]
+    health = next(c for c in rt.selfaware.status() if c["name"] == "House health")
+    assert health["status"] == "limited" and health["why"] == "Loft sensor is at 7%; 3 self-test questions answered wrongly"
+    rt.health.issues = asked[:1]
+    health = next(c for c in rt.selfaware.status() if c["name"] == "House health")
+    assert health["why"] == "1 self-test question answered wrongly"
