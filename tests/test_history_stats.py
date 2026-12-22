@@ -69,6 +69,23 @@ async def test_most_used_device_answers_from_the_record(hass: HomeAssistant):
     assert totals["devices"][0]["put_on_by"] == {"Sentient": 1}
 
 
+async def test_a_thermostat_left_on_is_not_said_to_have_run_all_week(hass: HomeAssistant):
+    """Live, 22 Dec: "what's been used the most?" ended with the heating "running continuously for the whole week"."""
+    rt = (await _setup(hass)).runtime_data
+    now = dt_util.utcnow().timestamp()
+    hass.states.async_set("climate.main", "heat_cool", {"friendly_name": "Heating"})
+    hass.states.async_set("light.hall", "off", {"friendly_name": "Hall light"})
+    await _record(rt, [row("climate.main", now - 6 * 86400, "off", "heat_cool", name="Heating"),
+                       row("light.hall", now - 7200, "off", "on", name="Hall light"),
+                       row("light.hall", now - 3600, "on", "off", name="Hall light")])
+    out = await rt.brain.async_history(None, 7 * 24, summary="most_used")
+    assert [d["device"] for d in out["longest_on"]] == ["Hall light"]
+    heating = (await rt.brain.async_history("climate.main", 7 * 24, summary="totals"))["devices"][0]
+    assert "time_on" not in heating and heating["switched_on_for"] == "144 h" and "not how long it was heating" in heating["means"]
+    by_day = await rt.brain.async_history("climate.main", 48, summary="by_day")
+    assert "not how long it was heating" in by_day["means"]
+
+
 async def test_compare_and_by_day_and_honest_limits(hass: HomeAssistant):
     rt = (await _setup(hass)).runtime_data
     noon = dt_util.start_of_local_day() + timedelta(hours=1)

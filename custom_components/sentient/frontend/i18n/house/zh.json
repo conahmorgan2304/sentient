@@ -1986,5 +1986,6 @@
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "供暖已经用完今天的 {a}，所以我把它调低到 {b}°。",
  "I didn't do the rest: Home Assistant wasn't running at the time.": "其余的我没有做：当时 Home Assistant 没有运行。",
  "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "可以询问家中几周、几个月的生活：“上次整夜开着供暖是什么时候？”或“我们每个月用了多少烘干机？”。答案来自真实记录，并说明记录从何时开始。",
- "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "“账单猛涨的那一周有什么不同？”会找出那一周并与之前几周比较：能源、开启时长和温度。在设置中打开“多年记住家中生活”。"
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "“账单猛涨的那一周有什么不同？”会找出那一周并与之前几周比较：能源、开启时长和温度。在设置中打开“多年记住家中生活”。",
+ "A thermostat that was only left switched on is no longer said to have been heating all week.": "只是保持开启的温控器，不会再被说成整个星期都在供暖。"
 }

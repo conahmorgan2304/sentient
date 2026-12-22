@@ -1986,5 +1986,6 @@
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "暖房が今日の{a}をもう使い切ったので、{b}°に下げました。",
  "I didn't do the rest: Home Assistant wasn't running at the time.": "残りは行いませんでした。その時刻に Home Assistant が動いていませんでした。",
  "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "家での数週間や数か月について聞けます。「最後に一晩中暖房をつけていたのはいつ？」「毎月どれだけ乾燥機を使った？」。答えは実際の記録から出し、いつからの記録かも伝えます。",
- "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "「請求が跳ね上がった週は何が違った？」と聞くと、その週を見つけて前の週と比べます。エネルギー、動いていた時間、温度です。設定で「家での暮らしを何年も覚えておく」をオンにしてください。"
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "「請求が跳ね上がった週は何が違った？」と聞くと、その週を見つけて前の週と比べます。エネルギー、動いていた時間、温度です。設定で「家での暮らしを何年も覚えておく」をオンにしてください。",
+ "A thermostat that was only left switched on is no longer said to have been heating all week.": "オンのままだっただけのサーモスタットを、1週間ずっと暖房していたとは言わなくなりました。"
 }
