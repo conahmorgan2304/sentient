@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "O Sentient agora conquista liberdade tarefa por tarefa: uma boa sequência o deixa fazer mais sem perguntar, e uma decisão ruim o torna mais cuidadoso na hora.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "O Sentient agora cria as próprias habilidades. Peça algo que ele ainda não sabe fazer; ele descobre como, testa sem tocar em nada e mostra na página Pensamentos. Diga sim e ele aprende de vez.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Uma habilidade aprendida é verificada antes de cada uso, nunca pode usar fechaduras, alarmes, garagens ou portões, e se conserta com o seu sim se falhar duas vezes.",
- "Couldn't learn a skill: {a}": "Não consegui aprender uma habilidade: {a}"
+ "Couldn't learn a skill: {a}": "Não consegui aprender uma habilidade: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Deixei {a} como estava, porque você me disse para não usar isso para esse fim.",
+ "you've had to say this more than once; one clear note works better": "você teve que dizer isso mais de uma vez; uma única nota clara funciona melhor",
+ "Kept to a correction: {a}": "Correção respeitada: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "As correções agora valem: o Sentient encontra a certa para o seu pedido e, se a IA usar um dispositivo descartado, ele volta na hora a como estava e o certo é usado.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Ele aprende quanto brilho você gosta em uma luz e quanto calor em um cômodo em cada hora do dia, e se guia por isso quando você não diz um nível.",
+ "Tried again and answered it: {a}": "Tentei de novo e respondi: {a}",
+ "a question it got wrong before": "uma pergunta que deu errado antes",
+ "Wrote up something I keep getting wrong: {a}": "Descrevi algo que continuo errando: {a}",
+ "on the Mind page, with a suggested fix": "na página Pensamentos, com uma correção sugerida",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Quando continua errando algo que nenhuma configuração resolve, ele tenta de novo à noite e depois descreve na página Pensamentos, com as provas e uma mudança sugerida."
 }

@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "ตอนนี้ Sentient ได้อิสระทีละประเภทงาน: ทำได้ดีต่อเนื่องก็ทำได้มากขึ้นโดยไม่ต้องถาม และพลาดครั้งเดียวก็ระวังมากขึ้นทันที",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "ตอนนี้ Sentient สร้างทักษะของตัวเองได้ ขอสิ่งที่ยังทำไม่ได้ ระบบจะหาวิธี ลองโดยไม่แตะต้องอะไร และแสดงในหน้าความคิด ตกลงแล้วระบบจะทำได้ตลอดไป",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "ทักษะที่เรียนแล้วถูกตรวจก่อนทำงานทุกครั้ง ใช้ล็อก สัญญาณเตือน ประตูโรงรถ หรือประตูรั้วไม่ได้เด็ดขาด และซ่อมตัวเองเมื่อคุณตกลงหากพลาดสองครั้ง",
- "Couldn't learn a skill: {a}": "เรียนรู้ทักษะไม่สำเร็จ: {a}"
+ "Couldn't learn a skill: {a}": "เรียนรู้ทักษะไม่สำเร็จ: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "ฉันปล่อย {a} ไว้ตามเดิม เพราะคุณเคยบอกว่าอย่าใช้สำหรับเรื่องนี้",
+ "you've had to say this more than once; one clear note works better": "เรื่องนี้ต้องพูดมากกว่าหนึ่งครั้ง บันทึกที่ชัดเจนเพียงข้อเดียวจะได้ผลดีกว่า",
+ "Kept to a correction: {a}": "ทำตามการแก้ไข: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "การแก้ไขมีผลจริงแล้ว: Sentient หาข้อที่ตรงกับคำขอของคุณ และหาก AI ยังใช้อุปกรณ์ที่คุณห้าม จะคืนค่าเดิมทันทีและใช้อุปกรณ์ที่ถูกต้อง",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "เรียนรู้ว่าคุณชอบไฟสว่างแค่ไหนและห้องอุ่นแค่ไหนในแต่ละช่วงของวัน และใช้ตามนั้นเมื่อคุณไม่ได้บอกระดับ",
+ "Tried again and answered it: {a}": "ลองอีกครั้งและตอบได้แล้ว: {a}",
+ "a question it got wrong before": "คำถามที่เคยตอบผิด",
+ "Wrote up something I keep getting wrong: {a}": "ฉันบันทึกสิ่งที่ทำผิดซ้ำๆ ไว้แล้ว: {a}",
+ "on the Mind page, with a suggested fix": "ในหน้าความคิด พร้อมวิธีแก้ที่แนะนำ",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "เมื่อทำบางอย่างผิดซ้ำๆ ที่ไม่มีการตั้งค่าใดแก้ได้ ระบบจะลองใหม่ตอนกลางคืน แล้วเขียนบันทึกไว้ในหน้าความคิดพร้อมหลักฐานและการแก้ไขที่แนะนำ"
 }

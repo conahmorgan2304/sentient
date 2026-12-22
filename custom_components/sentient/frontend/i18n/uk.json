@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "{a} за останній повний день, зазвичай {b}",
  "Reading the last four weeks of history": "Читається історія за останні чотири тижні",
  "The history couldn't be read last time, so this may be old": "Минулого разу історію не вдалося прочитати, тож дані можуть бути старими",
- "House model": "Модель дому"
+ "House model": "Модель дому",
+ "Written up, with a suggested fix": "Описано, з пропонованим виправленням",
+ "Read it": "Прочитати",
+ "Copy": "Копіювати",
+ "Copied": "Скопійовано"
 }

@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient gagne désormais sa liberté tâche par tâche : une bonne série lui permet d'en faire plus sans demander, une mauvaise décision le rend aussitôt plus prudent.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient peut maintenant créer ses propres compétences. Demandez ce qu'il ne sait pas encore faire ; il trouve comment, essaie sans rien toucher et vous le montre sur la page Esprit. Dites oui et il le sait pour de bon.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Une compétence apprise est vérifiée avant chaque utilisation, ne peut jamais toucher aux serrures, alarmes, garages ou portails, et se répare avec votre oui si elle échoue deux fois.",
- "Couldn't learn a skill: {a}": "Impossible d'apprendre une compétence : {a}"
+ "Couldn't learn a skill: {a}": "Impossible d'apprendre une compétence : {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "J'ai laissé {a} tel quel, parce que tu m'as dit de ne pas l'utiliser pour ça.",
+ "you've had to say this more than once; one clear note works better": "tu as dû le dire plus d'une fois ; une seule note claire marche mieux",
+ "Kept to a correction: {a}": "Correction respectée : {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Les corrections tiennent désormais : Sentient trouve la bonne pour ta demande, et si l'IA utilise quand même un appareil exclu, il est aussitôt remis comme avant et le bon est utilisé.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Il apprend à quel point tu aimes une lumière vive et une pièce chaude à chaque moment de la journée, et s'y fie quand tu ne donnes pas de niveau.",
+ "Tried again and answered it: {a}": "Réessayé et répondu : {a}",
+ "a question it got wrong before": "une question ratée auparavant",
+ "Wrote up something I keep getting wrong: {a}": "J'ai rédigé quelque chose que je rate sans cesse : {a}",
+ "on the Mind page, with a suggested fix": "sur la page Esprit, avec une correction suggérée",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Quand il rate sans cesse quelque chose qu'aucun réglage ne corrige, il réessaie la nuit, puis le rédige sur la page Esprit avec les preuves et une modification suggérée."
 }

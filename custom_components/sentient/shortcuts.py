@@ -157,7 +157,6 @@ class Shortcuts:
         self, name: str, context: Context | None = None, details: dict[str, Any] | None = None,
         *, requested_by_person: bool = False,
     ) -> dict[str, Any]:
-        from homeassistant.util import dt as dt_util
 
         item = self.find(name)
         if item is None:

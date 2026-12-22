@@ -2289,7 +2289,7 @@
       if (key !== this._innerScopeKey) {
         this._innerScopeKey = key;
         this._innerAt = 0;
-        this._inner = this._brain = this._mcheck = this._house = null;
+        this._inner = this._brain = this._mcheck = this._writeups = this._house = null;
         this._drawInner();
         this._drawBrain();
         this._drawHouse();
@@ -2309,6 +2309,7 @@
         load("sentient/house_model", (result) => { this._house = result; this._drawHouse(); });
       }
       load("sentient/brain", (result) => { this._brain = result; this._drawBrain(); });
+      if (!guest && this._hass.user?.is_admin) load("sentient/writeups", (result) => { this._writeups = result?.items || []; this._render(); });
     }
 
     // HOW THE HOUSE BEHAVES: how each room warms and cools, what devices cost and readings that aren't their usual
@@ -3546,7 +3547,37 @@
         : '<div class="e">NO VOICE TURNS CHECKED YET · ASK SENTIENT SOMETHING</div>';
       const rows = (rel.recent || []).map((r) => `<div class="r warn"><ha-icon icon="mdi:alert-circle-outline"></ha-icon><b class="wrap">${esc(r.asked)}<small>${esc(r.problems.map((p) => p.label).join(" · "))}</small><details><summary>What happened</summary><small>SAID · ${esc(r.said)}</small><small>TOOLS · ${esc((r.tools || []).join(", ") || "none")}</small>${r.problems.map((p) => `<small>${esc(p.label)} · ${esc(p.detail)}</small>`).join("")}</details></b><u>${when(r.time)}${r.room ? " · " + esc(r.room).toUpperCase() : ""}</u></div>`).join("");
       const clear = this._hass.user?.is_admin && (rel.recent || []).length ? `<div class="row lh"><button class="btn sm ghost" data-act="reliabilityclear"><ha-icon icon="mdi:delete-outline"></ha-icon> CLEAR</button></div>` : "";
-      return this._h("WHERE THE VOICE WENT WRONG", (rel.recent || []).length ? String(rel.recent.length) : "") + head + rows + clear;
+      return this._h("WHERE THE VOICE WENT WRONG", (rel.recent || []).length ? String(rel.recent.length) : "") + head + this._writeupRows() + rows + clear;
+    }
+
+    // faults nothing in Settings can put right, each with its evidence and a suggested change to copy
+    _writeupRows() {
+      if (!this._hass.user?.is_admin || !(this._writeups || []).length) return "";
+      return this._writeups.map((w) => `<div class="r warn"><ha-icon icon="mdi:file-document-edit-outline"></ha-icon><b class="wrap"><span data-no-i18n>${esc(w.title)}</span><small>${esc(T("Written up, with a suggested fix"))}</small><details><summary>${esc(T("Read it"))}</summary><pre style="white-space:pre-wrap;user-select:text;margin:6px 0;font-size:12px" data-no-i18n>${esc(w.text)}</pre></details><span class="row"><button class="btn sm" data-act="writeupcopy" data-id="${esc(w.id)}"><ha-icon icon="mdi:content-copy"></ha-icon> ${esc(T("COPY"))}</button><button class="btn sm ghost" data-act="writeupdismiss" data-id="${esc(w.id)}">${esc(T("DISMISS"))}</button></span></b></div>`).join("");
+    }
+
+    async _writeupCopy(button) {
+      const item = (this._writeups || []).find((w) => w.id === button.dataset.id);
+      if (!item) return;
+      const pre = button.closest(".r")?.querySelector("pre");
+      try {
+        await navigator.clipboard.writeText(item.text);
+        button.textContent = T("COPIED");
+      } catch (_err) { // no clipboard over plain http: open it with the words selected
+        if (!pre) return;
+        pre.closest("details").open = true;
+        const range = document.createRange();
+        range.selectNodeContents(pre);
+        const chosen = this.shadowRoot.getSelection ? this.shadowRoot.getSelection() : window.getSelection();
+        chosen.removeAllRanges();
+        chosen.addRange(range);
+      }
+    }
+
+    async _writeupDismiss(id) {
+      try { await this._hass.callWS({ type: "sentient/writeups/dismiss", item: id }); } catch (_err) { /* already gone */ }
+      this._writeups = (this._writeups || []).filter((w) => w.id !== id);
+      this._render();
     }
 
     // the overnight question set: last night's score, each question, and how the score has moved
@@ -3616,6 +3647,8 @@
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
       else if (act === "reliabilityclear") this._reliabilityClear();
+      else if (act === "writeupcopy") this._writeupCopy(el);
+      else if (act === "writeupdismiss") this._writeupDismiss(el.dataset.id);
       else if (act === "evdone") {  // the click comes before the toggle
         const open = (this._foldOpen ||= new Set());
         if (el.parentElement?.open) open.delete(id); else open.add(id);

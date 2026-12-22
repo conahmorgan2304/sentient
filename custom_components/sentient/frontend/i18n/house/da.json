@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient gør sig nu fortjent til frihed opgave for opgave: En god stime lader den gøre mere uden at spørge, og én dårlig beslutning gør den straks mere forsigtig.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient kan nu bygge sine egne færdigheder. Bed om noget, den ikke kan endnu; den finder ud af hvordan, prøver uden at røre noget og viser dig det på siden Tanker. Sig ja, så kan den det for altid.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "En lært færdighed kontrolleres før hver kørsel, må aldrig bruge låse, alarmer, garageporte eller låger, og reparerer sig med dit ja, hvis den går galt to gange.",
- "Couldn't learn a skill: {a}": "Kunne ikke lære en færdighed: {a}"
+ "Couldn't learn a skill: {a}": "Kunne ikke lære en færdighed: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Jeg lod {a} være, som det var, fordi du har sagt, at jeg ikke skal bruge det til det.",
+ "you've had to say this more than once; one clear note works better": "du har måttet sige det mere end én gang; én tydelig note virker bedre",
+ "Kept to a correction: {a}": "Holdt sig til en rettelse: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Rettelser holder nu: Sentient finder den rigtige til det, du beder om, og bruger AI'en alligevel en udelukket enhed, sættes den straks tilbage, og den rigtige bruges.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Den lærer, hvor kraftigt du kan lide et lys, og hvor varmt et rum, på forskellige tider af døgnet, og går efter det, når du ikke nævner et niveau.",
+ "Tried again and answered it: {a}": "Prøvede igen og svarede: {a}",
+ "a question it got wrong before": "et spørgsmål, der gik galt før",
+ "Wrote up something I keep getting wrong: {a}": "Skrev noget op, jeg bliver ved med at gøre forkert: {a}",
+ "on the Mind page, with a suggested fix": "på Tanker-siden, med et forslag til løsning",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Når den bliver ved med at gøre noget forkert, som ingen indstilling løser, prøver den igen om natten og skriver det så op på Tanker-siden med beviser og en foreslået ændring."
 }

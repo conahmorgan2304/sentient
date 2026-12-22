@@ -316,7 +316,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 elif turn_id == event.context.id and not attempt.get("ran_routine"):
                     from .ask_label import note_change
 
-                    note_change(self.hass, self._options(), event, attempt.setdefault("ask_first", {}))
+                    note_change(self.hass, self._options(), event, attempt.setdefault("ask_first", {}),
+                                self._ruled_out(attempt))
                 if is_action(domain, event.data["service"]):
                     attempt.setdefault("dispatched", []).append((domain, event.data["service"],
                                                                  dict(event.data.get("service_data") or {})))
@@ -2197,14 +2198,40 @@ class BackedUpAgent(conversation.ConversationEntity):
         return any(st is not None and _named(st.name, said)
                    for st in map(self.hass.states.get, labelled(self.hass, self._options())))
 
+    def _room_name(self, user_input) -> str | None:
+        """The room of the speaker or tablet someone is talking to."""
+        from homeassistant.helpers import area_registry as ar, device_registry as dr
+
+        device = dr.async_get(self.hass).async_get(user_input.device_id) if user_input.device_id else None
+        area = ar.async_get(self.hass).async_get_area(device.area_id) if device and device.area_id else None
+        return area.name if area else None
+
+    def _finder(self):
+        """The house's corrections, when it's held to them (Settings → Mind); none for a guest."""
+        from . import voice_id
+        from .lessons import CONF_KEEP_CORRECTIONS, Finder
+
+        memory = getattr(self._entry.runtime_data, "memory", None)
+        if memory is None or self._guest() or not self._options().get(CONF_KEEP_CORRECTIONS, True):
+            return None
+        return Finder(memory, voice_id.speaker_scope(self.hass, self._options(), memory.items))
+
+    def _ruled_out(self, attempt) -> set[str]:
+        """Devices some correction says not to use; whether it applies to this request is decided afterwards."""
+        if "ruled_out" not in attempt:
+            finder = self._finder()
+            attempt["ruled_out"] = {e for m in finder.rules for e in finder.avoided(m)} if finder else set()
+        return attempt["ruled_out"]
+
     async def _put_back_unasked(self, user_input, result, attempt) -> list[tuple[str, str, bool]]:
-        """Put back what the AI switched on or turned up although it's labelled "ask first" and nobody named it."""
+        """Put back what the AI switched on or turned up although it's labelled "ask first", or a correction says not
+        to use it for this, and nobody named it."""
         held = attempt.pop("ask_first", None)
         if not held or attempt.get("ran_routine") or self._is_selftest(user_input):
             return []
         from homeassistant.components.conversation.chat_log import DATA_CHAT_LOGS
 
-        from .ask_label import async_put_back, named
+        from .ask_label import async_put_back, labelled, named
         from .sessions import ends_in_question
 
         words = [user_input.text]
@@ -2217,14 +2244,30 @@ class BackedUpAgent(conversation.ConversationEntity):
         if latest and said[latest - 1].role == "assistant" and ends_in_question(said[latest - 1].content):
             words += [item.content for item in said[max(0, latest - 2):latest]]  # "turn the heater on" / "to what?" / "20"
         stray = {eid: change for eid, change in held.items() if not any(named(self.hass, eid, text) for text in words)}
+        labels = labelled(self.hass, self._options())
+        finder, broken = self._finder() if set(stray) - labels else None, {}
+        for eid in set(stray) - labels:
+            if finder is not None and (lesson := finder.breaks(words, eid, self._room_name(user_input))) is not None:
+                broken[eid] = lesson
+            else:
+                del stray[eid]  # a correction names it, but not for a request like this one
         if not stray:
             return []
-        done = await async_put_back(self.hass, stray)
+        done = []
+        if marked := {eid: change for eid, change in stray.items() if eid not in broken}:
+            done += await async_put_back(self.hass, marked)
+        if broken:
+            done += await async_put_back(self.hass, {eid: stray[eid] for eid in broken}, why="put back: a correction rules it out")
+            attempt.setdefault("lessons_broken", {}).update({eid: m.text for eid, m in broken.items()})
+            rt = self._entry.runtime_data
+            for lesson in {m.id: m for m in broken.values()}.values():
+                rt.memory.note_enforced(lesson.id)
+                rt.timeline.add("learned", f"Kept to a correction: {lesson.text}", "from a conversation")
         attempt["device_calls"][:] = [c for c in attempt.get("device_calls") or [] if c.entity_id not in stray]
         attempt["dispatched"] = [call for call in attempt.get("dispatched") or [] if not self._only_these(call, stray)]
         for _eid, name, back in done:
-            _LOGGER.info("Sentient: the AI changed %s, which is set to ask first; %s", name,
-                         "put back" if back else "couldn't put it back")
+            _LOGGER.info("Sentient: the AI changed %s, which is %s; %s", name,
+                         "ruled out by a correction" if _eid in broken else "set to ask first", "put back" if back else "couldn't put it back")
         return done
 
     def _only_these(self, call, entity_ids) -> bool:
@@ -2259,7 +2302,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 or self._reply_started()):
             return result, completed, left
         used = attempt.get("tools_used") or []
-        why = self_check.ASK_FIRST if left else self_check.falls_short(
+        lessons = attempt.get("lessons_broken") or {}
+        why = (self_check.CORRECTED if lessons else self_check.ASK_FIRST) if left else self_check.falls_short(
             user_input.text, said, looked=bool(used),
             history_missing=bool(flags.get("camera_history_required") and not flags.get("camera_history_results")))
         if why is None:
@@ -2267,7 +2311,8 @@ class BackedUpAgent(conversation.ConversationEntity):
         conversation_id = result.conversation_id or user_input.conversation_id
         records = getattr(self._entry.runtime_data, "conversations", None)
         _LOGGER.info("Sentient: the reply fell short (%s); asking the AI once more", why)
-        nudge = self_check.nudge(why, user_input.text, said, [name for _eid, name, _back in left])
+        nudge = self_check.nudge(why, user_input.text, said, [name for _eid, name, _back in left],
+                                 list(dict.fromkeys(lessons.values())))
         if records is not None and conversation_id:
             records.try_again(conversation_id)
         try:
@@ -2300,20 +2345,26 @@ class BackedUpAgent(conversation.ConversationEntity):
         watch = getattr(getattr(log, "delta_listener", None), "__self__", None)
         return isinstance(watch, StreamWatch) and watch.started
 
-    async def _say_left_alone(self, user_input, result, left, only: bool):
-        """Say what was put back because it's set to ask first, without any claim that it was changed."""
+    async def _say_left_alone(self, user_input, result, left, only: bool, lessons=()):
+        """Say what was put back because it's set to ask first, without any claim that it was changed. A device a
+        correction rules out goes unmentioned when the right one was used instead: that's what they asked for."""
         from . import phrases
         from .ask_label import COULDNT_PUT_BACK, LEFT_ALONE
+        from .lessons import LEFT_ALONE as RULED_OUT
         from .security_offers import sentences
         from .verify import _mentions, _name
 
         plain = spoken_text(result.response)
         language = self._reply_language(user_input) or user_input.language
         await phrases.async_load(self.hass, language)
+        left = [x for x in left if only or x[0] not in lessons or not x[2]]
+        if not left:
+            return
         back = {name: ok for _eid, name, ok in left}
         kept = [] if only else [part for part in sentences(plain) if not any(_mentions(part, name) for name in back)]
-        lines = [phrases.label(LEFT_ALONE if ok else COULDNT_PUT_BACK, language).format(a=_name(name))
-                 for name, ok in back.items()]
+        corrected = {name for eid, name, _ok in left if eid in lessons}
+        lines = [phrases.label((RULED_OUT if name in corrected else LEFT_ALONE) if ok else COULDNT_PUT_BACK,
+                               language).format(a=_name(name)) for name, ok in back.items()]
         self._replace_reply(result, plain, " ".join([*kept, *lines]))
 
     def _checked_reply(self, user_input, result, completed):
@@ -2801,7 +2852,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                         reply = self._checked_reply(user_input, result, completed)
                         if left_alone:
                             await self._say_left_alone(user_input, reply, left_alone,
-                                                       only=not is_error and not completed)
+                                                       only=not is_error and not completed,
+                                                       lessons=attempt.get("lessons_broken") or ())
                         if is_error or self._has_agent_reply(reply):
                             if gate is not None:
                                 gate.ok()

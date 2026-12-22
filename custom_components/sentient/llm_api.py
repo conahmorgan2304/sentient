@@ -4411,19 +4411,22 @@ class SentientAPI(llm.API):
             from .manner import lines as manner_lines
 
             lines.extend(manner_lines(self.hass, rt, opts, room, llm_context.device_id, conversation_id, asked))
-        from .topics import words
+        from .lessons import for_prompt as lessons_for
 
-        terms = words(asked)
-        lessons = sorted((m for m in rt.memory.items if m.category == "correction" and not (private or camera or schedule)
-                          and (not asked or len(terms & words(m.text)) >= 2)),
-                         key=lambda m: len(terms & words(m.text)), reverse=True)[:5]
+        # a correction worked out overnight is a guess, like any other: marked, as the memories below are
+        lessons, lesson_lines = ([], []) if private or camera or schedule else lessons_for(
+            rt.memory, voice_id.speaker_scope(self.hass, opts, rt.memory.items), asked)
         if lessons:
             lines.append("You've been corrected on these before — get them right first time:")
-            # a correction worked out overnight is a guess, like any other: marked, as the memories below are
-            lines.extend(f"- {m.text[:240]}" + (" (a guess)" if getattr(m, "basis", "said") == "guess" else "") for m in lessons)
+            lines.extend(lesson_lines)
+            if asked:
+                rt.memory.note_used(lessons)
+        if not (private or camera or schedule) and getattr(rt, "tastes", None) is not None and (
+                usual_levels := rt.tastes.prompt_line(asked, room)):
+            lines.append(usual_levels)
         memories = [] if private or schedule or camera else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
                                                       bool(opts.get(CONF_RELEVANT_MEMORIES, True)))
-        memories = voice_id.speaker_scope(self.hass, opts, memories)
+        memories = [m for m in voice_id.speaker_scope(self.hass, opts, memories) if m not in lessons]
         # Keep the best-ranked memories within a character budget. Tool recall remains available.
         selected = []
         remaining = 2200

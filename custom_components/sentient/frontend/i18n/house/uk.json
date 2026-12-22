@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Тепер Sentient заслуговує свободу за кожним видом завдань: вдала серія дозволяє робити більше без запитань, а одне невдале рішення одразу робить його обережнішим.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Тепер Sentient уміє створювати власні навички. Попросіть те, чого він ще не вміє; він з'ясує як, спробує, нічого не чіпаючи, і покаже на сторінці «Думки». Погодьтеся, і він запам'ятає це назавжди.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Вивчена навичка перевіряється перед кожним запуском, ніколи не може використовувати замки, сигналізацію, гаражі та ворота і за вашою згодою виправляється після двох збоїв.",
- "Couldn't learn a skill: {a}": "Не вдалося вивчити навичку: {a}"
+ "Couldn't learn a skill: {a}": "Не вдалося вивчити навичку: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Без змін: {a}, бо ви просили не використовувати це для такого.",
+ "you've had to say this more than once; one clear note works better": "це довелося казати не раз; одна чітка нотатка працює краще",
+ "Kept to a correction: {a}": "Виправлення дотримано: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Виправлення тепер діють: Sentient знаходить потрібне до вашого прохання, а якщо ШІ все одно використає виключений пристрій, одразу повертає його й використовує потрібний.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Він запам'ятовує, наскільки яскраве світло й наскільки теплу кімнату ви любите в різний час доби, і спирається на це, коли ви не називаєте рівень.",
+ "Tried again and answered it: {a}": "Спробував ще раз і відповів: {a}",
+ "a question it got wrong before": "запитання, з яким раніше не впорався",
+ "Wrote up something I keep getting wrong: {a}": "Описав те, у чому постійно помиляюся: {a}",
+ "on the Mind page, with a suggested fix": "на сторінці «Думки», з пропонованим виправленням",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Коли він постійно помиляється в тому, чого не виправить жодне налаштування, вночі пробує ще раз, а потім описує це на сторінці «Думки» з доказами та пропонованою зміною."
 }

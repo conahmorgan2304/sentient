@@ -144,20 +144,22 @@ test('changing guest mode clears Mind caches and ignores earlier replies', async
   panel._st = () => ({ attributes: { guest_mode: guest } });
   panel._drawInner = panel._drawBrain = panel._drawCheck = panel._drawHouse = () => {};
   panel._loadInner();
-  assert.equal(requests.length, 4);
+  assert.equal(requests.length, 5);
   panel._inner = { knows: ['private'] };
   panel._brain = { on: true, trust: ['private'] };
+  panel._writeups = [{ id: 'private' }];
   panel._house = { on: true, rooms: ['private'] };
 
   guest = true;
   panel._loadInner();
   assert.equal(panel._inner, null);
   assert.equal(panel._brain, null);
+  assert.equal(panel._writeups, null);
   assert.equal(panel._house, null);
-  assert.equal(requests.length, 5);
-  assert.equal(requests[4].type, 'sentient/brain');
-  for (const old of requests.slice(0, 4)) old.resolve({ pairs: ['private'], knows: ['private'] });
-  requests[4].resolve({ on: true, ledger: 39 });
+  assert.equal(requests.length, 6);
+  assert.equal(requests[5].type, 'sentient/brain');
+  for (const old of requests.slice(0, 5)) old.resolve({ pairs: ['private'], knows: ['private'] });
+  requests[5].resolve({ on: true, ledger: 39 });
   await Promise.resolve();
   assert.equal(panel._inner, null);
   assert.equal(panel._mcheck, null);
@@ -166,8 +168,8 @@ test('changing guest mode clears Mind caches and ignores earlier replies', async
 
   guest = false;
   panel._loadInner();
-  assert.equal(requests.length, 9);
-  requests[5].resolve({ knows: ['current'] });
+  assert.equal(requests.length, 11);
+  requests[6].resolve({ knows: ['current'] });
   await Promise.resolve();
   assert.deepEqual(panel._inner.knows, ['current']);
 });

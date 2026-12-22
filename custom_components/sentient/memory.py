@@ -272,6 +272,7 @@ class Memory:
     expires: str | None = None  # a date (the day after the one it's about); gone after that unless pinned
     links: list[str] = field(default_factory=list)  # entities, rooms (area:...) and people it names
     tags: list[str] = field(default_factory=list)  # related words worked out overnight ("kettle" → brew, tea, cuppa)
+    enforced: int = 0  # a correction: times the AI went against it and it was put right (lessons.py)
 
     @property
     def basis(self) -> str:
@@ -333,11 +334,15 @@ class MemoryStore:
 
     @callback
     def _save(self) -> None:
+        self._write()
+        self.hass.bus.async_fire(EVENT_MEMORY_CHANGED, {"count": len(self._items)})
+
+    @callback
+    def _write(self) -> None:
         self._store.async_delay_save(
             lambda: {"items": [m.as_dict() for m in self._items], "changed": self.changed[-30:], "reviewed": self.reviewed[-300:],
                      "suggested": self.suggested[-40:]}, 5
         )
-        self.hass.bus.async_fire(EVENT_MEMORY_CHANGED, {"count": len(self._items)})
 
     @property
     def items(self) -> list[Memory]:
@@ -410,6 +415,7 @@ class MemoryStore:
         """Memories that say opposite things, or the same thing twice (often filed under two categories by the voice).
         Plain rules, no AI; pairs someone said are both fine aren't shown again."""
         out: list[dict[str, Any]] = []
+        twice: dict[str, dict[str, Any]] = {}  # corrections someone has had to give more than once
         items = [m for m in self._items if self.live(m)]
         by_id = {m.id: m for m in items}
         self.suggested = [p for p in self.suggested if all(i in by_id for i in p.split("|")) and p not in self.reviewed]
@@ -422,6 +428,18 @@ class MemoryStore:
                         "why": "the weekly tidy thinks these say the same thing"})
             if len(out) >= limit:
                 return out
+        from .lessons import Finder, WHY_TWICE
+
+        finder = Finder(self, items)
+        said = [m for m in finder.rules if m.basis != "guess"]
+        for i, a in enumerate(said):
+            for b in said[i + 1:]:
+                pair = self._pair(a, b)
+                if pair in self.reviewed or pair in self.suggested or not finder.same_thing(a, b):
+                    continue
+                newer, older = (a, b) if a.created >= b.created else (b, a)
+                twice[pair] = {"kind": "duplicate", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
+                               "why": WHY_TWICE}
         for i, a in enumerate(items):
             wa, sa = _words(a.text), _subject(a.text)
             for b in items[i + 1:]:
@@ -457,7 +475,8 @@ class MemoryStore:
                 out.append({"kind": kind, "pair": self._pair(a, b), "newer": newer.as_dict(), "older": older.as_dict()})
                 if len(out) >= limit:
                     return out
-        return out
+        shown = {o["pair"] for o in out}
+        return (out + [t for pair, t in twice.items() if pair not in shown])[:limit]
 
     def suggest(self, a: str, b: str) -> bool:
         """The weekly tidy thinks *a* and *b* say the same thing but may not merge them itself (one is pinned, or
@@ -719,6 +738,7 @@ class MemoryStore:
                           and not m.expires and m.source not in ("briefing", "calendar", "notification", "reflection")]
             everything.sort(key=lambda m: (m.pinned, bool(owner and m.owner == owner),
                                            len(terms & _words(m.text)), m.created), reverse=True)
+            self.note_used(everything[:limit])
             return everything[:limit]
         pinned = [m for m in everything if m.pinned][:limit]
         rest = [m for m in everything if not m.pinned]
@@ -754,6 +774,24 @@ class MemoryStore:
             if m not in chosen:
                 chosen.append(m)
         return chosen
+
+    def note_used(self, memories: list[Memory]) -> None:
+        """These were put in front of the voice for a request: what's used is kept longest when memory is full.
+
+        Saved without telling the pages, as nothing they show as a memory's wording has changed."""
+        if memories:
+            now = dt_util.now().isoformat()
+            for m in memories:
+                m.used = now
+                m.hits += 1
+            self._write()
+
+    def note_enforced(self, memory_id: str) -> Memory | None:
+        memory = self.get(memory_id)
+        if memory is not None:
+            memory.enforced += 1
+            self._save()
+        return memory
 
     def recent(self, limit: int, *, candidates: list[Memory] | None = None) -> list[Memory]:
         pool = self._items if candidates is None else candidates

@@ -20,7 +20,7 @@ from typing import Any
 CONF_SELF_CHECK = "voice_self_check"  # also the Settings key (config_flow, websocket GROUPS)
 DEFAULT = True
 
-CLAIM, PAST, ASK_FIRST = "claim", "past", "ask_first"
+CLAIM, PAST, ASK_FIRST, CORRECTED = "claim", "past", "ask_first", "corrected"
 _READ_ONLY = re.compile(r"^(?:get|list|search|read|fetch|query|browse)_")
 _NOT_ACTIONS = {"ai_task", "conversation", "tts", "stt", "recorder", "system_log", "logger", "persistent_notification"}
 # About this house and the people in it, rather than the world ("when was the Battle of Hastings?")
@@ -57,12 +57,16 @@ def falls_short(asked: str, said: str, *, looked: bool, history_missing: bool = 
     return None
 
 
-def nudge(why: str, asked: str, said: str, names: list[str] | None = None) -> str:
+def nudge(why: str, asked: str, said: str, names: list[str] | None = None,
+          lessons: list[str] | None = None) -> str:
     """What the AI is told for its one more try. English: it answers in the language of the request."""
     said = " ".join((said or "").split())[:300]
     if why == ASK_FIRST:
         what = (f"You changed {', '.join(names or [])}, which is set to ask first and wasn't asked for. It has been put "
                 "back. Do what was asked without it, with the right device. If nothing else fits, say so.")
+    elif why == CORRECTED:
+        what = (f"You changed {', '.join(names or [])}, and you've been corrected on that before: \"{' '.join(lessons or [])}\" "
+                "It has been put back. Do what was asked with the right device. If nothing else fits, say so.")
     elif why == PAST:
         what = (f"Your answer was \"{said}\", but it's about something that happened here and you didn't look it up. "
                 "Look it up with the right tool first and answer only from what it returns. If it has no record, say so.")

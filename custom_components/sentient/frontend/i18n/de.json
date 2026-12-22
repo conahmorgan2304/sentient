@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "{a} am letzten vollen Tag, sonst {b}",
  "Reading the last four weeks of history": "Die letzten vier Wochen Verlauf werden gelesen",
  "The history couldn't be read last time, so this may be old": "Der Verlauf konnte zuletzt nicht gelesen werden, dies kann also veraltet sein",
- "House model": "Hausmodell"
+ "House model": "Hausmodell",
+ "Written up, with a suggested fix": "Aufgeschrieben, mit Lösungsvorschlag",
+ "Read it": "Lesen",
+ "Copy": "Kopieren",
+ "Copied": "Kopiert"
 }

@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient si teď volnost zaslouží úkol po úkolu: dobrá série mu dovolí dělat víc bez ptaní a jedno špatné rozhodnutí ho hned udělá opatrnějším.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient si teď umí vytvářet vlastní dovednosti. Požádejte o něco, co ještě neumí; zjistí jak, vyzkouší to, aniž by na cokoli sáhl, a ukáže vám to na stránce Myšlenky. Řekněte ano a bude to umět natrvalo.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Naučená dovednost se kontroluje před každým spuštěním, nikdy nesmí použít zámky, alarmy, garáže ani brány, a když se dvakrát nepovede, s vaším souhlasem se opraví.",
- "Couldn't learn a skill: {a}": "Nepodařilo se naučit dovednost: {a}"
+ "Couldn't learn a skill: {a}": "Nepodařilo se naučit dovednost: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Nechal jsem beze změny: {a}, protože jsi mi řekl, ať to k tomu nepoužívám.",
+ "you've had to say this more than once; one clear note works better": "tohle jsi musel říct víckrát; jedna jasná poznámka funguje lépe",
+ "Kept to a correction: {a}": "Dodržena oprava: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Opravy teď platí: Sentient najde tu správnou k tomu, co chceš, a když AI přesto použije vyloučené zařízení, hned ho vrátí a použije to správné.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Učí se, jak jasné světlo a jak teplý pokoj máš rád v různou denní dobu, a řídí se tím, když neřekneš úroveň.",
+ "Tried again and answered it: {a}": "Zkusil jsem to znovu a odpověděl: {a}",
+ "a question it got wrong before": "otázka, která se dřív nepovedla",
+ "Wrote up something I keep getting wrong: {a}": "Sepsal jsem něco, co pořád dělám špatně: {a}",
+ "on the Mind page, with a suggested fix": "na stránce Myšlenky, s navrhovanou opravou",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Když pořád dělá špatně něco, co žádné nastavení nespraví, v noci to zkusí znovu a pak to sepíše na stránce Myšlenky s důkazy a navrhovanou změnou."
 }

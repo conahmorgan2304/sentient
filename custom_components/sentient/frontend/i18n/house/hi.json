@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient अब हर तरह के काम के लिए अपनी आज़ादी कमाता है: अच्छा सिलसिला उसे बिना पूछे ज़्यादा करने देता है, और एक गलत फ़ैसला उसे तुरंत ज़्यादा सावधान बना देता है।",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient अब अपने कौशल खुद बना सकता है। ऐसा कुछ कहें जो यह अभी नहीं कर सकता; यह तरीका खोजता है, कुछ भी छुए बिना आज़माता है और ख़याल पेज पर दिखाता है। हाँ कहें और यह उसे हमेशा के लिए सीख लेता है।",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "सीखा हुआ कौशल हर बार चलने से पहले जाँचा जाता है, कभी ताले, अलार्म, गैराज के दरवाज़े या गेट इस्तेमाल नहीं कर सकता, और दो बार गड़बड़ होने पर आपकी हाँ से खुद को सुधारता है।",
- "Couldn't learn a skill: {a}": "कौशल नहीं सीख सका: {a}"
+ "Couldn't learn a skill: {a}": "कौशल नहीं सीख सका: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "मैंने {a} को वैसा ही छोड़ दिया, क्योंकि आपने इसके लिए उसे इस्तेमाल न करने को कहा है।",
+ "you've had to say this more than once; one clear note works better": "यह एक से ज़्यादा बार कहना पड़ा; एक साफ़ नोट बेहतर काम करता है",
+ "Kept to a correction: {a}": "सुधार का पालन किया: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "सुधार अब टिकते हैं: Sentient आपके अनुरोध के लिए सही सुधार ढूँढता है, और AI फिर भी मना किया गया उपकरण इस्तेमाल करे तो उसे तुरंत पहले जैसा करके सही उपकरण इस्तेमाल करता है।",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "यह सीखता है कि दिन के हर समय आपको कितनी तेज़ रोशनी और कितना गर्म कमरा पसंद है, और जब आप स्तर न बताएँ तो उसी के अनुसार चलता है।",
+ "Tried again and answered it: {a}": "दोबारा कोशिश की और जवाब दिया: {a}",
+ "a question it got wrong before": "एक सवाल जो पहले गलत हुआ था",
+ "Wrote up something I keep getting wrong: {a}": "मैंने वह बात लिखी जो मुझसे बार-बार गलत होती है: {a}",
+ "on the Mind page, with a suggested fix": "ख़याल पेज पर, सुझाए गए सुधार के साथ",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "जब इससे कुछ बार-बार गलत हो जिसे कोई सेटिंग ठीक न करे, तो यह रात में दोबारा कोशिश करता है और फिर सबूत व सुझाए गए बदलाव के साथ उसे ख़याल पेज पर लिखता है।"
 }

@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient verdient zijn vrijheid nu klus voor klus: een goede reeks laat het meer doen zonder te vragen, en één verkeerde keuze maakt het meteen voorzichtiger.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient kan nu zijn eigen vaardigheden bouwen. Vraag iets dat het nog niet kan; het zoekt uit hoe, probeert het zonder iets aan te raken en toont het op de Geest-pagina. Zeg ja en het kan het voorgoed.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Een geleerde vaardigheid wordt voor elke keer gecontroleerd, mag nooit sloten, alarmen, garagedeuren of poorten gebruiken, en herstelt zich met jouw ja als het twee keer misgaat.",
- "Couldn't learn a skill: {a}": "Kon een vaardigheid niet leren: {a}"
+ "Couldn't learn a skill: {a}": "Kon een vaardigheid niet leren: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Ik heb {a} zo gelaten, omdat je me hebt gezegd het daar niet voor te gebruiken.",
+ "you've had to say this more than once; one clear note works better": "je hebt dit meer dan eens moeten zeggen; één duidelijke notitie werkt beter",
+ "Kept to a correction: {a}": "Aan een correctie gehouden: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Correcties blijven nu staan: Sentient vindt de juiste bij je vraag, en gebruikt de AI toch een uitgesloten apparaat, dan wordt het meteen teruggezet en het juiste gebruikt.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Het leert hoe fel je een lamp en hoe warm je een kamer graag hebt op elk moment van de dag, en gaat daarvan uit als je geen niveau noemt.",
+ "Tried again and answered it: {a}": "Opnieuw geprobeerd en beantwoord: {a}",
+ "a question it got wrong before": "een vraag die eerder misging",
+ "Wrote up something I keep getting wrong: {a}": "Iets opgeschreven dat ik steeds fout doe: {a}",
+ "on the Mind page, with a suggested fix": "op de Geest-pagina, met een voorgestelde oplossing",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Als het steeds iets fout doet dat geen instelling oplost, probeert het dat 's nachts opnieuw en schrijft het daarna op de Geest-pagina op, met bewijs en een voorgestelde wijziging."
 }

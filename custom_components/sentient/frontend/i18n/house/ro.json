@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient își câștigă acum libertatea sarcină cu sarcină: o serie bună îl lasă să facă mai mult fără să întrebe, iar o decizie proastă îl face imediat mai atent.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient își poate construi acum propriile abilități. Cere ceva ce nu știe încă; află cum, încearcă fără să atingă nimic și îți arată pe pagina Gânduri. Spune da și o știe pentru totdeauna.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "O abilitate învățată e verificată înainte de fiecare rulare, nu poate folosi niciodată încuietori, alarme, garaje sau porți și se repară cu acordul tău dacă dă greș de două ori.",
- "Couldn't learn a skill: {a}": "Nu am putut învăța o abilitate: {a}"
+ "Couldn't learn a skill: {a}": "Nu am putut învăța o abilitate: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Am lăsat {a} așa cum era, pentru că mi-ai spus să nu îl folosesc pentru asta.",
+ "you've had to say this more than once; one clear note works better": "a trebuit să spui asta de mai multe ori; o singură notă clară merge mai bine",
+ "Kept to a correction: {a}": "Corecție respectată: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Corecțiile sunt acum respectate: Sentient o găsește pe cea potrivită cererii tale, iar dacă AI-ul folosește totuși un dispozitiv exclus, îl pune imediat la loc și îl folosește pe cel corect.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Învață cât de puternică îți place lumina și cât de cald îți place într-o cameră la fiecare moment al zilei și se ghidează după asta când nu dai un nivel.",
+ "Tried again and answered it: {a}": "Am încercat din nou și am răspuns: {a}",
+ "a question it got wrong before": "o întrebare greșită înainte",
+ "Wrote up something I keep getting wrong: {a}": "Am scris despre ceva ce tot greșesc: {a}",
+ "on the Mind page, with a suggested fix": "în pagina Gânduri, cu o remediere sugerată",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Când tot greșește ceva ce nicio setare nu rezolvă, încearcă din nou noaptea, apoi scrie totul în pagina Gânduri, cu dovezi și o modificare sugerată."
 }

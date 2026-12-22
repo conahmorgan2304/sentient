@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient verdient sich seine Freiheit jetzt Aufgabe für Aufgabe: Eine gute Serie lässt es mehr ohne Nachfrage tun, eine falsche Entscheidung macht es sofort vorsichtiger.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient kann jetzt eigene Fähigkeiten bauen. Bitte um etwas, das es noch nicht kann; es findet heraus wie, probiert es ohne etwas zu verändern und zeigt es dir auf der Geist-Seite. Sag Ja und es kann es dauerhaft.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Eine gelernte Fähigkeit wird vor jedem Lauf geprüft, darf nie Schlösser, Alarme, Garagentore oder Tore benutzen und repariert sich mit deinem Ja, wenn sie zweimal schiefgeht.",
- "Couldn't learn a skill: {a}": "Konnte eine Fähigkeit nicht lernen: {a}"
+ "Couldn't learn a skill: {a}": "Konnte eine Fähigkeit nicht lernen: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Ich habe {a} so gelassen, weil du mir gesagt hast, dass ich es dafür nicht nehmen soll.",
+ "you've had to say this more than once; one clear note works better": "das musstest du mehr als einmal sagen; eine klare Notiz funktioniert besser",
+ "Kept to a correction: {a}": "An eine Korrektur gehalten: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Korrekturen halten jetzt: Sentient findet die passende zu deiner Bitte, und nutzt die KI trotzdem ein ausgeschlossenes Gerät, wird es sofort zurückgestellt und das richtige genommen.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Es lernt, wie hell du ein Licht und wie warm du einen Raum zu jeder Tageszeit magst, und richtet sich danach, wenn du keinen Wert nennst.",
+ "Tried again and answered it: {a}": "Noch einmal versucht und beantwortet: {a}",
+ "a question it got wrong before": "eine Frage, die vorher falsch lief",
+ "Wrote up something I keep getting wrong: {a}": "Aufgeschrieben, was ich immer wieder falsch mache: {a}",
+ "on the Mind page, with a suggested fix": "auf der Geist-Seite, mit Lösungsvorschlag",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Macht es immer wieder etwas falsch, das keine Einstellung behebt, versucht es das nachts erneut und schreibt es dann mit Belegen und Änderungsvorschlag auf die Geist-Seite."
 }
