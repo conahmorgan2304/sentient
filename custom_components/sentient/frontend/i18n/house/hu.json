@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "A Sentient mostantól feladatonként érdemli ki a szabadságát: egy jó sorozat után többet tehet kérdezés nélkül, egy rossz döntés után pedig azonnal óvatosabb.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "A Sentient mostantól saját képességeket épít. Kérj olyat, amit még nem tud; kitalálja, hogyan, kipróbálja anélkül, hogy bármihez nyúlna, és megmutatja az Elme oldalon. Mondj igent, és végleg tudni fogja.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "A megtanult képességet minden futás előtt ellenőrzi, sosem használhat zárat, riasztót, garázsajtót vagy kaput, és ha kétszer hibázik, az igeneddel megjavítja magát.",
- "Couldn't learn a skill: {a}": "Nem sikerült megtanulni egy képességet: {a}"
+ "Couldn't learn a skill: {a}": "Nem sikerült megtanulni egy képességet: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Úgy hagytam: {a}, mert azt mondtad, erre ne használjam.",
+ "you've had to say this more than once; one clear note works better": "ezt többször is el kellett mondanod; egyetlen világos jegyzet jobban működik",
+ "Kept to a correction: {a}": "Betartott javítás: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "A javítások mostantól érvényben maradnak: a Sentient megtalálja a kérésedhez illőt, és ha az MI mégis egy kizárt eszközt használ, azonnal visszaállítja, és a megfelelőt használja.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Megtanulja, milyen erős fényt és milyen meleg szobát szeretsz a nap különböző szakaiban, és ehhez igazodik, ha nem mondasz szintet.",
+ "Tried again and answered it: {a}": "Újra megpróbálta és megválaszolta: {a}",
+ "a question it got wrong before": "egy kérdés, amely korábban nem sikerült",
+ "Wrote up something I keep getting wrong: {a}": "Leírtam valamit, amit folyton elrontok: {a}",
+ "on the Mind page, with a suggested fix": "az Elme oldalon, javasolt megoldással",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Ha folyton elront valamit, amit egyetlen beállítás sem old meg, éjszaka újra megpróbálja, majd bizonyítékokkal és javasolt módosítással leírja az Elme oldalon."
 }

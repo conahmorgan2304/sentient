@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.89.0
+
+- **Corrections hold.** Some had to be given again and again, because a correction was only shown to the AI when the request shared two longer words with it: "put the heating on" never brought up "the heating means the boiler, not the heater". It's now found by the words you quoted, the device it's about, or a word few corrections use, and a room's name alone no longer drags in every note about that room.
+- **And they're kept to** (Settings → Mind → Hold it to your corrections, on by default). When a correction says which device not to use and the AI switches it on or turns it up anyway, it's put straight back, the AI gets one more go with the correction in front of it, and the correction counts how often that was needed. Never for a device you named, an overnight guess, or a correction with a condition in it.
+- Corrections given more than once are marked, come first, and are offered in the memory check-up to be made into one.
+- **Learns how people like it** (Settings → Mind → Learn how you like it, on by default). The brightness and temperature someone picks themselves and keeps for five minutes is learned by time of day; after four on three or more days it's what the AI goes by when nobody gives a level. Each new choice is checked against what it would have said, and a light where that's mostly wrong is left out. Turning it off deletes what was learned.
+- **Writes up what it can't fix** (Settings → Mind → Write up what it can't fix, on by default). A fault that keeps happening is taken once a night: a plain question is asked again first, and let go if it's answered properly now. Otherwise the evidence and the code it happened in go to the AI, which suggests a cause, a change and a test. It's on the Mind page for administrators to copy or dismiss; nothing is changed or sent anywhere. A suggested change to a file that doesn't exist, or code that isn't valid, says so.
+- Memories given to the AI are counted as used again; since it was given only what matches, nothing had been.
+
 ## 1.88.0
 
 - **Sentient builds its own skills** (Settings → Mind → Learn new skills when asked, on by default). Ask for something it can't do yet and it works out the steps, checks them, tries them without touching anything and puts them on the Mind page with what they would do and say. An administrator's yes keeps the skill, as one of the house's routines, so it can be asked for by name, edited or deleted like any other.

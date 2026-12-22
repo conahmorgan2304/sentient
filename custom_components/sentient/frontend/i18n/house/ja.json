@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient は作業の種類ごとに信頼を積んで自由を得るようになりました。うまくいくことが続けば尋ねずにできることが増え、一度の誤りですぐ慎重になります。",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient が自分でスキルを作れるようになりました。まだできないことを頼むと、やり方を考え、何にも触れずに試して「考えていること」ページに表示します。「はい」と言えばずっと覚えています。",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "覚えたスキルは実行のたびに確認され、鍵、警報、ガレージドア、門は決して使えません。2 回失敗すると、あなたの「はい」で自分を直します。",
- "Couldn't learn a skill: {a}": "スキルを覚えられませんでした: {a}"
+ "Couldn't learn a skill: {a}": "スキルを覚えられませんでした: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "{a}はそのままにしました。それには使わないように言われているためです。",
+ "you've had to say this more than once; one clear note works better": "何度も言う必要があったことです。はっきりしたメモ一つのほうがうまくいきます",
+ "Kept to a correction: {a}": "訂正を守りました: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "訂正がしっかり守られるようになりました。Sentientは頼まれた内容に合う訂正を見つけ、AIが除外した機器を使った場合はすぐ元に戻して正しい機器を使います。",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "時間帯ごとに好みの明かりの明るさと部屋の暖かさを学び、レベルを言わなかったときの目安にします。",
+ "Tried again and answered it: {a}": "もう一度試して答えられました: {a}",
+ "a question it got wrong before": "以前うまくいかなかった質問",
+ "Wrote up something I keep getting wrong: {a}": "何度も間違えることをまとめました: {a}",
+ "on the Mind page, with a suggested fix": "「考えていること」ページに修正案つきで",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "どの設定でも直らない失敗が続くと、夜にもう一度試し、証拠と変更案をつけて「考えていること」ページにまとめます。"
 }

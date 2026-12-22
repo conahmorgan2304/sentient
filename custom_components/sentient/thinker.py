@@ -130,9 +130,11 @@ class Thinker:
                 for idea in await self._drafts(brain):
                     wanted.add(idea)
                 self._drifting = await self._drift(brain)
+                report["drifting"] = len(self._drifting)
             if (skills := getattr(rt, "skill_maker", None)) is not None and self.enabled:
                 report["skill"] = await skills.async_from_failures()
-                report["drifting"] = len(self._drifting)
+            if (writeups := getattr(rt, "writeups", None)) is not None and self.enabled:
+                report["written_up"] = await writeups.async_look()
             if self.enabled:  # not switched off meanwhile
                 self.ideas.drop(KINDS, keep=wanted)
                 self.last = report

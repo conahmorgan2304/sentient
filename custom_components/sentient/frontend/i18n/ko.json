@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "마지막 하루 전체 {a}, 평소 {b}",
  "Reading the last four weeks of history": "지난 4주간의 기록을 읽는 중",
  "The history couldn't be read last time, so this may be old": "지난번에 기록을 읽지 못해 오래된 정보일 수 있습니다",
- "House model": "집 모델"
+ "House model": "집 모델",
+ "Written up, with a suggested fix": "기록됨, 해결 방법 제안 포함",
+ "Read it": "읽기",
+ "Copy": "복사",
+ "Copied": "복사됨"
 }

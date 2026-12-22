@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "{a} den sidste hele dag, normalt {b}",
  "Reading the last four weeks of history": "Læser de sidste fire ugers historik",
  "The history couldn't be read last time, so this may be old": "Historikken kunne ikke læses sidst, så dette kan være gammelt",
- "House model": "Husmodel"
+ "House model": "Husmodel",
+ "Written up, with a suggested fix": "Skrevet op, med et forslag til løsning",
+ "Read it": "Læs",
+ "Copy": "Kopiér",
+ "Copied": "Kopieret"
 }

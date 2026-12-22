@@ -1,0 +1,151 @@
+"""Faults it can't put right, written up with evidence and a suggested change (writeups.py)."""
+from datetime import timedelta
+from unittest.mock import AsyncMock, patch
+
+from homeassistant.core import HomeAssistant
+from homeassistant.util import dt as dt_util
+import pytest
+
+from custom_components.sentient import writeups
+from custom_components.sentient.selftest import SelfTest
+from custom_components.sentient.writeups import as_text, check_fix, faults, plain_question, source_of
+from tests.test_phase3 import _setup
+
+ANSWER = {"cause": "The tool returned nothing for that name.", "where": "llm_api.py", "fix": "def f():\n    return 1",
+          "test": "Ask again.", "sure": "high"}
+
+
+def _row(asked, said="I don't know.", kind="unanswered", detail="used sentient_house_check", tools=("sentient_house_check",), ago=1):
+    return {"time": (dt_util.utcnow() - timedelta(hours=ago)).isoformat(), "room": "Lounge", "asked": asked, "said": said,
+            "tools": list(tools), "problems": [{"kind": kind, "detail": detail}]}
+
+
+def test_the_same_fault_is_one_fault():
+    rows = [_row("turn the blanket off", kind="tool_failed", detail="sentient_alarm: I couldn't find switch.blanket", ago=n) for n in (1, 2)]
+    rows += [_row("turn the lamp off", kind="tool_failed", detail="sentient_alarm: I couldn't find light.lamp", ago=3)]
+    rows += [_row("what's the time", kind="second_look", detail="caught first", ago=4)]
+    found = faults(rows)
+    assert len(found) == 1 and len(found[0]["turns"]) == 3 and found[0]["tool"] == "sentient_alarm"
+    assert faults([_row("what is on?")]) == []  # once isn't a pattern
+    assert len(faults([_row("mark that off", kind="claimed_done")])) == 1  # but one false "done" is enough
+    retried = [_row("x", kind="tool_failed", detail="show_camera: TemplateError (put right on a retry)", ago=n) for n in range(3)]
+    assert faults(retried) == [] and len(faults([*retried, {**retried[0], "time": _row("x", ago=9)["time"]}])) == 1
+
+
+@pytest.mark.parametrize("asked, safe", [
+    ("What's the most used device in this house?", True), ("Did anyone come to the door last night?", True),
+    ("Can you show me the last person at the door?", False), ("Turn the lamp off", False), ("What if you turn the lamp off", False),
+    ("Is it", False)])
+def test_only_a_plain_question_is_asked_again(asked, safe):
+    assert plain_question(asked) is safe
+
+
+def test_the_code_behind_a_tool_and_what_is_wrong_with_a_fix():
+    name, source = source_of("sentient_correction")
+    assert name == "llm_api.py" and source.startswith("class ") and "sentient_correction" in source
+    assert source_of("no_such_tool") is None
+    assert check_fix("made_up.py", "x = 1") == "there's no made_up.py in Sentient"
+    assert check_fix("llm_api.py", "    if x:\n        return 1") is None  # a piece from inside a function
+    assert "isn't valid" in check_fix("llm_api.py", "if x then return")
+    assert check_fix("script.show_camera", "sequence: []") is None
+
+
+async def _house(hass, rows, **options):
+    entry = await _setup(hass, voice_agent="conversation.test", **options)
+    rt = entry.runtime_data
+    rt.reliability.records = rows
+    return rt
+
+
+async def test_written_up_once_with_its_evidence(hass: HomeAssistant):
+    rt = await _house(hass, [_row("mark that off", "All done.", "claimed_done", "no action in this turn succeeded", ["sentient_lists"])])
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})) as ai:
+        assert await rt.writeups.async_look() is not None
+        assert await rt.writeups.async_look() is None  # written up already
+    assert ai.await_count == 1
+    asked = ai.await_args.args[1]["instructions"]
+    assert "mark that off" in asked and "Code, " in asked and 'name = "sentient_lists"' in asked
+    text = rt.writeups.listing()[0]["text"]
+    assert "All done." in text and "It hasn't been tried" in text and "(high confidence)" in text
+    assert any("Wrote up" in i["text"] for i in rt.timeline.items)
+
+
+async def test_a_question_answered_properly_now_is_let_go(hass: HomeAssistant):
+    rt = await _house(hass, [_row("What is the most used device?", ago=n) for n in (1, 2)])
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value={"said": "The hall light, 40 times.", "why": None})), \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock()) as ai:
+        assert await rt.writeups.async_look() is None
+    ai.assert_not_awaited()
+    assert rt.writeups.items == [] and [s["how"] for s in rt.writeups.settled.values()] == ["answered"]
+    # it goes wrong again later: written up after all
+    rt.reliability.records = [_row("What is the most used device?", ago=-n) for n in (1, 2)] + rt.reliability.records
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value={"said": "I don't know.", "why": "couldn't answer"})), \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        assert await rt.writeups.async_look() is not None
+    assert "Still wrong: couldn't answer" in as_text(rt.writeups.items[0])
+
+
+async def test_asking_again_uses_the_self_test_and_keeps_nothing(hass: HomeAssistant):
+    rt = await _house(hass, [])
+    before = dict(rt.selftest.last)
+
+    async def converse(*_args, **_kwargs):
+        from types import SimpleNamespace
+
+        assert rt.conversations.testing.startswith("What is on?")
+        return SimpleNamespace(conversation_id=None, response=SimpleNamespace(
+            speech={"plain": {"speech": "I don't know."}}, response_type="action_done"))
+
+    with patch("homeassistant.components.conversation.async_converse", side_effect=converse):
+        found = await rt.selftest.async_again("What is on?")
+    assert found["said"] == "I don't know." and found["why"] == "couldn't answer"
+    assert rt.selftest.last == before and rt.conversations.testing is None
+
+
+async def test_dismissed_stays_gone_until_a_new_version_gets_it_wrong(hass: HomeAssistant):
+    rt = await _house(hass, [_row("mark that off", kind="claimed_done")])
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        fault = await rt.writeups.async_look()
+        assert rt.writeups.dismiss(fault) and not rt.writeups.dismiss(fault)
+        rt.reliability.records.insert(0, _row("mark that off", kind="claimed_done", ago=-1))
+        assert await rt.writeups.async_look() is None
+        with patch.object(writeups.WriteUps, "_version", return_value="99.0.0"):
+            assert await rt.writeups.async_look() == fault
+
+
+async def test_a_doubtful_fix_says_so_and_a_failed_ai_writes_nothing(hass: HomeAssistant):
+    rt = await _house(hass, [_row("mark that off", kind="claimed_done")])
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(side_effect=RuntimeError("busy"))):
+        assert await rt.writeups.async_look() is None and rt.writeups.items == []
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": {**ANSWER, "where": "magic.py"}})):
+        await rt.writeups.async_look()
+    assert rt.writeups.items[0]["sure"] == "low" and "there's no magic.py" in rt.writeups.listing()[0]["text"]
+
+
+@pytest.mark.parametrize("how", ["off", "log_off", "guests"])
+async def test_not_when_off_or_with_guests(hass: HomeAssistant, how):
+    rt = await _house(hass, [_row("mark that off", kind="claimed_done")])
+    rt.writeups.items = [{"id": "x", "made": dt_util.utcnow().isoformat()}]
+    if how == "off":
+        rt.writeups.options = {**rt.writeups.options, "write_ups": False}
+        rt.writeups.configure()
+        assert rt.writeups.items == []
+    elif how == "log_off":
+        rt.reliability.options = {**rt.reliability.options, "reliability_log": False}
+    else:
+        rt.speech.guest_mode = True
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock()) as ai:
+        assert await rt.writeups.async_look() is None
+    ai.assert_not_awaited()
+
+
+async def test_the_page_lists_and_dismisses(hass: HomeAssistant, hass_ws_client):
+    rt = await _house(hass, [_row("mark that off", kind="claimed_done")])
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})):
+        await rt.writeups.async_look()
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/writeups"})
+    items = (await ws.receive_json())["result"]["items"]
+    assert items[0]["times"] == 1 and items[0]["sure"] == "high"
+    await ws.send_json({"id": 2, "type": "sentient/writeups/dismiss", "item": items[0]["id"]})
+    assert (await ws.receive_json())["success"] and rt.writeups.items == []

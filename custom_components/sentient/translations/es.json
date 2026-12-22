@@ -489,7 +489,10 @@
           "telegram_enabled": "Mensajes y notas de voz de Telegram",
           "telegram_contacts": "Contactos de Telegram",
           "earned_freedom": "Ganarse la libertad",
-          "learn_skills": "Aprender cosas nuevas cuando se lo pidas"
+          "learn_skills": "Aprender cosas nuevas cuando se lo pidas",
+          "keep_corrections": "Respetar tus correcciones",
+          "learn_levels": "Aprender cómo te gusta",
+          "write_ups": "Redactar lo que no puede arreglar"
         },
         "data_description": {
           "motion_window": "Cuántos minutos de historial de movimiento se tienen en cuenta para decidir dónde hay gente.",
@@ -944,7 +947,10 @@
           "house_model": "Calcula una vez por noche, con el historial de Home Assistant, a qué velocidad se calienta y se enfría cada habitación, cuánto consumen y cuestan los aparatos y qué es normal en cada medida. Después pregunta «¿y si apago la calefacción ahora?» o «¿cuánto tarda en llegar a 21?». Una habitación solo se usa cuando sus previsiones aciertan más que suponer que nada cambia. Sin IA, y no se enciende ni apaga nada. Desactivado: no se lee nada y se conserva lo aprendido.",
           "self_repair": "Recarga una integración que ha fallado y corrige automatizaciones que apuntan a un dispositivo renombrado o desaparecido. Cerraduras, alarmas y sirenas solo se notifican. Los arreglos de automatizaciones se pueden deshacer. Desactivarlo borra los arreglos pendientes y conserva los hechos.",
           "earned_freedom": "Una mala decisión, como que alguien vuelva a dejar una luz como estaba, y ese tipo de tarea baja un nivel al momento: de hacerlo, a avisar antes, a preguntar. Una buena racha lo recupera, sin pasar nunca de lo ajustado arriba. Las horas tranquilas de sus luces de movimiento empiezan como sugerencias y también se ganan. Los cambios en tus automatizaciones siempre esperan tu sí. Desactivado, se usan los niveles de arriba tal cual y se conserva lo ganado.",
-          "learn_skills": "Pide algo que aún no sabe hacer y averigua cómo, solo con los dispositivos que la voz puede usar. Lo prueba sin tocar nada y muestra en la página Mente lo que haría; solo se guarda cuando un administrador dice que sí. Si falla dos veces, se repara y se muestra de nuevo. Usa la IA solo al aprender, hasta seis veces al día. Desactivarlo detiene las nuevas y borra las pendientes; las aprendidas siguen en tus rutinas."
+          "learn_skills": "Pide algo que aún no sabe hacer y averigua cómo, solo con los dispositivos que la voz puede usar. Lo prueba sin tocar nada y muestra en la página Mente lo que haría; solo se guarda cuando un administrador dice que sí. Si falla dos veces, se repara y se muestra de nuevo. Usa la IA solo al aprender, hasta seis veces al día. Desactivarlo detiene las nuevas y borra las pendientes; las aprendidas siguen en tus rutinas.",
+          "keep_corrections": "Si has dicho qué dispositivo no usar («la calefacción es la caldera, no el calefactor») y la IA lo usa igualmente, se deja como estaba al momento y se usa el correcto. Un dispositivo que nombras tú nunca se revierte. Desactivado: la IA sigue recibiendo las correcciones, pero no se imponen.",
+          "learn_levels": "Aprende el brillo y la temperatura que cada uno elige a cada hora del día, y se guía por ellos cuando no das un nivel. No cambia nada por su cuenta ni aprende con invitados en casa. Al desactivarlo se borra lo aprendido.",
+          "write_ups": "Cuando algo falla una y otra vez y ningún ajuste lo resuelve, redacta qué pasó, la causa probable y un cambio sugerido, para copiarlo desde la página Mente. Antes vuelve a intentar las preguntas sencillas. No cambia ni envía nada. Necesita el registro de fiabilidad y el pensamiento en segundo plano; como mucho una tarea de IA por noche. Al desactivarlo se borran los informes."
         }
       },
       "memories": {

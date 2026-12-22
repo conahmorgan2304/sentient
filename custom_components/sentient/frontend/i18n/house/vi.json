@@ -1967,5 +1967,15 @@
  "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.": "Sentient giờ giành quyền tự chủ theo từng loại việc: một chuỗi tốt cho phép nó làm nhiều hơn mà không hỏi, và một quyết định sai khiến nó cẩn thận hơn ngay.",
  "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.": "Sentient giờ có thể tự xây kỹ năng. Hãy yêu cầu điều nó chưa làm được; nó tìm ra cách, thử mà không chạm vào gì và cho bạn xem trên trang Suy nghĩ. Đồng ý là nó biết mãi mãi.",
  "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.": "Kỹ năng đã học được kiểm tra trước mỗi lần chạy, không bao giờ được dùng khóa, báo động, cửa gara hay cổng, và tự sửa khi bạn đồng ý nếu sai hai lần.",
- "Couldn't learn a skill: {a}": "Không học được kỹ năng: {a}"
+ "Couldn't learn a skill: {a}": "Không học được kỹ năng: {a}",
+ "I've left the {a} as it was, because you've told me not to use it for that.": "Tôi đã để {a} như cũ, vì bạn đã bảo không dùng nó cho việc đó.",
+ "you've had to say this more than once; one clear note works better": "bạn đã phải nói điều này hơn một lần; một ghi chú rõ ràng sẽ hiệu quả hơn",
+ "Kept to a correction: {a}": "Đã giữ đúng chỉnh sửa: {a}",
+ "Corrections now hold: Sentient finds the right one for what you asked, and if the AI still uses a device you've ruled out, it's put straight back and the right one is used.": "Các chỉnh sửa giờ được giữ vững: Sentient tìm đúng chỉnh sửa cho yêu cầu của bạn, và nếu AI vẫn dùng thiết bị bạn đã loại, nó được trả lại ngay và thiết bị đúng được dùng.",
+ "It learns how bright you like a light and how warm you like a room at each time of day, and goes by that when you don't give a level.": "Sentient học bạn thích đèn sáng và phòng ấm đến mức nào vào từng thời điểm trong ngày, và dựa vào đó khi bạn không nói mức.",
+ "Tried again and answered it: {a}": "Đã thử lại và trả lời được: {a}",
+ "a question it got wrong before": "một câu hỏi trước đây trả lời sai",
+ "Wrote up something I keep getting wrong: {a}": "Tôi đã ghi lại điều mình cứ làm sai: {a}",
+ "on the Mind page, with a suggested fix": "trên trang Suy nghĩ, kèm cách sửa đề xuất",
+ "When it keeps getting something wrong that no setting can fix, it tries again overnight, then writes it up on the Mind page with the evidence and a suggested change.": "Khi cứ làm sai điều mà không cài đặt nào sửa được, nó thử lại vào ban đêm rồi ghi lại trên trang Suy nghĩ cùng bằng chứng và thay đổi đề xuất."
 }

@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "{a} în ultima zi întreagă, de obicei {b}",
  "Reading the last four weeks of history": "Se citesc ultimele patru săptămâni din istoric",
  "The history couldn't be read last time, so this may be old": "Istoricul nu a putut fi citit ultima dată, deci datele pot fi vechi",
- "House model": "Modelul casei"
+ "House model": "Modelul casei",
+ "Written up, with a suggested fix": "Scris, cu o remediere sugerată",
+ "Read it": "Citește",
+ "Copy": "Copiază",
+ "Copied": "Copiat"
 }

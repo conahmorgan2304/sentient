@@ -506,6 +506,10 @@ test("dashboard soak probe measures real rendering and synthetic video through n
     }, house);
     await page.waitForFunction(() => card._holo?.filamentPlate.visible &&
       card._holo.r.info.render.calls > 0 && sentientDashboardSoak.snapshot(card).cameras.every((camera) => camera.decoded > 0));
+    // One submitted frame isn't steady drawing: the graphics process may still be building shaders, and no new
+    // frame starts until it has. Measure once several have gone through.
+    await page.evaluate(() => { window.seenDraws = new Set(); });
+    await page.waitForFunction(() => card._lastDraw && seenDraws.add(card._lastDraw).size > 3);
     // Use the standard capture window: software WebGL under parallel CI load
     // may not submit three real frames in a 1.5-second window.
     const sampleMs = Number(process.env.SENTIENT_DASHBOARD_SAMPLE_MS || 8000);
@@ -519,7 +523,7 @@ test("dashboard soak probe measures real rendering and synthetic video through n
     const output = process.env.SENTIENT_DASHBOARD_SAMPLE_OUTPUT;
     if (output) await fs.writeFile(output + "-window.json", JSON.stringify(frames, null, 2));
     const [{sample, navigation}] = frames;
-    assert.ok(sample.calls.draws > 2);
+    assert.ok(sample.calls.draws > 2, JSON.stringify(sample));
     assert.equal(sample.calls.gradients, 0);
     assert.equal(sample.calls.rendererResize, 0);
     assert.equal(sample.calls.bloomResize, 0);
@@ -577,7 +581,7 @@ test("the next morning alarm shows on the status pane from the evening before, i
     };
     const at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
     let row = await show({next_alarm:at(8), warm_by_alarm:true}, "it");
-    assert.match(await row.textContent(), /Sveglia del mattino/);
+    await row.filter({hasText:/Sveglia del mattino/}).waitFor({timeout:10000});  // the wording file arrives after the first draw
     assert.match(await row.textContent(), /caldo per allora/);
     row = await show({next_alarm:at(30), warm_by_alarm:true}, "it");
     assert.equal(await row.count(), 0);  // not until the evening before

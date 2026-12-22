@@ -489,7 +489,10 @@
           "telegram_enabled": "Telegram-meddelanden och röstmeddelanden",
           "telegram_contacts": "Telegram-kontakter",
           "earned_freedom": "Förtjäna sin frihet",
-          "learn_skills": "Lära sig nytt på begäran"
+          "learn_skills": "Lära sig nytt på begäran",
+          "keep_corrections": "Hålla sig till dina rättelser",
+          "learn_levels": "Lära sig hur du vill ha det",
+          "write_ups": "Skriva upp det den inte kan laga"
         },
         "data_description": {
           "motion_window": "Hur många minuters rörelsehistoria man ska väga upp när man bestämmer var människor är.",
@@ -944,7 +947,10 @@
           "house_model": "Räknar en gång per natt ut, från Home Assistants egen historik, hur snabbt varje rum blir varmt och svalnar, vad enheter drar och kostar och vad som är normalt för varje mätvärde. Fråga sedan ”vad händer om jag stänger av värmen nu?” eller ”hur lång tid tar det till 21?”. Ett rum används först när dess prognoser är bättre än att anta att inget ändras. Ingen AI, och inget slås på eller av. Av: inget läses, och det som lärts in behålls.",
           "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts.",
           "earned_freedom": "Ett dåligt beslut, som att någon genast återställer en lampa, och den sortens uppgift går direkt ner ett steg: från att bara göra, till att säga till först, till att fråga. En bra svit förtjänar det tillbaka, aldrig förbi det som är inställt ovan. Tysta tider för dess egna rörelselampor börjar som förslag och kan också förtjänas. Ändringar i dina automationer väntar alltid på ditt ja. Avstängt gäller nivåerna ovan och det förtjänade sparas.",
-          "learn_skills": "Be om något den inte kan än så räknar den ut hur, med bara de enheter som rösten får använda. Den provar utan att röra något och visar på sidan Tankar vad som skulle hända; det sparas först när en administratör säger ja. Går den fel två gånger lagas den och visas igen. Använder AI bara när den lär sig, högst sex gånger om dagen. Avstängning stoppar nya och rensar väntande; inlärda blir kvar bland dina rutiner."
+          "learn_skills": "Be om något den inte kan än så räknar den ut hur, med bara de enheter som rösten får använda. Den provar utan att röra något och visar på sidan Tankar vad som skulle hända; det sparas först när en administratör säger ja. Går den fel två gånger lagas den och visas igen. Använder AI bara när den lär sig, högst sex gånger om dagen. Avstängning stoppar nya och rensar väntande; inlärda blir kvar bland dina rutiner.",
+          "keep_corrections": "När du har sagt vilken enhet som inte ska användas (”värmen är pannan, inte elementet”) och AI:n ändå använder den, ställs den genast tillbaka och rätt enhet används. En enhet du själv nämner ställs aldrig tillbaka. Av: AI:n får fortfarande rättelserna, men de upprätthålls inte.",
+          "learn_levels": "Lär sig vilken ljusstyrka och temperatur ni själva väljer vid olika tider på dygnet och går efter det när du inte anger någon nivå. Inget ändras av sig självt och inget lärs in med gäster hemma. Stänger du av raderas det inlärda.",
+          "write_ups": "När något fortsätter gå fel och ingen inställning hjälper skriver den ner vad som hände, den troliga orsaken och en föreslagen ändring, att kopiera från Tankar-sidan. En vanlig fråga provas först igen. Inget ändras eller skickas. Kräver tillförlitlighetsloggen och tänkande i bakgrunden; högst ett AI-jobb per natt. Stänger du av raderas rapporterna."
         }
       },
       "memories": {

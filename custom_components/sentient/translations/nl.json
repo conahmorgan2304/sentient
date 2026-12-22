@@ -489,7 +489,10 @@
           "telegram_enabled": "Telegram-berichten en spraakberichten",
           "telegram_contacts": "Telegram-contacten",
           "earned_freedom": "Vrijheid verdienen",
-          "learn_skills": "Nieuwe dingen leren als je erom vraagt"
+          "learn_skills": "Nieuwe dingen leren als je erom vraagt",
+          "keep_corrections": "Aan je correcties houden",
+          "learn_levels": "Leren hoe je het graag hebt",
+          "write_ups": "Opschrijven wat het niet kan oplossen"
         },
         "data_description": {
           "motion_window": "Hoeveel minuten bewegingsgeschiedenis meetellen om te bepalen waar mensen zijn.",
@@ -944,7 +947,10 @@
           "house_model": "Berekent één keer per nacht uit de geschiedenis van Home Assistant hoe snel elke kamer opwarmt en afkoelt, wat apparaten verbruiken en kosten en wat normaal is voor elke meting. Vraag daarna ‘wat als ik de verwarming nu uitzet?’ of ‘hoe lang duurt het tot 21 graden?’. Een kamer wordt pas gebruikt als de voorspellingen beter zijn dan aannemen dat er niets verandert. Geen AI, en er wordt niets geschakeld. Uit: er wordt niets gelezen en wat geleerd is, blijft bewaard.",
           "self_repair": "Herlaadt een integratie die is uitgevallen en herstelt automatiseringen die naar een hernoemd of ontbrekend apparaat wijzen. Sloten, alarmen en sirenes worden alleen gemeld. Herstelde automatiseringen kun je terugzetten. Uitzetten wist wachtende reparaties en bewaart wat gedaan is.",
           "earned_freedom": "Eén verkeerde keuze, zoals een lamp die iemand meteen terugzet, en dat soort klus gaat direct een stap terug: van gewoon doen, naar eerst zeggen, naar vragen. Een goede reeks verdient het terug, nooit verder dan hierboven is ingesteld. Stille tijden voor de eigen bewegingslampen beginnen als voorstel en kunnen ook verdiend worden. Wijzigingen aan je automatiseringen wachten altijd op je ja. Uitgeschakeld gelden de niveaus hierboven en blijft het verdiende bewaard.",
-          "learn_skills": "Vraag iets dat het nog niet kan en het zoekt uit hoe, met alleen apparaten die de stem mag gebruiken. Het probeert de vaardigheid zonder iets aan te raken en toont op de Geest-pagina wat die zou doen; bewaard wordt die pas na het ja van een beheerder. Gaat het twee keer mis, dan wordt die hersteld en opnieuw getoond. Gebruikt de AI alleen bij het leren, hooguit zes keer per dag. Uitzetten stopt nieuwe en wist wachtende; geleerde blijven bij je routines."
+          "learn_skills": "Vraag iets dat het nog niet kan en het zoekt uit hoe, met alleen apparaten die de stem mag gebruiken. Het probeert de vaardigheid zonder iets aan te raken en toont op de Geest-pagina wat die zou doen; bewaard wordt die pas na het ja van een beheerder. Gaat het twee keer mis, dan wordt die hersteld en opnieuw getoond. Gebruikt de AI alleen bij het leren, hooguit zes keer per dag. Uitzetten stopt nieuwe en wist wachtende; geleerde blijven bij je routines.",
+          "keep_corrections": "Als je hebt gezegd welk apparaat niet bedoeld is (‘de verwarming is de ketel, niet de kachel’) en de AI gebruikt het toch, dan wordt het meteen teruggezet en het juiste gebruikt. Een apparaat dat je zelf noemt wordt nooit teruggezet. Uit: de AI krijgt de correcties nog wel, maar ze worden niet afgedwongen.",
+          "learn_levels": "Leert welke helderheid en temperatuur mensen zelf kiezen op elk moment van de dag, en gaat daarvan uit als je geen niveau noemt. Er verandert niets vanzelf en met gasten wordt niets geleerd. Uitzetten wist wat er geleerd is.",
+          "write_ups": "Als iets steeds misgaat en geen instelling het oplost, schrijft het op wat er gebeurde, de waarschijnlijke oorzaak en een voorgestelde wijziging, om te kopiëren van de Geest-pagina. Een gewone vraag wordt eerst opnieuw geprobeerd. Er wordt niets gewijzigd of verstuurd. Heeft het betrouwbaarheidslogboek en denken op de achtergrond nodig; hooguit één AI-taak per nacht. Uitzetten wist de verslagen."
         }
       },
       "memories": {

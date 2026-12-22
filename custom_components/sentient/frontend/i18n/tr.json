@@ -1554,5 +1554,9 @@
  "{a} on the last full day, usually {b}": "son tam günde {a}, genellikle {b}",
  "Reading the last four weeks of history": "Son dört haftanın geçmişi okunuyor",
  "The history couldn't be read last time, so this may be old": "Geçmiş son seferde okunamadı, bu yüzden bunlar eski olabilir",
- "House model": "Ev modeli"
+ "House model": "Ev modeli",
+ "Written up, with a suggested fix": "Yazıldı, önerilen düzeltmeyle",
+ "Read it": "Oku",
+ "Copy": "Kopyala",
+ "Copied": "Kopyalandı"
 }
