@@ -9,7 +9,7 @@
   // list pages you use day to day live on the tab they belong to; their switches stay in Settings
   const ON_TABS = {
     house: ["alarms", "schedules", "shortcuts", "motion", "autooff", "maintenance", "games"],
-    mind: ["memories", "mutes", "usage", "privacy"],
+    mind: ["memories", "mutes", "features", "usage", "privacy"],
     security: ["spots", "checks", "tidy"],
   };
   const AI_PURPOSE_COUNTS = {
@@ -44,10 +44,11 @@
     party: "party_whole_house", safety: "critical_alerts", heating: "preheat", appliances: "appliance_announce", briefing: "briefings",
     search: "search_hints", door: "faces", animals: "hutch_check", tidiness: "tidy_checks", air: "air_coach" };
   // where each list sits on its tab: a card of rows in the column it belongs with (card id -> [title, pages])
+  const MAP_COLOUR = { fact: "#00fff7", preference: "#b48cff", person: "#ffbe55", routine: "#3dffa8", note: "#6fb4ff", correction: "#ff7d9c", other: "#7fefff" };
   const MANAGE = {
     hmg1: ["ALARMS &amp; ROUTINES", ["alarms", "schedules", "shortcuts", "maintenance", "games"]],
     hmg2: ["MOTION &amp; AUTO-OFF", ["motion", "autooff"]],
-    mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "usage", "privacy"]],
+    mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "features", "usage", "privacy"]],
     smg: ["CAMERA SET-UP", ["spots", "checks", "tidy"]],
   };
   // the house's language (sentient-i18n.js swaps the page's words; LOCALE formats dates and times)
@@ -183,6 +184,8 @@
       clearTimeout(this._taskPoll);
       this._clearFrigateLabels();
       clearInterval(this._tick);
+      this._core?.stop(); this._map?.stop();
+      this._core = this._map = this._coreTurn = undefined;
       this._clearLive();
       if (this._tlSub) { this._tlSub.then((unsub) => unsub()).catch(() => {}); this._tlSub = null; }
     }
@@ -237,17 +240,17 @@
           <form class="ask" id="askf"><ha-icon icon="mdi:creation-outline"></ha-icon><input id="ask" placeholder="Ask anything…" autocomplete="off"></form>
           <button class="brief" id="brief"><ha-icon icon="mdi:text-box-outline"></ha-icon><span>BRIEFING</span></button></div>
         <div class="reply" id="reply" hidden></div>
-        <div class="page" id="ov"><div id="head" class="card head"></div><div id="aiwarn" class="warnbar" role="status" hidden></div>
+        <div class="page" id="ov"><div id="head" class="card head"><div id="hcore" class="hcore" hidden><div id="hdial" class="hdial"></div><div id="horb" class="horb"><img src="/sentient_static/logo.png" alt=""></div></div><div id="hinfo" class="hinfo"></div></div><div id="aiwarn" class="warnbar" role="status" hidden></div>
           <div class="lanes ov3">
             <section class="lane" aria-label="Right now"><div class="lt">RIGHT NOW</div><div id="whatsnew" class="card" hidden></div><div id="sug" class="card" hidden></div><div id="today" class="card"></div><div id="around" class="card" hidden></div><div id="health" class="card"></div><div id="sec" class="card"></div></section>
             <section class="lane" aria-label="What's been happening"><div class="lt">WHAT'S BEEN HAPPENING</div><div id="day" class="card" hidden></div><div id="said" class="card said"></div></section>
             <section class="lane" aria-label="Coming up"><div class="lt">COMING UP</div><div id="soon" class="card"></div><div id="watch" class="card"></div><div id="mind" class="card"></div></section>
           </div></div>
-        <div class="page" id="mp" hidden><div id="aiwarn2" class="warnbar" role="status" hidden></div><div id="mbrain" class="card brain"></div>
+        <div class="page" id="mp" hidden><div id="aiwarn2" class="warnbar" role="status" hidden></div><div id="mbrain" class="card brain"><div id="mbtop"></div><div id="mmap" class="mmap" hidden><div id="mmapc" class="mmapc"></div><div id="mmapl"></div><div id="mmapt" class="mmapt" role="status" hidden></div></div><div id="mbinfo"></div></div>
           <div class="lanes ov3">
-            <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
-            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="minner" class="card" hidden></div><div id="mlearn" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
-            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mfeat" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div></section>
+            <section class="lane" aria-label="Thinking"><div class="lt">THINKING</div><div id="minner" class="card" hidden></div><div id="mthink" class="card"></div><div id="mmg" class="card mg" hidden></div><div id="mlater" class="card" hidden></div></section>
+            <section class="lane" aria-label="Learning"><div class="lt">LEARNING</div><div id="mlearn" class="card" hidden></div><div id="mhouse" class="card" hidden></div><div id="mreflex" class="card" hidden></div><div id="mknow" class="card" hidden></div><div id="mcheck" class="card" hidden></div><div id="mgoals" class="card" hidden></div></section>
+            <section class="lane" aria-label="How it's doing"><div class="lt">HOW IT'S DOING</div><div id="mself" class="card" hidden></div><div id="mvoice" class="card"></div><div id="mquiz" class="card" hidden></div><div id="mrel" class="card" hidden></div><div id="mupd" class="card" hidden></div><div id="mdeliv" class="card"></div><div id="mai" class="card"></div></section>
           </div></div>
         <div class="page" id="hp" hidden><div id="rooms" class="card rooms" hidden></div>
           <div class="lanes ov3">
@@ -265,11 +268,17 @@
           <div class="digest" id="tldig"></div><div class="filters" id="tlf"></div><div id="tllist"></div></div></div>
         <div class="page set" id="set" hidden><nav class="card side" id="side"></nav><div class="card body" id="body"></div></div>
         <div class="wiz sheet" id="sheet" hidden><div class="card sheetc" role="dialog" aria-modal="true"><button class="wsx" data-act="tabpageclose" title="Close" aria-label="Close"><ha-icon icon="mdi:close"></ha-icon></button><div id="sheetb" class="body"></div></div></div>
+        <div class="foldbk" id="foldbk" data-act="foldclose" hidden></div><button class="wsx foldx" id="foldx" data-act="foldclose" title="Close" aria-label="Close" hidden><ha-icon icon="mdi:close"></ha-icon></button>
         <div class="wiz" id="wiz" hidden><div class="card wizc" id="wizc"></div></div>`;
       this._initLayouts();
       new MutationObserver((records) => {
         for (const r of records) for (const n of r.addedNodes) if (n.nodeType === 1) makeReachable(n);
       }).observe(this.shadowRoot, { subtree: true, childList: true });
+      new MutationObserver((records) => {
+        // only what changes a column or the page it's on: not the clock, the header or Settings
+        if (records.some(({ target }) => { const el = target.nodeType === 1 ? target : target.parentElement; return el && (el.classList.contains("page") || el.closest(".lanes") || el.closest(".brain,.rooms,.warnbar")); })) this._fitSoon();
+      }).observe(this.shadowRoot, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ["hidden", "open"] });
+      if (window.ResizeObserver) new ResizeObserver(() => this._fitSoon()).observe(this);
       const menu = document.createElement("ha-menu-button");
       menu.hass = this._hass; menu.narrow = this._narrow;
       this._$("menu").appendChild(menu);
@@ -314,6 +323,7 @@
         if (ev.key === "Enter" && ev.target.id === "sfind" && this._sq) {
           this._$("snav").querySelector(".nav")?.click(); return;
         }
+        if (ev.key === "Escape" && this._big) { this._cardClose(); return; }
         if (ev.key === "Escape" && this._editing) { this._editing = null; this._drawMemories(); }
         else if (ev.key === "Escape" && this._host && (!this._dirty || confirmT("Leave without saving your changes?"))) { this._dirty = false; this._closeTabPage(); }
       });
@@ -325,7 +335,7 @@
       if (this._view === "security" && view !== "security") { this._clearFrigateLabels(); this._clearLive(); this._frigateHealthAt = 0; }
       // an editor open on another tab is closed (its ids would clash with the Settings page); a page that now lives
       // on a tab isn't left as the Settings page to show
-      if (view !== this._view) { this._closeTabPage(); this._dirty = false; }
+      if (view !== this._view) { this._closeTabPage(); this._dirty = false; this._cardClose(); this._folds = null; }
       if (view === "settings" && (TAB_OF[this._group] || view !== this._view)) this._group = "home";  // Settings opens on its front page
       this._view = view;
       this.setAttribute("view", view);
@@ -354,7 +364,10 @@
       const [view, id] = where.split(":");
       if (view !== this._view) this._show(view, true);
       const card = this._$(id);
-      if (card && !card.hidden) this._point(card);
+      if (!card || card.hidden) return;
+      this._fit();
+      if (card.classList.contains("fold") || card.classList.contains("peek")) this._cardOpen(id);
+      this._point(card);
     }
 
     // Bring something into view and light its edge for a moment.
@@ -371,6 +384,7 @@
       this._layoutData = {};
       this._layoutEnabled = false;
       this._layoutEdit = false;
+      this._fitSoon();
       this._layoutRoots = { overview: "ov", house: "hp", mind: "mp", security: "scp" };
       for (const [page, id] of Object.entries(this._layoutRoots)) {
         const root = this._$(id);
@@ -544,6 +558,7 @@
           this._layoutEnabled = response.enabled === true;
           this._layoutData = response.layout || {};
           this._layoutEdit = false;
+          this._fitSoon();
           this._applyLayouts(true);
         } catch (error) {
           const root = this._$(this._layoutRoots[page]);
@@ -554,6 +569,7 @@
       }
       if (act === "layouttoggle") {  // DONE EDITING: the toolbar and card tools go away, the layout stays
         this._layoutEdit = false;
+        this._fitSoon();
         this._applyLayouts();
         return;
       }
@@ -607,24 +623,29 @@
         return;
       }
 
+      R("hcore").hidden = !room;
       if (!room) {
-        paint(R("head"), `<div class="e">SENTIENT IS STARTING — OR ISN'T SET UP YET</div>`);
+        paint(R("hinfo"), `<div class="e">SENTIENT IS STARTING — OR ISN'T SET UP YET</div>`);
         return;
       }
       const scores = this._attr("likely_room", "scores", {});
       const top = Math.max(1, ...Object.values(scores));
       const bars = Object.entries(scores).slice(0, 5).map(([k, v]) =>
         `<div class="b"><span>${esc(k).toUpperCase()}</span><div><i style="width:${Math.round((v / top) * 100)}%"></i></div></div>`).join("");
-      const stat = (n, l, go, act = "jump") => `<div class="s"${go ? ` data-act="${act}" data-id="${esc(go)}"` : ""}><div class="n">${esc(n)}</div><div class="l">${l}</div></div>`;
       const st = (k) => (this._st(k) ? this._st(k).state : "—");
       const ai = ((this._st("mind") || {}).attributes || {}).ai || {};
       const aiTxt = ai.failing && ai.backup ? "USUAL AI DOWN · BACKUP ANSWERING" : ai.failing ? "AI NOT ANSWERING · PLAIN WORDS" : ai.capped ? "AI LIMIT REACHED · PLAIN WORDS" : `AI ${ai.today ?? this._attr("likely_room", "ai_checks_today", 0)}${ai.limit ? "/" + ai.limit : ""} TODAY`;
-      paint(R("head"), `<img src="/sentient_static/logo.png" alt="">
-        <div class="m"><div class="ti">${esc(persona).toUpperCase()}</div>
-          <div class="sub">${(this._st("house") || {}).state === "asleep" ? "HOUSE ASLEEP" : this._attr("likely_room", "quiet_hours") ? "QUIET HOURS" : "AWAKE"} · PEOPLE IN ${esc(room.state).toUpperCase()} · ${aiTxt}</div>
-          <div class="modes">${this._modeChip("hush", "mdi:volume-off", "HUSH 1 HOUR", "HUSHED")}${this._modeChip("guest_mode", "mdi:account-multiple", "GUEST MODE", "GUESTS IN")}${this._holidayChip()}${this._showChips()}${this._chimeChip()}${(this._sc || []).map((r) => `<button class="mode run" data-act="scrun" data-id="${esc(r.id)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon>${esc(r.name).toUpperCase()}</button>`).join("")}</div>
-          <div class="st">${stat(st("memories"), "MEMORIES ›", "memories", "goto")}${stat(st("watches"), "WATCHING", "overview:watch")}${stat(st("routines"), "ROUTINES", "house:rout")}${stat(st("visitors"), "VISITORS", "security:visit")}${stat(st("health"), "PROBLEMS", "overview:health")}${stat(ai.today ?? 0, ai.limit ? `AI TASKS / ${ai.limit}` : "AI TASKS")}</div></div>
-        <div class="rm"><div class="t">WHERE PEOPLE ARE</div>${bars || '<div class="b">NO RECENT MOTION</div>'}</div>`);
+      const stat = (icon, n, l, go, act = "jump", cls = "") => `<${go ? "button" : "div"} class="sat${cls}"${go ? ` data-act="${act}" data-id="${esc(go)}"` : ""}><ha-icon icon="${icon}"></ha-icon><b class="n">${esc(n)}</b><span class="l">${l}</span></${go ? "button" : "div"}>`;
+      const asleep = (this._st("house") || {}).state === "asleep", quiet = this._attr("likely_room", "quiet_hours");
+      const now = new Date();
+      paint(R("hinfo"), `<div class="hclk"><b>${now.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" })}</b><span>${esc(now.toLocaleDateString(LOCALE, { weekday: "long", day: "numeric", month: "long" }).toUpperCase())}</span></div>
+        <div class="hst${ai.failing || ai.capped ? " warn" : ""}"><b><ha-icon icon="${asleep ? "mdi:weather-night" : quiet ? "mdi:volume-low" : "mdi:pulse"}"></ha-icon>${asleep ? "HOUSE ASLEEP" : quiet ? "QUIET HOURS" : "AWAKE"}</b><span>${aiTxt}</span></div>
+        <div class="sats sl">${stat("mdi:brain", st("memories"), "MEMORIES", "memories", "goto")}${stat("mdi:calendar-sync", st("routines"), "ROUTINES", "house:rout")}${stat("mdi:creation-outline", ai.today ?? 0, ai.limit ? `AI TASKS / ${ai.limit}` : "AI TASKS")}</div>
+        <div class="sats sr">${stat("mdi:eye-outline", st("watches"), "WATCHING", "overview:watch")}${stat("mdi:doorbell-video", st("visitors"), "VISITORS", "security:visit")}${stat("mdi:heart-pulse", st("health"), "PROBLEMS", "overview:health", "jump", +st("health") > 0 ? " warn" : "")}</div>
+        <div class="hroom"><small>WHERE PEOPLE ARE</small><b>${esc(room.state)}</b><div class="rm">${bars || '<div class="b">NO RECENT MOTION</div>'}</div></div>
+        <div class="modes">${this._modeChip("hush", "mdi:volume-off", "HUSH 1 HOUR", "HUSHED")}${this._modeChip("guest_mode", "mdi:account-multiple", "GUEST MODE", "GUESTS IN")}${this._holidayChip()}${this._showChips()}${this._chimeChip()}${(this._sc || []).map((r) => `<button class="mode run" data-act="scrun" data-id="${esc(r.id)}"><ha-icon icon="mdi:play-circle-outline"></ha-icon>${esc(r.name).toUpperCase()}</button>`).join("")}</div>`);
+      this._drawDial();
+      if (this._view === "overview") this._startCore();
 
       // when the AI keeps failing or today's calls are used up, say so plainly at the top
       const warn = ai.failing && ai.backup ? `<ha-icon icon="mdi:robot-confused-outline"></ha-icon><b>The usual AI isn't answering<small>The backup AI is answering background jobs until it's back</small></b>`
@@ -1015,6 +1036,102 @@
       }
     }
 
+    // ---------- every lane fits the screen ----------
+    // A lane shows as many of its cards as there is room for. One that only partly fits is cut short with a fade, and the
+    // rest keep their title and count; tapping any of them opens it in full over the page. Warnings get room first.
+    _fitSoon() {
+      if (this._fitDue) return;
+      this._fitDue = true;
+      requestAnimationFrame(() => { this._fitDue = false; if (this.isConnected) this._fit(); });
+    }
+
+    _fit() {
+      const page = this._layoutRoots && this._$(this._layoutRoots[this._view]);
+      if (!page || page.hidden || this._big) return;
+      const editing = this._layoutEdit;  // moving cards about needs all of them whole
+      const lanes = [...page.querySelectorAll(".lanes > .lane")].filter((l) => l.offsetHeight).map((lane) => {
+        const cards = [...lane.children].filter((c) => c.classList.contains("card") && c.offsetHeight);
+        return { lane, cards, top: lane.scrollTop };
+      });
+      const all = lanes.flatMap((l) => l.cards);
+      all.forEach((c) => { c.classList.remove("fold", "peek"); c.style.maxHeight = ""; });
+      if (editing) { all.forEach((c) => this._foldHead(c, false)); return; }
+      const flows = lanes.map(({ lane }) => getComputedStyle(lane).overflowY !== "auto");  // a phone: the page scrolls
+      const kept = this._folds || (this._folds = {});
+      const typing = this.shadowRoot.activeElement && this.shadowRoot.activeElement.closest("input,textarea,select") && this.shadowRoot.activeElement.closest(".lane > .card");
+      const plans = lanes.map(({ lane, cards }, i) => {
+        const gap = parseFloat(getComputedStyle(lane).rowGap) || 0;
+        const label = lane.querySelector(":scope > .lt");
+        const size = cards.map((c) => c.classList.contains("said") ? c.scrollHeight + 2 : c.offsetHeight);
+        const least = cards.map((c, n) => { const h = c.firstElementChild; return h && h.classList.contains("h") ? Math.min(size[n], h.offsetHeight + 26) : size[n]; });
+        const room = flows[i] ? Math.max(380, window.innerHeight * 0.55) : lane.clientHeight - (label ? label.offsetHeight + gap : 0);
+        let left = room - least.reduce((sum, h) => sum + h + gap, -gap);
+        const order = cards.map((c, n) => n).sort((a, b) => !!cards[b].querySelector(".r.warn") - !!cards[a].querySelector(".r.warn") || a - b);
+        const plan = [];
+        for (const n of order) {
+          const id = cards[n].id, more = size[n] - least[n];
+          if (cards[n] === typing || (this._openCards && this._openCards.has(id))) { plan[n] = "open"; left -= more; }  // never folds away under someone typing
+          else if (!more || more <= left - (kept[id] === "fold" ? 40 : 0)) { plan[n] = "open"; left -= more; }  // one that was folded needs room to spare, so it doesn't flicker
+          else if (left + least[n] >= 118) { plan[n] = least[n] + left; left = 0; }
+          else plan[n] = "fold";
+          kept[id] = plan[n];
+        }
+        return plan;
+      });
+      lanes.forEach(({ lane, cards, top }, i) => {
+        cards.forEach((c, n) => {
+          const how = plans[i][n];
+          if (how === "fold") c.classList.add("fold");
+          else if (how !== "open") { c.classList.add("peek"); c.style.maxHeight = `${Math.floor(how)}px`; }
+          this._foldHead(c, how !== "open" || !!(this._openCards && this._openCards.has(c.id)), how === "open");
+        });
+        if (lane.scrollTop !== top) lane.scrollTop = top;
+      });
+    }
+
+    _foldHead(card, can, open) {
+      const h = card.firstElementChild;
+      if (!h || !h.classList.contains("h")) return;
+      if (!can) {
+        if (h.dataset.act === "foldopen") { delete h.dataset.act; delete h.dataset.id; ["role", "tabindex", "aria-expanded"].forEach((a) => h.removeAttribute(a)); }
+        return;
+      }
+      h.dataset.act = "foldopen"; h.dataset.id = card.id;
+      h.setAttribute("role", "button"); h.tabIndex = 0; h.setAttribute("aria-expanded", String(!!open));
+    }
+
+    _cardOpen(id) {
+      const card = this._$(id);
+      if (!card) return;
+      if (this._big) { this._cardClose(); return; }
+      if (getComputedStyle(card.parentElement).overflowY !== "auto") {  // on a phone it opens where it is
+        const open = this._openCards || (this._openCards = new Set());
+        if (!open.delete(id)) open.add(id);
+        this._fit();
+        return;
+      }
+      const hold = document.createElement("div");
+      hold.className = "foldhold"; hold.style.height = `${card.offsetHeight}px`;
+      card.before(hold);
+      this._big = { card, hold };
+      card.classList.remove("fold", "peek"); card.style.maxHeight = "";
+      card.classList.add("big");
+      this._foldHead(card, true, true);
+      this._$("foldbk").hidden = this._$("foldx").hidden = false;
+      this._$("foldx").focus();
+    }
+
+    _cardClose() {
+      if (!this._big) return;
+      const { card, hold } = this._big;
+      this._big = null;
+      card.classList.remove("big"); hold.remove();
+      this._$("foldbk").hidden = this._$("foldx").hidden = true;
+      this._fit();
+      const h = card.firstElementChild;
+      if (h && h.dataset.act === "foldopen") h.focus({ preventScroll: true });
+    }
+
     _phone() { return window.matchMedia("(max-width: 720px)").matches; }
 
     _pages() {
@@ -1042,6 +1159,7 @@
           ? { tidy: ["mdi:broom", "Tidy checks", n("tidy") !== null ? `${n("tidy")} watching` : "Is the house tidy?"] } : {}),
         backup: ["mdi:backup-restore", "Backup", "Download or restore everything"],
         usage: ["mdi:chart-timeline-variant-shimmer", "How it's used", this._use ? `${this._use.never.length} on but never used` : "What's used, and what isn't"],
+        ...(this._features().length ? { features: ["mdi:puzzle-check-outline", "Features", this._featuresHead()] } : {}),
         privacy: ["mdi:shield-lock-outline", "What leaves the house", this._priv ? `${this._priv.totals.times} sent this week` : "AI calls and searches, and forgetting"],
         doctor: ["mdi:stethoscope", "Setup doctor", this._doc ? (this._doc.status === "ok" ? "All good" : `${this._doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"],
       };
@@ -1148,7 +1266,8 @@
         if (el.hidden) continue;
         paint(el, this._h(title, "TAP TO EDIT") + list.map((id) => {
           const [icon, name, sub] = pages[id];
-          return `<button class="r mgrow" data-act="tabpage" data-id="${esc(id)}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(name)}</b><u>${esc(sub || "")}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
+          const warn = id === "features" && this._features().some((f) => f.status === "problem");  // a problem still shows without opening it
+          return `<button class="r mgrow${warn ? " warn" : ""}" data-act="tabpage" data-id="${esc(id)}"><ha-icon icon="${esc(icon)}"></ha-icon><b>${esc(name)}</b><u>${esc(sub || "")}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`;
         }).join(""));
       }
     }
@@ -1191,11 +1310,16 @@
       const card = ([sec, mid, icon, title, ids]) => {
         const list = ids.filter((id) => pages[id]);
         if (!list.length) return "";
-        const on = list.filter((id) => SWITCH[id] && data[SWITCH[id]]).length;
-        return `<button class="hc" data-act="homemenu" data-id="${esc(mid)}"><ha-icon icon="${esc(icon)}"></ha-icon><span><b>${esc(title)}</b><i>${esc(list.map((id) => pages[id][1]).join(" · "))}</i></span><em>${sec === "extras" && list.some((id) => SWITCH[id]) ? `${on} on` : list.length}</em></button>`;
+        const switched = list.filter((id) => SWITCH[id] && data[SWITCH[id]] !== undefined);
+        const on = switched.filter((id) => data[SWITCH[id]]).length;
+        // one light for each page: lit when it's on, dark when it's off, dim when it has no switch
+        const lights = list.map((id) => `<i class="${!switched.includes(id) ? "" : data[SWITCH[id]] ? "on" : "off"}"></i>`).join("");
+        return `<button class="hc deck${on ? " lit" : ""}" data-act="homemenu" data-id="${esc(mid)}"><ha-icon icon="${esc(icon)}"></ha-icon><span><b>${esc(title)}</b><i>${esc(list.map((id) => pages[id][1]).join(" · "))}</i></span><em>${sec === "extras" && list.some((id) => SWITCH[id]) ? `${on} on` : list.length}</em><u class="lights" aria-hidden="true">${lights}</u></button>`;
       };
+      const all = Object.keys(SWITCH).filter((id) => pages[id] && data[SWITCH[id]] !== undefined);
+      const lit = all.filter((id) => data[SWITCH[id]]).length;
       const tabs = [["house", "mdi:home-lightning-bolt-outline", "House"], ["mind", "mdi:head-lightbulb-outline", "Mind"], ["security", "mdi:shield-home-outline", "Security"]];
-      body.innerHTML = `<div class="bh"><ha-icon icon="mdi:cog-outline"></ha-icon><div><div class="bt">SETTINGS</div><div class="bs">Every switch and set-up page. Pick a group, or search for a setting by name.</div></div></div>
+      body.innerHTML = `<div class="bh"><ha-icon icon="mdi:cog-outline"></ha-icon><div><div class="bt">SETTINGS</div><div class="bs">Every switch and set-up page. Pick a group, or search for a setting by name.</div></div>${all.length ? `<div class="deckn"><svg viewBox="0 0 64 64" aria-hidden="true">${all.map((id, i) => { const gap = 360 / all.length; return `<circle class="${i < lit ? "on" : ""}" cx="32" cy="32" r="27" pathLength="360" stroke-dasharray="${Math.max(2, gap - 5)} 360" stroke-dashoffset="${-i * gap}"/>`; }).join("")}</svg><b>${lit}<small>/${all.length}</small></b><span>Optional features</span></div>` : ""}</div>
         <div class="hrow"><button class="hc act" data-act="wizard"><ha-icon icon="mdi:auto-fix"></ha-icon><span><b>Set-up wizard</b><i>Ten short steps, filled in from your house</i></span></button>
           <button class="hc act" data-act="group" data-id="doctor"><ha-icon icon="mdi:stethoscope"></ha-icon><span><b>Setup doctor</b><i>${doc ? (doc.status === "ok" ? "All good" : `${doc.rows.filter((r) => r.status !== "ok").length} to look at`) : "Check the setup and what to fix"}</i></span></button>
           <button class="hc act" data-act="group" data-id="backup"><ha-icon icon="mdi:backup-restore"></ha-icon><span><b>Backup</b><i>Download or restore everything</i></span></button></div>
@@ -1261,6 +1385,7 @@
       if (this._group === "doctor") { this._form = null; this._drawDoctor(); return; }
       if (this._group === "privacy") { this._form = null; this._drawPrivacy(); return; }
       if (this._group === "usage") { this._form = null; this._drawUsage(); return; }
+      if (this._group === "features") { this._form = null; this._drawFeatures(); return; }
       if (["alarms", "schedules", "offers", "announce", "checks", "autooff", "rules", "rooms", "maintenance", "tidy"].includes(this._group)) { this._form = null; this._itEdit = null; this._loadItems(this._group); return; }
       const g = this._settings && this._settings.groups.find((x) => x.id === this._group);
       if (!g) { this._group = "home"; this._drawHome(); return; }
@@ -1975,6 +2100,34 @@
         <div class="bar"><span id="status"></span><button class="btn ghost" data-act="userun">REFRESH</button></div>`;
     }
 
+    // ---------- features: each one's badge, with its use and AI jobs this week (usage.py health) ----------
+    _featureHealth() { return (this._mindDetails && this._mindDetails.features) || this._attr("mind", "features") || {}; }  // the list itself comes over the websocket
+
+    _features() { return this._featureHealth().features || []; }
+
+    _featuresHead() {
+      const tot = this._featureHealth().totals || {};
+      return [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
+    }
+
+    _drawFeatures() {
+      const F = this._featureHealth(), feats = this._features();
+      const badge = { working: "WORKING", quiet: "QUIET", new: "NEW", problem: "PROBLEM", off: "OFF" };
+      const fic = { working: "mdi:check-circle-outline", quiet: "mdi:sleep", new: "mdi:timer-sand", problem: "mdi:alert-circle-outline", off: "mdi:minus-circle-outline" };
+      const week = (f) => [f.used_week ? `used ${f.used_week}× this week` : "", f.ai_week ? (f.ai_week === 1 ? "1 AI job this week" : `${f.ai_week} AI jobs this week`) : ""].filter(Boolean).join(" · ");
+      const row = (f) => `<div class="r${f.status === "problem" || f.status === "quiet" ? " warn" : f.status === "off" ? " dim" : ""}"><ha-icon icon="${fic[f.status] || fic.off}"></ha-icon><b class="wrap">${esc(f.name)}${f.why || week(f) ? `<small>${esc([f.why, week(f)].filter(Boolean).join(" · "))}</small>` : ""}</b>${f.status === "problem" || f.status === "quiet" ? `<button class="btn sm ghost" data-act="goto" data-id="${esc(f.page)}">SETTINGS</button>` : ""}<u>${badge[f.status] || ""}</u></div>`;
+      const look = feats.filter((f) => f.status === "problem" || f.status === "quiet");
+      const fine = feats.filter((f) => f.status === "working" || f.status === "new");
+      const off = feats.filter((f) => f.status === "off");
+      const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
+      paint(this._$("body"), this._h("FEATURES", this._featuresHead())
+        + look.map(row).join("")
+        + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
+        + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
+        + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
+        + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : ""));
+    }
+
     // ---------- what leaves the house ----------
     async _drawPrivacy(refresh) {
       const body = this._$("body");
@@ -2265,17 +2418,56 @@
       el.hidden = !(d && d.on);
       if (!d || !d.on) { paint(el, ""); return; }
       const G = [["movement", "MOVEMENT"], ["spoke", "SAID"], ["outside", "OUTSIDE"], ["you", "YOU ASKED"]];
-      const top = Math.max(1, ...d.hours.map((h) => G.reduce((n, [k]) => n + h[k], 0)));
-      const cols = d.hours.map((h, i) => {
-        const tot = G.reduce((n, [k]) => n + h[k], 0), later = i > Math.floor(d.now);
-        const segs = G.filter(([k]) => h[k]).map(([k]) => `<i class="${k}" style="height:${(h[k] / top * 100).toFixed(1)}%"></i>`).join("");
-        return `<div class="dc${later ? " later" : ""}${i === Math.floor(d.now) ? " nowc" : ""}" title="${String(i).padStart(2, "0")}:00 · ${tot} event${tot === 1 ? "" : "s"}">${segs}</div>`;
-      }).join("");
-      const ticks = [0, 6, 12, 18].map((h) => `<span style="left:${(h / 24 * 100).toFixed(2)}%">${String(h).padStart(2, "0")}</span>`).join("");
       const facts = [d.first_move ? esc(sentence("FIRST UP {a}", d.first_move)) : "", d.busiest ? esc(sentence("BUSIEST {a}", d.busiest)) : ""].filter(Boolean).join(" · ");
       paint(el, this._h("THE DAY SO FAR", facts)
-        + `<div class="dchart">${cols}</div><div class="dticks">${ticks}</div>`
         + `<div class="dkey">${G.map(([k, l]) => `<span class="${k}"><i></i>${d.totals[k]} ${l}</span>`).join("")}</div>`);
+      this._drawDial();
+    }
+
+    // The day around the core: midnight at the top, one bar an hour, the night's sleep, the next alarm and the hand at now
+    _drawDial() {
+      const el = this._$("hdial");
+      if (!el || this._view !== "overview") return;
+      const C = 200, now = new Date(), hour = now.getHours() + now.getMinutes() / 60;
+      const xy = (h, r) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return `${(C + r * Math.cos(a)).toFixed(1)} ${(C + r * Math.sin(a)).toFixed(1)}`; };
+      const arc = (from, to, r, cls) => { const span = (to - from + 24) % 24; return span < 0.05 ? "" : `<path class="${cls}" d="M${xy(from, r)}A${r} ${r} 0 ${span > 12 ? 1 : 0} 1 ${xy(to, r)}"/>`; };
+      const clock = (t) => { const m = /^(\d{1,2}):(\d\d)/.exec(String(t || "")); return m ? +m[1] + m[2] / 60 : null; };
+      const d = this._day && this._day.on ? this._day : null;
+      const kinds = ["movement", "spoke", "outside", "you"];
+      const top = d ? Math.max(1, ...d.hours.map((h) => kinds.reduce((n, k) => n + h[k], 0))) : 1;
+      let svg = "";
+      for (let q = 0; q < 96; q++) svg += `<path class="${q % 4 ? "tk" : "tk hr"}" d="M${xy(q / 4, 188)}L${xy(q / 4, q % 4 ? 191 : 194)}"/>`;
+      if (d) d.hours.forEach((h, i) => {
+        let r = 149;
+        svg += `<path class="db0" d="M${xy(i + 0.5, r)}L${xy(i + 0.5, 183)}"/>`;
+        for (const k of kinds) if (h[k]) { const to = r + Math.max(1.5, (h[k] / top) * 34); svg += `<path class="db ${k}" d="M${xy(i + 0.5, r)}L${xy(i + 0.5, to)}"/>`; r = to; }
+      });
+      svg += arc(0, hour, 143, "gone") + arc(hour, 24, 143, "left");
+      const bed = clock(this._attr("house", "usual_bedtime")), up = clock(this._attr("house", "usual_up"));
+      if (bed != null && up != null) svg += arc(bed, up, 198, "sleep");
+      const alarm = this._attr("house", "next_alarm");
+      if (alarm) { const a = new Date(alarm), [x, y] = xy(a.getHours() + a.getMinutes() / 60, 198).split(" "); svg += `<circle class="alarm" cx="${x}" cy="${y}" r="3.6"/>`; }
+      const [hx, hy] = xy(hour, 143).split(" ");
+      svg += `<path class="hand" d="M${xy(hour, 143)}L${xy(hour, 188)}"/><circle class="hand" cx="${hx}" cy="${hy}" r="3.2"/>`;
+      const label = (h) => `<span style="left:${(50 + 32 * Math.sin(h / 12 * Math.PI)).toFixed(1)}%;top:${(50 - 32 * Math.cos(h / 12 * Math.PI)).toFixed(1)}%">${String(h).padStart(2, "0")}</span>`;
+      paint(el, `<svg viewBox="0 0 400 400" aria-hidden="true">${svg}</svg>${[0, 6, 12, 18].map(label).join("")}`);
+    }
+
+    _visuals() { return this._visualsAsked || (this._visualsAsked = import("/sentient_frontend/sentient-panel-visuals.js")); }
+
+    // the dashboard's own core, live; the page's picture stays when this device can't draw it
+    _startCore() {
+      if (this._core !== undefined) return;
+      this._core = null;
+      const turn = this._coreTurn = {};
+      const mode = () => {
+        const ai = this._attr("mind", "ai", {});
+        return ai.failing ? "warn" : (this._st("house") || {}).state === "asleep" ? "off" : this._$("reply").querySelector(".thinking") ? "think" : "";
+      };
+      this._visuals().then((v) => v.createCore(this._$("horb"), mode)).then((core) => {
+        if (this._coreTurn !== turn || !this.isConnected) { core?.stop(); return; }
+        this._core = core;
+      }).catch(() => {});
     }
 
     // ---------- what it's thinking (Mind tab) ----------
@@ -2345,11 +2537,18 @@
       if (!b || !b.on) { paint(el, ""); return; }
       const pct = (v) => (v == null ? "—" : `${v}%`);
       const p = b.prediction || {}, o = b.outcome || {}, ind = b.independence || {};
+      const rings = [];
+      const ring = (v) => `<span class="ring" aria-hidden="true"><svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27"/>${v ? `<circle class="v" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="${Math.min(100, v)} 100"/>` : ""}</svg><i>${v == null ? "—" : `${v}<small>%</small>`}</i></span>`;
+      // how well it saw each day coming, day by day
+      const days = (b.trend || []).map((t) => t.percent).filter((v) => v != null);
+      const low = Math.min(...days), tall = Math.max(8, Math.max(...days) - low);
+      const spot = (v, i) => `${(i / (days.length - 1) * 100).toFixed(1)} ${(34 - (v - low) / tall * 28).toFixed(1)}`;
+      const trend = days.length > 2 ? `<div class="ltrend" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><path class="a" d="M0 40L${days.map(spot).join("L")}L100 40Z"/><path class="l" d="M${days.map(spot).join("L")}"/></svg><i style="top:${(34 - (days.at(-1) - low) / tall * 28) / 40 * 100}%"></i></div>` : "";
       const rows = [];
-      rows.push(`<div class="r"><ha-icon icon="mdi:crystal-ball"></ha-icon><b class="wrap">${esc(sentence("Expected {a} of today's changes", pct(p.percent)))}<small>${b.warming ? "warming up from history…" : `${esc(sentence("{a} judged", p.judged || 0))}${(b.trend || []).length > 1 ? ` · ${esc(sentence("{a}% → {b}% over {c} days", b.trend[0].percent, b.trend[b.trend.length - 1].percent, b.trend.length))}` : ""}`}</small></b></div>`);
+      rings.push(`<div class="lg">${ring(p.percent)}<b class="wrap">${esc(sentence("Expected {a} of today's changes", pct(p.percent)))}<small>${b.warming ? "warming up from history…" : `${esc(sentence("{a} judged", p.judged || 0))}${(b.trend || []).length > 1 ? ` · ${esc(sentence("{a}% → {b}% over {c} days", b.trend[0].percent, b.trend[b.trend.length - 1].percent, b.trend.length))}` : ""}`}</small></b></div>`);
       if ((p.surprises || []).length) rows.push(`<div class="r warn"><ha-icon icon="mdi:alert-decagram-outline"></ha-icon><b class="wrap">Surprises today<small data-no-i18n>${esc(p.surprises.slice(-3).map((x) => sentence(T("{a} {b} at {c}"), x.name || x.entity, stateLabel(this._hass, x.entity, x.new), hm(x.ts * 1000))).join(" · "))}</small></b></div>`);
-      rows.push(`<div class="r"><ha-icon icon="mdi:thumbs-up-down-outline"></ha-icon><b class="wrap">${esc(sentence("Reactions: {a} went well", pct(o.percent)))}<small>${esc(sentence("{a} acted on", o.good || 0))} · ${esc(sentence("{a} put straight back (30 days)", o.bad || 0))}</small></b></div>`);
-      rows.push(`<div class="r"><ha-icon icon="mdi:piggy-bank-outline"></ha-icon><b class="wrap">${esc(sentence("Without the AI: {a}", pct(ind.percent)))}<small>${esc(sentence("{a} saved today", ind.without_ai || 0))} · ${esc(sentence("{a} AI calls", ind.ai_calls ?? "?"))}${b.gating === "watch" && b.would_skip ? ` · ${esc(sentence("skipping the usual would save {a}", b.would_skip))}` : ""}${b.gating === "watch" && b.gating_evidence?.quiet_percent != null ? ` · ${esc(sentence("the AI stayed quiet about {a} of them", pct(b.gating_evidence.quiet_percent)))}` : ""}</small></b></div>`);
+      rings.push(`<div class="lg">${ring(o.percent)}<b class="wrap">${esc(sentence("Reactions: {a} went well", pct(o.percent)))}<small>${esc(sentence("{a} acted on", o.good || 0))} · ${esc(sentence("{a} put straight back (30 days)", o.bad || 0))}</small></b></div>`);
+      rings.push(`<div class="lg">${ring(ind.percent)}<b class="wrap">${esc(sentence("Without the AI: {a}", pct(ind.percent)))}<small>${esc(sentence("{a} saved today", ind.without_ai || 0))} · ${esc(sentence("{a} AI calls", ind.ai_calls ?? "?"))}${b.gating === "watch" && b.would_skip ? ` · ${esc(sentence("skipping the usual would save {a}", b.would_skip))}` : ""}${b.gating === "watch" && b.gating_evidence?.quiet_percent != null ? ` · ${esc(sentence("the AI stayed quiet about {a} of them", pct(b.gating_evidence.quiet_percent)))}` : ""}</small></b></div>`);
       const ab = b.answered_by || {}, abt = ab.turns || {}, abj = ab.jobs || {};
       if ((abt.rules || 0) + (abt.main || 0) + (abt.backup || 0) + (abj.usual || 0) + (abj.strong || 0)) rows.push(`<div class="r"><ha-icon icon="mdi:account-voice"></ha-icon><b class="wrap">${esc(sentence("Who answered in the last {a} days", ab.days || 7))}<small>${esc(sentence("voice: {a} by Sentient's own rules, {b} by the main agent, {c} by the backup", abt.rules || 0, abt.main || 0, abt.backup || 0))} · ${esc(sentence("background jobs: {a} by the usual AI, {b} by the stronger AI", abj.usual || 0, abj.strong || 0))}</small></b></div>`);
       rows.push(`<div class="r"><ha-icon icon="mdi:database-clock-outline"></ha-icon><b class="wrap">${b.ledger_on ? esc(sentence("House ledger: {a} changes", (b.ledger || 0).toLocaleString(LOCALE))) : "House ledger: off"}<small>${esc(sentence("{a} switched by themselves this week", b.unexplained_week || 0))} · ${esc(sentence("search: {a}", b.search))}${b.recall_misses ? ` · ${esc(sentence("{a} found nothing today", b.recall_misses))}` : ""}</small></b></div>`);
@@ -2391,7 +2590,7 @@
         }
       }
       paint(el, this._h("HOW I'M LEARNING", b.gating === "on" ? "SKIPPING THE USUAL" : b.gating === "watch" ? "WATCHING" : "")
-        + rows.join("")
+        + trend + `<div class="lgs">${rings.join("")}</div>` + rows.join("")
         + (admin ? `<div class="r dim"><ha-icon icon="mdi:eraser"></ha-icon><b class="wrap">Start again<small><a class="lnk" data-act="brainclear" data-id="ledger">Clear the ledger</a> · <a class="lnk" data-act="brainclear" data-id="learning">Clear what it learned</a></small></b></div>` : ""));
     }
 
@@ -3628,7 +3827,11 @@
     }
     _click(ev) {
       const el = ev.target.closest("[data-act]");
-      if (!el) return;
+      if (!el) {
+        const cut = ev.target.closest(".card.peek");  // anywhere on a card that's cut short opens it
+        if (cut && !ev.target.closest("a,button,input,select,textarea,summary,label")) this._cardOpen(cut.id);
+        return;
+      }
       const { act, id, text } = el.dataset;
       if (act === "dashedit") {  // from Settings → This page: the dashboard's tiles and groups
         this._dashEdit(el.dataset.what);
@@ -3637,6 +3840,7 @@
       if (act === "layoutstart") {  // from Settings → This page
         if (!this._hass.user?.is_admin) return;
         this._layoutEdit = true;
+        this._fitSoon();
         this._show("overview", true);
         return;
       }
@@ -3750,6 +3954,7 @@
       else if (act === "unlearnq") this._loadMutes(false, { unlearn: id });
       else if (act === "unlearn") this._call("forget_routine", { routine: id }, `Delete this for good? It won't be learned or offered again.\n\n${text}`);
       else if (act === "unforget") this._call("forget_routine", { restore: true }, text);
+      else if (act === "memkind") { this._find = id; this._openTabPage("memories"); }
       else if (act === "goto") {
         if (TAB_OF[id]) { this._show(TAB_OF[id], true); this._openTabPage(id); }
         else {
@@ -3793,6 +3998,8 @@
       }
       else if (act === "hometab") this._show(id, true);
       else if (act === "tabpage") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._openTabPage(id); }
+      else if (act === "foldopen") this._cardOpen(id);
+      else if (act === "foldclose") this._cardClose();
       else if (act === "tabpageclose") { if (this._dirty && !confirmT("Leave without saving your changes?")) return; this._dirty = false; this._closeTabPage(); }
       else if (act === "shistall") { this._shistAll = true; const box = this.shadowRoot.getElementById("shist"); if (box) box.innerHTML = this._historyRows(); }
       else if (act === "sundo") {
@@ -4149,16 +4356,19 @@
       if (ai.today != null) days.push(["today", ai.today]);
       const most = Math.max(1, ...days.map(([, n]) => n));
       const wd = (d) => d === "today" ? "TODAY" : new Date(d + "T12:00:00").toLocaleDateString(LOCALE, { weekday: "short" }).toUpperCase();
-      const bars = days.slice(-8).map(([d, n]) => `<div class="wbar${d === "today" ? " now" : ""}" title="${esc(String(n))} AI calls"><b>${esc(String(n))}</b><i style="height:${Math.max(3, Math.round((n / most) * 64))}px"></i><span>${wd(d)}</span></div>`).join("");
+      const bars = days.slice(-8).map(([d, n]) => `<div class="wbar${d === "today" ? " now" : ""}" title="${esc(String(n))} AI calls"><b>${esc(String(n))}</b><i style="--n:${(n / most).toFixed(3)}"></i><span>${wd(d)}</span></div>`).join("");
       const tile = (n, l, cls) => `<div class="s${cls ? " " + cls : ""}"><div class="n">${esc(String(n))}</div><div class="l">${l}</div></div>`;
       const chip = (onNow, text) => `<span class="tchip${onNow ? " on" : ""}">${text}</span>`;
       const later = mind.ask_later || [];
       const used = ai.limit ? Math.min(100, Math.round(((ai.today || 0) / ai.limit) * 100)) : 0;
-      paint(R("mbrain"), `<div class="brh"><div class="brl">${this._h("MIND", ai.failing ? "AI NOT ANSWERING" : ai.capped ? "AI LIMIT REACHED" : "THINKING NORMALLY")}
-          <div class="st">${tile(ai.today ?? 0, ai.limit ? `AI TASKS OF ${ai.limit}` : "AI TASKS")}${tile(ai.failed_today || 0, "FAILED TODAY", ai.failed_today ? "warn" : "")}${tile(this._st("mind") ? this._st("mind").state : 0, "TALKS TODAY")}${tile(this._st("memories") ? this._st("memories").state : 0, "MEMORIES")}${tile((mind.follow_ups || []).length + later.length, "TO COME BACK TO")}</div>
+      paint(R("mbtop"), this._h("MIND", ai.failing ? "AI NOT ANSWERING" : ai.capped ? "AI LIMIT REACHED" : "THINKING NORMALLY"));
+      this._drawMap();
+      paint(R("mbinfo"), `<div class="brh"><div class="brl">
+          <div class="st">${tile(ai.today ?? 0, ai.limit ? `AI TASKS OF ${ai.limit}` : "AI TASKS")}${tile(ai.failed_today || 0, "FAILED TODAY", ai.failed_today ? "warn" : "")}${tile(this._st("mind") ? this._st("mind").state : 0, "TALKS TODAY")}${tile(this._st("memories") ? this._st("memories").state : 0, "MEMORIES", "mem")}${tile((mind.follow_ups || []).length + later.length, "TO COME BACK TO")}</div>
           ${ai.limit ? `<div class="use"><i style="width:${used}%"></i></div>` : ""}
-          <div class="tchips">${chip(tk.style === "natural", tk.style === "natural" ? "NATURAL TALK" : "BRIEF TALK")}${chip(tk.carry_on_minutes > 0, tk.carry_on_minutes > 0 ? esc(sentence("CARRIES ON {a} MIN", tk.carry_on_minutes)) : "NEW CHAT EACH TIME")}${chip(tk.focused_tools, "FOCUSED TOOLS")}${chip(tk.ask_later, "ASKS HOW THINGS WENT")}</div></div>
-        <div class="week"><div class="wt">AI TASKS · LAST WEEK${ai.average_per_day != null ? " · " + esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : ""}</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`);
+</div></div>`);
+      paint(R("mai"), this._h("AI TASKS", ai.average_per_day != null ? esc(sentence("USUALLY {a} A DAY", ai.average_per_day)) : "") + `<div class="brh"><div class="brl"><div class="tchips">${chip(tk.style === "natural", tk.style === "natural" ? "NATURAL TALK" : "BRIEF TALK")}${chip(tk.carry_on_minutes > 0, tk.carry_on_minutes > 0 ? esc(sentence("CARRIES ON {a} MIN", tk.carry_on_minutes)) : "NEW CHAT EACH TIME")}${chip(tk.focused_tools, "FOCUSED TOOLS")}${chip(tk.ask_later, "ASKS HOW THINGS WENT")}</div></div>
+        <div class="week"><div class="wt">LAST WEEK</div><div class="wbars">${bars || '<div class="e">NO HISTORY YET</div>'}</div></div></div>`);
       // about itself: what works right now, and what its own records show
       const me = mind.self;
       R("mself").hidden = !me;
@@ -4178,33 +4388,51 @@
           + (me.adjusted || []).map((a) => `<div class="hint">LAST NIGHT · ${esc(a).toUpperCase()}</div>`).join("")
           + `${statusRows ? `<details class="caps"><summary>${notOk ? "Everything else is working" : "What it can do right now · all working"}</summary>${statusRows}</details>` : ""}`);
       }
-      // 1.78: each feature's badge, with its use and AI jobs this week (usage.py health)
-      const F = mind.features || {};
-      const feats = F.features || [];
-      R("mfeat").hidden = !feats.length;
-      if (feats.length) {
-        const tot = F.totals || {};
-        const badge = { working: "WORKING", quiet: "QUIET", new: "NEW", problem: "PROBLEM", off: "OFF" };
-        const fic = { working: "mdi:check-circle-outline", quiet: "mdi:sleep", new: "mdi:timer-sand", problem: "mdi:alert-circle-outline", off: "mdi:minus-circle-outline" };
-        const week = (f) => [f.used_week ? `used ${f.used_week}× this week` : "", f.ai_week ? (f.ai_week === 1 ? "1 AI job this week" : `${f.ai_week} AI jobs this week`) : ""].filter(Boolean).join(" · ");
-        const row = (f) => `<div class="r${f.status === "problem" || f.status === "quiet" ? " warn" : f.status === "off" ? " dim" : ""}"><ha-icon icon="${fic[f.status] || fic.off}"></ha-icon><b class="wrap">${esc(f.name)}${f.why || week(f) ? `<small>${esc([f.why, week(f)].filter(Boolean).join(" · "))}</small>` : ""}</b>${f.status === "problem" || f.status === "quiet" ? `<button class="btn sm ghost" data-act="goto" data-id="${esc(f.page)}">SETTINGS</button>` : ""}<u>${badge[f.status] || ""}</u></div>`;
-        const look = feats.filter((f) => f.status === "problem" || f.status === "quiet");
-        const fine = feats.filter((f) => f.status === "working" || f.status === "new");
-        const off = feats.filter((f) => f.status === "off");
-        const own = Object.entries(F.other_ai || {}).map(([purpose, n]) => Object.hasOwn(AI_PURPOSE_COUNTS, purpose) ? sentence(AI_PURPOSE_COUNTS[purpose], n) : `${purpose.toUpperCase()} ${n}`);
-        const head = [`${tot.working || 0} WORKING`, tot.quiet ? `${tot.quiet} QUIET` : "", tot.problem ? `${tot.problem} WITH A PROBLEM` : ""].filter(Boolean).join(" · ");
-        paint(R("mfeat"), this._h("FEATURES", head)
-          + look.map(row).join("")
-          + (fine.length ? `<div class="fchips">${fine.map((f) => `<span class="fchip${f.status === "new" ? " new" : ""}" title="${esc([f.why, week(f)].filter(Boolean).join(" · "))}">${esc(f.name)}${f.used_week + f.ai_week ? `<b>${esc(f.used_week + f.ai_week)}</b>` : ""}</span>`).join("")}</div>` : "")
-          + (own.length ? `<div class="hint">SENTIENT'S OWN AI JOBS THIS WEEK · ${esc(own.join(" · "))}</div>` : "")
-          + `<div class="hint">${esc(`QUIET MEANS ON BUT UNUSED FOR ${F.quiet_days || 7} DAYS`)}</div>`
-          + (off.length ? `<details class="caps"><summary>Switched off (${off.length})</summary>${off.map(row).join("")}</details>` : ""));
-      }
+      if (this._group === "features" && this._editorOpen()) this._drawFeatures();
+      if (this._view === "mind") this._drawManage();
       const goals = mind.goals || [];
       R("mgoals").hidden = !goals.length;
       paint(R("mgoals"), goals.length ? this._h("GOALS", `${goals.length}`) + goals.map((g) => `<div class="r"><ha-icon icon="mdi:flag-checkered"></ha-icon><b class="wrap">${esc(g.title)}<small>${g.progress ? esc(g.progress) : g.follows ? `following ${esc(g.follows)} · first check tonight` : "no sensor to follow"}</small></b><u>UNTIL ${esc(day(g.ends)).toUpperCase()}</u></div>`).join("") : "");
       R("mlater").hidden = !later.length;
       paint(R("mlater"), later.length ? this._h("WILL ASK HOW IT WENT", `${later.length}`) + later.map((t) => `<div class="r"><ha-icon icon="mdi:comment-question-outline"></ha-icon><b class="wrap">${esc(t.question)}<small>${esc(t.about)}</small></b><u>${new Date(t.due) > new Date() ? "FROM " + (Date.now() - new Date(t.due) > -864e5 ? hm(t.due) : day(t.due)) : "NEXT CHAT"}</u></div>`).join("") : "");
+    }
+
+    // ---------- the memory map (Mind tab) ----------
+    // Everything it remembers, as stars grouped by kind. Only for the people who can open Memories, never with guests in.
+    _drawMap() {
+      const el = this._$("mmap");
+      const { guest } = this._innerScope();
+      const allowed = this._hass.user?.is_admin && !guest;
+      if (!allowed) { el.hidden = true; this._mapSig = null; paint(this._$("mmapl"), ""); this._map?.set([], []); return; }
+      if (this._view !== "mind") return;
+      const stamp = (this._st("memories") || {}).last_updated || "";
+      if (this._mapSig === stamp) return;
+      this._mapSig = stamp;
+      this._hass.callWS({ type: "sentient/memories" }).then((r) => {
+        if (this._innerScope().guest || !this._hass.user?.is_admin) return;
+        const items = r.items || [], seats = [[0.19, 0.29], [0.5, 0.21], [0.81, 0.29], [0.81, 0.71], [0.5, 0.79], [0.19, 0.71]];
+        const kinds = (r.categories || []).slice(0, 6).map((name, i) => [name, ...seats[i]]);
+        el.hidden = !items.length;
+        paint(this._$("mmapl"), kinds.map(([name, x, y]) => {
+          const n = items.filter((m) => m.category === name).length;
+          return n ? `<button class="mk" style="left:${x * 100}%;top:${(y < 0.5 ? y - 0.19 : y + 0.19) * 100}%;--k:${MAP_COLOUR[name] || MAP_COLOUR.other}" data-act="memkind" data-id="${esc(name)}"><ha-icon icon="${esc(CAT_ICON[name] || "mdi:brain")}"></ha-icon>${esc(name).toUpperCase()} <b>${n}</b></button>` : "";
+        }).join("") + `<button class="mmid" data-act="goto" data-id="memories"><b>${items.length}</b><span>MEMORIES</span></button>`);
+        if (!items.length) return;
+        const tip = this._$("mmapt");
+        const pick = (memory, x, y) => {
+          tip.hidden = !memory;
+          if (!memory) return;
+          tip.textContent = memory.text;
+          tip.style.left = `${Math.min(Math.max(x, 130), Math.max(130, el.clientWidth - 130))}px`;
+          tip.style.top = `${y}px`;
+          tip.classList.toggle("under", y < 90);
+        };
+        this._visuals().then((v) => {
+          if (!this.isConnected) return;
+          if (!this._map) this._map = v.createMemoryMap(this._$("mmapc"), MAP_COLOUR, pick);
+          this._map.set(items, kinds);
+        }).catch(() => {});
+      }, () => { this._mapSig = null; });
     }
 
     _h(title, pill, tight) {
@@ -4309,7 +4537,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .wt{font-size:10px;font-weight:700;letter-spacing:.11em;color:rgba(150,220,235,.74);margin-bottom:10px}
 .wbars{flex:1;display:flex;align-items:flex-end;gap:8px;min-height:104px}
 .wbar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
-.wbar i{display:block;width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(0,255,247,.55),rgba(0,168,255,.25));flex:none}
+.wbar i{display:block;height:max(3px,calc(var(--n) * var(--wh,64px)));width:100%;max-width:26px;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,rgba(0,255,247,.55),rgba(0,168,255,.25));flex:none}
 .wbar.now i{background:linear-gradient(180deg,#00fff7,#00a8ff);box-shadow:0 0 10px rgba(0,255,247,.55)}
 .wbar b{font-size:10px;font-weight:600;color:#bff8ff}
 .wbar span{font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)} .wbar.now span{color:#00fff7}
@@ -4666,6 +4894,117 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
   .wbars{min-height:70px}
   .tchips{margin-top:8px}
 }
+/* ---------- the command-centre look ---------- */
+:host{background:radial-gradient(ellipse at 50% 42%, rgba(0,190,220,.075), transparent 46%), radial-gradient(ellipse at 50% 120%, rgba(0,90,160,.12), transparent 55%), #02060d}
+.top{background:rgba(2,6,13,.88);border-bottom-color:transparent}
+.tabs{border-radius:16px;border-color:rgba(0,255,247,.2);background:rgba(3,14,22,.8)}
+.tabs button{border:1px solid transparent} @media (min-width: 1000px){ .tabs button{padding:7px 14px} }
+.tabs button.on{border-color:rgba(0,255,247,.65);background:linear-gradient(180deg,rgba(0,255,247,.2),rgba(0,255,247,.06));box-shadow:0 0 16px rgba(0,255,247,.22), inset 0 0 12px rgba(0,255,247,.12);color:#eaffff}
+.card{border-radius:18px;background:linear-gradient(170deg, rgba(5,20,30,.88), rgba(3,10,18,.92));border-color:rgba(0,255,247,.2);box-shadow:0 0 22px rgba(0,200,220,.07), inset 0 0 26px rgba(0,255,247,.03)}
+.lane>.card::before,.rooms.card::before,.body.card::before,.wizc::before{content:"";position:absolute;top:0;left:20px;width:46px;height:2px;border-radius:0 0 2px 2px;background:#00fff7;box-shadow:0 0 10px 1px rgba(0,255,247,.75)}
+.h em{border-color:rgba(0,255,247,.28);background:none}
+.r{border-color:transparent;background:rgba(0,255,247,.03)}
+.r+.r{margin-top:0}
+.r.warn{border-color:rgba(255,190,85,.42);background:linear-gradient(90deg,rgba(255,180,60,.12),rgba(255,180,60,.02))}
+.r.bad{border-color:rgba(255,90,120,.42);background:linear-gradient(90deg,rgba(255,80,110,.13),rgba(255,80,110,.02))}
+.tt{border-color:rgba(0,255,247,.13);background:rgba(0,255,247,.03);padding:10px 12px} .tt b{font-size:25px;color:#00fff7;font-weight:500;text-shadow:0 0 14px rgba(0,255,247,.45)}
+.tt.warm b{color:#ffbe55;text-shadow:0 0 14px rgba(255,190,85,.45)}
+
+/* Overview: the core, with the day around it */
+.head{display:grid;grid-template-columns:minmax(84px,1fr) minmax(0,340px) minmax(84px,1fr);grid-template-areas:"clk clk st" "sl core sr" "room room room" "modes modes modes";gap:10px 14px;align-items:center;overflow:visible;background:none;border:none;box-shadow:none}
+.hinfo{display:contents}
+.hinfo>.e{grid-column:1/-1}
+.hcore{grid-area:core;position:relative;width:100%;aspect-ratio:1;margin:12px auto 8px;max-width:var(--dial,340px)}
+.horb{position:absolute;inset:14.5%;border-radius:50%;overflow:hidden}
+.horb::before{content:"";position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle,rgba(0,255,247,.16),transparent 68%)}
+.horb canvas{position:absolute;inset:0;width:100% !important;height:100% !important;mix-blend-mode:screen;-webkit-mask:radial-gradient(circle,#000 60%,transparent 71%);mask:radial-gradient(circle,#000 60%,transparent 71%)}
+.head .horb img{position:absolute;inset:16%;width:68%;height:68%;border-radius:50%;object-fit:cover;box-shadow:0 0 40px rgba(0,255,247,.4)} .horb.live img{display:none}
+.hdial{position:absolute;inset:0} .hdial svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hdial path{fill:none;stroke-linecap:round} .hdial .tk{stroke:rgba(0,255,247,.2);stroke-width:1} .hdial .tk.hr{stroke:rgba(0,255,247,.6);stroke-width:1.4}
+.hdial .gone{stroke:#00fff7;stroke-width:2.4;filter:drop-shadow(0 0 5px rgba(0,255,247,.9))} .hdial .left{stroke:rgba(0,255,247,.17);stroke-width:1.6;stroke-dasharray:1 5}
+.hdial .sleep{stroke:#5b7cff;stroke-width:3;opacity:.75} .hdial .alarm{fill:#ffbe55;filter:drop-shadow(0 0 5px #ffbe55)}
+.hdial .db0{stroke:rgba(0,255,247,.07);stroke-width:13;stroke-linecap:butt} .hdial .db{stroke-width:13;stroke-linecap:butt;stroke:#00b8d9}
+.hdial .spoke{stroke:#b48cff} .hdial .outside{stroke:#ffa94d} .hdial .you{stroke:#3dffa8}
+.hdial path.hand{stroke:#fff;stroke-width:1.8;filter:drop-shadow(0 0 4px #00fff7)} .hdial circle.hand{fill:#fff;filter:drop-shadow(0 0 6px #00fff7)}
+.hdial span{position:absolute;transform:translate(-50%,-50%);font-size:10px;font-weight:700;letter-spacing:.06em;color:rgba(150,220,235,.74)}
+.hclk{grid-area:clk;align-self:start} .hclk b{display:block;font-size:44px;line-height:1;font-weight:600;letter-spacing:.03em;color:#fff;text-shadow:0 0 22px rgba(0,255,247,.45)} .hclk span{display:block;margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.2em;color:rgba(150,220,235,.74)}
+.hst{grid-area:st;align-self:start;justify-self:end;text-align:right} .hst b{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:13px;font-size:11px;font-weight:700;letter-spacing:.14em;color:#eaffff;border:1px solid rgba(0,255,247,.5);background:rgba(0,255,247,.07)} .hst ha-icon{--mdc-icon-size:16px;color:#00fff7} .hst span{display:block;margin-top:7px;font-size:10px;font-weight:700;letter-spacing:.12em;color:rgba(150,220,235,.74)}
+.hst.warn b{border-color:rgba(255,190,85,.7);background:rgba(255,190,85,.08)} .hst.warn ha-icon,.hst.warn span{color:#ffbe55}
+.sats{display:flex;flex-direction:column;gap:12px;min-width:0} .sl{grid-area:sl} .sr{grid-area:sr}
+.sat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px 8px;align-items:center;width:100%;padding:10px 12px;border-radius:14px;text-align:left;border:1px solid rgba(0,255,247,.2);background:linear-gradient(170deg,rgba(5,22,32,.9),rgba(3,10,18,.9))}
+.sat ha-icon{--mdc-icon-size:17px;color:#00fff7;opacity:.85} .sat .n{font-size:22px;line-height:1.1;font-weight:600;color:#00fff7;text-shadow:0 0 14px rgba(0,255,247,.55)} .sat .l{grid-column:1/-1;font-size:10px;font-weight:700;letter-spacing:.1em;color:rgba(150,220,235,.74);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sat.warn{border-color:rgba(255,190,85,.55)} .sat.warn .n,.sat.warn ha-icon{color:#ffbe55;text-shadow:0 0 14px rgba(255,190,85,.5)}
+button.sat:hover{border-color:rgba(0,255,247,.6);background:rgba(0,255,247,.09)} button.sat:focus-visible{outline:2px solid #00fff7;outline-offset:2px}
+.hroom{grid-area:room;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;gap:0 24px;align-items:center} .hroom small{font-size:10px;font-weight:700;letter-spacing:.2em;color:rgba(150,220,235,.74)} .hroom>b{grid-row:2;font-size:27px;line-height:1.15;font-weight:500;color:#fff;text-shadow:0 0 18px rgba(0,255,247,.4)}
+.hroom .rm{grid-column:2;grid-row:1/3;width:auto;display:flex;gap:12px;min-width:0} .hroom .rm .b{flex:1 1 0;min-width:0;flex-direction:column;align-items:stretch;gap:5px;margin:0} .hroom .rm .b span{width:auto} .hroom .rm .b div{flex:none;height:4px}
+.head .modes{grid-area:modes;margin:0;justify-content:center} .mode{padding:8px 14px;border-radius:13px;background:rgba(3,14,22,.7)}
+.dkey{justify-content:space-between} .dkey span{letter-spacing:.05em}
+
+/* Mind: the memory map */
+.brain{display:flex;flex-direction:column}
+.mmap{position:relative;height:340px;margin:0 -6px} .mmapc,.mmapc canvas{position:absolute;inset:0;width:100%;height:100%} .mmapc canvas{cursor:crosshair}
+.mk{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:5px;padding:4px 9px;border-radius:10px;font-size:10px;font-weight:700;letter-spacing:.1em;white-space:nowrap;color:#dff6fa;background:rgba(2,8,15,.72);border:1px solid color-mix(in srgb,var(--k) 38%,transparent)} .mk ha-icon{--mdc-icon-size:13px;color:var(--k)} .mk b{color:var(--k)} .mk:hover,.mk:focus-visible{border-color:var(--k);outline:none;box-shadow:0 0 12px color-mix(in srgb,var(--k) 40%,transparent)}
+.mmapt{position:absolute;z-index:2;max-width:250px;transform:translate(-50%,calc(-100% - 14px));padding:8px 12px;border-radius:12px;font-size:12.5px;line-height:1.35;color:#f2fdff;background:rgba(3,14,22,.95);border:1px solid rgba(0,255,247,.5);box-shadow:0 0 20px rgba(0,255,247,.2);pointer-events:none} .mmapt.under{transform:translate(-50%,18px)}
+.brh{gap:18px} .brh .s{background:none;border:none;border-left:2px solid rgba(0,255,247,.35);border-radius:0;padding:2px 10px} .brh .s .n{font-size:22px;font-weight:600;color:#00fff7;text-shadow:0 0 14px rgba(0,255,247,.5)} .brh .s.warn .n{color:#ffbe55}
+.ltrend{position:relative;height:74px;margin:0 0 10px} .ltrend svg{width:100%;height:100%;overflow:visible} .ltrend .a{fill:rgba(0,255,247,.09)} .ltrend .l{fill:none;stroke:#00fff7;stroke-width:2;vector-effect:non-scaling-stroke;filter:drop-shadow(0 0 5px rgba(0,255,247,.8))} .ltrend i{position:absolute;right:-4px;width:9px;height:9px;margin-top:-4px;border-radius:50%;background:#fff;box-shadow:0 0 10px 2px #00fff7}
+.lgs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:10px} .lg{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center} .lg>b{font-weight:400;font-size:12px;line-height:1.35;color:rgba(230,245,250,.93)} .lg small{display:block;margin-top:3px;font-size:10.5px;line-height:1.35;color:rgba(150,220,235,.74)}
+.ring{position:relative;width:76px;height:76px} .ring svg{width:100%;height:100%;transform:rotate(-90deg)} .ring circle{fill:none;stroke:rgba(0,255,247,.13);stroke-width:5} .ring .v{stroke:#00fff7;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(0,255,247,.8))} .ring i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:600;color:#fff} .lg .ring i small{margin:4px 0 0 1px;font-size:10px}
+
+/* House: rooms */
+.rgrid{gap:9px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))} .rt{padding:11px 13px;gap:5px;border-radius:15px;background:linear-gradient(170deg,rgba(5,20,30,.7),rgba(3,10,18,.7))} .rt .rtemp{font-size:27px;font-weight:600;color:#00fff7;text-shadow:0 0 14px rgba(0,255,247,.4)}
+.rt.lit{border-color:rgba(255,200,90,.42);background:radial-gradient(ellipse at 80% 0%,rgba(255,200,90,.2),transparent 60%),rgba(5,16,24,.8)} .rt.here{border-color:#00fff7;box-shadow:0 0 18px rgba(0,255,247,.22), inset 0 0 18px rgba(0,255,247,.12)}
+
+/* Settings: the control deck */
+.body .bh>ha-icon{padding:11px;border-radius:15px;border:1px solid rgba(0,255,247,.35);background:rgba(0,255,247,.07)} .bt{font-size:19px;letter-spacing:.24em}
+.deckn{position:relative;flex:none !important;display:flex;align-items:center;gap:12px} .deckn svg{width:66px;height:66px;transform:rotate(-90deg)} .deckn circle{fill:none;stroke:rgba(0,255,247,.14);stroke-width:6} .deckn circle.on{stroke:#00fff7;filter:drop-shadow(0 0 3px rgba(0,255,247,.8))} .deckn b{position:absolute;left:0;width:66px;text-align:center;font-size:21px;font-weight:600;color:#fff} .deckn small{font-size:11px;font-weight:600;color:rgba(200,235,245,.8)} .deckn span{font-size:12px;color:rgba(200,235,245,.85)}
+.hrow,.hgrid{gap:12px} .hc{border-radius:16px;border-color:rgba(0,255,247,.17);background:linear-gradient(170deg,rgba(6,24,35,.75),rgba(3,10,18,.75));transition:border-color .15s,box-shadow .15s}
+.hc>ha-icon:first-child{padding:10px;border-radius:13px;background:rgba(0,255,247,.06);color:#5fd8e6} .hc:hover{border-color:rgba(0,255,247,.6);box-shadow:0 0 20px rgba(0,255,247,.14)}
+.hc.deck{position:relative;padding-bottom:26px} .hc.lit>ha-icon:first-child{color:#00fff7;background:rgba(0,255,247,.13);box-shadow:0 0 16px rgba(0,255,247,.2)} .hc.lit em{color:#eaffff;border-color:rgba(0,255,247,.55)}
+.lights{position:absolute;left:16px;right:16px;bottom:11px;display:flex;gap:5px;text-decoration:none} .hc .lights i{flex:1;height:3px;margin:0;border-radius:2px;background:rgba(0,255,247,.3)} .hc .lights i.on{background:#00fff7;box-shadow:0 0 8px rgba(0,255,247,.8)} .hc .lights i.off{background:rgba(150,220,235,.13)}
+.find.sfind{border-color:rgba(0,255,247,.4);background:rgba(0,255,247,.06)}
+.menu.here{background:rgba(0,255,247,.05)}
+
+@media (max-width: 620px){
+  .head{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:"clk st" "core core" "sl sl" "sr sr" "room room" "modes modes";padding:4px 2px} .hcore{width:min(100%,330px)}
+  .sats{flex-direction:row;gap:8px} .sat{flex:1 1 0;padding:9px 10px} .hroom{grid-template-columns:minmax(0,1fr)} .hroom .rm{grid-column:1;grid-row:3;margin-top:9px;flex-wrap:wrap} .hroom .rm .b{flex:1 1 27%}
+  .hst span{max-width:150px;margin-left:auto} .mmap{height:400px} .deckn span{display:none} .lgs{gap:6px} .hclk b{font-size:38px}
+}
+/* Tablet and up: the core in the middle, a lane down each side, the third lane under it */
+@media (min-width: 900px) and (min-height: 520px){
+  #ov,#mp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.32fr) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);gap:10px 14px;align-content:stretch}
+  #ov[hidden],#mp[hidden]{display:none !important}
+  #ov>.warnbar,#mp>.warnbar{grid-column:1/-1;grid-row:1}
+  #ov>.head,#mp>.brain{grid-column:2;grid-row:2;margin:0}
+  #ov>.lanes,#mp>.lanes{display:contents}
+  #ov .lane,#mp .lane{grid-row:2/4;grid-column:1} #ov .lane:nth-child(3),#mp .lane:nth-child(3){grid-column:3} #ov .lane:nth-child(2),#mp .lane:nth-child(2){grid-row:3;grid-column:2}
+  #ov>.head{--dial:min(400px,41vh);grid-template-columns:minmax(0,1fr) var(--dial) minmax(0,1fr);padding:2px 0 0;gap:6px 14px} .hcore{margin:6px auto 4px}
+  #ov>.head .hclk{grid-row:1/3} .hst{grid-row:1}
+  .mmap{height:min(400px,38vh)}
+  .lane>.card{padding:13px 15px 11px} .r{padding:7px 10px;margin-bottom:5px}
+}
+@media (min-width: 900px) and (max-width: 1420px) and (min-height: 520px){ #ov>.head{--dial:min(100% - 200px,38vh);gap:6px 10px} .sat{padding:8px} .sat ha-icon{display:none} .sat .n{grid-column:1/-1;font-size:19px} .sat .l{white-space:normal;letter-spacing:.03em} .hroom .rm .b:nth-child(n+4){display:none} .hclk b{font-size:34px} .lgs{gap:6px} }
+.btn:has(>ha-icon){display:inline-flex;align-items:center;justify-content:center;gap:8px} .btn>ha-icon{--mdc-icon-size:16px}
+.mmid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 16px;border-radius:50%} .mmid b{font-size:44px;line-height:1;font-weight:600;color:#fff;text-shadow:0 0 24px #00fff7,0 0 6px rgba(0,255,247,.8)} .mmid span{font-size:10px;font-weight:700;letter-spacing:.22em;color:#aef6fb} .mmid:focus-visible{outline:2px solid #00fff7}
+/* what it said and noticed, as a line through the day */
+.said .r{position:relative;align-items:flex-start;gap:13px;margin:0;padding:8px 4px;background:none;border:none;border-radius:0} .said .r>b{white-space:normal;font-size:13.5px;line-height:1.4;padding-top:3px} .said .r>u,.said .r>.x,.said .r>s{margin-top:5px}
+.said .r:not(.restyle)>ha-icon:first-child{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;border:1px solid rgba(0,255,247,.5);background:#04131c;box-shadow:0 0 10px rgba(0,255,247,.2)} .said .r.dim>ha-icon:first-child{border-color:rgba(150,220,235,.25);box-shadow:none}
+.said .r:not(.restyle)::before{content:"";position:absolute;left:17.5px;top:0;bottom:0;width:1px;background:rgba(0,255,247,.22)} .said .r:last-child::before{bottom:auto;height:14px}
+@media (min-width: 900px){ .brh{grid-template-columns:minmax(0,1fr);gap:10px} .brh .week{padding:0;border:none;display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:end} .brh .wt{margin:0} .brh .wbars{min-height:0;height:62px} .brh .wbars{--wh:30px} }
+.mmap:not([hidden])~#mbinfo .s.mem{display:none}
+/* cards that don't fit their lane: just the title, or cut short with a fade; opened in full over the page */
+.lane>.card.fold>:not(.h:first-child){display:none !important} .lane>.card.fold>.h{margin-bottom:0}
+.lane>.card.fold{padding-top:11px;padding-bottom:11px;min-height:0} .lane>.card.peek{overflow:hidden !important;cursor:pointer}
+.lane>.card.peek::after{content:"";position:absolute;left:0;right:0;bottom:0;height:56px;pointer-events:none;border-radius:0 0 18px 18px;background:linear-gradient(180deg,transparent,#04101a 82%)}
+.lane>.card>.h[data-act="foldopen"]{cursor:pointer} .lane>.card>.h[data-act="foldopen"]::after{content:"";flex:none;width:7px;height:7px;margin:-3px 4px 0 2px;border:solid #7fefff;border-width:0 2px 2px 0;transform:rotate(45deg)} .lane>.card>.h[aria-expanded="true"]::after{transform:rotate(225deg);margin-top:4px}
+.lane>.card.fold:hover,.lane>.card.peek:hover{border-color:rgba(0,255,247,.5)} .lane>.card>.h[data-act="foldopen"]:focus-visible{outline:2px solid #00fff7;outline-offset:4px;border-radius:8px}
+.lane>.card.fold:has(.r.warn)>.h em{color:#ffb84d;border-color:rgba(255,184,77,.6)}
+.lane>.card.said{flex:none !important;min-height:0 !important}
+.foldbk[hidden],.foldx[hidden]{display:none !important} .foldbk{position:fixed;inset:0;z-index:20;background:rgba(1,5,10,.8)} .foldx{position:fixed;top:calc(7vh + 8px);right:calc(50vw - min(440px,46vw) + 10px);z-index:22}
+.lane>.card.big{position:fixed;z-index:21;top:7vh;left:calc(50vw - min(440px,46vw));width:min(880px,92vw);max-height:86vh;overflow-y:auto !important;padding:18px 22px;background:#04101a;border-color:rgba(0,255,247,.5);box-shadow:0 0 60px rgba(0,255,247,.2);scrollbar-width:thin} .lane>.card.big>.h{padding-right:44px} .lane>.card.big>.h::after{display:none}
+/* Settings front page on one screen */
+@media (min-width: 1300px){ .hrow,.hgrid{grid-template-columns:repeat(4,minmax(0,1fr))} .hrow{grid-template-columns:repeat(3,minmax(0,1fr))} .hc{padding:10px 13px} .hc.deck{padding-bottom:21px} .hc i{-webkit-line-clamp:1} .hsec{margin:11px 2px 6px} .shist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px} .shist>.btn,.shist>.e{grid-column:1/-1} }
+@media (max-width: 720px){ .hgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px} .hgrid .hc span i,.hrow .hc span i,.hgrid .hc .go{display:none} .hgrid .hc{padding:10px} .hgrid .hc.deck{padding-bottom:22px} .hgrid .hc b{font-size:13px} .hgrid .hc>ha-icon:first-child,.hrow .hc>ha-icon:first-child{padding:7px} .hrow{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px} .hrow .hc{flex-direction:column;gap:6px;padding:10px 6px;text-align:center} .hrow .hc b{font-size:12.5px} .hrow .hc .go{display:none} .brh .st{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))} }
+@media (max-width: 720px){ .tabs{background:#040b14;border-color:rgba(0,255,247,.2);border-radius:0} .tabs button{padding:4px 0} .hclk{text-align:left} }
 `;
   customElements.define("sentient-panel", SentientPanel);
 })();

@@ -1990,5 +1990,8 @@
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "כבר לא נאמר שתרמוסטט שרק נשאר דלוק חימם כל השבוע.",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "ראו את הבית כמודל תלת־ממדי: חדרים מוארים באורות האמיתיים שלהם, דלתות פתוחות, טמפרטורות, מצלמות ומה ש-Sentient זוכר, עם היממה האחרונה לצפייה לאחור. הפעילו את ”תצוגת הבית“ בהגדרות.",
  "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "ציירו תוכנית משלכם בהגדרות → הדף הזה: גררו חדרים, דלתות, חלונות ומדרגות עד שהיא תואמת את הבית. הקשה אחת מחליפה בין הבית ללוח הבקרה.",
- "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "כשמבקשים מיומנות ש-Sentient כבר למד, הוא מפעיל אותה עכשיו במקום לומר שהוא עדיין לומד."
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "כשמבקשים מיומנות ש-Sentient כבר למד, הוא מפעיל אותה עכשיו במקום לומר שהוא עדיין לומד.",
+ "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "לדף של Sentient יש מראה חדש: הכדור החי במרכז, והיום שלכם מצויר כטבעת סביבו.",
+ "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "”מחשבות” מציג עכשיו למנהלים את הזיכרונות של Sentient כמפת כוכבים. הקישו על כוכב כדי לקרוא אותו.",
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "ללוח המחוונים של Sentient יש כותרת ברורה יותר ולוח ”תאורה”, שבו הקשה אחת מדליקה או מכבה אור."
 }

@@ -194,10 +194,14 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
   try {
     browser = await launchDashboardBrowser();
     const url = `http://127.0.0.1:${server.address().port}`;
-    const page = await browser.newPage({viewport:{width:1280,height:820}});
     const errors = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    page.on("console", (m) => {if (m.type() === "error" && /WebGL|THREE/.test(m.text())) errors.push(m.text());});
+    const newPage = async () => {
+      const page = await browser.newPage({viewport:{width:1280,height:820}});
+      page.on("pageerror", (e) => errors.push(e.message));
+      page.on("console", (m) => {if (m.type() === "error" && /WebGL|THREE/.test(m.text())) errors.push(m.text());});
+      return page;
+    };
+    let page = await newPage();
     const open = async (profile, mode, language) => {
       await page.goto(url);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
@@ -215,7 +219,7 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await text("cameras"), "Person");
     assert.equal((await page.locator(".brand").textContent()).trim(), "");
     assert.deepEqual(await page.locator(".rail h2 .ttl").allTextContents(),
-      ["Perimeter","Attention","Sentient Stream","Situation","Core Vitals","Voice Nodes"]);
+      ["Perimeter","Attention","Sentient Stream","Situation","Lights","Core Vitals","Voice Nodes"]);
     // 1.78: the Features ring (working out of switched on), amber with a problem, on the same row as the others
     const rings = await page.evaluate(() => [...card.shadowRoot.querySelectorAll(".vit .vr")].map((r) => ({
       text:r.textContent.trim(), amber:r.classList.contains("a"), top:Math.round(r.getBoundingClientRect().top)})));
@@ -338,6 +342,12 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => Boolean(card._holo)), false);
     assert.deepEqual(errors,[]);
 
+    // The 3D centre is covered above. The homes below are about cameras and languages, so they get a new browser that
+    // never loads it: after minutes of drawing it in software, a slow runner's browser could stall for 30 seconds.
+    await browser.close();
+    browser = await launchDashboardBrowser();
+    page = await newPage();
+    await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
     // Nine cameras: the tile counts all of them, and only the asked-for number of live pictures open.
     await open(many);
     await page.waitForFunction(() => card._profile?.cameras.length === 9);
@@ -582,7 +592,8 @@ test("the next morning alarm shows on the status pane from the evening before, i
     };
     const at = (hours) => new Date(Date.now() + hours * 3600000).toISOString();
     let row = await show({next_alarm:at(8), warm_by_alarm:true}, "it");
-    await row.filter({hasText:/Sveglia del mattino/}).waitFor({timeout:10000});  // the wording file arrives after the first draw
+    await row.filter({hasText:/Sveglia del mattino.*caldo per allora/s}).waitFor({timeout:10000});  // the words load after the row
+    assert.match(await row.textContent(), /Sveglia del mattino/);
     assert.match(await row.textContent(), /caldo per allora/);
     row = await show({next_alarm:at(30), warm_by_alarm:true}, "it");
     assert.equal(await row.count(), 0);  // not until the evening before

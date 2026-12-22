@@ -76,7 +76,11 @@ test("dashboard side panels, pages and tap-to-talk follow the command centre", a
     await page.waitForFunction(() => card.shadowRoot.querySelector(".vit")?.textContent.includes("1 not verified"));
     // the side panels carry the house at a glance
     assert.deepEqual(await root(".rail h2 .ttl").allTextContents(),
-      ["Perimeter","Attention","Now Playing","Situation","Core Vitals","Voice Nodes"]);
+      ["Perimeter","Attention","Now Playing","Situation","Lights","Core Vitals","Voice Nodes"]);
+    // and show all of it without scrolling; Situation leaves the doors to Perimeter
+    assert.deepEqual(await page.evaluate(() => [...card.shadowRoot.querySelectorAll(".rail .pane")]
+      .filter((pane) => pane.clientHeight && pane.scrollHeight > pane.clientHeight + 3).map((pane) => pane.dataset.pane)), []);
+    assert.doesNotMatch(await root("[data-rail=situation]").textContent(), /Security/);
     const left = await root(".rail").nth(0).textContent(), right = await root(".rail").nth(1).textContent();
     assert.match(left, /Everything In Its Right Place/);
     assert.match(left, /Radiohead/);
