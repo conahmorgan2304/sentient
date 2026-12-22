@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.94.0": [
+        "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.",
+    ],
     "1.93.6": [
         "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.",
     ],

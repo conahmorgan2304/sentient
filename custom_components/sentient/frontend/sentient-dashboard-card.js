@@ -309,6 +309,7 @@
     .camera-frame button{display:block;margin-top:4px;width:100%;padding:6px 8px;text-align:left;color:#d4eeff;background:#0d202b;border:1px solid #255462;border-radius:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
     .camera-frame>img,.camera-frame>.camera-holder{display:block;width:100%;aspect-ratio:16/10;overflow:hidden;background:#020509;border-radius:8px}
     .camera-frame img{object-fit:cover}
+    .camera-frame.chosen{grid-column:1/-1;order:-1}
     .camera-deck.parked,.native-actions{position:absolute;left:0;top:0;width:560px;opacity:0;pointer-events:none;z-index:-1}
     .camera-deck.parked{transform:translateX(-150%)}
     .camera-deck.visible{position:absolute;z-index:4;left:354px;right:354px;top:151px;max-height:509px;padding-bottom:10px}
@@ -804,11 +805,11 @@
         if (!this._houseShown) return;
         if (!this._house) {
           this._house = createHouse({
-            hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan,
+            hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan, cameraViews:() => this._settings?.settings?.house?.cameras !== false,
             holo:() => this._holo, canvas:() => this._canvas, orbSize:CANVAS, orbFailed:() => this._lostHolo(),
             mode:() => this._mode, busy:() => this._timerActive, held:() => this._held,
             name:(id) => this._name(id), sensor:(key) => this._sensor(key), info:(id) => this._moreInfo(id),
-            talk:() => this._talk(), quick:(action) => this._quickAction(action), cameras:() => this._setDrawer("cameras"),
+            talk:() => this._talk(), quick:(action) => this._quickAction(action), cameras:(id) => this._showCamera(id),
             closeDrawer:() => { if (!this._open) return false; this._setDrawer(""); return true; }, leave:() => this._setView(false),
           });
           this._houseHolder.replaceChildren(this._house.el);
@@ -1386,7 +1387,15 @@
       img.src = this._hass.hassUrl ? this._hass.hassUrl(picture) : picture;
       stream.holder.replaceChildren(img);
     }
+    /* the live pictures, with the one that was tapped first and full width */
+    _showCamera(id) {
+      if (id && !this._streams.has(id)) return this._moreInfo(id);
+      this._setDrawer("cameras");
+      if (id) this._streams.get(id).frame.classList.add("chosen");
+      this._cameraDeck.scrollTop = 0;
+    }
     _setDrawer(key) {
+      for (const {frame} of this._streams.values()) frame.classList.remove("chosen");
       const opened = this._open;
       this._open = key;
       if (!this._drawer) return;

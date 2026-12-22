@@ -97,6 +97,8 @@ test("the light tiles: up to eight, how bright each is, and left out when the ho
 test("Features is a row under Memory & privacy that opens its own page, amber when something has a problem", async () => {
   const fixture = house();
   const {page, errors} = await openPage(browser, fixture, true, "en-GB");
+  await page.evaluate(() => window.__panel._show("mind", true));
+  await page.waitForFunction(() => window.__panel._mindDetails);   // its own answer first, or a late one would take the place of the list below
   await page.evaluate(() => {
     // the sensor only counts them; the list comes over the websocket
     const p = window.__panel;

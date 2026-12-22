@@ -1,5 +1,7 @@
 """The optional dashboard has its own URL and a permission-filtered settings view."""
 
+import re
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -14,6 +16,7 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_CAMERAS,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_TILES,
@@ -21,6 +24,7 @@ from custom_components.sentient.const import (
     DOMAIN,
 )
 from custom_components.sentient.dashboard import (
+    FURNITURE,
     URL_PATH,
     async_register_dashboard,
     clean_plan,
@@ -305,6 +309,38 @@ def test_house_layout_keeps_only_what_a_layout_holds():
     assert clean_plan({**HOUSE_PLAN, "places": {"light.a": {"room": "gone", "p": [0, 0]}}})["places"] == {}
 
 
+def test_house_layout_keeps_furniture_and_the_room_it_belongs_to():
+    sofa = {"id": "s", "kind": "sofa", "f": 0, "r": [0, 0, 2, 1], "turn": 3}
+    lamp = {"light.island": {"room": "r1", "p": [0.5, 0.25], "area": "kitchen"}}
+    rooms = [{**HOUSE_PLAN["rooms"][0], "own": 1}, *HOUSE_PLAN["rooms"][1:]]
+    plan = {**HOUSE_PLAN, "rooms": rooms, "items": [*HOUSE_PLAN["items"], sofa], "places": lamp}
+    assert clean_plan({**plan, "items": [*HOUSE_PLAN["items"], {**sofa, "script": "x"}]}) == plan
+    for wrong in ({"turn": 8}, {"turn": "x"}, {"kind": "throne"}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "items": [{**sofa, **wrong}]})
+
+
+def test_house_layout_keeps_cameras_gates_and_shed_doors():
+    view = {"aim": 200, "h": 2.4, "wide": 90, "far": 6.5}
+    yard = next(room["id"] for room in HOUSE_PLAN["rooms"] if room.get("out"))
+    plan = {**HOUSE_PLAN, "items": [*HOUSE_PLAN["items"], {"id": "hut", "name": "Hut", "kind": "shed", "f": 0, "r": [0, 5, 2, 7]}],
+            "openings": [*HOUSE_PLAN["openings"], {"id": "g", "name": "Gate", "room": yard, "side": "S", "at": 0.5, "w": 1.0, "door": 1, "sensor": "binary_sensor.gate"},
+                         {"id": "s", "name": "Shed door", "room": "hut", "side": "E", "at": 0.5, "w": 0.8, "door": 1}],
+            "places": {"camera.yard": {"room": yard, "p": [0.5, 0.0], "area": "yard", **view}}}
+    assert clean_plan(plan) == plan
+    for bad in ({**view, "wide": 900}, {**view, "far": "x"}, {"aim": 1}):
+        with pytest.raises(ValueError):
+            clean_plan({**plan, "places": {"camera.yard": {"room": yard, "p": [0.5, 0.0], **bad}}})
+    with pytest.raises(ValueError):  # a door can't be in a trampoline
+        clean_plan({**plan, "items": [{**plan["items"][-1], "kind": "round"}]})
+
+
+def test_house_furniture_is_the_same_list_on_both_sides():
+    source = (Path(__file__).parent.parent / "custom_components/sentient/frontend/sentient-dashboard-house-furniture.js").read_text(encoding="utf-8")
+    drawn = re.findall(r'^  (\w+):\["[A-Z]', source.split("export const FURNITURE")[1].split("export const isFurniture")[0], re.M)
+    assert sorted(drawn) == sorted(FURNITURE)
+
+
 @pytest.mark.parametrize("change", [
     {"floors": []},
     {"rooms": HOUSE_PLAN["rooms"][2:]},                                                   # a floor with only a garden
@@ -316,7 +352,7 @@ def test_house_layout_keeps_only_what_a_layout_holds():
     {"rooms": [{**HOUSE_PLAN["rooms"][0], "of": "r0"}]},                                  # a part of itself
     {"openings": [{**HOUSE_PLAN["openings"][0], "room": "r9"}]},
     {"openings": [{**HOUSE_PLAN["openings"][0], "sensor": "<img>"}]},
-    {"items": [{"id": f"x{n}", "name": "Box", "kind": "box", "f": 0, "r": [0, 0, 1, 1]} for n in range(61)]},
+    {"items": [{"id": f"x{n}", "name": "Box", "kind": "box", "f": 0, "r": [0, 0, 1, 1]} for n in range(401)]},
     {"places": {"light.a": {"room": "r0", "p": [2, 0]}}},
     {"places": []},
     {"rooms": "none"},
@@ -336,13 +372,17 @@ def test_house_view_is_sent_only_when_it_is_on():
 
     options[CONF_DASHBOARD_HOUSE] = True
     result = dashboard_settings(options, lambda _id: True, can_edit=True)
-    assert result["settings"]["house"] == {"plan": HOUSE_PLAN, "outdoor": []}
+    assert result["settings"]["house"] == {"plan": HOUSE_PLAN, "cameras": True, "outdoor": []}
     assert result["house_revision"] == group_revision(HOUSE_PLAN)
     assert "house_revision" not in dashboard_settings(options, lambda _id: True)
 
     # the areas picked as outside go with it, so the model never makes a storey of them
     outside = dashboard_settings({**options, "outdoor_areas": ["yard", "porch", 3]}, lambda _id: True)["settings"]["house"]
     assert outside["outdoor"] == ["yard", "porch"]
+
+    # the cameras on it have a switch of their own, which leaves the layout as it is
+    hidden = dashboard_settings({**options, CONF_DASHBOARD_HOUSE_CAMERAS: False}, lambda _id: True)["settings"]["house"]
+    assert hidden["cameras"] is False and hidden["plan"] == HOUSE_PLAN
 
     # someone who may not read an entity isn't told of it by the layout either
     shown = dashboard_settings(options, lambda entity: entity != "binary_sensor.back_door" and entity != "light.island")

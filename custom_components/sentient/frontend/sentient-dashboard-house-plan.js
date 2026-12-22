@@ -75,6 +75,7 @@ function sideOf(wall, room, middle) {
 const OPENS = ["door", "window", "opening", "garage_door"];
 // The same rules as the rooms at a glance (glance.py): a device that speaks, plays or films has a screen or a ring of its own,
 // not a lamp, and its temperature, or one named after a chip or an appliance, isn't the room's.
+const WALL = 2.4;   // a storey, in metres
 const GADGETS = ["media_player", "camera", "assist_satellite"], SCREENS = ["browser_mod", "fully_kiosk"];
 const CHIPS = new Set(("cpu processor chip soc board core internal esp wifi system device chamber nozzle hotend extruder heatbed printer spool filament "
   + "ams fridge freezer oven probe meat water tank boiler flow battery motor inverter cylinder pool aquarium sauna").split(" "));
@@ -100,7 +101,9 @@ export function inventory(hass, what = {}) {
   const switches = [...new Set([...list(what.devices), ...list(what.kitchen)])]
     .filter((id) => /^(switch|fan)\./.test(id) && registry[id]?.platform !== "sentient");
   const lights = [...new Set([...list(what.lights), ...list(what.kitchen).filter((id) => id.startsWith("light."))])]
-    .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id));
+    .filter((id) => !SCREENS.includes(registry[id]?.platform) && !gadgets.has(registry[id]?.device_id))
+    // "All lights" isn't a lamp in any one room: a group over several rooms leaves its place to its members
+    .filter((id, _, all) => new Set(list(states[id]?.attributes?.entity_id).filter((one) => all.includes(one)).map((one) => areaIdOf(hass, one))).size < 2);
   const chip = (id) => `${id} ${nameOf(hass, id)}`.toLowerCase().split(/[\s._]+/).some((word) => CHIPS.has(word));
   return {
     outdoor:list(what.outdoor),
@@ -109,7 +112,8 @@ export function inventory(hass, what = {}) {
       ...switches.filter((id) => id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))).map((id) => ({...of(id), onoff:1})),
     ],
     things:switches.filter((id) => !(id.startsWith("switch.") && LAMP_NAME.test(nameOf(hass, id))))
-      .map((id) => ({...of(id), icon:states[id]?.attributes?.icon || registry[id]?.icon || ""})),
+      .map((id) => ({...of(id), icon:states[id]?.attributes?.icon || registry[id]?.icon || "",
+        ...(gadgets.has(registry[id]?.device_id) && {setting:1})})),   // a speaker's "Do not disturb", a tablet's screensaver: only shown once put in a room by hand
     contacts:list(what.contacts).filter((id) => states[id]).map((id) => {
       const kind = cls(id), name = nameOf(hass, id);
       return {...of(id), door:kind === "window" ? 0 : kind === "opening" && !/door|gate|tür|porte|puerta|porta|deur|dörr/i.test(name) ? 0 : 1};
@@ -285,6 +289,31 @@ function grounded(plan, outdoor) {
 /* ---------- Putting the house's things into the plan ---------- */
 const SPOTS = [[.12, .2], [.12, .5], [.12, .8], [.88, .28], [.88, .55], [.88, .82], [.4, .13], [.62, .13], [.4, .88], [.62, .88]];
 
+/* What a door or window is in: a room's walls, a garden's fence (a gate) or a shed. A fence and a shed are low. */
+export const hostOf = (home, id) => home.rooms.find((room) => room.id === id) || home.items.find((item) => item.kind === "shed" && item.id === id);
+export const inFront = (home, yard) => home.rooms.every((room) => room.out || room.f !== yard.f || room.r[1] >= yard.r[3] - .05);   // its far fence is the front one
+export const isLow = (host) => Boolean(host?.out || host?.kind === "shed");
+
+/* A camera: where it is, how high (h, metres), which way it looks (aim, degrees clockwise from the front of the house), how wide
+   (degrees) and how far (metres). Nothing in Home Assistant says so, so only the cameras put on the house by hand are drawn. */
+export const SIGHT = {h:2.4, wide:90, far:5, aim:180};
+
+/* What a camera can see, on the floor: its own place, then along the far edge of its view. Walls stop it, unless it looks over them. */
+export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((room) => room.id === camera.room).f)) {
+  const [a, b, c, d] = home.rooms.find((room) => room.id === camera.room).r, x = a + (c - a) * camera.p[0], z = b + (d - b) * camera.p[1];
+  const n = Math.max(8, Math.ceil(camera.wide / 4)), edge = [];
+  for (let i = 0; i <= n; i++) {
+    const turn = (camera.aim + camera.wide * (i / n - .5)) * Math.PI / 180, dx = Math.sin(turn), dz = -Math.cos(turn);
+    let far = camera.far;
+    if (camera.h <= WALL) for (const wall of walls) {
+      const along = wall.o === "x", t = along ? (wall.c - z) / dz : (wall.c - x) / dx, m = along ? x + dx * t : z + dz * t;
+      if (t > .12 && t < far && m > wall.a && m < wall.b) far = t;
+    }
+    edge.push([x + dx * far, z + dz * far]);
+  }
+  return {x, z, edge};
+}
+
 /* The whole house, ready to draw: a copy of the plan with every lamp, switch and sensor in its room. */
 export function houseOf(hass, stock, saved) {
   const home = copy(saved || firstPlan(hass, stock));
@@ -301,7 +330,9 @@ export function houseOf(hass, stock, saved) {
     const placed = [], loose = [];
     for (const row of rows) {
       const place = home.places[row.id], room = place && home.rooms.find((r) => r.id === place.room);
-      if (room && (!row.area || partOf(home, room).area === row.area || !roomFor(row))) placed.push({...row, room:room.id, p:place.p, set:1});
+      // where it was put by hand stands until Home Assistant moves it to another area
+      const main = room && partOf(home, room).area, still = place?.area ? place.area === row.area : !row.area || !main || main === row.area || !roomFor(row);
+      if (room && still) placed.push({...row, room:room.id, p:place.p, set:1});
       else if (roomFor(row)) placed.push({...row, room:roomFor(row).id});
       else loose.push(row);
     }
@@ -309,7 +340,8 @@ export function houseOf(hass, stock, saved) {
     return [placed, loose];
   };
   [home.lamps, home.looseLamps] = put(stock.lamps, (rows) => rows.forEach((row, i) => { row.p = [(i + 1) / (rows.length + 1), .5]; }));
-  [home.things, home.looseThings] = put(stock.things, (rows) => rows.forEach((row, i) => { row.p = SPOTS[i % SPOTS.length]; }));
+  [home.things, home.looseThings] = put(stock.things.filter((row) => !row.setting || home.places[row.id]), (rows) => rows.forEach((row, i) => { row.p = SPOTS[i % SPOTS.length]; }));
+  home.cameras = stock.cameras.filter((row) => home.rooms.some((room) => room.id === home.places[row.id]?.room)).map((row) => ({...row, ...SIGHT, ...home.places[row.id], area:row.area, set:1}));
   for (const lamp of home.lamps) lamp.y = /table|bedside|floor|desk|lamp/i.test(lamp.name) && !/ceiling/i.test(lamp.name) ? 1.2 : 2.1;
   for (const room of mains) {
     const here = (rows) => rows.filter((row) => row.area && row.area === room.area);
@@ -322,16 +354,16 @@ export function houseOf(hass, stock, saved) {
   return home;
 }
 
-/* A long garden would shrink the house, so the model draws only its first few metres to scale and squeezes the rest. The
+/* A long garden would shrink the house, so the model draws no more than 30 metres of it. The
    plan itself keeps the true size. Everything is then centred on the house. */
 export function squeeze(home) {
-  const inside = home.rooms.filter((room) => !room.out), outside = home.rooms.filter((room) => room.out), LONG = 3.2;
+  const inside = home.rooms.filter((room) => !room.out), outside = home.rooms.filter((room) => room.out), LONG = 30;
   const low = [0, 1].map((i) => Math.min(...inside.map((room) => room.r[i]))), high = [2, 3].map((i) => Math.max(...inside.map((room) => room.r[i])));
   const before = low.map((v, i) => Math.min(1, LONG / Math.max(.01, v - Math.min(v, ...outside.map((room) => room.r[i])))));
   const after = high.map((v, i) => Math.min(1, LONG / Math.max(.01, Math.max(v, ...outside.map((room) => room.r[i + 2])) - v)));
   const at = (v, i) => v < low[i] ? low[i] - (low[i] - v) * before[i] : v > high[i] ? high[i] + (v - high[i]) * after[i] : v;
   const scale = (v, i) => v < low[i] ? before[i] : v > high[i] ? after[i] : 1;
-  for (const row of [...home.lamps, ...home.things]) {
+  for (const row of [...home.lamps, ...home.things, ...home.cameras]) {
     const room = outside.find((r) => r.id === row.room);
     if (!room) continue;
     const [a, b, c, d] = room.r, to = room.r.map((v, i) => at(v, i % 2));
@@ -357,6 +389,7 @@ export const PICTURES = {
   sun:"M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1 1M17.4 17.4l1 1M18.4 5.6l-1 1M6.6 17.4l-1 1",
   wax:"M6 20h12M8 20v-5h8v5M12 11c-1.8-1.6-1.8-3.2 0-5 1.8 1.8 1.8 3.4 0 5z",
   heat:"M7 20c-2.5-3 2.5-5 0-8s2.5-5 0-8M12 20c-2.5-3 2.5-5 0-8s2.5-5 0-8M17 20c-2.5-3 2.5-5 0-8s2.5-5 0-8",
+  camera:"M3 8.5 5 6h9l2 2.5v7L14 18H5l-2-2.5zM16 11l5-3v8l-5-3zM9.5 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
   plug:"M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21",
   mist:"M12 4c3 4 5 6.5 5 9a5 5 0 0 1-10 0c0-2.5 2-5 5-9z",
   water:"M12 20v-9M12 11c0-4-5-5-6-1M12 11c0-4 5-5 6-1M12 8c0-2.5-2-4-2-4M5 20h14",

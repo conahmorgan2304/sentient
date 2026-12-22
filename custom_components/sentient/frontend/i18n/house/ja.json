@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "電池残量が少ないときやデバイスがオフラインのとき、Sentientダッシュボードに何が問題か表示されるようになりました。",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "「考えていること」ページで、カードがダイヤルや行の途中で切れなくなり、「それ自体について」も短く戻りました。",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3Dの家で、Home Assistantで庭が独立した階になっていても、庭は屋外の地面に表示されるようになりました。",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "動作の遅いタブレットでも3Dの家が滑らかに動くようになりました。画面が追いつける範囲の細かさで描画します。"
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "動作の遅いタブレットでも3Dの家が滑らかに動くようになりました。画面が追いつける範囲の細かさで描画します。",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "3Dの家で、家具を一つずつ配置し、カメラを置いてそれぞれの見える範囲を確認し、庭の門や物置のドアを追加できるようになりました。庭をタップすると開きます。"
 }
