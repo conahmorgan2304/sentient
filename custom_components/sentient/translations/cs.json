@@ -725,7 +725,7 @@
           "media_important_only": "Zapnuto: Echos říká pouze alarmy, připomenutí a bezpečnostní upozornění; oznámení, oznámení a chat místo toho přejdou do hlasových reproduktorů. Také přepínač „Echos: pouze budíky a připomenutí.",
           "foresight": "Každý večer jeden pohled AI na zítřejší kalendáře, počasí, budíky a připomenutí. Říká něco, jen když je dnes v noci co dělat — mráz před brzkým startem, déšť v den mytí. Obvykle tichý.",
           "foresight_time": "Než začnou hodiny klidu.",
-          "sleep_detection": "Usínejte po rutině před spaním nebo v klidných hodinách, když se uvnitř chvíli nic nehýbalo. Probuďte se ráno, když je ve dvou místnostech pohyb (nebo je světlo rozsvícené ručně). Ukazuje to domovní senzor.",
+          "sleep_detection": "Usínejte po rutině před spaním nebo v klidných hodinách, když se uvnitř chvíli nic nehýbalo. Probuďte se ráno, když je ve dvou místnostech pohyb (nebo je světlo rozsvícené ručně). Ukazuje to domovní senzor. Dobrá noc vyslovená brzy večer skončí, pokud se lidé doma stále pohybují.",
           "bedtime_routines": "Rutiny, které znamenají, že všichni šli spát, odděleni čárkami. Prázdné: jakákoli rutina s „noc“ nebo „postel“ v názvu.",
           "sleep_actions": "e.g. vypnou obrazovky tabletu, vypnou se reproduktory Echo.",
           "wake_actions": "e.g. reproduktory Echo znovu zapnuté, světlo v chodbě ztlumené.",

@@ -2005,5 +2005,8 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Το τρισδιάστατο σπίτι κρατά πλέον τον κήπο έξω στο έδαφος, ακόμη κι αν το Home Assistant τον έχει σε δικό του όροφο.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Το τρισδιάστατο σπίτι κινείται πλέον ομαλά και σε πιο αργά tablet: σχεδιάζεται μόνο όσο ευκρινώς προλαβαίνει η οθόνη.",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "Στο τρισδιάστατο σπίτι μπορείτε πλέον να τακτοποιήσετε κάθε έπιπλο, να τοποθετήσετε τις κάμερες για να δείτε τι καλύπτει η καθεμία και να προσθέσετε αυλόπορτες και πόρτες αποθήκης. Πατήστε έναν κήπο για να ανοίξει.",
+ "still moving about in {a} rooms": "ακόμα κίνηση σε {a} δωμάτια",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Μια καληνύχτα νωρίς το βράδυ δεν κρατά πια το σπίτι σε ύπνο μέχρι το πρωί: τελειώνει όταν υπάρχει ακόμα κόσμος που κινείται.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Η επανεκκίνηση του Home Assistant δεν μοιάζει πια σαν να γύρισε κάποιος σπίτι, και τα προβλήματα που έχετε διαγράψει δεν στέλνονται ξανά στο τηλέφωνό σας.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Μετά από μια ενημέρωση, τα tablet και τα κινητά δείχνουν πλέον αμέσως τις νέες σελίδες του Sentient, όχι ένα παλιό αποθηκευμένο αντίγραφο."
 }

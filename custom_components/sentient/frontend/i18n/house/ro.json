@@ -2005,5 +2005,8 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Casa 3D ține acum grădina afară, la sol, chiar dacă în Home Assistant are un etaj al ei.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Casa 3D merge acum fluid și pe tabletele mai lente: este desenată doar atât de clar cât poate ține pasul ecranul.",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "În casa 3D poți acum să aranjezi fiecare piesă de mobilier, să așezi camerele ca să vezi ce acoperă fiecare și să adaugi porți de grădină și uși de magazie. Atinge o grădină ca să o deschizi.",
+ "still moving about in {a} rooms": "încă este mișcare în {a} camere",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Un noapte bună spus devreme seara nu mai ține casa adormită până dimineața: se încheie dacă oamenii încă se mișcă prin casă.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Repornirea Home Assistant nu mai arată ca și cum cineva ar veni acasă, iar problemele pe care le-ai șters nu mai sunt trimise din nou pe telefon.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "După o actualizare, tabletele și telefoanele arată acum imediat paginile noi ale Sentient, nu o copie veche salvată."
 }

@@ -725,7 +725,7 @@
           "media_important_only": "Attivato: gli Echo dicono solo sveglie, promemoria e allerte di sicurezza; annunci, avvisi e conversazioni vanno invece agli altoparlanti vocali. C'è anche un interruttore \"Echo: solo sveglie e promemoria\".",
           "foresight": "Ogni sera uno sguardo dell'IA a calendari, meteo, sveglie e promemoria di domani. Dice qualcosa solo quando c'è da fare qualcosa stasera — gelo prima di una partenza presto, pioggia nel giorno del bucato. Di solito tace.",
           "foresight_time": "Prima che inizino le ore di silenzio.",
-          "sleep_detection": "Addormentata dopo una routine della buonanotte, o nelle ore di silenzio quando in casa non si muove nulla da un po'. Sveglia al mattino quando c'è movimento in due stanze (o una luce accesa a mano). Un sensore Casa lo mostra.",
+          "sleep_detection": "Addormentata dopo una routine della buonanotte, o nelle ore di silenzio quando in casa non si muove nulla da un po'. Sveglia al mattino quando c'è movimento in due stanze (o una luce accesa a mano). Un sensore Casa lo mostra. Una buonanotte detta in prima serata termina se c'è ancora qualcuno che si muove.",
           "bedtime_routines": "Routine che indicano che tutti sono andati a letto, separate da virgole. Vuoto: qualsiasi routine con \"night\" o \"bed\" nel nome.",
           "sleep_actions": "ad es. schermi dei tablet spenti, l'interruttore degli altoparlanti Echo spento.",
           "wake_actions": "ad es. gli altoparlanti Echo di nuovo accesi, la luce del corridoio accesa bassa.",

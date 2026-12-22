@@ -710,6 +710,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     speech.on_unheard = followyou.unheard
     welcome = Welcome(hass, options, lambda: entry.runtime_data, entry.entry_id)
     await welcome.async_load()
+    from .comings import Comings
+
+    comings = Comings(hass, entry.entry_id)
+    await comings.async_start()
+    entry.async_on_unload(comings.async_stop)
     evidence = Evidence(hass, entry.entry_id, options)
     await evidence.async_start()
     entry.async_on_unload(evidence.async_stop)

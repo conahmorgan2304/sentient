@@ -58,7 +58,8 @@ async def _prompt(hass, device_id=None, user_id=None) -> str:
 async def test_everything_on_in_the_kitchen(hass: HomeAssistant) -> None:
     entry, sat = await _house(hass)
     prompt = await _prompt(hass, sat.id)
-    assert "Who's about" in prompt and "Sam home since" in prompt
+    assert "Who's about" in prompt and "Sam home" in prompt
+    assert "Sam home since" not in prompt  # home when Sentient started: since when isn't known
     assert "Probably Sam talking (their phone is the only tracked phone in this room)" in prompt
     assert "What you can control in this house by voice: 2 lights, 1 heating or cooling control." in prompt
     assert "This house has no smart locks" in prompt

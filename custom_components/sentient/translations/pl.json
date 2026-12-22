@@ -725,7 +725,7 @@
           "media_important_only": "Wł.: Echo mówią tylko alarmy, przypomnienia i alerty bezpieczeństwa; komunikaty, powiadomienia i rozmowy trafiają na głośniki głosowe. Jest też przełącznik „Echo: tylko alarmy i przypomnienia”.",
           "foresight": "Każdego wieczoru jedno spojrzenie AI na jutrzejsze kalendarze, pogodę, alarmy i przypomnienia. Mówi coś tylko, gdy jest coś do zrobienia dziś wieczorem — przymrozek przed wczesnym wyjściem, deszcz w dzień prania. Zwykle milczy.",
           "foresight_time": "Przed początkiem godzin ciszy.",
-          "sleep_detection": "Śpi po rutynie przed snem albo w godzinach ciszy, gdy od jakiegoś czasu nic w środku się nie ruszało. Czuwa rano, gdy jest ruch w dwóch pokojach (albo ktoś ręcznie włączy światło). Pokazuje to czujnik domu.",
+          "sleep_detection": "Śpi po rutynie przed snem albo w godzinach ciszy, gdy od jakiegoś czasu nic w środku się nie ruszało. Czuwa rano, gdy jest ruch w dwóch pokojach (albo ktoś ręcznie włączy światło). Pokazuje to czujnik domu. Dobranoc powiedziane wczesnym wieczorem kończy się, jeśli domownicy wciąż się krzątają.",
           "bedtime_routines": "Rutyny oznaczające, że wszyscy poszli spać, oddzielone przecinkami. Puste: każda rutyna z „night” lub „bed” w nazwie.",
           "sleep_actions": "np. wyłącz ekrany tabletów, wyłącz głośniki Echo.",
           "wake_actions": "np. włącz z powrotem głośniki Echo, przyciemnione światło w korytarzu.",

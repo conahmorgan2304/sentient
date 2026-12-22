@@ -2005,5 +2005,8 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Home Assistant에서 정원이 별도의 층으로 되어 있어도 이제 3D 집에서는 정원이 바깥 땅 위에 표시됩니다.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "이제 느린 태블릿에서도 3D 집이 부드럽게 움직입니다. 화면이 따라갈 수 있는 만큼만 선명하게 그립니다.",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "이제 3D 집에서 가구를 하나하나 배치하고, 카메라를 놓아 각각 어디를 보는지 확인하고, 정원 대문과 창고 문을 추가할 수 있습니다. 정원을 누르면 열립니다.",
+ "still moving about in {a} rooms": "아직 방 {a}곳에서 움직임이 있음",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "이른 저녁에 \"잘 자\"라고 말해도 더 이상 집이 아침까지 취침 상태로 남지 않습니다. 사람들이 아직 움직이고 있으면 끝납니다.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant를 다시 시작해도 더 이상 누군가 귀가한 것처럼 보이지 않으며, 지운 문제가 휴대전화로 다시 전송되지 않습니다.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "이제 업데이트 후 태블릿과 휴대폰에 저장된 예전 사본이 아니라 Sentient의 새 페이지가 바로 표시됩니다."
 }

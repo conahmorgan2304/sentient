@@ -44,12 +44,15 @@ def _when(when) -> str:
 
 
 def people(hass: HomeAssistant) -> list[str]:
+    from .comings import there_since
+
     out = []
     for st in hass.states.async_all("person"):
         if st.state in ("unknown", "unavailable"):
             continue
         where = "home" if st.state == "home" else "out" if st.state == "not_home" else f"at {st.state}"
-        out.append(f"{st.name} {where} since {_when(st.last_changed)}")
+        since = there_since(hass, st)
+        out.append(f"{st.name} {where}" + (f" since {_when(since)}" if since is not None else ""))
     return out
 
 

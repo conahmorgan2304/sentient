@@ -2005,5 +2005,8 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "La casa en 3D ahora mantiene el jardín fuera, a ras de suelo, aunque Home Assistant lo tenga en una planta propia.",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "La casa 3D ya va fluida en tabletas más lentas: se dibuja solo con la nitidez que la pantalla puede seguir.",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "En la casa 3D ya puedes colocar cada mueble, situar tus cámaras para ver qué cubre cada una y añadir verjas de jardín y puertas de cobertizo. Toca un jardín para abrirlo.",
+ "still moving about in {a} rooms": "todavía hay movimiento en {a} habitaciones",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Un buenas noches dicho a primera hora de la noche ya no deja la casa dormida hasta la mañana: termina si todavía hay gente moviéndose.",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Reiniciar Home Assistant ya no parece que alguien haya llegado a casa, y los problemas que has borrado no se vuelven a enviar a tu teléfono.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Tras una actualización, las tabletas y los móviles muestran al momento las páginas nuevas de Sentient, no una copia antigua guardada."
 }

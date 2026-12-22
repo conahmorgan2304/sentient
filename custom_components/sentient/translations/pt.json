@@ -725,7 +725,7 @@
           "media_important_only": "Ligado: os Echos só dizem alarmes, lembretes e alertas de segurança; anúncios, avisos e conversas vão antes para as colunas de voz. Há também um interruptor \"Echos: só alarmes e lembretes\".",
           "foresight": "Todas as noites um olhar da IA aos calendários, tempo, alarmes e lembretes de amanhã. Só diz algo quando há algo a fazer esta noite — geada antes de uma saída cedo, chuva no dia de lavar roupa. Normalmente fica calado.",
           "foresight_time": "Antes de começarem as horas de silêncio.",
-          "sleep_detection": "A dormir após uma rotina de deitar, ou nas horas de silêncio quando nada se mexe dentro de casa há algum tempo. Acordada de manhã quando há movimento em duas divisões (ou uma luz ligada à mão). Um sensor Casa mostra-o.",
+          "sleep_detection": "A dormir após uma rotina de deitar, ou nas horas de silêncio quando nada se mexe dentro de casa há algum tempo. Acordada de manhã quando há movimento em duas divisões (ou uma luz ligada à mão). Um sensor Casa mostra-o. Um boa noite dito ao início da noite termina se ainda houver pessoas a mexer-se.",
           "bedtime_routines": "Rotinas que significam que toda a gente foi deitar-se, separadas por vírgulas. Vazio: qualquer rotina com \"night\" ou \"bed\" no nome.",
           "sleep_actions": "p. ex. ecrãs dos tablets desligados, o interruptor das colunas Echo desligado.",
           "wake_actions": "p. ex. as colunas Echo de novo ligadas, a luz do corredor ligada fraca.",

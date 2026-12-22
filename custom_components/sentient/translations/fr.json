@@ -725,7 +725,7 @@
           "media_important_only": "Activé : les Echo ne disent que les alarmes, les rappels et les alertes de sécurité ; les annonces, les avis et les conversations vont plutôt aux haut-parleurs vocaux. Il existe aussi un interrupteur « Echo : alarmes et rappels uniquement ».",
           "foresight": "Chaque soir, un regard de l'IA sur les agendas, la météo, les alarmes et les rappels du lendemain. Ne dit quelque chose que s'il y a quelque chose à faire ce soir — du gel avant un départ matinal, de la pluie le jour de lessive. En général silencieux.",
           "foresight_time": "Avant le début des heures de silence.",
-          "sleep_detection": "Endormie après une routine du coucher, ou pendant les heures de silence quand rien n'a bougé à l'intérieur depuis un moment. Réveillée le matin quand il y a du mouvement dans deux pièces (ou une lumière allumée à la main). Un capteur Maison l'indique.",
+          "sleep_detection": "Endormie après une routine du coucher, ou pendant les heures de silence quand rien n'a bougé à l'intérieur depuis un moment. Réveillée le matin quand il y a du mouvement dans deux pièces (ou une lumière allumée à la main). Un capteur Maison l'indique. Un « bonne nuit » dit en début de soirée prend fin si des personnes bougent encore.",
           "bedtime_routines": "Routines qui signifient que tout le monde est couché, séparées par des virgules. Vide : toute routine contenant « night » ou « bed » dans son nom.",
           "sleep_actions": "p. ex. écrans des tablettes éteints, l'interrupteur des haut-parleurs Echo éteint.",
           "wake_actions": "p. ex. les haut-parleurs Echo rallumés, la lumière du couloir allumée en faible intensité.",

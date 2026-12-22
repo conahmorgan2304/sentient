@@ -140,7 +140,7 @@ class Screen:
     # ----- morning -----------------------------------------------------------------------
     @callback
     def _sleep(self, event: Event) -> None:
-        if not event.data.get("asleep") and self.enabled:
+        if event.data.get("morning", not event.data.get("asleep")) and self.enabled:
             self.hass.async_create_task(self.async_morning(), eager_start=False)
 
     async def async_morning(self) -> dict[str, Any] | None:

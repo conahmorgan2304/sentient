@@ -2005,5 +2005,8 @@
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3D घर में बगीचा अब बाहर ज़मीन पर ही रहता है, भले ही Home Assistant में उसकी अपनी अलग मंज़िल हो।",
  "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D घर अब धीमे टैबलेट पर भी सहज चलता है: इसे उतनी ही बारीकी से बनाया जाता है जितनी स्क्रीन संभाल सके।",
  "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "3D घर में अब आप हर फ़र्नीचर को सजा सकते हैं, कैमरों को जगह पर रखकर देख सकते हैं कि कौन क्या देखता है, और बगीचे के फाटक व शेड के दरवाज़े जोड़ सकते हैं। खोलने के लिए बगीचे पर टैप करें।",
+ "still moving about in {a} rooms": "अब भी {a} कमरों में हलचल है",
+ "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "शाम को जल्दी कही गई शुभ रात्रि अब घर को सुबह तक सोया नहीं रखती: लोग चल-फिर रहे हों तो वह समाप्त हो जाती है।",
+ "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant को फिर से शुरू करना अब किसी के घर आने जैसा नहीं दिखता, और जो समस्याएँ आपने हटा दी हैं वे फ़ोन पर दोबारा नहीं भेजी जातीं।",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "अपडेट के बाद टैबलेट और फ़ोन अब Sentient के नए पेज तुरंत दिखाते हैं, पुरानी सहेजी गई कॉपी नहीं।"
 }
