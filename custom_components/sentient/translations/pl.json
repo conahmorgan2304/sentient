@@ -77,7 +77,6 @@
           "trust_switches": "Przełączniki, gniazdka i wentylatory",
           "trust_covers": "Rolety i zasłony",
           "trust_heating": "Ogrzewanie",
-          "earned_freedom": "Zasłużona swoboda",
           "offer_together": "Proponuj wspólne nawyki jako jeden",
           "link_triggers": "Ucz się też tego, co następuje po tych",
           "suggest_routines": "Proponuj przejęcie rutyn",
@@ -135,7 +134,7 @@
           "self_adjust": "Dostosowuj się",
           "proposals": "Proponuj zmiany w swoich ustawieniach",
           "background_thinker": "Myślenie w tle",
-          "learn_skills": "Uczenie się nowych rzeczy na prośbę",
+          "house_model": "Ucz się, jak zachowuje się dom",
           "self_repair": "Naprawianie własnych problemów",
           "privacy_log": "Prowadź zapis tego, co opuszcza dom",
           "feature_quiet_days": "Uznaj funkcję za bezczynną po",
@@ -448,6 +447,7 @@
           "task_inbox": "Skrzynka zadań",
           "heating_measurement_date": "Data do porównania zużycia energii na ogrzewanie",
           "heating_energy_price_kwh": "Cena ogrzewania za kWh",
+          "heating_burn_kw": "Moc głównego ogrzewania",
           "autooff_respect_recent_voice": "Niech auto-wyłączanie respektuje niedawne polecenia włączenia głosem",
           "sentient_dashboard": "Włącz pulpit Sentient",
           "sentient_dashboard_alarm": "Panel alarmu na pulpicie",
@@ -487,7 +487,9 @@
           "personal_memory_limit": "Osobiste wspomnienia na konto",
           "shared_memory_api": "API wspólnych wspomnień",
           "telegram_enabled": "Wiadomości i notatki głosowe w Telegramie",
-          "telegram_contacts": "Kontakty w Telegramie"
+          "telegram_contacts": "Kontakty w Telegramie",
+          "earned_freedom": "Zasłużona swoboda",
+          "learn_skills": "Uczenie się nowych rzeczy na prośbę"
         },
         "data_description": {
           "motion_window": "Ile minut historii ruchu brać pod uwagę przy ustalaniu, gdzie są ludzie.",
@@ -897,6 +899,7 @@
           "task_inbox": "Przechowuje zamówione porównania energii grzewczej przez maksymalnie siedem dni na karcie Dom. Wyłączenie usuwa zapisane wyniki.",
           "heating_measurement_date": "Data zmiany, którą chcesz zbadać. Sentient porównuje do 14 dni przed i po z tymi samymi dniami tygodnia; nie może udowodnić, że to Sentient spowodował różnicę.",
           "heating_energy_price_kwh": "Opcjonalne oszacowanie używane tylko do przeliczenia zaobserwowanych różnic kWh na przybliżone dzienne zmiany kosztów, a nie faktyczne rachunki czy udowodnione oszczędności.",
+          "heating_burn_kw": "Ile zużywa kocioł lub pompa ciepła, gdy ogrzewanie działa, w kilowatach. Razem z ceną ogrzewania za kWh daje to szacunkowy koszt, gdy nie ma licznika. Zostaw puste, jeśli nie wiesz: koszt będzie wtedy podawany jako nieznany.",
           "autooff_respect_recent_voice": "Domyślnie wyłączone. Po włączeniu automatyczne wyłączenie światła lub przełącznika jest wstrzymywane do dwóch minut po poleceniu włączenia głosem o wyższym priorytecie w chronionym sterowaniu. Nie dotyczy ręcznych próśb o zatrzymanie, ogrzewania, zamków ani alarmów.",
           "sentient_dashboard": "Pokazuj osobny pulpit Sentient na pasku bocznym. Pulpit korzysta z tych ustawień i urządzeń już dostępnych w Home Assistant.",
           "sentient_dashboard_alarm": "Wybierz alarm pokazywany na pulpicie, jeśli dom ma więcej niż jeden panel.",
@@ -938,6 +941,7 @@
           "telegram_enabled": "Pozwól zalogowanym użytkownikom Assist wysyłać wiadomości lub notatki głosowe w Telegramie do wybranych kontaktów po potwierdzeniu. Wyłączenie zachowuje wybrane kontakty.",
           "telegram_contacts": "Wybierz encje powiadomień bota Telegram dla osób lub czatów, do których chcesz pisać. Używaj różnych nazw czatów dla poleceń głosowych.",
           "background_thinker": "Gdy w domu jest cicho, przegląda jego historię: światła, które ludzie od razu gaszą, nawyki warte automatyzacji (najpierw sprawdzonej na minionych tygodniach) i urządzenia, które zaczynają szwankować. Tylko proponuje; nic się nie zmieni, dopóki się nie zgodzisz. Wyłączenie usuwa oczekujące pomysły i zachowuje uzgodnione zmiany.",
+          "house_model": "Raz w nocy oblicza z historii Home Assistanta, jak szybko każdy pokój się nagrzewa i stygnie, ile zużywają i kosztują urządzenia oraz co jest normalne dla każdego odczytu. Potem zapytaj „co, jeśli wyłączę teraz ogrzewanie?” albo „ile potrwa dojście do 21?”. Pokój jest używany dopiero wtedy, gdy jego prognozy są lepsze niż założenie, że nic się nie zmieni. Bez AI i niczego nie przełącza. Wyłączone: nic nie jest czytane, a to, czego się nauczył, zostaje.",
           "self_repair": "Przeładowuje integrację, która zawiodła, i naprawia automatyzacje wskazujące urządzenie o zmienionej nazwie lub nieistniejące. Zamki, alarmy i syreny są tylko zgłaszane. Poprawki automatyzacji można cofnąć. Wyłączenie usuwa oczekujące naprawy i zachowuje wykonane.",
           "earned_freedom": "Jedna zła decyzja, na przykład gdy ktoś od razu przywróci światło, i ten rodzaj zadań natychmiast cofa się o krok: od samego działania, przez uprzedzanie, do pytania. Dobra seria pozwala to odzyskać, nigdy ponad to, co ustawiono wyżej. Ciche godziny jego własnych świateł na ruch zaczynają jako propozycje i też można na nie zasłużyć. Zmiany w automatyzacjach zawsze czekają na twoją zgodę. Po wyłączeniu obowiązują poziomy powyżej, a to, co zdobył, zostaje zapisane.",
           "learn_skills": "Poproś o coś, czego jeszcze nie potrafi, a znajdzie sposób, używając tylko urządzeń dostępnych dla głosu. Próbuje niczego nie dotykając, a potem pokazuje na stronie Umysł, co by zrobiło; zachowuje to dopiero po zgodzie administratora. Umiejętność, która dwa razy zawiedzie, jest naprawiana i pokazywana ponownie. Używa AI tylko podczas nauki, do sześciu razy dziennie. Wyłączenie wstrzymuje nowe i usuwa oczekujące; poznane zostają wśród twoich rutyn."

@@ -77,7 +77,6 @@
           "trust_switches": "Strömställare, pluggar och fläktar",
           "trust_covers": "Persienner och gardiner",
           "trust_heating": "Uppvärmning",
-          "earned_freedom": "Förtjäna sin frihet",
           "offer_together": "Erbjud vanor som görs tillsammans som en",
           "link_triggers": "Lär dig också vad som följer på dessa",
           "suggest_routines": "Erbjud dig att ta över rutiner",
@@ -135,7 +134,7 @@
           "self_adjust": "Justera sig själv",
           "proposals": "Föreslå ändringar av dess inställningar",
           "background_thinker": "Tänka i bakgrunden",
-          "learn_skills": "Lära sig nytt på begäran",
+          "house_model": "Lär dig hur huset beter sig",
           "self_repair": "Laga sina egna problem",
           "privacy_log": "Håll ett register över vad som lämnar huset",
           "feature_quiet_days": "Kalla en funktion tyst efter",
@@ -448,6 +447,7 @@
           "task_inbox": "Uppgiftsinkorg",
           "heating_measurement_date": "Datum för att jämföra värmeenergianvändning",
           "heating_energy_price_kwh": "Värmepris per kWh",
+          "heating_burn_kw": "Huvudvärmens effekt",
           "autooff_respect_recent_voice": "Låt automatisk avstängning respektera senaste röstkommandon",
           "sentient_dashboard": "Aktivera Sentient-instrumentpanelen",
           "sentient_dashboard_alarm": "Larmpanel för instrumentpanelen",
@@ -487,7 +487,9 @@
           "personal_memory_limit": "Personliga minnen per konto",
           "shared_memory_api": "API för delade minnen",
           "telegram_enabled": "Telegram-meddelanden och röstmeddelanden",
-          "telegram_contacts": "Telegram-kontakter"
+          "telegram_contacts": "Telegram-kontakter",
+          "earned_freedom": "Förtjäna sin frihet",
+          "learn_skills": "Lära sig nytt på begäran"
         },
         "data_description": {
           "motion_window": "Hur många minuters rörelsehistoria man ska väga upp när man bestämmer var människor är.",
@@ -897,6 +899,7 @@
           "task_inbox": "Sparar dina begärda värmejämförelser i upp till sju dagar på fliken Hem. Om du stänger av detta raderas sparade resultat.",
           "heating_measurement_date": "Datum för ändringen du vill granska. Sentient jämför upp till 14 dagar före och efter med samma vardagar; det kan inte bevisa att Sentient orsakade skillnaden.",
           "heating_energy_price_kwh": "Valfri uppskattning används endast för att översätta observerade kWh-skillnader till ungefärliga dagliga valutaförändringar, inte faktiska räkningar eller bevisade besparingar.",
+          "heating_burn_kw": "Vad pannan eller värmepumpen drar medan värmen är på, i kilowatt. Tillsammans med värmepriset per kWh ger det en uppskattad kostnad när det inte finns någon mätare. Lämna tomt om du inte vet: då sägs kostnaden vara okänd.",
           "autooff_respect_recent_voice": "Av som standard. När det är aktiverat hålls en automatisk avstängning av en lampa eller strömbrytare i upp till två minuter efter ett bevakat röstkommando med högre prioritet. Gäller inte manuella stoppförfrågningar, värme, lås eller larm.",
           "sentient_dashboard": "Visa en separat Sentient-instrumentpanel i sidofältet. Den använder dessa inställningar och de enheter som redan finns i Home Assistant.",
           "sentient_dashboard_alarm": "Välj vilket larm som visas på instrumentpanelen om huset har fler än en panel.",
@@ -938,6 +941,7 @@
           "telegram_enabled": "Låt inloggade Assist-användare skicka Telegram-meddelanden eller röstmeddelanden till valda kontakter efter bekräftelse. Stängs det av behålls de valda kontakterna.",
           "telegram_contacts": "Välj Telegram-bottens notify-entiteter för de personer eller chattar du vill skriva till. Använd olika chattnamn för röstförfrågningar.",
           "background_thinker": "När huset är lugnt går den igenom historiken: lampor som folk genast släcker igen, vanor värda en automation (först provad mot tidigare veckor) och enheter som börjar krångla. Den föreslår bara; inget ändras förrän du säger ja. Avstängning rensar väntande idéer och behåller ändringar du godkänt.",
+          "house_model": "Räknar en gång per natt ut, från Home Assistants egen historik, hur snabbt varje rum blir varmt och svalnar, vad enheter drar och kostar och vad som är normalt för varje mätvärde. Fråga sedan ”vad händer om jag stänger av värmen nu?” eller ”hur lång tid tar det till 21?”. Ett rum används först när dess prognoser är bättre än att anta att inget ändras. Ingen AI, och inget slås på eller av. Av: inget läses, och det som lärts in behålls.",
           "self_repair": "Laddar om en integration som slutat fungera och lagar automationer som pekar på en omdöpt eller saknad enhet. Lås, larm och sirener rapporteras bara. Lagade automationer kan återställas. Avstängning rensar väntande lagningar och behåller det som gjorts.",
           "earned_freedom": "Ett dåligt beslut, som att någon genast återställer en lampa, och den sortens uppgift går direkt ner ett steg: från att bara göra, till att säga till först, till att fråga. En bra svit förtjänar det tillbaka, aldrig förbi det som är inställt ovan. Tysta tider för dess egna rörelselampor börjar som förslag och kan också förtjänas. Ändringar i dina automationer väntar alltid på ditt ja. Avstängt gäller nivåerna ovan och det förtjänade sparas.",
           "learn_skills": "Be om något den inte kan än så räknar den ut hur, med bara de enheter som rösten får använda. Den provar utan att röra något och visar på sidan Tankar vad som skulle hända; det sparas först när en administratör säger ja. Går den fel två gånger lagas den och visas igen. Använder AI bara när den lär sig, högst sex gånger om dagen. Avstängning stoppar nya och rensar väntande; inlärda blir kvar bland dina rutiner."

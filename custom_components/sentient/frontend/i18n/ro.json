@@ -1541,5 +1541,18 @@
  "Reflexes": "Reflexe",
  "Learning only": "Doar învățare",
  "{0} changes": "{0} modificări",
- "{0} health issue": "{0} problemă în casă"
+ "{0} health issue": "{0} problemă în casă",
+ "HOW THE HOUSE BEHAVES": "CUM SE COMPORTĂ CASA",
+ "{a} warms {b}° an hour": "{a} se încălzește cu {b}° pe oră",
+ "loses {a}° an hour when it's 10° colder outside": "pierde {a}° pe oră când afară sunt cu 10° mai puțin",
+ "forecasts miss by {a}° over 3 hours": "previziunile greșesc cu {a}° în 3 ore",
+ "Rooms it can't forecast yet": "Camere pe care încă nu le poate prevedea",
+ "{a} uses {b} kWh a day": "{a} consumă {b} kWh pe zi",
+ "{a} a day": "{a} pe zi",
+ "{a} an hour while it runs": "{a} pe oră cât funcționează",
+ "{a} isn't its usual": "{a} nu este ca de obicei",
+ "{a} on the last full day, usually {b}": "{a} în ultima zi întreagă, de obicei {b}",
+ "Reading the last four weeks of history": "Se citesc ultimele patru săptămâni din istoric",
+ "The history couldn't be read last time, so this may be old": "Istoricul nu a putut fi citit ultima dată, deci datele pot fi vechi",
+ "House model": "Modelul casei"
 }

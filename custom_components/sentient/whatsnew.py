@@ -20,6 +20,10 @@ NOTES: dict[str, list[str]] = {
         "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.",
         "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.",
     ],
+    "1.87.0": [
+        "Sentient can learn from the home's own history how fast each room warms and cools and what devices cost. Switch on “Learn how the house behaves” in Settings; the Mind page then shows it.",
+        "Ask “what if I turn the heating off now?” or “how long to get to 21?” and it works out an answer from your own rooms, or says why it can't yet.",
+    ],
     "1.86.0": [
         "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).",
         "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",

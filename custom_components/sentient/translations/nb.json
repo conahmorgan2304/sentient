@@ -77,7 +77,6 @@
           "trust_switches": "Brytere, plugger og vifter",
           "trust_covers": "Persienner og gardiner",
           "trust_heating": "Oppvarming",
-          "earned_freedom": "Gjøre seg fortjent til frihet",
           "offer_together": "Tilby vaner gjort sammen som en",
           "link_triggers": "Lær også hva som følger disse",
           "suggest_routines": "Tilby å overta rutiner",
@@ -135,7 +134,7 @@
           "self_adjust": "Juster seg selv",
           "proposals": "Foreslå endringer i innstillingene",
           "background_thinker": "Tenke i bakgrunnen",
-          "learn_skills": "Lære nytt når du ber om det",
+          "house_model": "Lær hvordan huset oppfører seg",
           "self_repair": "Reparere sine egne problemer",
           "privacy_log": "Hold oversikt over hva som forlater huset",
           "feature_quiet_days": "Kall en funksjon stille etter",
@@ -448,6 +447,7 @@
           "task_inbox": "Oppgaveinnboks",
           "heating_measurement_date": "Dato for å sammenligne oppvarmingsenergibruk",
           "heating_energy_price_kwh": "Oppvarmingspris per kWh",
+          "heating_burn_kw": "Effekten til hovedvarmen",
           "autooff_respect_recent_voice": "La auto-off respektere nylige talekommandoer",
           "sentient_dashboard": "Slå på Sentient-dashbordet",
           "sentient_dashboard_alarm": "Alarmpanel for dashbordet",
@@ -487,7 +487,9 @@
           "personal_memory_limit": "Personlige minner per konto",
           "shared_memory_api": "API for delte minner",
           "telegram_enabled": "Telegram-meldinger og talemeldinger",
-          "telegram_contacts": "Telegram-kontakter"
+          "telegram_contacts": "Telegram-kontakter",
+          "earned_freedom": "Gjøre seg fortjent til frihet",
+          "learn_skills": "Lære nytt når du ber om det"
         },
         "data_description": {
           "motion_window": "Hvor mange minutter med bevegelseshistorie som skal veies opp når man bestemmer hvor folk er.",
@@ -897,6 +899,7 @@
           "task_inbox": "Lagrer varmesammenligningene du ber om, på Hjem-fanen i opptil sju dager. De lagrede resultatene slettes når du slår av funksjonen.",
           "heating_measurement_date": "Datoen for endringen du vil undersøke. Sentient sammenligner opptil 14 dager før og etter med de samme ukedagene; det kan ikke bevise at Sentient forårsaket forskjellen.",
           "heating_energy_price_kwh": "Valgfritt estimat brukes kun til å oversette observerte kWh-forskjeller til omtrentlige daglige valutaendringer, ikke faktiske regninger eller påviste besparelser.",
+          "heating_burn_kw": "Hva kjelen eller varmepumpen bruker mens varmen er på, i kilowatt. Sammen med varmeprisen per kWh gir det en anslått kostnad når det ikke finnes en måler. La feltet stå tomt hvis du ikke vet: da oppgis kostnaden som ukjent.",
           "autooff_respect_recent_voice": "Av som standard. Når den er aktivert, holdes en automatisk avslåing av et lys eller en bryter i opptil to minutter etter en bevoktet tale-på-kommando med høyere prioritet. Gjelder ikke manuelle stoppforespørsler, oppvarming, låser eller alarmer.",
           "sentient_dashboard": "Vis et eget Sentient-dashbord i sidepanelet. Det bruker disse innstillingene og enhetene som allerede finnes i Home Assistant.",
           "sentient_dashboard_alarm": "Velg alarmen som vises på dashbordet hvis huset har mer enn ett panel.",
@@ -938,6 +941,7 @@
           "telegram_enabled": "La innloggede Assist-brukere sende Telegram-meldinger eller talemeldinger til valgte kontakter etter bekreftelse. Slås det av, beholdes de valgte kontaktene.",
           "telegram_contacts": "Velg Telegram-bottens notify-entiteter for personene eller chattene du vil skrive til. Bruk ulike chattenavn for stemmeforespørsler.",
           "background_thinker": "Når huset er stille, går den gjennom historikken: lys folk straks slår av igjen, vaner som fortjener en automasjon (først prøvd mot tidligere uker) og enheter som begynner å svikte. Den foreslår bare; ingenting endres før du sier ja. Slås den av, tømmes ventende ideer, og avtalte endringer beholdes.",
+          "house_model": "Regner ut én gang hver natt, fra Home Assistants egen historikk, hvor raskt hvert rom blir varmt og kjøles ned, hva enheter bruker og koster, og hva som er normalt for hver måling. Spør så «hva om jeg slår av varmen nå?» eller «hvor lang tid tar det å komme til 21?». Et rom brukes først når prognosene er bedre enn å anta at ingenting endrer seg. Ingen KI, og ingenting slås av eller på. Av: ingenting leses, og det som er lært, beholdes.",
           "self_repair": "Laster inn igjen en integrasjon som har sviktet, og retter automasjoner som peker på en omdøpt eller manglende enhet. Låser, alarmer og sirener blir bare meldt. Rettede automasjoner kan settes tilbake. Slås den av, tømmes ventende reparasjoner, og utførte beholdes.",
           "earned_freedom": "Én dårlig avgjørelse, som at noen straks setter et lys tilbake, og den typen oppgave går rett ned et trinn: fra å bare gjøre det, til å si fra først, til å spørre. En god rekke gir det tilbake, aldri forbi det som er valgt over. Stille tider for dens egne bevegelseslys starter som forslag og kan også fortjenes. Endringer i automasjonene dine venter alltid på ditt ja. Avslått gjelder nivåene over, og det fortjente lagres.",
           "learn_skills": "Be om noe den ikke kan ennå, så finner den ut hvordan, bare med enhetene stemmen får bruke. Den prøver uten å røre noe og viser på siden Tanker hva som ville skjedd; det lagres først når en administrator sier ja. Går den galt to ganger, repareres den og vises igjen. Bruker bare KI mens den lærer, høyst seks ganger om dagen. Slås den av, stopper nye og ventende tømmes; lærte blir hos rutinene dine."

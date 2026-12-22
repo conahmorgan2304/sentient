@@ -77,7 +77,6 @@
           "trust_switches": "Vypínače, zástrčky a ventilátory",
           "trust_covers": "Žaluzie a závěsy",
           "trust_heating": "Topení",
-          "earned_freedom": "Zasloužit si volnost",
           "offer_together": "Nabídněte návyky prováděné společně jako jeden",
           "link_triggers": "Přečti si také, co následuje po těchto",
           "suggest_routines": "Nabídněte, že převezmete rutiny",
@@ -135,7 +134,7 @@
           "self_adjust": "Uprav se",
           "proposals": "Navrhněte změny v jeho nastavení",
           "background_thinker": "Přemýšlet na pozadí",
-          "learn_skills": "Učit se nové věci na požádání",
+          "house_model": "Učit se, jak se dům chová",
           "self_repair": "Opravovat vlastní problémy",
           "privacy_log": "Zaznamenejte si, co opouští dům",
           "feature_quiet_days": "Označit funkci jako v klidu po",
@@ -448,6 +447,7 @@
           "task_inbox": "Schránka úloh",
           "heating_measurement_date": "Datum pro porovnání spotřeby energie na vytápění",
           "heating_energy_price_kwh": "Cena topení za kWh",
+          "heating_burn_kw": "Výkon hlavního topení",
           "autooff_respect_recent_voice": "Nech automatické vypnutí respektovat poslední hlasové příkazy",
           "sentient_dashboard": "Zapnout nástěnku Sentient",
           "sentient_dashboard_alarm": "Panel alarmu pro nástěnku",
@@ -487,7 +487,9 @@
           "personal_memory_limit": "Osobní vzpomínky na účet",
           "shared_memory_api": "API sdílených vzpomínek",
           "telegram_enabled": "Zprávy a hlasové zprávy Telegram",
-          "telegram_contacts": "Kontakty Telegram"
+          "telegram_contacts": "Kontakty Telegram",
+          "earned_freedom": "Zasloužit si volnost",
+          "learn_skills": "Učit se nové věci na požádání"
         },
         "data_description": {
           "motion_window": "Kolik minut historie pohybu zvážit při rozhodování, kde se lidé nacházejí.",
@@ -897,6 +899,7 @@
           "task_inbox": "V kartě Domácnost uchovává vyžádaná porovnání energie na vytápění až sedm dní. Vypnutí uložené výsledky smaže.",
           "heating_measurement_date": "Datum změny, kterou chceš prozkoumat. Sentient porovnává až 14 dní před a po se stejnými dny v týdnu; nemůže dokázat, že Sentient způsobil rozdíl.",
           "heating_energy_price_kwh": "Nepovinný odhad používaný pouze k převodu pozorovaných rozdílů v kWh na přibližné denní změny měny, nikoli na skutečné účty nebo prokázané úspory.",
+          "heating_burn_kw": "Kolik spotřebuje kotel nebo tepelné čerpadlo, když topení běží, v kilowattech. Spolu s cenou topení za kWh to dá odhad nákladů, když není měřič. Pokud nevíte, nechte prázdné: náklady se pak uvedou jako neznámé.",
           "autooff_respect_recent_voice": "Ve výchozím nastavení vypnuto. Je-li tato funkce povolena, po hlídaném hlasovém příkazu s vyšší prioritou je podrženo automatické zhasnutí světla nebo vypínače po dobu až dvou minut. Nevztahuje se na požadavky na ruční zastavení, topení, zámky nebo alarmy.",
           "sentient_dashboard": "Zobrazit samostatnou nástěnku Sentient v postranním panelu. Používá tato nastavení a zařízení, která už jsou v Home Assistant k dispozici.",
           "sentient_dashboard_alarm": "Vyberte alarm zobrazený na nástěnce, pokud má dům více panelů.",
@@ -938,6 +941,7 @@
           "telegram_enabled": "Umožní přihlášeným uživatelům Assist po potvrzení posílat zprávy nebo hlasové zprávy Telegram vybraným kontaktům. Vypnutí zachová vybrané kontakty.",
           "telegram_contacts": "Vyberte entity oznámení bota Telegram pro lidi nebo chaty, kterým chcete psát. Pro hlasové požadavky používejte odlišné názvy chatů.",
           "background_thinker": "Když je v domě klid, prochází jeho historii: světla, která lidé hned zase zhasínají, zvyky, které stojí za automatizaci (nejdřív vyzkoušenou na minulých týdnech), a zařízení, která začínají zlobit. Jen navrhuje; nic se nezmění, dokud neřeknete ano. Vypnutí smaže čekající nápady a ponechá schválené změny.",
+          "house_model": "Jednou za noc spočítá z historie Home Assistantu, jak rychle se každá místnost ohřívá a chladne, kolik zařízení spotřebují a stojí a co je pro každý údaj normální. Pak se zeptejte „co když teď vypnu topení?“ nebo „za jak dlouho bude 21?“. Místnost se použije, až když jsou její předpovědi lepší než předpoklad, že se nic nezmění. Bez AI a nic se nepřepíná. Vypnuto: nic se nečte a naučené zůstává.",
           "self_repair": "Znovu načte integraci, která selhala, a opraví automatizace, které odkazují na přejmenované nebo chybějící zařízení. Zámky, alarmy a sirény jen hlásí. Opravy automatizací lze vrátit. Vypnutí smaže čekající opravy a ponechá provedené.",
           "earned_freedom": "Jedno špatné rozhodnutí, třeba když někdo světlo hned vrátí, a tento druh úkolu klesne hned o stupeň: od pouhého provedení přes oznámení předem až k dotazu. Dobrá série ji získá zpět, nikdy nad to, co je nastaveno výše. Tiché časy jeho vlastních pohybových světel začínají jako návrhy a dají se také zasloužit. Změny vašich automatizací vždy čekají na vaše ano. Při vypnutí platí úrovně výše a co si zasloužil, zůstává uloženo.",
           "learn_skills": "Požádejte o něco, co ještě neumí, a zjistí jak, jen se zařízeními, která smí používat hlas. Vyzkouší to, aniž by na cokoli sáhl, a na stránce Myšlenky ukáže, co by udělal; uloží se až po souhlasu správce. Co se dvakrát nepovede, opraví a ukáže znovu. AI používá jen při učení, nejvýš šestkrát denně. Vypnutí zastaví nové a smaže čekající; naučené zůstanou mezi vašimi rutinami."
