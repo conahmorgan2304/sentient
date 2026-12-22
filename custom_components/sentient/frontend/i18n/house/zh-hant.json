@@ -1953,6 +1953,9 @@
  "“Volume 3” now means 30%: Sentient sets the speaker you're talking to straight away, and “a bit louder” works too.": "「Volume 3」現在表示 30%：Sentient 會立即調整你正在對話的喇叭，「a bit louder」也可以用。",
  "Sentient checks its answer before speaking, and tries once more if it said something was done that wasn't or hadn't looked up what happened (Settings → Voice).": "Sentient 會在說話前檢查回答，如果有事情沒做或沒查詢，就再試一次（設定 → 語音）。",
  "Devices labelled “Sentient: ask first” that nobody asked for are put straight back if the AI changes them.": "帶有「Sentient: ask first」標籤的裝置，如果沒人要求卻被 AI 更改，會立即恢復原狀。",
+ "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.": "問它什麼用得最多、某樣東西開了多久，或本週與上週相比如何，它會根據家裡自己的歷史來回答。",
+ "It now thinks in the background when the house is quiet: it suggests a change when people keep undoing something, and tries a new automation against past weeks before offering it.": "現在它會在家裡安靜時於背景思考：當某件事總被復原時建議變更，並在提出新自動化之前先用過去幾週試驗。",
+ "It can repair its own problems (Settings → Mind): a failed integration, or an automation pointing at a renamed device. It asks first.": "它可以修復自身問題（設定 → 想法）：故障的整合，或指向已改名裝置的自動化。它會先詢問。",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient 頁面換上新外觀：中央是活靈活現的光球，你的一天以圓環畫在它周圍。",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "「想法」現在會以星圖向管理員顯示 Sentient 的記憶。點一下星星即可閱讀。",
  "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient 儀表板的頂部更清楚，並新增「燈光」面板，點一下就能開關燈。"

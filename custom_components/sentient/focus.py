@@ -54,7 +54,7 @@ SPECIALISTS = {
     "sentient_adopt_routine", "sentient_motion_lights", "sentient_scene", "sentient_holiday", "sentient_manual",
     "sentient_goal", "sentient_meters", "sentient_telegram", "sentient_shush", "sentient_quiet", "sentient_settings",
     "sentient_briefing", "sentient_tidy", "sentient_maintenance", "sentient_calendar_clashes", "sentient_security_audit",
-    "sentient_night_watch",
+    "sentient_night_watch", "sentient_ideas",
 }
 # Chat that needs nothing of the house: a greeting, thanks, a joke, the time, a word or a sum.
 CHAT = re.compile(
@@ -123,6 +123,9 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
          ["sentient_routines", "sentient_adopt_routine", "sentient_forget_routine", "sentient_run_routine",
           "sentient_briefing", "sentient_party", "sentient_scene", "sentient_ready_tonight", "sentient_motion_lights", "sentient_make_rule",
           "sentient_create_automation", "sentient_review_automation", "sentient_edit_automation"]),
+        ("ideas", r"\bideas?\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
+                  r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
+         ["sentient_ideas"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",
          ["sentient_quiet", "sentient_shush"]),
         ("settings", r"\bsettings?\b|\bfeatures?\b|\boptions?\b|pop-?ups?|curiosity|instant answers|briefings?|"

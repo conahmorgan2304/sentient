@@ -338,6 +338,9 @@ test("dashboard follows Sentient settings in different homes and keeps native fe
     assert.equal(await page.evaluate(() => Boolean(card._holo)), false);
     assert.deepEqual(errors,[]);
 
+    // The 3D centre is covered above. The homes below are about cameras and languages, so it isn't loaded for them:
+    // drawn in software on a slow runner, one home's centre held up loading the next past 30 seconds.
+    await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
     // Nine cameras: the tile counts all of them, and only the asked-for number of live pictures open.
     await open(many);
     await page.waitForFunction(() => card._profile?.cameras.length === 9);
