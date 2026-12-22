@@ -1186,6 +1186,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required("tap_presence", **d("tap_presence", True)): selector.BooleanSelector(),
             vol.Required("big_plans", **d("big_plans", False)): selector.BooleanSelector(),
             vol.Required("house_model", **d("house_model", False)): selector.BooleanSelector(),
+            vol.Required("life_memory", **d("life_memory", False)): selector.BooleanSelector(),
             vol.Required("goal_plans", **d("goal_plans", False)): selector.BooleanSelector(),
             vol.Required("self_grading", **d("self_grading", False)): selector.BooleanSelector(),
             vol.Required("memory_semantic_enabled", **d("memory_semantic_enabled", False)): selector.BooleanSelector(),
