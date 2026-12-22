@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " Kétszer elküldtem, de nem változott.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Ha egy termosztát nem veszi át a kért hőmérsékletet, a Sentient újra elküldi, és nem mondja, hogy „Kész”, amíg meg nem változott.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Az emlékek most már eljutnak a hanghoz: a kitűzöttek minden kéréssel mennek, a többit pedig aszerint találja meg, amiről kérdezel, más szavakkal is.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "A javításaid most már akkor is számítanak, ha egy kameráról kérdezel, a másról szólók pedig nem kerülnek többé egy egyszerű lámpaparancs mellé."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "A javításaid most már akkor is számítanak, ha egy kameráról kérdezel, a másról szólók pedig nem kerülnek többé egy egyszerű lámpaparancs mellé.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "A 3D-s ház mostantól a lassabb táblagépeken is simán fut: csak olyan élesen rajzolja ki, amennyivel a képernyő lépést tud tartani."
 }

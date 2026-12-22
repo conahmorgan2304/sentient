@@ -395,6 +395,13 @@ coreOnly(){
   this.cam.fov=7;
   this.cam.updateProjectionMatrix();
 }
+// Pixels drawn per layout pixel: fewer where the core is shown small, and its own again without a number.
+sharpness(ratio=this.pr){
+  const next=Math.min(this.pr,Math.max(.4,ratio));
+  if(this.dead||Math.abs(next-this.r.getPixelRatio())<.02)return;
+  this.r.setPixelRatio(next);
+  this.comp.setPixelRatio(next);
+}
 dispose(){
   if(this.disposed)return;
   this.disposed=true;

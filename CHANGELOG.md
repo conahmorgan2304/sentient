@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.93.5
+
+- **The 3D house is smooth on slower tablets.** On a tablet whose page is scaled down, it was drawn with about twice as many pixels as the screen has: 17 frames a second on one wall tablet. It now watches its own speed and draws fewer pixels when that helps, never softer than 0.85 of a pixel for each point on the page. If fewer pixels bring nothing, it goes back to full sharpness.
+- **The orb beside the house** is drawn at the size it's shown there, and gets its own sharpness back on the dashboard.
+
 ## 1.93.2
 
 - **Memories reach the voice.** A memory was only given to the voice when two of its own words were in the request, so half the pinned ones in one home had never been used. Pinned memories now go with every request, as saving one has always promised. The rest are found by one telling word ("where are the rabbits?") or by the related words worked out overnight ("the kids"). A room, a sort of device or a time of day isn't enough by itself, so a plain light command still brings none.

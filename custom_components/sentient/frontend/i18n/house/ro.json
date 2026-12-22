@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " Am trimis de două ori, dar nu s-a schimbat.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Dacă un termostat nu preia temperatura cerută, Sentient o trimite din nou și nu spune „Gata” până nu s-a schimbat.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Amintirile ajung acum la voce: cele fixate însoțesc fiecare cerere, iar restul sunt găsite după ce întrebi, chiar și cu alte cuvinte.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Corecturile tale contează acum când întrebi despre o cameră video, iar cele despre altceva nu mai însoțesc o simplă comandă pentru lumină."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Corecturile tale contează acum când întrebi despre o cameră video, iar cele despre altceva nu mai însoțesc o simplă comandă pentru lumină.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "Casa 3D merge acum fluid și pe tabletele mai lente: este desenată doar atât de clar cât poate ține pasul ecranul."
 }

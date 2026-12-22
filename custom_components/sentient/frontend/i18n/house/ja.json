@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " 2回送りましたが、変わっていません。",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "サーモスタットが頼んだ温度を受け取れなかったとき、Sentientがもう一度送り、変わるまで「完了」と言わなくなりました。",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "記憶が音声に届くようになりました。ピン留めしたものはすべてのリクエストに添えられ、残りは質問の内容から、別の言い方でも見つかります。",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "カメラについて尋ねたときにも訂正が反映されるようになり、無関係な訂正が単純な照明の指示に付くことはなくなりました。"
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "カメラについて尋ねたときにも訂正が反映されるようになり、無関係な訂正が単純な照明の指示に付くことはなくなりました。",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "動作の遅いタブレットでも3Dの家が滑らかに動くようになりました。画面が追いつける範囲の細かさで描画します。"
 }

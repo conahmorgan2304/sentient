@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " Jeg sendte det to gange, men det har ikke ændret sig.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Hvis en termostat ikke får den temperatur, du bad om, sender Sentient den igen og siger ikke “Færdig”, før den er ændret.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Minder når nu frem til stemmen: de fastgjorte følger med hver anmodning, og resten findes ud fra det, du spørger om, også med andre ord.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Dine rettelser gælder nu, når du spørger om et kamera, og rettelser om noget andet følger ikke længere med en almindelig lyskommando."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Dine rettelser gælder nu, når du spørger om et kamera, og rettelser om noget andet følger ikke længere med en almindelig lyskommando.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "3D-huset kører nu jævnt på langsommere tablets: det tegnes kun så skarpt, som skærmen kan følge med til."
 }

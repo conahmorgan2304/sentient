@@ -1999,5 +1999,6 @@
  " I sent it twice, but it hasn't changed.": " Enviei duas vezes, mas não mudou.",
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Se um termostato não receber a temperatura pedida, o Sentient a envia de novo e só diz “Pronto” quando ela mudar.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "As memórias agora chegam à voz: as fixadas acompanham cada pedido e as demais são encontradas pelo que você pergunta, mesmo com outras palavras.",
- "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Suas correções agora valem quando você pergunta sobre uma câmera, e as que tratam de outra coisa não acompanham mais um simples comando de luz."
+ "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Suas correções agora valem quando você pergunta sobre uma câmera, e as que tratam de outra coisa não acompanham mais um simples comando de luz.",
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "A casa 3D agora roda com fluidez em tablets mais lentos: ela é desenhada só com a nitidez que a tela consegue acompanhar."
 }
