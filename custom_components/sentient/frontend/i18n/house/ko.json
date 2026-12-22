@@ -1989,5 +1989,7 @@
  "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"요금이 뛴 주에는 뭐가 달랐어?\"라고 하면 그 주를 찾아 이전 주들과 비교합니다. 에너지, 켜져 있던 시간, 온도입니다. 설정에서 \"집에서의 생활을 여러 해 동안 기억하기\"를 켜세요.",
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "켜져 있기만 했던 온도 조절기를 일주일 내내 난방했다고 더 이상 말하지 않습니다.",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "집을 3D 모델로 보세요. 실제 조명으로 밝혀진 방, 열린 문, 온도, 카메라, Sentient가 기억하는 내용과 함께 최근 하루를 되돌아볼 수 있습니다. 설정에서 ‘집 보기’를 켜세요.",
- "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "설정 → 이 페이지에서 직접 평면도를 그리세요. 우리 집과 맞을 때까지 방, 문, 창문, 계단을 끌면 됩니다. 한 번 눌러 집과 대시보드를 오갈 수 있습니다."
+ "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "설정 → 이 페이지에서 직접 평면도를 그리세요. 우리 집과 맞을 때까지 방, 문, 창문, 계단을 끌면 됩니다. 한 번 눌러 집과 대시보드를 오갈 수 있습니다.",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentient가 배운 기술을 요청하면 아직 배우는 중이라고 하지 않고 이제 바로 실행합니다.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "이제 직접 만든 대시보드에도 3D 집을 넣을 수 있습니다. 배치와 설정의 스위치는 그대로 함께 씁니다."
 }

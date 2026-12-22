@@ -258,3 +258,77 @@ async def test_by_voice(hass: HomeAssistant):
     everything = {"sentient_learn_skill", "sentient_run_routine", "sentient_devices", "sentient_book"}
     for text in ("learn how to fade the lights", "can you work out how to do a sunrise", "pulse the lamp like a heartbeat"):
         assert "sentient_learn_skill" in Focus().tools_for(text, None, everything), text
+
+
+# 22 Dec, live: word for word what was asked of the kitchen speaker, before and after the skill was agreed to
+FADES = ("Fade living room lamp to off over the next 10 minutes.", "Fade the living room lamp. Over the next 10 minutes until off.",
+         "Fade the living room lamp over the next 10 minutes till off.", "dim the lamp slowly")
+
+
+@pytest.mark.parametrize("text", FADES)
+async def test_a_slow_change_can_be_learned_and_once_learned_is_offered(hass: HomeAssistant, text):
+    from tests.test_focus_threads import _api
+
+    rt, _ = await _house(hass)
+    assert "sentient_learn_skill" in {t.name for t in (await _api(hass, text)).tools}
+    rt.shortcuts.upsert({"name": "Fade living room lamp", "actions": [LAMP_ON], "answer": "Fading.",
+                         "learned": {"asked": "Fade the living room lamp to off slowly over ten minutes", "seconds": 0}})
+    api = await _api(hass, text)
+    assert "sentient_run_routine" in {t.name for t in api.tools}
+    assert "ready now" in api.api_prompt and "Fade living room lamp (asked for as" in api.api_prompt
+
+
+async def test_any_routine_can_be_run_whatever_else_the_request_sounds_like(hass: HomeAssistant):
+    from tests.test_focus_threads import _api
+
+    rt, _ = await _house(hass)
+    assert "sentient_run_routine" not in {t.name for t in (await _api(hass, "camera calm in 10 minutes")).tools}
+    rt.shortcuts.upsert({"name": "Camera calm", "actions": [LAMP_ON]})
+    api = await _api(hass, "camera calm in 10 minutes")
+    assert "sentient_run_routine" in {t.name for t in api.tools} and "Camera calm" in api.api_prompt
+    assert "ready now" not in api.api_prompt  # it was made by a person, not learned
+
+
+async def test_asked_to_learn_what_it_knows_it_names_the_skill(hass: HomeAssistant):
+    from custom_components.sentient.llm_api import LearnSkillTool
+
+    rt, _ = await _house(hass)
+    rt.shortcuts.upsert({"name": "Fade living room lamp", "actions": [LAMP_ON], "answer": "Fading.",
+                         "learned": {"asked": "Fade the living room lamp to off slowly over ten minutes", "seconds": 0}})
+    tool = LearnSkillTool()
+    ctx = llm.LLMContext(platform="t", context=Context(), language="en", assistant="conversation", device_id=None)
+
+    async def learn(**args):
+        return await tool.async_call(hass, llm.ToolInput(tool_name=tool.name, tool_args=tool.parameters({"action": "learn", **args})), ctx)
+
+    out = await learn(request="fade the living room lamp until off over 10 minutes")
+    assert out["already_learned"] == "Fade living room lamp" and rt.skill_maker.working is None
+    assert rt.skill_maker.already("fade the kitchen light over ten minutes") is None
+    with _ai(_written([LAMP_ON]))[0]:
+        assert (await learn(request="fade the living room lamp up at dawn", different=True))["started"]
+        await hass.async_block_till_done(wait_background_tasks=True)
+
+
+async def test_a_slow_fade_is_made_of_steps_that_can_be_stopped(hass: HomeAssistant):
+    rt, calls = await _house(hass, routine_verify=False)
+    hass.services.async_register("light", "turn_off", lambda call: None)
+    long = {"action": "light.turn_off", "target": {"entity_id": ["light.lamp"]}, "data": {"transition": 600}}
+    steps = [{"variables": {"start": "{{ state_attr('light.lamp', 'brightness') | int(255) }}"}},
+             {"repeat": {"count": 20, "sequence": [
+                 {"condition": "state", "entity_id": "light.lamp", "state": "on"},
+                 {"action": "light.turn_on", "target": {"entity_id": ["light.lamp"]},
+                  "data": {"brightness_pct": "{{ (start * (20 - repeat.index) / 20 / 2.55) | int }}"}},
+                 {"delay": {"seconds": 30}}]}}]
+    ai, asked = _ai(_written([long]), _written(steps, "Fading the lamp."))
+    with ai:
+        out = await rt.skill_maker.async_learn("fade the lamp to off over ten minutes")
+    assert out["tries"] == 2 and "small steps" in asked[1]
+    [idea] = rt.ideas.open
+    assert idea["data"]["seconds"] == 600
+    assert rt.skill_maker.problems(_skill([long])) is None  # one agreed to before this still runs
+    await rt.ideas.async_answer(idea["id"], True)
+    hass.states.async_set("light.lamp", "on", {"friendly_name": "Lamp", "brightness": 255})
+    assert "about 10 minutes" in (await rt.shortcuts.async_run("cosy time"))["said"]
+    await asyncio.sleep(0.05)
+    assert [c.data["brightness_pct"] for c in calls] == [95]
+    assert rt.skill_maker.stop() == ["Cosy time"]

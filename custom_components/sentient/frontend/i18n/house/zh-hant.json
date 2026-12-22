@@ -1989,5 +1989,7 @@
  "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "「帳單猛漲的那一週有什麼不同？」會找出那一週並與之前幾週比較：能源、開啟時間和溫度。在設定中開啟「多年記住家中生活」。",
  "A thermostat that was only left switched on is no longer said to have been heating all week.": "只是保持開啟的溫控器，不會再被說成整個星期都在供暖。",
  "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.": "以 3D 模型檢視您的家：由真實燈光照亮的房間、開啟的門、溫度、攝影機和 Sentient 記得的內容，還可回顧最近一天。請在設定中開啟「房屋檢視」。",
- "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "在 設定 → 本頁 中繪製您自己的配置圖：拖曳房間、門、窗和樓梯，直到與您的家一致。點一下即可在房屋和儀表板之間切換。"
+ "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.": "在 設定 → 本頁 中繪製您自己的配置圖：拖曳房間、門、窗和樓梯，直到與您的家一致。點一下即可在房屋和儀表板之間切換。",
+ "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "要求 Sentient 執行已學會的技能時，現在會直接執行，不再說還在學習。",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "現在也可以把 3D 房屋放到您自己建立的儀表板上，使用相同的格局和設定中的同一個開關。"
 }

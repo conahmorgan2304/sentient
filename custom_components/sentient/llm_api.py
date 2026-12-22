@@ -1796,12 +1796,14 @@ class LearnSkillTool(_Tool):
         "sensors), say you can't do it yet and offer to learn it; on a yes, or when asked to 'learn' or 'work out how to', "
         "call with action learn and request: what they want, complete, in their words with any 'it' or 'that' filled in. "
         "It's worked out in the background, tried without touching anything, and then waits on the Mind page for an "
-        "administrator's yes: say it's being worked on, never that it's learned or done. action list gives the skills "
+        "administrator's yes: say it's being worked on, never that it's learned or done. Never do something else in its "
+        "place, such as switching off at the end when they asked for a slow fade. If it's already learned you're told its "
+        "name: run that, or set different to true if they want something else. action list gives the skills "
         "learned, how they've gone and what's being worked on. action stop with a name ends one that's still running. Not "
         "for something a tool can already do, for things on a schedule (that's an automation), or for locks and alarms."
     )
     parameters = vol.Schema({vol.Required("action"): vol.In(["learn", "list", "stop"]), vol.Optional("request"): cv.string,
-                             vol.Optional("name"): cv.string})
+                             vol.Optional("name"): cv.string, vol.Optional("different"): cv.boolean})
 
     async def async_call(self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext) -> JsonObjectType:
         rt = _runtime(hass)
@@ -1817,6 +1819,10 @@ class LearnSkillTool(_Tool):
             return rt.skill_maker.summary()
         if len(str(a.get("request") or "").split()) < 2:
             return {"error": "Ask them what they'd like it to do."}
+        if not a.get("different") and (known := rt.skill_maker.already(a["request"])) is not None:
+            return {"already_learned": known.name, "asked_for_as": known.learned.get("asked"),
+                    "next": "Nothing new was started. If this is what they want, run it now with sentient_run_routine. If "
+                            "they want something different, call learn again with different set to true."}
         started = rt.skill_maker.start(a["request"])
         return started if "error" in started else {
             "started": True, "say": "You're working out how, and it'll be on the Mind page to check when it's ready."}
@@ -4108,6 +4114,10 @@ class SentientAPI(llm.API):
 
             wanted = rt.focus.tools_for(current_request.get(), conversation_id, available={t.name for t in tools})
             if wanted is not None:
+                if rt.shortcuts.items:
+                    # 22 Dec, live: a skill had been learned and agreed to, but asking for it matched another topic, so
+                    # the voice was neither told of it nor able to run it. Routines have any name: always offer them.
+                    wanted = wanted | {"sentient_run_routine"}
                 tools = [t for t in tools if t.name in wanted]
         from .house_context import prompt as context_prompt
         from .focus import current_request, future_device_request
@@ -4645,6 +4655,13 @@ class SentientAPI(llm.API):
                 ) + "."
             )
             fixed(len(lines) - 1)
+            if ready := [s for s in rt.shortcuts.items.values() if s.learned]:
+                lines.append(
+                    "Of those, you learned these yourself and they're ready now, even if you said earlier that you were "
+                    "still learning. When someone asks for one, run it; don't learn it again or schedule something instead: "
+                    + "; ".join(f"{s.name} (asked for as \"{str(s.learned.get('asked') or s.name)[:120]}\")" for s in ready[:12]) + "."
+                )
+                fixed(len(lines) - 1)
         if problems := rt.health.describe():
             lines.append("House health problems right now: " + "; ".join(problems[:6]) + ".")
         if not private and (visits := rt.visitors.today()):

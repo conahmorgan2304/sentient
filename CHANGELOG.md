@@ -6,6 +6,13 @@
   - Card options: `view: house` shows only the house, and `back: /your-dashboard/page` is where its Dashboard button goes (without it, the page before).
   - With House view switched off, the card says so and loads none of it.
 
+## 1.92.1
+
+- **A skill it has learned now runs when you ask for it.** After a new skill was agreed to, asking for it could still get "I'm still learning how to do that". The request had the words "10 minutes" in it, so the voice was given its timers but neither the list of routines nor the tool that runs them. Your routines are now always offered to the voice, and learned skills are marked as ready.
+- **A slow change isn't swapped for a timer.** "Fade the lamp to off over ten minutes" was set to switch off in ten minutes. A fade, or anything asked for slowly or over some minutes, now brings in the skills.
+- **It won't learn the same thing twice.** Asked to learn something it already knows, it's told the skill's name so it can run that instead.
+- **New slow fades are made of small steps.** They work on more bulbs, can be stopped part way and leave a light alone once someone switches it off. Skills already learned stay as they are.
+
 ## 1.92.0
 
 - **House view: your home as a 3D model, one tap from the Sentient Dashboard** (Settings → System → This page → House view, off by default). It sits beside the dashboard and doesn't replace it: "House" on the dashboard and "Dashboard" in the house switch between them, and each screen opens on the one it last showed. The house is in one piece until it's tapped, then opens into its floors on either side of the same orb.
