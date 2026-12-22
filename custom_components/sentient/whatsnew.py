@@ -15,10 +15,15 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.87.0": [
+    "1.88.0": [
         "Sentient can now build its own skills. Ask for something it can't do yet; it works out how, tries it without touching anything and shows you on the Mind page. Say yes and it knows it for good.",
         "A learned skill is checked before every run, can never use locks, alarms, garage doors or gates, and mends itself with your yes if it goes wrong twice.",
         "Sentient now earns its freedom job by job: a good run lets it do more without asking, and one bad call makes it more careful straight away.",
+    ],
+    "1.86.0": [
+        "If the internet goes down, Sentient notices and does simple commands at home straight away instead of waiting for the AI (Settings → Voice backup).",
+        "Conversations follow you: say “turn it off again” in another room and Sentient knows what you mean. Touching a wall tablet now also shows someone's there.",
+        "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
     ],
     "1.83.0": [
         "Ask what's used most, how long something was on, or how this week compares with last, and it answers from the home's own history.",

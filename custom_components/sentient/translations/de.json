@@ -281,6 +281,12 @@
           "voice_agent": "Haupt-KI-Sprachagent",
           "backup_agent": "Ersatzagent",
           "offline_answers": "Häufige Fragen ohne KI beantworten",
+          "work_offline": "Ohne Internet weiterarbeiten",
+          "home_speech": "Ersatz fürs Hören und Sprechen",
+          "speech_hears": "Haupt-Spracherkennung",
+          "speech_hears_backup": "Ersatz-Spracherkennung",
+          "speech_speaks": "Haupt-Sprachausgabe",
+          "speech_speaks_backup": "Ersatz-Sprachausgabe",
           "animal_sensors": "Temperatursensoren der Tiere",
           "away_lights_on": "Abwesenheitslichter",
           "holiday_mode": "Urlaubsmodus",
@@ -356,6 +362,9 @@
           "room_memory": "Kurzzeitgedächtnis pro Raum",
           "know_people": "Wissen, wer wahrscheinlich spricht",
           "instant_answers": "Sofortantworten",
+          "carry_between_rooms": "Aus einem anderen Raum weiterreden",
+          "read_the_room": "Auf die Situation achten",
+          "soft_night_replies": "Leisere Antworten in der Nacht",
           "voice_self_check": "Antworten vor dem Sprechen prüfen",
           "local_commands": "Einfache Befehle ohne KI",
           "shadow_reflexes": "Reflexe: nur lernen",
@@ -403,6 +412,7 @@
           "watch_actions": "Beobachtungen und Erinnerungen können handeln",
           "memory_time": "Ein Gedächtnis, das Zeit versteht",
           "who_where": "Wissen, wer wo ist",
+          "tap_presence": "Tablet-Berührungen zeigen, dass jemand da ist",
           "big_plans": "Pläne für große Anfragen",
           "self_grading": "Die eigenen Antworten bewerten",
           "voice_speed_watchdog": "Wächter für die Sprechgeschwindigkeit",
@@ -719,6 +729,12 @@
           "voice_agent": "Der KI-Agent, der normalerweise antwortet (z. B. Google AI). Leer nutzt den Chat-Agenten der Seite.",
           "backup_agent": "Antwortet, wenn der Hauptagent ausfällt — der eigene Agent von Home Assistant erledigt Lichter, Heizung und Timer ganz ohne KI.",
           "offline_answers": "Wenn der KI-Agent ausfällt, werden „Ist das Haus abgeschlossen?“, „Wann ist mein nächster Wecker?“ und „War jemand da?“ direkt aus dem Haus in einfachen Worten beantwortet, bevor der Ersatzagent versucht wird. Nur Fragen, nur was die Person sehen darf; im Gästemodus nur die Sicherheitsfrage. Aus: Alles geht an den Ersatzagenten.",
+          "work_offline": "Ist die KI nicht erreichbar, führt Home Assistant einfache Befehle sofort selbst aus. Wenn eine KI, die das Internet braucht, ausfällt oder schweigt, prüft Sentient mit einer kurzen Verbindung zu zwei öffentlichen DNS-Servern (1.1.1.1 und 8.8.8.8, ohne Daten über dein Haus), ob das Internet ausgefallen ist. Solange wartet die Sprache nicht auf die KI. Aus: keine Prüfung.",
+          "home_speech": "Assist hat für Sprache keinen eigenen Ersatz. Wähle unten die Engines und dann in deiner Assist-Pipeline (Einstellungen → Sprachassistenten) „Hören“ und „Sprechen“ von Sentient. Fällt die Haupt-Engine aus oder schweigt sie, gehen dieselben Worte an den Ersatz, etwa Speech-to-Phrase oder Whisper zum Hören und Piper zum Sprechen. Ton bleibt nur für diese eine Anfrage im Arbeitsspeicher. Aus: nur die Haupt-Engines.",
+          "speech_hears": "Was du heute nutzt, zum Beispiel Home Assistant Cloud. Leer: Sentient fügt nichts hinzu.",
+          "speech_hears_backup": "Wird genutzt, wenn die Hauptlösung ausfällt. Wähle eine, die zu Hause läuft.",
+          "speech_speaks": "Was du heute nutzt, zum Beispiel Home Assistant Cloud. Leer: Sentient fügt nichts hinzu.",
+          "speech_speaks_backup": "Wird genutzt, wenn die Hauptlösung ausfällt. Wähle eine, die zu Hause läuft.",
           "animal_sensors": "Temperatursensoren für Stall, Hütte, Hühnerstall oder Becken.",
           "away_lights_on": "Wenn nach Einbruch der Dunkelheit alle weg sind, ahmen die Lichter nach, wie sie letzte Woche zur selben Zeit genutzt wurden (aus dem Verlauf von Home Assistant), ein paar Minuten früher oder später. Startet nicht (oder stoppt), wenn jemand zu Hause ist oder drinnen kürzlich Bewegung war — für Leute ohne erfasstes Handy — und stellt wieder her, was es eingeschaltet hat. Auch ein Schalter „Abwesenheitslichter“.",
           "away_people": "Leer: alle mit einem Personeneintrag. Du kannst statt Personen auch Handys (Geräte-Tracker) wählen.",
@@ -794,6 +810,9 @@
           "room_memory": "Jede Sprachantwort in einem Raum bekommt, was dort in der letzten Stunde los war: frühere Gespräche in diesem Raum, was dort per Sprache geschaltet und was dort angesagt wurde. Wenn jemand vor ein paar Minuten in einem anderen Raum gesprochen hat und hier seitdem nichts gesagt wurde, kommt dieses Gespräch mit, damit man dort weitermachen kann, wo man aufgehört hat. Nichts Neues wird gespeichert. Private Räume und Gästemodus bekommen nur den eigenen Raum. Aus: Nichts davon wird hinzugefügt.",
           "know_people": "Wenn die Stimmerkennung den Sprecher nicht benannt hat, ermittelt Sentient aus vertrauenswürdigen Hinweisen, wer es wahrscheinlich ist: Eine in der Home-Assistant-App getippte Nachricht kommt vom Konto dieser Person, oder ihr Handy ist das einzige per Raum-Tracker erfasste im Raum. Der Stimme wird gesagt, wer es wahrscheinlich ist, und sie stellt das voran, was diese Person über sich erzählt hat. Eine Vermutung erlaubt nie etwas, das eine Bestätigung braucht, und deshalb wird nichts unter ihrem Namen gespeichert. Nicht im Gästemodus oder in privaten Räumen. Aus: kein Raten.",
           "instant_answers": "Alltagsfragen werden direkt aus dem Haus beantwortet, vor der KI: die Uhrzeit, das Wetter draußen, ob ein benanntes Gerät an, aus, offen oder verriegelt ist, die Temperatur eines Raums, der nächste Wecker oder die nächste Erinnerung, Besucher und ob das Haus abgeschlossen ist. Nur Fragen, nur ein einzelnes Gerät, das eindeutig passt und für Sprachassistenten freigegeben ist; alles andere geht wie üblich an die KI. Der Austausch wird dem Gespräch hinzugefügt, sodass eine Nachfrage weiß, worum es ging. Gäste und private Räume bekommen nur Uhrzeit, Wetter und Gerätezustände. Aus: Jede Frage geht an die KI. Außerdem beantwortet es, welche Tonne morgen rauskommt, was auf einer To-do-Liste steht, ob ein überwachtes Gerät fertig ist und was Sentient im Blick behält (nicht für Gäste oder private Räume).",
+          "carry_between_rooms": "„Mach es wieder aus“ in einem anderen Raum führt innerhalb von fünf Minuten das letzte Gespräch fort, wenn klar ist, welches. Nicht bei zwei verschiedenen Stimmen und nicht bei privaten Räumen. Ein Ja oder eine Bestätigung geht nie mit.",
+          "read_the_room": "Antworten sind kürzer, wenn etwas läuft oder du schnell mehrere Dinge verlangst, und Sentient weiß, ob seine letzte Frage unbeantwortet blieb. Einfache Regeln, keine zusätzliche KI.",
+          "soft_night_replies": "In der Ruhezeit oder wenn das Haus schläft, wird der Lautsprecher für die Antwort auf die Nachtlautstärke gestellt und danach zurück. Braucht eine Nachtlautstärke.",
           "voice_self_check": "Vor dem Sprechen vergleicht Sentient die Antwort mit dem, was wirklich passiert ist. Behauptet sie etwas, das kein Werkzeug getan hat, oder beantwortet sie eine Frage zu früheren Ereignissen, ohne nachzusehen, bekommt die KI einen weiteren Versuch. Nur dann gibt es einen zusätzlichen KI-Aufruf, und nie, wenn vielleicht schon etwas ausgeführt wurde. Standardmäßig an.",
           "local_commands": "Lichter und Ventilatoren an oder aus und Schalter aus, für ein genau benanntes Gerät („schalte das Küchenlicht aus“), werden sofort ohne KI-Aufruf erledigt. Es gelten dieselben Prüfungen wie bei der geschützten Steuerung, und die Antwort sagt, was das Gerät gemeldet hat. Alles andere geht an die KI. Standardmäßig an.",
           "shadow_reflexes": "Beobachtet kurze englische Sprachbefehle, auf die die KI mit dem Ausschalten eines Lichts oder Ventilators antwortet. Geht das Gerät wirklich aus und wird nichts korrigiert, lernt es diese Formulierung für diesen Raum. Es handelt nie selbst: Die Mind-Seite zeigt, wie oft ein gelernter Reflex gepasst und übereingestimmt hätte. Das Gelernte (Raum, Gerät und ein Fingerabdruck der Wörter, nie die Wörter selbst) bleibt über Neustarts erhalten und wird nach einer Woche ohne Nutzung vergessen. Aus löscht es.",
@@ -841,7 +860,8 @@
           "sequence_watches": "Meldet, wenn nach den vorherigen Ereignissen in der richtigen Reihenfolge das letzte nicht erfasst wurde. Beim Ausschalten werden die Überwachungen gelöscht.",
           "watch_actions": "Beobachtungen und Erinnerungen können etwas tun und nicht nur sagen, zuerst eine Bedingung prüfen und warten, bis etwas andauert: „wenn die Hintertür zehn Minuten offen ist, schalte das Dielenlicht aus und sag es mir“, „wenn die Wäsche fertig ist, schalte das Flurlicht ein“, „um 23 Uhr, wenn die Hintertür noch offen ist, sag es mir“. Die Stimme liest jede vor, und sie wird erst nach einem Ja in der nächsten Runde eingerichtet. Nur Geräte, die Sprachassistenten freigegeben sind, nie Alarmanlagen, Schlösser, Skripte oder etwas von der Liste Niemals anfassen; jedes Gerät wird danach geprüft, und die Antwort sagt, was nicht passiert ist. Aus: Beobachtungen und Erinnerungen sprechen nur, wie bisher, und bereits eingerichtete handeln nicht.",
           "memory_time": "Gesagtes, das nur eine Zeit lang stimmt, bekommt von selbst ein Enddatum: „vorerst“, „im Moment“, „diese Woche“, „bis Freitag“, und Einmaliges („ich habe die Heizung angemacht“) wird einen Tag lang mit eingetragenem Datum behalten, statt zu einer dauerhaften Tatsache zu werden. Einmal am Tag wird eine Tatsache, die seit drei Monaten niemand bestätigt oder genutzt hat, mit dir überprüft. Die nächtliche Reflexion schreibt auch eine kurze Geschichte jedes Tages (ohne zusätzlichen KI-Aufruf), 60 Tage aufbewahrt, damit „was haben wir letzten Samstag gemacht?“ oder „wann hat der Kessel zuletzt Ärger gemacht?“ beantwortet werden kann. Für Geschichten und Überprüfungen ist die nächtliche Reflexion nötig. Aus: Erinnerungen behalten nur die Daten, die sie selbst nennen, und es werden keine Geschichten aufbewahrt (bereits aufbewahrte werden gelöscht).",
-          "who_where": "Führt zusammen, was jede Quelle weiß — Raum-Tracker der Handys (unter Stimme eingestellt), wer zuletzt beim Sprechen erkannt wurde und wo, und Bewegung, wenn nur eine Person zu Hause ist — zu einer besten Vermutung pro Person: welcher Raum, wie sicher und seit wann. Die Stimme bekommt das statt der einfachen Raum-Tracker-Zeile, sagt, wie sicher sie ist, und sagt nie etwas über jemanden, der nicht zu Hause ist. Nichts wird gespeichert. Aus: Die Stimme hat nur die Zeile der Raum-Tracker, wie bisher.",
+          "who_where": "Führt zusammen, was jede Quelle weiß — Raum-Tracker der Handys (unter Stimme eingestellt), wer zuletzt beim Sprechen erkannt wurde und wo, und Bewegung, wenn nur eine Person zu Hause ist — zu einer besten Vermutung pro Person: welcher Raum, wie sicher und seit wann. Die Stimme bekommt das statt der einfachen Raum-Tracker-Zeile, sagt, wie sicher sie ist, und sagt nie etwas über jemanden, der nicht zu Hause ist. Nichts wird gespeichert. Aus: Die Stimme hat nur die Zeile der Raum-Tracker, wie bisher. Bewegung kann jemandem auch aus dem Raum folgen, in dem die Person zuletzt gehört wurde.",
+          "tap_presence": "Ein Wandtablet, das seine letzte Berührung meldet (Sensor „Last interaction“), zählt einige Minuten lang als jemand im Raum. Hilft bei der Wahl des Lautsprechers und bei „Wer ist wo“. Nur im Arbeitsspeicher.",
           "big_plans": "„Mach das Haus bereit für den Filmabend“ oder „bring das Haus in Ordnung, wir fahren weg“: Die Stimme erstellt einen kurzen Plan aus Geräteschritten, liest ihn vor und führt ihn erst nach einem Ja in der nächsten Runde aus. Jeder Schritt wird danach am Gerät geprüft, und die Antwort sagt, was nicht passiert ist. Nur Geräte, die Sprachassistenten freigegeben sind; nie Alarmanlagen, Schlösser, Skripte oder die Liste Niemals anfassen; bis zu 12 Schritte. Aus: Große Anfragen werden Gerät für Gerät erledigt, wie bisher.",
           "self_grading": "Jede Nacht wird das, was die Stimme an dem Tag darüber gesagt hat, ob etwas an, aus, offen oder geschlossen war, mit dem verglichen, was das Haus in dem Moment aufgezeichnet hat. Ein falsches kommt zu „Wo die Stimme danebenlag“ auf der Seite Geist und wird zu einer Lektion („prüfe die Hintertür, bevor du sagst, ob sie offen ist“), sodass sie besser wird, ohne korrigiert zu werden. Keine KI. Benötigt das Zuverlässigkeitsprotokoll. Aus: Nichts wird geprüft.",
           "voice_speed_watchdog": "An: Bemerkt, wenn ein Lautsprecher viel länger braucht, dich zu hören, als du zum Sprechen gebraucht hast (sein Ton kommt langsamer als in Echtzeit an), und setzt es mit einem Neustartvorschlag auf die Zeitleiste. Aus: keine Prüfung.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Für Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Hören"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Sprechen"
       }
     }
   },

@@ -280,6 +280,12 @@
           "voice_agent": "Hoofd-AI-spraakagent",
           "backup_agent": "Reserveagent",
           "offline_answers": "Veelgestelde vragen beantwoorden zonder AI",
+          "work_offline": "Doorwerken zonder internet",
+          "home_speech": "Reserve voor horen en spreken",
+          "speech_hears": "Hoofdspraakherkenning",
+          "speech_hears_backup": "Reservespraakherkenning",
+          "speech_speaks": "Hoofdspraakuitvoer",
+          "speech_speaks_backup": "Reservespraakuitvoer",
           "animal_sensors": "Temperatuursensoren van de dieren",
           "away_lights_on": "Afwezigheidslichten",
           "holiday_mode": "Vakantiemodus",
@@ -355,6 +361,9 @@
           "room_memory": "Kortetermijngeheugen per kamer",
           "know_people": "Weten wie er waarschijnlijk praat",
           "instant_answers": "Directe antwoorden",
+          "carry_between_rooms": "Verdergaan vanuit een andere kamer",
+          "read_the_room": "Inspelen op het moment",
+          "soft_night_replies": "Zachtere antwoorden 's nachts",
           "voice_self_check": "Antwoorden controleren voor het spreken",
           "local_commands": "Eenvoudige opdrachten zonder AI",
           "shadow_reflexes": "Reflexen: alleen leren",
@@ -402,6 +411,7 @@
           "watch_actions": "In de gaten houden en herinneringen kunnen handelen",
           "memory_time": "Een geheugen dat tijd begrijpt",
           "who_where": "Weten wie waar is",
+          "tap_presence": "Tabletaanraking laat zien dat er iemand is",
           "big_plans": "Plannen voor grote verzoeken",
           "self_grading": "De eigen antwoorden beoordelen",
           "voice_speed_watchdog": "Bewaking van de spreeksnelheid",
@@ -718,6 +728,12 @@
           "voice_agent": "De AI-agent die normaal antwoordt (bijv. Google AI). Leeg gebruikt de chatagent van de pagina.",
           "backup_agent": "Antwoordt als de hoofdagent faalt — de eigen agent van Home Assistant doet lichten, verwarming en timers zonder enige AI.",
           "offline_answers": "Als de AI-agent faalt, worden \"is het huis afgesloten?\", \"wanneer gaat mijn volgende wekker?\" en \"is er iemand langs geweest?\" rechtstreeks vanuit het huis beantwoord, in gewone woorden, voordat de reserveagent wordt geprobeerd. Alleen vragen, alleen wat de persoon mag zien; in gastenmodus alleen de beveiligingsvraag. Uit: alles gaat naar de reserveagent.",
+          "work_offline": "Als de AI onbereikbaar is, voert Home Assistant eenvoudige opdrachten meteen zelf uit. Als een AI die internet nodig heeft faalt of stil blijft, maakt Sentient kort verbinding met twee openbare DNS-servers (1.1.1.1 en 8.8.8.8, zonder iets over je huis te sturen) om te zien of internet weg is. Zolang wacht spraak niet op de AI. Uit: geen controle.",
+          "home_speech": "Assist heeft zelf geen reserve voor spraak. Kies hieronder de engines en daarna Horen en Spreken van Sentient in je Assist-pipeline (Instellingen → Spraakassistenten). Als de hoofdengine faalt of stil blijft, gaan dezelfde woorden naar de reserve, zoals Speech-to-Phrase of Whisper voor horen en Piper voor spreken. Audio blijft alleen voor dat ene verzoek in het geheugen. Uit: alleen de hoofdengines.",
+          "speech_hears": "Wat je nu gebruikt, bijvoorbeeld Home Assistant Cloud. Leeg: Sentient voegt niets toe.",
+          "speech_hears_backup": "Gebruikt als de hoofdengine faalt. Kies er een die thuis draait.",
+          "speech_speaks": "Wat je nu gebruikt, bijvoorbeeld Home Assistant Cloud. Leeg: Sentient voegt niets toe.",
+          "speech_speaks_backup": "Gebruikt als de hoofdengine faalt. Kies er een die thuis draait.",
           "animal_sensors": "Temperatuursensoren van hok, kennel, kippenhok of bak.",
           "away_lights_on": "Als iedereen na donker weg is, doen de lichten na hoe ze vorige week op hetzelfde tijdstip gebruikt werden (uit de geschiedenis van Home Assistant), een paar minuten eerder of later. Start niet (of stopt) als er iemand thuis is of er binnen recent beweging was, voor mensen zonder gevolgde telefoon, en zet terug wat het aanzette. Ook een schakelaar 'Afwezigheidslichten'.",
           "away_people": "Leeg: iedereen met een persoonsitem. Je kunt in plaats van personen ook telefoons (apparaattrackers) kiezen.",
@@ -793,6 +809,9 @@
           "room_memory": "Elk gesproken antwoord in een kamer krijgt wat daar het laatste uur speelde: eerdere gesprekken in die kamer, wat daar met de stem werd geschakeld en wat daar werd aangekondigd. Als iemand een paar minuten geleden in een andere kamer praatte en hier sindsdien niets gezegd is, komt dat gesprek ook mee, zodat je verder kunt waar je was. Er wordt niets nieuws opgeslagen. Privékamers en gastenmodus krijgen alleen hun eigen kamer. Uit: niets hiervan wordt toegevoegd.",
           "know_people": "Als stemherkenning de spreker niet heeft genoemd, bepaalt Sentient wie het waarschijnlijk is aan de hand van dingen die het kan vertrouwen: een bericht dat in de Home Assistant-app is getypt komt van het account van die persoon, of diens telefoon is de enige via kamertracker gevolgde telefoon in de kamer. De stem krijgt te horen wie het waarschijnlijk is en zet wat die persoon over zichzelf vertelde vooraan. Een gok staat nooit iets toe waarvoor bevestiging nodig is, en er wordt daardoor niets onder diens naam opgeslagen. Niet in gastenmodus of privékamers. Uit: niet raden.",
           "instant_answers": "Alledaagse vragen worden rechtstreeks vanuit het huis beantwoord, vóór de AI: de tijd, het weer buiten, of één genoemd apparaat aan, uit, open of op slot is, de temperatuur van een kamer, de volgende wekker of herinnering, bezoekers en of het huis afgesloten is. Alleen vragen, alleen één apparaat dat duidelijk overeenkomt en aan spraakassistenten is blootgesteld; al het andere gaat zoals gewoonlijk naar de AI. De uitwisseling wordt aan het gesprek toegevoegd, zodat een vervolgvraag nog weet wat er gevraagd werd. Gasten en privékamers krijgen alleen de tijd, het weer en apparaatstatussen. Uit: elke vraag gaat naar de AI. Het beantwoordt ook welke container morgen buiten moet, wat er op een takenlijst staat, of een bewaakt apparaat klaar is en waar Sentient een oogje op houdt (niet voor gasten of privékamers).",
+          "carry_between_rooms": "\"Zet hem weer uit\" in een andere kamer binnen vijf minuten gaat verder met het laatste gesprek, als duidelijk is welk. Niet bij twee verschillende stemmen en niet met een privékamer. Een ja of bevestiging gaat nooit mee.",
+          "read_the_room": "Antwoorden zijn korter als er iets speelt of je snel meerdere dingen vraagt, en Sentient weet of zijn laatste vraag onbeantwoord bleef. Eenvoudige regels, geen extra AI.",
+          "soft_night_replies": "In stille uren of als het huis slaapt gaat de luidspreker voor het antwoord naar het nachtvolume en daarna terug. Vereist een nachtvolume.",
           "voice_self_check": "Voor het spreken vergelijkt Sentient het antwoord met wat er echt is gedaan. Beweert het iets wat geen hulpmiddel heeft gedaan, of beantwoordt het een vraag over eerder zonder het op te zoeken, dan krijgt de AI nog één poging. Alleen dan is er een extra AI-aanroep, en nooit als er misschien al iets is gedaan. Standaard aan.",
           "local_commands": "Lampen en ventilatoren aan of uit, en schakelaars uit, voor één precies genoemd apparaat (\"zet de keukenlamp uit\"), worden meteen uitgevoerd zonder AI-aanroep. Dezelfde controles als bij beveiligde bediening gelden, en het antwoord zegt wat het apparaat meldde. Al het andere gaat naar de AI. Standaard aan.",
           "shadow_reflexes": "Let op korte Engelse spraakverzoeken die de AI beantwoordt door één lamp of ventilator uit te zetten. Gaat het apparaat echt uit en wordt er niets gecorrigeerd, dan leert hij die formulering voor die ruimte. Hij doet nooit zelf iets: de Mind-pagina laat zien hoe vaak een geleerde reflex zou hebben gepast en het eens zou zijn geweest. Wat geleerd is (de ruimte, het apparaat en een vingerafdruk van de woorden, nooit de woorden) blijft bewaard na een herstart en wordt na een week zonder gebruik vergeten. Uit wist het.",
@@ -840,7 +859,8 @@
           "sequence_watches": "Meldt het als de laatste gebeurtenis niet is vastgelegd nadat de eerdere in de juiste volgorde plaatsvonden. Uitschakelen annuleert de bewaking.",
           "watch_actions": "Waarnemingen en herinneringen kunnen iets doen in plaats van het alleen te zeggen, eerst een voorwaarde controleren en wachten tot iets aanhoudt: \"als de achterdeur tien minuten open staat, doe de lamp in de hal uit en zeg het me\", \"als de was klaar is, doe de ganglamp aan\", \"om 23 uur, als de achterdeur nog open staat, zeg het me\". De stem leest elk ervan voor en het wordt pas ingesteld na een ja bij de volgende beurt. Alleen apparaten die aan spraakassistenten zijn blootgesteld, nooit alarmen, sloten, scripts of iets op de lijst Nooit aanraken; elk apparaat wordt daarna gecontroleerd en het antwoord zegt wat er niet gebeurde. Uit: waarnemingen en herinneringen spreken alleen, zoals voorheen, en al ingestelde doen niets.",
           "memory_time": "Gezegde dingen die maar een tijdje waar zijn, krijgen vanzelf een einddatum: \"voorlopig\", \"op dit moment\", \"deze week\", \"tot vrijdag\", en eenmalige dingen (\"ik heb de verwarming aangezet\") worden een dag bewaard met de datum erbij, in plaats van permanente feiten te worden. Eén keer per dag wordt één feit dat al drie maanden niemand heeft bevestigd of gebruikt, met je gecontroleerd. De nachtelijke reflectie schrijft ook een kort verhaal van elke dag (geen extra AI-aanroep), 60 dagen bewaard, zodat \"wat deden we afgelopen zaterdag?\" of \"wanneer deed de ketel het laatst moeilijk?\" kan worden beantwoord. Verhalen en controles vereisen de nachtelijke reflectie. Uit: herinneringen houden alleen de datums die ze zelf noemen, en er worden geen verhalen bewaard (al bewaarde worden verwijderd).",
-          "who_where": "Voegt samen wat elke bron weet — kamertrackers van telefoons (ingesteld onder Stem), wie het laatst herkend werd tijdens het praten en waar, en beweging als er maar één persoon thuis is — tot één beste gok per persoon: welke kamer, hoe zeker en sinds wanneer. De stem krijgt dit in plaats van de gewone regel van de kamertracker, zegt hoe zeker ze is en zegt nooit iets over iemand die niet thuis is. Er wordt niets opgeslagen. Uit: de stem heeft alleen de regel van de kamertrackers, zoals voorheen.",
+          "who_where": "Voegt samen wat elke bron weet — kamertrackers van telefoons (ingesteld onder Stem), wie het laatst herkend werd tijdens het praten en waar, en beweging als er maar één persoon thuis is — tot één beste gok per persoon: welke kamer, hoe zeker en sinds wanneer. De stem krijgt dit in plaats van de gewone regel van de kamertracker, zegt hoe zeker ze is en zegt nooit iets over iemand die niet thuis is. Er wordt niets opgeslagen. Uit: de stem heeft alleen de regel van de kamertrackers, zoals voorheen. Beweging kan iemand ook volgen vanuit de kamer waar die het laatst gehoord is.",
+          "tap_presence": "Een wandtablet die de laatste aanraking meldt (sensor \"Last interaction\") telt een paar minuten als iemand in die kamer. Helpt kiezen waar er gesproken wordt en wie waar is. Alleen in het geheugen.",
           "big_plans": "\"Maak het huis klaar voor filmavond\" of \"regel het huis, we gaan weg\": de stem stelt een kort plan van apparaatstappen op, leest het voor en voert het pas uit na een ja bij de volgende beurt. Elke stap wordt daarna op het apparaat gecontroleerd en het antwoord zegt wat er niet gebeurde. Alleen apparaten die aan spraakassistenten zijn blootgesteld; nooit alarmen, sloten, scripts of de lijst Nooit aanraken; tot 12 stappen. Uit: grote verzoeken worden apparaat voor apparaat afgehandeld, zoals voorheen.",
           "self_grading": "Elke nacht wordt wat de stem die dag zei over of iets aan, uit, open of dicht was, vergeleken met wat het huis op dat moment vastlegde. Een fout antwoord komt bij \"Waar de stem zich vergiste\" op de pagina Geest en wordt een les (\"controleer de achterdeur voordat je zegt of die open is\"), zodat ze beter wordt zonder gecorrigeerd te worden. Geen AI. Vereist het betrouwbaarheidslogboek. Uit: er wordt niets gecontroleerd.",
           "voice_speed_watchdog": "Aan: merkt op wanneer een speaker veel langer nodig heeft om je te horen dan jij nodig had om te spreken (het geluid komt trager dan realtime binnen) en zet het op de tijdlijn met een suggestie om te herstarten. Uit: geen controle.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Voor Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Horen"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Spreken"
       }
     }
   },

@@ -280,6 +280,12 @@
           "voice_agent": "Hoved AI-taleagent",
           "backup_agent": "Reserveassistent",
           "offline_answers": "Svar på vanlige spørsmål uten AI",
+          "work_offline": "Fortsett uten internett",
+          "home_speech": "Reserve for å høre og snakke",
+          "speech_hears": "Primær tale til tekst",
+          "speech_hears_backup": "Reserve for tale til tekst",
+          "speech_speaks": "Primær tekst til tale",
+          "speech_speaks_backup": "Reserve for tekst til tale",
           "animal_sensors": "Dyrenes temperatursensorer",
           "away_lights_on": "Bortelys",
           "holiday_mode": "Feriemodus",
@@ -355,6 +361,9 @@
           "room_memory": "Korttidsminne per rom",
           "know_people": "Vet hvem som sannsynligvis snakker",
           "instant_answers": "Umiddelbare svar",
+          "carry_between_rooms": "Fortsett fra et annet rom",
+          "read_the_room": "Les situasjonen",
+          "soft_night_replies": "Lavere svar om natten",
           "voice_self_check": "Sjekk svar før de sies",
           "local_commands": "Enkle kommandoer uten KI",
           "shadow_reflexes": "Reflekser: kun læring",
@@ -402,6 +411,7 @@
           "watch_actions": "Klokker og påminnelser kan fungere",
           "memory_time": "Hukommelse som forstår tid",
           "who_where": "Vet hvem som er hvor",
+          "tap_presence": "Berøring av nettbrett viser at noen er der",
           "big_plans": "Planer for store forespørsler",
           "self_grading": "Sett karakter på sine egne svar",
           "voice_speed_watchdog": "Overvåking av stemmens svartid",
@@ -718,6 +728,12 @@
           "voice_agent": "AI-agenten som vanligvis svarer (e.g. Google AI). Empty bruker sidens chat-agent.",
           "backup_agent": "Svarer når hovedagenten svikter — Home Assistants egen agent gjør lys, oppvarming og tidtakere uten AI.",
           "offline_answers": "Når AI-agenten mislykkes, “er huset låst?”, “når er neste alarm?” og “kom noen rundt?” blir besvart rett fra huset, i rene ord, før backup-agenten prøves. Bare spørsmål, bare hva personen kan se; i gjestemodus kun sikkerhetsspørsmålet. Av: alt går til backup-agenten.",
+          "work_offline": "Når KI-en ikke kan nås, utfører Home Assistant selv enkle kommandoer med en gang. Hvis en KI som trenger internett svikter eller er taus, lager Sentient en kort forbindelse til to offentlige DNS-servere (1.1.1.1 og 8.8.8.8, ingenting om hjemmet sendes) for å se om internett er nede. Imens venter ikke stemmen på KI-en. Av: ingen kontroll.",
+          "home_speech": "Assist har ingen egen reserve for tale. Velg motorene under og deretter Høre og Snakke fra Sentient i Assist-pipelinen din (Innstillinger → Stemmeassistenter). Hvis hovedmotoren svikter eller er taus, går de samme ordene til reserven, for eksempel Speech-to-Phrase eller Whisper for å høre og Piper for å snakke. Lyden er bare i minnet under den ene forespørselen. Av: bare hovedmotorene.",
+          "speech_hears": "Det du bruker i dag, for eksempel Home Assistant Cloud. Tom: Sentient legger ikke til noe.",
+          "speech_hears_backup": "Brukes når den primære svikter. Velg en som kjører hjemme.",
+          "speech_speaks": "Det du bruker i dag, for eksempel Home Assistant Cloud. Tom: Sentient legger ikke til noe.",
+          "speech_speaks_backup": "Brukes når den primære svikter. Velg en som kjører hjemme.",
           "animal_sensors": "Hutch, kennel, coop eller tank temperatursensorer.",
           "away_lights_on": "Når alle er ute etter mørkets frembrudd, kopierer lysene hvordan de ble brukt på samme tid forrige uke (fra Home Assistants historie), noen få minutter uansett. Starter (eller stopper) ikke hvis noen er hjemme eller det har vært bevegelse inne i det siste, for folk som ikke har sporet telefon, og setter tilbake det den slått på. Også en \"Bortelys\"-bryter.",
           "away_people": "Tom: alle med en personinngang. Du kan velge telefoner (enhetssporere) i stedet for personer.",
@@ -793,6 +809,9 @@
           "room_memory": "Hvert stemmesvar i et rom får det som skjedde der den siste timen: tidligere samtaler i det rommet, hva som ble byttet der med stemmen og hva som ble annonsert der. Hvis noen bare snakket i et annet rom for noen minutter siden og ingenting har blitt sagt her siden, kommer den samtalen også, slik at de kan fortsette der de slapp. Ingenting nytt er lagret. Private rom og gjestemodus får kun sitt eget roms rekord. Av: ingenting av det er lagt til.",
           "know_people": "Når stemmegjenkjenning ikke har navngitt høyttaleren, finner Sentient ut hvem det sannsynligvis er fra ting den kan stole på: en melding skrevet inn i Home Assistant-appen kommer fra den personens konto, eller deres er den eneste romsporede telefonen i rommet. Stemmen blir fortalt hvem den sannsynligvis er, og setter det personen fortalte den om seg selv først. En gjetning tillater aldri noe som trenger en bekreftelse, og ingenting blir lagret under navnet deres på grunn av det. Ikke i gjestemodus eller private rom. Av: ingen gjetting.",
           "instant_answers": "Daglige spørsmål besvares rett fra huset, før AI: tiden, været utenfor, om en navngitt enhet er på, av, åpen eller låst, et roms temperatur, neste alarm eller påminnelse, besøkende og om huset er låst. Kun spørsmål, kun en enkelt enhet som tydelig matcher og er utsatt for stemmeassistenter; alt annet går til AI som vanlig. Utvekslingen legges til samtalen slik at en oppfølging fortsatt vet hva som ble spurt. Gjester og private rom får kun tid, vær og enhetsstatus. Av: hvert spørsmål går til AI. Den svarer også på hvilken dunk som skal ut i morgen, hva som står på en gjøremålsliste, om et overvåket apparat er ferdig og hva Sentient holder øye med (ikke for gjester eller private rom).",
+          "carry_between_rooms": "«Slå den av igjen» sagt i et annet rom innen fem minutter fortsetter siste samtale, hvis det er klart hvilken. Ikke mellom to ulike stemmer eller med et privat rom. Et ja eller en bekreftelse følger aldri med.",
+          "read_the_room": "Svar er kortere når noe spiller eller du ber om flere ting raskt, og Sentient vet om det siste spørsmålet ble ubesvart. Enkle regler, ingen ekstra KI.",
+          "soft_night_replies": "I stilletiden, eller når huset sover, skrus høyttaleren ned til nattvolumet under svaret og deretter tilbake. Krever et nattvolum.",
           "voice_self_check": "Før Sentient snakker, sammenlignes svaret med det som faktisk er gjort. Hvis det påstår noe ingen verktøy har gjort, eller svarer om noe tidligere uten å slå det opp, får KI-en ett forsøk til. Bare da blir det ett ekstra KI-kall, og aldri hvis noe kanskje allerede er gjort. På som standard.",
           "local_commands": "Lys og vifter på eller av, og brytere av, for én enhet nevnt med nøyaktig navn («slå av kjøkkenlyset»), gjøres med en gang uten et KI-kall. De samme kontrollene som ved beskyttet styring gjelder, og svaret sier hva enheten meldte. Alt annet går til KI-en. På som standard.",
           "shadow_reflexes": "Følger med på korte engelske stemmeforespørsler som KI-en svarer på ved å slå av ett lys eller én vifte. Når enheten faktisk slås av og ingenting blir rettet, lærer den den formuleringen for det rommet. Den handler aldri selv: Mind-siden viser hvor ofte en lært refleks ville ha passet og vært enig. Det som læres (rommet, enheten og et fingeravtrykk av ordene, aldri ordene) beholdes etter omstart og glemmes etter en uke uten bruk. Av sletter det.",
@@ -840,7 +859,8 @@
           "sequence_watches": "Varsler hvis den siste hendelsen ikke registreres etter at de foregående skjer i rekkefølge. Slår du av, avbrytes overvåkingen.",
           "watch_actions": "Klokker og påminnelser kan gjøre noe så vel som å si det, sjekk en tilstand først og vent til noe varer: \"hvis bakdøren er åpen i ti minutter, slå av lyset i gangen og si ifra\", \"når vaskingen er ferdig, sett på ganglyset\", \"kl 11, hvis bakdøren fortsatt er åpen, si ifra\". Stemmen leser hver enkelt tilbake og den settes først opp etter et ja på neste sving. Bare enheter som er eksponert for taleassistenter, aldri alarmer, låser, skript eller noe på aldri-berøringslisten; hver enhet sjekkes etterpå og svaret sier hva som ikke skjedde. Av: klokker og påminnelser snakker bare, som før, og de som allerede er angitt, reagerer ikke.",
           "memory_time": "Ting som er sagt som bare er sant for en stund får en sluttdato av seg selv: \"for nå\", \"for øyeblikket\", \"denne uken\", \"til fredag\", og engangsting (\"jeg skrudde på varmen\") beholdes i en dag med datoen skrevet inn, i stedet for å bli permanente fakta. En gang om dagen blir ett faktum ingen har bekreftet eller brukt på tre måneder sjekket med deg. Refleksjonen over natten skriver også en novelle om hver dag (ingen ekstra AI-kall), holdt i 60 dager, så \"hva gjorde vi sist lørdag?\" eller \"når spilte kjelen sist?\" kan besvares. Trenger refleksjon over natten for historiene og sjekkene. Av: minner beholder bare datoene de navngir, og ingen historier blir beholdt (de som allerede er lagret blir slettet).",
-          "who_where": "Setter sammen det hver kilde vet — telefonromsporere (sett under Stemme), hvem som sist ble gjenkjent mens de snakket og hvor, og bevegelse når bare én person er hjemme — til en beste gjetning per person: hvilket rom, hvor sikker og siden når. Stemmen får den i stedet for den enkle romsporingslinjen, sier hvor sikker den er, og sier aldri noe om noen som ikke er hjemme. Ingenting er lagret. Av: stemmen har bare romsporingslinjen, som før.",
+          "who_where": "Setter sammen det hver kilde vet — telefonromsporere (sett under Stemme), hvem som sist ble gjenkjent mens de snakket og hvor, og bevegelse når bare én person er hjemme — til en beste gjetning per person: hvilket rom, hvor sikker og siden når. Stemmen får den i stedet for den enkle romsporingslinjen, sier hvor sikker den er, og sier aldri noe om noen som ikke er hjemme. Ingenting er lagret. Av: stemmen har bare romsporingslinjen, som før. Bevegelse kan også følge noen fra rommet der de sist ble hørt.",
+          "tap_presence": "Et veggnettbrett som melder siste berøring (sensoren «Last interaction») teller som noen i rommet i noen minutter. Brukes til å velge hvor det snakkes og hvem som er hvor. Bare i minnet.",
           "big_plans": "\"Gjør huset klart for filmkvelden\" eller \"sorter huset, vi skal bort\": stemmen utarbeider en kort plan med enhetstrinn, leser den tilbake, og gjør det først etter et ja i neste sving. Hvert trinn blir deretter sjekket på enheten og svaret sier hva som ikke skjedde. Kun enheter utsatt for taleassistenter; aldri alarmer, låser, skript eller aldri-berøringslisten; opptil 12 trinn. Av: store forespørsler håndteres én enhet om gangen, som før.",
           "self_grading": "Hver natt kontrolleres hva stemmen sa den dagen om noe var på, av, åpen eller lukket mot hva huset registrerte i det øyeblikket. En feil legges til \"Hvor stemmen gikk galt\" på Mind-siden og blir en leksjon (\"sjekk bakdøren før du sier om den er åpen\"), så den forbedres uten å bli korrigert. Ingen AI. Trenger pålitelighetsloggen. Av: ingenting er merket.",
           "voice_speed_watchdog": "På: merker når en høyttaler bruker mye lengre tid på å høre deg enn du brukte på å snakke (lyden kommer saktere enn sanntid) og setter den på tidslinjen med et forslag til omstart. Av: ingen sjekk.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Til Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Høre"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Snakke"
       }
     }
   },

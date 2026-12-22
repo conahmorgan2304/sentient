@@ -280,6 +280,12 @@
           "voice_agent": "Agente de voz de IA principal",
           "backup_agent": "Agente de reserva",
           "offline_answers": "Responder a perguntas comuns sem IA",
+          "work_offline": "Continuar a funcionar sem internet",
+          "home_speech": "Reserva para ouvir e falar",
+          "speech_hears": "Voz para texto principal",
+          "speech_hears_backup": "Voz para texto de reserva",
+          "speech_speaks": "Texto para voz principal",
+          "speech_speaks_backup": "Texto para voz de reserva",
           "animal_sensors": "Sensores de temperatura dos animais",
           "away_lights_on": "Luzes de ausência",
           "holiday_mode": "Modo férias",
@@ -355,6 +361,9 @@
           "room_memory": "Memória de curto prazo por divisão",
           "know_people": "Saber quem está provavelmente a falar",
           "instant_answers": "Respostas instantâneas",
+          "carry_between_rooms": "Continuar a partir de outra divisão",
+          "read_the_room": "Adaptar-se ao momento",
+          "soft_night_replies": "Respostas mais baixas à noite",
           "voice_self_check": "Verificar as respostas antes de falar",
           "local_commands": "Comandos simples sem a IA",
           "shadow_reflexes": "Reflexos: apenas aprendizagem",
@@ -402,6 +411,7 @@
           "watch_actions": "Vigias e lembretes podem agir",
           "memory_time": "Uma memória que entende o tempo",
           "who_where": "Saber quem está onde",
+          "tap_presence": "Tocar num tablet mostra que está alguém",
           "big_plans": "Planos para pedidos grandes",
           "self_grading": "Avaliar as próprias respostas",
           "voice_speed_watchdog": "Vigilância da velocidade da voz",
@@ -718,6 +728,12 @@
           "voice_agent": "O agente de IA que normalmente responde (p. ex. Google AI). Vazio usa o agente de chat da página.",
           "backup_agent": "Responde quando o agente principal falha — o próprio agente do Home Assistant trata de luzes, aquecimento e temporizadores sem IA.",
           "offline_answers": "Quando o agente de IA falha, \"a casa está fechada?\", \"quando é o meu próximo despertador?\" e \"veio alguém?\" são respondidos diretamente a partir da casa, em palavras simples, antes de se tentar o agente de reserva. Só perguntas, só o que a pessoa pode ver; no modo convidados só a pergunta de segurança. Desligado: tudo vai para o agente de reserva.",
+          "work_offline": "Quando não é possível contactar a IA, o Home Assistant faz logo os comandos simples. Se uma IA que precisa de internet falhar ou ficar calada, o Sentient abre uma ligação breve a dois servidores DNS públicos (1.1.1.1 e 8.8.8.8, sem enviar nada da casa) para ver se a internet caiu. Entretanto, a voz não espera pela IA. Desligado: sem verificação.",
+          "home_speech": "O Assist não tem reserva própria para a voz. Escolha os motores abaixo e depois «Ouvir» e «Falar» do Sentient no seu pipeline do Assist (Definições → Assistentes de voz). Se o motor principal falhar ou ficar calado, as mesmas palavras passam para a reserva, por exemplo Speech-to-Phrase ou Whisper para ouvir e Piper para falar. O áudio só fica em memória durante esse pedido. Desligado: só os motores principais.",
+          "speech_hears": "O que usa hoje, por exemplo o Home Assistant Cloud. Vazio: o Sentient não adiciona nada.",
+          "speech_hears_backup": "Usado quando o principal falha. Escolha um que funcione em casa.",
+          "speech_speaks": "O que usa hoje, por exemplo o Home Assistant Cloud. Vazio: o Sentient não adiciona nada.",
+          "speech_speaks_backup": "Usado quando o principal falha. Escolha um que funcione em casa.",
           "animal_sensors": "Sensores de temperatura da coelheira, casota, galinheiro ou aquário.",
           "away_lights_on": "Quando todos estão fora depois de escurecer, as luzes copiam como foram usadas à mesma hora na semana passada (do histórico do Home Assistant), alguns minutos antes ou depois. Não começa (ou para) se alguém estiver em casa ou tiver havido movimento dentro recentemente, para pessoas sem telemóvel localizado, e repõe o que acendeu. Também há um interruptor 'Luzes de ausência'.",
           "away_people": "Vazio: todos com um registo de pessoa. Podes escolher telemóveis (localizadores de dispositivos) em vez de pessoas.",
@@ -793,6 +809,9 @@
           "room_memory": "Cada resposta de voz numa divisão recebe o que lá se passou na última hora: conversas anteriores nessa divisão, o que lá foi ligado por voz e o que lá foi anunciado. Se alguém estava a falar noutra divisão há poucos minutos e aqui nada foi dito desde então, essa conversa também vem, para que possa continuar onde ficou. Nada de novo é guardado. Divisões privadas e o modo convidados só recebem o registo da própria divisão. Desligado: nada disto é acrescentado.",
           "know_people": "Quando o reconhecimento de voz não nomeou quem fala, o Sentient deduz quem provavelmente é a partir de coisas em que pode confiar: uma mensagem escrita na app do Home Assistant vem da conta dessa pessoa, ou o telemóvel dela é o único localizado por divisão nessa divisão. A voz fica a saber quem provavelmente é e põe em primeiro lugar o que essa pessoa lhe contou sobre si. Uma suposição nunca permite nada que precise de confirmação, e nada é guardado com o nome dela por causa disso. Não no modo convidados nem em divisões privadas. Desligado: sem suposições.",
           "instant_answers": "As perguntas do dia a dia são respondidas diretamente a partir da casa, antes da IA: a hora, o tempo lá fora, se um dispositivo nomeado está ligado, desligado, aberto ou trancado, a temperatura de uma divisão, o próximo despertador ou lembrete, visitantes e se a casa está fechada. Só perguntas, só um dispositivo que corresponda claramente e esteja exposto aos assistentes de voz; tudo o resto vai para a IA como de costume. A troca é acrescentada à conversa para que um seguimento saiba o que foi perguntado. Convidados e divisões privadas só recebem a hora, o tempo e o estado dos dispositivos. Desligado: todas as perguntas vão para a IA. Também responde qual contentor vai para a rua amanhã, o que está numa lista de tarefas, se um eletrodoméstico vigiado terminou e o que o Sentient está a vigiar (não para convidados nem divisões privadas).",
+          "carry_between_rooms": "«Desliga outra vez» dito noutra divisão em cinco minutos continua a última conversa, se for claro qual. Não entre duas vozes diferentes nem com uma divisão privada. Um sim ou uma confirmação nunca passa.",
+          "read_the_room": "As respostas são mais curtas quando algo está a tocar ou pede várias coisas seguidas, e o Sentient sabe se a última pergunta ficou sem resposta. Regras simples, sem mais IA.",
+          "soft_night_replies": "Nas horas de silêncio, ou com a casa a dormir, a coluna passa ao volume noturno para responder e depois volta. Precisa de um volume noturno.",
           "voice_self_check": "Antes de falar, o Sentient compara a resposta com o que foi mesmo feito. Se afirmar algo que nenhuma ferramenta fez, ou responder sobre algo passado sem consultar, a IA tem mais uma tentativa. É mais uma chamada à IA só nesse caso, e nunca se algo já puder ter sido feito. Ligado por predefinição.",
           "local_commands": "Ligar ou desligar luzes e ventoinhas, e desligar interruptores, para um dispositivo indicado pelo nome exato («desliga a luz da cozinha»), é feito de imediato, sem chamar a IA. Aplicam-se as mesmas verificações do controlo protegido, e a resposta diz o que o dispositivo comunicou. Tudo o resto vai para a IA. Ativado por predefinição.",
           "shadow_reflexes": "Observa pedidos de voz curtos em inglês a que a IA responde desligando uma luz ou uma ventoinha. Quando o dispositivo desliga mesmo e nada é corrigido, aprende essa forma de dizer para essa divisão. Nunca age sozinho: a página Mind mostra quantas vezes um reflexo aprendido teria correspondido e concordado. O que é aprendido (a divisão, o dispositivo e uma impressão digital das palavras, nunca as palavras) é mantido após reiniciar e esquecido ao fim de uma semana sem uso. Desativar apaga tudo.",
@@ -840,7 +859,8 @@
           "sequence_watches": "Avisa se o último evento não for registado depois de os anteriores ocorrerem por ordem. Desativar cancela as monitorizações.",
           "watch_actions": "Vigilâncias e lembretes podem fazer algo além de o dizer, verificar primeiro uma condição e esperar que algo dure: \"se a porta das traseiras estiver aberta dez minutos, apaga a luz do hall e diz-me\", \"quando a roupa acabar, acende a luz do corredor\", \"às 23h, se a porta das traseiras ainda estiver aberta, diz-me\". A voz relê cada um e só é configurado depois de um sim na vez seguinte. Só dispositivos expostos aos assistentes de voz, nunca alarmes, fechaduras, scripts ou algo da lista Nunca tocar; cada dispositivo é verificado depois e a resposta diz o que não aconteceu. Desligado: vigilâncias e lembretes só falam, como antes, e os já configurados não agem.",
           "memory_time": "O que é dito e só é verdade durante algum tempo recebe sozinho uma data de fim: \"para já\", \"de momento\", \"esta semana\", \"até sexta\", e coisas pontuais (\"liguei o aquecimento\") ficam guardadas um dia com a data escrita, em vez de se tornarem factos permanentes. Uma vez por dia, um facto que ninguém confirmou nem usou em três meses é verificado contigo. A reflexão noturna também escreve uma pequena história de cada dia (sem chamada de IA extra), guardada 60 dias, para que se possa responder a \"o que fizemos no sábado passado?\" ou \"quando é que a caldeira deu problemas pela última vez?\". As histórias e as verificações requerem a reflexão noturna. Desligado: as memórias guardam só as datas que indicam, e não são guardadas histórias (as já guardadas são apagadas).",
-          "who_where": "Junta o que cada fonte sabe — localizadores de divisão dos telemóveis (definidos em Voz), quem foi reconhecido a falar pela última vez e onde, e o movimento quando só há uma pessoa em casa — num único melhor palpite por pessoa: que divisão, com que certeza e desde quando. A voz recebe isto em vez da linha simples do localizador de divisão, diz com que certeza está e nunca diz nada sobre alguém que não esteja em casa. Nada é guardado. Desligado: a voz só tem a linha dos localizadores de divisão, como antes.",
+          "who_where": "Junta o que cada fonte sabe — localizadores de divisão dos telemóveis (definidos em Voz), quem foi reconhecido a falar pela última vez e onde, e o movimento quando só há uma pessoa em casa — num único melhor palpite por pessoa: que divisão, com que certeza e desde quando. A voz recebe isto em vez da linha simples do localizador de divisão, diz com que certeza está e nunca diz nada sobre alguém que não esteja em casa. Nada é guardado. Desligado: a voz só tem a linha dos localizadores de divisão, como antes. O movimento também pode seguir alguém a partir da divisão onde foi ouvido pela última vez.",
+          "tap_presence": "Um tablet de parede que indica o último toque (sensor «Last interaction») conta como alguém nessa divisão durante uns minutos. Serve para escolher onde falar e saber quem está onde. Só em memória.",
           "big_plans": "\"Prepara a casa para a noite de cinema\" ou \"arruma a casa, vamos viajar\": a voz elabora um plano curto de passos nos dispositivos, relê-o e só o executa depois de um sim na vez seguinte. Cada passo é depois verificado no dispositivo e a resposta diz o que não aconteceu. Só dispositivos expostos aos assistentes de voz; nunca alarmes, fechaduras, scripts ou a lista Nunca tocar; até 12 passos. Desligado: os pedidos grandes são tratados um dispositivo de cada vez, como antes.",
           "self_grading": "Todas as noites, o que a voz disse nesse dia sobre se algo estava ligado, desligado, aberto ou fechado é comparado com o que a casa registou nesse momento. Uma resposta errada vai para \"Onde a voz se enganou\" na página Mente e torna-se uma lição (\"verifica a porta das traseiras antes de dizer se está aberta\"), para melhorar sem ser corrigida. Sem IA. Requer o registo de fiabilidade. Desligado: nada é verificado.",
           "voice_speed_watchdog": "Ligado: repara quando uma coluna demora muito mais a ouvir-te do que tu demoraste a falar (o seu áudio chega mais devagar do que em tempo real) e põe isso na cronologia com uma sugestão de reinício. Desligado: sem verificação.",
@@ -1057,6 +1077,16 @@
       },
       "alexa": {
         "name": "Para a Alexa"
+      }
+    },
+    "stt": {
+      "home_speech": {
+        "name": "Ouvir"
+      }
+    },
+    "tts": {
+      "home_speech": {
+        "name": "Falar"
       }
     }
   },

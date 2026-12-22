@@ -304,12 +304,34 @@ def check(hass: HomeAssistant, rt: Any, found: dict[str, bool] | None = None) ->
     return out
 
 
+async def _offline_rows(hass: HomeAssistant, rt: Any) -> list[dict[str, str]]:
+    """What each voice pipeline can't do while the internet is down. Worth knowing before it is."""
+    from .outage import cloud_parts
+
+    try:
+        from homeassistant.components.assist_pipeline import async_get_pipeline
+
+        pipeline = async_get_pipeline(hass)
+    except Exception:  # noqa: BLE001 - Assist may not be configured
+        return []
+    parts = await cloud_parts(hass, rt, pipeline)
+    if not parts:
+        return [_row("Voice", "Without the internet", "ok", "Hearing and speaking on the main voice pipeline aren't known "
+                     "to need the internet, so simple commands should carry on.")]
+    what = {("hearing",): "hear you", ("speaking",): "answer out loud"}.get(tuple(parts), "hear you or answer out loud")
+    return [_row("Voice", "Without the internet", "ok", f"The main voice pipeline uses the cloud, so your speakers can't {what} "
+                 "in an outage. Typed commands, switches and automations still work.",
+                 "Settings → Voice backup → Backup hearing and speaking.")]
+
+
 async def async_check(hass: HomeAssistant, rt: Any) -> dict[str, Any]:
     paths = folders(rt)
     found = await hass.async_add_executor_job(lambda: {k: bool(p and os.path.isdir(p)) for k, p in paths.items()})
     rows = check(hass, rt, found)
-    from . import voice_id
+    from . import outage, voice_id
 
+    if rt.options.get(outage.CONF_WORK_OFFLINE, outage.DEFAULT):
+        rows += await _offline_rows(hass, rt)
     if voice_id.enabled(hass, rt.options):  # nothing about voice recognition appears unless it is installed and switched on
         rows += [_row("Voice", t, st, msg, fix) if fix else _row("Voice", t, st, msg)
                  for t, st, msg, fix in voice_id.health_rows(await voice_id.details(hass))]

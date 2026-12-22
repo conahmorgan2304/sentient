@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.87.0
+## 1.88.0
 
 - **Sentient builds its own skills** (Settings → Mind → Learn new skills when asked, on by default). Ask for something it can't do yet and it works out the steps, checks them, tries them without touching anything and puts them on the Mind page with what they would do and say. An administrator's yes keeps the skill, as one of the house's routines, so it can be asked for by name, edited or deleted like any other.
   - A skill may only use named devices shared with the voice. Locks, alarms, valves, garage doors, gates, scripts, commands, never-touch and ask-first devices are refused, templates can only read those same devices, and waits add up to an hour at most. All of this is checked again before every run.
@@ -9,6 +9,17 @@
   - Each run is counted. Twice wrong in a row and a mended version is worked out and offered.
   - Once a night, one request it couldn't answer that week is looked at to see if a skill would cover it.
 - **Each type of job earns its freedom** (Settings → What the house does by itself → Earn its freedom, on by default). One bad call, such as someone putting a light straight back, drops that type of job a step at once: doing it, saying so first, asking. A run of good ones earns it back, never past the level set in Settings. Quiet times for Sentient's own motion lights start as suggestions, then may be asked aloud, then done and owned up to. Changes to automations always wait for an administrator, and locks, alarms, garage doors and gates stay out of reach. Off: the levels work as before and what was earned is kept.
+
+## 1.86.0
+
+- **Voice keeps working when the internet doesn't.** Only three exact error phrases used to count as "the AI was never reached", so a lost connection ended in "I couldn't confirm the whole request". A request that never left the house now goes straight to Home Assistant's own agent, as long as nothing was already done. When an AI that needs the internet fails or stays silent, Sentient makes one short connection to two public DNS servers (1.1.1.1 and 8.8.8.8, nothing about the house is sent). If neither answers, requests stop waiting for the AI until a connection works again, and anything only the AI can answer is told "The internet is down, so I can only do things at home". The timeline has a line when it goes and when it's back, and the doctor says which voice parts still need the internet: speech-to-text and text-to-speech in the cloud need the backup below. New setting **Keep working without the internet** (Settings → Voice backup), on by default (`outage.py`).
+- **Backup hearing and speaking.** Assist has no backup for cloud speech. Sentient can now add its own speech-to-text and text-to-speech for an Assist pipeline, each with a main engine and a backup: audio and text go straight through to the main one, and if it fails or stays silent for six seconds after the last word, the same audio or text goes to the backup (such as Speech-to-Phrase or Whisper, and Piper). An engine that needs the internet is skipped while the internet is down. Audio is held in memory for that one request only. New settings under Settings → Voice backup, off by default; switched off, the two only pass things on to the main engines, so a pipeline using them keeps working (`home_speech.py`, `stt.py`, `tts.py`).
+- **The backup agent's work is checked too.** What it does now goes through the same confirmation and put-back checks as the main agent's.
+- **Tablet touches show someone's there.** A wall tablet's "Last interaction" sensor counts as a sign of someone in its room for a few minutes. New setting **Tablet touches show someone's there**, on by default. Kept in memory only (`presence.py`).
+- **Who's where follows people.** Someone last heard in a room can be followed by the movement since, for up to 30 minutes and only when just one other room could be it; it is always called a guess. "Tell Alex tea's ready" can be spoken in the room Alex is in (`whereabouts.py`, `llm_api.py`).
+- **Carry on from another room.** "Turn it off again" in another room within five minutes continues the last conversation when it's clear which. Never between two recognised people, never to or from a private room, and a yes or a confirmation never carries over. New setting **Carry on from another room**, on by default (`roaming.py`).
+- **Read the room.** Answers are shorter when something is playing or several requests come quickly, and the voice knows if its last question went unanswered. Plain rules, no extra AI call. New setting **Read the room**, on by default (`manner.py`).
+- **Softer replies at night.** In quiet hours or when the house is asleep, the speaker being talked to drops to the night volume for the answer, then goes back, also after a restart. It needs a night volume, and a volume chosen by voice is left alone. New setting **Softer replies at night**, on by default.
 
 ## 1.83.0
 
