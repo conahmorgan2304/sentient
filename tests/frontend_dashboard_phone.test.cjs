@@ -26,6 +26,9 @@ async function withDashboard(viewport, work) {
     const page = await browser.newPage({viewport});
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
+    // These tests are about layout. Drawing the 3D centre in software leaves a slow runner a frame every second or so,
+    // which starves clicks until they time out, so it isn't loaded here; frontend_dashboard.test.cjs tests it.
+    await page.route("**/sentient-dashboard-holo.js*", (route) => route.abort());
     await page.goto(`http://127.0.0.1:${server.address().port}/`);
     await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
     await page.evaluate(() => connectHome());
