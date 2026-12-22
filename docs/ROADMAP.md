@@ -329,6 +329,7 @@ GitHub checks show the software works under tested conditions; they can't show i
 - [x] 1.88.0 — Skills Sentient builds itself (worked out, checked, tried without touching anything, approved, mended) and freedom earned job by job.
 - [x] 1.89.0 — Corrections that hold (found properly, enforced, counted) and the brightness and temperature people choose, learned by time of day; faults it can't fix written up with a suggested change.
 - [x] 1.90.0 — Goals that act: warm within a daily limit, or ready by a time; planned with the house model, checked, adjusted and handed back.
+- [x] 1.91.0 — Life at home for years: one line a day for each device, "when did we last…?", month by month, and what was different in a period.
 
 ### Local household event retrieval
 

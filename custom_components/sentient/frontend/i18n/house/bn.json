@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "এখন {a}°, এখনও {b}° হয়নি।",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "আজ {a}-এর নিচে থাকতে আমি হিটিং {c}°-এর বদলে {b}°-এ রেখেছি।",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "হিটিং আজকের {a} ইতিমধ্যে ব্যবহার করেছে, তাই আমি এটি {b}°-এ নামিয়েছি।",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "বাকিটা করিনি: তখন Home Assistant চলছিল না।"
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "বাকিটা করিনি: তখন Home Assistant চলছিল না।",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "বাড়ির সপ্তাহ ও মাস নিয়ে জিজ্ঞাসা করুন: \"শেষ কবে সারারাত হিটিং চালু ছিল?\" বা \"প্রতি মাসে ড্রায়ার কতটা ব্যবহার করেছি?\"। উত্তর আসে আসল রেকর্ড থেকে এবং জানায় সেগুলো কতদিনের।",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"যে সপ্তাহে বিল বেড়েছিল তাতে কী আলাদা ছিল?\" সপ্তাহটি খুঁজে আগের সপ্তাহগুলোর সঙ্গে তুলনা করে: শক্তি, চালু থাকার সময় ও তাপমাত্রা। সেটিংসে \"বছরের পর বছর বাড়ির জীবন মনে রাখা\" চালু করুন।"
 }

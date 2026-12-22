@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "現在是 {a}°，還沒到 {b}°。",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "為了今天不超過 {a}，我把暖氣設為 {b}° 而不是 {c}°。",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "暖氣已經用完今天的 {a}，所以我把它調低到 {b}°。",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "其餘的我沒有做：當時 Home Assistant 沒有運作。"
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "其餘的我沒有做：當時 Home Assistant 沒有運作。",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "可以詢問家中幾週、幾個月的生活：「上次整夜開著暖氣是什麼時候？」或「我們每個月用了多少烘衣機？」。答案來自真實記錄，並說明記錄從何時開始。",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "「帳單猛漲的那一週有什麼不同？」會找出那一週並與之前幾週比較：能源、開啟時間和溫度。在設定中開啟「多年記住家中生活」。"
 }

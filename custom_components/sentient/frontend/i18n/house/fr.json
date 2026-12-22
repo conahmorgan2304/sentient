@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "Il fait {a}°, pas encore {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Pour rester sous {a} aujourd'hui, j'ai réglé le chauffage sur {b}° au lieu de {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "Le chauffage a déjà utilisé les {a} d'aujourd'hui, je l'ai donc baissé à {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "Je n'ai pas fait le reste : Home Assistant ne fonctionnait pas à ce moment-là."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Je n'ai pas fait le reste : Home Assistant ne fonctionnait pas à ce moment-là.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Posez des questions sur des semaines et des mois de vie à la maison : « quand le chauffage est-il resté allumé toute la nuit pour la dernière fois ? » ou « combien avons-nous utilisé le sèche-linge chaque mois ? ». Les réponses viennent de vrais relevés et disent jusqu'où ils remontent.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "« Qu'est-ce qui a changé la semaine où la facture a bondi ? » trouve la semaine et la compare aux précédentes : énergie, durée d'utilisation et températures. Activez « Se souvenir de la vie à la maison pendant des années » dans les réglages."
 }

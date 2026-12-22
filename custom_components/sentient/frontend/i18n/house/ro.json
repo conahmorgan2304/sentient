@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "Sunt {a}°, încă nu {b}°.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "Ca să rămânem sub {a} azi, am pus încălzirea la {b}° în loc de {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "Încălzirea a folosit deja cele {a} de azi, așa că am redus-o la {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "Nu am făcut restul: Home Assistant nu rula la ora aceea."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "Nu am făcut restul: Home Assistant nu rula la ora aceea.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "Întreabă despre săptămâni și luni de viață acasă: „când a mers ultima dată încălzirea toată noaptea?” sau „cât am folosit uscătorul în fiecare lună?”. Răspunsurile vin din înregistrări reale și spun până unde merg.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "„Ce a fost diferit în săptămâna în care a sărit factura?” găsește săptămâna și o compară cu cele dinainte: energie, timp de funcționare și temperaturi. Activează „Ține minte viața de acasă ani la rând” în setări."
 }

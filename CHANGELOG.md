@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.91.0
+
+- **Life at home, remembered for years** (Settings → Mind → Remember life at home for years, off by default). Home Assistant keeps states for about ten days and the house ledger for ninety, so longer questions had no answer. One line a day is now kept for each device: how long it was on, how long during the night, how often it came on and how much of the day was really recorded. It starts with the ninety days already in the ledger and keeps five years.
+  - "When did we last have the heating on all night?" gives the night, how many times since the record starts, and the ones before. For a thermostat, on means asking for heat; pauses of under two hours in the night count as still on.
+  - "When was it last below zero outside?" and "how much did we use the dryer each month?" also use Home Assistant's own long-term statistics.
+  - "What was different the week the bill jumped?" finds the week electricity use rose most, or takes the dates given, and compares it with up to four like it before: energy and cost, time on, time at home, temperatures.
+- **Honest about gaps.** Time nobody recorded counts as not known, never as off. Every answer can say when its record starts, and two things that happened together aren't called cause and effect. A bill can't be seen, and anything not measured (often gas) is said to be missing.
+- Private in guest mode and private rooms, and only devices the voice may read. "Forget the last hours" removes the days it touches; clearing the house ledger removes it all. No AI is used to keep or compare anything.
+- Turning it off stops the keeping and hides the voice tool. What was kept stays.
+
 ## 1.90.0
 
 - **Goals Sentient works at itself** (Settings → Mind → Work at goals by itself, off by default; needs Learn how the house behaves). Until now a goal only followed a sensor. Two kinds now act, once the plan has been read back and agreed:

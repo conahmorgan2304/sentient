@@ -1984,5 +1984,7 @@
  "It's {a}°, not {b}° yet.": "الحرارة {a}°، وليست {b}° بعد.",
  "To stay under {a} today I've set the heating to {b}° instead of {c}°.": "للبقاء تحت {a} اليوم ضبطت التدفئة على {b}° بدلًا من {c}°.",
  "The heating has used today's {a} already, so I've turned it down to {b}°.": "استهلكت التدفئة {a} المخصصة لليوم بالفعل، لذا خفضتها إلى {b}°.",
- "I didn't do the rest: Home Assistant wasn't running at the time.": "لم أنفذ الباقي: لم يكن Home Assistant يعمل في ذلك الوقت."
+ "I didn't do the rest: Home Assistant wasn't running at the time.": "لم أنفذ الباقي: لم يكن Home Assistant يعمل في ذلك الوقت.",
+ "Ask about weeks and months of life at home: “when did we last have the heating on all night?” or “how much did we use the dryer each month?”. Answers come from real records and say how far back they go.": "اسأل عن أسابيع وأشهر من الحياة في المنزل: \"متى بقيت التدفئة تعمل طوال الليل آخر مرة؟\" أو \"كم استخدمنا المجفف كل شهر؟\". تأتي الإجابات من سجلات حقيقية وتذكر إلى أي مدى تعود.",
+ "“What was different the week the bill jumped?” finds the week and compares it with the ones before: energy, how long things were on, and temperatures. Switch on “Remember life at home for years” in Settings.": "\"ما الذي اختلف في الأسبوع الذي قفزت فيه الفاتورة؟\" يجد الأسبوع ويقارنه بما قبله: الطاقة ومدة التشغيل ودرجات الحرارة. فعّل \"تذكّر الحياة في المنزل لسنوات\" في الإعدادات."
 }
