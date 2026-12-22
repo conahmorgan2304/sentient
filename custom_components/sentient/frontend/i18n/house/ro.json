@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "încă este mișcare în {a} camere",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Un noapte bună spus devreme seara nu mai ține casa adormită până dimineața: se încheie dacă oamenii încă se mișcă prin casă.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Repornirea Home Assistant nu mai arată ca și cum cineva ar veni acasă, iar problemele pe care le-ai șters nu mai sunt trimise din nou pe telefon.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "După o actualizare, tabletele și telefoanele arată acum imediat paginile noi ale Sentient, nu o copie veche salvată."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "După o actualizare, tabletele și telefoanele arată acum imediat paginile noi ale Sentient, nu o copie veche salvată.",
+ "Someone from the house was at the front door": "Cineva din casă era la ușa din față",
+ "not a visitor: recognised on the camera": "nu e vizitator: recunoscut de cameră",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Notele camerelor deosebesc acum livrările, trecătorii și vizitatorii. Pentru a recunoaște și oamenii casei, pornește „Mai privește o dată când nu se știe cine a fost” în Setări: o privire AI pentru fiecare clip neclar.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Alerta „La ușă” de pe telefonul tău se actualizează acum cu ce a văzut camera."
 }

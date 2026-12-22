@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "hâlâ {a} odada hareket var",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Akşamın erken saatinde söylenen iyi geceler artık evi sabaha kadar uykuda tutmuyor: insanlar hâlâ hareket ediyorsa sona eriyor.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant'ı yeniden başlatmak artık biri eve gelmiş gibi görünmüyor ve temizlediğiniz sorunlar telefonunuza yeniden gönderilmiyor.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Bir güncellemeden sonra tabletler ve telefonlar artık eski kayıtlı kopyayı değil, Sentient'in yeni sayfalarını hemen gösteriyor."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Bir güncellemeden sonra tabletler ve telefonlar artık eski kayıtlı kopyayı değil, Sentient'in yeni sayfalarını hemen gösteriyor.",
+ "Someone from the house was at the front door": "Evden biri ön kapıdaydı",
+ "not a visitor: recognised on the camera": "ziyaretçi değil: kamerada tanındı",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kamera notları artık teslimatları, yoldan geçenleri ve ziyaretçileri ayırt ediyor. Evdekileri de tanıması için Ayarlar'da “Kim olduğu anlaşılmayınca yeniden bak” seçeneğini açın: belirsiz her klip için bir yapay zekâ bakışı.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Telefonunuzdaki “Kapıda” bildirimi artık kameranın gördükleriyle güncelleniyor."
 }

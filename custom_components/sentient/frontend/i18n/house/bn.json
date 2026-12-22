@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "এখনও {a}টি ঘরে চলাফেরা হচ্ছে",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "সন্ধ্যার শুরুতে শুভরাত্রি বললে বাড়ি আর সকাল পর্যন্ত ঘুমন্ত থাকে না: মানুষ তখনও চলাফেরা করলে তা শেষ হয়ে যায়।",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistant পুনরায় চালু হলে আর কেউ বাড়ি ফিরেছে বলে মনে হয় না, আর আপনার মুছে দেওয়া সমস্যাগুলো আবার ফোনে পাঠানো হয় না।",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "আপডেটের পর ট্যাবলেট ও ফোনে এখন Sentient-এর নতুন পাতাগুলো সঙ্গে সঙ্গে দেখা যায়, পুরোনো সংরক্ষিত কপি নয়।"
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "আপডেটের পর ট্যাবলেট ও ফোনে এখন Sentient-এর নতুন পাতাগুলো সঙ্গে সঙ্গে দেখা যায়, পুরোনো সংরক্ষিত কপি নয়।",
+ "Someone from the house was at the front door": "বাড়ির কেউ সামনের দরজায় ছিলেন",
+ "not a visitor: recognised on the camera": "অতিথি নন: ক্যামেরায় চেনা গেছে",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "ক্যামেরার নোট এখন ডেলিভারি, পথচারী ও অতিথি আলাদা করে। বাড়ির লোকদেরও চিনতে সেটিংসে “কে ছিল তা বোঝা না গেলে আবার দেখা” চালু করুন: প্রতিটি অস্পষ্ট ক্লিপে একবার AI দেখা।",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "আপনার ফোনের “দরজায়” সতর্কতা এখন ক্যামেরা যা দেখেছে তা দিয়ে হালনাগাদ হয়।"
 }

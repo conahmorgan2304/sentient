@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "nog beweging in {a} kamers",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Een welterusten vroeg op de avond laat het huis niet meer tot de ochtend slapen: het eindigt als er nog mensen rondlopen.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Een herstart van Home Assistant lijkt niet meer op iemand die thuiskomt, en problemen die je hebt gewist, worden niet opnieuw naar je telefoon gestuurd.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Na een update tonen tablets en telefoons nu meteen de nieuwe pagina's van Sentient, niet een oude opgeslagen kopie."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Na een update tonen tablets en telefoons nu meteen de nieuwe pagina's van Sentient, niet een oude opgeslagen kopie.",
+ "Someone from the house was at the front door": "Iemand uit het huis was bij de voordeur",
+ "not a visitor: recognised on the camera": "geen bezoeker: herkend op de camera",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Cameranotities maken nu onderscheid tussen bezorgingen, voorbijgangers en bezoekers. Wil je ook huisgenoten herkennen, zet dan “Nog eens kijken als niet duidelijk is wie het was” aan in Instellingen: één keer kijken door de AI per onduidelijke clip.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "De melding “Aan de deur” op je telefoon wordt nu bijgewerkt met wat de camera zag."
 }

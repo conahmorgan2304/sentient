@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "masih ada gerakan di {a} ruangan",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Selamat malam yang diucapkan di awal malam tidak lagi membuat rumah tertidur sampai pagi: ini berakhir jika orang masih bergerak.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Memulai ulang Home Assistant tidak lagi terlihat seperti seseorang pulang, dan masalah yang sudah Anda hapus tidak dikirim lagi ke ponsel.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Setelah pembaruan, tablet dan ponsel kini langsung menampilkan halaman baru Sentient, bukan salinan lama yang tersimpan."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Setelah pembaruan, tablet dan ponsel kini langsung menampilkan halaman baru Sentient, bukan salinan lama yang tersimpan.",
+ "Someone from the house was at the front door": "Seseorang dari rumah berada di pintu depan",
+ "not a visitor: recognised on the camera": "bukan tamu: dikenali di kamera",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Catatan kamera kini membedakan kiriman, orang lewat, dan tamu. Untuk mengenali orang rumah juga, aktifkan “Lihat lagi bila tidak jelas siapa orangnya” di Pengaturan: satu kali AI melihat untuk setiap klip yang tidak jelas.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Pemberitahuan “Di pintu” di ponsel Anda kini diperbarui dengan yang dilihat kamera."
 }

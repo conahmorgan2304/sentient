@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "vielä liikettä {a} huoneessa",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Alkuillasta sanottu hyvää yötä ei enää pidä taloa unessa aamuun asti: se päättyy, jos kotona vielä liikutaan.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Home Assistantin uudelleenkäynnistys ei enää näytä siltä, että joku tuli kotiin, eikä kuittaamiasi ongelmia lähetetä puhelimeesi uudelleen.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Päivityksen jälkeen tabletit ja puhelimet näyttävät nyt heti Sentientin uudet sivut eivätkä vanhaa tallennettua kopiota."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Päivityksen jälkeen tabletit ja puhelimet näyttävät nyt heti Sentientin uudet sivut eivätkä vanhaa tallennettua kopiota.",
+ "Someone from the house was at the front door": "Joku talon väestä oli etuovella",
+ "not a visitor: recognised on the camera": "ei vieras: tunnistettu kamerasta",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameroiden muistiinpanot erottavat nyt toimitukset, ohikulkijat ja vieraat. Jos haluat tunnistaa myös talon väen, ota asetuksissa käyttöön ”Katso uudelleen, kun ei selviä, kuka se oli”: yksi tekoälyn katsaus jokaista epäselvää leikettä kohti.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Puhelimesi ”Ovella”-ilmoitus päivittyy nyt sillä, mitä kamera näki."
 }

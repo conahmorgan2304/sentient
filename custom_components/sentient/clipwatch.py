@@ -7,7 +7,10 @@ Sentient page, the voice answers "what happened at the gate this afternoon?" fro
 call, and — if chosen — the phones get the ones worth a look. Never spoken.
 
 Or, if Frigate's own AI review summaries are switched on in Frigate, Sentient can use those instead and make
-no AI call of its own. Optional "whose": the same call is given one reference photo per household member from
+no AI call of its own. Its notes say what happened but not who it was, so they're sorted here: by the words and
+what Frigate detected first and, if "second look" is on, by one AI look at the clip when those don't settle it.
+A look can name someone from the house or spot a delivery; it never clears a stranger Frigate warned about, and
+Frigate's highest warning is written down at once, without a look. Optional "whose": the same call is given one reference photo per household member from
 Frigate's face library and says who it is only when it's clearly one of them.
 
 Privacy: the clip file is deleted once it's watched; summaries are words only (no stranger is ever named) and
@@ -48,6 +51,7 @@ from .const import (
     CONF_CLIP_LOOKS,
     CONF_CLIP_NOTIFY,
     CONF_CLIP_SCOPE,
+    CONF_CLIP_SECOND_LOOK,
     CONF_CLIP_SOURCE,
     CONF_CLIP_WATCH,
     CONF_CLIP_WHEN,
@@ -70,7 +74,33 @@ MAX_SECONDS = 30
 MAX_BYTES = 25 * 1024 * 1024
 HEVC = (b"hev1", b"hvc1")
 KINDS = ["delivery", "visitor", "household", "passer-by", "animal", "vehicle", "suspicious", "nothing"]
+SECOND_LOOK_GAP = timedelta(minutes=2)  # per camera
+SECOND_LOOK_WITHIN = 45  # seconds: the note is written down without it after that
+# What Frigate's own words settle. English only: a note in another language is left for the second look.
+DELIVERY = re.compile(
+    r"\b(deliver(y|ies|ing|s|ed)?(?! (van|truck|lorry|vehicle|bike))|couriers?|post(man|woman|person)|postal worker|mail carrier)\b"
+    r"|\b(leaves?|left|leaving|drop(s|ped|ping)?( off)?|places?|placed|placing) (a|an|the|some|two|several) (\w+ ){0,2}(parcel|package)s?\b", re.I)
+PASSING = re.compile(r"\b(walk|run|jog|cycl|rid|driv|pass|stroll|hurr)\w*\s+(past|by)\b|\bpassers?-?by\b", re.I)
+ANIMALS = {"cat", "dog", "bird", "fox", "horse", "cow", "sheep", "bear", "deer", "rabbit", "raccoon", "squirrel", "hedgehog"}
+VEHICLES = {"car", "motorcycle", "bus", "truck", "van", "bicycle", "boat"}
 SCOPES, WHENS, NOTIFY, SOURCES = CLIP_SCOPES, CLIP_WHENS, CLIP_NOTIFY_MODES, CLIP_SOURCES
+
+
+def sort_note(summary: str, threat: float | None, objects: list[Any]) -> str | None:
+    """What a Frigate note is about, from its words and what Frigate detected, or None if they don't settle it.
+
+    A warning (threat 1 or 2) is always "suspicious" here: words alone never clear one."""
+    if threat is not None and threat >= 1:
+        return "suspicious"
+    seen = {str(o).removesuffix("-verified") for o in objects}
+    if seen and "person" not in seen:
+        if seen <= ANIMALS:
+            return "animal"
+        if seen <= VEHICLES:
+            return "vehicle"
+    if DELIVERY.search(summary):
+        return "delivery"
+    return "passer-by" if PASSING.search(summary) else None
 
 
 def frigate_prefix(hass: HomeAssistant) -> str:
@@ -110,6 +140,8 @@ class ClipWatch:
         self._stopped = False
         self._generation = 0
         self._busy: set[str] = set()
+        self._sorting: set[tuple[str, str]] = set()  # Frigate notes having their second look: (camera, review)
+        self._looked: dict[str, datetime] = {}  # the last second look per camera
         self.hevc: set[str] = set()  # cameras that record H.265
 
     # ----- settings -----------------------------------------------------------------------
@@ -319,10 +351,13 @@ class ClipWatch:
             self._skip("already running")
             return {"skipped": "already running"}
         now = dt_util.utcnow()
-        if not force and (last := self._last.get(camera)) and now - last < COOLDOWN:
+        # a door visit waiting for Frigate's description gets it however soon it follows another note
+        visitors = getattr(self._rt(), "visitors", None)
+        awaited = frigate_summary and visitors is not None and visitors.awaiting(camera)
+        if not force and not awaited and (last := self._last.get(camera)) and now - last < COOLDOWN:
             self._skip("cooldown")
             return {"skipped": "cooldown"}
-        if review.get("id") and any(i.get("review") == review["id"] and i.get("camera") == camera for i in self.items):
+        if review.get("id") and any(i.get("review") == review["id"] and i.get("camera") == camera for i in self.items) or (camera, review.get("id")) in self._sorting:
             self._skip("already watched")
             return {"skipped": "already watched"}
         start = finite_float(review.get("start_time"))
@@ -357,9 +392,17 @@ class ClipWatch:
             if not isinstance(summary, str) or not summary.strip():
                 return {"skipped": "no Frigate summary"}
             threat = finite_float(meta.get("potential_threat_level"))
-            worth = threat is not None and threat >= 1
-            answer = {"summary": summary.strip(), "kind": "suspicious" if worth else "visitor", "worth": worth,
+            objects = data.get("objects")
+            kind = sort_note(summary, threat, objects if isinstance(objects, list) else [])
+            answer = {"summary": summary.strip(), "kind": kind or "visitor", "worth": kind == "suspicious",
                       "threat": int(min(max(threat, 0), 2)) if threat is not None else None}
+            if kind is None or (kind == "suspicious" and threat < 2):
+                key = (camera, review.get("id"))
+                self._sorting.add(key)
+                try:
+                    answer.update(await self._second_look(camera, start, end, event, summary.strip(), kind, current, now))
+                finally:
+                    self._sorting.discard(key)
         else:
             self._last[camera] = now
             self._busy.add(camera)
@@ -403,6 +446,34 @@ class ClipWatch:
         if not isinstance(answer, dict) or not isinstance(answer.get("summary"), str) or not answer["summary"].strip():
             return {"error": "no answer"}
         return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1)
+
+    async def _second_look(self, camera: str, start: float, end: float, event: str | None, note: str,
+                           kind: str | None, current: Callable[[], bool], now: datetime) -> dict[str, Any]:
+        """One AI look at a clip whose note doesn't say who or what it was: what to change in the note, or {}.
+
+        Any trouble (off, no allowance left, no clip, no answer in time) leaves Frigate's note as it was."""
+        rt = self._rt()
+        if not self.options.get(CONF_CLIP_SECOND_LOOK) or rt is None:
+            return {}
+        if (last := self._looked.get(camera)) and now - last < SECOND_LOOK_GAP:
+            return {}
+        if not rt.watches.spend("clip watch"):
+            self._skip("budget")
+            return {}
+        self._looked[camera] = now
+        try:
+            async with asyncio.timeout(SECOND_LOOK_WITHIN):
+                seen = await self._ask_ai(camera, start, end, event, current, note=note)
+        except Exception as err:  # noqa: BLE001 - the note stands without it
+            _LOGGER.debug("Sentient couldn't take a second look at %s: %s", camera, err)
+            return {}
+        if not isinstance(seen, dict) or seen.get("kind") not in KINDS:
+            return {}
+        if seen.get("whose"):
+            return {"kind": "household", "whose": seen["whose"], "worth": False}
+        if kind == "suspicious":  # a stranger Frigate warned about stays that way, unless it was plainly a delivery
+            return {"kind": "delivery", "worth": seen.get("worth") is True} if seen["kind"] == "delivery" else {}
+        return {"kind": seen["kind"], "worth": seen["kind"] == "suspicious" or seen.get("worth") is True}
 
     async def _download(self, path: str, name: str, refuse: tuple[bytes, ...] = ()) -> str | None:
         """Fetch bounded media, returning its media-source id or None if unavailable.
@@ -478,12 +549,12 @@ class ClipWatch:
 
     async def _ask_ai(self, camera: str, start: float, end: float, event: str | None = None,
                       current: Callable[[], bool] | None = None, *, identity: bool | None = None,
-                      provider: str | None = None) -> dict[str, Any] | None:
+                      provider: str | None = None, note: str | None = None) -> dict[str, Any] | None:
         # Unique files avoid an old reload deleting media prepared by a new runtime.
         name = f"clipwatch_{camera}_{uuid.uuid4().hex}.mp4"
         keep = bool(self.options.get(CONF_CLIP_KEEP))
         try:
-            return await self._analyse_clip(camera, start, end, event, name, current, identity, provider)
+            return await self._analyse_clip(camera, start, end, event, name, current, identity, provider, note)
         finally:
             if not (keep and self.options.get(CONF_CLIP_KEEP)) or (current is not None and not current()):
                 await self._remove(name)
@@ -491,7 +562,7 @@ class ClipWatch:
 
     async def _analyse_clip(self, camera: str, start: float, end: float, event: str | None, name: str,
                             current: Callable[[], bool] | None, identity: bool | None = None,
-                            provider: str | None = None) -> dict[str, Any] | None:
+                            provider: str | None = None, note: str | None = None) -> dict[str, Any] | None:
         media = await self._video(camera, start, end, name)
         if current is not None and not current():
             return None
@@ -518,6 +589,10 @@ class ClipWatch:
             "for no clear reason. For someone by a vehicle, use the sequence of frames to distinguish entering "
             "from exiting. If that movement isn't clearly visible, describe the person by the vehicle and leave "
             "the direction unspecified. A still image alone cannot establish the direction.")
+        if note:
+            instructions += (f" Another system described it as: \"{note[:400]}\" Check who or what it really was: "
+                             "'delivery' for post, leaflets, parcels or food brought to the house, 'passer-by' for "
+                             "someone who never came in, 'household' only for someone who plainly lives there.")
         plain = (instructions, dict(structure))  # the video on its own, if the extras are refused
         if len(attachments) > 1:
             instructions += " The clip is a small preview; a full-size still of the clearest moment follows it."

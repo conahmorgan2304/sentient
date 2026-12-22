@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "ainda há movimento em {a} divisões",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Um boa noite dito ao início da noite já não deixa a casa a dormir até de manhã: termina se ainda houver pessoas a mexer-se.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Reiniciar o Home Assistant já não parece alguém a chegar a casa, e os problemas que limpou não voltam a ser enviados para o telemóvel.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, os tablets e telemóveis mostram agora de imediato as novas páginas do Sentient, e não uma cópia antiga guardada."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Depois de uma atualização, os tablets e telemóveis mostram agora de imediato as novas páginas do Sentient, e não uma cópia antiga guardada.",
+ "Someone from the house was at the front door": "Alguém da casa estava à porta da frente",
+ "not a visitor: recognised on the camera": "não é uma visita: reconhecido pela câmara",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "As notas das câmaras distinguem agora entregas, pessoas a passar e visitas. Para reconhecer também as pessoas da casa, ative “Ver outra vez quando não se percebe quem era” nas Definições: um olhar da IA por cada clipe pouco claro.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "O alerta “À porta” no seu telemóvel é agora atualizado com o que a câmara viu."
 }

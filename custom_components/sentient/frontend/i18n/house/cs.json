@@ -2009,5 +2009,9 @@
  "still moving about in {a} rooms": "stále pohyb v {a} místnostech",
  "A goodnight said early in the evening no longer keeps the house asleep until morning: it ends when people are still moving about.": "Dobrá noc vyslovená brzy večer už neudrží dům ve spánku až do rána: skončí, když se lidé stále pohybují.",
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.": "Restart Home Assistantu už nevypadá, jako by někdo přišel domů, a problémy, které jste odstranili, se do telefonu znovu neposílají.",
- "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Po aktualizaci teď tablety a telefony hned ukážou nové stránky Sentient, ne starou uloženou kopii."
+ "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.": "Po aktualizaci teď tablety a telefony hned ukážou nové stránky Sentient, ne starou uloženou kopii.",
+ "Someone from the house was at the front door": "U vchodových dveří byl někdo z domu",
+ "not a visitor: recognised on the camera": "není to návštěva: rozpoznáno na kameře",
+ "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Poznámky z kamer teď rozlišují doručení, kolemjdoucí a návštěvy. Chcete-li poznat i lidi z domu, zapněte v Nastavení „Podívat se znovu, když není jasné, kdo to byl“: jeden pohled AI na každý nejasný záznam.",
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Upozornění „U dveří“ v telefonu se teď doplní o to, co kamera viděla."
 }
