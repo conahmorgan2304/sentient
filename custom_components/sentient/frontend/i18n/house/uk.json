@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Якщо термостат не прийняв потрібну температуру, Sentient надсилає її знову й не каже «Готово», доки вона не зміниться.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Спогади тепер доходять до голосу: закріплені супроводжують кожен запит, а решта знаходяться за тим, про що ви питаєте, навіть іншими словами.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Ваші виправлення тепер враховуються, коли ви питаєте про камеру, а виправлення про інше більше не потрапляють до простої команди для світла.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Панель Sentient тепер показує, що не так, коли батарея розряджена або пристрій не в мережі."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Панель Sentient тепер показує, що не так, коли батарея розряджена або пристрій не в мережі.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "У 3D-будинку сад тепер завжди надворі, на землі, навіть якщо в Home Assistant він має власний поверх."
 }

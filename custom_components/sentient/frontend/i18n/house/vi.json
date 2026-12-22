@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Nếu bộ điều nhiệt bỏ lỡ nhiệt độ bạn yêu cầu, Sentient sẽ gửi lại và không nói “Xong” cho đến khi nhiệt độ thay đổi.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Ký ức giờ đã đến được với giọng nói: ký ức đã ghim đi cùng mọi yêu cầu, phần còn lại được tìm theo điều bạn hỏi, kể cả bằng từ khác.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "Các chỉnh sửa của bạn giờ có hiệu lực khi bạn hỏi về camera, và chỉnh sửa về việc khác không còn đi kèm một lệnh đèn đơn giản.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Bảng điều khiển Sentient giờ cho biết có vấn đề gì khi pin yếu hoặc thiết bị ngoại tuyến."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "Bảng điều khiển Sentient giờ cho biết có vấn đề gì khi pin yếu hoặc thiết bị ngoại tuyến.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "Ngôi nhà 3D giờ luôn đặt khu vườn trên mặt đất bên ngoài, kể cả khi trong Home Assistant vườn có tầng riêng."
 }

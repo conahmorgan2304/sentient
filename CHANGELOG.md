@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.93.4
+
+- **The garden is outside again in the 3D house.** If Home Assistant has the garden on a floor of its own, the first layout drew that floor as a storey, so the house looked pulled apart with a lawn in the middle. The garden, any area picked under Outdoor areas in Settings and anything else on a floor that is only a name for the outdoors now sit on the ground: a front door or drive area before the house, the rest behind it. A roof garden stays on the roof.
+- **A layout already saved that way is put right** when it's shown and in the editor, if its areas are picked under Outdoor areas. Otherwise, "Back to the first layout" in the editor does it.
+- **A room called "Cameras" no longer gets a bed.** The name was taken for the Italian for bedroom.
+
 ## 1.93.3
 
 - **The Attention panel says what's wrong.** On the Sentient Dashboard, a low battery, an offline device, a sensor that has gone quiet and other House health problems without a sentence of their own showed "[object Object]". They now show the battery level, since when, or what happened. The Sentient tile's pop-up gives the same details instead of only a name.

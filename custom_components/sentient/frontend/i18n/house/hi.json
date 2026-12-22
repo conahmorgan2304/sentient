@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "अगर थर्मोस्टैट आपका माँगा तापमान नहीं लेता, तो Sentient उसे दोबारा भेजता है और बदलने तक “हो गया” नहीं कहता।",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "यादें अब आवाज़ तक पहुँचती हैं: पिन की गई यादें हर अनुरोध के साथ जाती हैं, और बाकी आपके सवाल के हिसाब से मिलती हैं, दूसरे शब्दों में भी।",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "कैमरे के बारे में पूछने पर अब आपके सुधार माने जाते हैं, और किसी और चीज़ के सुधार अब लाइट के साधारण आदेश के साथ नहीं आते।",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "बैटरी कम होने या कोई डिवाइस ऑफ़लाइन होने पर Sentient डैशबोर्ड अब बताता है कि समस्या क्या है।"
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "बैटरी कम होने या कोई डिवाइस ऑफ़लाइन होने पर Sentient डैशबोर्ड अब बताता है कि समस्या क्या है।",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "3D घर में बगीचा अब बाहर ज़मीन पर ही रहता है, भले ही Home Assistant में उसकी अपनी अलग मंज़िल हो।"
 }

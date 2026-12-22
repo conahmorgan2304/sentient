@@ -967,6 +967,7 @@
  "That's the {a} day this week, always around {b}.",
  "The \"For Alexa\" agent chosen in an Assist pipeline now answers as the main agent does, instead of giving up after a few seconds with \"That's taking a little while\". Its own replies are in your language too.",
  "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.",
  "The AI",
  "The AI did not finish. I haven't retried any actions; please check the devices.",
  "The AI didn't answer {a} times in the last day, so the basic voice agent answered instead — check the AI agent in Settings, or the setup doctor",

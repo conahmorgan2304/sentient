@@ -2000,5 +2000,6 @@
  "If a thermostat misses the temperature you asked for, Sentient sends it again, and doesn't say “Done” until it has changed.": "Ha egy termosztát nem veszi át a kért hőmérsékletet, a Sentient újra elküldi, és nem mondja, hogy „Kész”, amíg meg nem változott.",
  "Memories now reach the voice: pinned ones go with every request, and the rest are found by what you ask about, even in other words.": "Az emlékek most már eljutnak a hanghoz: a kitűzöttek minden kéréssel mennek, a többit pedig aszerint találja meg, amiről kérdezel, más szavakkal is.",
  "Your corrections now count when you ask about a camera, and ones about something else no longer come along with a plain light command.": "A javításaid most már akkor is számítanak, ha egy kameráról kérdezel, a másról szólók pedig nem kerülnek többé egy egyszerű lámpaparancs mellé.",
- "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "A Sentient irányítópult most már kiírja, mi a baj, ha egy elem merül vagy egy eszköz offline."
+ "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "A Sentient irányítópult most már kiírja, mi a baj, ha egy elem merül vagy egy eszköz offline.",
+ "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "A 3D ház mostantól kint, a földszinten tartja a kertet, akkor is, ha a Home Assistantban külön szintje van."
 }
