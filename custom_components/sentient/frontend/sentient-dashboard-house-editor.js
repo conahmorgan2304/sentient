@@ -1,0 +1,1313 @@
+/* The house view's layout editor, opened from Sentient's Settings (This page, Dashboard layout).
+ *
+ * A plain plan seen from above, to scale and worked with a finger: pick a room and drag it or its edges, slide doors and windows
+ * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
+ * layout to Sentient's own settings; every screen showing the house view then draws the new one.
+ */
+import { houseOf, inventory, kindOf, picture, pictureOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
+const KINDS = [
+  ["kitchen", "Kitchen"],
+  ["dining", "Dining room"],
+  ["living", "Living room"],
+  ["bedroom", "Bedroom"],
+  ["kids", "Child’s bedroom"],
+  ["bath", "Bathroom"],
+  ["study", "Study"],
+  ["none", "Hall or landing"],
+  ["well", "Top of the stairs"],
+  ["plain", "Other room"],
+  ["garden", "Outside"],
+];
+const ADD = [
+  ["stairs", "Stairs", 0.9, 2],
+  ["shed", "Shed", 1.8, 1.4],
+  ["round", "Trampoline", 2.4, 2.4],
+  ["pond", "Pond", 0.9, 0.9],
+  ["box", "Box", 1, 0.6],
+];
+const MODES = [
+    ["rooms", "Rooms"],
+    ["doors", "Doors and windows"],
+    ["things", "Things"],
+  ],
+  MIN = 0.6,
+  SIDE = { W: 0, N: 1, E: 2, S: 3 };
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`),
+  own = (v) => `<span data-no-i18n>${esc(v)}</span>`;
+const copy = (v) => JSON.parse(JSON.stringify(v)),
+  snap5 = (v) => Math.round(v * 20) / 20,
+  clamp = (v, a, b) => Math.max(a, Math.min(b, v)),
+  uid = () => Date.now().toString(36);
+
+/* what is kept: the plan's own fields, and where a lamp or a thing was put by hand */
+const KEEP = {
+  floors: ["id", "name"],
+  rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out"],
+  openings: ["id", "name", "room", "side", "at", "w", "door", "inner", "sensor"],
+  stairs: ["id", "f", "r", "up"],
+  items: ["id", "name", "kind", "f", "r"],
+};
+const planOf = (P) => ({
+  ...Object.fromEntries(
+    Object.entries(KEEP).map(([part, keys]) => [
+      part,
+      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "").map((k) => [k, row[k]]))),
+    ]),
+  ),
+  places: Object.fromEntries([...P.lamps, ...P.things].filter((d) => d.set).map((d) => [d.id, { room: d.room, p: d.p }])),
+});
+
+/* hass: Home Assistant. stock: the house's things (inventory). saved: the layout kept in Settings, or nothing yet.
+   save(plan or null) keeps it; done(changed) is called once the editor has closed. */
+export function editor({ el, root, hass, stock, saved, save, done }) {
+  const load = (plan) => {
+      const { floors, rooms, openings, stairs, items, lamps, things } = houseOf(hass, stock, plan);
+      return { floors, rooms, openings, stairs, items, lamps, things };
+    },
+    first = JSON.stringify(planOf(load(null)));
+  const sensed = (id) => !!P.openings.find((o) => o.id === id)?.sensor,
+    areas = Object.entries(hass.areas || {})
+      .map(([k, a]) => [a.area_id || k, a.name || k])
+      .sort((a, b) => a[1].localeCompare(b[1]));
+  let P,
+    f = 0,
+    mode = "rooms",
+    sel = null,
+    swap = false,
+    follow = true,
+    undo = [],
+    redo = [],
+    before = null,
+    drag = null,
+    guide = [],
+    state = "",
+    asked = false,
+    busy = false,
+    kept = "",
+    fit = true,
+    s = 40,
+    ox = 0,
+    oy = 0,
+    W = 0,
+    V = 0,
+    on = false;
+  const q$ = (x) => el.querySelector(x),
+    byId = (id) => P.rooms.find((r) => r.id === id),
+    base = (r) => (r?.of ? byId(r.of) : r),
+    label = (r) => base(r)?.name || "Room",
+    here = () => P.rooms.filter((r) => r.f === f);
+  const X = (x) => ox + x * s,
+    Y = (z) => oy + z * s,
+    pieces = (r) => P.rooms.filter((q) => base(q) === base(r));
+
+  /* ---------- Sums about walls ---------- */
+  const over = (a, b, k) => Math.min(a.r[k + 2], b.r[k + 2]) - Math.max(a.r[k], b.r[k]); // how much two rooms share along x (0) or z (1)
+  const wallOf = (r, side, at) => {
+    const i = SIDE[side],
+      x = i % 2,
+      a = r.r[x ? 0 : 1],
+      b = r.r[x ? 2 : 3],
+      m = a + (b - a) * at;
+    return { x: !!x, k: r.r[i], m, p: x ? [m, r.r[i]] : [r.r[i], m] };
+  };
+  const across = (r, side, at) => {
+    const { p } = wallOf(r, side, at),
+      d = { W: [-0.1, 0], E: [0.1, 0], N: [0, -0.1], S: [0, 0.1] }[side],
+      [x, z] = [p[0] + d[0], p[1] + d[1]];
+    return P.rooms.find((q) => q.f === r.f && q !== r && !q.out && x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3]);
+  };
+  function nearestWall(pt, w, reach = 1e9) {
+    let best = null;
+    for (const r of here()) {
+      if (r.out) continue;
+      for (const side of "NESW") {
+        const i = SIDE[side],
+          x = i % 2,
+          a = r.r[x ? 0 : 1],
+          b = r.r[x ? 2 : 3],
+          len = b - a,
+          half = Math.min(w, len - 0.1) / 2,
+          m = clamp(pt[x ? 0 : 1], a + half, b - half),
+          d = Math.hypot(pt[x ? 0 : 1] - m, pt[x ? 1 : 0] - r.r[i]);
+        if (d >= (best?.d ?? reach) - 1e-6) continue;
+        const at = (m - a) / len,
+          o = across(r, side, at);
+        if (o && base(o) === base(r)) continue;
+        best = { d, room: r.id, side, at };
+      }
+    }
+    return best;
+  }
+  const settleDoor = (o) => {
+    const r = byId(o.room);
+    o.inner = o.door && !sensed(o.id) && across(r, o.side, o.at) ? 1 : 0;
+  };
+  const FLIP = { N: "S", S: "N", E: "W", W: "E" };
+  function afterSwap(rooms) {
+    for (const o of P.openings) {
+      const r = byId(o.room);
+      if (!rooms.includes(r)) continue;
+      const inside = !!across(r, o.side, o.at),
+        wants = !!o.inner;
+      if (inside !== wants && !!across(r, FLIP[o.side], o.at) === wants) o.side = FLIP[o.side];
+    }
+  }
+  const clashes = () => {
+    const out = [],
+      h = here();
+    h.forEach((a, i) =>
+      h.slice(i + 1).forEach((b) => {
+        if (!a.out && !b.out && over(a, b, 0) > 0.04 && over(a, b, 1) > 0.04) out.push([a, b]);
+      }),
+    );
+    return out;
+  };
+
+  /* ---------- Keeping it ---------- */
+  const mark = () => {
+    before ??= JSON.stringify(P);
+  };
+  function commit() {
+    const b = before;
+    before = null;
+    if (!b || b === JSON.stringify(P)) return;
+    undo.push(b);
+    if (undo.length > 80) undo.shift();
+    redo = [];
+    store();
+  }
+  const dirty = () => JSON.stringify(planOf(P)) !== kept;
+  function store() {
+    asked = false;
+    state = dirty() ? "Not saved yet" : "";
+    tell();
+  }
+  // the lamps and things follow their rooms' Home Assistant areas, so they are put in again after a room's area or name changes
+  function rehome() {
+    P = load(planOf(P));
+  }
+  async function keep() {
+    if (busy) return;
+    document.activeElement?.blur?.();
+    root.activeElement?.blur();
+    busy = true;
+    state = "Saving";
+    tell();
+    const plan = planOf(P),
+      text = JSON.stringify(plan);
+    try {
+      await save(text === first ? null : plan);
+      close(true);
+    } catch (error) {
+      busy = false;
+      state = error?.message || "Could not save.";
+      tell();
+    }
+  }
+  function leave() {
+    if (busy) return;
+    if (dirty() && !asked) {
+      asked = true;
+      return tell();
+    }
+    close(false);
+  }
+  function close(changed) {
+    if (!on) return;
+    on = false;
+    watch.disconnect();
+    done(changed);
+  }
+  const step = (from, to) => {
+    if (!from.length) return;
+    to.push(JSON.stringify(P));
+    P = JSON.parse(from.pop());
+    f = Math.min(f, P.floors.length - 1);
+    if (sel && !find(sel)) sel = null;
+    store();
+    floors();
+    panel();
+    draw();
+  };
+  const tell = () => {
+    if (!on) return;
+    const e = q$("#e-state");
+    if (e.textContent !== state) e.textContent = state;
+    q$("[data-e=save]").disabled = busy || !dirty();
+    const c = asked ? "Leave without saving" : "Close";
+    if (q$("[data-e=leave]").textContent !== c) q$("[data-e=leave]").textContent = c;
+    for (const [id, a] of [
+      ["undo", undo],
+      ["redo", redo],
+    ])
+      q$(`[data-e=${id}]`).disabled = !a.length;
+  };
+  const act = (fn) => {
+    mark();
+    fn();
+    commit();
+    panel();
+    draw();
+  };
+
+  /* ---------- What can be picked ---------- */
+  const find = (x) =>
+    x &&
+    {
+      room: () => byId(x.id),
+      door: () => P.openings.find((o) => o.id === x.id),
+      item: () => P.items.find((o) => o.id === x.id),
+      stairs: () => P.stairs.find((o) => o.id === x.id),
+      lamp: () => P.lamps.find((o) => o.id === x.id),
+      thing: () => P.things.find((o) => o.id === x.id),
+    }[x.t]();
+  const spot = (d) => {
+    const [a, b, c, e] = byId(d.room).r;
+    return [a + (c - a) * d.p[0], b + (e - b) * d.p[1]];
+  };
+  const grips = (r) => {
+    const [a, b, c, d] = r,
+      x = X((a + c) / 2),
+      y = Y((b + d) / 2),
+      px = (c - a) * s < 96 ? 13 : 0,
+      py = (d - b) * s < 96 ? 13 : 0;
+    return [
+      [X(a) - px, y],
+      [x, Y(b) - py],
+      [X(c) + px, y],
+      [x, Y(d) + py],
+    ];
+  };
+  const near = (list, at, e, max) => {
+    let b = null,
+      m = max;
+    for (const o of list) {
+      const [x, y] = at(o),
+        d = Math.hypot(x - e[0], y - e[1]);
+      if (d < m) {
+        m = d;
+        b = o;
+      }
+    }
+    return b;
+  };
+  const inside = (r, [x, y]) => x > X(r[0]) && x < X(r[2]) && y > Y(r[1]) && y < Y(r[3]),
+    size = (r) => (r[2] - r[0]) * (r[3] - r[1]);
+  function pick(e) {
+    if (mode === "rooms") {
+      const r = here()
+        .filter((q) => inside(q.r, e))
+        .sort((a, b) => (a.out || 0) - (b.out || 0) || size(a.r) - size(b.r))[0];
+      return r && { t: "room", id: r.id };
+    }
+    if (mode === "doors") {
+      const o = near(
+        P.openings.filter((q) => byId(q.room).f === f),
+        (q) => {
+          const { p } = wallOf(byId(q.room), q.side, q.at);
+          return [X(p[0]), Y(p[1])];
+        },
+        e,
+        30,
+      );
+      return o && { t: "door", id: o.id };
+    }
+    const dots = [...P.lamps.map((l) => ({ t: "lamp", o: l })), ...P.things.map((l) => ({ t: "thing", o: l }))].filter((d) => byId(d.o.room).f === f),
+      d = near(
+        dots,
+        (q) => {
+          const p = spot(q.o);
+          return [X(p[0]), Y(p[1])];
+        },
+        e,
+        24,
+      );
+    if (d) return { t: d.t, id: d.o.id };
+    const big = [...P.stairs.map((o) => ({ t: "stairs", o })), ...P.items.map((o) => ({ t: "item", o }))]
+      .filter((q) => q.o.f === f && inside(q.o.r, e))
+      .sort((a, b) => size(a.o.r) - size(b.o.r))[0];
+    return big && { t: big.t, id: big.o.id };
+  }
+
+  /* ---------- Moving walls: two rooms move together only where one wall is between them. Outside walls are free, so a room can
+     stick out past the next one, and the garden simply runs up to whatever the house does. ---------- */
+  function group(r, i) {
+    const ax = i % 2,
+      c = r.r[i],
+      set = [[r, i]];
+    if (follow)
+      for (let n = 0; n < set.length; n++)
+        for (const q of here())
+          for (const j of [ax, ax + 2])
+            if (
+              !q.out &&
+              !r.out &&
+              j !== set[n][1] &&
+              Math.abs(q.r[j] - c) < 0.03 &&
+              !set.some(([a, b]) => a === q && b === j) &&
+              over(set[n][0], q, 1 - ax) > 0.03
+            )
+              set.push([q, j]);
+    return set;
+  }
+  const limit = (set, v) => {
+    for (const [q, j] of set) v = j < 2 ? Math.min(v, q.r[j + 2] - MIN) : Math.max(v, q.r[j - 2] + MIN);
+    return v;
+  };
+  const lines = (ax, skip) => P.rooms.filter((q) => !skip.includes(q)).flatMap((q) => [q.r[ax], q.r[ax + 2]]);
+  const pull = (v, ax, skip) => {
+    let b = null,
+      m = Math.min(9 / s, 0.07);
+    for (const c of lines(ax, skip))
+      if (Math.abs(c - v) < m) {
+        m = Math.abs(c - v);
+        b = c;
+      }
+    return b;
+  };
+  const moveEdge = (set, v) => {
+    v = limit(set, v);
+    for (const [q, j] of set) q.r[j] = +v.toFixed(3);
+  };
+  const yards = (set) => {
+    const [r, i] = set[0],
+      ax = i % 2;
+    return r.out
+      ? []
+      : here()
+          .filter((q) => q.out)
+          .flatMap((q) =>
+            [ax, ax + 2].filter((j) => j !== i && Math.abs(q.r[j] - r.r[i]) < 0.03 && over(q, r, 1 - ax) > 0.03).map((j) => [q, j, q.r[j]]),
+          );
+  };
+  const reach = (list, v) => {
+    for (const [q, j, c] of list) q.r[j] = +(j < 2 ? Math.min(c, v) : Math.max(c, v)).toFixed(3);
+  };
+  function resize(r, ax, to) {
+    const a = group(r, ax),
+      b = group(r, ax + 2),
+      useFar = b.length < 2 || a.length > 1,
+      set = useFar ? b : a,
+      y = yards(set);
+    moveEdge(set, useFar ? r.r[ax] + to : r.r[ax + 2] - to);
+    reach(y, set[0][0].r[set[0][1]]);
+  } // grow into free space first, so the next room keeps its size
+  const reshape = (o, w, d) => {
+    const x = (o.r[0] + o.r[2]) / 2,
+      z = (o.r[1] + o.r[3]) / 2;
+    o.r = [x - w / 2, z - d / 2, x + w / 2, z + d / 2].map((v) => +v.toFixed(3));
+  };
+
+  /* ---------- Drawing ---------- */
+  function frame() {
+    const floor = P.rooms.filter((r) => r.f === f),
+      house = floor.filter((r) => !r.out),
+      end = Math.max(...house.map((r) => r.r[3])),
+      all =
+        mode === "things" || !house.length || (sel?.t === "room" && byId(sel.id)?.out)
+          ? floor
+          : [
+              ...house,
+              ...floor
+                .filter((r) => r.out)
+                .map((r) => ({
+                  r: [
+                    Math.max(r.r[0], Math.min(...house.map((q) => q.r[0])) - 1.6),
+                    Math.max(r.r[1], Math.min(...house.map((q) => q.r[1])) - 1.6),
+                    Math.min(r.r[2], Math.max(...house.map((q) => q.r[2])) + 1.6),
+                    Math.min(r.r[3], end + 1.6),
+                  ],
+                })),
+            ],
+      a = Math.min(...all.map((r) => r.r[0])),
+      b = Math.min(...all.map((r) => r.r[1])),
+      c = Math.max(...all.map((r) => r.r[2])),
+      d = Math.max(...all.map((r) => r.r[3]));
+    s = Math.min((W - 44) / (c - a), (V - 64) / (d - b), 110);
+    ox = W / 2 - ((a + c) / 2) * s;
+    oy = V / 2 - ((b + d) / 2) * s;
+  }
+  function hold() {
+    const all = P.rooms.filter((r) => r.f === f),
+      keep = (o, lo, hi, room) => {
+        const a = o + lo * s,
+          b = o + hi * s,
+          m = 28;
+        return b - a <= room - 2 * m ? o + clamp(a, m, room - m - (b - a)) - a : o + clamp(a, room - m - (b - a), m) - a;
+      };
+    ox = keep(ox, Math.min(...all.map((r) => r.r[0])), Math.max(...all.map((r) => r.r[2])), W);
+    oy = keep(oy, Math.min(...all.map((r) => r.r[1])), Math.max(...all.map((r) => r.r[3])), V);
+  } // the plan can't be pushed off the screen
+  function words(t, w, n = 14) {
+    const max = Math.max(3, Math.floor((w - 6) / (n * 0.54))),
+      out = [];
+    for (const x of t.split(" ")) {
+      if (out.length && (out.at(-1) + " " + x).length <= max) out[out.length - 1] += " " + x;
+      else out.push(x);
+    }
+    const long = Math.max(...out.map((x) => x.length));
+    return [out, long > max ? Math.max(10, (n * max) / long) : n];
+  }
+  const m2 = (v) => v.toFixed(v % 0.1 > 0.04 && v % 0.1 < 0.06 ? 2 : 1);
+  function draw() {
+    if (!on) return;
+    const svg = q$("svg.board");
+    W = svg.clientWidth;
+    V = svg.clientHeight;
+    if (!W) return;
+    if (fit && !drag?.moved) frame();
+    else if (fit);
+    else if (!drag || drag.kind === "pan") hold();
+    svg.setAttribute("viewBox", `0 0 ${W} ${V}`);
+    let h = "",
+      g = "";
+    const g0 = X(0) % s,
+      g1 = Y(0) % s;
+    let grid = "";
+    for (let x = g0; x < W; x += s) grid += `M${x.toFixed(1)} 0V${V}`;
+    for (let y = g1; y < V; y += s) grid += `M0 ${y.toFixed(1)}H${W}`;
+    h += `<path d="${grid}" class="grid"/>`;
+    const box = (r, c, more = "") =>
+      `<rect x="${X(r[0]).toFixed(1)}" y="${Y(r[1]).toFixed(1)}" width="${((r[2] - r[0]) * s).toFixed(1)}" height="${((r[3] - r[1]) * s).toFixed(1)}" class="${c}" ${more}/>`;
+    for (const r of P.rooms) if (r.f !== f && !r.out) h += box(r.r, "ghost");
+    const bad = new Set(clashes().flat()),
+      rs = here(),
+      cur = find(sel);
+    for (const r of [...rs].sort((a, b) => (b.out || 0) - (a.out || 0) || (a === cur) - (b === cur)))
+      h += box(
+        r.r,
+        `rm${r.out ? " out" : ""}${bad.has(r) ? " bad" : ""}${cur && base(cur) === base(r) && sel.t === "room" ? (r === cur ? " sel" : " kin") : ""}`,
+      );
+    const things1 = mode === "things";
+    for (const o of P.items)
+      if (o.f === f) {
+        const [a, b, c, d] = o.r,
+          k = `it${things1 ? " live" : ""}${cur === o ? " sel" : ""}`;
+        h +=
+          o.kind === "round" || o.kind === "pond"
+            ? `<circle cx="${X((a + c) / 2)}" cy="${Y((b + d) / 2)}" r="${(Math.min(c - a, d - b) / 2) * s}" class="${k}"/>`
+            : box(o.r, k);
+        if (things1) {
+          const [w, n] = words(o.name, (c - a) * s, 12);
+          w.forEach((t, i) => {
+            g += `<text x="${X((a + c) / 2)}" y="${Y((b + d) / 2) + (i - (w.length - 1) / 2) * 13 + 4}" font-size="${n}" class="nm" data-no-i18n>${esc(t)}</text>`;
+          });
+        }
+      }
+    for (const o of P.stairs)
+      if (o.f === f) {
+        const [a, b, c, d] = o.r,
+          v = "NS".includes(o.up);
+        h += box(o.r, `it st${things1 ? " live" : ""}${cur === o ? " sel" : ""}`);
+        let p = "";
+        for (let i = 1; i < 9; i++) p += v ? `M${X(a)} ${Y(b + ((d - b) * i) / 9)}H${X(c)}` : `M${X(a + ((c - a) * i) / 9)} ${Y(b)}V${Y(d)}`;
+        const x = X((a + c) / 2),
+          y = Y((b + d) / 2),
+          L = (v ? d - b : c - a) * s * 0.32,
+          A = { N: 0, E: 90, S: 180, W: 270 }[o.up];
+        h += `<path d="${p}" class="tread"/>`;
+        if (things1) h += `<path d="M0 ${L}V${-L}M-6 ${-L + 7}L0 ${-L}L6 ${-L + 7}" class="arrow" transform="translate(${x} ${y}) rotate(${A})"/>`;
+      }
+    let w = "";
+    for (const q of wallsOf(P, f)) w += q.o === "x" ? `M${X(q.a)} ${Y(q.c)}H${X(q.b)}` : `M${X(q.c)} ${Y(q.a)}V${Y(q.b)}`;
+    h += `<path d="${w}" class="wall"/>`;
+    for (const o of P.openings) {
+      const r = byId(o.room);
+      if (r.f !== f) continue;
+      const { x, k, m } = wallOf(r, o.side, o.at),
+        a = m - o.w / 2,
+        b = m + o.w / 2,
+        pt = (u, e = 0) => (x ? `${X(u).toFixed(1)} ${(Y(k) + e).toFixed(1)}` : `${(X(k) + e).toFixed(1)} ${Y(u).toFixed(1)}`),
+        c = cur === o ? " sel" : "";
+      h += `<path d="M${pt(a)}L${pt(b)}" class="gap"/>`;
+      if (o.door && mode === "doors") {
+        const dir = "NW".includes(o.side) ? 1 : -1,
+          len = o.w * s * dir;
+        h += `<path d="M${pt(a)}L${pt(a, len)}" class="leaf${c}"/><path d="M${pt(a, len)}Q${pt(b, len)} ${pt(b)}" class="swing${c}"/>`;
+      } else if (!o.door)
+        h += `<path d="M${pt(a, -3)}L${pt(b, -3)}M${pt(a, 3)}L${pt(b, 3)}M${pt(a, -3)}L${pt(a, 3)}M${pt(b, -3)}L${pt(b, 3)}" class="pane${c}"/>`;
+      if (mode === "doors") {
+        const p = pt(m).split(" ");
+        g += `<circle cx="${p[0]}" cy="${p[1]}" r="${cur === o ? 13 : 8}" class="grip${cur === o ? "" : " soft"}"/>`;
+      }
+    }
+    if (!things1)
+      for (const r of rs) {
+        if (r.of && size(r.r) * s * s < 2600) continue;
+        const [a, b, c, d] = r.r,
+          dims = mode === "rooms" && (d - b) * s > 58 && (c - a) * s > 62,
+          [t, n] = words(label(r), (c - a) * s, 15),
+          x = X((a + c) / 2),
+          y0 = Y((b + d) / 2) - ((t.length - 1) * (n + 1) + (dims ? 15 : 0)) / 2 + n * 0.35;
+        t.forEach((q, i) => {
+          g += `<text x="${x}" y="${y0 + i * (n + 1)}" font-size="${n}" class="nm${r.of ? " part" : ""}" data-no-i18n>${esc(q)}</text>`;
+        });
+        if (dims)
+          g += `<text x="${x}" y="${y0 + t.length * (n + 1) + 1}" font-size="12.5" class="dim" data-no-i18n>${m2(c - a)} × ${m2(d - b)} m</text>`;
+      }
+    if (things1)
+      for (const [t, list] of [
+        ["lamp", P.lamps],
+        ["thing", P.things],
+      ])
+        for (const d of list) {
+          if (byId(d.room).f !== f) continue;
+          const p = spot(d),
+            c = cur === d ? " sel" : "";
+          g += `<g transform="translate(${X(p[0]).toFixed(1)} ${Y(p[1]).toFixed(1)})" class="dot ${t}${c}"><circle r="${c ? 17 : 13}"/><g transform="translate(-9 -9) scale(.75)">${picture(t === "lamp" ? "bulb" : pictureOf(d)).replace(/^<svg[^>]*>|<\/svg>$/g, "")}</g></g>`;
+        }
+    if (cur && (sel.t === "room" || sel.t === "item" || sel.t === "stairs"))
+      for (const [x, y] of grips(cur.r)) g += `<circle cx="${x}" cy="${y}" r="10" class="grip"/>`;
+    for (const [ax, v] of guide) g += ax ? `<path d="M0 ${Y(v)}H${W}" class="guide"/>` : `<path d="M${X(v)} 0V${V}" class="guide"/>`;
+    q$("[data-e=fit]").hidden = fit;
+    svg.innerHTML = `${h}${g}<text x="${W / 2}" y="17" class="way">Front of the house</text><text x="${W / 2}" y="${V - 8}" class="way">Back of the house</text>`;
+  }
+
+  /* ---------- The part under the plan ---------- */
+  const num = (k, name, v) =>
+    `<div class="num"><span>${name}</span><button data-n="${k}:-1" aria-label="Less">−</button><input data-v="${k}" inputmode="decimal" value="${m2(v)}" aria-label="${name}"><button data-n="${k}:1" aria-label="More">+</button></div>`;
+  const named = (v, l) => `<input class="nm" data-name value="${esc(v)}" maxlength="28" aria-label="${l}" enterkeyhint="done">`,
+    bin = (t) => `<button data-e="bin">${t}</button>`;
+  function panel() {
+    if (!on) return;
+    const o = find(sel),
+      bad = clashes();
+    let h = "";
+    if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
+    else if (!o)
+      h = {
+        rooms:
+          () => `<p>Tap a room, then drag it or the dots on its edges. Outside walls don’t have to line up.</p><div class="row"><button data-e="room">Add a room</button>${P.floors.length < 4 ? '<button data-e="up">Add a floor</button>' : ""}${P.floors.length > 1 ? '<button data-e="down">Remove this floor</button>' : ""}<button data-e="reset">Back to the first layout</button></div><label>Name of this floor<input class="nm" data-floor value="${esc(P.floors[f].name)}" maxlength="60" enterkeyhint="done"></label>
+        <details><summary>Copy or paste a layout</summary><p>This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.</p><textarea spellcheck="false" aria-label="Copy or paste a layout">${esc(JSON.stringify(planOf(P)))}</textarea><div class="row"><button data-e="copy">Copy</button><button data-e="paste">Use this layout</button></div></details>`,
+        doors: () =>
+          `<p>Drag a dot along the walls. It can move to another wall too.</p><div class="row"><button data-e="door">Add a door</button><button data-e="window">Add a window</button></div>`,
+        things: () =>
+          `<p>Drag a light, a plug, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>`,
+      }[mode]();
+    else if (sel.t === "room") {
+      const [a, b, c, d] = o.r,
+        mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
+      h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>`;
+    } else if (sel.t === "door")
+      h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door"><option value="1" ${o.door ? "selected" : ""}>Door</option><option value="" ${o.door ? "" : "selected"}>Window</option></select></label><label>Contact sensor<select data-s="sensor"><option value="">None</option>${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div><p>With a contact sensor, the house shows when it’s open.</p><div class="row">${bin("Remove")}</div>`;
+    else if (sel.t === "item")
+      h = `${named(o.name, "Name")}<div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${o.kind === "round" || o.kind === "pond" ? "" : num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row">${bin("Remove")}</div>`;
+    else if (sel.t === "stairs")
+      h = `<p class="big">Stairs</p><p>The arrow points the way up.</p><div class="nums">${num("w", "Across", o.r[2] - o.r[0])}${num("d", "Front to back", o.r[3] - o.r[1])}</div><div class="row"><button data-e="spin">Turn the stairs</button>${bin("Remove")}</div>`;
+    else
+      h = `<p class="big">${own(o.name)}</p><p>It stays in its room when you move it. To put it in another room, change its area in Home Assistant.</p>`;
+    if (bad.length && !swap)
+      h =
+        `<p class="warnline"><span>These rooms overlap:</span> ${own(
+          bad
+            .slice(0, 3)
+            .map((pair) => pair.map(label).join(" + "))
+            .join(", "),
+        )}</p>` + h;
+    q$("#e-panel").innerHTML = h;
+    q$("#e-panel").scrollTop = 0;
+    for (const b of el.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", b.dataset.mode === mode);
+    for (const b of el.querySelectorAll("[data-f]")) b.setAttribute("aria-pressed", +b.dataset.f === f);
+    tell();
+  }
+  const floors = () => {
+    q$("#e-floors").innerHTML = P.floors.map((q, i) => `<button type="button" data-f="${i}" data-no-i18n>${esc(q.name)}</button>`).join("");
+  };
+  const sizes = () => {
+    const o = find(sel);
+    if (!o?.r) return;
+    for (const [k, v] of [
+      ["w", o.r[2] - o.r[0]],
+      ["d", o.r[3] - o.r[1]],
+    ]) {
+      const e = q$(`[data-v=${k}]`);
+      if (e) e.value = m2(v);
+    }
+  };
+  function setNum(k, v) {
+    const o = find(sel);
+    if (!o || !isFinite(v)) return;
+    if (k === "o") {
+      o.w = clamp(v, 0.4, 5);
+      const b = wallOf(byId(o.room), o.side, 0.5),
+        r = byId(o.room).r,
+        len = b.x ? r[2] - r[0] : r[3] - r[1];
+      o.w = Math.min(o.w, len - 0.1);
+      o.at = clamp(o.at, o.w / 2 / len, 1 - o.w / 2 / len);
+      return;
+    }
+    v = clamp(v, sel.t === "room" ? MIN : 0.3, 20);
+    if (sel.t === "room") resize(o, k === "w" ? 0 : 1, v);
+    else {
+      const w = o.r[2] - o.r[0],
+        d = o.r[3] - o.r[1],
+        round = o.kind === "round" || o.kind === "pond";
+      reshape(o, k === "w" || round ? v : w, k === "d" || round ? v : d);
+    }
+  }
+  function removeRoom(o) {
+    const rest = P.rooms.filter((r) => r !== o);
+    if (!rest.some((r) => r.f === o.f && !r.out)) {
+      state = "Each floor needs at least one room.";
+      return tell();
+    }
+    act(() => {
+      const own = P.openings.filter((q) => q.room === o.id).map((q) => ({ q, p: wallOf(o, q.side, q.at).p })),
+        dots = [...P.lamps, ...P.things].filter((d) => d.room === o.id).map((d) => ({ d, p: spot(d) })),
+        kids = rest.filter((r) => r.of === o.id);
+      if (kids.length) {
+        const { name, area, out, kind } = o;
+        Object.assign(kids[0], { name, area }, out && { out }, kind === "none" ? {} : { kind });
+        delete kids[0].of;
+        for (const k of kids.slice(1)) k.of = kids[0].id;
+      }
+      P.rooms = rest;
+      for (const { q, p } of own) {
+        const n = nearestWall(p, q.w, 0.2);
+        if (n) Object.assign(q, { room: n.room, side: n.side, at: n.at });
+        else P.openings = P.openings.filter((x) => x !== q);
+      }
+      P.openings = P.openings.filter((q) => !q.inner || across(byId(q.room), q.side, q.at));
+      for (const { d, p } of dots) {
+        const r = rest
+          .filter((q) => q.f === o.f)
+          .map((q) => [Math.hypot(Math.max(q.r[0] - p[0], 0, p[0] - q.r[2]), Math.max(q.r[1] - p[1], 0, p[1] - q.r[3])), q])
+          .sort((a, b) => a[0] - b[0])[0][1];
+        d.room = r.id;
+        d.p = place(r, p);
+        d.set = 1;
+      }
+      sel = null;
+      rehome();
+    });
+  }
+  const place = (r, [x, z]) =>
+    [clamp((x - r.r[0]) / (r.r[2] - r.r[0]), 0.04, 0.96), clamp((z - r.r[1]) / (r.r[3] - r.r[1]), 0.04, 0.96)].map((v) => +v.toFixed(3));
+  /* somewhere empty for a new room or thing, as near the middle of the view as it goes */
+  const laps = (a, b) => Math.min(a[2], b[2]) - Math.max(a[0], b[0]) > 0.03 && Math.min(a[3], b[3]) - Math.max(a[1], b[1]) > 0.03;
+  const boxAt = (x, z, w, d) => [x, z, x + w, z + d].map((v) => +v.toFixed(3));
+  const nearest = (list, [cx, cz]) =>
+    list.map((r) => [Math.hypot((r[0] + r[2]) / 2 - cx, (r[1] + r[3]) / 2 - cz), r]).sort((a, b) => a[0] - b[0])[0]?.[1];
+  function roomSpot() {
+    const h = here()
+        .filter((r) => !r.out)
+        .map((r) => r.r),
+      stuff = [...P.items, ...P.stairs].filter((q) => q.f === f).map((q) => q.r),
+      xs = h.flatMap((r) => [r[0], r[2]]),
+      zs = h.flatMap((r) => [r[1], r[3]]),
+      lo = [Math.min(...xs), Math.min(...zs)],
+      hi = [Math.max(...xs), Math.max(...zs)],
+      mid = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2];
+    const clear = (r) => !h.some((q) => laps(q, r)) && !stuff.some((q) => laps(q, r)),
+      shut = (r) =>
+        [0, 1, 2, 3].filter((i) => {
+          const k = 1 - (i % 2);
+          return h.some(
+            (q) => Math.abs(q[(i + 2) % 4] - r[i]) < 0.03 && Math.min(q[k + 2], r[k + 2]) - Math.max(q[k], r[k]) > 0.6 * (r[k + 2] - r[k]),
+          );
+        }).length;
+    const gaps = [];
+    for (const x of new Set(xs))
+      for (const X of new Set(xs))
+        if (X - x >= 0.8)
+          for (const z of new Set(zs))
+            for (const Z of new Set(zs))
+              if (Z - z >= 0.8) {
+                const r = [x, z, X, Z];
+                if (clear(r) && shut(r) > 2) gaps.push(r);
+              }
+    if (gaps.length) return [...gaps.sort((p, q) => size(q) - size(p))[0]]; // an empty pocket between rooms, filled exactly
+    for (const n of [2, 1.5, 1]) {
+      const c = [];
+      for (const x of xs)
+        for (const z of zs)
+          for (const X of [x, x - n])
+            for (const Z of [z, z - n]) {
+              const r = boxAt(X, Z, n, n);
+              if (clear(r)) c.push(r);
+            }
+      const best = nearest(c, mid);
+      if (best) return best;
+    }
+    return boxAt(hi[0], lo[1], 2, 2);
+  }
+  function thingSpot(w, d, outside) {
+    const h = here(),
+      ground = h.filter((r) => !!r.out === outside),
+      taken = [...P.items, ...P.stairs]
+        .filter((q) => q.f === f)
+        .map((q) => q.r)
+        .concat(outside ? h.filter((r) => !r.out).map((r) => r.r) : []),
+      c = [];
+    for (const {
+      r: [a, b, x1, z1],
+    } of ground)
+      for (let x = a + 0.1; x + w <= x1; x += 0.25)
+        for (let z = b + 0.1; z + d <= z1; z += 0.25) {
+          const r = boxAt(x, z, w, d);
+          if (!taken.some((q) => laps(q, r))) c.push(r);
+        }
+    const m = centre();
+    return nearest(c, m) || boxAt(m[0] - w / 2, m[1] - d / 2, w, d);
+  }
+  const centre = () => [(W / 2 - ox) / s, (V / 2 - oy) / s];
+
+  /* ---------- Fingers ---------- */
+  const down = new Map();
+  let pinch = null;
+  function start(e) {
+    e.preventDefault();
+    document.activeElement?.blur?.();
+    const svg = e.currentTarget,
+      b = svg.getBoundingClientRect(),
+      p = [e.clientX - b.left, e.clientY - b.top];
+    try {
+      svg.setPointerCapture(e.pointerId);
+    } catch {
+      /* a finger that has already gone */
+    }
+    down.set(e.pointerId, p);
+    if (down.size === 2) {
+      if (drag?.moved && before) {
+        P = JSON.parse(before);
+        before = null;
+      }
+      drag = null;
+      guide = [];
+      const [a, c] = [...down.values()];
+      pinch = { d: Math.hypot(a[0] - c[0], a[1] - c[1]) || 1, s, ox, oy, m: [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2] };
+      draw();
+      return;
+    }
+    if (down.size > 2) return;
+    const o = find(sel);
+    let kind = "pan",
+      i = -1;
+    if (o?.r && !swap) {
+      const g = grips(o.r)
+        .map((q, n) => [Math.hypot(q[0] - p[0], q[1] - p[1]), n])
+        .sort((a, c) => a[0] - c[0])[0];
+      if (g[0] < 25) {
+        kind = "edge";
+        i = g[1];
+      }
+    }
+    const hit = kind === "edge" || (sel?.t === "room" && mode === "rooms" && !swap && inside(o.r, p)) ? sel : pick(p);
+    if (kind !== "edge" && hit && !swap && (hit.t !== "room" || hit.id === sel?.id)) {
+      kind = "move";
+      if (hit.id !== sel?.id) {
+        sel = hit;
+        panel();
+        draw();
+      }
+    }
+    drag = { kind, i, hit: pick(p) || hit, p, moved: 0, ox, oy };
+    const c = find(sel);
+    if (kind === "edge") drag.at = c.r[i];
+    if (kind === "move") {
+      if (c.r) {
+        drag.r = [...c.r];
+        drag.with =
+          sel.t === "room"
+            ? [...P.items, ...P.stairs]
+                .filter(
+                  (q) =>
+                    q.f === f &&
+                    (q.r[0] + q.r[2]) / 2 > c.r[0] &&
+                    (q.r[0] + q.r[2]) / 2 < c.r[2] &&
+                    (q.r[1] + q.r[3]) / 2 > c.r[1] &&
+                    (q.r[1] + q.r[3]) / 2 < c.r[3] &&
+                    !here().some(
+                      (r) =>
+                        r !== c &&
+                        !(r.out && !c.out) &&
+                        (q.r[0] + q.r[2]) / 2 > r.r[0] &&
+                        (q.r[0] + q.r[2]) / 2 < r.r[2] &&
+                        (q.r[1] + q.r[3]) / 2 > r.r[1] &&
+                        (q.r[1] + q.r[3]) / 2 < r.r[3],
+                    ),
+                )
+                .map((q) => [q, [...q.r]])
+            : [];
+      } else {
+        const w = sel.t === "door" ? wallOf(byId(c.room), c.side, c.at).p : spot(c);
+        drag.w = w;
+      }
+    }
+  }
+  function move(e) {
+    if (!down.has(e.pointerId)) return;
+    const b = e.currentTarget.getBoundingClientRect(),
+      p = [e.clientX - b.left, e.clientY - b.top];
+    down.set(e.pointerId, p);
+    if (pinch && down.size > 1) {
+      const [a, c] = [...down.values()],
+        k = clamp((Math.hypot(a[0] - c[0], a[1] - c[1]) / pinch.d) * pinch.s, 18, 260) / pinch.s,
+        m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+      s = pinch.s * k;
+      ox = m[0] - (pinch.m[0] - pinch.ox) * k;
+      oy = m[1] - (pinch.m[1] - pinch.oy) * k;
+      fit = false;
+      return draw();
+    }
+    const d = drag;
+    if (!d) return;
+    const dx = p[0] - d.p[0],
+      dy = p[1] - d.p[1];
+    if (!d.moved && Math.hypot(dx, dy) < 7) return;
+    if (!d.moved) {
+      d.moved = 1;
+      if (d.kind !== "pan") mark();
+    }
+    guide = [];
+    if (d.kind === "pan") {
+      ox = d.ox + dx;
+      oy = d.oy + dy;
+      fit = false;
+      return draw();
+    }
+    const o = find(sel);
+    if (d.kind === "edge") {
+      const ax = d.i % 2,
+        v = d.at + (ax ? dy : dx) / s;
+      if (sel.t === "room") {
+        d.set ??= group(o, d.i);
+        d.yards ??= yards(d.set);
+        const g = pull(
+          v,
+          ax,
+          d.set.map((q) => q[0]),
+        );
+        if (g != null) guide = [[ax, g]];
+        moveEdge(d.set, g ?? snap5(v));
+        reach(d.yards, o.r[d.i]);
+      } else {
+        const low = d.i < 2,
+          n = snap5(v);
+        o.r[d.i] = low ? Math.min(n, o.r[d.i + 2] - 0.3) : Math.max(n, o.r[d.i - 2] + 0.3);
+        if (o.kind === "round" || o.kind === "pond") {
+          const w = Math.abs(o.r[ax + 2] - o.r[ax]),
+            m = (o.r[1 - ax] + o.r[3 - ax]) / 2;
+          o.r[1 - ax] = m - w / 2;
+          o.r[3 - ax] = m + w / 2;
+        }
+      }
+      sizes();
+    } else if (o.r) {
+      const by = [dx / s, dy / s].map((v, ax) => {
+        const lo = d.r[ax] + v,
+          hi = d.r[ax + 2] + v;
+        if (sel.t === "room") {
+          const a = pull(lo, ax, [o]),
+            c = pull(hi, ax, [o]);
+          if (a != null && (c == null || Math.abs(a - lo) <= Math.abs(c - hi))) {
+            guide.push([ax, a]);
+            return a - d.r[ax];
+          }
+          if (c != null) {
+            guide.push([ax, c]);
+            return c - d.r[ax + 2];
+          }
+        }
+        return snap5(lo) - d.r[ax];
+      });
+      const go = (r) => r.map((v, i) => +(v + by[i % 2]).toFixed(3));
+      o.r = go(d.r);
+      for (const [q, r] of d.with) q.r = go(r);
+    } else {
+      const w = [d.w[0] + dx / s, d.w[1] + dy / s];
+      if (sel.t === "door") {
+        const n = nearestWall(w, o.w);
+        if (n) {
+          Object.assign(o, { room: n.room, side: n.side, at: +n.at.toFixed(4) });
+          settleDoor(o);
+        }
+      } else {
+        const r = pieces(byId(o.room))
+          .map((q) => [Math.hypot(Math.max(q.r[0] - w[0], 0, w[0] - q.r[2]), Math.max(q.r[1] - w[1], 0, w[1] - q.r[3])), q])
+          .sort((a, c) => a[0] - c[0])[0][1];
+        o.room = r.id;
+        o.p = place(r, w);
+        o.set = 1;
+      }
+    }
+    draw();
+  }
+  function end(e) {
+    if (!down.delete(e.pointerId)) return;
+    if (pinch) {
+      if (!down.size) pinch = null;
+      return;
+    }
+    const d = drag;
+    drag = null;
+    guide = [];
+    if (!d) return;
+    if (e.type === "pointercancel") {
+      if (before) {
+        P = JSON.parse(before);
+        before = null;
+      }
+      return draw();
+    }
+    if (d.moved) {
+      if (d.kind !== "pan") {
+        commit();
+        panel();
+      }
+      return draw();
+    }
+    if (swap) {
+      const a = find(sel),
+        b = d.hit && find(d.hit);
+      swap = false;
+      if (a && b && b !== a)
+        act(() => {
+          [a.r, b.r] = [b.r, a.r];
+          afterSwap([a, b]);
+        });
+      else {
+        panel();
+        draw();
+      }
+      return;
+    }
+    sel = d.hit || null;
+    panel();
+    draw();
+  }
+
+  /* ---------- Buttons ---------- */
+  function press(e) {
+    const b = e.target.closest("button");
+    if (!b || b.disabled) return;
+    const x = b.dataset,
+      o = find(sel);
+    if (x.mode) {
+      mode = x.mode;
+      sel = null;
+      swap = false;
+      panel();
+      return draw();
+    }
+    if (x.f) {
+      f = +x.f;
+      sel = null;
+      swap = false;
+      fit = true;
+      panel();
+      return draw();
+    }
+    if (x.n) {
+      const [k, d] = x.n.split(":"),
+        v = k === "o" ? o.w : k === "w" ? o.r[2] - o.r[0] : o.r[3] - o.r[1];
+      mark();
+      setNum(k, Math.round((v + d * 0.1) * 20) / 20);
+      commit();
+      const i = q$(`[data-v=${k}]`);
+      if (k === "o") i.value = m2(o.w);
+      else sizes();
+      return draw();
+    }
+    if (x.add)
+      return act(() => {
+        const [k, n, w, d] = ADD.find((a) => a[0] === x.add),
+          r = thingSpot(w, d, k !== "stairs" && here().some((q) => q.out)),
+          id = "x" + uid();
+        if (k === "stairs") {
+          P.stairs.push({ id, f, r, up: "N" });
+          sel = { t: "stairs", id };
+        } else {
+          P.items.push({ id, name: n, kind: k, f, r });
+          sel = { t: "item", id };
+        }
+      });
+    ({
+      save: keep,
+      leave,
+      undo: () => step(undo, redo),
+      redo: () => step(redo, undo),
+      noswap: () => {
+        swap = false;
+        panel();
+      },
+      swap: () => {
+        swap = true;
+        panel();
+      },
+      fit: () => {
+        fit = true;
+        draw();
+      },
+      reset: () => {
+        act(() => {
+          P = load(null);
+          sel = null;
+          f = 0;
+          fit = true;
+        });
+        floors();
+        panel();
+      },
+      up: () => {
+        act(() => {
+          const all = P.rooms.filter((r) => !r.out).map((r) => r.r),
+            x = Math.min(...all.map((r) => r[0])),
+            z = Math.min(...all.map((r) => r[1]));
+          P.floors.push({ id: "f" + uid(), name: "Upstairs" });
+          f = P.floors.length - 1;
+          fit = true;
+          P.rooms.push({ id: "n" + uid(), name: "New room", f, r: boxAt(x, z, 4, 4), kind: "plain" });
+        });
+        floors();
+        panel();
+      },
+      down: () => {
+        act(() => {
+          const gone = new Set(P.rooms.filter((r) => r.f === f).map((r) => r.id));
+          P.rooms = P.rooms.filter((r) => !gone.has(r.id));
+          P.openings = P.openings.filter((q) => !gone.has(q.room));
+          P.floors.splice(f, 1);
+          for (const k of ["stairs", "items"]) P[k] = P[k].filter((q) => q.f !== f);
+          for (const q of [...P.rooms, ...P.stairs, ...P.items]) if (q.f > f) q.f--;
+          for (const d of [...P.lamps, ...P.things]) if (gone.has(d.room)) delete d.set;
+          f = Math.max(0, f - 1);
+          fit = true;
+          rehome();
+        });
+        floors();
+        panel();
+      },
+      copy: async () => {
+        const box = q$("textarea");
+        box.select();
+        try {
+          await navigator.clipboard.writeText(box.value);
+        } catch {
+          root.ownerDocument.execCommand("copy");
+        }
+        b.textContent = "Copied";
+      },
+      paste: () => {
+        let next;
+        try {
+          next = load(JSON.parse(q$("textarea").value));
+          if (!usable(next)) throw 0;
+        } catch {
+          state = "That isn’t a house layout.";
+          return tell();
+        }
+        act(() => {
+          P = next;
+          f = 0;
+          sel = null;
+          fit = true;
+        });
+        floors();
+        panel();
+      },
+      turn: () =>
+        act(() => {
+          o.turn = ((o.turn || 0) + 1) % 4;
+        }),
+      spin: () =>
+        act(() => {
+          o.up = { N: "E", E: "S", S: "W", W: "N" }[o.up];
+          reshape(o, o.r[3] - o.r[1], o.r[2] - o.r[0]);
+        }),
+      room: () => {
+        act(() => {
+          const id = "n" + uid();
+          P.rooms.push({ id, name: "New room", f, r: roomSpot(), kind: "plain" });
+          fit = true;
+          sel = { t: "room", id };
+        });
+        q$("[data-name]")?.select();
+      },
+      door: () => opening(1),
+      window: () => opening(0),
+      bin: () => {
+        if (sel.t === "room") return removeRoom(o);
+        act(() => {
+          const k = { door: "openings", item: "items", stairs: "stairs" }[sel.t];
+          P[k] = P[k].filter((q) => q !== o);
+          sel = null;
+        });
+      },
+    })[x.e]?.();
+  }
+  const usable = (p) =>
+    p.floors.length > 0 &&
+    p.floors.length < 5 &&
+    p.floors.every((q, i) => q.name && p.rooms.some((r) => r.f === i && !r.out)) &&
+    [...p.rooms, ...p.stairs, ...p.items].every((q) => q.r?.length === 4 && q.r.every(Number.isFinite) && p.floors[q.f]) &&
+    p.openings.every((o) => p.rooms.some((r) => r.id === o.room) && "NESW".includes(o.side) && Number.isFinite(o.at + o.w));
+  const opening = (door) =>
+    act(() => {
+      const n = nearestWall(centre(), door ? 0.8 : 1.2);
+      if (!n) return;
+      const o = { id: "o" + uid(), name: door ? "Door" : "Window", room: n.room, side: n.side, at: n.at, w: door ? 0.8 : 1.2, ...(door && { door }) };
+      P.openings.push(o);
+      settleDoor(o);
+      sel = { t: "door", id: o.id };
+    });
+  function typed(e) {
+    const x = e.target,
+      o = find(sel);
+    if (x.dataset.floor !== undefined) {
+      mark();
+      P.floors[f].name = x.value.trim() || "Floor";
+      return;
+    }
+    if (x.dataset.name !== undefined && o) {
+      mark();
+      o.name = x.value.trim() || "Unnamed";
+      draw();
+    }
+  }
+  function chosen(e) {
+    const x = e.target,
+      o = find(sel);
+    if (x.dataset.floor !== undefined) {
+      commit();
+      return (floors(), panel());
+    }
+    if (x.dataset.name !== undefined) {
+      if (sel?.t === "room" && o) {
+        if (o.kind === "plain") furnish(o, kindOf(o.name));
+        rehome();
+      }
+      commit();
+      panel();
+      return draw();
+    }
+    if (x.dataset.v) {
+      mark();
+      setNum(x.dataset.v, parseFloat(x.value.replace(",", ".")));
+      commit();
+      panel();
+      return draw();
+    }
+    if (x.dataset.s === "follow") {
+      follow = x.checked;
+      return;
+    }
+    if (!o || !x.dataset.s) return;
+    act(() => {
+      if (x.dataset.s === "kind") furnish(o, x.value);
+      if (x.dataset.s === "area") {
+        for (const q of P.rooms) if (x.value && q.area === x.value) q.area = "";
+        o.area = x.value;
+        rehome();
+        return;
+      }
+      if (x.dataset.s === "sensor") {
+        for (const q of P.openings) if (q.sensor === x.value) delete q.sensor;
+        if (x.value) o.sensor = x.value;
+        else delete o.sensor;
+        settleDoor(o);
+        return;
+      }
+      if (x.dataset.s === "door") {
+        o.door = x.value ? 1 : 0;
+        settleDoor(o);
+      }
+      if (x.dataset.s === "of") {
+        if (x.value) {
+          for (const k of P.rooms) if (k.of === o.id) k.of = x.value;
+          o.of = x.value;
+          delete o.out;
+        } else {
+          delete o.of;
+          if (P.rooms.some((r) => r !== o && r.name === o.name)) o.name += " 2";
+        }
+      }
+    });
+  }
+  const furnish = (o, k) => {
+    o.kind = k;
+    if (k === "garden") o.out = 1;
+    else delete o.out;
+  };
+
+  on = true;
+  P = load(saved);
+  kept = saved ? JSON.stringify(planOf(P)) : first;
+  el.innerHTML = `<header><div class="top"><h2>Edit house layout</h2><span id="e-state" role="status"></span><button type="button" data-e="leave" class="ghost">Close</button><button type="button" data-e="save" class="go" disabled>Save</button></div><div class="bar"><div class="seg" id="e-floors"></div><button data-e="fit" class="ic" aria-label="Show the whole floor" hidden>${picture("fit")}</button><button data-e="undo" class="ic" aria-label="Undo">${picture("undo")}</button><button data-e="redo" class="ic" aria-label="Redo">${picture("redo")}</button></div></header><div class="seg modes">${MODES.map(([k, n]) => `<button data-mode="${k}">${n}</button>`).join("")}</div><svg class="board" role="img" aria-label="Edit house layout"></svg><div id="e-panel"></div>`;
+  const v = q$("svg.board");
+  v.onpointerdown = start;
+  v.onpointermove = move;
+  v.onpointerup = v.onpointercancel = end;
+  v.onwheel = (e) => {
+    e.preventDefault();
+    const b = v.getBoundingClientRect(),
+      p = [e.clientX - b.left, e.clientY - b.top],
+      n = clamp(s * Math.exp(-e.deltaY * 0.0015), 18, 260),
+      k = n / s;
+    ox = p[0] - (p[0] - ox) * k;
+    oy = p[1] - (p[1] - oy) * k;
+    s = n;
+    fit = false;
+    draw();
+  };
+  el.onclick = press;
+  el.oninput = typed;
+  el.onchange = chosen;
+  el.onkeydown = (e) => {
+    e.stopPropagation();
+    if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();
+    if (e.key === "Escape") leave();
+  };
+  const watch = new ResizeObserver(() => draw());
+  watch.observe(v);
+  floors();
+  panel();
+  draw();
+  q$("[data-e=leave]").focus({ preventScroll: true });
+  return { peek: () => ({ P, sel, s, ox, oy, f, state, undo: undo.length, plan: planOf(P) }) };
+}
+
+/* Opens it over Settings, full screen. Resolves with whether anything was saved. */
+export async function openHouseEditor(hass, host) {
+  const result = await hass.callWS({ type: "sentient/dashboard" });
+  if (!result?.settings?.house) throw new Error("The house view is switched off.");
+  await import("/sentient_frontend/sentient-dashboard-card.js"); // it knows which lights, plugs and sensors this house's dashboard shows
+  const stock = inventory(hass, customElements.get("sentient-dashboard-card").profileFor(hass, result.settings));
+  useFont();
+  const outer = document.createElement("div"),
+    root = outer.attachShadow({ mode: "open" }),
+    el = document.createElement("div");
+  outer.className = "house-editor";
+  el.id = "edit";
+  el.setAttribute("role", "dialog");
+  el.setAttribute("aria-modal", "true");
+  el.setAttribute("aria-label", "Edit house layout");
+  root.innerHTML = `<style>${EDITOR_CSS}</style>`;
+  root.append(el);
+  (host || document.body).append(outer);
+  return new Promise((resolve, reject) => {
+    try {
+      outer.editor = editor({
+        el,
+        root,
+        hass,
+        stock,
+        saved: result.settings.house.plan,
+        save: (plan) => hass.callWS({ type: "sentient/dashboard/save_house", revision: result.house_revision, plan }),
+        done: (changed) => {
+          outer.remove();
+          resolve(changed);
+        },
+      });
+    } catch (error) {
+      outer.remove();
+      return reject(error);
+    }
+    if (!/^en(-|$)/i.test(String(hass.locale?.language || hass.language || "en")))
+      import("/sentient_frontend/sentient-i18n.js").then(
+        (m) => m.attach(root, hass),
+        () => {},
+      );
+  });
+}

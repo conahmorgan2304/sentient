@@ -15,6 +15,10 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.92.0": [
+        "See your home as a 3D model: rooms lit by their real lights, open doors, temperatures, cameras and what Sentient remembers, with the last day to look back through. Switch on “House view” in Settings.",
+        "Draw your own layout in Settings → This page: drag rooms, doors, windows and stairs until it matches your home. One tap switches between the house and the dashboard.",
+    ],
     "1.91.1": [
         "A thermostat that was only left switched on is no longer said to have been heating all week.",
     ],

@@ -21,6 +21,7 @@ test("panel top bar is padded clear of the phone's status bar and notch", () => 
 test("dashboard opened as its own page fits inside the safe area", () => {
   assert.match(dashboard, /:host\(\[panel\]\)\{height:100dvh;--sat:var\(--safe-area-inset-top/);
   assert.match(dashboard, /:host\(\[panel\]\) \.safe\{inset:var\(--sat\) var\(--sar\) var\(--sab\) var\(--sal\)\}/);
-  assert.match(dashboard, /<div class="safe" aria-hidden="true"><\/div><div class="stage inactive">/);
+  assert.match(dashboard, /<div class="safe" aria-hidden="true"><\/div><div class="house" hidden><\/div><div class="stage inactive">/);
+  assert.match(dashboard, /:host\(\[panel\]\) \.house\{inset:var\(--sat\) var\(--sar\) var\(--sab\) var\(--sal\)\}/);
   assert.match(dashboard, /const width = safe\?\.clientWidth/);
 });

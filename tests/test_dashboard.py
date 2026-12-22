@@ -2,9 +2,10 @@
 
 from types import SimpleNamespace
 
+import pytest
 from homeassistant.components import frontend
 from homeassistant.core import HomeAssistant
-from pytest_homeassistant_custom_component.common import MockConfigEntry
+from pytest_homeassistant_custom_component.common import MockConfigEntry, async_capture_events
 
 from custom_components.sentient.const import (
     CONF_DASHBOARD,
@@ -12,6 +13,8 @@ from custom_components.sentient.const import (
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_GROUPS,
+    CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_TILES,
     DEFAULT_DASHBOARD_CAMERAS,
@@ -20,6 +23,7 @@ from custom_components.sentient.const import (
 from custom_components.sentient.dashboard import (
     URL_PATH,
     async_register_dashboard,
+    clean_plan,
     dashboard_settings,
     group_revision,
     unregister_dashboard,
@@ -278,3 +282,113 @@ async def test_tile_editor_saves_for_admins_only_and_checks_the_revision(
     assert (await save(admin, 6, None, revision))["success"]  # back to the default tiles
     await hass.async_block_till_done()
     assert CONF_DASHBOARD_TILES not in entry.options
+
+
+HOUSE_PLAN = {
+    "floors": [{"id": "f0", "name": "Ground floor"}],
+    "rooms": [
+        {"id": "r0", "name": "Kitchen", "f": 0, "r": [0, 0, 4, 3], "kind": "kitchen", "area": "kitchen"},
+        {"id": "r1", "name": "Kitchen", "f": 0, "r": [4, 0, 6, 2], "kind": "kitchen", "of": "r0"},
+        {"id": "r2", "name": "Garden", "f": 0, "r": [0, 3, 6, 9], "kind": "garden", "out": 1},
+    ],
+    "openings": [{"id": "o0", "name": "Back door", "room": "r0", "side": "S", "at": 0.5, "w": 0.9, "door": 1,
+                  "sensor": "binary_sensor.back_door"}],
+    "stairs": [], "items": [{"id": "x0", "name": "Shed", "kind": "shed", "f": 0, "r": [1, 5, 3, 7]}],
+    "places": {"light.island": {"room": "r1", "p": [0.5, 0.25]}},
+}
+
+
+def test_house_layout_keeps_only_what_a_layout_holds():
+    plan = clean_plan({**HOUSE_PLAN, "note": "extra", "rooms": [{**HOUSE_PLAN["rooms"][0], "script": "x"}, *HOUSE_PLAN["rooms"][1:]]})
+    assert plan == HOUSE_PLAN
+    # a lamp left in a room that has since been taken away goes back to where its area puts it
+    assert clean_plan({**HOUSE_PLAN, "places": {"light.a": {"room": "gone", "p": [0, 0]}}})["places"] == {}
+
+
+@pytest.mark.parametrize("change", [
+    {"floors": []},
+    {"rooms": HOUSE_PLAN["rooms"][2:]},                                                   # a floor with only a garden
+    {"rooms": [{**HOUSE_PLAN["rooms"][0], "r": [0, 0, 0, 3]}]},                           # no width
+    {"rooms": [{**HOUSE_PLAN["rooms"][0], "r": [0, 0, float("nan"), 3]}]},
+    {"rooms": [{**HOUSE_PLAN["rooms"][0], "f": 1}]},
+    {"rooms": [{**HOUSE_PLAN["rooms"][0], "kind": "<b>"}]},
+    {"rooms": [HOUSE_PLAN["rooms"][0], HOUSE_PLAN["rooms"][0]]},                          # one id twice
+    {"rooms": [{**HOUSE_PLAN["rooms"][0], "of": "r0"}]},                                  # a part of itself
+    {"openings": [{**HOUSE_PLAN["openings"][0], "room": "r9"}]},
+    {"openings": [{**HOUSE_PLAN["openings"][0], "sensor": "<img>"}]},
+    {"items": [{"id": f"x{n}", "name": "Box", "kind": "box", "f": 0, "r": [0, 0, 1, 1]} for n in range(61)]},
+    {"places": {"light.a": {"room": "r0", "p": [2, 0]}}},
+    {"places": []},
+    {"rooms": "none"},
+])
+def test_house_layout_refuses_a_damaged_one(change):
+    if change == {"places": []}:
+        assert clean_plan({**HOUSE_PLAN, **change})["places"] == {}  # nothing placed by hand
+        return
+    with pytest.raises(ValueError):
+        clean_plan({**HOUSE_PLAN, **change})
+
+
+def test_house_view_is_sent_only_when_it_is_on():
+    options = {CONF_DASHBOARD: True, CONF_DASHBOARD_HOUSE_PLAN: HOUSE_PLAN}
+    assert "house" not in dashboard_settings(options, lambda _id: True)["settings"]
+    assert "house_revision" not in dashboard_settings(options, lambda _id: True, can_edit=True)
+
+    options[CONF_DASHBOARD_HOUSE] = True
+    result = dashboard_settings(options, lambda _id: True, can_edit=True)
+    assert result["settings"]["house"] == {"plan": HOUSE_PLAN}
+    assert result["house_revision"] == group_revision(HOUSE_PLAN)
+    assert "house_revision" not in dashboard_settings(options, lambda _id: True)
+
+    # someone who may not read an entity isn't told of it by the layout either
+    shown = dashboard_settings(options, lambda entity: entity != "binary_sensor.back_door" and entity != "light.island")
+    plan = shown["settings"]["house"]["plan"]
+    assert "sensor" not in plan["openings"][0] and plan["places"] == {} and plan["rooms"] == HOUSE_PLAN["rooms"]
+
+    # nothing drawn yet, or something unusable kept: the view makes its own from the rooms
+    for kept in (None, {"rooms": []}, "x"):
+        assert dashboard_settings({**options, CONF_DASHBOARD_HOUSE_PLAN: kept}, lambda _id: True)["settings"]["house"] == {"plan": None}
+
+
+async def test_house_layout_is_saved_by_administrators_only(
+    hass: HomeAssistant, hass_ws_client, hass_read_only_access_token
+) -> None:
+    entry = MockConfigEntry(domain=DOMAIN, title="Nova", unique_id=DOMAIN, options={CONF_DASHBOARD: True, "persona": "Nova"})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    admin = await hass_ws_client(hass)
+    reader = await hass_ws_client(hass, hass_read_only_access_token)
+    count = 0
+
+    async def save(client, plan, revision):
+        nonlocal count
+        count += 1
+        await client.send_json({"id": count, "type": "sentient/dashboard/save_house", "plan": plan, "revision": revision})
+        return await client.receive_json()
+
+    nothing = group_revision(None)
+    assert (await save(admin, HOUSE_PLAN, nothing))["error"]["code"] == "not_enabled"
+    runtime = entry.runtime_data
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_DASHBOARD_HOUSE: True})
+    await hass.async_block_till_done()
+    assert entry.runtime_data is runtime  # a dashboard setting: Sentient isn't restarted for it
+
+    changed = async_capture_events(hass, "sentient_dashboard_settings_changed")
+    assert (await save(reader, HOUSE_PLAN, nothing))["error"]["code"] == "unauthorized"
+    assert (await save(admin, {"rooms": []}, nothing))["error"]["code"] == "invalid_layout"
+    revision = (await save(admin, HOUSE_PLAN, nothing))["result"]["revision"]
+    await hass.async_block_till_done()
+    assert entry.options[CONF_DASHBOARD_HOUSE_PLAN] == HOUSE_PLAN and entry.options["persona"] == "Nova"
+    assert len(changed) == 1 and entry.runtime_data is runtime
+    assert (await save(admin, None, nothing))["error"]["code"] == "layout_changed"  # someone else saved meanwhile
+
+    # switched off, the layout stays for when it is switched on again
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_DASHBOARD_HOUSE: False})
+    await hass.async_block_till_done()
+    assert entry.options[CONF_DASHBOARD_HOUSE_PLAN] == HOUSE_PLAN
+    hass.config_entries.async_update_entry(entry, options={**entry.options, CONF_DASHBOARD_HOUSE: True})
+    await hass.async_block_till_done()
+    assert (await save(admin, None, revision))["success"]  # back to the layout made from the rooms
+    await hass.async_block_till_done()
+    assert CONF_DASHBOARD_HOUSE_PLAN not in entry.options

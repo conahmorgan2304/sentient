@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.92.0
+
+- **House view: your home as a 3D model, one tap from the Sentient Dashboard** (Settings → System → This page → House view, off by default). It sits beside the dashboard and doesn't replace it: "House" on the dashboard and "Dashboard" in the house switch between them, and each screen opens on the one it last showed. The house is in one piece until it's tapped, then opens into its floors on either side of the same orb.
+  - **Light**: rooms glow with their real lights, colour and brightness. Tap a room to light it, slide across it to dim, tap a device to switch it.
+  - **Warmth**: each room's temperature, the coolest one, and the heating to set.
+  - **Watch**: open doors and windows, where something last moved, and the cameras.
+  - **Mind**: what Sentient remembers, in the room it's about. Hidden in guest mode.
+  - The strip along the bottom goes back through the last day from Home Assistant's own records. After now it shows only what is really set, such as an alarm or sunset. Looking back never operates anything.
+  - Type a question or tap the orb to talk; both use Assist as the dashboard does.
+- **Draw your own layout** (Edit house layout, beside the other dashboard layouts in Settings; administrators only). The first layout comes from your floors and areas. Drag rooms and their edges, let one stick out further than another, join parts into an L shape, add floors, doors, windows, stairs and garden things, and copy a layout as text. Nothing changes until Save.
+- Turning it off removes the button and loads none of it; the layout you drew is kept. No AI is used to draw it, and nothing is fetched from the internet.
+- Tried in a test browser from phone to wall-tablet sizes. Not yet timed on a real tablet.
+
 ## 1.91.1
 
 - **A thermostat left on is no longer said to have been running.** "What's been used the most this week?" could end with the heating "running continuously for the whole week", when it had only been switched on. Thermostats and water heaters no longer count towards what was on longest, and a question about one says how long it was switched on, not how long it was heating.

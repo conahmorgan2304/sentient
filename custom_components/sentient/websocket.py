@@ -333,6 +333,8 @@ from .const import (
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_TILES,
+    CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_PLAN,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
     CONF_VOICE_SCRIPTS,
@@ -508,7 +510,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1559,6 +1561,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
+    websocket_api.async_register_command(hass, ws_dashboard_save_house)
     websocket_api.async_register_command(hass, ws_incident_review)
     websocket_api.async_register_command(hass, ws_route_review)
     websocket_api.async_register_command(hass, ws_security_event_feedback)
@@ -1775,6 +1778,42 @@ def ws_dashboard_save_tiles(hass: HomeAssistant, connection, msg: dict[str, Any]
             new[CONF_DASHBOARD_TILES] = tiles
         hass.config_entries.async_update_entry(entry, options=new)
     connection.send_result(msg["id"], {"revision": group_revision(tiles)})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/dashboard/save_house",
+    vol.Required("revision"): str,
+    vol.Required("plan"): vol.Any(None, dict),
+})
+@websocket_api.require_admin
+@callback
+def ws_dashboard_save_house(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Keep the layout drawn in the house view's editor, or forget it (None) and go back to the one made from the rooms."""
+    from .dashboard import clean_plan, group_revision
+
+    options = _current(entry) if (entry := _entry(hass)) is not None else {}
+    if not (options.get(CONF_DASHBOARD) and options.get(CONF_DASHBOARD_HOUSE)):
+        connection.send_error(msg["id"], "not_enabled", "Enable the house view first.")
+        return
+    saved = options.get(CONF_DASHBOARD_HOUSE_PLAN)
+    if msg["revision"] != group_revision(saved):
+        connection.send_error(msg["id"], "layout_changed", "Someone changed this layout. Reopen the editor and try again.")
+        return
+    plan = msg["plan"]
+    if plan is not None:
+        try:
+            plan = clean_plan(plan)
+        except ValueError as err:
+            connection.send_error(msg["id"], "invalid_layout", str(err))
+            return
+    if plan != saved:
+        new = {**entry.options}
+        if plan is None:
+            new.pop(CONF_DASHBOARD_HOUSE_PLAN, None)
+        else:
+            new[CONF_DASHBOARD_HOUSE_PLAN] = plan
+        hass.config_entries.async_update_entry(entry, options=new)
+    connection.send_result(msg["id"], {"revision": group_revision(plan)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/settings", vol.Optional("language"): str})

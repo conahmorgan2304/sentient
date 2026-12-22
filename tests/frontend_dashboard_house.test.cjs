@@ -1,0 +1,213 @@
+// The house view beside the Sentient Dashboard: off until it is switched on, one tap from the dashboard and back, in one piece
+// until it is tapped, nothing over anything else, real devices behind what is touched, and a layout people draw themselves.
+const {test} = require("node:test");
+const assert = require("node:assert/strict");
+const fs = require("node:fs/promises");
+const {createServer} = require("node:http");
+const {join, resolve} = require("node:path");
+const {pathToFileURL} = require("node:url");
+const {chromium} = require("playwright");
+
+const root = resolve(__dirname, "../custom_components/sentient/frontend");
+const fixture = `<!doctype html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>html,body{margin:0;background:#000;--header-height:0px}</style>
+<script>
+window.calls = [];
+window.subscribers = [];
+window.loadCardHelpers = async () => ({createCardElement() {return document.createElement("div");}});
+window.connectHome = (home, on) => {
+  window.settings = {persona:"Orbit", ...(on && {house:{plan:null}})};
+  const connection = {subscribeEvents:async (fn) => {subscribers.push(fn); return () => {};}, subscribeMessage:async () => () => {}};
+  const base = {...home, devices:{}, connection, user:{is_admin:true}, language:"en", locale:{language:"en", time_format:"24"},
+    config:{unit_system:{temperature:"°C"}, time_zone:"Europe/London"}, hassUrl:(u) => u,
+    callService:async (domain, service, data) => {calls.push([domain, service, data.entity_id]);},
+    callWS:async (msg) => {
+      if (msg.type === "sentient/dashboard") return {enabled:true, settings, group_revisions:{}, house_revision:"r1"};
+      if (msg.type === "sentient/memories") return {items:[]};
+      if (msg.type === "history/history_during_period") return {};
+      if (msg.type === "sentient/dashboard/save_house") {
+        window.saved = msg;
+        settings.house = {plan:msg.plan};
+        for (const notify of subscribers) notify();
+        return {revision:"r2"};
+      }
+      throw Error("Unexpected command " + msg.type);
+    }};
+  const deck = document.createElement("sentient-dashboard-card");
+  deck.setAttribute("panel", "");
+  document.body.append(deck);
+  deck.setConfig({});
+  deck.hass = base;
+  window.card = deck;
+};
+window.edit = async () => (await import("/sentient_frontend/sentient-dashboard-editors.js")).openEditor(card._hass, "house", document.body);
+window.inHouse = (selector) => card._house.el.shadowRoot.querySelector(selector);
+</script>
+<script type="module" src="/sentient_frontend/sentient-dashboard-card.js"></script>`;
+
+const now = new Date().toISOString();
+const entity = (id, state, attributes = {}) => [id, {entity_id:id, state, attributes, last_changed:now, last_updated:now}];
+const light = (name) => ({friendly_name:name, supported_color_modes:["brightness"]});
+const makeHome = () => ({
+  states:Object.fromEntries([
+    entity("light.cucina", "on", {...light("Cucina"), brightness:200}), entity("light.salotto", "off", light("Salotto")),
+    entity("light.letto", "off", light("Letto")), entity("light.bagno", "off", light("Bagno")),
+    entity("switch.kettle", "off", {friendly_name:"Kettle"}),
+    entity("binary_sensor.back", "on", {friendly_name:"Back door", device_class:"door"}),
+    entity("sensor.letto", "18.2", {friendly_name:"Letto", device_class:"temperature", unit_of_measurement:"°C"}),
+  ]),
+  entities:Object.fromEntries([["light.cucina", "cucina"], ["switch.kettle", "cucina"], ["binary_sensor.back", "cucina"], ["light.salotto", "salotto"],
+    ["light.letto", "letto"], ["sensor.letto", "letto"], ["light.bagno", "bagno"]].map(([id, area_id]) => [id, {entity_id:id, area_id}])),
+  areas:Object.fromEntries([["cucina", "Kitchen", "down"], ["salotto", "Living room", "down"], ["letto", "Bedroom", "up"], ["bagno", "Bathroom", "up"]]
+    .map(([area_id, name, floor_id]) => [area_id, {area_id, name, floor_id}])),
+  floors:{down:{floor_id:"down", name:"Downstairs", level:0}, up:{floor_id:"up", name:"Upstairs", level:1}},
+});
+
+test("a first layout comes from the home's own floors and areas, and a saved one is kept", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const hass = makeHome(), ids = Object.keys(hass.states);
+  const stock = plans.inventory(hass, {lights:ids.filter((id) => id.startsWith("light.")), devices:["switch.kettle"], contacts:["binary_sensor.back"]});
+  const first = plans.firstPlan(hass, stock);
+  assert.deepEqual(first.floors.map((floor) => floor.name), ["Downstairs", "Upstairs"]);
+  for (const [name, floor] of [["Kitchen", 0], ["Living room", 0], ["Bedroom", 1], ["Bathroom", 1]]) {
+    assert.equal(first.rooms.find((room) => room.name === name)?.f, floor, name);
+  }
+  const inside = first.rooms.filter((room) => !room.out && !room.of);
+  for (const [i, a] of inside.entries()) for (const b of inside.slice(i + 1)) {
+    const over = Math.min(a.r[2], b.r[2]) - Math.max(a.r[0], b.r[0]) > .01 && Math.min(a.r[3], b.r[3]) - Math.max(a.r[1], b.r[1]) > .01;
+    assert(a.f !== b.f || !over, `${a.name} is drawn over ${b.name}`);
+  }
+  const mine = structuredClone(first);
+  mine.rooms.find((room) => room.name === "Kitchen").name = "Galley";
+  assert(plans.houseOf(hass, stock, mine).rooms.some((room) => room.name === "Galley"));
+  assert(plans.firstPlan({...hass, areas:{}, floors:{}, entities:{}, states:{}}, plans.inventory({...hass, areas:{}, floors:{}, entities:{}, states:{}})).rooms.length > 0);
+});
+
+const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
+async function withPage(size, run) {
+  const asked = [];
+  const server = createServer(async (req, res) => {
+    const path = req.url.split("?")[0];
+    if (path === "/") {res.writeHead(200, {"content-type":"text/html"}).end(fixture); return;}
+    const file = path.match(/^\/sentient_frontend\/((?:vendor\/|i18n\/(?:house\/)?)?[a-z0-9.-]+\.(js|json|woff2))$/i);
+    asked.push(path);
+    const body = file && await fs.readFile(join(root, file[1])).catch(() => null);
+    if (!body) {res.writeHead(404).end(); return;}
+    res.writeHead(200, {"content-type":types[file[2]]}).end(body);
+  });
+  await new Promise((ready) => server.listen(0, "127.0.0.1", ready));
+  let browser;
+  try {
+    browser = await chromium.launch({args:["--no-sandbox", "--disable-dev-shm-usage"],
+      ...(process.env.SENTIENT_DASHBOARD_CHROMIUM && {executablePath:process.env.SENTIENT_DASHBOARD_CHROMIUM})});
+    const page = await browser.newPage({viewport:size, reducedMotion:"reduce"});   // software drawing is slow; without the glides it is one picture per step
+    page.setDefaultTimeout(40_000);   // the model is drawn in software here
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const open = async (on) => {
+      await page.goto(`http://127.0.0.1:${server.address().port}/`);
+      await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
+      await page.evaluate(([home, on]) => connectHome(home, on), [makeHome(), on]);
+      await page.waitForFunction(() => card._profile);
+    };
+    await run({page, open, asked});
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser?.close();
+    server.close();
+  }
+}
+
+const crossing = (parts) => {
+  const names = Object.keys(parts), out = [];
+  for (const [i, a] of names.entries()) for (const b of names.slice(i + 1)) {
+    const [p, q] = [parts[a], parts[b]];
+    if (p[0] < q[2] - 4 && q[0] < p[2] - 4 && p[1] < q[3] - 4 && q[1] < p[3] - 4) out.push(`${a} over ${b}`);
+  }
+  return out;
+};
+const drawn = (page) => page.evaluate(() => {
+  const {parts, orb} = card._house.inspect(), all = {...parts, orb};
+  for (const id of ["clock", "voice", "sky", "ask", "lens", "modes"]) {
+    const node = inHouse("#" + id), box = node?.getBoundingClientRect();
+    if (box?.width && box.height) all[id] = [box.left, box.top, box.right, box.bottom];
+  }
+  return all;
+});
+
+for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
+  test(`the house view is optional and one tap away (${size.width} wide)`, async () => withPage(size, async ({page, open, asked}) => {
+    // off: no button, and not a byte of it loaded
+    await open(false);
+    assert.equal(await page.locator("[data-house]").isVisible(), false);
+    assert(!asked.some((path) => path.includes("-house")), "nothing of the house view is fetched while it is off");
+
+    // on: the dashboard stays what opens until someone switches
+    await open(true);
+    await page.locator("[data-house]").waitFor({state:"visible"});
+    assert.equal(await page.evaluate(() => Boolean(card._house?.showing)), false);
+    const nav = await page.evaluate(() => [...card._nav.querySelectorAll("button")].map((b) => b.getBoundingClientRect()).map((r) => [r.left, r.right, r.height]));
+    assert.equal(nav.length, 6);
+    assert(nav.every(([left, right, height], i) => left >= 0 && right <= size.width && (!i || left >= nav[i - 1][1]) && (size.width > 600 || height >= 44)), JSON.stringify(nav));
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().settled);
+
+    // in one piece, clear of the orb and the text; a tap opens it into its floors, which stay clear of each other
+    assert.equal(await page.evaluate(() => card._house.inspect().shut), true);
+    assert.deepEqual(crossing(await drawn(page)), []);
+    const [x0, y0, x1, y1] = (await page.evaluate(() => card._house.inspect())).parts.house;
+    await page.mouse.click((x0 + x1) / 2, (y0 + y1) / 2);
+    await page.waitForFunction(() => {const now = card._house.inspect(); return !now.shut && now.cut === 0 && now.settled;});
+    assert.deepEqual(Object.keys(await page.evaluate(() => card._house.inspect().parts)), ["floor0", "floor1"]);
+    assert.deepEqual(crossing(await drawn(page)), []);
+
+    // a tap on a room lights it, and only it (beside its name, which opens the room instead)
+    const [x, y] = await page.evaluate(() => {
+      const box = [...card._house.el.shadowRoot.querySelectorAll(".tag.room")].find((tag) => tag.textContent.startsWith("Bathroom")).getBoundingClientRect();
+      return [box.left + box.width / 2, box.top - 14];
+    });
+    await page.mouse.click(x, y);
+    await page.waitForFunction(() => calls.length);
+    assert.deepEqual(await page.evaluate(() => calls), [["light", "turn_on", "light.bagno"]]);
+
+    // back to the dashboard, with its own orb back where it was; the screen remembers which it showed
+    await page.evaluate(() => inHouse("[data-leave]").click());
+    await page.waitForFunction(() => !card._house.showing && card._stage.contains(card._canvas));
+    assert.equal(await page.evaluate(() => localStorage.getItem("sentient-dashboard-view")), "dashboard");
+    await page.locator("[data-house]").click();
+    await open(true);
+    await page.waitForFunction(() => card._house?.showing);
+
+    // switched off in Settings while it is on the screen: gone at once, the dashboard is back
+    await page.evaluate(() => {delete settings.house; for (const notify of subscribers) notify();});
+    await page.waitForFunction(() => !card._house && card._stage.contains(card._canvas));
+    assert.equal(await page.locator("[data-house]").isVisible(), false);
+  }));
+
+  test(`the layout is drawn in the editor and saved only when asked (${size.width} wide)`, async () => withPage(size, async ({page, open}) => {
+    await open(true);
+    await page.evaluate(() => {edit();});
+    const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+    await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+    assert.equal(await editor.locator("[data-e=save]").isDisabled(), true);
+    const before = await peek(), board = await editor.locator("svg.board").boundingBox();
+    const kitchen = before.P.rooms.find((room) => room.name === "Kitchen");
+    const at = (x, z) => [board.x + before.ox + x * before.s, board.y + before.oy + z * before.s];
+    const middle = at((kitchen.r[0] + kitchen.r[2]) / 2, (kitchen.r[1] + kitchen.r[3]) / 2);
+    await page.mouse.click(...middle);
+    await page.mouse.move(...middle);
+    await page.mouse.down();
+    await page.mouse.move(middle[0] - 30, middle[1], {steps:4});
+    await page.mouse.move(middle[0] - 60, middle[1], {steps:4});
+    await page.mouse.up();
+    const moved = (await peek()).P.rooms.find((room) => room.id === kitchen.id);
+    assert(moved.r[0] < kitchen.r[0], "the room went where it was dragged");
+    assert.equal(await page.evaluate(() => window.saved), undefined);
+    await editor.locator("[data-e=save]").click();
+    await page.waitForFunction(() => window.saved && !document.querySelector(".house-editor"));
+    const saved = await page.evaluate(() => window.saved);
+    assert.equal(saved.revision, "r1");
+    assert.deepEqual(saved.plan.rooms.find((room) => room.id === kitchen.id).r.map((v) => v.toFixed(2)), moved.r.map((v) => v.toFixed(2)));
+  }));
+}

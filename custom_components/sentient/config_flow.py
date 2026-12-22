@@ -233,6 +233,7 @@ from .const import (
     CONF_DASHBOARD_ROOM_TEMPERATURES,
     CONF_DASHBOARD_CAMERAS,
     CONF_DASHBOARD_TALK,
+    CONF_DASHBOARD_HOUSE,
     DEFAULT_DASHBOARD_CAMERAS,
     CONF_PAGE_ADMIN_ONLY,
     CONF_SIDEBAR,
@@ -477,6 +478,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional(CONF_DASHBOARD_CAMERAS, **d(CONF_DASHBOARD_CAMERAS, DEFAULT_DASHBOARD_CAMERAS)): selector.NumberSelector(
                 selector.NumberSelectorConfig(min=1, max=20, step=1, mode=selector.NumberSelectorMode.BOX)
             ),
+            vol.Required(CONF_DASHBOARD_HOUSE, **d(CONF_DASHBOARD_HOUSE, False)): selector.BooleanSelector(),
             vol.Required("custom_pages", **d("custom_pages", False)): selector.BooleanSelector(),
             vol.Required(CONF_SUGGESTIONS, **d(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
             vol.Required(CONF_WHATS_NEW, **d(CONF_WHATS_NEW, True)): selector.BooleanSelector(),

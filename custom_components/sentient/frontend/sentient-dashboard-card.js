@@ -238,6 +238,8 @@
     .navs{display:flex;gap:6px;margin-right:auto;margin-left:12px}
     .navs button,.dock button{display:flex;align-items:center;gap:6px;padding:8px 11px;background:#081521;border:1px solid #1a4451;border-radius:9px;font-weight:750;letter-spacing:1.2px;text-transform:uppercase;font-size:calc(10px * var(--sentient-dash-text-scale,1))}
     .navs button[aria-current=page],.dock button:hover{border-color:var(--cyan);color:var(--cyan)}
+    .navs:has([data-house]:not([hidden])){gap:4px}  /* six buttons in the room five had */
+    .navs:has([data-house]:not([hidden])) button{padding:8px 7px;gap:4px;letter-spacing:.5px}
     .navs ha-icon,.dock ha-icon{color:var(--cyan);--mdc-icon-size:16px}
     .top .chips{display:flex;gap:6px;margin-right:14px}
     .top .chips span{border:1px solid #305462;color:var(--muted);padding:5px 9px;border-radius:16px;font-size:calc(9px * var(--sentient-dash-text-scale,1));text-transform:uppercase}
@@ -356,6 +358,12 @@
     .stage.phone.vision-page .deep-page{order:1}
     .stage.phone.vision-page .dock{order:2}
     .config-status{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#b6d7e5;text-align:center}
+    /* The house view stands behind the stage; only a pop-up opened from it still shows here, live cameras and all. */
+    .house{position:absolute;inset:0;isolation:isolate}
+    :host([panel]) .house{inset:var(--sat) var(--sar) var(--sab) var(--sal)}
+    .stage.under{background:none;pointer-events:none;overflow:visible}
+    .stage.under>:not(.drawer,.camera-deck,.native-actions){visibility:hidden}
+    .stage.under :is(.drawer,.camera-deck.visible){pointer-events:auto}
     .stage.inactive :is(canvas,.fallback,.rail,.dock,.navs,.chips,.deep-page){visibility:hidden}
   `;
 
@@ -384,6 +392,8 @@
       if (panel) this.setAttribute("panel", "");
     }
     getCardSize() { return 12; }
+    // which entities this house's dashboard shows, for the layout editor in Settings
+    static profileFor(hass, settings) { return bindings(hass, settings, {}, resolveTiles({}, settings)); }
     // The house's language: sentient-i18n.js swaps this card's words, as it does on the sidebar page and the hub card.
     _language(hass) {
       if (!this.shadowRoot) return;
@@ -391,7 +401,10 @@
       const language = String((hass && ((hass.locale && hass.locale.language) || hass.language)) || "en");
       if (this._i18nLoading || /^en(-|$)/i.test(language)) return;
       this._i18nLoading = import("/sentient_frontend/sentient-i18n.js").then((m) => {
-        this._i18nUpdate = m.attach(this.shadowRoot, this._hass || hass);
+        this._i18n = m;
+        const own = m.attach(this.shadowRoot, this._hass || hass);
+        this._i18nUpdate = (next) => { own(next); this._houseWords?.(next); };
+        this._translateHouse();
       }, () => { this._i18nLoading = null; });
     }
     set hass(hass) {
@@ -407,7 +420,10 @@
         else if (previous?.states[id] !== hass.states[id]) this._setCameraPicture(id, stream);
       }
       if (!this._profile) return;
-      if (previous && previous.states !== hass.states) this._captureActivations(previous.states, hass.states);
+      if (previous && previous.states !== hass.states) {
+        this._captureActivations(previous.states, hass.states);
+        this._house?.changed(previous.states, hass.states);
+      }
       if (!previous || previous.entities !== hass.entities || previous.devices !== hass.devices || previous.areas !== hass.areas) {
         this._bind();
       } else if (this._profile.watched.some((id) => previous.states[id] !== hass.states[id])) {
@@ -464,6 +480,7 @@
       this._radar = false;
       this._setDrawer("");
       this._stage?.classList.remove("has-holo");
+      this._dropHouse();
     }
     _visibility = () => {
       if (document.hidden) {
@@ -478,7 +495,7 @@
 
     _build() {
       const root = this.attachShadow({mode:"open"});
-      root.innerHTML = `<style>${css}</style><div class="safe" aria-hidden="true"></div><div class="stage inactive">
+      root.innerHTML = `<style>${css}</style><div class="safe" aria-hidden="true"></div><div class="house" hidden></div><div class="stage inactive">
         <div class="stars"></div>
         <div class="cluster"><div class="fallback" aria-hidden="true"></div>
         <canvas class="holo" aria-hidden="true"></canvas><canvas class="wires" width="1280" height="768" aria-hidden="true"></canvas>
@@ -486,7 +503,7 @@
         <button class="core" type="button" data-talk aria-label="Tap to talk to Sentient"></button>
         <div class="status"><b>Standby</b><small>Tap to talk</small></div></div>
         <div class="top"><div class="brand"><ha-menu-button></ha-menu-button><ha-icon icon="mdi:hexagon-multiple-outline" aria-hidden="true"></ha-icon></div>
-          <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}</nav>
+          <nav class="navs" aria-label="Dashboard views">${PAGES.map(([id,label,icon]) => `<button type="button" data-page="${id}"><ha-icon icon="${icon}"></ha-icon>${label}</button>`).join("")}<button type="button" data-house hidden><ha-icon icon="mdi:home-variant-outline"></ha-icon>House</button></nav>
           <div class="strip"></div><div class="chips"></div><time></time></div>
         ${RAILS.map((items,i) => `<aside class="rail ${i===0?"left":"right"}">${items.map(([id,label]) => panel(label,`<div data-rail="${id}"></div>`)).join("")}</aside>`).join("")}
         <section class="deep-page" hidden></section>
@@ -506,6 +523,7 @@
         <div class="config-status" role="status">Connecting to Sentient…</div>
       </div>`;
       this._stage = root.querySelector(".stage");
+      this._houseHolder = root.querySelector(".house");
       this._cameraDeck = root.querySelector(".camera-deck");
       this._native = root.querySelector(".native-actions");
       this._canvas = root.querySelector(".holo");
@@ -705,6 +723,68 @@
       this._syncCameras();
       this._setDrawer(this._open || "");
       this._syncForecast();
+      this._chooseView();
+      this._house?.refresh();
+    }
+    /* The house view (Settings, This page): another way of looking at the same home, one tap away. Which of the two a screen
+       shows is remembered on that screen; #house opens it once without changing that. Nothing of it loads until it is shown. */
+    get _houseOn() { return Boolean(this._settings?.settings?.house && !this._config.preview_settings); }
+    _chooseView() {
+      const hash = location.hash.slice(1);
+      let kept = "";
+      try { kept = localStorage.getItem("sentient-dashboard-view"); } catch { /* storage switched off: the dashboard shows first */ }
+      this._nav.querySelector("[data-house]").hidden = !this._houseOn;
+      const show = this._houseOn && Boolean(this._profile) && (hash === "house" || !hash && kept === "house");
+      if (!this._houseOn) this._dropHouse();
+      if (show === this._houseShown) return;
+      this._houseShown = show;
+      this._setDrawer("");
+      this._stage.classList.toggle("under", show);
+      this._houseHolder.hidden = !show;
+      if (show) this._openHouse(); else this._leaveHouse();
+    }
+    _setView(house) {
+      try { localStorage.setItem("sentient-dashboard-view", house ? "house" : "dashboard"); } catch { /* not remembered, but still shown */ }
+      if (location.hash) location.hash = ""; else this._chooseView();
+    }
+    async _openHouse() {
+      try {
+        const {createHouse} = await import("/sentient_frontend/sentient-dashboard-house.js");
+        if (!this._houseShown) return;
+        if (!this._house) {
+          this._house = createHouse({
+            hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan,
+            holo:() => this._holo, canvas:() => this._canvas, orbSize:CANVAS, orbFailed:() => this._lostHolo(),
+            mode:() => this._mode, busy:() => this._timerActive, held:() => this._held,
+            name:(id) => this._name(id), sensor:(key) => this._sensor(key), info:(id) => this._moreInfo(id),
+            talk:() => this._talk(), quick:(action) => this._quickAction(action), cameras:() => this._setDrawer("cameras"),
+            closeDrawer:() => { if (!this._open) return false; this._setDrawer(""); return true; }, leave:() => this._setView(false),
+          });
+          this._houseHolder.replaceChildren(this._house.el);
+          this._translateHouse();
+        }
+        this._house.show();
+      } catch (error) {
+        console.error("Sentient: the house view could not open", error);
+        if (this._houseShown) this._setView(false);
+      }
+    }
+    _translateHouse() {
+      if (this._i18n && this._house && !this._houseWords) this._houseWords = this._i18n.attach(this._house.el.shadowRoot, this._hass);
+    }
+    // the orb goes back to its place in the middle of the dashboard
+    _leaveHouse() {
+      this._house?.hide();
+      if (this._canvas && !this._stage.contains(this._canvas)) this._stage.querySelector(".fallback").after(this._canvas);
+    }
+    _dropHouse() {
+      if (!this._stage) return;
+      this._houseShown = false;
+      this._stage.classList.remove("under");
+      this._houseHolder.hidden = true;
+      this._leaveHouse();
+      this._house?.dispose();
+      this._house = this._houseWords = null;
     }
     async _loadHolo() {
       if (!this._profile || this._holo || this._holoLoading || !this.isConnected) return;
@@ -723,7 +803,7 @@
         const canvas = document.createElement("canvas");
         canvas.className = "holo";
         canvas.setAttribute("aria-hidden", "true");
-        this._canvas.replaceWith(canvas);
+        if (this._canvas.isConnected) this._canvas.replaceWith(canvas);
         this._canvas = canvas;
         this._holo = api.create(library, canvas, CANVAS.width, CANVAS.height);
         this._stage.classList.add("has-holo");
@@ -756,19 +836,21 @@
           for (const category of this._activationBursts) this._holo.fireSynapses(category);
           this._activationBursts.length = 0;
           if (!this._lightsInitialised) this._showRingStates();
+          if (this._houseShown) return;  // the house view draws the orb itself
           this._holo.render({mode:this._mode, boot:1, activity:this._timerActive, heldSynapses:this._held});
           // Back off consecutive failures, and give a working renderer a fresh recovery budget.
           this._retries = 0;
-        } catch {
-          this._holo.dispose();
-          this._holo = null;
-          this._stage.classList.remove("has-holo");
-          this._retryAt = time + 5000 * ++this._retries;
-          this._rays = null;
-        }
+        } catch { this._lostHolo(); }
       }
-      if (this._page === "home") this._drawWires(time);
+      if (this._page === "home" && !this._houseShown) this._drawWires(time);
     };
+    _lostHolo() {
+      this._holo?.dispose();
+      this._holo = null;
+      this._stage.classList.remove("has-holo");
+      this._retryAt = performance.now() + 5000 * ++this._retries;
+      this._rays = null;
+    }
     _state(id) { return this._hass.states?.[id]; }
     _displayState(state, override) {
       return state ? this._hass.formatEntityState?.(state, override) : undefined;
@@ -801,6 +883,7 @@
       this._stage.scrollTop = 0;
       this._renderPage();
       this._syncForecast();
+      this._chooseView();
     };
     _replace(element, html) {
       if (element._sentientContent === html) return;
@@ -1327,6 +1410,7 @@
       return {...this._paneContext(), area:(id) => this._area(id)};
     }
     _click(event) {
+      if (event.target.closest(".house")) return;  // the house view answers its own taps
       if (this._pressHeld) { this._pressHeld = false; return; }  // the press-and-hold already opened the details
       const button = event.target.closest("button");
       if (!button) {
@@ -1342,6 +1426,7 @@
       else if (button.dataset.call) this._call(button.dataset);
       else if (button.hasAttribute("data-talk")) this._talk();
       else if (button.hasAttribute("data-close")) this._setDrawer("");
+      else if (button.hasAttribute("data-house")) this._setView(true);
       else if (button.dataset.page) location.hash = button.dataset.page === "home" ? "" : button.dataset.page;
       else if (button.dataset.action) this._quickAction(button.dataset.action);
       else if (button.dataset.group) this._setDrawer(button.dataset.group === this._open ? "" : button.dataset.group);
