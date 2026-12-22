@@ -1,115 +1,19 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { wallsOf } from "./sentient-dashboard-house-plan.js";
+import { hostOf, inFront, isLow, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { EIGHTH, blocksOf, isFurniture, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
   SILL = 0.72,
   WALL = 0.09;
+const OUT = 1, // drawn only while the gardens are shown (uOut), or only while they are not
+  ALONE = 2;
 export const CY = [0, 1, 0.97],
   ICE = [0.86, 1, 1],
   HEED = [1, 0.36, 0.12];
 const LAMPS = 12,
   ROOMS = 24; // lights and rooms one floor can tell apart; past that, a room's lights are drawn as one
-
-export function boxesFor(q) {
-  // furniture, turned to suit the room: a quarter turn at a time
-  const k = (q.turn || 0) % 4;
-  if (!k) return blocksFor(q);
-  const [a, b, c, d] = q.r,
-    w = c - a,
-    h = d - b,
-    o = k % 2 ? [0, 0, h, w] : [0, 0, w, h];
-  return blocksFor({ kind: q.kind, r: o }).map(([x0, y0, z0, x1, y1, z1, s]) => {
-    const f = k === 1 ? [w - z1, x0, w - z0, x1] : k === 2 ? [w - x1, h - z1, w - x0, h - z0] : [z0, h - x1, z1, h - x0];
-    return [a + f[0], y0, b + f[1], a + f[2], y1, b + f[3], s];
-  });
-}
-function blocksFor(q) {
-  // plain blocks: [x0, y0, z0, x1, y1, z1, shade]
-  const [X0, Z0, X1, Z1] = q.r,
-    w = X1 - X0,
-    d = Z1 - Z0,
-    o = [],
-    g = 0.1,
-    add = (x, z, sw, sd, y0, y1, s = 1) => o.push([X0 + x, y0, Z0 + z, X0 + x + sw, y1, Z0 + z + sd, s]);
-  const bed = (x, z, bw, bl, pil = 1) => {
-    add(x, z, bl, bw, 0.08, 0.3, 0.7);
-    add(x + (pil ? 0 : 0.12), z + 0.03, bl - 0.12, bw - 0.06, 0.3, 0.48, 1.5);
-    const n = bw > 1.2 ? 2 : 1;
-    for (let i = 0; i < n; i++) add(pil ? x + bl - 0.5 : x + 0.1, z + 0.1 + (i * bw) / n, 0.36, bw / n - 0.2, 0.48, 0.58, 2.1);
-    add(pil ? x + bl - 0.08 : x, z, 0.08, bw, 0.08, 0.85, 0.8);
-  };
-  switch (q.kind) {
-    case "kitchen":
-      add(g, g, 0.58, d - 0.5, 0, 0.9, 1);
-      add(g, g, w * 0.55, 0.58, 0, 0.9, 1);
-      add(w - 0.75, g, 0.62, 0.62, 0, 1.02, 1.3);
-      add(g + 0.1, d * 0.44, 0.3, 0.28, 0.9, 1.04, 1.8);
-      add(g + 0.1, d * 0.17, 0.22, 0.22, 0.9, 1.04, 1.8);
-      break;
-    case "dining":
-      add(w * 0.2, d * 0.3, w * 0.46, d * 0.4, 0.7, 0.76, 1.4);
-      for (const [x, z] of [
-        [0.24, 0.34],
-        [0.6, 0.34],
-        [0.24, 0.62],
-        [0.6, 0.62],
-      ])
-        add(w * x, d * z, 0.06, 0.06, 0, 0.7, 1);
-      for (const [x, z] of [
-        [0.27, 0.1],
-        [0.47, 0.1],
-        [0.27, 0.74],
-        [0.47, 0.74],
-      ]) {
-        add(w * x, d * z, 0.38, 0.32, 0.4, 0.46, 1);
-        add(w * x, d * z + (z < 0.5 ? 0 : 0.28), 0.38, 0.04, 0.46, 0.9, 1);
-      }
-      break;
-    case "living":
-      add(g, d * 0.36, 0.9, d * 0.46, 0.1, 0.42, 1);
-      add(g, d * 0.36, 0.24, d * 0.46, 0.42, 0.82, 1);
-      add(g, d * 0.33, 0.9, 0.2, 0.1, 0.6, 1);
-      add(g, d * 0.82, 0.9, 0.2, 0.1, 0.6, 1);
-      add(g + 0.9, d * 0.72, 0.72, 0.92 * d * 0.11, 0.1, 0.42, 1);
-      add(w * 0.47, d * 0.47, 0.5, 0.95, 0.3, 0.36, 1.6);
-      add(w - 0.5, d * 0.38, 0.4, 1.7, 0.08, 0.45, 0.9);
-      add(w - 0.34, d * 0.4, 0.05, 1.45, 0.55, 1.02, 0.5);
-      add(g + 0.1, g + 0.3, 0.45, 0.45, 0, 0.55, 1.2);
-      add(w - 0.5, d * 0.22, 0.3, 0.6, 0.1, 0.6, 1.2);
-      break;
-    case "bedroom": {
-      const bw = Math.min(1.7, Math.max(d * 0.36, Math.min(1.5, d - 1.5)));
-      bed(w - 2.15, d / 2 - bw / 2, bw, 2.05);
-      add(w - 0.55, d / 2 - bw / 2 - 0.58, 0.45, 0.45, 0, 0.5, 1);
-      add(w - 0.55, d / 2 + bw / 2 + 0.13, 0.45, 0.45, 0, 0.5, 1);
-      add(g, d - 0.72, Math.min(1.8, w * 0.55), 0.58, 0, 1.03, 0.8);
-      if (d > 3) add(g, 0.3, 0.42, 1.1, 0, 0.72, 1);
-      break;
-    }
-    case "kids":
-      bed(g, g, 0.9, 1.85, 0);
-      bed(w - 1.95, d - 1.0, 0.9, 1.85);
-      add(w - 0.62, g, 0.5, 1, 0, 0.72, 1);
-      add(g, d - 0.7, 0.5, 0.6, 0, 0.95, 0.9);
-      break;
-    case "bath":
-      add(g, g, 0.7, Math.min(1.65, d - 0.3), 0, 0.55, 2);
-      add(w - 0.5, g + 0.1, 0.4, 0.55, 0.55, 0.82, 2);
-      add(w - 0.5, d - 0.75, 0.42, 0.4, 0, 0.42, 2);
-      break;
-    case "study":
-      add(g, g, w * 0.7, 0.6, 0.68, 0.74, 1.3);
-      add(w * 0.3, 0.85, 0.45, 0.45, 0.1, 0.5, 1);
-      add(w - 0.4, d * 0.4, 0.3, d * 0.5, 0, 1.02, 0.8);
-      break;
-    case "plain":
-      add(w * 0.3, d * 0.35, w * 0.3, d * 0.3, 0.35, 0.42, 1.2);
-      break;
-  }
-  return o;
-}
 
 const rnd = (
   (s) => () =>
@@ -149,19 +53,21 @@ export function buildFloor(home, f, uni) {
     .forEach((q) => slot.set(q.id, slot.get(q.of) ?? Math.min(ROOMS - 1, new Set(slot.values()).size)));
   const walls = wallsOf(home, f);
   const openings = home.openings
-    .filter((o) => rm(o.room)?.f === f)
+    .filter((o) => hostOf(home, o.room)?.f === f)
     .map((o) => {
-      const [a, b, c, d] = rm(o.room).r,
+      const host = hostOf(home, o.room),
+        low = isLow(host),
+        [a, b, c, d] = host.r,
         ns = "NS".includes(o.side),
         L = ns ? c - a : d - b,
         m = (ns ? a : b) + L * o.at,
         k = o.side === "N" ? b : o.side === "S" ? d : o.side === "W" ? a : c,
         out = { N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] }[o.side];
       const h = { a: m - o.w / 2, b: m + o.w / 2, y0: o.door ? 0 : SILL, y1: 2, id: o.id, door: o.door, inner: o.inner };
-      for (const s of walls)
+      for (const s of low ? [] : walls)
         if (s.o === (ns ? "x" : "z") && Math.abs(s.c - k) < 0.03 && s.a <= m && s.b >= m)
           s.holes.push({ ...h, a: Math.max(s.a, h.a), b: Math.min(s.b, h.b) });
-      return { ...o, ns, k, m, a: h.a, b: h.b, out };
+      return { ...o, ns, k, m, a: h.a, b: h.b, out, low, inner: low ? 0 : o.inner };
     });
   for (const s of walls) s.holes.sort((a, b) => a.a - b.a);
   const stairs = home.stairs.filter((s) => s.f === f),
@@ -181,7 +87,10 @@ export function buildFloor(home, f, uni) {
           ? [a + (c - a) * u, b, a + (c - a) * v, d]
           : [c - (c - a) * v, b, c - (c - a) * u, d];
   };
-  const boxes = rooms.flatMap((q) => boxesFor(q).map((b) => Object.assign(b, { q })));
+  const boxes = [
+    ...rooms.flatMap((q) => usual(q).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q })))),
+    ...items.filter(isFurniture).flatMap((piece) => blocksOf(piece).map((b) => Object.assign(b, { q: at(piece.r) }))),
+  ];
   for (const s of stairs)
     for (let i = 0; i < STEPS; i++) {
       const [a, b, c, d] = step(s, i);
@@ -205,7 +114,7 @@ export function buildFloor(home, f, uni) {
   const v = (p, n, s, k, q) => {
     P.push(...p);
     N.push(...n);
-    A.push(s, k, slot.get(q.id), 0);
+    A.push(s, k, slot.get(q.id), q.part ?? (q.out ? OUT : 0));
     return P.length / 3 - 1;
   };
   const face = (o, u, w, lu, lw, step, n, s, k, q) => {
@@ -228,10 +137,24 @@ export function buildFloor(home, f, uni) {
         flip ? I.push(a, c, b, a, d, c) : I.push(a, b, c, a, c, d);
       }
   };
-  const block = ([a, y0, b, c, y1, d, s = 1], step, k, q, top = 1) => {
+  const block = ([a, y0, b, c, y1, d, s = 1], step, k, q, top = 1, about) => {
     const w = c - a,
       h = y1 - y0,
       l = d - b;
+    if (about) {
+      // swung round by an eighth, so its sides run across the room
+      const p = (x, y, z) => {
+          const [X, Z] = swing([x, z], about);
+          return [X, y, Z];
+        },
+        e = EIGHTH;
+      face(p(a, y1, b), [e, 0, e], [-e, 0, e], w, l, step, [0, 1, 0], s, k, q);
+      face(p(a, y0, b), [e, 0, e], [0, 1, 0], w, h, step, [e, 0, -e], s, k, q);
+      face(p(a, y0, d), [e, 0, e], [0, 1, 0], w, h, step, [-e, 0, e], s, k, q);
+      face(p(a, y0, b), [-e, 0, e], [0, 1, 0], l, h, step, [-e, 0, -e], s, k, q);
+      face(p(c, y0, b), [-e, 0, e], [0, 1, 0], l, h, step, [e, 0, e], s, k, q);
+      return;
+    }
     if (top) face([a, y1, b], [1, 0, 0], [0, 0, 1], w, l, step, [0, 1, 0], s, k, q);
     face([a, y0, b], [1, 0, 0], [0, 1, 0], w, h, step, [0, 0, -1], s, k, q);
     face([a, y0, d], [1, 0, 0], [0, 1, 0], w, h, step, [0, 0, 1], s, k, q);
@@ -244,9 +167,10 @@ export function buildFloor(home, f, uni) {
     const [a, b, c, d] = q.r;
     face([a, q.out ? -0.007 : 0, b], [1, 0, 0], [0, 0, 1], c - a, d - b, q.out ? 0.16 : 0.1, [0, 1, 0], 1, q.out ? 3 : wood[q.kind] ? 1 : 2, q);
   }
-  for (const b of boxes) block(b, 0.16, 0, b.q);
+  for (const b of boxes) block(b, 0.16, 0, b.q, 1, b.about);
+  let part = 0;
   const line = [],
-    L = (a, b, c, al, w = 2) => line.push([a, b, c, al, w]);
+    L = (a, b, c, al, w = 2) => line.push([a, b, c, al, w, part]);
   for (const s of walls) {
     const cuts = [[s.a, s.b, 0, CUT]];
     for (const h of s.holes) {
@@ -278,22 +202,27 @@ export function buildFloor(home, f, uni) {
         [x1, z0],
         [x1, z1],
         [x0, z1],
-      ];
+      ].map((p) => (b.about ? swing(p, b.about) : p));
     if (Math.max(x1 - x0, z1 - z0) < 0.2) continue;
+    part = b.q.out ? OUT : 0;
     c.forEach(([x, z], i) => {
       const [X, Z] = c[(i + 1) % 4];
       L([x, y1, z], [X, y1, Z], CY, 0.3, 1.5);
       if (y1 - y0 > 0.2) L([x, y0, z], [x, y1, z], CY, 0.13, 1.4);
     });
   }
-  /* the plate it stands on */
-  const xs = rooms.flatMap((q) => [q.r[0], q.r[2]]),
-    zs = rooms.flatMap((q) => [q.r[1], q.r[3]]),
-    edge = f ? 0.1 : 0.22,
-    box = [Math.min(...xs) - edge, Math.min(...zs) - edge, Math.max(...xs) + edge, Math.max(...zs) + edge],
-    fake = { id: rooms[0].id };
-  {
-    const [a, b, c, d] = box;
+  /* the plate it stands on: the whole plot, and the smaller one that takes its place while the gardens are left out */
+  const edge = f ? 0.1 : 0.22,
+    plate = (set) => [0, 1, 2, 3].map((i) => (i < 2 ? Math.min(...set.map((q) => q.r[i])) - edge : Math.max(...set.map((q) => q.r[i])) + edge)),
+    box = plate(rooms);
+  for (const [[a, b, c, d], which] of rooms.some((q) => q.out)
+    ? [
+        [box, OUT],
+        [plate(inside), ALONE],
+      ]
+    : [[box, 0]]) {
+    part = which;
+    const fake = { id: rooms[0].id, part: which };
     block([a, -0.2, b, c, -0.015, d, 0.5], 0.8, 6, fake);
     for (const [y, al, w] of [
       [-0.015, 0.85, 2.4],
@@ -315,17 +244,28 @@ export function buildFloor(home, f, uni) {
     ])
       L([x, -0.2, z], [x, -0.015, z], CY, 0.5);
   }
+  part = OUT;
   for (const yard of rooms.filter((q) => q.out)) {
     const [a, b, c, d] = yard.r,
       n = Math.max(1, Math.round((c - a) / 0.3)),
       k = Math.max(1, Math.round((d - b) / 0.32));
-    for (let i = 0; i <= n; i++) {
-      const x = a + ((c - a) * i) / n;
-      L([x, 0, d], [x, 0.55, d], CY, 0.3, 1.5);
-    }
-    L([a, 0.55, d], [c, 0.55, d], CY, 0.5, 1.8);
-    for (let i = 0; i <= k; i++) for (const x of [a, c]) L([x, 0, b + ((d - b) * i) / k], [x, 0.55, b + ((d - b) * i) / k], CY, 0.3, 1.5);
-    for (const x of [a, c]) L([x, 0.55, b], [x, 0.55, d], CY, 0.5, 1.8);
+    // a fence, with a gap wherever there is a gate
+    const fence = (side, from, to, count, p) => {
+      const gates = openings.filter((o) => o.room === yard.id && o.side === side).sort((q, r) => q.a - r.a);
+      for (let i = 0; i <= count; i++) {
+        const u = from + ((to - from) * i) / count;
+        if (!gates.some((o) => u > o.a && u < o.b)) L(p(u, 0), p(u, 0.55), CY, 0.3, 1.5);
+      }
+      let u = from;
+      for (const o of [...gates, { a: to, b: to }]) {
+        if (o.a > u) L(p(u, 0.55), p(o.a, 0.55), CY, 0.5, 1.8);
+        u = Math.max(u, o.b);
+      }
+    };
+    const ahead = inFront(home, yard);
+    fence(ahead ? "N" : "S", a, c, n, (u, y) => [u, y, ahead ? b : d]);
+    fence("W", b, d, k, (u, y) => [a, y, u]);
+    fence("E", b, d, k, (u, y) => [c, y, u]);
   }
   const ring = (x, z, r, y, al, m = 30) => {
     for (let i = 0; i < m; i++) {
@@ -379,7 +319,8 @@ export function buildFloor(home, f, uni) {
     L1 = new Float32Array(count * 4),
     L2 = new Float32Array(count * 4),
     ao = new Float32Array(count);
-  const block1 = (ax, ay, az, bx, by, bz) => {
+  const solid = boxes.filter(([a, y0, b, c, y1, d]) => y1 - y0 > 0.03 && Math.max(c - a, d - b) > 0.12 && Math.min(c - a, d - b) > 0.02); // a tap or a handle casts no shadow worth working out
+  const block1 = (ax, ay, az, bx, by, bz, solids = solid) => {
     const dx = bx - ax,
       dy = by - ay,
       dz = bz - az;
@@ -401,12 +342,25 @@ export function buildFloor(home, f, uni) {
         }
       if (!hole) return 1;
     }
-    for (const b of boxes) {
+    for (const b of solids) {
       let t0 = 0,
-        t1 = 1;
+        t1 = 1,
+        ox = ax,
+        oz = az,
+        rx = dx,
+        rz = dz;
+      if (b.about) {
+        // the ray turned back the other way, instead of the box
+        const x = ax - b.about[0],
+          z = az - b.about[1];
+        ox = b.about[0] + (x + z) * EIGHTH;
+        oz = b.about[1] + (z - x) * EIGHTH;
+        rx = (dx + dz) * EIGHTH;
+        rz = (dz - dx) * EIGHTH;
+      }
       for (let k = 0; k < 3; k++) {
-        const o = k ? (k === 1 ? ay : az) : ax,
-          d = k ? (k === 1 ? dy : dz) : dx,
+        const o = k ? (k === 1 ? ay : oz) : ox,
+          d = k ? (k === 1 ? dy : rz) : rx,
           lo = b[k],
           hi = b[k + 3];
         if (Math.abs(d) < 1e-7) {
@@ -450,6 +404,10 @@ export function buildFloor(home, f, uni) {
     }
     let open = 0,
       sum = 0;
+    const close = solid.filter((b) => {
+      const e = b.about ? 1.4 + Math.max(b[3] - b[0], b[5] - b[2]) : 0.95;
+      return px > b[0] - e && px < b[3] + e && pz > b[2] - e && pz < b[5] + e && py < b[4] + e;
+    });
     for (const s of sph) {
       let [x, y, z] = s;
       if (ny < 0.5) {
@@ -459,7 +417,7 @@ export function buildFloor(home, f, uni) {
       const w = x * nx + y * ny + z * nz;
       if (w <= 0) continue;
       sum += w;
-      if (!block1(px, py, pz, px + x * 0.9, py + y * 0.9, pz + z * 0.9)) open += w;
+      if (!block1(px, py, pz, px + x * 0.9, py + y * 0.9, pz + z * 0.9, close)) open += w;
     }
     ao[i] = sum ? open / sum : 1;
     lamps.forEach((l, j) => {
@@ -514,12 +472,12 @@ export function buildFloor(home, f, uni) {
     uniforms: u,
     vertexShader: `
     attribute vec4 aA,l0,l1,l2; attribute float ao; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
-    varying vec3 vI,vP,vN; varying float vS,vK,vO,vH; varying vec4 vR;
-    void main(){ int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vO=ao; vP=position; vN=normal;
+    varying vec3 vI,vP,vN; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uOut;
+    void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vO=ao; vP=position; vN=normal;
       vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-    fragmentShader: `varying vec3 vI,vP,vN; varying float vS,vK,vO,vH; varying vec4 vR; uniform float uDim,uAmb,uT,uRain;
+    fragmentShader: `varying vec3 vI,vP,vN; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uDim,uAmb,uT,uRain;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
-    void main(){ vec3 alb=vec3(.30,.34,.36)*vS; float amb=1.;
+    void main(){ if(vQ<.004) discard; vec3 alb=vec3(.30,.34,.36)*vS; float amb=1.;
       if(vK>.5&&vK<1.5){ float r=floor(vP.x/.17); float j=fract(vP.z/1.3+h1(vec2(r,3.))); float gap=smoothstep(0.,.05,fract(vP.x/.17))*smoothstep(0.,.012,j); alb=mix(vec3(.30,.27,.25),vec3(.40,.35,.31),h1(vec2(r,floor(vP.z/1.3+h1(vec2(r,3.))))))*(.55+.45*gap); }
       else if(vK>1.5&&vK<2.5){ vec2 g=abs(fract(vP.xz/.42)-.5); alb=vec3(.36,.40,.42)*(1.-.4*smoothstep(.47,.49,max(g.x,g.y))); }
       else if(vK>2.5&&vK<3.5){ float n=h1(floor(vP.xz*14.)); alb=mix(vec3(.13,.21,.18),vec3(.2,.3,.24),n); amb=1.25;
@@ -530,14 +488,14 @@ export function buildFloor(home, f, uni) {
       if(vK>4.5&&vK<5.5) c=vec3(0.,.42,.44); if(vK>5.5) c=vec3(.0,.035,.045)*(vN.y>.5?1.:1.8);
       if(vN.y>.5&&vK>.5&&vK<3.5){ c=mix(c,vR.rgb*(.30+.35*vO)+c*.45,vR.a); }
       if(vK<4.5) c+=vR.rgb*vR.a*.10*vO+vec3(0.,.10,.11)*vH*(.4+.6*vO);
-      c=1.-exp(-c*1.55); c=pow(c,vec3(.82)); gl_FragColor=vec4(c*uDim,1.); }`,
+      c=1.-exp(-c*1.55); c=pow(c,vec3(.82)); gl_FragColor=vec4(c*uDim,1.)*vQ; }`,
   });
   const group = new T.Group(),
     mesh = new T.Mesh(geo, mat);
   mesh.frustumCulled = false;
   group.add(mesh);
   const still = new Lines(line.length + 4, uni, u.uDim);
-  for (const [a, b, c, al, w] of line) still.seg(a, b, c, al, w);
+  for (const [a, b, c, al, w, which] of line) still.seg(a, b, c, al, w, 0, which);
   still.end();
   group.add(still.mesh);
   const live = new Lines(420, uni, u.uDim);
@@ -590,7 +548,7 @@ export function shellOf(home, f, uni, F) {
   const outer = wallsOf(home, f).filter((s) => s.outer),
     ends = new Map(),
     holes = home.openings
-      .filter((o) => !o.inner && rm(o.room)?.f === f)
+      .filter((o) => !o.inner && rm(o.room)?.f === f && !rm(o.room).out)
       .map((o) => {
         const [a, b, c, d] = rm(o.room).r,
           ns = "NS".includes(o.side),
@@ -744,7 +702,7 @@ export class Lines {
       ["iA", 3],
       ["iB", 3],
       ["iC", 4],
-      ["iW", 2],
+      ["iW", 3],
     ])
       g.setAttribute(k, (this[k] = new T.InstancedBufferAttribute(new Float32Array(max * n), n)));
     this.mesh = new T.Mesh(
@@ -758,9 +716,9 @@ export class Lines {
         blendDst: T.OneFactor,
         side: T.DoubleSide,
         uniforms: { ...uni, uDim: dim },
-        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC; attribute vec2 iW; uniform vec2 uRes; uniform float uPx; varying float vS,vL; varying vec4 vC; varying float vF;
-        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; }`,
-        fragmentShader: `varying float vS,vL,vF; varying vec4 vC; uniform float uT,uDim; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
+        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC; attribute vec3 iW; uniform vec2 uRes; uniform float uPx,uOut; varying float vS,vL,vQ; varying vec4 vC; varying float vF;
+        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=iW.z<.5?1.:iW.z<1.5?uOut:1.-uOut; }`,
+        fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; uniform float uT,uDim; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
       }),
     );
     this.mesh.frustumCulled = false;
@@ -770,14 +728,14 @@ export class Lines {
   start() {
     this.n = 0;
   }
-  seg(a, b, c = CY, al = 1, w = 2, flow = 0) {
+  seg(a, b, c = CY, al = 1, w = 2, flow = 0, part = 0) {
     const i = this.n;
     if (i >= this.max) return;
     this.n++;
     this.iA.array.set(a, i * 3);
     this.iB.array.set(b, i * 3);
     this.iC.array.set([c[0], c[1], c[2], al], i * 4);
-    this.iW.array.set([w, flow], i * 2);
+    this.iW.array.set([w, flow, part], i * 3);
   }
   path(p, c, al, w, flow) {
     for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow);
@@ -901,4 +859,41 @@ export function figures(max, uni, dim) {
       m.visible = this.n > 0;
     },
   };
+}
+
+/* what the cameras on one floor can see: light lying on the ground, with a pulse running out from each camera */
+export function sights(home, f, uni, dim) {
+  const cameras = home.cameras.filter((camera) => home.rooms.find((room) => room.id === camera.room).f === f).slice(0, 16),
+    walls = wallsOf(home, f),
+    at = [],
+    way = [];
+  const views = cameras.map((camera, i) => {
+    const { x, z, edge } = sightOf(home, camera, walls);
+    for (let k = 1; k < edge.length; k++) {
+      at.push(x, 0.05, z, edge[k - 1][0], 0.05, edge[k - 1][1], edge[k][0], 0.05, edge[k][1]);
+      for (const p of [null, edge[k - 1], edge[k]]) way.push(p ? Math.hypot(p[0] - x, p[1] - z) : 0, camera.far, i);
+    }
+    return { camera, x, z, edge };
+  });
+  const g = new T.BufferGeometry(),
+    colours = Array.from({ length: 16 }, () => new T.Vector4());
+  g.setAttribute("position", new T.Float32BufferAttribute(at, 3));
+  g.setAttribute("aW", new T.Float32BufferAttribute(way, 3));
+  const mesh = new T.Mesh(
+    g,
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: T.DoubleSide,
+      blending: T.CustomBlending,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneFactor,
+      uniforms: { ...uni, uDim: dim, uS: { value: colours } },
+      vertexShader: `attribute vec3 aW; uniform vec4 uS[16]; varying vec3 vC; varying vec2 vW; void main(){ vec4 s=uS[int(aW.z+.5)]; vC=s.rgb*s.a; vW=aW.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+      fragmentShader: `varying vec3 vC; varying vec2 vW; uniform float uT,uDim; void main(){ float u=vW.x/vW.y; float p=fract(uT*.22)*1.35; float a=.10+.20*(1.-u)*(1.-u)+.22*smoothstep(.16,0.,abs(u-p))*(1.-u*.6); gl_FragColor=vec4(vC*uDim*a,0.); }`,
+    }),
+  );
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  return { mesh, views, colours };
 }

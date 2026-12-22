@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.94.0
+
+- **Furnish the 3D house yourself.** Edit house layout has a Furniture tab: drag, turn, resize, add or remove every piece, bunk beds included. A room is yours once you change something in it.
+- **Things go in any room on the same floor.** A light or plug from the kitchen can now stand in the dining room next to it.
+- **Cameras on the house.** Under Things, put a camera where it is fixed, turn it, and set its height and how far and how wide it sees. Under Watch, the house shows the ground each one covers, stopped by walls, and tapping one opens its live picture. Only cameras you put in place are shown. "Cameras in the House view" in Settings hides them and keeps their places.
+- **Garden gates and shed doors.** Under Doors, add a gate to a fence or a door to a shed and pick its sensor.
+- **Gardens stay out of the way.** The open house shows its rooms only; tap a garden's name to open it. A garden is drawn at its real length, up to 30 m, and there can be one at the front too.
+- **"All lights" groups and speaker or tablet settings** are left out of a room's row of lights.
+
 ## 1.93.6
 
 - **The 3D house is smooth on slower tablets.** On a tablet whose page is scaled down, it was drawn with about twice as many pixels as the screen has: 17 frames a second on one wall tablet. It now watches its own speed and draws fewer pixels when that helps, never softer than 0.85 of a pixel for each point on the page. If fewer pixels bring nothing, it goes back to full sharpness.

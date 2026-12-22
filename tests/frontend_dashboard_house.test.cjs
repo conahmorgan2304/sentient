@@ -142,6 +142,73 @@ test("the garden is on the ground outside, never a storey of the house", async (
   assert.equal(plans.houseOf(named, stockOf(named, ["yard", "step"]), balcony).floors.length, 3, "a floor with a real room on it stays");
 });
 
+test("furniture: every kind can be drawn any way round, and a room is furnished until somebody arranges it", async () => {
+  const kit = await import(pathToFileURL(join(root, "sentient-dashboard-house-furniture.js")));
+  for (const [kind, [name, w, d]] of Object.entries(kit.FURNITURE)) {
+    const piece = {kind, r:[1, 2, 1 + w, 2 + d], turn:0};
+    for (let i = 0; i < 8; i++) {
+      const blocks = kit.blocksOf(piece);
+      assert(name && blocks.length && blocks.every((b) => b[3] > b[0] && b[4] > b[1] && b[5] > b[2] && b[1] >= 0), `${kind} turned ${i}`);
+      assert.equal(Boolean(blocks[0].about), i % 2 === 1);
+      assert(blocks.every((b) => b[0] > piece.r[0] - .06 && b[3] < piece.r[2] + .06 && b[2] > piece.r[1] - .06 && b[5] < piece.r[3] + .06), `${kind} turned ${i} stays on its floor`);
+      kit.turned(piece);
+    }
+    assert.deepEqual([piece.turn, ...piece.r.map((v) => +v.toFixed(2))], [0, ...[1, 2, 1 + w, 2 + d].map((v) => +v.toFixed(2))], `${kind} is back where it was after a full turn`);
+  }
+  // an unturned piece has its back to the front of the house, and a quarter takes it clockwise
+  const back = (turn) => kit.blocksOf({kind:"chair", r:[0, 0, 1, 1], turn}).sort((a, b) => b[4] - a[4])[0];
+  assert.deepEqual([0, 2, 4, 6].map((turn) => { const [a, , b, c, , d] = back(turn); return b === 0 && d < .1 ? "N" : a > .9 ? "E" : b > .9 ? "S" : c < .1 ? "W" : "?"; }), ["N", "E", "S", "W"]);
+
+  for (const kind of ["kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "plain"]) for (const r of [[0, 0, 4, 3.4], [0, 0, .7, .7], [-2, 1, 0, 6]]) for (let turn = 0; turn < 4; turn++) {
+    const pieces = kit.usual({id:"q", f:1, kind, r, turn});
+    if (r[2] === 4) assert(pieces.length, kind);
+    assert(pieces.every((q) => q.f === 1 && q.r[0] > r[0] - .02 && q.r[1] > r[1] - .02 && q.r[2] < r[2] + .02 && q.r[3] < r[3] + .02), `${kind} stays in its room`);
+    assert.deepEqual(kit.usual({id:"q", f:1, kind, r, turn, own:1}), []);
+  }
+});
+
+test("things stay where they were put, in a room next door too, until they change area", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js"))), hass = makeHome();
+  hass.states["light.all"] = {entity_id:"light.all", state:"on", attributes:{...light("All lights"), entity_id:["light.cucina", "light.letto"]}};
+  hass.states["light.pair"] = {entity_id:"light.pair", state:"on", attributes:{...light("Pair"), entity_id:["light.cucina"]}};
+  for (const id of ["switch.hush", "media_player.speaker"]) {
+    hass.states[id] = {entity_id:id, state:"on", attributes:{friendly_name:"Do not disturb"}};
+    hass.entities[id] = {entity_id:id, area_id:"cucina", device_id:"speaker"};
+  }
+  const stock = plans.inventory(hass, {lights:Object.keys(hass.states).filter((id) => id.startsWith("light.")), devices:["switch.kettle", "switch.hush"]});
+  assert.deepEqual(stock.lamps.map((row) => row.id).sort(), ["light.bagno", "light.cucina", "light.letto", "light.pair", "light.salotto"], "a group over several rooms isn't a lamp in one of them");
+  const plan = plans.firstPlan(hass, stock), kitchen = plan.rooms.find((room) => room.name === "Kitchen");
+  plan.rooms.push({id:"dining", name:"Dining room", f:0, r:[20, 0, 23, 3], kind:"dining"});
+  const living = plan.rooms.find((room) => room.name === "Living room"), where = (places, id) => plans.houseOf(hass, stock, {...plan, places}).things.find((row) => row.id === id)?.room;
+  assert.equal(where({}, "switch.kettle"), kitchen.id);
+  assert.equal(where({"switch.kettle":{room:"dining", p:[.5, .5]}}, "switch.kettle"), "dining");
+  assert.equal(where({"switch.kettle":{room:living.id, p:[.5, .5], area:"cucina"}}, "switch.kettle"), living.id);
+  assert.equal(where({"switch.kettle":{room:living.id, p:[.5, .5], area:"letto"}}, "switch.kettle"), kitchen.id, "it has moved to another area since");
+  assert.equal(where({"switch.kettle":{room:living.id, p:[.5, .5]}}, "switch.kettle"), kitchen.id, "a place saved before areas were kept");
+  assert.equal(where({}, "switch.hush"), undefined, "a speaker's own setting isn't a thing in the room");
+  assert.equal(where({"switch.hush":{room:kitchen.id, p:[.5, .5]}}, "switch.hush"), kitchen.id);
+});
+
+test("a camera is on the house only where it was put, and sees as far as the walls let it", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js"))), hass = makeHome();
+  for (const id of ["camera.yard", "camera.spare"]) hass.states[id] = {entity_id:id, state:"idle", attributes:{friendly_name:id}};
+  const stock = plans.inventory(hass, {cameras:["camera.yard", "camera.spare"]});
+  const plan = {floors:[{id:"f", name:"Ground"}], rooms:[{id:"room", name:"Room", f:0, r:[0, 0, 4, 4], kind:"plain"}, {id:"lawn", name:"Lawn", f:0, r:[0, 4, 4, 14], kind:"garden", out:1}], openings:[], stairs:[],
+    items:[{id:"hut", name:"Hut", kind:"shed", f:0, r:[0, 8, 2, 10]}, {id:"net", name:"Net", kind:"round", f:0, r:[2, 8, 4, 10]}]};
+  assert.deepEqual(plans.houseOf(hass, stock, plan).cameras, [], "nobody has said where they are");
+  const home = plans.houseOf(hass, stock, {...plan, places:{"camera.yard":{room:"lawn", p:[.5, 0], aim:180, h:2, wide:90, far:6}}});
+  assert.deepEqual(home.cameras.map((camera) => [camera.id, camera.room, camera.aim, camera.far]), [["camera.yard", "lawn", 180, 6]]);
+  const far = (camera) => { const {x, z, edge} = plans.sightOf(home, camera); return edge.map((p) => Math.hypot(p[0] - x, p[1] - z)); };
+  assert(far(home.cameras[0]).every((v) => Math.abs(v - 6) < 1e-6), "nothing in its way");
+  const indoors = {...home.cameras[0], room:"room", p:[.5, .5]}, seen = far({...indoors, wide:20});
+  assert(Math.max(...seen) < 2.1, `the wall stops it: ${seen}`);
+  assert(Math.min(...far({...indoors, h:4, wide:20})) > 5.9, "one fixed higher than the wall looks over it");
+  assert.equal(plans.hostOf(home, "hut").kind, "shed");
+  assert.equal(plans.hostOf(home, "net"), undefined, "a trampoline has no door");
+  assert.deepEqual([plans.isLow(home.rooms[0]), plans.isLow(home.rooms[1]), plans.isLow(home.items[0])], [false, true, true]);
+  assert.deepEqual([plans.inFront(home, home.rooms[1]), plans.inFront(home, {f:0, r:[0, -4, 4, 0]})], [false, true]);
+});
+
 const types = {js:"text/javascript", json:"application/json", woff2:"font/woff2"};
 async function withPage(size, run) {
   const asked = [];
@@ -267,6 +334,111 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     const saved = await page.evaluate(() => window.saved);
     assert.equal(saved.revision, "r1");
     assert.deepEqual(saved.plan.rooms.find((room) => room.id === kitchen.id).r.map((v) => v.toFixed(2)), moved.r.map((v) => v.toFixed(2)));
+  }));
+
+  test(`furniture is arranged piece by piece, and a long garden leaves the rooms their size (${size.width} wide)`, async () => withPage(size, async ({page, open}) => {
+    await open(true);
+    await page.evaluate(() => {edit();});
+    const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+    await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+    await editor.locator("[data-mode=furniture]").click();
+    const now = await peek(), board = await editor.locator("svg.board").boundingBox(), kit = await import(pathToFileURL(join(root, "sentient-dashboard-house-furniture.js")));
+    const kitchen = now.P.rooms.find((room) => room.name === "Kitchen"), pieces = kit.usual(kitchen), sink = pieces.find((piece) => piece.kind === "sink");
+    const at = [board.x + now.ox + (sink.r[0] + sink.r[2]) / 2 * now.s, board.y + now.oy + (sink.r[1] + sink.r[3]) / 2 * now.s];
+    await page.mouse.click(...at);
+    assert.equal(await editor.locator("#e-panel .big").textContent(), "Sink");
+    assert.equal(await editor.locator("[data-e=save]").isDisabled(), true, "looking at a piece changes nothing");
+    await page.mouse.move(...at);
+    await page.mouse.down();
+    await page.mouse.move(at[0], at[1] + 20, {steps:3});
+    await page.mouse.move(at[0], at[1] + 40, {steps:3});
+    await page.mouse.up();
+    let plan = (await peek()).plan;
+    assert.equal(plan.rooms.find((room) => room.id === kitchen.id).own, 1);
+    assert.equal(plan.items.length, pieces.length, "the rest of the room's furniture stays");
+    assert(plan.items.find((piece) => piece.kind === "sink").r[1] > sink.r[1] + .3);
+    await editor.locator("[data-e=twist]").click();
+    assert.equal((await peek()).plan.items.find((piece) => piece.kind === "sink").turn, (sink.turn + 1) % 8);
+    await editor.locator("[data-e=bin]").click();
+    await editor.locator("[data-add=bunk]").click();
+    plan = (await peek()).plan;
+    assert.deepEqual([plan.items.some((piece) => piece.kind === "sink"), plan.items.filter((piece) => piece.kind === "bunk").length], [false, 1]);
+    // a garden four times as long as the house is deep
+    const z = Math.max(...plan.rooms.filter((room) => room.f === 0).map((room) => room.r[3])), x = [0, 2].map((k) => Math[k ? "max" : "min"](...plan.rooms.map((room) => room.r[k])));
+    const widths = [];
+    for (const deep of [3, 24]) {
+      const long = {...plan, rooms:[...plan.rooms, {id:"lawn", name:"Lawn", f:0, r:[x[0], z, x[1], z + deep], kind:"garden", out:1}]};
+      await page.evaluate((next) => {settings.house = {plan:next}; for (const notify of subscribers) notify();}, long);
+      if (!widths.length) { await editor.locator("[data-e=leave]").click(); await editor.locator("[data-e=leave]").click(); await page.locator("[data-house]").click(); }
+      await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().settled && card._house.inspect().rooms.includes("Lawn"));
+      if (!widths.length) await page.evaluate(() => inHouse("[data-fold]").click());
+      await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
+      await page.waitForTimeout(400);
+      const parts = await page.evaluate(() => card._house.inspect().parts);
+      widths.push(parts.floor1[2] - parts.floor1[0]);
+      assert.deepEqual(crossing(await drawn(page)), []);
+    }
+    assert(Math.abs(widths[1] - widths[0]) < 3, `a garden takes nothing from the rooms: ${widths}`);
+  }));
+  test(`gates, shed doors and cameras are put in place, and a garden opens when it is tapped (${size.width} wide)`, async () => withPage(size, async ({page, open}) => {
+    await open(true);
+    await page.evaluate(() => {
+      const states = {...card._hass.states}, add = (id, state, attributes) => { states[id] = {entity_id:id, state, attributes, last_changed:new Date().toISOString(), last_updated:new Date().toISOString()}; };
+      add("camera.yard", "idle", {friendly_name:"Yard camera"}); add("binary_sensor.gate", "on", {friendly_name:"Side gate", device_class:"door"}); add("binary_sensor.yard_person_occupancy", "on", {friendly_name:"Person"});
+      card.hass = {...card._hass, states};
+    });
+    await page.evaluate(async () => {
+      const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights, contacts:card._profile.contacts}));
+      const down = plan.rooms.filter((room) => room.f === 0), at = (k) => down.map((room) => room.r[k]), x0 = Math.min(...at(0)), x1 = Math.max(...at(2)), z = Math.max(...at(3));
+      plan.rooms.push({id:"lawn", name:"Lawn", f:0, r:[x0, z, x1, z + 12], kind:"garden", out:1});
+      plan.items = [{id:"hut", name:"Hut", kind:"shed", f:0, r:[x0 + .5, z + 5, x0 + 2.5, z + 7]}];
+      settings.house = {plan}; settings.sentient_dashboard_cameras = ["camera.yard"];
+      for (const notify of subscribers) notify();
+    });
+    await page.waitForFunction(() => card._profile.cameras.includes("camera.yard") && card._settings.settings.house.plan);
+    await page.evaluate(() => {edit();});
+    const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+    await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+    const drag = async (from, to) => {
+      const {ox, oy, s} = await peek(), board = await editor.locator("svg.board").boundingBox(), on = ([x, z]) => [board.x + ox + x * s, board.y + oy + z * s], [a, b] = [on(from), on(to)];
+      await page.mouse.move(...a); await page.mouse.down(); await page.mouse.move((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, {steps:3}); await page.mouse.move(...b, {steps:3}); await page.mouse.up();
+    };
+    await editor.locator("[data-mode=doors]").click();
+    await editor.locator("[data-e=gate]").click();
+    await editor.locator("[data-s=sensor]").selectOption("binary_sensor.gate");
+    await editor.locator("[data-mode=doors]").click();
+    await editor.locator("[data-e=sheddoor]").click();
+    let plan = (await peek()).plan;
+    const lawn = plan.rooms.find((room) => room.id === "lawn").r;
+    assert.deepEqual(plan.openings.slice(-2).map((o) => [o.room, o.side, o.sensor || ""]), [["lawn", "S", "binary_sensor.gate"], ["hut", "E", ""]]);
+    await editor.locator("[data-mode=things]").click();
+    await editor.locator('[data-watch="camera.yard"]').click();
+    const spot = async () => { const {plan:{places, rooms}} = await peek(), c = places["camera.yard"], [a, b, x, z] = rooms.find((room) => room.id === c.room).r; return [a + (x - a) * c.p[0], b + (z - b) * c.p[1]]; };
+    await drag(await spot(), [lawn[2] - 1, lawn[1] + .1]);
+    const [x, z] = await spot();
+    assert(Math.abs(z - lawn[1]) < .02, "brought near a wall, it is fixed to it");
+    await drag([x, z + (await peek()).plan.places["camera.yard"].far], [x - 4, z + 4]);
+    plan = (await peek()).plan;
+    assert.equal(plan.places["camera.yard"].aim, 225);
+    await editor.locator("[data-e=save]").click();
+    await page.waitForFunction(() => window.saved);
+    assert.deepEqual(await page.evaluate(() => saved.plan.places["camera.yard"]), plan.places["camera.yard"]);
+
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+    await page.evaluate(() => {inHouse('[data-lens-to="watch"]').click();});
+    const settle = () => page.waitForFunction(() => card._house.inspect().settled), shown = (selector) => page.evaluate((s) => [...card._house.el.shadowRoot.querySelectorAll("#tags " + s)].filter((n) => +n.style.opacity).length, selector);
+    await settle();
+    assert.equal(await shown(".eye.on"), 1, "the camera is on the shut house, and somebody is in front of it");
+    await page.evaluate(() => {inHouse("[data-fold]").click();});
+    await page.waitForFunction(() => {const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled;});
+    assert.deepEqual([await shown(".eye"), await shown(".yard"), await page.evaluate(() => card._house.inspect().gardens)], [0, 1, false], "the open house is only its rooms");
+    assert.deepEqual(crossing(await drawn(page)), []);
+    await page.evaluate(() => {inHouse("#tags .yard").click();});
+    await page.waitForFunction(() => card._house.inspect().focus === "Lawn" && card._house.inspect().settled);
+    assert.deepEqual([await shown(".eye"), await page.evaluate(() => card._house.inspect().gardens)], [1, true]);
+    await page.evaluate(() => {settings.house = {...settings.house, cameras:false}; for (const notify of subscribers) notify();});
+    await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#tags .eye"));
   }));
 }
 

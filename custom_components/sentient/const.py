@@ -207,6 +207,7 @@ CONF_DASHBOARD_TILES = "sentient_dashboard_tiles"  # the tiles around the orb: w
 CONF_DASHBOARD_TALK = "sentient_dashboard_talk"  # what tapping the orb or Talk runs, if not the Assist box
 CONF_DASHBOARD_CAMERAS = "sentient_dashboard_cameras"  # live pictures the dashboard shows at once
 DEFAULT_DASHBOARD_CAMERAS = 4
+CONF_DASHBOARD_HOUSE_CAMERAS = "sentient_dashboard_house_cameras"  # the cameras, and what each sees, on that house
 CONF_DASHBOARD_HOUSE = "sentient_dashboard_house"  # the 3D house view, one tap from the dashboard
 CONF_DASHBOARD_HOUSE_PLAN = "sentient_dashboard_house_plan"  # its rooms, walls, doors and where things stand, once edited
 CONF_SIDEBAR = "sidebar_panel"

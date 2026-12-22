@@ -19,6 +19,7 @@ from .const import (
     CONF_DASHBOARD_TALK,
     CONF_DASHBOARD_GROUPS,
     CONF_DASHBOARD_HOUSE,
+    CONF_DASHBOARD_HOUSE_CAMERAS,
     CONF_DASHBOARD_HOUSE_PLAN,
     CONF_DASHBOARD_TILES,
     CONF_OUTDOOR_AREAS,
@@ -122,10 +123,14 @@ def validate_tiles(tiles: list[dict[str, Any]]) -> None:
 # ----- the house view's layout ---------------------------------------------------------
 ROOM_KINDS = ("kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "none", "well", "plain", "garden")
 ITEM_KINDS = ("shed", "round", "pond", "box")
+FURNITURE = (  # as drawn by sentient-dashboard-house-furniture.js
+    "sofa", "corner", "armchair", "low", "tv", "bookcase", "cabinet", "table", "chair", "worktop", "sink", "cooker", "fridge",
+    "washer", "bed", "bunk", "bedside", "wardrobe", "drawers", "desk", "bath", "shower", "basin", "toilet", "radiator", "rug", "plant")
 _PLAN_ID = re.compile(r"^[A-Za-z0-9_-]{1,40}$")
-_PLACE = re.compile(r"^(?:light|switch|fan)\.[a-z0-9_]+$")
+_PLACE = re.compile(r"^(?:light|switch|fan|camera)\.[a-z0-9_]+$")
+_SIGHT = {"aim": (0, 360), "h": (0, 20), "wide": (10, 360), "far": (0.5, 60)}
 _SENSOR = re.compile(r"^binary_sensor\.[a-z0-9_]+$")
-_PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 60}
+_PLAN_LIMITS = {"floors": 4, "rooms": 60, "openings": 120, "stairs": 8, "items": 400}
 _PLAN_METRES = 200  # nothing in a home is drawn further out than this
 
 
@@ -184,7 +189,7 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
             room["area"] = text(row["area"], 255)
         if row.get("turn"):
             room["turn"] = int(number(row["turn"], 0, 3))
-        for flag in ("hub", "out"):
+        for flag in ("hub", "out", "own"):  # own: its furniture was arranged by hand, and is among the items
             if row.get(flag):
                 room[flag] = 1
         if row.get("of"):
@@ -198,9 +203,10 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if "of" in room and (room["of"] not in by_id or "of" in by_id[room["of"]]):
             raise wrong
 
+    sheds = {row["id"] for row in rows("items") if row.get("kind") == "shed"}  # a door can be in one of these too
     openings = []
     for row in rows("openings"):
-        if row.get("room") not in by_id:
+        if row.get("room") not in by_id and row.get("room") not in sheds:
             raise wrong
         opening = {"id": row["id"], "name": text(row.get("name")), "room": row["room"],
                    "side": one_of(row.get("side"), ("N", "E", "S", "W")), "at": number(row.get("at"), 0, 1),
@@ -215,8 +221,14 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         openings.append(opening)
     stairs = [{"id": row["id"], "f": floor(row.get("f")), "r": box(row.get("r")),
                "up": one_of(row.get("up"), ("N", "E", "S", "W"))} for row in rows("stairs")]
-    items = [{"id": row["id"], "name": text(row.get("name")), "kind": one_of(row.get("kind"), ITEM_KINDS),
-              "f": floor(row.get("f")), "r": box(row.get("r"))} for row in rows("items")]
+    items = []
+    for row in rows("items"):
+        item = {"id": row["id"], "kind": one_of(row.get("kind"), ITEM_KINDS + FURNITURE), "f": floor(row.get("f")), "r": box(row.get("r"))}
+        if item["kind"] in ITEM_KINDS:
+            item["name"] = text(row.get("name"))
+        elif row.get("turn"):
+            item["turn"] = int(number(row["turn"], 0, 7))
+        items.append(item)
 
     places: dict[str, Any] = {}
     raw = plan.get("places") or {}
@@ -231,6 +243,11 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if not isinstance(point, list) or len(point) != 2:
             raise wrong
         places[entity_id] = {"room": place["room"], "p": [number(v, 0, 1) for v in point]}
+        if place.get("area"):  # the area it had when it was put there
+            places[entity_id]["area"] = text(place["area"], 255)
+        if entity_id.startswith("camera."):  # what it sees: which way, how high it is fixed, how wide and how far
+            for key, (low, high) in _SIGHT.items():
+                places[entity_id][key] = number(place.get(key), low, high)
     return {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
 
 
@@ -320,6 +337,7 @@ def dashboard_settings(
         settings["house"] = {
             "plan": _shown_plan(options.get(CONF_DASHBOARD_HOUSE_PLAN), can_read),
             # areas that stand outside the model, whatever floor Home Assistant has them on
+            "cameras": options.get(CONF_DASHBOARD_HOUSE_CAMERAS, True) is not False,
             "outdoor": [a for a in outdoor if isinstance(a, str)] if isinstance(outdoor, (list, tuple)) else [],
         }
         if can_edit:

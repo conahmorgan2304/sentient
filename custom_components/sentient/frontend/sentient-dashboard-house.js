@@ -9,8 +9,8 @@
  * Nothing runs unless the house view is on in Settings and this screen is showing it.
  */
 import {T} from "./vendor/three-r170.js";
-import {houseOf, inventory, partOf, picture, pictureOf, squeeze} from "./sentient-dashboard-house-plan.js";
-import {buildFloor, CY, figures, glows, H as WALL_HEIGHT, HEED, ICE, Lines, RIDGE, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
+import {houseOf, inFront, inventory, partOf, picture, pictureOf, squeeze} from "./sentient-dashboard-house-plan.js";
+import {buildFloor, CY, figures, sights, glows, H as WALL_HEIGHT, HEED, ICE, Lines, RIDGE, shellOf, STOREY} from "./sentient-dashboard-house-model.js";
 import {CSS, useFont} from "./sentient-dashboard-house-style.js";
 
 const NOW = 1440, AHEAD = 600, SPAN = NOW + AHEAD, MINUTE = 60000;   // the strip, in minutes: a day back, ten hours on
@@ -136,10 +136,11 @@ export function createHouse(app) {
     }).filter(Number.isFinite);
     return ages.length ? Math.min(...ages) : null;
   }
+  const standsIn = (opening, contact) => roomOf(opening.room) ? opening.room : contact.room || home.rooms.find((room) => room.out)?.id || "";   // a shed's door is out in the garden
   const openNow = () => home.contacts.filter((contact) => stateOf(contact.id) === "on").map((contact) => {
     const since = live() ? Date.parse(states()[contact.id]?.last_changed) : changeAt(contact.id, t)?.[0];
     const drawn = home.openings.find((opening) => opening.sensor === contact.id);
-    return {...contact, room:drawn ? drawn.room : contact.room, opening:drawn, minutes:Number.isFinite(since) ? minutesSince(since) : 0};
+    return {...contact, room:drawn ? standsIn(drawn, contact) : contact.room, opening:drawn, minutes:Number.isFinite(since) ? minutesSince(since) : 0};
   });
   const weather = () => states()[list(profile().weather)[0]];
   const raining = () => WET.includes(live() ? weather()?.state : changeAt(list(profile().weather)[0], t)?.[1]);
@@ -186,7 +187,7 @@ export function createHouse(app) {
   const line = (text) => `<span>${esc(text)}</span>`;
 
   /* ---------- The stage ---------- */
-  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}};
+  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}, uOut:{value:1}};
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 12000), canvas = $("house");
   const gl = new T.WebGLRenderer({canvas, antialias:true, alpha:true, premultipliedAlpha:true, powerPreference:"high-performance"});
   gl.setClearColor(0, 0);
@@ -209,14 +210,18 @@ export function createHouse(app) {
       F.glow = glows(24, uni);
       F.fig = figures(12, uni, F.u.uDim);
       F.shell = shellOf(home, F.f, uni, F);
-      F.group.add(F.glow.mesh, F.fig.mesh, F.shell.mesh, F.shell.lines);
+      F.sight = sights(home, F.f, uni, F.u.uDim);
+      F.group.add(F.glow.mesh, F.fig.mesh, F.shell.mesh, F.shell.lines, F.sight.mesh);
       F.levels = F.lamps.map(() => 0);
       F.group.rotation.order = "XYZ";
       F.c = {x:0, y:0, z:0, s:50, a:.4, b:0, d:0};
       F.g = {...F.c};
       scene.add(F.group);
       const all = F.rooms.map((q) => q.r), inside = F.inside.map((q) => q.r), up = F.f * STOREY;
-      F.pts = [...box(all, -.2, 0, .22), ...box(inside, 0, 1.1, .1)];   // the corners used to fit it to the screen
+      // the corners used to fit it to the screen: without its gardens, but with room for their names
+      const names = F.rooms.filter((q) => q.out && !q.of).map((q) => inFront(home, q) ? [0, -AHEAD] : [NAME, 0]), edge = (k) => inside.map((r) => r[k]), house = [Math.min(...edge(0)), Math.min(...edge(1)), Math.max(...edge(2)), Math.max(...edge(3))];
+      F.house = house;
+      F.pts = [...box([[house[0], house[1] + Math.min(0, ...names.map((n) => n[1])), house[2], house[3] + Math.max(0, ...names.map((n) => n[0]))]], -.2, 0, .22), ...box(inside, 0, 1.1, .1)];
       const ridge = [0, 2].map((k) => [k ? Math.max(...inside.map((q) => q[2])) : Math.min(...inside.map((q) => q[0])), WALL_HEIGHT + RIDGE,
         (Math.min(...inside.map((q) => q[1])) + Math.max(...inside.map((q) => q[3]))) / 2]);
       outline.push(...[...(F.f ? [] : box(all, -.2, .55, .22)), ...box(inside, 0, WALL_HEIGHT, .2), ...(F.f === top ? ridge : [])].map(([x, y, z]) => [x, y + up, z]));
@@ -256,16 +261,18 @@ export function createHouse(app) {
     }
     return {x, y, s};
   }
+  const NAME = 1.15, AHEAD = 2;   // metres left clear beside the open house for a garden's name
+  const gardens = () => shut || Boolean(focus?.out);   // the open house is only its rooms: a garden shows once it is tapped, or on the shut house
   const place = (id, style) => { const node = $(id); if (node._at !== style) node.style.cssText = node._at = style; };
   function layout() {
     if (!W || !FL.length) return;
     const bare = lens === "light", day = $("day").hidden ? 0 : 1;
-    const foot = (narrow ? bare ? 178 : 268 : squat && bare ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
+    const foot = (narrow ? bare ? 178 : 268 : squat && (bare || watching()) ? 150 : 274) - (day ? 0 : 50), top = squat ? 92 : W > 1500 ? 140 : 118;
     stage.classList.toggle("no-day", !day);
     if (focus) {
       const all = parts(focus).map((p) => p.r), F = FL[focus.f], side = (i) => all.map((r) => r[i]), a = Math.min(...side(0)), b = Math.min(...side(1)), c = Math.max(...side(2)), d = Math.max(...side(3));
-      const wide = narrow ? W - 40 : Math.min(W * .42, 760), tall = narrow ? V * .3 : V * .52, tilt = .86, yaw = narrow ? 0 : .16;
-      const s = Math.min(wide / 3.4, wide / (c - a + .6), tall / ((d - b) * Math.sin(tilt) + 1.1)), px = narrow ? W / 2 : W * .31, py = narrow ? V * .33 : V * .47;
+      const wide = narrow ? W - 40 : Math.min(W * .42, 760), tall = narrow ? V * .3 : V * (squat ? .42 : .52), tilt = .86, yaw = narrow ? 0 : .16;
+      const s = Math.min(wide / 3.4, wide / (c - a + .6), tall / ((d - b) * Math.sin(tilt) + 1.1)), px = narrow ? W / 2 : W * .31, py = narrow ? V * .33 : V * (squat ? .4 : .47);
       const cx = (a + c) / 2, cz = (b + d) / 2, X = cx * Math.cos(yaw) + cz * Math.sin(yaw), Z = -cx * Math.sin(yaw) + cz * Math.cos(yaw);
       for (const G of FL) Object.assign(G.g, G === F ? {x:px - W / 2 - X * s, y:V / 2 - py + Z * Math.sin(tilt) * s, s, a:tilt, b:yaw, d:1} : {d:0});
       orb = narrow ? {x:W - 62, y:V * .52 + 46, r:44} : {x:W * .885, y:V * .25, r:Math.min(V * .1, 105)};
@@ -281,25 +288,26 @@ export function createHouse(app) {
       place("hint", `left:${(shutBox[0] + shutBox[2]) / 2}px;top:${low + 4}px`);
     } else {
       /* the floors go in columns either side of the orb, or one above the other on a phone; the higher floor is always on top */
-      const tall = (F) => (Math.max(...F.rooms.map((q) => q.r[3])) - Math.min(...F.rooms.map((q) => q.r[1]))) * .8 + 1.1, gap = 14;
+      const gap = 14;
+      const tall = (F) => { const zs = F.pts.map((p) => p[2]); return (Math.max(...zs) - Math.min(...zs)) * .8 + 1.1; };
       const stack = (floors, [x0, y0, x1, y1]) => {
         const all = floors.reduce((n, F) => n + tall(F), 0), room = y1 - y0 - gap * (floors.length - 1);
         let y = y0;
         return floors.slice().sort((a, b) => b.f - a.f).map((F) => { const h = room * tall(F) / all, row = [F, [x0, y, x1, y + h]]; y += h + gap; return row; });
       };
-      let boxes, tilt, side;
+      let columns, tilt, side;
       if (narrow) {
         const r = Math.min(V * .066, 62);
         orb = {x:W / 2, y:152 + r, r};
-        boxes = stack(FL, [13, orb.y + r + 22, W - 13, V - foot]);
+        columns = [[FL, [13, orb.y + r + 22, W - 13, V - foot]]];
         tilt = .92; side = () => 0;
       } else {
         const h = V - foot - top, r = Math.min(h * .46, W * .135), ring = r * 1.13, half = Math.floor(FL.length / 2), left = FL.slice(0, half), right = FL.slice(half);
         orb = left.length ? {x:W / 2, y:top + h * .5, r} : {x:Math.max(W * .2, ring + 18), y:top + h * .5, r};
-        boxes = left.length ? [...stack(left, [16, top, W / 2 - ring - 18, V - foot]), ...stack(right, [W / 2 + ring + 18, top, W - 16, V - foot])] : [[FL[0], [orb.x + ring + 30, top, W - 26, V - foot]]];
+        columns = left.length ? [[left, [16, top, W / 2 - ring - 18, V - foot]], [right, [W / 2 + ring + 18, top, W - 16, V - foot]]] : [[FL, [orb.x + ring + 30, top, W - 26, V - foot]]];
         tilt = .9; side = (F) => left.length ? left.includes(F) ? .075 : -.075 : 0;
       }
-      const s = Math.min(...boxes.map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
+      const boxes = columns.flatMap(([floors, area]) => stack(floors, area)), s = Math.min(...boxes.map(([F, box]) => fit(F.pts, tilt, side(F), box).s));
       for (const [F, box] of boxes) Object.assign(F.g, fit(F.pts, tilt, side(F), box, s), {a:tilt, b:side(F), d:1});
       uni.uM.value = s;
     }
@@ -355,6 +363,7 @@ export function createHouse(app) {
   function pinned() {
     const rows = [];
     for (const room of mains) {
+      if (room.out) continue;
       const lamps = lampsIn(room), all = [...thingsIn(room), ...(lamps.length > 1 ? lamps : [])], crowded = narrow || squat || all.length > 6;
       rows.push(...all.filter((row) => !crowded || stateOf(row.id) === "on").slice(0, 8));
     }
@@ -364,7 +373,15 @@ export function createHouse(app) {
     for (const node of tags.values()) node._on = false;
     const open = openNow(), px = uni.uM.value, things = !shut && !focus && lens === "light" ? pinned() : [];
     const doorAt = (contact) => FL[whole(contact.room)?.f]?.openings.find((opening) => opening.sensor === contact.id);
+    /* beside the open house, in the place of each garden: its name, to tap */
+    const beside = (room, x, by) => { const h = FL[room.f].house; return [clamp(x, h[0] + .8, h[2] - .8), 0, inFront(home, room) ? h[1] - by : h[3] + by]; };
     if (!shut && !focus) for (const room of mains) {
+      if (room.out) {
+        const same = mains.filter((q) => q.out && q.f === room.f && inFront(home, q) === inFront(home, room)), h = FL[room.f].house;
+        const x = same.length > 1 ? h[0] + (h[2] - h[0]) * (same.indexOf(room) + .5) / same.length : (h[0] + h[2]) / 2;
+        tag("y-" + room.id, own(room.name), "yard", room.f, beside(room, x, inFront(home, room) ? AHEAD - .4 : .75), room.name, {look:room.id});
+        continue;
+      }
       const [a, b, c, d] = room.r, big = Math.max(...parts(room).map((q) => (q.r[2] - q.r[0]) * (q.r[3] - q.r[1])));
       if ((narrow || squat) && big < (squat ? 7 : 3)) continue;
       const v = degrees(room), age = moved(room);
@@ -376,10 +393,11 @@ export function createHouse(app) {
         info = top && top < .995 ? `<i data-no-i18n>${Math.round(top * 100)}%</i>` : "";
       } else if (lens === "watch" && age != null && age < 60) info = age < 1.5 ? "<i>Moving</i>" : `<i>${span(age)} ago</i>`;
       const wide = (c - a) * px, deep = (d - b) * px * .78, flat = info && deep < 52 ? " flat" : "";
-      const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [(a + c) / 2, 0, room.out ? d - .55 : (b + d) / 2],
+      if (flat && wide < 150) info = "";   // a shallow, narrow room has room for its name only
+      const node = tag("r-" + room.id, `${narrow && info ? "" : `<b data-no-i18n>${esc(room.name)}</b>`}${info}`, "room" + flat, room.f, [(a + c) / 2, 0, (b + d) / 2],
         room.name, {look:room.id});
       node._room = [-wide / 2, -deep / 2, wide / 2, deep / 2];
-      const most = room.out ? "" : Math.max(54, wide * .98) + "px";
+      const most = Math.max(54, wide * .98) + "px";
       if (node.style.maxWidth !== most) node.style.maxWidth = most;
     }
     for (const row of things) {
@@ -387,6 +405,10 @@ export function createHouse(app) {
       node.setAttribute("aria-pressed", on);
       const [a, b, c, d] = roomOf(row.room).r, [x, , z] = node._p;
       node._room = [Math.min(0, (a + .35 - x) * px), Math.min(0, (b + .5 - z) * px * .78), Math.max(0, (c - .35 - x) * px), Math.max(0, (d - .2 - z) * px * .78)];
+    }
+    for (const [F, view] of eyes()) {
+      const {camera, x, z} = view, person = seen(camera.id);
+      tag("c-" + camera.id, picture("camera"), "eye" + (person ? " on" : ""), F.f, [x, eyeHeight(camera), z], app.name(camera.id), {camera:camera.id})._room = [0, 0, 0, 0];
     }
     if (!shut && !focus && lens === "mind") {
       const nth = new Map(), all = remembered();
@@ -400,7 +422,7 @@ export function createHouse(app) {
       const room = whole(contact.room);
       if (!room || focus && focus !== room) continue;
       const q = doorAt(contact);
-      const point = q ? shut ? q.ns ? [q.m, 1.5, q.k + q.out[1] * .5] : [q.k + q.out[0] * .5, 1.5, q.m]
+      const point = room.out && !gardens() ? beside(room, q ? q.ns ? q.m : q.k : (room.r[0] + room.r[2]) / 2, inFront(home, room) ? AHEAD - .4 : .75) : q?.low ? (q.ns ? [q.m, .9, q.k + q.out[1] * .3] : [q.k + q.out[0] * .3, .9, q.m]) : q ? shut ? q.ns ? [q.m, 1.5, q.k + q.out[1] * .5] : [q.k + q.out[0] * .5, 1.5, q.m]
         : q.ns ? [q.m, q.door ? .1 : 1.5, q.k + q.out[1] * (q.door ? .75 : .25)] : [q.k + q.out[0] * .5, 1.3, q.m]
         : [(room.r[0] + room.r[2]) / 2, .6, room.r[3]];
       tag("o-" + contact.id, `${own(contact.name)} <i>${lens === "watch" || focus ? span(contact.minutes) : "open"}</i>`, "warn", room.f, point, contact.name, shut ? {fold:""} : {look:room.id});
@@ -409,9 +431,9 @@ export function createHouse(app) {
     }
     for (const [id, node] of tags) if (!node._on) { node.remove(); tags.delete(id); }
   }
-  /* warnings go exactly where they belong, then things, then names: each steps aside for what is already there, and one
+  /* cameras and warnings go exactly where they belong (a warning clear of a camera), then things, then names: each steps aside for what is already there, and one
      that fits nowhere in its room is left out (the room itself still answers a tap, and holds everything in it) */
-  const RANK = {warn:0, star:1, thing:2, room:3}, rankOf = (node) => RANK[node._c.split(" ")[0]];
+  const RANK = {warn:0, yard:1, star:1, eye:-1, thing:2, room:3}, rankOf = (node) => RANK[node._c.split(" ")[0]];
   const NUDGE = [0, .2, -.2, .4, -.4, .7, -.7, 1, -1], STEPS = NUDGE.flatMap((dy) => NUDGE.map((dx) => [dx, dy])).sort((a, b) => Math.hypot(...a) - Math.hypot(...b));
   function placeTags() {
     const used = [], shown = !shut && cut <= .4;
@@ -421,11 +443,13 @@ export function createHouse(app) {
       v3.set(...node._p).applyMatrix4(F.group.matrixWorld).project(cam);
       let x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * V, fits = true;
       if (node._w === undefined) { node._w = node.offsetWidth; node._t = node.offsetHeight; node._step = 0; }
-      const w = rank === 1 || rank === 2 ? 30 : node._w, h = rank === 1 || rank === 2 ? 30 : node._t - (rank ? 6 : 0);
+      const round = (rank < 0 || rank === 1 || rank === 2) && !node._c.startsWith("yard"), w = round ? 30 : node._w, h = round ? 30 : node._t - (rank ? 6 : 0);
       const free = (px, py) => used.every((u) => Math.abs(u[0] - px) >= (u[2] + w) / 2 || Math.abs(u[1] - py) >= (u[3] + h) / 2);
       if (!rank) {
         x = clamp(x, w / 2 + 8, W - w / 2 - 8);
-        for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < h + 2) y = u[1] - h - 4;
+        for (let i = 0; i < 4; i++) for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < (u[3] + h) / 2 + 2) y = u[1] - (u[3] + h) / 2 - 4;
+      } else if (node._c === "yard") {   // a garden's name goes beside an open gate's
+        for (const u of used) if (Math.abs(u[0] - x) < (u[2] + w) / 2 + 6 && Math.abs(u[1] - y) < (u[3] + h) / 2) x = u[0] + (u[2] + w) / 2 + 8;
       } else if (rank > 1 && shown) {
         // how far it may move and still be in its own room
         const [left, up, right, down] = node._room, go = ([dx, dy]) => rank === 2 ? [x + clamp(dx * 200, left, right), y + clamp(dy * 60, up, down)]
@@ -437,9 +461,26 @@ export function createHouse(app) {
       }
       if (fits) used.push([x, y, w, h]);
       node.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`;
-      const o = !rank && shut ? 1 : !shown || !fits ? 0 : Math.max(0, (F.c.d - .3) / .7);
+      const eye = shut && node._c.startsWith("eye") && !behind(node, F);   // on the closed house, a camera round the far side is hidden
+      const o = !rank && shut || eye ? 1 : !shown || !fits ? 0 : Math.max(0, (F.c.d - .3) / .7);
       if (node._o !== o) { node.style.opacity = node._o = o; node.style.pointerEvents = o ? "" : "none"; }
     }
+  }
+
+  /* the cameras to show, on the floors they are on: under Watch, and only the open room's own when one is open */
+  const eyes = () => lens !== "watch" || !app.cameraViews() ? [] : FL.flatMap((F) => F.sight.views.filter(({camera}) => focus ? whole(camera.room) === focus : shut || !roomOf(camera.room).out).map((view) => [F, view]));
+  const watching = () => lens === "watch" && app.cameraViews() && home.cameras.length > 0;   // on a phone held sideways the model is worth more than a row of stills
+  const eyeHeight = (camera) => shut ? camera.h : Math.min(camera.h, 1.2);
+  const ray2 = new T.Ray(), wallBox = new T.Box3(), turned = new T.Matrix4();
+  function behind(node, F) {
+    turned.copy(F.group.matrixWorld).invert();
+    ray2.origin.set(...node._p); ray2.direction.copy(cam.position).applyMatrix4(turned).sub(ray2.origin).normalize();
+    ray2.origin.addScaledVector(ray2.direction, .15);
+    const y = -F.f * STOREY, top = y + (FL.length - 1) * STOREY + WALL_HEIGHT;
+    return FL.some((G) => G.inside.some(({r:[a, b, c, d]}) => {
+      wallBox.min.set(a + .1, y, b + .1); wallBox.max.set(c - .1, G.f ? top : y + WALL_HEIGHT, d - .1);
+      return ray2.intersectBox(wallBox, v3) !== null;
+    }));
   }
 
   /* ---------- One picture of the house ---------- */
@@ -455,6 +496,8 @@ export function createHouse(app) {
     const met = FL.every((F) => Math.hypot(F.c.x - F.g.x, F.c.y - F.g.y) < F.g.s * .3), goal = shut ? met || calm.matches ? TOP : cut : 0;
     if (cut !== goal) { cut = calm.matches ? goal : goal > cut ? Math.min(goal, cut + dt * 9) : Math.max(goal, cut - dt * 9); move = true; }
     const held = !shut && cut > STOREY * (FL.length - 1) + .4 && FL.length > 1;
+    const yards = gardens() ? 1 : 0;
+    uni.uOut.value = Math.abs(uni.uOut.value - yards) < .01 ? yards : (move = true, mix(uni.uOut.value, yards, quick));
     for (const F of FL) {
       if (held) move = true;
       else for (const q of ["x", "y", "z", "s", "a", "b", "d"]) {
@@ -485,10 +528,10 @@ export function createHouse(app) {
         const c = on.length ? [0, 1, 2].map((j) => on.reduce((sum, l) => sum + l.c[j], 0) / on.length) : source.last || kelvin(2700), b = s * strength;
         source.last = c;
         F.u.uL.value[i].set(c[0] * b, c[1] * b, c[2] * b);
-        if (s > .01) F.glow.put(F.lampAt[i], c.map((x) => x * b * (.55 + .45 * s)), 2.6 * (.7 + .3 * source.pow));
+        if (s > .01 && (gardens() || !roomOf(source.room).out)) F.glow.put(F.lampAt[i], c.map((x) => x * b * (.55 + .45 * s)), 2.6 * (.7 + .3 * source.pow));
       });
       if (lens === "light" || focus) for (const row of home.things) {
-        if (roomOf(row.room).f !== F.f || stateOf(row.id) !== "on") continue;
+        if (roomOf(row.room).f !== F.f || roomOf(row.room).out && !gardens() || stateOf(row.id) !== "on") continue;
         const p = spot(row);
         F.glow.put([p[0], .7, p[2]], ["wax", "heat", "bed"].includes(pictureOf(row)) ? [.5, .16, .03] : [0, .4, .42], 1.5);
       }
@@ -512,6 +555,7 @@ export function createHouse(app) {
       }
       drawMoving(F, open);
     }
+    drawSights();
     drawBeams(open);
     placeTags();
     if (move) wake();
@@ -519,12 +563,14 @@ export function createHouse(app) {
   }
   /* what changes by itself: doors and windows, where something moved, the rain */
   function drawMoving(F, open) {
-    const walls = cut - F.f * STOREY > 1.6, off = walls ? .1 : 0, L = F.live, pulse = .75 + .25 * Math.sin(clock * 3);
+    const standing = cut - F.f * STOREY > 1.6, L = F.live, pulse = .75 + .25 * Math.sin(clock * 3);
     L.start(); F.fig.start();
     for (const o of F.openings) {
+      if (o.low && !gardens()) continue;
+      const walls = standing && !o.low, off = o.low ? .02 : walls ? .1 : 0;
       const ajar = o.sensor && open.some((contact) => contact.id === o.sensor);
       const q = (m, y, e = 0) => o.ns ? [m, y, o.k + o.out[1] * (e + off)] : [o.k + o.out[0] * (e + off), y, m];
-      const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.door ? 1.05 : 1.2;
+      const y0 = o.door ? .01 : walls ? .9 : .72, y1 = walls ? 2.05 : o.low ? 1 : o.door ? 1.05 : 1.2;
       if (!ajar) {
         if (o.door) L.path([q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0)], CY, .9, 2);
         else L.path(walls ? [q(o.a, y0), q(o.a, y1), q(o.b, y1), q(o.b, y0), q(o.a, y0)] : [q(o.a, y0), q(o.a, y1 - .3), q(o.b, y1 - .3), q(o.b, y0)], CY, .7, 2);
@@ -544,7 +590,7 @@ export function createHouse(app) {
       L.ring(x, .02, z, .22 + u * .5, CY, (1 - u) * strong, 2);
     }
     const yard = F.rooms.find((room) => room.out);
-    if (yard && uni.uRain.value > .5) for (let i = 0; i < 46; i++) {
+    if (yard && gardens() && uni.uRain.value > .5) for (let i = 0; i < 46; i++) {
       const h = (i * 7.31) % 1, x = yard.r[0] + ((i * 3.77) % 1) * (yard.r[2] - yard.r[0]), z = yard.r[1] + ((i * 5.13) % 1) * (yard.r[3] - yard.r[1]);
       const y = (cut > 3 ? 7 : 2.6) * (1 - ((clock * (cut > 3 ? .75 : 1.5) + h * 9.7) % 1));
       if (!F.inside.some((q) => x > q.r[0] && x < q.r[2] && z > q.r[1] && z < q.r[3])) L.seg([x, y, z], [x, y + .26, z], [.4, .85, 1], .42, 1.3);
@@ -552,7 +598,24 @@ export function createHouse(app) {
     if (lens === "mind" && !focus) for (const node of tags.values()) {
       if (node._c === "star" && node._f === F.f) L.seg([node._p[0], 0, node._p[2]], node._p, CY, node.getAttribute("aria-pressed") === "true" ? .9 : .35, 1.6);
     }
+    if (F.sight) for (const [G, {camera, x, z, edge}] of eyes()) {
+      if (G !== F) continue;
+      const colour = seen(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
+      L.seg(from, ground(edge[0]), colour, .55, 1.6); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6);
+      L.path(edge.map(ground), colour, .5, 1.6);
+    }
     L.end(); F.fig.end();
+  }
+  /* what the cameras see: cyan, and the warning colour while one sees a person */
+  function drawSights() {
+    const now = new Map(eyes().map(([, view]) => [view, 1]));
+    for (const F of FL) {
+      F.sight.mesh.visible = F.sight.views.some((view) => now.has(view));
+      F.sight.views.forEach((view, i) => {
+        const person = seen(view.camera.id), colour = person ? HEED : CY;
+        F.sight.colours[i].set(...colour, now.has(view) ? person ? 1.5 : 1 : 0);
+      });
+    }
   }
   /* Sentient reaching into the rooms it is talking about */
   function beams(open) {
@@ -641,7 +704,7 @@ export function createHouse(app) {
   const canvasHeat = (lo) => Array.from({length:11}, (_, i) => `<stop offset="${i * 10}%" stop-color="${css(heat(lo + i))}"/>`).join("");
   function shelf() {
     const node = $("shelf");
-    node.hidden = !!focus || (narrow || shut || squat) && lens === "light";
+    node.hidden = !!focus || (narrow || shut || squat) && lens === "light" || squat && watching();
     if (node.hidden) return "";
     if (lens === "light") {
       const on = [...home.lamps, ...home.looseLamps].filter(lit).map((lamp) => [lamp, lampNow(lamp)]).map(([lamp, l]) => [lamp, l.v, css(l.c, .45)])
@@ -923,7 +986,7 @@ export function createHouse(app) {
       line3.copy(ray.ray).applyMatrix4(inverse.copy(F.group.matrixWorld).invert());
       for (const height of [.15, .6, 1]) {
         plane.constant = -height;
-        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...F.rooms].find((q) => p.x > q.r[0] && p.x < q.r[2] && p.z > q.r[1] && p.z < q.r[3]);
+        const p = line3.intersectPlane(plane, new T.Vector3()), room = p && [...F.inside, ...(gardens() ? F.rooms : [])].find((q) => p.x > q.r[0] && p.x < q.r[2] && p.z > q.r[1] && p.z < q.r[3]);
         if (room) return partOf(home, room);
       }
     }
@@ -1096,7 +1159,7 @@ export function createHouse(app) {
         const q = points.map((p) => new T.Vector3(...p).applyMatrix4(F.group.matrixWorld).project(cam)).map((v) => [(v.x + 1) / 2 * W, (1 - v.y) / 2 * V]);
         return [Math.min(...q.map((p) => p[0])), Math.min(...q.map((p) => p[1])), Math.max(...q.map((p) => p[0])), Math.max(...q.map((p) => p[1]))];
       };
-      return {shut, lens, focus:focus?.name || null, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name), lamps:home.lamps.length, things:home.things.length,
+      return {shut, lens, focus:focus?.name || null, gardens:uni.uOut.value > .5, live:live(), cut, baked, broken, day:!$("day").hidden, asking, rooms:mains.map((room) => room.name), lamps:home.lamps.length, things:home.things.length,
         calls:gl.info.render.calls, triangles:gl.info.render.triangles, settled:!dirty, density:gl.getPixelRatio(), orbDensity:holo?.r?.getPixelRatio(),
         parts:shut ? {house:onScreen(FL[0], outline)} : Object.fromEntries(FL.map((F) => ["floor" + F.f, onScreen(F, F.pts)])), orb:[orb.x - orb.r, orb.y - orb.r, orb.x + orb.r, orb.y + orb.r]};
     },

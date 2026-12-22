@@ -2003,5 +2003,6 @@
  "The Sentient Dashboard now says what's wrong when a battery is low or a device is offline.": "تعرض لوحة Sentient الآن المشكلة بوضوح عندما تكون البطارية منخفضة أو يكون جهاز غير متصل.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.": "في صفحة «أفكار» لم تعد البطاقات تقطع مؤشرًا أو سطرًا من منتصفه، وعاد قسم «عن نفسها» مختصرًا.",
  "The 3D house now keeps the garden on the ground outside, even if Home Assistant has it on a floor of its own.": "يُبقي المنزل ثلاثي الأبعاد الحديقة الآن على الأرض في الخارج، حتى لو كانت في Home Assistant ضمن طابق خاص بها.",
- "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "أصبح المنزل ثلاثي الأبعاد يعمل بسلاسة على الأجهزة اللوحية الأبطأ: يُرسم فقط بالقدر من الحدة الذي تستطيع الشاشة مجاراته."
+ "The 3D house runs smoothly on slower tablets: it's drawn only as sharply as the screen can keep up with.": "أصبح المنزل ثلاثي الأبعاد يعمل بسلاسة على الأجهزة اللوحية الأبطأ: يُرسم فقط بالقدر من الحدة الذي تستطيع الشاشة مجاراته.",
+ "In the 3D house you can now arrange every piece of furniture, put your cameras in place to see what each one covers, and add garden gates and shed doors. Tap a garden to open it.": "في المنزل ثلاثي الأبعاد يمكنك الآن ترتيب كل قطعة أثاث، ووضع كاميراتك في أماكنها لترى ما تغطيه كل واحدة، وإضافة بوابات للحديقة وأبواب للسقيفة. اضغط على حديقة لفتحها."
 }
