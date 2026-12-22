@@ -1993,5 +1993,6 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Sentient'ın öğrendiği bir beceriyi istediğinizde artık hâlâ öğrendiğini söylemek yerine onu çalıştırıyor.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient sayfasının yeni bir görünümü var: ortada canlı küre, çevresinde halka olarak çizilmiş gününüz.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "“Düşünceler” artık yöneticilere Sentient'ın anılarını bir yıldız haritası olarak gösteriyor. Okumak için bir yıldıza dokunun.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient panosunun daha net bir üst bölümü ve tek dokunuşla ışık açıp kapatan bir “Işıklar” paneli var."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentient panosunun daha net bir üst bölümü ve tek dokunuşla ışık açıp kapatan bir “Işıklar” paneli var.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3B ev artık kendi hazırladığınız bir panoya da konabiliyor; yerleşim ve Ayarlar'daki anahtar aynı."
 }

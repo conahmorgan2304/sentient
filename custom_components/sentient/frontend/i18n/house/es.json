@@ -1993,5 +1993,6 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Si pides una habilidad que Sentient ya ha aprendido, ahora la ejecuta en vez de decir que aún está aprendiendo.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "La página de Sentient tiene un nuevo aspecto: la esfera viva en el centro y tu día dibujado como un anillo a su alrededor.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "«Mente» muestra ahora a los administradores los recuerdos de Sentient como un mapa de estrellas. Toca una estrella para leerlo.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "El panel de Sentient tiene una cabecera más clara y un panel «Luces», donde un toque enciende o apaga una luz."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "El panel de Sentient tiene una cabecera más clara y un panel «Luces», donde un toque enciende o apaga una luz.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "La casa en 3D ya puede ponerse en un panel que hayas creado tú, con la misma distribución y el mismo interruptor en Ajustes."
 }

@@ -1993,5 +1993,6 @@
  "Ask for a skill Sentient has learned and it now runs, instead of saying it's still learning.": "Kun pyydät Sentientin oppimaa taitoa, se nyt suorittaa sen eikä sano vielä opettelevansa.",
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.": "Sentient-sivulla on uusi ilme: elävä pallo keskellä ja päiväsi piirrettynä renkaaksi sen ympärille.",
  "“Mind” now shows administrators Sentient's memories as a map of stars. Tap a star to read it.": "”Ajatukset” näyttää nyt järjestelmänvalvojille Sentientin muistot tähtikarttana. Lue muisto napauttamalla tähteä.",
- "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientin kojelaudalla on selkeämpi yläpalkki ja ”Valot”-paneeli, jossa yksi napautus kytkee valon."
+ "The Sentient Dashboard has a clearer header and a “Lights” panel, where one tap switches a light.": "Sentientin kojelaudalla on selkeämpi yläpalkki ja ”Valot”-paneeli, jossa yksi napautus kytkee valon.",
+ "The 3D house can now go on a dashboard you made yourself, with the same layout and the same switch in Settings.": "3D-talon voi nyt lisätä myös itse tekemääsi kojelautaan. Pohjapiirros ja asetusten kytkin ovat samat."
 }
