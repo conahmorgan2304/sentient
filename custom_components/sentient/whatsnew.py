@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.98.2": [
+        "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.",
+    ],
     "1.97.3": [
         "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.",
     ],

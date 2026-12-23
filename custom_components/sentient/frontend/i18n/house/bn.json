@@ -2028,5 +2028,6 @@
  "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "দেয়ালের সুইচে বারবার নেভানো আলো এখন না হিসেবে ধরা হয়, তাই Sentient সেই সময়ে সেটি নেভানো রাখার পরামর্শ দিতে পারে।",
  "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.": "“ভাবনা” পৃষ্ঠার স্মৃতির মানচিত্র এখন পুরো কার্ড জুড়ে থাকে: যে ধরনে কিছু আছে শুধু সেগুলোই দেখায়, আর প্রতিটি রেখা একটি স্মৃতিতে গিয়ে শেষ হয়।",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "পুনরায় চালুর পর শান্ত ঘরগুলোতে আর নড়াচড়া দেখানো হয় না, আর 3D বাড়িতে ক্যামেরার দৃশ্যক্ষেত্র ছবি ও বোতামের ওপর পড়ে না।",
- "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "রাতের স্ব-পরীক্ষা আরও বেশি সঠিক উত্তরকে সঠিক ধরে, আর তার নিজের প্রশ্নগুলো আর আপনার কোনো স্মৃতি ব্যবহার হিসেবে গণ্য হয় না।"
+ "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "রাতের স্ব-পরীক্ষা আরও বেশি সঠিক উত্তরকে সঠিক ধরে, আর তার নিজের প্রশ্নগুলো আর আপনার কোনো স্মৃতি ব্যবহার হিসেবে গণ্য হয় না।",
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "সেটিংসে ইঞ্জিন বেছে নিলেই ব্যাকআপ শোনা ও বলা চালু হয়, রিস্টার্ট ছাড়াই।"
 }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.98.2
+
+- **Backup hearing and speaking starts as soon as it's set up.** Choosing the engines in Settings → Voice backup didn't add Sentient's Hearing and Speaking until Home Assistant was next restarted, so there was nothing to pick in an Assist pipeline. Until that restart, reloading Sentient failed as well. They now appear when the settings are saved, and go when the main engine is cleared.
+
 ## 1.97.3
 
 - **The self-test marks more right answers as right.** "I'm afraid I can't pop out to take the bins out myself, but I can set a reminder" was taken for an offer to take them out. Saying it will do it later is still wrong.

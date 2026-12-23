@@ -265,3 +265,25 @@ async def test_it_unloads_and_the_check_page_knows(hass, house) -> None:
     assert await outage.cloud_parts(hass, made.rt, pipeline) == ["hearing", "speaking"]
     assert await outage.cloud_parts(hass, made.rt, SimpleNamespace(stt_engine="stt.local", tts_engine="tts.cloud")) == ["speaking"]
     assert await hass.config_entries.async_unload(made.entry.entry_id)
+
+
+async def test_choosing_the_engines_in_settings_needs_no_restart(hass, house) -> None:
+    """The two entities appear, and go, as soon as Settings are saved (23 Dec: they only came with the next restart)."""
+    made = await house.setup(speech_hears=None, speech_speaks=None)
+    entry, state = made.entry, hass.states.async_entity_ids
+    ours = {e: er.async_get(hass).async_get_entity_id(e, "sentient", f"{entry.entry_id}_{e}") for e in ("stt", "tts")}
+    assert ours == {"stt": None, "tts": None}
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, **SPEECH})
+    await hass.async_block_till_done()
+    made.stt = stt.async_get_speech_to_text_entity(
+        hass, er.async_get(hass).async_get_entity_id("stt", "sentient", f"{entry.entry_id}_stt"))
+    made.tts = er.async_get(hass).async_get_entity_id("tts", "sentient", f"{entry.entry_id}_tts")
+    assert (await _hear(made)).text == "cloud"
+    assert await _say(hass, made, _audio("Hel", "lo")) == b"Hello"
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "speech_hears": None})
+    await hass.async_block_till_done()
+    assert stt.async_get_speech_to_text_entity(hass, made.stt.entity_id) is None
+    assert made.tts in state("tts") and hass.states.get(made.tts).state != "unavailable"
+    assert await hass.config_entries.async_unload(entry.entry_id)
