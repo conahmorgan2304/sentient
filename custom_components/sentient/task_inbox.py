@@ -621,7 +621,7 @@ class TaskInbox:
                 read = room_heating_history._recheck(self.hass, source.entity, read)
                 proof = investigation.availability_records(read, start, end)
                 unavailable, usable = len(proof["unavailable"]), len(proof["observed"])
-                status = "finished" if unavailable or usable else "incomplete"
+                status = "finished" if (unavailable or usable) and not read.issue else "incomplete"
                 summary = (f"Recorder kept {unavailable} unavailable reports and {usable} usable reports in the window. "
                            "The reports cannot establish continuous availability between readings.")
                 if read.issue:

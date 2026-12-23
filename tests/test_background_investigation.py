@@ -1,14 +1,16 @@
 """Exercise bounded, durable investigations through the existing Tasks inbox."""
+from dataclasses import replace
 from datetime import timedelta
 from unittest.mock import AsyncMock, patch
 
+import pytest
 from homeassistant.core import EVENT_CALL_SERVICE
 from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import async_fire_time_changed
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
-from custom_components.sentient import investigation
+from custom_components.sentient import investigation, room_heating_history
 from tests.test_reliability import _setup
 from tests.test_room_heating_history import configure, register
 
@@ -22,8 +24,9 @@ async def _call(ws, i, operation, **fields):
     return msg["result"]
 
 
+@pytest.mark.parametrize("partial", [False, True])
 async def test_availability_restart_cancel_resume_and_once_only_completion(
-    recorder_mock, hass, hass_ws_client, hass_admin_user, freezer,
+    recorder_mock, hass, hass_ws_client, hass_admin_user, freezer, partial,
 ):
     assert await async_setup_component(hass, "homeassistant", {})
     entry = await _setup(hass, **OPTIONS)
@@ -62,11 +65,19 @@ async def test_availability_restart_cancel_resume_and_once_only_completion(
     freezer.move_to(start + timedelta(hours=1, seconds=1))
     calls = []
     unsubscribe = hass.bus.async_listen(EVENT_CALL_SERVICE, calls.append)
-    async_fire_time_changed(hass)
-    await hass.async_block_till_done(wait_background_tasks=True)
+    original_read = room_heating_history._read
+
+    async def read(*args):
+        result = await original_read(*args)
+        return replace(result, issue="Part of the requested window is missing.") if partial else result
+
+    with patch.object(room_heating_history, "_read", read):
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
     ws = await connect()
     finished = (await _call(ws, 1, "list"))["receipts"]
-    assert len(finished) == 1 and finished[0]["status"] == "finished"
+    assert len(finished) == 1 and finished[0]["status"] == ("incomplete" if partial else "finished")
+    assert ("could not be verified" in finished[0]["summary"]) == partial
     assert "1 unavailable reports" in finished[0]["summary"]
     assert finished[0]["checkpoint"] == 2 and not calls
     assert (await _call(ws, 2, "list"))["receipts"] == finished
