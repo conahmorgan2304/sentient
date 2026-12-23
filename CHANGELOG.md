@@ -3,6 +3,7 @@
 ## 1.98.2
 
 - **Backup hearing and speaking starts as soon as it's set up.** Choosing the engines in Settings → Voice backup didn't add Sentient's Hearing and Speaking until Home Assistant was next restarted, so there was nothing to pick in an Assist pipeline. Until that restart, reloading Sentient failed as well. They now appear when the settings are saved, and go when the main engine is cleared.
+- **The backup can have its own voice.** It could only speak in the usual voice of whatever engine was chosen. "Backup voice", in the same place, lists the voices that engine has. If the chosen one is ever missing, the backup uses its usual voice rather than say nothing.
 
 ## 1.98.1
 

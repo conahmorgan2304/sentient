@@ -198,6 +198,29 @@ async def test_the_backup_says_the_same_words(hass, house, fails) -> None:
     assert language == "en_GB" and "voice" not in options  # the voice was the main engine's
 
 
+@pytest.mark.parametrize(("chosen", "used"), [("butler", "butler"), ("gone", None), (None, None)])
+async def test_the_backup_speaks_in_the_voice_chosen_for_it(hass, house, chosen, used) -> None:
+    """A voice it no longer has, or one of another engine's, is left out: saying it in the usual voice beats silence."""
+    made = await house.setup(speech_speaks_backup_voice=chosen)
+    made.speak_local._attr_supported_options = ["voice"]
+    made.speak_local.async_get_supported_voices = lambda language: [tts.Voice("butler", "Butler")] if language == "en_GB" else None
+    made.speak.fails = ConnectionError("no route")
+    with patch(ONLINE, AsyncMock(return_value=True)):
+        assert await _say(hass, made) == b"local: Hello there"
+        await hass.async_block_till_done()
+    assert made.speak_local.calls[0][2].get("voice") == used
+
+
+async def test_settings_offer_the_backups_own_voices(hass, house, hass_ws_client) -> None:
+    await house.setup()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sentient/settings"})
+    group = next(g for g in (await client.receive_json())["result"]["groups"] if g["id"] == "voicebackup")
+    field = next(f for f in group["schema"] if f["name"] == "speech_speaks_backup_voice")
+    assert field["selector"] == {"tts_voice": {"language": "en_GB"}}
+    assert field["context"] == {"engineId": "speech_speaks_backup"}
+
+
 async def test_the_backups_voice_isnt_kept_for_later(hass, house) -> None:
     made = await house.setup()
     assert await _say(hass, made, "Tea's ready") == b"Tea's ready"

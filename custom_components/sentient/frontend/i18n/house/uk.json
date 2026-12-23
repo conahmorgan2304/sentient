@@ -2031,5 +2031,6 @@
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "Нічна самоперевірка зараховує більше правильних відповідей, а її власні запитання більше не вважаються використанням спогадів вами.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Відкриті сторінки й настінні планшети самі завантажуються знову після оновлення Sentient, коли ними ніхто не користується.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Після оновлення всі частини сторінок Sentient тепер завантажуються разом. Через стару збережену копію однієї частини карта спогадів на телефоні могла залишатися порожньою.",
- "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Резервний слух і мовлення вмикаються, щойно ви виберете рушії в налаштуваннях, без перезапуску."
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Резервний слух і мовлення вмикаються, щойно ви виберете рушії в налаштуваннях, без перезапуску.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Тепер можна вибрати, яким голосом говорить резервний синтез, у налаштуваннях голосового резерву."
 }

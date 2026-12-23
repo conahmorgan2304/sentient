@@ -34,6 +34,7 @@ _LOGGER = logging.getLogger(__name__)
 CONF_HOME_SPEECH = "home_speech"  # also Settings keys (config_flow, websocket GROUPS)
 CONF_STT, CONF_STT_BACKUP = "speech_hears", "speech_hears_backup"
 CONF_TTS, CONF_TTS_BACKUP = "speech_speaks", "speech_speaks_backup"
+CONF_TTS_BACKUP_VOICE = "speech_speaks_backup_voice"
 ENGINES = {"stt": (CONF_STT, CONF_STT_BACKUP), "tts": (CONF_TTS, CONF_TTS_BACKUP)}
 
 PATIENCE = 6.0  # seconds the main engine has to answer once it has been given everything

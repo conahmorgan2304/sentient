@@ -2031,5 +2031,6 @@
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "夜間自我檢測會把更多正確回答判為正確，它自己的提問也不再算作您使用了某條記憶。",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient 更新後，開啟中的頁面和壁掛平板會在沒有人使用時自行重新載入。",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "更新後，Sentient 頁面的所有部分現在會一起重新載入。某個部分的舊儲存副本可能會讓手機上的記憶地圖一片空白。",
- "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "在設定中選好引擎後，備用聽寫和朗讀立即啟用，無需重新啟動。"
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "在設定中選好引擎後，備用聽寫和朗讀立即啟用，無需重新啟動。",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "現在可以在設定的語音備援部分選擇備援服務用哪種聲音說話。"
 }

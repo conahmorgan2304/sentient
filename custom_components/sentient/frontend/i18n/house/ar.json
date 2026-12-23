@@ -2031,5 +2031,6 @@
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "يحتسب الاختبار الذاتي الليلي مزيدًا من الإجابات الصحيحة على أنها صحيحة، ولم تعد أسئلته تُحسب كأنك استخدمت ذكرى.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "تُعيد الصفحات والشاشات الجدارية المفتوحة تحميل نفسها بعد تحديث Sentient، عندما لا يستخدمها أحد.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "بعد التحديث تُفتح كل أجزاء صفحات Sentient معًا. كانت نسخة قديمة محفوظة من أحد الأجزاء قد تترك خريطة الذكريات فارغة على الهاتف.",
- "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "يبدأ السمع والنطق الاحتياطيان بمجرد اختيارك المحركات في الإعدادات، دون إعادة تشغيل."
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "يبدأ السمع والنطق الاحتياطيان بمجرد اختيارك المحركات في الإعدادات، دون إعادة تشغيل.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "يمكنك اختيار الصوت الذي يتحدث به البديل، من الإعدادات ← النسخة الاحتياطية للصوت."
 }

@@ -426,7 +426,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
         CONF_VOICE_AGENT, CONF_BACKUP_AGENT, "offline_answers", "work_offline",
-        "home_speech", "speech_hears", "speech_hears_backup", "speech_speaks", "speech_speaks_backup",
+        "home_speech", "speech_hears", "speech_hears_backup", "speech_speaks", "speech_speaks_backup", "speech_speaks_backup_voice",
     ]),
     ("screen", "Tablet screen", "mdi:tablet-dashboard", "What the Sentient screen card shows: alerts with the camera, notices, a morning card and the house at a glance. Actions can wake a tablet and switch it to that page.", [
         CONF_SCREEN, CONF_POPUPS, CONF_POPUP_SECONDS, CONF_SCREEN_ACTIONS, CONF_SCREEN_CLEAR_ACTIONS,
@@ -2066,8 +2066,15 @@ DEPENDS = _settled_depends(DEPENDS)
 
 
 def _voice_picker(hass: HomeAssistant, entry, groups: list[dict[str, Any]]) -> None:
-    """The reading voice as Home Assistant's own voice picker, following the service chosen above it."""
+    """The reading voice and the backup's as Home Assistant's own voice picker, following the service chosen above each."""
+    from .home_speech import CONF_TTS_BACKUP, CONF_TTS_BACKUP_VOICE, engine as speech_engine, language_for
     from .speech import tts_language
+
+    wanted = hass.config.language
+    if "-" not in wanted and hass.config.country:
+        wanted = f"{wanted}-{hass.config.country}"
+    backup = speech_engine(hass, "tts", _current(entry).get(CONF_TTS_BACKUP))
+    backup_language = (language_for(wanted, backup.supported_languages) if backup else None) or hass.config.language
 
     engine = entry.options.get(CONF_READING_TTS) or entry.data.get(CONF_READING_TTS)
     language = (tts_language(hass, engine) if engine else None) or hass.config.language
@@ -2076,6 +2083,9 @@ def _voice_picker(hass: HomeAssistant, entry, groups: list[dict[str, Any]]) -> N
             if field["name"] == CONF_READING_VOICE:
                 field["selector"] = {"tts_voice": {"language": language}}
                 field["context"] = {"engineId": CONF_READING_TTS}
+            elif field["name"] == CONF_TTS_BACKUP_VOICE:
+                field["selector"] = {"tts_voice": {"language": backup_language}}
+                field["context"] = {"engineId": CONF_TTS_BACKUP}
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/doctor"})

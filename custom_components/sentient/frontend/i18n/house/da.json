@@ -2031,5 +2031,6 @@
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "Den natlige selvtest godkender flere rigtige svar, og dens egne spørgsmål tæller ikke længere som, at du har brugt et minde.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Åbne sider og vægtablets genindlæser sig selv, når Sentient er opdateret, så snart ingen bruger dem.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Efter en opdatering indlæses alle dele af Sentients sider nu samlet. En gammel gemt kopi af én del kunne efterlade kortet over minder tomt på en telefon.",
- "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Reserve for at høre og tale starter, så snart du vælger motorerne i Indstillinger, uden genstart."
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Reserve for at høre og tale starter, så snart du vælger motorerne i Indstillinger, uden genstart.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Du kan vælge, hvilken stemme reserven taler med, under stemmereserven i Indstillinger."
 }

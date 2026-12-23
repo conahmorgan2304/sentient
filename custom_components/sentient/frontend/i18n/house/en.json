@@ -1299,6 +1299,7 @@
  "Yes to: {a}",
  "You can ask Sentient to leave a room out of a non-urgent announcement.",
  "You can ask about calendar events from earlier today.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.",
  "You can now ask Sentient to turn its own settings on or off, such as \"turn off the camera pop-ups\". It reads the change back first.",
  "You can now choose how long tablet snapshot pop-ups stay on screen. The default is 15 seconds.",
  "You can say undo that first; lights changed since then will be skipped.",

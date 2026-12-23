@@ -2031,5 +2031,6 @@
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "O autoteste noturno reconhece mais respostas certas, e as perguntas dele não contam mais como se você tivesse usado uma memória.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Páginas e tablets de parede abertos recarregam sozinhos após uma atualização do Sentient, quando ninguém os está usando.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Depois de uma atualização, todas as partes das páginas do Sentient agora são carregadas juntas. Uma cópia antiga salva de uma parte podia deixar o mapa de memórias em branco no celular.",
- "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "A escuta e a fala de reserva começam assim que você escolhe os motores nas Configurações, sem reiniciar."
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "A escuta e a fala de reserva começam assim que você escolhe os motores nas Configurações, sem reiniciar.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Você pode escolher com qual voz a reserva fala, na parte de reserva de voz das Configurações."
 }
