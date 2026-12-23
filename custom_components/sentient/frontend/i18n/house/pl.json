@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Potwierdzona usterka",
  "False alarm": "Fałszywy alarm",
  "No cases to review yet": "Nie ma jeszcze przypadków do sprawdzenia",
- "These tests use made-up examples. Household improvements are unverified.": "Testy korzystają z fikcyjnych przykładów. Poprawa w domu nie została zweryfikowana."
+ "These tests use made-up examples. Household improvements are unverified.": "Testy korzystają z fikcyjnych przykładów. Poprawa w domu nie została zweryfikowana.",
+ "Compare optional AI Task providers on verified speech tests.": "Porównaj opcjonalnych dostawców AI Task za pomocą zweryfikowanych testów mowy."
 }

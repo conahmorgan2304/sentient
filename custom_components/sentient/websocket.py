@@ -195,6 +195,8 @@ from .const import (
     CONF_VOICE_TIMING_DIAGNOSTICS,
     CONF_RELIABILITY_LOG,
     CONF_VOICE_CASE_REPLAY,
+    CONF_HYBRID_AI_ROUTING,
+    CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
     CONF_AUTOMATIC_LANGUAGE,
@@ -402,7 +404,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("door", "Doorbell & AI looks", "mdi:doorbell-video", "Doorbell log, parcels, faces, and which AI looks at pictures.", [
         CONF_DOOR_CAMERA, CONF_DOOR_TRIGGERS, CONF_FACE_SENSOR, CONF_FACES, CONF_FACE_PEOPLE, CONF_FACE_TEACH, CONF_FACE_TEACH_CAMERAS, CONF_FACE_CAMERAS, CONF_FACE_FORGET_HOURS, CONF_ANNOUNCE_VISITORS, CONF_PARCEL_ALERTS, CONF_DOORSTEP_SENSORS, CONF_ZONE_VISITS, CONF_ZONE_DOOR_SENSORS,
-        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", "ai_routing_alternative",
+        CONF_AI_TASK_ENTITY, CONF_BACKUP_AI, CONF_SECOND_OPINION, CONF_SMART_AI, "ai_routing_enabled", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
     ("clips", "Event clips", "mdi:filmstrip-box-multiple", "Watches Frigate's recorded clips from chosen cameras and writes down what happened — on the timeline, the Sentient page and for the voice. Never spoken. The clip is deleted once watched.", [
@@ -993,6 +995,7 @@ def ws_mind_details(hass: HomeAssistant, connection, msg: dict[str, Any]) -> Non
         "conversation_diagnostics": rt.sessions.memory.diagnostics(),
         "self_test": rt.selftest.summary(),
         **({"voice_replay": rt.reliability.replay_summary()} if rt.reliability.replay_enabled else {}),
+        **({"hybrid_ai": rt.ai.hybrid.report()} if rt.options.get(CONF_HYBRID_AI_ROUTING) else {}),
     })
 
 
@@ -1900,7 +1903,9 @@ async def ws_get_settings(hass: HomeAssistant, connection, msg: dict[str, Any]) 
             "helpers": helpers,
             "selector": selector_texts,
             "categories": MEMORY_CATEGORIES,
-            "depends": DEPENDS,
+            "depends": {**DEPENDS, **({key: CONF_HYBRID_AI_ROUTING for key in (
+                "ai_routing_alternative", "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"
+            )} if options.get(CONF_HYBRID_AI_ROUTING) and not options.get("ai_routing_enabled") else {})},
         },
     )
 
@@ -1966,7 +1971,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
             "faces", "face_sensor", "face_people", "face_teach", "face_teach_cameras", "face_cameras", "face_forget_hours"]},
         {"title": "AI looks", "open": False, "names": [
             "ai_task_entity", "backup_ai_task", "second_opinion_ai", "smart_ai_task", "event_clips", "camera_cooldown", "look_cache_minutes",
-            "camera_prefilter", "ai_routing_enabled", "ai_routing_alternative",
+            "camera_prefilter", "ai_routing_enabled", CONF_HYBRID_AI_ROUTING, CONF_HYBRID_AI_USE_CANDIDATE, "ai_routing_alternative",
             "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms"]},
     ],
 }
@@ -2053,6 +2058,7 @@ DEPENDS: dict[str, str] = {
     "cognitive_quiet_heads_up": "cognitive_decides",
     "security_reasoning": CONF_CAMSEC,
     CONF_VOICE_CASE_REPLAY: CONF_RELIABILITY_LOG,
+    CONF_HYBRID_AI_USE_CANDIDATE: CONF_HYBRID_AI_ROUTING,
     CONF_EVIDENCE_INVESTIGATION: CONF_UNIFIED_EVIDENCE,
     CONF_ENTRY_INVESTIGATION_CONTACT: CONF_UNIFIED_EVIDENCE,
     CONF_ENTRY_INVESTIGATION_CAMERA: CONF_UNIFIED_EVIDENCE,

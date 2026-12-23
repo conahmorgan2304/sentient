@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Eroare confirmată",
  "False alarm": "Alarmă falsă",
  "No cases to review yet": "Nu există încă situații de examinat",
- "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate."
+ "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate.",
+ "Compare optional AI Task providers on verified speech tests.": "Comparați furnizorii AI Task opționali prin teste vocale verificate."
 }

@@ -425,8 +425,11 @@ async def async_prepare_language(hass, options):
             from .voice_timing import measure
 
             with measure("language_preparation"):
-                response = await async_generate(hass, data, TIMEOUT)
-            pack = validate_pack(response.get('data') if isinstance(response, dict) else None)
+                if options.get("hybrid_ai_routing") and getattr(owner, "hybrid", None) is not None:
+                    pack = await owner.hybrid.async_prepare(data, lang, TIMEOUT, validate_pack)
+                else:
+                    response = await async_generate(hass, data, TIMEOUT)
+                    pack = validate_pack(response.get('data') if isinstance(response, dict) else None)
             if pack is None:
                 return None
         except (AIUnavailable, ValueError, TypeError):

@@ -2049,5 +2049,6 @@
  "Confirmed fault": "תקלה שאומתה",
  "False alarm": "התרעת שווא",
  "No cases to review yet": "עדיין אין מקרים לסקירה",
- "These tests use made-up examples. Household improvements are unverified.": "הבדיקות משתמשות בדוגמאות מפוברקות. השיפורים בבית לא אומתו."
+ "These tests use made-up examples. Household improvements are unverified.": "הבדיקות משתמשות בדוגמאות מפוברקות. השיפורים בבית לא אומתו.",
+ "Compare optional AI Task providers on verified speech tests.": "השוו ספקי AI Task אופציונליים בעזרת בדיקות דיבור מאומתות."
 }

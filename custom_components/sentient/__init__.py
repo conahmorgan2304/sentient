@@ -1216,6 +1216,9 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     clear_translations(entry.runtime_data.ai, keep_pack=keep_pack)
     entry.runtime_data.control.clear_recovery()
     entry.runtime_data.household_tasks.clear()
+    if not options.get("hybrid_ai_routing") and entry.runtime_data.ai.hybrid.samples:
+        entry.runtime_data.ai.hybrid.clear()
+        entry.runtime_data.ai._save()
     if not options.get("voice_timing_diagnostics"):
         entry.runtime_data.ai.voice_timings.clear()
     if not options.get("voice_timing_diagnostics") and (quality := getattr(entry.runtime_data, "conversation_quality", None)):

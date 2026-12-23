@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.3
+
+- **Compare AI Tasks on prepared speech.** An optional shadow comparison measures the existing French and Finnish phrase pack job. A separate switch can use a verified faster alternative with a lower configured estimate. The Mind page keeps calls, latency, reference checks and known cost coverage.
+
 ## 1.100.2
 
 - **Local voice replay.** Mind can compare spoken-answer checks with made-up examples chosen from fault categories. An administrator can mark a fault or false alarm without sending a transcript to a model or changing a prompt. Turn it on in Settings → Voice.

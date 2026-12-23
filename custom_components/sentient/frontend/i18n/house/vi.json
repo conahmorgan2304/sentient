@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Lỗi đã xác nhận",
  "False alarm": "Báo động giả",
  "No cases to review yet": "Chưa có trường hợp để xem xét",
- "These tests use made-up examples. Household improvements are unverified.": "Các phép thử dùng ví dụ giả lập. Chưa xác minh cải thiện trong nhà."
+ "These tests use made-up examples. Household improvements are unverified.": "Các phép thử dùng ví dụ giả lập. Chưa xác minh cải thiện trong nhà.",
+ "Compare optional AI Task providers on verified speech tests.": "So sánh nhà cung cấp AI Task tuỳ chọn bằng các bài kiểm tra lời nói đã xác minh."
 }

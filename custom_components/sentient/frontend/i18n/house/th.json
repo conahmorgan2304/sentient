@@ -2049,5 +2049,6 @@
  "Confirmed fault": "ยืนยันข้อผิดพลาดแล้ว",
  "False alarm": "การเตือนผิด",
  "No cases to review yet": "ยังไม่มีกรณีให้ตรวจสอบ",
- "These tests use made-up examples. Household improvements are unverified.": "การทดสอบใช้ตัวอย่างสมมติ ยังไม่ได้ยืนยันการปรับปรุงในบ้านจริง"
+ "These tests use made-up examples. Household improvements are unverified.": "การทดสอบใช้ตัวอย่างสมมติ ยังไม่ได้ยืนยันการปรับปรุงในบ้านจริง",
+ "Compare optional AI Task providers on verified speech tests.": "เปรียบเทียบผู้ให้บริการ AI Task ด้วยการทดสอบเสียงที่ตรวจสอบแล้ว"
 }

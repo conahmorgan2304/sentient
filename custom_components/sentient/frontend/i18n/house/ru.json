@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Ошибка подтверждена",
  "False alarm": "Ложная тревога",
  "No cases to review yet": "Нет случаев для проверки",
- "These tests use made-up examples. Household improvements are unverified.": "В тестах используются вымышленные примеры. Улучшения в доме не подтверждены."
+ "These tests use made-up examples. Household improvements are unverified.": "В тестах используются вымышленные примеры. Улучшения в доме не подтверждены.",
+ "Compare optional AI Task providers on verified speech tests.": "Сравнивайте поставщиков AI Task по проверенным голосовым тестам."
 }

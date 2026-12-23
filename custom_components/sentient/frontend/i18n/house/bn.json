@@ -2049,5 +2049,6 @@
  "Confirmed fault": "ত্রুটি নিশ্চিত",
  "False alarm": "ভুল সতর্কতা",
  "No cases to review yet": "পর্যালোচনার জন্য এখনও কোনও কেস নেই",
- "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।"
+ "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।",
+ "Compare optional AI Task providers on verified speech tests.": "যাচাইকৃত বক্তৃতা পরীক্ষায় ঐচ্ছিক AI Task প্রদানকারীদের তুলনা করুন।"
 }

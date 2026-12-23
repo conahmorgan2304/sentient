@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Bekräftat fel",
  "False alarm": "Falsklarm",
  "No cases to review yet": "Inga fall att granska än",
- "These tests use made-up examples. Household improvements are unverified.": "Testerna använder påhittade exempel. Förbättringar i hemmet är inte verifierade."
+ "These tests use made-up examples. Household improvements are unverified.": "Testerna använder påhittade exempel. Förbättringar i hemmet är inte verifierade.",
+ "Compare optional AI Task providers on verified speech tests.": "Jämför valfria AI Task-leverantörer med verifierade taltester."
 }

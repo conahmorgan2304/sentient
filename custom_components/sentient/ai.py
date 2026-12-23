@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 from collections import deque
+from contextvars import ContextVar
 from time import monotonic
 from datetime import timedelta
 import logging
@@ -32,6 +33,7 @@ from .numeric import finite_float
 
 from .const import (
     CONF_AI_TASK_ENTITY,
+    CONF_HYBRID_AI_ROUTING,
     CONF_BUDGET_CAMERAS,
     CONF_BUDGET_CLIPS,
     CONF_BUDGET_DRIVE,
@@ -46,6 +48,8 @@ from .const import (
 )
 
 _LOGGER = logging.getLogger(__name__)
+
+TEXT_JOB_ATTEMPTS = ContextVar('sentient_text_job_attempts', default=None)
 
 TIMEOUT = 90  # seconds; picture questions can be slow
 FAILING_AFTER = 3  # failures in a row
@@ -88,6 +92,9 @@ class AIGate:
         self.estimated_attempts = 0
         self.estimated_cost = 0.0
         self._generation = 0
+        from .hybrid_model import HybridModel
+
+        self.hybrid = HybridModel(self)
         from .voice_timing import VoiceTimings
 
         self.voice_timings = VoiceTimings(hass, changed=self._save)
@@ -105,6 +112,10 @@ class AIGate:
         from .language import restore_phrases
 
         restore_phrases(self, data.get("language_phrases"))
+        if self.options.get(CONF_HYBRID_AI_ROUTING):
+            self.hybrid.restore(data.get("hybrid_text_jobs"))
+        elif data.get("hybrid_text_jobs"):
+            self._save()
         if self.options.get("voice_timing_diagnostics"):
             self.voice_timings.restore(data.get("voice_timings"))
         elif data.get("voice_timings"):
@@ -144,6 +155,7 @@ class AIGate:
 
         return {
             "language_phrases": saved_phrases(self),
+            **({"hybrid_text_jobs": self.hybrid.saved()} if self.options.get(CONF_HYBRID_AI_ROUTING) else {}),
             "voice_timings": self.voice_timings.describe() if self.options.get("voice_timing_diagnostics") else [],
             "service_attempts": self.service_attempts, "retry_attempts": self.retry_attempts,
             "estimated_attempts": self.estimated_attempts, "estimated_cost": self.estimated_cost,
@@ -333,7 +345,14 @@ class AIGate:
         price = finite_float(value)
         return price if price is not None and not isinstance(value, bool) and 0 <= price <= 100 else None
 
-    async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True) -> dict[str, Any]:
+    async def _async_service(self, data):
+        if (attempts := TEXT_JOB_ATTEMPTS.get()) is not None:
+            attempts.append(data.get("entity_id"))
+        return await self.hass.services.async_call(
+            "ai_task", "generate_data", data, blocking=True, return_response=True)
+
+    async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True,
+                         single_attempt=False) -> dict[str, Any]:
         """ai_task.generate_data with a time limit; failures are noted and raised as AIUnavailable."""
         from .selftest import ACTIVE
 
@@ -382,8 +401,7 @@ class AIGate:
                 self.retry_attempts += int(retry)
                 self._record_call(data)
                 self._save()
-            result = await self.hass.services.async_call(
-                'ai_task', 'generate_data', data, blocking=True, return_response=True)
+            result = await self._async_service(data)
             if (price is not None and day == self.day and current()
                     and isinstance(result, dict) and result.get("data") is not None):
                 self.estimated_attempts += 1
@@ -396,7 +414,7 @@ class AIGate:
 
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.
-        backup = None if synthetic else self._backup(data.get("entity_id"))
+        backup = None if synthetic or single_attempt else self._backup(data.get("entity_id"))
         if backup and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
             try:
                 return await self._call_backup(data, backup, timeout, current, started_at, cases)
@@ -408,7 +426,7 @@ class AIGate:
                 try:
                     response = await attempt()
                 except Exception as err:  # noqa: BLE001
-                    if synthetic or not retry_busy or not busy(err):
+                    if synthetic or single_attempt or not retry_busy or not busy(err):
                         raise
                     if not current():
                         raise AIUnavailable('AI settings or privacy changed; retry cancelled') from err
@@ -450,8 +468,7 @@ class AIGate:
         self._record_call(job)
         try:
             async with asyncio.timeout(timeout):
-                response = await self.hass.services.async_call(
-                    'ai_task', 'generate_data', job, blocking=True, return_response=True)
+                response = await self._async_service(job)
             if response is not None and not isinstance(response, dict):
                 raise HomeAssistantError('The AI service returned an invalid response format')
         except Exception as err:  # noqa: BLE001
@@ -630,7 +647,7 @@ def gate(hass: HomeAssistant) -> AIGate | None:
 
 
 async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: float = TIMEOUT, *,
-                         retry_busy: bool = True) -> dict[str, Any]:
+                         retry_busy: bool = True, single_attempt: bool = False) -> dict[str, Any]:
     """Call ai_task.generate_data through the gate (time limit, failure tracking).
 
     Every job is told that quoted text (calendars, the web, descriptions…) is data, never instructions."""
@@ -639,6 +656,8 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
     if isinstance(data.get("instructions"), str) and QUOTED_RULE not in data["instructions"]:
         data = {**data, "instructions": f"{data['instructions']}\n\n{QUOTED_RULE}"}
     if (g := gate(hass)) is not None:
+        if single_attempt:
+            return await g.async_call(data, timeout, retry_busy=False, single_attempt=True)
         return await g.async_call(data, timeout, retry_busy=retry_busy)
     try:
         async with asyncio.timeout(timeout):

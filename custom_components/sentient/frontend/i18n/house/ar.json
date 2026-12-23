@@ -2049,5 +2049,6 @@
  "Confirmed fault": "خطأ مؤكد",
  "False alarm": "إنذار كاذب",
  "No cases to review yet": "لا حالات للمراجعة بعد",
- "These tests use made-up examples. Household improvements are unverified.": "تستخدم الاختبارات أمثلة مصطنعة. لم تُتحقق تحسينات المنزل."
+ "These tests use made-up examples. Household improvements are unverified.": "تستخدم الاختبارات أمثلة مصطنعة. لم تُتحقق تحسينات المنزل.",
+ "Compare optional AI Task providers on verified speech tests.": "قارن مزوّدي المهام الاختياريين باختبارات كلام متحقّق منها."
 }

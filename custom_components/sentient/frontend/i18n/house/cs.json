@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Potvrzená závada",
  "False alarm": "Falešný poplach",
  "No cases to review yet": "Zatím nejsou žádné případy k posouzení",
- "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno."
+ "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno.",
+ "Compare optional AI Task providers on verified speech tests.": "Porovnejte volitelné poskytovatele AI Task na ověřených hlasových testech."
 }
