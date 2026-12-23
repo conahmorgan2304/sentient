@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "Bandingkan skenario opsional sebelum mengubah jadwal pemanas atau peralatan.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Kotak tugas dapat memeriksa ketersediaan perangkat dan pemakaian listrik secara opsional.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "Rumah 3D dapat menampilkan aktivitas anonim dan celah bukti.",
- "Review optional local Frigate state reports for bins, gates and objects.": "Tinjau laporan lokal Frigate tentang tempat sampah, gerbang, dan objek."
+ "Review optional local Frigate state reports for bins, gates and objects.": "Tinjau laporan lokal Frigate tentang tempat sampah, gerbang, dan objek.",
+ "Find retained Frigate object events and open an exact recording on request.": "Temukan peristiwa objek Frigate yang tersimpan dan buka rekaman yang tepat saat diminta."
 }

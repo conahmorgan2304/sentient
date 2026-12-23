@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "Vergleiche optionale Hausszenarien vor Änderungen an Heiz- oder Geräteplänen.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Das Aufgabenpostfach kann Geräteverfügbarkeit und Stromverbrauch optional prüfen.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "Das 3D-Haus kann anonyme Raumaktivität und Datenlücken anzeigen.",
- "Review optional local Frigate state reports for bins, gates and objects.": "Prüfe optionale lokale Frigate-Berichte zu Tonnen, Toren und Gegenständen."
+ "Review optional local Frigate state reports for bins, gates and objects.": "Prüfe optionale lokale Frigate-Berichte zu Tonnen, Toren und Gegenständen.",
+ "Find retained Frigate object events and open an exact recording on request.": "Finde aufbewahrte Objekt-Ereignisse in Frigate und öffne eine bestimmte Aufnahme auf Wunsch."
 }

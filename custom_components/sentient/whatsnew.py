@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.100.8": [
+        "Find retained Frigate object events and open an exact recording on request.",
+    ],
     "1.100.7": [
         "Review optional local Frigate state reports for bins, gates and objects.",
     ],

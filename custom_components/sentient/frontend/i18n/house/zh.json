@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "更改供暖或电器计划前，可先比较可选的情景模拟。",
  "The Task inbox can run optional checks of device availability and electricity use.": "任务收件箱可选择检查设备可用性和用电量。",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "3D 房屋可选择显示匿名房间活动和数据缺口。",
- "Review optional local Frigate state reports for bins, gates and objects.": "可选择查看垃圾桶、大门和物体的本地 Frigate 状态报告。"
+ "Review optional local Frigate state reports for bins, gates and objects.": "可选择查看垃圾桶、大门和物体的本地 Frigate 状态报告。",
+ "Find retained Frigate object events and open an exact recording on request.": "查找 Frigate 保留的物体事件，并按请求打开确切录像。"
 }

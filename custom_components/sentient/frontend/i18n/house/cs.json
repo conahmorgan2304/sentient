@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "Před změnou plánů vytápění nebo spotřebičů porovnejte volitelné scénáře domu.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Schránka úloh může volitelně kontrolovat dostupnost zařízení a spotřebu elektřiny.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "3D dům může zobrazit anonymní aktivitu v místnostech a mezery v údajích.",
- "Review optional local Frigate state reports for bins, gates and objects.": "Posuzujte volitelná místní hlášení Frigate pro nádoby, brány a předměty."
+ "Review optional local Frigate state reports for bins, gates and objects.": "Posuzujte volitelná místní hlášení Frigate pro nádoby, brány a předměty.",
+ "Find retained Frigate object events and open an exact recording on request.": "Najděte uchované události Frigate a na vyžádání otevřete přesný záznam."
 }

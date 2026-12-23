@@ -319,6 +319,15 @@
         else if (ev.target.name === "kind" && ev.target.form?.dataset.form === "person") ev.target.form.dataset.kind = ev.target.value;
       });
       this.shadowRoot.addEventListener("change", (ev) => {
+        if (ev.target.id === "visualsearchcamera") {
+          const selector = this._$("visualsearchscene");
+          if (selector) {
+            const camera = this._cams?.visual_search?.find((item) => item.id === ev.target.value);
+            selector.replaceChildren(new Option(T("Any zone"), ""),
+              ...(camera?.scenes || []).map((name) => new Option(name, name)));
+          }
+          return;
+        }
         const id = ev.target.dataset && ev.target.dataset.mltoggle;
         if (!id) return;
         const r = (this._ml.rules || []).find((x) => x.id === id);
@@ -3520,6 +3529,13 @@
     _drawCameras() {
       const el = this._$("camc");
       if (!el) return;
+      const scope = this._innerScope();
+      if (scope.guest || this._visualScope !== scope.key || this._view !== "security") {
+        this._visualMatches = this._visualPlayback = this._lastVisualSearch = null;
+        this._visualScope = scope.key;
+        const player = this._$("visualclip");
+        if (player) { player.pause(); player.removeAttribute("src"); player.load(); }
+      }
       const c = this._cams;
       if (!c || !(c.cameras || []).length) { el.hidden = true; return; }
       el.hidden = false;
@@ -3531,7 +3547,7 @@
           return `<div class="r rtr${ok ? "" : " bad"}${this._liveCam === x.entity_id ? " on" : ""}" data-act="livecam" data-id="${esc(x.entity_id)}"><ha-icon icon="${esc(ok ? "mdi:cctv" : "mdi:video-off-outline")}"></ha-icon><b>${esc(x.name)}</b>`
             + `<u>${esc(ok ? stateLabel(this._hass, x.entity_id, live.state).toUpperCase() : "OFFLINE")}${x.today ? " · " + esc(sentence("{a} TODAY", x.today)) : ""}</u></div>`;
         }).join("")
-        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states));
+        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states) + this._visualSearch(c.visual_search));
     }
 
     _visualStates(data) {
@@ -3564,6 +3580,78 @@
       } finally {
         this._visualReviewBusy = false;
         this._drawCameras();
+      }
+    }
+
+    _visualSearch(cameras) {
+      if (!cameras?.length || this._view !== "security" || !this._hass.user?.is_admin || this._innerScope().guest) return "";
+      const last = this._lastVisualSearch || {};
+      const results = this._visualMatches || {};
+      const objects = ["package", "bicycle", "car", "cat", "dog", "truck"];
+      const camera = cameras.find((row) => row.id === last.camera) || cameras[0];
+      const hasScenes = cameras.some((row) => row.scenes?.length);
+      const scenes = camera.scenes || [];
+      const match = (row) => `<div class="r"><b class="wrap">${esc(T(row.label))} · ${esc(day(row.at) + " " + hm(row.at))}
+          <small data-no-i18n>${esc(row.event)} · ${esc(T(row.evidence.replaceAll("_", " ")))}</small></b>
+          ${row.clip_reported ? `<button class="btn sm ghost" data-act="visualplay" data-id="${esc(row.event)}">${esc(T("Play clip"))}</button>` : ""}</div>`;
+      const player = this._visualPlayback;
+      return this._h(esc(T("Search retained visual evidence")), "")
+        + `<div class="row lh"><label>${esc(T("Camera"))} <select id="visualsearchcamera">${cameras.map((row) =>
+          `<option value="${esc(row.id)}"${row.id === last.camera ? " selected" : ""}>${esc(row.name)}</option>`).join("")}</select></label>
+          <label>${esc(T("Object"))} <select id="visualsearchobject">${objects.map((value) =>
+          `<option value="${value}"${value === last.object ? " selected" : ""}>${esc(T(value))}</option>`).join("")}</select></label>
+          ${hasScenes ? `<label>${esc(T("Zone"))} <select id="visualsearchscene">
+            <option value="">${esc(T("Any zone"))}</option>${scenes.map((scene) =>
+              `<option value="${esc(scene)}"${scene === last.scene ? " selected" : ""}>${esc(scene)}</option>`).join("")}</select></label>` : ""}
+          <label>${esc(T("Hours"))} <input id="visualsearchhours" type="number" min="1" max="72" value="${esc(last.hours || 24)}"></label>
+          <button class="btn sm ghost" data-act="visualsearch">${esc(T("Search"))}</button></div>`
+        + (results.error ? `<div class="e">${esc(T(results.error))}</div>` : "")
+        + (results.coverage ? `<div class="e">${esc(T(results.coverage))}
+          ${results.semantic_search === "unavailable" ? esc(T("Frigate description search is unavailable.")) : ""}</div>` : "")
+        + (results.events || []).map(match).join("")
+        + (player ? `<div class="r"><b class="wrap"><span id="visualplaystatus">${esc(T("Playback request accepted"))}</span>
+            <video id="visualclip" controls playsinline preload="none" src="${esc(player.path)}"></video></b></div>` : "");
+    }
+
+    async _runVisualSearch(event) {
+      if (!this._cams?.visual_search?.length || this._view !== "security" || this._innerScope().guest || this._visualSearchBusy) return;
+      const scope = this._innerScope().key;
+      const current = () => this._view === "security" && !this._innerScope().guest && this._innerScope().key === scope;
+      let request;
+      if (event) {
+        const item = this._visualMatches?.events?.find((row) => row.event === event);
+        if (!item || !confirmT("Play this exact recording?")) return;
+        request = { ...this._lastVisualSearch, event, observed_at: item.at, confirmed: true,
+          ios: /iPad|iPhone|iPod/.test(navigator.userAgent) };
+      } else {
+        request = { camera: this._$("visualsearchcamera").value, object: this._$("visualsearchobject").value,
+          hours: Number(this._$("visualsearchhours").value) };
+        const scene = this._$("visualsearchscene")?.value;
+        if (scene) request.scene = scene;
+      }
+      this._visualSearchBusy = true;
+      this._visualPlayback = null;
+      try {
+        const result = await this._hass.callWS({ type: "sentient/visual_evidence/search", ...request });
+        if (!current()) return;
+        if (event) {
+          this._visualPlayback = result.status === "accepted" ? result : null;
+          if (result.error) this._visualMatches = { ...this._visualMatches, error: result.error };
+        } else {
+          this._lastVisualSearch = request;
+          this._visualMatches = result;
+        }
+      } catch (err) {
+        if (current()) this._visualMatches = { error: err.message };
+      } finally {
+        this._visualSearchBusy = false;
+        if (current()) {
+          this._drawCameras();
+          const player = this._$("visualclip");
+          const status = this._$("visualplaystatus");
+          player?.addEventListener("playing", () => { status.textContent = T("Playback started"); });
+          player?.addEventListener("error", () => { status.textContent = T("Playback could not be verified"); });
+        }
       }
     }
 
@@ -4192,6 +4280,7 @@
       else if (act === "reliabilityclear") this._reliabilityClear();
       else if (act === "voicereplay") this._voiceReplayReview(id, el.dataset.value);
       else if (act === "visualreview") this._visualStateReview(id, el.dataset.value);
+      else if (act === "visualsearch" || act === "visualplay") this._runVisualSearch(act === "visualplay" ? id : null);
       else if (act === "housescenario" || act === "houseobserved") this._runHouseScenario(act === "houseobserved" ? id : null);
       else if (act === "writeupcopy") this._writeupCopy(el);
       else if (act === "writeupdismiss") this._writeupDismiss(el.dataset.id);

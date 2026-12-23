@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "Comparați scenarii opționale înainte de a schimba programul încălzirii sau aparatelor.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Lista de sarcini poate verifica opțional disponibilitatea dispozitivelor și consumul electric.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "Casa 3D poate afișa activitate anonimă și lipsuri în date.",
- "Review optional local Frigate state reports for bins, gates and objects.": "Examinați rapoartele locale opționale Frigate despre tomberoane, porți și obiecte."
+ "Review optional local Frigate state reports for bins, gates and objects.": "Examinați rapoartele locale opționale Frigate despre tomberoane, porți și obiecte.",
+ "Find retained Frigate object events and open an exact recording on request.": "Găsiți evenimente Frigate păstrate și deschideți la cerere înregistrarea exactă."
 }

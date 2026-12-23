@@ -18,9 +18,9 @@ Stage 1 was pushed as `codex/evidence-led-investigation` (1.100.0). Focused Pyth
 
 | Feature | Acceptance |
 | --- | --- |
-| A. Spatial intelligence | [x] Anonymous room-level fusion from configured sensors and room/floor geometry. Source age, coverage and confidence in focused room details, with unknown when the current evidence is insufficient. |
-| B. Local visual states | [x] Ingest configured Frigate classification sensors. Optional mapping to named crops, freshness, confidence, unknown, per-light thresholds and local reviewed corrections. No training or footage upload. |
-| C. Searchable visual evidence | [ ] Supported local Frigate metadata or search with non-identifying scene and object scope, exact retained event references, coverage and verification. Separate authorised playback request acceptance from proof of playback. |
+| A. Spatial intelligence | [x] Anonymous room-level fusion from configured sensors and room/floor geometry. Source age, coverage and confidence in focused room details, with unknown when the current evidence is insufficient. Draft #504. |
+| B. Local visual states | [x] Ingest configured Frigate classification sensors. Optional mapping to named crops, freshness, confidence, unknown, per-light thresholds and local reviewed corrections. No training or footage upload. Draft #505. |
+| C. Searchable visual evidence | [x] Supported local Frigate search and retained detector metadata for fixed, non-identifying object classes. Exact event references and fresh clip checks. Confirmed browser or tablet playback with separate acceptance and playing status. |
 | D. Native local language | [ ] Typed deterministic HA intents for comparisons, counts, date ranges, exact entity or room resolution, evidence, bounded follow-ups and multilingual or ambiguous phrasing checks. |
 | E. Forecasts and outcomes | [x] Extend the simulation with uncertainty, alternatives and logged baseline forecast observations. |
 
