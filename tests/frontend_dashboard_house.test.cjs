@@ -599,3 +599,56 @@ test("a slow screen gets fewer pixels only when that makes it smoother, and the 
   await page.waitForFunction(() => widths.length >= 3);
   assert.deepEqual(await page.evaluate(() => widths.filter((w) => w !== 300).slice(-3)), [1280, 1088, 1280]);
 }));
+
+test("a mixed upstairs floor keeps its balcony but sends a garden to the ground", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const hass = withGardenFloor();
+  hass.areas.yard.floor_id = hass.areas.step.floor_id = "up";
+  hass.areas.step.name = "Balcony";
+  const stock = plans.inventory(hass, {lights:Object.keys(hass.states).filter((id) => id.startsWith("light."))});
+  const plan = plans.firstPlan(hass, stock);
+  assert.equal(plan.rooms.find((room) => room.name === "Garden").f, 0);
+  assert.equal(plan.rooms.find((room) => room.name === "Balcony").f, 1);
+  assert.deepEqual(crossed(plan.rooms), []);
+});
+
+for (const rows of ["empty", "partial", "complete"]) {
+  test(`the history slider distinguishes ${rows} records and shows no live stills`, async () => withPage({width:1334, height:801}, async ({page, open}) => {
+    await open(false);
+    const home = makeHome();
+    home.states["camera.test"] = entity("camera.test", "idle", {friendly_name:"Test", entity_picture:"/api/test.jpg"})[1];
+    await page.evaluate(([home, rows]) => {
+      card.remove(); subscribers.length = 0;
+      localStorage.setItem("sentient-dashboard-view", "house");
+      const row = (s) => [{lu:Date.now() / 1000 - 7200, s}];
+      window.recorded = rows === "empty" ? {} : Object.fromEntries(Object.keys(home.states).map((id) => [id, row("off")]));
+      if (rows === "complete") recorded["sensor.letto"] = row("17.5");
+      if (rows === "partial") Object.assign(recorded, {"binary_sensor.back":row("unavailable"), "light.bagno":row("unknown"), "light.cucina":row("on")});
+      connectHome(home, true);
+      settings.sentient_dashboard_cameras = ["camera.test"];
+    }, [home, rows]);
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().day && card._profile.cameras.includes("camera.test"));
+    const view = await page.evaluate(() => {
+      const when = inHouse("#when");
+      when.value = 1380;
+      when.dispatchEvent(new Event("input", {bubbles:true}));
+      const headline = inHouse("#voice").textContent, shelf = inHouse("#shelf").textContent;
+      inHouse('[data-lens-to="warmth"]').click();
+      const warmth = inHouse("#voice").textContent, scale = !!inHouse("#therm"), target = !!inHouse("#target");
+      inHouse('[data-lens-to="watch"]').click();
+      const pastStill = !!inHouse("[data-still]");
+      inHouse("#now").click();
+      return {headline, shelf, warmth, scale, target, pastStill, nowStill:!!inHouse("[data-still]"), calls};
+    });
+    if (rows === "complete") assert.match(view.headline, /Everything is shut.*The lights are off/);
+    else {
+      assert.match(view.headline, /unknown/i);
+      assert.doesNotMatch(view.headline + view.shelf, /Everything is shut|lights are off|Nothing is on/);
+      if (rows === "partial") assert.match(view.headline, /1 light is on/);
+    }
+    assert.match(view.warmth, rows === "complete" ? /17\.5°/ : /unknown/i);
+    assert(view.scale && !view.target);
+    assert(!view.pastStill && view.nowStill);
+    assert.deepEqual(view.calls, []);
+  }));
+}

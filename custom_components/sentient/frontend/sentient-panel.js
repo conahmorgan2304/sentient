@@ -192,6 +192,7 @@
       clearInterval(this._tick);
       this._core?.stop(); this._map?.stop();
       this._core = this._map = this._coreTurn = undefined;
+      this._mapRequest = this._mapSig = null;
       this._clearLive();
       if (this._tlSub) { this._tlSub.then((unsub) => unsub()).catch(() => {}); this._tlSub = null; }
     }
@@ -1387,8 +1388,8 @@
         const name = (k) => labels[k] || k.replaceAll("_", " ");
         const names = i.changes.map((c) => name(c.key));
         // a value that wasn't set before has nothing worth showing on the left of an arrow
-        const value = (c) => c.too_big ? "" : shown(c.before) === "—" ? shown(c.after) : `${shown(c.before)} → ${shown(c.after)}`;
-        const line = (c) => `${esc(name(c.key))}${c.too_big ? "" : `: ${esc(value(c))}`}`;
+        const value = (c) => c.too_big || c.redacted ? "" : shown(c.before) === "—" ? shown(c.after) : `${shown(c.before)} → ${shown(c.after)}`;
+        const line = (c) => `${esc(name(c.key))}${c.too_big || c.redacted ? "" : `: ${esc(value(c))}`}`;
         const title = i.changes.length === 1 ? line(i.changes[0]) : `${esc(names.slice(0, 3).join(", "))}${names.length > 3 ? " +" + esc(names.length - 3) : ""}`;
         const detail = i.changes.length > 1 ? `<details><summary>${esc(sentence("{a} CHANGES", i.changes.length))}</summary>${i.changes.map((c) => `<small>${line(c)}</small>`).join("")}</details>` : "";
         const who = [esc(T(source[i.source] || "Changed elsewhere")), i.user ? esc(i.user) : ""].filter(Boolean).join(" · ");
@@ -4436,24 +4437,36 @@
     // ---------- the memory map (Mind tab) ----------
     // Everything it remembers, as stars grouped by kind. Only for the people who can open Memories, never with guests in.
     _drawMap() {
-      const el = this._$("mmap");
-      const { guest } = this._innerScope();
-      const allowed = this._hass.user?.is_admin && !guest;
-      if (!allowed) { el.hidden = true; this._mapSig = null; paint(this._$("mmapl"), ""); this._map?.set([], []); return; }
+      const el = this._$("mmap"), tip = this._$("mmapt");
+      const { guest, key } = this._innerScope();
+      const clear = () => {
+        el.hidden = tip.hidden = true;
+        tip.textContent = "";
+        paint(this._$("mmapl"), "");
+        this._map?.set([], []);
+      };
+      if (guest || !this._hass.user?.is_admin) {
+        this._mapRequest = this._mapSig = null;
+        clear();
+        return;
+      }
       if (this._view !== "mind") return;
-      const stamp = (this._st("memories") || {}).last_updated || "";
+      const stamp = key + ":" + (this._st("memories")?.last_updated || "");
       if (this._mapSig === stamp) return;
       this._mapSig = stamp;
+      const request = this._mapRequest = {};
+      const current = () => this.isConnected && request === this._mapRequest && this._innerScope().key === key;
       this._hass.callWS({ type: "sentient/memories" }).then((r) => {
-        if (this._innerScope().guest || !this._hass.user?.is_admin) return;
+        if (!current()) return;
         const items = r.items || [], kinds = [...new Set([...(r.categories || []), ...items.map((m) => m.category)])];
-        el.hidden = !items.length;
+        if (!items.length) { clear(); return; }
+        el.hidden = false;
+        tip.hidden = true;
+        tip.textContent = "";
         paint(this._$("mmapl"), kinds.map((name) => {
           const n = items.filter((m) => m.category === name).length;
           return n ? `<button class="mk" style="--k:${MAP_COLOUR[name] || MAP_COLOUR.other}" data-act="memkind" data-id="${esc(name)}"><ha-icon icon="${esc(CAT_ICON[name] || "mdi:brain")}"></ha-icon>${esc(name).toUpperCase()} <b>${n}</b></button>` : "";
         }).join("") + `<button class="mmid" data-act="goto" data-id="memories"><b>${items.length}</b><span>MEMORIES</span></button>`);
-        if (!items.length) return;
-        const tip = this._$("mmapt");
         const pick = (memory, x, y) => {
           tip.hidden = !memory;
           if (!memory) return;
@@ -4463,12 +4476,12 @@
           tip.classList.toggle("under", y < 90);
         };
         this._visuals().then((v) => {
-          if (!this.isConnected) return;
+          if (!current()) return;
           if (!this._map) this._map = v.createMemoryMap(this._$("mmapc"), MAP_COLOUR, pick,
             (name) => [...this._$("mmapl").querySelectorAll(".mk")].find((k) => k.dataset.id === name));
           this._map.set(items, kinds);
-        }).catch(() => {});
-      }, () => { this._mapSig = null; });
+        }).catch(() => { if (current()) this._mapSig = null; });
+      }, () => { if (current()) { this._mapSig = null; clear(); } });
     }
 
     _h(title, pill, tight) {

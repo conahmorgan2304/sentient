@@ -288,3 +288,32 @@ test("A card cut short ends after a whole row, at every size", async () => {
   assert.deepEqual(errors.filter((e) => !/404/.test(e)), []);
   await page.close();
 });
+
+test("the memory map clears its tooltip and ignores late results after privacy or data changes", async () => {
+  const {page} = await openPage(browser, house(), true, "en-GB");
+  try {
+    await page.evaluate(() => window.__panel._show("mind", false));
+    await page.waitForFunction(() => window.__panel._map);
+    const result = await page.evaluate(async () => {
+      const panel = window.__panel, tip = panel._$("mmapt");
+      tip.hidden = false;
+      tip.textContent = "Synthetic note";
+      const pending = [], sets = [];
+      const call = panel._hass.callWS.bind(panel._hass);
+      panel._hass.callWS = (msg) => msg.type === "sentient/memories" ? new Promise((done) => pending.push(done)) : call(msg);
+      const set = panel._map.set.bind(panel._map);
+      panel._map.set = (items, kinds) => { sets.push(items.length); set(items, kinds); };
+      panel._mapSig = null; panel._drawMap();
+      panel._mapSig = null; panel._drawMap();
+      pending[1]({items:[]});
+      await new Promise((done) => setTimeout(done, 0));
+      pending[0]({items:[{id:"old", category:"fact", text:"Old note"}]});
+      await new Promise((done) => setTimeout(done, 0));
+      const empty = panel._$("mmap").hidden;
+      panel._hass = {...panel._hass, user:{is_admin:false}};
+      panel._drawMap();
+      return {empty, tip:tip.textContent, hidden:tip.hidden, repainted:sets.includes(1)};
+    });
+    assert.deepEqual(result, {empty:true, tip:"", hidden:true, repainted:false});
+  } finally { await page.close(); }
+});
