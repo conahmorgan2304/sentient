@@ -2051,5 +2051,6 @@
  "No cases to review yet": "暂无待审核案例",
  "These tests use made-up examples. Household improvements are unverified.": "这些测试使用虚构示例。尚未验证实际家庭中的改进。",
  "Compare optional AI Task providers on verified speech tests.": "用经过验证的语音测试比较可选的 AI Task 提供商。",
- "Compare optional house scenarios before changing heating or appliance schedules.": "更改供暖或电器计划前，可先比较可选的情景模拟。"
+ "Compare optional house scenarios before changing heating or appliance schedules.": "更改供暖或电器计划前，可先比较可选的情景模拟。",
+ "The Task inbox can run optional checks of device availability and electricity use.": "任务收件箱可选择检查设备可用性和用电量。"
 }

@@ -3052,7 +3052,7 @@
       return this.isConnected && this._view === "house" && this._hass.user?.is_admin && !guest && this._heat?.task_inbox ? key : null;
     }
 
-    _loadTaskInbox(operation = "list", id, room) {
+    _loadTaskInbox(operation = "list", id, room, fields = {}) {
       const scope = this._taskScope();
       if (!scope) return;
       if (scope !== this._taskKey) {
@@ -3065,12 +3065,13 @@
       if (operation === "list" && (this._taskRequest || Date.now() - this._taskAt < 1000)) return;
       const request = this._taskRequest = {};
       const current = () => request === this._taskRequest && this._taskScope() === scope;
-      this._hass.callWS({ type: "sentient/tasks/inbox", operation, ...(id ? { receipt_id: id } : {}), ...(room ? { room } : {}) }).then(
+      this._hass.callWS({ type: "sentient/tasks/inbox", operation, ...(id ? { receipt_id: id } : {}), ...(room ? { room } : {}), ...fields }).then(
         (data) => {
           if (!current()) return;
           this._taskRows = data.receipts || [];
           this._taskPrerequisite = data.prerequisite || null;
           this._taskMorning = data.morning_investigation === true;
+          this._taskBackground = data.background_investigations === true;
           this._taskError = false;
         },
         () => {
@@ -3086,7 +3087,7 @@
         this._drawTaskInbox();
         clearTimeout(this._taskPoll);
         if (this._taskRows.some((row) => row.status === "pending")) {
-          const quick = this._taskRows.some((row) => row.status === "pending" && row.kind !== "morning");
+          const quick = this._taskRows.some((row) => row.status === "pending" && !["morning", "investigation"].includes(row.kind));
           this._taskPoll = setTimeout(() => this._loadTaskInbox(), quick ? 1100 : 60000);
         }
       });
@@ -3099,7 +3100,7 @@
       if (!scope) { el.replaceChildren(); return; }
       const rows = this._taskKey === scope ? this._taskRows : [];
       const pending = rows.some((row) => row.status === "pending");
-      const states = { pending: "Pending", finished: "Finished", failed: "Failed", cancelled: "Cancelled" };
+      const states = { pending: "Pending", finished: "Finished", failed: "Failed", cancelled: "Cancelled", incomplete: "Incomplete", expired: "Expired" };
       const details = {
         not_configured: "Choose a cumulative heating kWh sensor and a comparison date.",
         meter_unreadable: "No usable kWh history for the selected meter.",
@@ -3115,20 +3116,34 @@
       el.innerHTML = `<div class="row"><b>${esc(T("Task inbox"))}</b><button class="btn sm ghost" data-act="taskstart"${disabled ? " disabled" : ""}>${esc(T("Compare recorded kWh"))}</button></div>`
         + `<div class="hint" data-no-i18n>${esc(T("The comparison needs five day pairs 14 days apart in Recorder's raw history."))} ${prerequisite ? `<small>${esc(T(details[prerequisite]))}</small>` : ""}</div>`
         + (loaded && this._taskMorning ? `<div class="row"><input id="taskroom" class="tin" type="text" maxlength="64" aria-label="${esc(T("Room"))}" placeholder="${esc(T("Room"))}"><button class="btn sm ghost" data-act="taskinvestigate"${pending ? " disabled" : ""}>${esc(T("Investigate morning heating"))}</button></div>` : "")
+        + (loaded && this._taskBackground ? `<div class="row">
+          <label>${esc(T("Device name"))} <input id="taskdevice" class="tin" type="text" maxlength="64"></label>
+          <label>${esc(T("Hours"))} <input id="taskhours" type="number" min="1" max="12" value="1"></label>
+          <button class="btn sm ghost" data-act="taskbackground" data-id="availability">${esc(T("Check device availability"))}</button>
+          <button class="btn sm ghost" data-act="taskbackground" data-id="electricity">${esc(T("Check unusual electricity use"))}</button>
+        </div>` : "")
         + `<div role="status" data-no-i18n>${(this._taskKey === scope && this._taskError) ? `<div class="hint">${esc(T("Couldn't open or update the task inbox."))}</div>` : ""}
           ${rows.map((row) => {
-            const detail = row.kind === "morning" && row.status === "pending"
+            const investigation = row.kind === "investigation";
+            const question = row.question === "availability" ? `${T("Device availability")} · ${row.subject}` : T("Unusual electricity use");
+            const resume = investigation && row.status === "cancelled" && Date.parse(row.deadline) > Date.now();
+            const progress = row.checkpoint ? T("Checkpoint saved") : T("Waiting for evidence");
+            const detail = investigation && row.status === "pending"
+              ? `${progress} · ${sentence(T("Due: {a}"), row.due ? day(row.due) + " " + hm(row.due) : "")}`
+              : investigation && row.summary ? row.summary
+              : row.kind === "morning" && row.status === "pending"
               ? sentence(T("Due: {a}"), row.due ? day(row.due) + " " + hm(row.due) : "")
               : row.kind === "morning" && row.status === "finished" ? row.summary
               : row.status === "finished"
               ? sentence(T("{a} kWh/day change across {b} matched days."), row.observed_change_kwh_per_day, row.matched_days)
               : details[row.reason] ? T(details[row.reason]) : "";
             const timing = row.ended_at || row.requested_at;
-            return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
+            return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${investigation ? esc(question) + " · " : ""}${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
+              ${resume ? `<button class="btn sm ghost" data-act="taskresume" data-id="${esc(row.id)}">${esc(T("Resume"))}</button>` : ""}
               <button class="btn sm ghost" data-act="${row.status === "pending" ? "taskcancel" : "taskdismiss"}" data-id="${esc(row.id)}">${esc(T(row.status === "pending" ? "Cancel" : "Dismiss"))}</button></div>`;
           }).join("") || `<div class="hint">${esc(T("No task receipts yet."))}</div>`}
         </div>`
-        + (rows.some((row) => row.status === "finished" && row.kind !== "morning") ? `<small class="hint" data-no-i18n>${esc(T("The comparison measures a change in use. It cannot prove savings."))}</small>` : "");
+        + (rows.some((row) => row.status === "finished" && !row.kind) ? `<small class="hint" data-no-i18n>${esc(T("The comparison measures a change in use. It cannot prove savings."))}</small>` : "");
     }
 
     // what a programme did the last time it acted
@@ -4185,6 +4200,13 @@
         const room = this._$("taskroom")?.value.trim();
         if (room) this._loadTaskInbox("investigate", null, room);
       }
+      else if (act === "taskbackground") {
+        const subject = this._$("taskdevice")?.value.trim();
+        const hours = Number(this._$("taskhours")?.value || 1);
+        if (id === "electricity" || subject) this._loadTaskInbox("background", null, null,
+          { question: id, hours, ...(id === "availability" && { subject }) });
+      }
+      else if (act === "taskresume") this._loadTaskInbox("resume", id);
       else if (act === "taskcancel") this._loadTaskInbox("cancel", id);
       else if (act === "taskdismiss") this._loadTaskInbox("dismiss", id);
       else if (act === "heatenergy") {

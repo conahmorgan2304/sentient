@@ -2051,5 +2051,6 @@
  "No cases to review yet": "아직 검토할 사례가 없습니다",
  "These tests use made-up examples. Household improvements are unverified.": "이 시험은 가상 사례를 사용합니다. 실제 가정에서의 개선은 확인되지 않았습니다.",
  "Compare optional AI Task providers on verified speech tests.": "검증된 음성 테스트로 선택형 AI Task 공급자를 비교합니다.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "난방 또는 가전 일정을 바꾸기 전에 선택형 시나리오를 비교합니다."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "난방 또는 가전 일정을 바꾸기 전에 선택형 시나리오를 비교합니다.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "작업함에서 장치 가용성과 전력 사용량을 선택해 확인할 수 있습니다."
 }

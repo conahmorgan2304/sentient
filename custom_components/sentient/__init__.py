@@ -1251,6 +1251,13 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         except OSError:
             _LOGGER.warning("Sentient could not clear task inbox receipts on disk")
 
+    inbox = entry.runtime_data.task_inbox
+    if not inbox.investigations_on() and inbox.clear_investigations():
+        try:
+            await inbox.async_flush()
+        except OSError:
+            _LOGGER.warning("Sentient could not clear background investigation receipts on disk")
+
     if changed & {CONF_RULE_OUTCOMES, CONF_RULES}:
         entry.runtime_data.rules.outcomes.cancel()
     entry.runtime_data.automation_pending.clear()

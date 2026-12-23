@@ -358,3 +358,9 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] Add an optional local Assist route for exact English questions about a cold room, a device that became unavailable, unexpectedly high electricity imports, and counts of opening or closing one named contact. Enable **Unified household evidence lookup** and **Household investigations** in Settings → Voice.
 - [x] Use existing Recorder, ledger, Timeline, heating and Energy dashboard sources with bounded reads. Compare only complete electricity periods, separate grid import from device consumption, and label available, missing, stale and partial evidence. No data is added to history.
 - [x] Keep results private to a signed-in, authorised requester outside guest and private-room mode. Avoid model calls, physical probes and device commands. Retained readings can support possible explanations and leave the cause unverified.
+
+### Background investigations in Tasks
+
+Enable **Task inbox** and **Background investigations** in Settings → Heating, and both household evidence switches in Settings → Voice. An administrator can then queue a check of a named exposed device's availability or today's electricity imports from the House tab. Jobs use the same private receipts as the energy comparison and morning heating investigation.
+
+Availability uses a midpoint checkpoint and reads the original Recorder window at the requested finish. A gap cannot establish continuous availability. An electricity check may wait for one more completed hour when coverage is insufficient. Deadlines bound both jobs. Restart, reload or guest mode interrupts pending checks, which can be resumed from their saved checkpoint before the deadline. Results stay in Tasks and expire with its seven-day retention. Disabling the feature clears its receipts.

@@ -2051,5 +2051,6 @@
  "No cases to review yet": "Noch keine Fälle zur Prüfung",
  "These tests use made-up examples. Household improvements are unverified.": "Die Tests verwenden erfundene Beispiele. Verbesserungen im Haushalt sind nicht verifiziert.",
  "Compare optional AI Task providers on verified speech tests.": "Vergleiche optionale AI-Task-Anbieter mit geprüften Sprachtests.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "Vergleiche optionale Hausszenarien vor Änderungen an Heiz- oder Geräteplänen."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "Vergleiche optionale Hausszenarien vor Änderungen an Heiz- oder Geräteplänen.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Das Aufgabenpostfach kann Geräteverfügbarkeit und Stromverbrauch optional prüfen."
 }

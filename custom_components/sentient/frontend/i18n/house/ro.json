@@ -2051,5 +2051,6 @@
  "No cases to review yet": "Nu există încă situații de examinat",
  "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate.",
  "Compare optional AI Task providers on verified speech tests.": "Comparați furnizorii AI Task opționali prin teste vocale verificate.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "Comparați scenarii opționale înainte de a schimba programul încălzirii sau aparatelor."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "Comparați scenarii opționale înainte de a schimba programul încălzirii sau aparatelor.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Lista de sarcini poate verifica opțional disponibilitatea dispozitivelor și consumul electric."
 }
