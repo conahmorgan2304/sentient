@@ -65,9 +65,9 @@ async def test_a_page_and_all_its_parts_come_from_the_same_update(hass: HomeAssi
     hass.data[frontend.DATA_EXTRA_MODULE_URL] = frontend.UrlManager(lambda *_: None, [])
     panels = hass.data.setdefault(frontend.DATA_PANELS, {})
     assert await async_setup_component(hass, "http", {})
-    client = await hass_client_no_auth()
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
+    client = await hass_client_no_auth()  # last: a test client can lock the addresses that are served
     folder = f"{FRONTEND_URL}/v-{static.fingerprint()}/"
     opened = {p.config["_panel_custom"]["name"]: p.config["_panel_custom"]["module_url"] for p in panels.values()
               if (p.config or {}).get("_panel_custom", {}).get("name", "").startswith("sentient-")}
