@@ -7,7 +7,7 @@ from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.components.recorder.common import async_wait_recording_done
 
 from custom_components.sentient import investigation
-from tests.test_door_history import contact
+from tests.test_door_history import METER, contact
 from tests.test_guarded_command_reply import assist  # noqa: F401
 from tests.test_room_heating_history import (
     LIVING, QUESTION, TEMP, configure, morning, register, temperature, thermostat,
@@ -123,4 +123,29 @@ async def test_device_diagnostic_checks_retained_reports_without_probing(
     assert "latest unavailable report" in answer
     assert "currently reports the device as unavailable" in answer
     assert "cannot distinguish" in answer
+    provider.assert_not_awaited()
+
+
+async def test_missing_recorder_reports_an_unknown_count_through_assist(hass, assist, hass_admin_user):
+    turn, provider, _, _, _, rt = assist
+    rt.options.update(unified_evidence=True, evidence_investigation=True)
+    contact(hass, "on")
+    answer, _, _ = await turn("How many times did the back door open today?",
+                              context=Context(user_id=hass_admin_user.id))
+    assert "couldn't verify a count" in answer and "unavailable" in answer
+    provider.assert_not_awaited()
+
+
+async def test_private_contact_is_rejected_before_any_history_read(hass, assist, hass_admin_user):
+    turn, provider, _, _, _, rt = assist
+    _, bedroom = configure(hass, rt)
+    rt.options.update(unified_evidence=True, evidence_investigation=True)
+    register(hass, bedroom, METER, "binary_sensor")
+    rt.lists["rooms"].upsert({"name": "Private room", "areas": [bedroom.id], "private": True})
+    contact(hass, "on")
+    with patch.object(investigation.scoped_history, "collect", AsyncMock()) as history:
+        answer, _, _ = await turn("How many times did the back door open today?",
+                                  context=Context(user_id=hass_admin_user.id))
+        assert "permission to read" in answer
+        history.assert_not_awaited()
     provider.assert_not_awaited()

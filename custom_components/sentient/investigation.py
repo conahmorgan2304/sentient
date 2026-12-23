@@ -14,7 +14,7 @@ from homeassistant.util import dt as dt_util
 
 from . import energy, meter_stats, room_heating_history as heating, scoped_history
 from .const import CONF_EVIDENCE_INVESTIGATION
-from .door_history import SIGNED_OUT, WRAPPERS, active_recorder
+from .door_history import SIGNED_OUT, WRAPPERS, active_recorder, contact_target
 from .entity_names import text_aliases
 from .evidence import visible_for_monitoring
 from .llm_api import _entity_read_permission, _exposed, _runtime
@@ -118,10 +118,22 @@ async def async_investigate(hass, rt, incoming, plan):
     if error:
         return error
     if plan.kind == "contact_count":
+        def visible_target():
+            target = contact_target(hass, plan.subject)
+            if target is not None and not heating._private_area(rt, area_of(hass, target.entity_id)):
+                return target.entity_id
+
+        target = visible_target()
+        if target is None or not readable(target):
+            return scoped_history.ACCESS
         receipt = await scoped_history.collect(hass, rt, incoming.context, incoming.device_id,
                                                "door", plan.subject, plan.window, satellite_id=incoming.satellite_id)
-        _, error = await permit()
-        return error or receipt.get("error") or _count(plan, receipt)
+        fresh, error = await permit()
+        if error:
+            return error
+        if visible_target() != target or not fresh(target):
+            return scoped_history.ACCESS
+        return receipt.get("error") or _count(plan, receipt)
     if plan.kind == "cold_room":
         return await _cold_room(hass, rt, plan, permit, readable)
     if plan.kind == "availability":
@@ -136,15 +148,19 @@ def _count(plan, receipt):
     labels = {"opened": "openings", "closed": "closings"}
     selected = labels if plan.transition == "both" else (plan.transition,)
     start, end = (scoped_history._timed(receipt[key]) for key in ("from", "to"))
-    report = ("Recorder verified " + " and ".join(f"{counts[key]} {labels[key]}" for key in selected)
-              + f" from {dt_util.as_local(start):%d %B %H:%M %Z} to {heating._clock(end)}.")
     status = recorder["status"]
     limitations = recorder["coverage"]["limitations"]
     # Only the short event list is truncated. Totals use the whole bounded read.
-    if set(limitations) <= {"display_limit"}:
+    if set(limitations) <= {"display_limit"} and (recorder["available"] or recorder["coverage"]["quiet_in_records"]):
         status = "available"
-    elif status != "unavailable":
+    elif status not in ("unavailable", "unverified"):
         status = "partial"
+    window = f"from {dt_util.as_local(start):%d %B %H:%M %Z} to {heating._clock(end)}."
+    if status == "available" or any(counts[key] for key in selected):
+        observed = " and ".join(f"{counts[key]} {labels[key]}" for key in selected)
+        report = f"Recorder verified {observed} {window}"
+    else:
+        report = f"Recorder couldn't verify a count {window}"
     return Finding(report, (
         Source(plan.sources[0], status, "Restored and unavailable readings break the transition chain."),
         Source(plan.sources[1], sources["ledger"]["status"], "Ledger duplicates aren't counted again."),
