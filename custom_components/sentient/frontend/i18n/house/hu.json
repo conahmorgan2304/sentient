@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "Újraindítás után egy már korábban nyitva lévő ajtó nem akadályozza meg többé a kapu bemondását.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A 3D-s ház jelzi, ha hiányoznak az adatok. A beállítások előzményei már nem tárolnak jelszavakat.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "A Home Assistant elfogadta a reggeli ébresztés műveleteit. Az eszközök változásait nem ellenőriztük",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Amit magadról mondasz a Sentientnek, mostantól a tiéd maradhat. Bekapcsolás: Beállítások → Hang → Személyprofilok."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Amit magadról mondasz a Sentientnek, mostantól a tiéd maradhat. Bekapcsolás: Beállítások → Hang → Személyprofilok.",
+ "Optional household investigations explain what the records can establish.": "Az opcionális vizsgálatok megmutatják, mit igazolnak a feljegyzések."
 }

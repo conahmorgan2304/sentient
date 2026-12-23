@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "Dveře otevřené už před restartem nyní nebrání ohlášení otevřené branky.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D dům ukáže, když chybějí záznamy. Historie nastavení už neukládá hesla.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant přijal akce ranního budíku. Změny na zařízeních nebyly ověřeny",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Co o sobě řeknete Sentient, může teď zůstat vaše. Zapnete to v Nastavení → Hlas → Profily osob."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Co o sobě řeknete Sentient, může teď zůstat vaše. Zapnete to v Nastavení → Hlas → Profily osob.",
+ "Optional household investigations explain what the records can establish.": "Volitelné prověřování domácnosti vysvětlí, co lze ze záznamů doložit."
 }

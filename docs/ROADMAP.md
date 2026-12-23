@@ -352,3 +352,9 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [ ] People profiles: judge the 0.75 "strong" level on a week of real scores, and test long and short requests on every speaker
 - [ ] People profiles, next: better hearing, then faces and vehicles, then learning per person that's saved only after a yes
 - [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.
+
+### Evidence-led household investigations
+
+- [x] Add an optional local Assist route for exact English questions about a cold room, a device that became unavailable, unexpectedly high electricity imports, and counts of opening or closing one named contact. Enable **Unified household evidence lookup** and **Household investigations** in Settings → Voice.
+- [x] Use existing Recorder, ledger, Timeline, heating and Energy dashboard sources with bounded reads. Compare only complete electricity periods, separate grid import from device consumption, and label available, missing, stale and partial evidence. No data is added to history.
+- [x] Keep results private to a signed-in, authorised requester outside guest and private-room mode. Avoid model calls, physical probes and device commands. Retained readings can support possible explanations and leave the cause unverified.

@@ -154,6 +154,7 @@ def _merge_door(rows, current, run, start, end, ledger, timeline, entity, check_
         "recorder": {"status": ("unavailable" if rows is None else "unverified" if not usable or not verified else
                                "partial" if partial or conflict or len(verified) > _LIMIT else "records"),
                      "changes": verified[-_LIMIT:], "available": bool(verified),
+                     "counts": {state: sum(row["state"] == state for row in verified) for state in ("opened", "closed")},
                      "coverage": {"basis": "recorder", "limitations": sorted(limitations),
                                   "quiet_in_records": usable and not limitations and not changes}},
         "ledger": {"status": "unavailable" if ledger is None else "records" if known else "unverified",

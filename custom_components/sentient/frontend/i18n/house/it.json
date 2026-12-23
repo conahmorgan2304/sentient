@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "Dopo un riavvio, una porta già aperta non impedisce più l'annuncio del cancello.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "La casa 3D segnala quando mancano dati. La cronologia delle impostazioni non conserva più le password.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant ha accettato le azioni della sveglia mattutina. Le modifiche ai dispositivi non sono state verificate",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ciò che dici di te a Sentient ora può restare tuo. Attivalo in Impostazioni → Voce → Profili delle persone."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ciò che dici di te a Sentient ora può restare tuo. Attivalo in Impostazioni → Voce → Profili delle persone.",
+ "Optional household investigations explain what the records can establish.": "Le indagini domestiche facoltative spiegano cosa si può verificare dai registri."
 }

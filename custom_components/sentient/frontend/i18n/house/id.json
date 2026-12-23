@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "Setelah mulai ulang, pintu yang memang sudah terbuka tidak lagi menghalangi pengumuman gerbang.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Rumah 3D menunjukkan bila catatan tidak tersedia. Riwayat pengaturan tidak lagi menyimpan kata sandi.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant menerima tindakan alarm pagi. Perubahan pada perangkat belum diperiksa",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Yang Anda ceritakan kepada Sentient tentang diri Anda kini bisa tetap milik Anda. Aktifkan di Setelan → Suara → Profil orang."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Yang Anda ceritakan kepada Sentient tentang diri Anda kini bisa tetap milik Anda. Aktifkan di Setelan → Suara → Profil orang.",
+ "Optional household investigations explain what the records can establish.": "Pemeriksaan rumah opsional menjelaskan apa yang bisa dipastikan dari catatan."
 }
