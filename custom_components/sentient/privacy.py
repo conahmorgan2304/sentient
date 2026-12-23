@@ -133,6 +133,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         people.forget(since.timestamp(), _until)
     if (writeups := getattr(rt, "writeups", None)) is not None:
         writeups.clear()  # they quote what was said
+    if (reliability := getattr(rt, "reliability", None)) is not None:
+        reliability.clear_cases()
     gone: dict[str, int] = {'action_checks': gone_checks}
     if (brain := getattr(rt, "brain", None)) is not None:
         # the database's copies (house ledger, conversations, timeline) for the same period, and anything still queued

@@ -213,6 +213,11 @@ class WriteUps:
         reliability = getattr(rt, "reliability", None)
         if not self._allowed(rt):
             return None
+        if getattr(reliability, "replay_enabled", False):
+            # The local review path needs only a problem category. In this
+            # mode neither the existing retry nor the write-up calls an agent.
+            reliability.notice_cases(fault["kind"] for fault in faults(reliability.records))
+            return None
         oldest = (dt_util.utcnow() - KEEP).isoformat()
         self.items = [i for i in self.items if i["made"] >= oldest]
         self.settled = {k: v for k, v in self.settled.items() if v["time"] >= oldest}

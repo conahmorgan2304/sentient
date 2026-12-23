@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3Dの家で記録の欠落が分かるようになりました。設定履歴にパスワードは保存されません。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant が朝のアラームの操作を受け付けました。デバイスの変化は未確認です",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Sentientに話した自分のことを、自分だけのものにできるようになりました。設定 → 音声 → 人のプロフィールでオンにします。",
- "Optional household investigations explain what the records can establish.": "任意の家庭内調査で、記録から確認できることが分かります。"
+ "Optional household investigations explain what the records can establish.": "任意の家庭内調査で、記録から確認できることが分かります。",
+ "Review voice faults with optional local replay tests.": "任意のローカル再テストで音声の不具合を確認できます。",
+ "Local voice replay": "音声のローカル再テスト",
+ "Before replay checks": "再テスト前",
+ "With replay checks": "再テスト適用時",
+ "{a} false flags, {b} missed faults": "誤検知 {a} 件、見逃し {b} 件",
+ "Confirmed fault": "確認済みの不具合",
+ "False alarm": "誤警報",
+ "No cases to review yet": "確認する事例はまだありません",
+ "These tests use made-up examples. Household improvements are unverified.": "テストには架空の例を使います。家庭での改善は未確認です。"
 }

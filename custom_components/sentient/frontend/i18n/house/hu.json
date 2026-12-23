@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A 3D-s ház jelzi, ha hiányoznak az adatok. A beállítások előzményei már nem tárolnak jelszavakat.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "A Home Assistant elfogadta a reggeli ébresztés műveleteit. Az eszközök változásait nem ellenőriztük",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Amit magadról mondasz a Sentientnek, mostantól a tiéd maradhat. Bekapcsolás: Beállítások → Hang → Személyprofilok.",
- "Optional household investigations explain what the records can establish.": "Az opcionális vizsgálatok megmutatják, mit igazolnak a feljegyzések."
+ "Optional household investigations explain what the records can establish.": "Az opcionális vizsgálatok megmutatják, mit igazolnak a feljegyzések.",
+ "Review voice faults with optional local replay tests.": "A hanghibák opcionális helyi újrateszteléssel vizsgálhatók.",
+ "Local voice replay": "Helyi hangtesztek újrajátszása",
+ "Before replay checks": "Újratesztelés előtt",
+ "With replay checks": "Újrateszteléssel",
+ "{a} false flags, {b} missed faults": "{a} téves jelzés, {b} kihagyott hiba",
+ "Confirmed fault": "Megerősített hiba",
+ "False alarm": "Téves riasztás",
+ "No cases to review yet": "Még nincs felülvizsgálandó eset",
+ "These tests use made-up examples. Household improvements are unverified.": "A tesztek kitalált példákat használnak. Az otthoni javulás nem ellenőrzött."
 }

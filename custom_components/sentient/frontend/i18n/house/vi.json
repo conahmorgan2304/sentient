@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Nhà 3D cho biết khi nào thiếu bản ghi. Lịch sử cài đặt không còn lưu mật khẩu.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant đã chấp nhận các hành động của báo thức buổi sáng. Chưa kiểm tra thay đổi trên thiết bị",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Những gì bạn kể với Sentient về mình giờ có thể là của riêng bạn. Bật trong Cài đặt → Giọng nói → Hồ sơ mọi người.",
- "Optional household investigations explain what the records can establish.": "Tính năng kiểm tra trong nhà tuỳ chọn giải thích những gì hồ sơ xác nhận được."
+ "Optional household investigations explain what the records can establish.": "Tính năng kiểm tra trong nhà tuỳ chọn giải thích những gì hồ sơ xác nhận được.",
+ "Review voice faults with optional local replay tests.": "Xem xét lỗi giọng nói bằng các phép thử lại cục bộ tuỳ chọn.",
+ "Local voice replay": "Thử lại giọng nói cục bộ",
+ "Before replay checks": "Trước khi thử lại",
+ "With replay checks": "Khi dùng phép thử lại",
+ "{a} false flags, {b} missed faults": "{a} báo sai, {b} lỗi bị bỏ sót",
+ "Confirmed fault": "Lỗi đã xác nhận",
+ "False alarm": "Báo động giả",
+ "No cases to review yet": "Chưa có trường hợp để xem xét",
+ "These tests use made-up examples. Household improvements are unverified.": "Các phép thử dùng ví dụ giả lập. Chưa xác minh cải thiện trong nhà."
 }

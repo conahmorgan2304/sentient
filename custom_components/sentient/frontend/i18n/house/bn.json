@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "রেকর্ড না থাকলে ত্রিমাত্রিক বাড়িতে তা দেখা যায়। সেটিংসের ইতিহাসে আর পাসওয়ার্ড রাখা হয় না।",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant সকালের অ্যালার্মের কাজগুলি গ্রহণ করেছে। ডিভাইসের পরিবর্তন যাচাই করা হয়নি",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "নিজের সম্পর্কে Sentient-কে যা বলেন তা এখন আপনারই থাকতে পারে। সেটিংস → কণ্ঠ → মানুষের প্রোফাইল থেকে চালু করুন।",
- "Optional household investigations explain what the records can establish.": "ঐচ্ছিক বাড়ির অনুসন্ধান জানায় রেকর্ড থেকে কী নিশ্চিত করা যায়।"
+ "Optional household investigations explain what the records can establish.": "ঐচ্ছিক বাড়ির অনুসন্ধান জানায় রেকর্ড থেকে কী নিশ্চিত করা যায়।",
+ "Review voice faults with optional local replay tests.": "ঐচ্ছিক স্থানীয় পুনঃপরীক্ষায় ভয়েসের সমস্যা পর্যালোচনা করুন।",
+ "Local voice replay": "স্থানীয় ভয়েস পুনঃপরীক্ষা",
+ "Before replay checks": "পুনঃপরীক্ষার আগে",
+ "With replay checks": "পুনঃপরীক্ষা সহ",
+ "{a} false flags, {b} missed faults": "{a} ভুল সংকেত, {b} বাদ পড়া ত্রুটি",
+ "Confirmed fault": "ত্রুটি নিশ্চিত",
+ "False alarm": "ভুল সতর্কতা",
+ "No cases to review yet": "পর্যালোচনার জন্য এখনও কোনও কেস নেই",
+ "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।"
 }

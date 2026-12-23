@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3B ev, eksik kayıtları gösterir. Ayar geçmişi artık parolaları saklamaz.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant sabah alarmı eylemlerini kabul etti. Cihazlardaki değişiklikler doğrulanmadı",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Sentient'a kendiniz hakkında söyledikleriniz artık size ait kalabilir. Ayarlar → Ses → Kişi profilleri'nden açın.",
- "Optional household investigations explain what the records can establish.": "İsteğe bağlı ev incelemeleri kayıtlardan nelerin doğrulanabildiğini açıklar."
+ "Optional household investigations explain what the records can establish.": "İsteğe bağlı ev incelemeleri kayıtlardan nelerin doğrulanabildiğini açıklar.",
+ "Review voice faults with optional local replay tests.": "Ses hatalarını isteğe bağlı yerel tekrar sınamalarıyla inceleyin.",
+ "Local voice replay": "Yerel ses sınamalarını yineleme",
+ "Before replay checks": "Tekrar sınamalarından önce",
+ "With replay checks": "Tekrar sınamalarıyla",
+ "{a} false flags, {b} missed faults": "{a} yanlış uyarı, {b} kaçırılan hata",
+ "Confirmed fault": "Doğrulanmış hata",
+ "False alarm": "Yanlış alarm",
+ "No cases to review yet": "İncelenecek örnek yok",
+ "These tests use made-up examples. Household improvements are unverified.": "Bu sınamalar uydurma örnekler kullanır. Evdeki iyileşmeler doğrulanmadı."
 }

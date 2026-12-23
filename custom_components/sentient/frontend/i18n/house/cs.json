@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D dům ukáže, když chybějí záznamy. Historie nastavení už neukládá hesla.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant přijal akce ranního budíku. Změny na zařízeních nebyly ověřeny",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Co o sobě řeknete Sentient, může teď zůstat vaše. Zapnete to v Nastavení → Hlas → Profily osob.",
- "Optional household investigations explain what the records can establish.": "Volitelné prověřování domácnosti vysvětlí, co lze ze záznamů doložit."
+ "Optional household investigations explain what the records can establish.": "Volitelné prověřování domácnosti vysvětlí, co lze ze záznamů doložit.",
+ "Review voice faults with optional local replay tests.": "Hlasové závady lze posoudit volitelnými místními testy.",
+ "Local voice replay": "Místní přehrání hlasových testů",
+ "Before replay checks": "Před opakovanými testy",
+ "With replay checks": "S opakovanými testy",
+ "{a} false flags, {b} missed faults": "{a} falešných upozornění, {b} přehlédnutých závad",
+ "Confirmed fault": "Potvrzená závada",
+ "False alarm": "Falešný poplach",
+ "No cases to review yet": "Zatím nejsou žádné případy k posouzení",
+ "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno."
 }

@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 房屋会显示记录缺失的情况。设置历史不再保存密码。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant 已接受晨间闹钟的操作。尚未核实设备变化",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "你告诉 Sentient 的关于自己的事，现在可以只属于你。在设置 → 语音 → 人员档案中开启。",
- "Optional household investigations explain what the records can establish.": "可选的家庭调查会说明记录能够证实什么。"
+ "Optional household investigations explain what the records can establish.": "可选的家庭调查会说明记录能够证实什么。",
+ "Review voice faults with optional local replay tests.": "通过可选的本地回放测试审核语音故障。",
+ "Local voice replay": "本地语音回放测试",
+ "Before replay checks": "回放检测前",
+ "With replay checks": "使用回放检测",
+ "{a} false flags, {b} missed faults": "{a} 次误报，{b} 次漏报",
+ "Confirmed fault": "已确认故障",
+ "False alarm": "误报",
+ "No cases to review yet": "暂无待审核案例",
+ "These tests use made-up examples. Household improvements are unverified.": "这些测试使用虚构示例。尚未验证实际家庭中的改进。"
 }

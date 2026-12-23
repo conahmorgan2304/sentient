@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A casa 3D indica quando faltam registos. O histórico de definições já não guarda palavras-passe.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "O Home Assistant aceitou as ações do despertador. As alterações nos dispositivos não foram verificadas",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "O que diz ao Sentient sobre si pode agora continuar a ser seu. Ative em Definições → Voz → Perfis de pessoas.",
- "Optional household investigations explain what the records can establish.": "As investigações opcionais explicam o que os registos permitem verificar."
+ "Optional household investigations explain what the records can establish.": "As investigações opcionais explicam o que os registos permitem verificar.",
+ "Review voice faults with optional local replay tests.": "Reveja falhas de voz com testes locais opcionais.",
+ "Local voice replay": "Repetição local de testes de voz",
+ "Before replay checks": "Antes dos testes repetidos",
+ "With replay checks": "Com os testes repetidos",
+ "{a} false flags, {b} missed faults": "{a} avisos falsos, {b} falhas não detetadas",
+ "Confirmed fault": "Falha confirmada",
+ "False alarm": "Falso alarme",
+ "No cases to review yet": "Ainda não há casos para rever",
+ "These tests use made-up examples. Household improvements are unverified.": "Estes testes usam exemplos fictícios. As melhorias na casa não foram verificadas."
 }
