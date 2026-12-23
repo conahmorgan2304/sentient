@@ -26,7 +26,7 @@
     if (!card.shadowRoot) return;
     if (card._i18nUpdate) { card._i18nUpdate(h); return; }
     if (card._i18nLoading || english) return;
-    card._i18nLoading = import("/sentient_frontend/sentient-i18n.js").then((m) => { card._i18nUpdate = m.attach(card.shadowRoot, card._hass || h); }, () => {});
+    card._i18nLoading = import("./sentient-i18n.js").then((m) => { card._i18nUpdate = m.attach(card.shadowRoot, card._hass || h); }, () => {});
   };
   const esc = (t) => String(t == null ? "" : t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
   const hm = (iso) => { const d = new Date(iso); return isNaN(d) ? "" : d.toLocaleTimeString(LOCALE, { hour: "2-digit", minute: "2-digit" }); };

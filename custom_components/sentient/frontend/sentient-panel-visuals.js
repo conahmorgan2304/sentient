@@ -24,7 +24,7 @@ function whileVisible(element, draw) {
 /* The same core as the Sentient Dashboard, without its rings (the page draws the day around it instead).
    Returns null when the device can't draw it, so the page keeps its picture. */
 export async function createCore(host, mode) {
-  if (!window.SentientDashboardHolo) await import("/sentient_frontend/sentient-dashboard-holo.js");
+  if (!window.SentientDashboardHolo) await import("./sentient-dashboard-holo.js");
   const api = window.SentientDashboardHolo;
   const library = await api.load();
   if (!host.isConnected) return null;

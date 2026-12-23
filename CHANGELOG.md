@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.98.1
+
+- **An update can't leave old parts of a page behind.** Only a page's first file had a new address after an update. A browser that had saved the others before 1.94.1 could go on using them for a month, so a phone ran the new Mind page with the old memory map and showed it blank. The sidebar page and the Sentient Dashboard now open from an address that changes with every update, and everything they load comes from there too. Nobody needs to clear a cache.
+
 ## 1.98.0
 
 - **Open pages load themselves again after an update.** A page or wall tablet that was left open went on running the old version until somebody reloaded it. When Home Assistant is back after a restart, an open page now asks whether Sentient's page files have changed, and loads itself again if they have. A restart without an update, or an update that changes no page, reloads nothing.

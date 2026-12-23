@@ -52,7 +52,7 @@
     smg: ["CAMERA SET-UP", ["spots", "checks", "tidy"]],
   };
   // the house's language (sentient-i18n.js swaps the page's words; LOCALE formats dates and times)
-  const I18N_URL = "/sentient_frontend/sentient-i18n.js";
+  const I18N_URL = "./sentient-i18n.js";
   let LOCALE = "en-GB", I18N = null, HASS = null;
   const isEnglish = (h) => /^en(-|$)/i.test(String((h && ((h.locale && h.locale.language) || h.language)) || "en"));
   const T = (s) => (I18N && HASS ? I18N.t(HASS, s) : s);
@@ -2489,7 +2489,7 @@
       paint(el, `<svg viewBox="0 0 400 400" aria-hidden="true">${svg}</svg>${[0, 6, 12, 18].map(label).join("")}`);
     }
 
-    _visuals() { return this._visualsAsked || (this._visualsAsked = import("/sentient_frontend/sentient-panel-visuals.js")); }
+    _visuals() { return this._visualsAsked || (this._visualsAsked = import("./sentient-panel-visuals.js")); }
 
     // the dashboard's own core, live; the page's picture stays when this device can't draw it
     _startCore() {
@@ -3854,7 +3854,7 @@
       const say = this._$("dashsay");
       if (say) say.textContent = "";
       try {
-        const module = await import("/sentient_frontend/sentient-dashboard-editors.js");
+        const module = await import("./sentient-dashboard-editors.js");
         const changed = await module.openEditor(this._hass, what, this.shadowRoot);
         if (changed && say) say.textContent = "Saved. The dashboard updates by itself.";
       } catch {

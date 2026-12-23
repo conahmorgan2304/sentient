@@ -122,6 +122,16 @@ test("the memory map fills its card whichever kinds a house has, with no star or
   await page.close();
 });
 
+test("every part of the page comes from the same update as the page, so an old saved copy can't leave the map blank", async () => {
+  const {page} = await openPage(browser, house(), true, "en-GB");
+  await page.evaluate(() => window.__panel._show("mind", true));
+  await page.waitForFunction(() => [...window.__panel.shadowRoot.querySelectorAll("#mmapl .mk")].length === 2 && [...window.__panel.shadowRoot.querySelectorAll("#mmapl .mk")].every((label) => label.style.left));
+  const parts = await page.evaluate(() => performance.getEntriesByType("resource").map((file) => new URL(file.name).pathname).filter((name) => name.endsWith(".js")));
+  assert.ok(parts.includes("/sentient_frontend/v-0a1b2c/sentient-panel-visuals.js"), `${parts}`);
+  assert.deepEqual(parts.filter((part) => !part.startsWith("/sentient_frontend/v-0a1b2c/")), []);
+  await page.close();
+});
+
 test("the light tiles: up to eight, how bright each is, and left out when the house has none", async () => {
   const panes = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-dashboard-panes.js"));
   const states = {"light.lamp":{state:"on", attributes:{brightness:128}}, "light.hall":{state:"off", attributes:{}}, "light.shed":{state:"unavailable", attributes:{}}};

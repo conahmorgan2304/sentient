@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.98.1": [
+        "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.",
+    ],
     "1.98.0": [
         "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.",
     ],

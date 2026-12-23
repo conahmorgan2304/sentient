@@ -26,7 +26,6 @@ from .const import (
     CONF_PAGE_ADMIN_ONLY,
     DEFAULT_DASHBOARD_CAMERAS,
     DOMAIN,
-    FRONTEND_URL,
 )
 
 URL_PATH = "sentient-dashboard"
@@ -371,7 +370,8 @@ async def async_register_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> N
     if "frontend" not in hass.config.components:
         return
     from homeassistant.components import frontend, panel_custom
-    from homeassistant.loader import async_get_integration
+
+    from .static import page_address
 
     unregister_dashboard(hass, entry)
     options = {**entry.data, **entry.options}
@@ -379,12 +379,11 @@ async def async_register_dashboard(hass: HomeAssistant, entry: ConfigEntry) -> N
         return
     if URL_PATH in hass.data.get(frontend.DATA_PANELS, {}):
         return
-    version = (await async_get_integration(hass, DOMAIN)).version
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=URL_PATH,
         webcomponent_name="sentient-dashboard-card",
-        module_url=f"{FRONTEND_URL}/sentient-dashboard-card.js?v={version}",
+        module_url=page_address(hass, "sentient-dashboard-card"),
         sidebar_title="Sentient Dashboard",
         sidebar_icon="mdi:hexagon-multiple-outline",
         require_admin=bool(options.get(CONF_PAGE_ADMIN_ONLY)),
