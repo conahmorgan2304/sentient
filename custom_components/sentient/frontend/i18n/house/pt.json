@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Pode escolher com que voz a reserva fala, na parte da reserva de voz das Definições.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Um tablet de parede que ficou num alerta da porta após um reinício volta sozinho à página habitual.",
  "{a} is back on its usual page after a restart": "{a} voltou à página habitual após um reinício",
+ "After a restart, a door that was already open no longer stops the gate being announced.": "Depois de um reinício, uma porta que já estava aberta deixa de impedir o aviso do portão.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A casa 3D indica quando faltam registos. O histórico de definições já não guarda palavras-passe.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "O Home Assistant aceitou as ações do despertador. As alterações nos dispositivos não foram verificadas"
 }

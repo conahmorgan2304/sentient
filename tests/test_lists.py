@@ -2,6 +2,7 @@
 
 from datetime import datetime, timedelta
 
+import pytest
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.helpers import area_registry as ar, entity_registry as er, llm
 from homeassistant.util import dt as dt_util
@@ -127,6 +128,29 @@ async def test_gate_is_judged_by_when_the_back_door_opened_not_whether_it_is_ope
     hass.states.async_set("binary_sensor.gate", "on")  # long after it opened
     await hass.async_block_till_done()
     assert len(said) == 2
+
+
+@pytest.mark.parametrize("before", [None, "unavailable"])
+async def test_a_door_that_comes_back_open_has_not_just_opened(hass: HomeAssistant, freezer, before: str | None) -> None:
+    """Live 23 Dec: Home Assistant restarted at 12:08:07 with the back door open since 11:51. The gate opened 63 s
+    later and wasn't announced: a restart, or a sensor dropping out, starts a state's last_changed again."""
+    freezer.move_to(dt_util.as_utc(_t(21, 12, 0)))
+    hass.states.async_set("binary_sensor.gate", "off")
+    if before:
+        hass.states.async_set("binary_sensor.back_door", before)
+    entry = await _setup(hass)
+    entry.runtime_data.lists["announce"].upsert({
+        "name": "Gate", "entity": "binary_sensor.gate", "messages": "The back gate has opened.",
+        "skip_entity": "binary_sensor.back_door", "skip_seconds": 90,
+    })
+    said = async_mock_service(hass, "assist_satellite", "announce")
+    freezer.tick(timedelta(minutes=5))
+    hass.states.async_set("binary_sensor.back_door", "on")  # back again, and open: nobody saw it open
+    await hass.async_block_till_done()
+    freezer.tick(timedelta(seconds=63))
+    hass.states.async_set("binary_sensor.gate", "on")
+    await hass.async_block_till_done()
+    assert [c.data["message"] for c in said] == ["The back gate has opened."]
 
 
 async def test_shushed_announcement_stays_quiet_but_still_runs_its_actions(hass: HomeAssistant, freezer) -> None:
