@@ -367,7 +367,7 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
 
         from homeassistant.components.http import StaticPathConfig
 
-        from .static import FrontendFiles
+        from .static import FrontendFiles, fingerprint
 
         try:
             await hass.http.async_register_static_paths(
@@ -399,6 +399,10 @@ async def async_setup(hass: HomeAssistant, config: dict) -> bool:
         # 0.80.1–0.83.0 also copied the cards into config/www/sentient: that folder is the user's, so take
         # back only the copies Sentient put there (and the folder, if that leaves it empty)
         await hass.async_add_executor_job(_remove_old_card_copies, Path(hass.config.path("www")))
+        # loads with every page, with the fingerprint of the files it was opened with, so that a page left open
+        # can tell that there has been an update and load itself again
+        pages = hass.data[DOMAIN]["pages"] = await hass.async_add_executor_job(fingerprint)
+        add_extra_js_url(hass, f"{base}/{FRESH}.js?v={pages}")
         for card in CARDS:
             add_extra_js_url(hass, f"{base}/{card}.js?v={tags.get(card, version)}")
 
@@ -441,6 +445,7 @@ def scheduled_by_alarm(alarms: list[dict[str, Any]], entity_id: str, state: str,
 
 
 CARDS = ("sentient-shows-card", "sentient-hub-card", "sentient-screen-card")
+FRESH = "sentient-fresh"
 LOCAL_CARDS_URL = "/local/sentient"  # where 0.80.1–0.83.0 put copies of the cards; resources there move back
 
 
@@ -1099,16 +1104,16 @@ async def _async_register_panel(hass: HomeAssistant, entry: ConfigEntry) -> None
     if not options.get(CONF_SIDEBAR, DEFAULT_SIDEBAR) or "frontend" not in hass.config.components:
         return
     from homeassistant.components import frontend, panel_custom
-    from homeassistant.loader import async_get_integration
 
-    version = (await async_get_integration(hass, DOMAIN)).version
+    from .static import page_address
+
     if PANEL_URL_PATH in hass.data.get(frontend.DATA_PANELS, {}):
         frontend.async_remove_panel(hass, PANEL_URL_PATH)
     await panel_custom.async_register_panel(
         hass,
         frontend_url_path=PANEL_URL_PATH,
         webcomponent_name="sentient-panel",
-        module_url=f"{FRONTEND_URL}/sentient-panel.js?v={(await hass.async_add_executor_job(_card_tags, ('sentient-panel',))).get('sentient-panel', version)}",
+        module_url=page_address(hass, "sentient-panel"),
         sidebar_title=options.get(CONF_PERSONA) or entry.title,
         sidebar_icon="mdi:brain",
         require_admin=bool(options.get(CONF_PAGE_ADMIN_ONLY)),

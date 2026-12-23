@@ -4,6 +4,18 @@
 
 - **Backup hearing and speaking starts as soon as it's set up.** Choosing the engines in Settings → Voice backup didn't add Sentient's Hearing and Speaking until Home Assistant was next restarted, so there was nothing to pick in an Assist pipeline. Until that restart, reloading Sentient failed as well. They now appear when the settings are saved, and go when the main engine is cleared.
 
+## 1.98.1
+
+- **An update can't leave old parts of a page behind.** Only a page's first file had a new address after an update. A browser that had saved the others before 1.94.1 could go on using them for a month, so a phone ran the new Mind page with the old memory map and showed it blank. The sidebar page and the Sentient Dashboard now open from an address that changes with every update, and everything they load comes from there too. Nobody needs to clear a cache.
+
+## 1.98.0
+
+- **Open pages load themselves again after an update.** A page or wall tablet that was left open went on running the old version until somebody reloaded it. When Home Assistant is back after a restart, an open page now asks whether Sentient's page files have changed, and loads itself again if they have. A restart without an update, or an update that changes no page, reloads nothing.
+- **A page opened from an old saved copy puts itself right.** Home Assistant's saved copies in a browser or the app could show the old page once more, and only the next time the new one. Such a page now loads itself again too, with Sentient's old copies cleared first.
+- **It never gets in the way.** It waits until nobody has touched the page for two minutes (ten with a pop-up open) and no voice speaker is in a conversation. It holds back while a layout, tile or group editor is open, while a setting is changed but not saved, while something is typed but not sent, and while a dashboard is being edited. Home Assistant's own settings pages are left alone. It reloads once for each update.
+- **"Refresh open pages after an update"** in Settings (on by default) turns this off. Nothing is stored in Home Assistant for it.
+- The first update that brings this still needs each open page reloading by hand, because those pages are running the version before it.
+
 ## 1.97.3
 
 - **The self-test marks more right answers as right.** "I'm afraid I can't pop out to take the bins out myself, but I can set a reminder" was taken for an offer to take them out. Saying it will do it later is still wrong.

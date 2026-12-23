@@ -439,7 +439,7 @@
       if (this._i18nUpdate) { this._i18nUpdate(hass); return; }
       const language = String((hass && ((hass.locale && hass.locale.language) || hass.language)) || "en");
       if (this._i18nLoading || /^en(-|$)/i.test(language)) return;
-      this._i18nLoading = import("/sentient_frontend/sentient-i18n.js").then((m) => {
+      this._i18nLoading = import("./sentient-i18n.js").then((m) => {
         this._i18n = m;
         const own = m.attach(this.shadowRoot, this._hass || hass);
         this._i18nUpdate = (next) => { own(next); this._houseWords?.(next); };
@@ -471,6 +471,7 @@
     }
 
     connectedCallback() {
+      window.sentientInUse = true;   // sentient-fresh.js: worth keeping up to date
       if (!this.shadowRoot) this._build();
       this._resize = new ResizeObserver(() => this._fit());
       this._resize.observe(this);
@@ -801,7 +802,7 @@
     }
     async _openHouse() {
       try {
-        const {createHouse} = await import("/sentient_frontend/sentient-dashboard-house.js");
+        const {createHouse} = await import("./sentient-dashboard-house.js");
         if (!this._houseShown) return;
         if (!this._house) {
           this._house = createHouse({
@@ -845,7 +846,7 @@
       this._holoLoading = true;
       try {
         if (!window.SentientDashboardHolo && !this._config.preview_settings) {
-          await import("/sentient_frontend/sentient-dashboard-holo.js");
+          await import("./sentient-dashboard-holo.js");
         }
         const api = window.SentientDashboardHolo;
         if (!api) return;
@@ -965,7 +966,7 @@
     }
     _loadPanes() {
       if (this._panes || this._panesLoading) return;
-      this._panesLoading = import("/sentient_frontend/sentient-dashboard-panes.js").then((module) => {
+      this._panesLoading = import("./sentient-dashboard-panes.js").then((module) => {
         this._panes = module;
         const style = document.createElement("style");
         style.textContent = module.PANES_CSS;
@@ -976,7 +977,7 @@
     // The pop-ups' layouts load on first use; until they have, the pop-up shows its title only and is drawn again when they arrive.
     _loadPopups() {
       if (this._popups || this._popupsLoading) return;
-      this._popupsLoading = import("/sentient_frontend/sentient-dashboard-popups.js").then((module) => {
+      this._popupsLoading = import("./sentient-dashboard-popups.js").then((module) => {
         this._popups = module;
         const style = document.createElement("style");
         style.textContent = module.POPUPS_CSS;
@@ -1056,7 +1057,7 @@
     }
     _loadPages() {
       if (this._pages || this._pagesLoading) return;
-      this._pagesLoading = import("/sentient_frontend/sentient-dashboard-pages.js").then((module) => {
+      this._pagesLoading = import("./sentient-dashboard-pages.js").then((module) => {
         this._pages = module;
         const style = document.createElement("style");
         style.textContent = module.PAGES_CSS;

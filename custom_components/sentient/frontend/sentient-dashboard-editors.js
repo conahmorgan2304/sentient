@@ -49,18 +49,19 @@ function automaticGroups(hass, settings, section) {
 /* what: "tiles", "lights", "devices" or "house". host: where to put the window. Resolves once it is closed. */
 export async function openEditor(hass, what, host) {
   if (!hass?.user?.is_admin) return;
-  if (what === "house") return (await import("/sentient_frontend/sentient-dashboard-house-editor.js")).openHouseEditor(hass, host);
+  if (what === "house") return (await import("./sentient-dashboard-house-editor.js")).openHouseEditor(hass, host);
   const result = await hass.callWS({type:"sentient/dashboard"});
   if (!result?.enabled) throw new Error("The dashboard is switched off.");
   const settings = result.settings || {};
   const tiles = what === "tiles";
-  await import(tiles ? "/sentient_frontend/sentient-dashboard-tiles.js" : "/sentient_frontend/sentient-dashboard-groups.js");
+  await import(tiles ? "./sentient-dashboard-tiles.js" : "./sentient-dashboard-groups.js");
 
   const backdrop = document.createElement("div");
   backdrop.style.cssText = "position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#02060bd9;padding:16px";
   const box = document.createElement("div");
   box.setAttribute("role", "dialog");
   box.setAttribute("aria-modal", "true");
+  box.dataset.editing = "";   // the page isn't loaded again over it
   box.style.cssText = "width:min(640px,100%);max-height:90vh;overflow:auto;background:#081521;border:1px solid #00fff74d;border-radius:16px;padding:18px;color:#dffaff;font:13px Roboto,system-ui,sans-serif";
   const head = document.createElement("div");
   head.style.cssText = "display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800;letter-spacing:1.92px;text-transform:uppercase;font-size:12px";
@@ -112,7 +113,7 @@ export async function openEditor(hass, what, host) {
     backdrop.addEventListener("click", (event) => { if (event.target === backdrop) close(false); });
     const language = String(hass.locale?.language || hass.language || "en");
     if (!/^en(-|$)/i.test(language)) {  // the editors have shadow roots of their own, which the page's translator can't see into
-      import("/sentient_frontend/sentient-i18n.js").then((module) => {
+      import("./sentient-i18n.js").then((module) => {
         module.attach(box, hass);
         if (editor.shadowRoot) module.attach(editor.shadowRoot, hass);
       }, () => {});

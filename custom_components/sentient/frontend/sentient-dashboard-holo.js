@@ -591,7 +591,7 @@ render(t){
   this.bloom.strength=(r?.85:.7)*("off"===a?.5:1)*(.85+.3*this.u.en.value)+.35*l;this.r.info.reset();
   this.comp.render();
 }}
-const localThree = () => import("/sentient_frontend/vendor/three-r170.js").catch(() =>
+const localThree = () => import("./vendor/three-r170.js").catch(() =>
   window.SentientThreeLib || import(t.local || "/local/sentient-three.js?v=0.170.0").then(() => {
     if (!window.SentientThreeLib) throw new Error("Three.js library unavailable");
     return window.SentientThreeLib;

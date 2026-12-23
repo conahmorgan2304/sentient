@@ -18,6 +18,12 @@ NOTES: dict[str, list[str]] = {
     "1.98.2": [
         "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.",
     ],
+    "1.98.1": [
+        "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.",
+    ],
+    "1.98.0": [
+        "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.",
+    ],
     "1.97.3": [
         "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.",
     ],

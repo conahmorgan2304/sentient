@@ -13,7 +13,7 @@
     if (!card.shadowRoot) return;
     if (card._i18nUpdate) { card._i18nUpdate(h); return; }
     if (card._i18nLoading || english) return;
-    card._i18nLoading = import("/sentient_frontend/sentient-i18n.js").then((m) => { card._i18nUpdate = m.attach(card.shadowRoot, card._hass || h); }, () => {});
+    card._i18nLoading = import("./sentient-i18n.js").then((m) => { card._i18nUpdate = m.attach(card.shadowRoot, card._hass || h); }, () => {});
   };
   const SHOWS = {
     disco: ["mdi:party-popper", "Disco"], party: ["mdi:glass-cocktail", "Party"], rainbow: ["mdi:looks", "Rainbow"],
@@ -23,6 +23,7 @@
 
   class SentientShowsCard extends HTMLElement {
     setConfig(config) { this._config = config || {}; this._sig = null; }
+    connectedCallback() { window.sentientInUse = true; }   // sentient-fresh.js: worth keeping up to date
     static getStubConfig() { return {}; }
     getCardSize() { return 1; }
     getGridOptions() { return { columns: 12, rows: "auto" }; }

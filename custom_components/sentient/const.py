@@ -232,6 +232,7 @@ CONF_ROUTINE_EVIDENCE = "routine_evidence"  # routine offers say how often it's 
 CONF_SUGGESTIONS = "suggestions"  # the Sentient page offers things it could use
 CONF_SIMPLE = "simple_settings"  # the settings page shows the essentials first (new installs)
 CONF_WHATS_NEW = "whats_new"  # what's new after an update, on the Sentient page
+CONF_FRESH_PAGES = "fresh_pages"  # an open page loads itself again after an update, once nobody is using it
 CONF_CONFIRM = "confirm_kinds"  # the voice asks "shall I?" before these; empty = never
 CONFIRM_KINDS = {
     "locks": "unlock or lock a door",
