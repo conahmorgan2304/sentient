@@ -47,13 +47,14 @@ async function openPage(browser, fixture, admin, lang = "en") {
     await page.route("http://sentient.test/**", (route) => {
       const url = new URL(route.request().url());
       if (url.pathname === "/") return route.fulfill({ contentType: "text/html", body: "<!doctype html><html><body></body></html>" });
-      const file = path.join(dir, url.pathname.replace(/^\/sentient_frontend\//, ""));
+      const file = path.join(dir, url.pathname.replace(/^\/sentient_frontend\/(?:v-[0-9a-f]+\/)?/, ""));
       if (!url.pathname.startsWith("/sentient_frontend/") || !file.startsWith(dir) || !fs.existsSync(file)) return route.fulfill({ status: 404, body: "" });
       return route.fulfill({ contentType: file.endsWith(".js") ? "text/javascript" : "application/json", body: fs.readFileSync(file) });
     });
     await page.goto("http://sentient.test/");
   }
-  await page.addScriptTag({ path: PANEL });
+  // served, it opens as Home Assistant opens it: from the folder named after this update's files
+  await page.addScriptTag(page.url() === "about:blank" ? { path: PANEL } : { url: "/sentient_frontend/v-0a1b2c/sentient-panel.js", type: "module" });
   await page.evaluate(`window.__hass = ${fakeHass(fixture, admin, lang)};
     window.addEventListener("unhandledrejection", (e) => { throw new Error("unhandled rejection: " + (e.reason && (e.reason.stack || e.reason.message) || JSON.stringify(e.reason))); });
     const el = document.createElement("sentient-panel");

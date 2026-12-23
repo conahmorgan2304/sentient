@@ -1454,7 +1454,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
 export async function openHouseEditor(hass, host) {
   const result = await hass.callWS({ type: "sentient/dashboard" });
   if (!result?.settings?.house) throw new Error("The house view is switched off.");
-  await import("/sentient_frontend/sentient-dashboard-card.js"); // it knows which lights, plugs and sensors this house's dashboard shows
+  await import("./sentient-dashboard-card.js"); // it knows which lights, plugs and sensors this house's dashboard shows
   const stock = inventory(hass, customElements.get("sentient-dashboard-card").profileFor(hass, result.settings));
   useFont();
   const outer = document.createElement("div"),
@@ -1464,6 +1464,7 @@ export async function openHouseEditor(hass, host) {
   el.id = "edit";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
+  el.dataset.editing = "";   // the page isn't loaded again over it
   el.setAttribute("aria-label", "Edit house layout");
   root.innerHTML = `<style>${EDITOR_CSS}</style>`;
   root.append(el);
@@ -1487,7 +1488,7 @@ export async function openHouseEditor(hass, host) {
       return reject(error);
     }
     if (!/^en(-|$)/i.test(String(hass.locale?.language || hass.language || "en")))
-      import("/sentient_frontend/sentient-i18n.js").then(
+      import("./sentient-i18n.js").then(
         (m) => m.attach(root, hass),
         () => {},
       );

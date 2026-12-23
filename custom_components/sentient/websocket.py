@@ -17,7 +17,7 @@ import voluptuous as vol
 
 from homeassistant.components import websocket_api
 from homeassistant.util import dt as dt_util
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.core import CoreState, HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import config_validation as cv
 from homeassistant.helpers import selector
@@ -57,6 +57,7 @@ from .const import (
     CONF_PERSONALITY_NOTES,
     CONF_STYLE_FEEDBACK,
     CONF_SUGGESTIONS,
+    CONF_FRESH_PAGES,
     CONF_WHATS_NEW,
     CONF_SIMPLE,
     CONF_EVENT_CLIPS,
@@ -514,7 +515,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1508,6 +1509,17 @@ def ws_security_zone_hide(hass: HomeAssistant, connection, msg: dict[str, Any]) 
     connection.send_result(msg["id"], {"hidden": hidden[-50:], "detector_settings_changed": False})
 
 
+@websocket_api.websocket_command({vol.Required("type"): "sentient/pages"})
+@callback
+def ws_pages(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Which page files are being served, for an open page to compare with the ones it started with (sentient-fresh.js)."""
+    entry, pages = _entry(hass), hass.data.get(DOMAIN, {}).get("pages")
+    if entry is None or not pages or hass.state is not CoreState.running:
+        connection.send_result(msg["id"], {"wait": True})  # still starting: ask again
+    else:
+        connection.send_result(msg["id"], {"on": bool(_current(entry).get(CONF_FRESH_PAGES, True)), "pages": pages})
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/whats_new"})
 @page_access
 @callback
@@ -1580,6 +1592,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_proposal)
     websocket_api.async_register_command(hass, ws_usage)
     websocket_api.async_register_command(hass, ws_export_readable)
+    websocket_api.async_register_command(hass, ws_pages)
     websocket_api.async_register_command(hass, ws_whats_new)
     websocket_api.async_register_command(hass, ws_whats_new_seen)
     websocket_api.async_register_command(hass, ws_privacy)
@@ -1942,7 +1955,7 @@ def _advanced(group_id: str, advanced: list[str], main: str = "Main") -> list[di
 SECTIONS["memory"] = _advanced("memory", ["memory_semantic_enabled", "memory_semantic_url", "memory_semantic_model",
                                           "voice_speed_watchdog", "voice_speed_restart", "ai_case_memory",
                                           "incident_stages"])
-SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new", CONF_SIMPLE, "relevant_memories",
+SECTIONS["page"] = _advanced("page", ["custom_pages", "suggestions", "whats_new", CONF_FRESH_PAGES, CONF_SIMPLE, "relevant_memories",
                                       CONF_PROMPT_MEMORIES, CONF_CHAT_AGENT])
 
 

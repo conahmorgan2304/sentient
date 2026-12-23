@@ -8,7 +8,7 @@ export default [{
   rules: { "no-undef": "error", "no-dupe-class-members": "error", "no-dupe-keys": "error" },
 }, {
   // the shared translator and the dashboard's panes, pages and editors, and the page's moving parts, are ES modules loaded with import()
-  files: ["custom_components/sentient/frontend/sentient-i18n.js", "custom_components/sentient/frontend/sentient-dashboard-panes.js",
+  files: ["custom_components/sentient/frontend/sentient-fresh.js", "custom_components/sentient/frontend/sentient-i18n.js", "custom_components/sentient/frontend/sentient-dashboard-panes.js",
     "custom_components/sentient/frontend/sentient-dashboard-pages.js", "custom_components/sentient/frontend/sentient-dashboard-editors.js",
     "custom_components/sentient/frontend/sentient-dashboard-popups.js", "custom_components/sentient/frontend/sentient-dashboard-house.js",
     "custom_components/sentient/frontend/sentient-dashboard-house-plan.js", "custom_components/sentient/frontend/sentient-dashboard-house-furniture.js",
