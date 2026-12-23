@@ -139,7 +139,7 @@ A briefing can cover the weather, reminders, calendar, to-do lists, visitors, op
 - **Asleep or awake.** The house counts as asleep after a bedtime routine, or in quiet hours once nothing has moved. You can attach actions to either.
 - **Holiday mode** keeps the house quiet except for safety alerts, turns chosen thermostats down to frost protection and puts everything back when you're home.
 
-**Off until you switch it on:** "is anyone upstairs?", "who's where?", mornings that follow your phone's alarm, and away lights that copy last week's use while you're out.
+**Off until you switch it on:** "is anyone upstairs?", "who's where?", mornings that follow your phone's alarm and can put the kettle on when it rings, and away lights that copy last week's use while you're out.
 
 ## Heating
 
@@ -160,7 +160,7 @@ A briefing can cover the weather, reminders, calendar, to-do lists, visitors, op
 
 - **Motion lights** come on with movement after dark, dim late at night and go off when the room is empty. A light someone switched on by hand is left alone.
 - **Voice routines** such as "goodnight" or "leaving" run their steps, check for anything left open, on or unlocked, and say what didn't work.
-- **Habits.** Sentient notices what you do at about the same time most days, or around sunset, and offers to take it over. Each new habit is watched first, and only offered once it has held up.
+- **Habits.** Sentient notices what you do at about the same time most days, or around sunset, and offers to take it over. Each new habit is watched first, and only offered once it has held up. After five yeses in a row, over at least three days, it asks whether to stop asking. Switch it straight back and it asks again.
 - **Auto-off** switches things off after a time, or when a room is empty.
 - **Your say on independence.** For lights, plugs, blinds and heating, choose whether it just does it, says so first or asks. One bad call drops that type of job a step until it earns the trust back. Garage doors and gates always ask. It never works locks or alarms on its own.
 
@@ -178,10 +178,11 @@ A briefing can cover the weather, reminders, calendar, to-do lists, visitors, op
 - **Visitors.** When the doorbell rings, one look records who came. Sentient can announce them, and looks again later for a parcel.
 - **The drive.** It keeps track of which cars are home, and can tell whose has arrived.
 - **Event clips.** With Frigate, the AI watches a finished recording once and writes a sentence about what happened.
+- **Who it was.** With Frigate's own summaries, deliveries, passers-by, animals and vehicles are told apart with no AI call. The alert on your phone is updated with what was seen, without a second sound.
 - **Faces.** Names from Frigate's face recognition go on the timeline. If you like, it asks you privately who an unknown face was.
 - **Camera checks and tidy checks.** "Is there a delivery van?" or "is the house tidy?", on request or at set times. Battery cameras can be woken first.
 
-**Off until you switch it on:** announcing visitors, face names, event clips, tidy checks and camera pop-ups on tablets. Cameras need an AI Task entity that accepts pictures. Clips and faces need Frigate.
+**Off until you switch it on:** announcing visitors, face names, event clips, a second look when a note doesn't say who it was, tidy checks and camera pop-ups on tablets. Cameras need an AI Task entity that accepts pictures. Clips and faces need Frigate.
 
 [Sentient Vision](docs/SENTIENT_VISION.md) · [Camera spots](docs/SETUP.md#5-camera-spots) · [Frigate events](docs/SECURITY_EVENTS_09812.md)
 
