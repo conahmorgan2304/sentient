@@ -21,6 +21,7 @@ changes already said yes to stay, with what's needed to put them back.
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import asyncio
 import logging
 from typing import Any, Callable
 
@@ -56,6 +57,7 @@ class Thinker:
         self._rt = rt_getter
         self._unsub: Callable[[], None] | None = None
         self._started = dt_util.utcnow()
+        self._job: asyncio.Task[Any] | None = None
         self._thinking = False
         self._drifting: list[dict[str, Any]] = []
         self.last: dict[str, Any] | None = None  # when it last thought, and what it looked at
@@ -75,6 +77,9 @@ class Thinker:
 
     @callback
     def async_stop(self) -> None:
+        if self._job is not None:
+            self._job.cancel()
+            self._job = None
         if self._unsub:
             self._unsub()
             self._unsub = None
@@ -99,12 +104,12 @@ class Thinker:
 
     @callback
     def _tick(self, now: datetime) -> None:
-        if not self.enabled or self._thinking or now - self._started < SETTLE:
+        if self._unsub is None or not self.enabled or self._thinking or now - self._started < SETTLE:
             return
         if self.last and now - dt_util.parse_datetime(self.last["time"]) < THINK_EVERY:
             return
         if self.quiet():
-            self.hass.async_create_background_task(self.async_think(), "sentient background thinking")
+            self._job = self.hass.async_create_background_task(self.async_think(), "sentient background thinking")
 
     # ----- thinking ---------------------------------------------------------------------------
     async def async_think(self) -> dict[str, Any]:

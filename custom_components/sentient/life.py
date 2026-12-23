@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
+import asyncio
 import logging
 import sqlite3
 from statistics import mean, median
@@ -250,6 +251,7 @@ class Life:
         self._rt = rt_getter
         self._unsubs: list[Callable[[], None]] = []
         self._stopped = False
+        self._job: asyncio.Task[Any] | None = None
         self._keeping = False
 
     @property
@@ -265,14 +267,17 @@ class Life:
 
     @callback
     def async_stop(self) -> None:
+        if self._job is not None:
+            self._job.cancel()
+            self._job = None
         self._stopped = True
         while self._unsubs:
             self._unsubs.pop()()
 
     @callback
     def _nightly(self, _now: Any) -> None:
-        if self.enabled and not self._stopped:
-            self.hass.async_create_background_task(self.async_keep(), "sentient_life_at_home")
+        if self.enabled and not self._stopped and not self._keeping:
+            self._job = self.hass.async_create_background_task(self.async_keep(), "sentient_life_at_home")
 
     def _brain(self) -> Any:
         rt = self._rt()

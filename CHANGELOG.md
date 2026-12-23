@@ -2,6 +2,7 @@
 
 ## 1.99.1
 
+- **Reloading Sentient stops old background jobs.** A save, overnight learning, background thinking or history update could carry on after a reload and reopen the old instance’s database.
 - **Gaps in the record are clearer.** The 3D house marks missing readings, keeps live camera stills out of the past and lets you look back through Warmth. A new layout keeps a garden on the ground even when it shares an upstairs floor with a balcony. The memory map clears old details when its contents change.
 - **Settings history no longer keeps passwords.** Sentient removes them from older history when it opens it. Undo skips those fields. Fault reports sent to AI Task leave out household scripts, transcripts and tool details.
 - **A change needs evidence.** Heating goals and morning alarms distinguish asking for a change from seeing it happen. Heating limits are estimates, and incomplete days are left out of comparisons. A cancelled alarm or a tablet put on Hold while it waits no longer goes ahead with the queued action.

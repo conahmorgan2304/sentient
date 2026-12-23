@@ -1464,3 +1464,43 @@ async def test_overnight_learning_carries_on_through_a_reload(hass):
         assert isinstance(await brain.async_think_overnight(), dict)
     finally:
         entry.runtime_data = held
+
+
+@pytest.mark.parametrize("job", ["periodic", "overnight", "thinking", "history"])
+async def test_unload_stops_maintenance_before_it_can_reopen_the_database(hass: HomeAssistant, job):
+    import asyncio
+
+    entry = await _setup(hass, life_memory=True)
+    rt = entry.runtime_data
+    brain, db = rt.brain, rt.brain.db
+    entered, release = asyncio.Event(), asyncio.Event()
+    call = db.call
+
+    async def delayed(fn):
+        if not entered.is_set():
+            entered.set()
+            await release.wait()
+        return await call(fn)
+
+    now = dt_util.utcnow() + timedelta(hours=1)
+    with patch.object(db, "call", delayed), patch.object(rt.thinker, "quiet", return_value=True):
+        {"periodic": brain._every_ten, "overnight": brain._nightly, "thinking": rt.thinker._tick,
+         "history": rt.life._nightly}[job](now)
+        try:
+            await asyncio.wait_for(entered.wait(), 5)
+            assert await hass.config_entries.async_unload(entry.entry_id)
+            assert db._conn is None
+        finally:
+            release.set()
+        await hass.async_block_till_done(wait_background_tasks=True)
+    try:
+        assert db._conn is None
+    finally:
+        await hass.async_add_executor_job(db.close)
+
+
+async def test_final_save_failure_still_closes_the_database(hass: HomeAssistant):
+    brain = (await _setup(hass)).runtime_data.brain
+    with patch.object(brain, "async_save", side_effect=OSError("test storage full")), pytest.raises(OSError):
+        await brain.async_stop()
+    assert brain.db._conn is None
