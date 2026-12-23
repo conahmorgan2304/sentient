@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "После перезапуска уже открытая дверь больше не мешает сообщить об открытии калитки.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-модель дома показывает, когда не хватает записей. История настроек больше не хранит пароли.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant принял действия утреннего будильника. Изменения на устройствах не проверялись",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "То, что вы рассказываете Sentient о себе, теперь может оставаться вашим. Включите в Настройки → Голос → Профили людей."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "То, что вы рассказываете Sentient о себе, теперь может оставаться вашим. Включите в Настройки → Голос → Профили людей.",
+ "Optional household investigations explain what the records can establish.": "Дополнительные проверки объясняют, что можно подтвердить по записям."
 }

@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "หลังรีสตาร์ต ประตูบ้านที่เปิดอยู่ก่อนแล้วจะไม่ทำให้การประกาศว่าประตูรั้วเปิดหายไปอีก",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "บ้าน 3 มิติจะแสดงเมื่อบันทึกขาดหายไป ประวัติการตั้งค่าจะไม่เก็บรหัสผ่านอีกต่อไป",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant รับคำสั่งจากนาฬิกาปลุกตอนเช้าแล้ว ยังไม่ได้ตรวจสอบการเปลี่ยนแปลงของอุปกรณ์",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "สิ่งที่คุณเล่าให้ Sentient ฟังเกี่ยวกับตัวคุณ ตอนนี้เป็นของคุณคนเดียวได้แล้ว เปิดใช้ที่ การตั้งค่า → เสียง → โปรไฟล์ของแต่ละคน"
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "สิ่งที่คุณเล่าให้ Sentient ฟังเกี่ยวกับตัวคุณ ตอนนี้เป็นของคุณคนเดียวได้แล้ว เปิดใช้ที่ การตั้งค่า → เสียง → โปรไฟล์ของแต่ละคน",
+ "Optional household investigations explain what the records can establish.": "การตรวจสอบภายในบ้านแบบเลือกเปิดได้จะอธิบายสิ่งที่ยืนยันได้จากบันทึก"
 }

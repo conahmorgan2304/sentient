@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "După o repornire, o ușă care era deja deschisă nu mai împiedică anunțarea porții.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Casa 3D arată când lipsesc înregistrări. Istoricul setărilor nu mai păstrează parole.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a acceptat acțiunile alarmei de dimineață. Schimbările dispozitivelor nu au fost verificate",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ce îi spui lui Sentient despre tine poate rămâne acum al tău. Activează din Setări → Voce → Profiluri de persoane."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ce îi spui lui Sentient despre tine poate rămâne acum al tău. Activează din Setări → Voce → Profiluri de persoane.",
+ "Optional household investigations explain what the records can establish.": "Investigațiile opționale explică ce se poate confirma din înregistrări."
 }

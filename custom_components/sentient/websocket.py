@@ -195,6 +195,7 @@ from .const import (
     CONF_VOICE_TIMING_DIAGNOSTICS,
     CONF_RELIABILITY_LOG,
     CONF_UNIFIED_EVIDENCE,
+    CONF_EVIDENCE_INVESTIGATION,
     CONF_AUTOMATIC_LANGUAGE,
     CONF_VOICE_LANGUAGE,
     CONF_SPEAK_HOUSE_LANGUAGE,
@@ -361,7 +362,7 @@ _LOGGER = logging.getLogger(__name__)
 GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("voice", "Voice", "mdi:account-voice", "Name, speakers and how it talks.", [
         CONF_PERSONA, CONF_SPEAKERS, CONF_DEFAULT_SPEAKER, CONF_FALLBACK_SPEAKERS, CONF_CHIME, CONF_SPEAK_VOLUME,
-        CONF_NIGHT_VOLUME, CONF_DUCK_MEDIA, CONF_ALEXA_TTS_ONLY, CONF_ROOM_VOLUME, CONF_FULL_VOLUME_SPEAKERS, CONF_MEDIA_SPEAKERS, CONF_MEDIA_IMPORTANT_ONLY, CONF_TTS_ENTITY, "house_language_text", CONF_SPEAK_HOUSE_LANGUAGE, CONF_STRICT_SPEECH_LANGUAGE, CONF_AUTOMATIC_LANGUAGE, CONF_REMEMBER_LANGUAGE_PHRASES, CONF_STREAM_VOICE, "prompt_cache_order", CONF_QUIET_POWER, CONF_VOICE_TIMING_DIAGNOSTICS, CONF_RELIABILITY_LOG, CONF_UNIFIED_EVIDENCE, CONF_SPECIFIC_CLARIFICATION, CONF_ACTION_RECOVERY, "recheck_unconfirmed", CONF_VOICE_LANGUAGE, CONF_FOLLOW_YOU, CONF_FOLLOW_MINUTES, CONF_ALL_OCCUPIED, "room_tracking", "room_trackers",
+        CONF_NIGHT_VOLUME, CONF_DUCK_MEDIA, CONF_ALEXA_TTS_ONLY, CONF_ROOM_VOLUME, CONF_FULL_VOLUME_SPEAKERS, CONF_MEDIA_SPEAKERS, CONF_MEDIA_IMPORTANT_ONLY, CONF_TTS_ENTITY, "house_language_text", CONF_SPEAK_HOUSE_LANGUAGE, CONF_STRICT_SPEECH_LANGUAGE, CONF_AUTOMATIC_LANGUAGE, CONF_REMEMBER_LANGUAGE_PHRASES, CONF_STREAM_VOICE, "prompt_cache_order", CONF_QUIET_POWER, CONF_VOICE_TIMING_DIAGNOSTICS, CONF_RELIABILITY_LOG, CONF_UNIFIED_EVIDENCE, CONF_EVIDENCE_INVESTIGATION, CONF_SPECIFIC_CLARIFICATION, CONF_ACTION_RECOVERY, "recheck_unconfirmed", CONF_VOICE_LANGUAGE, CONF_FOLLOW_YOU, CONF_FOLLOW_MINUTES, CONF_ALL_OCCUPIED, "room_tracking", "room_trackers",
         CONF_ENTRY_INVESTIGATION_CONTACT, CONF_ENTRY_INVESTIGATION_CAMERA,
         CONF_PERSONALITY, CONF_PERSONALITY_NOTES, "pronounce_names", "pronunciations", "say_numbers_as_words", CONF_STYLE_FEEDBACK, CONF_STYLE_NOTES, CONF_CHATTINESS, CONF_TALK_STYLE, CONF_CARRY_ON_MINUTES, CONF_FOCUSED_TOOLS, CONF_ASK_LATER, CONF_PUT_RIGHT, CONF_MUSIC, CONF_MUSIC_TRANSFER, "music_alexa", "music_alexa_service", CONF_BANNED_WORDS, CONF_HOUSE_RULES, "no_security_offers", CONF_CONFIRM, "ask_first_by_label", "ask_first_label",
         CONF_LIVE_VOICE_CHECK, CONF_SPEECH_DELIVERY_HISTORY, "speech_failure_notification", CONF_SESSIONS, CONF_ROOM_HANDOFF, CONF_CONTEXTUAL_FOLLOWUPS, "recent_followup_context", "conversation_cues", "vary_replies", "behaviour_explanations", "current_house_context", "moment_awareness", "room_memory", "know_people", "instant_answers", "carry_between_rooms", "read_the_room", "soft_night_replies", "voice_self_check", "local_commands", "instant_command_kinds", "shadow_reflexes", "voice_settings", "mishear_guard", "voice_run_health", "voice_slow_seconds", "history_from_speakers", "capability_awareness", "house_context_entities", "house_context_updates", CONF_RECOVERY, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_LOCAL_COMPOSITION, "routine_verify", CONF_VOICE_UNLOCK, CONF_VOICE_SCRIPTS, CONF_UNDO, CONF_EVIDENCE,
@@ -1923,7 +1924,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "Language", "open": False, "names": [
             "house_language_text", "voice_language", "speak_house_language", CONF_STRICT_SPEECH_LANGUAGE, "automatic_language", "remember_language_phrases"]},
         {"title": "Advanced: diagnostics, checks & trials", "open": False, "names": [
-            "voice_timing_diagnostics", "unified_evidence", CONF_ENTRY_INVESTIGATION_CONTACT, CONF_ENTRY_INVESTIGATION_CAMERA,
+            "voice_timing_diagnostics", "unified_evidence", CONF_EVIDENCE_INVESTIGATION, CONF_ENTRY_INVESTIGATION_CONTACT, CONF_ENTRY_INVESTIGATION_CAMERA,
             "focused_tools", "stream_voice_replies", "prompt_cache_order",
             "conversation_recovery"]},
     ],
@@ -2032,6 +2033,7 @@ DEPENDS: dict[str, str] = {
     "cognitive_decides": CONF_INCIDENTS,
     "cognitive_quiet_heads_up": "cognitive_decides",
     "security_reasoning": CONF_CAMSEC,
+    CONF_EVIDENCE_INVESTIGATION: CONF_UNIFIED_EVIDENCE,
     CONF_ENTRY_INVESTIGATION_CONTACT: CONF_UNIFIED_EVIDENCE,
     CONF_ENTRY_INVESTIGATION_CAMERA: CONF_UNIFIED_EVIDENCE,
     CONF_RULE_OUTCOMES: CONF_RULES,

@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "重启后，原本就开着的门不再妨碍播报院门打开。",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 房屋会显示记录缺失的情况。设置历史不再保存密码。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant 已接受晨间闹钟的操作。尚未核实设备变化",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "你告诉 Sentient 的关于自己的事，现在可以只属于你。在设置 → 语音 → 人员档案中开启。"
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "你告诉 Sentient 的关于自己的事，现在可以只属于你。在设置 → 语音 → 人员档案中开启。",
+ "Optional household investigations explain what the records can establish.": "可选的家庭调查会说明记录能够证实什么。"
 }

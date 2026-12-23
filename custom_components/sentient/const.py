@@ -517,6 +517,7 @@ CONF_REMEMBER_LANGUAGE_PHRASES = "remember_language_phrases"
 CONF_VOICE_TIMING_DIAGNOSTICS = "voice_timing_diagnostics"
 CONF_RELIABILITY_LOG = "reliability_log"
 CONF_UNIFIED_EVIDENCE = "unified_evidence"
+CONF_EVIDENCE_INVESTIGATION = "evidence_investigation"
 CONF_HISTORY_FROM_SPEAKERS = "history_from_speakers"
 CONF_QUIET_POWER = "quiet_verified_power"
 CONF_STREAM_VOICE = "stream_voice_replies"  # speak long voice replies as they are written, even with conversation sessions on

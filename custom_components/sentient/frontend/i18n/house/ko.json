@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "다시 시작한 뒤, 이미 열려 있던 문 때문에 대문 알림이 빠지는 일이 없어졌습니다.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 집에서 기록이 누락된 때를 알려 줍니다. 설정 기록에 더 이상 비밀번호를 저장하지 않습니다.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant가 아침 알람 동작을 수락했습니다. 기기의 변경 사항은 확인하지 않았습니다",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Sentient에 말한 내 이야기를 이제 내 것으로 지킬 수 있습니다. 설정 → 음성 → 사람 프로필에서 켜세요."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Sentient에 말한 내 이야기를 이제 내 것으로 지킬 수 있습니다. 설정 → 음성 → 사람 프로필에서 켜세요.",
+ "Optional household investigations explain what the records can establish.": "선택형 가정 조사는 기록으로 확인할 수 있는 내용을 설명합니다."
 }

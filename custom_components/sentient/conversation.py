@@ -1253,6 +1253,21 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
+        if (options.get("evidence_investigation") and options.get("unified_evidence") and not (explicit or synthetic)
+                and (TURN.get(None) or {}).get("assist_pipeline")):
+            from .investigation import PRIVATE, Finding, async_investigate, requested
+
+            language = user_input.language or "en"
+            english = all(code.lower().split("-")[0] == "en" for code in (language, self._reply_language(user_input) or language))
+            if english and (investigation := requested(user_input.text)):
+                if changed_speaker or foreign_session:
+                    return self._plain_reply(user_input, history_fresh)
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, history_wait)
+                if cautious:
+                    return self._plain_reply(user_input, PRIVATE)
+                result = await async_investigate(self.hass, rt, user_input, investigation)
+                return self._plain_reply(user_input, result.spoken() if isinstance(result, Finding) else result)
         if options.get("instant_answers") and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline"):
             from .door_history import lookup as door_lookup, requested as door_requested
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.1
+
+- **Optional household investigations.** Ask signed-in English Assist about a cold room, unusually high electricity use today or the number of verified openings and closings of a named contact. Under Settings → Voice, enable Unified household evidence lookup and Household investigations. The lookups use existing local records and flag gaps.
+
 ## 1.100.0
 
 - **A profile for each person** (Settings → Voice → People profiles, off by default). What somebody says about themselves is saved as theirs by a lasting id, so renaming them or their saved voice never loses it. Profiles are made on the new People page (Mind tab) with the person there and agreeing.

@@ -2039,5 +2039,6 @@
  "After a restart, a door that was already open no longer stops the gate being announced.": "Sau khi khởi động lại, cửa đã mở từ trước không còn ngăn thông báo cổng mở nữa.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Nhà 3D cho biết khi nào thiếu bản ghi. Lịch sử cài đặt không còn lưu mật khẩu.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant đã chấp nhận các hành động của báo thức buổi sáng. Chưa kiểm tra thay đổi trên thiết bị",
- "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Những gì bạn kể với Sentient về mình giờ có thể là của riêng bạn. Bật trong Cài đặt → Giọng nói → Hồ sơ mọi người."
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Những gì bạn kể với Sentient về mình giờ có thể là của riêng bạn. Bật trong Cài đặt → Giọng nói → Hồ sơ mọi người.",
+ "Optional household investigations explain what the records can establish.": "Tính năng kiểm tra trong nhà tuỳ chọn giải thích những gì hồ sơ xác nhận được."
 }
