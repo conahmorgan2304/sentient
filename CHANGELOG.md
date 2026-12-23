@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.99.2
+
+- **A restart no longer hides a gate announcement.** An announcement can be skipped when a door opened just before it (someone going out). Home Assistant starts each state's "last changed" again when it restarts, or when a sensor drops out and comes back, so a door that had been open for ages looked as if it had just opened. Live on 23 December the gate opened 63 seconds after a restart and wasn't announced, though the back door had been open for 17 minutes. Only an opening Sentient saw now counts (`announce.py`). If it didn't see one, the announcement is made. The doorstep sightings of a doorbell announcement follow the same rule.
+
 ## 1.99.1
 
 - **Reloading Sentient stops old background jobs.** A save, overnight learning, background thinking or history update could carry on after a reload and reopen the old instance’s database.

@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "يمكنك اختيار الصوت الذي يتحدث به البديل، من الإعدادات ← النسخة الاحتياطية للصوت.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "الجهاز اللوحي الجداري الذي تركته إعادة التشغيل على تنبيه الباب يعود إلى صفحته المعتادة من تلقاء نفسه.",
  "{a} is back on its usual page after a restart": "عاد {a} إلى صفحته المعتادة بعد إعادة التشغيل",
+ "After a restart, a door that was already open no longer stops the gate being announced.": "بعد إعادة التشغيل، لم يعد الباب المفتوح من قبل يمنع الإعلان عن فتح البوابة.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "يعرض المنزل ثلاثي الأبعاد نقص السجلات. لم يعد سجل الإعدادات يحتفظ بكلمات المرور.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "قبل Home Assistant إجراءات المنبّه الصباحي. لم يتم التحقق من تغييرات الأجهزة"
 }

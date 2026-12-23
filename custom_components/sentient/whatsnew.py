@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.99.2": [
+        "After a restart, a door that was already open no longer stops the gate being announced.",
+    ],
     "1.99.1": [
         "The 3D house shows when records are missing. Settings history no longer keeps passwords.",
     ],

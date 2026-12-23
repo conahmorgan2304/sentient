@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Yedeğin hangi sesle konuşacağını Ayarlar'daki ses yedeği bölümünden seçebilirsiniz.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Yeniden başlatma yüzünden kapı uyarısında kalan duvar tableti kendiliğinden her zamanki sayfasına döner.",
  "{a} is back on its usual page after a restart": "{a} yeniden başlatmadan sonra her zamanki sayfasına döndü",
+ "After a restart, a door that was already open no longer stops the gate being announced.": "Yeniden başlatmadan sonra, zaten açık olan bir kapı artık bahçe kapısının duyurulmasını engellemiyor.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3B ev, eksik kayıtları gösterir. Ayar geçmişi artık parolaları saklamaz.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant sabah alarmı eylemlerini kabul etti. Cihazlardaki değişiklikler doğrulanmadı"
 }

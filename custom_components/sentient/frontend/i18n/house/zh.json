@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "现在可以在设置的语音备用部分选择备用服务用哪种声音说话。",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "因重启而停留在门口警报的壁挂平板，会自行回到平常的页面。",
  "{a} is back on its usual page after a restart": "{a}在重启后已回到平常的页面",
+ "After a restart, a door that was already open no longer stops the gate being announced.": "重启后，原本就开着的门不再妨碍播报院门打开。",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 房屋会显示记录缺失的情况。设置历史不再保存密码。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant 已接受晨间闹钟的操作。尚未核实设备变化"
 }

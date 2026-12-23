@@ -51,7 +51,10 @@ class Announcements:
         self._rt = runtime
         self._unsub = None
         self._event_unsubs: dict[str, Any] = {}
-        self._opened: dict[str, datetime] = {}  # when each skip door last opened (seen opening, or read from its state)
+        # When each door was last SEEN opening. A state's last_changed can't stand in for it: a restart, or a sensor
+        # dropping out, starts it again, so a door open for ages looked just opened and hid the gate (23 Dec). If nobody
+        # saw it open, the announcement is said.
+        self._opened: dict[str, datetime] = {}
         self._skipped: dict[str, Any] = {}  # when a sighting was last left unsaid, so the timeline notes it once
         self._waiting: dict[str, Any] = {}  # sightings waiting to see whether the skip door opens: item id -> when seen
         self._unsub_wait: dict[str, Any] = {}
@@ -156,7 +159,7 @@ class Announcements:
             return
         if (skip := item.get("skip_entity")) and (sighting or not item.get("also_entities")):
             st = self.hass.states.get(skip)
-            opened = self._last_opened(skip, st)
+            opened = self._opened.get(skip)  # seen opening; see __init__
             why = None
             if st is not None and opened is not None and (
                 now - opened <= timedelta(seconds=float(item.get("skip_seconds") or 0)) or opened >= seen
@@ -183,16 +186,6 @@ class Announcements:
             return
         self.items.update(item["id"], last=now.isoformat())
         self.hass.async_create_task(self.async_announce(item))
-
-    def _last_opened(self, entity_id: str, st: Any) -> datetime | None:
-        """When the door last OPENED: seen opening, else (after a restart) its state if it's open now.
-
-        Whether it is open right now says nothing: the back door stands open most of the day.
-        """
-        seen = self._opened.get(entity_id)
-        if st is not None and st.state in OPEN_STATES:
-            return max(seen, st.last_changed) if seen else st.last_changed
-        return seen
 
     def _muted(self, item: dict[str, Any], rt: Any) -> str | None:
         """What the household shushed that covers this announcement, if anything (any announcement, not just the gate)."""

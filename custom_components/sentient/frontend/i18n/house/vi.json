@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Bạn có thể chọn giọng nói cho hệ thống dự phòng, trong phần dự phòng giọng nói của Cài đặt.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Máy tính bảng treo tường bị kẹt ở cảnh báo cửa sau khi khởi động lại sẽ tự quay về trang thường dùng.",
  "{a} is back on its usual page after a restart": "{a} đã trở về trang thường dùng sau khi khởi động lại",
+ "After a restart, a door that was already open no longer stops the gate being announced.": "Sau khi khởi động lại, cửa đã mở từ trước không còn ngăn thông báo cổng mở nữa.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Nhà 3D cho biết khi nào thiếu bản ghi. Lịch sử cài đặt không còn lưu mật khẩu.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant đã chấp nhận các hành động của báo thức buổi sáng. Chưa kiểm tra thay đổi trên thiết bị"
 }
