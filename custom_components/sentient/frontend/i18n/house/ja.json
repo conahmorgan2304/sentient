@@ -2055,5 +2055,6 @@
  "The Task inbox can run optional checks of device availability and electricity use.": "タスク受信箱で、機器の利用可否や電力使用を任意で確認できます。",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "3D の家で匿名の部屋の活動とデータの欠落を表示できます。",
  "Review optional local Frigate state reports for bins, gates and objects.": "ごみ箱、門、物体のローカル Frigate レポートを任意で確認できます。",
- "Find retained Frigate object events and open an exact recording on request.": "保存済みの Frigate 物体イベントを検索し、指定した録画を開けます。"
+ "Find retained Frigate object events and open an exact recording on request.": "保存済みの Frigate 物体イベントを検索し、指定した録画を開けます。",
+ "Ask Assist to count openings or compare room temperatures locally.": "開いた回数を数えたり、部屋の温度を比較したりするよう Assist に頼めます。処理はローカルで行われます。"
 }

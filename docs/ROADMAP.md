@@ -366,3 +366,7 @@ Enable **Task inbox** and **Background investigations** in Settings → Heating,
 Availability uses a midpoint checkpoint and reads the original Recorder window at the requested finish. A gap cannot establish continuous availability. An electricity check may wait for one more completed hour when coverage is insufficient. Deadlines bound both jobs. Restart, reload or guest mode interrupts pending checks, which can be resumed from their saved checkpoint before the deadline. Results stay in Tasks and expire with its seven-day retention. Disabling the feature clears its receipts.
 
 Background electricity investigations use the requested number of complete Recorder hours, starting at the next hour boundary. The Tasks receipt shows the fixed window and waits for its end. It compares the same UTC hours on earlier days and allows one bounded retry for missing statistics.
+
+### The Living House
+
+The 2.0 work tracks optional household investigations, private voice replay, measured AI Task routing, house scenarios, the Tasks inbox, anonymous room evidence, local Frigate states and retained events, and native Assist questions in the [implementation checklist](APPROVED_FEATURES.md).

@@ -50,9 +50,9 @@ def window_bounds(window, now):
     return dt_util.as_utc(midnight), now
 
 
-def _target(hass, scope, name):
+def _target(hass, scope, name, contact_options):
     if scope == "door":
-        return contact_target(hass, name)
+        return contact_target(hass, name, **contact_options)
     camera = named_frigate_camera(hass, name)
     if camera and _exposed(hass, camera.entity_id) and visible_for_monitoring(camera, True):
         return camera
@@ -90,11 +90,11 @@ async def ledger_rows(ledger, entity, start, end):
         return None
 
 
-async def _recorder_rows(hass, entity, end):
+async def _recorder_rows(hass, entity, end, limit_from=None):
     if (recorder := active_recorder(hass, entity)) is None:
         return None, None, None
     run = recorder.recorder_runs_manager.recording_start
-    begin = max(run, end - LOOKBACK)
+    begin = max(run, end - LOOKBACK, limit_from or end - LOOKBACK)
     if begin >= end:
         return recorder, run, None
     rows = await read_contact_history(hass, recorder, entity, begin, end)
@@ -202,10 +202,13 @@ def _detections(events, entity, start, end):
     }
 
 
-async def collect(hass, rt, context, device_id, scope, name, window, *, satellite_id=None):
+async def collect(hass, rt, context, device_id, scope, name, window, *, satellite_id=None, bounds=None,
+                  contact_options=None):
     options, stamp = rt.options, privacy_stamp(rt)
     user_id = getattr(context, "user_id", None)
-    name = clean(name).removeprefix("the ")
+    contact_options = contact_options or {}
+    label_key = contact_options.get("label_key")
+    name = label_key(name) if label_key else clean(name).removeprefix("the ")
     if scope not in SCOPES or window not in WINDOWS.values() or not name or _MULTIPLE.search(name):
         return {"error": ACCESS}
 
@@ -226,21 +229,23 @@ async def collect(hass, rt, context, device_id, scope, name, window, *, satellit
         return {"error": PRIVATE}
     if not origin_allowed():
         return {"error": SIGNED_OUT}
-    target = _target(hass, scope, name)
+    target = _target(hass, scope, name, contact_options)
     if target is None or not readable(target.entity_id):
         return {"error": ACCESS}
     entity = target.entity_id
     if entity in (options.get("ignore_cameras") or ()):
         return {"error": ACCESS}
     now = dt_util.utcnow()
-    start, end = window_bounds(window, now)
+    start, end = bounds if bounds else window_bounds(window, now)
+    if bounds and not (now - LOOKBACK <= start < end <= now):
+        return {"error": UNVERIFIED}
     camera = getattr(rt, "security_events", None)
     camera_stamp = camera.stamp() if scope == "camera" and camera is not None else None
     brain = getattr(rt, "brain", None)
     ledger = getattr(brain, "ledger", None) if scope == "door" else None
     if scope == "door":
         (recorder, run, rows), stored_ledger = await asyncio.gather(
-            _recorder_rows(hass, entity, end),
+            _recorder_rows(hass, entity, end, now - LOOKBACK if bounds else None),
             ledger_rows(ledger, entity, start.timestamp(), end.timestamp()),
         )
     readable = await _entity_read_permission(hass, context)
@@ -248,7 +253,7 @@ async def collect(hass, rt, context, device_id, scope, name, window, *, satellit
         return {"error": PRIVATE}
     if not origin_allowed():
         return {"error": SIGNED_OUT}
-    current = _target(hass, scope, name)
+    current = _target(hass, scope, name, contact_options)
     if current is None or current.entity_id != entity or not readable(entity):
         return {"error": ACCESS}
     if entity in (options.get("ignore_cameras") or ()):

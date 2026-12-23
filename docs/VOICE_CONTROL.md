@@ -163,3 +163,14 @@ The existing **Local Speech** Assist test pipeline is the reference for end-to-e
 ### Future NUC validation
 
 After separate approval, verify the installed NUC provider is represented by an AI Task entity in Home Assistant. Use the existing Local Speech pipeline to measure STT, conversation and TTS independently. Collect comparable prepared-speech runs, verify correctness against the local references and review actual provider charges separately before enabling candidate routing. Verify the primary path again with the candidate unavailable. These checks require access to the test installation and will not be run by a repository test.
+
+## Local household questions
+
+Turn on **Unified household evidence lookup**, then **Local household questions** under Settings → Voice → Advanced. Use signed-in English or French Assist. The reply uses Home Assistant's local records and the requesting account's permissions.
+
+- “How many times did the back door open today?”
+- “Compare opening reports for the back door today and yesterday.”
+- “How many times did the back door close from 20 December 2026 to 23 December 2026?”
+- “Compare la température du salon et de la chambre.”
+
+Use the exact name of a contact or room. Date queries support the recent seven-day Recorder window, including ISO dates. Missing readings and reconnects are reported as gaps. If Conversation sessions is on, a short “And yesterday?” can continue the same contact question in the same session. A new question, expired session or change of access clears the follow-up. No request here can change a device.

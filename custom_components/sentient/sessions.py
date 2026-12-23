@@ -143,6 +143,7 @@ UNDO = re.compile(r"^(?:undo|undo that|undo what you just did|put it back|actual
 
 
 if TYPE_CHECKING:
+    from .native_evidence import Followup
     from .request_evidence import RequestEvidence
 
 
@@ -183,6 +184,7 @@ class VoiceSession:
     follow_up_context: dict | None = None
     correction: dict | None = None
     investigation: dict | None = None
+    native_evidence: Followup | None = None
     request_evidence: RequestEvidence | None = None
     working_context: dict | None = None
     resume_choices: list[str] = field(default_factory=list)
@@ -249,6 +251,7 @@ class Sessions:
         session.specific_clarification = bool(self.options.get("specific_clarification") and self.options.get(CONF_SESSIONS))
         session.turn_text = text[:300]
         session.request_evidence = None
+        session.native_evidence = None
         session.clarification_resolution = None
         session.language = language
         session.turn += 1
@@ -406,6 +409,7 @@ class Sessions:
         session.listen_reason = 'user_ended'
         session.task_state = 'completed'
         session.closed = True
+        session.native_evidence = None
         session.pending = None
         session.question = ''
         session.waiting = False

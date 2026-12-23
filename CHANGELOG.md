@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.0
+
+- **The Living House.** The preceding releases add optional household investigations, private voice replay, calibrated AI Task routing, household scenarios, background investigations, anonymous room evidence and local Frigate state and event evidence.
+- **Local household questions** (Settings → Voice → Advanced, off by default). Signed-in English and French Assist can count confirmed contact changes, compare today's counts with yesterday's and compare two rooms' temperatures. It can answer a short follow-up about the same contact in the same conversation. The replies use existing evidence, with gaps and observation times, and make no model requests or device changes.
+
 ## 1.100.8
 
 - **Find retained Frigate object events.** Search one authorised camera in Security by supported object type and recent time window. Confirm the exact retained recording before opening its existing clip in the browser.
