@@ -807,6 +807,8 @@
         if (!this._house) {
           this._house = createHouse({
             hass:() => this._hass, profile:() => this._profile, plan:() => this._settings?.settings?.house?.plan, cameraViews:() => this._settings?.settings?.house?.cameras !== false,
+            occupancy:() => this._settings?.settings?.house?.occupancy === true
+              && this._sensor("guest_mode")?.state !== "on" && !this._sensor("mind")?.attributes?.guest_mode,
             holo:() => this._holo, canvas:() => this._canvas, orbSize:CANVAS, orbFailed:() => this._lostHolo(),
             mode:() => this._mode, busy:() => this._timerActive, held:() => this._held,
             name:(id) => this._name(id), sensor:(key) => this._sensor(key), info:(id) => this._moreInfo(id),

@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Ces tests utilisent des exemples fictifs. Les améliorations dans la maison ne sont pas vérifiées.",
  "Compare optional AI Task providers on verified speech tests.": "Comparez les fournisseurs AI Task facultatifs avec des tests vocaux vérifiés.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Comparez des scénarios facultatifs avant de modifier les horaires du chauffage ou des appareils.",
- "The Task inbox can run optional checks of device availability and electricity use.": "La boîte de tâches peut vérifier la disponibilité des appareils et la consommation d’électricité."
+ "The Task inbox can run optional checks of device availability and electricity use.": "La boîte de tâches peut vérifier la disponibilité des appareils et la consommation d’électricité.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "La maison 3D peut afficher l’activité anonyme des pièces et les lacunes des données."
 }

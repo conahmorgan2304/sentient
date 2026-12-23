@@ -780,10 +780,39 @@ export function createHouse(app) {
       if (!img.src) img.src = next.src;
     }
   }
+  let occupancyRead = null, occupancyResult = null, occupancyAt = 0;
+  const occupancyAllowed = () => app.occupancy?.() && focus?.area && live() && showing;
+  function loadOccupancy() {
+    occupancyResult = null;
+    occupancyRead = null;
+    if (!occupancyAllowed()) return;
+    const room = focus, request = {};
+    occupancyRead = request;
+    hass().callWS({type:"sentient/house/occupancy", area:room.area}).then((result) => {
+      if (occupancyRead !== request || focus !== room || !occupancyAllowed()) return;
+      occupancyResult = result.rooms?.[0] || null;
+      occupancyAt = Date.now();
+      drawOccupancy();
+    }, () => {});
+  }
+  function drawOccupancy() {
+    const slot = $("room-occupancy");
+    if (!slot) return;
+    const result = occupancyAllowed() && Date.now() - occupancyAt < 30000 ? occupancyResult : null;
+    slot.hidden = !result;
+    if (!result) return;
+    const label = result.confidence === "corroborated" ? "Corroborated room activity"
+      : result.confidence === "single_source" ? "One source reports room activity" : "Room occupancy unknown";
+    const summary = label + " · " + result.fresh_sources + "/" + result.permitted_sources;
+    if (slot.textContent !== summary) slot.textContent = summary;
+    slot.title = result.sources.map((row) => row.kind + " · " + row.status
+      + (row.age_seconds == null ? "" : " · " + row.age_seconds + " s")).join("\n");
+  }
+
   function opened() {
     if (!focus) return "";
     const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), notes = remembered().filter((item) => item.room === focus);
-    return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p></div>
+    return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p><small id="room-occupancy" hidden></small></div>
       ${lamps.map((lamp) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0; return `<div class="dimmer" style="--v:${p}%"><span></span><label>${own(lamp.name)}<b>${!knownState(lamp) ? "unknown" : l.on ? lamp.onoff || !live() ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}></div>`; }).join("")}
       ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${knownState(row) ? on : "mixed"}">${pictured(row)}${own(row.name)}${knownState(row) ? "" : line("unknown")}</button>`; }).join("")}</div>` : ""}
       ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}
@@ -804,6 +833,7 @@ export function createHouse(app) {
     $("voice").classList.toggle("long", (said?.text || (star != null && lens === "mind" && remembered()[star]?.text) || "").length > 150);
     $("voice").hidden = !!focus && !said && !asking;
     if (!holding) { if (put("shelf", shelf())) stills(true); $("open").hidden = !focus; if (put("open", opened())) stills(true); }
+    drawOccupancy();
     put("state", live() ? app.mode() === "listen" ? "Listening" : app.mode() === "think" || asking ? "Thinking" : app.mode() === "speak" ? "Speaking" : "Tap to talk" : "");
     const sky = weather(), out = live() && Number.isFinite(sky?.attributes?.temperature) ? `${number(sky.attributes.temperature)}°` : "";
     if ($("out").textContent !== out) $("out").textContent = out;
@@ -889,7 +919,7 @@ export function createHouse(app) {
     setTimeout(() => { if (hot === room) { hot = null; wake(); } }, 260);
     fire("lights"); paint();
   };
-  const look = (room) => { focus = room; star = null; hot = null; if (room) shut = false; layout(); paint(); };
+  const look = (room) => { focus = room; star = null; hot = null; if (room) shut = false; layout(); paint(); loadOccupancy(); };
   const backNow = () => { t = NOW; layout(); paint(); };
   const setLens = (to) => { lens = to; star = null; focus = null; fire(FIRES[to]); if (to === "mind") loadKnown(); layout(); paint(); };
   const fold = (to = !shut) => { shut = to; if (shut) focus = null; layout(); paint(); };
@@ -1137,6 +1167,7 @@ export function createHouse(app) {
     hide() {
       if (!showing) return;
       showing = false;
+      occupancyRead = occupancyResult = null;
       cancelAnimationFrame(raf);
       clearTimeout(rest);
       resize.disconnect();

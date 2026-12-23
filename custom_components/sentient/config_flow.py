@@ -328,6 +328,8 @@ from .const import (
     CONF_VOICE_CASE_REPLAY,
     CONF_HYBRID_AI_ROUTING,
     CONF_HOUSE_SCENARIOS,
+    CONF_SPATIAL_OCCUPANCY,
+    CONF_SPATIAL_SENSORS,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -492,6 +494,9 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required(CONF_DASHBOARD_HOUSE, **d(CONF_DASHBOARD_HOUSE, False)): selector.BooleanSelector(),
             vol.Required(CONF_DASHBOARD_HOUSE_CAMERAS, **d(CONF_DASHBOARD_HOUSE_CAMERAS, True)): selector.BooleanSelector(),
+            vol.Required(CONF_SPATIAL_OCCUPANCY, **d(CONF_SPATIAL_OCCUPANCY, False)): selector.BooleanSelector(),
+            vol.Optional(CONF_SPATIAL_SENSORS, **d(CONF_SPATIAL_SENSORS)): selector.EntitySelector(
+                selector.EntitySelectorConfig(domain="binary_sensor", device_class=["motion", "occupancy", "presence"], multiple=True)),
             vol.Required("custom_pages", **d("custom_pages", False)): selector.BooleanSelector(),
             vol.Required(CONF_SUGGESTIONS, **d(CONF_SUGGESTIONS, True)): selector.BooleanSelector(),
             vol.Required(CONF_WHATS_NEW, **d(CONF_WHATS_NEW, True)): selector.BooleanSelector(),

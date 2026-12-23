@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.6
+
+- **Anonymous room activity in the 3D house.** Select existing indoor motion or occupancy sensors. A room can show source age and confidence while you view it, and stays unknown without positive evidence.
+
 ## 1.100.5
 
 - **Background investigations in Tasks.** Queue a bounded device availability or electricity check using the existing household records. The inbox shows its checkpoint and deadline. A cancelled check can be resumed before its deadline. Results stay in the inbox.

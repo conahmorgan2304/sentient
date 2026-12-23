@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "A tesztek kitalált példákat használnak. Az otthoni javulás nem ellenőrzött.",
  "Compare optional AI Task providers on verified speech tests.": "Hasonlítsa össze az opcionális AI Task szolgáltatókat ellenőrzött hangtesztekkel.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "A fűtési és készülékütemezés módosítása előtt hasonlítsa össze a lehetséges forgatókönyveket.",
- "The Task inbox can run optional checks of device availability and electricity use.": "A feladatlista opcionálisan ellenőrzi az eszközök elérhetőségét és az áramfogyasztást."
+ "The Task inbox can run optional checks of device availability and electricity use.": "A feladatlista opcionálisan ellenőrzi az eszközök elérhetőségét és az áramfogyasztást.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "A 3D ház névtelen szobatevékenységet és adathiányt jeleníthet meg."
 }

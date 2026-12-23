@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "इन परीक्षणों में काल्पनिक उदाहरण हैं। घर में सुधार की पुष्टि नहीं हुई है।",
  "Compare optional AI Task providers on verified speech tests.": "सत्यापित वाक् परीक्षणों से वैकल्पिक AI Task प्रदाताओं की तुलना करें।",
  "Compare optional house scenarios before changing heating or appliance schedules.": "हीटिंग या उपकरण की समय-सारणी बदलने से पहले वैकल्पिक परिदृश्यों की तुलना करें।",
- "The Task inbox can run optional checks of device availability and electricity use.": "टास्क इनबॉक्स उपकरण की उपलब्धता और बिजली उपयोग की वैकल्पिक जाँच चला सकता है।"
+ "The Task inbox can run optional checks of device availability and electricity use.": "टास्क इनबॉक्स उपकरण की उपलब्धता और बिजली उपयोग की वैकल्पिक जाँच चला सकता है।",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D घर गुमनाम कमरे की गतिविधि और आँकड़ों की कमी दिखा सकता है।"
 }

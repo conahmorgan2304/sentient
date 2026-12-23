@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Testy používají vymyšlené příklady. Zlepšení v domácnosti není ověřeno.",
  "Compare optional AI Task providers on verified speech tests.": "Porovnejte volitelné poskytovatele AI Task na ověřených hlasových testech.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Před změnou plánů vytápění nebo spotřebičů porovnejte volitelné scénáře domu.",
- "The Task inbox can run optional checks of device availability and electricity use.": "Schránka úloh může volitelně kontrolovat dostupnost zařízení a spotřebu elektřiny."
+ "The Task inbox can run optional checks of device availability and electricity use.": "Schránka úloh může volitelně kontrolovat dostupnost zařízení a spotřebu elektřiny.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D dům může zobrazit anonymní aktivitu v místnostech a mezery v údajích."
 }
