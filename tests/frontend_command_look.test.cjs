@@ -137,19 +137,17 @@ test("the light tiles: up to eight, how bright each is, and left out when the ho
 
 test("Features is a row under Memory & privacy that opens its own page, amber when something has a problem", async () => {
   const fixture = house();
+  // the sensor only counts them; the list comes over the websocket, which the page asks again whenever the minute changes
+  fixture.answers.find((a) => a.request.type === "sentient/mind/details").result.features = {quiet_days:7, totals:{working:1, problem:1}, other_ai:{}, features:[
+    {id:"brief", name:"Briefings", status:"working", why:"", used_week:4, ai_week:0, page:"briefing"},
+    {id:"rain", name:"Rain warnings", status:"problem", why:"no weather entity", used_week:0, ai_week:0, page:"rain"},
+    {id:"disco", name:"Party mode", status:"off", why:"", used_week:0, ai_week:0, page:"party"}]};
   const {page, errors} = await openPage(browser, fixture, true, "en-GB");
-  await page.evaluate(() => window.__panel._show("mind", true));
-  await page.waitForFunction(() => window.__panel._mindDetails);   // its own answer first, or a late one would take the place of the list below
   await page.evaluate(() => {
-    // the sensor only counts them; the list comes over the websocket
-    const p = window.__panel;
-    p._st("mind").attributes.features = {on:3, working:1, problem:1};
-    p._mindDetails = {...p._mindDetails, features:{quiet_days:7, totals:{working:1, problem:1}, other_ai:{}, features:[
-      {id:"brief", name:"Briefings", status:"working", why:"", used_week:4, ai_week:0, page:"briefing"},
-      {id:"rain", name:"Rain warnings", status:"problem", why:"no weather entity", used_week:0, ai_week:0, page:"rain"},
-      {id:"disco", name:"Party mode", status:"off", why:"", used_week:0, ai_week:0, page:"party"}]}};
-    p._show("mind", true);
+    window.__panel._st("mind").attributes.features = {on:3, working:1, problem:1};
+    window.__panel._show("mind", true);
   });
+  await page.waitForFunction(() => window.__panel._mindDetails);
   const row = page.locator('#mmg [data-act="tabpage"][data-id="features"]');
   await row.waitFor();
   assert.match(await row.textContent(), /Features.*1 WORKING · 1 WITH A PROBLEM/s);
