@@ -2050,5 +2050,6 @@
  "False alarm": "गलत चेतावनी",
  "No cases to review yet": "अभी समीक्षा के लिए कोई मामला नहीं",
  "These tests use made-up examples. Household improvements are unverified.": "इन परीक्षणों में काल्पनिक उदाहरण हैं। घर में सुधार की पुष्टि नहीं हुई है।",
- "Compare optional AI Task providers on verified speech tests.": "सत्यापित वाक् परीक्षणों से वैकल्पिक AI Task प्रदाताओं की तुलना करें।"
+ "Compare optional AI Task providers on verified speech tests.": "सत्यापित वाक् परीक्षणों से वैकल्पिक AI Task प्रदाताओं की तुलना करें।",
+ "Compare optional house scenarios before changing heating or appliance schedules.": "हीटिंग या उपकरण की समय-सारणी बदलने से पहले वैकल्पिक परिदृश्यों की तुलना करें।"
 }

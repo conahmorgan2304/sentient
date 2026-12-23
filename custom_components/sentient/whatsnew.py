@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.100.4": [
+        "Compare optional house scenarios before changing heating or appliance schedules.",
+    ],
     "1.100.3": [
         "Compare optional AI Task providers on verified speech tests.",
     ],

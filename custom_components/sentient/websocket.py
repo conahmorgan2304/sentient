@@ -196,6 +196,7 @@ from .const import (
     CONF_RELIABILITY_LOG,
     CONF_VOICE_CASE_REPLAY,
     CONF_HYBRID_AI_ROUTING,
+    CONF_HOUSE_SCENARIOS,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -426,7 +427,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("mind", "Mind", "mdi:head-lightbulb-outline", "Remembering conversations, checking back on things, asking about what it can't explain, thinking over the day each night, a look at tomorrow each evening — and how many AI calls it may make a day.", [
         CONF_CONVERSATIONS, CONF_FOLLOW_UPS, CONF_CURIOSITY, CONF_REFLECTION, CONF_REFLECTION_TIME, CONF_FORESIGHT, CONF_FORESIGHT_TIME,
         CONF_SELF_TEST, CONF_SELF_TEST_HOUSEHOLD, CONF_DAILY_AI_LIMIT, CONF_BUDGET_DRIVE, CONF_BUDGET_NOTICING, CONF_BUDGET_CAMERAS, CONF_PROMPT_RECENT, CONF_RULES, CONF_RULE_OUTCOMES,
-        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
+        CONF_SELF_CHECK, CONF_SELF_ADJUST, CONF_LEARN_CORRECTIONS, CONF_NORMAL_DAY, CONF_THOUGHTS, CONF_SHARE_LEARNING, CONF_KNOWLEDGE, CONF_PROPOSALS, "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "goal_plans", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", CONF_PRIVACY_LOG, "feature_quiet_days", CONF_GOALS,
     ]),
     ("updates", "Updates", "mdi:update", "Check for Sentient releases; installation stays under your control.", [CONF_UPDATE_CHECKER]),
     ("voicebackup", "Voice backup", "mdi:lifebuoy", "If the AI voice agent fails or times out, the same request goes to a backup agent so simple things still work. Point your Assist pipeline at the “with backup” agent to use it.", [
@@ -1055,7 +1056,55 @@ def ws_house_model(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None
         return
     from .energy import currency
 
-    connection.send_result(msg["id"], {**model.report(), "symbol": currency(hass)[1]})
+    report = {**model.report(), "symbol": currency(hass)[1]}
+    if connection.user.is_admin and entry.runtime_data.options.get(CONF_HOUSE_SCENARIOS):
+        from .house_scenario import available, predictions
+
+        report["scenario_inputs"] = available(hass, entry.runtime_data)
+        report["predictions"] = predictions(entry.runtime_data)
+    connection.send_result(msg["id"], report)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/scenario",
+    vol.Optional("scenario", default="heating_off"): vol.In(("heating_off", "open_window", "delay_heating", "appliance_overlap")),
+    vol.Optional("hours", default=3): vol.All(vol.Coerce(int), vol.Range(min=1, max=8)),
+    vol.Optional("delay_minutes"): vol.All(vol.Coerce(int), vol.Range(min=0, max=180)),
+    vol.Optional("loss_increase"): vol.All(vol.Coerce(int), vol.Range(min=10, max=200)),
+    vol.Optional("room"): vol.All(str, vol.Length(max=80)),
+    vol.Optional("loads"): vol.All([vol.All(str, vol.Length(max=100))], vol.Length(min=2, max=2)),
+    vol.Optional("record", default=False): bool,
+    vol.Optional("prediction"): vol.All(str, vol.Length(min=32, max=32)),
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_house_scenario(hass, connection, msg):
+    from . import house_scenario
+    from .request_evidence import privacy_stamp
+
+    entry = _entry(hass)
+    rt = entry.runtime_data if entry is not None else None
+    if not rt or rt.speech.guest_mode or not rt.house_model.enabled or not rt.options.get(CONF_HOUSE_SCENARIOS):
+        connection.send_error(msg["id"], "unavailable", "House scenarios are turned off or private")
+        return
+    options, stamp = rt.options, privacy_stamp(rt)
+
+    def current():
+        return (_entry(hass) is entry and rt.options is options and privacy_stamp(rt) == stamp
+                and not rt.speech.guest_mode and connection.user.is_admin and connection.user.is_active)
+
+    if key := msg.get("prediction"):
+        error = await house_scenario.observe(hass, rt, key, current)
+        if not current():
+            connection.send_error(msg["id"], "unavailable", "House scenarios are private")
+            return
+        result = {"error": error} if error else {}
+    else:
+        result = house_scenario.simulate(hass, rt, msg)
+        if msg["record"] and "error" not in result:
+            if not house_scenario.record(hass, rt, result, msg.get("room")):
+                result["record_warning"] = "Choose a learned room with one temperature sensor to save a baseline."
+    connection.send_result(msg["id"], {**result, "predictions": house_scenario.predictions(rt)})
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/glance"})
@@ -1644,6 +1693,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
     websocket_api.async_register_command(hass, ws_house_model)
+    websocket_api.async_register_command(hass, ws_house_scenario)
     websocket_api.async_register_command(hass, ws_memory_resolve)
     websocket_api.async_register_command(hass, ws_today)
     websocket_api.async_register_command(hass, ws_glance)
@@ -1958,7 +2008,7 @@ SECTIONS: dict[str, list[dict[str, Any]]] = {
         {"title": "More thinking", "open": False, "names": [
             "curiosity", "thoughts", "normal_day", "knowledge_card", "goals", "goal_plans"]},
         {"title": "Learning & suggestions", "open": False, "names": [
-            "background_thinker", "house_model", "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
+            "background_thinker", "house_model", CONF_HOUSE_SCENARIOS, "life_memory", "learn_skills", "keep_corrections", "learn_levels", "write_ups", "self_repair", "learn_corrections", "share_learning", "proposals", "self_adjust", "rules", CONF_RULE_OUTCOMES]},
         {"title": "Advanced: AI budget & tuning", "open": False, "names": [
             "daily_ai_limit", "budget_drive", "budget_noticing", "budget_cameras", "prompt_recent"]},
         {"title": "Self-checks & privacy", "open": False, "names": ["self_check", "self_test", "self_test_household", "privacy_log", "feature_quiet_days"]},
@@ -1999,6 +2049,7 @@ DEPENDS: dict[str, str] = {
     CONF_MEMORY_MIN_SCORE: "ground_control_personal_memories",
     "ask_first_label": "ask_first_by_label",
     "goal_plans": "house_model",
+    CONF_HOUSE_SCENARIOS: "house_model",
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
     "alarm_ring": "morning_alarms",
