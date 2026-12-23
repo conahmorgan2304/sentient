@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Lagre grunnprognosen for senere kontroll",
  "Open window": "Åpent vindu",
  "Overlapping appliances": "Samtidig bruk av apparater",
- "What if?": "Hva om?"
+ "What if?": "Hva om?",
+ "Check device availability": "Kontroller om enheten er tilgjengelig",
+ "Check unusual electricity use": "Undersøk uvanlig strømforbruk",
+ "Checkpoint saved": "Kontrollpunkt lagret",
+ "Device availability": "Enhetens tilgjengelighet",
+ "Device name": "Enhetsnavn",
+ "Due: {a}": "Frist: {a}",
+ "Resume": "Gjenoppta",
+ "Unusual electricity use": "Uvanlig strømforbruk",
+ "Waiting for evidence": "Venter på data",
+ "Expired": "Utløpt",
+ "Incomplete": "Ufullstendig"
 }

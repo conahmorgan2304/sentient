@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Az alap-előrejelzés mentése későbbi ellenőrzéshez",
  "Open window": "Nyitott ablak",
  "Overlapping appliances": "Egyszerre működő készülékek",
- "What if?": "Mi történne, ha…?"
+ "What if?": "Mi történne, ha…?",
+ "Check device availability": "Az eszköz elérhetőségének ellenőrzése",
+ "Check unusual electricity use": "A szokatlan áramfogyasztás ellenőrzése",
+ "Checkpoint saved": "Ellenőrzőpont mentve",
+ "Device availability": "Eszköz elérhetősége",
+ "Device name": "Eszköz neve",
+ "Due: {a}": "Határidő: {a}",
+ "Resume": "Folytatás",
+ "Unusual electricity use": "Szokatlan áramfogyasztás",
+ "Waiting for evidence": "Várakozás a bizonyítékokra",
+ "Expired": "Lejárt",
+ "Incomplete": "Hiányos"
 }

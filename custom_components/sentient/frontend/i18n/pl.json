@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Zachowaj prognozę bazową do późniejszego sprawdzenia",
  "Open window": "Otwarte okno",
  "Overlapping appliances": "Urządzenia pracujące jednocześnie",
- "What if?": "Co by było, gdyby?"
+ "What if?": "Co by było, gdyby?",
+ "Check device availability": "Sprawdź dostępność urządzenia",
+ "Check unusual electricity use": "Sprawdź nietypowe zużycie prądu",
+ "Checkpoint saved": "Punkt kontrolny zapisany",
+ "Device availability": "Dostępność urządzenia",
+ "Device name": "Nazwa urządzenia",
+ "Due: {a}": "Termin: {a}",
+ "Resume": "Wznów",
+ "Unusual electricity use": "Nietypowe zużycie prądu",
+ "Waiting for evidence": "Oczekiwanie na dane",
+ "Expired": "Wygasło",
+ "Incomplete": "Niekompletne"
 }

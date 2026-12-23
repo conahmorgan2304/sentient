@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Сохранить базовый прогноз для последующей проверки",
  "Open window": "Открытое окно",
  "Overlapping appliances": "Одновременная работа приборов",
- "What if?": "Что если…?"
+ "What if?": "Что если…?",
+ "Check device availability": "Проверить доступность устройства",
+ "Check unusual electricity use": "Проверить необычный расход электроэнергии",
+ "Checkpoint saved": "Промежуточный результат сохранён",
+ "Device availability": "Доступность устройства",
+ "Device name": "Название устройства",
+ "Due: {a}": "Срок: {a}",
+ "Resume": "Продолжить",
+ "Unusual electricity use": "Необычный расход электроэнергии",
+ "Waiting for evidence": "Ожидание данных",
+ "Expired": "Срок истёк",
+ "Incomplete": "Неполные данные"
 }

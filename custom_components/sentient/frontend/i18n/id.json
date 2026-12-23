@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Simpan perkiraan awal untuk diperiksa nanti",
  "Open window": "Jendela terbuka",
  "Overlapping appliances": "Peralatan berjalan bersamaan",
- "What if?": "Bagaimana jika?"
+ "What if?": "Bagaimana jika?",
+ "Check device availability": "Periksa ketersediaan perangkat",
+ "Check unusual electricity use": "Periksa penggunaan listrik yang tidak biasa",
+ "Checkpoint saved": "Titik pemeriksaan disimpan",
+ "Device availability": "Ketersediaan perangkat",
+ "Device name": "Nama perangkat",
+ "Due: {a}": "Tenggat: {a}",
+ "Resume": "Lanjutkan",
+ "Unusual electricity use": "Penggunaan listrik yang tidak biasa",
+ "Waiting for evidence": "Menunggu bukti",
+ "Expired": "Kedaluwarsa",
+ "Incomplete": "Tidak lengkap"
 }

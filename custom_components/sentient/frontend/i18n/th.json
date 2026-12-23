@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "เก็บการคาดการณ์พื้นฐานไว้ตรวจสอบภายหลัง",
  "Open window": "หน้าต่างเปิด",
  "Overlapping appliances": "เครื่องใช้ไฟฟ้าที่ทำงานพร้อมกัน",
- "What if?": "ถ้าหากว่า…"
+ "What if?": "ถ้าหากว่า…",
+ "Check device availability": "ตรวจสอบความพร้อมใช้งานของอุปกรณ์",
+ "Check unusual electricity use": "ตรวจสอบการใช้ไฟฟ้าที่ผิดปกติ",
+ "Checkpoint saved": "บันทึกจุดตรวจสอบแล้ว",
+ "Device availability": "ความพร้อมใช้งานของอุปกรณ์",
+ "Device name": "ชื่ออุปกรณ์",
+ "Due: {a}": "ครบกำหนด: {a}",
+ "Resume": "ดำเนินการต่อ",
+ "Unusual electricity use": "การใช้ไฟฟ้าที่ผิดปกติ",
+ "Waiting for evidence": "กำลังรอข้อมูล",
+ "Expired": "หมดอายุ",
+ "Incomplete": "ไม่สมบูรณ์"
 }

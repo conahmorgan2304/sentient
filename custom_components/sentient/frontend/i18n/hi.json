@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "बाद में जाँचने के लिए मूल अनुमान रखें",
  "Open window": "खुली खिड़की",
  "Overlapping appliances": "एक साथ चल रहे उपकरण",
- "What if?": "अगर ऐसा हो तो?"
+ "What if?": "अगर ऐसा हो तो?",
+ "Check device availability": "डिवाइस की उपलब्धता जाँचें",
+ "Check unusual electricity use": "बिजली का असामान्य इस्तेमाल जाँचें",
+ "Checkpoint saved": "चेकपॉइंट सहेजा गया",
+ "Device availability": "डिवाइस की उपलब्धता",
+ "Device name": "डिवाइस का नाम",
+ "Due: {a}": "समय सीमा: {a}",
+ "Resume": "फिर शुरू करें",
+ "Unusual electricity use": "बिजली का असामान्य इस्तेमाल",
+ "Waiting for evidence": "प्रमाण की प्रतीक्षा है",
+ "Expired": "समय समाप्त",
+ "Incomplete": "अधूरा"
 }

@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Giữ dự báo cơ sở để kiểm tra sau",
  "Open window": "Cửa sổ mở",
  "Overlapping appliances": "Các thiết bị hoạt động đồng thời",
- "What if?": "Nếu như…?"
+ "What if?": "Nếu như…?",
+ "Check device availability": "Kiểm tra thiết bị có khả dụng không",
+ "Check unusual electricity use": "Kiểm tra mức sử dụng điện bất thường",
+ "Checkpoint saved": "Đã lưu điểm kiểm tra",
+ "Device availability": "Tình trạng khả dụng của thiết bị",
+ "Device name": "Tên thiết bị",
+ "Due: {a}": "Hạn: {a}",
+ "Resume": "Tiếp tục",
+ "Unusual electricity use": "Mức sử dụng điện bất thường",
+ "Waiting for evidence": "Đang chờ bằng chứng",
+ "Expired": "Đã hết hạn",
+ "Incomplete": "Chưa đầy đủ"
 }
