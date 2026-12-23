@@ -64,7 +64,7 @@ async def test_written_up_once_with_its_evidence(hass: HomeAssistant):
         assert await rt.writeups.async_look() is None  # written up already
     assert ai.await_count == 1
     asked = ai.await_args.args[1]["instructions"]
-    assert "mark that off" in asked and "Code, " in asked and 'name = "sentient_lists"' in asked
+    assert "mark that off" not in asked and "All done." not in asked and "Code, " in asked and 'name = "sentient_lists"' in asked
     text = rt.writeups.listing()[0]["text"]
     assert "All done." in text and "It hasn't been tried" in text and "(high confidence)" in text
     assert any("Wrote up" in i["text"] for i in rt.timeline.items)
@@ -149,3 +149,39 @@ async def test_the_page_lists_and_dismisses(hass: HomeAssistant, hass_ws_client)
     assert items[0]["times"] == 1 and items[0]["sure"] == "high"
     await ws.send_json({"id": 2, "type": "sentient/writeups/dismiss", "item": items[0]["id"]})
     assert (await ws.receive_json())["success"] and rt.writeups.items == []
+
+
+async def test_write_up_does_not_send_script_or_raw_turn_to_ai_task(hass: HomeAssistant):
+    from types import SimpleNamespace
+
+    rt = await _house(hass, [_row("mark synthetic-private off", "synthetic-reply", "claimed_done",
+                                  "synthetic-error", ["my_script"])])
+    hass.data["script"] = SimpleNamespace(get_entity=lambda _: SimpleNamespace(raw_config={"token": "synthetic-key"}))
+    with patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})) as ai:
+        assert await rt.writeups.async_look()
+    assert "synthetic-" not in str(ai.await_args.args[1])
+    assert "synthetic-private" in rt.writeups.listing()[0]["text"]
+
+
+async def test_a_sensitive_question_is_not_retried_or_sent_as_fault_evidence(hass):
+    rt = await _house(hass, [_row("What is my access code for synthetic-example?", ago=n) for n in (1, 2)])
+    with patch.object(SelfTest, "async_again", AsyncMock(return_value=None)) as retry, \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock(return_value={"data": ANSWER})) as ai:
+        assert await rt.writeups.async_look()
+    retry.assert_not_awaited()
+    assert "synthetic-example" not in str(ai.await_args.args[1])
+
+
+async def test_disabling_background_thinking_during_retry_prevents_ai_task(hass):
+    rt = await _house(hass, [_row("What is on?", ago=n) for n in (1, 2)])
+
+    async def pause(*args, **kwargs):
+        rt.writeups.options = {**rt.writeups.options, "background_thinker": False}
+        return {"said": "I don't know.", "why": "couldn't answer"}
+
+    with patch.object(SelfTest, "async_again", side_effect=pause) as retry, \
+            patch("custom_components.sentient.ai.async_generate", AsyncMock()) as ai:
+        assert await rt.writeups.async_look() is None
+    retry.assert_awaited_once()
+    ai.assert_not_awaited()
+    assert not rt.writeups.items

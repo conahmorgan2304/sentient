@@ -9,10 +9,14 @@ _PROTECTED_DOMAINS = {"calendar", "camera", "device_tracker", "image", "input_te
 _SENSITIVE_READING = re.compile(r"\b(?:passwords?|passcodes?|tokens?|secrets?|api keys?|access codes?)\b", re.I)
 
 
+def sensitive_reading(text: str) -> bool:
+    return bool(_SENSITIVE_READING.search(text))
+
+
 def visible_for_monitoring(state, exposed, *, private=False):
     """Allow ordinary readings beyond control exposure while protecting private sources."""
     label = state.entity_id.replace("_", " ") + " " + state.name
-    return (not _SENSITIVE_READING.search(label)
+    return (not sensitive_reading(label)
             and (exposed or (not private and state.domain not in _PROTECTED_DOMAINS)))
 
 

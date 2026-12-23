@@ -7,10 +7,10 @@ log and working backwards. Once a night, when the house is quiet, this takes the
 1. **Tries it again.** A plain question is asked once more, the way the self-test asks (nothing can be switched, and
    it isn't logged as a person talking). If it's answered properly now, that's noted and there's nothing to write up.
 2. **Writes it up.** The evidence is what was recorded: what was asked, what was said, the tools used and what they
-   returned. The AI is given that with the part of the code it happened in (Sentient's own source for the tool, or the
-   Home Assistant script behind it) and suggests a cause, a change and a test. Its answer is checked: a file that
+   returned. Only the fault type, counts, retry outcome and Sentient source are given to the AI Task.
+   It suggests a cause, a change and a test. Its answer is checked: a file that
    doesn't exist, or code that isn't valid, is marked as such.
-3. **Keeps it on the Mind page** to copy, or dismiss. Nothing is changed, and nothing is sent anywhere. The same fault
+3. **Keeps it on the Mind page** to copy, or dismiss. Nothing is changed automatically. The same fault
    isn't written up twice; one that comes back after a new version is reopened with what happened since.
 
 Setting "Write up what it can't fix" (Settings → Mind, on by default; it needs the reliability log). At most one AI job
@@ -34,6 +34,7 @@ from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_AI_TASK_ENTITY, CONF_SMART_AI, DOMAIN
+from .evidence import sensitive_reading
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -66,7 +67,8 @@ STRUCTURE = {
 
 def plain_question(asked: str) -> bool:
     """Something that can be asked again without any chance of it doing something."""
-    return bool(_QUESTION.search(asked.strip())) and not _COMMAND.search(asked) and len(asked.split()) >= 3
+    return (bool(_QUESTION.search(asked.strip())) and not _COMMAND.search(asked) and len(asked.split()) >= 3
+            and not sensitive_reading(asked))
 
 
 def signature(kind: str, detail: str, tools: list[str]) -> tuple[str, str, str]:
@@ -200,11 +202,16 @@ class WriteUps:
         return next(iter(NOTES))
 
     # ----- once a night -------------------------------------------------------------------------
+    def _allowed(self, rt: Any) -> bool:
+        reliability = getattr(rt, "reliability", None)
+        return bool(self.enabled and reliability is not None and reliability.enabled and not rt.speech.guest_mode
+                    and self.options.get("background_thinker", True))
+
     async def async_look(self) -> str | None:
         """One fault: tried again, then written up. Returns its id when something was written."""
         rt = self._rt()
         reliability = getattr(rt, "reliability", None)
-        if rt is None or not self.enabled or reliability is None or not reliability.enabled or rt.speech.guest_mode:
+        if not self._allowed(rt):
             return None
         oldest = (dt_util.utcnow() - KEEP).isoformat()
         self.items = [i for i in self.items if i["made"] >= oldest]
@@ -213,6 +220,8 @@ class WriteUps:
             if not self._due(fault):
                 continue
             again = await self._again(rt, fault)
+            if not self._allowed(rt):
+                return None
             if again is not None and again["why"] is None:
                 self._settle(fault["id"], "answered")
                 rt.timeline.add("mind", f"Tried again and answered it: {fault['turns'][0]['asked']}", "a question it got wrong before")
@@ -243,21 +252,20 @@ class WriteUps:
             return None
         return {"time": dt_util.utcnow().isoformat(), "said": found["said"][:300], "why": found["why"]}
 
-    async def _script(self, tool: str) -> tuple[str, str] | None:
-        """The Home Assistant script behind a tool of the household's own."""
-        component = self.hass.data.get("script")
-        entity = component.get_entity(f"script.{tool}") if hasattr(component, "get_entity") else None
-        config = getattr(entity, "raw_config", None)
-        return (f"script.{tool}", json.dumps(config, default=str, ensure_ascii=False, indent=1)[:SOURCE_MAX]) if config else None
-
     async def _write(self, rt: Any, fault: dict[str, Any], again: dict[str, Any] | None) -> str | None:
         from .ai import async_generate
         from .reliability import KINDS
 
         tool = fault["tool"].split("+")[0].split("__")[-1]
-        source = (await self.hass.async_add_executor_job(source_of, tool) if tool else None) or await self._script(tool) \
-            or await self.hass.async_add_executor_job(_checker, fault["kind"])
-        evidence = [{k: t[k] for k in ("time", "asked", "said", "tools", "detail")} for t in fault["turns"][:5]]
+        source = await self.hass.async_add_executor_job(source_of, tool) if tool else None
+        if not source:
+            source = await self.hass.async_add_executor_job(_checker, fault["kind"])
+        if not source or not self._allowed(rt):
+            return None
+        # Never forward household YAML, tool arguments, error details or transcripts.
+        evidence = {"question_retried": again is not None, "turns": [
+            {"question": plain_question(t["asked"]), "tool_count": len(t["tools"]), "reply": bool(t["said"])}
+            for t in fault["turns"][:5]]}
         data: dict[str, Any] = {
             "task_name": "Sentient: write up a fault", "structure": STRUCTURE,
             "instructions": (
@@ -267,7 +275,7 @@ class WriteUps:
                 "functions, files, settings or entity ids. The note itself can be wrong (the rule that judged the turn is "
                 "code too); say so if that's what the evidence shows. Speech recognition mishears words. British English.\n\n"
                 f"Evidence:\n{json.dumps(evidence, ensure_ascii=False, indent=1)}\n"
-                + (f"Asked again tonight, it said: {again['said']} (still wrong: {again['why']})\n" if again else "")
+                "Transcripts and house scripts are withheld. State what cannot be established.\n"
                 + f"\nCode, {source[0]}:\n{source[1]}"),
         }
         if entity := self.options.get(CONF_SMART_AI) or self.options.get(CONF_AI_TASK_ENTITY):
@@ -277,12 +285,14 @@ class WriteUps:
         except Exception as err:  # noqa: BLE001 - tried again another night
             _LOGGER.debug("Couldn't write up a fault: %s", err)
             return None
-        if not self.enabled or not isinstance(answer, dict) or not all(
+        if not self._allowed(rt) or not isinstance(answer, dict) or not all(
                 isinstance(answer.get(k), str) and answer[k].strip() for k in ("cause", "where", "fix", "test")):
             return None
         first = fault["turns"][0]
         sure = answer.get("sure") if answer.get("sure") in ("high", "medium", "low") else "low"
         caution = await self.hass.async_add_executor_job(check_fix, answer["where"], answer["fix"])
+        if not self._allowed(rt):
+            return None
         item = {"id": fault["id"], "made": dt_util.utcnow().isoformat(), "version": self._version(), "kind": fault["kind"],
                 "title": f"{KINDS[fault['kind']]}: \"{first['asked'][:80]}\"", "turns": fault["turns"][:10], "again": again,
                 "cause": answer["cause"].strip()[:1500], "where": answer["where"].strip()[:200], "fix": answer["fix"].strip()[:6000],

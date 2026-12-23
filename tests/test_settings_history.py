@@ -89,3 +89,45 @@ async def test_undo_does_not_overwrite_a_value_chosen_again_later(hass: HomeAssi
     await ws.send_json({"id": 5, "type": "sentient/settings/undo", "change": oldest["id"]})
     assert (await ws.receive_json())["result"] == {"restored": [], "skipped": ["voice_slow_seconds"]}
     assert entry.options["voice_slow_seconds"] == 6
+
+
+async def test_password_changes_are_never_stored_returned_or_undone(hass: HomeAssistant, hass_storage, hass_ws_client):
+    entry = await _setup(hass)
+    history = entry.runtime_data.settings_history
+    key = "tandoor_token"
+    old, new = {key: "synthetic-before"}, {key: "synthetic-after"}
+    item = history.record(old, new, {key})
+    assert item["changes"] == [{"key": key, "redacted": True}]
+    await history.async_save()
+    assert "synthetic-" not in str(hass_storage[history._store.key])
+
+    legacy = {**item, "changes": [{"key": key, "before": old[key], "after": new[key]},
+                                 {"key": "tablet_popups", "before": True, "after": False}]}
+    assert undo_options(legacy, new) == (new, [], [key, "tablet_popups"])
+    await history._store.async_save({"items": [legacy]})
+    clean = SettingsHistory(hass, entry.entry_id)
+    await clean.async_load()
+    entry.runtime_data.settings_history = clean
+    assert "synthetic-" not in str(hass_storage[clean._store.key])
+    assert undo_options(clean.find(item["id"]), {**new, "tablet_popups": False}) == (
+        {**new, "tablet_popups": True}, ["tablet_popups"], [key])
+    ws = await hass_ws_client(hass)
+    await ws.send_json({"id": 1, "type": "sentient/settings/history"})
+    result = (await ws.receive_json())["result"]
+    assert result["items"][0]["changes"][0] == {"key": key, "redacted": True}
+    assert "synthetic-" not in str(result)
+
+
+async def test_settings_page_password_edit_keeps_only_the_fact_it_changed(hass, hass_storage, hass_ws_client):
+    entry = await _setup(hass)
+    ws = await hass_ws_client(hass)
+    await _save(hass, ws, "reading", {"tandoor_token": "synthetic-input"}, 1)
+    assert entry.options["tandoor_token"] == "synthetic-input"
+    await ws.send_json({"id": 2, "type": "sentient/settings/history"})
+    item = (await ws.receive_json())["result"]["items"][0]
+    assert item["changes"] == [{"key": "tandoor_token", "redacted": True}]
+    assert not item["undoable"]
+    assert "synthetic-input" not in str(hass_storage[entry.runtime_data.settings_history._store.key])
+    await ws.send_json({"id": 3, "type": "sentient/settings/undo", "change": item["id"]})
+    assert (await ws.receive_json())["result"] == {"skipped": ["tandoor_token"], "restored": []}
+    assert entry.options["tandoor_token"] == "synthetic-input"
