@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "ยังเขียนการเปลี่ยนแปลงลงดิสก์ไม่ได้ ตรวจสอบพื้นที่ว่าง",
  "Estimated cost {a} · billed cost unknown": "ค่าใช้จ่ายโดยประมาณ {a} · ไม่ทราบยอดที่เรียกเก็บ",
  "prepare speech language": "เตรียมภาษาที่ใช้พูด",
- "{a} calls · {b} tools": "เรียก {a} ครั้ง · เครื่องมือ {b} รายการ"
+ "{a} calls · {b} tools": "เรียก {a} ครั้ง · เครื่องมือ {b} รายการ",
+ "Appliance one": "เครื่องใช้ไฟฟ้าเครื่องแรก",
+ "Appliance two": "เครื่องใช้ไฟฟ้าเครื่องที่สอง",
+ "Check reading": "ตรวจสอบค่าที่วัดได้",
+ "Compare": "เปรียบเทียบ",
+ "Delay (minutes)": "เวลาหน่วง (นาที)",
+ "Delay heating": "หน่วงการทำความร้อน",
+ "Extra heat loss (%)": "การสูญเสียความร้อนเพิ่มเติม (%)",
+ "Hours": "ชั่วโมง",
+ "House scenarios": "สถานการณ์จำลองในบ้าน",
+ "Keep baseline to check later": "เก็บการคาดการณ์พื้นฐานไว้ตรวจสอบภายหลัง",
+ "Open window": "หน้าต่างเปิด",
+ "Overlapping appliances": "เครื่องใช้ไฟฟ้าที่ทำงานพร้อมกัน",
+ "What if?": "ถ้าหากว่า…"
 }

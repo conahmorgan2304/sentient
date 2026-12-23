@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Zmiany nie udało się jeszcze zapisać na dysku. Sprawdź wolne miejsce.",
  "Estimated cost {a} · billed cost unknown": "Szacowany koszt {a} · naliczony koszt nieznany",
  "prepare speech language": "Przygotowanie języka mowy",
- "{a} calls · {b} tools": "{a} wywołań · {b} narzędzi"
+ "{a} calls · {b} tools": "{a} wywołań · {b} narzędzi",
+ "Appliance one": "Pierwsze urządzenie",
+ "Appliance two": "Drugie urządzenie",
+ "Check reading": "Sprawdź odczyt",
+ "Compare": "Porównaj",
+ "Delay (minutes)": "Opóźnienie (minuty)",
+ "Delay heating": "Opóźnij ogrzewanie",
+ "Extra heat loss (%)": "Dodatkowa utrata ciepła (%)",
+ "Hours": "Godziny",
+ "House scenarios": "Scenariusze dla domu",
+ "Keep baseline to check later": "Zachowaj prognozę bazową do późniejszego sprawdzenia",
+ "Open window": "Otwarte okno",
+ "Overlapping appliances": "Urządzenia pracujące jednocześnie",
+ "What if?": "Co by było, gdyby?"
 }

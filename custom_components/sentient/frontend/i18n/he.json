@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "השינוי עדיין לא נכתב לדיסק. בדקו את המקום הפנוי.",
  "Estimated cost {a} · billed cost unknown": "עלות משוערת {a} · העלות שחויבה אינה ידועה",
  "prepare speech language": "הכנת שפת הדיבור",
- "{a} calls · {b} tools": "{a} קריאות · {b} כלים"
+ "{a} calls · {b} tools": "{a} קריאות · {b} כלים",
+ "Appliance one": "מכשיר ראשון",
+ "Appliance two": "מכשיר שני",
+ "Check reading": "בדיקת המדידה",
+ "Compare": "השוואה",
+ "Delay (minutes)": "השהיה (דקות)",
+ "Delay heating": "דחיית החימום",
+ "Extra heat loss (%)": "אובדן חום נוסף (%)",
+ "Hours": "שעות",
+ "House scenarios": "תרחישי הבית",
+ "Keep baseline to check later": "שמירת התחזית הבסיסית לבדיקה מאוחרת יותר",
+ "Open window": "חלון פתוח",
+ "Overlapping appliances": "הפעלת מכשירים במקביל",
+ "What if?": "מה יקרה אם?"
 }

@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "變更暫時無法寫入磁碟。請檢查可用空間。",
  "Estimated cost {a} · billed cost unknown": "預估費用 {a} · 實際帳單金額未知",
  "prepare speech language": "準備語音語言",
- "{a} calls · {b} tools": "{a} 次呼叫 · {b} 個工具"
+ "{a} calls · {b} tools": "{a} 次呼叫 · {b} 個工具",
+ "Appliance one": "第一臺電器",
+ "Appliance two": "第二臺電器",
+ "Check reading": "核對讀數",
+ "Compare": "比較",
+ "Delay (minutes)": "延後（分鐘）",
+ "Delay heating": "延後供暖",
+ "Extra heat loss (%)": "額外熱量損失 (%)",
+ "Hours": "小時",
+ "House scenarios": "家庭情境模擬",
+ "Keep baseline to check later": "保留基準預測以供稍後核對",
+ "Open window": "開窗",
+ "Overlapping appliances": "電器同時運轉",
+ "What if?": "如果這樣呢？"
 }

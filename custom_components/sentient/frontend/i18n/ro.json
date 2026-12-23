@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Modificarea nu a putut fi scrisă încă pe disc. Verifică spațiul liber.",
  "Estimated cost {a} · billed cost unknown": "Cost estimat {a} · cost facturat necunoscut",
  "prepare speech language": "Pregătește limba vorbită",
- "{a} calls · {b} tools": "{a} apeluri · {b} instrumente"
+ "{a} calls · {b} tools": "{a} apeluri · {b} instrumente",
+ "Appliance one": "Primul aparat",
+ "Appliance two": "Al doilea aparat",
+ "Check reading": "Verifică măsurătoarea",
+ "Compare": "Compară",
+ "Delay (minutes)": "Întârziere (minute)",
+ "Delay heating": "Amână încălzirea",
+ "Extra heat loss (%)": "Pierdere suplimentară de căldură (%)",
+ "Hours": "Ore",
+ "House scenarios": "Scenarii pentru locuință",
+ "Keep baseline to check later": "Păstrează prognoza de referință pentru verificare ulterioară",
+ "Open window": "Fereastră deschisă",
+ "Overlapping appliances": "Aparate folosite simultan",
+ "What if?": "Ce se întâmplă dacă…?"
 }

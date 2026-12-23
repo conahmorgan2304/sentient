@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Chưa ghi được thay đổi vào đĩa. Hãy kiểm tra dung lượng trống.",
  "Estimated cost {a} · billed cost unknown": "Chi phí ước tính {a} · chưa biết chi phí thực tế",
  "prepare speech language": "Chuẩn bị ngôn ngữ nói",
- "{a} calls · {b} tools": "{a} lượt gọi · {b} công cụ"
+ "{a} calls · {b} tools": "{a} lượt gọi · {b} công cụ",
+ "Appliance one": "Thiết bị thứ nhất",
+ "Appliance two": "Thiết bị thứ hai",
+ "Check reading": "Kiểm tra số đo",
+ "Compare": "So sánh",
+ "Delay (minutes)": "Độ trễ (phút)",
+ "Delay heating": "Hoãn sưởi",
+ "Extra heat loss (%)": "Nhiệt thất thoát thêm (%)",
+ "Hours": "Giờ",
+ "House scenarios": "Kịch bản trong nhà",
+ "Keep baseline to check later": "Giữ dự báo cơ sở để kiểm tra sau",
+ "Open window": "Cửa sổ mở",
+ "Overlapping appliances": "Các thiết bị hoạt động đồng thời",
+ "What if?": "Nếu như…?"
 }

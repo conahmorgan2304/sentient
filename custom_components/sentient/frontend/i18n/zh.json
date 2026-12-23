@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "更改暂时无法写入磁盘。请检查可用空间。",
  "Estimated cost {a} · billed cost unknown": "预计费用 {a} · 实际账单金额未知",
  "prepare speech language": "准备语音语言",
- "{a} calls · {b} tools": "{a} 次调用 · {b} 个工具"
+ "{a} calls · {b} tools": "{a} 次调用 · {b} 个工具",
+ "Appliance one": "第一台电器",
+ "Appliance two": "第二台电器",
+ "Check reading": "核对读数",
+ "Compare": "比较",
+ "Delay (minutes)": "延迟（分钟）",
+ "Delay heating": "延迟供暖",
+ "Extra heat loss (%)": "额外热量损失 (%)",
+ "Hours": "小时",
+ "House scenarios": "家庭情景模拟",
+ "Keep baseline to check later": "保留基准预测以便稍后核对",
+ "Open window": "开窗",
+ "Overlapping appliances": "电器同时运行",
+ "What if?": "如果这样呢？"
 }

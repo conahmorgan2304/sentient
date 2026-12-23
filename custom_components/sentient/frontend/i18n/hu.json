@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "A változást még nem sikerült lemezre írni. Ellenőrizd a szabad helyet.",
  "Estimated cost {a} · billed cost unknown": "Becsült költség {a} · a kiszámlázott összeg ismeretlen",
  "prepare speech language": "A beszélt nyelv előkészítése",
- "{a} calls · {b} tools": "{a} hívás · {b} eszköz"
+ "{a} calls · {b} tools": "{a} hívás · {b} eszköz",
+ "Appliance one": "Első készülék",
+ "Appliance two": "Második készülék",
+ "Check reading": "Mérés ellenőrzése",
+ "Compare": "Összehasonlítás",
+ "Delay (minutes)": "Késleltetés (perc)",
+ "Delay heating": "Fűtés késleltetése",
+ "Extra heat loss (%)": "Többlet hőveszteség (%)",
+ "Hours": "Órák",
+ "House scenarios": "Otthoni forgatókönyvek",
+ "Keep baseline to check later": "Az alap-előrejelzés mentése későbbi ellenőrzéshez",
+ "Open window": "Nyitott ablak",
+ "Overlapping appliances": "Egyszerre működő készülékek",
+ "What if?": "Mi történne, ha…?"
 }

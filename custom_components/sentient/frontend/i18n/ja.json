@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "変更をまだディスクに書き込めません。空き容量を確認してください。",
  "Estimated cost {a} · billed cost unknown": "推定コスト {a} · 請求額は不明",
  "prepare speech language": "音声出力言語を準備",
- "{a} calls · {b} tools": "呼び出し {a} 回 · ツール {b} 個"
+ "{a} calls · {b} tools": "呼び出し {a} 回 · ツール {b} 個",
+ "Appliance one": "1 台目の家電",
+ "Appliance two": "2 台目の家電",
+ "Check reading": "測定値を確認",
+ "Compare": "比較",
+ "Delay (minutes)": "遅延 (分)",
+ "Delay heating": "暖房の開始を遅らせる",
+ "Extra heat loss (%)": "追加の熱損失 (%)",
+ "Hours": "時間",
+ "House scenarios": "家庭のシナリオ",
+ "Keep baseline to check later": "後で確認できるよう基準の予測を保存する",
+ "Open window": "開いた窓",
+ "Overlapping appliances": "家電の同時運転",
+ "What if?": "もしも…"
 }

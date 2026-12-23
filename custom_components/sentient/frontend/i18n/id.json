@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Perubahan belum bisa ditulis ke disk. Periksa ruang kosong.",
  "Estimated cost {a} · billed cost unknown": "Perkiraan biaya {a} · biaya yang ditagihkan tidak diketahui",
  "prepare speech language": "Siapkan bahasa ucapan",
- "{a} calls · {b} tools": "{a} panggilan · {b} alat"
+ "{a} calls · {b} tools": "{a} panggilan · {b} alat",
+ "Appliance one": "Peralatan pertama",
+ "Appliance two": "Peralatan kedua",
+ "Check reading": "Periksa pembacaan",
+ "Compare": "Bandingkan",
+ "Delay (minutes)": "Penundaan (menit)",
+ "Delay heating": "Tunda pemanasan",
+ "Extra heat loss (%)": "Tambahan kehilangan panas (%)",
+ "Hours": "Jam",
+ "House scenarios": "Skenario rumah",
+ "Keep baseline to check later": "Simpan perkiraan awal untuk diperiksa nanti",
+ "Open window": "Jendela terbuka",
+ "Overlapping appliances": "Peralatan berjalan bersamaan",
+ "What if?": "Bagaimana jika?"
 }

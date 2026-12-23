@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Muutosta ei voitu vielä kirjoittaa levylle. Tarkista vapaa tila.",
  "Estimated cost {a} · billed cost unknown": "Arvioitu kulu {a} · laskutettua summaa ei tiedetä",
  "prepare speech language": "Valmistele puhekieli",
- "{a} calls · {b} tools": "{a} kutsua · {b} työkalua"
+ "{a} calls · {b} tools": "{a} kutsua · {b} työkalua",
+ "Appliance one": "Ensimmäinen laite",
+ "Appliance two": "Toinen laite",
+ "Check reading": "Tarkista lukema",
+ "Compare": "Vertaa",
+ "Delay (minutes)": "Viive (minuutteina)",
+ "Delay heating": "Lämmityksen viivästys",
+ "Extra heat loss (%)": "Lisälämpöhäviö (%)",
+ "Hours": "Tunnit",
+ "House scenarios": "Kodin skenaariot",
+ "Keep baseline to check later": "Tallenna perusennuste myöhempää tarkistusta varten",
+ "Open window": "Avoin ikkuna",
+ "Overlapping appliances": "Samanaikaiset laitteet",
+ "What if?": "Entä jos?"
 }

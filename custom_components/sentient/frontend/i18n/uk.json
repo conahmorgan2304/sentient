@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Зміну ще не вдалося записати на диск. Перевірте вільне місце.",
  "Estimated cost {a} · billed cost unknown": "Орієнтовна вартість {a} · сума рахунку невідома",
  "prepare speech language": "Підготовка мови озвучення",
- "{a} calls · {b} tools": "Виклики: {a} · інструменти: {b}"
+ "{a} calls · {b} tools": "Виклики: {a} · інструменти: {b}",
+ "Appliance one": "Перший прилад",
+ "Appliance two": "Другий прилад",
+ "Check reading": "Перевірити показання",
+ "Compare": "Порівняти",
+ "Delay (minutes)": "Затримка (хвилини)",
+ "Delay heating": "Відкласти опалення",
+ "Extra heat loss (%)": "Додаткова втрата тепла (%)",
+ "Hours": "Години",
+ "House scenarios": "Сценарії дому",
+ "Keep baseline to check later": "Зберегти базовий прогноз для подальшої перевірки",
+ "Open window": "Відчинене вікно",
+ "Overlapping appliances": "Одночасна робота приладів",
+ "What if?": "Що буде, якщо…?"
 }

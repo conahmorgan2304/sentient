@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "बदलाव अभी डिस्क पर नहीं लिखा जा सका। खाली जगह जाँचें।",
  "Estimated cost {a} · billed cost unknown": "अनुमानित लागत {a} · बिल की लागत अज्ञात",
  "prepare speech language": "बोली जाने वाली भाषा तैयार करें",
- "{a} calls · {b} tools": "{a} कॉल · {b} टूल"
+ "{a} calls · {b} tools": "{a} कॉल · {b} टूल",
+ "Appliance one": "पहला उपकरण",
+ "Appliance two": "दूसरा उपकरण",
+ "Check reading": "रीडिंग जाँचें",
+ "Compare": "तुलना करें",
+ "Delay (minutes)": "देरी (मिनट)",
+ "Delay heating": "हीटिंग में देरी",
+ "Extra heat loss (%)": "अतिरिक्त ऊष्मा हानि (%)",
+ "Hours": "घंटे",
+ "House scenarios": "घर के परिदृश्य",
+ "Keep baseline to check later": "बाद में जाँचने के लिए मूल अनुमान रखें",
+ "Open window": "खुली खिड़की",
+ "Overlapping appliances": "एक साथ चल रहे उपकरण",
+ "What if?": "अगर ऐसा हो तो?"
 }
