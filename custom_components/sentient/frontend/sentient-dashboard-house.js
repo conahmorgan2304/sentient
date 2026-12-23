@@ -798,9 +798,15 @@ export function createHouse(app) {
   function drawOccupancy() {
     const slot = $("room-occupancy");
     if (!slot) return;
-    const result = occupancyAllowed() && Date.now() - occupancyAt < 30000 ? occupancyResult : null;
+    const allowed = occupancyAllowed();
+    if (!allowed) occupancyRead = occupancyResult = null;
+    const result = allowed && Date.now() - occupancyAt < 30000 ? occupancyResult : null;
     slot.hidden = !result;
-    if (!result) return;
+    if (!result) {
+      if (slot.textContent) slot.textContent = "";
+      if (slot.title) slot.removeAttribute("title");
+      return;
+    }
     const label = result.confidence === "corroborated" ? "Corroborated room activity"
       : result.confidence === "single_source" ? "One source reports room activity" : "Room occupancy unknown";
     const summary = label + " · " + result.fresh_sources + "/" + result.permitted_sources;

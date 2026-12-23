@@ -21,8 +21,9 @@ for (const kind of [window.WebGLRenderingContext, window.WebGL2RenderingContext]
   kind.prototype.shaderSource = function (shader, source) { shaders.push(source); return real.call(this, shader, source); };
 }
 window.loadCardHelpers = async () => ({createCardElement() {return document.createElement("div");}});
-window.connectHome = (home, on, config = {}) => {
-  window.settings = {persona:"Orbit", ...(on && {house:{plan:null}})};
+window.connectHome = (home, on, config = {}, occupancy = false) => {
+  window.settings = {persona:"Orbit", ...(on && {house:{plan:null, ...(occupancy && {occupancy:true})}})};
+  window.evidenceRequests = [];
   const connection = {subscribeEvents:async (fn) => {subscribers.push(fn); return () => {};}, subscribeMessage:async () => () => {}};
   const base = {...home, devices:{}, connection, user:{is_admin:true}, language:"en", locale:{language:"en", time_format:"24"},
     config:{unit_system:{temperature:"°C"}, time_zone:"Europe/London"}, hassUrl:(u) => u,
@@ -30,6 +31,12 @@ window.connectHome = (home, on, config = {}) => {
     callWS:async (msg) => {
       if (msg.type === "sentient/dashboard") return {enabled:true, settings, group_revisions:{}, house_revision:"r1"};
       if (msg.type === "sentient/memories") return {items:[]};
+      if (msg.type === "sentient/house/occupancy" && occupancy) {
+        evidenceRequests.push(msg.area);
+        if (msg.area === "cucina") return {rooms:[{confidence:"corroborated", fresh_sources:2, permitted_sources:2,
+          sources:[{kind:"motion", status:"positive", age_seconds:1}]}]};
+        return {rooms:[{confidence:"unknown", fresh_sources:0, permitted_sources:0, sources:[]}]};
+      }
       if (msg.type === "history/history_during_period") return structuredClone(window.recorded || {});
       if (msg.type === "sentient/dashboard/save_house") {
         window.saved = msg;
@@ -235,10 +242,10 @@ async function withPage(size, run) {
     page.setDefaultTimeout(40_000);   // the model is drawn in software here
     const errors = [];
     page.on("pageerror", (e) => errors.push(e.message));
-    const open = async (on) => {
+    const open = async (on, occupancy = false) => {
       await page.goto(`http://127.0.0.1:${server.address().port}/`);
       await page.waitForFunction(() => customElements.get("sentient-dashboard-card"));
-      await page.evaluate(([home, on]) => connectHome(home, on), [makeHome(), on]);
+      await page.evaluate(([home, on, occupancy]) => connectHome(home, on, {}, occupancy), [makeHome(), on, occupancy]);
       await page.waitForFunction(() => card._profile);
     };
     await run({page, open, asked});
@@ -248,6 +255,34 @@ async function withPage(size, run) {
     server.close();
   }
 }
+
+test("the opt-in room evidence follows focus and is cleared when access is withdrawn", async () => withPage(
+  {width:1280, height:820}, async ({page, open}) => {
+    await open(true, true);
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().settled);
+    const [x0, y0, x1, y1] = (await page.evaluate(() => card._house.inspect())).parts.house;
+    await page.mouse.click((x0 + x1) / 2, (y0 + y1) / 2);
+    await page.waitForFunction(() => !card._house.inspect().shut && card._house.inspect().settled);
+    const room = (name) => page.locator(".tag.room").filter({hasText:name}).click();
+    await room("Kitchen");
+    await page.waitForFunction(() => inHouse("#room-occupancy")?.textContent === "Corroborated room activity · 2/2");
+    assert.equal(await page.evaluate(() => inHouse("#room-occupancy").title), "motion · positive · 1 s");
+    await page.locator("[data-back]").click();
+    await room("Living room");
+    await page.waitForFunction(() => inHouse("#room-occupancy")?.textContent === "Room occupancy unknown · 0/0");
+    assert.deepEqual(await page.evaluate(() => evidenceRequests), ["cucina", "salotto"]);
+    await page.evaluate(() => {
+      settings.house.occupancy = false;
+      for (const notify of subscribers) notify();
+    });
+    await page.waitForFunction(() => {
+      const slot = inHouse("#room-occupancy");
+      return slot?.hidden && !slot.textContent && !slot.title;
+    });
+    assert.deepEqual(await page.evaluate(() => calls), []);
+  },
+));
 
 const crossing = (parts) => {
   const names = Object.keys(parts), out = [];
