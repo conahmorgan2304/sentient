@@ -2030,5 +2030,7 @@
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "หลังรีสตาร์ต ห้องที่เงียบจะไม่แสดงว่ามีการเคลื่อนไหวอีก และมุมมองของกล้องในบ้าน 3 มิติจะไม่บังภาพและปุ่มต่าง ๆ",
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "การทดสอบตัวเองตอนกลางคืนนับคำตอบที่ถูกต้องได้มากขึ้น และคำถามของมันเองจะไม่นับว่าคุณใช้ความทรงจำอีกต่อไป",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "หน้าและแท็บเล็ตติดผนังที่เปิดอยู่จะโหลดใหม่เองหลังจาก Sentient อัปเดต เมื่อไม่มีใครใช้งาน",
- "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "หลังอัปเดต ทุกส่วนของหน้า Sentient จะโหลดใหม่พร้อมกัน สำเนาเก่าที่บันทึกไว้ของบางส่วนเคยทำให้แผนที่ความทรงจำว่างเปล่าบนโทรศัพท์ได้"
+ "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "หลังอัปเดต ทุกส่วนของหน้า Sentient จะโหลดใหม่พร้อมกัน สำเนาเก่าที่บันทึกไว้ของบางส่วนเคยทำให้แผนที่ความทรงจำว่างเปล่าบนโทรศัพท์ได้",
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "การฟังและการพูดสำรองเริ่มทำงานทันทีที่คุณเลือกเอนจินในการตั้งค่า โดยไม่ต้องรีสตาร์ต",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "เลือกได้แล้วว่าจะให้ระบบสำรองพูดด้วยเสียงไหน ในส่วนเสียงสำรองของการตั้งค่า"
 }

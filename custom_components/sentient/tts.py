@@ -6,6 +6,7 @@ from collections.abc import AsyncGenerator, Mapping
 from typing import Any
 
 from homeassistant.components.tts import (
+    ATTR_VOICE,
     TextToSpeechEntity,
     TTSAudioRequest,
     TTSAudioResponse,
@@ -19,7 +20,7 @@ from homeassistant.helpers.restore_state import ExtraStoredData, RestoredExtraDa
 from homeassistant.util import dt as dt_util
 
 from . import SentientConfigEntry
-from .home_speech import _INSIDE, CONF_TTS, HomeSpeech, Kept, language_for, patience
+from .home_speech import _INSIDE, CONF_TTS, CONF_TTS_BACKUP_VOICE, HomeSpeech, Kept, language_for, patience
 
 STEPPED_IN = "backup_stepped_in"
 
@@ -74,6 +75,13 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
     def async_supports_streaming_input(self) -> bool:
         return self.described is not None and self.described.async_supports_streaming_input()
 
+    def _backup_voice(self, backup: TextToSpeechEntity, language: str) -> str | None:
+        """The voice chosen for the backup, while it has it. A voice it doesn't know could leave it silent."""
+        chosen = self._rt.options.get(CONF_TTS_BACKUP_VOICE)
+        if not chosen or ATTR_VOICE not in (backup.supported_options or ()):
+            return None
+        return chosen if chosen in {v.voice_id for v in backup.async_get_supported_voices(language) or ()} else None
+
     async def async_get_tts_audio(self, message: str, language: str, options: dict[str, Any]) -> TtsAudioType:
         async def whole() -> AsyncGenerator[str]:
             yield message
@@ -114,6 +122,8 @@ class SentientSpeaking(HomeSpeech, TextToSpeechEntity):
                 known = set(backup.supported_options or ())
                 options = {**(backup.default_options or {}),
                            **{k: v for k, v in request.options.items() if k in known and k.startswith("preferred_")}}
+                if voice := self._backup_voice(backup, language):
+                    options[ATTR_VOICE] = voice
                 said = await backup.internal_async_stream_tts_audio(TTSAudioRequest(language, options, kept.replay()))
                 return TTSAudioResponse(said.extension, _from(b"", said.data_gen, kept))
             except BaseException:

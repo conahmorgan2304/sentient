@@ -2030,5 +2030,7 @@
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "재시작 후 조용한 방에 더 이상 움직임이 표시되지 않으며, 3D 집의 카메라 시야가 사진과 버튼을 가리지 않습니다.",
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "야간 자가 테스트가 올바른 답변을 더 많이 정답으로 인정하며, 테스트 질문은 더 이상 사용자가 기억을 사용한 것으로 계산되지 않습니다.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient가 업데이트되면 아무도 사용하지 않을 때 열린 페이지와 벽면 태블릿이 스스로 다시 로드됩니다.",
- "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "업데이트 후 이제 Sentient 페이지의 모든 부분이 함께 새로 불러와집니다. 한 부분의 오래된 저장본 때문에 휴대폰에서 기억 지도가 비어 보일 수 있었습니다."
+ "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "업데이트 후 이제 Sentient 페이지의 모든 부분이 함께 새로 불러와집니다. 한 부분의 오래된 저장본 때문에 휴대폰에서 기억 지도가 비어 보일 수 있었습니다.",
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "설정에서 엔진을 선택하면 예비 듣기와 말하기가 재시작 없이 바로 시작됩니다.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "백업이 어떤 목소리로 말할지 설정의 음성 백업에서 고를 수 있습니다."
 }

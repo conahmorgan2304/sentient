@@ -2030,5 +2030,7 @@
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "रीस्टार्ट के बाद शांत कमरों में अब हलचल नहीं दिखती, और 3D घर में कैमरे का दृश्य क्षेत्र तस्वीरों और बटनों पर नहीं आता।",
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "रात का स्व-परीक्षण अब ज़्यादा सही उत्तरों को सही मानता है, और उसके अपने सवाल अब आपके द्वारा किसी स्मृति के उपयोग में नहीं गिने जाते।",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient के अपडेट के बाद खुले पेज और दीवार वाले टैबलेट अपने आप फिर से लोड होते हैं, जब कोई उन्हें इस्तेमाल न कर रहा हो।",
- "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "अपडेट के बाद Sentient के पेजों के सभी हिस्से अब एक साथ नए सिरे से खुलते हैं। किसी एक हिस्से की पुरानी सहेजी कॉपी से फ़ोन पर यादों का नक्शा खाली रह सकता था।"
+ "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "अपडेट के बाद Sentient के पेजों के सभी हिस्से अब एक साथ नए सिरे से खुलते हैं। किसी एक हिस्से की पुरानी सहेजी कॉपी से फ़ोन पर यादों का नक्शा खाली रह सकता था।",
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "सेटिंग्स में इंजन चुनते ही बैकअप सुनना और बोलना शुरू हो जाता है, बिना रीस्टार्ट के।",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "अब आप सेटिंग्स के वॉइस बैकअप वाले हिस्से में चुन सकते हैं कि बैकअप किस आवाज़ में बोले।"
 }

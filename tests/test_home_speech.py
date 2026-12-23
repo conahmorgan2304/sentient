@@ -198,6 +198,29 @@ async def test_the_backup_says_the_same_words(hass, house, fails) -> None:
     assert language == "en_GB" and "voice" not in options  # the voice was the main engine's
 
 
+@pytest.mark.parametrize(("chosen", "used"), [("butler", "butler"), ("gone", None), (None, None)])
+async def test_the_backup_speaks_in_the_voice_chosen_for_it(hass, house, chosen, used) -> None:
+    """A voice it no longer has, or one of another engine's, is left out: saying it in the usual voice beats silence."""
+    made = await house.setup(speech_speaks_backup_voice=chosen)
+    made.speak_local._attr_supported_options = ["voice"]
+    made.speak_local.async_get_supported_voices = lambda language: [tts.Voice("butler", "Butler")] if language == "en_GB" else None
+    made.speak.fails = ConnectionError("no route")
+    with patch(ONLINE, AsyncMock(return_value=True)):
+        assert await _say(hass, made) == b"local: Hello there"
+        await hass.async_block_till_done()
+    assert made.speak_local.calls[0][2].get("voice") == used
+
+
+async def test_settings_offer_the_backups_own_voices(hass, house, hass_ws_client) -> None:
+    await house.setup()
+    client = await hass_ws_client(hass)
+    await client.send_json_auto_id({"type": "sentient/settings"})
+    group = next(g for g in (await client.receive_json())["result"]["groups"] if g["id"] == "voicebackup")
+    field = next(f for f in group["schema"] if f["name"] == "speech_speaks_backup_voice")
+    assert field["selector"] == {"tts_voice": {"language": "en_GB"}}
+    assert field["context"] == {"engineId": "speech_speaks_backup"}
+
+
 async def test_the_backups_voice_isnt_kept_for_later(hass, house) -> None:
     made = await house.setup()
     assert await _say(hass, made, "Tea's ready") == b"Tea's ready"
@@ -265,3 +288,25 @@ async def test_it_unloads_and_the_check_page_knows(hass, house) -> None:
     assert await outage.cloud_parts(hass, made.rt, pipeline) == ["hearing", "speaking"]
     assert await outage.cloud_parts(hass, made.rt, SimpleNamespace(stt_engine="stt.local", tts_engine="tts.cloud")) == ["speaking"]
     assert await hass.config_entries.async_unload(made.entry.entry_id)
+
+
+async def test_choosing_the_engines_in_settings_needs_no_restart(hass, house) -> None:
+    """The two entities appear, and go, as soon as Settings are saved (23 Dec: they only came with the next restart)."""
+    made = await house.setup(speech_hears=None, speech_speaks=None)
+    entry, state = made.entry, hass.states.async_entity_ids
+    ours = {e: er.async_get(hass).async_get_entity_id(e, "sentient", f"{entry.entry_id}_{e}") for e in ("stt", "tts")}
+    assert ours == {"stt": None, "tts": None}
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, **SPEECH})
+    await hass.async_block_till_done()
+    made.stt = stt.async_get_speech_to_text_entity(
+        hass, er.async_get(hass).async_get_entity_id("stt", "sentient", f"{entry.entry_id}_stt"))
+    made.tts = er.async_get(hass).async_get_entity_id("tts", "sentient", f"{entry.entry_id}_tts")
+    assert (await _hear(made)).text == "cloud"
+    assert await _say(hass, made, _audio("Hel", "lo")) == b"Hello"
+
+    hass.config_entries.async_update_entry(entry, options={**entry.options, "speech_hears": None})
+    await hass.async_block_till_done()
+    assert stt.async_get_speech_to_text_entity(hass, made.stt.entity_id) is None
+    assert made.tts in state("tts") and hass.states.get(made.tts).state != "unavailable"
+    assert await hass.config_entries.async_unload(entry.entry_id)

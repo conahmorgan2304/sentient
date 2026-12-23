@@ -129,6 +129,18 @@ def _platforms(options: dict[str, Any]) -> list[Platform]:
     return [platform for platform in PLATFORMS if platform not in unused]
 
 
+async def _async_set_platforms(hass: HomeAssistant, entry: ConfigEntry) -> None:
+    """Load what the settings now call for, and take away what they no longer do."""
+    runtime = entry.runtime_data
+    wanted = set(_platforms(runtime.options))
+    if gone := runtime.platforms - wanted:
+        await hass.config_entries.async_unload_platforms(entry, gone)
+        runtime.platforms -= gone
+    if new := wanted - runtime.platforms:
+        runtime.platforms |= new  # first, so a second save meanwhile doesn't load them twice
+        await hass.config_entries.async_forward_entry_setups(entry, new)
+
+
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 
 
@@ -231,6 +243,7 @@ class SentientRuntime:
     telegram_pending: dict = field(default_factory=dict)
     outside_read: dict = field(default_factory=dict)  # conversation -> the turn outside text was last read in
     dormant: set = field(default_factory=set)  # optional parts not started because they're switched off
+    platforms: set = field(default_factory=set)  # what is loaded now, which Settings can change (_async_set_platforms)
     startup: dict = field(default_factory=dict)  # how long start-up took (for diagnostics)
     goals: Any = None  # goals over days or weeks
     goal_plans: Any = None  # goals it works at itself: warm within a limit, ready by a time (goal_plans.py)
@@ -1035,7 +1048,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     await async_register_dashboard(hass, entry)
     entry.async_on_unload(lambda: unregister_dashboard(hass, entry))
-    await hass.config_entries.async_forward_entry_setups(entry, _platforms(entry.runtime_data.options))
+    await _async_set_platforms(hass, entry)
     entry.runtime_data.startup = {
         "seconds": round(time.monotonic() - started_at, 2),
         "slowest_parts": {k: round(v, 2) for k, v in sorted(timings.items(), key=lambda kv: -kv[1])[:5]},
@@ -1066,7 +1079,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: SentientConfigEntry) ->
         _LOGGER.warning("Sentient could not save pending settings or watch data; keeping the integration loaded")
         return False
 
-    if not await hass.config_entries.async_unload_platforms(entry, _platforms(runtime.options)):
+    if not await hass.config_entries.async_unload_platforms(entry, runtime.platforms):
         return False
 
     clear_camera_wakes(hass)
@@ -1302,6 +1315,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     if entry.runtime_data.inbox is not None:
         entry.runtime_data.inbox.configure(options)
     hass.bus.async_fire(EVENT_MODE_CHANGED, {"options": True})  # switches refresh what they show
+    await _async_set_platforms(hass, entry)
     entry.runtime_data.welcome.async_start()
     entry.runtime_data.health.async_check()
     if changed & {CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_PERSONA} and "frontend" in hass.config.components:

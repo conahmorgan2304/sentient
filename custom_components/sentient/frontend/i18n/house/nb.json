@@ -2030,5 +2030,7 @@
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Etter en omstart viser stille rom ikke lenger bevegelse, og et kameras synsfelt i 3D-huset holder seg unna bilder og knapper.",
  "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.": "Den nattlige selvtesten godkjenner flere riktige svar, og dens egne spørsmål teller ikke lenger som at du har brukt et minne.",
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Åpne sider og veggnettbrett laster seg selv på nytt etter en Sentient-oppdatering, når ingen bruker dem.",
- "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Etter en oppdatering lastes nå alle deler av Sentients sider samlet. En gammel lagret kopi av én del kunne la kartet over minner stå tomt på en telefon."
+ "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Etter en oppdatering lastes nå alle deler av Sentients sider samlet. En gammel lagret kopi av én del kunne la kartet over minner stå tomt på en telefon.",
+ "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Reserve for å høre og snakke starter så snart du velger motorene i Innstillinger, uten omstart.",
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Du kan velge hvilken stemme reserven snakker med, under stemmereserven i Innstillinger."
 }

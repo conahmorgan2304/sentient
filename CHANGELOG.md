@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.98.2
+
+- **Backup hearing and speaking starts as soon as it's set up.** Choosing the engines in Settings → Voice backup didn't add Sentient's Hearing and Speaking until Home Assistant was next restarted, so there was nothing to pick in an Assist pipeline. Until that restart, reloading Sentient failed as well. They now appear when the settings are saved, and go when the main engine is cleared.
+- **The backup can have its own voice.** It could only speak in the usual voice of whatever engine was chosen. "Backup voice", in the same place, lists the voices that engine has. If the chosen one is ever missing, the backup uses its usual voice rather than say nothing.
+
 ## 1.98.1
 
 - **An update can't leave old parts of a page behind.** Only a page's first file had a new address after an update. A browser that had saved the others before 1.94.1 could go on using them for a month, so a phone ran the new Mind page with the old memory map and showed it blank. The sidebar page and the Sentient Dashboard now open from an address that changes with every update, and everything they load comes from there too. Nobody needs to clear a cache.
