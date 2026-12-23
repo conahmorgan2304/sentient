@@ -4440,12 +4440,11 @@
       this._mapSig = stamp;
       this._hass.callWS({ type: "sentient/memories" }).then((r) => {
         if (this._innerScope().guest || !this._hass.user?.is_admin) return;
-        const items = r.items || [], seats = [[0.19, 0.29], [0.5, 0.21], [0.81, 0.29], [0.81, 0.71], [0.5, 0.79], [0.19, 0.71]];
-        const kinds = (r.categories || []).slice(0, 6).map((name, i) => [name, ...seats[i]]);
+        const items = r.items || [], kinds = [...new Set([...(r.categories || []), ...items.map((m) => m.category)])];
         el.hidden = !items.length;
-        paint(this._$("mmapl"), kinds.map(([name, x, y]) => {
+        paint(this._$("mmapl"), kinds.map((name) => {
           const n = items.filter((m) => m.category === name).length;
-          return n ? `<button class="mk" style="left:${x * 100}%;top:${(y < 0.5 ? y - 0.19 : y + 0.19) * 100}%;--k:${MAP_COLOUR[name] || MAP_COLOUR.other}" data-act="memkind" data-id="${esc(name)}"><ha-icon icon="${esc(CAT_ICON[name] || "mdi:brain")}"></ha-icon>${esc(name).toUpperCase()} <b>${n}</b></button>` : "";
+          return n ? `<button class="mk" style="--k:${MAP_COLOUR[name] || MAP_COLOUR.other}" data-act="memkind" data-id="${esc(name)}"><ha-icon icon="${esc(CAT_ICON[name] || "mdi:brain")}"></ha-icon>${esc(name).toUpperCase()} <b>${n}</b></button>` : "";
         }).join("") + `<button class="mmid" data-act="goto" data-id="memories"><b>${items.length}</b><span>MEMORIES</span></button>`);
         if (!items.length) return;
         const tip = this._$("mmapt");
@@ -4459,7 +4458,8 @@
         };
         this._visuals().then((v) => {
           if (!this.isConnected) return;
-          if (!this._map) this._map = v.createMemoryMap(this._$("mmapc"), MAP_COLOUR, pick);
+          if (!this._map) this._map = v.createMemoryMap(this._$("mmapc"), MAP_COLOUR, pick,
+            (name) => [...this._$("mmapl").querySelectorAll(".mk")].find((k) => k.dataset.id === name));
           this._map.set(items, kinds);
         }).catch(() => {});
       }, () => { this._mapSig = null; });

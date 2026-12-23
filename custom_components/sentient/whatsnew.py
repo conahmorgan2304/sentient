@@ -18,6 +18,9 @@ NOTES: dict[str, list[str]] = {
     "1.97.2": [
         "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.",
     ],
+    "1.97.1": [
+        "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.",
+    ],
     "1.97.0": [
         "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.",
         "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.",

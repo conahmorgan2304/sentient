@@ -81,6 +81,47 @@ test("the memory map shows each kind, names the star under the pointer, and is p
   await page.close();
 });
 
+test("the memory map fills its card whichever kinds a house has, with no star or label in the way of another", async () => {
+  const page = await browser.newPage();
+  await page.goto("about:blank");
+  const code = require("node:fs").readFileSync(path.join(ROOT, "custom_components/sentient/frontend/sentient-panel-visuals.js"), "utf8").replace(/^import .*$/gm, "");
+  const kinds = ["fact", "preference", "person", "routine", "note", "correction"];
+  for (const [width, height] of [[740, 360], [480, 280], [350, 400]]) {
+    for (const counts of [{fact:18, preference:7, person:4, correction:29}, {fact:38, preference:34, person:26, routine:21, note:14, correction:15}, {fact:9},
+      {fact:40, preference:1, person:1, routine:1, note:1, correction:60}]) {
+      const got = await page.evaluate(async ({code, kinds, counts, width, height}) => {
+        const {createMemoryMap} = await import(URL.createObjectURL(new Blob([code], {type:"text/javascript"})));
+        document.body.innerHTML = `<div id="map" style="position:relative;width:${width}px;height:${height}px"></div>`;
+        const host = document.getElementById("map"), colours = {other:"#00fff7"}, labels = {};
+        for (const name of Object.keys(counts)) {
+          const label = labels[name] = document.createElement("button");
+          label.style.cssText = "position:absolute;transform:translate(-50%,-50%);font:700 10px sans-serif;padding:4px 9px;margin:0;border:1px solid"; label.textContent = `${name.toUpperCase()} ${counts[name]}`;
+          host.append(label);
+        }
+        const found = new Map();
+        const map = createMemoryMap(host, colours, (memory, x, y) => { if (memory) found.set(memory.id, [x, y]); }, (name) => labels[name]);
+        await new Promise((done) => setTimeout(done, 80));
+        const memories = Object.entries(counts).flatMap(([category, n]) => Array.from({length:n}, (_, i) => ({id:`${category}${i}`, category, text:"x", created:new Date().toISOString(), links:[]})));
+        map.set(memories, kinds);
+        const canvas = host.querySelector("canvas"), box = canvas.getBoundingClientRect();
+        for (let x = 0; x < width; x += 5) for (let y = 0; y < height; y += 5) canvas.dispatchEvent(new PointerEvent("pointermove", {clientX:box.left + x, clientY:box.top + y}));
+        map.stop();
+        const rects = Object.values(labels).map((l) => l.getBoundingClientRect()).map((b) => [b.left - box.left, b.top - box.top, b.right - box.left, b.bottom - box.top]);
+        const spots = [...found.values()];
+        return {found:found.size, all:memories.length,
+          out:spots.filter(([x, y]) => x < 0 || y < 0 || x > width || y > height).length + rects.filter(([l, t, r, b]) => l < 0 || t < -1 || r > width || b > height + 1).length,
+          hidden:spots.filter(([x, y]) => rects.some(([l, t, r, b]) => x > l && x < r && y > t && y < b)).length,
+          over:rects.filter((a, i) => rects.some((b, j) => j > i && a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1])).length,
+          corners:new Set(spots.map(([x, y]) => `${x > width / 2}${y > height / 2}`)).size};
+      }, {code, kinds, counts, width, height});
+      const about = `${JSON.stringify(counts)} at ${width}x${height}`;
+      assert.ok(got.found >= got.all * 0.9, `${got.found} of ${got.all} could be pointed at: ${about}`);  // a few may share a spot
+      assert.deepEqual([got.out, got.hidden, got.over, got.corners], [0, 0, 0, 4], about);
+    }
+  }
+  await page.close();
+});
+
 test("the light tiles: up to eight, how bright each is, and left out when the house has none", async () => {
   const panes = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-dashboard-panes.js"));
   const states = {"light.lamp":{state:"on", attributes:{brightness:128}}, "light.hall":{state:"off", attributes:{}}, "light.shed":{state:"unavailable", attributes:{}}};
