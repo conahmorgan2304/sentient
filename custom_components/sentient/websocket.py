@@ -447,6 +447,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("trust", "What the house does by itself", "mdi:hand-okay", "For things the house decides to do on its own — routines you've let it take over and warming the heating before you're up — whether it just does them, says so first, or asks. Garage doors and gates always ask; locks and the alarm are never done by the house.", [
         CONF_TRUST_LIGHTS, CONF_TRUST_SWITCHES, CONF_TRUST_COVERS, CONF_TRUST_HEATING, "earned_freedom",
+        "offers_from_now_on",
     ]),
     ("away", "Away lights & holiday", "mdi:home-export-outline", "When everyone's out after dark, the lights copy how they were used at the same time last week, a few minutes either way, so the house looks lived in. Holiday mode adds: nothing said out loud but safety alerts (it goes to the phones, with visitors), chosen thermostats down to frost protection, and everything back to normal when you're home.", [
         CONF_AWAY_LIGHTS_ON, CONF_AWAY_PEOPLE, CONF_AWAY_LIGHTS, CONF_AWAY_AFTER,
@@ -3089,7 +3090,10 @@ async def ws_items_save(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
             async with announcements.write_lock:
                 announcements.upsert(item)
         else:
-            entry.runtime_data.lists[store_of(msg["kind"])].upsert(item)
+            items = entry.runtime_data.lists[store_of(msg["kind"])]
+            if msg["kind"] == "offers" and (old := items.items.get(item.get("id") or "")) is not None:
+                item = entry.runtime_data.offers.edited(old, item)
+            items.upsert(item)
     except OSError:
         connection.send_error(msg["id"], "storage_error", "The schedule could not be saved.")
         return

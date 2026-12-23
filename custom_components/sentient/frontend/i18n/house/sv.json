@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "Någon från huset var vid ytterdörren",
  "not a visitor: recognised on the camera": "inte en besökare: igenkänd på kameran",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameraanteckningar skiljer nu på leveranser, förbipasserande och besökare. För att känna igen folk från huset också, slå på ”Titta igen när det inte framgår vem det var” i Inställningar: en AI-titt för varje oklart klipp.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "Notisen ”Vid dörren” på din telefon uppdateras nu med vad kameran såg."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "Notisen ”Vid dörren” på din telefon uppdateras nu med vad kameran såg.",
+ "“{a}”: I'll ask first again": "”{a}”: jag frågar först igen",
+ "“{a}”: I'll do it from now on, without asking": "”{a}”: jag gör det från och med nu utan att fråga",
+ "“{a}”: I'll keep asking first": "”{a}”: jag fortsätter fråga först",
+ "Did: {a}": "Gjort: {a}",
+ "without asking: you said to do it from now on": "utan att fråga: du sa att det skulle göras från och med nu",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Säg ja till samma erbjudande fem gånger i rad så frågar Sentient en gång om det ska göras från och med nu utan att fråga. Ändra tillbaka direkt så frågar den igen.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "En lampa som du gång på gång släcker vid väggen räknas nu som ett nej, så Sentient kan föreslå att den förblir släckt de tiderna."
 }

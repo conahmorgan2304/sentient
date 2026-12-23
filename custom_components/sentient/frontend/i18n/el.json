@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Εμφάνιση όλου του ορόφου",
  "Redo": "Επανάληψη",
  "Switch on House view in Sentient settings.": "Ενεργοποιήστε την Προβολή σπιτιού στις ρυθμίσεις του Sentient.",
- "NO LONGER EXISTS": "ΔΕΝ ΥΠΑΡΧΕΙ ΠΙΑ"
+ "NO LONGER EXISTS": "ΔΕΝ ΥΠΑΡΧΕΙ ΠΙΑ",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Να μη ρωτά: το λέει και το κάνει (μόνο φώτα, διακόπτες, στόρια, θέρμανση και συσκευές αναπαραγωγής)"
 }

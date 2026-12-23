@@ -58,7 +58,7 @@ KINDS: dict[str, dict[str, Any]] = {
         "defaults": {
             "enabled": True, "areas": [], "times": "", "questions": "", "value_entity": None,
             "idle_entity": None, "idle_minutes": 45, "below_entity": None, "below": None,
-            "actions": [], "cooldown_hours": 2, "last": None,
+            "actions": [], "cooldown_hours": 2, "last": None, "auto": False,
         },
         "schema": [
             _sel("name", {"text": {}}, True),
@@ -73,8 +73,10 @@ KINDS: dict[str, dict[str, Any]] = {
             _sel("below", {"number": {"min": -50, "max": 100, "step": 0.5, "mode": "box"}}),
             _sel("value_entity", {"entity": {}}),
             _sel("cooldown_hours", {"number": {"min": 0, "max": 48, "step": 0.5, "unit_of_measurement": "h", "mode": "box"}}),
+            _sel("auto", {"boolean": {}}),
         ],
         "labels": {
+            "auto": "Don't ask: say so and do it (lights, switches, blinds, heating and players only)",
             "name": "Name", "enabled": "On", "areas": "Ask when someone walks into",
             "times": "Only between (e.g. 08:00-10:00, 14:30-16:30; empty = any time)",
             "questions": "What to ask — one per line, picked at random ({value} = the reading below)",
@@ -412,6 +414,8 @@ def summary(kind: str, item: dict[str, Any], hass) -> str:
         areas = [a.name if (a := ar.async_get(hass).async_get_area(x)) else x for x in item.get("areas") or []]
         bits = [("in " + ", ".join(areas)) if areas else "anywhere", item.get("times") or "any time",
                 f"every {item.get('cooldown_hours') or 0:g} h"]
+        if item.get("auto"):
+            bits.append("without asking")
         return " · ".join(bits)
     if kind == "announce":
         bits = [f"on event {item['event_type']}" if item.get("event_type") else f"when {name_of(item.get('entity'))} {item.get('to_state') or 'on'}"]

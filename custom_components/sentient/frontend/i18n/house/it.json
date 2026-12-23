@@ -2018,5 +2018,12 @@
  "Someone from the house was at the front door": "Qualcuno di casa era alla porta d'ingresso",
  "not a visitor: recognised on the camera": "non un visitatore: riconosciuto dalla telecamera",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Le note delle telecamere ora distinguono consegne, passanti e visitatori. Per riconoscere anche le persone di casa, attiva «Guardare di nuovo quando non si capisce chi era» nelle Impostazioni: uno sguardo dell'IA per ogni clip poco chiara.",
- "The “At the door” alert on your phone is now updated with what the camera saw.": "L'avviso «Alla porta» sul tuo telefono ora si aggiorna con ciò che ha visto la telecamera."
+ "The “At the door” alert on your phone is now updated with what the camera saw.": "L'avviso «Alla porta» sul tuo telefono ora si aggiorna con ciò che ha visto la telecamera.",
+ "“{a}”: I'll ask first again": "«{a}»: chiederò di nuovo prima",
+ "“{a}”: I'll do it from now on, without asking": "«{a}»: d'ora in poi lo farò senza chiedere",
+ "“{a}”: I'll keep asking first": "«{a}»: continuerò a chiedere prima",
+ "Did: {a}": "Fatto: {a}",
+ "without asking: you said to do it from now on": "senza chiedere: hai detto di farlo d'ora in poi",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Di' di sì alla stessa proposta cinque volte di fila e Sentient chiede una volta se farlo d'ora in poi senza chiedere. Annulla subito e tornerà a chiedere.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Una luce che continui a spegnere dalla parete ora conta come un no, così Sentient può suggerire di lasciarla spenta a quelle ore."
 }

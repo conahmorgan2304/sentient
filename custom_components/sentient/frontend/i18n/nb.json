@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Vis hele etasjen",
  "Redo": "Gjør om",
  "Switch on House view in Sentient settings.": "Slå på Husvisning i Sentient-innstillingene.",
- "NO LONGER EXISTS": "FINNES IKKE LENGER"
+ "NO LONGER EXISTS": "FINNES IKKE LENGER",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Ikke spør: si det og gjør det (bare lys, brytere, persienner, varme og spillere)"
 }
