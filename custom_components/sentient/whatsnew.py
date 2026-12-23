@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.100.7": [
+        "Review optional local Frigate state reports for bins, gates and objects.",
+    ],
     "1.100.6": [
         "The 3D house can show optional anonymous room activity and evidence gaps.",
     ],

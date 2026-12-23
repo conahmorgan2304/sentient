@@ -580,6 +580,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(watches.async_stop)
     feedback = Feedback(hass, entry.entry_id)
     await feedback.async_load()
+    if not options.get("local_visual_states"):
+        feedback.clear_visual_reviews()
     entry.async_on_unload(feedback.async_stop)
     from .suggestions import Suggestions
 
@@ -1251,6 +1253,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         except OSError:
             _LOGGER.warning("Sentient could not clear task inbox receipts on disk")
 
+    if changed & {"local_visual_states", "local_visual_sources"}:
+        entry.runtime_data.feedback.clear_visual_reviews()
     inbox = entry.runtime_data.task_inbox
     if not inbox.investigations_on() and inbox.clear_investigations():
         try:

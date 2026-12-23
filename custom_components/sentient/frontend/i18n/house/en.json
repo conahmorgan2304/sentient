@@ -799,6 +799,7 @@
  "Restarting Home Assistant no longer looks like someone coming home, and problems you've cleared aren't sent to your phone again.",
  "Restore request sent for {a}",
  "Return to {a}; {b}",
+ "Review optional local Frigate state reports for bins, gates and objects.",
  "Review person-detection zones and confidence for this camera. No detector settings have been changed.",
  "Review unavailable in guest mode",
  "Review voice faults with optional local replay tests.",

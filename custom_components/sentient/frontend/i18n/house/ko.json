@@ -2053,5 +2053,6 @@
  "Compare optional AI Task providers on verified speech tests.": "검증된 음성 테스트로 선택형 AI Task 공급자를 비교합니다.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "난방 또는 가전 일정을 바꾸기 전에 선택형 시나리오를 비교합니다.",
  "The Task inbox can run optional checks of device availability and electricity use.": "작업함에서 장치 가용성과 전력 사용량을 선택해 확인할 수 있습니다.",
- "The 3D house can show optional anonymous room activity and evidence gaps.": "3D 집에 익명 방 활동과 데이터 공백을 표시할 수 있습니다."
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D 집에 익명 방 활동과 데이터 공백을 표시할 수 있습니다.",
+ "Review optional local Frigate state reports for bins, gates and objects.": "쓰레기통, 출입문, 물체의 로컬 Frigate 보고서를 선택적으로 검토합니다."
 }

@@ -3531,7 +3531,39 @@
           return `<div class="r rtr${ok ? "" : " bad"}${this._liveCam === x.entity_id ? " on" : ""}" data-act="livecam" data-id="${esc(x.entity_id)}"><ha-icon icon="${esc(ok ? "mdi:cctv" : "mdi:video-off-outline")}"></ha-icon><b>${esc(x.name)}</b>`
             + `<u>${esc(ok ? stateLabel(this._hass, x.entity_id, live.state).toUpperCase() : "OFFLINE")}${x.today ? " · " + esc(sentence("{a} TODAY", x.today)) : ""}</u></div>`;
         }).join("")
-        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : ""));
+        + (c.hidden ? `<div class="hint">${esc(sentence("{a} EXTRA VIEWS HIDDEN (SUB-STREAMS, SCREENSHOTS, MAPS)", c.hidden))}</div>` : "") + this._visualStates(c.visual_states));
+    }
+
+    _visualStates(data) {
+      if (!data?.enabled || this._innerScope().guest) return "";
+      const choices = { bins: ["out", "in"], gate: ["open", "closed"], enclosure: ["open", "closed"], object: ["present", "absent"] };
+      const rows = (data.sources || []).map((row) => {
+        const buttons = row.observation && !row.reviewed && this._hass.user?.is_admin ? (choices[row.kind] || []).map((actual) =>
+          `<button class="btn sm ghost" data-act="visualreview" data-id="${esc(row.id)}" data-value="${actual}">${esc(T(actual))}</button>`).join("") : "";
+        const counts = Object.entries(row.reviews || {}).filter(([,n]) => n.matched || n.corrected).map(([light,n]) =>
+          `${T(light)} · ${n.matched || 0} ✓ · ${n.corrected || 0} ✕`).join(" · ");
+        return `<div class="r"><ha-icon icon="mdi:image-check-outline"></ha-icon><b class="wrap">${row.spot ? esc(row.spot) : esc(T(row.kind))}
+          <small>${esc(T(row.report || "unknown"))} · ${esc(T(row.status.replaceAll("_", " ")))} · ${esc(T(row.light))}
+          ${row.age_seconds == null ? "" : " · " + esc(row.age_seconds) + " s"}${row.confidence == null ? "" : " · " + esc(Math.round(row.confidence * 100)) + "%"}</small>
+          ${counts ? `<small>${esc(counts)}</small>` : ""}<span class="row">${buttons}</span></b></div>`;
+      }).join("");
+      return this._h(esc(T("Local visual states")), "") + (rows || `<div class="e">${esc(T("No authorised visual sources"))}</div>`);
+    }
+
+    async _visualStateReview(id, actual) {
+      const current = this._cams;
+      const row = current?.visual_states?.sources?.find((source) => source.id === id);
+      if (!row || this._innerScope().guest || this._visualReviewBusy) return;
+      this._visualReviewBusy = true;
+      try {
+        const result = await this._hass.callWS({ type: "sentient/visual_states/review", source: id, actual, observation: row.observation });
+        if (current === this._cams && !this._innerScope().guest) current.visual_states = result;
+      } catch (err) {
+        if (current === this._cams && !this._innerScope().guest) this._status(err.message, "warn");
+      } finally {
+        this._visualReviewBusy = false;
+        this._drawCameras();
+      }
     }
 
     _drawSecurity() {
@@ -4158,6 +4190,7 @@
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
       else if (act === "reliabilityclear") this._reliabilityClear();
       else if (act === "voicereplay") this._voiceReplayReview(id, el.dataset.value);
+      else if (act === "visualreview") this._visualStateReview(id, el.dataset.value);
       else if (act === "housescenario" || act === "houseobserved") this._runHouseScenario(act === "houseobserved" ? id : null);
       else if (act === "writeupcopy") this._writeupCopy(el);
       else if (act === "writeupdismiss") this._writeupDismiss(el.dataset.id);

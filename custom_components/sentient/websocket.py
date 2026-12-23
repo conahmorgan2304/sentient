@@ -199,6 +199,8 @@ from .const import (
     CONF_HOUSE_SCENARIOS,
     CONF_SPATIAL_OCCUPANCY,
     CONF_SPATIAL_SENSORS,
+    CONF_LOCAL_VISUAL_STATES,
+    CONF_LOCAL_VISUAL_SOURCES,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -395,7 +397,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_NIGHT_WATCH, CONF_NIGHT_WATCH_ENTITIES, CONF_NIGHT_WATCH_ANNOUNCE, CONF_NIGHT_WATCH_SPEAKERS,
     ]),
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
-        CONF_CAMSEC, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
+        CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
         CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
@@ -1248,7 +1250,39 @@ def ws_cameras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
                 seen[ev["source"]] = seen.get(ev["source"], 0) + 1
     rows = [{"entity_id": st.entity_id, "name": st.name, "state": st.state, "today": seen.get(st.entity_id, 0)}
             for st in house_cameras(hass, options)]
-    connection.send_result(msg["id"], {"cameras": rows, "hidden": len(hidden_cameras(hass, options))})
+    result = {"cameras": rows, "hidden": len(hidden_cameras(hass, options))}
+    if options.get(CONF_LOCAL_VISUAL_STATES) and not entry.runtime_data.speech.guest_mode:
+        from homeassistant.auth.permissions.const import POLICY_READ
+
+        from .visual_states import list_states
+
+        result["visual_states"] = list_states(hass, entry.runtime_data,
+            lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ))
+    connection.send_result(msg["id"], result)
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/visual_states/review",
+    vol.Required("source"): vol.All(str, vol.Length(max=64)),
+    vol.Required("observation"): vol.All(str, vol.Length(max=48)),
+    vol.Required("actual"): vol.In(("open", "closed", "out", "in", "present", "absent")),
+})
+@websocket_api.require_admin
+@callback
+def ws_visual_review(hass, connection, msg):
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .visual_states import list_states, review
+
+    entry = _entry(hass)
+
+    def allowed(entity):
+        return connection.user.permissions.check_entity(entity, POLICY_READ)
+
+    if not entry or not review(hass, entry.runtime_data, allowed, msg["source"], msg["observation"], msg["actual"]):
+        connection.send_error(msg["id"], "unavailable", "That visual observation cannot be reviewed")
+        return
+    connection.send_result(msg["id"], list_states(hass, entry.runtime_data, allowed))
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating"})
@@ -1698,6 +1732,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_replay_export)
     websocket_api.async_register_command(hass, ws_heating_save)
     websocket_api.async_register_command(hass, ws_cameras)
+    websocket_api.async_register_command(hass, ws_visual_review)
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
@@ -2087,6 +2122,7 @@ DEPENDS: dict[str, str] = {
     "goal_plans": "house_model",
     CONF_HOUSE_SCENARIOS: "house_model",
     CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
+    CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",

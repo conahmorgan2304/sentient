@@ -2053,5 +2053,6 @@
  "Compare optional AI Task providers on verified speech tests.": "Порівнюйте необов’язкових постачальників AI Task за перевіреними голосовими тестами.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Порівнюйте необов’язкові сценарії до змін розкладу опалення чи приладів.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Скринька завдань може за вибором перевіряти доступність пристроїв і споживання електрики.",
- "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-будинок може показувати анонімну активність і прогалини в даних."
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-будинок може показувати анонімну активність і прогалини в даних.",
+ "Review optional local Frigate state reports for bins, gates and objects.": "Переглядайте необов’язкові локальні звіти Frigate про контейнери, ворота й предмети."
 }

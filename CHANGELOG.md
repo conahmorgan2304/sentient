@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.7
+
+- **Review existing Frigate visual states.** The Security tab can show a configured door, bin or object state with its age, optional confidence and day/night review totals. Sentient reads the exported classifier state and checks any named crop mapping without requesting an image.
+
 ## 1.100.6
 
 - **Anonymous room activity in the 3D house.** Select existing indoor motion or occupancy sensors. A room can show source age and confidence while you view it, and stays unknown without positive evidence.

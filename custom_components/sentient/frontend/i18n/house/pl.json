@@ -2053,5 +2053,6 @@
  "Compare optional AI Task providers on verified speech tests.": "Porównaj opcjonalnych dostawców AI Task za pomocą zweryfikowanych testów mowy.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Porównaj opcjonalne scenariusze przed zmianą harmonogramu ogrzewania lub urządzeń.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Skrzynka zadań może opcjonalnie sprawdzać dostępność urządzeń i zużycie energii.",
- "The 3D house can show optional anonymous room activity and evidence gaps.": "Widok 3D może pokazywać anonimową aktywność i luki w danych."
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "Widok 3D może pokazywać anonimową aktywność i luki w danych.",
+ "Review optional local Frigate state reports for bins, gates and objects.": "Przeglądaj opcjonalne lokalne raporty Frigate o pojemnikach, bramach i przedmiotach."
 }

@@ -69,12 +69,17 @@ class Feedback:
         self.liked: list[str] = []  # remarks given a thumbs up
         self.watches: list[dict[str, Any]] = []  # corrections being watched: {thing, at, said_again}
         self._unsub_timeline = None
+        self.visual_reviews: dict[str, dict[str, Any]] = {}
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
         self.items = data.get("items", {})
         self.liked = list(data.get("liked") or [])
         self.watches = list(data.get("watches") or [])[-WATCH_MAX:]
+        stored = data.get("visual_reviews")
+        if isinstance(stored, dict):
+            self.visual_reviews = {key: row for key, row in list(stored.items())[-12:]
+                                   if isinstance(key, str) and isinstance(row, dict)}
         from .timeline import EVENT_TIMELINE
 
         if self._unsub_timeline is None:
@@ -89,7 +94,13 @@ class Feedback:
     @callback
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"items": self.items, "liked": self.liked,
-                                              "watches": self.watches[-WATCH_MAX:]}, 2)
+                                              "watches": self.watches[-WATCH_MAX:],
+                                              **({"visual_reviews": self.visual_reviews} if self.visual_reviews else {})}, 2)
+
+    def clear_visual_reviews(self):
+        if self.visual_reviews:
+            self.visual_reviews = {}
+            self._save()
 
     @staticmethod
     def _faded(item: dict[str, Any], now: datetime) -> float:
