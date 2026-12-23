@@ -1,5 +1,38 @@
 # Changelog
 
+## 1.97.2
+
+- **A restart no longer looks like movement in every room.** Home Assistant starts each sensor's "last changed" again when it restarts, so the 3D house said "Moving" in rooms where nothing had stirred, and the House page said "just now". The 3D house now goes by the last day's history, and the House page by movement Sentient saw end. When neither knows, a room says nothing.
+- **A door that was open before a restart keeps its real time** in the 3D house, instead of starting again from a minute.
+- **A camera's view stays clear of the pictures and buttons.** Under Watch, a camera that looks out past the end of a garden drew its view down over them. It now fades out above.
+
+## 1.97.1
+
+- **The map of memories fills its card.** It kept a place for each of six kinds of memory, so a house with none of a kind had an empty corner with a line running into it. Now only the kinds that hold something get a slice, wider the more they hold, and a branch runs from the middle through each kind to every one of its memories.
+- **Memories are spread evenly** over their slice instead of bunching up, and none sits under a label or the number in the middle.
+
+## 1.97.0
+
+- **An offer you always say yes to can stop asking.** After five yeses in a row, on three days or more, Sentient asks once whether to do it from now on without asking. Only a yes changes anything; after a no it isn't brought up again for 30 days. From then on it says what it's doing ("I'll put the kettle on") and does it, at the same times and with the same conditions as before.
+- **Switch it straight back and it asks again.** Within two minutes, by voice, from Home Assistant or, for a light, at its own switch. A kettle clicking off by itself doesn't count.
+- **What can't be automatic:** locks, alarms, garage doors, gates, scripts and anything else it can't see into. "Ask first" labels, trust levels, the never-touch list and quiet hours all still apply, and changing what an offer does starts the count again.
+- **"Stop asking once you always say yes"** in Settings (on by default) turns this off. Each offer also has its own "Don't ask" switch.
+- **A light switched off at the wall counts as putting it back.** Until now only a named person or a voice request did, so a motion light switched off by hand every evening was never noticed. It takes three evenings at about the same time before a change is suggested, and a light that always goes off after the same time is taken to be on its own timer.
+- **The tally of good and bad reactions is fairer.** A yes to an offer now counts as good, and a switch or tablet screen changing itself back no longer counts as bad. The tally starts again with this version.
+
+## 1.96.0
+
+- **Camera notes say what kind of caller it was.** With Frigate's own summaries as the source, every note was filed as "visitor" or "suspicious". Deliveries, passers-by, animals and vehicles are now told apart by Frigate's words and what it detected, with no AI call. The words are understood in English; other languages rely on the second look below.
+- **"Look again when a note doesn't say who it was"** (off by default, Settings → Cameras). One AI look at the clip when the words don't settle it, within the camera clips' daily allowance and at most once in two minutes for each camera. With "Say which household member it was" on, someone from the house is named in the camera notes and on the phone, never aloud, and isn't called suspicious. A stranger Frigate warned about stays a warning, and its highest warning is written down at once without a look. If the look fails, Frigate's note stays as it was.
+- **The "At the door" alert says what was seen.** When the camera's summary arrives, or a parcel turns out to have been left, the alert on the phone is updated in place without another sound, and so is the timeline. "Add what was seen to the door alert" turns the phone part off.
+- **Two callers close together are both described.** Frigate's summary of a second caller within five minutes was dropped, which left that visit as "someone at the door".
+
+## 1.95.0
+
+- **Your phone's morning alarm can switch things on.** Choose what happens when it rings, such as the kettle coming on, under Settings → Quiet & rooms → "Do something when the alarm rings" (off by default, and it needs "Mornings follow phone alarms"). It follows the alarm on the phone: move it or switch it off there and Sentient does the same.
+- **Once a morning, and only for someone at home.** It counts alarms from 3 am to midday. A snooze or a second alarm does nothing more, even after a restart. If Home Assistant tracks the phone the alarm is on, that phone has to be at home.
+- **It says if it couldn't.** The timeline notes when it was done, when the phone was out, and when something you chose was offline, failed or is on the never-touch list. Switching the setting off keeps your choice.
+
 ## 1.94.1
 
 - **Updates reach every screen straight away.** After an update, a wall tablet could go on running parts of the old Sentient pages: the files a page loads had no instruction on how long to keep them, so the browser decided for itself. A browser now keeps its copy but always asks whether the file has changed before using it.

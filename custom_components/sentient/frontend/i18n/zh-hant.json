@@ -1698,5 +1698,6 @@
  "Show the whole floor": "顯示整個樓層",
  "Redo": "重做",
  "Switch on House view in Sentient settings.": "請在 Sentient 設定中開啟「房屋檢視」。",
- "NO LONGER EXISTS": "已不存在"
+ "NO LONGER EXISTS": "已不存在",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "不詢問：說一聲就做（僅限燈、開關、窗簾、暖氣和播放器）"
 }

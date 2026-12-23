@@ -58,9 +58,11 @@ function glow(colour) {
   return c;
 }
 
-/* Every memory as a star, grouped by kind around the middle. Bigger means used more, brighter means used lately,
-   and a line joins memories about the same person, room or thing. pick(memory or null, x, y) says which one is under the pointer. */
-export function createMemoryMap(host, colours, pick) {
+/* Every memory as a star around the middle. Each kind that has any gets a slice of the circle, wider the more it holds, so the
+   map is full whatever a house remembers. Bigger means used more, brighter means used lately; a branch runs from the middle
+   through each kind to every one of its memories, and a line joins memories about the same person, room or thing.
+   pick(memory or null, x, y) says which one is under the pointer; tag(name) gives the label of a kind, placed here. */
+export function createMemoryMap(host, colours, pick, tag) {
   const canvas = document.createElement("canvas"), ctx = canvas.getContext("2d");
   canvas.setAttribute("aria-hidden", "true");
   host.appendChild(canvas);
@@ -75,12 +77,46 @@ export function createMemoryMap(host, colours, pick) {
     width = host.clientWidth; height = host.clientHeight;
     canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    arrange();
     loop.wake();
   };
-  const at = (s, time) => {
-    const turn = still() ? 0 : Math.sin(time / 9000 + s.phase) * 0.05, a = s.angle + turn, g = groups[s.group];
-    return [width * g.x + Math.cos(a) * s.reach * Math.min(118, width * 0.16), height * g.y + Math.sin(a) * s.reach * Math.min(74, height * 0.18)];
+  const arrange = () => {
+    if (!width || !height) return;
+    const cx = width / 2, cy = height / 2, rx = cx - 14, ry = cy - 12;
+    const share = groups.map((g) => Math.sqrt(g.count) + 1.2), whole = share.reduce((sum, v) => sum + v, 0);
+    const taken = [[cx - 66, cy - 44, cx + 66, cy + 44]];  // the number in the middle, then every label
+    const free = (x, y, room) => !taken.some(([l, t, r, b]) => x > l - room && x < r + room && y > t - room && y < b + room);
+    let turn = -Math.PI;  // the first kind starts on the left and they go round clockwise
+    groups.forEach((g, i) => {
+      g.from = turn; turn += share[i] / whole * Math.PI * 2; g.to = turn;
+      const mid = (g.from + g.to) / 2;
+      const out = g.to - g.from > Math.PI ? 0 : 1;  // one kind that goes most of the way round branches from the middle itself
+      g.x = cx + Math.cos(mid) * rx * 0.36 * out; g.y = cy + Math.sin(mid) * ry * 0.42 * out;
+      const label = tag && tag(g.name);
+      if (!label) return;
+      const w = label.offsetWidth / 2 || 60, h = label.offsetHeight / 2 || 12;
+      const x = Math.min(width - w - 2, Math.max(w + 2, cx + Math.cos(mid) * rx));
+      let y = Math.min(height - h, Math.max(h, cy + Math.sin(mid) * ry));
+      const step = y < cy ? h * 2 + 6 : -h * 2 - 6;
+      const clash = () => taken.some(([l, t, r, b]) => x + w > l - 6 && x - w < r + 6 && y + h > t - 4 && y - h < b + 4);
+      for (let n = 0; n < 6 && clash(); n++) y += step;  // narrow screens: two labels side by side don't fit
+      label.style.left = `${x}px`; label.style.top = `${y}px`;
+      taken.push([x - w, y - h, x + w, y + h]);
+    });
+    groups.forEach((g, i) => {
+      const own = stars.filter((s) => s.group === i), edge = Math.min(0.09, (g.to - g.from) * 0.12);
+      let n = 0;
+      own.forEach((s, k) => {
+        const reach = 0.5 + 0.48 * Math.sqrt((k + 0.5) / own.length);
+        for (let tries = 0; tries < 24; tries++) {  // spread evenly over the slice, stepping past anything in the way
+          const a = g.from + edge + (n++ * 0.618034 + 0.31) % 1 * (g.to - g.from - edge * 2);
+          s.x = cx + Math.cos(a) * rx * reach; s.y = cy + Math.sin(a) * ry * reach;
+          if (free(s.x, s.y, 9)) break;
+        }
+      });
+    });
   };
+  const at = (s, time) => still() ? [s.x, s.y] : [s.x + Math.sin(time / 2900 + s.phase) * 2.5, s.y + Math.cos(time / 3700 + s.phase) * 2.5];
   const draw = (time) => {
     ctx.clearRect(0, 0, width, height);
     ctx.globalCompositeOperation = "lighter";
@@ -88,8 +124,8 @@ export function createMemoryMap(host, colours, pick) {
     const core = 230 + (still() ? 0 : 14 * Math.sin(time / 1100));
     ctx.globalAlpha = 0.5; ctx.drawImage(middle, cx - core / 2, cy - core / 2, core, core); ctx.globalAlpha = 1;
     for (const [i, g] of groups.entries()) {  // the thought running from the middle to each kind of memory
-      const gx = width * g.x, gy = height * g.y;
-      ctx.strokeStyle = g.colour + "40"; ctx.lineWidth = 1;
+      const gx = g.x, gy = g.y;
+      ctx.strokeStyle = g.colour + "66"; ctx.lineWidth = 1.4;
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.quadraticCurveTo((cx + gx) / 2 + (gy - cy) * 0.18, (cy + gy) / 2 - (gx - cx) * 0.12, gx, gy); ctx.stroke();
       if (!still()) {
         const t = (time / 3600 + i * 0.31) % 1, u = 1 - t, mx = (cx + gx) / 2 + (gy - cy) * 0.18, my = (cy + gy) / 2 - (gx - cx) * 0.12;
@@ -98,6 +134,12 @@ export function createMemoryMap(host, colours, pick) {
       }
     }
     const spots = stars.map((s) => at(s, time));
+    stars.forEach((s, i) => {  // and on from there to every memory of that kind
+      const g = groups[s.group], [x, y] = spots[i];
+      ctx.strokeStyle = g.colour + (i === hot ? "cc" : "2b"); ctx.lineWidth = i === hot ? 1.4 : 0.8;
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.quadraticCurveTo(g.x + (g.x - cx) * 0.6, g.y + (g.y - cy) * 0.6, x, y); ctx.stroke();
+    });
+    for (const g of groups) ctx.drawImage(sprites[g.colour], g.x - 13, g.y - 13, 26, 26);
     ctx.lineWidth = 0.7;
     for (const [a, b] of lines) {
       const on = hot != null && (a === hot || b === hot);
@@ -133,19 +175,20 @@ export function createMemoryMap(host, colours, pick) {
   const size = new ResizeObserver(place);
   size.observe(host);
   return {
-    set(memories, kinds) {  // kinds: [name, x, y], where each group sits (0 to 1 across and down)
-      groups = kinds.map(([name, x, y]) => ({ name, x, y, colour: colours[name] || colours.other }));
+    set(memories, kinds) {  // kinds: every kind there is, in order; one with no memories gets no slice
+      groups = kinds.map((name) => ({ name, count: memories.filter((m) => m.category === name).length, colour: colours[name] || colours.other })).filter((g) => g.count);
       for (const g of groups) sprites[g.colour] = sprites[g.colour] || glow(g.colour);
       const index = new Map(groups.map((g, i) => [g.name, i])), week = 7 * 864e5;
       stars = memories.filter((m) => index.has(m.category)).map((m) => {
         const h = spread(`${m.id}`), age = Date.now() - new Date(m.used || m.created).getTime();
-        return { memory: m, group: index.get(m.category), angle: (h % 6283) / 1000, reach: 0.16 + 0.84 * Math.sqrt(((h >>> 12) % 1000) / 1000),
-          phase: (h >>> 7) % 628 / 100, size: 4.5 + Math.min(9, Math.sqrt(m.hits || 0) * 2.1), light: age < week ? 1 : age < 8 * week ? 0.72 : 0.45, pinned: m.pinned };
+        return { memory: m, group: index.get(m.category), x: 0, y: 0,
+          phase: (h >>> 7) % 628 / 100, size: 4.5 + Math.min(9, Math.sqrt(m.hits || 0) * 2.1), light: age < week ? 1 : age < 8 * week ? 0.8 : 0.6, pinned: m.pinned };
       });
       const about = new Map();
       stars.forEach((s, i) => { for (const link of s.memory.links || []) about.set(link, [...(about.get(link) || []), i]); });
       lines = [...about.values()].flatMap((list) => list.slice(1, 9).map((i, n) => [list[n], i]));
       hot = null;
+      arrange();
       loop.wake();
     },
     wake: loop.wake,

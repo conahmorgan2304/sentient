@@ -718,9 +718,9 @@ export class Lines {
         blendDst: T.OneFactor,
         side: T.DoubleSide,
         uniforms: { ...uni, uDim: dim },
-        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC; attribute vec3 iW; uniform vec2 uRes; uniform float uPx,uOut; varying float vS,vL,vQ; varying vec4 vC; varying float vF;
-        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=iW.z<.5?1.:iW.z<1.5?uOut:1.-uOut; }`,
-        fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; uniform float uT,uDim; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
+        vertexShader: `attribute vec3 iA,iB; attribute vec4 iC; attribute vec3 iW; uniform vec2 uRes; uniform float uPx,uOut; varying float vS,vL,vQ; varying vec4 vC; varying float vF; varying vec3 vB;
+        void main(){ vec4 A=projectionMatrix*modelViewMatrix*vec4(iA,1.),B=projectionMatrix*modelViewMatrix*vec4(iB,1.); vec2 s=(B.xy/B.w-A.xy/A.w)*uRes; float l=length(s); vec2 d=l>1e-4?s/l:vec2(1.,0.),n=vec2(-d.y,d.x); vec4 P=mix(A,B,position.x); P.xy+=(n*position.y+d*(position.x*2.-1.)*.3)*iW.x*2.2*uPx/uRes*P.w; P.z-=.0006*P.w; gl_Position=P; vS=position.y; vL=position.x; vC=iC; vF=iW.y; vQ=iW.z<.5||iW.z>2.5?1.:iW.z<1.5?uOut:1.-uOut; vB=vec3(P.y,P.w,iW.z>2.5?1.:0.); }`,
+        fragmentShader: `varying float vS,vL,vF,vQ; varying vec4 vC; varying vec3 vB; uniform float uT,uDim; uniform vec2 uLow; void main(){ float d=abs(vS); float a=(smoothstep(.42,.16,d)+.22*pow(1.-d,2.))*vC.a*uDim; if(vF>.5) a*=.12+1.6*pow(max(0.,1.-abs(fract(vL-uT*vF)-.5)*2.6),3.); a*=vQ; if(vB.z>.5) a*=clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.); gl_FragColor=vec4(vC.rgb*a+vec3(a*a*.18),0.); }`,
       }),
     );
     this.mesh.frustumCulled = false;
@@ -739,8 +739,8 @@ export class Lines {
     this.iC.array.set([c[0], c[1], c[2], al], i * 4);
     this.iW.array.set([w, flow, part], i * 3);
   }
-  path(p, c, al, w, flow) {
-    for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow);
+  path(p, c, al, w, flow, part) {
+    for (let i = 1; i < p.length; i++) this.seg(p[i - 1], p[i], c, al, w, flow, part);
   }
   ring(x, y, z, r, c, al, w, n = 28) {
     let p;
@@ -863,7 +863,8 @@ export function figures(max, uni, dim) {
   };
 }
 
-/* what the cameras on one floor can see: light lying on the ground, with a pulse running out from each camera */
+/* what the cameras on one floor can see: light lying on the ground, with a pulse running out from each camera.
+   It fades out at uLow, the bottom of the model's part of the screen: a view can reach far past the garden */
 export function sights(home, f, uni, dim) {
   const cameras = home.cameras.filter((camera) => home.rooms.find((room) => room.id === camera.room).f === f).slice(0, 16),
     walls = wallsOf(home, f),
@@ -891,8 +892,8 @@ export function sights(home, f, uni, dim) {
       blendSrc: T.OneFactor,
       blendDst: T.OneFactor,
       uniforms: { ...uni, uDim: dim, uS: { value: colours } },
-      vertexShader: `attribute vec3 aW; uniform vec4 uS[16]; varying vec3 vC; varying vec2 vW; void main(){ vec4 s=uS[int(aW.z+.5)]; vC=s.rgb*s.a; vW=aW.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec3 vC; varying vec2 vW; uniform float uT,uDim; void main(){ float u=vW.x/vW.y; float p=fract(uT*.22)*1.35; float a=.10+.20*(1.-u)*(1.-u)+.22*smoothstep(.16,0.,abs(u-p))*(1.-u*.6); gl_FragColor=vec4(vC*uDim*a,0.); }`,
+      vertexShader: `attribute vec3 aW; uniform vec4 uS[16]; varying vec3 vC; varying vec2 vW,vB; void main(){ vec4 s=uS[int(aW.z+.5)]; vC=s.rgb*s.a; vW=aW.xy; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vB=gl_Position.yw; }`,
+      fragmentShader: `varying vec3 vC; varying vec2 vW,vB; uniform float uT,uDim; uniform vec2 uLow; void main(){ float u=vW.x/vW.y; float p=fract(uT*.22)*1.35; float a=.10+.20*(1.-u)*(1.-u)+.22*smoothstep(.16,0.,abs(u-p))*(1.-u*.6); a*=clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.); gl_FragColor=vec4(vC*uDim*a,0.); }`,
     }),
   );
   mesh.frustumCulled = false;

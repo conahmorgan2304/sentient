@@ -84,6 +84,10 @@ export function createHouse(app) {
       const entity_ids = [...new Set(watched())];
       const rows = entity_ids.length ? await hass().callWS({type:"history/history_during_period", start_time:new Date(Date.now() - NOW * MINUTE).toISOString(), entity_ids, minimal_response:true, no_attributes:true, significant_changes_only:false}) : {};
       past = Object.fromEntries(Object.entries(rows || {}).map(([id, changes]) => [id, list(changes).map((row) => [(row.lu ?? row.lc ?? 0) * 1000, row.s])]));
+      for (const [id, changes] of Object.entries(past)) {   // what the recorder hasn't written down yet
+        const state = states()[id];
+        if (state && changes.at(-1)?.[1] !== state.state) changes.push([Date.parse(state.last_changed), state.state]);
+      }
     } catch { past ??= null; }   // no recorder, or not allowed: the view stays live only
     pastAt = Date.now();
     pastLoading = false;
@@ -98,6 +102,17 @@ export function createHouse(app) {
     let low = 0, high = rows.length;
     while (low < high) { const mid = low + high >> 1; if (rows[mid][0] <= at) low = mid + 1; else high = mid; }
     return low ? rows[low - 1] : null;
+  };
+  // the last time something was on: [from, to], with no end while it still is. Home Assistant's own "last changed" starts again
+  // at every restart, so a quiet room looked as if it had just moved and a door as if it had just been opened
+  const lastOn = (id) => {
+    const rows = past?.[id] || [], at = stamp(t), gone = ["unavailable", "unknown"];
+    let i = rows.length - 1;
+    while (i >= 0 && (rows[i][0] > at || rows[i][1] !== "on")) i--;
+    if (i < 0) return null;
+    let first = i;
+    for (let k = i - 1; k >= 0 && (rows[k][1] === "on" || gone.includes(rows[k][1])); k--) if (rows[k][1] === "on") first = k;
+    return {from:rows[first][0], to:rows[i + 1]?.[0] ?? null};
   };
   const stateOf = (id) => live() ? waiting.get(id)?.state ?? states()[id]?.state : changeAt(id, t)?.[1];
   const minutesSince = (when) => Math.max(0, (stamp(t) - when) / MINUTE);
@@ -129,16 +144,16 @@ export function createHouse(app) {
     const ages = room.motion.map((id) => {
       const state = stateOf(id);
       if (state === "on") return 0;
-      if (live()) return state === "off" ? minutesSince(Date.parse(states()[id].last_changed)) : NaN;
-      const rows = past?.[id] || [], at = stamp(t);
-      for (let i = rows.length - 1; i >= 0; i--) if (rows[i][0] <= at && rows[i][1] === "on") return minutesSince(rows[i + 1]?.[0] ?? at);
-      return NaN;
+      if (live() && state !== "off") return NaN;
+      const run = lastOn(id), changed = live() ? Date.parse(states()[id].last_changed) : stamp(t);
+      return run ? minutesSince(run.to ?? changed) : live() && !past?.[id]?.length && !pastLoading ? minutesSince(changed) : NaN;
     }).filter(Number.isFinite);
     return ages.length ? Math.min(...ages) : null;
   }
   const standsIn = (opening, contact) => roomOf(opening.room) ? opening.room : contact.room || home.rooms.find((room) => room.out)?.id || "";   // a shed's door is out in the garden
   const openNow = () => home.contacts.filter((contact) => stateOf(contact.id) === "on").map((contact) => {
-    const since = live() ? Date.parse(states()[contact.id]?.last_changed) : changeAt(contact.id, t)?.[0];
+    const run = lastOn(contact.id), changed = live() ? Date.parse(states()[contact.id]?.last_changed) : changeAt(contact.id, t)?.[0];
+    const since = run && run.to == null ? Math.min(run.from, changed) : changed;
     const drawn = home.openings.find((opening) => opening.sensor === contact.id);
     return {...contact, room:drawn ? standsIn(drawn, contact) : contact.room, opening:drawn, minutes:Number.isFinite(since) ? minutesSince(since) : 0};
   });
@@ -187,7 +202,7 @@ export function createHouse(app) {
   const line = (text) => `<span>${esc(text)}</span>`;
 
   /* ---------- The stage ---------- */
-  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}, uOut:{value:1}};
+  const uni = {uRes:{value:new T.Vector2()}, uPx:{value:1}, uT:{value:0}, uRain:{value:0}, uM:{value:80}, uOut:{value:1}, uLow:{value:new T.Vector2(-1, .1)}};
   const scene = new T.Scene(), cam = new T.PerspectiveCamera(20, 1, 100, 12000), canvas = $("house");
   const gl = new T.WebGLRenderer({canvas, antialias:true, alpha:true, premultipliedAlpha:true, powerPreference:"high-performance"});
   gl.setClearColor(0, 0);
@@ -312,6 +327,8 @@ export function createHouse(app) {
       uni.uM.value = s;
     }
     if (!shut) for (const F of FL) F.g.z = 0;
+    const floorOf = focus ? narrow ? V * .52 : V - 140 + (day ? 0 : 50) : V - foot;   // where the pictures or the buttons begin: no camera's view goes past it
+    uni.uLow.value.set(1 - 2 * floorOf / V, 80 / V);
     const D0 = V / 2 / Math.tan(Math.PI / 18);
     cam.aspect = W / V; cam.position.set(0, 0, D0); cam.near = D0 * .3; cam.far = D0 * 2.4;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -602,8 +619,8 @@ export function createHouse(app) {
     if (F.sight && lens === "watch") for (const [G, {camera, x, z, edge}] of eyes()) {
       if (G !== F) continue;
       const colour = seen(camera.id) ? HEED : CY, from = [x, eyeHeight(camera), z], ground = ([a, b]) => [a, .06, b];
-      L.seg(from, ground(edge[0]), colour, .55, 1.6); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6);
-      L.path(edge.map(ground), colour, .5, 1.6);
+      L.seg(from, ground(edge[0]), colour, .55, 1.6, 0, 3); L.seg(from, ground(edge.at(-1)), colour, .55, 1.6, 0, 3);
+      L.path(edge.map(ground), colour, .5, 1.6, 0, 3);
     }
     L.end(); F.fig.end();
   }

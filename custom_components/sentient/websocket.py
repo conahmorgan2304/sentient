@@ -79,6 +79,8 @@ from .const import (
     CONF_CLIP_SOURCE,
     CONF_CLIP_WHOSE,
     CONF_CLIP_LOOKS,
+    CONF_CLIP_SECOND_LOOK,
+    CONF_DOOR_ALERT_DETAILS,
     CONF_CLIP_DAYS,
     CONF_CLIP_KEEP,
     CONF_BUDGET_CLIPS,
@@ -364,7 +366,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("quiet", "Quiet & rooms", "mdi:weather-night", "When to keep it down, knowing when the house has gone to bed and woken up, and how rooms are worked out.", [
         CONF_QUIET_START, CONF_QUIET_END, CONF_BUSY_ENTITIES, CONF_SLEEP, CONF_SLEEP_MINUTES, CONF_SLEEP_IGNORE, CONF_BEDTIME_ROUTINES, CONF_SLEEP_ACTIONS,
-        CONF_WAKE_ACTIONS, "morning_alarms", "alarm_sensors", CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS, "floor_presence", "floor_hold_minutes",
+        CONF_WAKE_ACTIONS, "morning_alarms", "alarm_sensors", "alarm_ring", "alarm_actions", CONF_MOTION_WINDOW, CONF_PASS_THROUGH_AREAS, CONF_ROOMS_VIEW, CONF_OUTDOOR_AREAS, "floor_presence", "floor_hold_minutes",
         CONF_SUPPRESS_ENTITIES, CONF_SUPPRESS_SECONDS,
         CONF_BEDTIME, CONF_BEDTIME_LIGHTS, CONF_BEDTIME_CONTACTS,
     ]),
@@ -400,11 +402,11 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "ai_routing_primary_cost", "ai_routing_alternative_cost", "ai_routing_max_p95_ms", CONF_EVENT_CLIPS, CONF_CAMERA_COOLDOWN, CONF_LOOK_CACHE, CONF_CAMERA_PREFILTER,
     ]),
     ("clips", "Event clips", "mdi:filmstrip-box-multiple", "Watches Frigate's recorded clips from chosen cameras and writes down what happened — on the timeline, the Sentient page and for the voice. Never spoken. The clip is deleted once watched.", [
-        CONF_CLIP_WATCH, CONF_REWIND_VOICE, CONF_CLIP_CAMERAS, CONF_CLIP_SCOPE, CONF_CLIP_WHEN, CONF_CLIP_NOTIFY, CONF_CLIP_SOURCE, CONF_CLIP_WHOSE, CONF_CLIP_LOOKS,
+        CONF_CLIP_WATCH, CONF_REWIND_VOICE, CONF_CLIP_CAMERAS, CONF_CLIP_SCOPE, CONF_CLIP_WHEN, CONF_CLIP_NOTIFY, CONF_CLIP_SOURCE, CONF_CLIP_SECOND_LOOK, CONF_CLIP_WHOSE, CONF_CLIP_LOOKS,
         CONF_BUDGET_CLIPS, CONF_CLIP_DAYS, CONF_CLIP_KEEP, CONF_SHARED_CLIPS,
     ]),
     ("phone", "Phone notifications", "mdi:cellphone-message", "What also goes to people's phones.", [
-        CONF_NOTIFY_TARGETS, CONF_NOTIFY_WHEN, CONF_PHONE_BUTTONS, CONF_PHONE_APPS,
+        CONF_NOTIFY_TARGETS, CONF_NOTIFY_WHEN, CONF_DOOR_ALERT_DETAILS, CONF_PHONE_BUTTONS, CONF_PHONE_APPS,
         CONF_TELEGRAM_QUESTIONS, CONF_TELEGRAM_QUESTIONS_TO, CONF_TELEGRAM_QUESTION_KINDS, CONF_TELEGRAM_QUESTIONS_WHEN, CONF_TELEGRAM_QUESTIONS_PERSON, CONF_TELEGRAM_QUESTIONS_SPEAK,
     ]),
     ("safety", "Safety & security", "mdi:shield-home", "Smoke, CO, gas and leaks; doors left open; a check when everyone goes out, and \"make sure everything's ready for tonight\".", [
@@ -445,6 +447,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("trust", "What the house does by itself", "mdi:hand-okay", "For things the house decides to do on its own — routines you've let it take over and warming the heating before you're up — whether it just does them, says so first, or asks. Garage doors and gates always ask; locks and the alarm are never done by the house.", [
         CONF_TRUST_LIGHTS, CONF_TRUST_SWITCHES, CONF_TRUST_COVERS, CONF_TRUST_HEATING, "earned_freedom",
+        "offers_from_now_on",
     ]),
     ("away", "Away lights & holiday", "mdi:home-export-outline", "When everyone's out after dark, the lights copy how they were used at the same time last week, a few minutes either way, so the house looks lived in. Holiday mode adds: nothing said out loud but safety alerts (it goes to the phones, with visitors), chosen thermostats down to frost protection, and everything back to normal when you're home.", [
         CONF_AWAY_LIGHTS_ON, CONF_AWAY_PEOPLE, CONF_AWAY_LIGHTS, CONF_AWAY_AFTER,
@@ -1062,7 +1065,7 @@ def ws_glance(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         likely = None
     sleep = getattr(rt, "sleep", None)
     restless = {r["entity_id"] for r in sleep.never_rests()} if sleep is not None else set()
-    rows = rooms(hass, likely, restless, set(rt.options.get(CONF_OUTDOOR_AREAS) or []))
+    rows = rooms(hass, likely, restless, set(rt.options.get(CONF_OUTDOOR_AREAS) or []), rt.tracker.ended)
     connection.send_result(msg["id"], {"on": True, "rooms": rows, "summary": summary(rows)})
 
 
@@ -1951,6 +1954,8 @@ DEPENDS: dict[str, str] = {
     "goal_plans": "house_model",
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
+    "alarm_ring": "morning_alarms",
+    "alarm_actions": "alarm_ring",
     "floor_hold_minutes": "floor_presence",
     "personal_phone_rooms": "personal_find_phone",
     "personal_android_timer_phones": "personal_find_phone",
@@ -2016,7 +2021,7 @@ DEPENDS: dict[str, str] = {
     "zone_door_sensors": "zone_visits",
     **{k: "faces" for k in ("face_people", "face_cameras", "face_forget_hours")},
     CONF_REWIND_VOICE: CONF_CLIP_WATCH,
-    **{k: "clip_watch" for k in ("clip_cameras", "clip_scope", "clip_when", "clip_notify", "clip_source", "clip_whose", "clip_looks", "clip_days", "clip_keep", "budget_clips")},
+    **{k: "clip_watch" for k in ("clip_cameras", "clip_scope", "clip_when", "clip_notify", "clip_source", "clip_second_look", "clip_whose", "clip_looks", "clip_days", "clip_keep", "budget_clips")},
     **{k: "energy_insight" for k in ("energy_price", "energy_currency")},
     **{k: "utility_insight" for k in ("utility_leak_alerts", "utility_meters", "utility_flow_sensors")},
     "foresight_time": "foresight", "reflection_time": "reflection",
@@ -3085,7 +3090,10 @@ async def ws_items_save(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
             async with announcements.write_lock:
                 announcements.upsert(item)
         else:
-            entry.runtime_data.lists[store_of(msg["kind"])].upsert(item)
+            items = entry.runtime_data.lists[store_of(msg["kind"])]
+            if msg["kind"] == "offers" and (old := items.items.get(item.get("id") or "")) is not None:
+                item = entry.runtime_data.offers.edited(old, item)
+            items.upsert(item)
     except OSError:
         connection.send_error(msg["id"], "storage_error", "The schedule could not be saved.")
         return

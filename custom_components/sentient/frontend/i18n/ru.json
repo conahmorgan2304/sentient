@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Показать весь этаж",
  "Redo": "Повторить",
  "Switch on House view in Sentient settings.": "Включите «Вид дома» в настройках Sentient.",
- "NO LONGER EXISTS": "БОЛЬШЕ НЕ СУЩЕСТВУЕТ"
+ "NO LONGER EXISTS": "БОЛЬШЕ НЕ СУЩЕСТВУЕТ",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Не спрашивать: сказать и сделать (только свет, выключатели, шторы, отопление и плееры)"
 }

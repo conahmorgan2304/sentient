@@ -93,6 +93,8 @@ from .const import (
     CONF_CLIP_SOURCE,
     CONF_CLIP_WHOSE,
     CONF_CLIP_LOOKS,
+    CONF_CLIP_SECOND_LOOK,
+    CONF_DOOR_ALERT_DETAILS,
     CONF_CLIP_DAYS,
     CONF_CLIP_KEEP,
     CONF_BUDGET_CLIPS,
@@ -104,6 +106,7 @@ from .const import (
     CONF_FACE_TEACH_CAMERAS,
     CONF_BACKUP_AI,
     CONF_SMART_AI,
+    CONF_OFFERS_FROM_NOW_ON,
     CONF_PHONE_BUTTONS,
     CONF_PHONE_APPS,
     PHONE_BUTTON_KINDS,
@@ -698,6 +701,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Optional("alarm_sensors", **d("alarm_sensors", [])): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="sensor", device_class="timestamp", multiple=True)
             ),
+            vol.Required("alarm_ring", **d("alarm_ring", False)): selector.BooleanSelector(),
+            vol.Optional("alarm_actions", **d("alarm_actions", [])): selector.ActionSelector(),
             vol.Required(CONF_FORESIGHT, **d(CONF_FORESIGHT, True)): selector.BooleanSelector(),
             vol.Required(CONF_FORESIGHT_TIME, **d(CONF_FORESIGHT_TIME, DEFAULT_FORESIGHT_TIME)): selector.TimeSelector(),
             vol.Optional(CONF_APPLIANCES, **d(CONF_APPLIANCES, [])): selector.EntitySelector(
@@ -928,6 +933,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             **{vol.Required(key, **d(key, "do")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=TRUST_LEVELS, translation_key="trust_level"))
                for key in (CONF_TRUST_LIGHTS, CONF_TRUST_SWITCHES, CONF_TRUST_COVERS, CONF_TRUST_HEATING)},
+            vol.Required(CONF_OFFERS_FROM_NOW_ON, **d(CONF_OFFERS_FROM_NOW_ON, True)): selector.BooleanSelector(),
             vol.Required(CONF_FREEDOM, **d(CONF_FREEDOM, True)): selector.BooleanSelector(),
             vol.Required(CONF_WELCOME, **d(CONF_WELCOME, False)): selector.BooleanSelector(),
             vol.Optional(CONF_WELCOME_PEOPLE, **d(CONF_WELCOME_PEOPLE, [])): selector.EntitySelector(
@@ -984,6 +990,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_CLIP_SOURCE, **d(CONF_CLIP_SOURCE, CLIP_SOURCES[0])): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=CLIP_SOURCES, translation_key="clip_source")
             ),
+            vol.Required(CONF_CLIP_SECOND_LOOK, **d(CONF_CLIP_SECOND_LOOK, False)): selector.BooleanSelector(),
             vol.Required(CONF_CLIP_WHOSE, **d(CONF_CLIP_WHOSE, False)): selector.BooleanSelector(),
             vol.Optional(CONF_CLIP_LOOKS, **d(CONF_CLIP_LOOKS, "")): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)
@@ -1069,6 +1076,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                     options=NOTIFY_KINDS, multiple=True, mode=selector.SelectSelectorMode.LIST, translation_key="notify_when"
                 )
             ),
+            vol.Required(CONF_DOOR_ALERT_DETAILS, **d(CONF_DOOR_ALERT_DETAILS, True)): selector.BooleanSelector(),
             vol.Optional(CONF_PHONE_BUTTONS, **d(CONF_PHONE_BUTTONS, [])): selector.SelectSelector(
                 selector.SelectSelectorConfig(
                     options=PHONE_BUTTON_KINDS, multiple=True, mode=selector.SelectSelectorMode.LIST, translation_key="phone_buttons"
