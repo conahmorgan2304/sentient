@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient আপডেট হওয়ার পর খোলা পাতা ও দেয়ালের ট্যাবলেট নিজেই আবার লোড হয়, যখন কেউ সেগুলো ব্যবহার করছে না।",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "আপডেটের পর Sentient-এর পৃষ্ঠার সব অংশ এখন একসঙ্গে নতুন করে খোলে। একটি অংশের পুরোনো সংরক্ষিত কপির কারণে ফোনে স্মৃতির মানচিত্র ফাঁকা থাকতে পারত।",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "সেটিংসে ইঞ্জিন বেছে নিলেই ব্যাকআপ শোনা ও বলা চালু হয়, রিস্টার্ট ছাড়াই।",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "ব্যাকআপ কোন কণ্ঠে কথা বলবে তা এখন সেটিংসের ভয়েস ব্যাকআপ অংশে বেছে নিতে পারেন।"
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "ব্যাকআপ কোন কণ্ঠে কথা বলবে তা এখন সেটিংসের ভয়েস ব্যাকআপ অংশে বেছে নিতে পারেন।",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "রিস্টার্টের কারণে দরজার সতর্কতায় আটকে থাকা দেয়ালের ট্যাবলেট নিজেই তার স্বাভাবিক পাতায় ফিরে যায়।",
+ "{a} is back on its usual page after a restart": "রিস্টার্টের পর {a} আবার তার স্বাভাবিক পাতায় ফিরেছে"
 }

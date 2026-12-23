@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Відкриті сторінки й настінні планшети самі завантажуються знову після оновлення Sentient, коли ними ніхто не користується.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Після оновлення всі частини сторінок Sentient тепер завантажуються разом. Через стару збережену копію однієї частини карта спогадів на телефоні могла залишатися порожньою.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Резервний слух і мовлення вмикаються, щойно ви виберете рушії в налаштуваннях, без перезапуску.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Тепер можна вибрати, яким голосом говорить резервний синтез, у налаштуваннях голосового резерву."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Тепер можна вибрати, яким голосом говорить резервний синтез, у налаштуваннях голосового резерву.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Настінний планшет, який після перезапуску залишився на сповіщенні біля дверей, сам повертається на свою звичну сторінку.",
+ "{a} is back on its usual page after a restart": "{a}: після перезапуску знову звична сторінка"
 }

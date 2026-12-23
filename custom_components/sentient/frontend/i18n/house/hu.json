@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "A nyitott oldalak és fali tabletek a Sentient frissítése után maguktól újratöltődnek, amikor senki sem használja őket.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Frissítés után a Sentient oldalainak minden része mostantól együtt töltődik be. Egy rész régi, mentett másolata miatt a telefonon üres maradhatott az emléktérkép.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "A tartalék hallás és beszéd azonnal elindul, amint kiválasztod a motorokat a Beállításokban, újraindítás nélkül.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "A Beállítások hangtartalék részében kiválaszthatod, milyen hangon beszéljen a tartalék."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "A Beállítások hangtartalék részében kiválaszthatod, milyen hangon beszéljen a tartalék.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Az a fali tablet, amelyet egy újraindítás az ajtóriasztáson hagyott, magától visszatér a megszokott oldalára.",
+ "{a} is back on its usual page after a restart": "{a} újraindítás után ismét a megszokott oldalán van"
 }

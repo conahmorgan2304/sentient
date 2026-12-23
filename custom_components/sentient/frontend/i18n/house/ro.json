@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Paginile și tabletele de perete deschise se reîncarcă singure după o actualizare Sentient, când nu le folosește nimeni.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "După o actualizare, toate părțile paginilor Sentient se încarcă acum împreună. O copie veche salvată a unei părți putea lăsa goală harta amintirilor pe telefon.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Ascultarea și vorbirea de rezervă pornesc imediat ce alegi motoarele în Setări, fără repornire.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Poți alege cu ce voce vorbește rezerva, în partea despre rezerva vocală din Setări."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Poți alege cu ce voce vorbește rezerva, în partea despre rezerva vocală din Setări.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "O tabletă de perete rămasă pe o alertă de la ușă după o repornire revine singură la pagina ei obișnuită.",
+ "{a} is back on its usual page after a restart": "{a} a revenit la pagina obișnuită după o repornire"
 }

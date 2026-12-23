@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient가 업데이트되면 아무도 사용하지 않을 때 열린 페이지와 벽면 태블릿이 스스로 다시 로드됩니다.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "업데이트 후 이제 Sentient 페이지의 모든 부분이 함께 새로 불러와집니다. 한 부분의 오래된 저장본 때문에 휴대폰에서 기억 지도가 비어 보일 수 있었습니다.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "설정에서 엔진을 선택하면 예비 듣기와 말하기가 재시작 없이 바로 시작됩니다.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "백업이 어떤 목소리로 말할지 설정의 음성 백업에서 고를 수 있습니다."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "백업이 어떤 목소리로 말할지 설정의 음성 백업에서 고를 수 있습니다.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "다시 시작 때문에 현관 알림에 멈춰 있던 벽면 태블릿이 스스로 평소 페이지로 돌아갑니다.",
+ "{a} is back on its usual page after a restart": "{a}: 다시 시작한 뒤 평소 페이지로 돌아왔습니다"
 }

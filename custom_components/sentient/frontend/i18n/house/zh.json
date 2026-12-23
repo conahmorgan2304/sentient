@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentient 更新后，打开的页面和壁挂平板会在没有人使用时自行重新加载。",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "更新后，Sentient 页面的所有部分现在会一起重新加载。某个部分的旧保存副本可能会让手机上的记忆地图一片空白。",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "在设置中选好引擎后，备用听写和朗读立即启用，无需重启。",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "现在可以在设置的语音备用部分选择备用服务用哪种声音说话。"
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "现在可以在设置的语音备用部分选择备用服务用哪种声音说话。",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "因重启而停留在门口警报的壁挂平板，会自行回到平常的页面。",
+ "{a} is back on its usual page after a restart": "{a}在重启后已回到平常的页面"
 }

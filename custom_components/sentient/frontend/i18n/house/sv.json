@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Öppna sidor och väggplattor laddar om sig själva efter en Sentient-uppdatering, när ingen använder dem.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Efter en uppdatering läses alla delar av Sentients sidor nu in tillsammans. En gammal sparad kopia av en del kunde lämna minneskartan tom på en telefon.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Reserv för att höra och tala startar så snart du väljer motorerna i Inställningar, utan omstart.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Du kan välja vilken röst reserven talar med, under röstreserven i Inställningar."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Du kan välja vilken röst reserven talar med, under röstreserven i Inställningar.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "En väggplatta som en omstart lämnade på ett dörrlarm går själv tillbaka till sin vanliga sida.",
+ "{a} is back on its usual page after a restart": "{a} är tillbaka på sin vanliga sida efter en omstart"
 }

@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "تُعيد الصفحات والشاشات الجدارية المفتوحة تحميل نفسها بعد تحديث Sentient، عندما لا يستخدمها أحد.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "بعد التحديث تُفتح كل أجزاء صفحات Sentient معًا. كانت نسخة قديمة محفوظة من أحد الأجزاء قد تترك خريطة الذكريات فارغة على الهاتف.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "يبدأ السمع والنطق الاحتياطيان بمجرد اختيارك المحركات في الإعدادات، دون إعادة تشغيل.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "يمكنك اختيار الصوت الذي يتحدث به البديل، من الإعدادات ← النسخة الاحتياطية للصوت."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "يمكنك اختيار الصوت الذي يتحدث به البديل، من الإعدادات ← النسخة الاحتياطية للصوت.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "الجهاز اللوحي الجداري الذي تركته إعادة التشغيل على تنبيه الباب يعود إلى صفحته المعتادة من تلقاء نفسه.",
+ "{a} is back on its usual page after a restart": "عاد {a} إلى صفحته المعتادة بعد إعادة التشغيل"
 }

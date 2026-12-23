@@ -217,6 +217,7 @@ class SentientRuntime:
     screen: Screen
     threads: Any = None  # things to ask about later
     popups: Any = None  # camera pop-ups on the wall tablets
+    alert_screens: Any = None  # tablets a restart left on a door alert
     selfaware: Any = None  # what it can do now, and how its behaviour is going down
     heat_prog: Any = None  # the heating schedule: programmes of on/off periods for chosen heaters
     inner: Any = None  # corrections it learns from, an unusual day, next-room guesses and its thoughts
@@ -858,6 +859,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
 
     entry.runtime_data.popups = popups = Popups(hass, options, get_rt)
     visitors.on_ring = lambda trigger: popups.ring(trigger, popups.options.get(CONF_DOOR_CAMERA))
+    from .alert_screens import AlertScreens
+
+    entry.runtime_data.alert_screens = alert_screens = AlertScreens(hass, entry.entry_id, options, get_rt)
+    entry.async_on_unload(alert_screens.async_stop)
+    await alert_screens.async_start()
     from .account_memory import AccountMemory
     from .ground_control import KEY as GROUND_CONTROL_KEY, GroundControl
     from .personal import PersonalAssistance
@@ -1266,6 +1272,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.learner.options = options
     entry.runtime_data.visitors.configure(options)
     entry.runtime_data.popups.options = options
+    await entry.runtime_data.alert_screens.async_configure(options)
     entry.runtime_data.spots.options = options
     entry.runtime_data.health.options = options
     entry.runtime_data.watchdog.options = options
@@ -1563,7 +1570,9 @@ def _register_services(hass: HomeAssistant) -> None:
         _runtime(hass).screen.dismiss(call.data.get("card_id"))
 
     async def reserve_tablet_camera(call: ServiceCall) -> None:
-        await _runtime(hass).popups.async_reserve(call.data["tablets"], call.data["seconds"])
+        rt = _runtime(hass)
+        await rt.alert_screens.async_reserved(call.data["tablets"], call.data["seconds"])  # before the page changes
+        await rt.popups.async_reserve(call.data["tablets"], call.data["seconds"])
 
     async_register_admin_service(
         hass, DOMAIN, "reserve_tablet_camera", reserve_tablet_camera,

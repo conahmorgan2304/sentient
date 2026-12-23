@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "หน้าและแท็บเล็ตติดผนังที่เปิดอยู่จะโหลดใหม่เองหลังจาก Sentient อัปเดต เมื่อไม่มีใครใช้งาน",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "หลังอัปเดต ทุกส่วนของหน้า Sentient จะโหลดใหม่พร้อมกัน สำเนาเก่าที่บันทึกไว้ของบางส่วนเคยทำให้แผนที่ความทรงจำว่างเปล่าบนโทรศัพท์ได้",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "การฟังและการพูดสำรองเริ่มทำงานทันทีที่คุณเลือกเอนจินในการตั้งค่า โดยไม่ต้องรีสตาร์ต",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "เลือกได้แล้วว่าจะให้ระบบสำรองพูดด้วยเสียงไหน ในส่วนเสียงสำรองของการตั้งค่า"
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "เลือกได้แล้วว่าจะให้ระบบสำรองพูดด้วยเสียงไหน ในส่วนเสียงสำรองของการตั้งค่า",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "แท็บเล็ตติดผนังที่ค้างอยู่ที่การแจ้งเตือนประตูหลังรีสตาร์ตจะกลับไปหน้าปกติเอง",
+ "{a} is back on its usual page after a restart": "{a} กลับไปหน้าปกติแล้วหลังรีสตาร์ต"
 }

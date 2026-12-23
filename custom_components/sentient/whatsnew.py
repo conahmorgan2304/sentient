@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.99.0": [
+        "A wall tablet left on a door alert by a restart goes back to its usual page by itself.",
+    ],
     "1.98.2": [
         "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.",
         "You can choose which voice the backup speaks in, under Settings → Voice backup.",

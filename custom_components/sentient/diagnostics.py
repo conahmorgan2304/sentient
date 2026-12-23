@@ -49,6 +49,7 @@ async def async_get_config_entry_diagnostics(hass: HomeAssistant, entry: Sentien
             "retained_summaries": len(rt.clipwatch.items),
             "skipped": dict(rt.clipwatch.skipped),
         },
+        "alert_screens": {"enabled": rt.alert_screens.enabled, "put_back": list(rt.alert_screens.cleared)},
         "shared_clip_analysis": rt.clip_analysis.describe(),
         "event_evidence": {"enabled": rt.security_events.on("security_event_evidence"),
                            "retained": len(rt.security_events.items), "mqtt_subscribed": rt.security_events._unsub is not None},

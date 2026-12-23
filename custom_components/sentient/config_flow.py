@@ -23,6 +23,7 @@ from .frigate_labels import CONF_FRIGATE_LABELS
 from .ground_control import MIN_SCORE as GROUND_CONTROL_MIN_SCORE
 from .ground_control import CONF_MEMORY_MIN_SCORE, default_memory_min_score
 from .topics import CONF_ROOM_HANDOFF
+from .alert_screens import CONF_CLEAR_ALERTS
 from .popups import CONF_POPUPS, CONF_POPUP_SECONDS, DEFAULT_POPUP_SECONDS, MAX_POPUP_SECONDS, MIN_POPUP_SECONDS
 from .sessions import CONF_SESSIONS, CONF_SESSION_SECONDS, CONF_GUARDED, CONF_UNDO, CONF_EVIDENCE, CONF_INCIDENTS
 from .security_events import (CONF_EVENT_EVIDENCE, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_EVENT_ZONES,
@@ -514,6 +515,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.NumberSelectorConfig(min=MIN_POPUP_SECONDS, max=MAX_POPUP_SECONDS, step=1,
                                               unit_of_measurement="s", mode=selector.NumberSelectorMode.BOX)
             ),
+            vol.Required(CONF_CLEAR_ALERTS, **d(CONF_CLEAR_ALERTS, True)): selector.BooleanSelector(),
             vol.Optional(CONF_SCREEN_ACTIONS, **d(CONF_SCREEN_ACTIONS, [])): selector.ActionSelector(),
             vol.Optional(CONF_SCREEN_CLEAR_ACTIONS, **d(CONF_SCREEN_CLEAR_ACTIONS, [])): selector.ActionSelector(),
             vol.Optional(CONF_ANIMAL_SENSORS, **d(CONF_ANIMAL_SENSORS, [])): selector.EntitySelector(
