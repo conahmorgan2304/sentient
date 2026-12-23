@@ -78,6 +78,7 @@ class AlertScreens:
         self._timers: dict[str, Callable[[], None]] = {}
         self._unsubs: list[Callable[[], None]] = []
         self._asking: set[str] = set()
+        self._requested: dict[str, str] = {}
         self.cleared: list[dict[str, Any]] = []  # the last few tablets put back, for diagnostics
 
     @property
@@ -110,6 +111,9 @@ class AlertScreens:
             unsub()
         self._unsubs.clear()
         self._timers.clear()
+        self._asking.clear()
+        self._requested.clear()
+        self._cut.clear()
         if self._watching:
             self._watching()
             self._watching = None
@@ -143,6 +147,8 @@ class AlertScreens:
             until = max(dt_util.parse_datetime(note["until"]) or now, now + timedelta(seconds=seconds))
             note["until"] = until.isoformat()
             self._learning[service] = now + LEARN
+            self._requested.pop(service, None)
+            self._asking.discard(service)
             self._cut.pop(service, None)  # a new alert has its own script to put the tablet back
             self._expire_later(service)
         self._watch()
@@ -205,7 +211,7 @@ class AlertScreens:
         if page in _UNSET or default in _UNSET or hold in _UNSET:
             return  # not back yet; its next change comes here again
         if note["page"] is None or page != note["page"] or hold == STATE_ON:
-            if self._cut[service] and page != note["page"]:
+            if page == self._requested.get(service) and page != note["page"]:
                 self._put_back(service, page)
             self._drop(service)
             return
@@ -219,11 +225,25 @@ class AlertScreens:
             _LOGGER.warning("Sentient couldn't take %s off the alert a restart left on it", self._name(service))
             self._drop(service)
             return
-        self._cut[service] += 1
         self._asking.add(service)
-        self.hass.async_create_task(self._async_ask(service, home), eager_start=False)
+        self.hass.async_create_task(self._async_ask(service), eager_start=False)
 
-    async def _async_ask(self, service: str, home: str) -> None:
+    async def _async_ask(self, service: str) -> None:
+        # This task starts on a later turn. A new alert, Hold, a manual page
+        # change or an unload may have cancelled the recovery in the meantime.
+        note = self._notes.get(service)
+        if (not self.enabled or service not in self._cut or note is None or self.hass.state is not CoreState.running):
+            self._asking.discard(service)
+            return
+        page, default, hold = (self._state(service, key) for key in ("page", "default", "hold"))
+        home = default if default not in (None, page) else note["before"]
+        if (page != note["page"] or page in _UNSET or default in _UNSET or hold in _UNSET or hold == STATE_ON
+                or self._left(service) or home in (None, page)):
+            self._asking.discard(service)
+            self._try(service)
+            return
+        self._cut[service] += 1
+        self._requested[service] = home
         try:
             async with asyncio.timeout(CALL_TIMEOUT):
                 await self.hass.services.async_call(
@@ -309,6 +329,8 @@ class AlertScreens:
         if self._notes.pop(service, None) is None:
             return
         self._learning.pop(service, None)
+        self._requested.pop(service, None)
+        self._asking.discard(service)
         self._cut.pop(service, None)
         if unsub := self._timers.pop(service, None):
             unsub()

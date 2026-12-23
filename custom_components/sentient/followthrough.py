@@ -20,7 +20,7 @@ import logging
 from typing import TYPE_CHECKING, Any
 
 from homeassistant.const import EVENT_CALL_SERVICE, EVENT_STATE_CHANGED
-from homeassistant.core import Event, HomeAssistant, ServiceCall, callback
+from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.event import async_call_later
 from homeassistant.util import dt as dt_util
 
@@ -304,14 +304,9 @@ class FollowThrough:
         want = expected(domain, service, data)
         if want is None:
             return
-        try:
-            from homeassistant.helpers.service import async_extract_referenced_entity_ids
+        from .verify import targets as resolve_targets
 
-            call = ServiceCall(self.hass, domain, service, data)
-            selected = async_extract_referenced_entity_ids(self.hass, call)
-            targets = sorted(e for e in {*selected.referenced, *selected.indirectly_referenced} if e.startswith(f"{domain}."))
-        except Exception:  # noqa: BLE001
-            targets = [e for e in ([data.get("entity_id")] if isinstance(data.get("entity_id"), str) else data.get("entity_id") or [])]
+        targets = resolve_targets(self.hass, domain, service, data)
         if not targets or len(targets) > 6:
             return  # whole-house commands are too broad to judge sensibly
 

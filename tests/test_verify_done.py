@@ -227,3 +227,15 @@ def test_the_honest_line_is_in_the_house_language():
     assert verify.honest_line(_outcome(), "pl") == "Poprosiłem urządzenie heating o 21 stopni, ale jeszcze się nie zmieniło."
     for template in verify.TEMPLATES:
         assert phrases.label(template, "pl") != template, template
+
+
+async def test_area_targets_work_without_the_retired_service_helper(hass, monkeypatch):
+    from homeassistant.helpers import area_registry, service
+
+    area = area_registry.async_get(hass).async_create("Workshop")
+    registry = entity_registry.async_get(hass)
+    lamp = registry.async_get_or_create("light", "test", "lamp")
+    registry.async_update_entity(lamp.entity_id, area_id=area.id)
+    hass.states.async_set(lamp.entity_id, "off")
+    monkeypatch.setattr(service, "async_extract_referenced_entity_ids", None, raising=False)
+    assert verify.targets(hass, "light", "turn_on", {"area_id": area.id}) == [lamp.entity_id]

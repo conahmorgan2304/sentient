@@ -25,7 +25,7 @@ import logging
 from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.core import Context, Event, HomeAssistant, callback
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_point_in_time
 from homeassistant.helpers.storage import Store
@@ -45,6 +45,25 @@ KEEP_DAYS = 3
 LEAD = timedelta(seconds=5)  # a phone moves its sensor on in the very second it rings, so be just ahead of that
 
 
+def _confirmed(hass: HomeAssistant, actions: list[dict[str, Any]], context: Context) -> bool:
+    """Only simple power changes with a report tied to this run are verifiable here."""
+    from .sleep import _targets
+
+    for action in actions:
+        service = action.get("action") or action.get("service")
+        targets = _targets(action)
+        if (not isinstance(service, str) or not targets or action.get("data") or action.get("data_template")
+                or service.split(".")[0] not in {"light", "switch", "fan", "input_boolean"}
+                or service.partition(".")[2] not in {"turn_on", "turn_off"}):
+            return False
+        for target in targets:
+            state = hass.states.get(target)
+            if (state is None or state.state != service.rsplit("_", 1)[1]
+                    or context.id not in (state.context.id, state.context.parent_id)):
+                return False
+    return bool(actions)
+
+
 class Mornings:
     def __init__(self, hass: HomeAssistant, options: dict[str, Any], entry_id: str = "",
                  rt_getter: Callable[[], Any] = lambda: None) -> None:
@@ -52,6 +71,7 @@ class Mornings:
         self._rt = rt_getter
         self._store: Store[dict[str, Any]] | None = Store(hass, 1, f"{DOMAIN}.{entry_id}.mornings") if entry_id else None
         self._started = False
+        self._generation = 0
         self._timer: Callable[[], None] | None = None
         self._ran_on = ""  # local date the alarm's actions last ran, kept across a restart
         self._handled: set[tuple[str, str]] = set()  # (sensor, alarm time) already dealt with
@@ -68,6 +88,8 @@ class Mornings:
     @options.setter
     def options(self, value: dict[str, Any]) -> None:
         was = self.enabled
+        if any(self._options.get(k) != value.get(k) for k in (CONF_MORNINGS, CONF_RING, CONF_RING_ACTIONS, CONF_ALARM_SENSORS)):
+            self._generation += 1
         self._options = value
         if self.enabled != was:
             self._notify()  # switched on or off: the House sensor shows or drops the next alarm
@@ -101,6 +123,7 @@ class Mornings:
     @callback
     def async_stop(self) -> None:
         self._started = False
+        self._generation += 1
         self._schedule()
         if self._unsub:
             self._unsub()
@@ -194,12 +217,16 @@ class Mornings:
                     or when.date().isoformat() == self._ran_on or (entity_id, when.isoformat()) in self._handled):
                 continue
 
+            generation = self._generation
+
             @callback
             def ring(_now: datetime, when: datetime = when, entity_id: str = entity_id) -> None:
+                if generation != self._generation:
+                    return
                 self._timer = None
                 self._handled = {(entity, at) for entity, at in self._handled if at[:10] >= when.date().isoformat()}
                 self._handled.add((entity_id, when.isoformat()))
-                self.hass.async_create_task(self._ring(when, entity_id))
+                self.hass.async_create_task(self._ring(when, entity_id, generation))
 
             self._timer = async_track_point_in_time(self.hass, ring, when - LEAD)
             return
@@ -214,19 +241,40 @@ class Mornings:
                     if row.domain == "device_tracker" and (state := self.hass.states.get(row.entity_id)) is not None]
         return bool(trackers) and "home" not in trackers
 
-    async def _ring(self, when: datetime, entity_id: str) -> None:
+    async def _ring(self, when: datetime, entity_id: str, generation: int) -> None:
+        def current() -> bool:
+            return (self._started and self.enabled and self.options.get(CONF_RING) and self._generation == generation
+                    and (when, entity_id) in self._by_phone())
+
+        if not current() or self._ran_on == when.date().isoformat():
+            return
         if self._phone_away(entity_id):
             self._note("mode", "The morning alarm rang, but its phone isn't at home, so nothing was switched on")
             self._schedule()  # another phone may still have one this morning
             return
+        previous = self._ran_on
         self._ran_on = when.date().isoformat()  # before running: a restart in the middle mustn't do it twice
         if self._store is not None:
             try:
                 await self._store.async_save({"ran_on": self._ran_on})
             except OSError:
                 _LOGGER.exception("Sentient couldn't note that the morning alarm rang")
+        if not self._started:
+            return  # the unloaded instance must not write over its replacement
+        if not current() or self._phone_away(entity_id):
+            # The reservation prevents duplicate starts during the write. No action
+            # started, so a moved alarm can still run later this morning.
+            self._ran_on = previous
+            if self._store is not None:
+                try:
+                    await self._store.async_save({"ran_on": previous})
+                except OSError:
+                    _LOGGER.exception("Sentient couldn't clear a cancelled morning alarm")
+            self._schedule()
+            return
         self._schedule()
         from .never import names, touches
+        from .own import own_context
         from .shortcuts import async_run_actions
         from .sleep import _targets
 
@@ -236,17 +284,23 @@ class Mornings:
             self._note("health", failed, names(self.hass, hit))
             return
         gone = [state.name if state else entity for action in actions for entity in _targets(action)
-                if (state := self.hass.states.get(entity)) is None or state.state == "unavailable"]
+                if (state := self.hass.states.get(entity)) is None or state.state in ("unknown", "unavailable")]
+        context = own_context(self.hass, "morning alarm")
         try:
-            await async_run_actions(self.hass, actions, "morning alarm")
+            await async_run_actions(self.hass, actions, "morning alarm", context=context, before_run=lambda: (
+                current() and not self._phone_away(entity_id) and not touches(self.hass, actions)))
         except Exception as err:  # noqa: BLE001
+            if not current():
+                return
             _LOGGER.warning("Sentient morning alarm actions failed: %s", err)
             self._note("health", failed, str(err)[:200])
             return
         if gone:
             self._note("health", "Something you set for the morning alarm was offline", ", ".join(gone))
-        else:
+        elif _confirmed(self.hass, actions, context):
             self._note("mode", "The morning alarm rang, so what you set for it was done")
+        else:
+            self._note("mode", "Home Assistant accepted the morning alarm actions. Device changes were not checked")
 
     def _note(self, kind: str, text: str, detail: str | None = None) -> None:
         if (rt := self._rt()) is not None:

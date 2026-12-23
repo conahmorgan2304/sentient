@@ -306,3 +306,29 @@ async def test_other_esphome_devices_are_ignored(hass, hass_storage):
     await _sentient(hass)
     await _alert(hass, "plain_node_notification")
     assert KEY not in hass_storage or hass_storage[KEY]["data"]["tablets"] == {}
+
+
+@pytest.mark.parametrize("during", ["hold", "other_page", "new_alert", "unload", "disable"])
+async def test_a_queued_recovery_rechecks_the_tablet_before_moving_it(hass, hass_storage, during):
+    _cut_short(hass_storage)
+    hall = Tablet(hass, HALL, "AA:01")
+    asked = _selects(hass)
+    hass.set_state(CoreState.not_running)
+    screens = (await _sentient(hass)).runtime_data.alert_screens
+    await _finish_starting(hass)
+    hall.is_on("cams/alert")
+    screens._try(HALL)  # queues the select call for the next event-loop turn
+    assert HALL in screens._asking
+    if during == "hold":
+        hall.is_on("cams/alert", hold="on")
+    elif during == "other_page":
+        hall.opens("main/music")
+    elif during == "new_alert":
+        await screens.async_reserved([HALL], 45)
+    elif during == "unload":
+        screens.async_stop()
+    else:
+        await screens.async_configure({alert_screens.CONF_CLEAR_ALERTS: False})
+    await hass.async_block_till_done()
+    assert not asked and not screens.cleared
+    assert hall.page == ("main/music" if during == "other_page" else "cams/alert")

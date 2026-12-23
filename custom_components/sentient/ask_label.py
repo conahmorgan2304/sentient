@@ -87,6 +87,7 @@ def note_change(hass: HomeAssistant, options: dict[str, Any], event: Any, held: 
             continue
         change = held.get(entity_id, {"state": state, "power": False, "temperature": None})
         before = change["state"]
+        change.setdefault("contexts", set()).add(event.context.id)
         if service in ("turn_on", "toggle") and before.state == "off":
             change["power"] = True
         if entity_id.startswith("climate."):
@@ -123,8 +124,9 @@ async def async_put_back(hass: HomeAssistant, held: dict[str, dict[str, Any]], *
     """Put each device back once: (entity id, name, whether it reports being back)."""
     from . import verify
     from .own import own_context
+    from .never import blocked
 
-    calls, names = [], {}
+    calls, names, expected = [], {}, {}
     for entity_id, change in held.items():
         before = change["state"]
         names[entity_id] = before.name if isinstance(before.name, str) else entity_id
@@ -137,13 +139,25 @@ async def async_put_back(hass: HomeAssistant, held: dict[str, dict[str, Any]], *
                 todo.append(("climate", "set_hvac_mode", {"hvac_mode": "off"}, ("state", "off")))
             else:
                 todo.append((entity_id.split(".", 1)[0], "turn_off", {}, ("off", None)))
+        expected[entity_id] = len(todo)
+        contexts = set(change.get("contexts", ()))
         for domain, service, data, want in todo:
+            current = hass.states.get(entity_id)
+            # A person or another automation may have taken over, including
+            # between restoring the setpoint and switching a thermostat off.
+            if (blocked(hass, entity_id) or current is None or current.state in ("unknown", "unavailable")
+                    or (current.context.id not in contexts and current.context.parent_id not in contexts)):
+                break
+            context = own_context(hass, why)
+            contexts.add(context.id)
             try:
                 async with asyncio.timeout(10):
                     await hass.services.async_call(domain, service, {"entity_id": entity_id, **data}, blocking=True,
-                                                   context=own_context(hass, why))
+                                                   context=context)
             except Exception:  # noqa: BLE001 - what the device reports decides what's said
                 _LOGGER.debug("Couldn't put %s back", entity_id, exc_info=True)
             calls.append(verify.Call(entity_id, want, time.monotonic()))
-    bad = {o["entity_id"] for o in await verify.async_settle(hass, calls) if o["status"] is False}
-    return [(entity_id, name, entity_id not in bad) for entity_id, name in names.items()]
+    for outcome in await verify.async_settle(hass, calls):
+        if outcome["status"] is True:
+            expected[outcome["entity_id"]] -= 1
+    return [(entity_id, name, expected[entity_id] == 0) for entity_id, name in names.items()]

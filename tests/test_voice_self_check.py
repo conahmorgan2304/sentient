@@ -361,3 +361,26 @@ async def test_other_long_answers_still_start_early(hass: HomeAssistant):
     words = "Rabbits keep warm by growing a thick winter coat. They also huddle together. A dry bed of straw helps a lot."
     heard, sent, streamed = await _stream(hass, "How do rabbits keep warm?", [(False, words)])
     assert len(sent) == 1 and streamed and heard.startswith(words)
+
+
+async def test_recovery_leaves_an_intervening_manual_change_alone(hass: HomeAssistant):
+    _, agent_id, calls = await _heaters(hass, voice_self_check=False)
+
+    async def change(context):
+        await _heat(hass, HEATER).act(context)
+        hass.states.async_set(HEATER, "heat", {"temperature": 18}, context=Context(user_id="someone"))
+
+    said, _, _ = await _say(hass, agent_id, "Turn the heating up to 20", [
+        ([Tool(hass, "HassClimateSetTemperature", change)], "I've turned the heating up to 20.")])
+    assert calls == [(HEATER, 20), (HEATER, "heat")]
+    assert hass.states.get(HEATER).attributes["temperature"] == 18
+    assert "Please check" in said and "as it was" not in said
+
+
+async def test_recovery_needs_positive_evidence_for_every_change(hass: HomeAssistant):
+    _, agent_id, _ = await _heaters(hass, voice_self_check=False)
+    with patch("custom_components.sentient.verify.async_settle", AsyncMock(return_value=[
+            {"entity_id": HEATER, "status": None}, {"entity_id": HEATER, "status": True}])):
+        said, _, _ = await _say(hass, agent_id, "Turn the heating up to 20", [
+            ([_heat(hass, HEATER)], "I've turned the heating up to 20.")])
+    assert "Please check" in said and "as it was" not in said
