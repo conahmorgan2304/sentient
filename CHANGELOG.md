@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.97.1
+
+- **The map of memories fills its card.** It kept a place for each of six kinds of memory, so a house with none of a kind had an empty corner with a line running into it. Now only the kinds that hold something get a slice, wider the more they hold, and a branch runs from the middle through each kind to every one of its memories.
+- **Memories are spread evenly** over their slice instead of bunching up, and none sits under a label or the number in the middle.
+
 ## 1.97.0
 
 - **An offer you always say yes to can stop asking.** After five yeses in a row, on three days or more, Sentient asks once whether to do it from now on without asking. Only a yes changes anything; after a no it isn't brought up again for 30 days. From then on it says what it's doing ("I'll put the kettle on") and does it, at the same times and with the same conditions as before.
