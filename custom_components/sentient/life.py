@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterable
 from datetime import date, datetime, timedelta
+import asyncio
 import logging
 import sqlite3
 from statistics import mean, median
@@ -227,6 +228,22 @@ def nice(day: str | date) -> str:
     return f"{d:%A} {d.day} {d:%B}" + (f" {d.year}" if d.year != dt_util.now().year else "")
 
 
+def _coverage(out: dict[str, Any], recorded: set[str], through: date, partial: int, matched: bool) -> None:
+    """Count calendar gaps separately from dates with insufficient readings."""
+    if partial:
+        out["days_not_fully_recorded"] = partial
+    dates = [date.fromisoformat(day) for day in recorded]
+    expected = (through - min(dates)).days + 1
+    missing = expected - sum(day <= through for day in dates)
+    if missing > 0:
+        out["days_missing"] = missing
+    if partial or missing > 0 or expected <= 0:
+        out["say"] = ("Give the last confirmed date only. Gaps in the history mean there may be other occasions." if matched
+                      else "I can't tell. No match was recorded, but there are gaps in the history.")
+    elif not matched:
+        out["say"] = "Not since the record starts. Say when it starts; before that isn't known."
+
+
 class Life:
     def __init__(self, hass: HomeAssistant, options: dict[str, Any], rt_getter: Callable[[], Any]) -> None:
         self.hass = hass
@@ -234,6 +251,7 @@ class Life:
         self._rt = rt_getter
         self._unsubs: list[Callable[[], None]] = []
         self._stopped = False
+        self._job: asyncio.Task[Any] | None = None
         self._keeping = False
 
     @property
@@ -249,14 +267,17 @@ class Life:
 
     @callback
     def async_stop(self) -> None:
+        if self._job is not None:
+            self._job.cancel()
+            self._job = None
         self._stopped = True
         while self._unsubs:
             self._unsubs.pop()()
 
     @callback
     def _nightly(self, _now: Any) -> None:
-        if self.enabled and not self._stopped:
-            self.hass.async_create_background_task(self.async_keep(), "sentient_life_at_home")
+        if self.enabled and not self._stopped and not self._keeping:
+            self._job = self.hass.async_create_background_task(self.async_keep(), "sentient_life_at_home")
 
     def _brain(self) -> Any:
         rt = self._rt()
@@ -425,10 +446,11 @@ class Life:
             if how == "all_night":
                 d = day_of(date.fromisoformat(r.day), night)
                 ok = r.night >= r.night_known * ALL and r.night > 0
-                return None if ok and r.night_known < (d.morning - d.night) * SEEN else ok
+                return None if r.night_known < (d.morning - d.night) * SEEN else ok
             if how == "all_day":
+                d = day_of(date.fromisoformat(r.day), night)
                 ok = r.on >= r.known * ALL and r.on > 0
-                return None if ok and r.known < 86400 * SEEN else ok
+                return None if r.known < (d.end - d.start) * SEEN else ok
             if hours is not None:
                 return True if r.on >= hours * 3600 else (None if r.known < FULL_DAY else False)
             return True if r.on or r.times else (None if r.known < FULL_DAY else False)
@@ -443,12 +465,13 @@ class Life:
             if entities[0].startswith("climate."):
                 out["counting"] = "asking for heat, with pauses of under two hours counted as still on"
             out["night_means"] = f"{night[0] // 60:02d}:{night[0] % 60:02d} to {night[1] // 60:02d}:{night[1] % 60:02d}"
-        if unsure := [r.day for r, ok in judged if ok is None]:
-            out["days_not_fully_recorded"] = len(unsure)
+        # Only completed days (including their night) can be expected yet.
+        through = today - timedelta(days=1)
+        if day_of(through, night).morning > now:
+            through -= timedelta(days=1)
+        _coverage(out, {r.day for r in rows}, through, sum(ok is None for _, ok in judged), bool(yes))
         if not yes:
-            out["last"] = None
-            out["say"] = "Not since the record starts. Say when it starts; before that isn't known."
-            return out
+            return {**out, "last": None}
         last = yes[-1]
         out["last"] = f"the night of {nice(last.day)}" if how == "all_night" else nice(last.day)
         out["days_ago"] = (today - date.fromisoformat(last.day)).days
@@ -471,8 +494,10 @@ class Life:
         out: dict[str, Any] = {"reading": name, "unit": "kWh" if total and st and st.attributes.get("device_class") == "energy" else (
             st.attributes.get("unit_of_measurement") if st else None), "record_starts": nice(min(days)), "days_recorded": len(days),
             "figures": "a day's total" if total else "the day's highest or lowest reading"}
+        incomplete = sum((above is not None and high not in v) or (below is not None and low not in v) for v in days.values())
+        _coverage(out, set(days), today - timedelta(days=1), incomplete, bool(hits))
         if not hits:
-            return {**out, "last": None, "say": "Not since the record starts. Say when it starts; before that isn't known."}
+            return {**out, "last": None}
         last = hits[-1]
         return {**out, "last": nice(last), "days_ago": (today - date.fromisoformat(last)).days,
                 "it_was": round(days[last][high if above is not None else low], 2), "days_like_that": len(hits)}

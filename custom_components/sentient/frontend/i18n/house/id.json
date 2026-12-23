@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Pendengaran dan suara cadangan mulai bekerja begitu Anda memilih mesinnya di Pengaturan, tanpa mulai ulang.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Anda bisa memilih suara yang dipakai cadangan, di bagian cadangan suara pada Pengaturan.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Tablet dinding yang tertinggal di peringatan pintu karena mulai ulang kembali sendiri ke halaman biasanya.",
- "{a} is back on its usual page after a restart": "{a} kembali ke halaman biasanya setelah mulai ulang"
+ "{a} is back on its usual page after a restart": "{a} kembali ke halaman biasanya setelah mulai ulang",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Rumah 3D menunjukkan bila catatan tidak tersedia. Riwayat pengaturan tidak lagi menyimpan kata sandi.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant menerima tindakan alarm pagi. Perubahan pada perangkat belum diperiksa"
 }

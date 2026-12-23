@@ -64,9 +64,14 @@ class Call:
 def targets(hass: HomeAssistant, domain: str, service: str, data: dict[str, Any]) -> list[str]:
     """The devices a service call is aimed at, as Home Assistant itself resolves them (areas and devices included)."""
     try:
-        from homeassistant.helpers.service import async_extract_referenced_entity_ids
+        try:
+            from homeassistant.helpers.target import TargetSelection, async_extract_referenced_entity_ids
+        except ImportError:  # Home Assistant before the target helpers moved
+            from homeassistant.helpers.service import async_extract_referenced_entity_ids
 
-        selected = async_extract_referenced_entity_ids(hass, ServiceCall(hass, domain, service, data))
+            selected = async_extract_referenced_entity_ids(hass, ServiceCall(hass, domain, service, data))
+        else:
+            selected = async_extract_referenced_entity_ids(hass, TargetSelection(data))
         found = {*selected.referenced, *selected.indirectly_referenced}
     except Exception:  # noqa: BLE001 - an unusual target shape: judge only plainly named devices
         raw = data.get("entity_id")

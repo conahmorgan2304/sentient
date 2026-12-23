@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "A tartalék hallás és beszéd azonnal elindul, amint kiválasztod a motorokat a Beállításokban, újraindítás nélkül.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "A Beállítások hangtartalék részében kiválaszthatod, milyen hangon beszéljen a tartalék.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Az a fali tablet, amelyet egy újraindítás az ajtóriasztáson hagyott, magától visszatér a megszokott oldalára.",
- "{a} is back on its usual page after a restart": "{a} újraindítás után ismét a megszokott oldalán van"
+ "{a} is back on its usual page after a restart": "{a} újraindítás után ismét a megszokott oldalán van",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A 3D-s ház jelzi, ha hiányoznak az adatok. A beállítások előzményei már nem tárolnak jelszavakat.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "A Home Assistant elfogadta a reggeli ébresztés műveleteit. Az eszközök változásait nem ellenőriztük"
 }

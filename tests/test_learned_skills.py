@@ -304,6 +304,10 @@ async def test_asked_to_learn_what_it_knows_it_names_the_skill(hass: HomeAssista
     out = await learn(request="fade the living room lamp until off over 10 minutes")
     assert out["already_learned"] == "Fade living room lamp" and rt.skill_maker.working is None
     assert rt.skill_maker.already("fade the kitchen light over ten minutes") is None
+    with patch.object(rt.skill_maker, "start", return_value={"started": True}) as start:
+        shorter = await learn(request="fade the living room lamp to off over one minute")
+        assert "already_learned" not in shorter
+        start.assert_called_once_with("fade the living room lamp to off over one minute")
     with _ai(_written([LAMP_ON]))[0]:
         assert (await learn(request="fade the living room lamp up at dawn", different=True))["started"]
         await hass.async_block_till_done(wait_background_tasks=True)
@@ -332,3 +336,16 @@ async def test_a_slow_fade_is_made_of_steps_that_can_be_stopped(hass: HomeAssist
     await asyncio.sleep(0.05)
     assert [c.data["brightness_pct"] for c in calls] == [95]
     assert rt.skill_maker.stop() == ["Cosy time"]
+
+
+async def test_a_different_or_negated_fade_is_not_the_learned_request(hass: HomeAssistant):
+    rt, _ = await _house(hass)
+    rt.shortcuts.upsert({"name": "Fade living room lamp", "actions": [LAMP_ON],
+                         "learned": {"asked": "Fade the living room lamp to off slowly over ten minutes"}})
+    for request in ("fade the living room lamp over one minute", "fade the living room lamp over 10 seconds",
+                    "do not fade the living room lamp", "don't fade the living room lamp",
+                    "fade the living room lamp up to 80%", "fade living room lamp and kitchen lamp"):
+        assert rt.skill_maker.already(request) is None, request
+    assert rt.skill_maker.already("please fade living room lamp")
+    assert rt.skill_maker.already("fade the living room lamp until off over 10 minutes")
+    assert rt.skill_maker.already("fade the living room lamp over 10 minutes until off")

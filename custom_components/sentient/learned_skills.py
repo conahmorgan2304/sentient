@@ -69,7 +69,8 @@ FILTERS = {"default", "d", "int", "float", "round", "sum", "min", "max", "list",
 TESTS = {"defined", "undefined", "none", "equalto", "eq", "ne", "gt", "ge", "lt", "le", "in", "number", "string", "mapping",
          "sequence", "greaterthan", "lessthan", "odd", "even", "true", "false", "search", "match", "is_number", "boolean",
          "datetime"}
-SMALL_WORDS = {"the", "a", "an", "to", "my", "our", "in", "of", "for", "it", "and", "please", "can", "could", "you", "over", "next"}
+NUMBER_WORDS = {word: str(i) for i, word in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
+SMALL_WORDS = {"the", "a", "an", "to", "my", "our", "in", "of", "for", "it", "and", "please", "can", "could", "you", "over", "next", "till", "until", "slowly"}
 CONDITIONS = {"state", "numeric_state", "template", "time", "sun", "and", "or", "not"}
 WHERE = {"entity_id", "device_id", "area_id", "label_id", "floor_id"}
 _ENTITY = re.compile(r"^[a-z_]+\.[a-z0-9_]+$")
@@ -502,11 +503,23 @@ class SkillMaker:
 
     def already(self, request: str) -> Shortcut | None:
         """A skill already learned that sounds like this request."""
-        wanted = set(_norm(request).split()) - SMALL_WORDS
+        # A short name must not swallow extra instructions. Keep quantities, targets,
+        # negation and direction, allowing only filler and equivalent number spellings.
+        def terms(text: str) -> list[str]:
+            words = re.findall(r"\d+(?:\.\d+)?|[^\W\d_]+|%", text.casefold())
+            parts = [NUMBER_WORDS.get(w, w) for w in words if w not in SMALL_WORDS]
+            # "until off" may precede or follow a duration, but must not jump across targets.
+            if (len(parts) >= 3 and parts[-1] == "off" and parts[-2] in ("seconds", "minutes", "hours")
+                    and parts[-3].isdigit()):
+                parts[-3:] = ["off", parts[-3], parts[-2]]
+            return parts
+
+        wanted = terms(request)
+        if len(wanted) < 2 or re.search(r"\b(?:no|not|never|without|except|don['’]?t)\b", request, re.I):
+            return None
         for item in self.skills():
-            for words in (*item.names(), _norm(str(item.learned.get("asked") or ""))):
-                known = set(words.split()) - SMALL_WORDS
-                if len(known) >= 2 and len(known & wanted) >= 0.75 * len(known):
+            for words in (item.name, *item.aliases.split(","), str(item.learned.get("asked") or "")):
+                if terms(words) == wanted:
                     return item
         return None
 

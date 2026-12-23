@@ -23,7 +23,7 @@ import asyncio
 import hashlib
 import json
 import logging
-from typing import Any, Callable
+from typing import Any, Callable, Coroutine
 
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
@@ -122,6 +122,7 @@ class Brain:
         self._unsubs: list[Callable[[], None]] = []
         self.started = False
         self.warming = False
+        self._jobs: set[asyncio.Task[Any]] = set()
         self._warm_task: Any = None
         self._generation = 0
         from .storage import RecoveryStore
@@ -141,6 +142,16 @@ class Brain:
         return str(self.options.get(CONF_SURPRISE_GATING, DEFAULTS[CONF_SURPRISE_GATING]) or "off")
 
     # ----- start and stop ---------------------------------------------------------------------
+    @callback
+    def _background(self, work: Coroutine[Any, Any, Any], name: str) -> None:
+        """Keep database work tied to this instance, including callbacks already queued."""
+        if not self.started:
+            work.close()
+            return
+        task = self.hass.async_create_background_task(work, name)
+        self._jobs.add(task)
+        task.add_done_callback(self._jobs.discard)
+
     async def async_start(self) -> None:
         await self.db.async_open()
         # a forget that was interrupted (Home Assistant stopped part-way) is finished before anything else is written
@@ -199,7 +210,7 @@ class Brain:
 
         self._unsubs.append(self.hass.bus.async_listen(EVENT_NOTICED, self._noticed))
         self._unsubs.append(self.hass.bus.async_listen(EVENT_TIMELINE, self._timeline))
-        self.hass.async_create_background_task(self.async_sync_memories(), "sentient memory copy")
+        self._background(self.async_sync_memories(), "sentient memory copy")
 
     async def async_apply(self) -> None:
         """Start or stop parts to match the settings."""
@@ -248,17 +259,24 @@ class Brain:
                 self.warming = False
 
     async def async_stop(self) -> None:
+        was_started, self.started = self.started, False
         self._cancel_warm()
         self.voice.clear()
         for unsub in self._unsubs:
             unsub()
         self._unsubs = []
+        # An unfinished tick can otherwise issue another write after the final close.
+        for task in self._jobs:
+            task.cancel()
+        if self._jobs:
+            await asyncio.gather(*self._jobs, return_exceptions=True)
         if self.ledger is not None and self.ledger.enabled:
             await self.ledger.async_stop()
-        if self.started:
-            await self.async_save()
-            await self.hass.async_add_executor_job(self.db.close)
-        self.started = False
+        if was_started:
+            try:
+                await self.async_save()
+            finally:
+                await self.hass.async_add_executor_job(self.db.close)
 
     async def async_save(self) -> None:
         # serialised here, in the event loop, so nothing changes underneath while the database thread writes it
@@ -380,7 +398,7 @@ class Brain:
     @callback
     def _after_change(self, row: dict[str, Any]) -> None:
         if self.on(CONF_UNEXPLAINED) and row["cause"] == "device" and self._important(row["entity"]):
-            self.hass.async_create_background_task(self._unexplained(row), "sentient unexplained change")
+            self._background(self._unexplained(row), "sentient unexplained change")
         if self.on(CONF_REACTIONS):
             self._reaction(row)
         if (row.get("surprise") or 0) >= 0.6 and row["domain"] == "binary_sensor" and self.ledger is not None:
@@ -879,7 +897,7 @@ class Brain:
             return
         ref = hashlib.sha1(f"{item.get('time')}{item.get('kind')}{item.get('text')}".encode()).hexdigest()[:16]
         body = " — ".join(str(x) for x in (item.get("text"), item.get("detail")) if x)
-        self.hass.async_create_background_task(
+        self._background(
             self.db.call(lambda c: self.db.put_memory(c, "timeline", ref, item.get("time"), body, {"kind": item.get("kind")})),
             "sentient timeline copy")
 
@@ -935,7 +953,7 @@ class Brain:
 
     @callback
     def _every_ten(self, _now: datetime) -> None:
-        self.hass.async_create_background_task(self._tick(), "sentient brain save")
+        self._background(self._tick(), "sentient brain save")
 
     async def _tick(self) -> None:
         if self.on(CONF_SITUATIONS):
@@ -951,7 +969,7 @@ class Brain:
 
     @callback
     def _nightly(self, now: datetime) -> None:
-        self.hass.async_create_background_task(self.async_think_overnight(now), "sentient overnight learning")
+        self._background(self.async_think_overnight(now), "sentient overnight learning")
 
     async def async_think_overnight(self, now: datetime | None = None) -> dict[str, Any]:
         now = now or dt_util.now()

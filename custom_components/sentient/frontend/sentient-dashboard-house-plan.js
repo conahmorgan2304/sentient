@@ -139,6 +139,8 @@ export const isOpening = (state) => OPENS.includes(state?.attributes?.device_cla
 /* ---------- A first plan from nothing but floors and areas ---------- */
 const FRONT = /front|drive|street|porch|vorgarten|einfahrt|devant|allée|entrada|ingresso|oprit|voortuin|podjazd/;   // these go before the house, other outside places behind it
 const ROOF = /roof|dach|toit|tetto|azotea|\bdak/;
+const GROUND_AREA = /garden|yard|driveway|garten|jardin|jardín|giardino|tuin|trädgård|ogród|jardim|bahçe/;
+const RAISED = /balcon|balkon|terrace|terrasse|terraz|veranda/;
 
 /* Which areas are outside: a garden by its name, one picked under Outdoor areas in Settings, and everything on a floor that
    is only a name for the outdoors ("Garden", with the garden and the front door on it). Such a floor is no storey. */
@@ -170,7 +172,11 @@ export function firstPlan(hass, stock) {
     plan.floors.push({id:"f" + f, name:floor.name});
     const here = shown.filter((area) => {
       const at = floors.findIndex((other) => other.id === area.floor);
-      return (at < 0 ? ground : at) === f;
+      // A garden may share a registry floor with bedrooms. Only move clearly
+      // ground-level areas in generated plans. Keep balconies and roof gardens.
+      const name = plain(area.name), where = name + " " + plain(floors[at]?.name);
+      const yard = outside.has(area.id) && GROUND_AREA.test(name) && !ROOF.test(where) && !RAISED.test(where);
+      return (at < 0 || yard ? ground : at) === f;
     }).map((area) => ({...area, kind:outside.has(area.id) ? "garden" : kindOf(area.name, area.icon)}));
     const halls = here.filter((area) => area.kind === "none"), yards = here.filter((area) => area.kind === "garden");
     const rooms = here.filter((area) => !["none", "garden"].includes(area.kind)).sort((a, b) => SIZE[b.kind] - SIZE[a.kind]);

@@ -974,7 +974,7 @@
           "learn_skills": "Požádejte o něco, co ještě neumí, a zjistí jak, jen se zařízeními, která smí používat hlas. Vyzkouší to, aniž by na cokoli sáhl, a na stránce Myšlenky ukáže, co by udělal; uloží se až po souhlasu správce. Co se dvakrát nepovede, opraví a ukáže znovu. AI používá jen při učení, nejvýš šestkrát denně. Vypnutí zastaví nové a smaže čekající; naučené zůstanou mezi vašimi rutinami.",
           "keep_corrections": "Když jsi řekl, které zařízení nepoužívat („topení je kotel, ne přímotop“), a AI ho přesto použije, hned se vrátí zpět a použije se to správné. Zařízení, které sám jmenuješ, se nikdy nevrací. Vypnuto: AI opravy dál dostává, ale nevynucují se.",
           "learn_levels": "Učí se jas a teplotu, které si lidé sami volí v různou denní dobu, a řídí se jimi, když neřekneš úroveň. Nic se nemění samo a s hosty v domě se nic neučí. Vypnutí smaže, co se naučil.",
-          "write_ups": "Když se něco pořád nedaří a žádné nastavení to nespraví, sepíše, co se stalo, pravděpodobnou příčinu a navrhovanou změnu, kterou si zkopíruješ ze stránky Myšlenky. Obyčejnou otázku nejdřív zkusí znovu. Nic se nemění ani neodesílá. Potřebuje záznam spolehlivosti a přemýšlení na pozadí; nejvýš jedna úloha AI za noc. Vypnutí zápisy smaže."
+          "write_ups": "Při zapnutém přemýšlení na pozadí a záznamu spolehlivosti může hlasový asistent zopakovat jednoduchou otázku. Nejvýše jednou za noc dostane AI Task souhrn závady a kód Sentientu bez přepisů nebo domácích skriptů. Návrhy oprav jsou na stránce Mysl. Vypnutím se zprávy smažou."
         }
       },
       "memories": {

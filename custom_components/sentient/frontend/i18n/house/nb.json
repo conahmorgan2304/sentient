@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Reserve for å høre og snakke starter så snart du velger motorene i Innstillinger, uten omstart.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Du kan velge hvilken stemme reserven snakker med, under stemmereserven i Innstillinger.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Et veggnettbrett som en omstart lot stå på et dørvarsel, går selv tilbake til sin vanlige side.",
- "{a} is back on its usual page after a restart": "{a} er tilbake på sin vanlige side etter en omstart"
+ "{a} is back on its usual page after a restart": "{a} er tilbake på sin vanlige side etter en omstart",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-huset viser når det mangler registreringer. Innstillingsloggen lagrer ikke lenger passord.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant godtok handlingene for morgenalarmen. Endringer på enhetene ble ikke kontrollert"
 }

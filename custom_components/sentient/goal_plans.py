@@ -5,7 +5,7 @@ Two kinds, both agreed out loud first (sentient_house_goal reads the plan back a
 * **comfort**: the main heating at a temperature during chosen hours, with an optional limit a day in money or in
   hours of heating. Every five minutes the house model (house_model.py) works out how much heating the rest of the
   day would take. When that is more than is left of the limit, the temperature comes down half a degree at a time
-  until it fits, never below the night temperature. The limit wins over the warmth, and it says so once a day.
+  until it fits, never below the night temperature. The limit is an estimate. The night minimum can take more.
 * **ready**: a temperature and a few device steps by a time. The heating starts when the model says it has to, the
   steps run at the time, and it says what was and wasn't ready. Afterwards the heating goes back.
 
@@ -264,12 +264,14 @@ class GoalPlans:
         if outside is None:
             return None, "There's no temperature for outside to work it out from"
         here = self._here(heater)
+        if here is None:
+            return None, "The thermostat is no longer reporting a temperature"
         # a whole day of it, from the temperature now, with the weather there is
         level, _ = affordable(zone, here, outside, warm, self._night(), lambda _at: True, length, limit)
         text += f", and turn it down when that's needed to stay under {self._limit_words(goal)} a day"
         if level < warm:
             text += f". In this weather that limit allows about {level:g}°"
-        return goal, text + "."
+        return goal, text + ". This is an estimate. Actual use can be higher."
 
     def add(self, goal: dict[str, Any]) -> None:
         self.goals.append(goal)
@@ -334,7 +336,9 @@ class GoalPlans:
                 self._keep_day()
             self.today = {"day": day, "hours_on": 0.0, "coldest": None}
         st = self.hass.states.get(heater)
-        if self._last is not None and st is not None and calling(st):
+        if self._last is None or now - self._last > LONGEST_GAP or st is None or st.state in ("unknown", "unavailable"):
+            self.today["partial"] = True
+        if self._last is not None and st is not None and st.state not in ("unknown", "unavailable") and calling(st):
             self.today["hours_on"] = round(self.today["hours_on"] + min(now - self._last, LONGEST_GAP) / timedelta(hours=1), 3)
         self._last = now
         minute = dt_util.as_local(now)
@@ -444,14 +448,18 @@ class GoalPlans:
             if now < dt_util.parse_datetime(self._paused):
                 return
             self._paused = None
+        st = self.hass.states.get(heater)
+        if st is None or st.state in ("unknown", "unavailable"):
+            return
         have = self._target(heater)
         if self.control and not self._ours(heater, have, now):
             return
         target = await self._level(goal, heater, now) if goal["kind"] == "comfort" else goal["warm"]
-        if target is None:
+        if target is None or self._target(heater) != have or self._stopped or not self.enabled:
             return
         asked = self.control.get("set_to")
         if asked is not None and abs(asked - target) < 0.1 and have is not None and abs(have - target) <= 0.3:
+            await self._reported(goal, target)
             return
         if asked is not None and target > asked and self.control.get("goal") == goal["id"] \
                 and now - dt_util.parse_datetime(self.control["at"]) < RAISE_AFTER:
@@ -493,7 +501,8 @@ class GoalPlans:
 
         limit = self._limit_hours(goal, heater)
         if limit is None:
-            return goal["warm"]  # no limit (or its cost is no longer known, which progress() says)
+            # Never silently raise a cost-limited goal to unrestricted warmth.
+            return goal["warm"] if goal.get("max_cost") is None else None
         model, here, floor = self._rt().house_model, self._here(heater), self._night()
         zone, spent = model.zone(heater), self.today.get("hours_on", 0.0)
         if here is None:
@@ -509,14 +518,17 @@ class GoalPlans:
             if outside is not None:
                 level, _ = affordable(zone, here, outside, goal["warm"], floor,
                                       lambda at: in_hours(goal["start"], goal["end"], (minute + at * 60) % 1440), rest, limit - spent)
-        if level < goal["warm"]:
-            first = goal.get("lowered") is None
-            goal["lowered"] = level if first else min(goal["lowered"], level)
-            if first:  # once a day
-                words = self._limit_words(goal)
-                await self._say(f"The heating has used today's {words} already, so I've turned it down to {level:g}°." if spent >= limit
-                                else f"To stay under {words} today I've set the heating to {level:g}° instead of {goal['warm']:g}°.")
         return level
+
+    async def _reported(self, goal: dict[str, Any], target: float) -> None:
+        """Only a reported setpoint can count as a reduction, even on a later look."""
+        if goal["kind"] != "comfort" or target >= goal["warm"]:
+            return
+        first = goal.get("lowered") is None
+        goal["lowered"] = target if first else min(goal["lowered"], target)
+        if first:
+            await self._say(f"To stay under {self._limit_words(goal)} today I've set the heating to {target:g}° "
+                            f"instead of {goal['warm']:g}°.")
 
     async def _set(self, heater: str, target: float, goal: dict[str, Any], now: datetime) -> None:
         from .acting import async_carry_out
@@ -532,10 +544,20 @@ class GoalPlans:
         self.control = {"heater": heater, "goal": goal["id"], "set_to": target, "at": now.isoformat(), "before": self._target(heater),
                         "was": was, "seen": False, "tries": self.control.get("tries", 0) + 1 if same else 1}
         self._save()
-        outcome = await async_carry_out(self.hass, actions, f"goal: {goal['title'][:60]}", verify_seconds=0)
-        if outcome.get("error") and outcome["error"] in ("never-touch", "not exposed"):
-            self.control = {}
-        self._note("heating", f"{st.name}: asked for {target:g}°", goal["title"])
+        outcome = await async_carry_out(self.hass, actions, f"goal: {goal['title'][:60]}", before_run=lambda: (
+            not self._stopped and self.enabled and self.heater()[0] == heater and self.hass.states.get(heater) is st))
+        if outcome.get("error"):
+            if outcome["error"] in ("never-touch", "not exposed"):
+                self.control = {}
+            self._note("health", "A goal couldn't set the heating", outcome["said"])
+            return
+        actual = self._target(heater)
+        if actual is None or abs(actual - target) > 0.3:
+            self._note("heating", f"I asked the {st.name} for {target:g} degrees, but it hasn't changed yet.", goal["title"])
+            return
+        self.control["seen"] = True
+        self._note("heating", f"{st.name} is set to {actual:g} degrees.", goal["title"])
+        await self._reported(goal, target)
 
     async def _release(self, why: str) -> None:
         """Hand the heating back: to the schedule, or to what it was. Left alone if someone has changed it since."""
@@ -559,8 +581,15 @@ class GoalPlans:
         if problem:
             self._note("health", f"{st.name} wasn't put back after a goal", problem)
             return
-        await async_carry_out(self.hass, actions, "goal finished", verify_seconds=0)
-        self._note("heating", f"{st.name} back to {back if back == 'off' else f'{back:g}°'}", why)
+        outcome = await async_carry_out(self.hass, actions, "goal finished", before_run=lambda: (
+            self.heater()[0] == heater and self._target(heater) == have))
+        actual = self._target(heater)
+        confirmed = (getattr(self.hass.states.get(heater), "state", None) == "off" if back == "off"
+                     else actual is not None and abs(actual - back) <= 0.3)
+        if confirmed and not outcome.get("error"):
+            self._note("heating", f"{st.name} back to {back if back == 'off' else f'{back:g}°'}", why)
+        else:
+            self._note("health", f"Heating restore unconfirmed for {st.name}", why)
 
     def _close(self, goal: dict[str, Any], how: str) -> None:
         self.goals = [g for g in self.goals if g is not goal]
@@ -594,14 +623,18 @@ class GoalPlans:
             return f"{hours:.1f} h of heating" + (f", about {money(self.hass, hours * cost)}" if cost else "")
 
         parts = [f"today {used(self.today)}"] if self.today else []
+        if self.today.get("partial"):
+            parts.append("today's readings are incomplete")
         if goal["days"]:
             limit = self._limit_hours(goal, heater)
-            days = goal["days"]
-            if limit is not None:
-                parts.append(f"within the limit on {sum(d['hours_on'] <= limit * 1.02 for d in days)} of {len(days)} days")
+            days = [d for d in goal["days"] if not d.get("partial")]
+            if len(days) != len(goal["days"]):
+                parts.append("days with incomplete readings left out")
+            if days and limit is not None:
+                parts.append(f"estimated within the limit on {sum(d['hours_on'] <= limit * 1.02 for d in days)} of {len(days)} days")
             if (cold := [d["coldest"] for d in days if d.get("coldest") is not None]):
                 parts.append(f"coldest {min(cold):.1f}°")
-        elif goal.get("max_cost") is not None and not cost:
+        if goal.get("max_cost") is not None and not cost:
             parts.append("the limit can't be kept: what the heating costs is no longer known")
         if goal.get("lowered") is not None:
             parts.append(f"down to {goal['lowered']:g}° today to stay within it")

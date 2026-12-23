@@ -131,7 +131,12 @@ async def test_a_money_limit_is_kept_and_said_once_a_day(hass: HomeAssistant, fr
     lines = said(entry)
     assert len(lines) == 1 and lines[0].startswith("To stay under £4.00 today I've set the heating to")
     await home.run(plans, 1)
-    assert goal["days"][0]["hours_on"] <= 4.1 and "within the limit on 1 of 1 days" in plans.progress(goal)
+    assert goal["days"][0]["hours_on"] <= 4.1
+    assert "days with incomplete readings left out" in plans.progress(goal)  # this house started at noon
+    assert "within the limit" not in plans.progress(goal)
+    await home.run(plans, 24)
+    assert goal["days"][1]["hours_on"] > 4.08  # even the night minimum costs heat
+    assert "estimated within the limit on 0 of 1 days" in plans.progress(goal)
 
 
 async def test_a_limit_is_refused_when_the_cost_isnt_known(hass: HomeAssistant, freezer) -> None:
@@ -277,3 +282,28 @@ async def test_nothing_starts_without_a_yes(hass: HomeAssistant, freezer) -> Non
     assert "Warm week" in entry.runtime_data.goal_plans.prompt_line()
     assert (await _call(hass, action="stop", title="warm week"))["stopped"] == "Warm week"
     assert home.asked == [20, 16]
+
+
+async def test_limit_does_not_claim_an_unconfirmed_change(hass, freezer):
+    entry, home = await _setup(hass, freezer)
+    home.deaf = True
+    goal, words = await _start(entry, temperature=21, max_cost=4)
+    assert home.asked and not any("I've set" in text or "I've turned" in text for text in said(entry))
+    assert "estimate" in words and goal.get("lowered") is None
+
+
+async def test_a_missing_price_does_not_remove_a_limit_or_an_offline_thermostat_get_a_command(hass, freezer, monkeypatch):
+    entry, home = await _setup(hass, freezer)
+    rt = entry.runtime_data
+    goal, _ = await _start(entry, temperature=21, max_cost=4)
+    sent = list(home.asked)
+    assert sent and sent[0] < 21
+    monkeypatch.setattr(rt.house_model, "heating_cost_an_hour", lambda _: (None, "unknown"))
+    freezer.tick(timedelta(hours=2))
+    await rt.goal_plans.async_look()
+    assert home.asked == sent and "no longer known" in rt.goal_plans.progress(goal)
+    hass.states.async_set(HEATER, "unavailable")
+    rt.goal_plans.control.clear()
+    goal["max_cost"] = None
+    await rt.goal_plans.async_look()
+    assert home.asked == sent and "incomplete" in rt.goal_plans.progress(goal)

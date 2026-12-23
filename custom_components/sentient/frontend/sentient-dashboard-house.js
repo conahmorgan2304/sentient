@@ -86,7 +86,8 @@ export function createHouse(app) {
       past = Object.fromEntries(Object.entries(rows || {}).map(([id, changes]) => [id, list(changes).map((row) => [(row.lu ?? row.lc ?? 0) * 1000, row.s])]));
       for (const [id, changes] of Object.entries(past)) {   // what the recorder hasn't written down yet
         const state = states()[id];
-        if (state && changes.at(-1)?.[1] !== state.state) changes.push([Date.parse(state.last_changed), state.state]);
+        const at = Date.parse(state?.last_changed);
+        if (state && changes.length && at > changes.at(-1)[0] && changes.at(-1)[1] !== state.state) changes.push([at, state.state]);
       }
     } catch { past ??= null; }   // no recorder, or not allowed: the view stays live only
     pastAt = Date.now();
@@ -128,6 +129,11 @@ export function createHouse(app) {
       ? more.rgb_color.map((x) => Math.pow(x / 255, 1.7)) : kelvin(more.color_temp_kelvin || 2700);
     return {on, v:on ? Math.max(.02, v) : 0, c:colour};
   }
+  const knownState = (row) => ["on", "off"].includes(stateOf(row.id));
+  const missing = (label, items) => {
+    const n = items.filter((item) => !knownState(item)).length;
+    return n ? `${line(label)} · ${n} ${line("unknown")}` : "";
+  };
   const lit = (lamp) => stateOf(lamp.id) === "on";
   const fahrenheit = () => hass().config?.unit_system?.temperature === "°F", celsius = (v) => fahrenheit() ? (v - 32) / 1.8 : v;
   const number = (v, digits = 1) => Number(v).toLocaleString(locale(), {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -144,7 +150,7 @@ export function createHouse(app) {
     const ages = room.motion.map((id) => {
       const state = stateOf(id);
       if (state === "on") return 0;
-      if (live() && state !== "off") return NaN;
+      if (state !== "off") return NaN;
       const run = lastOn(id), changed = live() ? Date.parse(states()[id].last_changed) : stamp(t);
       return run ? minutesSince(run.to ?? changed) : live() && !past?.[id]?.length && !pastLoading ? minutesSince(changed) : NaN;
     }).filter(Number.isFinite);
@@ -420,7 +426,7 @@ export function createHouse(app) {
     }
     for (const row of things) {
       const on = stateOf(row.id) === "on", node = tag("d-" + row.id, pictured(row), "thing" + (on ? " on" : "") + (waiting.has(row.id) ? " wait" : ""), roomOf(row.room).f, spot(row), row.name, {flip:row.id});
-      node.setAttribute("aria-pressed", on);
+      node.setAttribute("aria-pressed", knownState(row) ? on : "mixed");
       const [a, b, c, d] = roomOf(row.room).r, [x, , z] = node._p;
       node._room = [Math.min(0, (a + .35 - x) * px), Math.min(0, (b + .5 - z) * px * .78), Math.max(0, (c - .35 - x) * px), Math.max(0, (d - .2 - z) * px * .78)];
     }
@@ -695,19 +701,23 @@ export function createHouse(app) {
     const opened = () => {
       if (open.length && open.length < 4) rows.push(...open.map((contact) => `<button type="button" ${contact.room ? `data-look="${whole(contact.room).id}"` : `data-info="${esc(contact.id)}"`}>${esc(contact.name)} is open.</button>`));
       else if (open.length) rows.push(`<button type="button" data-lens-to="watch">${open.length} doors and windows are open.</button>`);
-      else if (home.contacts.length) rows.push(line("Everything is shut."));
+      const gaps = missing("Doors and windows", home.contacts);
+      if (gaps) rows.push(gaps);
+      else if (!open.length && home.contacts.length) rows.push(line("Everything is shut."));
     };
     if (lens === "mind") {
       if (guests()) return line("Guest mode is on, so what Sentient remembers stays off the screen.");
       const all = remembered();
       return star != null && all[star] ? own(all[star].text) : line(all.length ? "What Sentient remembers, in the room it’s about. Touch a light to read it." : "Nothing remembered about one room yet.");
     }
-    if (lens === "warmth") return warm.length ? `${line("Coolest room")} ${own(`${warm[0].name} ${number(degrees(warm[0]))}°`)}` : line("No room has a temperature sensor.");
+    if (lens === "warmth") return warm.length ? `${line("Coolest room")} ${own(`${warm[0].name} ${number(degrees(warm[0]))}°`)}` : line(mains.some((room) => room.temps.length) ? "unknown" : "No room has a temperature sensor.");
     if (lens === "light" && raining()) rows.push(line("It’s raining."));
     opened();
     if (lens === "light") {
-      const n = [...home.lamps, ...home.looseLamps].filter(lit).length;
-      if (home.lamps.length + home.looseLamps.length) rows.push(line(n === 1 ? "1 light is on." : n ? `${n} lights are on.` : "The lights are off."));
+      const lamps = [...home.lamps, ...home.looseLamps], n = lamps.filter(lit).length, gaps = missing("Lights", lamps);
+      if (n) rows.push(line(n === 1 ? "1 light is on." : `${n} lights are on.`));
+      if (gaps) rows.push(gaps);
+      else if (!n && lamps.length) rows.push(line("The lights are off."));
     } else {
       const last = mains.map((room) => [moved(room), room]).filter((row) => row[0] != null).sort((a, b) => a[0] - b[0])[0];
       if (last && !narrow) rows.push(`${line("Last movement")} ${own(last[1].name)}`);
@@ -727,6 +737,8 @@ export function createHouse(app) {
     if (lens === "light") {
       const on = [...home.lamps, ...home.looseLamps].filter(lit).map((lamp) => [lamp, lampNow(lamp)]).map(([lamp, l]) => [lamp, l.v, css(l.c, .45)])
         .concat([...home.things, ...home.looseThings].filter((row) => stateOf(row.id) === "on").map((row) => [row, 1, "var(--cy)"]));
+      if (!on.length && [...home.lamps, ...home.looseLamps, ...home.things, ...home.looseThings].some((row) => !knownState(row))) return line("unknown");
+      if (!on.length && !live()) return "";
       if (!on.length) return !home.lamps.length ? "" : "<p class=\"quiet\">Nothing is on. Tap a room to light it.</p>";
       const room = Math.max(4, Math.floor((W - 200) / 112));
       return on.slice(0, room).map(([row, v, c]) => `<button type="button" class="on-item" aria-pressed="true" data-flip="${esc(row.id)}" style="--v:${v.toFixed(2)};--c:${c}"><u>${pictured(row)}</u>${own(row.name)}</button>`).join("")
@@ -741,7 +753,7 @@ export function createHouse(app) {
         last[row] = p;
         return `<span class="r" data-no-i18n style="left:${p.toFixed(1)}%;top:${row ? 20 : 0}px">${esc(room.name)}</span>`;
       }).join("");
-      const heating = live() && thermostat(), a = heating?.state.attributes, back = (c) => fahrenheit() ? c * 1.8 + 32 : c;
+      const heating = live() ? thermostat() : null, a = heating?.state.attributes, back = (c) => fahrenheit() ? c * 1.8 + 32 : c;
       const from = a && Math.max(a.min_temp ?? -99, back(low)), to = a && Math.min(a.max_temp ?? 99, back(high)), target = a && clamp(aim ?? a.temperature, from, to);
       return `<div id="therm"><svg viewBox="0 0 1000 128" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="hg">${canvasHeat(low)}</linearGradient></defs><rect y="70" width="1000" height="7" rx="3" fill="url(#hg)"/>${rooms.map((room) => `<rect x="${(x(degrees(room)) * 10 - 1.5).toFixed(1)}" y="46" width="3" height="24" fill="${css(heat(celsius(degrees(room))))}"/>`).join("")}${a ? `<rect id="mark" x="${(x(target) * 10 - 2.5).toFixed(1)}" y="58" width="5" height="32" fill="#fff"/>` : ""}</svg>${names}${a ? `<input id="target" type="range" min="${from}" max="${to}" step="${a.target_temp_step || .5}" value="${target}" style="left:${x(from)}%;width:${x(to) - x(from)}%" aria-label="Heating"><output style="left:${x(target)}%"><span>Heating</span> <span data-no-i18n>${number(target)}°</span></output>` : ""}</div>`;
     }
@@ -753,13 +765,13 @@ export function createHouse(app) {
     return lines.map((row) => `<p class="line">${own(`“${row.said}”`)}<small data-no-i18n>${clockAt(row.time)}</small></p>`).join("");
   }
   const cameraTile = (id) => {
-    const url = states()[id]?.attributes?.entity_picture, still = url?.startsWith("/api/") ? (hass().hassUrl ? hass().hassUrl(url) : url) : "";
-    return `<button type="button" class="cam ${seen(id) ? "hot" : ""}" data-camera="${esc(id)}">${still ? `<img data-still="${esc(still)}" alt="">` : "<s></s>"}<span>${own(app.name(id))}${seen(id) ? " <em>Person</em>" : ""}</span></button>`;
+    const url = live() ? states()[id]?.attributes?.entity_picture : "", still = url?.startsWith("/api/") ? (hass().hassUrl ? hass().hassUrl(url) : url) : "";
+    return `<button type="button" class="cam ${seen(id) ? "hot" : ""}" data-camera="${esc(id)}">${still ? `<img data-still="${esc(still)}" alt="">` : "<s></s>"}<span>${own(app.name(id))}${!live() ? " <em>Live</em>" : seen(id) ? " <em>Person</em>" : ""}</span></button>`;
   };
   // camera stills, taken again every ten seconds while they are on screen; tapping one opens the dashboard's own live pictures
   let stillsAt = 0;
   function stills(force) {
-    if (!force && Date.now() - stillsAt < 10000) return;
+    if (!live() || !force && Date.now() - stillsAt < 10000) return;
     stillsAt = Date.now();
     for (const img of root.querySelectorAll("img[data-still]")) {
       const url = img.dataset.still, next = new Image();
@@ -772,8 +784,8 @@ export function createHouse(app) {
     if (!focus) return "";
     const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), notes = remembered().filter((item) => item.room === focus);
     return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p></div>
-      ${lamps.map((lamp) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0; return `<div class="dimmer" style="--v:${p}%"><span></span><label>${own(lamp.name)}<b>${l.on ? lamp.onoff ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}></div>`; }).join("")}
-      ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${on}">${pictured(row)}${own(row.name)}</button>`; }).join("")}</div>` : ""}
+      ${lamps.map((lamp) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0; return `<div class="dimmer" style="--v:${p}%"><span></span><label>${own(lamp.name)}<b>${!knownState(lamp) ? "unknown" : l.on ? lamp.onoff || !live() ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}></div>`; }).join("")}
+      ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${knownState(row) ? on : "mixed"}">${pictured(row)}${own(row.name)}${knownState(row) ? "" : line("unknown")}</button>`; }).join("")}</div>` : ""}
       ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}
       ${notes.length ? `<ul class="know" data-no-i18n>${notes.map((item) => `<li>${esc(item.text)}</li>`).join("")}</ul>` : ""}`;
   }

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.99.1
+
+- **Reloading Sentient stops old background jobs.** A save, overnight learning, background thinking or history update could carry on after a reload and reopen the old instance’s database.
+- **Gaps in the record are clearer.** The 3D house marks missing readings, keeps live camera stills out of the past and lets you look back through Warmth. A new layout keeps a garden on the ground even when it shares an upstairs floor with a balcony. The memory map clears old details when its contents change.
+- **Settings history no longer keeps passwords.** Sentient removes them from older history when it opens it. Undo skips those fields. Fault reports sent to AI Task leave out household scripts, transcripts and tool details.
+- **A change needs evidence.** Heating goals and morning alarms distinguish asking for a change from seeing it happen. Heating limits are estimates, and incomplete days are left out of comparisons. A cancelled alarm or a tablet put on Hold while it waits no longer goes ahead with the queued action.
+- **Voice answers take more care.** A correction leaves manual changes alone. A different duration or a negative request no longer suggests the same learned skill. Answers about the past flag gaps, camera counts do not supply made-up visit times and failed tools count as failures even when part of the reply looks successful.
+
 ## 1.99.0
 
 - **A wall tablet left on a door alert by a restart puts itself right.** A house's alert opens a camera page on the tablets, waits, and opens their usual page again. A restart ends that wait, so the tablets stayed on the alert page, often black, until somebody reset them. When Home Assistant is back, Sentient now sends each of them to its own default dashboard (`alert_screens.py`).

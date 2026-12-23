@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Η εφεδρική ακοή και ομιλία ξεκινά μόλις επιλέξεις τις μηχανές στις Ρυθμίσεις, χωρίς επανεκκίνηση.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Μπορείς να επιλέξεις με ποια φωνή μιλά η εφεδρεία, στην ενότητα εφεδρικής φωνής των Ρυθμίσεων.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Ένα tablet τοίχου που έμεινε σε ειδοποίηση πόρτας μετά από επανεκκίνηση επιστρέφει μόνο του στη συνηθισμένη του σελίδα.",
- "{a} is back on its usual page after a restart": "{a}: επέστρεψε στη συνηθισμένη σελίδα μετά από επανεκκίνηση"
+ "{a} is back on its usual page after a restart": "{a}: επέστρεψε στη συνηθισμένη σελίδα μετά από επανεκκίνηση",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Το τρισδιάστατο σπίτι δείχνει πότε λείπουν καταγραφές. Το ιστορικό ρυθμίσεων δεν αποθηκεύει πλέον κωδικούς πρόσβασης.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Το Home Assistant δέχτηκε τις ενέργειες του πρωινού ξυπνητηριού. Δεν ελέγχθηκαν οι αλλαγές στις συσκευές"
 }

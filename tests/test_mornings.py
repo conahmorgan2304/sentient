@@ -154,7 +154,7 @@ async def test_the_alarm_puts_the_kettle_on_once_and_a_snooze_does_not(hass: Hom
     assert not calls
     await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
     assert [c.data["entity_id"] for c in calls] == [["switch.kettle"]]
-    assert _said(rt) == ["The morning alarm rang, so what you set for it was done"]
+    assert _said(rt) == ["Home Assistant accepted the morning alarm actions. Device changes were not checked"]
 
     _alarm(hass, _at(0, 7, 5))  # snoozed
     await hass.async_block_till_done()
@@ -238,3 +238,59 @@ async def test_it_says_when_the_kettle_was_offline_or_never_to_be_touched(hass: 
     await _go(hass, freezer, "2026-12-22T07:00:00+00:00")
     assert len(calls) == before
     assert _said(rt) == ["What you set for the morning alarm didn't run"]
+
+
+async def test_alarm_cancelled_during_save_does_not_start_actions(hass: HomeAssistant, freezer, monkeypatch):
+    _, rt, calls = await _ring_house(hass, freezer)
+    morning = rt.mornings
+
+    async def disable(_data):
+        morning.options = {**morning.options, "alarm_ring": False}
+
+    monkeypatch.setattr(morning._store, "async_save", disable)
+    await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
+    assert not calls and not _said(rt)
+
+
+async def test_alarm_moved_during_save_can_still_run_at_the_new_time(hass, freezer, monkeypatch):
+    _, rt, calls = await _ring_house(hass, freezer)
+    morning = rt.mornings
+    save = morning._store.async_save
+
+    async def move(data):
+        await save(data)
+        monkeypatch.setattr(morning._store, "async_save", save)
+        _alarm(hass, _at(0, 8))
+
+    monkeypatch.setattr(morning._store, "async_save", move)
+    await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
+    assert not calls
+    await _go(hass, freezer, "2026-12-21T07:59:56+00:00")
+    assert len(calls) == 1
+
+
+async def test_alarm_actions_stop_when_unloaded_during_validation(hass, freezer, monkeypatch):
+    _, rt, calls = await _ring_house(hass, freezer)
+    from custom_components.sentient import shortcuts
+
+    validate = shortcuts.async_validate_actions_config
+
+    async def stop(*args):
+        sequence = await validate(*args)
+        rt.mornings.async_stop()
+        return sequence
+
+    monkeypatch.setattr(shortcuts, "async_validate_actions_config", stop)
+    await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
+    assert not calls
+
+
+async def test_alarm_completion_requires_the_device_to_report_its_new_state(hass, freezer):
+    _, rt, _ = await _ring_house(hass, freezer)
+
+    async def kettle(call):
+        hass.states.async_set("switch.kettle", "on", context=call.context)
+
+    hass.services.async_register("switch", "turn_on", kettle)
+    await _go(hass, freezer, "2026-12-21T06:59:56+00:00")
+    assert _said(rt) == ["The morning alarm rang, so what you set for it was done"]
