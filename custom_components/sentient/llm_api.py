@@ -4429,7 +4429,10 @@ class SentientAPI(llm.API):
                          "mode. Never guess an ID. Use sentient_alarm with silent=true and confirmed=false. "
                          "For switch power use turn_on or turn_off, never hvac_mode. Stop after read_back, "
                          "ask the user and wait for their next turn.")
-        preview = getattr(llm_context, "platform", "") == "sentient_preview"  # someone's checking: nothing is used up
+        from .selftest import ACTIVE
+
+        # someone's checking, or the self-test is asking: nothing is used up
+        preview = getattr(llm_context, "platform", "") == "sentient_preview" or ACTIVE.get()
         schedule = schedule_request(asked)
         description = camera_description_request(asked)
         history = (history_request(asked) or description) and not schedule
