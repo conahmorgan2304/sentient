@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "ليس زائرًا: تم التعرف عليه عبر الكاميرا",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "ملخصات الكاميرات تميّز الآن بين التوصيلات والمارة والزوار. للتعرف على أهل البيت أيضًا، شغّل «إلقاء نظرة ثانية عندما لا يوضح الملخص من كان» في الإعدادات: نظرة واحدة من الذكاء الاصطناعي لكل مقطع غير واضح.",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "يُحدَّث الآن تنبيه «عند الباب» على هاتفك بما رأته الكاميرا.",
+ "“{a}”: I'll ask first again": "“{a}”: سأسأل أولًا من جديد",
+ "“{a}”: I'll do it from now on, without asking": "“{a}”: سأفعل ذلك من الآن فصاعدًا دون سؤال",
+ "“{a}”: I'll keep asking first": "“{a}”: سأستمر في السؤال أولًا",
+ "Did: {a}": "تم: {a}",
+ "without asking: you said to do it from now on": "دون سؤال: طلبت أن يتم ذلك من الآن فصاعدًا",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "وافق على العرض نفسه خمس مرات متتالية وسيسألك Sentient مرة واحدة إن كان ينفذه من الآن فصاعدًا دون سؤال. أعده فورًا وسيعود إلى السؤال.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "الضوء الذي تطفئه باستمرار من مفتاح الحائط يُحتسب الآن رفضًا، فيستطيع Sentient اقتراح تركه مطفأً في تلك الأوقات.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "بعد إعادة التشغيل، لم تعد الغرف الهادئة تظهر كأن فيها حركة، ويبقى مجال رؤية الكاميرا في المنزل ثلاثي الأبعاد بعيدًا عن الصور والأزرار."
 }

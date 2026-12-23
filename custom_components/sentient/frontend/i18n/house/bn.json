@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "অতিথি নন: ক্যামেরায় চেনা গেছে",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "ক্যামেরার নোট এখন ডেলিভারি, পথচারী ও অতিথি আলাদা করে। বাড়ির লোকদেরও চিনতে সেটিংসে “কে ছিল তা বোঝা না গেলে আবার দেখা” চালু করুন: প্রতিটি অস্পষ্ট ক্লিপে একবার AI দেখা।",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "আপনার ফোনের “দরজায়” সতর্কতা এখন ক্যামেরা যা দেখেছে তা দিয়ে হালনাগাদ হয়।",
+ "“{a}”: I'll ask first again": "“{a}”: আবার আগে জিজ্ঞাসা করব",
+ "“{a}”: I'll do it from now on, without asking": "“{a}”: এখন থেকে না জিজ্ঞাসা করেই করব",
+ "“{a}”: I'll keep asking first": "“{a}”: আগে জিজ্ঞাসা করতে থাকব",
+ "Did: {a}": "করা হয়েছে: {a}",
+ "without asking: you said to do it from now on": "না জিজ্ঞাসা করে: আপনি এখন থেকে করতে বলেছেন",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "একই প্রস্তাবে টানা পাঁচবার হ্যাঁ বললে Sentient একবার জিজ্ঞাসা করে এখন থেকে না জিজ্ঞাসা করেই করবে কি না। সঙ্গে সঙ্গে ফিরিয়ে দিলে আবার জিজ্ঞাসা করে।",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "দেয়ালের সুইচে বারবার নেভানো আলো এখন না হিসেবে ধরা হয়, তাই Sentient সেই সময়ে সেটি নেভানো রাখার পরামর্শ দিতে পারে।",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "পুনরায় চালুর পর শান্ত ঘরগুলোতে আর নড়াচড়া দেখানো হয় না, আর 3D বাড়িতে ক্যামেরার দৃশ্যক্ষেত্র ছবি ও বোতামের ওপর পড়ে না।"
 }

@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "मेहमान नहीं: कैमरे पर पहचाना गया",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "कैमरा नोट अब डिलीवरी, राहगीर और मेहमान में फ़र्क करते हैं। घर के लोगों को भी पहचानने के लिए सेटिंग्स में “जब पता न चले कि कौन था, तो दोबारा देखें” चालू करें: हर अस्पष्ट क्लिप पर AI की एक नज़र।",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "आपके फ़ोन की “दरवाज़े पर” सूचना अब कैमरे ने जो देखा उससे अपडेट होती है।",
+ "“{a}”: I'll ask first again": "“{a}”: मैं फिर से पहले पूछूँगा",
+ "“{a}”: I'll do it from now on, without asking": "“{a}”: अब से बिना पूछे करूँगा",
+ "“{a}”: I'll keep asking first": "“{a}”: मैं पहले पूछता रहूँगा",
+ "Did: {a}": "किया: {a}",
+ "without asking: you said to do it from now on": "बिना पूछे: आपने अब से ऐसा करने को कहा था",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "एक ही प्रस्ताव पर लगातार पाँच बार हाँ कहें और Sentient एक बार पूछेगा कि क्या अब से बिना पूछे कर दे। तुरंत वापस करें तो फिर पूछेगा।",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "जिस लाइट को आप बार-बार दीवार के स्विच से बंद करते हैं, वह अब ना मानी जाती है, इसलिए Sentient उन समयों पर उसे बंद रखने का सुझाव दे सकता है।",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "रीस्टार्ट के बाद शांत कमरों में अब हलचल नहीं दिखती, और 3D घर में कैमरे का दृश्य क्षेत्र तस्वीरों और बटनों पर नहीं आता।"
 }

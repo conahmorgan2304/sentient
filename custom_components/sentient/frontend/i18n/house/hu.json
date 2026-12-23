@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "nem látogató: a kamera felismerte",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "A kamerajegyzetek mostantól megkülönböztetik a kézbesítést, a járókelőket és a látogatókat. Ha a háziakat is fel szeretnéd ismertetni, kapcsold be a Beállításokban az „Újabb pillantás, ha nem derül ki, ki volt az” lehetőséget: egy AI-pillantás minden bizonytalan klipnél.",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "A telefonodon „Az ajtónál” értesítés mostantól kiegészül azzal, amit a kamera látott.",
+ "“{a}”: I'll ask first again": "„{a}”: újra előbb kérdezek",
+ "“{a}”: I'll do it from now on, without asking": "„{a}”: ezentúl kérdezés nélkül megteszem",
+ "“{a}”: I'll keep asking first": "„{a}”: továbbra is előbb kérdezek",
+ "Did: {a}": "Megtéve: {a}",
+ "without asking: you said to do it from now on": "kérdezés nélkül: azt mondtad, ezentúl így legyen",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Mondj ötször egymás után igent ugyanarra az ajánlatra, és a Sentient egyszer megkérdezi, hogy ezentúl kérdezés nélkül megtegye-e. Állítsd vissza azonnal, és újra kérdez.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Az a lámpa, amelyet mindig lekapcsolsz a fali kapcsolóval, mostantól nemnek számít, így a Sentient javasolhatja, hogy olyankor maradjon lekapcsolva.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Újraindítás után a csendes szobák már nem jeleznek mozgást, és a 3D házban a kamera látómezője nem takarja a képeket és a gombokat."
 }

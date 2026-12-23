@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "pas un visiteur : reconnu par la caméra",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Les notes des caméras distinguent désormais les livraisons, les passants et les visiteurs. Pour reconnaître aussi les gens de la maison, activez « Regarder à nouveau quand on ne sait pas qui c’était » dans les Réglages : un regard de l’IA par clip peu clair.",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "L’alerte « À la porte » de votre téléphone est désormais complétée par ce que la caméra a vu.",
+ "“{a}”: I'll ask first again": "« {a} » : je redemanderai d’abord",
+ "“{a}”: I'll do it from now on, without asking": "« {a} » : je le ferai désormais sans demander",
+ "“{a}”: I'll keep asking first": "« {a} » : je continuerai à demander d’abord",
+ "Did: {a}": "Fait : {a}",
+ "without asking: you said to do it from now on": "sans demander : vous avez dit de le faire désormais",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Dites oui cinq fois de suite à la même proposition et Sentient demande une fois s’il doit désormais le faire sans demander. Annulez aussitôt et il redemandera.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Une lumière que vous éteignez sans cesse à l’interrupteur mural compte désormais comme un non : Sentient peut proposer de la laisser éteinte à ces heures-là.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Après un redémarrage, les pièces calmes n'indiquent plus de mouvement, et le champ d'une caméra dans la maison 3D ne recouvre plus les images ni les boutons."
 }

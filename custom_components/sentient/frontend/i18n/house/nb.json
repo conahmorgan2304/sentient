@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "ikke en gjest: gjenkjent på kameraet",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Kameranotater skiller nå mellom leveringer, forbipasserende og gjester. For å kjenne igjen folk fra huset også, slå på «Se igjen når det ikke går fram hvem det var» i Innstillinger: ett AI-blikk for hvert uklare klipp.",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "Varselet «Ved døren» på telefonen din oppdateres nå med det kameraet så.",
+ "“{a}”: I'll ask first again": "«{a}»: jeg spør først igjen",
+ "“{a}”: I'll do it from now on, without asking": "«{a}»: jeg gjør det fra nå av uten å spørre",
+ "“{a}”: I'll keep asking first": "«{a}»: jeg fortsetter å spørre først",
+ "Did: {a}": "Gjort: {a}",
+ "without asking: you said to do it from now on": "uten å spørre: du sa det skulle gjøres fra nå av",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Si ja til det samme tilbudet fem ganger på rad, så spør Sentient én gang om det skal gjøres fra nå av uten å spørre. Slå det rett tilbake, og det spørres igjen.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "Et lys du stadig slår av på veggen, teller nå som et nei, så Sentient kan foreslå å la det være av på de tidspunktene.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "Etter en omstart viser stille rom ikke lenger bevegelse, og et kameras synsfelt i 3D-huset holder seg unna bilder og knapper."
 }

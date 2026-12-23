@@ -64,7 +64,7 @@ ACTED_SECONDS = 600
 SCORED_DOMAINS = ("light", "switch", "fan", "cover", "climate", "lock", "input_boolean", "humidifier", "water_heater",
                   "valve", "vacuum", "alarm_control_panel", "lawn_mower", "person")
 OPENINGS = ("door", "garage_door", "opening", "window")
-OUTCOMES_VERSION = 3  # raised when the reaction tally was being filled by something that wasn't a reaction
+OUTCOMES_VERSION = 4  # raised when the reaction tally was being filled by something that wasn't a reaction
 GATING_WATCH_DAYS = 7
 GATING_WORTH = 20  # calls a week before it's worth suggesting
 GATING_QUIET_SHARE = 0.95  # of would-skip changes the AI was asked about anyway, it stayed quiet at least this often
@@ -174,7 +174,8 @@ class Brain:
         self.outcomes = saved.get("outcomes") or {"good": [], "bad": []}
         if (self.outcomes.get("v") or 0) < OUTCOMES_VERSION:
             # 1.5.0 counted a script finishing as being "put straight back", and up to 1.44.3 a device coming back
-            # online after Sentient changed it was counted too: start the tally again
+            # online after Sentient changed it was counted too; before 1.97.0 so was a switch or screen changing
+            # itself back, and a yes never counted: start the tally again
             self.outcomes = {"good": [], "bad": [], "v": OUTCOMES_VERSION}
         self.cases = saved.get("cases") or {}
         self.counters = saved.get("counters") or {}
@@ -463,11 +464,14 @@ class Brain:
             # 9 Dec (live): a tablet screen Sentient had just changed dropped off the network and came back "on";
             # 68 of those were counted as "put straight back" and none was a person
             return
+        # with nothing in Home Assistant behind it, only a light is taken to be someone at its switch: a kettle clicks
+        # off and a tablet dims its screen by themselves
+        by_someone = row["cause"] != "home_assistant" and (row["cause"] != "device" or row["domain"] == "light")
         now = row["ts"]
         for prev in reversed(self.ledger.recent_rows(now - REVERT_SECONDS, row["entity"])[:-1]):
             if prev["old"] in DEAD or prev["new"] in DEAD:
                 break  # it went offline in between: what came back is the device, not someone undoing it
-            if prev["cause"] == "sentient" and prev["old"] == row["new"] and row["cause"] != "home_assistant":
+            if prev["cause"] == "sentient" and prev["old"] == row["new"] and by_someone:
                 # an automation or script restoring things (a camera alert putting the screen back) isn't a reaction
                 if now - self._reverted.get(row["entity"], -REVERT_NOTE_SECONDS) < REVERT_NOTE_SECONDS:
                     break  # it keeps putting itself back (a tablet's own screen settings): learnt from once, not every time
@@ -485,6 +489,11 @@ class Brain:
                     self.outcomes["good"].append(now)
                     self._remarks.remove((when, entities))
                     break
+        self._trim_outcomes()
+
+    def went_well(self) -> None:
+        """Someone said yes to what it offered."""
+        self.outcomes["good"].append(dt_util.utcnow().timestamp())
         self._trim_outcomes()
 
     def _trim_outcomes(self) -> None:

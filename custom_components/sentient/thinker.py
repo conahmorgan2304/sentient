@@ -163,6 +163,8 @@ class Thinker:
         """The one change that would stop it, as an idea. None when there isn't a safe one."""
         because = (f"it was put back {habit['times']} of the {habit['done']} times it did that between {adapt.clock(habit['start'])} "
                    f"and {adapt.clock(habit['end'])}, on {habit['days']} days in the last fortnight")
+        if habit.get("unsigned"):
+            because += ". Someone used the light's own switch or app, so I can't tell who"
         if habit["cause"] == "sentient":
             if habit["who"] != MOTION or habit["to"] != "on":
                 return None  # learned routines are handed back by innerlife.py; trust levels step down in trust.py

@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "nu e vizitator: recunoscut de cameră",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "Notele camerelor deosebesc acum livrările, trecătorii și vizitatorii. Pentru a recunoaște și oamenii casei, pornește „Mai privește o dată când nu se știe cine a fost” în Setări: o privire AI pentru fiecare clip neclar.",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "Alerta „La ușă” de pe telefonul tău se actualizează acum cu ce a văzut camera.",
+ "“{a}”: I'll ask first again": "„{a}”: voi întreba din nou întâi",
+ "“{a}”: I'll do it from now on, without asking": "„{a}”: de acum înainte o fac fără să întreb",
+ "“{a}”: I'll keep asking first": "„{a}”: voi continua să întreb întâi",
+ "Did: {a}": "Făcut: {a}",
+ "without asking: you said to do it from now on": "fără să întrebe: ai spus să se facă de acum înainte",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "Spune da la aceeași ofertă de cinci ori la rând și Sentient întreabă o dată dacă să o facă de acum înainte fără să întrebe. Anulează imediat și va întreba din nou.",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "O lumină pe care o stingi mereu de la perete contează acum ca un nu, așa că Sentient poate propune să rămână stinsă la acele ore.",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "După o repornire, camerele liniștite nu mai indică mișcare, iar câmpul vizual al unei camere video din casa 3D nu mai acoperă imaginile și butoanele."
 }

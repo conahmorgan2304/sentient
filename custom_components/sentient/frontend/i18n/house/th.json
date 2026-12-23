@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "ไม่ใช่ผู้มาเยือน: จำได้จากกล้อง",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "บันทึกกล้องแยกการส่งของ คนเดินผ่าน และผู้มาเยือนได้แล้ว หากต้องการให้จำคนในบ้านได้ด้วย ให้เปิด “ดูอีกครั้งเมื่อไม่ชัดว่าเป็นใคร” ในการตั้งค่า: AI ดูหนึ่งครั้งต่อคลิปที่ไม่ชัด",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "การแจ้งเตือน “ที่ประตู” บนโทรศัพท์ของคุณอัปเดตด้วยสิ่งที่กล้องเห็นแล้ว",
+ "“{a}”: I'll ask first again": "“{a}”: จะกลับมาถามก่อนอีกครั้ง",
+ "“{a}”: I'll do it from now on, without asking": "“{a}”: ตั้งแต่นี้ไปจะทำโดยไม่ถาม",
+ "“{a}”: I'll keep asking first": "“{a}”: จะยังถามก่อนต่อไป",
+ "Did: {a}": "ทำแล้ว: {a}",
+ "without asking: you said to do it from now on": "โดยไม่ถาม: คุณบอกให้ทำตั้งแต่นี้ไป",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "ตอบตกลงข้อเสนอเดิมติดกันห้าครั้ง แล้ว Sentient จะถามหนึ่งครั้งว่าให้ทำตั้งแต่นี้ไปโดยไม่ต้องถามหรือไม่ เปลี่ยนกลับทันทีแล้วจะกลับมาถามอีก",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "ไฟที่คุณปิดที่ผนังซ้ำ ๆ ตอนนี้นับเป็นการปฏิเสธ Sentient จึงเสนอให้ปิดไฟนั้นไว้ในช่วงเวลาดังกล่าวได้",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "หลังรีสตาร์ต ห้องที่เงียบจะไม่แสดงว่ามีการเคลื่อนไหวอีก และมุมมองของกล้องในบ้าน 3 มิติจะไม่บังภาพและปุ่มต่าง ๆ"
 }

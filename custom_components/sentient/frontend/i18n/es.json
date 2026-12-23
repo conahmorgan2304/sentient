@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Mostrar toda la planta",
  "Redo": "Rehacer",
  "Switch on House view in Sentient settings.": "Activa la Vista de la casa en los ajustes de Sentient.",
- "NO LONGER EXISTS": "YA NO EXISTE"
+ "NO LONGER EXISTS": "YA NO EXISTE",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "No preguntar: decirlo y hacerlo (solo luces, interruptores, persianas, calefacción y reproductores)"
 }

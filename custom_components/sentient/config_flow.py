@@ -106,6 +106,7 @@ from .const import (
     CONF_FACE_TEACH_CAMERAS,
     CONF_BACKUP_AI,
     CONF_SMART_AI,
+    CONF_OFFERS_FROM_NOW_ON,
     CONF_PHONE_BUTTONS,
     CONF_PHONE_APPS,
     PHONE_BUTTON_KINDS,
@@ -932,6 +933,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             **{vol.Required(key, **d(key, "do")): selector.SelectSelector(
                 selector.SelectSelectorConfig(options=TRUST_LEVELS, translation_key="trust_level"))
                for key in (CONF_TRUST_LIGHTS, CONF_TRUST_SWITCHES, CONF_TRUST_COVERS, CONF_TRUST_HEATING)},
+            vol.Required(CONF_OFFERS_FROM_NOW_ON, **d(CONF_OFFERS_FROM_NOW_ON, True)): selector.BooleanSelector(),
             vol.Required(CONF_FREEDOM, **d(CONF_FREEDOM, True)): selector.BooleanSelector(),
             vol.Required(CONF_WELCOME, **d(CONF_WELCOME, False)): selector.BooleanSelector(),
             vol.Optional(CONF_WELCOME_PEOPLE, **d(CONF_WELCOME_PEOPLE, [])): selector.EntitySelector(

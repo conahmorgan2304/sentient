@@ -2019,5 +2019,12 @@
  "not a visitor: recognised on the camera": "来客ではありません：カメラで認識しました",
  "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.": "カメラのメモが配達・通行人・来客を区別するようになりました。家の人も認識するには、設定で「誰だったか分からないときにもう一度見る」をオンにしてください。はっきりしないクリップごとに AI が一度確認します。",
  "The “At the door” alert on your phone is now updated with what the camera saw.": "スマホの玄関の通知に、カメラが見た内容が追加されるようになりました。",
+ "“{a}”: I'll ask first again": "「{a}」：また先に聞くようにします",
+ "“{a}”: I'll do it from now on, without asking": "「{a}」：今後は聞かずに行います",
+ "“{a}”: I'll keep asking first": "「{a}」：これからも先に聞きます",
+ "Did: {a}": "実行しました：{a}",
+ "without asking: you said to do it from now on": "聞かずに実行：今後はそうするように言われました",
+ "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.": "同じ提案に5回続けて「はい」と答えると、Sentient が今後は聞かずに行うかを一度だけ確認します。すぐに元に戻すと、また聞くようになります。",
+ "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.": "壁のスイッチで何度も消している照明は「いいえ」として数えられるようになり、Sentient がその時間帯は消したままにすることを提案できます。",
  "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.": "再起動のあと、静かな部屋が「動きあり」と表示されなくなり、3Dの家のカメラの視野が画像やボタンに重ならなくなりました。"
 }

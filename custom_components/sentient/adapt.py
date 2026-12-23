@@ -2,8 +2,9 @@
 
 Someone switching off a light seconds after a motion light or an automation put it on is telling the house something.
 Once means nothing. The same thing, at about the same time of day, on three or more days in a fortnight, and more often
-than it's left alone, is worth changing. Only a person's own doing counts: a named user or a voice request. A device
-changing by itself, dropping offline, or being changed back by another automation does not, and a light group that only
+than it's left alone, is worth changing. Only a person's own doing counts: a named user, a voice request, or a light
+switched off with nothing in Home Assistant behind it, which is someone at its switch or its own app (unless it always
+takes the same time, which is the light's own timer). Any other device changing by itself, dropping offline, or being changed back by another automation does not, and a light group that only
 reports what its lights did isn't counted on top of them.
 """
 
@@ -20,6 +21,8 @@ WITHIN = 120  # seconds: later is more likely someone finished with it
 WINDOW = 120  # minutes: "about the same time of day"
 MIN_DAYS = 3
 MIN_SHARE = 0.5  # of the times it was done in that window, at least this many were put back
+SETTLING = 2  # seconds: a bulb flicking back as it comes on
+TIMER_SPREAD = 3  # seconds: put back by itself after the same time every time is a timer, not a person
 SAME_ACT = 5  # seconds: one switch-on reported twice
 DEAD = ("unavailable", "unknown")
 DAY = 1440
@@ -55,9 +58,12 @@ def acts(rows: Iterable[dict[str, Any]], skip: set[str] = frozenset()) -> list[d
             last.pop(entity, None)
             continue
         act = last.pop(entity, None)
-        if (act is not None and row["cause"] in ("person", "voice") and row["new"] == act["was"]
-                and row["ts"] - act["ts"] <= WITHIN):
-            act["put_back"] = True
+        if act is not None and row["new"] == act["was"] and (took := row["ts"] - act["ts"]) <= WITHIN:
+            if row["cause"] in ("person", "voice"):
+                act["put_back"] = True
+            elif (row["cause"] == "device" and entity.startswith("light.") and act["to"] == "on"
+                  and row["new"] == "off" and took > SETTLING):
+                act.update(put_back=True, took=took)  # at the light's own switch, as far as anyone can tell
         if row["cause"] in ("sentient", "automation") and row.get("who"):
             who = row["who"].split(" (reported by", 1)[0]  # a slow device's change, matched to who asked for it
             act = {"entity": entity, "name": row.get("name") or entity, "cause": row["cause"], "who": who,
@@ -74,7 +80,9 @@ def put_backs(done: list[dict[str, Any]]) -> list[dict[str, Any]]:
         groups.setdefault((act["entity"], act["cause"], act["who"], act["to"]), []).append(act)
     found = []
     for (entity, cause, who, to), items in groups.items():
-        undone = [a for a in items if a["put_back"]]
+        took = [a["took"] for a in items if a.get("took") is not None]
+        timer = len(took) >= MIN_DAYS and max(took) - min(took) <= TIMER_SPREAD
+        undone = [a for a in items if a["put_back"] and not (timer and a.get("took") is not None)]
         if len({_night(a["ts"]) for a in undone}) < MIN_DAYS:
             continue
         best: tuple[int, int, int] | None = None  # (days, -width, start)
@@ -92,11 +100,12 @@ def put_backs(done: list[dict[str, Any]]) -> list[dict[str, Any]]:
         low, high = (start - 10) // 30 * 30, -(-(start + width + 10) // 30) * 30
         begin, end = low % DAY, high % DAY
         there = [a for a in items if inside(_minute(a["ts"]), begin, end)]
-        back = [a for a in there if a["put_back"]]
+        back = [a for a in there if a in undone]
         if not there or len(back) < MIN_SHARE * len(there):
             continue
         found.append({"entity": entity, "name": items[-1]["name"], "cause": cause, "who": who, "to": to,
-                      "days": days, "times": len(back), "done": len(there), "start": begin, "end": end})
+                      "days": days, "times": len(back), "done": len(there), "start": begin, "end": end,
+                      "unsigned": sum(a.get("took") is not None for a in back)})
     return sorted(found, key=lambda f: (f["days"], f["times"]), reverse=True)
 
 

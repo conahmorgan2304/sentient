@@ -15,8 +15,12 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
-    "1.96.2": [
+    "1.97.2": [
         "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.",
+    ],
+    "1.97.0": [
+        "Say yes to the same offer five times running and Sentient asks once whether to do it from now on without asking. Switch it straight back and it asks again.",
+        "A light you keep switching off at the wall now counts as a no, so Sentient can suggest leaving it off at those times.",
     ],
     "1.96.0": [
         "Camera notes now tell deliveries, passers-by and visitors apart. To recognise people from the house too, switch on “Look again when a note doesn't say who it was” in Settings: one AI look for each unclear clip.",
