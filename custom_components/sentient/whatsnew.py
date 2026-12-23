@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.100.0": [
+        "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.",
+    ],
     "1.99.2": [
         "After a restart, a door that was already open no longer stops the gate being announced.",
     ],

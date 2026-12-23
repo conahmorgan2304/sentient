@@ -9,7 +9,7 @@
   // list pages you use day to day live on the tab they belong to; their switches stay in Settings
   const ON_TABS = {
     house: ["alarms", "schedules", "shortcuts", "motion", "autooff", "maintenance", "games"],
-    mind: ["memories", "mutes", "features", "usage", "privacy"],
+    mind: ["people", "memories", "mutes", "features", "usage", "privacy"],
     security: ["spots", "checks", "tidy"],
   };
   const AI_PURPOSE_COUNTS = {
@@ -42,13 +42,13 @@
   const SWITCH = { clips: "clip_watch", camsec: "camera_security", nightwatch: "night_watch", away: "away_lights_on", bins: "bins_check",
     rain: "rain_warnings", alexa: "alexa_skill", energy: "energy_insight", autobackup: "auto_backup", screen: "screen", updates: "update_checker",
     party: "party_whole_house", safety: "critical_alerts", heating: "preheat", appliances: "appliance_announce", briefing: "briefings",
-    search: "search_hints", door: "faces", animals: "hutch_check", tidiness: "tidy_checks", air: "air_coach" };
+    search: "search_hints", door: "faces", profiles: "people_profiles", animals: "hutch_check", tidiness: "tidy_checks", air: "air_coach" };
   // where each list sits on its tab: a card of rows in the column it belongs with (card id -> [title, pages])
   const MAP_COLOUR = { fact: "#00fff7", preference: "#b48cff", person: "#ffbe55", routine: "#3dffa8", note: "#6fb4ff", correction: "#ff7d9c", other: "#7fefff" };
   const MANAGE = {
     hmg1: ["ALARMS &amp; ROUTINES", ["alarms", "schedules", "shortcuts", "maintenance", "games"]],
     hmg2: ["MOTION &amp; AUTO-OFF", ["motion", "autooff"]],
-    mmg: ["MEMORY &amp; PRIVACY", ["memories", "mutes", "features", "usage", "privacy"]],
+    mmg: ["MEMORY &amp; PRIVACY", ["people", "memories", "mutes", "features", "usage", "privacy"]],
     smg: ["CAMERA SET-UP", ["spots", "checks", "tidy"]],
   };
   // the house's language (sentient-i18n.js swaps the page's words; LOCALE formats dates and times)
@@ -314,6 +314,11 @@
         this._dirty = false; this._closeTabPage();
       });
       this.shadowRoot.addEventListener("change", (ev) => {
+        const how = ev.target.dataset && ev.target.dataset.pmem;
+        if (how) this._personMemory(ev.target.dataset.id, how, how === "level" ? { level: ev.target.value } : { to: ev.target.value || null });
+        else if (ev.target.name === "kind" && ev.target.form?.dataset.form === "person") ev.target.form.dataset.kind = ev.target.value;
+      });
+      this.shadowRoot.addEventListener("change", (ev) => {
         const id = ev.target.dataset && ev.target.dataset.mltoggle;
         if (!id) return;
         const r = (this._ml.rules || []).find((x) => x.id === id);
@@ -331,6 +336,7 @@
           this._$("snav").querySelector(".nav")?.click(); return;
         }
         if (ev.key === "Escape" && this._big) { this._cardClose(); return; }
+        if (ev.key === "Escape" && (this._pMem || this._pEdit)) { this._pMem = this._pEdit = null; this._drawPeople(); return; }
         if (ev.key === "Escape" && this._editing) { this._editing = null; this._drawMemories(); }
         else if (ev.key === "Escape" && this._host && (!this._dirty || confirmT("Leave without saving your changes?"))) { this._dirty = false; this._closeTabPage(); }
       });
@@ -749,6 +755,7 @@
           ...(!this._settings ? [this._hass.callWS({ type: "sentient/settings", language: this._hass.language }).then((r) => { this._settings = r; this._settingsErr = null; }, (e) => { this._settingsErr = e.message || String(e); })] : []),
         ]).then(() => this._drawManage());
       }
+      if (this._view === "mind" && Date.now() - (this._pplAt || 0) > 60000) { this._pplAt = Date.now(); this._loadPeople(); }
       if (ON_TABS[this._view]) this._drawManage();
 
       // energy (every 10 minutes)
@@ -1177,6 +1184,9 @@
       const count = this._memories ? this._memories.length : this._st("memories") ? this._st("memories").state : "";
       // Every page the Settings tab has: id -> [icon, title, short line]
       const pages = {
+        // only while switched on (Settings › Voice › People profiles)
+        ...(this._peopleOn() ? { people: ["mdi:account-group-outline", "People", this._ppl && this._ppl.on
+          ? this._ppl.people.map((p) => p.name).join(", ") || "Nobody added yet" : ""] } : {}),
         memories: ["mdi:brain", "Memories", count !== "" ? `${count} remembered` : ""],
         mutes: ["mdi:volume-mute", "Shushed", this._mutes ? `${this._mutes.length} muted` : "Things it won't mention"],
         spots: ["mdi:selection-marker", "Camera spots", this._spots ? `${this._spots.length} taught` : "Named areas the AI zooms into"],
@@ -1208,7 +1218,7 @@
     // the Settings menus: [section, id, icon, title, pages]
     _menus(pages) {
       const menus = [
-        ["essentials", "voice", "mdi:account-voice", "Voice", ["voice", "voicebackup", "voiceid", "alexa", "search"]],
+        ["essentials", "voice", "mdi:account-voice", "Voice", ["voice", "voicebackup", "voiceid", "profiles", "alexa", "search"]],
         ["essentials", "speaking", "mdi:bullhorn-outline", "Speaking", ["quiet", "rooms", "announce", "offers", "briefing", "phone", "personal", "screen"]],
         ["essentials", "system", "mdi:cog-outline", "System", ["doctor", "health", "never", "page", "updates", "backup", "autobackup"]],
         ["extras", "safety", "mdi:shield-home-outline", "Safety", ["safety", "nightwatch"]],
@@ -1298,8 +1308,9 @@
       for (const [cid, [title, ids]] of Object.entries(MANAGE)) {
         const el = this._$(cid);
         if (!el) continue;
-        const list = ids.filter((id) => pages[id]);
-        el.hidden = !admin || !list.length;
+        // somebody without administrator rights gets one page here: their own, when they have a profile
+        const list = ids.filter((id) => pages[id] && (admin || (id === "people" && this._ppl.people.length)));
+        el.hidden = !list.length;
         if (el.hidden) continue;
         paint(el, this._h(title, "TAP TO EDIT") + list.map((id) => {
           const [icon, name, sub] = pages[id];
@@ -1318,9 +1329,11 @@
       this._group = id; this._editing = null; this._mlEdit = null; this._scEdit = null; this._itEdit = null; this._form = null;
       sheet.hidden = false;
       host.innerHTML = '<div class="e">LOADING…</div>';
-      if (!this._settings) await this._refreshSettings();
+      this._pWho = this._pEdit = this._pMem = this._pSay = null;
+      if (!this._settings && this._hass.user?.is_admin) await this._refreshSettings();
       if (this._host !== host || this._group !== id) return;
       if (id === "memories") this._loadMemories();
+      else if (id === "people") this._loadPeople();
       else if (id === "spots") this._loadSpots();
       else if (id === "motion") this._loadMotion();
       this._drawBody();
@@ -1414,6 +1427,7 @@
       this._forms = [];
       if (this._group === "home") { this._form = null; this._drawHome(); return; }
       if (this._group === "memories") { this._form = null; this._drawMemories(); return; }
+      if (this._group === "people") { this._form = null; this._drawPeople(); return; }
       if (this._group === "spots") { this._form = null; this._drawSpots(); return; }
       if (this._group === "motion") { this._form = null; this._drawMotion(); return; }
       if (this._group === "mutes") { this._form = null; this._loadMutes(); return; }
@@ -1769,6 +1783,138 @@
       if (this._editing) { const i = body.querySelector("form.edit input"); if (i) i.focus(); }
     }
 
+    // ---------- people ----------
+    _peopleOn() {
+      const data = this._settings && this._settings.data;
+      return data ? !!data.people_profiles : !!(this._ppl && this._ppl.on);
+    }
+
+    async _loadPeople() {
+      try { this._ppl = await this._hass.callWS({ type: "sentient/people" }); }
+      catch (e) { this._ppl = { on: false, people: [], err: e.message || String(e) }; }
+      this._drawPeople();
+      if (ON_TABS[this._view]) this._drawManage();
+    }
+
+    // one change on the page: the answer is the whole page as it is now
+    async _peopleDo(msg) {
+      this._pSay = null;
+      try {
+        const res = await this._hass.callWS(msg);
+        if (res && res.people) this._ppl = res;
+        this._pMem = null;
+        return res;
+      } catch (e) { this._pSay = e.message || String(e); return null; }
+      finally { this._drawPeople(); }
+    }
+
+    _personMemory(id, action, extra) { return this._peopleDo({ type: "sentient/people/memory", memory_id: id, action, ...(extra || {}) }); }
+
+    async _personSave(form) {
+      const f = form.elements, id = form.dataset.id;
+      const person = { name: f.name.value, kind: f.kind.value, person: f.person.value || null, voice_id: f.voice_id.value || null,
+        face: f.face.value || null, own_login: f.own_login.checked, face_photos: f.face_photos.checked, style: f.style.value };
+      this._pDraft = person;  // what was typed stays if it's refused
+      const res = await this._peopleDo({ type: "sentient/people/save", person: id ? { id, ...person } : person, ...(id ? {} : { agreed: f.agreed.checked }) });
+      if (!res) return;
+      this._pEdit = this._pDraft = null;
+      if (res.saved) this._pWho = res.saved;
+      this._drawPeople();
+    }
+
+    async _personDelete(id) {
+      const voice = !!this._$("pvoice")?.checked, photos = !!this._$("pphotos")?.checked;
+      if (!confirmT("Delete this person and everything kept for them? This can't be undone.")) return;
+      const res = await this._peopleDo({ type: "sentient/people/delete", person_id: id, voice, photos });
+      if (!res) return;
+      this._pWho = null;
+      const failed = res.failed || [];
+      this._pSay = [failed.includes("voice") ? T("Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.") : "",
+        failed.includes("photos") ? T("Their face photos couldn't be deleted. Delete them in Frigate.") : "",
+        failed.includes("disk") ? T("The change couldn't be written to disk yet. Check the free space.") : ""].filter(Boolean).join(" ") || null;
+      this._drawPeople();
+    }
+
+    _personRow(m, whose) {
+      const P = this._ppl, basis = { said: "SAID ALOUD", told: "TYPED IN", guess: "A GUESS", confirmed: "CONFIRMED" };
+      if (this._pMem === m.id) return `<form class="r edit" data-form="pmem" data-id="${esc(m.id)}"><ha-icon icon="mdi:pencil-outline"></ha-icon>
+        <input name="text" aria-label="Memory" value="${esc(m.text)}" autocomplete="off"><button class="btn sm" type="submit">SAVE</button><button class="btn sm ghost" type="button" data-act="pmno">CANCEL</button></form>`;
+      const levels = ["everyday", "personal", ...(whose && (whose.mine || m.level === "private") ? ["private"] : [])];
+      return `<div class="r pmem"><ha-icon icon="${m.level === "private" && whose ? "mdi:lock-outline" : esc(CAT_ICON[m.category] || "mdi:brain")}"></ha-icon>
+        <b class="wrap"><span data-act="pmedit" data-id="${esc(m.id)}">${esc(m.text)}</span><small><span>${basis[m.basis] || basis.said}</span> · <span>${esc(day(m.created))}</span> · ${m.used ? `<span>LAST USED</span> <span>${esc(day(m.used))}</span>` : "<span>NOT USED YET</span>"}</small></b>
+        <div class="pmc">${whose ? `<select data-pmem="level" data-id="${esc(m.id)}" aria-label="How private">${levels.map((l) => `<option value="${l}"${l === m.level ? " selected" : ""}>${l[0].toUpperCase() + l.slice(1)}</option>`).join("")}</select>` : ""}
+          ${P.admin ? `<select data-pmem="move" data-id="${esc(m.id)}" aria-label="Whose?">${whose ? "" : "<option selected disabled>Whose?</option>"}${P.people.map((p) => `<option value="${esc(p.id)}"${whose && p.id === whose.id ? " selected" : ""}>${esc(p.name)}</option>`).join("")}<option value="">Everybody</option></select>` : ""}
+          <button class="x" data-act="pmedit" data-id="${esc(m.id)}" title="Edit">✎</button><button class="x" data-act="pmdel" data-id="${esc(m.id)}" title="Delete">✕</button></div></div>`;
+    }
+
+    _personForm(P, who) {
+      const v = this._pDraft || who || { kind: "adult" };
+      const pick = (name, label, rows, now) => `<label><span>${label}</span><select name="${name}"><option value="">None</option>${rows.map((r) => `<option value="${esc(r.id)}"${r.id === now ? " selected" : ""}>${esc(r.name)}</option>`).join("")}${now && !rows.some((r) => r.id === now) ? `<option value="${esc(now)}" selected>${esc(who && who.voice_name && name === "voice_id" ? who.voice_name : now)}</option>` : ""}</select></label>`;
+      const tick = (name, label, on, cls) => `<label class="tick ${cls || ""}"><input type="checkbox" name="${name}"${on ? " checked" : ""}><span>${label}</span></label>`;
+      return `<form class="pform" data-form="person" data-kind="${v.kind === "child" ? "child" : "adult"}" data-id="${esc(who ? who.id : "")}">
+        <label><span>Name</span><input name="name" maxlength="40" value="${esc(v.name || "")}" autocomplete="off" required></label>
+        <label><span><span>Adult</span> / <span>Child</span></span><select name="kind"><option value="adult"${v.kind === "child" ? "" : " selected"}>Adult</option><option value="child"${v.kind === "child" ? " selected" : ""}>Child</option></select></label>
+        <div class="hint kid">A child is never told apart by voice or face, and nothing is learned about them automatically.</div>
+        ${pick("person", "Home Assistant person (their login and phone)", P.persons || [], v.person)}
+        ${tick("own_login", "Nobody else uses this login", v.own_login)}
+        <div class="grown">${pick("voice_id", "Saved voice", P.voices || [], v.voice_id)}
+          ${P.voices_need_update ? '<div class="hint">Update Sentient Voice Recognition to link a saved voice.</div>' : ""}
+          ${pick("face", "Name in Frigate's face library", (P.faces || []).map((f) => ({ id: f, name: f })), v.face)}
+          ${tick("face_photos", "Their face photo may go to the AI with a clip, to tell who it is", v.face_photos)}</div>
+        <label><span>How they like being spoken to</span><input name="style" maxlength="200" value="${esc(v.style || "")}" autocomplete="off"></label>
+        ${who ? "" : tick("agreed", "They're here and they agree to this, or I'm this child's parent", false)}
+        <div class="row"><button class="btn sm" type="submit">SAVE</button><button class="btn sm ghost" type="button" data-act="pmno">CANCEL</button></div></form>`;
+    }
+
+    _drawPeople() {
+      if (!this._editorOpen() || this._group !== "people") return;
+      const body = this._$("body") || this._$("sheetb"), P = this._ppl;
+      if (!P) { body.innerHTML = '<div class="e">LOADING…</div>'; return; }
+      if (!P.on) { body.innerHTML = `<div class="e">${P.err ? esc(P.err) : "OFF"}</div>`; return; }
+      const say = this._pSay ? `<div class="note" role="alert">${esc(this._pSay)}</div>` : "";
+      const head = (title, sub, extra) => `<div class="bh"><ha-icon icon="mdi:account-group-outline"></ha-icon><div><div class="bt">${title}</div><div class="bs">${sub}</div></div>${extra || ""}</div>${say}`;
+      const back = '<button class="btn sm ghost" data-act="pback"><ha-icon icon="mdi:arrow-left"></ha-icon><span>PEOPLE</span></button>';
+      const who = P.people.find((p) => p.id === this._pWho) || (!P.admin && P.people[0]) || null;
+      if (this._pEdit && P.admin) {
+        body.innerHTML = head(this._pEdit === "new" ? "ADD SOMEBODY" : esc(who ? who.name : ""), "") + this._personForm(P, this._pEdit === "new" ? null : who);
+        return;
+      }
+      this._pDraft = null;
+      if (who) {
+        const links = [who.kind === "child" ? "CHILD" : "", who.person ? "PHONE" : "", who.voice_id ? "VOICE" : "", who.face ? "FACE" : ""].filter(Boolean);
+        body.innerHTML = head(esc(who.name), "Everyday: used when it's probably them. Personal: only when it's certain. Private: never spoken and never given to an AI.",
+          `<div class="chips">${links.map((l) => `<span>${l}</span>`).join("")}</div>`)
+          + (P.admin ? `<div class="pbar">${back}<button class="btn sm ghost" data-act="pedit" data-id="${esc(who.id)}">EDIT</button></div>` : "")
+          + `<div class="h"><span class="t">MEMORIES</span><i></i><em>${who.memories.length + who.hidden}</em></div>
+            <div class="list">${who.memories.map((m) => this._personRow(m, who)).join("") || (who.hidden ? "" : '<div class="e">NOTHING KEPT YET</div>')}
+            ${who.hidden ? `<div class="r"><ha-icon icon="mdi:lock-outline"></ha-icon><b class="wrap">Private notes only they can read</b><u>${who.hidden}</u></div>` : ""}</div>`
+          + (who.usual.length ? `<div class="h"><span class="t">USUAL LEVELS</span><i></i></div>${who.usual.map((u) => `<div class="r"><ha-icon icon="mdi:tune-variant"></ha-icon><b>${esc(u.name)}</b><u>${esc(u.level + u.unit)}</u></div>`).join("")}` : "")
+          + (P.admin ? `<div class="h"><span class="t">DELETE THIS PERSON</span><i></i></div><div class="pform">
+              <div class="hint">Deletes their profile, memories and preferences.</div>
+              ${who.voice_id ? '<label class="tick"><input type="checkbox" id="pvoice" checked><span>Delete their saved voice too</span></label>' : ""}
+              ${who.face ? '<label class="tick"><input type="checkbox" id="pphotos"><span>Delete their face photos from Frigate too</span></label>' : ""}
+              <div class="row"><button class="btn sm ghost danger" data-act="pdelete" data-id="${esc(who.id)}">DELETE</button></div></div>` : "")
+          + this._peopleLimits();
+        return;
+      }
+      const c = P.certainty || { requests: 0 }, ask = P.to_confirm || [], lost = P.unclaimed || [];
+      body.innerHTML = head("PEOPLE", "What Sentient keeps for each person, and how it tells who's asking.",
+        P.admin ? '<button class="btn sm" data-act="pedit">ADD SOMEBODY</button>' : "")
+        + (P.people.map((p) => `<button class="r mgrow" data-act="popen" data-id="${esc(p.id)}"><ha-icon icon="${p.kind === "child" ? "mdi:account-child-outline" : "mdi:account-outline"}"></ha-icon><b>${esc(p.name)}</b><u><span>MEMORIES</span> ${p.memories.length + p.hidden}</u><ha-icon class="go" icon="mdi:chevron-right"></ha-icon></button>`).join("") || '<div class="e">NOBODY ADDED YET</div>')
+        + (ask.length ? `<div class="h"><span class="t">WHOSE ARE THESE?</span><i></i><em>${ask.length}</em></div><div class="hint">These name somebody. Until you say, anyone can be told them.</div>
+          ${ask.map((m) => `<div class="r prop"><ha-icon icon="mdi:help-circle-outline"></ha-icon><b class="wrap">${esc(m.text)}</b><button class="btn sm" data-act="pmgive" data-id="${esc(m.id)}" data-to="${esc(m.suggest)}">${esc((P.people.find((p) => p.id === m.suggest) || {}).name || "")}</button><button class="btn sm ghost" data-act="pmgive" data-id="${esc(m.id)}">EVERYBODY</button></div>`).join("")}` : "")
+        + (lost.length ? `<div class="h"><span class="t">FOR SOMEBODY WITHOUT A PROFILE</span><i></i><em>${lost.length}</em></div><div class="hint">Nobody is told these until you move them.</div>${lost.map((m) => this._personRow(m, null)).join("")}` : "")
+        + (P.admin ? `<div class="h"><span class="t">HOW SURE IT'S BEEN THIS WEEK</span><i></i></div>${c.requests ? `<div class="chips pcert"><span><span>SURE</span> ${c.levels.sure}</span><span><span>PROBABLY</span> ${c.levels.probably}</span><span><span>NOT SURE</span> ${c.levels.unsure}</span></div>
+          ${c.matched ? `<div class="r"><ha-icon icon="mdi:account-voice"></ha-icon><b class="wrap">Strong voice matches</b><u>${c.strong} / ${c.matched}</u></div><div class="r"><ha-icon icon="mdi:chart-bell-curve"></ha-icon><b class="wrap">Usual voice score</b><u>${c.middle} · ≥ ${c.strong_from}</u></div>` : ""}` : '<div class="e">NOTHING HEARD YET</div>'}` : "")
+        + this._peopleLimits();
+    }
+
+    _peopleLimits() {
+      return `<div class="h"><span class="t">WHAT TO KNOW</span><i></i></div>
+        <div class="hint">Being recognised never unlocks a door, changes the alarm or skips a confirmation.</div>
+        <div class="hint">Backups made earlier still hold what you delete here, and anything already sent to your AI can't be called back.</div>
+        <div class="hint">A Home Assistant administrator can open the files Sentient keeps, private notes included.</div>`;
+    }
 
     // ---------- camera spots ----------
     async _loadGames() {
@@ -4082,6 +4228,14 @@
       else if (act === "reset") this._drawBody();
       else if (act === "edit") { this._editing = id; this._drawMemories(); }
       else if (act === "noedit") { this._editing = null; this._drawMemories(); }
+      else if (act === "pback") { this._pWho = this._pEdit = this._pMem = this._pSay = null; this._drawPeople(); }
+      else if (act === "popen") { this._pWho = id; this._pEdit = this._pMem = this._pSay = null; this._drawPeople(); }
+      else if (act === "pedit") { this._pEdit = id || "new"; this._pSay = null; this._drawPeople(); }
+      else if (act === "pmedit") { this._pMem = id; this._drawPeople(); }
+      else if (act === "pmno") { this._pMem = this._pEdit = null; this._drawPeople(); }
+      else if (act === "pmdel") { if (confirmT("Delete this memory?")) this._personMemory(id, "delete"); }
+      else if (act === "pmgive") this._personMemory(id, "move", { to: el.dataset.to || null });
+      else if (act === "pdelete") this._personDelete(id);
       else if (act === "snap") { this._snapT = Date.now(); this._drawSpots(); }
       else if (act === "spdraw") { this._drawing = !this._drawing; if (!this._drawing) { this._draft_box = null; this._pts = []; } this._drawSpots(); }
       else if (act === "spshape") { this._shape = !this._shape; this._draft_box = null; this._pts = []; this._drawSpots(); }
@@ -4334,6 +4488,8 @@
         out.textContent = this._lookAns;
         return;
       }
+      if (form.dataset.form === "person") { this._personSave(form); return; }
+      if (form.dataset.form === "pmem") { this._personMemory(form.dataset.id, "edit", { text: form.elements.text.value }); return; }
       const text = form.elements.text.value.trim(), category = form.elements.category.value;
       if (!text) return;
       try {
@@ -4737,6 +4893,11 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .r.edit{border-color:rgba(0,255,247,.5);background:rgba(0,255,247,.08)}
 .r.edit input{flex:1;min-width:0;background:rgba(0,0,0,.25);border:1px solid rgba(0,255,247,.3);border-radius:8px;padding:6px 8px;outline:none}
 .btn{flex:none;font-size:10px;font-weight:700;letter-spacing:.16em;padding:8px 16px;border-radius:10px;color:#041016;background:linear-gradient(90deg,#00c8ff,#00fff7);box-shadow:0 0 12px rgba(0,255,247,.35)}
+.r.pmem{flex-wrap:wrap} .r.pmem b{flex:1 1 220px} .pmc{display:flex;align-items:center;gap:6px;flex:none;margin-left:auto} button.x{background:none;border:none;padding:0;font-family:inherit}
+.pmc select,.pform select,.pform input:not([type=checkbox]){background:#0b1322;color:#e6f5fa;border:1px solid rgba(0,255,247,.25);border-radius:8px;padding:6px 8px;font:inherit;font-size:12px;min-height:32px}
+.pform{display:grid;gap:12px;max-width:560px} .pform label{display:grid;gap:5px;font-size:12.5px;color:rgba(230,245,250,.93)} .pform .tick{grid-template-columns:20px 1fr;align-items:center} .pform .tick input{appearance:auto;width:18px;height:18px;margin:0;accent-color:#00fff7}
+.pform .grown{display:grid;gap:12px} .pform[data-kind=child] .grown,.pform[data-kind=adult] .kid{display:none} .pform .hint{margin:0} .pform .row{display:flex;gap:8px} .btn.ghost.danger{color:#ff7088;border-color:rgba(255,90,120,.45)}
+.pbar .btn{display:inline-flex;align-items:center;gap:6px} .pbar ha-icon{--mdc-icon-size:14px} .pbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px} .pcert{justify-content:flex-start;margin-bottom:8px} .pcert span span{all:unset}
 .btn.sm{padding:6px 12px} .r.prop{flex-wrap:wrap;gap:8px} .r.prop .btn{flex:none} .btn[disabled]{opacity:.35;cursor:default} .btn.ghost{color:#7fefff;background:none;border:1px solid rgba(0,255,247,.35);box-shadow:none}
 .bar{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(0,255,247,.15);position:sticky;bottom:0}
 /* Save stays in reach while a long page is scrolled. The card may not clip, or the bar sticks to the card instead of the screen. */

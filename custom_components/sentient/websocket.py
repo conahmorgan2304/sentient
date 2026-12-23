@@ -479,6 +479,9 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ("voiceid", "Voice recognition", "mdi:account-voice", "Know who is speaking. With the Sentient Voice Recognition add-on, the assistants can tell which enrolled person spoke and greet them by name, and treat \u201cremember that I\u2026\u201d as being about them. It is a good guess from the voice, never proof, so it never allows anything that asks for confirmation. Without the add-on, this page shows where to get it.", [
         CONF_VOICE_ID, CONF_VOICE_ID_UNKNOWN, "speaker_memories",
     ]),
+    ("profiles", "People profiles", "mdi:account-group-outline", "Keep each person's memories and preferences theirs. Add people and see what's kept for them on the Mind tab, under People.", [
+        "people_profiles",
+    ]),
     ("reading", "Books & recipes", "mdi:book-open-variant", "Ebooks and your own stories read aloud straight through until stopped or paused (the wake word pauses), audiobooks played, and each speaker keeps its own place. Pick a reading voice to give stories a different text-to-speech voice from the usual one, and use TRY THE VOICE to hear it first. Recipes come from a folder, Mealie or Tandoor, with a step-by-step cooking mode. Works on any speaker \u2014 but Echos (Alexa) cut long speech short, can't play the house's own audio files and only have Alexa's voice, so on an Echo a book comes one passage per request through the Alexa skill and audiobooks need another speaker. Recipes work fine on Echos.", [
         CONF_BOOKS, CONF_BOOKS_FOLDER, CONF_READING_TTS, CONF_READING_VOICE, CONF_READ_AHEAD, CONF_RECIPES, CONF_RECIPES_FOLDER, CONF_RECIPES_LIST, CONF_TANDOOR_URL, CONF_TANDOOR_TOKEN,
     ]),
@@ -1095,6 +1098,9 @@ def ws_memory_review(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     """Memories to look at: ones that contradict each other, or say the same thing twice."""
     entry = _entry(hass)
     pairs = entry.runtime_data.memory.review() if entry is not None and not entry.runtime_data.speech.guest_mode else []
+    if pairs:
+        ids = {m.id for m in _may_list(hass, entry, connection)}
+        pairs = [p for p in pairs if set(p["pair"].split("|")) <= ids]
     connection.send_result(msg["id"], {"pairs": pairs})
 
 
@@ -1575,6 +1581,8 @@ def async_register(hass: HomeAssistant) -> None:
 
     websocket_api.async_register_command(hass, ws_account_memory)
     websocket_api.async_register_command(hass, ws_shared_memory)
+    for command in (ws_people, ws_people_save, ws_people_delete, ws_people_memory):
+        websocket_api.async_register_command(hass, command)
     websocket_api.async_register_command(hass, ws_dashboard)
     websocket_api.async_register_command(hass, ws_dashboard_save_groups)
     websocket_api.async_register_command(hass, ws_dashboard_save_tiles)
@@ -2191,6 +2199,161 @@ async def ws_voice_threshold(hass: HomeAssistant, connection, msg: dict[str, Any
     connection.send_result(msg["id"], {})
 
 
+# ----- people profiles (members.py) ------------------------------------------------------------------------------
+async def _people_payload(hass: HomeAssistant, entry, user) -> dict[str, Any]:
+    from .voice_id import details, enabled
+
+    rt = entry.runtime_data
+    people = rt.members
+    if not people.enabled:
+        return {"on": False, "admin": user.is_admin, "people": []}
+    out = {"on": True, "admin": user.is_admin, "people": people.listing(user.id, user.is_admin)}
+    if user.is_admin:
+        detail = await details(hass) if enabled(hass, _current(entry)) else None
+        voices = (detail or {}).get("profiles") or []
+        out.update(
+            to_confirm=people.to_confirm(), unclaimed=people.unclaimed(), certainty=people.certainty(),
+            # older versions of the add-on don't give a voice's lasting id, so it can't be linked
+            voices=[{"id": v["speaker_id"], "name": v["name"]} for v in voices if v.get("speaker_id")],
+            voices_need_update=bool(voices) and not any(v.get("speaker_id") for v in voices),
+            persons=[{"id": s.entity_id, "name": s.name, "login": bool(s.attributes.get("user_id"))}
+                     for s in sorted(hass.states.async_all("person"), key=lambda s: s.name.casefold())],
+            faces=await rt.faces.async_known())
+    return out
+
+
+def _people_entry(hass: HomeAssistant, connection, msg: dict[str, Any]):
+    """The entry with people profiles switched on, or None with the reason sent."""
+    entry = _entry(hass)
+    if entry is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+    elif not entry.runtime_data.members.enabled:
+        connection.send_error(msg["id"], "disabled", "People profiles are switched off in Settings.")
+    else:
+        return entry
+    return None
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/people"})
+@page_access
+@websocket_api.async_response
+async def ws_people(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The People page: every profile for an administrator, otherwise only this login's own."""
+    if (entry := _entry(hass)) is None:
+        connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
+        return
+    connection.send_result(msg["id"], await _people_payload(hass, entry, connection.user))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/people/save", vol.Required("person"): {
+    vol.Optional("id"): vol.Any(str, None), vol.Required("name"): str, vol.Optional("kind"): vol.In(["adult", "child"]),
+    vol.Optional("person"): vol.Any(cv.entity_id, None, ""), vol.Optional("voice_id"): vol.Any(str, None),
+    vol.Optional("face"): vol.Any(str, None), vol.Optional("own_login"): bool, vol.Optional("face_photos"): bool,
+    vol.Optional("style"): vol.Any(str, None)}, vol.Optional("agreed"): bool})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_people_save(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    if (entry := _people_entry(hass, connection, msg)) is None:
+        return
+    data = dict(msg["person"])
+    if not data.get("id") and not msg.get("agreed"):
+        connection.send_error(msg["id"], "consent_required", "Confirm that this person is here and agrees, or that you're this child's parent.")
+        return
+    from .voice_id import details
+
+    if data.get("voice_id"):
+        saved = {v.get("speaker_id"): v.get("name") for v in ((await details(hass)) or {}).get("profiles") or []}
+        data["voice_name"] = saved.get(data["voice_id"])
+    try:
+        member = entry.runtime_data.members.save(data)
+    except ValueError as err:
+        connection.send_error(msg["id"], "invalid", str(err))
+        return
+    connection.send_result(msg["id"], {**await _people_payload(hass, entry, connection.user), "saved": member.id})
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/people/delete", vol.Required("person_id"): str,
+                                  vol.Optional("voice"): bool, vol.Optional("photos"): bool})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_people_delete(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Delete a person: profile, memories and preferences, and with *voice* and *photos* what other apps hold of them.
+    What couldn't be deleted is said, never passed over."""
+    if (entry := _people_entry(hass, connection, msg)) is None:
+        return
+    rt = entry.runtime_data
+    member = rt.members.people.get(msg["person_id"])
+    if member is None:
+        connection.send_error(msg["id"], "not_found", "That profile isn't there any more.")
+        return
+    failed = []
+    if msg.get("voice") and member.voice_id:
+        try:
+            await hass.services.async_call("sentient_voice_recognition", "delete_speaker", {"speaker_id": member.voice_id}, blocking=True)
+        except Exception:  # noqa: BLE001 - stopped or too old for it: said on the page
+            failed.append("voice")
+    if msg.get("photos") and member.face and not await rt.faces.async_delete_person(member.face):
+        failed.append("photos")
+    gone = rt.members.remove(member.id)
+    await rt.brain.async_sync_memories()  # the search copy goes now, not at the next hourly tidy
+    from .storage import async_flush_pending
+
+    try:
+        await async_flush_pending([rt.members._store, rt.memory._store, rt.tastes._store])
+    except OSError:
+        failed.append("disk")
+    connection.send_result(msg["id"], {**await _people_payload(hass, entry, connection.user), "gone": gone, "failed": failed})
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/people/memory", vol.Required("memory_id"): str,
+    vol.Required("action"): vol.In(["move", "level", "edit", "delete"]),
+    vol.Optional("to"): vol.Any(str, None), vol.Optional("level"): vol.In(["everyday", "personal", "private"]),
+    vol.Optional("text"): str})
+@page_access
+@websocket_api.async_response
+async def ws_people_memory(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Correct, move, mark or delete one memory. An administrator, or an adult with their own; a private one can be
+    changed only by its owner, though an administrator can delete it."""
+    if (entry := _people_entry(hass, connection, msg)) is None:
+        return
+    rt = entry.runtime_data
+    people, memory = rt.members, rt.memory.get(msg["memory_id"])
+    if memory is None:
+        connection.send_error(msg["id"], "not_found", "No such memory")
+        return
+    me, owner, action = people.by_user(connection.user.id), people.owner_of(memory), msg["action"]
+    mine = me is not None and me.id == owner and me.kind == "adult"
+    if not (mine or connection.user.is_admin) or (memory.level == "private" and not mine and action != "delete"):
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only the person it belongs to can change that.")
+        return
+    problem = None
+    if action == "delete":
+        rt.memory.drop([memory.id])
+    elif action == "edit":
+        if rt.memory.update(memory.id, msg.get("text") or "") is None:
+            problem = "A memory can't be empty"
+    elif action == "move":
+        to = people.people.get(msg["to"]) if msg.get("to") else None
+        if msg.get("to") and to is None:
+            problem = "That profile isn't there any more."
+        else:
+            level = "personal" if memory.level == "private" and to is not None and to.id != owner else None
+            rt.memory.assign(memory.id, to.id if to else None, to.key if to else None, level)
+    elif owner not in people.people or "level" not in msg:
+        problem = "Say whose it is first."
+    elif msg["level"] == "private" and not mine:
+        problem = "Only the person it belongs to can make it private, signed in as themselves."
+    else:
+        whose = people.people[owner]
+        rt.memory.assign(memory.id, whose.id, whose.key, msg["level"])
+    if problem:
+        connection.send_error(msg["id"], "invalid", problem)
+        return
+    await rt.brain.async_sync_memories()
+    connection.send_result(msg["id"], await _people_payload(hass, entry, connection.user))
+
+
 SPEAKER_TEST_TIMEOUT = 30
 _SPEAKER_SUFFIX = re.compile(r"\s+(?:assist satellite|media player|echo media player|satellite|assist)$", re.I)
 
@@ -2503,6 +2666,10 @@ def ws_update_memory(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     if not text:
         connection.send_error(msg["id"], "invalid", "A memory can't be empty")
         return
+    kept = entry.runtime_data.memory.get(msg["memory_id"])
+    if kept is not None and kept.level == "private":
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "Only the person it belongs to can change that.")
+        return
     item = entry.runtime_data.memory.update(msg["memory_id"], text, msg.get("category"))
     if item is None:
         connection.send_error(msg["id"], "not_found", "No such memory")
@@ -2510,6 +2677,17 @@ def ws_update_memory(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     if "pinned" in msg:
         entry.runtime_data.memory.pin(item.id, msg["pinned"])
     connection.send_result(msg["id"], {"id": item.id, "text": item.text, "category": item.category, "pinned": item.pinned})
+
+
+def _may_list(hass: HomeAssistant, entry, connection) -> list[Any]:
+    """The memories this login may see listed: with people profiles on, only an administrator sees other people's."""
+    from .members import active
+
+    memory, people = entry.runtime_data.memory, active(hass)
+    if people is None or connection.user.is_admin:
+        return memory.items
+    me = people.by_user(connection.user.id)
+    return [m for m in memory.items if (owner := people.owner_of(m)) is None or (me is not None and owner == me.id)]
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/memories"})
@@ -2521,7 +2699,7 @@ def ws_list_memories(hass: HomeAssistant, connection, msg: dict[str, Any]) -> No
     if entry is None:
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
-    items = sorted(entry.runtime_data.memory.items, key=lambda m: m.created, reverse=True)
+    items = sorted(_may_list(hass, entry, connection), key=lambda m: m.created, reverse=True)
     from .lessons import Finder
 
     finder = Finder(entry.runtime_data.memory, items)

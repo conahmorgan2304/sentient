@@ -2037,5 +2037,6 @@
  "{a} is back on its usual page after a restart": "রিস্টার্টের পর {a} আবার তার স্বাভাবিক পাতায় ফিরেছে",
  "After a restart, a door that was already open no longer stops the gate being announced.": "রিস্টার্টের পর আগে থেকেই খোলা থাকা দরজা আর গেট খোলার ঘোষণা আটকায় না।",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "রেকর্ড না থাকলে ত্রিমাত্রিক বাড়িতে তা দেখা যায়। সেটিংসের ইতিহাসে আর পাসওয়ার্ড রাখা হয় না।",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant সকালের অ্যালার্মের কাজগুলি গ্রহণ করেছে। ডিভাইসের পরিবর্তন যাচাই করা হয়নি"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant সকালের অ্যালার্মের কাজগুলি গ্রহণ করেছে। ডিভাইসের পরিবর্তন যাচাই করা হয়নি",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "নিজের সম্পর্কে Sentient-কে যা বলেন তা এখন আপনারই থাকতে পারে। সেটিংস → কণ্ঠ → মানুষের প্রোফাইল থেকে চালু করুন।"
 }

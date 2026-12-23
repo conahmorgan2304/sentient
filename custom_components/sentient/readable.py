@@ -48,7 +48,7 @@ def build(hass: HomeAssistant, rt: Any, title: str, labels: dict[str, str] | Non
     now = dt_util.now()
     out = [f"# {title} — what it knows and does", f"Made {now:%A %-d %B %Y at %H:%M}.", ""]
 
-    memories = sorted(rt.memory.items, key=lambda m: (not m.pinned, m.category, m.created))
+    memories = sorted(rt.memory.household(), key=lambda m: (not m.pinned, m.category, m.created))
     out += [f"## Memories ({len(memories)})", ""]
     for m in memories:
         out.append(f"- {m.text}" + (" *(pinned)*" if m.pinned else "") + f" — {m.category}")

@@ -2037,5 +2037,6 @@
  "{a} is back on its usual page after a restart": "{a}は再起動後、いつものページに戻りました",
  "After a restart, a door that was already open no longer stops the gate being announced.": "再起動の前から開いていたドアのせいで、門の開いたお知らせが止まることはなくなりました。",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3Dの家で記録の欠落が分かるようになりました。設定履歴にパスワードは保存されません。",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant が朝のアラームの操作を受け付けました。デバイスの変化は未確認です"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant が朝のアラームの操作を受け付けました。デバイスの変化は未確認です",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Sentientに話した自分のことを、自分だけのものにできるようになりました。設定 → 音声 → 人のプロフィールでオンにします。"
 }

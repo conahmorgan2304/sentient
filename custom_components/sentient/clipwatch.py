@@ -517,6 +517,8 @@ class ClipWatch:
 
     async def _references(self) -> list[tuple[str, str]]:
         """One face photo per household member from Frigate's face library: [(name, media id)]."""
+        from .members import active
+
         url = frigate_url(self.hass)
         if not url:
             return []
@@ -528,6 +530,8 @@ class ClipWatch:
         for name, files in sorted((faces or {}).items()):
             if name == "train" or not files or (chosen and name.lower() not in chosen):
                 continue
+            if (people := active(self.hass)) is not None and not people.may_send_face(name):
+                continue  # their profile doesn't allow the photo to go to the AI, or they have none
             safe = re.sub(r"[^\w-]", "", name)
             media = await self._download(f"/clips/faces/{name}/{sorted(files)[-1]}", f"face_{safe}.webp")
             if media:

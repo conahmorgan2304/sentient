@@ -326,3 +326,88 @@ test("Settings history reports a failed load instead of an empty history", { ski
     await browser.close();
   }
 });
+
+const people = async (admin, fn) => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const answer = fixture.answers.find((row) => row.request.type === "sentient/people").result;
+  if (!admin) { answer.people = answer.people.filter((p) => p.name === "Alex").map((p) => ({ ...p, mine: true })); answer.admin = false; }
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, admin);
+    await page.evaluate((result) => {
+      const hass = window.__hass, call = hass.callWS.bind(hass);
+      window.__sent = [];
+      window.confirm = () => true;
+      hass.callWS = (msg) => {
+        if (!msg.type.startsWith("sentient/people/")) return call(msg);
+        window.__sent.push(msg);
+        if (window.__refuse) return Promise.reject(new Error(window.__refuse));
+        return Promise.resolve({ ...result, ...(msg.type.endsWith("/delete") ? { failed: ["photos"] } : { saved: result.people[0].id }) });
+      };
+      window.__panel._show("mind", true);
+    }, answer);
+    await page.locator('#mmg [data-act="tabpage"][data-id="people"]').click();
+    await fn(page, answer, () => page.evaluate(() => window.__sent));
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+};
+
+test("People page: whose memory it is and how private, editing and deleting", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, () =>
+  people(true, async (page, answer, sent) => {
+    const sheet = page.locator("#sheetb"), alex = answer.people.find((p) => p.name === "Alex");
+    await sheet.getByText("Alex's car is the blue one").waitFor();
+    await sheet.locator('[data-act="pmgive"][data-to]').first().click();
+    assert.equal((await sent())[0].to, alex.id);
+    // somebody's own page: a private note is counted for an administrator, never shown, and can't be picked for them
+    await sheet.locator(`[data-act="popen"][data-id="${alex.id}"]`).click();
+    const row = sheet.locator(".pmem", { hasText: "Alex is learning the piano" });
+    await row.waitFor();
+    assert.ok((await sheet.innerText()).includes("Private notes only they can read"));
+    assert.ok(!(await sheet.innerText()).includes("notebook"));
+    assert.deepEqual(await row.locator('[data-pmem="level"] option').evaluateAll((o) => o.map((x) => x.value)), ["everyday", "personal"]);
+    await row.locator('[data-pmem="level"]').selectOption("everyday");
+    await row.locator('[data-pmem="move"]').selectOption("");
+    await row.locator('button[data-act="pmedit"]').click();
+    await sheet.locator('form[data-form="pmem"] input').fill("Alex plays the piano");
+    await sheet.locator('form[data-form="pmem"] [type="submit"]').click();
+    await page.waitForFunction(() => window.__sent.length === 4);
+    assert.deepEqual((await sent()).slice(1).map(({ action, level, to, text }) => [action, level, to, text]),
+      [["level", "everyday", undefined, undefined], ["move", undefined, null, undefined], ["edit", undefined, undefined, "Alex plays the piano"]]);
+    await sheet.locator('[data-act="pdelete"]').click();
+    await sheet.getByText("Their face photos couldn't be deleted. Delete them in Frigate.").waitFor();
+    assert.equal((await sent()).at(-1).person_id, alex.id);
+  }));
+
+test("People page: adding somebody needs their agreement and keeps what was typed when refused", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, () =>
+  people(true, async (page, _answer, sent) => {
+    const sheet = page.locator("#sheetb"), form = sheet.locator('form[data-form="person"]');
+    await sheet.locator('[data-act="pedit"]').click();
+    await page.evaluate(() => { window.__refuse = "Confirm that this person is here and agrees"; });
+    await form.locator('[name="name"]').fill("Sam");
+    await form.locator('[type="submit"]').click();
+    await sheet.locator('[role="alert"]').waitFor();
+    assert.equal(await form.locator('[name="name"]').inputValue(), "Sam");
+    // a child's form has no voice or face to link
+    await form.locator('[name="kind"]').selectOption("child");
+    assert.equal(await form.locator('[name="voice_id"]').isVisible(), false);
+    await form.locator('[name="kind"]').selectOption("adult");
+    assert.equal(await form.locator('[name="voice_id"]').isVisible(), true);
+    await page.evaluate(() => { window.__refuse = null; });
+    await form.locator('[name="agreed"]').check();
+    await form.locator('[type="submit"]').click();
+    await form.waitFor({ state: "detached" });
+    const [first, second] = await sent();
+    assert.deepEqual([first.agreed, second.agreed, second.person.name, second.person.kind], [false, true, "Sam", "adult"]);
+  }));
+
+test("People page: without administrator rights it's only your own, and private is yours to choose", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, () =>
+  people(false, async (page) => {
+    const sheet = page.locator("#sheetb"), row = sheet.locator(".pmem", { hasText: "Alex is learning the piano" });
+    await row.waitFor();
+    assert.deepEqual(await row.locator('[data-pmem="level"] option').evaluateAll((o) => o.map((x) => x.value)), ["everyday", "personal", "private"]);
+    for (const hidden of ["pdelete", "pedit", "pback"]) assert.equal(await sheet.locator(`[data-act="${hidden}"]`).count(), 0);
+    assert.equal(await sheet.locator('[data-pmem="move"]').count(), 0);
+    assert.equal(await page.locator("#mmg .mgrow").count(), 1);
+  }));

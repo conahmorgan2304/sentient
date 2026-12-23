@@ -264,6 +264,11 @@ def _owner_key(owner: str | None) -> str:
     return (owner or "").strip().casefold()
 
 
+def _whose(memory: "Memory") -> str:
+    """Whose it is, for keeping one person's memories apart from another's: the profile, else the name it was saved under."""
+    return memory.person or _owner_key(memory.owner)
+
+
 def _identity(text: str) -> tuple[str, ...]:
     # Order, targets, numbers and negation all carry meaning. Only ignore articles and punctuation.
     return tuple(w for w in _WORD.findall(_normalise(text)) if w not in {"the", "a", "an"})
@@ -300,6 +305,9 @@ class Memory:
     links: list[str] = field(default_factory=list)  # entities, rooms (area:...) and people it names
     tags: list[str] = field(default_factory=list)  # related words worked out overnight ("kettle" → brew, tea, cuppa)
     enforced: int = 0  # a correction: times the AI went against it and it was put right (lessons.py)
+    person: str | None = None  # the profile it belongs to, by its lasting id (members.py); None: the household's
+    level: str = "personal"  # for one that belongs to somebody: everyday, personal or private
+    settled: bool = False  # a person said it's the household's, although it names somebody
 
     @property
     def basis(self) -> str:
@@ -333,6 +341,7 @@ class MemoryStore:
         self._index: tuple[float, list[tuple[str, str]]] | None = None
         self.use_tags = False  # setting "Recall by meaning": match the related words too
         self.time_aware = False  # setting "Memory that understands time": temporary things end by themselves
+        self.profiles_on = False  # setting "People profiles": what belongs to somebody stays out of what's for everyone
 
     async def async_load(self) -> None:
         data = await self._store.async_load() or {}
@@ -373,10 +382,64 @@ class MemoryStore:
 
     @property
     def items(self) -> list[Memory]:
+        """Every memory except the private ones, which nothing but their owner's own page may read: they are never
+        spoken, given to an AI or listed, with people profiles on or off."""
+        return [m for m in self._items if m.level != "private"]
+
+    @property
+    def all_items(self) -> list[Memory]:
         return list(self._items)
 
+    def household(self) -> list[Memory]:
+        """What may be used for everybody (announcements, the overnight look back, sensors): with people profiles on,
+        nothing that belongs to one person."""
+        if not self.profiles_on:
+            return self.items
+        from .members import active
+
+        members = active(self.hass)
+        return [m for m in self.items if not m.person and not m.owner and (members is None or members.owner_of(m) is None)]
+
+    def claim(self, person: str, owner: str, theirs) -> int:
+        """Give a profile the memories that are its person's, kept under the name they have now as well."""
+        found = [m for m in self._items if m.person == person or (m.person is None and not m.settled and theirs(m))]
+        for m in found:
+            m.person, m.owner = person, owner
+        if found:
+            self._save()
+        return len(found)
+
+    def assign(self, memory_id: str, person: str | None, owner: str | None, level: str | None = None) -> Memory | None:
+        """Move a memory to somebody, or to the household (person None)."""
+        memory = self.get(memory_id)
+        if memory is None:
+            return None
+        memory.person, memory.owner = person, owner
+        memory.level = (level or memory.level) if person else "personal"
+        memory.settled = person is None
+        if person:
+            self._forget_changes({memory.text})
+        self._save()
+        return memory
+
+    def _forget_changes(self, texts: set[str]) -> None:
+        self.changed = [row for row in self.changed if not texts & {row.get("old"), row.get("new")}]
+
+    def drop(self, ids: list[str]) -> int:
+        """Delete memories with every trace of them kept here. Returns how many."""
+        gone = {m.id: m for m in self._items if m.id in set(ids)}
+        if not gone:
+            return 0
+        self._items = [m for m in self._items if m.id not in gone]
+        self._forget_changes({m.text for m in gone.values()})
+        self.reviewed = [p for p in self.reviewed if not set(gone) & set(p.split("|"))]
+        self.suggested = [p for p in self.suggested if not set(gone) & set(p.split("|"))]
+        self._save()
+        return len(gone)
+
     def add(self, text: str, category: str = "fact", source: str | None = None, *,
-            origin: str | None = None, owner: str | None = None) -> Memory:
+            origin: str | None = None, owner: str | None = None, person: str | None = None,
+            level: str = "personal") -> Memory:
         """Add a memory; reuse only a wording-equivalent item, preserving meaningful differences."""
         text = " ".join(text.split()).strip()
         if not text:
@@ -384,9 +447,9 @@ class MemoryStore:
         if category not in MEMORY_CATEGORIES:
             category = "fact"
         identity = _identity(text)
-        owner_key = _owner_key(owner)
+        owner_key = person or _owner_key(owner)
         for existing in self._items:
-            if _owner_key(existing.owner) != owner_key:
+            if _whose(existing) != owner_key or existing.level == "private":
                 continue
             if existing.category == category and identity and self.live(existing) and _identity(existing.text) == identity:
                 # A repeated inference must not rewrite an explicit fact, or make old facts look new.
@@ -399,7 +462,7 @@ class MemoryStore:
                     self._save()
                 return existing
         if len(self._items) >= MEMORY_MAX_ITEMS:
-            candidates = [m for m in self._items if not m.pinned]
+            candidates = [m for m in self._items if not m.pinned and m.level != "private"]
             if not candidates:
                 raise ValueError("Memory is full of pinned items; unpin or forget one before adding another")
             drop = min(candidates, key=lambda m: (m.category != "note", m.hits, m.created))
@@ -415,16 +478,17 @@ class MemoryStore:
         if source == "reflection" and expires is None:
             expires = self._guess_until(dt_util.now().date())
         memory = Memory(text=text, category=category, source=source, origin=origin, owner=owner,
-                        expires=expires, links=self.links_for(text))
+                        expires=expires, links=self.links_for(text), person=person, level=level)
         # newer replaces older: same wording apart from numbers, on/off or a negation
         subject = _subject(text)
         if len(subject) >= 3:
             # an overnight inference never overwrites something a person said; a person can overwrite anything
-            for old in [m for m in self._items if m.category == category and _owner_key(m.owner) == owner_key
-                        and not m.pinned and _subject(m.text) == subject
+            for old in [m for m in self._items if m.category == category and _whose(m) == owner_key
+                        and not m.pinned and m.level != "private" and _subject(m.text) == subject
                         and not (source == "reflection" and old_is_said(m))]:
                 self._items.remove(old)
-                self._note("replaced", old.text, text)
+                if person is None:  # what one person changed about themselves isn't news for the house
+                    self._note("replaced", old.text, text)
         self._items.append(memory)
         self._save()
         return memory
@@ -443,12 +507,12 @@ class MemoryStore:
         Plain rules, no AI; pairs someone said are both fine aren't shown again."""
         out: list[dict[str, Any]] = []
         twice: dict[str, dict[str, Any]] = {}  # corrections someone has had to give more than once
-        items = [m for m in self._items if self.live(m)]
+        items = [m for m in self.items if self.live(m)]
         by_id = {m.id: m for m in items}
         self.suggested = [p for p in self.suggested if all(i in by_id for i in p.split("|")) and p not in self.reviewed]
         for pair in self.suggested:
             a, b = (by_id[i] for i in pair.split("|"))
-            if _owner_key(a.owner) != _owner_key(b.owner):
+            if _whose(a) != _whose(b):
                 continue
             newer, older = (a, b) if a.created >= b.created else (b, a)
             out.append({"kind": "duplicate", "pair": pair, "newer": newer.as_dict(), "older": older.as_dict(),
@@ -472,10 +536,10 @@ class MemoryStore:
             for b in items[i + 1:]:
                 if self._pair(a, b) in self.reviewed or self._pair(a, b) in self.suggested:
                     continue
-                if _owner_key(a.owner) != _owner_key(b.owner):
+                if _whose(a) != _whose(b):
                     # one person's note and a household one can still disagree about the house (14 Dec: Conah's
                     # "the heater comes on by itself at ten" against the house's "it has no fixed schedule")
-                    if (_owner_key(a.owner) and _owner_key(b.owner)) or not _habit_conflict(a.text, b.text):
+                    if (_whose(a) and _whose(b)) or not _habit_conflict(a.text, b.text):
                         continue
                     newer, older = (a, b) if a.created >= b.created else (b, a)
                     out.append({"kind": "conflict", "pair": self._pair(a, b), "newer": newer.as_dict(),
@@ -509,7 +573,7 @@ class MemoryStore:
         """The weekly tidy thinks *a* and *b* say the same thing but may not merge them itself (one is pinned, or
         they're filed differently): put the pair in the check-up for a person."""
         first, second = self.get(a), self.get(b)
-        if a == b or first is None or second is None or _owner_key(first.owner) != _owner_key(second.owner):
+        if a == b or first is None or second is None or _whose(first) != _whose(second):
             return False
         pair = "|".join(sorted((a, b)))
         if pair in self.suggested or pair in self.reviewed:
@@ -526,11 +590,11 @@ class MemoryStore:
         dropped: list[str] = []
         for _ in range(20):
             pair = None
-            items = [m for m in self._items if self.live(m)]
+            items = [m for m in self.items if self.live(m)]
             for i, a in enumerate(items):
                 wa = _words(a.text)
                 for b in items[i + 1:]:
-                    if _owner_key(a.owner) != _owner_key(b.owner):
+                    if _whose(a) != _whose(b):
                         continue
                     if self._pair(a, b) in self.reviewed:
                         continue
@@ -573,6 +637,9 @@ class MemoryStore:
             return False
         drop = self.get(ids[0] if ids[1] == keep else ids[1])
         self._items.remove(drop)
+        if drop.person:
+            self._save()
+            return True
         # "merged", not "replaced": choosing between two copies isn't something newly learned, so it isn't
         # announced in the evening as "I've updated what I know" (19 Nov, after a duplicate clean-up)
         self._note("merged", drop.text, self.get(keep).text)
@@ -620,7 +687,8 @@ class MemoryStore:
         gone = [m for m in self._items if not self.live(m, today)]
         for m in gone:
             self._items.remove(m)
-            self._note("expired", m.text)
+            if m.person is None:
+                self._note("expired", m.text)
         if gone:
             self._save()
         return gone
@@ -645,18 +713,19 @@ class MemoryStore:
         self._save()
         return memory
 
-    def forget_candidates(self, query: str) -> list[Memory]:
-        """Prefer an exact ID or exact wording. A fuzzy tie needs clarification."""
-        if target := self.get(query):
+    def forget_candidates(self, query: str, pool: list[Memory] | None = None) -> list[Memory]:
+        """Prefer an exact ID or exact wording. A fuzzy tie needs clarification. *pool*: the only ones to look in."""
+        if (target := self.get(query)) and (pool is None or target in pool):
             return [target]
+        pool = self.items if pool is None else pool
         if not _words(query):
             return []
         wording = _normalise(query).strip().rstrip(".?!")
-        exact = [m for m in self._items if _normalise(m.text).rstrip(".?!") == wording]
-        return exact or self.search(query, count_hits=False)
+        exact = [m for m in pool if _normalise(m.text).rstrip(".?!") == wording]
+        return exact or self.search(query, count_hits=False, candidates=pool)
 
-    def forget(self, memory_id_or_text: str) -> Memory | None:
-        candidates = self.forget_candidates(memory_id_or_text)
+    def forget(self, memory_id_or_text: str, pool: list[Memory] | None = None) -> Memory | None:
+        candidates = self.forget_candidates(memory_id_or_text, pool)
         target = candidates[0] if len(candidates) == 1 else None
         if target is not None:
             self._items.remove(target)
@@ -687,7 +756,7 @@ class MemoryStore:
 
     def untagged(self, limit: int = 40) -> list[Memory]:
         """Memories with no related words yet (newest first): what tonight's tagging looks at."""
-        return [m for m in reversed(self._items) if not m.tags and m.category != "correction" and self.live(m)][:limit]
+        return [m for m in reversed(self.items) if not m.tags and m.category != "correction" and self.live(m)][:limit]
 
     def set_tags(self, memory_id: str, tags: list[str]) -> bool:
         memory = self.get(memory_id)
@@ -719,7 +788,7 @@ class MemoryStore:
             return self.recent(limit, candidates=candidates)
         asked_links = set(self.links_for(query))
         scored: list[tuple[float, Memory]] = []
-        for memory in (self._items if candidates is None else candidates):
+        for memory in (self.items if candidates is None else candidates):
             if not self.live(memory):
                 continue
             words = self._words_of(memory)
@@ -756,7 +825,7 @@ class MemoryStore:
         """Pinned: given every time, whatever was asked, oldest first. One about a day that has passed ("the battery was
         changed on 30 November") is only given when it's asked about, and a pinned event from the calendar never is."""
         today = dt_util.now().date().isoformat()
-        return [m for m in (self._items if memories is None else memories)
+        return [m for m in (self.items if memories is None else memories)
                 if m.pinned and m.category != "correction" and m.source not in EVENT_SOURCES
                 and (not m.expires or today < m.expires)]
 
@@ -772,7 +841,7 @@ class MemoryStore:
         had never been given to the voice, nor anything with a date or worked out overnight."""
         from .lessons import _FILLER
 
-        pool = [m for m in (self._items if memories is None else memories)
+        pool = [m for m in (self.items if memories is None else memories)
                 if self.live(m) and m.source not in EVENT_SOURCES]
         words = {w.removesuffix("'s") for w in _words(asked)} - _FILLER - _WEAK_WORDS
         concepts = {frozenset(_stem(w) for w in _expand({word})) for word in words if _stem(word) not in _WEAK_WORDS}
@@ -802,16 +871,17 @@ class MemoryStore:
         return [m for *_, m in scored]
 
     def for_prompt(self, asked: str, limit: int, owner: str | None = None, *, strict: bool = False,
-                   count: bool = True) -> list[Memory]:
+                   count: bool = True, pool: list[Memory] | None = None) -> list[Memory]:
         """What the voice is given: pinned ones, the speaker's own (when *owner* is known), then those matching
         what was asked (words and word stems), then the most used lately, then the newest — never more than
         *limit*. *strict*: only the pinned ones and those about what was asked. *count* off: just looking, so
-        nothing is marked as used."""
-        everything = [m for m in self._items if m.category != "correction" and self.live(m)]
+        nothing is marked as used. *pool*: the only ones this person may have (people profiles)."""
+        everything = [m for m in (self.items if pool is None else pool) if m.category != "correction" and self.live(m)]
         if limit <= 0:
             return []
         if strict:
-            always = self.always(everything)
+            # something personal comes up only when it's about what was asked, pinned or not
+            always = [m for m in self.always(everything) if pool is None or not m.person or m.level == "everyday"]
             matched = [m for m in self.matching(asked, everything, owner) if m not in always]
             always = always[-max(1, limit - min(len(matched), limit // 2)):]  # a very small limit still leaves room for both
             matched = matched[: limit - len(always)]
@@ -873,5 +943,5 @@ class MemoryStore:
         return memory
 
     def recent(self, limit: int, *, candidates: list[Memory] | None = None) -> list[Memory]:
-        pool = self._items if candidates is None else candidates
+        pool = self.items if candidates is None else candidates
         return sorted((m for m in pool if self.live(m)), key=lambda m: (m.hits, m.created), reverse=True)[:limit]

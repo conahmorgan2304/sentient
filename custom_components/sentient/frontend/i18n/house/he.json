@@ -2037,5 +2037,6 @@
  "{a} is back on its usual page after a restart": "{a} חזר לדף הרגיל שלו אחרי הפעלה מחדש",
  "After a restart, a door that was already open no longer stops the gate being announced.": "אחרי הפעלה מחדש, דלת שכבר הייתה פתוחה לא מונעת עוד את ההכרזה על פתיחת השער.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "הבית התלת־ממדי מציין מתי חסרות רשומות. היסטוריית ההגדרות כבר לא שומרת סיסמאות.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant קיבל את פעולות השעון המעורר של הבוקר. השינויים במכשירים לא נבדקו"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant קיבל את פעולות השעון המעורר של הבוקר. השינויים במכשירים לא נבדקו",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "מה שאתם מספרים ל-Sentient על עצמכם יכול עכשיו להישאר שלכם. הפעילו בהגדרות ← קול ← פרופילים של אנשים."
 }

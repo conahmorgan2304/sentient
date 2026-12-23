@@ -267,6 +267,7 @@ class SentientRuntime:
     focus: Any = None  # focused voice tools
     freedom: Any = None  # how much each type of job may do without asking (freedom.py)
     skill_maker: Any = None  # skills it builds for itself when asked (learned_skills.py)
+    members: Any = None  # people profiles: whose memory is whose, and how sure it is who's asking (members.py)
     tastes: Any = None  # the brightness and temperature people usually choose (tastes.py)
     writeups: Any = None  # faults written up with a suggested change (writeups.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
@@ -978,6 +979,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     tastes = entry.runtime_data.tastes = Tastes(hass, entry.entry_id, options, get_rt)
     await tastes.async_load()
     entry.async_on_unload(tastes.async_stop)
+    from .members import Members
+
+    people = entry.runtime_data.members = Members(hass, entry.entry_id, options, get_rt)
+    await people.async_load()
+    entry.async_on_unload(people.async_stop)
     from .writeups import WriteUps
 
     entry.runtime_data.writeups = WriteUps(hass, entry.entry_id, options, get_rt)
@@ -1299,6 +1305,7 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
         await entry.runtime_data.window_heat.async_disable()
     await entry.runtime_data.goal_plans.async_configure()
     entry.runtime_data.freedom.options = options
+    entry.runtime_data.members.configure(options)
     for name in ("self_repair", "thinker", "skill_maker", "tastes", "writeups"):
         part = getattr(entry.runtime_data, name)
         part.options = options
@@ -1387,7 +1394,9 @@ def _register_services(hass: HomeAssistant) -> None:
         return {"saved": memory.text, "id": memory.id}
 
     async def forget(call: ServiceCall) -> ServiceResponse:
-        removed = _runtime(hass).memory.forget(call.data["what"])
+        memory = _runtime(hass).memory
+        what = call.data["what"]  # by its id from a page; by wording, never one person's own
+        removed = memory.forget(what, memory.items if memory.get(what) else memory.household())
         return {"forgotten": removed.text if removed else None}
 
     async def watch(call: ServiceCall) -> ServiceResponse:

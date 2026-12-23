@@ -102,6 +102,7 @@ class Conversations:
         self.timeline: Any = None  # set by the runtime: where voice actions are logged
         self.guard: Any = None  # set by the runtime: puts back what a voice switched by mistake
         self.reliability: Any = None  # set by the runtime: checks each voice turn for mistakes
+        self._kept_out: set[str] = set()  # conversations one person's own things came up in: never in the shared record
 
     async def async_start(self) -> None:
         data = await self._store.async_load() or {}
@@ -145,6 +146,14 @@ class Conversations:
             if (ep := self._open.get(conversation_id)) is not None:
                 ep.update(room=self._ours[conversation_id]["room"], via=platform)
 
+    @callback
+    def keep_out(self, conversation_id: str) -> None:
+        """Somebody's personal things came up (members.py): leave this conversation out of what every voice can read."""
+        self._kept_out.add(conversation_id)
+        self._open.pop(conversation_id, None)
+        if self.reliability is not None:
+            self.reliability.forget(conversation_id)
+
     def _room(self, device_id: str | None) -> str | None:
         if not device_id or (device := dr.async_get(self.hass).async_get(device_id)) is None:
             return None
@@ -171,6 +180,7 @@ class Conversations:
                 kept.append(content)
             return
         if kind.endswith("deleted"):
+            self._kept_out.discard(conversation_id)
             self._finish(conversation_id)
             if self.reliability is not None:
                 self.reliability.forget(conversation_id)
@@ -179,6 +189,10 @@ class Conversations:
         if content.get("role") == "user" and conversation_id in self._again:
             self._again.discard(conversation_id)
             return  # Sentient asking its AI to look again (self_check.py): not something a person said
+        if conversation_id in self._kept_out:
+            if content.get("role") == "tool_result":
+                self._tool_result(content, conversation_id)
+            return
         if kind.endswith("content_added") and self.reliability is not None:
             self._check(conversation_id, content, when)
         if not kind.endswith("content_added") or not self.enabled:
@@ -257,6 +271,10 @@ class Conversations:
                 return
             err = result.get("error") if isinstance(result, dict) else None
             args = content.get("tool_args") or {}
+            from .members import active
+
+            if name in ("sentient_remember", "sentient_forget") and active(self.hass) is not None:
+                args = {}  # the log is everybody's: what one person had remembered or forgotten isn't written in it
             what = next((str(v) for v in args.values() if isinstance(v, str)), "") if isinstance(args, dict) else ""
             self.timeline.add("voice", f"{name.removeprefix('sentient_').replace('_', ' ').capitalize()}"
                               + (f": {_short(what, 80)}" if what else ""), f"by voice{'; failed: ' + str(err) if err else ''}")

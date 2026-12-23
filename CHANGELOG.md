@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.100.0
+
+- **A profile for each person** (Settings → Voice → People profiles, off by default). What somebody says about themselves is saved as theirs by a lasting id, so renaming them or their saved voice never loses it. Profiles are made on the new People page (Mind tab) with the person there and agreeing.
+- **Sentient works out how sure it is for every request.** *Sure*: a strong voice match backed up by their phone in the room or a clear lead over other voices, a login only they use, or a yes to "Is that you?". *Probably*: any other match. *Not sure*: everyone else, Alexa, private rooms and guest mode. Personal memories need sure, everyday likes need probably, and the rest get household facts only. No extra AI calls.
+- **Four gaps closed while it's on.** A memory that named the speaker was saved as the household's. A typed or Alexa request could be given anyone's memories. Anyone could have anyone's memory forgotten. A renamed voice lost its memories.
+- **Private notes** are never spoken, never given to an AI, left out of Sentient's own backups and shown only to their owner, signed in as themselves. They stay private with profiles off.
+- **The People page** shows what's kept for each person, where it came from and when it was last used. Correct it, move it, change how private it is or delete it. Deleting a person takes their profile, memories and preferences, and offers their saved voice and Frigate face photos. It says when one of those couldn't be deleted.
+- **Children and guests.** A child is never told apart by voice or face, and nothing is learned about them automatically. Nothing is saved for a guest.
+- **A face photo goes to the AI with a clip only when that person's profile allows it**, while profiles are on.
+- **Being recognised never unlocks anything**, changes the alarm or skips a confirmation. Switching profiles off brings back how memories worked before. Profiles and memories are kept; the week of voice scores is cleared.
+- Linking a saved voice, and scores to be sure by, need Sentient Voice Recognition 0.5.0. A vehicle can't be linked yet.
+
 ## 1.99.2
 
 - **A restart no longer hides a gate announcement.** An announcement can be skipped when a door opened just before it (someone going out). Home Assistant starts each state's "last changed" again when it restarts, or when a sensor drops out and comes back, so a door that had been open for ages looked as if it had just opened. Live on 23 December the gate opened 63 seconds after a restart and wasn't announced, though the back door had been open for 17 minutes. Only an opening Sentient saw now counts (`announce.py`). If it didn't see one, the announcement is made. The doorstep sightings of a doorbell announcement follow the same rule.

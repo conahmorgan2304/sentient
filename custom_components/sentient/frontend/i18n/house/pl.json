@@ -2037,5 +2037,6 @@
  "{a} is back on its usual page after a restart": "{a}: po ponownym uruchomieniu znów na swojej zwykłej stronie",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Po ponownym uruchomieniu drzwi, które były już otwarte, nie blokują komunikatu o otwarciu furtki.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Dom 3D pokazuje, kiedy brakuje danych. Historia ustawień nie przechowuje już haseł.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant przyjął działania porannego budzika. Nie sprawdzono zmian w urządzeniach"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant przyjął działania porannego budzika. Nie sprawdzono zmian w urządzeniach",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "To, co mówisz Sentient o sobie, może teraz pozostać twoje. Włącz to w Ustawienia → Głos → Profile osób."
 }

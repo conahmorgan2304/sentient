@@ -284,6 +284,10 @@ class RememberTool(_Tool):
         text = tool_input.tool_args["text"]
         from . import voice_id
 
+        from . import members as profiles
+
+        if (people := profiles.active(hass)) is not None:
+            return _remember_for(people, rt, tool_input.tool_args, llm_context, current_request.get() or "")
         request = _normalise(" ".join((current_request.get() or "").split())).rstrip(".?!")
         stated = re.fullmatch(r"(?:please )?remember(?: that)? (.+)", request)
         origin = "explicit" if stated and stated[1] == _normalise(" ".join(text.split())).rstrip(".?!") else None
@@ -298,6 +302,86 @@ class RememberTool(_Tool):
         if tool_input.tool_args.get("pin"):
             rt.memory.pin(memory.id, True)
         return {"saved": memory.text, "id": memory.id, "pinned": memory.pinned}
+
+
+NOT_TOLD_APART = "I can't tell who's asking, so I haven't"
+
+
+def _ask_who(people: Any, turn: Any, what: str) -> dict[str, Any]:
+    """Probably them, not certainly: the question to put first. Their yes makes the next request sure (members.py)."""
+    return {"done": False, "ask_first": people.ask(turn),
+            "say": f"Nothing was {what}. Ask exactly 'ask_first' (in the language you're speaking), say nothing else, and don't mention that anything personal is kept."}
+
+
+def _remember_for(people: Any, rt: Any, args: dict[str, Any], llm_context: llm.LLMContext, request: str) -> dict[str, Any]:
+    """With people profiles on: save it as theirs, as the household's, or not at all."""
+    from . import members as profiles
+    from .memory import _normalise
+    from .voice_id import _FIRST_PERSON
+
+    if rt.speech.guest_mode:
+        return {"done": False, "say": "Nothing is saved in guest mode."}
+    turn = people.for_context(llm_context)
+    text, category = args["text"], args.get("category", "fact")
+    level = profiles.EVERYDAY if category == "preference" else profiles.PERSONAL
+    child = people.names_a_child(text)
+    about_them = turn.resumed or bool(_FIRST_PERSON.search(request)) or (
+        turn.member is not None and profiles._names(text, turn.member.name))
+    whose = None
+    if child is not None or about_them:
+        people.mark_personal(turn)
+        if turn.member is None or turn.level == profiles.UNSURE:
+            return {"done": False, "say": f"{NOT_TOLD_APART} saved that. It can be added on Sentient's People page."}
+        if turn.level != profiles.SURE:
+            return _ask_who(people, turn, "saved")
+        if turn.member.kind == profiles.CHILD:
+            return {"done": False, "say": "Nothing was saved. An adult can add that on Sentient's People page."}
+        whose = child or turn.member
+    said = _normalise(" ".join(request.split())).rstrip(".?!")
+    stated = re.fullmatch(r"(?:please )?remember(?: that)? (.+)", said)
+    memory = rt.memory.add(
+        text, category, source=llm_context.platform, level=level if whose else profiles.PERSONAL,
+        origin="explicit" if stated and stated[1] == _normalise(" ".join(text.split())).rstrip(".?!") else None,
+        owner=whose.key if whose else None, person=whose.id if whose else None)
+    if args.get("pin"):
+        rt.memory.pin(memory.id, True)
+    return {"saved": memory.text, "id": memory.id, "pinned": memory.pinned, "for": whose.name if whose else "the household"}
+
+
+class AboutMeTool(_Tool):
+    """Offered only while people profiles are on."""
+
+    annotations = _read_only()
+    name = "sentient_about_me"
+    description = ("Everything saved about the person asking, for 'what do you know about me?' or 'what have you "
+                   "remembered about me?'. It checks who is asking.")
+    parameters = vol.Schema({})
+
+    async def async_call(
+        self, hass: HomeAssistant, tool_input: llm.ToolInput, llm_context: llm.LLMContext
+    ) -> JsonObjectType:
+        from . import members as profiles
+
+        rt = _runtime(hass)
+        if rt is None or (people := profiles.active(hass)) is None:
+            return {"error": "People profiles are switched off in Settings."}
+        turn = people.for_context(llm_context)
+        if turn.member is None or turn.level == profiles.UNSURE:
+            return {"done": False, "say": f"{NOT_TOLD_APART} said what's saved about anyone. Each person's things are on Sentient's People page."}
+        people.mark_personal(turn)
+        if turn.level != profiles.SURE:
+            return _ask_who(people, turn, "read out")
+        held = [m for m in rt.memory.all_items if people.owner_of(m) == turn.member.id]
+        told = [m for m in held if m.level != profiles.PRIVATE]
+        out: dict[str, Any] = {
+            "name": turn.member.name, "saved": [m.text for m in sorted(told, key=lambda m: m.created, reverse=True)[:12]],
+            "more": max(0, len(told) - 12), "usual_levels": rt.tastes.held_for(turn.member.key)[:4] if rt.tastes else [],
+            "where": "All of it can be corrected or deleted on Sentient's People page."}
+        if private := len(held) - len(told):
+            sent = await people.async_send_link(turn.member)
+            out["private_notes"] = (f"{private} private: never read out. " + (
+                "A link to them was sent to their phone." if sent else "They can read them signed in, on the People page."))
+        return out
 
 
 def _put_right_on(hass: HomeAssistant) -> bool:
@@ -538,7 +622,13 @@ class RecallTool(_Tool):
         from .voice_id import speaker_scope
 
         options = getattr(rt, "options", {})
-        eligible = speaker_scope(hass, options, rt.memory.items)
+        from . import members as profiles
+
+        if (people := profiles.active(hass)) is not None:
+            who = people.for_context(llm_context)
+            eligible = people.scope(rt.memory.items, who)
+        else:
+            eligible = speaker_scope(hass, options, rt.memory.items)
         if getattr(rt, "profiles", None) is not None and (rt.profiles.for_device(llm_context.device_id) or {}).get("private"):
             eligible = [m for m in eligible if m.category == "correction"]
         found = rt.memory.search(tool_input.tool_args["query"], candidates=eligible)
@@ -546,14 +636,21 @@ class RecallTool(_Tool):
             meta["recalled"] = True
         for other in tool_input.tool_args.get("also", [])[:4]:
             found += [m for m in rt.memory.search(other, candidates=eligible) if m.id not in {f.id for f in found}]
-        found = speaker_scope(hass, options, found)
+        if people is None:
+            found = speaker_scope(hass, options, found)
+        elif people.held_back(rt.memory.matching(tool_input.tool_args["query"]), who):
+            people.mark_personal(who)
+            return _ask_who(people, who, "looked up")
+        elif any(people.owner_of(m) and m.level != profiles.EVERYDAY for m in found):
+            people.mark_personal(who)
         earlier: list[dict[str, Any]] = []
         brain = getattr(rt, "brain", None)
         if brain is not None and not _household_private(hass, llm_context):
             from .voice_id import CONF_SPEAKER_MEMORIES
 
             # with speaker-aware memories on, past conversations can't be tied safely to one person: leave them out
-            private_memories = rt.options.get(CONF_SPEAKER_MEMORIES) or (
+            # (with people profiles on, one that anything personal came up in was never put in the record)
+            private_memories = (people is None and rt.options.get(CONF_SPEAKER_MEMORIES)) or (
                 rt.options.get("ground_control") and rt.options.get("ground_control_personal_memories")
             )
             kinds = ["timeline"] if private_memories else ["conversation", "timeline"]
@@ -624,13 +721,38 @@ class ForgetTool(_Tool):
 
         if cautious_turn(getattr(rt, "options", {})):
             return {"error": "Saved memories are private for this voice request."}
-        candidates = rt.memory.forget_candidates(tool_input.tool_args["what"])
+        from . import members as profiles
+
+        pool = who = None
+        if (people := profiles.active(hass)) is not None:
+            who = people.for_context(llm_context)
+            pool = people.scope(rt.memory.items, who)
+            signed_in = llm_context.context is not None and llm_context.context.user_id is not None  # an administrator, above
+            from .focus import via_alexa
+
+            if rt.speech.guest_mode or via_alexa.get() or (who.level == profiles.UNSURE and not signed_in):
+                return {"done": False, "say": f"{NOT_TOLD_APART} forgotten anything. It can be deleted on Sentient's People page."}
+            if who.member is not None and who.level != profiles.SURE:
+                wider = people.scope(rt.memory.items, profiles.Turn(who.member, profiles.SURE, ""))
+                wanted = rt.memory.forget_candidates(tool_input.tool_args["what"], wider)
+                if any(people.owner_of(m) is not None for m in wanted):  # even an everyday one: only its owner takes it away
+                    people.mark_personal(who)
+                    return _ask_who(people, who, "forgotten")
+            if who.member is not None and who.member.kind == profiles.CHILD:
+                return {"done": False, "say": "Nothing was forgotten. An adult can do that on Sentient's People page."}
+            # the words fit somebody else's better: a household memory that only shares a few of them isn't what was meant
+            best = rt.memory.forget_candidates(tool_input.tool_args["what"])
+            if best and best[0] not in pool:
+                return {"forgotten": None}
+        candidates = rt.memory.forget_candidates(tool_input.tool_args["what"], pool)
+        if people is not None and any(people.owner_of(m) is not None for m in candidates):
+            people.mark_personal(who)
         if len(candidates) > 1:
             profile = rt.profiles.for_device(llm_context.device_id) if getattr(rt, "profiles", None) else None
             if getattr(getattr(rt, "speech", None), "guest_mode", False) or (profile or {}).get("private"):
                 return {"forgotten": None, "error": "Several memories match. Name the exact memory to forget."}
             return {"forgotten": None, "choose_memory": [{"id": m.id, "text": m.text} for m in candidates[:8]]}
-        removed = rt.memory.forget(candidates[0].id) if candidates else None
+        removed = rt.memory.forget(candidates[0].id, pool) if candidates else None
         return {"forgotten": removed.text if removed else None}
 
 
@@ -4060,7 +4182,7 @@ class SentientAPI(llm.API):
         if rt0 is not None and _music_on(self.hass):
             music_tools.append(MusicTool(transfer=bool(rt0.options.get(CONF_MUSIC_TRANSFER))
                                          and backend(self.hass, rt0.options) == "ma"))
-        tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
+        tools = [SessionTool(), IncidentsTool(), DevicesTool(), *([ClarifyTool()] if rt0 is not None and rt0.options.get("specific_clarification") and rt0.options.get("conversation_sessions") else []), RememberTool(), CorrectionTool(), *music_tools, *([MaintenanceTool()] if getattr(rt0, "maintenance", None) is not None and rt0.maintenance.items.enabled() else []), *([HolidayTool()] if getattr(rt0, "holiday", None) is not None and rt0.holiday.enabled else []), *([UndoLastTool()] if _put_right_on(self.hass) else []), HouseCheckTool(), RecallTool(), *([AboutMeTool()] if rt0 is not None and rt0.options.get("people_profiles") else []), *([PastDaysTool()] if rt0 is not None and rt0.options.get("memory_time") else []), ForgetTool(), AnnounceTool(),
                    WatchTool(), *([SequenceWatchTool()] if rt0 is not None and rt0.options.get("sequence_watches") else []),
                    RemindTool(), ListWatchesTool(), CancelWatchTool(), DismissRemindersTool(), LookTool(),
                    RoutinesTool(), AdoptRoutineTool(), ForgetRoutineTool(), *([RuleTool()] if _rules_on(self.hass) else []), *([TidyTool()] if _tidy_on(self.hass) else []), *([PlanTool()] if rt0 is not None and rt0.options.get("big_plans") else []), *([WhatHappenedTool()] if _clips_on(self.hass) else []), *([SearchTool()] if _search_on(self.hass) else []), AcceptOfferTool(), AlarmTool(), PartyTool(), HeatingTool(), *([RoomWarmingTool()] if rt0 is not None and rt0.options.get("warming_check") else []), *([FloorPresenceTool()] if rt0 is not None and rt0.options.get("floor_presence") else []), NightWatchTool(), WeeklyTool(), BriefingTool(), VisitorsTool(), SpotTool(), MotionLightsTool(), TimelineTool(), QuietTool(), ShushTool(), RunRoutineTool(), EnergyTool(), *([MetersTool()] if _meters_on(self.hass) else []), BatteryTool(), SecurityTool(), ScenesTool(), FollowUpTool(), ConversationsTool(), WhyTool(), SelfTool(), *([SettingsTool()] if rt0 is not None and rt0.options.get("voice_settings", True) else []), *([AskLaterTool()] if _ask_later_on(self.hass) else []),
@@ -4465,15 +4587,18 @@ class SentientAPI(llm.API):
         start = len(lines)
         lines.extend(voice_id.standing_lines(self.hass, opts))
         fixed(start)
-        lines.extend(voice_id.prompt_lines(opts, speaker))
-        from . import people
+        from . import members as profiles, people
+
+        known = profiles.active(self.hass)
+        member = known.for_context(llm_context) if known is not None else None
+        lines.extend(voice_id.prompt_lines(opts, speaker) if known is None else known.prompt_lines(member))
 
         device = dr.async_get(self.hass).async_get(llm_context.device_id) if llm_context.device_id else None
         guess = people.likely_speaker(
             self.hass, opts, user_id=llm_context.context.user_id if llm_context.context else None,
             area_id=device.area_id if device else None,
             voice_matched=speaker is not None,  # a voice heard, matched or not, says more than a phone nearby
-            guest=rt.speech.guest_mode, private=private)
+            guest=rt.speech.guest_mode, private=private) if known is None else None  # profiles say who it is themselves
         people.GUESS.set(guess[0].casefold() if guess else None)
         lines.extend(people.prompt_line(guess))
         if private:
@@ -4554,7 +4679,8 @@ class SentientAPI(llm.API):
         # a correction worked out overnight is a guess, like any other: marked, as the memories below are
         # one about a day is no evidence of when an event is: the calendar is read for that
         lessons, lesson_lines = ([], []) if private else lessons_for(
-            rt.memory, [m for m in voice_id.speaker_scope(self.hass, opts, rt.memory.items)
+            rt.memory, [m for m in (voice_id.speaker_scope(self.hass, opts, rt.memory.items) if known is None
+                                    else known.scope(rt.memory.items, member))
                         if not schedule or not expiry_for(m.text)], asked)
         if lessons:
             lines.append("You've been corrected on these before — get them right first time:")
@@ -4566,8 +4692,12 @@ class SentientAPI(llm.API):
             lines.append(usual_levels)
         memories = [] if private else self._memories(rt, int(opts.get(CONF_PROMPT_MEMORIES, DEFAULT_PROMPT_MEMORIES)),
                                                      bool(opts.get(CONF_RELEVANT_MEMORIES, True)), count=not preview,
-                                                     pinned_only=bool(camera or schedule))
-        memories = [m for m in voice_id.speaker_scope(self.hass, opts, memories) if m not in lessons]
+                                                     pinned_only=bool(camera or schedule),
+                                                     pool=None if known is None else known.scope(rt.memory.items, member))
+        memories = [m for m in (voice_id.speaker_scope(self.hass, opts, memories) if known is None else memories)
+                    if m not in lessons]
+        if known is not None and any(known.owner_of(m) and m.level != profiles.EVERYDAY for m in [*memories, *lessons]):
+            known.mark_personal(member)
         # Keep the best-ranked memories within a character budget. Tool recall remains available.
         # Pinned ones have their own, so many of them can't crowd out what was asked about, nor the other way round.
         pinned, about = [], []
@@ -4595,7 +4725,7 @@ class SentientAPI(llm.API):
 
             if (meta := TURN.get(None)) is not None:
                 meta["memories"] = [m.text for m in memories]  # for this turn's recall measure; not kept
-        if (history or not asked) and not opts.get("speaker_memories") and not private and (talk := rt.conversations.prompt_lines(
+        if (history or not asked) and (known is not None or not opts.get("speaker_memories")) and not private and (talk := rt.conversations.prompt_lines(
                 exclude=conversation_id, query=asked)):
             lines.append(
                 "Recent conversations on the house's speakers (any room) — pick up where they left off if it's "
@@ -4740,6 +4870,11 @@ class SentientAPI(llm.API):
         opts = rt.options
         if rt.speech.guest_mode:
             return None
+        if opts.get("people_profiles"):
+            from .members import CURRENT
+
+            turn = CURRENT.get()
+            return turn.member.key if turn is not None and turn.member is not None else None
         speaker = voice_id.current_speaker.get()
         scoped = opts.get("speaker_memories") or (opts.get("ground_control") and opts.get("ground_control_personal_memories"))
         if scoped and speaker is not None and speaker is not voice_id.UNKNOWN_SPEAKER:
@@ -4747,10 +4882,14 @@ class SentientAPI(llm.API):
         # not matched by voice: signed in, or their phone in the room (only puts their things first)
         return GUESS.get() if opts.get(CONF_KNOW_PEOPLE) else None
 
-    def _memories(self, rt: Any, limit: int, relevant: bool, *, count: bool = True, pinned_only: bool = False) -> list[Any]:
+    def _memories(self, rt: Any, limit: int, relevant: bool, *, count: bool = True, pinned_only: bool = False,
+                  pool: list[Any] | None = None) -> list[Any]:
         """What the voice is given to know: everything pinned and what's about the request; with that setting off, the
         pinned, most used and newest. *pinned_only*: for a look at a camera or the calendar, where a stored fact could
-        pass for what's there now. Guests never bring the pinned ones up by just asking for a light."""
+        pass for what's there now. Guests never bring the pinned ones up by just asking for a light. *pool*: with people
+        profiles on, the only ones this person may have."""
+        if pool is not None and not relevant:  # everything at once would bring up personal things nobody asked about
+            pool = [m for m in pool if not m.person or m.level == "everyday"]
         if hasattr(rt.memory, "always"):
             from .focus import current_request
 
@@ -4758,18 +4897,18 @@ class SentientAPI(llm.API):
             if pinned_only:
                 if rt.speech.guest_mode or limit <= 0:
                     return []
-                return [m for m in rt.memory.always() if not m.expires][-limit:]
+                return [m for m in rt.memory.always(pool) if not m.expires and (pool is None or not m.person)][-limit:]
             if asked and relevant:
-                found = rt.memory.for_prompt(asked, limit, owner=self._speaker_owner(rt), strict=True, count=count)
+                found = rt.memory.for_prompt(asked, limit, owner=self._speaker_owner(rt), strict=True, count=count, pool=pool)
                 if rt.speech.guest_mode:
                     found = [m for m in found if m in rt.memory.matching(asked, found)]
                 return found
-        everything = [m for m in rt.memory.items if m.category != "correction"]
+        everything = [m for m in (rt.memory.items if pool is None else pool) if m.category != "correction"]
         newest = list(reversed(everything))
         if hasattr(rt.memory, "for_prompt") and (relevant or any(getattr(m, "pinned", False) for m in everything)):
-            return rt.memory.for_prompt("", limit, owner=self._speaker_owner(rt))
+            return rt.memory.for_prompt("", limit, owner=self._speaker_owner(rt), pool=pool)
         if not relevant or len(everything) <= limit or limit <= 0:
-            return [m for m in rt.memory.recent(limit + 20) if m.category != "correction"][:limit]
+            return [m for m in rt.memory.recent(limit + 20, candidates=pool) if m.category != "correction"][:limit]
         words = {w for w in re.findall(r"[a-z]{3,}", self._asked().lower()) if w not in STOPWORDS}
         if not words:
             return newest[:limit]

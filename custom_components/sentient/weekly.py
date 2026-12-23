@@ -47,7 +47,7 @@ def build(rt: Any, days: int = 7) -> dict[str, Any]:
     if rt.options.get("battery_forecast", True) and (batteries := rt.watchdog.battery_forecasts()):
         out["batteries_to_buy"] = [b["text"] for b in batteries[:6]]
 
-    memories = [m.text for m in rt.memory.items if _since(m.created, cutoff)]
+    memories = [m.text for m in rt.memory.household() if _since(m.created, cutoff)]
     if memories:
         out["new_memories"] = memories[:6]
 

@@ -2037,5 +2037,6 @@
  "{a} is back on its usual page after a restart": "{a} er tilbake på sin vanlige side etter en omstart",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Etter en omstart hindrer ikke lenger en dør som allerede sto åpen, at porten blir meldt.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-huset viser når det mangler registreringer. Innstillingsloggen lagrer ikke lenger passord.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant godtok handlingene for morgenalarmen. Endringer på enhetene ble ikke kontrollert"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant godtok handlingene for morgenalarmen. Endringer på enhetene ble ikke kontrollert",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Det du forteller Sentient om deg selv, kan nå forbli ditt. Slå det på i Innstillinger → Stemme → Personprofiler."
 }

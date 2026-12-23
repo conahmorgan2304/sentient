@@ -133,7 +133,13 @@ def speaker_scope(hass: HomeAssistant, options: dict[str, Any], memories: list[A
     A matched voice gets their own memories first and other people's personal ones are left out; a voice that was
     heard but not matched gets none of anyone's personal memories. If cautious unknown-speaker mode is enabled,
     missing recognition also limits access to shared memories. Household facts are never touched.
+
+    With people profiles on, how sure Sentient is about who's asking decides instead (members.py).
     """
+    from .members import active
+
+    if options.get("people_profiles") and (members := active(hass)) is not None:
+        return members.scope(memories)
     speaker = current_speaker.get() if speaker is None else speaker
     ground = bool(options.get("ground_control") and options.get("ground_control_personal_memories"))
     if not (options.get(CONF_SPEAKER_MEMORIES) or ground):

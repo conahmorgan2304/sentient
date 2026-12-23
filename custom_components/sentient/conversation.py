@@ -568,7 +568,10 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .voice_id import private_history
 
         if not self._is_selftest(user_input):
-            rt.sessions.record(session, user_input.text, result, private_history(rt, user_input.device_id))
+            from .members import PERSONAL_TURN
+
+            rt.sessions.record(session, user_input.text, result,
+                               private_history(rt, user_input.device_id) or bool((PERSONAL_TURN.get() or {}).get("used")))
 
     def _history_generation(self):
         speech = getattr(self._entry.runtime_data, "speech", None)
@@ -580,6 +583,27 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         opts = self._options()
         return bool(opts.get(CONF_CUES, True) and opts.get(CONF_SESSIONS))  # part of conversation sessions
+
+    def _member_turn(self, user_input, speaker):
+        """With people profiles on: who this is from and how sure that is, for the whole of this turn."""
+        from . import members as profiles
+
+        if (people := profiles.active(self.hass)) is None:
+            return None
+        from .focus import via_alexa
+        from .voice_id import private_history
+
+        rt = self._entry.runtime_data
+        people.voice_renamed(speaker)
+        turn = people.turn(
+            speaker=speaker, user_id=user_input.context.user_id, area_id=people.area_of(user_input.device_id),
+            where=user_input.satellite_id or user_input.device_id or user_input.context.user_id or user_input.conversation_id,
+            text=user_input.text or "", language=self._reply_language(user_input),
+            withheld=self._guest() or via_alexa.get() or private_history(rt, user_input.device_id, satellite_id=user_input.satellite_id))
+        profiles.CURRENT.set(turn)
+        if not self._is_selftest(user_input):
+            people.note(turn, speaker)
+        return turn
 
     def _guest(self):
         return bool(getattr(getattr(self._entry.runtime_data, "speech", None), "guest_mode", False))
@@ -808,6 +832,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             ),
         }
         turn_token = TURN.set(turn_meta)
+        from . import members as profiles
+
+        member_token, personal_token = profiles.CURRENT.set(None), profiles.PERSONAL_TURN.set({})
         started = monotonic()
         with manager as trace:
             try:
@@ -817,8 +844,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                     result = self._plain_reply(user_input, misheard)
                 else:
                     result = await self._process_streaming_aware(user_input)
+                if (profiles.PERSONAL_TURN.get() or {}).get("used") and (people := profiles.active(self.hass)) is not None:
+                    whose = profiles.CURRENT.get() or profiles.NOBODY
+                    for cid in {user_input.conversation_id, result.conversation_id}:
+                        people.keep_apart(cid, whose)
             finally:
                 TURN.reset(turn_token)
+                profiles.CURRENT.reset(member_token)
+                profiles.PERSONAL_TURN.reset(personal_token)
                 if self._guest():
                     rt.control.clear_recovery()
             if trace is not None:
@@ -1095,6 +1128,12 @@ class BackedUpAgent(conversation.ConversationEntity):
                 changed_speaker = self._ours[previous_key] != speaker_id
             if last and last[4] is not None and last[4] != speaker_id:
                 changed_speaker = True
+        if (turn := self._member_turn(user_input, matched_speaker)) is not None:
+            from .members import active
+
+            people = active(self.hass)
+            if any(people.somebody_elses(cid, turn) for cid in (user_input.conversation_id, last and last[0])):
+                changed_speaker = True  # somebody's personal things came up in it: this request starts afresh
         if self._guest():
             self._carry.clear()
             self._public_topic.clear()
@@ -1594,6 +1633,10 @@ class BackedUpAgent(conversation.ConversationEntity):
 
     def _can_answer_yes(self, user_input, conversation_id, question):
         """An affirmative can answer an actual question or a pending alarm read-back."""
+        from .members import CURRENT
+
+        if (turn := CURRENT.get()) is not None and turn.resumed:
+            return True  # their yes to "Is that you?": what they asked before it can go ahead
         from homeassistant.util import dt as dt_util
 
         from .reliability import actionable_offer

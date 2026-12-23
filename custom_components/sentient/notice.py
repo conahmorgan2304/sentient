@@ -579,7 +579,7 @@ class Noticer:
                 others.append(f"- {st.name}: {st.state}{(' ' + unit) if unit else ''}")
         if others:
             lines.append("Current state of the things you watch:\n" + "\n".join(others))
-        memories = self.memory.recent(15)
+        memories = self.memory.recent(15, candidates=self.memory.household())
         if memories:
             lines.append("What you know about the household:\n" + "\n".join(f"- {m.text}" for m in memories))
         if self.feedback is not None:

@@ -207,7 +207,7 @@ class Reflection:
         persona = rt.options.get(CONF_PERSONA) or DEFAULT_PERSONA
         upkeep = bool(rt.options.get(CONF_MEMORY_UPKEEP))
         time_aware = bool(rt.options.get(CONF_MEMORY_TIME))
-        recent_memories = rt.memory.recent(60)
+        recent_memories = rt.memory.recent(60, candidates=rt.memory.household())
         # with upkeep on, each memory carries its id, so one that today's conversations show is out of date can be
         # put right; ones a person confirmed (pinned or edited) are never offered for that
         known = [f"[{m.id}] {m.text}" if upkeep and m.basis != "confirmed" else m.text for m in recent_memories]
@@ -305,6 +305,11 @@ class Reflection:
             if any(p in text.lower() for p in PRIVATE):
                 result["learning"]["rejected_private"] += 1
                 continue
+            from .members import active
+
+            if (people := active(self.hass)) is not None and people.names_a_child(text):
+                result["learning"]["rejected_private"] += 1
+                continue  # nothing is learned about a child: adults add it on the People page
             if one_off_event(text):
                 result["learning"]["rejected_one_off"] += 1
                 continue  # 19 Nov: "Kayleigh's car left the drive at nine thirty-four this morning" — the timeline's
@@ -394,7 +399,7 @@ class Reflection:
     def _confirm_a_guess(rt: Any) -> str | None:
         """One guess a day goes to curiosity to be asked about, so guesses become things the house knows."""
         day_old = (dt_util.now() - timedelta(days=1)).isoformat()
-        for memory in sorted(rt.memory.items, key=lambda m: m.created):
+        for memory in sorted(rt.memory.household(), key=lambda m: m.created):
             if memory.basis != "guess" or memory.created > day_old or memory.category == "correction":
                 continue
             question = f"I worked out that {memory.text[0].lower()}{memory.text[1:].rstrip('.')} — is that right?"
@@ -405,7 +410,7 @@ class Reflection:
     def _check_an_old_fact(self, rt: Any) -> str | None:
         """One fact a day that nobody has confirmed or used in three months is checked with someone, once."""
         cutoff = (dt_util.now() - timedelta(days=STALE_DAYS)).isoformat()
-        for memory in sorted(rt.memory.items, key=lambda m: m.created):
+        for memory in sorted(rt.memory.household(), key=lambda m: m.created):
             if (memory.pinned or memory.basis in ("confirmed", "told") or memory.category in ("correction", "note")
                     or memory.id in self.asked_old or memory.created > cutoff or (memory.used or "") > cutoff
                     or not rt.memory.live(memory)):

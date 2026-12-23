@@ -33,7 +33,7 @@ def shared_snapshot(runtime, query: str | None) -> dict:
     if not runtime.options.get("shared_memory_api"):
         raise HomeAssistantError("The shared memory API is switched off.")
     items = [{"id": item.id, "text": item.text, "category": item.category, "created": item.created}
-             for item in runtime.memory.items if item.owner is None]
+             for item in runtime.memory.household() if item.owner is None]
     return _snapshot(items, query)
 
 
