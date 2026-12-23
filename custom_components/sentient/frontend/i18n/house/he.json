@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "דפים וטאבלטים על הקיר שנשארו פתוחים נטענים מחדש מעצמם אחרי עדכון של Sentient, כשאף אחד לא משתמש בהם.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "אחרי עדכון, כל חלקי הדפים של Sentient נטענים עכשיו יחד. עותק שמור ישן של חלק אחד היה עלול להשאיר את מפת הזיכרונות ריקה בטלפון.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "השמיעה והדיבור לגיבוי מתחילים ברגע שבוחרים את המנועים בהגדרות, בלי הפעלה מחדש.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "אפשר לבחור באיזה קול הגיבוי מדבר, בהגדרות תחת גיבוי קולי."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "אפשר לבחור באיזה קול הגיבוי מדבר, בהגדרות תחת גיבוי קולי.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "טאבלט קיר שהפעלה מחדש השאירה על התראת דלת חוזר מעצמו לדף הרגיל שלו.",
+ "{a} is back on its usual page after a restart": "{a} חזר לדף הרגיל שלו אחרי הפעלה מחדש"
 }

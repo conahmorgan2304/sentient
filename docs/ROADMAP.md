@@ -347,4 +347,5 @@ With Unified household evidence lookup enabled, signed-in English Assist also an
 - [x] Voice that checks itself: a reply is compared with what the tools did before it is spoken, with one more try when it falls short; "ask first" devices are put back if the AI changes them unasked; "volume 3" done locally as 30% (1.81.0)
 - [x] Voice that works through an internet outage, follows people and conversations between rooms, and suits its answers to the moment (1.86.0)
 - [x] What happens when a phone's morning alarm rings: chosen in Settings, once a morning, with the phone at home (1.95.0)
+- [x] A wall tablet left on a door alert by a restart goes back to its own page (1.99.0)
 - [ ] Evaluate routes in both directions between configured door, camera and gate signals in a read-only shadow. Use labelled fixtures to measure false joins and missed routes before considering any household-facing automation.

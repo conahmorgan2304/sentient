@@ -204,3 +204,10 @@ New Sentient screenshot cards are skipped on those tablets until the hold expire
 alerts are unaffected. Where Kiosk Satellite returns a card ID, Sentient dismisses only its own still-active camera
 cards, never all notifications. Older Kiosk Satellite versions without card IDs can still keep out new overlaps.
 This does not open a live view, verify playback or change camera recordings.
+
+The same action also covers a restart in the middle of an alert. Home Assistant ends every waiting script when it stops,
+so the script that would have put the tablets back never does. Sentient notes the page the alert opens, and after the
+restart sends a tablet that is still on it to its **Default dashboard** (a Kiosk Satellite setting). A tablet on another
+page or in Hold mode is left alone. Open the alert page within ten seconds of the action, or Sentient takes it for a page
+somebody chose. The control is **Clear a stuck alert screen after a restart** (on by default) in the same Settings group;
+switching it off deletes the notes.

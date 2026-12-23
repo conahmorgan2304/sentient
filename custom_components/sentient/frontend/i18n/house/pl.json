@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Otwarte strony i tablety ścienne same wczytują się ponownie po aktualizacji Sentienta, gdy nikt ich nie używa.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Po aktualizacji wszystkie części stron Sentient wczytują się teraz razem. Stara zapisana kopia jednej części mogła sprawić, że mapa wspomnień na telefonie była pusta.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Zapasowe słuchanie i mówienie rusza, gdy tylko wybierzesz silniki w Ustawieniach, bez ponownego uruchamiania.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "W Ustawieniach, w części o zapasowym głosie, możesz wybrać, jakim głosem mówi zapasowa synteza."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "W Ustawieniach, w części o zapasowym głosie, możesz wybrać, jakim głosem mówi zapasowa synteza.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Tablet ścienny, który po ponownym uruchomieniu został na alercie drzwi, sam wraca do swojej zwykłej strony.",
+ "{a} is back on its usual page after a restart": "{a}: po ponownym uruchomieniu znów na swojej zwykłej stronie"
 }

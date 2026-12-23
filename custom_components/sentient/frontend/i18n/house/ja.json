@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Sentientの更新後、だれも使っていないときに、開いているページや壁のタブレットが自動で読み込み直されます。",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "更新後は、Sentientのページのすべての部分がまとめて読み込まれるようになりました。一部の古い保存コピーのせいで、スマートフォンで記憶の地図が空白になることがありました。",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "設定でエンジンを選ぶと、予備の聞き取りと読み上げが再起動なしですぐに始まります。",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "バックアップがどの声で話すかを、設定の音声バックアップで選べるようになりました。"
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "バックアップがどの声で話すかを、設定の音声バックアップで選べるようになりました。",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "再起動でドアの警告画面のまま残った壁のタブレットが、自動でいつものページに戻ります。",
+ "{a} is back on its usual page after a restart": "{a}は再起動後、いつものページに戻りました"
 }

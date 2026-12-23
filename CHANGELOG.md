@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.99.0
+
+- **A wall tablet left on a door alert by a restart puts itself right.** A house's alert opens a camera page on the tablets, waits, and opens their usual page again. A restart ends that wait, so the tablets stayed on the alert page, often black, until somebody reset them. When Home Assistant is back, Sentient now sends each of them to its own default dashboard (`alert_screens.py`).
+- **It only moves a tablet that the restart cut short.** The alert has to have reserved the tablet with `sentient.reserve_tablet_camera`, and Sentient has to have seen the page it opened. A tablet on another page or in Hold mode is left alone, an alert with time left stays up until it's over, and a new alert is never closed early. Nothing is moved when only Sentient is reloaded, as the house's own script is still running.
+- **"Clear a stuck alert screen after a restart"** in Settings → Tablet screen (on by default) turns this off and deletes the notes it keeps while an alert is up. It works with Kiosk Satellite tablets, whether or not camera pop-ups are on.
+
 ## 1.98.2
 
 - **Backup hearing and speaking starts as soon as it's set up.** Choosing the engines in Settings → Voice backup didn't add Sentient's Hearing and Speaking until Home Assistant was next restarted, so there was nothing to pick in an Assist pipeline. Until that restart, reloading Sentient failed as well. They now appear when the settings are saved, and go when the main engine is cleared.

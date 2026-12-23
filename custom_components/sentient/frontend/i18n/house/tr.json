@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Açık sayfalar ve duvar tabletleri, Sentient güncellendikten sonra kimse kullanmıyorken kendilerini yeniden yükler.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Güncellemeden sonra Sentient sayfalarının tüm parçaları artık birlikte yükleniyor. Bir parçanın eski kayıtlı kopyası, telefonda anı haritasının boş kalmasına yol açabiliyordu.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Yedek duyma ve konuşma, Ayarlar'da motorları seçtiğin anda yeniden başlatma olmadan başlar.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Yedeğin hangi sesle konuşacağını Ayarlar'daki ses yedeği bölümünden seçebilirsiniz."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Yedeğin hangi sesle konuşacağını Ayarlar'daki ses yedeği bölümünden seçebilirsiniz.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Yeniden başlatma yüzünden kapı uyarısında kalan duvar tableti kendiliğinden her zamanki sayfasına döner.",
+ "{a} is back on its usual page after a restart": "{a} yeniden başlatmadan sonra her zamanki sayfasına döndü"
 }

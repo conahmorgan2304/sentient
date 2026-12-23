@@ -2032,5 +2032,7 @@
  "Pages and wall tablets left open load themselves again after Sentient is updated, when nobody is using them.": "Avoimet sivut ja seinätabletit lataavat itsensä uudelleen Sentientin päivityksen jälkeen, kun kukaan ei käytä niitä.",
  "After an update, every part of Sentient's pages is now loaded together. An old saved copy of one part could leave the map of memories blank on a phone.": "Päivityksen jälkeen Sentientin sivujen kaikki osat ladataan nyt yhdessä. Yhden osan vanha tallennettu kopio saattoi jättää muistikartan tyhjäksi puhelimessa.",
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Varakuuntelu ja varapuhe käynnistyvät heti, kun valitset moottorit asetuksissa, ilman uudelleenkäynnistystä.",
- "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Voit valita asetusten äänen varajärjestelmän kohdasta, millä äänellä se puhuu."
+ "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Voit valita asetusten äänen varajärjestelmän kohdasta, millä äänellä se puhuu.",
+ "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Seinätabletti, joka jäi uudelleenkäynnistyksessä ovihälytykseen, palaa itse tavalliselle sivulleen.",
+ "{a} is back on its usual page after a restart": "{a} on taas tavallisella sivullaan uudelleenkäynnistyksen jälkeen"
 }
