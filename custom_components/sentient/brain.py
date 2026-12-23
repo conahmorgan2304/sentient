@@ -863,7 +863,7 @@ class Brain:
         rt = self._rt()
         if rt is None or not self.started:
             return
-        items = rt.memory.items
+        items = rt.memory.household() if hasattr(rt.memory, "household") else rt.memory.items
         facts = [(m.id, m.created, m.text, {"category": m.category, "source": m.source})
                  for m in (items() if callable(items) else items)]
         episodes = []

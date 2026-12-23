@@ -114,6 +114,38 @@ class Tastes:
         self.choices = {e: rows for e, rows in kept.items() if rows}
         self._save()
 
+    # ----- people profiles (members.py) -----------------------------------------------------------
+    def rename(self, old: set[str], new: str) -> None:
+        changed = False
+        for rows in self.choices.values():
+            for c in rows:
+                if c.get("who") in old and c["who"] != new:
+                    c["who"], changed = new, True
+        if changed:
+            self._save()
+
+    def drop(self, who: set[str]) -> int:
+        """Delete what these names chose, waiting ones too. Returns how many choices went."""
+        for cancel in self._waiting.values():
+            cancel()
+        self._waiting.clear()
+        before = sum(map(len, self.choices.values()))
+        self.choices = {e: kept for e, rows in self.choices.items() if (kept := [c for c in rows if c.get("who") not in who])}
+        gone = before - sum(map(len, self.choices.values()))
+        if gone:
+            self._save()
+        return gone
+
+    def held_for(self, who: str) -> list[dict[str, Any]]:
+        """The levels this person has chosen lately, for their page: one line a device."""
+        out = []
+        for entity_id, rows in self.choices.items():
+            if mine := [c for c in rows if c.get("who") == who]:
+                state = self.hass.states.get(entity_id)
+                out.append({"name": state.name if state is not None else entity_id, "level": round(median([c["v"] for c in mine]), 1),
+                            "unit": "%" if entity_id.startswith("light.") else "°", "times": len(mine)})
+        return sorted(out, key=lambda o: -o["times"])
+
     # ----- learning -----------------------------------------------------------------------------
     @callback
     def _service(self, event: Event) -> None:
@@ -152,6 +184,11 @@ class Tastes:
     def _speaker(self) -> str | None:
         from . import voice_id
 
+        from .members import CURRENT, UNSURE, active
+
+        if active(self.hass) is not None:  # usual levels are everyday things: a likely match is enough
+            turn = CURRENT.get()
+            return turn.member.key if turn is not None and turn.member is not None and turn.level != UNSURE else None
         speaker = voice_id.current_speaker.get()
         if not self.options.get("speaker_memories") or speaker is None or speaker is voice_id.UNKNOWN_SPEAKER:
             return None

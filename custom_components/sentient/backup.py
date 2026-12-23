@@ -30,7 +30,9 @@ def export_all(hass: HomeAssistant, entry) -> dict[str, Any]:
         "sentient_backup": FORMAT,
         "created": dt_util.now().isoformat(),
         "persona": rt.options.get("persona"),
+        # private notes are left out: only their owner may read them, and whoever holds this file could
         "memories": [m.as_dict() for m in rt.memory.items],
+        "people": rt.members.export() if rt.members is not None else [],
         "spots": list(rt.spots.spots.values()),
         "motion_lights": {
             "rules": [{k: v for k, v in asdict(r).items() if k not in ("last", "last_time")} for r in ml.rules.values()],
@@ -57,7 +59,7 @@ def _plan(learner, routine):
 def _preflight(data, settings):
     if not isinstance(data, dict) or type(data.get('sentient_backup')) is not int or data['sentient_backup'] != FORMAT:
         raise ValueError('unknown format')
-    for key in ('memories', 'spots', 'routines', 'shushed', 'learned_choices', 'heating_programmes'):
+    for key in ('memories', 'people', 'spots', 'routines', 'shushed', 'learned_choices', 'heating_programmes'):
         if key in data and (not isinstance(data[key], list) or any(not isinstance(row, dict) for row in data[key])):
             raise ValueError(f'{key} must be a list of objects')
     for key in ('motion_lights', 'lists', 'deleted_routines', 'settings'):
@@ -116,6 +118,8 @@ def import_all(hass: HomeAssistant, entry, data: dict[str, Any], settings: bool 
     def skip():
         counts['skipped'] = counts.get('skipped', 0) + 1
 
+    if rt.members is not None and (added := rt.members.restore(data.get("people") or [])):
+        counts["people"] = added
     known = {(m.category, _identity(m.text)) for m in rt.memory.items}
     ids = {m.id for m in rt.memory.items}
     for raw in data.get('memories', []):
@@ -123,6 +127,8 @@ def import_all(hass: HomeAssistant, entry, data: dict[str, Any], settings: bool 
         if (not isinstance(text, str) or not text.strip() or category not in MEMORY_CATEGORIES
                 or type(raw.get('pinned', False)) is not bool or type(raw.get('hits', 0)) is not int
                 or raw.get('hits', 0) < 0 or not isinstance(raw.get('id', ''), str)
+                or not isinstance(raw.get('person') or '', str) or not isinstance(raw.get('owner') or '', str)
+                or raw.get('level', 'personal') not in ('everyday', 'personal', 'private')
                 or (raw.get('source') is not None and not isinstance(raw['source'], str))
                 or (raw.get('created') is not None and (not isinstance(raw['created'], str) or dt_util.parse_datetime(raw['created']) is None))
                 or (raw.get('used') is not None and (not isinstance(raw['used'], str) or dt_util.parse_datetime(raw['used']) is None))):

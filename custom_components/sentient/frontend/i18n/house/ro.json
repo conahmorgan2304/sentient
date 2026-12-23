@@ -2038,5 +2038,6 @@
  "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "În Home Assistant 2026.12, primul lucru pe care îl spui într-o conversație apare din nou în jurnalul vocal și în verificările de noapte.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "După o repornire, o ușă care era deja deschisă nu mai împiedică anunțarea porții.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Casa 3D arată când lipsesc înregistrări. Istoricul setărilor nu mai păstrează parole.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a acceptat acțiunile alarmei de dimineață. Schimbările dispozitivelor nu au fost verificate"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a acceptat acțiunile alarmei de dimineață. Schimbările dispozitivelor nu au fost verificate",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ce îi spui lui Sentient despre tine poate rămâne acum al tău. Activează din Setări → Voce → Profiluri de persoane."
 }

@@ -1057,6 +1057,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             vol.Required(CONF_GAMES, **d(CONF_GAMES, False)): selector.BooleanSelector(),
             vol.Required(CONF_VOICE_ID, **d(CONF_VOICE_ID, False)): selector.BooleanSelector(),
             vol.Required(CONF_VOICE_ID_UNKNOWN, **d(CONF_VOICE_ID_UNKNOWN, False)): selector.BooleanSelector(),
+            vol.Required("people_profiles", **d("people_profiles", False)): selector.BooleanSelector(),
             vol.Required("speaker_memories", **d("speaker_memories", False)): selector.BooleanSelector(),
             vol.Required(CONF_BOOKS, **d(CONF_BOOKS, False)): selector.BooleanSelector(),
             vol.Optional(CONF_BOOKS_FOLDER, **d(CONF_BOOKS_FOLDER, DEFAULT_BOOKS_FOLDER)): selector.TextSelector(),

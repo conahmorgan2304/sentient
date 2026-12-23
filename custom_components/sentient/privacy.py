@@ -34,7 +34,7 @@ async def async_flush_forgotten(rt: Any) -> None:
               getattr(rt, "security_events", None), getattr(rt, "threads", None),
               getattr(rt, "lists", {}).get("checks"), getattr(rt, "task_inbox", None),
               getattr(rt, "reflexes", None), getattr(rt, "skill_maker", None),
-              getattr(rt, "tastes", None), getattr(rt, "writeups", None))
+              getattr(rt, "tastes", None), getattr(rt, "writeups", None), getattr(rt, "members", None))
     await async_flush_pending([
         *(getattr(owner, "_store", None) for owner in owners),
         rt.speech._remark_store, rt.speech._delivery_store, rt.sessions.memory.store,
@@ -129,6 +129,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
     since = _since if _since is not None else dt_util.utcnow() - timedelta(hours=hours)
     if (tastes := getattr(rt, "tastes", None)) is not None:
         tastes.forget(since.timestamp(), _until)
+    if (people := getattr(rt, "members", None)) is not None:
+        people.forget(since.timestamp(), _until)
     if (writeups := getattr(rt, "writeups", None)) is not None:
         writeups.clear()  # they quote what was said
     gone: dict[str, int] = {'action_checks': gone_checks}
@@ -247,7 +249,7 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
             followyou._save()
 
     mem = rt.memory
-    recent = [m for m in mem.items if _after(m.created, since) and not m.pinned]
+    recent = [m for m in mem.all_items if _after(m.created, since) and not m.pinned]
     gone['memory_changes'] = mem.forget_changes_since(since, until=_until)
     for m in recent:
         mem.forget(m.id)

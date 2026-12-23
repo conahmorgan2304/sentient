@@ -2038,5 +2038,6 @@
  "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "No Home Assistant 2026.12, a primeira coisa que você diz em uma conversa voltou ao registro de voz e às verificações noturnas.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Depois de reiniciar, uma porta que já estava aberta não impede mais o aviso do portão.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A casa 3D indica quando faltam registros. O histórico de configurações não guarda mais senhas.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "O Home Assistant aceitou as ações do alarme da manhã. As mudanças nos dispositivos não foram verificadas"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "O Home Assistant aceitou as ações do alarme da manhã. As mudanças nos dispositivos não foram verificadas",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "O que você conta ao Sentient sobre você agora pode continuar sendo seu. Ative em Configurações → Voz → Perfis de pessoas."
 }

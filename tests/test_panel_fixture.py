@@ -45,6 +45,7 @@ READS: list[dict[str, Any]] = [
     {"type": "sentient/mutes"},
     {"type": "sentient/motion_lights"},
     {"type": "sentient/memories"},
+    {"type": "sentient/people"},
     {"type": "sentient/insights"},
     {"type": "sentient/inner"},
     {"type": "sentient/heating"},
@@ -224,6 +225,17 @@ async def test_record_what_the_page_is_told(hass: HomeAssistant, hass_ws_client,
         "where": "reliability.py", "fix": "DONE = {\"sentient_lists\"}", "test": "Tick something off by voice.",
         "turns": [{"time": finished, "asked": "Mark that off", "said": "Done.", "tools": ["sentient_lists"], "detail": "nothing succeeded"}]}]
 
+    # two people with something of theirs, one memory still to place, and a week of voice scores
+    alex = rt.members.save({"name": "Alex", "style": "short answers"})
+    rt.members.save({"name": "Robin", "kind": "child"})
+    rt.memory.add("Alex likes tea", "preference", person=alex.id, owner="alex", level="everyday")
+    rt.memory.add("Alex is learning the piano", person=alex.id, owner="alex")
+    rt.memory.add("Alex's notebook is under the stairs", person=alex.id, owner="alex", level="private")
+    rt.memory.add("Alex's car is the blue one")
+    rt.memory.add("Has the spare key", owner="pat")
+    rt.tastes.choices["light.lounge"] = [{"t": dt_util.utcnow().timestamp(), "v": 40, "who": "alex", "right": None}] * 3
+    for level, score in (("sure", 0.81), ("probably", 0.68), ("unsure", None)):
+        rt.members.scores.append({"t": dt_util.utcnow().timestamp(), "level": level, "score": score, "reason": "matched" if score else None})
     events = rt.security_events
     events.cameras = lambda: {"gate"}
     now = dt_util.utcnow().timestamp()

@@ -2038,5 +2038,6 @@
  "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "В Home Assistant 2026.12 первая фраза разговора снова попадает в голосовой журнал и ночные проверки.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "После перезапуска уже открытая дверь больше не мешает сообщить об открытии калитки.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-модель дома показывает, когда не хватает записей. История настроек больше не хранит пароли.",
- "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant принял действия утреннего будильника. Изменения на устройствах не проверялись"
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant принял действия утреннего будильника. Изменения на устройствах не проверялись",
+ "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "То, что вы рассказываете Sentient о себе, теперь может оставаться вашим. Включите в Настройки → Голос → Профили людей."
 }

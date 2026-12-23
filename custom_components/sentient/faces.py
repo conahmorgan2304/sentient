@@ -23,6 +23,7 @@ import asyncio
 from datetime import datetime, timedelta
 import logging
 import re
+from urllib.parse import quote
 import uuid
 from typing import Any, Callable
 
@@ -389,6 +390,29 @@ class Faces:
             if (rt := self._rt()) is not None:
                 rt.timeline.add("noticed", f"Learnt another photo of {folder.replace('_', ' ')}'s face", "face recognition")
         return ok
+
+    # ----- people profiles (members.py) -----------------------------------------------------------
+    async def async_known(self) -> list[str]:
+        """The people in Frigate's face library, or nothing when it can't be asked."""
+        try:
+            faces = await self._get("faces")
+        except Exception:  # noqa: BLE001
+            return []
+        return sorted(k for k in faces if k != "train") if isinstance(faces, dict) else []
+
+    async def async_delete_person(self, name: str) -> bool:
+        """Delete a person's photos from Frigate's face library. True only once Frigate no longer lists any."""
+        try:
+            faces = await self._get("faces")
+            if not isinstance(faces, dict):
+                return False
+            if files := faces.get(name):
+                await self._post(f"faces/{quote(name, safe='')}/delete", {"ids": files})
+                faces = await self._get("faces")
+            return isinstance(faces, dict) and not faces.get(name)
+        except Exception as err:  # noqa: BLE001
+            _LOGGER.warning("Sentient couldn't delete a person's photos from Frigate: %s", err)
+            return False
 
     # ----- forgetting strangers -------------------------------------------------------------
     async def async_forget(self, files: list[str]) -> bool:

@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.100.0
+
+- **A profile for each person** (Settings → Voice → People profiles, off by default). What somebody says about themselves is saved as theirs by a lasting id, so renaming them or their saved voice never loses it. Profiles are made on the new People page (Mind tab) with the person there and agreeing.
+- **Sentient works out how sure it is for every request.** *Sure*: a strong voice match backed up by their phone in the room or a clear lead over other voices, a login only they use, or a yes to "Is that you?". *Probably*: any other match. *Not sure*: everyone else, Alexa, private rooms and guest mode. Personal memories need sure, everyday likes need probably, and the rest get household facts only. No extra AI calls.
+- **Four gaps closed while it's on.** A memory that named the speaker was saved as the household's. A typed or Alexa request could be given anyone's memories. Anyone could have anyone's memory forgotten. A renamed voice lost its memories.
+- **Private notes** are never spoken, never given to an AI, left out of Sentient's own backups and shown only to their owner, signed in as themselves. They stay private with profiles off.
+- **The People page** shows what's kept for each person, where it came from and when it was last used. Correct it, move it, change how private it is or delete it. Deleting a person takes their profile, memories and preferences, and offers their saved voice and Frigate face photos. It says when one of those couldn't be deleted.
+- **Children and guests.** A child is never told apart by voice or face, and nothing is learned about them automatically. Nothing is saved for a guest.
+- **A face photo goes to the AI with a clip only when that person's profile allows it**, while profiles are on.
+- **Being recognised never unlocks anything**, changes the alarm or skips a confirmation. Switching profiles off brings back how memories worked before. Profiles and memories are kept; the week of voice scores is cleared.
+- Linking a saved voice, and scores to be sure by, need Sentient Voice Recognition 0.5.0. A vehicle can't be linked yet.
+
 ## 1.99.3
 
 - **The voice log hears the first thing you say again.** Home Assistant 2026.12 announces a new conversation with its first message already in it. Sentient only listened for messages added afterwards, so it logged follow-ups and missed the question that started each conversation. Live on 23 December the log held 3 turns for a week with 196 speaker runs, and the nightly answer check had nothing to check. The remembered conversations and faults written up overnight were short of the same questions. Sentient now takes the first message from the announcement as well (`conversations.py`). Older versions of Home Assistant work as before, and nothing is counted twice. What was missed before the update can't be added back.
