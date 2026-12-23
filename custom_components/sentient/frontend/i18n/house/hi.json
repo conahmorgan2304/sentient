@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "अब आप सेटिंग्स के वॉइस बैकअप वाले हिस्से में चुन सकते हैं कि बैकअप किस आवाज़ में बोले।",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "रीस्टार्ट के कारण दरवाज़े के अलर्ट पर अटका दीवार वाला टैबलेट अपने आप अपने सामान्य पेज पर लौट आता है।",
  "{a} is back on its usual page after a restart": "रीस्टार्ट के बाद {a} फिर अपने सामान्य पेज पर है",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Home Assistant 2026.12 पर, बातचीत में आपकी कही पहली बात फिर से वॉइस लॉग और रात की जाँच में शामिल होती है।",
  "After a restart, a door that was already open no longer stops the gate being announced.": "रीस्टार्ट के बाद, पहले से खुला दरवाज़ा अब गेट खुलने की घोषणा को नहीं रोकता।",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D घर में पता चलता है कि रिकॉर्ड कब उपलब्ध नहीं हैं। सेटिंग्स का इतिहास अब पासवर्ड नहीं सहेजता।",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant ने सुबह के अलार्म की कार्रवाइयाँ स्वीकार कीं। उपकरणों में बदलाव की जाँच नहीं हुई"

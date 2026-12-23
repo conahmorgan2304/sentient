@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.99.3
+
+- **The voice log hears the first thing you say again.** Home Assistant 2026.12 announces a new conversation with its first message already in it. Sentient only listened for messages added afterwards, so it logged follow-ups and missed the question that started each conversation. Live on 23 December the log held 3 turns for a week with 196 speaker runs, and the nightly answer check had nothing to check. The remembered conversations and faults written up overnight were short of the same questions. Sentient now takes the first message from the announcement as well (`conversations.py`). Older versions of Home Assistant work as before, and nothing is counted twice. What was missed before the update can't be added back.
+- **Checked against Home Assistant 2026.12.** Sentient's automatic checks now run a real conversation through 2026.12.3's own chat log, so a change like this shows up before a release (`scripts/check_chat_log.py`).
+
 ## 1.99.2
 
 - **A restart no longer hides a gate announcement.** An announcement can be skipped when a door opened just before it (someone going out). Home Assistant starts each state's "last changed" again when it restarts, or when a sensor drops out and comes back, so a door that had been open for ages looked as if it had just opened. Live on 23 December the gate opened 63 seconds after a restart and wasn't announced, though the back door had been open for 17 minutes. Only an opening Sentient saw now counts (`announce.py`). If it didn't see one, the announcement is made. The doorstep sightings of a doorbell announcement follow the same rule.
