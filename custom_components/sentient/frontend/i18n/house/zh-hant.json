@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "現在可以在設定的語音備援部分選擇備援服務用哪種聲音說話。",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "因重新啟動而停留在門口警示的壁掛平板，會自行回到平常的頁面。",
  "{a} is back on its usual page after a restart": "{a}在重新啟動後已回到平常的頁面",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "在 Home Assistant 2026.12 上，對話中的第一句話重新納入語音記錄和夜間檢查。",
  "After a restart, a door that was already open no longer stops the gate being announced.": "重新啟動後，原本就開著的門不再妨礙播報院門開啟。",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 房屋會顯示記錄缺漏的情況。設定歷史不再儲存密碼。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant 已接受晨間鬧鐘的動作。尚未驗證裝置變更",

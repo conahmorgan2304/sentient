@@ -692,6 +692,7 @@
  "Okay, I've stopped the repeating reminder.",
  "Okay, I've stopped the repeating reminders.",
  "Okay, I've stopped. Say carry on when you want it back.",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.",
  "On the Mind page, cards no longer cut a dial or a line in half, and “About itself” is short again.",
  "On the Mind page, “About itself” now shows a new problem within a minute or two, even just after a restart.",
  "On the drive (last checked {a}): {b}.",

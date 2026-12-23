@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "V Nastavení v části o hlasové záloze si můžete vybrat, jakým hlasem záloha mluví.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Nástěnný tablet, který po restartu zůstal na upozornění od dveří, se sám vrátí na svou obvyklou stránku.",
  "{a} is back on its usual page after a restart": "{a} je po restartu zpět na své obvyklé stránce",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "V Home Assistant 2026.12 se první věta každé konverzace opět zapisuje do hlasového záznamu a nočních kontrol.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Dveře otevřené už před restartem nyní nebrání ohlášení otevřené branky.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D dům ukáže, když chybějí záznamy. Historie nastavení už neukládá hesla.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant přijal akce ranního budíku. Změny na zařízeních nebyly ověřeny",

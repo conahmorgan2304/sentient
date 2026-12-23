@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Теперь можно выбрать, каким голосом говорит резервный синтез, в настройках голосового резерва.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Настенный планшет, который после перезапуска остался на оповещении у двери, сам возвращается на свою обычную страницу.",
  "{a} is back on its usual page after a restart": "{a}: после перезапуска снова обычная страница",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "В Home Assistant 2026.12 первая фраза разговора снова попадает в голосовой журнал и ночные проверки.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "После перезапуска уже открытая дверь больше не мешает сообщить об открытии калитки.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-модель дома показывает, когда не хватает записей. История настроек больше не хранит пароли.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant принял действия утреннего будильника. Изменения на устройствах не проверялись",

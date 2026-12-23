@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Anda bisa memilih suara yang dipakai cadangan, di bagian cadangan suara pada Pengaturan.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Tablet dinding yang tertinggal di peringatan pintu karena mulai ulang kembali sendiri ke halaman biasanya.",
  "{a} is back on its usual page after a restart": "{a} kembali ke halaman biasanya setelah mulai ulang",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Di Home Assistant 2026.12, hal pertama yang Anda ucapkan dalam percakapan kembali masuk ke log suara dan pemeriksaan malam.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Setelah mulai ulang, pintu yang memang sudah terbuka tidak lagi menghalangi pengumuman gerbang.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Rumah 3D menunjukkan bila catatan tidak tersedia. Riwayat pengaturan tidak lagi menyimpan kata sandi.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant menerima tindakan alarm pagi. Perubahan pada perangkat belum diperiksa",

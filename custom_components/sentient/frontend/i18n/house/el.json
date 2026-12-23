@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Μπορείς να επιλέξεις με ποια φωνή μιλά η εφεδρεία, στην ενότητα εφεδρικής φωνής των Ρυθμίσεων.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Ένα tablet τοίχου που έμεινε σε ειδοποίηση πόρτας μετά από επανεκκίνηση επιστρέφει μόνο του στη συνηθισμένη του σελίδα.",
  "{a} is back on its usual page after a restart": "{a}: επέστρεψε στη συνηθισμένη σελίδα μετά από επανεκκίνηση",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Στο Home Assistant 2026.12, το πρώτο πράγμα που λες σε μια συζήτηση καταγράφεται ξανά στο αρχείο φωνής και στους νυχτερινούς ελέγχους.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Μετά από επανεκκίνηση, μια πόρτα που ήταν ήδη ανοιχτή δεν εμποδίζει πλέον την αναγγελία για την αυλόπορτα.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Το τρισδιάστατο σπίτι δείχνει πότε λείπουν καταγραφές. Το ιστορικό ρυθμίσεων δεν αποθηκεύει πλέον κωδικούς πρόσβασης.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Το Home Assistant δέχτηκε τις ενέργειες του πρωινού ξυπνητηριού. Δεν ελέγχθηκαν οι αλλαγές στις συσκευές",

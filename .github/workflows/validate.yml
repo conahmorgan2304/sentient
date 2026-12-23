@@ -151,3 +151,17 @@ jobs:
           with TemporaryDirectory() as directory:
               asyncio.run(check(directory))
           PY
+
+  current-home-assistant-voice-log:
+    name: Home Assistant 2026.12.3 voice log
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      # no pytest harness is published for 2026.12 yet, so this uses Home Assistant's own chat log directly
+      - run: pip install homeassistant==2026.12.3 hassil==3.13.1 home-assistant-intents==2026.12.1 gazetteer-matcher==1.1.0
+      - name: A conversation is logged from its first message
+        run: python -m scripts.check_chat_log

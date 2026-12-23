@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "A Beállítások hangtartalék részében kiválaszthatod, milyen hangon beszéljen a tartalék.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Az a fali tablet, amelyet egy újraindítás az ajtóriasztáson hagyott, magától visszatér a megszokott oldalára.",
  "{a} is back on its usual page after a restart": "{a} újraindítás után ismét a megszokott oldalán van",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "A Home Assistant 2026.12 alatt a beszélgetés első mondata ismét bekerül a hangnaplóba és az éjszakai ellenőrzésekbe.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Újraindítás után egy már korábban nyitva lévő ajtó nem akadályozza meg többé a kapu bemondását.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "A 3D-s ház jelzi, ha hiányoznak az adatok. A beállítások előzményei már nem tárolnak jelszavakat.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "A Home Assistant elfogadta a reggeli ébresztés műveleteit. Az eszközök változásait nem ellenőriztük",

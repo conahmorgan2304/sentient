@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "バックアップがどの声で話すかを、設定の音声バックアップで選べるようになりました。",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "再起動でドアの警告画面のまま残った壁のタブレットが、自動でいつものページに戻ります。",
  "{a} is back on its usual page after a restart": "{a}は再起動後、いつものページに戻りました",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Home Assistant 2026.12 で、会話の最初の発言が再び音声ログと夜間チェックに含まれるようになりました。",
  "After a restart, a door that was already open no longer stops the gate being announced.": "再起動の前から開いていたドアのせいで、門の開いたお知らせが止まることはなくなりました。",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3Dの家で記録の欠落が分かるようになりました。設定履歴にパスワードは保存されません。",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant が朝のアラームの操作を受け付けました。デバイスの変化は未確認です",

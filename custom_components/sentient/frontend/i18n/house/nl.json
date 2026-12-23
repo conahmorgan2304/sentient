@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Je kunt kiezen met welke stem de reserve spreekt, bij de spraakreserve in Instellingen.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Een wandtablet die door een herstart op een deurmelding bleef staan, gaat vanzelf terug naar de gewone pagina.",
  "{a} is back on its usual page after a restart": "{a} staat na een herstart weer op de gewone pagina",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "In Home Assistant 2026.12 staat het eerste wat je in een gesprek zegt weer in het spraaklogboek en de nachtelijke controles.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Na een herstart houdt een deur die al openstond de melding van de poort niet meer tegen.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Het 3D-huis laat zien wanneer gegevens ontbreken. De instellingengeschiedenis bewaart geen wachtwoorden meer.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant heeft de acties van de ochtendwekker geaccepteerd. Wijzigingen aan apparaten zijn niet gecontroleerd",
