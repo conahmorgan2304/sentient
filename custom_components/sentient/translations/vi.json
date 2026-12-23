@@ -974,7 +974,7 @@
           "learn_skills": "Hãy yêu cầu điều nó chưa làm được và nó tìm ra cách, chỉ với thiết bị mà giọng nói được dùng. Nó thử mà không chạm vào gì, rồi cho xem trên trang Suy nghĩ nó sẽ làm gì; chỉ được giữ khi quản trị viên đồng ý. Kỹ năng sai hai lần sẽ được sửa và cho xem lại. Chỉ dùng AI khi học, tối đa sáu lần mỗi ngày. Tắt đi sẽ dừng kỹ năng mới và xóa những cái đang chờ; những gì đã học vẫn nằm trong quy trình của bạn.",
           "keep_corrections": "Khi bạn đã nói không dùng thiết bị nào (“hệ thống sưởi là nồi hơi, không phải máy sưởi”) mà AI vẫn dùng, thiết bị đó được trả lại ngay và thiết bị đúng được dùng. Thiết bị do chính bạn gọi tên không bao giờ bị trả lại. Tắt: AI vẫn nhận các chỉnh sửa nhưng không bị bắt buộc.",
           "learn_levels": "Học độ sáng và nhiệt độ mọi người tự chọn vào từng thời điểm trong ngày, và dựa vào đó khi bạn không nói mức. Không có gì tự thay đổi, và không học khi có khách. Tắt sẽ xóa những gì đã học.",
-          "write_ups": "Khi có điều gì cứ sai mãi mà không cài đặt nào khắc phục được, nó ghi lại chuyện đã xảy ra, nguyên nhân có thể và thay đổi đề xuất để bạn sao chép từ trang Suy nghĩ. Câu hỏi đơn giản được thử lại trước. Không có gì bị thay đổi hay gửi đi. Cần nhật ký độ tin cậy và suy nghĩ trong nền; tối đa một tác vụ AI mỗi đêm. Tắt sẽ xóa các bản ghi."
+          "write_ups": "Khi bật suy nghĩ nền và nhật ký độ tin cậy, trợ lý giọng nói có thể hỏi lại một câu đơn giản. Tối đa một lần mỗi đêm, AI Task nhận bản tóm tắt lỗi và mã Sentient, không kèm bản chép lời hay tập lệnh của nhà. Xem đề xuất sửa lỗi trên trang Tâm trí. Tắt tùy chọn này sẽ xóa báo cáo."
         }
       },
       "memories": {

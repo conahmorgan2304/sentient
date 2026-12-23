@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.99.1": [
+        "The 3D house shows when records are missing. Settings history no longer keeps passwords.",
+    ],
     "1.99.0": [
         "A wall tablet left on a door alert by a restart goes back to its usual page by itself.",
     ],

@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "L'ascolto e la voce di riserva partono appena scegli i motori nelle Impostazioni, senza riavvio.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Puoi scegliere con quale voce parla la riserva, nella sezione della riserva vocale in Impostazioni.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Un tablet a parete rimasto su un avviso della porta dopo un riavvio torna da solo alla sua pagina abituale.",
- "{a} is back on its usual page after a restart": "{a} è tornato alla sua pagina abituale dopo un riavvio"
+ "{a} is back on its usual page after a restart": "{a} è tornato alla sua pagina abituale dopo un riavvio",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "La casa 3D segnala quando mancano dati. La cronologia delle impostazioni non conserva più le password.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant ha accettato le azioni della sveglia mattutina. Le modifiche ai dispositivi non sono state verificate"
 }

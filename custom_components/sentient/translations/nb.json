@@ -974,7 +974,7 @@
           "learn_skills": "Be om noe den ikke kan ennå, så finner den ut hvordan, bare med enhetene stemmen får bruke. Den prøver uten å røre noe og viser på siden Tanker hva som ville skjedd; det lagres først når en administrator sier ja. Går den galt to ganger, repareres den og vises igjen. Bruker bare KI mens den lærer, høyst seks ganger om dagen. Slås den av, stopper nye og ventende tømmes; lærte blir hos rutinene dine.",
           "keep_corrections": "Når du har sagt hvilken enhet som ikke skal brukes («varmen er kjelen, ikke ovnen») og KI-en bruker den likevel, settes den straks tilbake og riktig enhet brukes. En enhet du selv nevner, settes aldri tilbake. Av: KI-en får fortsatt rettelsene, men de håndheves ikke.",
           "learn_levels": "Lærer hvilken lysstyrke og temperatur folk selv velger til ulike tider av døgnet, og går etter det når du ikke oppgir et nivå. Ingenting endres av seg selv, og ingenting læres med gjester i huset. Slår du av, slettes det som er lært.",
-          "write_ups": "Når noe stadig går galt og ingen innstilling hjelper, skriver den ned hva som skjedde, den sannsynlige årsaken og en foreslått endring, som du kan kopiere fra Tanker-siden. Et vanlig spørsmål prøves først på nytt. Ingenting endres eller sendes. Krever pålitelighetsloggen og tenking i bakgrunnen; høyst én KI-jobb per natt. Slår du av, slettes rapportene."
+          "write_ups": "Når bakgrunnstenking og pålitelighetsloggen er på, kan stemmeassistenten gjenta et enkelt spørsmål. Høyst én gang per natt får AI Task en feiloversikt og Sentient-kode uten samtaleutskrifter eller husets skript. Se forslag på Sinn-siden. Deaktivering sletter rapportene."
         }
       },
       "memories": {

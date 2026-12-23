@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Ascultarea și vorbirea de rezervă pornesc imediat ce alegi motoarele în Setări, fără repornire.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Poți alege cu ce voce vorbește rezerva, în partea despre rezerva vocală din Setări.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "O tabletă de perete rămasă pe o alertă de la ușă după o repornire revine singură la pagina ei obișnuită.",
- "{a} is back on its usual page after a restart": "{a} a revenit la pagina obișnuită după o repornire"
+ "{a} is back on its usual page after a restart": "{a} a revenit la pagina obișnuită după o repornire",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Casa 3D arată când lipsesc înregistrări. Istoricul setărilor nu mai păstrează parole.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a acceptat acțiunile alarmei de dimineață. Schimbările dispozitivelor nu au fost verificate"
 }

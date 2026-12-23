@@ -2034,5 +2034,7 @@
  "Backup hearing and speaking starts as soon as you choose the engines in Settings, without a restart.": "Резервний слух і мовлення вмикаються, щойно ви виберете рушії в налаштуваннях, без перезапуску.",
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Тепер можна вибрати, яким голосом говорить резервний синтез, у налаштуваннях голосового резерву.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Настінний планшет, який після перезапуску залишився на сповіщенні біля дверей, сам повертається на свою звичну сторінку.",
- "{a} is back on its usual page after a restart": "{a}: після перезапуску знову звична сторінка"
+ "{a} is back on its usual page after a restart": "{a}: після перезапуску знову звична сторінка",
+ "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-модель будинку показує, коли бракує записів. Історія налаштувань більше не зберігає паролі.",
+ "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant прийняв дії ранкового будильника. Зміни на пристроях не перевірено"
 }
