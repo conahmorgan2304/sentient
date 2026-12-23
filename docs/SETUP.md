@@ -170,7 +170,9 @@ what goes to them. To have the house's questions asked on Telegram instead, see
 ## Troubleshooting
 
 - **A card doesn't appear after an update:** the browser is holding the old version — refresh
-  the page (on a wall tablet, reload the app or clear its cache).
+  the page (on a wall tablet, reload the app or clear its cache). From 1.98.0 an open page reloads itself once
+  Sentient has been updated and nobody has touched it for two minutes, unless *Refresh open pages after an update*
+  is switched off under *Settings → This page*.
 - **Nothing is said:** check the *Last spoken* sensor's log — every message held back says why
   (quiet hours, hush, duplicate, busy…), and so does the Timeline tab.
 - **Diagnostics:** *Settings → Devices & services → Sentient → ⋮ → Download diagnostics.*

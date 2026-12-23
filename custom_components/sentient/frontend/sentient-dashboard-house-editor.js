@@ -1464,6 +1464,7 @@ export async function openHouseEditor(hass, host) {
   el.id = "edit";
   el.setAttribute("role", "dialog");
   el.setAttribute("aria-modal", "true");
+  el.dataset.editing = "";   // the page isn't loaded again over it
   el.setAttribute("aria-label", "Edit house layout");
   root.innerHTML = `<style>${EDITOR_CSS}</style>`;
   root.append(el);

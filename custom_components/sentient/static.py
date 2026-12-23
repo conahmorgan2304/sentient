@@ -21,6 +21,17 @@ from .const import FRONTEND_URL
 FOLDER = Path(__file__).parent / "frontend"
 
 
+def fingerprint() -> str:
+    """Different whenever any page file is, so an open page can tell that it was started with other ones."""
+    import hashlib
+
+    digest = hashlib.md5(usedforsecurity=False)
+    for path in sorted(p for p in FOLDER.rglob("*") if p.is_file()):
+        digest.update(path.relative_to(FOLDER).as_posix().encode())
+        digest.update(path.read_bytes())
+    return digest.hexdigest()[:12]
+
+
 def _find(filename: str) -> Path | None:
     """The file asked for, or None if there isn't one inside the folder."""
     try:

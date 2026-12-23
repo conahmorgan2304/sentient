@@ -471,6 +471,7 @@
     }
 
     connectedCallback() {
+      window.sentientInUse = true;   // sentient-fresh.js: worth keeping up to date
       if (!this.shadowRoot) this._build();
       this._resize = new ResizeObserver(() => this._fit());
       this._resize.observe(this);

@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.98.0
+
+- **Open pages load themselves again after an update.** A page or wall tablet that was left open went on running the old version until somebody reloaded it. When Home Assistant is back after a restart, an open page now asks whether Sentient's page files have changed, and loads itself again if they have. A restart without an update, or an update that changes no page, reloads nothing.
+- **A page opened from an old saved copy puts itself right.** Home Assistant's saved copies in a browser or the app could show the old page once more, and only the next time the new one. Such a page now loads itself again too, with Sentient's old copies cleared first.
+- **It never gets in the way.** It waits until nobody has touched the page for two minutes (ten with a pop-up open) and no voice speaker is in a conversation. It holds back while a layout, tile or group editor is open, while a setting is changed but not saved, while something is typed but not sent, and while a dashboard is being edited. Home Assistant's own settings pages are left alone. It reloads once for each update.
+- **"Refresh open pages after an update"** in Settings (on by default) turns this off. Nothing is stored in Home Assistant for it.
+- The first update that brings this still needs each open page reloading by hand, because those pages are running the version before it.
+
 ## 1.97.2
 
 - **A restart no longer looks like movement in every room.** Home Assistant starts each sensor's "last changed" again when it restarts, so the 3D house said "Moving" in rooms where nothing had stirred, and the House page said "just now". The 3D house now goes by the last day's history, and the House page by movement Sentient saw end. When neither knows, a room says nothing.

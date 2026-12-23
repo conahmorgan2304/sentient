@@ -211,3 +211,18 @@ test("on a phone the Settings groups are listed once", options, () => inPage(asy
   await page.locator("#sfind").fill("volume");
   assert.ok(await page.locator("#snav .nav").filter({ visible: true }).count() > 1);
 }));
+
+test("a page with changes nobody has saved isn't loaded again after an update", options, () => inPage(async (browser) => {
+  const { page, errors } = await openSettings(browser);
+  const free = () => page.evaluate(() => window.dispatchEvent(new CustomEvent("sentient-refresh", { cancelable: true })));
+  await act(page, "goto", "voice");
+  await page.waitForFunction(() => window.__panel._forms?.length);
+  assert.equal(await page.evaluate(() => window.sentientInUse), true);
+  assert.equal(await free(), true, "nothing is changed, so nothing would be lost");
+  await page.evaluate(() => window.__edit("speak_volume", 40));
+  assert.equal(await free(), false, "an unsaved change would be lost");
+  await page.locator('.savebar [data-act="reset"]').click();
+  await settle(page);
+  assert.equal(await free(), true);
+  assert.deepEqual(errors, []);
+}));

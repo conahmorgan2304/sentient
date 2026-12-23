@@ -179,8 +179,14 @@
       else if (!this.shadowRoot) this._view = want;
     }
 
-    connectedCallback() { this._tick = setInterval(() => this._render(), 30000); }
+    connectedCallback() {
+      this._tick = setInterval(() => this._render(), 30000);
+      window.sentientInUse = true;   // sentient-fresh.js: worth keeping up to date, but not over changes nobody has saved
+      this._keep ??= (ev) => { if (this._dirty || this._editing || this._mlEdit || this._scEdit || this._itEdit) ev.preventDefault(); };
+      window.addEventListener("sentient-refresh", this._keep);
+    }
     disconnectedCallback() {
+      window.removeEventListener("sentient-refresh", this._keep);
       clearTimeout(this._taskPoll);
       this._clearFrigateLabels();
       clearInterval(this._tick);

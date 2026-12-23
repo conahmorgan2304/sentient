@@ -52,6 +52,7 @@
     getGridOptions() { return { columns: 12, rows: "auto" }; }
 
     connectedCallback() {
+      window.sentientInUse = true;   // sentient-fresh.js: worth keeping up to date
       this._clock = setInterval(() => this._drawClock(), 10000);
       this._cam = setInterval(() => this._refreshCamera(), 1500);
       this._todayTimer = setInterval(() => this._loadToday(), 60000);

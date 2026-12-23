@@ -23,6 +23,7 @@
 
   class SentientShowsCard extends HTMLElement {
     setConfig(config) { this._config = config || {}; this._sig = null; }
+    connectedCallback() { window.sentientInUse = true; }   // sentient-fresh.js: worth keeping up to date
     static getStubConfig() { return {}; }
     getCardSize() { return 1; }
     getGridOptions() { return { columns: 12, rows: "auto" }; }
