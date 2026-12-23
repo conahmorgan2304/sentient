@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.97.3": [
+        "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.",
+    ],
     "1.97.2": [
         "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.",
     ],

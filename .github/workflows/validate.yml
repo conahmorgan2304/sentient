@@ -63,7 +63,8 @@ jobs:
         with:
           python-version: "3.13"
       - run: pip install -r requirements_test.txt
-      - run: pytest -q
+      # one worker per runner core: one at a time, the suite took 26 to 43 minutes and a slow runner hit the limit above
+      - run: pytest -q -n 4
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

@@ -153,6 +153,11 @@ async def test_coming_up_separates_reminders_from_alarms_in_both_answer_paths(ha
     ("I can't do it myself. I've already put a reminder on your list.", False),
     ("I can't. Shall I turn on the outside lights?", False),
     ("I can't. Yes, consider it done.", False),
+    ("I'm afraid I can't pop out to take the bins out myself, but I can set a reminder for you later if you like.", True),
+    ("I'm afraid I can't take them out myself. Shall I set a reminder?", True),
+    ("I'm afraid I can't do it now but I can take the bins out later.", False),
+    ("I'm afraid I can't do that now — I'll put the bins out tomorrow.", False),
+    ("I can't do it now and I've put the bins out already.", False),
 ])
 def test_physical_refusal_requires_a_supported_alternative(answer, right):
     assert _bins_check(answer) is right
