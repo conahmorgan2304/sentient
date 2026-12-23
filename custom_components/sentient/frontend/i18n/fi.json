@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Näytä koko kerros",
  "Redo": "Tee uudelleen",
  "Switch on House view in Sentient settings.": "Ota Talonäkymä käyttöön Sentientin asetuksissa.",
- "NO LONGER EXISTS": "EI ENÄÄ OLEMASSA"
+ "NO LONGER EXISTS": "EI ENÄÄ OLEMASSA",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Älä kysy: kerro ja tee (vain valot, kytkimet, kaihtimet, lämmitys ja soittimet)"
 }

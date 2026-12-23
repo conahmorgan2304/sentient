@@ -1698,5 +1698,6 @@
  "Show the whole floor": "Ganzes Stockwerk zeigen",
  "Redo": "Wiederholen",
  "Switch on House view in Sentient settings.": "Schalte die Hausansicht in den Sentient-Einstellungen ein.",
- "NO LONGER EXISTS": "EXISTIERT NICHT MEHR"
+ "NO LONGER EXISTS": "EXISTIERT NICHT MEHR",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Nicht fragen: ansagen und tun (nur Lichter, Schalter, Rollos, Heizung und Player)"
 }

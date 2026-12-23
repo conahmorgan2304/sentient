@@ -1698,5 +1698,6 @@
  "Show the whole floor": "A teljes emelet megjelenítése",
  "Redo": "Újra",
  "Switch on House view in Sentient settings.": "Kapcsolja be a Háznézetet a Sentient beállításaiban.",
- "NO LONGER EXISTS": "MÁR NEM LÉTEZIK"
+ "NO LONGER EXISTS": "MÁR NEM LÉTEZIK",
+ "Don't ask: say so and do it (lights, switches, blinds, heating and players only)": "Ne kérdezzen: mondja el és tegye meg (csak lámpák, kapcsolók, redőnyök, fűtés és lejátszók)"
 }
