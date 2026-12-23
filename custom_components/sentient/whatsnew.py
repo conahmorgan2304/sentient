@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.97.2": [
+        "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.",
+    ],
     "1.97.1": [
         "The map of memories on the Mind page now fills its card: it shows only the kinds that hold something, and every line ends at a memory.",
     ],

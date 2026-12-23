@@ -119,6 +119,7 @@
  "Administrator access is required",
  "Administrators can let other apps read shared household memories (off by default), and the number of personal memories per account can be set.",
  "Administrators can review local timing examples for both directions of a configured route.",
+ "After a restart, quiet rooms no longer say they are moving, and a camera's view in the 3D house stays clear of the pictures and buttons.",
  "After an update, tablets and phones now show Sentient's new pages straight away, not an old saved copy.",
  "Ah, right — I'll leave that alone then.",
  "Alarm",

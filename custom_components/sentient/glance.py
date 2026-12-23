@@ -6,6 +6,7 @@ open, when someone last moved there and what's playing. Nothing is stored and no
 
 from __future__ import annotations
 
+from datetime import datetime
 from statistics import mean
 from typing import Any
 
@@ -42,8 +43,9 @@ def _chip(st: State) -> bool:
 
 
 def rooms(hass: HomeAssistant, likely: str | None = None, restless: set[str] | None = None,
-          outdoor: set[str] | None = None) -> list[dict[str, Any]]:
-    """One record per area that has anything worth showing. Areas in `outdoor` are marked, not dropped."""
+          outdoor: set[str] | None = None, ended: dict[str, datetime] | None = None) -> list[dict[str, Any]]:
+    """One record per area that has anything worth showing. Areas in `outdoor` are marked, not dropped.
+    `ended`: when each sensor's movement really ended; without it, its last change, which a restart moves."""
     outdoor = outdoor or set()
     areas, devices, ents, floors = ar.async_get(hass), dr.async_get(hass), er.async_get(hass), fr.async_get(hass)
     restless = restless or set()
@@ -90,8 +92,8 @@ def rooms(hass: HomeAssistant, likely: str | None = None, restless: set[str] | N
             elif domain == "binary_sensor" and dc in PRESENCE and st.entity_id not in restless:
                 if st.state == "on":
                     moving = True
-                elif last_move is None or st.last_changed > last_move:
-                    last_move = st.last_changed
+                elif (end := st.last_changed if ended is None else ended.get(st.entity_id)) and (last_move is None or end > last_move):
+                    last_move = end
             elif domain == "media_player" and st.state == "playing":
                 title = st.attributes.get("media_title")
                 playing.append(f"{title} ({st.name})" if title else st.name)

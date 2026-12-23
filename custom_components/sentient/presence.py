@@ -118,6 +118,9 @@ class ActivityTracker:
         self.options = options
         # entity_id -> list of [start, end | None]
         self._intervals: dict[str, list[list[datetime | None]]] = defaultdict(list)
+        # entity_id -> when its last movement ended, for as long as this runs: a sensor's own last change starts again
+        # whenever Home Assistant restarts or the sensor comes back, which isn't movement
+        self.ended: dict[str, datetime] = {}
         # (area_id, when) of voice interactions
         self._voice: list[tuple[str, datetime]] = []
         self._taps: list[tuple[str, datetime]] = []
@@ -212,6 +215,8 @@ class ActivityTracker:
                     intervals[-1][1] = s.last_changed
             if intervals:
                 self._intervals[entity_id] = intervals
+                if intervals[-1][1] is not None:
+                    self.ended[entity_id] = intervals[-1][1]
 
     @callback
     def _on_state_changed(self, event: Event[EventStateChangedData]) -> None:
@@ -234,7 +239,7 @@ class ActivityTracker:
         if new.state == STATE_ON and not open_now:
             intervals.append([new.last_changed, None])
         elif new.state != STATE_ON and open_now:
-            intervals[-1][1] = new.last_changed
+            intervals[-1][1] = self.ended[entity_id] = new.last_changed
         self._prune()
 
     def last_active(self, entity_id: str) -> datetime | None:

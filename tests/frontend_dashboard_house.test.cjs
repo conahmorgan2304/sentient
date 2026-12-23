@@ -30,7 +30,7 @@ window.connectHome = (home, on, config = {}) => {
     callWS:async (msg) => {
       if (msg.type === "sentient/dashboard") return {enabled:true, settings, group_revisions:{}, house_revision:"r1"};
       if (msg.type === "sentient/memories") return {items:[]};
-      if (msg.type === "history/history_during_period") return {};
+      if (msg.type === "history/history_during_period") return structuredClone(window.recorded || {});
       if (msg.type === "sentient/dashboard/save_house") {
         window.saved = msg;
         settings.house = {plan:msg.plan};
@@ -454,6 +454,84 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
     await page.waitForFunction(() => !card._house.el.shadowRoot.querySelector("#tags .eye, #tags .yard svg"));
   }));
 }
+
+test("after a restart a quiet room isn't moving, and an open door keeps its time", async () => withPage({width:1334, height:801}, async ({page, open}) => {
+  await open(false);
+  const words = (after) => page.evaluate(async ([home, after]) => {
+    // everything came back a moment ago, so Home Assistant says it all changed just now
+    const pir = (area) => {
+      const id = "binary_sensor.pir_" + area, at = new Date().toISOString();
+      home.states[id] = {entity_id:id, state:"off", attributes:{friendly_name:area + " motion", device_class:"motion"}, last_changed:at, last_updated:at};
+      home.entities[id] = {entity_id:id, area_id:area};
+    };
+    pir("cucina"); pir("salotto"); pir("letto");
+    const row = (minutes, s) => ({s, lu:Date.now() / 1000 - minutes * 60});
+    window.recorded = after && {
+      "binary_sensor.pir_cucina":[row(1440, "off"), row(32, "on"), row(30, "off"), row(1, "unavailable"), row(.2, "off")],
+      "binary_sensor.pir_salotto":[row(1440, "off"), row(1, "unavailable"), row(.2, "off")],
+      "binary_sensor.back":[row(1440, "off"), row(45, "on"), row(1, "unavailable"), row(.2, "on")],
+    };
+    card.remove(); subscribers.length = 0;
+    localStorage.setItem("sentient-dashboard-view", "house");
+    connectHome(home, true);
+    const until = async (test) => { for (let i = 0; i < 400 && !test(); i++) await new Promise((done) => setTimeout(done, 50)); };
+    await until(() => card._house?.showing && card._house.inspect().baked);
+    inHouse('[data-lens-to="watch"]').click();
+    inHouse("[data-fold]").click();
+    await until(() => { const i = card._house.inspect(); return !i.shut && i.cut === 0 && i.settled; });
+    return [...card._house.el.shadowRoot.querySelectorAll("#tags .tag")].map((node) => node.textContent.trim()).sort();
+  }, [makeHome(), after]);
+  const rooms = (rows, name) => rows.find((row) => row.startsWith(name));
+  let said = await words(true);
+  assert.match(rooms(said, "Kitchen"), /30 min ago/, "what the history says, not the restart");
+  assert.equal(rooms(said, "Living room"), "Living room", "nothing moved there all day");
+  assert.match(rooms(said, "Bedroom"), /Moving/, "a sensor the history doesn't keep still says what it can");
+  assert.match(rooms(said, "Back door"), /45 min/);
+  said = await words(false);
+  assert.match(rooms(said, "Kitchen"), /Moving/, "without any history, the last change is all there is");
+}));
+
+test("a camera's view stops above the pictures and the buttons", async () => withPage({width:1334, height:801}, async ({page, open}) => {
+  await open(true);
+  await page.evaluate(async () => {
+    const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights, contacts:card._profile.contacts}));
+    const down = plan.rooms.filter((room) => room.f === 0), at = (k) => down.map((room) => room.r[k]), x0 = Math.min(...at(0)), x1 = Math.max(...at(2)), z = Math.max(...at(3));
+    plan.rooms.push({id:"lawn", name:"Lawn", f:0, r:[x0, z, x1, z + 6], kind:"garden", out:1});
+    plan.places = {...plan.places, "camera.yard":{room:"lawn", p:[.5, 1], aim:180, h:2.4, wide:100, far:20}};   // looks far out over the end of the garden
+    const state = {entity_id:"camera.yard", state:"idle", attributes:{friendly_name:"Yard"}, last_changed:new Date().toISOString()};
+    card.hass = {...card._hass, states:{...card._hass.states, "camera.yard":state}};
+    settings.house = {plan}; settings.sentient_dashboard_cameras = ["camera.yard"];
+    for (const notify of subscribers) notify();
+  });
+  await page.waitForFunction(() => card._profile.cameras.includes("camera.yard") && card._settings.settings.house.plan);
+  await page.locator("[data-house]").click();
+  await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked && card._house.inspect().settled);
+  const pictures = await page.evaluate(() => {
+    inHouse('[data-lens-to="watch"]').click();
+    const top = inHouse("#shelf").getBoundingClientRect().top;
+    const only = document.createElement("style");   // the drawing by itself
+    only.textContent = "*{visibility:hidden!important} canvas{visibility:visible!important} #orb,#orb *{visibility:hidden!important}";
+    card._house.el.shadowRoot.append(only);
+    return top;
+  });
+  await page.waitForFunction(() => card._house.inspect().settled);
+  await page.waitForTimeout(500);
+  const brightest = async (y, height) => {
+    const shot = (await page.screenshot({clip:{x:0, y, width:1334, height}})).toString("base64");
+    return page.evaluate(async (data) => {
+      const image = new Image(); image.src = "data:image/png;base64," + data; await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), {width:image.width, height:image.height}), pen = canvas.getContext("2d");
+      pen.drawImage(image, 0, 0);
+      const seen = pen.getImageData(0, 0, image.width, image.height).data;
+      let most = 0;
+      for (let i = 1; i < seen.length; i += 4) most = Math.max(most, seen[i]);
+      return most;
+    }, shot);
+  };
+  assert(await brightest(pictures - 90, 50) > 60, "the view is drawn above them");
+  const below = await brightest(pictures, 801 - pictures);
+  assert(below < 40, `nothing of it lies over them (${below})`);
+}));
 
 test("the house alone on someone's own dashboard: its own way back, and Settings still decides", async () => withPage({width:1280, height:800}, async ({page, open, asked}) => {
   await open(false);   // the page, then the card again as another dashboard would hold it
