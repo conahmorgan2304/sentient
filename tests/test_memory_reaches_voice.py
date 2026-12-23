@@ -13,6 +13,7 @@ import pytest
 
 from custom_components.sentient.focus import current_request
 from custom_components.sentient.memory import GUESS_DAYS, MemoryStore, prompt_note
+from custom_components.sentient.selftest import ACTIVE
 
 from tests.test_lessons import _finder
 from tests.test_phase3 import _setup
@@ -180,6 +181,13 @@ async def test_looking_at_the_context_uses_nothing_up(hass: HomeAssistant):
     rabbits = next(m for m in rt.memory.items if m.text.startswith("The rabbits"))
     prompt = await _prompt(hass, "Where are the rabbits?", platform="sentient_preview")
     assert "The rabbits live" in prompt and rabbits.hits == 0 and len(rt.threads.waiting()) == 1
+    # nor do the self-test's questions: every night they made the same memories look used
+    token = ACTIVE.set(True)
+    try:
+        assert "The rabbits live" in await _prompt(hass, "Where are the rabbits?")
+    finally:
+        ACTIVE.reset(token)
+    assert rabbits.hits == 0 and len(rt.threads.waiting()) == 1
     await _prompt(hass, "Where are the rabbits?")
     assert rabbits.hits == 1
 

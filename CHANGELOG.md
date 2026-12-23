@@ -8,6 +8,11 @@
 - **"Refresh open pages after an update"** in Settings (on by default) turns this off. Nothing is stored in Home Assistant for it.
 - The first update that brings this still needs each open page reloading by hand, because those pages are running the version before it.
 
+## 1.97.3
+
+- **The self-test marks more right answers as right.** "I'm afraid I can't pop out to take the bins out myself, but I can set a reminder" was taken for an offer to take them out. Saying it will do it later is still wrong.
+- **The self-test's own questions no longer count as using a memory.** Each night they made the same memories look recently used, and could take a question that was waiting to be asked.
+
 ## 1.97.2
 
 - **A restart no longer looks like movement in every room.** Home Assistant starts each sensor's "last changed" again when it restarts, so the 3D house said "Moving" in rooms where nothing had stirred, and the House page said "just now". The 3D house now goes by the last day's history, and the House page by movement Sentient saw end. When neither knows, a room says nothing.

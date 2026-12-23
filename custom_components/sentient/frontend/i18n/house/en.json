@@ -1078,6 +1078,7 @@
  "The nightly self-test keeps its results separate from household usage.",
  "The nightly self-test no longer marks right answers as wrong, such as \"seventeen and a half degrees\".",
  "The old one is kept at {a}; delete it once you don't need it.",
+ "The overnight self-test marks more right answers as right, and its own questions no longer count as you using a memory.",
  "The pipeline does not route to a Sentient agent.",
  "The previous request is still in progress.",
  "The previous target is outside the thermostat’s current limits.",
