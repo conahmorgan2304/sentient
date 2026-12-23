@@ -252,24 +252,30 @@ def _tool_outcome(content: dict[str, Any]) -> tuple[str, str | None, bool]:
     payload = tool_payload(content)
     if payload.get("error") or (isinstance(result, dict) and result.get("error")):
         return name, _short(str(payload.get("error") or "tool reported an error"), 140), False
-    if payload.get("response_type") == "error" or payload.get("status") in ("failed", "error", "timed_out"):
-        return name, "tool reported an error", False
+    # A modern result may wrap useful-looking data in an explicit failure.
+    # Never let the nested data turn that failure into evidence of success.
+    for layer in (result, payload):
+        if not isinstance(layer, dict):
+            continue
+        if layer.get("response_type") == "error" or layer.get("status") in ("failed", "error", "timed_out"):
+            return name, "tool reported an error", False
+        if layer.get("success") is False:
+            return name, _short(str(layer.get("message") or layer.get("reason") or "failed"), 140), False
     data = payload.get("data")
     if isinstance(data, dict) and ("success" in data or "failed" in data):
-        bad = [str(t.get("name")) for t in data.get("failed") or [] if isinstance(t, dict) and t.get("name")]
+        failures = data.get("failed")
+        bad = [str(t["name"]) for t in failures if isinstance(t, dict) and t.get("name")] if isinstance(failures, list) else []
         # A nonempty success list represents a reported successful target, not
         # independent verification of the physical state.
         success = data.get("success")
         ok = isinstance(success, list) and bool(success)
-        if bad:
-            return name, "didn't work: " + ", ".join(bad[:4]), ok
+        if failures:
+            return name, "didn't work: " + (", ".join(bad[:4]) or "unnamed target"), ok
         return name, None, ok
     if payload.get("success") is True:
         # Explicit success is evidence that the tool reports completion. It is
         # not independent verification that the physical device changed.
         return name, None, True
-    if payload.get("success") is False:
-        return name, _short(str(payload.get("message") or payload.get("reason") or "failed"), 140), False
     return name, None, False
 
 

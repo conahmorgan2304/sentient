@@ -793,7 +793,9 @@ def checked_history_reply(answer, results, *, required=False, expected_cameras=(
         payload = tool_payload(content)
         source = "Frigate's event history" if tool == "frigate_query" else "Sentient's camera history"
         if label in (None, "person") and (seen := person_evidence(content, camera, hours)) is not None:
-            proofs.append((scope, seen, source, payload))
+            # An external count proves presence only. Its optional visit data
+            # has not been checked and cannot support a timestamp or details.
+            proofs.append((scope, seen, source, payload if tool == "sentient_camera_activity" else {"camera": payload.get("camera")}))
         elif (tool == "sentient_camera_activity" and not failures
               and payload.get("source") in ("Sentient's retained Frigate events", "Frigate event history")
               and isinstance(visits := payload.get("visits"), list)

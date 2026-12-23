@@ -420,3 +420,12 @@ def test_alarm_list_or_proposal_in_ha_tool_result_cannot_verify_a_save(pending):
     assert _kinds("Schedule the test lamp", "Done.", [row], frozenset({"sentient_alarm"})) == ["unverified"]
     row["result"]["data"] = {"set": "Evening", "id": "test"}
     assert not _kinds("Schedule the test lamp", "Done.", [row], frozenset({"sentient_alarm"}))
+
+
+def test_an_unnamed_or_enclosing_failure_is_still_a_failed_action():
+    from custom_components.sentient.reliability import _tool_outcome
+
+    for payload in ({"success": False, "data": {"success": [{"name": "Lamp"}]}},
+                    {"data": {"failed": [{"entity_id": "light.lamp"}]}}):
+        _, error, done = _tool_outcome({"tool_name": "HassTurnOn", "tool_result": payload})
+        assert error and not done

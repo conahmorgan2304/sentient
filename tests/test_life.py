@@ -240,3 +240,35 @@ def test_other_requests_do_not(words: str) -> None:
     from custom_components.sentient.focus import TOPICS
 
     assert not TOPICS["look_back"][0].search(words)
+
+
+async def test_last_confirmed_is_not_proof_across_missing_or_sparse_days(hass, monkeypatch, freezer):
+    from unittest.mock import AsyncMock
+
+    today = dt_util.now().date()
+    freezer.move_to(dt_util.now().replace(hour=15))
+    history = life.Life(hass, {}, lambda: None)
+    monkeypatch.setattr(history, "find", lambda *_args, **_kwargs: ([DRYER], "Dryer"))
+    rows = [life.Row((today - timedelta(days=n)).isoformat(), DRYER, "Dryer", 0, 60, 0, 0, 0) for n in (3, 1)]
+    monkeypatch.setattr(history, "_rows", AsyncMock(return_value=rows))
+    for how in ("on", "all_day", "all_night"):
+        answer = await history.async_last_time("dryer", anything, how=how)
+        assert answer["last"] is None and "can't tell" in answer["say"]
+        assert answer["days_not_fully_recorded"] >= 2 and answer["days_missing"] == 1
+    rows[0] = rows[0]._replace(on=60)
+    answer = await history.async_last_time("dryer", anything)
+    assert answer["last"] and "last confirmed" in answer["say"]
+
+
+async def test_missing_daily_statistics_do_not_prove_a_threshold_was_never_crossed(hass, monkeypatch):
+    from unittest.mock import AsyncMock
+
+    history = life.Life(hass, {}, lambda: None)
+    today = dt_util.now().date()
+    days = {(today - timedelta(days=n)).isoformat(): {"mean": 1, "min": 0, "max": 3} for n in (3, 1)}
+    monkeypatch.setattr(history, "_daily", AsyncMock(return_value={OUTSIDE: days}))
+    answer = await history._last_reading(OUTSIDE, "Outside", 4, None, today)
+    assert answer["last"] is None and "can't tell" in answer["say"] and answer["days_missing"] == 1
+    days[min(days)]["max"] = 6
+    answer = await history._last_reading(OUTSIDE, "Outside", 4, None, today)
+    assert answer["it_was"] == 6 and "last confirmed" in answer["say"]

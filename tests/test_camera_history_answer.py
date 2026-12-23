@@ -446,3 +446,15 @@ async def test_explicit_frigate_history_cannot_bypass_privacy_or_scope(hass, has
     assert len(reads) == (0 if case in ("ignored", "unexposed", "guest") else 1)
     provider.assert_not_awaited()
     assert not actions
+
+
+@pytest.mark.parametrize("failure", [{"success": False}, {"status": "failed"}, {"response_type": "error"}])
+def test_failed_tool_envelopes_do_not_prove_an_empty_camera_history(failure):
+    result = {"tool_name": "sentient_camera_activity", "result": {**failure, "data": EMPTY}}
+    assert checked_history_reply("Nobody was seen.", [result], required=True) == HISTORY_UNVERIFIED
+
+
+@pytest.mark.parametrize("visits", [["unexpected"], [{"from": "12:34"}]])
+def test_external_count_alone_cannot_supply_a_visit_time(visits):
+    result = {"tool_name": "frigate_query", "tool_result": {**SCOPE, "count": 1, "visits": visits}}
+    assert checked_history_reply("Nobody was seen.", [result], required=True) == "The garden camera saw a person in the last 2 hours."
