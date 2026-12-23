@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "백업이 어떤 목소리로 말할지 설정의 음성 백업에서 고를 수 있습니다.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "다시 시작 때문에 현관 알림에 멈춰 있던 벽면 태블릿이 스스로 평소 페이지로 돌아갑니다.",
  "{a} is back on its usual page after a restart": "{a}: 다시 시작한 뒤 평소 페이지로 돌아왔습니다",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Home Assistant 2026.12에서 대화의 첫마디가 다시 음성 기록과 야간 점검에 포함됩니다.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "다시 시작한 뒤, 이미 열려 있던 문 때문에 대문 알림이 빠지는 일이 없어졌습니다.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D 집에서 기록이 누락된 때를 알려 줍니다. 설정 기록에 더 이상 비밀번호를 저장하지 않습니다.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant가 아침 알람 동작을 수락했습니다. 기기의 변경 사항은 확인하지 않았습니다"

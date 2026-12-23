@@ -2035,6 +2035,7 @@
  "You can choose which voice the backup speaks in, under Settings → Voice backup.": "Vous pouvez choisir la voix utilisée en secours, dans la partie des Réglages consacrée au secours vocal.",
  "A wall tablet left on a door alert by a restart goes back to its usual page by itself.": "Une tablette murale restée sur une alerte de porte après un redémarrage revient d'elle-même à sa page habituelle.",
  "{a} is back on its usual page after a restart": "{a} est revenu à sa page habituelle après un redémarrage",
+ "On Home Assistant 2026.12, the first thing you say in a conversation is back in the voice log and the nightly checks.": "Sur Home Assistant 2026.12, la première chose que tu dis dans une conversation figure à nouveau dans le journal vocal et les vérifications de nuit.",
  "After a restart, a door that was already open no longer stops the gate being announced.": "Après un redémarrage, une porte déjà ouverte n'empêche plus l'annonce du portail.",
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "La maison en 3D indique les données manquantes. L’historique des réglages ne conserve plus les mots de passe.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a accepté les actions du réveil. Les changements sur les appareils n’ont pas été vérifiés"

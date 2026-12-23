@@ -1,7 +1,7 @@
 """Where the voice went wrong: each voice turn checked with plain rules, for the Mind page."""
 
 import pytest
-from homeassistant.core import HomeAssistant
+from homeassistant.core import Context, HomeAssistant
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import DOMAIN
@@ -96,6 +96,71 @@ async def test_voice_turns_are_checked_and_shown_on_the_mind_page(hass: HomeAssi
     assert summary["recent"][0]["problems"][0]["kind"] == "no_evidence"
     mind = next(s for s in hass.states.async_all("sensor") if "reliability" in s.attributes)
     assert mind.attributes["reliability"]["enabled"] is True
+
+
+@pytest.mark.parametrize("in_created", [True, False])
+async def test_the_first_thing_said_is_counted_once_on_every_home_assistant(hass: HomeAssistant, in_created: bool) -> None:
+    """23 Dec, live: 196 speaker runs in a week, 3 turns in the voice log. Home Assistant 2026.12 puts a new
+    conversation's first message in "created"; before that it came by itself in "content_added"."""
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    conv = rt.conversations
+    system = {"role": "system", "content": "You are a voice assistant."}
+    asked = {"role": "user", "content": "has the parcel come?"}
+    conv._chat("c1", "created", {"chat_log": {"conversation_id": "c1",
+                                              "content": [system, asked] if in_created else [system]}})
+    if not in_created:
+        conv._chat("c1", "content_added", {"content": asked})
+    conv.attach("c1", None)
+    conv._chat("c1", "content_added", {"content": {"role": "assistant", "content": "Yes, it came this morning."}})
+    assert [(t["who"], t["text"]) for t in conv._open["c1"]["turns"]] == [
+        ("them", "has the parcel come?"), ("me", "Yes, it came this morning.")]
+    summary = rt.reliability.summary()
+    assert summary["turns"] == 1 and summary["recent"][0]["asked"] == "has the parcel come?"
+
+
+async def test_the_first_thing_the_self_test_asks_is_not_counted(hass: HomeAssistant) -> None:
+    from custom_components.sentient.selftest import ACTIVE
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    conv = rt.conversations
+    conv.testing = "running"
+    token = ACTIVE.set(True)
+    try:
+        conv._chat("t1", "created", {"chat_log": {"content": [{"role": "user", "content": "did anyone come?"}]}})
+        conv.attach("t1", None)
+        conv._chat("t1", "content_added", {"content": {"role": "assistant", "content": "Nobody came."}})
+    finally:
+        ACTIVE.reset(token)
+    assert "t1" not in conv._open and rt.reliability.summary()["turns"] == 0
+
+
+async def test_a_real_new_chat_is_logged_from_its_first_message(hass: HomeAssistant) -> None:
+    """Through Home Assistant's own chat log, so a change to its events in any version tested shows up here."""
+    from homeassistant.components import conversation
+    from homeassistant.components.conversation.chat_log import async_get_chat_log
+    from homeassistant.helpers.chat_session import async_get_chat_session
+
+    entry = await _setup(hass)
+    rt = entry.runtime_data
+    conv = rt.conversations
+
+    def heard(text: str, cid: str) -> conversation.ConversationInput:
+        return conversation.ConversationInput(
+            text=text, context=Context(), conversation_id=cid, device_id=None, satellite_id=None, language="en",
+            agent_id="conversation.test")
+
+    asked = ["has the parcel come?", "did anyone call?"]
+    with async_get_chat_session(hass) as session:
+        cid = session.conversation_id
+    for text in asked:  # a new chat, then a follow-up in it
+        with async_get_chat_session(hass, cid) as session, async_get_chat_log(hass, session, heard(text, cid)) as log:
+            conv.attach(cid, None)
+            log.async_add_assistant_content_without_tools(
+                conversation.AssistantContent(agent_id="conversation.test", content="Yes, this morning."))
+    assert [t["text"] for t in conv._open[cid]["turns"] if t["who"] == "them"] == asked
+    assert rt.reliability.summary()["turns"] == 2
 
 
 def test_a_script_that_reports_success_did_something() -> None:

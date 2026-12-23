@@ -154,6 +154,13 @@ class Conversations:
     @callback
     def _chat(self, conversation_id: str, event_type: Any, data: dict[str, Any]) -> None:
         kind = str(event_type)
+        if kind.endswith("created") and (first := (data.get("chat_log") or {}).get("content")):
+            # Home Assistant 2026.12 puts a new conversation's first message in "created" and sends no "content_added"
+            # for it. Live 23 Dec: only follow-ups were logged, 3 turns in a week of 196 speaker runs. Older versions
+            # send "created" before the message is in it, so it's never counted twice.
+            for item in first:
+                if isinstance(item, dict) and item.get("role") == "user":
+                    self._chat(conversation_id, "content_added", {"content": item})
         content = (data.get("content") or {}) if kind.endswith("content_added") else {}
         # 16 Nov: the self-test puts its own id in skip before asking, so "not in skip" never matched and every
         # answer was scored with no tools seen (a failed camera look-up could pass)
