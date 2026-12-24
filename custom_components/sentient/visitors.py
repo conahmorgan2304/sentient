@@ -509,16 +509,19 @@ class Visitors:
             return None
         try:
             async with asyncio.timeout(GRAB_WITHIN):
-                image = await async_get_image(self.hass, self.camera)
+                content = (await async_get_image(self.hass, self.camera)).content
+                from .stills import async_real_picture
+
+                content = await async_real_picture(self.hass, self.camera, content)
         except Exception:  # noqa: BLE001 - the AI can still look at the live camera
             return None
-        if not image.content:
+        if not content:
             return None
         path = Path(local) / "sentient" / f"visitor_{dt_util.utcnow().strftime('%Y%m%d%H%M%S%f')}.jpg"
 
         def write() -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_bytes(image.content)
+            path.write_bytes(content)
 
         await self.hass.async_add_executor_job(write)
         return f"media-source://media_source/local/sentient/{path.name}", path

@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} trước đó đã báo là bật.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Nếu Sentient không hiểu câu nối tiếp hai lần, nó sẽ nói vậy và ngừng nghe.",
  "someone from the house coming or going by the front door": "người trong nhà đang vào hoặc ra bằng cửa trước",
- "{a} had just opened — someone coming or going": "{a} vừa mới mở — có người vào hoặc ra"
+ "{a} had just opened — someone coming or going": "{a} vừa mới mở — có người vào hoặc ra",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Vùng camera và câu hỏi về camera giờ hoạt động với camera chỉ cung cấp video trực tiếp, như các mẫu Nest mới hơn."
 }

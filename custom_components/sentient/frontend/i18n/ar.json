@@ -1803,5 +1803,7 @@
  "frigate search metadata": "بيانات بحث Frigate",
  "package": "طرد",
  "retained detector metadata": "بيانات الكشف المحفوظة",
- "truck": "شاحنة"
+ "truck": "شاحنة",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "هذه الكاميرا تعطي فيديو مباشرًا فقط، ولم يمكن أخذ صورة منها الآن. انتظر لحظة ثم اضغط على «صورة جديدة».",
+ "Getting a picture from the live video…": "جارٍ أخذ صورة من الفيديو المباشر…"
 }

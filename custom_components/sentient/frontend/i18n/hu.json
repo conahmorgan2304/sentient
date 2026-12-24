@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate keresési metaadatok",
  "package": "csomag",
  "retained detector metadata": "Megőrzött észlelési metaadatok",
- "truck": "teherautó"
+ "truck": "teherautó",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ez a kamera csak élő videót ad, és most nem sikerült képet készíteni belőle. Várj egy kicsit, majd koppints az Új kép gombra.",
+ "Getting a picture from the live video…": "Kép készítése az élő videóból…"
 }

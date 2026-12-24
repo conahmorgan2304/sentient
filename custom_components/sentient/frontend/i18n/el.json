@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Μεταδεδομένα αναζήτησης Frigate",
  "package": "δέμα",
  "retained detector metadata": "Διατηρημένα μεταδεδομένα ανίχνευσης",
- "truck": "φορτηγό"
+ "truck": "φορτηγό",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Αυτή η κάμερα δίνει μόνο ζωντανό βίντεο και δεν ήταν δυνατή η λήψη εικόνας από αυτό τώρα. Περιμένετε λίγο και πατήστε Νέα εικόνα.",
+ "Getting a picture from the live video…": "Λήψη εικόνας από το ζωντανό βίντεο…"
 }

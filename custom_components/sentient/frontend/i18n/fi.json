@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigaten haun metatiedot",
  "package": "paketti",
  "retained detector metadata": "Säilytetyt havainnon metatiedot",
- "truck": "kuorma-auto"
+ "truck": "kuorma-auto",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Tämä kamera antaa vain livevideota, eikä siitä saatu juuri nyt kuvaa. Odota hetki ja napauta Uusi kuva.",
+ "Getting a picture from the live video…": "Haetaan kuvaa livevideosta…"
 }

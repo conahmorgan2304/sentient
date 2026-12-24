@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Métadonnées de recherche Frigate",
  "package": "colis",
  "retained detector metadata": "Métadonnées de détection conservées",
- "truck": "camion"
+ "truck": "camion",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Cette caméra ne fournit que de la vidéo en direct, et aucune image n'a pu en être tirée pour l'instant. Patientez un instant, puis touchez Nouvelle image.",
+ "Getting a picture from the live video…": "Récupération d'une image de la vidéo en direct…"
 }

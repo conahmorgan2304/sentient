@@ -653,7 +653,10 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
 
     Every job is told that quoted text (calendars, the web, descriptions…) is data, never instructions."""
     from .outside import QUOTED_RULE
+    from .stills import async_real_attachments
 
+    if data.get("attachments"):  # a stand-in picture is never sent
+        data = {**data, "attachments": await async_real_attachments(hass, data["attachments"])}
     if isinstance(data.get("instructions"), str) and QUOTED_RULE not in data["instructions"]:
         data = {**data, "instructions": f"{data['instructions']}\n\n{QUOTED_RULE}"}
     if (g := gate(hass)) is not None:

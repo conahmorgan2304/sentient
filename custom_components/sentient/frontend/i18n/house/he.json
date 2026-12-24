@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: כבר דווח במצב פועל.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "אם Sentient לא מבין שאלת המשך פעמיים, הוא אומר זאת ומפסיק להקשיב.",
  "someone from the house coming or going by the front door": "מישהו מהבית נכנס או יוצא בדלת הכניסה",
- "{a} had just opened — someone coming or going": "{a}: נפתח ממש לפני כן — מישהו נכנס או יוצא"
+ "{a} had just opened — someone coming or going": "{a}: נפתח ממש לפני כן — מישהו נכנס או יוצא",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "אזורי מצלמה ושאלות על מצלמות פועלים עכשיו גם עם מצלמות שמספקות רק וידאו חי, כמו דגמי Nest חדשים יותר."
 }

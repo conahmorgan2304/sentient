@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate arama üst verileri",
  "package": "paket",
  "retained detector metadata": "Saklanan algılama üst verileri",
- "truck": "kamyon"
+ "truck": "kamyon",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Bu kamera yalnızca canlı video veriyor ve şu anda ondan bir görüntü alınamadı. Biraz bekleyin, ardından Yeni görüntü'ye dokunun.",
+ "Getting a picture from the live video…": "Canlı videodan görüntü alınıyor…"
 }

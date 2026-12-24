@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate 搜尋中繼資料",
  "package": "包裹",
  "retained detector metadata": "保留的偵測中繼資料",
- "truck": "卡車"
+ "truck": "卡車",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "此攝影機只提供即時影像,剛才無法從中擷取圖片。請稍候,然後點按「新圖片」。",
+ "Getting a picture from the live video…": "正在從即時影像擷取圖片…"
 }

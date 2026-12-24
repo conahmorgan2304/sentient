@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: ήταν ήδη ενεργό.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Όταν το Sentient δεν καταλάβει δύο φορές μια συνέχεια, το λέει και σταματά να ακούει.",
  "someone from the house coming or going by the front door": "κάποιος από το σπίτι μπαίνει ή βγαίνει από την εξώπορτα",
- "{a} had just opened — someone coming or going": "{a}: μόλις είχε ανοίξει — κάποιος μπαίνει ή βγαίνει"
+ "{a} had just opened — someone coming or going": "{a}: μόλις είχε ανοίξει — κάποιος μπαίνει ή βγαίνει",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Τα σημεία κάμερας και οι ερωτήσεις για κάμερες λειτουργούν πλέον με κάμερες που δίνουν μόνο ζωντανό βίντεο, όπως νεότερα μοντέλα Nest."
 }

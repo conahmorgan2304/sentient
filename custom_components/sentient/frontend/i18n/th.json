@@ -1803,5 +1803,7 @@
  "frigate search metadata": "ข้อมูลกำกับการค้นหาของ Frigate",
  "package": "พัสดุ",
  "retained detector metadata": "ข้อมูลกำกับการตรวจจับที่เก็บไว้",
- "truck": "รถบรรทุก"
+ "truck": "รถบรรทุก",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "กล้องนี้ให้เฉพาะวิดีโอสด และตอนนี้ยังดึงภาพจากวิดีโอไม่ได้ รอสักครู่แล้วแตะภาพใหม่",
+ "Getting a picture from the live video…": "กำลังดึงภาพจากวิดีโอสด…"
 }

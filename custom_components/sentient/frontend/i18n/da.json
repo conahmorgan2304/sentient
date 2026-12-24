@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Søgemetadata fra Frigate",
  "package": "pakke",
  "retained detector metadata": "Gemte detektionsmetadata",
- "truck": "lastbil"
+ "truck": "lastbil",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Dette kamera giver kun livevideo, og der kunne ikke tages et billede fra den lige nu. Vent et øjeblik, og tryk så på Nyt billede.",
+ "Getting a picture from the live video…": "Henter et billede fra livevideoen…"
 }

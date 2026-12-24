@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Metadata pencarian Frigate",
  "package": "paket",
  "retained detector metadata": "Metadata deteksi yang tersimpan",
- "truck": "truk"
+ "truck": "truk",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Kamera ini hanya memberikan video langsung, dan saat ini gambar tidak dapat diambil darinya. Tunggu sebentar, lalu ketuk Gambar baru.",
+ "Getting a picture from the live video…": "Mengambil gambar dari video langsung…"
 }

@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Metadate de căutare Frigate",
  "package": "colet",
  "retained detector metadata": "Metadate de detectare păstrate",
- "truck": "camion"
+ "truck": "camion",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Această cameră oferă doar video în direct, iar acum nu s-a putut lua o imagine din el. Așteaptă puțin, apoi atinge Imagine nouă.",
+ "Getting a picture from the live video…": "Se preia o imagine din videoul în direct…"
 }

@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: كانت الحالة بالفعل يعمل.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "إذا لم يفهم Sentient سؤال المتابعة مرتين، يخبرك بذلك ويتوقف عن الاستماع.",
  "someone from the house coming or going by the front door": "أحد أفراد المنزل يدخل أو يخرج من الباب الأمامي",
- "{a} had just opened — someone coming or going": "{a}: فُتح للتو — شخص يدخل أو يخرج"
+ "{a} had just opened — someone coming or going": "{a}: فُتح للتو — شخص يدخل أو يخرج",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "تعمل مناطق الكاميرا وأسئلة الكاميرا الآن مع الكاميرات التي تعطي فيديو مباشرًا فقط، مثل طرازات Nest الأحدث."
 }

@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: už předtím hlášeno zapnuto.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Když Sentient dvakrát nerozumí navazující otázce, řekne to a přestane poslouchat.",
  "someone from the house coming or going by the front door": "někdo z domu přichází nebo odchází předními dveřmi",
- "{a} had just opened — someone coming or going": "{a}: právě otevřeno — někdo přichází nebo odchází"
+ "{a} had just opened — someone coming or going": "{a}: právě otevřeno — někdo přichází nebo odchází",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Místa v obraze a dotazy na kamery nyní fungují i s kamerami, které poskytují jen živé video, například s novějšími modely Nest."
 }

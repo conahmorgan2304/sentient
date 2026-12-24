@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate-এর অনুসন্ধান মেটাডেটা",
  "package": "পার্সেল",
  "retained detector metadata": "সংরক্ষিত শনাক্তকরণের মেটাডেটা",
- "truck": "ট্রাক"
+ "truck": "ট্রাক",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "এই ক্যামেরা শুধু লাইভ ভিডিও দেয়, আর এইমাত্র তা থেকে ছবি নেওয়া যায়নি। একটু অপেক্ষা করে নতুন ছবি-তে ট্যাপ করুন।",
+ "Getting a picture from the live video…": "লাইভ ভিডিও থেকে ছবি নেওয়া হচ্ছে…"
 }

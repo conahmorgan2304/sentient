@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: уже было включено.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Если Sentient дважды не разобрал продолжение, он говорит об этом и перестаёт слушать.",
  "someone from the house coming or going by the front door": "кто-то из домашних входит или выходит через входную дверь",
- "{a} had just opened — someone coming or going": "{a}: только что открыто — кто-то входит или выходит"
+ "{a} had just opened — someone coming or going": "{a}: только что открыто — кто-то входит или выходит",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зоны камеры и вопросы о камерах теперь работают и с камерами, которые дают только видео в реальном времени, например с новыми моделями Nest."
 }

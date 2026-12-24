@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate の検索メタデータ",
  "package": "荷物",
  "retained detector metadata": "保存済み検知メタデータ",
- "truck": "トラック"
+ "truck": "トラック",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "このカメラはライブ映像のみで、今は画像を取得できませんでした。少し待ってから「新しい画像」をタップしてください。",
+ "Getting a picture from the live video…": "ライブ映像から画像を取得しています…"
 }

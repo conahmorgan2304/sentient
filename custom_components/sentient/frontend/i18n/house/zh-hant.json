@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}先前就已顯示為開啟。",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "如果 Sentient 連續兩次沒聽懂後續內容，它會說明並停止聆聽。",
  "someone from the house coming or going by the front door": "家裡有人正從前門進出",
- "{a} had just opened — someone coming or going": "{a}剛剛打開過 — 有人進出"
+ "{a} had just opened — someone coming or going": "{a}剛剛打開過 — 有人進出",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "攝影機區域和攝影機提問現在支援只提供即時影像的攝影機,例如較新的 Nest 型號。"
 }

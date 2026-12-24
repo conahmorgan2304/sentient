@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} rapporterade redan på.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "När Sentient inte förstår en följdfråga två gånger säger den det och slutar lyssna.",
  "someone from the house coming or going by the front door": "någon i huset kommer eller går genom ytterdörren",
- "{a} had just opened — someone coming or going": "{a} hade precis öppnats — någon kommer eller går"
+ "{a} had just opened — someone coming or going": "{a} hade precis öppnats — någon kommer eller går",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kameraplatser och kamerafrågor fungerar nu med kameror som bara ger livevideo, till exempel nyare Nest-modeller."
 }

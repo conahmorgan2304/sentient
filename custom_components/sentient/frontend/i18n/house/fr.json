@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} : déjà signalé en marche.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Si Sentient ne comprend pas deux fois une relance, il le dit et arrête d'écouter.",
  "someone from the house coming or going by the front door": "quelqu'un de la maison qui entre ou sort par la porte d'entrée",
- "{a} had just opened — someone coming or going": "{a} : ouverture juste avant — quelqu'un qui entre ou sort"
+ "{a} had just opened — someone coming or going": "{a} : ouverture juste avant — quelqu'un qui entre ou sort",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Les zones des caméras et les questions sur les caméras fonctionnent désormais avec celles qui ne fournissent que de la vidéo en direct, comme les modèles Nest récents."
 }

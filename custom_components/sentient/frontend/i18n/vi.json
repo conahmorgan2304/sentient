@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Siêu dữ liệu tìm kiếm của Frigate",
  "package": "kiện hàng",
  "retained detector metadata": "Siêu dữ liệu phát hiện được giữ lại",
- "truck": "xe tải"
+ "truck": "xe tải",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Camera này chỉ cung cấp video trực tiếp và hiện chưa lấy được ảnh từ video đó. Chờ một lát rồi nhấn Ảnh mới.",
+ "Getting a picture from the live video…": "Đang lấy ảnh từ video trực tiếp…"
 }

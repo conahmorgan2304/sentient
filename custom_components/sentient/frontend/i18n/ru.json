@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Метаданные поиска Frigate",
  "package": "посылка",
  "retained detector metadata": "Сохранённые метаданные обнаружения",
- "truck": "грузовик"
+ "truck": "грузовик",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Эта камера даёт только видео в реальном времени, и сейчас не удалось получить из него снимок. Подождите немного и нажмите «Новый снимок».",
+ "Getting a picture from the live video…": "Получение снимка из видео в реальном времени…"
 }

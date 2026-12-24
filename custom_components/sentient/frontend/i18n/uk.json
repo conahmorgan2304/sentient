@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Метадані пошуку Frigate",
  "package": "посилка",
  "retained detector metadata": "Збережені метадані виявлення",
- "truck": "вантажівка"
+ "truck": "вантажівка",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ця камера дає лише відео наживо, і зараз не вдалося отримати з нього знімок. Зачекайте трохи й натисніть «Новий знімок».",
+ "Getting a picture from the live video…": "Отримання знімка з відео наживо…"
 }

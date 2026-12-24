@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} stond volgens de melding al aan.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Als Sentient een vervolgvraag twee keer niet verstaat, zegt het dat en stopt het met luisteren.",
  "someone from the house coming or going by the front door": "iemand van het huis die via de voordeur komt of gaat",
- "{a} had just opened — someone coming or going": "{a} was net opengegaan — iemand komt of gaat"
+ "{a} had just opened — someone coming or going": "{a} was net opengegaan — iemand komt of gaat",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Cameraplekken en cameravragen werken nu ook met camera's die alleen livevideo geven, zoals nieuwere Nest-modellen."
 }

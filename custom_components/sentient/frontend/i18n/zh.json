@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Frigate 搜索元数据",
  "package": "包裹",
  "retained detector metadata": "保留的检测元数据",
- "truck": "卡车"
+ "truck": "卡车",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "此摄像头只提供实时视频,刚才无法从中获取图片。请稍等片刻,然后点按“新图片”。",
+ "Getting a picture from the live video…": "正在从实时视频获取图片…"
 }

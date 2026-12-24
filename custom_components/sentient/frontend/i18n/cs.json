@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Metadata vyhledávání Frigate",
  "package": "balík",
  "retained detector metadata": "Uchovaná metadata detekce",
- "truck": "nákladní vůz"
+ "truck": "nákladní vůz",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Tato kamera poskytuje jen živé video a teď se z něj nepodařilo pořídit snímek. Chvíli počkejte a klepněte na Nový snímek.",
+ "Getting a picture from the live video…": "Pořizuje se snímek z živého videa…"
 }

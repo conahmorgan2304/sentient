@@ -1803,5 +1803,7 @@
  "frigate search metadata": "Metadados de pesquisa do Frigate",
  "package": "encomenda",
  "retained detector metadata": "Metadados de deteção guardados",
- "truck": "camião"
+ "truck": "camião",
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Esta câmara só fornece vídeo em direto e não foi possível obter uma imagem dele agora. Aguarde um momento e toque em Nova imagem.",
+ "Getting a picture from the live video…": "A obter uma imagem do vídeo em direto…"
 }

@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: já constava como ligado.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Se o Sentient não perceber duas vezes o que se segue, diz isso e deixa de ouvir.",
  "someone from the house coming or going by the front door": "alguém de casa a entrar ou a sair pela porta da frente",
- "{a} had just opened — someone coming or going": "{a}: tinha acabado de abrir — alguém a entrar ou a sair"
+ "{a} had just opened — someone coming or going": "{a}: tinha acabado de abrir — alguém a entrar ou a sair",
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "As zonas da câmara e as perguntas sobre câmaras funcionam agora com câmaras que só fornecem vídeo em direto, como os modelos Nest mais recentes."
 }
