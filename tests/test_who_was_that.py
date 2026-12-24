@@ -6,6 +6,7 @@ every door alert on the phone said only "someone at the door".
 """
 
 import json
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -58,15 +59,79 @@ def _pictures(aioclient_mock) -> None:
 async def test_a_second_look_names_someone_from_the_house(hass: HomeAssistant, aioclient_mock, tmp_path) -> None:
     entry = await _setup(hass, tmp_path, **LOOK)
     _pictures(aioclient_mock)
-    ai = _ai(hass, {"summary": "Someone cycled in", "kind": "household", "worth": False, "whose": "Alex"})
+    ai = _ai(hass, {"summary": "Someone cycled in", "kind": "household", "worth": False, "whose": "Alex", "known_by": "look"})
     said = async_mock_service(hass, "assist_satellite", "announce")
-    item = await _note(hass, entry, "A person loiters by the gate with a bicycle", 1)
-    assert len(ai) == 1 and "A person loiters by the gate" in ai[0].data["instructions"]
+    item = await _note(hass, entry, "A person stands by the gate with a bicycle")
+    assert len(ai) == 1 and "A person stands by the gate" in ai[0].data["instructions"]
     assert item["kind"] == "household" and item["whose"] == "Alex" and item["worth"] is False
-    assert item["summary"] == "A person loiters by the gate with a bicycle."  # Frigate's words are kept
-    assert item["threat"] == 1
+    assert item["summary"] == "A person stands by the gate with a bicycle."  # Frigate's words are kept
+    assert item["threat"] == 0
     assert "(probably Alex)" in entry.runtime_data.timeline.items[0]["text"]
     assert not said  # a name is never spoken
+
+
+def _known_face(aioclient_mock, sub_label) -> None:
+    aioclient_mock.get(CLIP, content=b"\x00 clip")
+    aioclient_mock.get(f"{URL}/api/faces", json={"train": ["x.webp"], "Alex": ["Alex-1.webp"]})
+    aioclient_mock.get(f"{URL}/clips/faces/Alex/Alex-1.webp", content=b"RIFF webp")
+    aioclient_mock.get(f"{URL}/api/events/ev1", json={"id": "ev1", "sub_label": sub_label})
+
+
+@pytest.mark.parametrize(("sub_label", "known_by"), [(None, "face"), ("amazon", "face"), (None, "look"), (None, None)])
+async def test_the_ai_alone_never_puts_a_name_to_a_face(hass: HomeAssistant, aioclient_mock, tmp_path, sub_label, known_by) -> None:
+    """24 Dec, one house: two strangers at the front door, one with a hood up, were both named as the only person with a
+    face photo. Frigate had scored the same faces 0.49 and 0.06 and left them unknown."""
+    entry = await _setup(hass, tmp_path, **{**LOOK, "clip_looks": ""})
+    _known_face(aioclient_mock, sub_label)
+    ai = _ai(hass, {"summary": "A person walked by", "kind": "household", "worth": False, "whose": "Alex", "known_by": known_by})
+    item = await _note(hass, entry, "A person walks across the front yard carrying a shopping bag")
+    assert len(ai) == 1 and item["whose"] is None and item["kind"] == "visitor"
+    assert "Alex" not in entry.runtime_data.timeline.items[0]["text"]
+
+
+async def test_a_face_frigate_recognised_is_named(hass: HomeAssistant, aioclient_mock, tmp_path) -> None:
+    entry = await _setup(hass, tmp_path, **{**LOOK, "clip_looks": ""})
+    _known_face(aioclient_mock, "alex")
+    _ai(hass, {"summary": "A person walked in", "kind": "visitor", "worth": False})  # the AI wasn't sure: Frigate was
+    item = await _note(hass, entry, "Someone lingers by the gate", 1)
+    assert item["whose"] == "Alex" and item["kind"] == "household" and item["worth"] is False
+
+
+async def test_a_face_is_named_without_its_photo_leaving_when_a_profile_says_so(
+    hass: HomeAssistant, aioclient_mock, tmp_path,
+) -> None:
+    entry = await _setup(hass, tmp_path, **{**LOOK, "clip_looks": "", "people_profiles": True})
+    _known_face(aioclient_mock, "Alex")
+    ai = _ai(hass, {"summary": "A person walked in", "kind": "visitor", "worth": False})
+    item = await _note(hass, entry, "A person stands by the gate")
+    assert item["whose"] is None  # nobody's profile is linked to that face
+    entry.runtime_data.members.save({"name": "Alex", "face": "Alex"})
+    cw = entry.runtime_data.clipwatch
+    for kept in (cw.items, cw._last, cw._looked):
+        kept.clear()
+    item = await _note(hass, entry, "A person stands by the gate")
+    assert item["whose"] == "Alex" and len(ai) == 2
+    assert all([a["media_content_type"] for a in call.data["attachments"]] == ["video/mp4"] for call in ai)
+
+
+@pytest.mark.parametrize("with_someone", [False, True])
+async def test_a_warning_is_cleared_only_by_a_recognised_face_on_its_own(
+    hass: HomeAssistant, aioclient_mock, tmp_path, with_someone,
+) -> None:
+    entry = await _setup(hass, tmp_path, **LOOK)
+    if with_someone:
+        _known_face(aioclient_mock, "Alex")
+    else:
+        _pictures(aioclient_mock)
+    _ai(hass, {"summary": "Someone cycled in", "kind": "household", "worth": False, "whose": "Alex", "known_by": "look"})
+    note = json.loads(_review(kind="genai", metadata={"shortSummary": "Someone lingers by the cars",
+                                                      "potential_threat_level": 1}).payload)
+    if with_someone:
+        note["after"]["data"]["detections"] = ["ev1", "ev2"]
+    entry.runtime_data.clipwatch._message(SimpleNamespace(payload=json.dumps(note)))
+    await hass.async_block_till_done()
+    item = entry.runtime_data.clipwatch.items[0]
+    assert item["kind"] == "suspicious" and item["worth"] is True and item["whose"] == "Alex"
 
 
 async def test_a_second_look_never_clears_a_stranger_or_the_highest_warning(

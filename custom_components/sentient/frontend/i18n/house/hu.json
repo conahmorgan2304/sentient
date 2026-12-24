@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Tekintse át a kukák, kapuk és tárgyak opcionális helyi Frigate-jelentéseit.",
  "Find retained Frigate object events and open an exact recording on request.": "Keressen megőrzött Frigate-eseményeket, és kérésre nyissa meg a pontos felvételt.",
  "Ask Assist to count openings or compare room temperatures locally.": "Kérje meg az Assistot, hogy helyben számolja meg a nyitásokat vagy hasonlítsa össze a helyiségek hőmérsékletét.",
- "Sentient uses less processing during busy Home Assistant starts.": "A Sentient kevesebb processzorerőforrást használ, amikor a Home Assistant nagy terhelés mellett indul el."
+ "Sentient uses less processing during busy Home Assistant starts.": "A Sentient kevesebb processzorerőforrást használ, amikor a Home Assistant nagy terhelés mellett indul el.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "A kamerajegyzetek csak akkor neveznek meg valakit az arca alapján, ha a Frigate is felismerte.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "A Sentient maga is megnézheti egy riasztás klipjét, ha a Frigate összefoglalója nem érkezik meg (alapból kikapcsolva)."
 }

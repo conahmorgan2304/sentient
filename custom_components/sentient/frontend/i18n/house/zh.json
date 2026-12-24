@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "可选择查看垃圾桶、大门和物体的本地 Frigate 状态报告。",
  "Find retained Frigate object events and open an exact recording on request.": "查找 Frigate 保留的物体事件，并按请求打开确切录像。",
  "Ask Assist to count openings or compare room temperatures locally.": "让 Assist 在本地统计打开次数或比较房间温度。",
- "Sentient uses less processing during busy Home Assistant starts.": "Home Assistant 启动时若有大量活动，Sentient 会使用较少的处理资源。"
+ "Sentient uses less processing during busy Home Assistant starts.": "Home Assistant 启动时若有大量活动，Sentient 会使用较少的处理资源。",
+ "Camera notes name someone by face only when Frigate recognised them too.": "只有 Frigate 也认出此人时，摄像头记录才会凭面孔写出名字。",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Frigate 摘要未送达时，Sentient 可以自己查看警报片段（默认关闭）。"
 }

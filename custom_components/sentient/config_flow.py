@@ -96,6 +96,7 @@ from .const import (
     CONF_CLIP_WHOSE,
     CONF_CLIP_LOOKS,
     CONF_CLIP_SECOND_LOOK,
+    CONF_CLIP_COVER,
     CONF_DOOR_ALERT_DETAILS,
     CONF_CLIP_DAYS,
     CONF_CLIP_KEEP,
@@ -1019,6 +1020,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.SelectSelectorConfig(options=CLIP_SOURCES, translation_key="clip_source")
             ),
             vol.Required(CONF_CLIP_SECOND_LOOK, **d(CONF_CLIP_SECOND_LOOK, False)): selector.BooleanSelector(),
+            vol.Required(CONF_CLIP_COVER, **d(CONF_CLIP_COVER, False)): selector.BooleanSelector(),
             vol.Required(CONF_CLIP_WHOSE, **d(CONF_CLIP_WHOSE, False)): selector.BooleanSelector(),
             vol.Optional(CONF_CLIP_LOOKS, **d(CONF_CLIP_LOOKS, "")): selector.TextSelector(
                 selector.TextSelectorConfig(multiline=True)

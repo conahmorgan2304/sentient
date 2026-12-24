@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.2
+
+- **No more wrong names from a face.** A camera note names someone by face only when Frigate's own recognition, on your computer, named them too. Before, the AI's own comparison with a face photo was enough, and with one photo to choose from it could put that name to a stranger. A name from how someone usually looks still works, but it no longer clears a warning, and neither does a recognised face when somebody else is in the alert. With People profiles on, a face linked to a profile can be named without its photo going to the AI.
+- **Cover for a missing Frigate summary** (Settings → Cameras → Event clips, "Step in when Frigate's summary never comes", off by default). If an alert has no summary two and a half minutes after it ends, for example because Frigate's AI was over a limit, Sentient watches the clip itself. One AI call each, within the daily clip limit. Turning it off stops this at once and keeps the notes already written. It needs MQTT, and an alert that ends just before Home Assistant restarts isn't covered.
+
 ## 2.0.1
 
 - **Less work during Home Assistant startup.** Discover appliances when their membership changes and check speaker sensors against their own devices. Appliance detection and learning continue when announcements are off. Addresses #511.

@@ -295,6 +295,7 @@ CONF_CLIP_NOTIFY = "clip_notify"  # off / worth / suspicious / all
 CONF_CLIP_SOURCE = "clip_source"  # sentient / frigate
 CONF_CLIP_WHOSE = "clip_whose"  # compare with the household's face photos in the same call
 CONF_CLIP_SECOND_LOOK = "clip_second_look"  # one AI look when Frigate's own note doesn't say who or what it was
+CONF_CLIP_COVER = "clip_cover"  # Sentient watches the clip itself when Frigate's summary of an alert never comes
 CONF_DOOR_ALERT_DETAILS = "door_alert_details"  # the phone's door alert is updated with what was seen
 CONF_CLIP_LOOKS = "clip_looks"  # "Sam: red cycling helmet and a yellow coat" — for when a face can't be seen
 CONF_CLIP_DAYS = "clip_days"

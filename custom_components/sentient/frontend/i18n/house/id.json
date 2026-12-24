@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Tinjau laporan lokal Frigate tentang tempat sampah, gerbang, dan objek.",
  "Find retained Frigate object events and open an exact recording on request.": "Temukan peristiwa objek Frigate yang tersimpan dan buka rekaman yang tepat saat diminta.",
  "Ask Assist to count openings or compare room temperatures locally.": "Minta Assist menghitung berapa kali sesuatu terbuka atau membandingkan suhu ruangan secara lokal.",
- "Sentient uses less processing during busy Home Assistant starts.": "Sentient memakai lebih sedikit daya pemrosesan saat Home Assistant memulai dengan banyak aktivitas."
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient memakai lebih sedikit daya pemrosesan saat Home Assistant memulai dengan banyak aktivitas.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "Catatan kamera hanya menyebut nama dari wajah jika Frigate juga mengenali orangnya.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Sentient dapat menonton sendiri klip peringatan saat ringkasan Frigate tidak datang (awalnya mati)."
 }

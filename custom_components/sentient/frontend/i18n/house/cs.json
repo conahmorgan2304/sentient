@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Posuzujte volitelná místní hlášení Frigate pro nádoby, brány a předměty.",
  "Find retained Frigate object events and open an exact recording on request.": "Najděte uchované události Frigate a na vyžádání otevřete přesný záznam.",
  "Ask Assist to count openings or compare room temperatures locally.": "Požádejte Assist, aby místně spočítal otevření nebo porovnal teploty místností.",
- "Sentient uses less processing during busy Home Assistant starts.": "Při vytíženém spuštění Home Assistantu spotřebuje Sentient méně výpočetního výkonu."
+ "Sentient uses less processing during busy Home Assistant starts.": "Při vytíženém spuštění Home Assistantu spotřebuje Sentient méně výpočetního výkonu.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "Poznámky z kamer jmenují někoho podle obličeje, jen když ho rozpoznal i Frigate.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Sentient si může klip z výstrahy prohlédnout sám, když souhrn z Frigate nedorazí (ve výchozím stavu vypnuto)."
 }
