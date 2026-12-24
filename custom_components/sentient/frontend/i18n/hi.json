@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "कमरे में मौजूदगी अज्ञात",
  "Local visual states": "स्थानीय दृश्य स्थितियाँ",
  "Mapped crop only. Classifier input unverified.": "क्रॉप केवल संदर्भ के लिए है। क्लासिफ़ायर का इनपुट सत्यापित नहीं है।",
- "No authorised visual sources": "कोई अधिकृत दृश्य स्रोत नहीं है"
+ "No authorised visual sources": "कोई अधिकृत दृश्य स्रोत नहीं है",
+ "Any zone": "कोई भी क्षेत्र",
+ "Frigate description search is unavailable.": "Frigate में विवरण से खोज उपलब्ध नहीं है।",
+ "Object": "वस्तु",
+ "Play this exact recording?": "क्या इसी रिकॉर्डिंग को चलाएँ?",
+ "Playback could not be verified": "प्लेबैक सत्यापित नहीं हो सका",
+ "Playback request accepted": "चलाने का अनुरोध स्वीकार हुआ",
+ "Playback started": "प्लेबैक शुरू हुआ",
+ "Search": "खोजें",
+ "Search retained visual evidence": "सहेजे दृश्य प्रमाण खोजें",
+ "Zone": "क्षेत्र",
+ "bicycle": "साइकिल",
+ "cat": "बिल्ली",
+ "dog": "कुत्ता",
+ "frigate search metadata": "Frigate खोज का मेटाडेटा",
+ "package": "पार्सल",
+ "retained detector metadata": "सहेजा गया पहचान मेटाडेटा",
+ "truck": "ट्रक"
 }

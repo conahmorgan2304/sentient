@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Huoneen käyttöaste ei tiedossa",
  "Local visual states": "Paikalliset visuaaliset tilat",
  "Mapped crop only. Classifier input unverified.": "Rajaus on viitteellinen. Luokittimen syötettä ei ole vahvistettu.",
- "No authorised visual sources": "Ei sallittuja kuvalähteitä"
+ "No authorised visual sources": "Ei sallittuja kuvalähteitä",
+ "Any zone": "Mikä tahansa alue",
+ "Frigate description search is unavailable.": "Frigaten kuvaushaku ei ole käytettävissä.",
+ "Object": "Kohde",
+ "Play this exact recording?": "Toistetaanko juuri tämä tallenne?",
+ "Playback could not be verified": "Toistoa ei voitu vahvistaa",
+ "Playback request accepted": "Toistopyyntö hyväksytty",
+ "Playback started": "Toisto alkoi",
+ "Search": "Hae",
+ "Search retained visual evidence": "Hae säilytettyjä kuvatapahtumia",
+ "Zone": "Alue",
+ "bicycle": "polkupyörä",
+ "cat": "kissa",
+ "dog": "koira",
+ "frigate search metadata": "Frigaten haun metatiedot",
+ "package": "paketti",
+ "retained detector metadata": "Säilytetyt havainnon metatiedot",
+ "truck": "kuorma-auto"
 }

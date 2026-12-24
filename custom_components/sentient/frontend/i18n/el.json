@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Άγνωστο αν υπάρχει παρουσία στο δωμάτιο",
  "Local visual states": "Τοπικές οπτικές καταστάσεις",
  "Mapped crop only. Classifier input unverified.": "Η περικοπή είναι ενδεικτική. Η είσοδος του ταξινομητή δεν έχει επαληθευτεί.",
- "No authorised visual sources": "Δεν υπάρχουν εξουσιοδοτημένες οπτικές πηγές"
+ "No authorised visual sources": "Δεν υπάρχουν εξουσιοδοτημένες οπτικές πηγές",
+ "Any zone": "Οποιαδήποτε ζώνη",
+ "Frigate description search is unavailable.": "Η αναζήτηση περιγραφών του Frigate δεν είναι διαθέσιμη.",
+ "Object": "Αντικείμενο",
+ "Play this exact recording?": "Αναπαραγωγή ακριβώς αυτής της εγγραφής;",
+ "Playback could not be verified": "Η αναπαραγωγή δεν επιβεβαιώθηκε",
+ "Playback request accepted": "Το αίτημα αναπαραγωγής έγινε δεκτό",
+ "Playback started": "Η αναπαραγωγή ξεκίνησε",
+ "Search": "Αναζήτηση",
+ "Search retained visual evidence": "Αναζήτηση διατηρημένων οπτικών ενδείξεων",
+ "Zone": "Ζώνη",
+ "bicycle": "ποδήλατο",
+ "cat": "γάτα",
+ "dog": "σκύλος",
+ "frigate search metadata": "Μεταδεδομένα αναζήτησης Frigate",
+ "package": "δέμα",
+ "retained detector metadata": "Διατηρημένα μεταδεδομένα ανίχνευσης",
+ "truck": "φορτηγό"
 }

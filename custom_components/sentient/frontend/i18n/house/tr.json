@@ -2054,5 +2054,6 @@
  "Compare optional house scenarios before changing heating or appliance schedules.": "Isıtma veya cihaz programlarını değiştirmeden önce isteğe bağlı senaryoları karşılaştırın.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Görev kutusu isteğe bağlı olarak cihaz erişilebilirliğini ve elektrik kullanımını inceleyebilir.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "3B ev anonim oda faaliyetini ve veri boşluklarını gösterebilir.",
- "Review optional local Frigate state reports for bins, gates and objects.": "Çöp kutuları, kapılar ve nesneler için isteğe bağlı yerel Frigate raporlarını inceleyin."
+ "Review optional local Frigate state reports for bins, gates and objects.": "Çöp kutuları, kapılar ve nesneler için isteğe bağlı yerel Frigate raporlarını inceleyin.",
+ "Find retained Frigate object events and open an exact recording on request.": "Saklanan Frigate nesne olaylarını bulun ve istenen kaydı açın."
 }

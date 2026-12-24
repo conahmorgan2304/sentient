@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.8
+
+- **Find retained Frigate object events.** Search one authorised camera in Security by supported object type and recent time window. Confirm the exact retained recording before opening its existing clip in the browser.
+
 ## 1.100.7
 
 - **Review existing Frigate visual states.** The Security tab can show a configured door, bin or object state with its age, optional confidence and day/night review totals. Sentient reads the exported classifier state and checks any named crop mapping without requesting an image.

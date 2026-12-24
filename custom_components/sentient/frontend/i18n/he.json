@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "תפוסת החדר אינה ידועה",
  "Local visual states": "מצבים חזותיים מקומיים",
  "Mapped crop only. Classifier input unverified.": "החיתוך מוצג לעיון בלבד. הקלט של המסווג לא אומת.",
- "No authorised visual sources": "אין מקורות חזותיים מורשים"
+ "No authorised visual sources": "אין מקורות חזותיים מורשים",
+ "Any zone": "כל אזור",
+ "Frigate description search is unavailable.": "חיפוש לפי תיאור של Frigate אינו זמין.",
+ "Object": "עצם",
+ "Play this exact recording?": "להפעיל את ההקלטה הזו בדיוק?",
+ "Playback could not be verified": "לא ניתן היה לאמת את ההפעלה",
+ "Playback request accepted": "בקשת ההפעלה התקבלה",
+ "Playback started": "ההפעלה החלה",
+ "Search": "חיפוש",
+ "Search retained visual evidence": "חיפוש בראיות חזותיות שמורות",
+ "Zone": "אזור",
+ "bicycle": "אופניים",
+ "cat": "חתול",
+ "dog": "כלב",
+ "frigate search metadata": "מטא-נתונים מחיפוש Frigate",
+ "package": "חבילה",
+ "retained detector metadata": "מטא-נתוני זיהוי שנשמרו",
+ "truck": "משאית"
 }

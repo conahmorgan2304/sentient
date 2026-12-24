@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "الإشغال غير معروف",
  "Local visual states": "الحالات المرئية المحلية",
  "Mapped crop only. Classifier input unverified.": "الإطار المعروض مرجعي. لم يتم التحقق من مدخلات المصنّف.",
- "No authorised visual sources": "لا توجد مصادر بصرية مصرح بها"
+ "No authorised visual sources": "لا توجد مصادر بصرية مصرح بها",
+ "Any zone": "أي منطقة",
+ "Frigate description search is unavailable.": "بحث الأوصاف في Frigate غير متاح.",
+ "Object": "العنصر",
+ "Play this exact recording?": "تشغيل هذا التسجيل بالتحديد؟",
+ "Playback could not be verified": "تعذر التحقق من التشغيل",
+ "Playback request accepted": "تم قبول طلب التشغيل",
+ "Playback started": "بدأ التشغيل",
+ "Search": "بحث",
+ "Search retained visual evidence": "البحث في الأدلة المرئية المحفوظة",
+ "Zone": "المنطقة",
+ "bicycle": "دراجة",
+ "cat": "قطة",
+ "dog": "كلب",
+ "frigate search metadata": "بيانات بحث Frigate",
+ "package": "طرد",
+ "retained detector metadata": "بيانات الكشف المحفوظة",
+ "truck": "شاحنة"
 }

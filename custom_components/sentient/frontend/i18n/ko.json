@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "방 재실 여부 알 수 없음",
  "Local visual states": "로컬 시각 상태",
  "Mapped crop only. Classifier input unverified.": "잘라낸 영역은 참고용입니다. 분류기 입력은 확인되지 않았습니다.",
- "No authorised visual sources": "허용된 시각 자료가 없습니다"
+ "No authorised visual sources": "허용된 시각 자료가 없습니다",
+ "Any zone": "모든 구역",
+ "Frigate description search is unavailable.": "Frigate 설명 검색을 사용할 수 없습니다.",
+ "Object": "물체",
+ "Play this exact recording?": "이 녹화본을 재생할까요?",
+ "Playback could not be verified": "재생을 확인하지 못했습니다",
+ "Playback request accepted": "재생 요청이 수락됨",
+ "Playback started": "재생 시작됨",
+ "Search": "검색",
+ "Search retained visual evidence": "보관된 시각 근거 검색",
+ "Zone": "구역",
+ "bicycle": "자전거",
+ "cat": "고양이",
+ "dog": "개",
+ "frigate search metadata": "Frigate 검색 메타데이터",
+ "package": "소포",
+ "retained detector metadata": "보존된 감지 메타데이터",
+ "truck": "트럭"
 }

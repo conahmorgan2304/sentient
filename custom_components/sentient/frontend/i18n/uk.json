@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Невідомо, чи кімната зайнята",
  "Local visual states": "Локальні візуальні стани",
  "Mapped crop only. Classifier input unverified.": "Ділянку показано для довідки. Вхідні дані класифікатора не підтверджено.",
- "No authorised visual sources": "Немає дозволених джерел зображення"
+ "No authorised visual sources": "Немає дозволених джерел зображення",
+ "Any zone": "Будь-яка зона",
+ "Frigate description search is unavailable.": "Пошук за описом у Frigate недоступний.",
+ "Object": "Об’єкт",
+ "Play this exact recording?": "Відтворити саме цей запис?",
+ "Playback could not be verified": "Не вдалося підтвердити відтворення",
+ "Playback request accepted": "Запит на відтворення прийнято",
+ "Playback started": "Відтворення почалося",
+ "Search": "Пошук",
+ "Search retained visual evidence": "Шукати збережені візуальні свідчення",
+ "Zone": "Зона",
+ "bicycle": "велосипед",
+ "cat": "кіт",
+ "dog": "собака",
+ "frigate search metadata": "Метадані пошуку Frigate",
+ "package": "посилка",
+ "retained detector metadata": "Збережені метадані виявлення",
+ "truck": "вантажівка"
 }

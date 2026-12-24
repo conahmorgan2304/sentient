@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Oda doluluğu bilinmiyor",
  "Local visual states": "Yerel görsel durumlar",
  "Mapped crop only. Classifier input unverified.": "Kırpma yalnızca referans içindir. Sınıflandırıcının girdisi doğrulanmadı.",
- "No authorised visual sources": "Yetkili görsel kaynak yok"
+ "No authorised visual sources": "Yetkili görsel kaynak yok",
+ "Any zone": "Herhangi bir bölge",
+ "Frigate description search is unavailable.": "Frigate açıklama araması kullanılamıyor.",
+ "Object": "Nesne",
+ "Play this exact recording?": "Tam olarak bu kayıt oynatılsın mı?",
+ "Playback could not be verified": "Oynatma doğrulanamadı",
+ "Playback request accepted": "Oynatma isteği kabul edildi",
+ "Playback started": "Oynatma başladı",
+ "Search": "Ara",
+ "Search retained visual evidence": "Saklanan görsel kanıtı ara",
+ "Zone": "Bölge",
+ "bicycle": "bisiklet",
+ "cat": "kedi",
+ "dog": "köpek",
+ "frigate search metadata": "Frigate arama üst verileri",
+ "package": "paket",
+ "retained detector metadata": "Saklanan algılama üst verileri",
+ "truck": "kamyon"
 }

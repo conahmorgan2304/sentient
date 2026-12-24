@@ -167,7 +167,7 @@ class SecurityEvents:
                 if isinstance(cam, dict) and isinstance(cam.get("zones"), dict) and cam["zones"]:
                     zoned.add(name)
                     for zone in cam["zones"]:
-                        zones.setdefault(zone.casefold(), set()).add(name)
+                        zones.setdefault(zone, set()).add(name)
             self._zoned = zoned
             if entry is not None:
                 self._zone_entry = entry.entry_id

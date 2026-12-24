@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Chưa rõ có người trong phòng hay không",
  "Local visual states": "Trạng thái hình ảnh cục bộ",
  "Mapped crop only. Classifier input unverified.": "Vùng cắt chỉ để tham khảo. Đầu vào của bộ phân loại chưa được xác minh.",
- "No authorised visual sources": "Không có nguồn hình ảnh được phép"
+ "No authorised visual sources": "Không có nguồn hình ảnh được phép",
+ "Any zone": "Bất kỳ vùng nào",
+ "Frigate description search is unavailable.": "Không dùng được tìm kiếm theo mô tả của Frigate.",
+ "Object": "Đối tượng",
+ "Play this exact recording?": "Phát đúng bản ghi này?",
+ "Playback could not be verified": "Không xác minh được việc phát",
+ "Playback request accepted": "Đã chấp nhận yêu cầu phát",
+ "Playback started": "Đã bắt đầu phát",
+ "Search": "Tìm",
+ "Search retained visual evidence": "Tìm bằng chứng hình ảnh được lưu",
+ "Zone": "Vùng",
+ "bicycle": "xe đạp",
+ "cat": "mèo",
+ "dog": "chó",
+ "frigate search metadata": "Siêu dữ liệu tìm kiếm của Frigate",
+ "package": "kiện hàng",
+ "retained detector metadata": "Siêu dữ liệu phát hiện được giữ lại",
+ "truck": "xe tải"
 }

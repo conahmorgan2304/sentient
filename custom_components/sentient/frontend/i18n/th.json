@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "ไม่ทราบว่ามีคนอยู่ในห้องหรือไม่",
  "Local visual states": "สถานะภาพในเครื่อง",
  "Mapped crop only. Classifier input unverified.": "ส่วนที่ครอบตัดใช้เพื่ออ้างอิงเท่านั้น ยังไม่ได้ยืนยันข้อมูลที่ตัวจำแนกใช้",
- "No authorised visual sources": "ไม่มีแหล่งภาพที่ได้รับอนุญาต"
+ "No authorised visual sources": "ไม่มีแหล่งภาพที่ได้รับอนุญาต",
+ "Any zone": "โซนใดก็ได้",
+ "Frigate description search is unavailable.": "การค้นหาด้วยคำบรรยายของ Frigate ไม่พร้อมใช้งาน",
+ "Object": "วัตถุ",
+ "Play this exact recording?": "เล่นบันทึกนี้โดยเฉพาะหรือไม่",
+ "Playback could not be verified": "ยืนยันการเล่นไม่ได้",
+ "Playback request accepted": "ตอบรับคำขอเล่นแล้ว",
+ "Playback started": "เริ่มเล่นแล้ว",
+ "Search": "ค้นหา",
+ "Search retained visual evidence": "ค้นหาหลักฐานภาพที่เก็บไว้",
+ "Zone": "โซน",
+ "bicycle": "จักรยาน",
+ "cat": "แมว",
+ "dog": "สุนัข",
+ "frigate search metadata": "ข้อมูลกำกับการค้นหาของ Frigate",
+ "package": "พัสดุ",
+ "retained detector metadata": "ข้อมูลกำกับการตรวจจับที่เก็บไว้",
+ "truck": "รถบรรทุก"
 }

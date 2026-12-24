@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "房间是否有人未知",
  "Local visual states": "本地视觉状态",
  "Mapped crop only. Classifier input unverified.": "裁剪区域仅供参考。分类器的输入未经核实。",
- "No authorised visual sources": "没有获准使用的视觉来源"
+ "No authorised visual sources": "没有获准使用的视觉来源",
+ "Any zone": "任意区域",
+ "Frigate description search is unavailable.": "Frigate 的描述搜索不可用。",
+ "Object": "物体",
+ "Play this exact recording?": "播放这段确切的录像吗？",
+ "Playback could not be verified": "无法核实播放",
+ "Playback request accepted": "已接受播放请求",
+ "Playback started": "已开始播放",
+ "Search": "搜索",
+ "Search retained visual evidence": "搜索保留的视觉证据",
+ "Zone": "区域",
+ "bicycle": "自行车",
+ "cat": "猫",
+ "dog": "狗",
+ "frigate search metadata": "Frigate 搜索元数据",
+ "package": "包裹",
+ "retained detector metadata": "保留的检测元数据",
+ "truck": "卡车"
 }

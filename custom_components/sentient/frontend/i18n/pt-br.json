@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Ocupação do cômodo desconhecida",
  "Local visual states": "Estados visuais locais",
  "Mapped crop only. Classifier input unverified.": "O recorte serve como referência. A entrada do classificador não foi verificada.",
- "No authorised visual sources": "Nenhuma fonte visual autorizada"
+ "No authorised visual sources": "Nenhuma fonte visual autorizada",
+ "Any zone": "Qualquer zona",
+ "Frigate description search is unavailable.": "A busca por descrição do Frigate está indisponível.",
+ "Object": "Objeto",
+ "Play this exact recording?": "Reproduzir exatamente esta gravação?",
+ "Playback could not be verified": "Não foi possível verificar a reprodução",
+ "Playback request accepted": "Solicitação de reprodução aceita",
+ "Playback started": "Reprodução iniciada",
+ "Search": "Pesquisar",
+ "Search retained visual evidence": "Buscar evidências visuais retidas",
+ "Zone": "Zona",
+ "bicycle": "bicicleta",
+ "cat": "gato",
+ "dog": "cachorro",
+ "frigate search metadata": "Metadados de pesquisa do Frigate",
+ "package": "encomenda",
+ "retained detector metadata": "Metadados de detecção retidos",
+ "truck": "caminhão"
 }

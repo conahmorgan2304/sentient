@@ -331,6 +331,7 @@
  "Explain only supported findings, distinguish observations from inferences, and ask at most the next question. Do not change devices or settings.",
  "Failed",
  "False alarm",
+ "Find retained Frigate object events and open an exact recording on request.",
  "Finished",
  "Fixes: grid import from both Energy dashboard formats, opening the to-do list you name, \"in five minutes\" and \"at midnight\" scheduling, and one-off heating times kept while the heating schedule is off.",
  "Fixes: the voice backup on older Home Assistant versions, safety sensors already going off at start-up are announced, and privacy deletions are saved before they're confirmed.",

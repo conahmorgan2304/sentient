@@ -411,3 +411,54 @@ test("People page: without administrator rights it's only your own, and private 
     assert.equal(await sheet.locator('[data-pmem="move"]').count(), 0);
     assert.equal(await page.locator("#mmg .mgrow").count(), 1);
   }));
+
+test("Visual evidence playback asks for the exact event and waits for playback", { skip: !chromium && !process.env.CI && "playwright isn't installed" }, async () => {
+  const fixture = JSON.parse(fs.readFileSync(FIXTURES[1], "utf8"));
+  const cameras = fixture.answers.find((row) => row.request.type === "sentient/cameras").result;
+  const camera = cameras.cameras[0]?.entity_id || "camera.sample";
+  if (!cameras.cameras.length) cameras.cameras.push({ entity_id: camera, name: "Sample camera", state: "idle" });
+  cameras.visual_search = [{ id: camera, name: "Sample camera", scenes: ["driveway"] }];
+  const browser = await chromium.launch();
+  try {
+    const { page, errors } = await openPage(browser, fixture, true);
+    // Use a same-origin relative clip path as Home Assistant does. about:blank
+    // rejects relative media URLs before a playback can be attempted.
+    await page.route("http://sentient.test/api/frigate/**", (route) => route.fulfill({ status: 200, body: "" }));
+    await page.evaluate(() => {
+      const base = document.createElement("base");
+      base.href = "http://sentient.test/";
+      document.head.append(base);
+      const hass = window.__hass;
+      const call = hass.callWS.bind(hass);
+      window.__visualRequests = [];
+      hass.callWS = (msg) => {
+        if (msg.type !== "sentient/visual_evidence/search") return call(msg);
+        window.__visualRequests.push(msg);
+        if (msg.confirmed) return Promise.resolve({ status: "accepted", path: "/api/frigate/notifications/event-one/clip.mp4" });
+        return Promise.resolve({ semantic_search: "available", coverage: "Retained metadata", events: [
+          { event: "event-one", at: "2026-12-18T13:20:00Z", label: "package", evidence: "frigate_search_metadata", clip_reported: true },
+        ] });
+      };
+      window.__panel._show("security", true);
+    });
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("[data-act=visualsearch]"));
+    await page.locator("#visualsearchscene").selectOption("driveway");
+    assert.ok(await tap(page, "visualsearch"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("[data-act=visualplay]"));
+    assert.ok(await tap(page, "visualplay"));
+    assert.equal(await page.evaluate(() => window.__visualRequests.length), 1);
+    await page.evaluate(() => { window.confirm = () => true; });
+    assert.ok(await tap(page, "visualplay"));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#visualplaystatus")?.textContent === "Playback request accepted");
+    const confirmed = await page.evaluate(() => window.__visualRequests[1]);
+    assert.equal(confirmed.event, "event-one");
+    assert.equal(confirmed.scene, "driveway");
+    assert.equal(confirmed.observed_at, "2026-12-18T13:20:00Z");
+    assert.equal(confirmed.confirmed, true);
+    await page.evaluate(() => window.__panel.shadowRoot.querySelector("#visualclip").dispatchEvent(new Event("playing")));
+    await page.waitForFunction(() => window.__panel.shadowRoot.querySelector("#visualplaystatus")?.textContent === "Playback started");
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+});

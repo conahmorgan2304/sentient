@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Ocuparea camerei este necunoscută",
  "Local visual states": "Stări vizuale locale",
  "Mapped crop only. Classifier input unverified.": "Decupajul este orientativ. Intrarea clasificatorului nu a fost verificată.",
- "No authorised visual sources": "Nu există surse vizuale autorizate"
+ "No authorised visual sources": "Nu există surse vizuale autorizate",
+ "Any zone": "Orice zonă",
+ "Frigate description search is unavailable.": "Căutarea după descriere în Frigate nu este disponibilă.",
+ "Object": "Obiect",
+ "Play this exact recording?": "Redai exact această înregistrare?",
+ "Playback could not be verified": "Redarea nu a putut fi verificată",
+ "Playback request accepted": "Solicitare de redare acceptată",
+ "Playback started": "Redarea a început",
+ "Search": "Caută",
+ "Search retained visual evidence": "Caută dovezi vizuale păstrate",
+ "Zone": "Zonă",
+ "bicycle": "bicicletă",
+ "cat": "pisică",
+ "dog": "câine",
+ "frigate search metadata": "Metadate de căutare Frigate",
+ "package": "colet",
+ "retained detector metadata": "Metadate de detectare păstrate",
+ "truck": "camion"
 }

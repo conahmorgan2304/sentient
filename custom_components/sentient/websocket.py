@@ -201,6 +201,7 @@ from .const import (
     CONF_SPATIAL_SENSORS,
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
+    CONF_VISUAL_EVIDENCE_SEARCH,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -397,7 +398,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         CONF_NIGHT_WATCH, CONF_NIGHT_WATCH_ENTITIES, CONF_NIGHT_WATCH_ANNOUNCE, CONF_NIGHT_WATCH_SPEAKERS,
     ]),
     ("camsec", "Camera security", "mdi:cctv", "People on the cameras: their route from one to the next, someone in the garden without the gate opening, anyone about at night.", [
-        CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
+        CONF_CAMSEC, CONF_LOCAL_VISUAL_STATES, CONF_LOCAL_VISUAL_SOURCES, CONF_VISUAL_EVIDENCE_SEARCH, CONF_CAMSEC_SENSORS, CONF_CAMSEC_INSIDE, CONF_CAMSEC_ENTRIES, CONF_CAMSEC_DESCRIBE, "security_reasoning",
         CONF_EVENT_EVIDENCE, CONF_EVENT_ZONES, CONF_HIDDEN_ZONES, CONF_EVENT_CONTEXT, CONF_EVENT_FEEDBACK, CONF_COVERAGE,
         CONF_FRIGATE_HEALTH, CONF_FRIGATE_LABELS,
     ]),
@@ -1258,6 +1259,10 @@ def ws_cameras(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 
         result["visual_states"] = list_states(hass, entry.runtime_data,
             lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ))
+    if options.get(CONF_VISUAL_EVIDENCE_SEARCH) and connection.user.is_admin and not entry.runtime_data.speech.guest_mode:
+        from .visual_search import cameras
+
+        result["visual_search"] = cameras(hass, entry.runtime_data, connection.user)
     connection.send_result(msg["id"], result)
 
 
@@ -1283,6 +1288,31 @@ def ws_visual_review(hass, connection, msg):
         connection.send_error(msg["id"], "unavailable", "That visual observation cannot be reviewed")
         return
     connection.send_result(msg["id"], list_states(hass, entry.runtime_data, allowed))
+
+
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/visual_evidence/search",
+    vol.Required("camera"): cv.entity_id,
+    vol.Required("object"): vol.In(("package", "bicycle", "car", "cat", "dog", "truck")),
+    vol.Optional("scene"): vol.All(str, vol.Length(min=1, max=160)),
+    vol.Optional("hours", default=24): vol.All(vol.Coerce(int), vol.Range(min=1, max=72)),
+    vol.Optional("event"): vol.All(str, vol.Length(max=160)),
+    vol.Optional("observed_at"): vol.All(str, vol.Length(max=48)),
+    vol.Optional("confirmed", default=False): bool,
+    vol.Optional("ios", default=False): bool,
+})
+@websocket_api.require_admin
+@websocket_api.async_response
+async def ws_visual_search(hass, connection, msg):
+    from .visual_search import async_read
+
+    entry = _entry(hass)
+    if not entry or entry.runtime_data.speech.guest_mode:
+        connection.send_error(msg["id"], "unavailable", "Visual search is unavailable")
+        return
+    rt = entry.runtime_data
+    result = await async_read(hass, rt, connection.user, msg, lambda: _entry(hass) is entry and entry.runtime_data is rt)
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({vol.Required("type"): "sentient/heating"})
@@ -1733,6 +1763,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_heating_save)
     websocket_api.async_register_command(hass, ws_cameras)
     websocket_api.async_register_command(hass, ws_visual_review)
+    websocket_api.async_register_command(hass, ws_visual_search)
     websocket_api.async_register_command(hass, ws_inner)
     websocket_api.async_register_command(hass, ws_notice_unwatch)
     websocket_api.async_register_command(hass, ws_memory_review)
@@ -2123,6 +2154,7 @@ DEPENDS: dict[str, str] = {
     CONF_HOUSE_SCENARIOS: "house_model",
     CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
     CONF_LOCAL_VISUAL_SOURCES: CONF_LOCAL_VISUAL_STATES,
+    CONF_VISUAL_EVIDENCE_SEARCH: "security_event_evidence",
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",

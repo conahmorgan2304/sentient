@@ -332,6 +332,7 @@ from .const import (
     CONF_SPATIAL_SENSORS,
     CONF_LOCAL_VISUAL_STATES,
     CONF_LOCAL_VISUAL_SOURCES,
+    CONF_VISUAL_EVIDENCE_SEARCH,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -806,6 +807,7 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
             ),
             vol.Required(CONF_CAMSEC, **d(CONF_CAMSEC, False)): selector.BooleanSelector(),
             vol.Required(CONF_LOCAL_VISUAL_STATES, **d(CONF_LOCAL_VISUAL_STATES, False)): selector.BooleanSelector(),
+            vol.Required(CONF_VISUAL_EVIDENCE_SEARCH, **d(CONF_VISUAL_EVIDENCE_SEARCH, False)): selector.BooleanSelector(),
             vol.Optional(CONF_LOCAL_VISUAL_SOURCES, **d(CONF_LOCAL_VISUAL_SOURCES, [])): selector.ObjectSelector(
                 selector.ObjectSelectorConfig(multiple=True)),
             vol.Optional(CONF_CAMSEC_SENSORS, **d(CONF_CAMSEC_SENSORS, [])): selector.EntitySelector(
