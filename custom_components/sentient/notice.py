@@ -16,6 +16,7 @@ from __future__ import annotations
 import re
 
 from collections import deque
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import logging
@@ -223,7 +224,7 @@ class Noticer:
         self.speech = speech
         self.memory = memory
         self.watches = watches
-        self.skip: Any = None  # () -> entity ids handled elsewhere (appliances)
+        self.skip: Callable[[Event[EventStateChangedData]], bool] | None = None  # handled elsewhere (appliances)
         self._pending: list[Change] = []
         self._last_seen: dict[str, datetime] = {}
         # (entity, state it reached) -> when a remark about it was last said. The AI words the same news differently
@@ -274,7 +275,7 @@ class Noticer:
         new = event.data["new_state"]
         if new is None or new.entity_id not in self.entities or self.per_hour <= 0:
             return
-        if self.skip is not None and new.entity_id in self.skip():
+        if self.skip is not None and self.skip(event):
             return  # an appliance: it says when it's finished itself, in plain words
         if self.speech.mutes is not None and self.speech.mutes.entity_muted(new.entity_id):
             return

@@ -2056,5 +2056,6 @@
  "The 3D house can show optional anonymous room activity and evidence gaps.": "Nhà 3D có thể hiển thị hoạt động phòng ẩn danh và dữ liệu còn thiếu.",
  "Review optional local Frigate state reports for bins, gates and objects.": "Xem báo cáo Frigate cục bộ tuỳ chọn về thùng, cổng và vật thể.",
  "Find retained Frigate object events and open an exact recording on request.": "Tìm sự kiện vật thể được Frigate giữ lại và mở đúng bản ghi khi yêu cầu.",
- "Ask Assist to count openings or compare room temperatures locally.": "Hãy yêu cầu Assist đếm số lần mở hoặc so sánh nhiệt độ các phòng ngay trong hệ thống."
+ "Ask Assist to count openings or compare room temperatures locally.": "Hãy yêu cầu Assist đếm số lần mở hoặc so sánh nhiệt độ các phòng ngay trong hệ thống.",
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient dùng ít tài nguyên xử lý hơn khi Home Assistant khởi động cùng nhiều hoạt động."
 }

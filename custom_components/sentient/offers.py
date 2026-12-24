@@ -31,7 +31,7 @@ from .items import Items
 from .reasons import because
 from .numeric import finite_float
 from .kinds import in_windows, variant
-from .presence import ActivityTracker, area_of
+from .presence import area_of, is_presence
 from .shortcuts import async_run_actions
 
 _LOGGER = logging.getLogger(__name__)
@@ -141,7 +141,7 @@ class Offers:
         new, old = event.data.get("new_state"), event.data.get("old_state")
         if new is None or old is None or new.state != "on" or old.state == "on":
             return
-        if not ActivityTracker.is_presence(new) or not self.items.items:
+        if not self.items.items or not is_presence(self.hass, new):
             return
         area = area_of(self.hass, new.entity_id)
         if area is None:

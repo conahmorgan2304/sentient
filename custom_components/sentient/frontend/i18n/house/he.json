@@ -2056,5 +2056,6 @@
  "The 3D house can show optional anonymous room activity and evidence gaps.": "הבית התלת־ממדי יכול להציג פעילות אנונימית בחדרים ופערים בנתונים.",
  "Review optional local Frigate state reports for bins, gates and objects.": "בדקו דוחות Frigate מקומיים ואופציונליים על פחים, שערים וחפצים.",
  "Find retained Frigate object events and open an exact recording on request.": "חפשו אירועי חפצים שמורים ב־Frigate ופתחו הקלטה מדויקת לפי בקשה.",
- "Ask Assist to count openings or compare room temperatures locally.": "בקשו מ-Assist לספור פתיחות או להשוות טמפרטורות בחדרים באופן מקומי."
+ "Ask Assist to count openings or compare room temperatures locally.": "בקשו מ-Assist לספור פתיחות או להשוות טמפרטורות בחדרים באופן מקומי.",
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient משתמש בפחות משאבי עיבוד כשיש פעילות רבה בזמן ההפעלה של Home Assistant."
 }

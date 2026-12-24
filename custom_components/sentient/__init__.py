@@ -727,7 +727,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     entry.async_on_unload(guard.async_stop)
     conversations.guard = guard
     notifier.on_snooze = lambda what, delay: watches.add_reminder(what, minutes=delay.total_seconds() / 60)
-    noticer.skip = appliances.handled  # appliances (and the rest of their device) say "finished" themselves, without the AI
+    appliances.async_listen()
+    entry.async_on_unload(appliances.async_stop)
+    noticer.skip = appliances.handles  # appliances and the rest of their device are handled locally
     shortcuts.on_run = sleep.routine_ran
     speech.on_unheard = followyou.unheard
     welcome = Welcome(hass, options, lambda: entry.runtime_data, entry.entry_id)
@@ -1006,7 +1008,8 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
             continue
         began = time.monotonic()
         await engine.async_start()
-        entry.async_on_unload(engine.async_stop)
+        if engine is not appliances:
+            entry.async_on_unload(engine.async_stop)
         timings[name] = time.monotonic() - began
     await party.async_start()
     entry.async_on_unload(party.async_stop)

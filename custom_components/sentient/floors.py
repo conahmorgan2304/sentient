@@ -21,7 +21,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.util import dt as dt_util
 
 from .const import CONF_MOTION_WINDOW, CONF_OUTDOOR_AREAS, DEFAULT_MOTION_WINDOW
-from .presence import ActivityTracker, area_of
+from .presence import area_of, is_presence
 
 CONF_FLOOR_PRESENCE = "floor_presence"
 CONF_FLOOR_HOLD = "floor_hold_minutes"
@@ -96,7 +96,7 @@ def presence_by_floor(hass: HomeAssistant, tracker: Any, options: dict[str, Any]
     intervals = getattr(tracker, "_intervals", {}) or {}
     per_floor: dict[str | None, dict[str, Any]] = {}
     for state in hass.states.async_all("binary_sensor"):
-        if not ActivityTracker.is_presence(state) or not readable(state.entity_id):
+        if not is_presence(hass, state) or not readable(state.entity_id):
             continue
         area_id = area_of(hass, state.entity_id)
         area = areas.async_get_area(area_id) if area_id else None

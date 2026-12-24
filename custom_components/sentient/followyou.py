@@ -37,7 +37,7 @@ from .const import (
     EVENT_WATCH_EXPIRED,
     PRIORITY_LOW,
 )
-from .presence import area_of
+from .presence import area_of, is_presence
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -199,7 +199,7 @@ class FollowYou:
         if new is None or new.state != STATE_ON or (old is not None and old.state == STATE_ON):
             return
         rt = self._rt()
-        if rt is None or not rt.tracker.is_presence(new):
+        if rt is None or not is_presence(self.hass, new):
             return
         area = area_of(self.hass, new.entity_id)
         speaker = next((s for s in rt.speech.speakers if area and area_of(self.hass, s) == area), None)
