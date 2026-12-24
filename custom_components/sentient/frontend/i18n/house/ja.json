@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}はすでにオンと報告されていました。",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "続きの質問を2回聞き取れなかった場合、Sentientはそう伝えて聞き取りを終了します。",
  "someone from the house coming or going by the front door": "家の誰かが玄関から出入りしているところ",
- "{a} had just opened — someone coming or going": "{a}が直前に開きました — 誰かが出入りしています"
+ "{a} had just opened — someone coming or going": "{a}が直前に開きました — 誰かが出入りしています",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "カメラがライブ映像のみの場合(一部のNestモデル)、カメラスポットがそのことを知らせるようになり、空の代替画像がAIに送られることはありません。"
 }

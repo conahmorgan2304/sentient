@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Metadane wyszukiwania Frigate",
  "package": "paczka",
  "retained detector metadata": "Zachowane metadane detektora",
- "truck": "ciężarówka"
+ "truck": "ciężarówka",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Ta kamera udostępnia tylko obraz na żywo, więc nie ma zdjęcia, na którym można rysować lub które można wysłać do AI. Podgląd na żywo nadal działa. Do miejsc w kamerze wybierz kamerę, która udostępnia zdjęcia, na przykład kopię tej kamery przez go2rtc."
 }

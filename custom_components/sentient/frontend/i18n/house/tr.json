@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} zaten açık görünüyordu.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Sentient devam sorusunu iki kez anlayamazsa bunu söyler ve dinlemeyi bırakır.",
  "someone from the house coming or going by the front door": "evden biri ön kapıdan giriyor veya çıkıyor",
- "{a} had just opened — someone coming or going": "{a} az önce açılmıştı — biri giriyor veya çıkıyor"
+ "{a} had just opened — someone coming or going": "{a} az önce açılmıştı — biri giriyor veya çıkıyor",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Kamera noktaları artık bir kamera yalnızca canlı video verdiğinde (bazı Nest modelleri) bunu söylüyor ve boş yer tutucu görüntü yapay zekâya asla gönderilmiyor."
 }

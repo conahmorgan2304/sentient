@@ -2031,6 +2031,19 @@
       return pic ? `${pic}${pic.includes("?") ? "&" : "?"}t=${this._snapT || 0}` : "";
     }
 
+    // a camera with live video only (a WebRTC Nest) answers with its integration's stand-in image: say so instead
+    async _checkStill(cam) {
+      const key = `${cam}|${this._snapT || 0}`;
+      if (!cam || this._stillKey === key) return;
+      this._stillKey = key;
+      let usable = true;
+      try { usable = (await this._hass.callWS({ type: "sentient/spots/picture", camera: cam })).usable !== false; } catch (e) { /* can't tell: show what the camera gives */ }
+      if (this._stillKey !== key || usable === (this._noStill !== cam)) return;
+      this._noStill = usable ? null : cam;
+      if (!usable) { this._drawing = false; this._draft_box = null; this._pts = []; }
+      this._drawSpots();
+    }
+
     _drawSpots() {
       if (!this._editorOpen() || this._group !== "spots") return;
       const cams = this._cameras();
@@ -2039,6 +2052,8 @@
         const withSpot = spots.find((sp) => cams.find((c) => c.id === sp.camera));
         this._cam = withSpot ? withSpot.camera : (cams[0] && cams[0].id);
       }
+      this._checkStill(this._cam);
+      const noStill = !!this._cam && this._noStill === this._cam;
       const here = spots.filter((sp) => sp.camera === this._cam);
       const box = (b, label, cls) => `<div class="box ${cls || ""}" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%">${label ? `<span>${esc(label)}</span>` : ""}</div>`;
       const poly = (pts, label, cls) => `<svg class="shape ${cls || ""}" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${esc(pts.map((p) => `${p[0] * 100},${p[1] * 100}`).join(" "))}"/></svg>`
@@ -2055,15 +2070,15 @@
         <div class="spotgrid"><div>
           <div class="row"><select id="spcam">${cams.map((c) => `<option value="${esc(c.id)}"${c.id === this._cam ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
             <button class="btn ghost sm" data-act="snap">↻ NEW PICTURE</button></div>
-          <div class="snap${this._drawing ? " drawing" : ""}" id="snap">${this._cam ? `<img src="${esc(this._snapUrl(this._cam))}" alt="" draggable="false">` : '<div class="e">NO CAMERAS</div>'}
-            ${here.map(mark).join("")}${this._drawing ? draft : ""}</div>
-          <div class="hint">${this._drawing ? (this._shape ? "TAP EACH CORNER OF THE AREA, THEN SAVE" : "DRAG ON THE PICTURE TO MARK THE SPOT") : "TIP: “DRAW IT” LETS YOU MARK IT YOURSELF — NO AI NEEDED"}</div>
+          <div class="snap${this._drawing ? " drawing" : ""}" id="snap">${noStill ? `<div class="e nostill">This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.</div>` : this._cam ? `<img src="${esc(this._snapUrl(this._cam))}" alt="" draggable="false">` : '<div class="e">NO CAMERAS</div>'}
+            ${noStill ? "" : here.map(mark).join("")}${this._drawing ? draft : ""}</div>
+          <div class="hint">${noStill ? "" : this._drawing ? (this._shape ? "TAP EACH CORNER OF THE AREA, THEN SAVE" : "DRAG ON THE PICTURE TO MARK THE SPOT") : "TIP: “DRAW IT” LETS YOU MARK IT YOURSELF — NO AI NEEDED"}</div>
         </div><div>
           <div class="h"><span class="t">TEACH A SPOT</span><i></i></div>
           <form class="add" data-form="spot"><ha-icon icon="mdi:tag-outline"></ha-icon><input name="name" id="spname" placeholder="Name, e.g. the drive" value="${esc(this._spName || "")}" autocomplete="off"></form>
           <form class="add" data-form="spot"><ha-icon icon="mdi:tag-multiple-outline"></ha-icon><input name="aliases" id="spalias" placeholder="Also called, e.g. driveway, parking space" value="${esc(this._spAlias || "")}" autocomplete="off"></form>
-          <div class="row"><button class="btn sm" data-act="spfind">FIND IT WITH AI</button>
-            <button class="btn ghost sm" data-act="spdraw">${this._drawing ? "STOP DRAWING" : "DRAW IT"}</button>
+          <div class="row"><button class="btn sm" data-act="spfind"${noStill ? " disabled" : ""}>FIND IT WITH AI</button>
+            <button class="btn ghost sm" data-act="spdraw"${noStill ? " disabled" : ""}>${this._drawing ? "STOP DRAWING" : "DRAW IT"}</button>
             ${this._drawing ? `<button class="btn ghost sm" data-act="spshape">${this._shape ? "BOX INSTEAD" : "SHAPE INSTEAD"}</button>` : ""}
             ${this._drawing && this._shape && pts.length ? `<button class="btn ghost sm" data-act="spundo">UNDO POINT</button>` : ""}
             ${this._drawing ? `<button class="btn sm" data-act="spsave" id="spsave"${ready ? "" : " disabled"}>SAVE SPOT</button>` : ""}</div>
@@ -5208,6 +5223,7 @@ select{background:#0d1626;border:1px solid rgba(0,255,247,.3);border-radius:8px;
 .row{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap} .row select{flex:1;min-width:0}
 .snap{position:relative;border-radius:14px;overflow:hidden;border:1px solid rgba(0,255,247,.3);background:#000;aspect-ratio:16/9;user-select:none;touch-action:none}
 .snap img{display:block;width:100%;height:100%;object-fit:fill;pointer-events:none}
+.snap .nostill{height:100%;box-sizing:border-box;display:flex;align-items:center;padding:24px;text-align:left;font-size:13px;letter-spacing:normal;line-height:1.5;color:#cfeaf2;user-select:text}
 .r.ev{align-items:flex-start}
 .evthumb{flex:0 0 auto;width:96px;aspect-ratio:4/3;border-radius:6px;overflow:hidden;background:rgba(127,127,127,.15)}
 .evthumb img{display:block;width:100%;height:100%;object-fit:cover}

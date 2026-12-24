@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Frigate-এর অনুসন্ধান মেটাডেটা",
  "package": "পার্সেল",
  "retained detector metadata": "সংরক্ষিত শনাক্তকরণের মেটাডেটা",
- "truck": "ট্রাক"
+ "truck": "ট্রাক",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "এই ক্যামেরা শুধু লাইভ ভিডিও দেয়, তাই আঁকার বা এআই-কে পাঠানোর মতো কোনো স্থির ছবি নেই। এর লাইভ ভিউ এখনও কাজ করে। ক্যামেরা স্পটের জন্য এমন ক্যামেরা বেছে নিন যা স্থির ছবি দেয়, যেমন এই ক্যামেরার একটি go2rtc কপি।"
 }

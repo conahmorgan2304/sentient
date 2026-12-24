@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: apărea deja ca pornit.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Dacă Sentient nu înțelege de două ori o continuare, spune asta și nu mai ascultă.",
  "someone from the house coming or going by the front door": "cineva din casă intră sau iese pe ușa din față",
- "{a} had just opened — someone coming or going": "{a}: tocmai se deschisese — cineva intră sau iese"
+ "{a} had just opened — someone coming or going": "{a}: tocmai se deschisese — cineva intră sau iese",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Zonele camerei anunță acum când o cameră oferă doar video în direct (unele modele Nest), iar imaginea ei goală de înlocuire nu este trimisă niciodată la AI."
 }

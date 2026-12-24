@@ -1803,5 +1803,6 @@
  "frigate search metadata": "ข้อมูลกำกับการค้นหาของ Frigate",
  "package": "พัสดุ",
  "retained detector metadata": "ข้อมูลกำกับการตรวจจับที่เก็บไว้",
- "truck": "รถบรรทุก"
+ "truck": "รถบรรทุก",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "กล้องนี้ให้เฉพาะวิดีโอสด จึงไม่มีภาพนิ่งให้วาดหรือส่งให้ AI มุมมองสดยังใช้งานได้ สำหรับจุดในกล้อง ให้เลือกกล้องที่ให้ภาพนิ่งได้ เช่น สำเนาของกล้องนี้ผ่าน go2rtc"
 }

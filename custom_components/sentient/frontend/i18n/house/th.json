@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} รายงานว่าเปิดอยู่แล้ว",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "หาก Sentient ฟังคำถามต่อเนื่องไม่เข้าใจสองครั้ง จะบอกและหยุดฟัง",
  "someone from the house coming or going by the front door": "คนในบ้านกำลังเข้าหรือออกทางประตูหน้า",
- "{a} had just opened — someone coming or going": "{a} เพิ่งเปิด — มีคนเข้าหรือออก"
+ "{a} had just opened — someone coming or going": "{a} เพิ่งเปิด — มีคนเข้าหรือออก",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "จุดในกล้องจะแจ้งเมื่อกล้องให้เฉพาะวิดีโอสด (Nest บางรุ่น) และจะไม่ส่งภาพแทนที่ว่างเปล่าให้ AI อีก"
 }

@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}之前就已显示为开启。",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "如果 Sentient 连续两次没听懂后续内容，它会说明并停止聆听。",
  "someone from the house coming or going by the front door": "家里有人正从前门进出",
- "{a} had just opened — someone coming or going": "{a}刚刚打开过 — 有人进出"
+ "{a} had just opened — someone coming or going": "{a}刚刚打开过 — 有人进出",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "当摄像头只提供实时视频时(部分 Nest 型号),摄像头区域现在会说明,其空白占位图片绝不会发送给 AI。"
 }

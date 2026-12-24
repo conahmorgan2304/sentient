@@ -512,7 +512,9 @@ class Visitors:
                 image = await async_get_image(self.hass, self.camera)
         except Exception:  # noqa: BLE001 - the AI can still look at the live camera
             return None
-        if not image.content:
+        from .stills import async_is_stand_in
+
+        if not image.content or await async_is_stand_in(self.hass, self.camera, image.content):
             return None
         path = Path(local) / "sentient" / f"visitor_{dt_util.utcnow().strftime('%Y%m%d%H%M%S%f')}.jpg"
 

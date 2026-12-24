@@ -207,6 +207,7 @@
  "Camera recordings are now also checked when a camera is named by its short name, such as “frontdoor”, so these questions get a real answer.",
  "Camera replies tell you when an image is old or unavailable. Signed-in Assist can optionally find a retained clip record by camera and day.",
  "Camera self-tests now separate unverified replies from confirmed failures and passes.",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.",
  "Cameras named after their stream (\"MainStream\", \"HD Stream\") show on the Security tab again when they're the only camera their device offers.",
  "Cancel",
  "Cancel that.",

@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Metadata pencarian Frigate",
  "package": "paket",
  "retained detector metadata": "Metadata deteksi yang tersimpan",
- "truck": "truk"
+ "truck": "truk",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Kamera ini hanya memberikan video langsung, jadi tidak ada gambar diam untuk digambari atau dikirim ke AI. Tampilan langsungnya tetap berfungsi. Untuk titik kamera, pilih kamera yang memberikan gambar diam, seperti salinan go2rtc dari kamera ini."
 }

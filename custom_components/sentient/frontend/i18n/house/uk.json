@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a}: вже було увімкнено.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Якщо Sentient двічі не розібрав продовження, він каже про це й перестає слухати.",
  "someone from the house coming or going by the front door": "хтось із домашніх входить або виходить через вхідні двері",
- "{a} had just opened — someone coming or going": "{a}: щойно відчинено — хтось входить або виходить"
+ "{a} had just opened — someone coming or going": "{a}: щойно відчинено — хтось входить або виходить",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Зони камери тепер повідомляють, коли камера дає лише відео наживо (деякі моделі Nest), а її порожнє зображення-заглушка ніколи не надсилається ШІ."
 }

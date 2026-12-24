@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Frigate の検索メタデータ",
  "package": "荷物",
  "retained detector metadata": "保存済み検知メタデータ",
- "truck": "トラック"
+ "truck": "トラック",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "このカメラはライブ映像のみのため、描き込んだりAIに送ったりできる静止画がありません。ライブ表示は引き続き使えます。カメラスポットには、このカメラのgo2rtcコピーなど、静止画を提供するカメラを選んでください。"
 }

@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Μεταδεδομένα αναζήτησης Frigate",
  "package": "δέμα",
  "retained detector metadata": "Διατηρημένα μεταδεδομένα ανίχνευσης",
- "truck": "φορτηγό"
+ "truck": "φορτηγό",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Αυτή η κάμερα δίνει μόνο ζωντανό βίντεο, οπότε δεν υπάρχει στατική εικόνα για να σχεδιάσετε ή να σταλεί στην AI. Η ζωντανή προβολή εξακολουθεί να λειτουργεί. Για τα σημεία κάμερας, επιλέξτε μια κάμερα που δίνει στατικές εικόνες, όπως ένα αντίγραφο αυτής μέσω go2rtc."
 }

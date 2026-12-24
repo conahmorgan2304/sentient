@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Frigate 검색 메타데이터",
  "package": "소포",
  "retained detector metadata": "보존된 감지 메타데이터",
- "truck": "트럭"
+ "truck": "트럭",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "이 카메라는 실시간 영상만 제공하므로 그림을 그리거나 AI에 보낼 정지 이미지가 없습니다. 실시간 보기는 계속 작동합니다. 카메라 구역에는 이 카메라의 go2rtc 사본처럼 정지 이미지를 제공하는 카메라를 선택하세요."
 }

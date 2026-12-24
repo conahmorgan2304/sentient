@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.4
+
+- **Cameras with live video only** (some Google Nest models). Home Assistant answers a request for their picture with a blank stand-in image. Camera spots now says so instead of showing it as a black picture. The stand-in is never sent to the AI for spots, camera questions, watches, checks or the doorbell, and is never taken as an unchanged scene. Live view is unaffected, and Nest models that give real pictures work as before. Reported in #515.
+
 ## 2.0.3
 
 - **Front door arrivals.** Someone who reaches the doorstep and opens the door more than six seconds later is no longer written down as going out, and is announced. Inside six seconds the camera and the door sensor can't tell arriving from leaving, so those are now worded "came or went".

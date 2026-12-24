@@ -2085,5 +2085,6 @@
  "The {a} was already reporting on.": "{a} meldte allerede tændt.",
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Når Sentient to gange ikke forstår en opfølgning, siger den det og holder op med at lytte.",
  "someone from the house coming or going by the front door": "nogen fra huset kommer eller går ad hoveddøren",
- "{a} had just opened — someone coming or going": "{a} var lige blevet åbnet — nogen kommer eller går"
+ "{a} had just opened — someone coming or going": "{a} var lige blevet åbnet — nogen kommer eller går",
+ "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Kamerasteder siger nu til, når et kamera kun giver livevideo (nogle Nest-modeller), og dets tomme pladsholderbillede sendes aldrig til AI'en."
 }

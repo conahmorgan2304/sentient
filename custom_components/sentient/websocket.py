@@ -1803,6 +1803,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_writeups)
     websocket_api.async_register_command(hass, ws_writeups_dismiss)
     websocket_api.async_register_command(hass, ws_list_spots)
+    websocket_api.async_register_command(hass, ws_spot_picture)
     websocket_api.async_register_command(hass, ws_learn_spot)
     websocket_api.async_register_command(hass, ws_set_spot)
     websocket_api.async_register_command(hass, ws_spot_aliases)
@@ -2917,6 +2918,21 @@ def ws_list_spots(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
     connection.send_result(msg["id"], _spots_payload(entry))
+
+
+@websocket_api.websocket_command({vol.Required("type"): "sentient/spots/picture", vol.Required("camera"): cv.entity_id})
+@page_access
+@websocket_api.async_response
+async def ws_spot_picture(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """Whether this camera has still pictures to draw on, or only its integration's stand-in image."""
+    from .stills import NoStillPicture, async_require_still
+
+    try:
+        await async_require_still(hass, msg["camera"])
+    except NoStillPicture:
+        connection.send_result(msg["id"], {"usable": False})
+        return
+    connection.send_result(msg["id"], {"usable": True})
 
 
 async def _spot_call(hass: HomeAssistant, connection, msg: dict[str, Any], job) -> None:

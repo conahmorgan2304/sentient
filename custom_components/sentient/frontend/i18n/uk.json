@@ -1803,5 +1803,6 @@
  "frigate search metadata": "Метадані пошуку Frigate",
  "package": "посилка",
  "retained detector metadata": "Збережені метадані виявлення",
- "truck": "вантажівка"
+ "truck": "вантажівка",
+ "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Ця камера дає лише відео наживо, тому немає знімка, на якому можна малювати або який можна надіслати ШІ. Перегляд наживо й далі працює. Для зон камери виберіть камеру, що дає знімки, наприклад копію цієї камери через go2rtc."
 }
