@@ -56,3 +56,51 @@ async def test_frigate_state_receipt_and_one_review_without_camera_calls(hass, h
     assert unscored["status"] == "confidence_unreported"
     hass.states.async_set(sensor, "person identified")
     assert (await get(3))["report"] is None
+
+
+async def test_reassigning_camera_or_crop_cannot_carry_local_calibration(hass, hass_ws_client):
+    assert await async_setup_component(hass, "homeassistant", {})
+    frigate = MockConfigEntry(domain="frigate", data={"url": "http://frigate.invalid"})
+    frigate.add_to_hass(hass)
+    registry = entity_registry.async_get(hass)
+    cameras = [registry.async_get_or_create("camera", "frigate", name, config_entry=frigate).entity_id
+               for name in ("drive", "garden")]
+    sensor = registry.async_get_or_create("sensor", "frigate", "classifier", config_entry=frigate).entity_id
+    for camera in cameras:
+        hass.states.async_set(camera, "idle")
+        async_expose_entity(hass, "conversation", camera, True)
+    entry = await _setup(hass, local_visual_states=True, local_visual_sources=[
+        {"camera": cameras[0], "sensor": sensor, "kind": "gate"},
+    ])
+    rt = entry.runtime_data
+    row = rt.options["local_visual_sources"][0]
+    hass.states.async_set(sensor, "closed", {"confidence": .92})
+    ws = await hass_ws_client(hass)
+
+    async def get(i):
+        await ws.send_json({"id": i, "type": "sentient/cameras"})
+        return (await ws.receive_json())["result"]["visual_states"]["sources"][0]
+
+    async def review(i, observed):
+        await ws.send_json({"id": i, "type": "sentient/visual_states/review", "source": observed["id"],
+                            "observation": observed["observation"], "actual": "open"})
+        return await ws.receive_json()
+
+    original = await get(1)
+    assert (await review(2, original))["success"]
+    row["camera"] = cameras[1]
+    reassigned = await get(3)
+    assert reassigned["observation"] != original["observation"] and reassigned["reviews"]["unknown"] == {}
+    assert not (await review(4, original))["success"]
+    assert (await review(5, reassigned))["success"]
+
+    rt.spots.set(cameras[1], "Garden gate", [0.1, 0.1, 0.5, 0.5])
+    row["spot"] = "Garden gate"
+    mapped = await get(6)
+    assert mapped["spot"] == "Garden gate" and mapped["spot_classifier_input_verified"] is False
+    assert mapped["observed_at"] == original["observed_at"] and mapped["reviews"]["unknown"] == {}
+    assert not (await review(7, reassigned))["success"]
+    assert (await review(8, mapped))["success"]
+    row["unknown_threshold"] = .85
+    reset = await get(9)
+    assert reset["reviews"]["unknown"] == {} and reset["observation"] != mapped["observation"]

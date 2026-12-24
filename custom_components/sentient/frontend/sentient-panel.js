@@ -3543,6 +3543,7 @@
         const counts = Object.entries(row.reviews || {}).filter(([,n]) => n.matched || n.corrected).map(([light,n]) =>
           `${T(light)} · ${n.matched || 0} ✓ · ${n.corrected || 0} ✕`).join(" · ");
         return `<div class="r"><ha-icon icon="mdi:image-check-outline"></ha-icon><b class="wrap">${row.spot ? esc(row.spot) : esc(T(row.kind))}
+          ${row.spot ? `<small>${esc(T("Mapped crop only. Classifier input unverified."))}</small>` : ""}
           <small>${esc(T(row.report || "unknown"))} · ${esc(T(row.status.replaceAll("_", " ")))} · ${esc(T(row.light))}
           ${row.age_seconds == null ? "" : " · " + esc(row.age_seconds) + " s"}${row.confidence == null ? "" : " · " + esc(Math.round(row.confidence * 100)) + "%"}</small>
           ${counts ? `<small>${esc(counts)}</small>` : ""}<span class="row">${buttons}</span></b></div>`;

@@ -56,26 +56,34 @@ def _mapping(hass, rt, row, permitted):
             or not _exposed(hass, camera.entity_id) or _private_area(rt, area_of(hass, camera.entity_id))
             or _private_area(rt, area_of(hass, source.entity_id))):
         return None
-    spot_name, outline = None, None
+    spot_key = spot_name = outline = None
     if isinstance(row.get("spot"), str) and row["spot"].strip():
-        key = rt.spots.find_exact(row["spot"])
-        if key is None or (spot := rt.spots.spots[key]).get("camera") != camera.entity_id or not outline_of(spot)[0]:
+        spot_key = rt.spots.find_exact(row["spot"])
+        if spot_key is None or (spot := rt.spots.spots[spot_key]).get("camera") != camera.entity_id:
             return None
-        spot_name, outline = spot["name"], outline_of(spot)
+        outline = outline_of(spot)
+        if not outline[0]:
+            return None
+        spot_name = spot["name"]
     thresholds = {}
     for period in PERIODS:
         number = finite_float(row.get(f"{period}_threshold"))
         thresholds[period] = number if number is not None and 0 <= number <= 1 else 0.75
     age = finite_float(row.get("max_age_seconds"))
     age = int(age) if age is not None and 60 <= age <= MAX_AGE else 900
-    return source, kind, spot_name, outline, thresholds, age
+    revision = group_revision({
+        "source": [source.id, source.unique_id], "camera": [camera.id, camera.unique_id],
+        "frigate": [config_entry.entry_id, str(getattr(config_entry, "modified_at", ""))],
+        "kind": kind, "spot": spot_key, "outline": outline, "thresholds": thresholds, "max_age": age,
+    })
+    return source, kind, spot_name, revision, thresholds, age
 
 
 def _result(hass, rt, row, can_read, now):
     binding = _mapping(hass, rt, row, can_read)
     if not binding:
         return None
-    source, kind, spot, outline, thresholds, max_age = binding
+    source, kind, spot, revision, thresholds, max_age = binding
     state = hass.states.get(source.entity_id)
     light = "unknown"
     value, age = None, None
@@ -100,14 +108,17 @@ def _result(hass, rt, row, can_read, now):
         else:
             value, stamp = name, reported.isoformat()
             reason = "reported" if confidence is not None else "confidence_unreported"
+    observation = (group_revision({"mapping": revision, "time": stamp, "value": value,
+                                   "confidence": confidence, "light": light})[:32] if stamp else None)
     key = source.id
     saved = rt.feedback.visual_reviews.get(key, {})
-    if saved.get("kind") != kind or saved.get("outline") != group_revision(outline):
+    if saved.get("mapping") != revision:
         saved = {}
     phases = {period: dict(saved.get("counts", {}).get(period, {})) for period in PERIODS}
-    return {"id": key, "kind": kind, "spot": spot, "report": value, "observation": stamp, "age_seconds": age,
+    return {"id": key, "kind": kind, "spot": spot, "spot_classifier_input_verified": False, "report": value,
+            "observation": observation, "observed_at": stamp, "age_seconds": age,
             "confidence": confidence, "status": reason, "light": light, "threshold": thresholds[light],
-            "reviews": phases, "reviewed": bool(stamp and stamp == saved.get("last"))}, outline
+            "reviews": phases, "reviewed": bool(observation and observation == saved.get("last"))}, revision
 
 
 def list_states(hass, rt, allowed):
@@ -130,7 +141,7 @@ def review(hass, rt, allowed, key, observation, actual):
         found = _result(hass, rt, row, allowed, now)
         if not found:
             continue
-        result, outline = found
+        result, revision = found
         if result["id"] != key:
             continue
         if result["observation"] != observation or result["reviewed"] or actual not in STATES[result["kind"]]:
@@ -142,7 +153,7 @@ def review(hass, rt, allowed, key, observation, actual):
         saved = rt.feedback.visual_reviews
         if len(saved) >= MAX_SOURCES and key not in saved:
             saved.pop(next(iter(saved)))
-        saved[key] = {"kind": result["kind"], "outline": group_revision(outline), "last": observation, "counts": counts}
+        saved[key] = {"mapping": revision, "last": observation, "counts": counts}
         rt.feedback._save()
         return True
     return False
