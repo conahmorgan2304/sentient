@@ -52,6 +52,9 @@ MIN_SAMPLES = 360
 # back in bed within this long of getting up is the same night (up for the loo, a cat setting off the hall at 5am):
 # one bedtime and one getting-up time, not a 5am "bedtime" (live 14 Nov: usual bedtime learned as 06:15)
 BACK_TO_BED = timedelta(hours=3)
+# 24 Dec, live: up, then marked asleep three more times that morning, each after about 20 quiet minutes, switching
+# the speakers off and on. Once the house is up, a short quiet spell is someone sitting still.
+UP_AGAIN_QUIET = timedelta(minutes=60)
 # well before the usual getting-up time, two rooms isn't enough: the cats crossing the hall and kitchen at 5am did
 # that three times on 14 Nov, switching the Echos back on each time. A person comes down through more rooms.
 EARLY_MARGIN = timedelta(minutes=90)
@@ -281,8 +284,16 @@ class Sleep:
         if not sensors or any(s.state == "on" for s in sensors):
             return
         quiet_for = now - max(s.last_changed for s in sensors)
-        if quiet_for >= timedelta(minutes=float(self.options.get(CONF_SLEEP_MINUTES, DEFAULT_SLEEP_MINUTES))):
+        needed = timedelta(minutes=float(self.options.get(CONF_SLEEP_MINUTES, DEFAULT_SLEEP_MINUTES)))
+        if self._up_this_morning(now):
+            needed = max(needed, UP_AGAIN_QUIET)
+        if quiet_for >= needed:
             self.hass.async_create_task(self.async_set(True, "nothing moving downstairs or up"), eager_start=False)
+
+    def _up_this_morning(self, now: datetime) -> bool:
+        """The house has already got up today, within the last few hours."""
+        woke = dt_util.parse_datetime((self.history[-1] if self.history else {}).get("woke") or "")
+        return woke is not None and timedelta(0) <= now - woke < BACK_TO_BED and dt_util.as_local(woke).time() >= EARLIEST_UP
 
     # ----- waking up -------------------------------------------------------------------
     @callback

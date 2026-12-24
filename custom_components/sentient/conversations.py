@@ -43,6 +43,7 @@ SENTIENT_ACTIONS = {
     "sentient_accept_offer", "sentient_alarm", "sentient_party", "sentient_quiet", "sentient_shush",
     "sentient_run_routine", "sentient_scene", "sentient_follow_up", "sentient_motion_lights", "sentient_spot",
 }
+CUT_OFF = re.compile(r"Error: [a-z]+(?:[_-][a-z]+)+")  # "Error: satellite_abort"
 ACTION_WORDS = {
     "HassTurnOn": "Turned on", "HassTurnOff": "Turned off", "HassLightSet": "Set", "HassToggle": "Toggled",
     "HassClimateSetTemperature": "Set the temperature of", "HassSetPosition": "Moved", "HassVacuumStart": "Started",
@@ -200,6 +201,10 @@ class Conversations:
             if content.get("role") == "tool_result":
                 self._tool_result(content, conversation_id)
             return
+        if content.get("role") == "assistant" and CUT_OFF.fullmatch(str(content.get("content") or "")):
+            if self.reliability is not None:
+                self.reliability.forget(conversation_id)
+            return  # Home Assistant's own note that the reply was cut off, not something that was said
         if kind.endswith("content_added") and self.reliability is not None:
             self._check(conversation_id, content, when)
         if not kind.endswith("content_added") or not self.enabled:

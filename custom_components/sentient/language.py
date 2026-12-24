@@ -523,10 +523,12 @@ def validate_pack(raw):
     positives.update(clean(x) for catalog in ANSWERS.values() for x in catalog.get('yes', ()))
     negatives = {clean(x) for x in pack['no']}
     negatives.update(clean(x) for catalog in ANSWERS.values() for x in catalog.get('no', ()))
+    # ("no, thank you" is both a no and one of the fixed endings, so it stays an ending)
+    endings = {clean(x) for catalog in ANSWERS.values() for x in catalog.get('end', ())}
     # Never let a generated bare "no" become an unconditional ending of a specific question.
     pack = {**pack, 'no': [x for x in pack['no'] if clean(x) and clean(x) not in positives],
             'end': [x for x in pack['end'] if clean(x) and clean(x) not in positives
-                    and clean(x) not in negatives and clean(x) not in {'thanks', 'thank you'}]}
+                    and (clean(x) not in negatives or clean(x) in endings) and clean(x) not in {'thanks', 'thank you'}]}
     if not pack['no'] or not pack['end']:
         return None
     return {key: pack[key] for key in ('followup', 'okay', 'end', 'no', 'alerts')}

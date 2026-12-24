@@ -30,6 +30,39 @@ for _code, _yes, _no in (
 ):
     ANSWERS[_code] = {'yes': {clean(_yes)}, 'no': {clean(_no)}, 'end': set()}
 
+# More ways to say yes, no and "that's all". Whole replies only, and only ones that can't mean anything else.
+for _code, _said in {
+    'es': ('sí por favor,sí gracias,vale,claro', 'no gracias,cancela,cancelar', 'eso es todo,no gracias,deja de escuchar,cancela eso,cancela,cancelar'),
+    'de': ('ja bitte,ja gerne,jawohl', 'nein danke,abbrechen', 'das ist alles,nein danke,hör auf zuzuhören,brich das ab,abbrechen'),
+    'it': ('sì grazie,sì per favore,certo', 'no grazie,annulla', 'è tutto,no grazie,smetti di ascoltare,annulla'),
+    'pt': ('sim por favor,sim obrigado,sim obrigada', 'não obrigado,não obrigada,cancela,cancelar', 'é tudo,é só isso,não obrigado,não obrigada,para de ouvir,cancela,cancelar'),
+    'nl': ('ja graag,ja hoor,jazeker', 'nee dank je,nee bedankt,annuleer', 'dat is alles,nee dank je,nee bedankt,stop met luisteren,annuleer'),
+    'pl': ('tak proszę,tak poproszę,jasne', 'nie dziękuję,anuluj', 'to wszystko,nie dziękuję,przestań słuchać,anuluj'),
+    'sv': ('ja tack,japp', 'nej tack,avbryt', 'det var allt,nej tack,sluta lyssna,avbryt'),
+    'da': ('ja tak,jep', 'nej tak,annuller', 'det var alt,nej tak,stop med at lytte,annuller'),
+    'nb': ('ja takk,jepp', 'nei takk,avbryt', 'det var alt,nei takk,slutt å lytte,avbryt'),
+    'tr': ('evet lütfen,olur', 'hayır teşekkürler,iptal,iptal et', 'hepsi bu,hayır teşekkürler,dinlemeyi bırak,iptal,iptal et'),
+    'ru': ('да пожалуйста,да спасибо', 'нет спасибо,отмена', 'это всё,это все,нет спасибо,хватит слушать,отмена'),
+    'uk': ('так будь ласка,так дякую', 'ні дякую,скасуй', 'це все,ні дякую,досить слухати,скасуй'),
+    'ar': ('نعم من فضلك,أجل', 'لا شكرا,إلغاء', 'هذا كل شيء,لا شكرا,توقف عن الاستماع,إلغاء'),
+    'hi': ('हां,जी हाँ,जी हां', 'जी नहीं,नहीं धन्यवाद,रद्द करो', 'बस इतना ही,नहीं धन्यवाद,सुनना बंद करो,रद्द करो'),
+    'bn': ('হ্যাঁ অনুগ্রহ করে,জি হ্যাঁ', 'না ধন্যবাদ,বাতিল করো', 'এটুকুই,না ধন্যবাদ,শোনা বন্ধ করো,বাতিল করো'),
+    'ja': ('うん,はい お願いします,お願いします', 'いや,いいえ 結構です,キャンセル', '以上です,いいえ 結構です,聞くのをやめて,キャンセル'),
+    'ko': ('예,네 부탁해요,응', '아니,아니오,취소', '그게 다예요,아니요 괜찮아요,그만 들어,취소'),
+    'zh': ('是的,好的,对,對', '不是,不用,不用了,不要,取消', '就这些,就這些,不用了,停止聆听,停止聆聽,取消'),
+    'th': ('ใช่ครับ,ใช่ค่ะ,ได้', 'ไม่ใช่,ไม่ครับ,ไม่ค่ะ,ยกเลิก', 'แค่นี้,ไม่เป็นไร,หยุดฟัง,ยกเลิก'),
+    'id': ('iya,ya tolong,ya silakan', 'tidak terima kasih,batal,batalkan', 'itu saja,tidak terima kasih,berhenti mendengarkan,batal,batalkan'),
+    'vi': ('có,được,đúng', 'không cảm ơn,hủy,huỷ', 'vậy thôi,không cảm ơn,ngừng nghe,hủy,huỷ'),
+    'he': ('כן בבקשה,כן תודה', 'לא תודה,בטל,ביטול', 'זה הכול,זה הכל,לא תודה,תפסיק להקשיב,בטל,ביטול'),
+    'el': ('ναι παρακαλώ,ναι ευχαριστώ', 'όχι ευχαριστώ,ακύρωση', 'αυτό είναι όλο,όχι ευχαριστώ,σταμάτα να ακούς,ακύρωση'),
+    'cs': ('ano prosím,jo', 'ne děkuji,zruš to,zrušit', 'to je vše,ne děkuji,přestaň poslouchat,zruš to,zrušit'),
+    'ro': ('da te rog,da mulțumesc', 'nu mulțumesc,anulează', 'asta e tot,nu mulțumesc,nu mai asculta,anulează'),
+    'hu': ('igen kérem,igen köszönöm', 'nem köszönöm,mégse', 'ennyi volt,nem köszönöm,ne figyelj tovább,mégse'),
+}.items():
+    for _kind, _words in zip(('yes', 'no', 'end'), _said):
+        ANSWERS[_code][_kind] |= {clean(word) for word in _words.split(',')}
+ANSWERS['no'] = ANSWERS['nb']
+
 
 def answer(text, language):
     catalog = ANSWERS.get((language or '').split('-')[0].split('_')[0].lower(), {})

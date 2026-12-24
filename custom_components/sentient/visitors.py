@@ -65,7 +65,8 @@ PARCEL_RECHECK = 180  # seconds after a delivery
 KEEP = 30
 DOORSTEP_SETTLE = 10  # seconds after a doorstep visit ends, so the visitor has stepped away
 DOORSTEP_COOLDOWN = timedelta(minutes=2)
-DOOR_AFTER_ZONE = timedelta(seconds=15)  # the door opened this soon after the camera saw someone: from inside
+DOOR_AFTER_ZONE = timedelta(seconds=6)  # the door opened this soon after the camera saw someone: from inside
+SAME_SIGHTING = timedelta(seconds=15)  # a logged visit and a sighting this close together are the same one
 ZONE_DOOR_WINDOW = timedelta(seconds=90)  # the front door opened this recently: the zone is someone coming or going
 GRAB_WITHIN = 5  # seconds to get the door camera's picture the moment the visit starts
 RANG_RECENTLY = timedelta(minutes=5)  # a doorbell visit already does its own parcel check
@@ -398,7 +399,7 @@ class Visitors:
             return
         visit = self.log[0]
         when = dt_util.parse_datetime(visit.get("time") or "")
-        if visit.get("trigger") in self.doorstep and when is not None and abs(when - self._zone_last) <= DOOR_AFTER_ZONE:
+        if visit.get("trigger") in self.doorstep and when is not None and abs(when - self._zone_last) <= SAME_SIGHTING:
             self._mark_household(visit)
 
     def _mark_household(self, visit: dict[str, Any], seen: str | None = None) -> None:
@@ -407,7 +408,7 @@ class Visitors:
             return
         visit["household"] = True
         visit["kind"] = "household"
-        visit["description"] = seen or "someone from the house going out the front door"
+        visit["description"] = seen or "someone from the house coming or going by the front door"
         visit.pop("written_caption", None)
         self._save()
         if self.on_household is not None:
@@ -672,7 +673,7 @@ class Visitors:
             visit["summary_pending"] = True
         if via_zone and self._door_opened is not None and self._from_inside(self._door_opened):
             # the door opened while it was looking: someone from the house, not a visitor
-            visit.update(household=True, kind="household", description="someone from the house going out the front door")
+            visit.update(household=True, kind="household", description="someone from the house coming or going by the front door")
         elif language:
             self._add_written_caption(visit, result, language)
             if result.get("description") and not visit.get("written_caption"):

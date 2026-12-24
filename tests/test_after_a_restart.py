@@ -380,3 +380,34 @@ async def test_an_evening_end_gives_no_morning_card_or_briefing(hass: HomeAssist
         hass.bus.async_fire(EVENT_SLEEP, {"asleep": False, "why": "", "morning": True})
         await hass.async_block_till_done()
         assert card.called == rt.screen.enabled
+
+
+async def test_a_quiet_spell_after_getting_up_isnt_bedtime_again(hass: HomeAssistant, freezer, house) -> None:
+    """24 Dec: asleep and awake several times in one morning, about 21 minutes after each time it woke."""
+    house.options["house_sleep"] = True
+    freezer.move_to(_at(5, 30, 23))
+    await _move(hass, *ROOMS)
+    for room in ROOMS:
+        hass.states.async_set(f"binary_sensor.{room}", "off", {"device_class": "motion"})
+    house.history = [{"slept": _at(22, 30).isoformat(), "woke": _at(5, 30, 23).isoformat()}]
+    freezer.move_to(_at(5, 55, 23))
+    house._tick(dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert not house.asleep
+    freezer.move_to(_at(6, 35, 23))  # an hour of nothing: they did go back to bed
+    house._tick(dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert house.asleep
+
+
+async def test_a_quiet_evening_still_ends_after_the_usual_time(hass: HomeAssistant, freezer, house) -> None:
+    house.options["house_sleep"] = True
+    house.history = [{"slept": _at(22, 30, 21).isoformat(), "woke": _at(6, 0).isoformat()}]
+    freezer.move_to(_at(22, 5))
+    await _move(hass, *ROOMS)
+    for room in ROOMS:
+        hass.states.async_set(f"binary_sensor.{room}", "off", {"device_class": "motion"})
+    freezer.move_to(_at(22, 40))
+    house._tick(dt_util.utcnow())
+    await hass.async_block_till_done()
+    assert house.asleep

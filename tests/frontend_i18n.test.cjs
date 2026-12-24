@@ -204,3 +204,14 @@ test("Italian battery forecast translates the time left, not just the sentence",
   assert.equal(m.translate("Hall Sensor: about 3 weeks left (12%)", d), "Hall Sensor: rimane circa 3 settimane (12%)");
   assert.equal(m.translate("Hall Sensor: about a day left (9%)", d), "Hall Sensor: rimane circa un giorno (9%)");
 });
+
+test("a sentence is translated whole or left alone, never half and half", async () => {
+  const m = await import(path.join(ROOT, "custom_components/sentient/frontend/sentient-i18n.js"));
+  const d = m.compile(null, JSON.parse(fs.readFileSync(path.join(DIR, "house/fr.json"), "utf8")));
+  assert.equal(m.translate("Rain's on the way in the next hour, and the bedroom window and hatch are open.", d),
+    "De la pluie arrive dans l'heure, et c'est encore ouvert : bedroom window et hatch.");
+  assert.equal(m.translate("The kettle is now on.", d), "kettle : maintenant en marche.");
+  assert.equal(m.translate("I've turned on the lamp. The fan is still off.", d), "J'ai allumé : lamp. fan : toujours en arrêt.");
+  for (const text of ["Okay, I'll put the kettle on.", "I have a suggestion. Shall I turn the lamp off earlier?",
+    "I've turned on the lamp. The goblin is dancing."]) assert.equal(m.translate(text, d), text);
+});

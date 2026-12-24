@@ -14,7 +14,10 @@ How a sentence is matched, first hit wins (the same as the page):
      with a = "The AI")
   3. a known opening ("Running now: ", "A thought from overnight: ") and the rest on its own
   4. a known ending (" — it's clear now", " (someone was up)") and the rest on its own
-  5. split at " · " and each part on its own
+     (2 to 4 are passed over when they'd leave part of the sentence in English: half a translation is worse than
+     none, and it would keep the AI translation from being tried)
+  5. several sentences, when every one of them is known
+  6. split at " · " and each part on its own
 """
 
 from __future__ import annotations
@@ -36,6 +39,15 @@ _ENDING_START = (" ", ",", ";", ".", ":", "!", "?", "—", "(")
 _OPENING_END = (" ", ":", "—")
 # What an alarm says when it has no message of its own (alarms.py), so it can be said and sent in the house's language
 ALARM_TIME = "It's {a}. {b}."
+
+
+# Words that make a leftover piece an English sentence rather than a name. "Front door" and "the kettle" are names and
+# stay as they are; "turn on the kettle" or "Rain's on the way in" is English that was never translated.
+_SENTENCE = re.compile(
+    r"(?<![\w-])(?:i|i'll|i've|i'm|you|you've|it's|that's|is|are|was|were|has|have|had|will|goes|takes|went|"
+    r"keep|put|turn|turned|set|switch|open the|close the|way in|usually|about|around|the next|the last|"
+    r"start|stop|boil|dim|warm the|lock the|unlock the|play the|run the|send the|at \d+%|to \d+°)(?![\w-])|"
+    r"\w's (?:on|in|been|the|got|out|not)\b|n't\b", re.I)
 
 
 @dataclass
@@ -81,6 +93,7 @@ def _pattern(template: str, caps: bool, anchor: str) -> tuple[re.Pattern, list[s
 
 def compile_dictionary(raw: dict[str, str]) -> Dictionary:
     d = Dictionary()
+    weight: dict[str, int] = {}
     for en, tr in raw.items():
         if not isinstance(tr, str) or not tr:
             continue
@@ -96,12 +109,11 @@ def compile_dictionary(raw: dict[str, str]) -> Dictionary:
         elif has_slot:
             rx, names = _pattern(en, False, "whole")
             up, _ = _pattern(en, True, "whole")
+            # most of its own words first, so "{a} is offline" is tried before "{a} {b}"; an alarm's wording is pinned to
+            # a clock time, so it goes before everything: "It's 5:45. Put the bins out." isn't "It's {a} out."
+            weight[rx.pattern] = 10**6 if en == ALARM_TIME else len(_SLOT.sub("", en))
             d.slots.append((rx, up, names, tr))
-    # most literal text first, so "{a} is offline" is tried before "{a} {b}"
-    literal = lambda t: len(_SLOT.sub("", t))  # noqa: E731
-    # (an alarm's wording is pinned to a clock time, so it goes first: "It's 5:45. Put the bins out." isn't "It's {a} out.")
-    alarm = _pattern(ALARM_TIME, False, "whole")[0].pattern
-    d.slots.sort(key=lambda s: -1e6 if s[0].pattern == alarm else -literal(s[0].pattern))
+    d.slots.sort(key=lambda row: -weight[row[0].pattern])
     d.openings.sort(key=lambda s: -len(s[0].pattern))
     d.endings.sort(key=lambda s: -len(s[0].pattern))
     return d
@@ -111,16 +123,23 @@ def _caps(text: str) -> bool:
     return any(c.isalpha() for c in text) and text == text.upper()
 
 
-def _fill(tr: str, names: list[str], values: tuple[str, ...], d: Dictionary, caps: bool) -> str:
+def _fill(tr: str, names: list[str], values: tuple[str, ...], d: Dictionary, caps: bool) -> str | None:
+    """The translation with its slots filled, or None when a slot would leave an English sentence in the middle of it."""
     out = tr.upper() if caps else tr
     for name, got in zip(names, values):
         if name == "sensor":
             value = got  # a configured sensor name, not another phrase to translate
+        elif name == "names":
+            value = got.replace(" and ", d.exact.get(" and ", " and "))  # a list of names, joined in the house's language
         elif clock := _CLOCK.fullmatch(got):
             hour = int(clock[1]) % 12 + (12 if clock[3].lower() == "p" else 0)
             value = f"{hour:02d}:{clock[2] or '00'}"
         else:
-            value = (_one(got, d, split=False, depth=1) if got and any(c.isalpha() for c in got) else None) or got
+            value = _one(got, d, split=False, depth=1) if got and any(c.isalpha() for c in got) else None
+            # (an alarm's own words are the household's, whatever language they're in)
+            if value is None and "{" + name + "}" in tr and _SENTENCE.search(got) and tr != d.exact.get(ALARM_TIME):
+                return None
+            value = value or got
         for token in ("{" + name + "}", "{" + name.upper() + "}"):
             out = out.replace(token, value)
     return out
@@ -146,8 +165,9 @@ def _one(text: str, d: Dictionary, split: bool = True, depth: int = 0) -> str | 
     # keep the ending at the end rather than letting the sentence's last slot swallow it
     for rx, names, tr in d.endings:
         m = rx.search(text)
-        if m and m.start() > 0 and (head := _one(text[:m.start()], d, split=False, depth=depth + 1)) is not None:
-            return head + _fill(tr, names, m.groups(), d, False)
+        if (m and m.start() > 0 and (head := _one(text[:m.start()], d, split=False, depth=depth + 1)) is not None
+                and (end := _fill(tr, names, m.groups(), d, False)) is not None):
+            return head + end
     # Health's offline status and reason are independently catalogued. Match them
     # before a reason template can swallow the status as part of its first slot.
     head, separator, reason = text.partition(" — ")
@@ -158,18 +178,29 @@ def _one(text: str, d: Dictionary, split: bool = True, depth: int = 0) -> str | 
             return status + separator + (detail if detail is not None else reason)
     for rx, up, names, tr in d.slots:
         m = (up if caps else rx).match(text)
-        if m:
-            return _fill(tr, names, m.groups(), d, caps)
+        if m and (filled := _fill(tr, names, m.groups(), d, caps)) is not None:
+            return filled
     for rx, names, tr in d.openings:
         m = rx.match(text)
         if m and m.end() < len(text):
             rest = text[m.end():]
-            return _fill(tr, names, m.groups(), d, False) + (_one(rest, d, depth=depth + 1) or rest)
+            said = _one(rest, d, depth=depth + 1)
+            start = _fill(tr, names, m.groups(), d, False)
+            if start is not None and (said is not None or not _SENTENCE.search(rest)):
+                return start + (said or rest)
     for rx, names, tr in d.endings:
         m = rx.search(text)
         if m and m.start() > 0:
             head = text[:m.start()]
-            return (_one(head, d, depth=depth + 1) or head) + _fill(tr, names, m.groups(), d, False)
+            said = _one(head, d, depth=depth + 1)
+            end = _fill(tr, names, m.groups(), d, False)
+            if end is not None and (said is not None or not _SENTENCE.search(head)):
+                return (said or head) + end
+    # several sentences said together: all of them, or none
+    if split and len(parts := re.split(r"(?<=[.!?])\s+", text)) > 1:
+        done = [_one(p, d, split=False, depth=depth + 1) for p in parts]
+        if all(x is not None for x in done):
+            return " ".join(done)
     if split and " · " in text:
         parts = [p for p in text.split(" · ")]
         done = [_one(p.strip(), d, split=False, depth=depth + 1) for p in parts]

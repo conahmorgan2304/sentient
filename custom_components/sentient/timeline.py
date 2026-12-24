@@ -228,7 +228,7 @@ class Timeline:
         visit = log[0]
         self._seen_visit = visit.get("time")
         if visit.get("household"):
-            self.add("noticed", "Someone from the house went out the front door",
+            self.add("noticed", "Someone from the house came or went by the front door",
                      "not a visitor: the front door opened as the camera saw them")
             return
         who = f"{visit['name']} — " if visit.get("name") else ""
@@ -244,7 +244,7 @@ class Timeline:
         if visit.get("described_by"):
             text, detail = "Someone from the house was at the front door", "not a visitor: recognised on the camera"
         else:
-            text = "Someone from the house went out the front door"
+            text = "Someone from the house came or went by the front door"
             detail = "not a visitor: the front door opened as the camera saw them"
         item.update(kind="noticed", text=text, detail=detail)
         item.pop("phoned", None)

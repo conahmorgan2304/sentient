@@ -28,6 +28,7 @@ END = re.compile(
     r"nothing else|no more|(?:no|nope|nah) (?:thanks|thank you|i(?:'?m| am) (?:good|fine|okay|ok|alright|all right))|"
     r"(?:no )?i (?:don't|do not) need anything else|thanks|thank you)"
     r"(?: (?:please|thanks|thank you))?$", re.I)
+STOP_FIRST = re.compile(r"(?:(?:okay|ok|no|please)[, ]+)?(?:please )?stop listening(?: now| please)?[.!?]+\s+", re.I)
 # A stock sign-off the prompt already asks the AI not to use ("Let me know if you need anything else sorted."). It ends
 # no conversation and asks nothing, so when it trails a real answer it's taken off.
 STOCK_CLOSING = re.compile(
@@ -50,6 +51,7 @@ INFORMATION = re.compile(
     r"(?:what|why|how|when|where|who|which|is|are|was|were|has|have|does|do|"
     r"tell me|explain|describe|check|give me (?:a|an|the) (?:report|summary|update)|"
     r"security|system|health|status)\b", re.I)
+BARE_NO = re.compile(r"no[, ]+(?!(?:i meant|not that|actually|rather|instead|the other)\b)", re.I)
 CORRECTION = re.compile(r"^(?:no[, ]+|i meant\b|not that\b|actually[, ]+|rather[, ]+|instead[, ]+)", re.I)
 # Conversation cues (setting "Understand sign-offs, corrections and changes of subject", on by default).
 CONF_CUES = "conversation_cues"
@@ -106,6 +108,10 @@ def is_conversation_end(text, question='', persona='', language=None, cues=False
         value = re.sub(r"[^\w\s']", " ", value).strip("'")
         return " ".join(value.split())
 
+    # 24 Dec: "Stop listening. Not over emails." The first sentence is the whole request; the rest is the room talking.
+    # A real request after it still counts.
+    if (stop := STOP_FIRST.match(normalise(text))) and not (COMMAND.search(rest := text.strip()[stop.end():].strip()) or INFORMATION.search(rest)):
+        return True
     text = clean(text)
     name = clean(persona)
     if name:
@@ -182,6 +188,7 @@ class VoiceSession:
     clarification: dict | None = None
     clarification_resolution: dict | None = None
     follow_up_context: dict | None = None
+    unclear: int = 0  # times running the same "which one?" got nothing usable back
     correction: dict | None = None
     investigation: dict | None = None
     native_evidence: Followup | None = None
@@ -277,6 +284,9 @@ class Sessions:
         kind = classify(text) if connected else None
         if connected and not kind and cues and not change and CUE_CORRECTION.search(text):
             kind = 'correction'
+        if (kind == 'correction' and BARE_NO.match(text)
+                and not (session.goal or session.question or session.pending or session.last_action)):
+            kind = None  # nothing came before it to correct: just words that start with "no"
         if (connected and prior_follow.get('needs_clarification') and not kind
                 and not COMMAND.search(text) and not INFORMATION.search(text)):
             kind = 'clarification'

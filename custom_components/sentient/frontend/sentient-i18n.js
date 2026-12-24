@@ -63,6 +63,12 @@ function slotRe(parts, caps, anchor = "whole") {
 
 const ENDING_START = [" ", ",", ";", ".", ":", "!", "?", "—", "("];
 const OPENING_END = [" ", ":", "—"];
+// Words that make a leftover piece an English sentence rather than a name (the same list as phrases.py)
+const SENTENCE = new RegExp("(?<![\\w-])(?:i|i'll|i've|i'm|you|you've|it's|that's|is|are|was|were|has|have|had|will|goes|takes|went|"
+  + "keep|put|turn|turned|set|switch|open the|close the|way in|usually|about|around|the next|the last|"
+  + "start|stop|boil|dim|warm the|lock the|unlock the|play the|run the|send the|at \\d+%|to \\d+°)(?![\\w-])|"
+  + "\\w's (?:on|in|been|the|got|out|not)\\b|n't\\b", "i");
+const ALARM_TIME = "It's {a}. {b}.";
 const literal = (en) => en.replace(/\{[a-z]+\}|\{\d+\}/g, "").length;
 
 /** raw: { English: translation }. house: Sentient's own sentences, which may also be openings and endings. */
@@ -82,7 +88,7 @@ function compile(raw, house = null) {
     } else if (/\{[a-z]+\}/.test(en)) {
       const plain = slotRe(parts, false);
       // an alarm's wording is pinned to a clock time, so it goes first: "It's 5:45. Put the bins out." isn't "It's {a} out."
-      slots.push({ re: plain.re, reUp: slotRe(parts, true).re, names: plain.names, tr, n: en === "It's {a}. {b}." ? 1e6 : literal(en) });
+      slots.push({ re: plain.re, reUp: slotRe(parts, true).re, names: plain.names, tr, n: en === ALARM_TIME ? 1e6 : literal(en) });
     }
   };
   for (const [en, tr] of Object.entries(raw || {})) add(en, tr, false);
@@ -146,29 +152,39 @@ function slotValue(value, d) {
   return one(value, d, false) || value;
 }
 
+// null when this slot would leave an English sentence in the middle of a translation (half is worse than none)
+function slotPart(name, got, tr, d) {
+  if (name === "sensor" || /^\d+$/.test(name) || !/[A-Za-z]/.test(got)) return got;
+  if (name === "names") return got.replaceAll(" and ", d.exact.get(" and ") || " and ");
+  const value = slotValue(got, d);
+  if (value === got && tr.includes(`{${name}}`) && SENTENCE.test(got) && one(got, d, false) == null && tr !== d.exact.get(ALARM_TIME)) return null;
+  return value;
+}
+
 function slotted(text, d) {
   const caps = isCaps(text);
   for (const s of d.slots) {
     const m = (caps ? s.reUp : s.re).exec(text);
     if (!m) continue;
     let out = caps ? s.tr.toUpperCase() : s.tr;
+    let whole = true;
     s.names.forEach((name, k) => {
-      const got = m[k + 1];
-      const inner = name === "sensor" || /^\d+$/.test(name) ? got : slotValue(got, d);
+      const inner = slotPart(name, m[k + 1] || "", s.tr, d);
+      if (inner == null) { whole = false; return; }
       out = out.split(`{${caps ? name.toUpperCase() : name}}`).join(inner).split(`{${name}}`).join(inner);
     });
-    return out;
+    if (whole) return out;
   }
   return null;
 }
 
 function filled(tr, names, m, d) {
   let out = tr;
-  names.forEach((name, k) => {
-    const got = m[k + 1] || "";
-    const inner = /^\d+$/.test(name) || !/[A-Za-z]/.test(got) ? got : slotValue(got, d);
+  for (const [k, name] of names.entries()) {
+    const inner = slotPart(name, m[k + 1] || "", tr, d);
+    if (inner == null) return null;
     out = out.split(`{${name}}`).join(inner);
-  });
+  }
   return out;
 }
 
@@ -178,14 +194,16 @@ function fragments(text, d, depth) {
     const m = o.re.exec(text);
     if (m && m[0].length < text.length) {
       const rest = text.slice(m[0].length);
-      return filled(o.tr, o.names, m, d) + (one(rest, d, true, depth + 1) ?? rest);
+      const said = one(rest, d, true, depth + 1), start = filled(o.tr, o.names, m, d);
+      if (start != null && (said != null || !SENTENCE.test(rest))) return start + (said ?? rest);
     }
   }
   for (const e of d.endings || []) {
     const m = e.re.exec(text);
     if (m && m.index > 0) {
       const head = text.slice(0, m.index);
-      return (one(head, d, true, depth + 1) ?? head) + filled(e.tr, e.names, m, d);
+      const said = one(head, d, true, depth + 1), end = filled(e.tr, e.names, m, d);
+      if (end != null && (said != null || !SENTENCE.test(head))) return (said ?? head) + end;
     }
   }
   return null;
@@ -198,7 +216,8 @@ function ended(text, d, depth) {
     const m = e.re.exec(text);
     if (m && m.index > 0) {
       const head = one(text.slice(0, m.index), d, false, depth + 1);
-      if (head != null) return head + filled(e.tr, e.names, m, d);
+      const end = head == null ? null : filled(e.tr, e.names, m, d);
+      if (end != null) return head + end;
     }
   }
   return null;
@@ -218,7 +237,14 @@ function one(text, d, split = true, depth = 0) {
     }
   }
   const hit = slotted(text, d) ?? fragments(text, d, depth);
-  if (hit != null || !split || !text.includes(" · ")) return hit;
+  if (hit != null || !split) return hit;
+  // several sentences together: all of them, or none
+  const sentences = text.split(/(?<=[.!?])\s+/);
+  if (sentences.length > 1) {
+    const done = sentences.map((p) => one(p, d, false, depth + 1));
+    if (done.every((x) => x != null)) return done.join(" ");
+  }
+  if (!text.includes(" · ")) return null;
   let changed = false;
   const parts = text.split(" · ").map((p) => { const t = one(p.trim(), d, false); if (t != null) { changed = true; return t; } return p; });
   return changed ? parts.join(" · ") : null;

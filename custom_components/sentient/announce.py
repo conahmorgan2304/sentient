@@ -32,6 +32,9 @@ _LOGGER = logging.getLogger(__name__)
 _EVENTISH = ("event", "input_button", "button", "scene")
 HOLD_AFTER = 60  # seconds of quiet after an announcement
 OPEN_STATES = ("on", "open", "opening", "unlocked")
+# someone leaving can be seen up to five seconds before the door sensor opens. Later than this, whoever was on the
+# doorstep walked up to it (24 Dec: people who went in 7 s after reaching the step were logged as going out)
+DOOR_LAG = timedelta(seconds=6)
 SIGHTING_GRACE = 10  # seconds a doorstep sighting waits to see whether the skip door opens (someone going out)
 
 
@@ -162,9 +165,10 @@ class Announcements:
             opened = self._opened.get(skip)  # seen opening; see __init__
             why = None
             if st is not None and opened is not None and (
-                now - opened <= timedelta(seconds=float(item.get("skip_seconds") or 0)) or opened >= seen
+                opened - seen <= DOOR_LAG if opened >= seen
+                else now - opened <= timedelta(seconds=float(item.get("skip_seconds") or 0))
             ):
-                why = f"{st.name} had just opened — someone going out"
+                why = f"{st.name} had just opened — someone coming or going"
             if why:
                 # not counted as said: a doorbell press straight after must still get through
                 noted = self._skipped.get(item["id"])

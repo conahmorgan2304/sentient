@@ -84,13 +84,17 @@ class Rain:
             self._keep({k: v for k, v in self.said.items() if k not in shut})
         return {s.entity_id: s.name for s in states if s is not None and s.state == "on"}
 
+    def _unsaid(self, opened: dict[str, str], now: datetime) -> dict[str, str]:
+        """The ones not mentioned yet, or not for a long time."""
+        return {e: name for e, name in opened.items()
+                if (t := dt_util.parse_datetime(self.said.get(e, ""))) is None or not timedelta(0) <= now - t < AGAIN_AFTER}
+
     def _new(self, opened: dict[str, str], now: datetime) -> bool:
-        """Whether any of these is worth a word: not mentioned yet, or not for a long time."""
+        """Whether any of these is worth a word."""
         times = [t for v in self.said.values() if (t := dt_util.parse_datetime(v)) is not None]
         if any(timedelta(0) <= now - t < SETTLE for t in times):
             return False
-        return any((t := dt_util.parse_datetime(self.said.get(e, ""))) is None or not timedelta(0) <= now - t < AGAIN_AFTER
-                   for e in opened)
+        return bool(self._unsaid(opened, now))
 
     def open_now(self) -> list[str]:
         return list(self._open().values())
@@ -165,10 +169,15 @@ class Rain:
         rt = self._rt()
         if rt is None:
             return {"rain": True, "open": opened}
-        things = opened[0] if len(opened) == 1 else ", ".join(opened[:-1][:3]) + f" and {opened[-1]}"
-        verb = "is" if len(opened) == 1 else "are"
+        # 24 Dec: the same window was named three times in a morning, each time another one was opened
+        saying = now_open if force else self._unsaid(now_open, dt_util.utcnow())
+        if not saying:
+            return {"rain": True, "open": opened, "said": False}  # the new one was shut while the forecast was read
+        names = list(saying.values())
+        things = names[0] if len(names) == 1 else ", ".join(names[:-1][:3]) + f" and {names[-1]}"
+        verb = "is" if len(names) == 1 else "are"
         result = await rt.speech.async_say(
             f"Rain's on the way in the next hour, and the {things.lower()} {verb} open.", "normal", None, source="rain")
         if result.spoken:
-            self._keep({**self.said, **dict.fromkeys(now_open, dt_util.utcnow().isoformat())})
+            self._keep({**self.said, **dict.fromkeys(saying, dt_util.utcnow().isoformat())})
         return {"rain": True, "open": opened, "said": result.spoken}
