@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Tallenna perusennuste myöhempää tarkistusta varten",
  "Open window": "Avoin ikkuna",
  "Overlapping appliances": "Samanaikaiset laitteet",
- "What if?": "Entä jos?"
+ "What if?": "Entä jos?",
+ "Check device availability": "Tarkista laitteen saatavuus",
+ "Check unusual electricity use": "Selvitä poikkeava sähkönkulutus",
+ "Checkpoint saved": "Tarkistuspiste tallennettu",
+ "Device availability": "Laitteen saatavuus",
+ "Device name": "Laitteen nimi",
+ "Due: {a}": "Määräaika: {a}",
+ "Resume": "Jatka",
+ "Unusual electricity use": "Poikkeava sähkönkulutus",
+ "Waiting for evidence": "Odotetaan havaintoja",
+ "Expired": "Vanhentunut",
+ "Incomplete": "Keskeneräinen"
 }

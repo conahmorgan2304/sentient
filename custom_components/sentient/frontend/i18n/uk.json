@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Зберегти базовий прогноз для подальшої перевірки",
  "Open window": "Відчинене вікно",
  "Overlapping appliances": "Одночасна робота приладів",
- "What if?": "Що буде, якщо…?"
+ "What if?": "Що буде, якщо…?",
+ "Check device availability": "Перевірити доступність пристрою",
+ "Check unusual electricity use": "Перевірити незвичне споживання електроенергії",
+ "Checkpoint saved": "Контрольну точку збережено",
+ "Device availability": "Доступність пристрою",
+ "Device name": "Назва пристрою",
+ "Due: {a}": "Термін: {a}",
+ "Resume": "Продовжити",
+ "Unusual electricity use": "Незвичне споживання електроенергії",
+ "Waiting for evidence": "Очікування даних",
+ "Expired": "Термін сплив",
+ "Incomplete": "Неповні дані"
 }

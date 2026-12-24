@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Temel tahmini daha sonra kontrol etmek için sakla",
  "Open window": "Açık pencere",
  "Overlapping appliances": "Aynı anda çalışan cihazlar",
- "What if?": "Ya şöyle olursa?"
+ "What if?": "Ya şöyle olursa?",
+ "Check device availability": "Cihazın kullanılabilirliğini kontrol et",
+ "Check unusual electricity use": "Olağan dışı elektrik kullanımını incele",
+ "Checkpoint saved": "Kontrol noktası kaydedildi",
+ "Device availability": "Cihazın kullanılabilirliği",
+ "Device name": "Cihaz adı",
+ "Due: {a}": "Son tarih: {a}",
+ "Resume": "Sürdür",
+ "Unusual electricity use": "Olağan dışı elektrik kullanımı",
+ "Waiting for evidence": "Kanıt bekleniyor",
+ "Expired": "Süresi doldu",
+ "Incomplete": "Eksik"
 }

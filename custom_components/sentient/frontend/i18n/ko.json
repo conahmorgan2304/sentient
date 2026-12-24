@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "나중에 확인할 기준 예측 저장",
  "Open window": "열린 창문",
  "Overlapping appliances": "가전제품 동시 사용",
- "What if?": "만약에?"
+ "What if?": "만약에?",
+ "Check device availability": "기기 사용 가능 여부 확인",
+ "Check unusual electricity use": "비정상적인 전력 사용량 확인",
+ "Checkpoint saved": "체크포인트 저장됨",
+ "Device availability": "기기 사용 가능 여부",
+ "Device name": "기기 이름",
+ "Due: {a}": "기한: {a}",
+ "Resume": "재개",
+ "Unusual electricity use": "비정상적인 전력 사용량",
+ "Waiting for evidence": "관측 자료 대기 중",
+ "Expired": "만료됨",
+ "Incomplete": "미완료"
 }

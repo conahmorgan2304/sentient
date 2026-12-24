@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "保留基準預測以供稍後核對",
  "Open window": "開窗",
  "Overlapping appliances": "電器同時運轉",
- "What if?": "如果這樣呢？"
+ "What if?": "如果這樣呢？",
+ "Check device availability": "檢查裝置可用性",
+ "Check unusual electricity use": "檢查異常用電",
+ "Checkpoint saved": "已儲存檢查點",
+ "Device availability": "裝置可用性",
+ "Device name": "裝置名稱",
+ "Due: {a}": "到期：{a}",
+ "Resume": "繼續",
+ "Unusual electricity use": "異常用電",
+ "Waiting for evidence": "正在等待證據",
+ "Expired": "已過期",
+ "Incomplete": "不完整"
 }

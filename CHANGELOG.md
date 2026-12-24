@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.5
+
+- **Background investigations in Tasks.** Queue a bounded device availability or electricity check using the existing household records. The inbox shows its checkpoint and deadline. A cancelled check can be resumed before its deadline. Results stay in the inbox.
+
 ## 1.100.4
 
 - **Compare house scenarios on Mind.** Simulate a heating delay, extra heat loss from an open window, heating off or two appliance runs. Compare learned room estimates and available power measurements, see possible conflicts with heating goals, and optionally check a baseline prediction against later Recorder evidence.

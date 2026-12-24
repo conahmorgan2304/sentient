@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Bewaar de basisprognose om later te controleren",
  "Open window": "Open raam",
  "Overlapping appliances": "Apparaten tegelijk gebruiken",
- "What if?": "Wat als?"
+ "What if?": "Wat als?",
+ "Check device availability": "Beschikbaarheid van apparaat controleren",
+ "Check unusual electricity use": "Ongebruikelijk stroomverbruik onderzoeken",
+ "Checkpoint saved": "Controlepunt opgeslagen",
+ "Device availability": "Beschikbaarheid van apparaat",
+ "Device name": "Apparaatnaam",
+ "Due: {a}": "Vervalt: {a}",
+ "Resume": "Hervatten",
+ "Unusual electricity use": "Ongebruikelijk stroomverbruik",
+ "Waiting for evidence": "Wachten op gegevens",
+ "Expired": "Verlopen",
+ "Incomplete": "Onvolledig"
 }

@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Gem den oprindelige prognose til senere kontrol",
  "Open window": "Åbent vindue",
  "Overlapping appliances": "Samtidig brug af apparater",
- "What if?": "Hvad nu hvis?"
+ "What if?": "Hvad nu hvis?",
+ "Check device availability": "Kontrollér enhedens tilgængelighed",
+ "Check unusual electricity use": "Undersøg usædvanligt elforbrug",
+ "Checkpoint saved": "Kontrolpunkt gemt",
+ "Device availability": "Enhedens tilgængelighed",
+ "Device name": "Enhedens navn",
+ "Due: {a}": "Frist: {a}",
+ "Resume": "Genoptag",
+ "Unusual electricity use": "Usædvanligt elforbrug",
+ "Waiting for evidence": "Afventer oplysninger",
+ "Expired": "Udløbet",
+ "Incomplete": "Ufuldstændig"
 }

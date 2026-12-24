@@ -1028,6 +1028,7 @@
  "The Sentient page has a new look: the living orb in the middle, with your day drawn as a ring around it.",
  "The Sentient page's top bar now stays clear of a phone's status bar and notch, so the menu can always be opened in the Home Assistant app.",
  "The Settings forms, options, services and entity names are now fully translated into the same languages. Polish, German, Dutch, Italian and Portuguese are new, and the gaps in Spanish, French and Hungarian are filled.",
+ "The Task inbox can run optional checks of device availability and electricity use.",
  "The Thermal dashboard averages current thermostat readings and only the room sensors you select.",
  "The Timeline shows the evidence behind driveway checks and speaker announcements. Frigate labels can stay with the object that was actually tracked.",
  "The alarm",

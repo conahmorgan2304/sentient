@@ -2051,5 +2051,6 @@
  "No cases to review yet": "لا حالات للمراجعة بعد",
  "These tests use made-up examples. Household improvements are unverified.": "تستخدم الاختبارات أمثلة مصطنعة. لم تُتحقق تحسينات المنزل.",
  "Compare optional AI Task providers on verified speech tests.": "قارن مزوّدي المهام الاختياريين باختبارات كلام متحقّق منها.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "قارن سيناريوهات المنزل الاختيارية قبل تغيير مواعيد التدفئة أو الأجهزة."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "قارن سيناريوهات المنزل الاختيارية قبل تغيير مواعيد التدفئة أو الأجهزة.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "يمكن لصندوق المهام إجراء فحوص اختيارية لتوافر الأجهزة والكهرباء."
 }

@@ -2051,5 +2051,6 @@
  "No cases to review yet": "Chưa có trường hợp để xem xét",
  "These tests use made-up examples. Household improvements are unverified.": "Các phép thử dùng ví dụ giả lập. Chưa xác minh cải thiện trong nhà.",
  "Compare optional AI Task providers on verified speech tests.": "So sánh nhà cung cấp AI Task tuỳ chọn bằng các bài kiểm tra lời nói đã xác minh.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "So sánh các kịch bản tuỳ chọn trước khi thay đổi lịch sưởi hoặc thiết bị."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "So sánh các kịch bản tuỳ chọn trước khi thay đổi lịch sưởi hoặc thiết bị.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Hộp tác vụ có thể kiểm tra tình trạng thiết bị và lượng điện tiêu thụ theo tuỳ chọn."
 }

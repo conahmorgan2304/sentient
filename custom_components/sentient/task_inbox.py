@@ -23,7 +23,7 @@ DUPLICATE_WINDOW = timedelta(seconds=30)
 MAX_RECEIPTS = 40
 MAX_PENDING = 3
 TIMEOUT = 30
-_STATES = {"pending", "finished", "failed", "cancelled"}
+_STATES = {"pending", "finished", "failed", "cancelled", "incomplete", "expired"}
 _REPORT_REASONS = {
     "insufficient_comparable_days": "insufficient_history",
     "meter_unreadable": "meter_unreadable",
@@ -64,7 +64,7 @@ class TaskInbox:
         self._rows = {}
         self._snapshot = {"receipts": []}
         self._tasks = {}
-        self._morning_timers = {}
+        self._timers = {}
         self._lock = asyncio.Lock()
         self._expiry = None
         self._stopped = False
@@ -114,6 +114,10 @@ class TaskInbox:
             receipt = {key: row[key] for key in ("id", "owner", "status", "requested_at")}
             if (ended := _time(row.get("ended_at"))) is not None and stamp <= ended <= now:
                 receipt["ended_at"] = ended.isoformat()
+            if row.get("kind") == "investigation":
+                if self._load_investigation(row, receipt, now):
+                    self._rows[receipt["id"]] = receipt
+                continue
             if row.get("kind") == "morning":
                 if self._load_morning(row, receipt, now):
                     self._rows[receipt["id"]] = receipt
@@ -133,12 +137,23 @@ class TaskInbox:
             if row.get("kind") == "morning" and row["status"] == "pending":
                 self._schedule_morning(row)
 
-    def listing(self, owner):
+    def listing(self, owner, user=None):
         cutoff = dt_util.utcnow() - RETENTION
-        return [{k: v for k, v in row.items() if k not in {"owner", "room", "binding", "periods"}}
-                for row in reversed(self._rows.values())
-                if row["owner"] == owner and _time(row["requested_at"]) > cutoff
-                and (row.get("kind") != "morning" or self._morning_visible(row))]
+        result = []
+        for row in reversed(self._rows.values()):
+            if row["owner"] != owner or _time(row["requested_at"]) <= cutoff:
+                continue
+            if row.get("kind") == "morning" and not self._morning_visible(row):
+                continue
+            if row.get("kind") == "investigation":
+                if not user or not self.investigations_on():
+                    continue
+                if row["question"] == "availability":
+                    source = self._investigation_source(row, user)
+                    if not source or self._binding(source) != row["binding"]:
+                        continue
+            result.append({k: v for k, v in row.items() if k not in {"owner", "room", "binding", "periods"}})
+        return result
 
     def _save(self):
         # Older Home Assistant versions call the save function from a thread.
@@ -167,7 +182,7 @@ class TaskInbox:
             raise OSError("Task inbox storage is unavailable") from err
 
     def _remove(self, key):
-        if timer := self._morning_timers.pop(key, None):
+        if timer := self._timers.pop(key, None):
             timer()
         if task := self._tasks.pop(key, None):
             task.cancel()
@@ -182,7 +197,7 @@ class TaskInbox:
         for key, row in tuple(self._rows.items()):
             if row["status"] != "pending":
                 continue
-            if timer := self._morning_timers.pop(key, None):
+            if timer := self._timers.pop(key, None):
                 timer()
             if task := self._tasks.pop(key, None):
                 task.cancel()
@@ -226,31 +241,35 @@ class TaskInbox:
             self._expiry = None
         self.cancel_pending(preserve_mornings=True)
 
-    async def async_change(self, owner, operation, key=None, *, room=None):
+    async def async_change(self, owner, operation, key=None, *, room=None, question=None, subject=None, hours=1, user=None):
         async with self._lock:
             if not self.visible():
                 raise HomeAssistantError("Task inbox is unavailable")
             if operation == "list":
-                return self.listing(owner)
+                return self.listing(owner, user)
             if operation == "start":
                 await self._start(owner)
             elif operation == "investigate":
                 await self._start_morning(owner, room)
+            elif operation == "background":
+                await self._start_investigation(owner, question, subject, hours)
             else:
                 row = self._rows.get(key)
                 if row is None or row["owner"] != owner or (row["status"] == "pending") != (operation == "cancel"):
                     raise HomeAssistantError("Task receipt is unavailable")
                 if operation == "cancel":
-                    if timer := self._morning_timers.pop(key, None):
+                    if timer := self._timers.pop(key, None):
                         timer()
                     if task := self._tasks.pop(key, None):
                         task.cancel()
                     self._end(key, "cancelled", reason="cancelled")
+                elif operation == "resume":
+                    await self._resume_investigation(row)
                 else:
                     self._remove(key)
                     self._save()
                 await self.async_flush()
-            return self.listing(owner) if self.visible() else []
+            return self.listing(owner, user) if self.visible() else []
 
     async def _start(self, owner):
         rt = self.entry.runtime_data
@@ -386,13 +405,13 @@ class TaskInbox:
 
         @callback
         def start(_now):
-            self._morning_timers.pop(key, None)
+            self._timers.pop(key, None)
             if self.visible() and self._rows.get(key) is row:
                 self._tasks[key] = self.entry.async_create_background_task(
                     self.hass, self._run_morning(row), "Sentient morning heating investigation", eager_start=False,
                 )
 
-        self._morning_timers[key] = async_track_point_in_utc_time(
+        self._timers[key] = async_track_point_in_utc_time(
             self.hass, start, max(dt_util.utcnow(), _time(row["due"])),
         )
 
@@ -423,3 +442,242 @@ class TaskInbox:
                 await self.async_flush()
             except OSError:
                 _LOGGER.warning("Sentient could not save a morning investigation receipt")
+
+    def investigations_on(self):
+        opts = self.entry.runtime_data.options
+        return (not self._stopped and opts.get(CONF_TASK_INBOX) and opts.get("background_investigations")
+                and opts.get("unified_evidence") and opts.get("evidence_investigation"))
+
+    @callback
+    def clear_investigations(self):
+        removed = [key for key, row in self._rows.items() if row.get("kind") == "investigation"]
+        for key in removed:
+            self._remove(key)
+        if removed:
+            self._save()
+        return bool(removed)
+
+    async def _investigation_user(self, owner):
+        user = await self.hass.auth.async_get_user(owner)
+        return user if user and user.is_active and user.is_admin and not user.system_generated else None
+
+    def _investigation_source(self, row, user):
+        from homeassistant.auth.permissions.const import POLICY_READ
+
+        from .investigation import availability_source
+
+        return availability_source(self.hass, self.entry.runtime_data, row["subject"],
+                                   lambda entity: user.permissions.check_entity(entity, POLICY_READ))
+
+    @staticmethod
+    def _binding(source):
+        return [source.entity, source.binding[0], source.registered_at.isoformat()]
+
+    def _load_investigation(self, row, receipt, now):
+        if not self.investigations_on() or row.get("question") not in ("availability", "electricity"):
+            return False
+        start, due, end, deadline = (_time(row.get(key)) for key in ("requested_at", "due", "window_end", "deadline"))
+        step = row.get("checkpoint")
+        if not (start and due and end and deadline and start <= due <= deadline <= start + timedelta(hours=14)
+                and type(step) is int and 0 <= step <= 2):
+            return False
+        if row["question"] == "electricity":
+            window_start = _time(row.get("window_start"))
+            hour = timedelta(hours=1)
+            if not (window_start and start <= window_start < start + hour
+                    and window_start.replace(minute=0, second=0, microsecond=0) == window_start
+                    and hour <= end - window_start <= 12 * hour and (end - window_start) % hour == timedelta(0)
+                    and end <= due <= deadline <= end + timedelta(minutes=15)):
+                return False
+            receipt["window_start"] = window_start.isoformat()
+        elif not due <= end <= deadline <= start + timedelta(hours=13):
+            return False
+        receipt.update(kind="investigation", question=row["question"], due=due.isoformat(),
+                       deadline=deadline.isoformat(), window_end=end.isoformat(), checkpoint=step)
+        if row["question"] == "availability":
+            name = row.get("subject")
+            binding = row.get("binding")
+            if (not isinstance(name, str) or not 1 <= len(name) <= 64 or not isinstance(binding, list)
+                    or len(binding) != 3 or not all(isinstance(part, str) for part in binding)):
+                return False
+            receipt.update(subject=name, binding=binding)
+        if receipt["status"] == "pending":
+            receipt.update(status="expired" if now > deadline else "cancelled", reason="interrupted",
+                           ended_at=now.isoformat())
+        if receipt["status"] in ("finished", "incomplete") and isinstance(row.get("summary"), str):
+            receipt["summary"] = row["summary"][:800]
+        return True
+
+    async def _start_investigation(self, owner, question, subject, hours):
+        from .voice_locale import clean
+
+        if not self.investigations_on() or question not in ("availability", "electricity"):
+            raise HomeAssistantError("Background investigations are turned off")
+        user = await self._investigation_user(owner)
+        if user is None:
+            raise HomeAssistantError("The investigation is private")
+        name = clean(subject or "").removeprefix("the ") if question == "availability" else ""
+        now = dt_util.utcnow()
+        key = uuid4().hex
+        row = {"id": key, "owner": owner, "requested_at": now.isoformat(), "status": "pending",
+               "kind": "investigation", "question": question, "checkpoint": 0}
+        if question == "availability":
+            row["subject"] = name
+            if not name or (source := self._investigation_source(row, user)) is None:
+                raise HomeAssistantError("Choose one exact, exposed device you have permission to read")
+            row["binding"] = self._binding(source)
+        if not self.visible() or not self.investigations_on():
+            raise HomeAssistantError("The investigation is private")
+        if any(r["owner"] == owner and r.get("kind") == "investigation" and r.get("question") == question
+               and r.get("subject", "") == name and (r["status"] == "pending"
+                   or now - _time(r["requested_at"]) < DUPLICATE_WINDOW)
+               for r in self._rows.values()):
+            return
+        if self._investigation_busy() or len(self._rows) >= MAX_RECEIPTS:
+            raise HomeAssistantError("Task inbox is busy")
+        if question == "availability":
+            end = now + timedelta(hours=hours)
+            due, deadline = now + (end - now) / 2, end + timedelta(minutes=5)
+        else:
+            start = now.replace(minute=0, second=0, microsecond=0)
+            if start < now:
+                start += timedelta(hours=1)
+            end = start + timedelta(hours=hours)
+            due, deadline = end + timedelta(minutes=5), end + timedelta(minutes=15)
+            row["window_start"] = start.isoformat()
+        row.update(due=due.isoformat(), window_end=end.isoformat(), deadline=deadline.isoformat())
+        self._rows[key] = row
+        await self._persist_investigation(row)
+
+    def _investigation_busy(self):
+        return sum(row["status"] == "pending" for row in self._rows.values()) >= MAX_PENDING
+
+    async def _persist_investigation(self, row):
+        key = row["id"]
+        self._save()
+        try:
+            await self.async_flush()
+        except (OSError, asyncio.CancelledError):
+            if self._rows.get(key) is row:
+                self._end(key, "cancelled", reason="interrupted")
+            raise
+        if self._rows.get(key) is row and self.visible() and self.investigations_on():
+            self._schedule_investigation(row)
+
+    async def _resume_investigation(self, row):
+        if row.get("kind") != "investigation" or row["status"] != "cancelled" or not self.investigations_on():
+            raise HomeAssistantError("This investigation cannot be resumed")
+        now = dt_util.utcnow()
+        if now > _time(row["deadline"]):
+            self._end(row["id"], "expired")
+            await self.async_flush()
+            return
+        if self._investigation_busy():
+            raise HomeAssistantError("Task inbox is busy")
+        revived = {k: v for k, v in row.items() if k not in {"ended_at", "reason", "summary"}}
+        revived["status"] = "pending"
+        self._rows[row["id"]] = revived
+        await self._persist_investigation(revived)
+
+    def _schedule_investigation(self, row):
+        key = row["id"]
+
+        @callback
+        def wake(_now):
+            self._timers.pop(key, None)
+            if self._rows.get(key) is row and self.visible() and self.investigations_on():
+                self._tasks[key] = self.entry.async_create_background_task(
+                    self.hass, self._run_investigation(row), "Sentient background investigation", eager_start=False,
+                )
+        self._timers[key] = async_track_point_in_utc_time(self.hass, wake, max(dt_util.utcnow(), _time(row["due"])))
+
+    async def _run_investigation(self, row):
+        from types import SimpleNamespace
+
+        from homeassistant.core import Context
+
+        from . import investigation, room_heating_history
+        from .request_evidence import privacy_stamp
+
+        key, rt = row["id"], self.entry.runtime_data
+        stamp = privacy_stamp(rt)
+
+        def current():
+            return (self._rows.get(key) is row and self.visible() and self.investigations_on()
+                    and privacy_stamp(rt) == stamp)
+
+        def source_for(user):
+            if user is None:
+                return None
+            source = self._investigation_source(row, user)
+            return source if source and self._binding(source) == row["binding"] else None
+
+        try:
+            deadline = _time(row["deadline"])
+            now = dt_util.utcnow()
+            if now > deadline:
+                self._end(key, "expired")
+                return
+            user = await self._investigation_user(row["owner"])
+            if user is None or not current():
+                return
+            start, end = _time(row["requested_at"]), _time(row["window_end"])
+            if row["question"] == "availability":
+                source = source_for(user)
+                if source is None:
+                    return
+                if now < end:
+                    checkpoint = {**row, "checkpoint": 1, "due": end.isoformat()}
+                    self._rows[key] = checkpoint
+                    await self._persist_investigation(checkpoint)
+                    return
+                read = await room_heating_history._read(self.hass, source, start, end)
+                if not current() or source_for(await self._investigation_user(row["owner"])) != source or not current():
+                    return
+                read = room_heating_history._recheck(self.hass, source.entity, read)
+                proof = investigation.availability_records(read, start, end)
+                unavailable, usable = len(proof["unavailable"]), len(proof["observed"])
+                status = "finished" if (unavailable or usable) and not read.issue else "incomplete"
+                summary = (f"Recorder kept {unavailable} unavailable reports and {usable} usable reports in the window. "
+                           "The reports cannot establish continuous availability between readings.")
+                if read.issue:
+                    summary += " Part of the window could not be verified."
+            else:
+                plan = investigation.Plan("electricity", "electricity use", "window", ("Energy dashboard grid import",))
+                request = SimpleNamespace(context=Context(user_id=user.id), device_id=None, satellite_id=None)
+                result = await investigation.async_investigate(self.hass, rt, request, plan,
+                                                               energy_bounds=(_time(row["window_start"]), end))
+                if not current() or not await self._investigation_user(row["owner"]) or not current():
+                    return
+                if isinstance(result, investigation.Finding):
+                    status = "finished" if result.coverage[0].status == "available" else "incomplete"
+                    # Only the aggregate grid conclusion, its coverage and its uncertainty survive.
+                    summary = f"{result.report} {result.coverage[0].detail} {result.unknown}"
+                else:
+                    status, summary = "incomplete", "No authorised electricity evidence was available for this window."
+                if status == "incomplete" and row["checkpoint"] == 0:
+                    retry = max(dt_util.utcnow() + timedelta(minutes=1), end + timedelta(minutes=10))
+                    if retry < deadline:
+                        checkpoint = {**row, "checkpoint": 1, "due": retry.isoformat()}
+                        self._rows[key] = checkpoint
+                        await self._persist_investigation(checkpoint)
+                        return
+            if current():
+                if dt_util.utcnow() > deadline:
+                    self._end(key, "expired")
+                else:
+                    self._end(key, status, checkpoint=2, summary=summary[:800])
+        except asyncio.CancelledError:
+            raise
+        except Exception:  # no provider strings, credentials or raw evidence in a task receipt
+            if current():
+                self._end(key, "incomplete", reason="unavailable")
+        finally:
+            if self._tasks.get(key) is asyncio.current_task():
+                self._tasks.pop(key, None)
+            if self._rows.get(key) is row:
+                self._end(key, "cancelled", reason="interrupted")
+            try:
+                await self.async_flush()
+            except OSError:
+                _LOGGER.warning("Sentient could not save a background investigation receipt")

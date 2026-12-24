@@ -112,7 +112,7 @@ def _permission(hass, rt, incoming):
     return check
 
 
-async def async_investigate(hass, rt, incoming, plan):
+async def async_investigate(hass, rt, incoming, plan, *, energy_bounds=None):
     permit = _permission(hass, rt, incoming)
     readable, error = await permit()
     if error:
@@ -138,7 +138,7 @@ async def async_investigate(hass, rt, incoming, plan):
         return await _cold_room(hass, rt, plan, permit, readable)
     if plan.kind == "availability":
         return await _availability(hass, rt, plan, permit, readable)
-    return await _electricity(hass, plan, permit, readable)
+    return await _electricity(hass, plan, permit, readable, bounds=energy_bounds)
 
 
 def _count(plan, receipt):
@@ -390,18 +390,33 @@ def _meters_allowed(hass, meters, readable):
             and visible_for_monitoring(state, True)}
 
 
-async def _electricity(hass, plan, permit, readable):
+async def _electricity(hass, plan, permit, readable, *, bounds=None):
     try:
         async with asyncio.timeout(2):
             prefs = await energy._prefs(hass)
     except TimeoutError:
         prefs = {}
     grid = energy._grid(prefs)
-    windows, end = _energy_windows(dt_util.utcnow())
+    if bounds is None:
+        windows, end = _energy_windows(dt_util.utcnow())
+        interval = "today"
+        reference = "comparable days"
+    else:
+        begin, end = bounds
+        hour = timedelta(hours=1)
+        count = (end - begin) // hour
+        if not (0 < count <= 12 and begin.replace(minute=0, second=0, microsecond=0) == begin
+                and begin + count * hour == end <= dt_util.utcnow()):
+            return Finding("I couldn't verify a grid-import comparison for that interval.",
+                           (Source(plan.sources[0], "unavailable", "It needs a completed whole-hour window."),), (), "")
+        windows = [tuple(begin + offset * hour - timedelta(days=day) for offset in range(count))
+                   for day in range(energy.DAYS + 1)]
+        interval = f"from {dt_util.as_local(begin):%d %B %H:%M %Z} to {dt_util.as_local(end):%d %B %H:%M %Z}"
+        reference = "earlier windows covering the same UTC hours"
     unknown = "Electricity imports alone cannot distinguish higher demand from lower local generation or battery changes."
     if (not energy.enabled(hass) or not grid or len(grid) > _MAX_METERS
             or _meters_allowed(hass, grid, readable) != grid or not windows[0]):
-        return Finding("I couldn't verify a grid-import comparison for today.",
+        return Finding(f"I couldn't verify a grid-import comparison {interval}.",
                        (Source(plan.sources[0], "unavailable", "It needs a completed hour and authorised, recorded grid meters."),),
                        (), unknown)
     start = min(window[0] for window in windows if window)
@@ -411,18 +426,20 @@ async def _electricity(hass, plan, permit, readable):
         return error
     if _meters_allowed(hass, grid, readable) != grid:
         return PRIVATE
-    today, baseline, days = _compare_energy(rows, grid, windows)
-    if today is None or baseline is None:
-        return Finding("I couldn't verify that today's imports were unusual.", (
-            Source(plan.sources[0], "partial" if rows else "unavailable",
-                   f"I found {days} complete comparison days. This needs complete readings today and at least three comparable days."),
-        ), (), unknown)
-    unusual = today >= energy.MIN_KWH and today >= energy.UNUSUAL * max(baseline, 0.05)
+    imported, baseline, days = _compare_energy(rows, grid, windows)
+    if imported is None or baseline is None:
+        detail = (f"I found {days} complete comparison days. This needs complete readings today and at least three comparable days."
+                  if bounds is None else
+                  f"I found {days} complete {reference}. The requested window and at least three earlier windows need complete readings.")
+        return Finding(f"I couldn't verify whether imports were unusual {interval}.",
+                       (Source(plan.sources[0], "partial" if rows else "unavailable", detail),), (), unknown)
+    unusual = imported >= energy.MIN_KWH and imported >= energy.UNUSUAL * max(baseline, 0.05)
+    observed = f"by {heating._clock(end)}" if bounds is None else interval
     sources = [Source(plan.sources[0], "available",
-                      f"The meter recorded {today:.2f} kWh by {heating._clock(end)} versus a median of {baseline:.2f} kWh "
-                      f"over {days} comparable days.")]
+                      f"The meter recorded {imported:.2f} kWh {observed} versus a median of {baseline:.2f} kWh "
+                      f"over {days} {reference}.")]
     comparisons = []
-    if unusual:
+    if unusual and bounds is None:
         devices = energy._devices(prefs, hass)
         eligible = _meters_allowed(hass, devices.keys() - grid, readable)
         chosen = sorted(eligible)[:_MAX_METERS - len(grid)]
@@ -445,5 +462,6 @@ async def _electricity(hass, plan, permit, readable):
         for extra, meter, compared in sorted(excess, reverse=True)[:2]:
             comparisons.append(f"{devices[meter]} recorded {extra:.2f} kWh above its median over {compared} comparable days. "
                                "It may contribute to the change. Device meters can overlap.")
-    report = "Today's grid imports were unusually high." if unusual else "Today's grid imports didn't meet the unusual-use threshold."
+    report = ("Today's grid imports" if bounds is None else "Grid imports in the requested window")
+    report += " were unusually high." if unusual else " didn't meet the unusual-use threshold."
     return Finding(report, tuple(sources), tuple(comparisons), unknown)

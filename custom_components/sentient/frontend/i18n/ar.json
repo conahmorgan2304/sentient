@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "احتفظ بالتوقع المرجعي للتحقق لاحقاً",
  "Open window": "نافذة مفتوحة",
  "Overlapping appliances": "أجهزة تعمل في الوقت نفسه",
- "What if?": "ماذا لو؟"
+ "What if?": "ماذا لو؟",
+ "Check device availability": "تحقق من توفر الجهاز",
+ "Check unusual electricity use": "تحقق من الاستخدام غير المعتاد للكهرباء",
+ "Checkpoint saved": "حُفظت نقطة التحقق",
+ "Device availability": "توفر الجهاز",
+ "Device name": "اسم الجهاز",
+ "Due: {a}": "الموعد: {a}",
+ "Resume": "استئناف",
+ "Unusual electricity use": "استخدام غير معتاد للكهرباء",
+ "Waiting for evidence": "في انتظار الأدلة",
+ "Expired": "منتهي الصلاحية",
+ "Incomplete": "غير مكتمل"
 }

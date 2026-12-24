@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Αποθήκευση της αρχικής πρόβλεψης για μελλοντικό έλεγχο",
  "Open window": "Ανοιχτό παράθυρο",
  "Overlapping appliances": "Ταυτόχρονη λειτουργία συσκευών",
- "What if?": "Τι θα γινόταν αν;"
+ "What if?": "Τι θα γινόταν αν;",
+ "Check device availability": "Έλεγχος διαθεσιμότητας συσκευής",
+ "Check unusual electricity use": "Έλεγχος ασυνήθιστης κατανάλωσης ρεύματος",
+ "Checkpoint saved": "Το σημείο ελέγχου αποθηκεύτηκε",
+ "Device availability": "Διαθεσιμότητα συσκευής",
+ "Device name": "Όνομα συσκευής",
+ "Due: {a}": "Προθεσμία: {a}",
+ "Resume": "Συνέχιση",
+ "Unusual electricity use": "Ασυνήθιστη κατανάλωση ρεύματος",
+ "Waiting for evidence": "Αναμονή για στοιχεία",
+ "Expired": "Έληξε",
+ "Incomplete": "Ημιτελές"
 }

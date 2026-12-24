@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "שמירת התחזית הבסיסית לבדיקה מאוחרת יותר",
  "Open window": "חלון פתוח",
  "Overlapping appliances": "הפעלת מכשירים במקביל",
- "What if?": "מה יקרה אם?"
+ "What if?": "מה יקרה אם?",
+ "Check device availability": "בדיקת זמינות המכשיר",
+ "Check unusual electricity use": "בדיקת צריכת חשמל חריגה",
+ "Checkpoint saved": "נקודת הבדיקה נשמרה",
+ "Device availability": "זמינות המכשיר",
+ "Device name": "שם המכשיר",
+ "Due: {a}": "מועד: {a}",
+ "Resume": "המשך",
+ "Unusual electricity use": "צריכת חשמל חריגה",
+ "Waiting for evidence": "ממתין לנתונים",
+ "Expired": "פג תוקף",
+ "Incomplete": "לא הושלם"
 }

@@ -230,6 +230,7 @@ from .const import (
     CONF_CRITICAL,
     CONF_ENERGY,
     CONF_TASK_INBOX,
+    CONF_BACKGROUND_INVESTIGATIONS,
     CONF_UTILITY,
     CONF_UTILITY_LEAK,
     CONF_UTILITY_METERS,
@@ -398,7 +399,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
     ]),
     ("heating", "Heating", "mdi:radiator", "Switches for the heating features. The thermostats, night temperature, comfort temperature, time limits and warm-by times, and the heating schedule, are on the House tab.", [
         CONF_ROOM_HEATING_HISTORY, CONF_PREHEAT, CONF_HEATING_SCHEDULE, CONF_HEATING_GRAPH, CONF_HEATING_REVERT, "warming_check", "window_heating", "window_heating_minutes",
-        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", "heating_burn_kw", CONF_TASK_INBOX,
+        "heating_energy_sensor", "heating_measurement_date", "heating_energy_price_kwh", "heating_burn_kw", CONF_TASK_INBOX, CONF_BACKGROUND_INVESTIGATIONS,
     ]),
     ("heating_zones", "Heating zones", "mdi:radiator", "Which thermostats Sentient looks after, the comfort temperature, the time limit and when the house should be warm by. Shown on the House tab.", [
         CONF_HEATING_ENTITIES, CONF_HEATING_NIGHT_TEMP, CONF_HEATING_REVERT_DAY, CONF_HEATING_REVERT_NIGHT, CONF_HEATING_LIMIT, CONF_COMFORT_TEMP, CONF_WARM_BY_WEEKDAYS, CONF_WARM_BY_WEEKENDS,
@@ -886,7 +887,10 @@ async def ws_heating_energy_comparison(hass: HomeAssistant, connection, msg: dic
 
 @websocket_api.websocket_command({
     vol.Required("type"): "sentient/tasks/inbox",
-    vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss", "investigate")),
+    vol.Optional("operation", default="list"): vol.In(("list", "start", "cancel", "dismiss", "investigate", "background", "resume")),
+    vol.Optional("question"): vol.In(("availability", "electricity")),
+    vol.Optional("subject"): vol.All(str, vol.Length(min=1, max=64)),
+    vol.Optional("hours", default=1): vol.All(vol.Coerce(int), vol.Range(min=1, max=12)),
     vol.Optional("room"): vol.All(str, vol.Length(min=1, max=64)),
     vol.Optional("receipt_id"): str,
 })
@@ -905,7 +909,8 @@ async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
         return
     try:
         inbox = entry.runtime_data.task_inbox
-        receipts = await inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"), room=msg.get("room"))
+        receipts = await inbox.async_change(user.id, msg["operation"], msg.get("receipt_id"), room=msg.get("room"),
+                                            question=msg.get("question"), subject=msg.get("subject"), hours=msg["hours"], user=user)
     except HomeAssistantError as err:
         connection.send_error(msg["id"], "unavailable", str(err))
         return
@@ -915,6 +920,8 @@ async def ws_task_inbox(hass: HomeAssistant, connection, msg: dict[str, Any]) ->
     result = {"receipts": receipts, "prerequisite": inbox.prerequisite() if inbox.visible() else None}
     if inbox.visible() and entry.runtime_data.options.get("room_heating_history"):
         result["morning_investigation"] = True
+    if inbox.visible() and inbox.investigations_on():
+        result["background_investigations"] = True
     connection.send_result(msg["id"], result)
 
 
@@ -2050,6 +2057,7 @@ DEPENDS: dict[str, str] = {
     "ask_first_label": "ask_first_by_label",
     "goal_plans": "house_model",
     CONF_HOUSE_SCENARIOS: "house_model",
+    CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",
     "alarm_ring": "morning_alarms",

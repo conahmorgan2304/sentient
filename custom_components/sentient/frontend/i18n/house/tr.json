@@ -2051,5 +2051,6 @@
  "No cases to review yet": "İncelenecek örnek yok",
  "These tests use made-up examples. Household improvements are unverified.": "Bu sınamalar uydurma örnekler kullanır. Evdeki iyileşmeler doğrulanmadı.",
  "Compare optional AI Task providers on verified speech tests.": "İsteğe bağlı AI Task sağlayıcılarını doğrulanmış konuşma sınamalarıyla karşılaştırın.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "Isıtma veya cihaz programlarını değiştirmeden önce isteğe bağlı senaryoları karşılaştırın."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "Isıtma veya cihaz programlarını değiştirmeden önce isteğe bağlı senaryoları karşılaştırın.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Görev kutusu isteğe bağlı olarak cihaz erişilebilirliğini ve elektrik kullanımını inceleyebilir."
 }

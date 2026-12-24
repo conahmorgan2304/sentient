@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Spara grundprognosen för senare kontroll",
  "Open window": "Öppet fönster",
  "Overlapping appliances": "Apparater som körs samtidigt",
- "What if?": "Tänk om?"
+ "What if?": "Tänk om?",
+ "Check device availability": "Kontrollera enhetens tillgänglighet",
+ "Check unusual electricity use": "Undersök ovanlig elförbrukning",
+ "Checkpoint saved": "Kontrollpunkt sparad",
+ "Device availability": "Enhetens tillgänglighet",
+ "Device name": "Enhetsnamn",
+ "Due: {a}": "Sista tid: {a}",
+ "Resume": "Återuppta",
+ "Unusual electricity use": "Ovanlig elförbrukning",
+ "Waiting for evidence": "Väntar på underlag",
+ "Expired": "Utgånget",
+ "Incomplete": "Ofullständig"
 }

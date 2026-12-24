@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Salva la previsione di riferimento per una verifica successiva",
  "Open window": "Finestra aperta",
  "Overlapping appliances": "Elettrodomestici in uso contemporaneamente",
- "What if?": "Che cosa succede se…?"
+ "What if?": "Che cosa succede se…?",
+ "Check device availability": "Verifica la disponibilità del dispositivo",
+ "Check unusual electricity use": "Verifica il consumo elettrico anomalo",
+ "Checkpoint saved": "Punto di controllo salvato",
+ "Device availability": "Disponibilità del dispositivo",
+ "Device name": "Nome del dispositivo",
+ "Due: {a}": "Scadenza: {a}",
+ "Resume": "Riprendi",
+ "Unusual electricity use": "Consumo elettrico anomalo",
+ "Waiting for evidence": "In attesa di riscontri",
+ "Expired": "Scaduto",
+ "Incomplete": "Incompleto"
 }

@@ -33,6 +33,7 @@ CONF_DUCK_MEDIA = "duck_media"
 CONF_CRITICAL = "critical_alerts"
 CONF_ENERGY = "energy_insight"
 CONF_TASK_INBOX = "task_inbox"
+CONF_BACKGROUND_INVESTIGATIONS = "background_investigations"
 CONF_UTILITY = "utility_insight"  # water, gas and heat meters
 CONF_UTILITY_LEAK = "utility_leak_alerts"
 CONF_UTILITY_METERS = "utility_meters"

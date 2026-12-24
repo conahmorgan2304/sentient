@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Păstrează prognoza de referință pentru verificare ulterioară",
  "Open window": "Fereastră deschisă",
  "Overlapping appliances": "Aparate folosite simultan",
- "What if?": "Ce se întâmplă dacă…?"
+ "What if?": "Ce se întâmplă dacă…?",
+ "Check device availability": "Verifică disponibilitatea dispozitivului",
+ "Check unusual electricity use": "Verifică utilizarea neobișnuită a energiei electrice",
+ "Checkpoint saved": "Punct de control salvat",
+ "Device availability": "Disponibilitatea dispozitivului",
+ "Device name": "Numele dispozitivului",
+ "Due: {a}": "Termen: {a}",
+ "Resume": "Reia",
+ "Unusual electricity use": "Utilizare neobișnuită a energiei electrice",
+ "Waiting for evidence": "Se așteaptă dovezi",
+ "Expired": "Expirat",
+ "Incomplete": "Incomplet"
 }

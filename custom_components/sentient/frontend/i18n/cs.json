@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "Uložit výchozí odhad k pozdější kontrole",
  "Open window": "Otevřené okno",
  "Overlapping appliances": "Souběh spotřebičů",
- "What if?": "Co kdyby?"
+ "What if?": "Co kdyby?",
+ "Check device availability": "Zkontrolovat dostupnost zařízení",
+ "Check unusual electricity use": "Prověřit neobvyklou spotřebu elektřiny",
+ "Checkpoint saved": "Kontrolní bod uložen",
+ "Device availability": "Dostupnost zařízení",
+ "Device name": "Název zařízení",
+ "Due: {a}": "Termín: {a}",
+ "Resume": "Pokračovat",
+ "Unusual electricity use": "Neobvyklá spotřeba elektřiny",
+ "Waiting for evidence": "Čeká se na podklady",
+ "Expired": "Vypršelo",
+ "Incomplete": "Nedokončeno"
 }

@@ -7,8 +7,8 @@ Base revision: `b12415446f62111a172fdc8fd7b2db9c08aa8daa` (1.99.1).
 | 1 | Evidence-led investigation | [x] Local, bounded question plans; source coverage; competing explanations; cold rooms, unusual electricity use, availability and contact counts; authorisation and no-action Assist tests. Draft #499. |
 | 2 | Voice improvement | [x] Optional local cases from reliability and self-test findings; reviewed fixed expectations and before/after replay; Mind scores and unknowns; no model-authored changes. Draft #500. |
 | 3 | Hybrid AI routing | [x] Configured HA AI Task candidate for generic Finnish, French, German and Spanish prepared speech, reference comparison before opt-in routing, and per-job calls, latency, verification, zero-tool scope and cost coverage. Other job families stay on their existing routes. Draft #501. |
-| 4 | Predictive digital twin | [x] Read-only thermal and electricity scenarios from existing models and sensor coverage; schedule and heating-goal preflight on Mind. Tablet regression results tracked separately. |
-| 5 | Background investigations | [ ] Existing Tasks inbox, persistent checkpoints, deadlines, cancel/resume, fresh permissions and evidence, once-only completion and no autonomous actions. |
+| 4 | Predictive digital twin | [x] Read-only thermal and electricity scenarios from existing models and sensor coverage; schedule and heating-goal preflight on Mind. Tablet regression results tracked separately. Draft #502. |
+| 5 | Background investigations | [x] Existing Tasks inbox, persistent checkpoints, deadlines, cancel/resume, fresh permissions and evidence, once-only completion and no autonomous actions. |
 
 Stage checks use synthetic HA fixtures and the same checked-in replay days on both revisions. Live HA, physical devices, paid model calls and installation are outside this work.
 

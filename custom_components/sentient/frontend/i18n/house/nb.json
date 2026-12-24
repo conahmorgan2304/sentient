@@ -2051,5 +2051,6 @@
  "No cases to review yet": "Ingen saker å gjennomgå ennå",
  "These tests use made-up examples. Household improvements are unverified.": "Testene bruker oppdiktede eksempler. Forbedringer i hjemmet er ikke verifisert.",
  "Compare optional AI Task providers on verified speech tests.": "Sammenlign valgfrie AI Task-leverandører med verifiserte taletester.",
- "Compare optional house scenarios before changing heating or appliance schedules.": "Sammenlign valgfrie scenarier før du endrer oppvarmings- eller apparatplaner."
+ "Compare optional house scenarios before changing heating or appliance schedules.": "Sammenlign valgfrie scenarier før du endrer oppvarmings- eller apparatplaner.",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Oppgaveinnboksen kan utføre valgfrie sjekker av enhetstilgjengelighet og strømbruk."
 }

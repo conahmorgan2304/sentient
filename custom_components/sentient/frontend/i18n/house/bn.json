@@ -2051,5 +2051,6 @@
  "No cases to review yet": "পর্যালোচনার জন্য এখনও কোনও কেস নেই",
  "These tests use made-up examples. Household improvements are unverified.": "পরীক্ষায় কাল্পনিক উদাহরণ ব্যবহৃত হয়। বাড়িতে উন্নতি যাচাই করা হয়নি।",
  "Compare optional AI Task providers on verified speech tests.": "যাচাইকৃত বক্তৃতা পরীক্ষায় ঐচ্ছিক AI Task প্রদানকারীদের তুলনা করুন।",
- "Compare optional house scenarios before changing heating or appliance schedules.": "গরম বা যন্ত্রের সময়সূচি বদলানোর আগে ঐচ্ছিক পরিস্থিতি তুলনা করুন।"
+ "Compare optional house scenarios before changing heating or appliance schedules.": "গরম বা যন্ত্রের সময়সূচি বদলানোর আগে ঐচ্ছিক পরিস্থিতি তুলনা করুন।",
+ "The Task inbox can run optional checks of device availability and electricity use.": "Task inbox-এ যন্ত্রের প্রাপ্যতা ও বিদ্যুৎ ব্যবহারের ঐচ্ছিক পরীক্ষা করা যায়।"
 }

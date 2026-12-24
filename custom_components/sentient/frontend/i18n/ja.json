@@ -1769,5 +1769,16 @@
  "Keep baseline to check later": "後で確認できるよう基準の予測を保存する",
  "Open window": "開いた窓",
  "Overlapping appliances": "家電の同時運転",
- "What if?": "もしも…"
+ "What if?": "もしも…",
+ "Check device availability": "機器の利用可否を確認",
+ "Check unusual electricity use": "通常と異なる電力使用量を確認",
+ "Checkpoint saved": "チェックポイントを保存しました",
+ "Device availability": "機器の利用可否",
+ "Device name": "機器名",
+ "Due: {a}": "期限: {a}",
+ "Resume": "再開",
+ "Unusual electricity use": "通常と異なる電力使用量",
+ "Waiting for evidence": "記録を待っています",
+ "Expired": "期限切れ",
+ "Incomplete": "未完了"
 }
