@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Neobvyklá spotřeba elektřiny",
  "Waiting for evidence": "Čeká se na podklady",
  "Expired": "Vypršelo",
- "Incomplete": "Nedokončeno"
+ "Incomplete": "Nedokončeno",
+ "Corroborated room activity": "Aktivitu v místnosti hlásí více zdrojů",
+ "One source reports room activity": "Aktivitu v místnosti hlásí jeden zdroj",
+ "Room occupancy unknown": "Obsazenost místnosti neznámá"
 }

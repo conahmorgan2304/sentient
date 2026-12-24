@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Ovanlig elförbrukning",
  "Waiting for evidence": "Väntar på underlag",
  "Expired": "Utgånget",
- "Incomplete": "Ofullständig"
+ "Incomplete": "Ofullständig",
+ "Corroborated room activity": "Aktivitet i rummet stöds av flera källor",
+ "One source reports room activity": "En källa rapporterar aktivitet i rummet",
+ "Room occupancy unknown": "Okänt om rummet används"
 }

@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Ongebruikelijk stroomverbruik",
  "Waiting for evidence": "Wachten op gegevens",
  "Expired": "Verlopen",
- "Incomplete": "Onvolledig"
+ "Incomplete": "Onvolledig",
+ "Corroborated room activity": "Kameractiviteit door meerdere bronnen bevestigd",
+ "One source reports room activity": "Eén bron meldt activiteit in de kamer",
+ "Room occupancy unknown": "Bezetting van de kamer onbekend"
 }

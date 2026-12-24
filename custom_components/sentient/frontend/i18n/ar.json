@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "استخدام غير معتاد للكهرباء",
  "Waiting for evidence": "في انتظار الأدلة",
  "Expired": "منتهي الصلاحية",
- "Incomplete": "غير مكتمل"
+ "Incomplete": "غير مكتمل",
+ "Corroborated room activity": "نشاط مؤيد بأكثر من مصدر",
+ "One source reports room activity": "مصدر واحد يبلغ عن نشاط الغرفة",
+ "Room occupancy unknown": "الإشغال غير معروف"
 }

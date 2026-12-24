@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Consumo eléctrico inusual",
  "Waiting for evidence": "En espera de pruebas",
  "Expired": "Caducado",
- "Incomplete": "Incompleto"
+ "Incomplete": "Incompleto",
+ "Corroborated room activity": "Actividad en la habitación corroborada",
+ "One source reports room activity": "Una fuente indica actividad en la habitación",
+ "Room occupancy unknown": "Ocupación de la habitación desconocida"
 }

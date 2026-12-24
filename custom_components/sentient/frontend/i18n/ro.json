@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Utilizare neobișnuită a energiei electrice",
  "Waiting for evidence": "Se așteaptă dovezi",
  "Expired": "Expirat",
- "Incomplete": "Incomplet"
+ "Incomplete": "Incomplet",
+ "Corroborated room activity": "Activitate în cameră confirmată de mai multe surse",
+ "One source reports room activity": "O sursă semnalează activitate în cameră",
+ "Room occupancy unknown": "Ocuparea camerei este necunoscută"
 }

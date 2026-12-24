@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Mức sử dụng điện bất thường",
  "Waiting for evidence": "Đang chờ bằng chứng",
  "Expired": "Đã hết hạn",
- "Incomplete": "Chưa đầy đủ"
+ "Incomplete": "Chưa đầy đủ",
+ "Corroborated room activity": "Nhiều nguồn ghi nhận hoạt động trong phòng",
+ "One source reports room activity": "Một nguồn ghi nhận hoạt động trong phòng",
+ "Room occupancy unknown": "Chưa rõ có người trong phòng hay không"
 }

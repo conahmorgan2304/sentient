@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "异常用电",
  "Waiting for evidence": "正在等待证据",
  "Expired": "已过期",
- "Incomplete": "不完整"
+ "Incomplete": "不完整",
+ "Corroborated room activity": "多个来源报告房间内有活动",
+ "One source reports room activity": "一个来源报告房间内有活动",
+ "Room occupancy unknown": "房间是否有人未知"
 }

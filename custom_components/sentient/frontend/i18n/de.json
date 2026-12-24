@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Ungewöhnlicher Stromverbrauch",
  "Waiting for evidence": "Warten auf Daten",
  "Expired": "Abgelaufen",
- "Incomplete": "Unvollständig"
+ "Incomplete": "Unvollständig",
+ "Corroborated room activity": "Raumaktivität durch mehrere Quellen bestätigt",
+ "One source reports room activity": "Eine Quelle meldet Raumaktivität",
+ "Room occupancy unknown": "Raumbelegung unbekannt"
 }

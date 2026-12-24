@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Необычный расход электроэнергии",
  "Waiting for evidence": "Ожидание данных",
  "Expired": "Срок истёк",
- "Incomplete": "Неполные данные"
+ "Incomplete": "Неполные данные",
+ "Corroborated room activity": "Активность в комнате отмечена несколькими источниками",
+ "One source reports room activity": "Один источник сообщает об активности в комнате",
+ "Room occupancy unknown": "Неизвестно, занята ли комната"
 }

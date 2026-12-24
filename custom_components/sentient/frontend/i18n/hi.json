@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "बिजली का असामान्य इस्तेमाल",
  "Waiting for evidence": "प्रमाण की प्रतीक्षा है",
  "Expired": "समय समाप्त",
- "Incomplete": "अधूरा"
+ "Incomplete": "अधूरा",
+ "Corroborated room activity": "कई स्रोतों ने कमरे में गतिविधि की पुष्टि की",
+ "One source reports room activity": "एक स्रोत कमरे में गतिविधि बता रहा है",
+ "Room occupancy unknown": "कमरे में मौजूदगी अज्ञात"
 }

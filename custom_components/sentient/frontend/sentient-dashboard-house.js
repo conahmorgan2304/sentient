@@ -809,7 +809,7 @@ export function createHouse(app) {
     }
     const label = result.confidence === "corroborated" ? "Corroborated room activity"
       : result.confidence === "single_source" ? "One source reports room activity" : "Room occupancy unknown";
-    const summary = label + " · " + result.fresh_sources + "/" + result.permitted_sources;
+    const summary = app.occupancyText(label) + " · " + result.fresh_sources + "/" + result.permitted_sources;
     if (slot.textContent !== summary) slot.textContent = summary;
     slot.title = result.sources.map((row) => row.kind + " · " + row.status
       + (row.age_seconds == null ? "" : " · " + row.age_seconds + " s")).join("\n");
@@ -818,7 +818,7 @@ export function createHouse(app) {
   function opened() {
     if (!focus) return "";
     const v = degrees(focus), age = moved(focus), lamps = lampsIn(focus), things = thingsIn(focus), notes = remembered().filter((item) => item.room === focus);
-    return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p><small id="room-occupancy" hidden></small></div>
+    return `<button type="button" class="pill back" data-back>Back to the house</button><div><h2 data-no-i18n>${esc(focus.name)}</h2><p class="temp">${v != null ? `<b data-no-i18n>${number(v)}°</b> ` : ""}${age == null ? "" : age < 1.5 ? "<span>Moving</span>" : age < NOW ? `<span>Last movement</span> <span>${span(age)} ago</span>` : ""}</p><small id="room-occupancy" data-no-i18n hidden></small></div>
       ${lamps.map((lamp) => { const l = lampNow(lamp), p = l.on ? Math.round(l.v * 100) : 0; return `<div class="dimmer" style="--v:${p}%"><span></span><label>${own(lamp.name)}<b>${!knownState(lamp) ? "unknown" : l.on ? lamp.onoff || !live() ? "On" : p + "%" : "Off"}</b></label><input type="range" min="0" max="100" value="${p}" data-dim="${esc(lamp.id)}" ${lamp.onoff ? "step=\"100\"" : ""} aria-label="${esc(lamp.name)}" ${live() ? "" : "disabled"}></div>`; }).join("")}
       ${things.length ? `<div class="things">${things.map((row) => { const on = stateOf(row.id) === "on"; return `<button type="button" class="${on ? "on" : ""}" data-flip="${esc(row.id)}" aria-pressed="${knownState(row) ? on : "mixed"}">${pictured(row)}${own(row.name)}${knownState(row) ? "" : line("unknown")}</button>`; }).join("")}</div>` : ""}
       ${focus.cameras.length ? `<div class="cams">${focus.cameras.map(cameraTile).join("")}</div>` : ""}

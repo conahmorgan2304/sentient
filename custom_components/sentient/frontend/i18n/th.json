@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "การใช้ไฟฟ้าที่ผิดปกติ",
  "Waiting for evidence": "กำลังรอข้อมูล",
  "Expired": "หมดอายุ",
- "Incomplete": "ไม่สมบูรณ์"
+ "Incomplete": "ไม่สมบูรณ์",
+ "Corroborated room activity": "หลายแหล่งรายงานกิจกรรมในห้อง",
+ "One source reports room activity": "แหล่งเดียวรายงานกิจกรรมในห้อง",
+ "Room occupancy unknown": "ไม่ทราบว่ามีคนอยู่ในห้องหรือไม่"
 }

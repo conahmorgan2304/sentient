@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Usædvanligt elforbrug",
  "Waiting for evidence": "Afventer oplysninger",
  "Expired": "Udløbet",
- "Incomplete": "Ufuldstændig"
+ "Incomplete": "Ufuldstændig",
+ "Corroborated room activity": "Flere kilder melder aktivitet i rummet",
+ "One source reports room activity": "Én kilde melder aktivitet i rummet",
+ "Room occupancy unknown": "Ukendt om rummet er i brug"
 }

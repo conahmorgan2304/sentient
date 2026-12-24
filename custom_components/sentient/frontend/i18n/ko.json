@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "비정상적인 전력 사용량",
  "Waiting for evidence": "관측 자료 대기 중",
  "Expired": "만료됨",
- "Incomplete": "미완료"
+ "Incomplete": "미완료",
+ "Corroborated room activity": "여러 출처에서 방의 활동을 감지함",
+ "One source reports room activity": "한 출처에서 방의 활동을 감지함",
+ "Room occupancy unknown": "방 재실 여부 알 수 없음"
 }
