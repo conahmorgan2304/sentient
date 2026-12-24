@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "บ้าน 3 มิติจะแสดงเมื่อบันทึกขาดหายไป ประวัติการตั้งค่าจะไม่เก็บรหัสผ่านอีกต่อไป",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant รับคำสั่งจากนาฬิกาปลุกตอนเช้าแล้ว ยังไม่ได้ตรวจสอบการเปลี่ยนแปลงของอุปกรณ์",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "สิ่งที่คุณเล่าให้ Sentient ฟังเกี่ยวกับตัวคุณ ตอนนี้เป็นของคุณคนเดียวได้แล้ว เปิดใช้ที่ การตั้งค่า → เสียง → โปรไฟล์ของแต่ละคน",
- "Optional household investigations explain what the records can establish.": "การตรวจสอบภายในบ้านแบบเลือกเปิดได้จะอธิบายสิ่งที่ยืนยันได้จากบันทึก"
+ "Optional household investigations explain what the records can establish.": "การตรวจสอบภายในบ้านแบบเลือกเปิดได้จะอธิบายสิ่งที่ยืนยันได้จากบันทึก",
+ "Review voice faults with optional local replay tests.": "ตรวจสอบข้อผิดพลาดด้านเสียงด้วยการทดสอบซ้ำในเครื่องแบบเลือกเปิดได้",
+ "Local voice replay": "ทดสอบเสียงซ้ำในเครื่อง",
+ "Before replay checks": "ก่อนทดสอบซ้ำ",
+ "With replay checks": "เมื่อใช้การทดสอบซ้ำ",
+ "{a} false flags, {b} missed faults": "แจ้งผิด {a} ครั้ง พลาดข้อผิดพลาด {b} ครั้ง",
+ "Confirmed fault": "ยืนยันข้อผิดพลาดแล้ว",
+ "False alarm": "การเตือนผิด",
+ "No cases to review yet": "ยังไม่มีกรณีให้ตรวจสอบ",
+ "These tests use made-up examples. Household improvements are unverified.": "การทดสอบใช้ตัวอย่างสมมติ ยังไม่ได้ยืนยันการปรับปรุงในบ้านจริง"
 }

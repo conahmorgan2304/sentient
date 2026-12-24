@@ -919,6 +919,10 @@ class SelfTest:
         self.last = {"time": finished, "results": results, "history": history}
         self._store.async_delay_save(self._saved, 2)
         wrong = [r for r in results if failed_result(r)]
+        if (reliability := getattr(rt, "reliability", None)) is not None and reliability.replay_enabled:
+            mapping = {"unsupported_claim": "claimed_done", "tool_error": "tool_failed",
+                       "failed_evidence_retrieval": "no_evidence", "incorrect_tool_selection": "no_evidence"}
+            reliability.notice_cases(mapping.get(row["outcome"]) for row in wrong)
         title = f"Self-test: {score['right']} of {score['total']} answers right"
         if score["unverified"]:
             title += f", {score['unverified']} not verified"

@@ -955,7 +955,7 @@
       R("mquiz").hidden = !quiz.total;
       paint(R("mquiz"), quiz.total ? this._questionsCard(quiz) : "");
       R("mrel").hidden = !rel.enabled;
-      paint(R("mrel"), rel.enabled ? this._reliabilityCard(rel) : "");
+      paint(R("mrel"), rel.enabled ? this._reliabilityCard(rel) + this._voiceReplay(privateDetails ? mind.voice_replay : null) : "");
       const roomRules = (mind.announcement_room_rules || []).filter((rule) => rule.areas.length);
       paint(R("mdeliv"), this._h("SPEAKER DELIVERIES", (mind.speech_deliveries || []).length ? `${mind.speech_deliveries.length} RECENT` : "")
         + (deliveryRows || '<div class="e">NO RECENT ANNOUNCEMENTS · OR DELIVERY HISTORY IS OFF IN SETTINGS → VOICE</div>')
@@ -3932,6 +3932,37 @@
       return this._h("WHERE THE VOICE WENT WRONG", (rel.recent || []).length ? String(rel.recent.length) : "") + head + this._writeupRows() + rows + clear;
     }
 
+    _voiceReplay(cases) {
+      if (!cases) return "";
+      const review = (kind, verdict, label) => `<button class="btn sm ghost" data-act="voicereplay"
+        data-id="${esc(kind)}" data-value="${verdict}">${esc(T(label))}</button>`;
+      const score = (result) => `${result.passed}/${result.total} · ${esc(sentence("{a} false flags, {b} missed faults", result.false_flags, result.missed))}`;
+      const names = { claimed_done: "Said it was done, but nothing was done", no_evidence: "Answered about the past without looking",
+        tool_failed: "A tool failed", offered_impossible: "Offered something no device can do" };
+      const rows = cases.map((c) => `<div class="r"><ha-icon icon="mdi:clipboard-check-outline"></ha-icon><b class="wrap">${esc(T(names[c.kind] || ""))}
+        ${c.before ? `<small>${esc(T("Before replay checks"))} · ${score(c.before)}</small>
+          <small>${esc(T("With replay checks"))} · ${score(c.after)}</small>` : ""}
+        ${c.review ? `<small>${esc(T(c.review === "confirmed" ? "Confirmed fault" : "False alarm"))}</small>` : ""}
+        <span class="row">${review(c.kind, "confirmed", "Confirmed fault")}${review(c.kind, "false_alarm", "False alarm")}</span></b></div>`).join("");
+      return this._h(esc(T("Local voice replay")), "") + (rows || `<div class="e">${esc(T("No cases to review yet"))}</div>`)
+        + `<small>${esc(T("These tests use made-up examples. Household improvements are unverified."))}</small>`;
+    }
+
+    async _voiceReplayReview(kind, verdict) {
+      if (!this._hass.user?.is_admin || !this._mindDetails || this._voiceReviewBusy) return;
+      const scope = this._mindDetails;
+      this._voiceReviewBusy = true;
+      try {
+        const cases = await this._hass.callWS({ type: "sentient/reliability/review", case: kind, verdict });
+        if (this._mindDetails === scope) scope.voice_replay = cases;
+      } catch (err) {
+        this._status(err.message || T("Not verified"), "warn");
+      } finally {
+        this._voiceReviewBusy = false;
+        this._render();
+      }
+    }
+
     // faults nothing in Settings can put right, each with its evidence and a suggested change to copy
     _writeupRows() {
       if (!this._hass.user?.is_admin || !(this._writeups || []).length) return "";
@@ -3978,7 +4009,11 @@
 
     async _reliabilityClear() {
       if (!this._hass.user?.is_admin) return;
-      try { await this._hass.callWS({ type: "sentient/reliability/clear" }); } catch (_err) { /* shown on the next refresh */ }
+      try {
+        await this._hass.callWS({ type: "sentient/reliability/clear" });
+        this._mindDetailsStamp = null;
+        this._mindDetails = null;
+      } catch (_err) { /* shown on the next refresh */ }
       this._render();
     }
 
@@ -4034,6 +4069,7 @@
       else if (act === "securityfeedback") this._securityFeedback(id, el.dataset.value);
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
       else if (act === "reliabilityclear") this._reliabilityClear();
+      else if (act === "voicereplay") this._voiceReplayReview(id, el.dataset.value);
       else if (act === "writeupcopy") this._writeupCopy(el);
       else if (act === "writeupdismiss") this._writeupDismiss(el.dataset.id);
       else if (act === "evdone") {  // the click comes before the toggle

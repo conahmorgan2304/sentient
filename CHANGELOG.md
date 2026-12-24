@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.2
+
+- **Local voice replay.** Mind can compare spoken-answer checks with made-up examples chosen from fault categories. An administrator can mark a fault or false alarm without sending a transcript to a model or changing a prompt. Turn it on in Settings → Voice.
+
 ## 1.100.1
 
 - **Optional household investigations.** Ask signed-in English Assist about a cold room, unusually high electricity use today or the number of verified openings and closings of a named contact. Under Settings → Voice, enable Unified household evidence lookup and Household investigations. The lookups use existing local records and flag gaps.

@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-huset viser når det mangler registreringer. Innstillingsloggen lagrer ikke lenger passord.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant godtok handlingene for morgenalarmen. Endringer på enhetene ble ikke kontrollert",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Det du forteller Sentient om deg selv, kan nå forbli ditt. Slå det på i Innstillinger → Stemme → Personprofiler.",
- "Optional household investigations explain what the records can establish.": "Valgfrie undersøkelser i hjemmet forklarer hva registreringene kan dokumentere."
+ "Optional household investigations explain what the records can establish.": "Valgfrie undersøkelser i hjemmet forklarer hva registreringene kan dokumentere.",
+ "Review voice faults with optional local replay tests.": "Gå gjennom stemmefeil med valgfrie lokale omprøvinger.",
+ "Local voice replay": "Lokal omprøving av stemmen",
+ "Before replay checks": "Før omprøvingene",
+ "With replay checks": "Med omprøvingene",
+ "{a} false flags, {b} missed faults": "{a} feilvarsler, {b} oversette feil",
+ "Confirmed fault": "Bekreftet feil",
+ "False alarm": "Falsk alarm",
+ "No cases to review yet": "Ingen saker å gjennomgå ennå",
+ "These tests use made-up examples. Household improvements are unverified.": "Testene bruker oppdiktede eksempler. Forbedringer i hjemmet er ikke verifisert."
 }

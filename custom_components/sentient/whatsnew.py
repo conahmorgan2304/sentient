@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "1.100.2": [
+        "Review voice faults with optional local replay tests.",
+    ],
     "1.100.1": [
         "Optional household investigations explain what the records can establish.",
     ],

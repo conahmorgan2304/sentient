@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-модель дома показывает, когда не хватает записей. История настроек больше не хранит пароли.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant принял действия утреннего будильника. Изменения на устройствах не проверялись",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "То, что вы рассказываете Sentient о себе, теперь может оставаться вашим. Включите в Настройки → Голос → Профили людей.",
- "Optional household investigations explain what the records can establish.": "Дополнительные проверки объясняют, что можно подтвердить по записям."
+ "Optional household investigations explain what the records can establish.": "Дополнительные проверки объясняют, что можно подтвердить по записям.",
+ "Review voice faults with optional local replay tests.": "Проверяйте ошибки голоса с помощью необязательных локальных тестов.",
+ "Local voice replay": "Локальный повтор голосовых тестов",
+ "Before replay checks": "До повторных проверок",
+ "With replay checks": "С повторными проверками",
+ "{a} false flags, {b} missed faults": "{a} ложных сигналов, {b} пропущенных ошибок",
+ "Confirmed fault": "Ошибка подтверждена",
+ "False alarm": "Ложная тревога",
+ "No cases to review yet": "Нет случаев для проверки",
+ "These tests use made-up examples. Household improvements are unverified.": "В тестах используются вымышленные примеры. Улучшения в доме не подтверждены."
 }

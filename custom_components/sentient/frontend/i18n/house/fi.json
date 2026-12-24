@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "3D-talo näyttää, milloin tietoja puuttuu. Asetushistoria ei enää tallenna salasanoja.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant hyväksyi aamuherätyksen toiminnot. Laitteiden muutoksia ei tarkistettu",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Se, mitä kerrot Sentientille itsestäsi, voi nyt pysyä omanasi. Ota käyttöön: Asetukset → Ääni → Henkilöprofiilit.",
- "Optional household investigations explain what the records can establish.": "Valinnaiset kodin selvitykset kertovat, mitä tallenteet osoittavat."
+ "Optional household investigations explain what the records can establish.": "Valinnaiset kodin selvitykset kertovat, mitä tallenteet osoittavat.",
+ "Review voice faults with optional local replay tests.": "Tarkista puheen virheitä valinnaisilla paikallisilla uusintatesteillä.",
+ "Local voice replay": "Puheen paikallinen uusintatestaus",
+ "Before replay checks": "Ennen uusintatestejä",
+ "With replay checks": "Uusintatestien kanssa",
+ "{a} false flags, {b} missed faults": "{a} virhehälytystä, {b} havaitsematonta vikaa",
+ "Confirmed fault": "Vahvistettu vika",
+ "False alarm": "Virhehälytys",
+ "No cases to review yet": "Ei vielä tarkistettavia tapauksia",
+ "These tests use made-up examples. Household improvements are unverified.": "Testeissä käytetään kuvitteellisia esimerkkejä. Kodin parannuksia ei ole todennettu."
 }

@@ -25,7 +25,8 @@ from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_RELIABILITY_LOG, DOMAIN
+from .const import CONF_RELIABILITY_LOG, CONF_VOICE_CASE_REPLAY, DOMAIN
+from .voice_regression import VoiceRegression
 
 KEEP_DAYS = 14
 KEEP_MAX = 200
@@ -329,7 +330,15 @@ def _unanswered(asked: str, said: str, tools: list[dict[str, Any]],
 DONE_RECEIPTS = frozenset({"sentient_lists", "sentient_maintenance"})
 
 
-def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozenset[str] = frozenset()) -> list[dict[str, str]]:
+_STATUS_ONLY = re.compile(r"^(?:is|are) (?:the )?[\w '-]+ (?:on|off|open|closed|locked|unlocked)[?.!]*$", re.I)
+_ALREADY_DONE = re.compile(
+    r"\bi(?:'ve|’ve| have) already (?:turned|switched|set|started|stopped|opened|closed|locked|unlocked)\b",
+    re.I,
+)
+
+
+def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozenset[str] = frozenset(),
+             *, reviewed_checks: bool = False) -> list[dict[str, str]]:
     """The reliability problems in one turn, by plain rules. ``tools`` is each tool result as the chat log has it;
     ``actions`` are tool names that change something (a successful one counts as having done something)."""
     out: list[dict[str, str]] = []
@@ -359,7 +368,11 @@ def classify(asked: str, said: str, tools: list[dict[str, Any]], actions: frozen
         retried = any(n == name and not e for n, e, _c in outcomes[i + 1:])
         out.append({"kind": "tool_failed", "detail": f"{name}: {err}" + (" (put right on a retry)" if retried else "")})
     said_clean = " ".join((said or "").split())
-    if said_clean and not did and DONE.search(said_clean):
+    completion = DONE.search(said_clean)
+    if reviewed_checks:
+        explicit = explicit_completion(said_clean) or _ALREADY_DONE.search(said_clean)
+        completion = explicit or (completion and not _STATUS_ONLY.fullmatch(asked.strip()))
+    if said_clean and not did and completion:
         # A Sentient action tool can have its own success contract (watch IDs,
         # reminder IDs, etc). Don't call such a response a failed action.
         # Keep it distinct from a turn in which no action tool ran at all.
@@ -408,6 +421,33 @@ class Reliability:
         self.flagged_turns: list[str] = []  # kept alongside turns, independent of the detail cap
         self._turn: dict[str, dict[str, Any]] = {}  # conversation id -> the turn being written
         self.actions: frozenset[str] = frozenset()
+        self.voice_replay = VoiceRegression()
+
+    @property
+    def replay_enabled(self) -> bool:
+        return self.enabled and bool(self.options.get(CONF_VOICE_CASE_REPLAY))
+
+    def notice_cases(self, kinds) -> None:
+        if self.replay_enabled and self.voice_replay.notice(kinds):
+            self._save()
+
+    def clear_cases(self) -> None:
+        if self.voice_replay.cases:
+            self.voice_replay.restore(None)
+            self._save()
+
+    def review_case(self, kind, verdict) -> bool:
+        if not self.replay_enabled or not self.voice_replay.review(kind, verdict, classify):
+            return False
+        self._save()
+        return True
+
+    def replay_summary(self):
+        if not self.replay_enabled:
+            return None
+        from functools import partial
+
+        return self.voice_replay.summary(partial(classify, reviewed_checks=True))
 
     @property
     def enabled(self) -> bool:
@@ -419,6 +459,10 @@ class Reliability:
             if data:
                 await self._store.async_remove()
             return
+        if self.replay_enabled:
+            self.voice_replay.restore(data.get("voice_replay"))
+        elif data.get("voice_replay"):
+            self._save()
         self.records = data.get("records", [])
         self.turns = data.get("turns", [])
         self.flagged_turns = data.get("flagged_turns", [
@@ -457,11 +501,14 @@ class Reliability:
         self.options = options
         if not self.enabled:
             self.clear()
+        elif not self.replay_enabled:
+            self.clear_cases()
 
     @callback
     def clear(self) -> None:
         self.records, self.turns, self.flagged_turns, self._turn = [], [], [], {}
         self._last = None
+        self.voice_replay.restore(None)
         self._store.async_delay_save(self._saved, 1)
 
     @callback
@@ -469,7 +516,8 @@ class Reliability:
         self._store.async_delay_save(self._saved, SAVE_DELAY)
 
     def _saved(self) -> dict[str, Any]:
-        return {"records": self.records, "turns": self.turns, "flagged_turns": self.flagged_turns}
+        return {"records": self.records, "turns": self.turns, "flagged_turns": self.flagged_turns,
+                **({"voice_replay": self.voice_replay.cases} if self.replay_enabled else {})}
 
     def _trim(self) -> None:
         cutoff = (dt_util.utcnow() - timedelta(days=KEEP_DAYS)).isoformat()
@@ -558,6 +606,10 @@ class Reliability:
 
     def _record(self, now: str, room: str | None, turn: dict[str, Any], text: str) -> dict[str, Any] | None:
         found = classify(turn["asked"], text, turn["tools"], self.actions)
+        self.notice_cases(problem["kind"] for problem in found)
+        if self.replay_enabled:
+            found = classify(turn["asked"], text, turn["tools"], self.actions, reviewed_checks=True)
+            self.notice_cases(problem["kind"] for problem in found)
         if not found:
             return None
         record = {"time": now, "room": room, "asked": _short(turn["asked"], 120), "said": _short(text, 160),

@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Casa 3D arată când lipsesc înregistrări. Istoricul setărilor nu mai păstrează parole.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant a acceptat acțiunile alarmei de dimineață. Schimbările dispozitivelor nu au fost verificate",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Ce îi spui lui Sentient despre tine poate rămâne acum al tău. Activează din Setări → Voce → Profiluri de persoane.",
- "Optional household investigations explain what the records can establish.": "Investigațiile opționale explică ce se poate confirma din înregistrări."
+ "Optional household investigations explain what the records can establish.": "Investigațiile opționale explică ce se poate confirma din înregistrări.",
+ "Review voice faults with optional local replay tests.": "Examinați erorile vocale cu teste locale opționale.",
+ "Local voice replay": "Reluarea locală a testelor vocale",
+ "Before replay checks": "Înainte de reluarea testelor",
+ "With replay checks": "Cu reluarea testelor",
+ "{a} false flags, {b} missed faults": "{a} semnalări false, {b} erori omise",
+ "Confirmed fault": "Eroare confirmată",
+ "False alarm": "Alarmă falsă",
+ "No cases to review yet": "Nu există încă situații de examinat",
+ "These tests use made-up examples. Household improvements are unverified.": "Testele folosesc exemple fictive. Îmbunătățirile din locuință nu sunt verificate."
 }

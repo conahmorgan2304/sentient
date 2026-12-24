@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "Το τρισδιάστατο σπίτι δείχνει πότε λείπουν καταγραφές. Το ιστορικό ρυθμίσεων δεν αποθηκεύει πλέον κωδικούς πρόσβασης.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Το Home Assistant δέχτηκε τις ενέργειες του πρωινού ξυπνητηριού. Δεν ελέγχθηκαν οι αλλαγές στις συσκευές",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "Όσα λέτε στο Sentient για εσάς μπορούν πλέον να μένουν δικά σας. Ενεργοποιήστε το: Ρυθμίσεις → Φωνή → Προφίλ ατόμων.",
- "Optional household investigations explain what the records can establish.": "Η προαιρετική διερεύνηση εξηγεί τι τεκμηριώνουν οι καταγραφές."
+ "Optional household investigations explain what the records can establish.": "Η προαιρετική διερεύνηση εξηγεί τι τεκμηριώνουν οι καταγραφές.",
+ "Review voice faults with optional local replay tests.": "Ελέγξτε φωνητικά σφάλματα με προαιρετικές τοπικές επαναλήψεις δοκιμών.",
+ "Local voice replay": "Τοπική επανάληψη φωνητικών δοκιμών",
+ "Before replay checks": "Πριν τις επαναληπτικές δοκιμές",
+ "With replay checks": "Με τις επαναληπτικές δοκιμές",
+ "{a} false flags, {b} missed faults": "{a} ψευδείς επισημάνσεις, {b} σφάλματα που χάθηκαν",
+ "Confirmed fault": "Επιβεβαιωμένο σφάλμα",
+ "False alarm": "Ψευδής συναγερμός",
+ "No cases to review yet": "Δεν υπάρχουν ακόμη περιπτώσεις για έλεγχο",
+ "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι."
 }

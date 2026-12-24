@@ -2040,5 +2040,14 @@
  "The 3D house shows when records are missing. Settings history no longer keeps passwords.": "הבית התלת־ממדי מציין מתי חסרות רשומות. היסטוריית ההגדרות כבר לא שומרת סיסמאות.",
  "Home Assistant accepted the morning alarm actions. Device changes were not checked": "Home Assistant קיבל את פעולות השעון המעורר של הבוקר. השינויים במכשירים לא נבדקו",
  "What you tell Sentient about yourself can now stay yours. Switch it on in Settings → Voice → People profiles.": "מה שאתם מספרים ל-Sentient על עצמכם יכול עכשיו להישאר שלכם. הפעילו בהגדרות ← קול ← פרופילים של אנשים.",
- "Optional household investigations explain what the records can establish.": "בירורים אופציונליים בבית מסבירים מה ניתן לאמת מהרשומות."
+ "Optional household investigations explain what the records can establish.": "בירורים אופציונליים בבית מסבירים מה ניתן לאמת מהרשומות.",
+ "Review voice faults with optional local replay tests.": "בדקו תקלות קול באמצעות הרצות חוזרות מקומיות אופציונליות.",
+ "Local voice replay": "הרצה חוזרת מקומית של בדיקות קול",
+ "Before replay checks": "לפני בדיקות חוזרות",
+ "With replay checks": "עם הבדיקות החוזרות",
+ "{a} false flags, {b} missed faults": "{a} התראות שווא, {b} תקלות שהוחמצו",
+ "Confirmed fault": "תקלה שאומתה",
+ "False alarm": "התרעת שווא",
+ "No cases to review yet": "עדיין אין מקרים לסקירה",
+ "These tests use made-up examples. Household improvements are unverified.": "הבדיקות משתמשות בדוגמאות מפוברקות. השיפורים בבית לא אומתו."
 }
