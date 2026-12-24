@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.100.4
+
+- **Compare house scenarios on Mind.** Simulate a heating delay, extra heat loss from an open window, heating off or two appliance runs. Compare learned room estimates and available power measurements, see possible conflicts with heating goals, and optionally check a baseline prediction against later Recorder evidence.
+
 ## 1.100.3
 
 - **Compare AI Tasks on prepared speech.** An optional shadow comparison measures the existing French and Finnish phrase pack job. A separate switch can use a verified faster alternative with a lower configured estimate. The Mind page keeps calls, latency, reference checks and known cost coverage.

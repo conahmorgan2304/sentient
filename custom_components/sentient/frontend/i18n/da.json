@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Ændringen kunne ikke skrives til disken endnu. Tjek den ledige plads.",
  "Estimated cost {a} · billed cost unknown": "Anslået pris {a} · faktureret pris ukendt",
  "prepare speech language": "Forbered talesprog",
- "{a} calls · {b} tools": "{a} kald · {b} værktøjer"
+ "{a} calls · {b} tools": "{a} kald · {b} værktøjer",
+ "Appliance one": "Første apparat",
+ "Appliance two": "Andet apparat",
+ "Check reading": "Kontrollér målingen",
+ "Compare": "Sammenlign",
+ "Delay (minutes)": "Forsinkelse (minutter)",
+ "Delay heating": "Udskyd opvarmningen",
+ "Extra heat loss (%)": "Ekstra varmetab (%)",
+ "Hours": "Timer",
+ "House scenarios": "Scenarier for hjemmet",
+ "Keep baseline to check later": "Gem den oprindelige prognose til senere kontrol",
+ "Open window": "Åbent vindue",
+ "Overlapping appliances": "Samtidig brug af apparater",
+ "What if?": "Hvad nu hvis?"
 }

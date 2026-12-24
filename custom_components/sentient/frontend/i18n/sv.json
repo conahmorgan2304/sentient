@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Ändringen kunde inte skrivas till disk ännu. Kontrollera ledigt utrymme.",
  "Estimated cost {a} · billed cost unknown": "Beräknad kostnad {a} · fakturerad kostnad okänd",
  "prepare speech language": "Förbered talspråk",
- "{a} calls · {b} tools": "{a} anrop · {b} verktyg"
+ "{a} calls · {b} tools": "{a} anrop · {b} verktyg",
+ "Appliance one": "Första apparaten",
+ "Appliance two": "Andra apparaten",
+ "Check reading": "Kontrollera mätvärdet",
+ "Compare": "Jämför",
+ "Delay (minutes)": "Fördröjning (minuter)",
+ "Delay heating": "Skjut upp uppvärmningen",
+ "Extra heat loss (%)": "Extra värmeförlust (%)",
+ "Hours": "Timmar",
+ "House scenarios": "Scenarier för hemmet",
+ "Keep baseline to check later": "Spara grundprognosen för senare kontroll",
+ "Open window": "Öppet fönster",
+ "Overlapping appliances": "Apparater som körs samtidigt",
+ "What if?": "Tänk om?"
 }

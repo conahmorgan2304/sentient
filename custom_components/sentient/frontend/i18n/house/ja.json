@@ -2050,5 +2050,6 @@
  "False alarm": "誤警報",
  "No cases to review yet": "確認する事例はまだありません",
  "These tests use made-up examples. Household improvements are unverified.": "テストには架空の例を使います。家庭での改善は未確認です。",
- "Compare optional AI Task providers on verified speech tests.": "検証済みの発話テストで任意の AI Task プロバイダーを比較できます。"
+ "Compare optional AI Task providers on verified speech tests.": "検証済みの発話テストで任意の AI Task プロバイダーを比較できます。",
+ "Compare optional house scenarios before changing heating or appliance schedules.": "暖房や家電の予定を変更する前に、任意のシナリオを比較できます。"
 }

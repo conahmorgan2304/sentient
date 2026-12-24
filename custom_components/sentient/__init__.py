@@ -1296,6 +1296,8 @@ async def _async_options_updated(hass: HomeAssistant, entry: SentientConfigEntry
     entry.runtime_data.reliability.update_options(options)
     for name in ("sessions", "control", "evidence", "followyou", "loops", "conversations", "curiosity", "reflection", "drive", "foresight", "sleep", "ai", "appliances", "animals", "watchdog", "screen", "away", "selftest", "rain", "air", "mornings", "pets", "autobackup", "bins", "faces", "clips", "clipwatch", "selfaware", "inner", "goals", "books", "games", "recipes", "holiday", "trust", "parcels", "cheap_power", "whats_new", "usage", "window_heat", "tonight", "tidy", "meters", "house_model", "goal_plans", "life"):
         getattr(entry.runtime_data, name).options = options
+    if not options.get("house_scenarios") or not entry.runtime_data.house_model.enabled:
+        entry.runtime_data.house_model.clear_predictions()
     entry.runtime_data.ai._save()  # persist generic-pack opt-in/out after options have changed
     if not options.get(CONF_SPEECH_DELIVERY_HISTORY, True):
         await entry.runtime_data.speech.async_flush_deliveries()

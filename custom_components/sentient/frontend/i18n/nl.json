@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "De wijziging kon nog niet naar schijf worden geschreven. Controleer de vrije ruimte.",
  "Estimated cost {a} · billed cost unknown": "Geschatte kosten {a} · gefactureerde kosten onbekend",
  "prepare speech language": "Gesproken taal voorbereiden",
- "{a} calls · {b} tools": "{a} aanroepen · {b} hulpmiddelen"
+ "{a} calls · {b} tools": "{a} aanroepen · {b} hulpmiddelen",
+ "Appliance one": "Eerste apparaat",
+ "Appliance two": "Tweede apparaat",
+ "Check reading": "Meetwaarde controleren",
+ "Compare": "Vergelijken",
+ "Delay (minutes)": "Vertraging (minuten)",
+ "Delay heating": "Verwarming uitstellen",
+ "Extra heat loss (%)": "Extra warmteverlies (%)",
+ "Hours": "Uren",
+ "House scenarios": "Huisscenario’s",
+ "Keep baseline to check later": "Bewaar de basisprognose om later te controleren",
+ "Open window": "Open raam",
+ "Overlapping appliances": "Apparaten tegelijk gebruiken",
+ "What if?": "Wat als?"
 }

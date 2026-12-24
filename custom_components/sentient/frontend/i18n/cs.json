@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Změnu se zatím nepodařilo zapsat na disk. Zkontrolujte volné místo.",
  "Estimated cost {a} · billed cost unknown": "Odhad nákladů {a} · účtované náklady neznámé",
  "prepare speech language": "Příprava mluveného jazyka",
- "{a} calls · {b} tools": "{a} volání · {b} nástrojů"
+ "{a} calls · {b} tools": "{a} volání · {b} nástrojů",
+ "Appliance one": "První spotřebič",
+ "Appliance two": "Druhý spotřebič",
+ "Check reading": "Ověřit údaj",
+ "Compare": "Porovnat",
+ "Delay (minutes)": "Zpoždění (minuty)",
+ "Delay heating": "Odložené vytápění",
+ "Extra heat loss (%)": "Dodatečná ztráta tepla (%)",
+ "Hours": "Hodiny",
+ "House scenarios": "Scénáře domácnosti",
+ "Keep baseline to check later": "Uložit výchozí odhad k pozdější kontrole",
+ "Open window": "Otevřené okno",
+ "Overlapping appliances": "Souběh spotřebičů",
+ "What if?": "Co kdyby?"
 }

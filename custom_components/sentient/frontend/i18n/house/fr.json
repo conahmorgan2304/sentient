@@ -2050,5 +2050,6 @@
  "False alarm": "Fausse alerte",
  "No cases to review yet": "Aucun cas à examiner pour le moment",
  "These tests use made-up examples. Household improvements are unverified.": "Ces tests utilisent des exemples fictifs. Les améliorations dans la maison ne sont pas vérifiées.",
- "Compare optional AI Task providers on verified speech tests.": "Comparez les fournisseurs AI Task facultatifs avec des tests vocaux vérifiés."
+ "Compare optional AI Task providers on verified speech tests.": "Comparez les fournisseurs AI Task facultatifs avec des tests vocaux vérifiés.",
+ "Compare optional house scenarios before changing heating or appliance schedules.": "Comparez des scénarios facultatifs avant de modifier les horaires du chauffage ou des appareils."
 }

@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "La modification n'a pas encore pu être écrite sur le disque. Vérifiez l'espace libre.",
  "Estimated cost {a} · billed cost unknown": "Coût estimé {a} · coût facturé inconnu",
  "prepare speech language": "Préparer la langue parlée",
- "{a} calls · {b} tools": "{a} appels · {b} outils"
+ "{a} calls · {b} tools": "{a} appels · {b} outils",
+ "Appliance one": "Premier appareil",
+ "Appliance two": "Deuxième appareil",
+ "Check reading": "Vérifier la mesure",
+ "Compare": "Comparer",
+ "Delay (minutes)": "Retard (minutes)",
+ "Delay heating": "Retarder le chauffage",
+ "Extra heat loss (%)": "Perte de chaleur supplémentaire (%)",
+ "Hours": "Heures",
+ "House scenarios": "Scénarios de la maison",
+ "Keep baseline to check later": "Conserver la prévision de référence pour la vérifier plus tard",
+ "Open window": "Fenêtre ouverte",
+ "Overlapping appliances": "Appareils utilisés simultanément",
+ "What if?": "Et si… ?"
 }

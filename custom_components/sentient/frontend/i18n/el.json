@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Η αλλαγή δεν γράφτηκε ακόμη στον δίσκο. Ελέγξτε τον ελεύθερο χώρο.",
  "Estimated cost {a} · billed cost unknown": "Εκτιμώμενο κόστος {a} · άγνωστη χρέωση",
  "prepare speech language": "Προετοιμασία γλώσσας ομιλίας",
- "{a} calls · {b} tools": "{a} κλήσεις · {b} εργαλεία"
+ "{a} calls · {b} tools": "{a} κλήσεις · {b} εργαλεία",
+ "Appliance one": "Πρώτη συσκευή",
+ "Appliance two": "Δεύτερη συσκευή",
+ "Check reading": "Έλεγχος μέτρησης",
+ "Compare": "Σύγκριση",
+ "Delay (minutes)": "Καθυστέρηση (λεπτά)",
+ "Delay heating": "Καθυστέρηση θέρμανσης",
+ "Extra heat loss (%)": "Πρόσθετη απώλεια θερμότητας (%)",
+ "Hours": "Ώρες",
+ "House scenarios": "Σενάρια σπιτιού",
+ "Keep baseline to check later": "Αποθήκευση της αρχικής πρόβλεψης για μελλοντικό έλεγχο",
+ "Open window": "Ανοιχτό παράθυρο",
+ "Overlapping appliances": "Ταυτόχρονη λειτουργία συσκευών",
+ "What if?": "Τι θα γινόταν αν;"
 }

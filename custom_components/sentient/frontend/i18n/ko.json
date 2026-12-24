@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "변경 내용을 아직 디스크에 쓰지 못했습니다. 남은 공간을 확인하세요.",
  "Estimated cost {a} · billed cost unknown": "예상 비용 {a} · 청구 비용 알 수 없음",
  "prepare speech language": "음성 언어 준비",
- "{a} calls · {b} tools": "호출 {a}회 · 도구 {b}개"
+ "{a} calls · {b} tools": "호출 {a}회 · 도구 {b}개",
+ "Appliance one": "첫 번째 가전제품",
+ "Appliance two": "두 번째 가전제품",
+ "Check reading": "측정값 확인",
+ "Compare": "비교",
+ "Delay (minutes)": "지연 (분)",
+ "Delay heating": "난방 지연",
+ "Extra heat loss (%)": "추가 열 손실 (%)",
+ "Hours": "시간",
+ "House scenarios": "가정 시나리오",
+ "Keep baseline to check later": "나중에 확인할 기준 예측 저장",
+ "Open window": "열린 창문",
+ "Overlapping appliances": "가전제품 동시 사용",
+ "What if?": "만약에?"
 }

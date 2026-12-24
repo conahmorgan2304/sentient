@@ -125,6 +125,7 @@ class HouseModel:
         self._unsubs: list[Callable[[], None]] = []
         self._stopped = False
         self._learning = False
+        self.predictions = []
 
     @property
     def enabled(self) -> bool:
@@ -136,6 +137,12 @@ class HouseModel:
         for name in ("rooms", "zones", "devices", "usuals"):
             setattr(self, name, dict(data.get(name) or {}))
         self.heating_kw, self.learned_at = data.get("heating_kw"), data.get("learned_at")
+        saved = data.get("predictions")
+        self.predictions = [row for row in saved[-10:] if isinstance(row, dict) and
+                            {"id", "entity", "registry_id", "area", "room", "expected", "unit", "through", "status"} <= row.keys()
+                            ] if self.options.get("house_scenarios") and isinstance(saved, list) else []
+        if saved and not self.predictions:
+            self.save_predictions()
         self._unsubs.append(async_track_time_change(self.hass, self._nightly, hour=4, minute=20, second=0))
         last = dt_util.parse_datetime(self.learned_at) if self.learned_at else None
         if last is None or dt_util.utcnow() - last > STALE:
@@ -228,14 +235,26 @@ class HouseModel:
             self.rooms, self.zones, self.usuals = learned["rooms"], learned["zones"], learned["usuals"]
             self.devices, self.heating_kw = learned["devices"], learned["heating_kw"]
             self.learned_at, self.problem = dt_util.utcnow().isoformat(), None
-            await self._store.async_save({"rooms": self.rooms, "zones": self.zones, "devices": self.devices,
-                                          "usuals": self.usuals, "heating_kw": self.heating_kw, "learned_at": self.learned_at})
+            await self._store.async_save(self._saved())
         except Exception:  # noqa: BLE001 - what was learned before still stands
             _LOGGER.warning("Sentient's house model couldn't read the house's history", exc_info=True)
             self.problem = "the house's history couldn't be read last time"
         finally:
             self._learning = False
         return self.report()
+
+    def _saved(self):
+        return {"rooms": self.rooms, "zones": self.zones, "devices": self.devices,
+                "usuals": self.usuals, "heating_kw": self.heating_kw, "learned_at": self.learned_at,
+                **({"predictions": self.predictions} if self.options.get("house_scenarios") else {})}
+
+    def save_predictions(self):
+        self._store.async_delay_save(self._saved, 1)
+
+    def clear_predictions(self):
+        if self.predictions:
+            self.predictions = []
+            self.save_predictions()
 
     async def _async_read(self, energy: dict[str, str]) -> dict[str, Any]:
         """Everything the sums need, read on the recorder's own thread."""

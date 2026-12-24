@@ -2719,7 +2719,66 @@
         sentence("{a} on the last full day, usually {b}", `${num(u.latest, 2)} ${u.unit || ""}`.trim(), `${num(u.usual, 2)} ${u.unit || ""}`.trim()), " warn")));
       if (!m.learned_at) rows.push(`<div class="e">${esc(T("Reading the last four weeks of history"))}</div>`);
       if (m.problem) rows.push(`<div class="e">${esc(T("The history couldn't be read last time, so this may be old"))}</div>`);
-      paint(el, this._h("HOW THE HOUSE BEHAVES", "") + rows.join(""));
+      paint(el, this._h("HOW THE HOUSE BEHAVES", "") + rows.join("") + this._houseScenarios(m));
+    }
+
+    _houseScenarios(model) {
+      const inputs = model.scenario_inputs;
+      if (!inputs || !this._hass.user?.is_admin || this._innerScope().guest) return "";
+      const result = this._scenarioResult || {};
+      const params = this._scenarioInputs || {};
+      const labels = { heating_off: "Heating off", open_window: "Open window", delay_heating: "Delay heating", appliance_overlap: "Overlapping appliances" };
+      const options = (rows, value) => rows.map((row) =>
+        `<option value="${esc(row.id)}"${row.id === value ? " selected" : ""}>${esc(row.name)}</option>`).join("");
+      const rooms = (result.rooms || []).map((r) => `<div class="r"><b class="wrap">${esc(r.room)}
+        <small>${esc(r.baseline)} → ${esc(r.scenario)} ${esc(result.unit)} · ${esc(sentence("forecasts miss by {a}° over 3 hours", r.historical_3h_mean_error))}</small></b></div>`).join("");
+      const notes = [result.error, result.record_warning, result.coverage, result.assumptions,
+        result.delay_note, result.alternative, ...(result.preflight || []).map((row) => row.note)].filter(Boolean);
+      const outcomes = (model.predictions || []).map((row) =>
+        `<div class="r"><b class="wrap">${esc(row.room)} · ${hm(row.through)}<small>${esc(row.expected)} ${esc(row.unit)}
+        ${row.observed != null ? " → " + esc(row.observed) + " " + esc(row.unit) : " · " + esc(row.status)}</small></b>
+        ${row.status === "pending" ? `<button class="btn sm ghost" data-act="houseobserved" data-id="${esc(row.id)}">${esc(T("Check reading"))}</button>` : ""}</div>`).join("");
+      const loads = result.overlap_watts == null ? "" : `<div class="r"><b>${esc(result.overlap_watts)} W → ${esc(result.separate_watts)} W
+        <small>${esc(result.energy_kwh)} kWh</small></b></div>`;
+      return this._h(esc(T("House scenarios")), "") + `<div id="scenario-form" class="row lh">
+        <label>${esc(T("What if?"))} <select data-scenario="scenario">${options(Object.entries(labels).map(([id, name]) => ({ id, name: T(name) })), params.scenario)}</select></label>
+        <label>${esc(T("Hours"))} <input data-scenario="hours" type="number" min="1" max="8" value="${esc(params.hours || 3)}"></label>
+        <label>${esc(T("Room"))} <select data-scenario="room"><option value="">—</option>${options(inputs.rooms, params.room)}</select></label>
+        <label>${esc(T("Extra heat loss (%)"))} <input data-scenario="loss_increase" type="number" min="10" max="200" value="${esc(params.loss_increase || 50)}"></label>
+        <label>${esc(T("Delay (minutes)"))} <input data-scenario="delay_minutes" type="number" min="0" max="180" value="${esc(params.delay_minutes ?? 30)}"></label>
+        <label>${esc(T("Appliance one"))} <select data-scenario="first"><option value="">—</option>${options(inputs.loads, params.first)}</select></label>
+        <label>${esc(T("Appliance two"))} <select data-scenario="second"><option value="">—</option>${options(inputs.loads, params.second)}</select></label>
+        <label><input data-scenario="record" type="checkbox"> ${esc(T("Keep baseline to check later"))}</label>
+        <button class="btn sm" data-act="housescenario" ${this._scenarioBusy ? "disabled" : ""}>${esc(T("Compare"))}</button>
+      </div>` + rooms + loads + notes.map((note) => `<div class="e">${esc(T(note))}</div>`).join("")
+        + (result.missing_rooms?.length ? `<div class="e">${esc(T("Rooms it can't forecast yet"))} · ${esc(result.missing_rooms.join(", "))}</div>` : "") + outcomes;
+    }
+
+    async _runHouseScenario(prediction) {
+      const model = this._house;
+      if (!model?.scenario_inputs || this._scenarioBusy || this._view !== "mind" || this._innerScope().guest) return;
+      const form = this._$("scenario-form");
+      const value = (name) => form.querySelector(`[data-scenario="${name}"]`).value;
+      const params = { scenario: value("scenario"), hours: Number(value("hours")), room: value("room"),
+        loss_increase: Number(value("loss_increase")), delay_minutes: Number(value("delay_minutes")),
+        first: value("first"), second: value("second") };
+      this._scenarioInputs = params;
+      const { first, second, ...fields } = params;
+      const request = prediction ? { prediction } : { ...fields,
+        record: form.querySelector('[data-scenario="record"]').checked,
+        ...(params.scenario === "appliance_overlap" && { loads: [first, second] }) };
+      this._scenarioBusy = true;
+      try {
+        const result = await this._hass.callWS({ type: "sentient/house/scenario", ...request });
+        if (this._house !== model || this._view !== "mind" || this._innerScope().guest) return;
+        this._scenarioResult = prediction && !result.error ? this._scenarioResult : result;
+        model.predictions = result.predictions;
+      } catch (err) {
+        if (this._house === model && !this._innerScope().guest) this._scenarioResult = { error: err.message };
+      } finally {
+        this._scenarioBusy = false;
+        this._drawHouse();
+      }
     }
 
     // HOW I'M LEARNING: how much of the day it expected, how its remarks and actions landed, AI calls saved
@@ -4081,6 +4140,7 @@
       else if (act === "securityzonehide") this._securityZoneHide(id, text);
       else if (act === "reliabilityclear") this._reliabilityClear();
       else if (act === "voicereplay") this._voiceReplayReview(id, el.dataset.value);
+      else if (act === "housescenario" || act === "houseobserved") this._runHouseScenario(act === "houseobserved" ? id : null);
       else if (act === "writeupcopy") this._writeupCopy(el);
       else if (act === "writeupdismiss") this._writeupDismiss(el.dataset.id);
       else if (act === "evdone") {  // the click comes before the toggle

@@ -1756,5 +1756,18 @@
  "The change couldn't be written to disk yet. Check the free space.": "Değişiklik henüz diske yazılamadı. Boş alanı kontrol edin.",
  "Estimated cost {a} · billed cost unknown": "Tahmini maliyet {a} · faturalanan maliyet bilinmiyor",
  "prepare speech language": "Konuşma dilini hazırla",
- "{a} calls · {b} tools": "{a} çağrı · {b} araç"
+ "{a} calls · {b} tools": "{a} çağrı · {b} araç",
+ "Appliance one": "Birinci cihaz",
+ "Appliance two": "İkinci cihaz",
+ "Check reading": "Ölçümü kontrol et",
+ "Compare": "Karşılaştır",
+ "Delay (minutes)": "Gecikme (dakika)",
+ "Delay heating": "Isıtmayı geciktir",
+ "Extra heat loss (%)": "Ek ısı kaybı (%)",
+ "Hours": "Saat",
+ "House scenarios": "Ev senaryoları",
+ "Keep baseline to check later": "Temel tahmini daha sonra kontrol etmek için sakla",
+ "Open window": "Açık pencere",
+ "Overlapping appliances": "Aynı anda çalışan cihazlar",
+ "What if?": "Ya şöyle olursa?"
 }
