@@ -1484,6 +1484,29 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (meta := TURN.get(None)) is not None:
                     meta["instant"] = True
                 return await self._localise_result(self._instant_reply(user_input, said), user_input)
+        if not (explicit or synthetic or cautious or changed_speaker or foreign_session or history_busy
+                or pending_alarm in getattr(rt, "alarm_confirmations", {})
+                or voice_id.private_history(rt, user_input.device_id)
+                or (user_input.language or "en").lower().replace("_", "-").split("-")[0] != "en"):
+            from .spot_questions import async_answer as spot_answer
+
+            if found := await spot_answer(
+                    self.hass, rt, user_input.text, user_input.context, user_input.device_id,
+                    self._reply_language(user_input) or user_input.language,
+                    current=lambda: self._options() is options and self._history_generation() == privacy):
+                if (meta := TURN.get(None)) is not None:
+                    meta["grounding_outcome"] = "camera_inspection"
+                said, receipt = found
+                reply = self._instant_reply(user_input, said)
+                if receipt is not None and options.get(CONF_SESSIONS) and sessions is not None:
+                    # so "how do you know?" is answered from the look, as after "check the driveway"
+                    from .request_evidence import RequestEvidence, privacy_stamp
+
+                    kept = sessions.items.get((reply.conversation_id, *owner))
+                    if kept is not None and not (kept.closed or kept.forgotten or kept.running):
+                        kept.request_evidence = RequestEvidence(
+                            receipt.kind, receipt.proof, (receipt.camera,), privacy_stamp(rt), dt_util.utcnow())
+                return reply
         from .focus import current_request, turn_flags
         from .lists import SHOW, async_handle as handle_list, async_reply as list_reply
         from .voice_id import private_history

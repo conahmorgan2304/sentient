@@ -1809,6 +1809,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_spot_aliases)
     websocket_api.async_register_command(hass, ws_forget_spot)
     websocket_api.async_register_command(hass, ws_look)
+    websocket_api.async_register_command(hass, ws_ask_spot)
     websocket_api.async_register_command(hass, ws_motion_list)
     websocket_api.async_register_command(hass, ws_timeline)
     websocket_api.async_register_command(hass, ws_digest)
@@ -3021,6 +3022,54 @@ async def ws_look(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     await _spot_call(
         hass, connection, msg, lambda rt: rt.watches.async_look(msg["camera"], msg["question"], msg.get("spot"))
     )
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): "sentient/ask_spot",
+        vol.Required("text"): str,
+        vol.Optional("language", default="en"): str,
+        vol.Optional("conversation_id"): vol.Any(str, None),
+        vol.Optional("agent_id"): vol.Any(str, None),
+    }
+)
+@websocket_api.require_admin  # sends a camera picture to the AI, as "Ask the camera" does
+@websocket_api.async_response
+async def ws_ask_spot(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
+    """The page's Ask box: a plain question about a camera spot is answered by looking, whichever agent it uses.
+
+    ``answer`` is None for every other question, which then goes to the agent as before."""
+    from .spot_questions import async_answer
+
+    entry = _entry(hass)
+    answer = conversation_id = None
+    if entry is not None and msg["language"].lower().replace("_", "-").split("-")[0] == "en":
+        # Someone signed in as an administrator can already look through it on this page, exposed to Assist or not
+        if found := await async_answer(hass, entry.runtime_data, msg["text"], connection.context(msg), None,
+                                       msg["language"], needs_exposure=False):
+            answer = found[0]
+    if answer:
+        conversation_id = _keep_exchange(hass, connection.context(msg), msg, answer)
+    connection.send_result(msg["id"], {"answer": answer, "conversation_id": conversation_id})
+
+
+def _keep_exchange(hass: HomeAssistant, context, msg: dict[str, Any], answer: str) -> str | None:
+    """Add an answer given without the agent to its conversation, so "what colour is it?" makes sense next."""
+    from homeassistant.components import conversation
+    from homeassistant.components.conversation.chat_log import AssistantContent, async_get_chat_log
+
+    from .conversation import _chat_session
+
+    asked = conversation.ConversationInput(
+        text=msg["text"], context=context, conversation_id=msg.get("conversation_id"), device_id=None,
+        satellite_id=None, language=msg["language"], agent_id=msg.get("agent_id") or DOMAIN)
+    try:
+        with _chat_session(hass, asked) as session, async_get_chat_log(hass, session, asked) as log:
+            log.async_add_assistant_content_without_tools(AssistantContent(agent_id=asked.agent_id, content=answer))
+            return session.conversation_id
+    except Exception:  # noqa: BLE001 - an answer without a history entry is still the right answer
+        _LOGGER.debug("Sentient: couldn't add a camera answer to the conversation", exc_info=True)
+        return msg.get("conversation_id")
 
 
 # ----- motion lights ---------------------------------------------------------------

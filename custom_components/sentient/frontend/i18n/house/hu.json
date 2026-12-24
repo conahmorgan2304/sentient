@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Ha a Sentient kétszer sem érti a folytatást, ezt megmondja, és abbahagyja a figyelést.",
  "someone from the house coming or going by the front door": "valaki a házból éppen jön vagy megy a bejárati ajtón",
  "{a} had just opened — someone coming or going": "{a}: épp előtte nyílt ki — valaki jön vagy megy",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "A kamerahelyek és a kamerás kérdések mostantól a csak élő videót adó kamerákkal is működnek, például az újabb Nest-modellekkel."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "A kamerahelyek és a kamerás kérdések mostantól a csak élő videót adó kamerákkal is működnek, például az újabb Nest-modellekkel.",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Azon a kamerán keresztül nem nézhetek be. Ha engedélyezni szeretnéd, tedd elérhetővé a kamerát az Assist számára a Home Assistant Hangasszisztensek beállításaiban.",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Kérdezd meg hangban vagy a kérdésmezőben, mi van egy kamerahelyen, és a Sentient megnézi azon a kamerán."
 }

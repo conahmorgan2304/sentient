@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Если Sentient дважды не разобрал продолжение, он говорит об этом и перестаёт слушать.",
  "someone from the house coming or going by the front door": "кто-то из домашних входит или выходит через входную дверь",
  "{a} had just opened — someone coming or going": "{a}: только что открыто — кто-то входит или выходит",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зоны камеры и вопросы о камерах теперь работают и с камерами, которые дают только видео в реальном времени, например с новыми моделями Nest."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зоны камеры и вопросы о камерах теперь работают и с камерами, которые дают только видео в реальном времени, например с новыми моделями Nest.",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Мне не разрешено смотреть через эту камеру. Чтобы разрешить, откройте камеру для Assist в настройках голосовых ассистентов Home Assistant.",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Спросите голосом или в поле вопроса, что находится в зоне камеры, и Sentient посмотрит через эту камеру."
 }

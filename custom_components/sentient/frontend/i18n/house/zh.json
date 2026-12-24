@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "如果 Sentient 连续两次没听懂后续内容，它会说明并停止聆听。",
  "someone from the house coming or going by the front door": "家里有人正从前门进出",
  "{a} had just opened — someone coming or going": "{a}刚刚打开过 — 有人进出",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "摄像头区域和摄像头提问现在支持只提供实时视频的摄像头,例如较新的 Nest 型号。"
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "摄像头区域和摄像头提问现在支持只提供实时视频的摄像头,例如较新的 Nest 型号。",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "我无权查看该摄像头。如需允许,请在 Home Assistant 的语音助手设置中将该摄像头公开给 Assist。",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "用语音或在提问框中询问某个摄像头区域有什么,Sentient 会通过该摄像头查看。"
 }

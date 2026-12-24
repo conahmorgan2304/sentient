@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.0.5": [
+        "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.",
+    ],
     "2.0.4": [
         "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.",
     ],

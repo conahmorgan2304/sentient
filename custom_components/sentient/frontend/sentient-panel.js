@@ -4805,7 +4805,12 @@
         const agent = await this._agent();
         if (agent) msg.agent_id = agent;
         if (this._cid) msg.conversation_id = this._cid;
-        const res = await this._hass.callWS(msg);
+        // a question about a camera spot is answered by looking, whichever agent this box uses
+        let seen = null;
+        if ((this._hass.user || {}).is_admin && /^(is|are|any\w*|can|could|do|how|what|whats|check|see|look|please)\b/i.test(text)) {
+          try { seen = await this._hass.callWS({ ...msg, type: "sentient/ask_spot" }); } catch (e) { /* the agent answers instead */ }
+        }
+        const res = seen && seen.answer ? { conversation_id: seen.conversation_id, response: { speech: { plain: { speech: seen.answer } } } } : await this._hass.callWS(msg);
         this._cid = res.conversation_id;
         const speech = (((res.response || {}).speech || {}).plain || {}).speech || "No answer.";
         reply.innerHTML = `<span class="q">${esc(text)}</span><span class="a">${esc(speech)}</span><a class="x" id="rx">✕</a>`;
