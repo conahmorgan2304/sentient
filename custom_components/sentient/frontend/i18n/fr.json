@@ -1783,5 +1783,8 @@
  "Incomplete": "Incomplet",
  "Corroborated room activity": "Activité dans la pièce recoupée",
  "One source reports room activity": "Une source signale une activité dans la pièce",
- "Room occupancy unknown": "Occupation de la pièce inconnue"
+ "Room occupancy unknown": "Occupation de la pièce inconnue",
+ "Local visual states": "États visuels locaux",
+ "Mapped crop only. Classifier input unverified.": "Le recadrage est indicatif. L’entrée du classificateur reste non vérifiée.",
+ "No authorised visual sources": "Aucune source visuelle autorisée"
 }

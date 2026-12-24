@@ -1783,5 +1783,8 @@
  "Incomplete": "Keskeneräinen",
  "Corroborated room activity": "Usea lähde ilmoittaa toimintaa huoneessa",
  "One source reports room activity": "Yksi lähde ilmoittaa toimintaa huoneessa",
- "Room occupancy unknown": "Huoneen käyttöaste ei tiedossa"
+ "Room occupancy unknown": "Huoneen käyttöaste ei tiedossa",
+ "Local visual states": "Paikalliset visuaaliset tilat",
+ "Mapped crop only. Classifier input unverified.": "Rajaus on viitteellinen. Luokittimen syötettä ei ole vahvistettu.",
+ "No authorised visual sources": "Ei sallittuja kuvalähteitä"
 }

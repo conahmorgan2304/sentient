@@ -1783,5 +1783,8 @@
  "Incomplete": "Eksik",
  "Corroborated room activity": "Birden fazla kaynak odada hareket bildiriyor",
  "One source reports room activity": "Bir kaynak odada hareket bildiriyor",
- "Room occupancy unknown": "Oda doluluğu bilinmiyor"
+ "Room occupancy unknown": "Oda doluluğu bilinmiyor",
+ "Local visual states": "Yerel görsel durumlar",
+ "Mapped crop only. Classifier input unverified.": "Kırpma yalnızca referans içindir. Sınıflandırıcının girdisi doğrulanmadı.",
+ "No authorised visual sources": "Yetkili görsel kaynak yok"
 }

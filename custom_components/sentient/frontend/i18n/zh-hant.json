@@ -1783,5 +1783,8 @@
  "Incomplete": "不完整",
  "Corroborated room activity": "多個來源回報房間內有活動",
  "One source reports room activity": "一個來源回報房間內有活動",
- "Room occupancy unknown": "房間是否有人未知"
+ "Room occupancy unknown": "房間是否有人未知",
+ "Local visual states": "本機視覺狀態",
+ "Mapped crop only. Classifier input unverified.": "裁切區域僅供參考。分類器的輸入未經驗證。",
+ "No authorised visual sources": "沒有獲准使用的視覺來源"
 }

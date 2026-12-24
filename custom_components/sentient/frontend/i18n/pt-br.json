@@ -1783,5 +1783,8 @@
  "Incomplete": "Incompleto",
  "Corroborated room activity": "Atividade no cômodo corroborada",
  "One source reports room activity": "Uma fonte relata atividade no cômodo",
- "Room occupancy unknown": "Ocupação do cômodo desconhecida"
+ "Room occupancy unknown": "Ocupação do cômodo desconhecida",
+ "Local visual states": "Estados visuais locais",
+ "Mapped crop only. Classifier input unverified.": "O recorte serve como referência. A entrada do classificador não foi verificada.",
+ "No authorised visual sources": "Nenhuma fonte visual autorizada"
 }

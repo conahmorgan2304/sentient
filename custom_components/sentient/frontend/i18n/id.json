@@ -1783,5 +1783,8 @@
  "Incomplete": "Tidak lengkap",
  "Corroborated room activity": "Aktivitas ruangan dikonfirmasi beberapa sumber",
  "One source reports room activity": "Satu sumber melaporkan aktivitas ruangan",
- "Room occupancy unknown": "Okupansi ruangan tidak diketahui"
+ "Room occupancy unknown": "Okupansi ruangan tidak diketahui",
+ "Local visual states": "Status visual lokal",
+ "Mapped crop only. Classifier input unverified.": "Potongan gambar hanya untuk referensi. Masukan pengklasifikasi belum diverifikasi.",
+ "No authorised visual sources": "Tidak ada sumber visual yang diizinkan"
 }

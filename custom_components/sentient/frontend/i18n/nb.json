@@ -1783,5 +1783,8 @@
  "Incomplete": "Ufullstendig",
  "Corroborated room activity": "Flere kilder melder aktivitet i rommet",
  "One source reports room activity": "Én kilde melder aktivitet i rommet",
- "Room occupancy unknown": "Ukjent om rommet er i bruk"
+ "Room occupancy unknown": "Ukjent om rommet er i bruk",
+ "Local visual states": "Lokale visuelle tilstander",
+ "Mapped crop only. Classifier input unverified.": "Utsnittet er veiledende. Inndataene til klassifisereren er ubekreftet.",
+ "No authorised visual sources": "Ingen godkjente visuelle kilder"
 }

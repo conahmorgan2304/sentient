@@ -1783,5 +1783,8 @@
  "Incomplete": "Ημιτελές",
  "Corroborated room activity": "Δραστηριότητα στο δωμάτιο από πολλές πηγές",
  "One source reports room activity": "Μία πηγή αναφέρει δραστηριότητα στο δωμάτιο",
- "Room occupancy unknown": "Άγνωστο αν υπάρχει παρουσία στο δωμάτιο"
+ "Room occupancy unknown": "Άγνωστο αν υπάρχει παρουσία στο δωμάτιο",
+ "Local visual states": "Τοπικές οπτικές καταστάσεις",
+ "Mapped crop only. Classifier input unverified.": "Η περικοπή είναι ενδεικτική. Η είσοδος του ταξινομητή δεν έχει επαληθευτεί.",
+ "No authorised visual sources": "Δεν υπάρχουν εξουσιοδοτημένες οπτικές πηγές"
 }
