@@ -169,7 +169,7 @@ After separate approval, verify the installed NUC provider is represented by an 
 Turn on **Unified household evidence lookup**, then **Local household questions** under Settings → Voice → Advanced. Use signed-in English or French Assist. The reply uses Home Assistant's local records and the requesting account's permissions.
 
 - “How many times did the back door open today?”
-- “Compare opening reports for the back door today and yesterday.”
+- “Compare opening and closing reports for the back door today and yesterday.”
 - “How many times did the back door close from 20 December 2026 to 23 December 2026?”
 - “Compare la température du salon et de la chambre.”
 

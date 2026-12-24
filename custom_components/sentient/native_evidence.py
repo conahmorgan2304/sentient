@@ -38,7 +38,8 @@ _PERIODS = {"en": {"today": "today", "yesterday": "yesterday", "in the last hour
             "fr": {"aujourd'hui": "today", "hier": "yesterday", "dans la dernière heure": "last_hour"}}
 _CHANGES = {"en": {"open": "opened", "close": "closed", "opening": "opened", "closing": "closed",
                    "opening and closing": "both", "open and close": "both"},
-            "fr": {"ouvert": "opened", "ouverte": "opened", "fermé": "closed", "fermée": "closed", "ouvertures": "opened", "fermetures": "closed"}}
+            "fr": {"ouvert": "opened", "ouverte": "opened", "fermé": "closed", "fermée": "closed", "ouvertures": "opened", "fermetures": "closed",
+                   "ouvertures et fermetures": "both"}}
 _MULTIPLE = {"en": re.compile(r"\b(?:and|or|then|not|never)\b"), "fr": re.compile(r"\b(?:et|ou|puis|sauf|pas|jamais)\b")}
 _DATE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 _MONTHS = {
@@ -153,14 +154,16 @@ def _counts(receipt, change):
     return (None if gap and not any(values) else values), gap
 
 
+_COUNT_LABELS = {
+    "en": {"opened": ("opening", "openings"), "closed": ("closing", "closings")},
+    "fr": {"opened": ("ouverture", "ouvertures"), "closed": ("fermeture", "fermetures")},
+}
+
+
 def _reported(values, lang, change):
-    labels = {
-        "en": {"opened": ("opening", "openings"), "closed": ("closing", "closings")},
-        "fr": {"opened": ("ouverture", "ouvertures"), "closed": ("fermeture", "fermetures")},
-    }
     verb, conjunction = ("Recorder verified", " and ") if lang == "en" else ("Recorder a vérifié", " et ")
     kinds = ("opened", "closed") if change == "both" else (change,)
-    counts = [f"{'une' if lang == 'fr' and value == 1 else value} {labels[lang][kind][value != 1]}"
+    counts = [f"{'une' if lang == 'fr' and value == 1 else value} {_COUNT_LABELS[lang][kind][value != 1]}"
               for kind, value in zip(kinds, values)]
     return f"{verb} {conjunction.join(counts)}"
 
@@ -237,13 +240,25 @@ async def async_answer(hass, rt, incoming, query, expected_target=None):
         messages.append("Some history is missing or unverified. Reconnects aren't counted." if query.language == "en"
                         else "Une partie de l’historique manque ou reste non vérifiée. Les reconnexions ne sont pas comptées.")
     if query.kind == "compare" and not has_gap and all(values is not None for values in totals):
-        change = totals[0][0] - totals[1][0]
+        kinds = ("opened", "closed") if query.change == "both" else (query.change,)
+        differences = zip(kinds, totals[0], totals[1])
+        phrases = []
+        for kind, today, yesterday in differences:
+            change = today - yesterday
+            amount = abs(change)
+            singular, plural = _COUNT_LABELS[query.language][kind]
+            if query.language == "fr":
+                total = f"une {singular}" if amount == 1 else f"{amount} {plural}"
+                same = "autant d’ouvertures" if kind == "opened" else "autant de fermetures"
+                phrases.append(f"{total} de {'plus' if change > 0 else 'moins'}" if change else same)
+            else:
+                label = singular if amount == 1 else plural
+                phrases.append(f"{amount} {'more' if change > 0 else 'fewer'} {label}"
+                               if change else f"the same number of {plural}")
         if query.language == "fr":
-            comparison = "le même total" if change == 0 else f"{abs(change)} de {'plus' if change > 0 else 'moins'}"
-            messages.append(f"Aujourd’hui, il y a {comparison}.")
+            messages.append(f"Aujourd’hui, il y a {' et '.join(phrases)}.")
         else:
-            comparison = "the same count" if change == 0 else f"{abs(change)} {'more' if change > 0 else 'fewer'}"
-            messages.append(f"Today has {comparison}.")
+            messages.append(f"Today has {' and '.join(phrases)}.")
     return " ".join(messages), binding
 
 
@@ -267,7 +282,7 @@ def _compare_rooms(hass, rt, query, readable):
         at = getattr(state, "last_reported", state.last_updated)
         raw, raw_unit = finite_float(state.state), state.attributes.get("unit_of_measurement")
         if (raw is None or raw_unit not in (CELSIUS, FAHRENHEIT) or state.attributes.get("restored")
-                or not timedelta(0) <= now - at <= heating.WARMING_STALE
+                or state.attributes.get("assumed_state") or not timedelta(0) <= now - at <= heating.WARMING_STALE
                 or any(item[3] == source.entity for item in readings.values())):
             break
         readings[area.id] = (area.name, from_celsius(to_celsius(raw, raw_unit), unit), at, source.entity)

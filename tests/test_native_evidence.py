@@ -1,5 +1,6 @@
 """Read-only Home Assistant grammar through two languages and real Recorder."""
 from datetime import timedelta
+from unittest.mock import AsyncMock, patch
 
 import pytest
 from homeassistant.core import Context, EVENT_CALL_SERVICE
@@ -76,6 +77,10 @@ async def test_native_french_room_comparison_rechecks_privacy_and_readings(hass,
     context = Context(user_id=hass_admin_user.id)
     answer, _, _ = await turn(q, context=context, language="fr")
     assert "dix-sept degrés" in answer and "vingt degrés" in answer and "trois degrés" in answer
+    temperature(hass, TEMP, 35, assumed_state=True)
+    assumed, _, _ = await turn(q, context=context, language="fr")
+    assert "deux relevés récents et autorisés" in assumed and "trente-cinq degrés" not in assumed
+    temperature(hass, TEMP, 17)
     entity_registry.async_get(hass).async_update_entity(TEMP, area_id=bedroom.id)
     answer, _, _ = await turn(q, context=context, language="fr")
     assert "deux relevés récents et autorisés" in answer and "dix-sept degrés" not in answer
@@ -100,4 +105,27 @@ async def test_native_count_cannot_read_a_private_room_or_reuse_another_device(h
     rt.lists["rooms"].upsert({"name": "Private room", "areas": [bedroom.id], "private": True})
     answer, _, _ = await turn(question, context=context)
     assert "authorised contact" in answer
+    provider.assert_not_awaited()
+
+
+@pytest.mark.parametrize(("lang", "name", "question", "expected"), [
+    ("en", "Back door", "Compare opening and closing reports for the back door today and yesterday",
+     "1 more opening and 1 fewer closing"),
+    ("fr", "Porte arrière", "Compare les ouvertures et fermetures de la porte arrière aujourd'hui et hier",
+     "une ouverture de plus et une fermeture de moins"),
+])
+async def test_native_comparison_explains_both_transitions(hass, assist, hass_admin_user, lang, name, question, expected):
+    turn, provider, _, _, _, rt = assist
+    rt.options.update(native_household_questions=True, unified_evidence=True)
+    contact(hass, "on", friendly_name=name)
+
+    def counts(openings, closings):
+        return {"sources": {"recorder": {"counts": {"opened": openings, "closed": closings},
+                                        "coverage": {"limitations": []}, "available": True}}}
+
+    history = AsyncMock(side_effect=[counts(3, 2), counts(2, 3)])
+    with patch.object(native_evidence.scoped_history, "collect", history):
+        reply, _, _ = await turn(question, context=Context(user_id=hass_admin_user.id), language=lang)
+    assert expected in reply
+    assert history.await_count == 2
     provider.assert_not_awaited()
