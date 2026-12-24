@@ -17,6 +17,7 @@ from custom_components.sentient.camera_reply import (
     CAMERA_CACHED, CAMERA_CHANGED, CAMERA_FAILED, CAMERA_NO_ANSWER, CACHE_PREFIX, observation,
 )
 from custom_components.sentient.request_evidence import CROP_FAILED, CROP_NO_ANSWER
+from custom_components.sentient.spot_questions import CAMERA_NOT_SHARED
 from tests.test_guarded_command_reply import assist
 from tests.test_spots import _jpeg
 
@@ -289,7 +290,10 @@ async def test_camera_access_is_checked_without_a_vision_call(hass, camera_home,
             said, _, _ = await turn(VISUAL, [look()], FICTION, context=context)
     else:
         said, _, _ = await turn(VISUAL, [look()], FICTION, context=context)
-    assert said in (CAMERA_FAILED, CAMERA_CHANGED)
+    if restriction == "hidden":  # the one thing the person can put right, so it's said (#515)
+        assert said == CAMERA_NOT_SHARED
+    else:
+        assert said in (CAMERA_FAILED, CAMERA_CHANGED)
     worker.assert_not_awaited()
     assert provider.await_count == 2
 

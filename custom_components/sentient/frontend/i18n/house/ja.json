@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "続きの質問を2回聞き取れなかった場合、Sentientはそう伝えて聞き取りを終了します。",
  "someone from the house coming or going by the front door": "家の誰かが玄関から出入りしているところ",
  "{a} had just opened — someone coming or going": "{a}が直前に開きました — 誰かが出入りしています",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "カメラスポットとカメラへの質問が、新しいNestモデルなどライブ映像のみのカメラでも使えるようになりました。"
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "カメラスポットとカメラへの質問が、新しいNestモデルなどライブ映像のみのカメラでも使えるようになりました。",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "そのカメラを見ることは許可されていません。許可するには、Home Assistantの音声アシスタント設定でカメラをAssistに公開してください。",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "カメラスポットに何があるかを音声または質問欄で尋ねると、Sentientがそのカメラで確認します。"
 }

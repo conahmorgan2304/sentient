@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "अगर Sentient आगे की बात दो बार नहीं समझ पाता, तो वह यह बताकर सुनना बंद कर देता है।",
  "someone from the house coming or going by the front door": "घर का कोई व्यक्ति सामने के दरवाज़े से आ या जा रहा है",
  "{a} had just opened — someone coming or going": "{a} अभी-अभी खुला था — कोई आ या जा रहा है",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "कैमरा स्पॉट और कैमरे से जुड़े सवाल अब केवल लाइव वीडियो देने वाले कैमरों के साथ भी काम करते हैं, जैसे नए Nest मॉडल।"
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "कैमरा स्पॉट और कैमरे से जुड़े सवाल अब केवल लाइव वीडियो देने वाले कैमरों के साथ भी काम करते हैं, जैसे नए Nest मॉडल।",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "मुझे उस कैमरे से देखने की अनुमति नहीं है। अनुमति देने के लिए Home Assistant की वॉइस असिस्टेंट सेटिंग में कैमरे को Assist के लिए उपलब्ध करें।",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "आवाज़ से या सवाल वाले बॉक्स में पूछें कि कैमरा स्पॉट पर क्या है, और Sentient उस कैमरे से देखेगा।"
 }

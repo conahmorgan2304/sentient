@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.0.5
+
+- **Camera spots by voice and in the Ask box.** A plain question about what's at a spot now, such as "Is there a car on the driveway?", "Is anyone at the side gate?" or "Is the drive empty?", is answered by looking through that spot's camera. Before, it could go looking for a sensor and say there wasn't one. In English these are recognised without the conversation agent, so they cost one AI call for the picture. In other languages, and for longer questions, the agent is now told that the spot is a camera view and always has the camera to hand.
+- The Ask box on the Sentient page does this whichever agent it uses. As with "Ask the camera", it's for administrators.
+- **Cameras not exposed to Assist.** When that's the only thing stopping a look by voice, Sentient says so and where to change it, instead of a made-up reason.
+- Questions about the past, devices and lights at the spot, and whose car it is are answered as before. Reported in #515.
+
 ## 2.0.4
 
 - **Cameras with live video only**, such as newer Google Nest models, now work with Camera spots, camera questions, watches, checks, the drive and the doorbell. Home Assistant answers a request for their picture with a blank stand-in image, so Sentient takes one frame from the live video instead and leaves the stream. That takes a few seconds, and on a battery camera it wakes the camera as opening its live view does. A frame is shared for ten seconds, and after a failure Sentient waits twenty seconds, to stay within Google's limits.

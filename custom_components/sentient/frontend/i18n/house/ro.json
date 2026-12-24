@@ -2086,5 +2086,7 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Dacă Sentient nu înțelege de două ori o continuare, spune asta și nu mai ascultă.",
  "someone from the house coming or going by the front door": "cineva din casă intră sau iese pe ușa din față",
  "{a} had just opened — someone coming or going": "{a}: tocmai se deschisese — cineva intră sau iese",
- "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Zonele camerei și întrebările despre camere funcționează acum și cu camerele care oferă doar video în direct, cum ar fi modelele Nest mai noi."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Zonele camerei și întrebările despre camere funcționează acum și cu camerele care oferă doar video în direct, cum ar fi modelele Nest mai noi.",
+ "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Nu am voie să privesc prin acea cameră. Pentru a permite, expune camera către Assist în setările Asistenți vocali din Home Assistant.",
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Întreabă ce se află într-o zonă a camerei, prin voce sau în caseta de întrebări, iar Sentient privește prin acea cameră."
 }

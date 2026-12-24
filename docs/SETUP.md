@@ -101,6 +101,10 @@ On the sidebar page, *Settings → Cameras & video → Spots*: pick a camera and
 find a named spot ("the rabbit pen") or draw it yourself. Watches, looks and checks that mention
 a spot only send that part of the picture — sharper answers for less.
 
+You can also just ask, by voice or in the page's Ask box: *"Is there a car on the driveway?"* For voice, the
+spot's camera must be exposed to Assist (*Home Assistant → Settings → Voice assistants → Expose*), and the
+assistant must be Sentient's own agent or one with **Sentient** ticked under *Control Home Assistant*.
+
 **The drive:** draw a spot called **drive** on the camera that sees it. Sentient then takes one
 look when the camera's motion or car sensors settle down. If the camera's own sensors are too
 busy (trees, the road), choose the sensors yourself under *Cameras & video → The drive* — a

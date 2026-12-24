@@ -2673,6 +2673,13 @@ class LookTool(_Tool):
 
             if len(matches) > 1:
                 return {"error": "Choose one unambiguous camera or drawn spot."}
+            if (matches and (flags is not None or drive_request) and allowed() and readable(target)
+                    and not _exposed(hass, target)):
+                # Say what is in the way, or the model makes up a reason such as "there's no sensor for that" (#515)
+                from .spot_questions import CAMERA_NOT_SHARED
+
+                receipt.proof = CAMERA_NOT_SHARED
+                return {"error": "That camera is not available to this conversation. Tell them: " + CAMERA_NOT_SHARED}
             if not allowed():
                 receipt.proof = CAMERA_CHANGED
                 return {"error": CAMERA_CHANGED}
@@ -4242,6 +4249,11 @@ class SentientAPI(llm.API):
                     # 22 Dec, live: a skill had been learned and agreed to, but asking for it matched another topic, so
                     # the voice was neither told of it nor able to run it. Routines have any name: always offer them.
                     wanted = wanted | {"sentient_run_routine"}
+                from .spot_questions import named as named_spot
+
+                if named_spot(current_request.get(), rt.spots):
+                    # Spots have any name too, so the words alone may match no camera topic (#515)
+                    wanted = wanted | {"sentient_look", "sentient_camera_activity"}
                 tools = [t for t in tools if t.name in wanted]
         from .house_context import prompt as context_prompt
         from .focus import current_request, future_device_request
@@ -4765,6 +4777,12 @@ class SentientAPI(llm.API):
                 "the camera that can see it." + past + " Spots: " + "; ".join(spots[:15]) + "."
             )
             fixed(len(lines) - 1)
+            from .spot_questions import named as named_spot
+
+            if has("sentient_look") and (spot := named_spot(asked, rt.spots)):
+                lines.append(f"This request names the camera spot \"{spot['name']}\". It is a place a camera can see, not a "
+                             "device, so never say there is no sensor or device for it: if they want to know what is "
+                             "there now, call sentient_look with that spot.")
         if opts.get("unified_evidence") and not private and has("sentient_evidence"):
             # 22 Nov: on since the 19th and never chosen once — the voice reached for one source at a time
             lines.append(
