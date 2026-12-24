@@ -1783,5 +1783,8 @@
  "Incomplete": "未完了",
  "Corroborated room activity": "複数の情報源が部屋の活動を検知",
  "One source reports room activity": "1 つの情報源が部屋の活動を検知",
- "Room occupancy unknown": "部屋に人がいるかは不明"
+ "Room occupancy unknown": "部屋に人がいるかは不明",
+ "Local visual states": "ローカル視覚状態",
+ "Mapped crop only. Classifier input unverified.": "表示範囲は参考用です。分類器の入力は未確認です。",
+ "No authorised visual sources": "許可された映像ソースがありません"
 }

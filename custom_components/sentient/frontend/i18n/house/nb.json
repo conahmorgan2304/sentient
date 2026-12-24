@@ -2053,5 +2053,6 @@
  "Compare optional AI Task providers on verified speech tests.": "Sammenlign valgfrie AI Task-leverandører med verifiserte taletester.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Sammenlign valgfrie scenarier før du endrer oppvarmings- eller apparatplaner.",
  "The Task inbox can run optional checks of device availability and electricity use.": "Oppgaveinnboksen kan utføre valgfrie sjekker av enhetstilgjengelighet og strømbruk.",
- "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-huset kan vise anonym romaktivitet og manglende data."
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-huset kan vise anonym romaktivitet og manglende data.",
+ "Review optional local Frigate state reports for bins, gates and objects.": "Gå gjennom valgfrie lokale Frigate-rapporter om spann, porter og gjenstander."
 }

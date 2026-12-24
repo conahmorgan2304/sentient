@@ -1783,5 +1783,8 @@
  "Incomplete": "Неповні дані",
  "Corroborated room activity": "Активність у кімнаті підтверджена кількома джерелами",
  "One source reports room activity": "Одне джерело повідомляє про активність у кімнаті",
- "Room occupancy unknown": "Невідомо, чи кімната зайнята"
+ "Room occupancy unknown": "Невідомо, чи кімната зайнята",
+ "Local visual states": "Локальні візуальні стани",
+ "Mapped crop only. Classifier input unverified.": "Ділянку показано для довідки. Вхідні дані класифікатора не підтверджено.",
+ "No authorised visual sources": "Немає дозволених джерел зображення"
 }

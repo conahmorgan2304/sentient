@@ -1783,5 +1783,8 @@
  "Incomplete": "Onvolledig",
  "Corroborated room activity": "Kameractiviteit door meerdere bronnen bevestigd",
  "One source reports room activity": "Eén bron meldt activiteit in de kamer",
- "Room occupancy unknown": "Bezetting van de kamer onbekend"
+ "Room occupancy unknown": "Bezetting van de kamer onbekend",
+ "Local visual states": "Lokale visuele toestanden",
+ "Mapped crop only. Classifier input unverified.": "De uitsnede is ter referentie. De invoer van de classificator is niet geverifieerd.",
+ "No authorised visual sources": "Geen toegestane beeldbronnen"
 }

@@ -1783,5 +1783,8 @@
  "Incomplete": "Chưa đầy đủ",
  "Corroborated room activity": "Nhiều nguồn ghi nhận hoạt động trong phòng",
  "One source reports room activity": "Một nguồn ghi nhận hoạt động trong phòng",
- "Room occupancy unknown": "Chưa rõ có người trong phòng hay không"
+ "Room occupancy unknown": "Chưa rõ có người trong phòng hay không",
+ "Local visual states": "Trạng thái hình ảnh cục bộ",
+ "Mapped crop only. Classifier input unverified.": "Vùng cắt chỉ để tham khảo. Đầu vào của bộ phân loại chưa được xác minh.",
+ "No authorised visual sources": "Không có nguồn hình ảnh được phép"
 }

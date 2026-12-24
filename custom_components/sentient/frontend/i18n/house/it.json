@@ -2053,5 +2053,6 @@
  "Compare optional AI Task providers on verified speech tests.": "Confronta i fornitori AI Task facoltativi con test vocali verificati.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Confronta scenari facoltativi prima di cambiare orari di riscaldamento o apparecchi.",
  "The Task inbox can run optional checks of device availability and electricity use.": "La casella attività può verificare facoltativamente disponibilità e consumi elettrici.",
- "The 3D house can show optional anonymous room activity and evidence gaps.": "La casa 3D può mostrare attività anonima nelle stanze e dati mancanti."
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "La casa 3D può mostrare attività anonima nelle stanze e dati mancanti.",
+ "Review optional local Frigate state reports for bins, gates and objects.": "Esamina i rapporti locali facoltativi di Frigate su bidoni, cancelli e oggetti."
 }

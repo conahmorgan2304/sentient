@@ -1783,5 +1783,8 @@
  "Incomplete": "Hiányos",
  "Corroborated room activity": "Több forrás is jelzi a helyiség aktivitását",
  "One source reports room activity": "Egy forrás aktivitást jelez a helyiségben",
- "Room occupancy unknown": "A helyiség foglaltsága ismeretlen"
+ "Room occupancy unknown": "A helyiség foglaltsága ismeretlen",
+ "Local visual states": "Helyi vizuális állapotok",
+ "Mapped crop only. Classifier input unverified.": "A képkivágás tájékoztató jellegű. Az osztályozó bemenete nincs ellenőrizve.",
+ "No authorised visual sources": "Nincs engedélyezett képi forrás"
 }

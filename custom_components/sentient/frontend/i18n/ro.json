@@ -1783,5 +1783,8 @@
  "Incomplete": "Incomplet",
  "Corroborated room activity": "Activitate în cameră confirmată de mai multe surse",
  "One source reports room activity": "O sursă semnalează activitate în cameră",
- "Room occupancy unknown": "Ocuparea camerei este necunoscută"
+ "Room occupancy unknown": "Ocuparea camerei este necunoscută",
+ "Local visual states": "Stări vizuale locale",
+ "Mapped crop only. Classifier input unverified.": "Decupajul este orientativ. Intrarea clasificatorului nu a fost verificată.",
+ "No authorised visual sources": "Nu există surse vizuale autorizate"
 }

@@ -90,3 +90,23 @@ If another automation already describes camera events with its own AI calls, it 
 ## The front door
 
 When the door camera is one of the clip-watch cameras and Frigate writes its summaries (and Frigate's messages reach Home Assistant over MQTT), someone walking up to the front door without ringing doesn't get a second AI look from Sentient. The visit is logged, and announced if visitor announcements are on, straight away and plainly. When Frigate's summary of the same moment arrives, the visit takes its description: a delivery, a parcel (which starts the usual parcel check) or a possible threat. A ring that comes first still gets Sentient's own quick look, so a caller can be described at once.
+
+### Existing local Frigate state classifiers
+
+Enable **Local visual states** in Settings → Safety & security and add entries to **Visual state sources**. Each entry names a Home Assistant sensor exported by Frigate, the corresponding exposed camera and a supported state type. Sentient reads those state reports without fetching a picture. Frigate publishes the state when it changes, so the age reflects when Home Assistant received a report and does not prove that a newer inference took place. [Frigate state classification](https://docs.frigate.video/configuration/custom_classification/state_classification/)
+
+Example source:
+
+```yaml
+sensor: sensor.bin_classifier
+camera: camera.drive
+kind: bins
+spot: Bin pad
+max_age_seconds: 900
+day_threshold: 0.75
+night_threshold: 0.85
+```
+
+Choose `bins` for `out` or `in`, `gate` or `enclosure` for `open` or `closed`, and `object` for `present` or `absent`. The optional `spot` identifies an existing Sentient crop on that camera. The page shows the household's crop mapping as reference metadata. Sentient cannot verify Frigate's actual classifier input from this mapping. A known score below the relevant threshold or an old or missing observation is shown as unknown. If the Frigate entity publishes only a label, the page shows that the confidence is unreported.
+
+The Security view lets administrators review a displayed observation once, using a supported state. It keeps matching and corrected counts separately for day, night and unknown light conditions. A review does not change the sensor, Frigate model, thresholds, crops or devices. Reviews are tied to the exact sensor, Frigate camera, crop and settings. A changed mapping or threshold cannot inherit another mapping's reviews.

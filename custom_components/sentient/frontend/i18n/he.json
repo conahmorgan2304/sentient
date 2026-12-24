@@ -1783,5 +1783,8 @@
  "Incomplete": "לא הושלם",
  "Corroborated room activity": "כמה מקורות מצביעים על פעילות בחדר",
  "One source reports room activity": "מקור אחד מדווח על פעילות בחדר",
- "Room occupancy unknown": "תפוסת החדר אינה ידועה"
+ "Room occupancy unknown": "תפוסת החדר אינה ידועה",
+ "Local visual states": "מצבים חזותיים מקומיים",
+ "Mapped crop only. Classifier input unverified.": "החיתוך מוצג לעיון בלבד. הקלט של המסווג לא אומת.",
+ "No authorised visual sources": "אין מקורות חזותיים מורשים"
 }

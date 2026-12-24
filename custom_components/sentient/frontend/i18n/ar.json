@@ -1783,5 +1783,8 @@
  "Incomplete": "غير مكتمل",
  "Corroborated room activity": "نشاط مؤيد بأكثر من مصدر",
  "One source reports room activity": "مصدر واحد يبلغ عن نشاط الغرفة",
- "Room occupancy unknown": "الإشغال غير معروف"
+ "Room occupancy unknown": "الإشغال غير معروف",
+ "Local visual states": "الحالات المرئية المحلية",
+ "Mapped crop only. Classifier input unverified.": "الإطار المعروض مرجعي. لم يتم التحقق من مدخلات المصنّف.",
+ "No authorised visual sources": "لا توجد مصادر بصرية مصرح بها"
 }

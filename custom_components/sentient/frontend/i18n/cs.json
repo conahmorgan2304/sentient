@@ -1783,5 +1783,8 @@
  "Incomplete": "Nedokončeno",
  "Corroborated room activity": "Aktivitu v místnosti hlásí více zdrojů",
  "One source reports room activity": "Aktivitu v místnosti hlásí jeden zdroj",
- "Room occupancy unknown": "Obsazenost místnosti neznámá"
+ "Room occupancy unknown": "Obsazenost místnosti neznámá",
+ "Local visual states": "Místní vizuální stavy",
+ "Mapped crop only. Classifier input unverified.": "Výřez je pouze orientační. Vstup klasifikátoru není ověřen.",
+ "No authorised visual sources": "Žádné povolené obrazové zdroje"
 }

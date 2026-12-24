@@ -1783,5 +1783,8 @@
  "Incomplete": "अधूरा",
  "Corroborated room activity": "कई स्रोतों ने कमरे में गतिविधि की पुष्टि की",
  "One source reports room activity": "एक स्रोत कमरे में गतिविधि बता रहा है",
- "Room occupancy unknown": "कमरे में मौजूदगी अज्ञात"
+ "Room occupancy unknown": "कमरे में मौजूदगी अज्ञात",
+ "Local visual states": "स्थानीय दृश्य स्थितियाँ",
+ "Mapped crop only. Classifier input unverified.": "क्रॉप केवल संदर्भ के लिए है। क्लासिफ़ायर का इनपुट सत्यापित नहीं है।",
+ "No authorised visual sources": "कोई अधिकृत दृश्य स्रोत नहीं है"
 }

@@ -1783,5 +1783,8 @@
  "Incomplete": "不完整",
  "Corroborated room activity": "多个来源报告房间内有活动",
  "One source reports room activity": "一个来源报告房间内有活动",
- "Room occupancy unknown": "房间是否有人未知"
+ "Room occupancy unknown": "房间是否有人未知",
+ "Local visual states": "本地视觉状态",
+ "Mapped crop only. Classifier input unverified.": "裁剪区域仅供参考。分类器的输入未经核实。",
+ "No authorised visual sources": "没有获准使用的视觉来源"
 }

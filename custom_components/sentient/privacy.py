@@ -135,6 +135,8 @@ def forget_recent(rt: Any, hours: float = 48, *, _registered: bool = False,
         writeups.clear()  # they quote what was said
     if (reliability := getattr(rt, "reliability", None)) is not None:
         reliability.clear_cases()
+    if (feedback := getattr(rt, "feedback", None)) is not None:
+        feedback.clear_visual_reviews()
     if (model := getattr(rt, "house_model", None)) is not None:
         model.clear_predictions()
     gone: dict[str, int] = {'action_checks': gone_checks}

@@ -1783,5 +1783,8 @@
  "Incomplete": "অসম্পূর্ণ",
  "Corroborated room activity": "একাধিক উৎসে ঘরের সক্রিয়তা মিলেছে",
  "One source reports room activity": "একটি উৎস ঘরের সক্রিয়তা জানিয়েছে",
- "Room occupancy unknown": "ঘরে কেউ আছে কি না অজানা"
+ "Room occupancy unknown": "ঘরে কেউ আছে কি না অজানা",
+ "Local visual states": "স্থানীয় দৃশ্যের অবস্থা",
+ "Mapped crop only. Classifier input unverified.": "কাটাটি শুধু রেফারেন্সের জন্য। শ্রেণিবিন্যাসের উৎস যাচাই করা হয়নি।",
+ "No authorised visual sources": "অনুমোদিত কোনো দৃশ্যের উৎস নেই"
 }

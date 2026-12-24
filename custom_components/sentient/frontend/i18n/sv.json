@@ -1783,5 +1783,8 @@
  "Incomplete": "Ofullständig",
  "Corroborated room activity": "Aktivitet i rummet stöds av flera källor",
  "One source reports room activity": "En källa rapporterar aktivitet i rummet",
- "Room occupancy unknown": "Okänt om rummet används"
+ "Room occupancy unknown": "Okänt om rummet används",
+ "Local visual states": "Lokala visuella tillstånd",
+ "Mapped crop only. Classifier input unverified.": "Beskärningen är vägledande. Klassificerarens indata har inte verifierats.",
+ "No authorised visual sources": "Inga behöriga bildkällor"
 }
