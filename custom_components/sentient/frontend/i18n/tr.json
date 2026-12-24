@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Olağan dışı elektrik kullanımı",
  "Waiting for evidence": "Kanıt bekleniyor",
  "Expired": "Süresi doldu",
- "Incomplete": "Eksik"
+ "Incomplete": "Eksik",
+ "Corroborated room activity": "Birden fazla kaynak odada hareket bildiriyor",
+ "One source reports room activity": "Bir kaynak odada hareket bildiriyor",
+ "Room occupancy unknown": "Oda doluluğu bilinmiyor"
 }

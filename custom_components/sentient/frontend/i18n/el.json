@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Ασυνήθιστη κατανάλωση ρεύματος",
  "Waiting for evidence": "Αναμονή για στοιχεία",
  "Expired": "Έληξε",
- "Incomplete": "Ημιτελές"
+ "Incomplete": "Ημιτελές",
+ "Corroborated room activity": "Δραστηριότητα στο δωμάτιο από πολλές πηγές",
+ "One source reports room activity": "Μία πηγή αναφέρει δραστηριότητα στο δωμάτιο",
+ "Room occupancy unknown": "Άγνωστο αν υπάρχει παρουσία στο δωμάτιο"
 }

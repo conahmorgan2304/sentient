@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "通常と異なる電力使用量",
  "Waiting for evidence": "記録を待っています",
  "Expired": "期限切れ",
- "Incomplete": "未完了"
+ "Incomplete": "未完了",
+ "Corroborated room activity": "複数の情報源が部屋の活動を検知",
+ "One source reports room activity": "1 つの情報源が部屋の活動を検知",
+ "Room occupancy unknown": "部屋に人がいるかは不明"
 }

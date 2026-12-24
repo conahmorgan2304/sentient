@@ -197,6 +197,8 @@ from .const import (
     CONF_VOICE_CASE_REPLAY,
     CONF_HYBRID_AI_ROUTING,
     CONF_HOUSE_SCENARIOS,
+    CONF_SPATIAL_OCCUPANCY,
+    CONF_SPATIAL_SENSORS,
     CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
@@ -525,7 +527,7 @@ GROUPS: list[tuple[str, str, str, str, list[str]]] = [
         "email_read", "calendar_clashes", "security_audit", "automation_builder", "automation_review", "voice_lists",
     ]),
     ("page", "This page", "mdi:monitor-dashboard", "The sidebar page and its Ask box.", [
-        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
+        CONF_SIDEBAR, CONF_PAGE_ADMIN_ONLY, CONF_DASHBOARD, CONF_DASHBOARD_ALARM, CONF_DASHBOARD_ROOM_TEMPERATURES, CONF_DASHBOARD_TALK, CONF_DASHBOARD_HOUSE, CONF_DASHBOARD_HOUSE_CAMERAS, CONF_SPATIAL_OCCUPANCY, CONF_SPATIAL_SENSORS, "custom_pages", CONF_SUGGESTIONS, CONF_WHATS_NEW, CONF_FRESH_PAGES, CONF_SIMPLE, CONF_CHAT_AGENT, CONF_PROMPT_MEMORIES, CONF_RELEVANT_MEMORIES,
     ]),
 ]
 
@@ -1701,6 +1703,7 @@ def async_register(hass: HomeAssistant) -> None:
     websocket_api.async_register_command(hass, ws_memory_review)
     websocket_api.async_register_command(hass, ws_house_model)
     websocket_api.async_register_command(hass, ws_house_scenario)
+    websocket_api.async_register_command(hass, ws_house_occupancy)
     websocket_api.async_register_command(hass, ws_memory_resolve)
     websocket_api.async_register_command(hass, ws_today)
     websocket_api.async_register_command(hass, ws_glance)
@@ -1791,6 +1794,28 @@ async def _labels(hass: HomeAssistant, lang: str) -> tuple[dict[str, str], dict[
     return labels, helpers, texts
 
 
+@websocket_api.websocket_command({
+    vol.Required("type"): "sentient/house/occupancy",
+    vol.Optional("area"): vol.All(str, vol.Length(max=255)),
+})
+@page_access
+@callback
+def ws_house_occupancy(hass, connection, msg):
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .spatial_occupancy import snapshot
+
+    entry = _entry(hass)
+    user = connection.user
+    if entry is None or not user.is_active:
+        connection.send_result(msg["id"], {"enabled": False})
+        return
+    connection.send_result(msg["id"], snapshot(
+        hass, entry.runtime_data, lambda entity: user.permissions.check_entity(entity, POLICY_READ),
+        area_id=msg.get("area"),
+    ))
+
+
 @websocket_api.websocket_command({vol.Required("type"): "sentient/dashboard"})
 @page_access
 @callback
@@ -1802,10 +1827,14 @@ def ws_dashboard(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
     if (entry := _entry(hass)) is None:
         connection.send_error(msg["id"], "not_loaded", "Sentient is not set up")
         return
-    connection.send_result(msg["id"], dashboard_settings(
+    result = dashboard_settings(
         _current(entry), lambda entity: connection.user.permissions.check_entity(entity, POLICY_READ),
         can_edit=connection.user.is_admin,
-    ))
+    )
+    if ((house := result.get("settings", {}).get("house")) is not None
+            and entry.runtime_data.options.get(CONF_SPATIAL_OCCUPANCY) and not entry.runtime_data.speech.guest_mode):
+        house["occupancy"] = True
+    connection.send_result(msg["id"], result)
 
 
 @websocket_api.websocket_command({
@@ -2057,6 +2086,7 @@ DEPENDS: dict[str, str] = {
     "ask_first_label": "ask_first_by_label",
     "goal_plans": "house_model",
     CONF_HOUSE_SCENARIOS: "house_model",
+    CONF_SPATIAL_SENSORS: CONF_SPATIAL_OCCUPANCY,
     CONF_BACKGROUND_INVESTIGATIONS: CONF_TASK_INBOX,
     **{k: "air_coach" for k in ("air_sensors", "air_co2_limit", "air_pm25_limit")},
     "alarm_sensors": "morning_alarms",

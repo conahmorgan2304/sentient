@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Testeissä käytetään kuvitteellisia esimerkkejä. Kodin parannuksia ei ole todennettu.",
  "Compare optional AI Task providers on verified speech tests.": "Vertaa valinnaisia AI Task -palveluja varmennetuilla puhetesteillä.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Vertaa valinnaisia skenaarioita ennen lämmityksen tai laitteiden aikataulujen muuttamista.",
- "The Task inbox can run optional checks of device availability and electricity use.": "Tehtäväkansio voi valinnaisesti tarkistaa laitteiden käytettävyyden ja sähkönkäytön."
+ "The Task inbox can run optional checks of device availability and electricity use.": "Tehtäväkansio voi valinnaisesti tarkistaa laitteiden käytettävyyden ja sähkönkäytön.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-talossa voi näyttää nimettömän huonetoiminnan ja puuttuvat tiedot."
 }

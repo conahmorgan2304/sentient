@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Szokatlan áramfogyasztás",
  "Waiting for evidence": "Várakozás a bizonyítékokra",
  "Expired": "Lejárt",
- "Incomplete": "Hiányos"
+ "Incomplete": "Hiányos",
+ "Corroborated room activity": "Több forrás is jelzi a helyiség aktivitását",
+ "One source reports room activity": "Egy forrás aktivitást jelez a helyiségben",
+ "Room occupancy unknown": "A helyiség foglaltsága ismeretlen"
 }

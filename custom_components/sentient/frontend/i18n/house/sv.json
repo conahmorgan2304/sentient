@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Testerna använder påhittade exempel. Förbättringar i hemmet är inte verifierade.",
  "Compare optional AI Task providers on verified speech tests.": "Jämför valfria AI Task-leverantörer med verifierade taltester.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Jämför valfria scenarier innan du ändrar scheman för värme eller apparater.",
- "The Task inbox can run optional checks of device availability and electricity use.": "Uppgiftsinkorgen kan göra valfria kontroller av enheternas tillgänglighet och elanvändning."
+ "The Task inbox can run optional checks of device availability and electricity use.": "Uppgiftsinkorgen kan göra valfria kontroller av enheternas tillgänglighet och elanvändning.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-huset kan visa anonym rumsaktivitet och luckor i data."
 }

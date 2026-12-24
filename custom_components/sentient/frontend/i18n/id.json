@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Penggunaan listrik yang tidak biasa",
  "Waiting for evidence": "Menunggu bukti",
  "Expired": "Kedaluwarsa",
- "Incomplete": "Tidak lengkap"
+ "Incomplete": "Tidak lengkap",
+ "Corroborated room activity": "Aktivitas ruangan dikonfirmasi beberapa sumber",
+ "One source reports room activity": "Satu sumber melaporkan aktivitas ruangan",
+ "Room occupancy unknown": "Okupansi ruangan tidak diketahui"
 }

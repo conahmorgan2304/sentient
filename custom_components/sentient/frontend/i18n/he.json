@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "צריכת חשמל חריגה",
  "Waiting for evidence": "ממתין לנתונים",
  "Expired": "פג תוקף",
- "Incomplete": "לא הושלם"
+ "Incomplete": "לא הושלם",
+ "Corroborated room activity": "כמה מקורות מצביעים על פעילות בחדר",
+ "One source reports room activity": "מקור אחד מדווח על פעילות בחדר",
+ "Room occupancy unknown": "תפוסת החדר אינה ידועה"
 }

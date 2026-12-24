@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Poikkeava sähkönkulutus",
  "Waiting for evidence": "Odotetaan havaintoja",
  "Expired": "Vanhentunut",
- "Incomplete": "Keskeneräinen"
+ "Incomplete": "Keskeneräinen",
+ "Corroborated room activity": "Usea lähde ilmoittaa toimintaa huoneessa",
+ "One source reports room activity": "Yksi lähde ilmoittaa toimintaa huoneessa",
+ "Room occupancy unknown": "Huoneen käyttöaste ei tiedossa"
 }

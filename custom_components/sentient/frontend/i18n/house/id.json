@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Pengujian ini memakai contoh rekaan. Perbaikan di rumah belum terverifikasi.",
  "Compare optional AI Task providers on verified speech tests.": "Bandingkan penyedia AI Task opsional dengan tes ucapan terverifikasi.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Bandingkan skenario opsional sebelum mengubah jadwal pemanas atau peralatan.",
- "The Task inbox can run optional checks of device availability and electricity use.": "Kotak tugas dapat memeriksa ketersediaan perangkat dan pemakaian listrik secara opsional."
+ "The Task inbox can run optional checks of device availability and electricity use.": "Kotak tugas dapat memeriksa ketersediaan perangkat dan pemakaian listrik secara opsional.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "Rumah 3D dapat menampilkan aktivitas anonim dan celah bukti."
 }

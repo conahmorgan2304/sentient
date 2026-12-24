@@ -2052,5 +2052,6 @@
  "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι.",
  "Compare optional AI Task providers on verified speech tests.": "Συγκρίνετε προαιρετικούς παρόχους AI Task με επαληθευμένες δοκιμές ομιλίας.",
  "Compare optional house scenarios before changing heating or appliance schedules.": "Συγκρίνετε προαιρετικά σενάρια πριν αλλάξετε προγράμματα θέρμανσης ή συσκευών.",
- "The Task inbox can run optional checks of device availability and electricity use.": "Οι εργασίες μπορούν προαιρετικά να ελέγχουν διαθεσιμότητα συσκευών και κατανάλωση."
+ "The Task inbox can run optional checks of device availability and electricity use.": "Οι εργασίες μπορούν προαιρετικά να ελέγχουν διαθεσιμότητα συσκευών και κατανάλωση.",
+ "The 3D house can show optional anonymous room activity and evidence gaps.": "Το τρισδιάστατο σπίτι μπορεί να δείχνει ανώνυμη δραστηριότητα και κενά δεδομένων."
 }

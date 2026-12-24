@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "Незвичне споживання електроенергії",
  "Waiting for evidence": "Очікування даних",
  "Expired": "Термін сплив",
- "Incomplete": "Неповні дані"
+ "Incomplete": "Неповні дані",
+ "Corroborated room activity": "Активність у кімнаті підтверджена кількома джерелами",
+ "One source reports room activity": "Одне джерело повідомляє про активність у кімнаті",
+ "Room occupancy unknown": "Невідомо, чи кімната зайнята"
 }

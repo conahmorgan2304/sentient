@@ -1780,5 +1780,8 @@
  "Unusual electricity use": "বিদ্যুতের অস্বাভাবিক ব্যবহার",
  "Waiting for evidence": "প্রমাণের অপেক্ষায়",
  "Expired": "মেয়াদ শেষ",
- "Incomplete": "অসম্পূর্ণ"
+ "Incomplete": "অসম্পূর্ণ",
+ "Corroborated room activity": "একাধিক উৎসে ঘরের সক্রিয়তা মিলেছে",
+ "One source reports room activity": "একটি উৎস ঘরের সক্রিয়তা জানিয়েছে",
+ "Room occupancy unknown": "ঘরে কেউ আছে কি না অজানা"
 }
