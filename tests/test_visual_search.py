@@ -73,7 +73,8 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
         assert provider.await_args.args[2] == "/api/events"
         assert provider.await_args.args[3]["zones"] == "DriveWay"
         assert "error" in await ask(7, event=front["id"], observed_at=start.isoformat(), confirmed=True, scene="driveway")
-        MockConfigEntry(domain="frigate", data={"url": "http://second.invalid"}).add_to_hass(hass)
+        additional = MockConfigEntry(domain="frigate", data={"url": "http://second.invalid"})
+        additional.add_to_hass(hass)
         assert "error" in await ask(8, event=event["event"], observed_at=event["at"], confirmed=True, scene="driveway")
         unscoped = await ask(9)
         assert [item["event"] for item in unscoped["events"]] == [raw["id"]]
@@ -81,3 +82,16 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
         await ws.send_json({"id": 10, "type": "sentient/visual_evidence/search", "camera": camera, "object": "car"})
         assert not (await ws.receive_json())["success"]
         assert provider.await_count == 7
+
+    rt.speech.guest_mode = False
+    await hass.config_entries.async_remove(additional.entry_id)
+
+    async def hide_during_review(_hass, _url, path, _params=None):
+        if path.startswith("/api/review/"):
+            rt.options["security_event_hidden_zones"].append("drive/DRIVEWAY")
+            return {"camera": "drive", "data": {"detections": [raw["id"]]}}
+        return raw
+
+    with patch.object(visual_search, "_get", side_effect=hide_during_review):
+        denied = await ask(11, event=raw["id"], observed_at=start.isoformat(), confirmed=True)
+    assert "path" not in denied and "no longer authorised" in denied["error"]

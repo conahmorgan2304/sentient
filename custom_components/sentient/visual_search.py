@@ -138,7 +138,8 @@ async def async_read(hass, rt, user, msg, current):
         if not _retained(rt, data, camera, label, start.timestamp(), end.timestamp(), scene) or not data["has_clip"]:
             return {"error": "The verified event has no approved retained recording."}
         review = await _get(hass, url, f"/api/review/event/{event}")
-        if not await allowed() or len(hass.config_entries.async_entries("frigate")) != 1:
+        if (not await allowed() or len(hass.config_entries.async_entries("frigate")) != 1
+                or not _retained(rt, data, camera, label, start.timestamp(), end.timestamp(), scene)):
             return {"error": "The recording is no longer authorised."}
         review_data = review.get("data") if isinstance(review, dict) and review.get("camera") == upstream else None
         detections = review_data.get("detections") if isinstance(review_data, dict) else None
