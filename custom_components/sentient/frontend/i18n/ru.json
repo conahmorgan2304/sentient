@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Неизвестно, занята ли комната",
  "Local visual states": "Локальные визуальные состояния",
  "Mapped crop only. Classifier input unverified.": "Область показана для справки. Входные данные классификатора не проверены.",
- "No authorised visual sources": "Нет доступных источников изображения"
+ "No authorised visual sources": "Нет доступных источников изображения",
+ "Any zone": "Любая зона",
+ "Frigate description search is unavailable.": "Поиск по описаниям во Frigate недоступен.",
+ "Object": "Объект",
+ "Play this exact recording?": "Воспроизвести именно эту запись?",
+ "Playback could not be verified": "Не удалось подтвердить воспроизведение",
+ "Playback request accepted": "Запрос на воспроизведение принят",
+ "Playback started": "Воспроизведение началось",
+ "Search": "Поиск",
+ "Search retained visual evidence": "Поиск сохранённых визуальных данных",
+ "Zone": "Зона",
+ "bicycle": "велосипед",
+ "cat": "кошка",
+ "dog": "собака",
+ "frigate search metadata": "Метаданные поиска Frigate",
+ "package": "посылка",
+ "retained detector metadata": "Сохранённые метаданные обнаружения",
+ "truck": "грузовик"
 }

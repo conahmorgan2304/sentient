@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "部屋に人がいるかは不明",
  "Local visual states": "ローカル視覚状態",
  "Mapped crop only. Classifier input unverified.": "表示範囲は参考用です。分類器の入力は未確認です。",
- "No authorised visual sources": "許可された映像ソースがありません"
+ "No authorised visual sources": "許可された映像ソースがありません",
+ "Any zone": "すべてのゾーン",
+ "Frigate description search is unavailable.": "Frigate の説明検索は利用できません。",
+ "Object": "物体",
+ "Play this exact recording?": "この録画を再生しますか？",
+ "Playback could not be verified": "再生を確認できませんでした",
+ "Playback request accepted": "再生リクエストを受け付けました",
+ "Playback started": "再生が始まりました",
+ "Search": "検索",
+ "Search retained visual evidence": "保存済み視覚証拠を検索",
+ "Zone": "ゾーン",
+ "bicycle": "自転車",
+ "cat": "猫",
+ "dog": "犬",
+ "frigate search metadata": "Frigate の検索メタデータ",
+ "package": "荷物",
+ "retained detector metadata": "保存済み検知メタデータ",
+ "truck": "トラック"
 }

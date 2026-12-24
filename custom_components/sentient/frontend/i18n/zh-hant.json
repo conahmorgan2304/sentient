@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "房間是否有人未知",
  "Local visual states": "本機視覺狀態",
  "Mapped crop only. Classifier input unverified.": "裁切區域僅供參考。分類器的輸入未經驗證。",
- "No authorised visual sources": "沒有獲准使用的視覺來源"
+ "No authorised visual sources": "沒有獲准使用的視覺來源",
+ "Any zone": "任意區域",
+ "Frigate description search is unavailable.": "Frigate 的描述搜尋無法使用。",
+ "Object": "物件",
+ "Play this exact recording?": "播放這段確切的錄影嗎？",
+ "Playback could not be verified": "無法驗證播放",
+ "Playback request accepted": "已接受播放要求",
+ "Playback started": "已開始播放",
+ "Search": "搜尋",
+ "Search retained visual evidence": "搜尋保留的視覺證據",
+ "Zone": "區域",
+ "bicycle": "腳踏車",
+ "cat": "貓",
+ "dog": "狗",
+ "frigate search metadata": "Frigate 搜尋中繼資料",
+ "package": "包裹",
+ "retained detector metadata": "保留的偵測中繼資料",
+ "truck": "卡車"
 }

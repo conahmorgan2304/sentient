@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Okänt om rummet används",
  "Local visual states": "Lokala visuella tillstånd",
  "Mapped crop only. Classifier input unverified.": "Beskärningen är vägledande. Klassificerarens indata har inte verifierats.",
- "No authorised visual sources": "Inga behöriga bildkällor"
+ "No authorised visual sources": "Inga behöriga bildkällor",
+ "Any zone": "Valfri zon",
+ "Frigate description search is unavailable.": "Beskrivningssökning i Frigate är inte tillgänglig.",
+ "Object": "Objekt",
+ "Play this exact recording?": "Spela upp just den här inspelningen?",
+ "Playback could not be verified": "Uppspelningen kunde inte verifieras",
+ "Playback request accepted": "Begäran om uppspelning accepterad",
+ "Playback started": "Uppspelningen startade",
+ "Search": "Sök",
+ "Search retained visual evidence": "Sök i sparade visuella belägg",
+ "Zone": "Zon",
+ "bicycle": "cykel",
+ "cat": "katt",
+ "dog": "hund",
+ "frigate search metadata": "Sökmetadata från Frigate",
+ "package": "paket",
+ "retained detector metadata": "Sparade detektionsmetadata",
+ "truck": "lastbil"
 }

@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Obsazenost místnosti neznámá",
  "Local visual states": "Místní vizuální stavy",
  "Mapped crop only. Classifier input unverified.": "Výřez je pouze orientační. Vstup klasifikátoru není ověřen.",
- "No authorised visual sources": "Žádné povolené obrazové zdroje"
+ "No authorised visual sources": "Žádné povolené obrazové zdroje",
+ "Any zone": "Libovolná zóna",
+ "Frigate description search is unavailable.": "Vyhledávání podle popisu ve Frigate není dostupné.",
+ "Object": "Objekt",
+ "Play this exact recording?": "Přehrát přesně tento záznam?",
+ "Playback could not be verified": "Přehrávání se nepodařilo ověřit",
+ "Playback request accepted": "Požadavek na přehrání přijat",
+ "Playback started": "Přehrávání zahájeno",
+ "Search": "Hledat",
+ "Search retained visual evidence": "Hledat v uchovaných vizuálních záznamech",
+ "Zone": "Zóna",
+ "bicycle": "jízdní kolo",
+ "cat": "kočka",
+ "dog": "pes",
+ "frigate search metadata": "Metadata vyhledávání Frigate",
+ "package": "balík",
+ "retained detector metadata": "Uchovaná metadata detekce",
+ "truck": "nákladní vůz"
 }

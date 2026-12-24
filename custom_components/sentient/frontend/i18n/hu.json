@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "A helyiség foglaltsága ismeretlen",
  "Local visual states": "Helyi vizuális állapotok",
  "Mapped crop only. Classifier input unverified.": "A képkivágás tájékoztató jellegű. Az osztályozó bemenete nincs ellenőrizve.",
- "No authorised visual sources": "Nincs engedélyezett képi forrás"
+ "No authorised visual sources": "Nincs engedélyezett képi forrás",
+ "Any zone": "Bármely zóna",
+ "Frigate description search is unavailable.": "A Frigate leírás szerinti keresése nem érhető el.",
+ "Object": "Tárgy",
+ "Play this exact recording?": "Pontosan ezt a felvételt játssza le?",
+ "Playback could not be verified": "A lejátszás nem volt ellenőrizhető",
+ "Playback request accepted": "A lejátszási kérés elfogadva",
+ "Playback started": "A lejátszás elindult",
+ "Search": "Keresés",
+ "Search retained visual evidence": "Keresés a megőrzött képi adatokban",
+ "Zone": "Zóna",
+ "bicycle": "kerékpár",
+ "cat": "macska",
+ "dog": "kutya",
+ "frigate search metadata": "Frigate keresési metaadatok",
+ "package": "csomag",
+ "retained detector metadata": "Megőrzött észlelési metaadatok",
+ "truck": "teherautó"
 }

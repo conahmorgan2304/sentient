@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "ঘরে কেউ আছে কি না অজানা",
  "Local visual states": "স্থানীয় দৃশ্যের অবস্থা",
  "Mapped crop only. Classifier input unverified.": "কাটাটি শুধু রেফারেন্সের জন্য। শ্রেণিবিন্যাসের উৎস যাচাই করা হয়নি।",
- "No authorised visual sources": "অনুমোদিত কোনো দৃশ্যের উৎস নেই"
+ "No authorised visual sources": "অনুমোদিত কোনো দৃশ্যের উৎস নেই",
+ "Any zone": "যেকোনো অঞ্চল",
+ "Frigate description search is unavailable.": "Frigate-এর বর্ণনা অনুসন্ধান পাওয়া যায়নি।",
+ "Object": "বস্তু",
+ "Play this exact recording?": "এই নির্দিষ্ট রেকর্ডিং চালাবেন?",
+ "Playback could not be verified": "চালানো যাচাই করা যায়নি",
+ "Playback request accepted": "চালানোর অনুরোধ গৃহীত",
+ "Playback started": "চালানো শুরু হয়েছে",
+ "Search": "খুঁজুন",
+ "Search retained visual evidence": "সংরক্ষিত দৃশ্যের প্রমাণ খুঁজুন",
+ "Zone": "অঞ্চল",
+ "bicycle": "সাইকেল",
+ "cat": "বিড়াল",
+ "dog": "কুকুর",
+ "frigate search metadata": "Frigate-এর অনুসন্ধান মেটাডেটা",
+ "package": "পার্সেল",
+ "retained detector metadata": "সংরক্ষিত শনাক্তকরণের মেটাডেটা",
+ "truck": "ট্রাক"
 }

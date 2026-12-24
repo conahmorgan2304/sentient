@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Ukendt om rummet er i brug",
  "Local visual states": "Lokale visuelle tilstande",
  "Mapped crop only. Classifier input unverified.": "Beskæringen er kun vejledende. Klassifikatorens input er ubekræftet.",
- "No authorised visual sources": "Ingen godkendte visuelle kilder"
+ "No authorised visual sources": "Ingen godkendte visuelle kilder",
+ "Any zone": "Alle zoner",
+ "Frigate description search is unavailable.": "Beskrivelsessøgning i Frigate er ikke tilgængelig.",
+ "Object": "Genstand",
+ "Play this exact recording?": "Afspil netop denne optagelse?",
+ "Playback could not be verified": "Afspilning kunne ikke bekræftes",
+ "Playback request accepted": "Afspilningsanmodning accepteret",
+ "Playback started": "Afspilning startet",
+ "Search": "Søg",
+ "Search retained visual evidence": "Søg i gemt visuelt materiale",
+ "Zone": "Zone",
+ "bicycle": "cykel",
+ "cat": "kat",
+ "dog": "hund",
+ "frigate search metadata": "Søgemetadata fra Frigate",
+ "package": "pakke",
+ "retained detector metadata": "Gemte detektionsmetadata",
+ "truck": "lastbil"
 }

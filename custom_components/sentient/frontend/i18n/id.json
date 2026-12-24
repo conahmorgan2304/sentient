@@ -1786,5 +1786,22 @@
  "Room occupancy unknown": "Okupansi ruangan tidak diketahui",
  "Local visual states": "Status visual lokal",
  "Mapped crop only. Classifier input unverified.": "Potongan gambar hanya untuk referensi. Masukan pengklasifikasi belum diverifikasi.",
- "No authorised visual sources": "Tidak ada sumber visual yang diizinkan"
+ "No authorised visual sources": "Tidak ada sumber visual yang diizinkan",
+ "Any zone": "Zona mana pun",
+ "Frigate description search is unavailable.": "Pencarian deskripsi Frigate tidak tersedia.",
+ "Object": "Objek",
+ "Play this exact recording?": "Putar rekaman yang tepat ini?",
+ "Playback could not be verified": "Pemutaran tidak dapat dikonfirmasi",
+ "Playback request accepted": "Permintaan putar diterima",
+ "Playback started": "Pemutaran dimulai",
+ "Search": "Cari",
+ "Search retained visual evidence": "Cari bukti visual yang tersimpan",
+ "Zone": "Zona",
+ "bicycle": "sepeda",
+ "cat": "kucing",
+ "dog": "anjing",
+ "frigate search metadata": "Metadata pencarian Frigate",
+ "package": "paket",
+ "retained detector metadata": "Metadata deteksi yang tersimpan",
+ "truck": "truk"
 }
