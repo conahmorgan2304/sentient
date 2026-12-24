@@ -22,7 +22,6 @@ from .request_evidence import privacy_stamp
 from .room_heating_history import _private_area
 from .security_events import CONF_EVENT_EVIDENCE, normal_event, safe_id
 
-OBJECTS = {"package", "bicycle", "car", "cat", "dog", "truck"}
 MAX_RESULTS = 8
 RETENTION = timedelta(days=7)
 MAX_BODY = 262144
@@ -48,16 +47,24 @@ def _camera(hass, rt, user, entity):
     return (url, name, entry.entry_id) if url.startswith(("http://", "https://")) else None
 
 
+def _hidden(rt, camera):
+    return {name.casefold() for name in rt.security_events.hidden_zones(camera)}
+
+
 def _scenes(hass, rt, entity, binding):
     _, upstream, entry_id = binding
-    hidden = {name.casefold() for name in rt.security_events.hidden_zones(entity.removeprefix("camera."))}
+    hidden = _hidden(rt, entity.removeprefix("camera."))
     zones = hass.data.get(FRIGATE_ZONES, {}).get(entry_id, {})
-    return sorted(name for name, cameras in zones.items()
-                  if safe_id(name) and name not in hidden and upstream in cameras)[:24]
+    names = {}
+    for name, cameras in zones.items():
+        if safe_id(name) and name.casefold() not in hidden and upstream in cameras:
+            names.setdefault(name.casefold(), []).append(name)
+    # Compare a canonical key, but send Frigate the exact spelling from its config.
+    return dict(sorted((key, forms[0]) for key, forms in names.items() if len(forms) == 1)[:24])
 
 
 def cameras(hass, rt, user):
-    return [{"id": state.entity_id, "name": state.name, "scenes": _scenes(hass, rt, state.entity_id, binding)}
+    return [{"id": state.entity_id, "name": state.name, "scenes": list(_scenes(hass, rt, state.entity_id, binding).values())}
             for state in hass.states.async_all("camera")
             if (binding := _camera(hass, rt, user, state.entity_id))][:32]
 
@@ -79,10 +86,13 @@ async def _get(hass, url, path, params=None):
 
 
 def _retained(rt, row, camera, label, start, end, scene):
+    zones = {zone.casefold() for zone in row.get("zones") or () if isinstance(zone, str)}
+    visible = zones - _hidden(rt, camera)
+    if (zones and not visible) or (scene and scene.casefold() not in visible):
+        return False
     return (row.get("label") == label and row.get("camera") == camera and safe_id(row.get("id"))
             and (when := finite_float(row.get("start"))) is not None and start <= when < end
-            and row.get("end") is not None and not row.get("parked") and rt.security_events.in_scope(row)
-            and (not scene or scene in {zone.casefold() for zone in row.get("zones", ())}))
+            and row.get("end") is not None and not row.get("parked") and rt.security_events.in_scope(row))
 
 
 def _result(row, scope, playback_route=True):
@@ -95,8 +105,9 @@ async def async_read(hass, rt, user, msg, current):
     binding = _camera(hass, rt, user, entity)
     if not binding or rt.speech.guest_mode:
         return {"error": "Choose an authorised Frigate camera with retained evidence enabled."}
-    scene = msg.get("scene")
-    if scene and scene not in _scenes(hass, rt, entity, binding):
+    selected = msg.get("scene")
+    scene = _scenes(hass, rt, entity, binding).get(selected.casefold()) if selected else None
+    if selected and scene is None:
         return {"error": "Choose an authorised Frigate camera with retained evidence enabled."}
     url, upstream, _entry_id = binding
     camera = entity.removeprefix("camera.")
@@ -108,7 +119,7 @@ async def async_read(hass, rt, user, msg, current):
         requester = await hass.auth.async_get_user(user.id)
         return (current() and requester is user and user.is_active and user.is_admin and not rt.speech.guest_mode
                 and stamp == privacy_stamp(rt) and _camera(hass, rt, user, entity) == binding
-                and (not scene or scene in _scenes(hass, rt, entity, binding)))
+                and (not scene or scene == _scenes(hass, rt, entity, binding).get(scene.casefold())))
 
     # The existing HA notification path has no server selector. Only offer it
     # when the event's upstream server is unambiguous.

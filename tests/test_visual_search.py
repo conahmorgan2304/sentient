@@ -27,15 +27,15 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
         entry = await _setup(hass, visual_evidence_search=True, security_event_evidence=True)
     rt = entry.runtime_data
     rt.security_events._zoned = {"drive"}
-    rt.options["security_event_hidden_zones"] = ["drive/hidden"]
+    rt.options["security_event_hidden_zones"] = ["drive/HIDDEN"]
     hass.data[FRIGATE_ZONES] = {frigate.entry_id: {
-        "driveway": {"drive"}, "front": {"drive"}, "hidden": {"drive"}, "other": {"elsewhere"},
+        "DriveWay": {"drive"}, "front": {"drive"}, "HiDdEn": {"drive"}, "other": {"elsewhere"},
     }}
     start = dt_util.utcnow() - timedelta(minutes=5)
     raw = {"id": "event-one", "camera": "drive", "label": "car", "start_time": start.timestamp(),
-           "end_time": start.timestamp() + 3, "has_clip": True, "entered_zones": ["driveway"],
+           "end_time": start.timestamp() + 3, "has_clip": True, "entered_zones": ["DRIVEway"],
            "sub_label": "Private person name", "recognized_license_plate": "Excised123"}
-    hidden = {**raw, "id": "hidden-event", "entered_zones": ["hidden"]}
+    hidden = {**raw, "id": "hidden-event", "entered_zones": ["hIddeN"]}
     human = {**raw, "id": "person-event", "label": "person"}
     front = {**raw, "id": "front-event", "entered_zones": ["front"]}
     copied = {**raw, "id": "other-event", "camera": "elsewhere"}
@@ -49,13 +49,13 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
 
     provider = AsyncMock(side_effect=[
         [raw, hidden, human, front], raw, {"camera": "drive", "data": {"detections": [raw["id"]]}},
-        None, [raw, hidden, human, front, copied], front,
+        None, [raw, hidden, human, front, copied], front, [raw, hidden],
     ])
     with patch.object(visual_search, "_get", provider):
-        assert "error" in await ask(1, scene="hidden")
+        assert "error" in await ask(1, scene="HidDen")
         assert "error" in await ask(2, scene="other")
         assert provider.await_count == 0
-        result = await ask(3, scene="driveway")
+        result = await ask(3, scene="DrivEWay")
         assert len(result["events"]) == 1
         event = result["events"][0]
         assert event["event"] == raw["id"] and event["at"] == start.isoformat()
@@ -71,11 +71,13 @@ async def test_exact_retained_event_is_verified_after_confirmation_and_never_cal
         assert result["semantic_search"] == "unavailable" and result["detector_query"] == "available"
         assert [row["event"] for row in result["events"]] == [raw["id"]]
         assert provider.await_args.args[2] == "/api/events"
-        assert provider.await_args.args[3]["zones"] == "driveway"
+        assert provider.await_args.args[3]["zones"] == "DriveWay"
         assert "error" in await ask(7, event=front["id"], observed_at=start.isoformat(), confirmed=True, scene="driveway")
         MockConfigEntry(domain="frigate", data={"url": "http://second.invalid"}).add_to_hass(hass)
         assert "error" in await ask(8, event=event["event"], observed_at=event["at"], confirmed=True, scene="driveway")
+        unscoped = await ask(9)
+        assert [item["event"] for item in unscoped["events"]] == [raw["id"]]
         rt.speech.guest_mode = True
-        await ws.send_json({"id": 9, "type": "sentient/visual_evidence/search", "camera": camera, "object": "car"})
+        await ws.send_json({"id": 10, "type": "sentient/visual_evidence/search", "camera": camera, "object": "car"})
         assert not (await ws.receive_json())["success"]
-        assert provider.await_count == 6
+        assert provider.await_count == 7

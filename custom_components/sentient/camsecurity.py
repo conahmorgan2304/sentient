@@ -93,7 +93,7 @@ def camera_for(hass: HomeAssistant, sensor: str) -> str | None:
                 prefix = f"{config_id}:"
                 zones = {ident.removeprefix(prefix).casefold() for domain, ident in device.identifiers
                          if domain == "frigate" and ident.startswith(prefix)}
-                known_zones = zones & by_zone.keys()
+                known_zones = [zone for zone in by_zone if zone.casefold() in zones]
                 if known_zones:
                     names = set().union(*(by_zone[zone] for zone in known_zones))
                     if len(names) != 1:
