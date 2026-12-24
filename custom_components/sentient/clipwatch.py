@@ -836,9 +836,7 @@ class ClipWatch:
         automations (in place of helpers an outside camera-AI automation used to fill). Never who it probably was:
         a dashboard is seen by guests too."""
         def shown(i: dict[str, Any]) -> dict[str, Any]:
-            out = {k: i.get(k) for k in ("time", "local", "camera", "summary", "kind", "worth")}
-            if i.get("threat") is not None:
-                out["threat"] = i["threat"]
+            out = {k: i.get(k) for k in ("time", "local", "camera", "summary", "kind", "worth", "threat")}  # threat is None when nothing rated it
             if ev := i.get("event"):
                 out["thumbnail"] = f"/api/frigate/notifications/{ev}/thumbnail.jpg"
             return out

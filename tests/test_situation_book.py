@@ -75,11 +75,23 @@ async def test_busy_garden_from_the_ledger(hass):
 async def test_device_that_keeps_failing_and_comes_back(hass):
     book, rt = _book(hass)
     times = [(dt_util.utcnow() - timedelta(days=d)).isoformat() for d in (5, 3, 0)]
-    rt.watchdog = SimpleNamespace(drops={"Hallway tablet": times})
+    rt.watchdog = SimpleNamespace(drops={"Hallway tablet": times}, ignores=lambda name: False)
     rt.health = SimpleNamespace(all_issues=[{"kind": "offline", "name": "Hallway tablet"}])
     assert "Hallway tablet keeps dropping offline" in book.lines()[0]
     rt.health.all_issues = []
     assert book.lines()[0].startswith("Over since")
+
+
+async def test_a_device_put_on_the_ignore_list_isnt_said_to_be_back(hass):
+    """24 Dec: a motion sensor offline since the 16th read as over the moment it was ignored."""
+    book, rt = _book(hass)
+    times = [(dt_util.utcnow() - timedelta(days=d)).isoformat() for d in (5, 3, 0)]
+    rt.watchdog = SimpleNamespace(drops={"Lounge motion": times}, ignores=lambda name: name == "Lounge motion")
+    rt.health = SimpleNamespace(all_issues=[{"kind": "offline", "name": "Lounge motion"}])
+    assert book.lines()[0].startswith("Going on since")
+    rt.health.all_issues = []
+    line = book.lines()[0]
+    assert line.startswith("Not followed since") and "doesn't mean it's working again" in line
 
 
 async def test_one_broken_detector_doesnt_stop_the_rest(hass):

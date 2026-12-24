@@ -309,7 +309,10 @@ class Watchdog:
             return False
         return not any(st.name == name for st in self.hass.states.async_all())
 
-    def _ignored_devices(self) -> set[str]:
+    def ignores(self, name: str) -> bool:
+        return name in self._ignored_devices([name])
+
+    def _ignored_devices(self, names: list[str] | None = None) -> set[str]:
         """Device names with an entity on House health's ignore list (Settings → House health), as House health reads it."""
         from homeassistant.helpers import entity_registry as er
 
@@ -322,7 +325,7 @@ class Watchdog:
         ents = er.async_get(self.hass)
         ignored_devices = health_ignore_devices(self.options)
         out = set()
-        for name in self.drops:
+        for name in self.drops if names is None else names:
             device_id = self._device_id(name)
             entities = [e.entity_id for e in er.async_entries_for_device(ents, device_id)] if device_id else []
             if device_id in ignored_devices or device_id in ignore or any(e in ignore for e in entities):

@@ -170,6 +170,9 @@ EVIDENCE_NAMES = ("history", "timeline", "what_happened", "camera_activity", "vi
                   # 22 Nov: "What did the person look like at 6:14?" looked at a saved picture
                   # a skill it learned works its answer out from the house's own readings
                   "run_routine",
+                  # 24 Dec: "What time is the supermoon today?" searched the web, and "How is everything this morning?"
+                  # read the briefing; both were logged as not looking
+                  "search_web", "web_search", "google_search", "briefing",
                   "snapshot", "clip", "recap", "camera_events", "frigate_query")
 
 

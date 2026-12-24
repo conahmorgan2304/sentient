@@ -2042,6 +2042,14 @@ class BackedUpAgent(conversation.ConversationEntity):
                     clarification = await refresh(self.hass, session, user_input.context)
                     if session.closed:
                         return self._reply(user_input, session, "That conversation has ended. Please start again.")
+                    unclear = bool(clarification) and session.question == clarification and not session.clarification
+                    session.unclear = session.unclear + 1 if unclear else 0
+                    if session.unclear > 1:
+                        # asked, asked again and still not clear: say so and stop, rather than keep the microphone open
+                        session.active, session.question, session.missing_detail = False, "", ""
+                        session.follow_up_context = None
+                        session.unclear = 0
+                        return self._reply(user_input, session, "Sorry, I didn't catch that.")
                     if clarification:
                         session.follow_up_context["needs_clarification"] = True
                         session.question = clarification

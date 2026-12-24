@@ -15,6 +15,11 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.0.3": [
+        "Front door arrivals are no longer written down as someone going out, and quick follow-up fixes stop repeated rain, sleep and offline notes.",
+        "When Sentient can't make out a follow-up twice, it says so and stops listening.",
+        "Sentient's own sentences are now translated whole or not at all, with more of them in all 30 languages.",
+    ],
     "2.0.2": [
         "Camera notes name someone by face only when Frigate recognised them too.",
         "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).",

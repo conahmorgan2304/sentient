@@ -55,6 +55,8 @@ async def test_another_opening_or_the_same_one_opened_again_is_worth_a_word(hass
     assert (await obj.async_check())["skipped"]  # minutes after: they've just been told it's coming
     freezer.tick(timedelta(hours=2))
     assert (await obj.async_check())["said"] and say.await_count == 2
+    # only the new one is named (24 Dec: the same window was named three times in a morning)
+    assert say.await_args.args[0] == "Rain's on the way in the next hour, and the front is open."
     freezer.tick(timedelta(hours=2))
     assert (await obj.async_check())["skipped"]
     _door(hass, "back", "off")

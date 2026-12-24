@@ -308,6 +308,17 @@ async def test_seen_just_before_the_door_opens_is_someone_going_out(hass: HomeAs
     assert any(i["text"] == "Doorbell: not announced" for i in entry.runtime_data.timeline.since(1))
 
 
+async def test_a_door_opened_seven_seconds_after_the_sighting_is_announced(hass: HomeAssistant, freezer) -> None:
+    """24 Dec: they walked up to the door and went in; that isn't someone leaving."""
+    entry, said = await _doorbell_setup(hass, freezer)
+    hass.states.async_set("binary_sensor.doorstep_person", "on")
+    await hass.async_block_till_done()
+    await _wait(hass, freezer, 7)
+    hass.states.async_set("binary_sensor.front_door", "on")
+    await _wait(hass, freezer, 12)
+    assert [c.data["message"] for c in said] == ["Someone is at the front door."]
+
+
 async def test_a_visitor_seen_and_not_leaving_is_announced_after_the_short_wait(hass: HomeAssistant, freezer) -> None:
     entry, said = await _doorbell_setup(hass, freezer)
     hass.states.async_set("binary_sensor.doorstep_person", "on")

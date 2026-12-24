@@ -48,6 +48,9 @@ _LOGGER = logging.getLogger(__name__)
 KINDS = ["said", "visitor", "watch", "health", "security", "critical", "energy", "meter", "noticed", "loop", "drive", "mode", "light"]
 MAX_MEMORIES = 3
 MAX_THOUGHTS = 2
+# 24 Dec, live: "The living room heater turned itself on around nine…", about a heater people switch on by its button.
+# Nothing in the log can show that nobody did, so a thought that says so isn't kept.
+BY_ITSELF = re.compile(r"\b(?:by itself|on its own|of its own accord|(?:turned|switched|started|came) itself (?:on|off|up))\b", re.I)
 MAX_FIXES = 3
 CONF_MEMORY_UPKEEP = "memory_upkeep"
 CONF_MEMORY_TIME = "memory_time"
@@ -240,6 +243,9 @@ class Reflection:
                "(never who), with times only where they matter. Nothing private (health, money, passwords). Never "
                "say the house was empty. Write it in the past tense.\n" if time_aware else "")
             + "Never say or imply the house is or was empty. "
+            + "Never say a device turned itself on or off, or did something by itself or on its own: someone pressing "
+              "its own button or using its app looks exactly the same in the log. Never say anything that contradicts "
+              "what is already known, and never call something a pattern from one or two days. "
             + f"Write the thoughts and the question in {write_in(self.hass, rt.options, spoken=True)}; write the "
             + f"memories, lessons, corrections and story in {write_in(self.hass, rt.options, spoken=False)}. "
             + (f"Also provide thoughts_display: the same thoughts, in the same order, in "
@@ -344,7 +350,8 @@ class Reflection:
             if question := self._check_an_old_fact(rt):
                 result["checking_old"] = question
         thoughts = _list(out.get("thoughts"))
-        result["thoughts"] = [text for text in thoughts if not any(word in text.lower() for word in PRIVATE)][:MAX_THOUGHTS]
+        result["thoughts"] = [text for text in thoughts if not any(word in text.lower() for word in PRIVATE)
+                              and not BY_ITSELF.search(text)][:MAX_THOUGHTS]
         if display_copy and result["thoughts"]:
             display = _list(out.get("thoughts_display"))
             if len(display) == len(result["thoughts"]) == len(thoughts) and not any(

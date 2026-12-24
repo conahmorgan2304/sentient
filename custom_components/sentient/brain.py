@@ -439,7 +439,7 @@ class Brain:
             return  # usual, or still learning this device, and not a repeat: the ledger has it, nothing to say
         text = (f"{row.get('name') or row['entity']} went from {row['old']} to {row['new']} at {_clock(row['ts'])}, "
                 "and nothing in Home Assistant did it — the device itself, its app, or someone at it.")
-        if len(same) >= 2:
+        if len(same) >= 3:  # two days aren't "always"
             text += f" That's the {ordinal(len(same))} day this week, always around {_hour_words(hour)}."
         rt = self._rt()
         if rt is None:

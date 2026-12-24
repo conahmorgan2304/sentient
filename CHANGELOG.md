@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.0.3
+
+- **Front door arrivals.** Someone who reaches the doorstep and opens the door more than six seconds later is no longer written down as going out, and is announced. Inside six seconds the camera and the door sensor can't tell arriving from leaving, so those are now worded "came or went".
+- **Frigate summaries** always include the threat level, empty when there isn't one, so automations reading it no longer fail.
+- **Ignored devices.** Putting a device on House health's ignore list no longer reads as "back online".
+- **Asleep or awake.** Once the house is up, a quiet spell that morning must last an hour before it counts as asleep again.
+- **Rain warning** names only the openings it hasn't mentioned yet.
+- **Voice.** "Stop listening." ends the conversation even with other talk caught after it, and a follow-up that can't be made out twice ends it too, instead of keeping the microphone open. Home Assistant's own "Error: satellite_abort" is no longer kept as a reply. Answers that came from a web search or a briefing are no longer marked as unchecked.
+- **Overnight thoughts** never claim a device turned itself on or off.
+- **Translations.** A sentence is translated whole or left for the AI translation, never half and half. On/off results, offers, the rain warning and the new door wording are in all 30 languages, with more ways to say yes, no and "that's all". Three French camera labels are no longer in English.
+
 ## 2.0.2
 
 - **No more wrong names from a face.** A camera note names someone by face only when Frigate's own recognition, on your computer, named them too. Before, the AI's own comparison with a face photo was enough, and with one photo to choose from it could put that name to a stranger. A name from how someone usually looks still works, but it no longer clears a warning, and neither does a recognised face when somebody else is in the alert. With People profiles on, a face linked to a profile can be named without its photo going to the AI.

@@ -160,6 +160,12 @@ class SituationBook:
                     "ends_when": "it's back online"}
         return out
 
+    def _ignored(self, name: str) -> bool:
+        """Put on House health's ignore list, which isn't the same as working again."""
+        rt = self._rt()
+        watchdog = getattr(rt, "watchdog", None) if rt is not None else None
+        return watchdog is not None and bool(watchdog.ignores(name))
+
     def _asleep(self, now: datetime) -> dict[str, dict[str, Any]]:
         rt = self._rt()
         sleep = getattr(rt, "sleep", None) if rt is not None else None
@@ -191,6 +197,7 @@ class SituationBook:
                 known.update(evidence=item["evidence"], title=item["title"])  # still going: its start stays
         for key, item in list(self.items.items()):
             if key not in found and not item.get("ended") and not any(key.startswith(p) for p in uncertain):
+                item["ignored"] = key.startswith("failing:") and self._ignored(key.removeprefix("failing:"))
                 item["ended"] = (min(now, item["started"] + ARRIVED_FOR) if key.startswith("arrived:") else now)
             if item.get("ended") and now - item["ended"] > KEEP_ENDED:
                 self.items.pop(key)
@@ -200,6 +207,10 @@ class SituationBook:
         ongoing, over = [], []
         for item in sorted(self.items.values(), key=lambda i: i["started"], reverse=True):
             if item.get("ended"):
+                if item.get("ignored"):
+                    over.append(f"Not followed since {_hm(item['ended'])}: {item['title']} (began {_hm(item['started'])}). "
+                                "It was put on the ignore list; that doesn't mean it's working again.")
+                    continue
                 over.append(f"Over since {_hm(item['ended'])}: {item['title']} (began {_hm(item['started'])}).")
             else:
                 ongoing.append(f"Going on since {_hm(item['started'])}: {item['title']} — {'; '.join(item['evidence'])}. "
@@ -210,5 +221,5 @@ class SituationBook:
         self.update()
         return [{"kind": i["kind"], "title": i["title"], "started": i["started"].isoformat(),
                  "evidence": i["evidence"], "sure": i["sure"], "ends_when": i["ends_when"],
-                 "ended": i["ended"].isoformat() if i.get("ended") else None}
+                 "ended": i["ended"].isoformat() if i.get("ended") else None, "ignored": bool(i.get("ignored"))}
                 for i in sorted(self.items.values(), key=lambda i: i["started"], reverse=True)]
