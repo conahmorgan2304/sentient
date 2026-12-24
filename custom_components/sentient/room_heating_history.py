@@ -98,9 +98,10 @@ def _first_reported_heating(read):
                  and row.attrs.get("hvac_action") == "heating"), None)
 
 
-def _named_area(hass, name):
+def _named_area(hass, name, *, label_key=None):
     def matches(item):
-        return any(clean(label).removeprefix("the ") == name for label in (item.name, *item.aliases))
+        return any((label_key(label) if label_key else clean(label).removeprefix("the ")) == name
+                   for label in (item.name, *item.aliases))
     if any(matches(floor) for floor in floor_registry.async_get(hass).async_list_floors()):
         return None
     rooms = [area for area in area_registry.async_get(hass).async_list_areas() if matches(area)]
@@ -156,15 +157,17 @@ def _room(hass, rt, name, readable):
     thermostat = _source(hass, next(iter(candidates)), "climate", readable)
     if thermostat is None:
         return None
-    # Reuse HA's explicit Area temperature-sensor setting, as the House card
-    # does. Don't infer an ambient sensor from its name or average all sensors.
+    return Room(area.id, thermostat, _room_temperature(hass, area, readable))
+
+
+def _room_temperature(hass, area, readable):
+    """Use the area's explicit, unambiguous temperature sensor when HA provides one."""
     chosen = getattr(area, "temperature_entity_id", None)
-    temperature = None
     if (chosen and area_of(hass, chosen) in (None, area.id)
             and not any(other.id != area.id and getattr(other, "temperature_entity_id", None) == chosen
                         for other in area_registry.async_get(hass).async_list_areas())):
-        temperature = _source(hass, chosen, "sensor", readable)
-    return Room(area.id, thermostat, temperature)
+        return _source(hass, chosen, "sensor", readable)
+    return None
 
 
 @dataclass(frozen=True, slots=True)

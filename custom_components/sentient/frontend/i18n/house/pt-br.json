@@ -2055,5 +2055,6 @@
  "The Task inbox can run optional checks of device availability and electricity use.": "A caixa de tarefas pode verificar opcionalmente a disponibilidade dos dispositivos e o uso de eletricidade.",
  "The 3D house can show optional anonymous room activity and evidence gaps.": "A casa 3D pode mostrar atividade anônima dos cômodos e lacunas nos dados.",
  "Review optional local Frigate state reports for bins, gates and objects.": "Revise relatórios locais opcionais do Frigate sobre lixeiras, portões e objetos.",
- "Find retained Frigate object events and open an exact recording on request.": "Encontre eventos de objetos retidos no Frigate e abra a gravação exata quando solicitado."
+ "Find retained Frigate object events and open an exact recording on request.": "Encontre eventos de objetos retidos no Frigate e abra a gravação exata quando solicitado.",
+ "Ask Assist to count openings or compare room temperatures locally.": "Peça ao Assist para contar aberturas ou comparar temperaturas de cômodos localmente."
 }

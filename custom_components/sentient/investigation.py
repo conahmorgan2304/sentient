@@ -87,7 +87,7 @@ class Finding:
         return " ".join((self.report, *coverage, *self.comparisons, self.unknown))
 
 
-def _permission(hass, rt, incoming):
+def _permission(hass, rt, incoming, *, feature=CONF_EVIDENCE_INVESTIGATION):
     """Recheck before delivering; none of these local summaries go to an LLM."""
     options, stamp = rt.options, privacy_stamp(rt)
     context = incoming.context
@@ -95,7 +95,7 @@ def _permission(hass, rt, incoming):
 
     def private():
         return (_runtime(hass) is not rt or rt.options is not options or privacy_stamp(rt) != stamp
-                or not options.get(CONF_EVIDENCE_INVESTIGATION) or not options.get("unified_evidence")
+                or not options.get(feature) or not options.get("unified_evidence")
                 or private_history(rt, incoming.device_id, satellite_id=incoming.satellite_id))
 
     async def check():

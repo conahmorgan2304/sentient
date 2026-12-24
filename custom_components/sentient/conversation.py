@@ -14,6 +14,7 @@ import asyncio
 import logging
 import re
 from dataclasses import replace
+from datetime import timedelta
 import json
 from typing import Any, Literal
 
@@ -1176,6 +1177,9 @@ class BackedUpAgent(conversation.ConversationEntity):
             sessions.close(scoped_session)
             retired_session = True
             scoped_session = None
+        native_prior = scoped_session.native_evidence if scoped_session and not retired_session and not scoped_session.running else None
+        if scoped_session is not None and not scoped_session.running:
+            scoped_session.native_evidence = None
         from .request_evidence import evidence_question
 
         if scoped_session is not None and not scoped_session.running and not evidence_question(user_input.text):
@@ -1253,6 +1257,48 @@ class BackedUpAgent(conversation.ConversationEntity):
         history_fresh = "Start a fresh conversation, then ask again."
         from .conversation_quality import TURN
 
+        if (options.get("native_household_questions") and options.get("unified_evidence")
+                and not (explicit or synthetic) and (TURN.get(None) or {}).get("assist_pipeline")):
+            from .native_evidence import FOLLOW_TIME, Followup, _PHRASES, async_answer, requested
+            from .request_evidence import privacy_stamp
+
+            query = requested(user_input.text, user_input.language)
+            if query:
+                phrase = _PHRASES[query.language]
+                if cautious or changed_speaker or foreign_session or voice_id.private_history(rt, user_input.device_id):
+                    return self._plain_reply(user_input, phrase["private"])
+                if history_busy or pending_alarm in getattr(rt, "alarm_confirmations", {}):
+                    return self._plain_reply(user_input, phrase["pending"])
+                stamp, issued = privacy_stamp(rt), dt_util.utcnow()
+                target = None
+                if query.kind == "follow":
+                    prior = native_prior
+                    if (not prior or not options.get(CONF_SESSIONS) or prior.stamp != stamp
+                            or not timedelta(0) <= issued - prior.issued <= FOLLOW_TIME
+                            or prior.query.language != query.language):
+                        return self._plain_reply(user_input, phrase["follow"])
+                    query = replace(prior.query, kind="count", period=query.period, first_day="", last_day="")
+                    target, issued = prior.target, prior.issued
+                if sessions is not None and options.get(CONF_SESSIONS):
+                    native_session = sessions.get(user_input)
+                    async with native_session.lock:
+                        if native_session.closed or native_session.forgotten or privacy_stamp(rt) != stamp:
+                            return self._plain_reply(user_input, phrase["private"])
+                        native_session.running = True
+                        try:
+                            said, binding = await async_answer(self.hass, rt, user_input, query, target)
+                        finally:
+                            native_session.running = False
+                        if (binding and not native_session.closed and not native_session.forgotten
+                                and privacy_stamp(rt) == stamp):
+                            native_session.touched = dt_util.utcnow()
+                            native_session.native_evidence = Followup(query, stamp, issued, binding)
+                            if track_speaker:
+                                self._remember_speaker((native_session.id, *owner), speaker_id)
+                            user_input = replace(user_input, conversation_id=native_session.id)
+                        return self._plain_reply(user_input, said)
+                said, _binding = await async_answer(self.hass, rt, user_input, query)
+                return self._plain_reply(user_input, said)
         if (options.get("evidence_investigation") and options.get("unified_evidence") and not (explicit or synthetic)
                 and (TURN.get(None) or {}).get("assist_pipeline")):
             from .investigation import PRIVATE, Finding, async_investigate, requested

@@ -69,10 +69,10 @@ def _label(value: str) -> str:
     return clean(value).removeprefix("the ")
 
 
-def contact_target(hass, name: str):
+def contact_target(hass, name: str, *, classes=CONTACT_CLASSES, label_key=_label):
     # Resolve collisions before filtering on permissions. A hidden duplicate
     # must never silently select another door, or expose the duplicate's name.
-    if any(name == _label(label)
+    if any(name == label_key(label)
            for item in (*area_registry.async_get(hass).async_list_areas(),
                         *floor_registry.async_get(hass).async_list_floors())
            for label in (item.name, *item.aliases)):
@@ -82,7 +82,7 @@ def contact_target(hass, name: str):
     for state in hass.states.async_all():
         entry = registry.async_get(state.entity_id)
         aliases = text_aliases(hass, entry)
-        if not any(name == _label(label) for label in (state.name, state.entity_id, *aliases)):
+        if not any(name == label_key(label) for label in (state.name, state.entity_id, *aliases)):
             continue
         if found is not None:
             return None
@@ -90,7 +90,7 @@ def contact_target(hass, name: str):
     if found is None:
         return None
     state, entry = found
-    if (state.domain != "binary_sensor" or state.attributes.get("device_class") not in CONTACT_CLASSES
+    if (state.domain != "binary_sensor" or state.attributes.get("device_class") not in classes
             or entry and (entry.disabled_by or entry.platform in WRAPPERS)
             or any(state.attributes.get(key) for key in ("entity_id", "group_members", "is_group", "assumed_state"))
             or not _exposed(hass, state.entity_id) or not visible_for_monitoring(state, True)):
