@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "حذف هذا الشخص وكل ما حُفظ له؟ لا يمكن التراجع عن ذلك.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "تعذّر حذف الصوت المحفوظ. احذفه في Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "تعذّر حذف صور الوجه. احذفها في Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "تعذّرت كتابة التغيير على القرص بعد. تحقق من المساحة الحرة."
+ "The change couldn't be written to disk yet. Check the free space.": "تعذّرت كتابة التغيير على القرص بعد. تحقق من المساحة الحرة.",
+ "Estimated cost {a} · billed cost unknown": "التكلفة المقدرة {a} · التكلفة الفعلية غير معروفة",
+ "prepare speech language": "تحضير لغة النطق",
+ "{a} calls · {b} tools": "{a} استدعاءات · {b} أدوات"
 }

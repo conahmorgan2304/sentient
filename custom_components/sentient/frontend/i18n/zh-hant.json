@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "刪除此人及為其保留的所有內容？此操作無法復原。",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "無法刪除已儲存的聲音。請在 Sentient Voice Recognition 中刪除。",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "無法刪除臉部照片。請在 Frigate 中刪除。",
- "The change couldn't be written to disk yet. Check the free space.": "變更暫時無法寫入磁碟。請檢查可用空間。"
+ "The change couldn't be written to disk yet. Check the free space.": "變更暫時無法寫入磁碟。請檢查可用空間。",
+ "Estimated cost {a} · billed cost unknown": "預估費用 {a} · 實際帳單金額未知",
+ "prepare speech language": "準備語音語言",
+ "{a} calls · {b} tools": "{a} 次呼叫 · {b} 個工具"
 }

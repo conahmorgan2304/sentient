@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Törlöd ezt a személyt és mindent, amit róla őriz? Nem vonható vissza.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "A mentett hangot nem sikerült törölni. Töröld a Sentient Voice Recognitionben.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Az arcképeket nem sikerült törölni. Töröld őket a Frigate-ben.",
- "The change couldn't be written to disk yet. Check the free space.": "A változást még nem sikerült lemezre írni. Ellenőrizd a szabad helyet."
+ "The change couldn't be written to disk yet. Check the free space.": "A változást még nem sikerült lemezre írni. Ellenőrizd a szabad helyet.",
+ "Estimated cost {a} · billed cost unknown": "Becsült költség {a} · a kiszámlázott összeg ismeretlen",
+ "prepare speech language": "A beszélt nyelv előkészítése",
+ "{a} calls · {b} tools": "{a} hívás · {b} eszköz"
 }

@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Hapus orang ini dan semua yang disimpan untuknya? Ini tidak bisa dibatalkan.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Suara tersimpannya tidak bisa dihapus. Hapus di Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Foto wajahnya tidak bisa dihapus. Hapus di Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Perubahan belum bisa ditulis ke disk. Periksa ruang kosong."
+ "The change couldn't be written to disk yet. Check the free space.": "Perubahan belum bisa ditulis ke disk. Periksa ruang kosong.",
+ "Estimated cost {a} · billed cost unknown": "Perkiraan biaya {a} · biaya yang ditagihkan tidak diketahui",
+ "prepare speech language": "Siapkan bahasa ucapan",
+ "{a} calls · {b} tools": "{a} panggilan · {b} alat"
 }

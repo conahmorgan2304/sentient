@@ -853,9 +853,9 @@
           <small>${esc(item.verified)}/${esc(item.calls)} · ${esc(item.p95_ms)} ms</small></b></div>`).join("") : "";
       const routed = hybrid?.latest;
       const hybridLatest = routed ? `<div class="r"><ha-icon icon="mdi:robot-outline"></ha-icon><b class="wrap">
-        ${esc(routed.job)} · ${esc(routed.provider || "AI Task")} · ${esc(routed.latency_ms)} ms
-        <small>${routed.verified ? "✓" : esc(T("Not verified"))} · ${esc(routed.calls)} calls · ${esc(routed.tools)} tools</small>
-        <small>Estimated cost ${esc(routed.estimated_cost ?? "—")} · billed cost ${esc(T("Not verified"))}</small>
+        ${esc(T(routed.job))} · ${esc(routed.provider || "AI Task")} · ${esc(routed.latency_ms)} ms
+        <small>${routed.verified ? "✓" : esc(T("Not verified"))} · ${esc(sentence(T("{a} calls · {b} tools"), routed.calls, routed.tools))}</small>
+        <small>${esc(sentence(T("Estimated cost {a} · billed cost unknown"), routed.estimated_cost ?? "—"))}</small>
         </b></div>` : "";
       const voiceRows = [
         voiceCheckRow,

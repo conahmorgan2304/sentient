@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Bu kişi ve onun için saklanan her şey silinsin mi? Geri alınamaz.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Kayıtlı sesi silinemedi. Sentient Voice Recognition'da silin.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Yüz fotoğrafları silinemedi. Frigate'te silin.",
- "The change couldn't be written to disk yet. Check the free space.": "Değişiklik henüz diske yazılamadı. Boş alanı kontrol edin."
+ "The change couldn't be written to disk yet. Check the free space.": "Değişiklik henüz diske yazılamadı. Boş alanı kontrol edin.",
+ "Estimated cost {a} · billed cost unknown": "Tahmini maliyet {a} · faturalanan maliyet bilinmiyor",
+ "prepare speech language": "Konuşma dilini hazırla",
+ "{a} calls · {b} tools": "{a} çağrı · {b} araç"
 }

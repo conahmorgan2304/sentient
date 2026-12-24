@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Xóa người này và mọi thứ được giữ cho họ? Không thể hoàn tác.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Không xóa được giọng nói đã lưu. Hãy xóa trong Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Không xóa được ảnh khuôn mặt. Hãy xóa trong Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Chưa ghi được thay đổi vào đĩa. Hãy kiểm tra dung lượng trống."
+ "The change couldn't be written to disk yet. Check the free space.": "Chưa ghi được thay đổi vào đĩa. Hãy kiểm tra dung lượng trống.",
+ "Estimated cost {a} · billed cost unknown": "Chi phí ước tính {a} · chưa biết chi phí thực tế",
+ "prepare speech language": "Chuẩn bị ngôn ngữ nói",
+ "{a} calls · {b} tools": "{a} lượt gọi · {b} công cụ"
 }

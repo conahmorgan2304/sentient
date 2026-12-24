@@ -121,7 +121,7 @@ class HybridModel:
         token = TEXT_JOB_ATTEMPTS.set(attempts)
         generation = owner._generation
         try:
-            result = (await async_generate(owner.hass, job, timeout, single_attempt=use_candidate)).get("data")
+            result = (await async_generate(owner.hass, job, timeout, isolated_provider=use_candidate)).get("data")
             pack = validate(result)
             verified = verified_pack(pack, language, alerts)
         finally:
@@ -135,7 +135,11 @@ class HybridModel:
                     if len(self.samples) >= 12 and key not in self.samples:
                         self.samples.pop(next(iter(self.samples)))
                     self.samples.setdefault(key, deque(maxlen=KEEP)).append((verified, elapsed))
-                estimated = finite_float(options.get("ai_routing_alternative_cost" if use_candidate else "ai_routing_primary_cost"))
+                estimated = None
+                if provider and provider == job.get("entity_id"):
+                    cost = options.get("ai_routing_alternative_cost" if use_candidate else "ai_routing_primary_cost")
+                    if not isinstance(cost, bool):
+                        estimated = finite_float(cost)
                 self.latest = {"job": "prepare speech language", "calls": len(attempts), "latency_ms": elapsed,
                                "verified": verified, "tools": 0, "provider": provider,
                                "candidate_used": use_candidate, "reason": reason, "billed_cost": None,

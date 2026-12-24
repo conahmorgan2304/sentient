@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "এই ব্যক্তি ও তাঁর জন্য রাখা সবকিছু মুছবেন? এটি ফেরানো যাবে না।",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "সংরক্ষিত কণ্ঠ মোছা যায়নি। Sentient Voice Recognition-এ মুছুন।",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "মুখের ছবি মোছা যায়নি। Frigate-এ মুছুন।",
- "The change couldn't be written to disk yet. Check the free space.": "পরিবর্তনটি এখনও ডিস্কে লেখা যায়নি। খালি জায়গা দেখুন।"
+ "The change couldn't be written to disk yet. Check the free space.": "পরিবর্তনটি এখনও ডিস্কে লেখা যায়নি। খালি জায়গা দেখুন।",
+ "Estimated cost {a} · billed cost unknown": "আনুমানিক খরচ {a} · বিলের খরচ অজানা",
+ "prepare speech language": "বলার ভাষা প্রস্তুত করুন",
+ "{a} calls · {b} tools": "{a}টি কল · {b}টি টুল"
 }

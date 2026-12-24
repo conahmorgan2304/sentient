@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Удалить этого человека и всё, что для него хранится? Это нельзя отменить.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Сохранённый голос не удалось удалить. Удалите его в Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Фото лица не удалось удалить. Удалите их во Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Изменение пока не удалось записать на диск. Проверьте свободное место."
+ "The change couldn't be written to disk yet. Check the free space.": "Изменение пока не удалось записать на диск. Проверьте свободное место.",
+ "Estimated cost {a} · billed cost unknown": "Оценка стоимости {a} · выставленная сумма неизвестна",
+ "prepare speech language": "Подготовка языка озвучивания",
+ "{a} calls · {b} tools": "Вызовы: {a} · инструменты: {b}"
 }

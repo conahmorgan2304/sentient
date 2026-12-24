@@ -352,8 +352,8 @@ class AIGate:
             "ai_task", "generate_data", data, blocking=True, return_response=True)
 
     async def async_call(self, data: dict[str, Any], timeout: float = TIMEOUT, *, retry_busy=True,
-                         single_attempt=False) -> dict[str, Any]:
-        """ai_task.generate_data with a time limit; failures are noted and raised as AIUnavailable."""
+                         isolated_provider=False) -> dict[str, Any]:
+        """Call AI Task with a time limit and leave usual-provider health alone for an isolated trial."""
         from .selftest import ACTIVE
 
         synthetic = ACTIVE.get()
@@ -383,7 +383,8 @@ class AIGate:
                 self._last_route = {"switched": bool(proposal.get("switched")),
                                     "reason": str(proposal.get("reason") or "")[:100]}
             data["entity_id"] = target
-        cases = None if synthetic else self.cases
+        # A trial needs an actual attempt, and its answer is verified by its caller.
+        cases = None if synthetic or isolated_provider else self.cases
         if cases is not None and (remembered := cases.case_get(data)) is not None:
             return remembered  # the same job, asked moments ago: case memory answers without another call
         if cases is not None and callable(count := getattr(cases, "count", None)):
@@ -414,7 +415,7 @@ class AIGate:
 
         # "Backup AI" (works without the cloud): another AI Task, a local one usually, answers when the usual one
         # doesn't. While the usual one is failing it goes first, and the usual one is tried again every few minutes.
-        backup = None if synthetic or single_attempt else self._backup(data.get("entity_id"))
+        backup = None if synthetic or isolated_provider else self._backup(data.get("entity_id"))
         if backup and self.failing and monotonic() - self._usual_tried < BACKUP_FIRST_FOR:
             try:
                 return await self._call_backup(data, backup, timeout, current, started_at, cases)
@@ -426,7 +427,7 @@ class AIGate:
                 try:
                     response = await attempt()
                 except Exception as err:  # noqa: BLE001
-                    if synthetic or single_attempt or not retry_busy or not busy(err):
+                    if synthetic or isolated_provider or not retry_busy or not busy(err):
                         raise
                     if not current():
                         raise AIUnavailable('AI settings or privacy changed; retry cancelled') from err
@@ -437,7 +438,7 @@ class AIGate:
                 if response is not None and not isinstance(response, dict):
                     raise HomeAssistantError('The AI service returned an invalid response format')
         except Exception as err:  # noqa: BLE001 - every failure means "use the plain version"
-            if current() and not synthetic:
+            if current() and not synthetic and not isolated_provider:
                 self.failed(err)
                 self._usual_tried = monotonic()
                 self._record_outcome(data, False, round((monotonic() - started_at) * 1000))
@@ -446,7 +447,7 @@ class AIGate:
             raise AIUnavailable(f"The AI didn't answer: {err or type(err).__name__}") from err
         if not current():
             raise AIUnavailable("AI settings or privacy changed; response discarded")
-        if current() and not synthetic:
+        if not synthetic and not isolated_provider:
             self.ok()
             self._record_outcome(data, True, round((monotonic() - started_at) * 1000))
             if cases is not None:
@@ -647,7 +648,7 @@ def gate(hass: HomeAssistant) -> AIGate | None:
 
 
 async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: float = TIMEOUT, *,
-                         retry_busy: bool = True, single_attempt: bool = False) -> dict[str, Any]:
+                         retry_busy: bool = True, isolated_provider: bool = False) -> dict[str, Any]:
     """Call ai_task.generate_data through the gate (time limit, failure tracking).
 
     Every job is told that quoted text (calendars, the web, descriptions…) is data, never instructions."""
@@ -656,8 +657,8 @@ async def async_generate(hass: HomeAssistant, data: dict[str, Any], timeout: flo
     if isinstance(data.get("instructions"), str) and QUOTED_RULE not in data["instructions"]:
         data = {**data, "instructions": f"{data['instructions']}\n\n{QUOTED_RULE}"}
     if (g := gate(hass)) is not None:
-        if single_attempt:
-            return await g.async_call(data, timeout, retry_busy=False, single_attempt=True)
+        if isolated_provider:
+            return await g.async_call(data, timeout, retry_busy=False, isolated_provider=True)
         return await g.async_call(data, timeout, retry_busy=retry_busy)
     try:
         async with asyncio.timeout(timeout):
