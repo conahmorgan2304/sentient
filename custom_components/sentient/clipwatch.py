@@ -10,8 +10,13 @@ Or, if Frigate's own AI review summaries are switched on in Frigate, Sentient ca
 no AI call of its own. Its notes say what happened but not who it was, so they're sorted here: by the words and
 what Frigate detected first and, if "second look" is on, by one AI look at the clip when those don't settle it.
 A look can name someone from the house or spot a delivery; it never clears a stranger Frigate warned about, and
-Frigate's highest warning is written down at once, without a look. Optional "whose": the same call is given one reference photo per household member from
-Frigate's face library and says who it is only when it's clearly one of them.
+Frigate's highest warning is written down at once, without a look. If a summary never arrives (its AI was busy or over
+a limit), "cover" has Sentient watch that alert's clip itself a little later.
+
+Optional "whose" says which household member it was. A face counts only when Frigate's own recognition, on this
+computer, put that name to it: the AI picking a name from a photo isn't enough (24 Dec: with one photo to choose from
+it named the same person for two strangers, one with a hood up). The looks people wrote down can name someone too,
+but a look never clears a warning.
 
 Privacy: the clip file is deleted once it's watched; summaries are words only (no stranger is ever named) and
 are dropped after a few days. Cheap: Frigate's own event messages over MQTT (no polling), a per-camera
@@ -32,7 +37,7 @@ from typing import Any, Callable
 from homeassistant.const import EVENT_STATE_CHANGED
 from homeassistant.core import Event, HomeAssistant, callback
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.helpers.event import async_track_time_change
+from homeassistant.helpers.event import async_call_later, async_track_time_change
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
 
@@ -46,6 +51,7 @@ from .const import (
     CLIP_WHENS,
     CONF_AI_TASK_ENTITY,
     CONF_CLIP_CAMERAS,
+    CONF_CLIP_COVER,
     CONF_CLIP_DAYS,
     CONF_CLIP_KEEP,
     CONF_CLIP_LOOKS,
@@ -76,6 +82,7 @@ HEVC = (b"hev1", b"hvc1")
 KINDS = ["delivery", "visitor", "household", "passer-by", "animal", "vehicle", "suspicious", "nothing"]
 SECOND_LOOK_GAP = timedelta(minutes=2)  # per camera
 SECOND_LOOK_WITHIN = 45  # seconds: the note is written down without it after that
+COVER_AFTER = 150  # seconds after an alert ends: Frigate's summary, its retries included, has normally come by then
 # What Frigate's own words settle. English only: a note in another language is left for the second look.
 DELIVERY = re.compile(
     r"\b(deliver(y|ies|ing|s|ed)?(?! (van|truck|lorry|vehicle|bike))|couriers?|post(man|woman|person)|postal worker|mail carrier)\b"
@@ -122,6 +129,17 @@ def clip_link(event: str, camera: str, platform: str | None) -> str:
     return f"/api/frigate/notifications/{quote(event, safe='')}/clip.mp4"
 
 
+def _summary(review: dict[str, Any]) -> str:
+    """The words of Frigate's own summary of a review, or "" if it has none."""
+    meta = (review.get("data") or {}).get("metadata")
+    words = (meta.get("shortSummary") or meta.get("title") or meta.get("scene")) if isinstance(meta, dict) else None
+    return words.strip() if isinstance(words, str) else ""
+
+
+def _plain(name: str) -> str:
+    return name.strip().replace("_", " ").casefold()
+
+
 def pretty(camera: str) -> str:
     return camera.replace("_", " ").strip().capitalize()
 
@@ -142,6 +160,8 @@ class ClipWatch:
         self._busy: set[str] = set()
         self._sorting: set[tuple[str, str]] = set()  # Frigate notes having their second look: (camera, review)
         self._looked: dict[str, datetime] = {}  # the last second look per camera
+        self._waiting: dict[str, Callable[[], None]] = {}  # alerts whose Frigate summary hasn't come: review -> cancel
+        self._covered: dict[str, datetime] = {}  # the last look in place of a missing summary, per camera
         self.hevc: set[str] = set()  # cameras that record H.265
 
     # ----- settings -----------------------------------------------------------------------
@@ -200,6 +220,8 @@ class ClipWatch:
     def invalidate(self) -> None:
         """Late results and queued notifications cannot repopulate forgotten data."""
         self._generation += 1
+        while self._waiting:
+            self._waiting.popitem()[1]()
         # after the caller has finished (a forget trims the list straight after this): the summaries sensor redraws
         self.hass.loop.call_soon(self._changed)
 
@@ -267,12 +289,37 @@ class ClipWatch:
         if not isinstance(review, dict) or not isinstance(review.get("data", {}), dict):
             return
         source = self._opt(CONF_CLIP_SOURCE, SOURCES)
+        if source == "frigate":
+            self._expect_summary(kind, review)
         if (kind == "end" and source == "sentient") or (kind == "genai" and source == "frigate"):
             if why := self.wanted(review):
                 if why != "off":
                     self._skip(why)
                 return
             self.hass.async_create_task(self.async_watch(review, frigate_summary=kind == "genai"), eager_start=False)
+
+    @callback
+    def _expect_summary(self, kind: Any, review: dict[str, Any]) -> None:
+        """An alert has ended: give Frigate's summary time to come, then watch the clip here if it hasn't.
+
+        Alerts only: Frigate doesn't describe its lesser detections unless told to, so none are missing there."""
+        rid = review.get("id")
+        if not isinstance(rid, str) or not rid:
+            return
+        if kind == "genai" and _summary(review):
+            if cancel := self._waiting.pop(rid, None):
+                cancel()
+            return
+        if (kind != "end" or rid in self._waiting or not self.options.get(CONF_CLIP_COVER)
+                or review.get("severity") != "alert" or self.wanted(review)):
+            return
+
+        @callback
+        def missing(_now: datetime) -> None:
+            self._waiting.pop(rid, None)
+            self.hass.async_create_task(self.async_watch(review, cover=True), eager_start=False)
+
+        self._waiting[rid] = async_call_later(self.hass, COVER_AFTER, missing)
 
     @callback
     def _occupancy(self, event: Event) -> None:
@@ -335,7 +382,12 @@ class ClipWatch:
         await self.async_watch(review)
 
     # ----- watching -----------------------------------------------------------------------
-    async def async_watch(self, review: dict[str, Any], frigate_summary: bool = False, force: bool = False) -> dict[str, Any]:
+    async def async_watch(self, review: dict[str, Any], frigate_summary: bool = False, force: bool = False,
+                          cover: bool = False) -> dict[str, Any]:
+        """Write down what happened in one review: from Frigate's summary, or by watching the clip here.
+
+        `cover` stands in for a Frigate summary that never came. It keeps its own pause, so it never holds up the
+        next note Frigate does write."""
         if not isinstance(review, dict) or not isinstance(review.get("data") or {}, dict):
             return {"error": "invalid clip metadata"}
         stamp = self._stamp()
@@ -343,7 +395,8 @@ class ClipWatch:
 
         def current() -> bool:
             return (not self._stopped and self.enabled and stamp == self._stamp()
-                    and camera in self.cameras() and (force or self.wanted(review) is None))
+                    and camera in self.cameras() and (force or self.wanted(review) is None)
+                    and (not cover or bool(self.options.get(CONF_CLIP_COVER))))
 
         if not current():
             return {"skipped": "clip watch is no longer active for this camera"}
@@ -351,13 +404,15 @@ class ClipWatch:
             self._skip("already running")
             return {"skipped": "already running"}
         now = dt_util.utcnow()
+        key = (camera, review.get("id"))
         # a door visit waiting for Frigate's description gets it however soon it follows another note
         visitors = getattr(self._rt(), "visitors", None)
-        awaited = frigate_summary and visitors is not None and visitors.awaiting(camera)
-        if not force and not awaited and (last := self._last.get(camera)) and now - last < COOLDOWN:
+        awaited = (frigate_summary or cover) and visitors is not None and visitors.awaiting(camera)
+        last = (self._covered if cover else self._last).get(camera)
+        if not force and not awaited and last and now - last < COOLDOWN:
             self._skip("cooldown")
             return {"skipped": "cooldown"}
-        if review.get("id") and any(i.get("review") == review["id"] and i.get("camera") == camera for i in self.items) or (camera, review.get("id")) in self._sorting:
+        if review.get("id") and any(i.get("review") == review["id"] and i.get("camera") == camera for i in self.items) or key in self._sorting:
             self._skip("already watched")
             return {"skipped": "already watched"}
         start = finite_float(review.get("start_time"))
@@ -388,24 +443,27 @@ class ClipWatch:
             meta = data.get("metadata") or {}
             if not isinstance(meta, dict):
                 return {"error": "invalid clip metadata"}
-            summary = meta.get("shortSummary") or meta.get("title") or meta.get("scene") or ""
-            if not isinstance(summary, str) or not summary.strip():
+            if not (summary := _summary(review)):
                 return {"skipped": "no Frigate summary"}
             threat = finite_float(meta.get("potential_threat_level"))
             objects = data.get("objects")
             kind = sort_note(summary, threat, objects if isinstance(objects, list) else [])
-            answer = {"summary": summary.strip(), "kind": kind or "visitor", "worth": kind == "suspicious",
+            answer = {"summary": summary, "kind": kind or "visitor", "worth": kind == "suspicious",
                       "threat": int(min(max(threat, 0), 2)) if threat is not None else None}
             if kind is None or (kind == "suspicious" and threat < 2):
-                key = (camera, review.get("id"))
                 self._sorting.add(key)
                 try:
-                    answer.update(await self._second_look(camera, start, end, event, summary.strip(), kind, current, now))
+                    answer.update(await self._second_look(camera, start, end, event, summary, kind, current, now,
+                                                          alone=len(detections) == 1))
                 finally:
                     self._sorting.discard(key)
         else:
-            self._last[camera] = now
-            self._busy.add(camera)
+            if cover:
+                self._covered[camera] = now
+                self._sorting.add(key)  # a summary that comes this late isn't written down as well
+            else:
+                self._last[camera] = now
+                self._busy.add(camera)
             try:
                 shared = getattr(rt, "clip_analysis", None)
                 metadata = None
@@ -439,16 +497,20 @@ class ClipWatch:
                 _LOGGER.debug("Sentient couldn't watch a clip from %s: %s", camera, err)
                 return {"error": str(err)}
             finally:
-                self._busy.discard(camera)
+                if cover:
+                    self._sorting.discard(key)
+                else:
+                    self._busy.discard(camera)
         if not current():
             return {"skipped": "clip watch context changed"}
-        self._last[camera] = now
+        if not cover:
+            self._last[camera] = now
         if not isinstance(answer, dict) or not isinstance(answer.get("summary"), str) or not answer["summary"].strip():
             return {"error": "no answer"}
-        return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1)
+        return self._record(camera, start, event, review.get("id"), answer, event_bound=len(detections) == 1, cover=cover)
 
     async def _second_look(self, camera: str, start: float, end: float, event: str | None, note: str,
-                           kind: str | None, current: Callable[[], bool], now: datetime) -> dict[str, Any]:
+                           kind: str | None, current: Callable[[], bool], now: datetime, *, alone: bool) -> dict[str, Any]:
         """One AI look at a clip whose note doesn't say who or what it was: what to change in the note, or {}.
 
         Any trouble (off, no allowance left, no clip, no answer in time) leaves Frigate's note as it was."""
@@ -470,6 +532,8 @@ class ClipWatch:
         if not isinstance(seen, dict) or seen.get("kind") not in KINDS:
             return {}
         if seen.get("whose"):
+            if kind == "suspicious" and not (seen.get("recognised") and alone):
+                return {"whose": seen["whose"]}  # a look alone, or someone with them: the warning stands
             return {"kind": "household", "whose": seen["whose"], "worth": False}
         if kind == "suspicious":  # a stranger Frigate warned about stays that way, unless it was plainly a delivery
             return {"kind": "delivery", "worth": seen.get("worth") is True} if seen["kind"] == "delivery" else {}
@@ -515,21 +579,24 @@ class ClipWatch:
                 out[name.strip()] = look.strip()
         return out
 
-    async def _references(self) -> list[tuple[str, str]]:
-        """One face photo per household member from Frigate's face library: [(name, media id)]."""
-        from .members import active
-
+    async def _faces(self) -> dict[str, list[str]]:
+        """Frigate's face library, for the people chosen in the settings: {name: photo files}."""
         url = frigate_url(self.hass)
         if not url:
-            return []
+            return {}
         async with asyncio.timeout(15):
             resp = await async_get_clientsession(self.hass).get(f"{url}/api/faces")
             faces = await resp.json() if resp.status == 200 else {}
-        chosen = {p.strip().replace(" ", "_").lower() for p in self.options.get(CONF_FACE_PEOPLE) or [] if p.strip()}
+        chosen = {_plain(p) for p in self.options.get(CONF_FACE_PEOPLE) or [] if p.strip()}
+        return {name: files for name, files in sorted((faces or {}).items())
+                if name != "train" and files and (not chosen or _plain(name) in chosen)}
+
+    async def _references(self, faces: dict[str, list[str]]) -> list[tuple[str, str]]:
+        """One face photo per household member from Frigate's face library: [(name, media id)]."""
+        from .members import active
+
         out = []
-        for name, files in sorted((faces or {}).items()):
-            if name == "train" or not files or (chosen and name.lower() not in chosen):
-                continue
+        for name, files in faces.items():
             if (people := active(self.hass)) is not None and not people.may_send_face(name):
                 continue  # their profile doesn't allow the photo to go to the AI, or they have none
             safe = re.sub(r"[^\w-]", "", name)
@@ -539,6 +606,28 @@ class ClipWatch:
             if len(out) >= 6:
                 break
         return out
+
+    async def _recognised(self, event: str | None, faces: dict[str, list[str]]) -> str | None:
+        """The household member Frigate's own face recognition named in this event, if any. Nothing leaves the house."""
+        from .members import active
+
+        url = frigate_url(self.hass)
+        if not url or not event or not faces:
+            return None
+        try:
+            async with asyncio.timeout(15):
+                resp = await async_get_clientsession(self.hass).get(f"{url}/api/events/{event}")
+                found = await resp.json() if resp.status == 200 else {}
+        except Exception as err:  # noqa: BLE001 - then nobody is named from their face
+            _LOGGER.debug("Sentient couldn't read who Frigate recognised in %s: %s", event, err)
+            return None
+        label = found.get("sub_label") if isinstance(found, dict) else None
+        if not isinstance(label, str):
+            return None
+        name = next((n for n in faces if _plain(n) == _plain(label)), None)  # a sub-label can also be a courier's logo
+        if name is None or ((people := active(self.hass)) is not None and not people.has_face(name)):
+            return None
+        return name.replace("_", " ")
 
     async def _video(self, camera: str, start: float, end: float, name: str) -> str | None:
         """The recording as H.264 the AI can read. Cameras that record H.265 get Frigate's own preview of the
@@ -601,13 +690,16 @@ class ClipWatch:
         if len(attachments) > 1:
             instructions += " The clip is a small preview; a full-size still of the clearest moment follows it."
         refs: list[tuple[str, str]] = []
+        recognised: str | None = None
         use_identity = self.options.get(CONF_CLIP_WHOSE) if identity is None else identity
         looks = self.looks() if use_identity else {}
         if use_identity:
             try:
-                refs = await self._references()
+                faces = await self._faces()
+                recognised = await self._recognised(event, faces)
+                refs = await self._references(faces)
             except Exception as err:  # noqa: BLE001
-                _LOGGER.debug("Sentient couldn't fetch the reference faces: %s", err)
+                _LOGGER.debug("Sentient couldn't check the household's faces: %s", err)
         names = list(dict.fromkeys([n for n, _ in refs] + list(looks)))
         if names:
             attachments += [{"media_content_id": m, "media_content_type": "image/webp"} for _, m in refs]
@@ -622,11 +714,15 @@ class ClipWatch:
             if seen:
                 instructions += " Earlier camera sightings are context, not evidence of who's in this clip: " + "; ".join(
                     f"{s['name']} at the {s['camera'].lower()} {s['time']}" for s in seen[:4]) + "."
-            instructions += (" Set 'whose' to one of " + ", ".join(names) + " only if the person is clearly them "
-                             "(face, or that look together with how they arrive or leave); otherwise leave it empty. "
-                             "Never guess.")
+            instructions += (" Set 'whose' to one of " + ", ".join(names) + " only if the person is clearly them, and "
+                             "'known_by' to how you know: 'face' only when the front of their face is in plain view and "
+                             "matches their photo, 'look' only when everything in their usual look above can be seen. A "
+                             "hood, a turned head or similar hair or build proves nothing. Most callers are strangers: "
+                             "otherwise leave 'whose' empty. Never guess.")
             structure["whose"] = {"description": "Household member's name if clearly them, else empty",
                                   "required": False, "selector": {"text": {}}}
+            structure["known_by"] = {"description": "How you know it's them, if you named someone", "required": False,
+                                     "selector": {"select": {"options": ["face", "look"]}}}
         instructions += write_in_line(self.hass, self.options, spoken=False)
         data: dict[str, Any] = {"task_name": "Sentient: clip watch", "instructions": instructions,
                                 "structure": structure, "attachments": attachments}
@@ -646,18 +742,26 @@ class ClipWatch:
         if not isinstance(answer, dict):
             return {"summary": str(answer or ""), "kind": "visitor", "worth": False}
         whose = str(answer.get("whose") or "").strip()
-        answer["whose"] = next((n for n in names if n.lower() == whose.lower()), None)
+        named = next((n for n in names if n.lower() == whose.lower()), None)
+        if named and named != recognised and not (answer.get("known_by") == "look" and named in looks):
+            named = None  # the AI matched a face Frigate didn't: a stranger until shown otherwise
+            if answer.get("kind") == "household":
+                answer["kind"] = "visitor"
+        answer["recognised"] = recognised is not None
+        answer["whose"] = recognised or named
         return answer
 
     # ----- results ------------------------------------------------------------------------
     def _record(self, camera: str, start: float, event: str | None, review_id: str | None,
-                answer: dict[str, Any], *, event_bound: bool = True) -> dict[str, Any]:
+                answer: dict[str, Any], *, event_bound: bool = True, cover: bool = False) -> dict[str, Any]:
         when = dt_util.utc_from_timestamp(start) if start else dt_util.utcnow()
         kind = answer.get("kind") if answer.get("kind") in KINDS else "visitor"
         summary = str(answer.get("summary")).strip().rstrip(".") + "."
         item = {"time": when.isoformat(), "camera": camera, "summary": summary, "kind": kind,
                 "worth": answer.get("worth") is True, "whose": answer.get("whose"), "event": event, "review": review_id,
                 "event_bound": event_bound}
+        if cover:
+            item["cover"] = True  # Sentient's own look: Frigate's summary never came
         if answer.get("threat") is not None:  # Frigate's own 0-2 threat level, from its review summary
             item["threat"] = answer["threat"]
         self.items.insert(0, item)

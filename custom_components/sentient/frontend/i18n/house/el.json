@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Ελέγξτε προαιρετικές τοπικές αναφορές Frigate για κάδους, πύλες και αντικείμενα.",
  "Find retained Frigate object events and open an exact recording on request.": "Βρείτε διατηρημένα συμβάντα Frigate και ανοίξτε τη συγκεκριμένη εγγραφή κατόπιν αιτήματος.",
  "Ask Assist to count openings or compare room temperatures locally.": "Ζητήστε από το Assist να μετρήσει ανοίγματα ή να συγκρίνει θερμοκρασίες δωματίων τοπικά.",
- "Sentient uses less processing during busy Home Assistant starts.": "Το Sentient χρησιμοποιεί λιγότερη επεξεργαστική ισχύ όταν το Home Assistant ξεκινά με πολλή δραστηριότητα."
+ "Sentient uses less processing during busy Home Assistant starts.": "Το Sentient χρησιμοποιεί λιγότερη επεξεργαστική ισχύ όταν το Home Assistant ξεκινά με πολλή δραστηριότητα.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "Οι σημειώσεις των καμερών δίνουν όνομα από το πρόσωπο μόνο όταν το αναγνώρισε και το Frigate.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Το Sentient μπορεί να δει μόνο του το κλιπ μιας ειδοποίησης όταν η περίληψη του Frigate δεν έρχεται (αρχικά ανενεργό)."
 }

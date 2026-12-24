@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Esamina i rapporti locali facoltativi di Frigate su bidoni, cancelli e oggetti.",
  "Find retained Frigate object events and open an exact recording on request.": "Trova eventi di oggetti conservati da Frigate e apri la registrazione esatta su richiesta.",
  "Ask Assist to count openings or compare room temperatures locally.": "Chiedi ad Assist di contare le aperture o confrontare le temperature delle stanze localmente.",
- "Sentient uses less processing during busy Home Assistant starts.": "Sentient usa meno risorse di elaborazione quando Home Assistant si avvia con molta attività."
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient usa meno risorse di elaborazione quando Home Assistant si avvia con molta attività.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "Le note delle telecamere indicano un nome dal volto solo se anche Frigate ha riconosciuto la persona.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Sentient può guardare da sé il clip di un avviso quando il riepilogo di Frigate non arriva (disattivato di base)."
 }

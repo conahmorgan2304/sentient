@@ -127,7 +127,7 @@ async def test_whose_from_looks_when_the_face_is_hidden(hass: HomeAssistant, aio
     aioclient_mock.get(CLIP,
                        content=b"\x00 clip")
     ai = _ai(hass, {"summary": "Someone in a red helmet cycled out of the gate", "kind": "household",
-                    "worth": False, "whose": "alex"})
+                    "worth": False, "whose": "alex", "known_by": "look"})
     cw = entry.runtime_data.clipwatch
     cw._message(_review())
     await hass.async_block_till_done()

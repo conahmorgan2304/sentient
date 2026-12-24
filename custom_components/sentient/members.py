@@ -363,6 +363,10 @@ class Members:
         """Whether this Frigate face may go to the AI with a clip: only when its person's profile says so."""
         return any(m.face and m.face.casefold() == name.casefold() and m.face_photos for m in self.people.values())
 
+    def has_face(self, name: str) -> bool:
+        """Whether somebody's profile is linked to this Frigate face, so it may be put to them (never a child's)."""
+        return any(m.face and m.face.casefold() == name.casefold() for m in self.people.values())
+
     def names_a_child(self, text: str) -> Member | None:
         return next((m for m in self.people.values() if m.kind == CHILD and _names(text, m.name)), None)
 

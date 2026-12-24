@@ -37,5 +37,5 @@
     "legacy-doc==0.2.1",
     "striprtf==0.0.35"
   ],
-  "version": "2.0.1"
+  "version": "2.0.2"
 }

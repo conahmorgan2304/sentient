@@ -2057,5 +2057,7 @@
  "Review optional local Frigate state reports for bins, gates and objects.": "Gå gjennom valgfrie lokale Frigate-rapporter om spann, porter og gjenstander.",
  "Find retained Frigate object events and open an exact recording on request.": "Finn bevarte objekthendelser fra Frigate, og åpne et bestemt opptak på forespørsel.",
  "Ask Assist to count openings or compare room temperatures locally.": "Be Assist om å telle åpninger eller sammenligne romtemperaturer lokalt.",
- "Sentient uses less processing during busy Home Assistant starts.": "Sentient bruker mindre prosessorkraft når det er mye aktivitet ved oppstart av Home Assistant."
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient bruker mindre prosessorkraft når det er mye aktivitet ved oppstart av Home Assistant.",
+ "Camera notes name someone by face only when Frigate recognised them too.": "Kameranotater navngir noen ut fra ansiktet bare når Frigate også har gjenkjent dem.",
+ "Sentient can watch an alert's clip itself when Frigate's summary never comes (off by default).": "Sentient kan se klippet fra et varsel selv når Frigates sammendrag uteblir (av som standard)."
 }
