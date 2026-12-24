@@ -9,7 +9,7 @@ from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.sentient.const import EVENT_HELD, EVENT_SPOKE
 from custom_components.sentient.glance import day
-from custom_components.sentient.presence import ActivityTracker, refresh_speaker_sensors
+from custom_components.sentient.presence import is_presence
 from custom_components.sentient.timeline import Timeline
 
 
@@ -55,10 +55,9 @@ async def test_a_speakers_is_speaking_sensor_isnt_a_person(hass: HomeAssistant) 
                                    original_device_class="occupancy")
     for e, cls in ((speaking, "occupancy"), (camera, "motion"), (room, "occupancy")):
         hass.states.async_set(e.entity_id, "on", {"device_class": cls})
-    refresh_speaker_sensors(hass)
-    assert not ActivityTracker.is_presence(hass.states.get(speaking.entity_id))
-    assert ActivityTracker.is_presence(hass.states.get(camera.entity_id))  # a camera's motion is still movement
-    assert ActivityTracker.is_presence(hass.states.get(room.entity_id))
+    assert not is_presence(hass, hass.states.get(speaking.entity_id))
+    assert is_presence(hass, hass.states.get(camera.entity_id))  # a camera's motion is still movement
+    assert is_presence(hass, hass.states.get(room.entity_id))
 
 
 def test_19nov_small_fixes() -> None:

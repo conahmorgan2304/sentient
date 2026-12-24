@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.0.1": [
+        "Sentient uses less processing during busy Home Assistant starts.",
+    ],
     "2.0.0": [
         "Ask Assist to count openings or compare room temperatures locally.",
     ],

@@ -866,6 +866,7 @@
  "Sentient reads the room: softer answers at night, shorter ones when something is playing or you're in a hurry (Settings → Voice).",
  "Sentient reminder",
  "Sentient speaker delivery",
+ "Sentient uses less processing during busy Home Assistant starts.",
  "Sentient's daily AI limit is exhausted",
  "Sentient's memory database was damaged, so a fresh one was started. The old one is kept beside it for inspection; facts and settings are unaffected.",
  "Sentient's retained Frigate events",

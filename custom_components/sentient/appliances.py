@@ -17,6 +17,7 @@ Each finished run's length is kept (the last 20). With three or more it knows th
 
 from __future__ import annotations
 
+from collections.abc import Collection
 from datetime import datetime, timedelta
 import logging
 import re
@@ -24,7 +25,8 @@ from statistics import median
 from typing import Any, Callable
 
 from homeassistant.const import EVENT_STATE_CHANGED
-from homeassistant.core import Event, HomeAssistant, State, callback
+from homeassistant.core import Event, EventStateChangedData, HomeAssistant, State, callback
+from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.event import async_track_time_interval
 from homeassistant.helpers.storage import Store
 from homeassistant.util import dt as dt_util
@@ -58,6 +60,7 @@ STUCK_FACTOR = 1.5
 STUCK_EXTRA = timedelta(minutes=20)
 AUTO_NAMES = re.compile(r"wash|dryer|drier|dishwasher|tumble", re.I)
 MEASUREMENT = re.compile(r"\s+(power|energy|consumption|current|plug|outlet|socket|state|status)$", re.I)
+DISCOVERY_ATTRIBUTES = ("friendly_name", "device_class", "unit_of_measurement")
 
 
 def appliance_pattern(extra: Any = None) -> re.Pattern[str]:
@@ -91,53 +94,135 @@ class Appliances:
         self.errors: dict[str, list[str]] = {}  # entity -> when it got stuck or didn't make it back to its dock
         self._paused: dict[str, datetime] = {}  # vacuum -> when it stopped away from its dock
         self._unsubs: list = []
+        self._ready = False
+        self._pattern: re.Pattern[str] | None = None
+        self._pattern_names: str | None = None
+        self._automatic: dict[str, None] = {}
+        self._chosen: tuple[str, ...] = ()
+        self._handled: set[str] | None = None
+        self._handled_devices: set[str] = set()
+
+    @callback
+    def async_listen(self) -> None:
+        """Keep membership current as soon as Noticer can ask about it."""
+        if not self._unsubs:
+            self._unsubs.append(self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed))
+            self._unsubs.append(self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._registry_changed))
 
     async def async_start(self) -> None:
+        self.async_listen()
+        listener = self._unsubs[0]
         data = await self._store.async_load() or {}
+        if not self._unsubs or self._unsubs[0] is not listener:
+            return
         self.runs = {k: list(v) for k, v in (data.get("runs") or {}).items()}
         self.running = dict(data.get("running") or {})
         self.last = dict(data.get("last") or {})
         # "stuck" (1.12.9): the old "errors" counted every pause away from the dock (remote control), so they're dropped
         self.errors = {k: list(v) for k, v in (data.get("stuck") or {}).items()}
-        self._unsubs.append(self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._changed))
         self._unsubs.append(async_track_time_interval(self.hass, self._tick, timedelta(minutes=1)))
         # anything that stopped while Home Assistant was off
         for entity_id in list(self.running):
             st = self.hass.states.get(entity_id)
             if st is not None and st.state not in IGNORED and not self._working(st):
                 self.running.pop(entity_id, None)
+        self._ready = True
         self._save()
 
     @callback
     def async_stop(self) -> None:
+        self._ready = False
         while self._unsubs:
             self._unsubs.pop()()
+        self._pattern = None
+        self._automatic.clear()
+        self._handled = None
+        self._handled_devices.clear()
 
     def _save(self) -> None:
         self._store.async_delay_save(lambda: {"runs": self.runs, "running": self.running, "last": self.last, "stuck": self.errors}, 5)
 
     # ----- which, and whether it's working -----------------------------------------------
-    def watched(self) -> list[str]:
-        chosen = [e for e in self.options.get(CONF_APPLIANCES) or [] if self.hass.states.get(e)]
+    def _watching(self) -> Collection[str]:
+        selected = self.options.get(CONF_APPLIANCES)
+        chosen = tuple(e for e in selected if self.hass.states.get(e)) if selected else ()
+        if chosen != self._chosen:
+            self._chosen = chosen
+            self._handled = None
         if chosen:
             return chosen
-        pattern = appliance_pattern(self.options.get(CONF_APPLIANCE_NAMES))
-        auto = [s.entity_id for s in self.hass.states.async_all("vacuum")]
-        auto += [s.entity_id for s in self.hass.states.async_all("sensor")
-                 if self._is_power(s) and pattern.search(f"{s.entity_id} {s.name}")]
-        return auto
+        names = self.options.get(CONF_APPLIANCE_NAMES)
+        if self._pattern is None or names != self._pattern_names:
+            self._pattern_names = names
+            self._pattern = appliance_pattern(names)
+            self._automatic = dict.fromkeys(s.entity_id for s in self.hass.states.async_all("vacuum"))
+            self._automatic.update(dict.fromkeys(
+                s.entity_id for s in self.hass.states.async_all("sensor") if self._matches(s, self._pattern)
+            ))
+            self._handled = None
+        return self._automatic
+
+    def watched(self) -> list[str]:
+        watched = self._watching()
+        return list(watched) if self._chosen else sorted(watched, key=lambda entity: not entity.startswith("vacuum."))
+
+    def _matches(self, state: State, pattern: re.Pattern[str]) -> bool:
+        return state.domain == "vacuum" or bool(self._is_power(state) and pattern.search(f"{state.entity_id} {state.name}"))
+
+    def _update_discovery(self, old: State | None, new: State | None) -> None:
+        state = new or old
+        if self._pattern is None or state is None or state.domain not in ("sensor", "vacuum"):
+            return
+        if old is not None and new is not None and (state.domain == "vacuum" or all(
+            old.attributes.get(key) == new.attributes.get(key) for key in DISCOVERY_ATTRIBUTES
+        )):
+            return
+        entity_id = state.entity_id
+        matches = new is not None and self._matches(new, self._pattern)
+        if matches == (entity_id in self._automatic):
+            return
+        if matches:
+            self._automatic[entity_id] = None
+        else:
+            del self._automatic[entity_id]
+        self._handled = None
 
     def handled(self) -> set[str]:
         """The appliances and every other entity on the same devices (a kettle's status sensor, say)."""
-        from homeassistant.helpers import entity_registry as er
+        return set(self._handled_members())
 
+    def _handled_members(self) -> set[str]:
+        watched = self._watching()
+        if self._handled is not None:
+            return self._handled
         reg = er.async_get(self.hass)
-        out = set(self.watched())
-        for entity_id in list(out):
-            entry = reg.async_get(entity_id)
-            if entry is not None and entry.device_id:
-                out |= {e.entity_id for e in er.async_entries_for_device(reg, entry.device_id)}
-        return out
+        self._handled_devices = {entry.device_id for entity_id in watched
+                                 if (entry := reg.async_get(entity_id)) is not None and entry.device_id}
+        self._handled = set(watched)
+        for device in self._handled_devices:
+            self._handled.update(entry.entity_id for entry in er.async_entries_for_device(reg, device))
+        return self._handled
+
+    def handles(self, event: Event[EventStateChangedData]) -> bool:
+        """Apply the same event before Noticer, the earlier listener, decides."""
+        new = event.data["new_state"]
+        self._update_discovery(event.data["old_state"], new)
+        return new is not None and new.entity_id in self._handled_members()
+
+    @callback
+    def _registry_changed(self, event: Event) -> None:
+        if self._handled is None:
+            return
+        data = event.data
+        former_id = data.get("old_entity_id")
+        if data["action"] == "update" and not former_id and not {"device_id", "disabled_by"} & data["changes"].keys():
+            return
+        entity_id = data["entity_id"]
+        if entity_id in self._handled or former_id in self._handled:
+            self._handled = None
+        elif self._handled_devices and (entry := er.async_get(self.hass).async_get(entity_id)) is not None:
+            if entry.device_id in self._handled_devices:
+                self._handled = None
 
     @staticmethod
     def _is_power(st: State) -> bool:
@@ -186,7 +271,8 @@ class Appliances:
     @callback
     def _changed(self, event: Event) -> None:
         new, old = event.data.get("new_state"), event.data.get("old_state")
-        if new is None or new.state in IGNORED or new.entity_id not in self.watched():
+        self._update_discovery(old, new)
+        if not self._ready or new is None or new.state in IGNORED or new.entity_id not in self._watching():
             return
         entity_id, now = new.entity_id, dt_util.utcnow()
         if new.state.lower() in ERROR and (old is None or old.state.lower() not in ERROR):

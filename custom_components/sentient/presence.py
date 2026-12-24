@@ -71,24 +71,20 @@ def area_of(hass: HomeAssistant, entity_id: str) -> str | None:
 # the room. Live 17 Nov: the Waveshare speakers' "Is speaking" counted as people, so a room looked lived-in
 # whenever it talked, and the kitchen speaker at night could look like someone up. A speaker's motion
 # sensor (a tablet's camera) is still movement, so only occupancy/presence ones on a speaker are left out.
-_SPEAKER_SENSORS: set[str] = set()
-
-
-def refresh_speaker_sensors(hass: HomeAssistant) -> None:
-    """Which occupancy/presence binary sensors belong to a voice satellite or media player device."""
+def is_presence(hass: HomeAssistant, state: State | None) -> bool:
+    if state is None or state.domain != "binary_sensor":
+        return False
+    cls = state.attributes.get("device_class")
+    if cls not in PRESENCE_CLASSES:
+        return False
+    if cls == "motion":
+        return True
     reg = er.async_get(hass)
-    speaker_devices = {e.device_id for e in reg.entities.values()
-                       if e.device_id and e.domain in ("assist_satellite", "media_player")}
-    found = set()
-    for e in reg.entities.values():
-        if e.domain != "binary_sensor" or e.device_id not in speaker_devices:
-            continue
-        st = hass.states.get(e.entity_id)
-        cls = (st.attributes.get("device_class") if st else None) or e.device_class or e.original_device_class
-        if cls in ("occupancy", "presence"):
-            found.add(e.entity_id)
-    _SPEAKER_SENSORS.clear()
-    _SPEAKER_SENSORS.update(found)
+    entry = reg.async_get(state.entity_id)
+    return entry is None or not entry.device_id or not any(
+        e.domain in ("assist_satellite", "media_player")
+        for e in er.async_entries_for_device(reg, entry.device_id, include_disabled_entities=True)
+    )
 
 
 def tap_sensor(hass: HomeAssistant, entity_id: str) -> bool:
@@ -145,8 +141,6 @@ class ActivityTracker:
 
     # ----- lifecycle ----------------------------------------------------------------
     async def async_start(self) -> None:
-        refresh_speaker_sensors(self.hass)
-        self._unsub_registry = self.hass.bus.async_listen(er.EVENT_ENTITY_REGISTRY_UPDATED, self._registry_changed)
         self._seed_from_states()
         await self._async_seed_from_history()
         self._unsub = self.hass.bus.async_listen(EVENT_STATE_CHANGED, self._on_state_changed)
@@ -156,27 +150,11 @@ class ActivityTracker:
         if self._unsub:
             self._unsub()
             self._unsub = None
-        if unsub := getattr(self, "_unsub_registry", None):
-            unsub()
-            self._unsub_registry = None
-
-    @callback
-    def _registry_changed(self, _event: Event) -> None:
-        refresh_speaker_sensors(self.hass)
 
     # ----- feeding ------------------------------------------------------------------
-    @staticmethod
-    def is_presence(state: State | None) -> bool:
-        return (
-            state is not None
-            and state.domain == "binary_sensor"
-            and state.attributes.get("device_class") in PRESENCE_CLASSES
-            and state.entity_id not in _SPEAKER_SENSORS
-        )
-
     def _seed_from_states(self) -> None:
         for state in self.hass.states.async_all("binary_sensor"):
-            if self.is_presence(state) and state.state == STATE_ON:
+            if is_presence(self.hass, state) and state.state == STATE_ON:
                 self._intervals[state.entity_id] = [[state.last_changed, None]]
 
     async def _async_seed_from_history(self) -> None:
@@ -187,7 +165,7 @@ class ActivityTracker:
             from homeassistant.components.recorder import get_instance, history
         except ImportError:  # pragma: no cover
             return
-        entity_ids = [s.entity_id for s in self.hass.states.async_all("binary_sensor") if self.is_presence(s)]
+        entity_ids = [s.entity_id for s in self.hass.states.async_all("binary_sensor") if is_presence(self.hass, s)]
         entity_ids += [s for s in self.speakers]
         if not entity_ids:
             return
@@ -230,7 +208,7 @@ class ActivityTracker:
                 if area:
                     self.note_voice(area, new.last_changed)
             return
-        if not self.is_presence(new):
+        if not is_presence(self.hass, new):
             if new.domain == "sensor" and tap_sensor(self.hass, entity_id):
                 self._note_tap(new)
             return
@@ -392,5 +370,5 @@ def inside_sensors(hass: HomeAssistant, options: dict[str, Any]) -> list[str]:
     inside |= {a.id for a in areas.async_list_areas() if a.floor_id and a.floor_id in floors}
     return [
         st.entity_id for st in hass.states.async_all("binary_sensor")
-        if ActivityTracker.is_presence(st) and area_of(hass, st.entity_id) in inside
+        if is_presence(hass, st) and area_of(hass, st.entity_id) in inside
     ]

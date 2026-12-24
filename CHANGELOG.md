@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.0.1
+
+- **Less work during Home Assistant startup.** Discover appliances when their membership changes and check speaker sensors against their own devices. Appliance detection and learning continue when announcements are off. Addresses #511.
+
 ## 2.0.0
 
 - **The Living House.** The preceding releases add optional household investigations, private voice replay, calibrated AI Task routing, household scenarios, background investigations, anonymous room evidence and local Frigate state and event evidence.

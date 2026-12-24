@@ -2056,5 +2056,6 @@
  "The 3D house can show optional anonymous room activity and evidence gaps.": "3D-дом может показывать анонимную активность в комнатах и пробелы в данных.",
  "Review optional local Frigate state reports for bins, gates and objects.": "Просматривайте локальные отчёты Frigate о контейнерах, воротах и предметах.",
  "Find retained Frigate object events and open an exact recording on request.": "Находите сохранённые события объектов Frigate и открывайте точную запись по запросу.",
- "Ask Assist to count openings or compare room temperatures locally.": "Попросите Assist локально подсчитать открытия или сравнить температуру в комнатах."
+ "Ask Assist to count openings or compare room temperatures locally.": "Попросите Assist локально подсчитать открытия или сравнить температуру в комнатах.",
+ "Sentient uses less processing during busy Home Assistant starts.": "Sentient использует меньше ресурсов процессора, когда при запуске Home Assistant происходит много событий."
 }

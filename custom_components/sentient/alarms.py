@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .items import Items
 from .kinds import DAYS
-from .presence import ActivityTracker, area_of
+from .presence import area_of, is_presence
 from .shortcuts import async_run_actions
 
 _LOGGER = logging.getLogger(__name__)
@@ -400,7 +400,7 @@ class Alarms:
         if not self._room:
             return
         new, old = event.data.get("new_state"), event.data.get("old_state")
-        if new is None or new.state != "on" or (old is not None and old.state == "on") or not ActivityTracker.is_presence(new):
+        if new is None or new.state != "on" or (old is not None and old.state == "on") or not is_presence(self.hass, new):
             return
         area = area_of(self.hass, new.entity_id)
         now = dt_util.utcnow()
