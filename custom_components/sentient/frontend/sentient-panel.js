@@ -3128,6 +3128,9 @@
             const question = row.question === "availability" ? `${T("Device availability")} · ${row.subject}` : T("Unusual electricity use");
             const resume = investigation && row.status === "cancelled" && Date.parse(row.deadline) > Date.now();
             const progress = row.checkpoint ? T("Checkpoint saved") : T("Waiting for evidence");
+            const interval = row.window_start && row.window_end
+              ? day(row.window_start) + " " + hm(row.window_start) + " → " + day(row.window_end) + " " + hm(row.window_end)
+              : "";
             const detail = investigation && row.status === "pending"
               ? `${progress} · ${sentence(T("Due: {a}"), row.due ? day(row.due) + " " + hm(row.due) : "")}`
               : investigation && row.summary ? row.summary
@@ -3138,7 +3141,7 @@
               ? sentence(T("{a} kWh/day change across {b} matched days."), row.observed_change_kwh_per_day, row.matched_days)
               : details[row.reason] ? T(details[row.reason]) : "";
             const timing = row.ended_at || row.requested_at;
-            return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${investigation ? esc(question) + " · " : ""}${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
+            return `<div class="r" data-task-receipt="${esc(row.id)}"><b class="wrap">${investigation ? esc(question) + " · " : ""}${esc(T(states[row.status]))} · ${esc(timing ? day(timing) + " " + hm(timing) : "")}${interval ? `<small>${esc(interval)}</small>` : ""}${detail ? `<small>${esc(detail)}</small>` : ""}</b>
               ${resume ? `<button class="btn sm ghost" data-act="taskresume" data-id="${esc(row.id)}">${esc(T("Resume"))}</button>` : ""}
               <button class="btn sm ghost" data-act="${row.status === "pending" ? "taskcancel" : "taskdismiss"}" data-id="${esc(row.id)}">${esc(T(row.status === "pending" ? "Cancel" : "Dismiss"))}</button></div>`;
           }).join("") || `<div class="hint">${esc(T("No task receipts yet."))}</div>`}

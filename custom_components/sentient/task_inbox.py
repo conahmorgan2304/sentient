@@ -478,8 +478,19 @@ class TaskInbox:
             return False
         start, due, end, deadline = (_time(row.get(key)) for key in ("requested_at", "due", "window_end", "deadline"))
         step = row.get("checkpoint")
-        if not (start and due and end and deadline and start <= due <= end <= deadline <= start + timedelta(hours=13)
+        if not (start and due and end and deadline and start <= due <= deadline <= start + timedelta(hours=14)
                 and type(step) is int and 0 <= step <= 2):
+            return False
+        if row["question"] == "electricity":
+            window_start = _time(row.get("window_start"))
+            hour = timedelta(hours=1)
+            if not (window_start and start <= window_start < start + hour
+                    and window_start.replace(minute=0, second=0, microsecond=0) == window_start
+                    and hour <= end - window_start <= 12 * hour and (end - window_start) % hour == timedelta(0)
+                    and end <= due <= deadline <= end + timedelta(minutes=15)):
+                return False
+            receipt["window_start"] = window_start.isoformat()
+        elif not due <= end <= deadline <= start + timedelta(hours=13):
             return False
         receipt.update(kind="investigation", question=row["question"], due=due.isoformat(),
                        deadline=deadline.isoformat(), window_end=end.isoformat(), checkpoint=step)
@@ -524,12 +535,17 @@ class TaskInbox:
             return
         if self._investigation_busy() or len(self._rows) >= MAX_RECEIPTS:
             raise HomeAssistantError("Task inbox is busy")
-        end = now + timedelta(hours=hours)
-        # The requested evidence window ends at due time. A short grace
-        # period allows delivery without shifting the window after restart.
-        row["due"] = (now + (end - now) / 2 if question == "availability" else now).isoformat()
-        row["window_end"] = end.isoformat()
-        row["deadline"] = (end + timedelta(minutes=5)).isoformat()
+        if question == "availability":
+            end = now + timedelta(hours=hours)
+            due, deadline = now + (end - now) / 2, end + timedelta(minutes=5)
+        else:
+            start = now.replace(minute=0, second=0, microsecond=0)
+            if start < now:
+                start += timedelta(hours=1)
+            end = start + timedelta(hours=hours)
+            due, deadline = end + timedelta(minutes=5), end + timedelta(minutes=15)
+            row["window_start"] = start.isoformat()
+        row.update(due=due.isoformat(), window_end=end.isoformat(), deadline=deadline.isoformat())
         self._rows[key] = row
         await self._persist_investigation(row)
 
@@ -627,12 +643,10 @@ class TaskInbox:
                 if read.issue:
                     summary += " Part of the window could not be verified."
             else:
-                if dt_util.as_local(start).date() != dt_util.as_local(now).date():
-                    self._end(key, "expired")
-                    return
-                question = investigation.requested("Why is electricity use unusually high today?")
+                plan = investigation.Plan("electricity", "electricity use", "window", ("Energy dashboard grid import",))
                 request = SimpleNamespace(context=Context(user_id=user.id), device_id=None, satellite_id=None)
-                result = await investigation.async_investigate(self.hass, rt, request, question)
+                result = await investigation.async_investigate(self.hass, rt, request, plan,
+                                                               energy_bounds=(_time(row["window_start"]), end))
                 if not current() or not await self._investigation_user(row["owner"]) or not current():
                     return
                 if isinstance(result, investigation.Finding):
@@ -642,9 +656,9 @@ class TaskInbox:
                 else:
                     status, summary = "incomplete", "No authorised electricity evidence was available for this window."
                 if status == "incomplete" and row["checkpoint"] == 0:
-                    next_hour = dt_util.utcnow().replace(minute=5, second=0, microsecond=0) + timedelta(hours=1)
-                    if next_hour < end and dt_util.as_local(next_hour).date() == dt_util.as_local(start).date():
-                        checkpoint = {**row, "checkpoint": 1, "due": next_hour.isoformat()}
+                    retry = max(dt_util.utcnow() + timedelta(minutes=1), end + timedelta(minutes=10))
+                    if retry < deadline:
+                        checkpoint = {**row, "checkpoint": 1, "due": retry.isoformat()}
                         self._rows[key] = checkpoint
                         await self._persist_investigation(checkpoint)
                         return

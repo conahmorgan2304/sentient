@@ -84,15 +84,71 @@ async def test_availability_restart_cancel_resume_and_once_only_completion(
     unsubscribe()
 
 
-async def test_energy_task_keeps_aggregate_evidence_and_never_exports_device_details(hass, hass_ws_client):
+@pytest.mark.parametrize("missing", [False, True])
+async def test_electricity_waits_for_fixed_post_request_window_through_midnight(
+    hass, hass_ws_client, hass_admin_user, freezer, missing,
+):
+    freezer.move_to("2026-12-16T22:40:00Z")
     await _setup(hass, **OPTIONS)
-    ws = await hass_ws_client(hass)
-    result = investigation.Finding("Grid imports were high.", (investigation.Source(
-        "Grid import", "available", "Three comparable days."),), ("private device details",), "Reason unknown.")
-    with patch.object(investigation, "async_investigate", AsyncMock(return_value=result)) as collect:
-        await _call(ws, 1, "background", question="electricity")
+    start = dt_util.parse_datetime("2026-12-16T23:00:00Z")
+    hour = timedelta(hours=1)
+    end = start + 3 * hour
+    refresh = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
+
+    async def connect():
+        return await hass_ws_client(hass, hass.auth.async_create_access_token(refresh))
+
+    grid = "sensor.grid_import"
+    rows = [{"start": (start - day * timedelta(days=1) + offset * hour).timestamp(),
+             "change": 2 if day == 0 else 1}
+            for day in range(4) for offset in range(3)
+            if not (missing and day == 0 and offset == 1)]
+    rows.extend({"start": at.timestamp(), "change": 99} for at in (start - hour, end))
+    prefs = {"energy_sources": [{"type": "grid", "flow_from": [{"stat_energy_from": grid}]}]}
+
+    with (patch.object(investigation.energy, "enabled", return_value=True),
+          patch.object(investigation.energy, "_prefs", AsyncMock(return_value=prefs)),
+          patch.object(investigation, "_meters_allowed", side_effect=lambda hass, ids, readable: set(ids)),
+          patch.object(investigation, "_energy_rows", AsyncMock(return_value={grid: rows})) as collect):
+        ws = await connect()
+        job = (await _call(ws, 1, "background", question="electricity", hours=3))["receipts"][0]
+        assert dt_util.parse_datetime(job["window_start"]) == start
+        assert dt_util.parse_datetime(job["window_end"]) == end
         async_fire_time_changed(hass)
         await hass.async_block_till_done(wait_background_tasks=True)
-        jobs = (await _call(ws, 2, "list"))["receipts"]
-    assert jobs[0]["status"] == "finished" and jobs[0]["summary"] == "Grid imports were high. Three comparable days. Reason unknown."
-    collect.assert_awaited_once()
+        collect.assert_not_awaited()
+        if missing:
+            entry = hass.config_entries.async_entries("sentient")[0]
+            await hass.config_entries.async_reload(entry.entry_id)
+            interrupted = (await _call(ws, 2, "list"))["receipts"][0]
+            assert interrupted["status"] == "cancelled" and interrupted["window_start"] == job["window_start"]
+            resumed = (await _call(ws, 3, "resume", receipt_id=job["id"]))["receipts"][0]
+            assert resumed["status"] == "pending" and resumed["window_end"] == job["window_end"]
+
+        freezer.move_to(end + timedelta(minutes=4))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        collect.assert_not_awaited()
+
+        freezer.move_to(end + timedelta(minutes=5, seconds=1))
+        async_fire_time_changed(hass)
+        await hass.async_block_till_done(wait_background_tasks=True)
+        ws = await connect()
+        first = (await _call(ws, 1, "list"))["receipts"][0]
+        collect.assert_awaited_once()
+        assert collect.await_args.args[2] == start - timedelta(days=investigation.energy.DAYS)
+        assert collect.await_args.args[3] == end
+        if missing:
+            assert first["status"] == "pending" and first["checkpoint"] == 1
+            freezer.move_to(end + timedelta(minutes=10, seconds=1))
+            async_fire_time_changed(hass)
+            await hass.async_block_till_done(wait_background_tasks=True)
+            ws = await connect()
+            final = (await _call(ws, 1, "list"))["receipts"][0]
+            assert final["status"] == "incomplete"
+            assert collect.await_count == 2 and collect.await_args.args[3] == end
+            assert final["window_start"] == first["window_start"]
+        else:
+            assert first["status"] == "finished"
+            assert "6.00 kWh" in first["summary"] and "3.00 kWh" in first["summary"]
+            assert "same UTC hours" in first["summary"] and "99" not in first["summary"]
