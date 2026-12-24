@@ -326,6 +326,8 @@ from .const import (
     CONF_VOICE_TIMING_DIAGNOSTICS,
     CONF_RELIABILITY_LOG,
     CONF_VOICE_CASE_REPLAY,
+    CONF_HYBRID_AI_ROUTING,
+    CONF_HYBRID_AI_USE_CANDIDATE,
     CONF_UNIFIED_EVIDENCE,
     CONF_EVIDENCE_INVESTIGATION,
     CONF_HISTORY_FROM_SPEAKERS,
@@ -1124,6 +1126,8 @@ def _speech_schema(defaults: dict[str, Any], *, temperature_unit: str = CELSIUS)
                 selector.EntitySelectorConfig(domain="ai_task")
             ),
             vol.Required("ai_routing_enabled", **d("ai_routing_enabled", False)): selector.BooleanSelector(),
+            vol.Required(CONF_HYBRID_AI_ROUTING, **d(CONF_HYBRID_AI_ROUTING, False)): selector.BooleanSelector(),
+            vol.Required(CONF_HYBRID_AI_USE_CANDIDATE, **d(CONF_HYBRID_AI_USE_CANDIDATE, False)): selector.BooleanSelector(),
             vol.Optional("ai_routing_alternative", **d("ai_routing_alternative")): selector.EntitySelector(
                 selector.EntitySelectorConfig(domain="ai_task")),
             vol.Optional("ai_routing_primary_cost", **d("ai_routing_primary_cost")): selector.NumberSelector(

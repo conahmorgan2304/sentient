@@ -147,3 +147,19 @@ Checks stay in memory for up to two hours, scoped to the initiating Home Assista
 Home Assistant can start speaking a long reply while the AI is still writing it. Sentient turns that off whenever conversation sessions are on, because sessions can change what the model said (a confirmation question, the outcome of an action, a correction notice). Switch on **Speak voice replies as they're written (trial)** in Settings → Voice to allow it. Guarded control and translated speech still wait for the whole reply.
 
 When a reply has already started being spoken and Sentient then changes it, the words already spoken can't be taken back: the replacement (or the extra tail) is added to the chat log and spoken straight after. Short replies are not streamed by Home Assistant (about 60 characters or fewer) and are spoken whole as before. Nothing is stored; switching it off returns to waiting for the whole reply.
+
+## Compare AI Task providers for prepared speech
+
+Settings → Doorbell & AI looks → Compare AI Task providers observes the generic Finnish, French, German and Spanish household phrase-pack job that already runs when **Automatic language** and **Say built-in sentences in the house's language** are on. It does not add model calls. Save and reopen this group to see the existing alternative AI Task and cost estimate fields when ordinary AI routing is off.
+
+The comparison uses exact local references for speech, endings and safety labels. It records the attempt count, elapsed time, reference match and tool count for this job in Mind. Providers receive the fixed phrase preparation instructions and target language. No conversation, diagnostics, recordings, entity names or device tools are included. Cost fields are configured estimates per comparable job. The AI Task result does not expose billing or billed tokens.
+
+The candidate must have three measured runs for the same language, all matching the reference. Its measured p95 must be within the configured limit and no slower than the primary, and its configured cost estimate must be lower. Existing work sent while each entity serves as primary supplies the measurements. The comparison can run by itself. **Use the verified AI Task candidate** allows the measured choice. Missing, unavailable or unqualified candidates leave the usual route in place. A failed candidate response leaves the built-in wording available and ends the preparation attempt. Candidate calls cannot change the primary provider's outage, recovery or retry timing. General conversation routing would need verified dialogue outcomes and a way to enforce identical permissions across agents. This comparison covers prepared speech. Home Assistant's existing conversation-agent, local intents and backup paths still handle ordinary Assist turns. Turning the comparison off clears its measurements.
+
+### Local Speech test pipeline
+
+The existing **Local Speech** Assist test pipeline is the reference for end-to-end hearing, conversation and speaking checks. Sentient's **Hearing** and **Speaking** wrap the chosen HA speech engines, and the configured backup voice is independent of the main voice. Repository tests cover pipeline intent and mocked AI Task calls without a live model. Run `pytest tests/test_hybrid_model.py tests/test_automatic_language.py tests/test_stream_voice_pipeline.py` in the test environment.
+
+### Future NUC validation
+
+After separate approval, verify the installed NUC provider is represented by an AI Task entity in Home Assistant. Use the existing Local Speech pipeline to measure STT, conversation and TTS independently. Collect comparable prepared-speech runs, verify correctness against the local references and review actual provider charges separately before enabling candidate routing. Verify the primary path again with the candidate unavailable. These checks require access to the test installation and will not be run by a repository test.

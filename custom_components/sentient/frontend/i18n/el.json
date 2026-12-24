@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Διαγραφή αυτού του ατόμου και όσων φυλάσσονται γι' αυτό; Δεν αναιρείται.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Η αποθηκευμένη φωνή δεν διαγράφηκε. Διαγράψτε την στο Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Οι φωτογραφίες προσώπου δεν διαγράφηκαν. Διαγράψτε τες στο Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Η αλλαγή δεν γράφτηκε ακόμη στον δίσκο. Ελέγξτε τον ελεύθερο χώρο."
+ "The change couldn't be written to disk yet. Check the free space.": "Η αλλαγή δεν γράφτηκε ακόμη στον δίσκο. Ελέγξτε τον ελεύθερο χώρο.",
+ "Estimated cost {a} · billed cost unknown": "Εκτιμώμενο κόστος {a} · άγνωστη χρέωση",
+ "prepare speech language": "Προετοιμασία γλώσσας ομιλίας",
+ "{a} calls · {b} tools": "{a} κλήσεις · {b} εργαλεία"
 }

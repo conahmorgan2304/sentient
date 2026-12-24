@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Smazat tuto osobu a vše, co je pro ni uloženo? Nelze to vrátit.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Uložený hlas se nepodařilo smazat. Smažte ho v Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Fotky obličeje se nepodařilo smazat. Smažte je ve Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Změnu se zatím nepodařilo zapsat na disk. Zkontrolujte volné místo."
+ "The change couldn't be written to disk yet. Check the free space.": "Změnu se zatím nepodařilo zapsat na disk. Zkontrolujte volné místo.",
+ "Estimated cost {a} · billed cost unknown": "Odhad nákladů {a} · účtované náklady neznámé",
+ "prepare speech language": "Příprava mluveného jazyka",
+ "{a} calls · {b} tools": "{a} volání · {b} nástrojů"
 }

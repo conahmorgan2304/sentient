@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Επιβεβαιωμένο σφάλμα",
  "False alarm": "Ψευδής συναγερμός",
  "No cases to review yet": "Δεν υπάρχουν ακόμη περιπτώσεις για έλεγχο",
- "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι."
+ "These tests use made-up examples. Household improvements are unverified.": "Οι δοκιμές χρησιμοποιούν υποθετικά παραδείγματα. Δεν έχουν επαληθευτεί βελτιώσεις στο σπίτι.",
+ "Compare optional AI Task providers on verified speech tests.": "Συγκρίνετε προαιρετικούς παρόχους AI Task με επαληθευμένες δοκιμές ομιλίας."
 }

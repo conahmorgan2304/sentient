@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Bekræftet fejl",
  "False alarm": "Falsk alarm",
  "No cases to review yet": "Ingen sager at gennemgå endnu",
- "These tests use made-up examples. Household improvements are unverified.": "Testene bruger opdigtede eksempler. Forbedringer i hjemmet er ubekræftede."
+ "These tests use made-up examples. Household improvements are unverified.": "Testene bruger opdigtede eksempler. Forbedringer i hjemmet er ubekræftede.",
+ "Compare optional AI Task providers on verified speech tests.": "Sammenlign valgfri AI Task-udbydere med verificerede taletest."
 }

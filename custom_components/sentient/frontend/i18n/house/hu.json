@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Megerősített hiba",
  "False alarm": "Téves riasztás",
  "No cases to review yet": "Még nincs felülvizsgálandó eset",
- "These tests use made-up examples. Household improvements are unverified.": "A tesztek kitalált példákat használnak. Az otthoni javulás nem ellenőrzött."
+ "These tests use made-up examples. Household improvements are unverified.": "A tesztek kitalált példákat használnak. Az otthoni javulás nem ellenőrzött.",
+ "Compare optional AI Task providers on verified speech tests.": "Hasonlítsa össze az opcionális AI Task szolgáltatókat ellenőrzött hangtesztekkel."
 }

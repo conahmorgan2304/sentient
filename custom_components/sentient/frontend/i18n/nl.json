@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Deze persoon en alles wat voor hen bewaard is verwijderen? Dit kan niet ongedaan worden gemaakt.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "De opgeslagen stem kon niet worden verwijderd. Verwijder die in Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "De gezichtsfoto's konden niet worden verwijderd. Verwijder ze in Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "De wijziging kon nog niet naar schijf worden geschreven. Controleer de vrije ruimte."
+ "The change couldn't be written to disk yet. Check the free space.": "De wijziging kon nog niet naar schijf worden geschreven. Controleer de vrije ruimte.",
+ "Estimated cost {a} · billed cost unknown": "Geschatte kosten {a} · gefactureerde kosten onbekend",
+ "prepare speech language": "Gesproken taal voorbereiden",
+ "{a} calls · {b} tools": "{a} aanroepen · {b} hulpmiddelen"
 }

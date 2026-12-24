@@ -847,6 +847,16 @@
       const voiceCheckRow = mind.live_voice_check_enabled === false ? "" : this._voiceCheckRow(mind.voice_check);
       const updateRow = this._updateRow(mind.sentient_updates);
       const deliveryRows = (mind.speech_deliveries || []).slice(0, 10).map((d) => `<div class="r"><ha-icon icon="mdi:speaker-multiple"></ha-icon><b class="wrap">Announcement delivery<details><summary>${d.message ? esc(d.message) : "Announcement delivery"}</summary>${d.results.map((r) => `<small>${esc(this._hass.states[r.entity_id]?.attributes?.friendly_name || r.entity_id)} · ${esc(r.status.replaceAll("_", " "))}${r.stage ? " · " + esc(r.stage.replaceAll("_", " ")) : ""}${r.service ? " · " + esc(r.service) : ""}${r.duration_ms != null ? " · " + esc(r.duration_ms) + " ms" : ""}${r.error ? " · " + esc(r.error) : ""}</small>`).join("")}<small>${esc(d.note)}</small></details></b><u>${hm(d.time)}</u></div>`).join("");
+      const hybrid = privateDetails ? mind.hybrid_ai : null;
+      const hybridRows = hybrid ? (hybrid.providers || []).map((item) =>
+        `<div class="r"><ha-icon icon="mdi:chart-line"></ha-icon><b class="wrap">${esc(item.provider)} · ${esc(item.language)}
+          <small>${esc(item.verified)}/${esc(item.calls)} · ${esc(item.p95_ms)} ms</small></b></div>`).join("") : "";
+      const routed = hybrid?.latest;
+      const hybridLatest = routed ? `<div class="r"><ha-icon icon="mdi:robot-outline"></ha-icon><b class="wrap">
+        ${esc(T(routed.job))} · ${esc(routed.provider || "AI Task")} · ${esc(routed.latency_ms)} ms
+        <small>${routed.verified ? "✓" : esc(T("Not verified"))} · ${esc(sentence(T("{a} calls · {b} tools"), routed.calls, routed.tools))}</small>
+        <small>${esc(sentence(T("Estimated cost {a} · billed cost unknown"), routed.estimated_cost ?? "—"))}</small>
+        </b></div>` : "";
       const voiceRows = [
         voiceCheckRow,
         this._speakerRunsRow(mind.voice_runs),
@@ -950,6 +960,7 @@
         + `<div class="row lh"><button class="btn sm ghost" data-act="lasthour"><ha-icon icon="mdi:history"></ha-icon> ${this._lh ? "HIDE THE LAST HOUR" : "WHAT HAPPENED THIS LAST HOUR?"}</button></div>`
         + lastHour + meter(12));
       paint(R("mvoice"), this._h("VOICE", (mind.voice_sessions || []).length ? `${mind.voice_sessions.length} TALKING` : "")
+        + hybridLatest + hybridRows
         + (voiceRows || '<div class="e">NO RECENT VOICE CONVERSATIONS · TURN ON CONVERSATION SESSIONS IN SETTINGS → VOICE TO SEE THEM HERE</div>'));
       const rel = mind.reliability || {}, quiz = mind.self_test || {};
       R("mquiz").hidden = !quiz.total;

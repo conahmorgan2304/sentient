@@ -2049,5 +2049,6 @@
  "Confirmed fault": "Vahvistettu vika",
  "False alarm": "Virhehälytys",
  "No cases to review yet": "Ei vielä tarkistettavia tapauksia",
- "These tests use made-up examples. Household improvements are unverified.": "Testeissä käytetään kuvitteellisia esimerkkejä. Kodin parannuksia ei ole todennettu."
+ "These tests use made-up examples. Household improvements are unverified.": "Testeissä käytetään kuvitteellisia esimerkkejä. Kodin parannuksia ei ole todennettu.",
+ "Compare optional AI Task providers on verified speech tests.": "Vertaa valinnaisia AI Task -palveluja varmennetuilla puhetesteillä."
 }

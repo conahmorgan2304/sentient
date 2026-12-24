@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Eliminare questa persona e tutto ciò che è conservato per lei? Non si può annullare.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Non è stato possibile eliminare la voce salvata. Eliminala in Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Non è stato possibile eliminare le foto del volto. Eliminale in Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Non è stato ancora possibile scrivere la modifica su disco. Controlla lo spazio libero."
+ "The change couldn't be written to disk yet. Check the free space.": "Non è stato ancora possibile scrivere la modifica su disco. Controlla lo spazio libero.",
+ "Estimated cost {a} · billed cost unknown": "Costo stimato {a} · costo fatturato sconosciuto",
+ "prepare speech language": "Prepara la lingua parlata",
+ "{a} calls · {b} tools": "{a} chiamate · {b} strumenti"
 }

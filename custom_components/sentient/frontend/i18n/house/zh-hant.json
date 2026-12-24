@@ -2049,5 +2049,6 @@
  "Confirmed fault": "已確認故障",
  "False alarm": "誤報",
  "No cases to review yet": "尚無待審核案例",
- "These tests use made-up examples. Household improvements are unverified.": "這些測試使用虛構範例。尚未驗證實際家庭中的改善。"
+ "These tests use made-up examples. Household improvements are unverified.": "這些測試使用虛構範例。尚未驗證實際家庭中的改善。",
+ "Compare optional AI Task providers on verified speech tests.": "透過已驗證的語音測試比較選用的 AI Task 提供者。"
 }

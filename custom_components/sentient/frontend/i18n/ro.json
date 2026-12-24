@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Ștergi această persoană și tot ce este păstrat pentru ea? Nu se poate anula.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Vocea salvată nu a putut fi ștearsă. Șterge-o în Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Fotografiile feței nu au putut fi șterse. Șterge-le în Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Modificarea nu a putut fi scrisă încă pe disc. Verifică spațiul liber."
+ "The change couldn't be written to disk yet. Check the free space.": "Modificarea nu a putut fi scrisă încă pe disc. Verifică spațiul liber.",
+ "Estimated cost {a} · billed cost unknown": "Cost estimat {a} · cost facturat necunoscut",
+ "prepare speech language": "Pregătește limba vorbită",
+ "{a} calls · {b} tools": "{a} apeluri · {b} instrumente"
 }

@@ -1753,5 +1753,8 @@
  "Delete this person and everything kept for them? This can't be undone.": "Slet denne person og alt, der er gemt om dem? Det kan ikke fortrydes.",
  "Their saved voice couldn't be deleted. Delete it in Sentient Voice Recognition.": "Den gemte stemme kunne ikke slettes. Slet den i Sentient Voice Recognition.",
  "Their face photos couldn't be deleted. Delete them in Frigate.": "Ansigtsfotoene kunne ikke slettes. Slet dem i Frigate.",
- "The change couldn't be written to disk yet. Check the free space.": "Ændringen kunne ikke skrives til disken endnu. Tjek den ledige plads."
+ "The change couldn't be written to disk yet. Check the free space.": "Ændringen kunne ikke skrives til disken endnu. Tjek den ledige plads.",
+ "Estimated cost {a} · billed cost unknown": "Anslået pris {a} · faktureret pris ukendt",
+ "prepare speech language": "Forbered talesprog",
+ "{a} calls · {b} tools": "{a} kald · {b} værktøjer"
 }
