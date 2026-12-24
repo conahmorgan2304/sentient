@@ -16,7 +16,7 @@ from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
     "2.0.4": [
-        "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.",
+        "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.",
     ],
     "2.0.3": [
         "Front door arrivals are no longer written down as someone going out, and quick follow-up fixes stop repeated rain, sleep and offline notes.",

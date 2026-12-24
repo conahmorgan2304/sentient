@@ -1804,5 +1804,6 @@
  "package": "kiện hàng",
  "retained detector metadata": "Siêu dữ liệu phát hiện được giữ lại",
  "truck": "xe tải",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Camera này chỉ cung cấp video trực tiếp nên không có ảnh tĩnh để vẽ lên hoặc gửi cho AI. Chế độ xem trực tiếp vẫn hoạt động. Với các vùng camera, hãy chọn camera cung cấp ảnh tĩnh, chẳng hạn bản sao go2rtc của camera này."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Camera này chỉ cung cấp video trực tiếp và hiện chưa lấy được ảnh từ video đó. Chờ một lát rồi nhấn Ảnh mới.",
+ "Getting a picture from the live video…": "Đang lấy ảnh từ video trực tiếp…"
 }

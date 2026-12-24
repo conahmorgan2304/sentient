@@ -2086,5 +2086,5 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "अगर Sentient आगे की बात दो बार नहीं समझ पाता, तो वह यह बताकर सुनना बंद कर देता है।",
  "someone from the house coming or going by the front door": "घर का कोई व्यक्ति सामने के दरवाज़े से आ या जा रहा है",
  "{a} had just opened — someone coming or going": "{a} अभी-अभी खुला था — कोई आ या जा रहा है",
- "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "जब कोई कैमरा केवल लाइव वीडियो देता है (कुछ Nest मॉडल), तो कैमरा स्पॉट अब यह बताता है, और उसकी खाली स्थानापन्न तस्वीर एआई को कभी नहीं भेजी जाती।"
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "कैमरा स्पॉट और कैमरे से जुड़े सवाल अब केवल लाइव वीडियो देने वाले कैमरों के साथ भी काम करते हैं, जैसे नए Nest मॉडल।"
 }

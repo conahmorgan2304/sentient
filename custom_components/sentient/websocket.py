@@ -2924,15 +2924,23 @@ def ws_list_spots(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
 @page_access
 @websocket_api.async_response
 async def ws_spot_picture(hass: HomeAssistant, connection, msg: dict[str, Any]) -> None:
-    """Whether this camera has still pictures to draw on, or only its integration's stand-in image."""
-    from .stills import NoStillPicture, async_require_still
+    """For a camera with live video only: a frame of it to draw on. No picture means the camera's own is fine."""
+    from base64 import b64encode
 
-    try:
-        await async_require_still(hass, msg["camera"])
-    except NoStillPicture:
-        connection.send_result(msg["id"], {"usable": False})
+    from homeassistant.auth.permissions.const import POLICY_READ
+
+    from .stills import NoStillPicture, async_live_picture
+
+    if not connection.user.permissions.check_entity(msg["camera"], POLICY_READ):
+        connection.send_error(msg["id"], websocket_api.ERR_UNAUTHORIZED, "You can't see that camera")
         return
-    connection.send_result(msg["id"], {"usable": True})
+    try:
+        picture = await async_live_picture(hass, msg["camera"])
+    except NoStillPicture:
+        connection.send_result(msg["id"], {"usable": False, "picture": None})
+        return
+    connection.send_result(msg["id"], {
+        "usable": True, "picture": f"data:image/jpeg;base64,{b64encode(picture).decode()}" if picture else None})
 
 
 async def _spot_call(hass: HomeAssistant, connection, msg: dict[str, Any], job) -> None:

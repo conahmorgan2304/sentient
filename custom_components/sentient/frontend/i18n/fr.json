@@ -1804,5 +1804,6 @@
  "package": "colis",
  "retained detector metadata": "Métadonnées de détection conservées",
  "truck": "camion",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Cette caméra ne fournit que de la vidéo en direct : il n'y a donc pas d'image fixe sur laquelle dessiner ou à envoyer à l'IA. La vue en direct fonctionne toujours. Pour les zones de caméra, choisissez une caméra qui fournit des images fixes, comme une copie de celle-ci via go2rtc."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Cette caméra ne fournit que de la vidéo en direct, et aucune image n'a pu en être tirée pour l'instant. Patientez un instant, puis touchez Nouvelle image.",
+ "Getting a picture from the live video…": "Récupération d'une image de la vidéo en direct…"
 }

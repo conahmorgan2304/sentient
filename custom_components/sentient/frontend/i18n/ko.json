@@ -1804,5 +1804,6 @@
  "package": "소포",
  "retained detector metadata": "보존된 감지 메타데이터",
  "truck": "트럭",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "이 카메라는 실시간 영상만 제공하므로 그림을 그리거나 AI에 보낼 정지 이미지가 없습니다. 실시간 보기는 계속 작동합니다. 카메라 구역에는 이 카메라의 go2rtc 사본처럼 정지 이미지를 제공하는 카메라를 선택하세요."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "이 카메라는 실시간 영상만 제공하며, 지금은 영상에서 이미지를 가져올 수 없었습니다. 잠시 기다린 후 새 이미지를 누르세요.",
+ "Getting a picture from the live video…": "실시간 영상에서 이미지를 가져오는 중…"
 }

@@ -2031,16 +2031,22 @@
       return pic ? `${pic}${pic.includes("?") ? "&" : "?"}t=${this._snapT || 0}` : "";
     }
 
-    // a camera with live video only (a WebRTC Nest) answers with its integration's stand-in image: say so instead
+    // a camera with live video only (a WebRTC Nest) answers with its integration's stand-in image: the server takes
+    // a frame of the live video instead, which can take a few seconds
     async _checkStill(cam) {
       const key = `${cam}|${this._snapT || 0}`;
       if (!cam || this._stillKey === key) return;
       this._stillKey = key;
-      let usable = true;
-      try { usable = (await this._hass.callWS({ type: "sentient/spots/picture", camera: cam })).usable !== false; } catch (e) { /* can't tell: show what the camera gives */ }
-      if (this._stillKey !== key || usable === (this._noStill !== cam)) return;
-      this._noStill = usable ? null : cam;
-      if (!usable) { this._drawing = false; this._draft_box = null; this._pts = []; }
+      const before = this._still || {};
+      // a Nest says it's getting one; any other camera shows its own picture meanwhile
+      this._still = before.cam === cam && before.picture ? before : { cam, waiting: this._hass.entities?.[cam]?.platform === "nest" };
+      let res = {};
+      try { res = await this._hass.callWS({ type: "sentient/spots/picture", camera: cam }); } catch (e) { /* can't tell: show what the camera gives */ }
+      if (this._stillKey !== key) return;
+      const was = this._still;
+      this._still = { cam, none: res.usable === false, picture: res.picture || "" };
+      if (!was.waiting && !!was.none === this._still.none && (was.picture || "") === this._still.picture) return;
+      if (this._still.none) { this._drawing = false; this._draft_box = null; this._pts = []; }
       this._drawSpots();
     }
 
@@ -2053,7 +2059,8 @@
         this._cam = withSpot ? withSpot.camera : (cams[0] && cams[0].id);
       }
       this._checkStill(this._cam);
-      const noStill = !!this._cam && this._noStill === this._cam;
+      const still = this._still?.cam === this._cam ? this._still : {};
+      const noStill = !!this._cam && !!(still.none || still.waiting);
       const here = spots.filter((sp) => sp.camera === this._cam);
       const box = (b, label, cls) => `<div class="box ${cls || ""}" style="left:${b[0] * 100}%;top:${b[1] * 100}%;width:${(b[2] - b[0]) * 100}%;height:${(b[3] - b[1]) * 100}%">${label ? `<span>${esc(label)}</span>` : ""}</div>`;
       const poly = (pts, label, cls) => `<svg class="shape ${cls || ""}" viewBox="0 0 100 100" preserveAspectRatio="none"><polygon points="${esc(pts.map((p) => `${p[0] * 100},${p[1] * 100}`).join(" "))}"/></svg>`
@@ -2070,7 +2077,7 @@
         <div class="spotgrid"><div>
           <div class="row"><select id="spcam">${cams.map((c) => `<option value="${esc(c.id)}"${c.id === this._cam ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select>
             <button class="btn ghost sm" data-act="snap">↻ NEW PICTURE</button></div>
-          <div class="snap${this._drawing ? " drawing" : ""}" id="snap">${noStill ? `<div class="e nostill">This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.</div>` : this._cam ? `<img src="${esc(this._snapUrl(this._cam))}" alt="" draggable="false">` : '<div class="e">NO CAMERAS</div>'}
+          <div class="snap${this._drawing ? " drawing" : ""}" id="snap">${noStill ? `<div class="e nostill">${still.waiting ? "Getting a picture from the live video…" : "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture."}</div>` : this._cam ? `<img src="${esc(still.picture || this._snapUrl(this._cam))}" alt="" draggable="false">` : '<div class="e">NO CAMERAS</div>'}
             ${noStill ? "" : here.map(mark).join("")}${this._drawing ? draft : ""}</div>
           <div class="hint">${noStill ? "" : this._drawing ? (this._shape ? "TAP EACH CORNER OF THE AREA, THEN SAVE" : "DRAG ON THE PICTURE TO MARK THE SPOT") : "TIP: “DRAW IT” LETS YOU MARK IT YOURSELF — NO AI NEEDED"}</div>
         </div><div>

@@ -1804,5 +1804,6 @@
  "package": "طرد",
  "retained detector metadata": "بيانات الكشف المحفوظة",
  "truck": "شاحنة",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "هذه الكاميرا تعطي فيديو مباشرًا فقط، لذلك لا توجد صورة ثابتة للرسم عليها أو إرسالها إلى الذكاء الاصطناعي. ما زال العرض المباشر يعمل. لمناطق الكاميرا، اختر كاميرا تعطي صورًا ثابتة، مثل نسخة go2rtc من هذه الكاميرا."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "هذه الكاميرا تعطي فيديو مباشرًا فقط، ولم يمكن أخذ صورة منها الآن. انتظر لحظة ثم اضغط على «صورة جديدة».",
+ "Getting a picture from the live video…": "جارٍ أخذ صورة من الفيديو المباشر…"
 }

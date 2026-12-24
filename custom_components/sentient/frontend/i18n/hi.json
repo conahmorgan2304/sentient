@@ -1804,5 +1804,6 @@
  "package": "पार्सल",
  "retained detector metadata": "सहेजा गया पहचान मेटाडेटा",
  "truck": "ट्रक",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "यह कैमरा केवल लाइव वीडियो देता है, इसलिए बनाने या एआई को भेजने के लिए कोई स्थिर तस्वीर नहीं है। इसका लाइव दृश्य अब भी काम करता है। कैमरा स्पॉट के लिए ऐसा कैमरा चुनें जो स्थिर तस्वीरें देता हो, जैसे इसी कैमरे की go2rtc कॉपी।"
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "यह कैमरा केवल लाइव वीडियो देता है, और अभी उससे तस्वीर नहीं ली जा सकी। थोड़ा रुकें, फिर नई तस्वीर पर टैप करें।",
+ "Getting a picture from the live video…": "लाइव वीडियो से तस्वीर ली जा रही है…"
 }

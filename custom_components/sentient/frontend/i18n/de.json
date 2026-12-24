@@ -1804,5 +1804,6 @@
  "package": "Paket",
  "retained detector metadata": "Aufbewahrte Erkennungsmetadaten",
  "truck": "Lkw",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Diese Kamera liefert nur Live-Video, daher gibt es kein Standbild, auf dem du zeichnen oder das an die KI gesendet werden kann. Die Live-Ansicht funktioniert weiterhin. Wähle für Kamerabereiche eine Kamera, die Standbilder liefert, zum Beispiel eine go2rtc-Kopie dieser Kamera."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Diese Kamera liefert nur Live-Video, und gerade konnte kein Bild daraus aufgenommen werden. Warte einen Moment und tippe dann auf Neues Bild.",
+ "Getting a picture from the live video…": "Bild wird aus dem Live-Video geholt…"
 }

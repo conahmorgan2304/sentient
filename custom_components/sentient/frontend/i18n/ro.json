@@ -1804,5 +1804,6 @@
  "package": "colet",
  "retained detector metadata": "Metadate de detectare păstrate",
  "truck": "camion",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Această cameră oferă doar video în direct, așa că nu există o imagine statică pe care să desenezi sau care să fie trimisă la AI. Vizualizarea în direct funcționează în continuare. Pentru zonele camerei, alege o cameră care oferă imagini statice, cum ar fi o copie a acesteia prin go2rtc."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Această cameră oferă doar video în direct, iar acum nu s-a putut lua o imagine din el. Așteaptă puțin, apoi atinge Imagine nouă.",
+ "Getting a picture from the live video…": "Se preia o imagine din videoul în direct…"
 }

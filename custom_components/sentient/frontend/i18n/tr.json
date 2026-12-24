@@ -1804,5 +1804,6 @@
  "package": "paket",
  "retained detector metadata": "Saklanan algılama üst verileri",
  "truck": "kamyon",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Bu kamera yalnızca canlı video veriyor, bu yüzden üzerine çizilecek veya yapay zekâya gönderilecek bir fotoğraf yok. Canlı görünüm hâlâ çalışıyor. Kamera noktaları için, bu kameranın go2rtc kopyası gibi fotoğraf veren bir kamera seçin."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Bu kamera yalnızca canlı video veriyor ve şu anda ondan bir görüntü alınamadı. Biraz bekleyin, ardından Yeni görüntü'ye dokunun.",
+ "Getting a picture from the live video…": "Canlı videodan görüntü alınıyor…"
 }

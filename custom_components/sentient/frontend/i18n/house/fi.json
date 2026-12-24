@@ -2086,5 +2086,5 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Jos Sentient ei ymmärrä jatkokysymystä kahteen kertaan, se kertoo sen ja lakkaa kuuntelemasta.",
  "someone from the house coming or going by the front door": "joku talon väestä tulossa tai lähdössä etuovesta",
  "{a} had just opened — someone coming or going": "{a}: oli juuri avattu — joku tulossa tai lähdössä",
- "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Kamera-alueet kertovat nyt, kun kamera antaa vain livevideota (jotkin Nest-mallit), eikä sen tyhjää paikkamerkkikuvaa koskaan lähetetä tekoälylle."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamera-alueet ja kamerakysymykset toimivat nyt myös kameroilla, jotka antavat vain livevideota, kuten uudemmilla Nest-malleilla."
 }

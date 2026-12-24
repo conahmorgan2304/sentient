@@ -1804,5 +1804,6 @@
  "package": "包裹",
  "retained detector metadata": "保留的检测元数据",
  "truck": "卡车",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "此摄像头只提供实时视频,因此没有可供绘制或发送给 AI 的静态图片。实时画面仍可使用。要使用摄像头区域,请选择能提供静态图片的摄像头,例如此摄像头的 go2rtc 副本。"
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "此摄像头只提供实时视频,刚才无法从中获取图片。请稍等片刻,然后点按“新图片”。",
+ "Getting a picture from the live video…": "正在从实时视频获取图片…"
 }

@@ -1804,5 +1804,6 @@
  "package": "csomag",
  "retained detector metadata": "Megőrzött észlelési metaadatok",
  "truck": "teherautó",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Ez a kamera csak élő videót ad, ezért nincs állókép, amelyre rajzolni lehetne vagy amelyet el lehetne küldeni az AI-nak. Az élő nézet továbbra is működik. A kamerahelyekhez válassz olyan kamerát, amely állóképeket ad, például ennek a kamerának a go2rtc-másolatát."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ez a kamera csak élő videót ad, és most nem sikerült képet készíteni belőle. Várj egy kicsit, majd koppints az Új kép gombra.",
+ "Getting a picture from the live video…": "Kép készítése az élő videóból…"
 }

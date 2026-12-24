@@ -2,7 +2,9 @@
 
 ## 2.0.4
 
-- **Cameras with live video only** (some Google Nest models). Home Assistant answers a request for their picture with a blank stand-in image. Camera spots now says so instead of showing it as a black picture. The stand-in is never sent to the AI for spots, camera questions, watches, checks or the doorbell, and is never taken as an unchanged scene. Live view is unaffected, and Nest models that give real pictures work as before. Reported in #515.
+- **Cameras with live video only**, such as newer Google Nest models, now work with Camera spots, camera questions, watches, checks, the drive and the doorbell. Home Assistant answers a request for their picture with a blank stand-in image, so Sentient takes one frame from the live video instead and leaves the stream. That takes a few seconds, and on a battery camera it wakes the camera as opening its live view does. A frame is shared for ten seconds, and after a failure Sentient waits twenty seconds, to stay within Google's limits.
+- The blank stand-in is never sent to the AI or taken as an unchanged scene. If no frame can be had, Sentient says it couldn't look.
+- Home Assistant downloads the free `aiortc` library the first time such a camera is looked at. It needs the `av` package 14 or later, which current Home Assistant versions include. Other cameras work exactly as before. Reported in #515.
 
 ## 2.0.3
 

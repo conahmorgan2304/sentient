@@ -1,16 +1,22 @@
-"""Cameras with no still pictures (issue #515): a Nest WebRTC camera hands over its integration's stand-in image."""
+"""Cameras with live video only (issue #515): a frame of it is used, never the integration's stand-in image."""
 
+import asyncio
+from base64 import b64decode
+import io
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from homeassistant import components
-from homeassistant.components.camera import Image as CameraImage
+from homeassistant.components.camera import DATA_COMPONENT, Image as CameraImage, WebRTCAnswer, WebRTCError
 from homeassistant.core import HomeAssistant, ServiceCall, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
+from PIL import Image
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
+from custom_components.sentient import live_frame
 from custom_components.sentient.ai import async_generate
 from custom_components.sentient.const import DOMAIN
 from custom_components.sentient.spots import SpotUnavailable
@@ -42,16 +48,127 @@ async def _setup(hass: HomeAssistant, tmp_path, platform: str = "nest"):
     return entry.runtime_data, calls
 
 
+class FakeNest:
+    """A camera's end of a live stream, as strict about the offer as Google's published rules."""
+
+    def __init__(self, hass: HomeAssistant, refuse: str | None = None) -> None:
+        self.refuse, self.offers, self.closed, self.viewers = refuse, [], [], {}
+        hass.data[DATA_COMPONENT] = SimpleNamespace(get_entity=lambda entity_id: self if entity_id == "camera.front" else None)
+
+    def async_get_webrtc_client_configuration(self):
+        return SimpleNamespace(configuration=SimpleNamespace(ice_servers=[]), data_channel="dataSendChannel")
+
+    async def async_handle_async_webrtc_offer(self, offer: str, session_id: str, send_message) -> None:
+        self.offers.append(offer)
+        if self.refuse:
+            send_message(WebRTCError("nest", self.refuse))
+            return
+        from aiortc import RTCConfiguration, RTCPeerConnection, RTCSessionDescription, VideoStreamTrack
+        from av import VideoFrame
+
+        parts = offer.split("\r\nm=")
+        assert [p.split(" ")[0] for p in parts[1:]] == ["audio", "video", "application"]
+        assert "a=recvonly" in parts[1] and "a=recvonly" in parts[2]
+        assert [line for line in parts[1].splitlines() if line.startswith("a=rtpmap")] == ["a=rtpmap:96 opus/48000/2"]
+        assert "H264/90000" in parts[2] and offer.endswith("\n")
+
+        class Drive(VideoStreamTrack):
+            """A green car on the left of a grey drive."""
+
+            async def recv(self):
+                pts, time_base = await self.next_timestamp()
+                view = Image.new("RGB", (640, 480), (90, 90, 90))
+                view.paste((0, 200, 0), (0, 0, 320, 480))
+                frame = VideoFrame.from_image(view)
+                frame.pts, frame.time_base = pts, time_base
+                return frame
+
+        pc = self.viewers[session_id] = RTCPeerConnection(RTCConfiguration(iceServers=[]))
+        await pc.setRemoteDescription(RTCSessionDescription(offer, "offer"))
+        pc.addTrack(Drive())
+        await pc.setLocalDescription(await pc.createAnswer())
+        lines = pc.localDescription.sdp.split("\r\n")  # Google leaves the candidates' foundation out
+        send_message(WebRTCAnswer("\r\n".join(
+            "a=candidate: " + line.split(" ", 1)[1] if line.startswith("a=candidate:") else line for line in lines)))
+
+    def close_webrtc_session(self, session_id: str) -> None:
+        self.closed.append(session_id)
+
+    async def finish(self) -> None:
+        for pc in self.viewers.values():
+            await pc.close()
+
+
+@pytest.fixture
+def loopback(monkeypatch, socket_enabled):
+    """The test harness makes up the machine's network address; both ends of the stream are on this one."""
+    monkeypatch.setattr("aioice.ice.get_host_addresses", lambda use_ipv4, use_ipv6: ["127.0.0.1"])
+
+
+async def test_a_look_uses_a_frame_of_the_live_video(hass: HomeAssistant, tmp_path, hass_ws_client, loopback) -> None:
+    rt, calls = await _setup(hass, tmp_path)
+    nest = FakeNest(hass)
+    ws = await hass_ws_client(hass)
+    rt.spots.set("camera.front", "the drive", [0.0, 0.0, 0.4, 1.0])
+    try:
+        with patch(GRAB, return_value=STAND_IN):
+            # the change check, the look and the page come one after another: one visit to the camera
+            assert await rt.watches.unchanged("k", "camera.front", "drive") is False
+            assert (await rt.watches.async_look("camera.front", "Is it empty?", "drive"))["answer"]
+            assert (await rt.watches.async_look("camera.front", "What is there?"))["answer"]
+            await ws.send_json({"id": 1, "type": "sentient/spots/picture", "camera": "camera.front"})
+            page = (await ws.receive_json())["result"]
+        assert len(nest.offers) == 1 and nest.closed == list(nest.viewers)  # and it left again
+        crop, whole = (Image.open(tmp_path / "sentient" / c.data["attachments"][0]["media_content_id"].rsplit("/", 1)[1]) for c in calls)
+        red, green, _blue = crop.convert("RGB").getpixel((crop.width // 2, crop.height // 2))
+        assert green > 150 > red
+        assert whole.size == (640, 480)
+        drawn = Image.open(io.BytesIO(b64decode(page["picture"].split(",", 1)[1])))
+        assert page["usable"] is True and drawn.size == (640, 480)
+        assert drawn.getpixel((600, 240))[1] < 130  # the grey side, so it's the right way round
+    finally:
+        await nest.finish()
+
+
+async def test_a_refused_stream_is_not_asked_for_again_at_once(hass: HomeAssistant, tmp_path, loopback) -> None:
+    rt, calls = await _setup(hass, tmp_path)
+    nest = FakeNest(hass, refuse="Rate limited")
+    with patch(GRAB, return_value=STAND_IN):
+        for _ in range(3):
+            with pytest.raises(SpotUnavailable, match="only gives live video"):
+                await rt.watches.async_look("camera.front", "Is it empty?", "drive")
+        assert len(nest.offers) == len(nest.closed) == 1
+        with patch.object(live_frame, "REST", -1), pytest.raises(SpotUnavailable):
+            await rt.watches.async_look("camera.front", "Is it empty?", "drive")
+    assert len(nest.offers) == 2 and not calls
+
+
+async def test_a_caller_that_gives_up_leaves_the_visit_running(hass: HomeAssistant) -> None:
+    ready = asyncio.Event()
+
+    async def grab(_hass, _camera):
+        await ready.wait()
+        return b"frame"
+
+    with patch.object(live_frame, "_async_grab", grab):
+        with pytest.raises(TimeoutError):
+            async with asyncio.timeout(0.01):
+                await live_frame.async_live_frame(hass, "camera.front")
+        ready.set()
+        assert await live_frame.async_live_frame(hass, "camera.front") == b"frame"
+
+
+# in the tests below the live video can't be had either (there is no such camera in the test house)
 async def test_a_stand_in_picture_never_reaches_the_ai(hass: HomeAssistant, tmp_path) -> None:
     rt, calls = await _setup(hass, tmp_path)
     with patch(GRAB, return_value=STAND_IN):
         for spot in ("drive", None):
-            with pytest.raises(SpotUnavailable, match="only gives Home Assistant live video"):
+            with pytest.raises(SpotUnavailable, match="only gives live video"):
                 await rt.watches.async_look("camera.front", "Is a car there?" if spot is None else "Is it empty?", spot)
-        with pytest.raises(HomeAssistantError, match="only gives Home Assistant live video"):
+        with pytest.raises(HomeAssistantError, match="only gives live video"):
             await rt.spots.async_learn("camera.front", "the gate")
         # any other job that attaches the live camera itself
-        with pytest.raises(HomeAssistantError, match="only gives Home Assistant live video"):
+        with pytest.raises(HomeAssistantError, match="only gives live video"):
             await async_generate(hass, {"task_name": "x", "instructions": "y", "attachments": [
                 {"media_content_id": "media-source://camera/camera.front", "media_content_type": "image/jpeg"}]})
         assert (await rt.drive.async_check(force=True))["checked_now"] is False
@@ -101,4 +218,4 @@ async def test_the_spots_page_is_told(hass: HomeAssistant, tmp_path, hass_ws_cli
     for i, (image, usable) in enumerate(((STAND_IN, False), (CameraImage("image/jpeg", _jpeg()), True)), 1):
         with patch(GRAB, return_value=image):
             await ws.send_json({"id": i, "type": "sentient/spots/picture", "camera": "camera.front"})
-            assert (await ws.receive_json())["result"] == {"usable": usable}
+            assert (await ws.receive_json())["result"] == {"usable": usable, "picture": None}

@@ -2086,5 +2086,5 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Όταν το Sentient δεν καταλάβει δύο φορές μια συνέχεια, το λέει και σταματά να ακούει.",
  "someone from the house coming or going by the front door": "κάποιος από το σπίτι μπαίνει ή βγαίνει από την εξώπορτα",
  "{a} had just opened — someone coming or going": "{a}: μόλις είχε ανοίξει — κάποιος μπαίνει ή βγαίνει",
- "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Τα σημεία κάμερας ενημερώνουν πλέον όταν μια κάμερα δίνει μόνο ζωντανό βίντεο (ορισμένα μοντέλα Nest) και η κενή εικόνα αντικατάστασης δεν στέλνεται ποτέ στην AI."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Τα σημεία κάμερας και οι ερωτήσεις για κάμερες λειτουργούν πλέον με κάμερες που δίνουν μόνο ζωντανό βίντεο, όπως νεότερα μοντέλα Nest."
 }

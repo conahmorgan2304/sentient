@@ -225,12 +225,11 @@ class Spots:
         says it couldn't check, never sending the whole frame instead.
         """
         from .camwake import async_wake
-        from .stills import NoStillPicture, async_is_stand_in, async_require_still
+        from .stills import NoStillPicture, async_attachment, async_real_picture
 
         if spot_key is None:  # no outline asked for: the whole picture is what was wanted
             await async_wake(self.hass, self.options, camera)
-            await async_require_still(self.hass, camera)
-            return {"media_content_id": f"media-source://camera/{camera}", "media_content_type": "image/jpeg"}
+            return await async_attachment(self.hass, camera)
         # an outline was asked for: take it as it is now, before the camera wakes. If it has gone, or is on another
         # camera, nothing is sent at all (never the whole frame instead).
         spot = self.spots.get(spot_key) if spot_key else None
@@ -254,13 +253,12 @@ class Spots:
                 from homeassistant.components.camera import async_get_image
 
                 image = await async_get_image(self.hass, camera)
-                if await async_is_stand_in(self.hass, camera, image.content):
-                    raise NoStillPicture
+                content = await async_real_picture(self.hass, camera, image.content)
                 await self.hass.async_add_executor_job(
-                    self._crop_to, image.content, box, media / "sentient" / filename, points
+                    self._crop_to, content, box, media / "sentient" / filename, points
                 )
             except NoStillPicture:
-                raise  # asking again gives the same stand-in
+                raise  # the live video was already tried
             except Exception as err:  # noqa: BLE001 - tried twice, then reported as couldn't check
                 last = err
                 _LOGGER.debug("Could not crop %s to %s: %s", camera, spot_key, err)
@@ -339,12 +337,11 @@ class Spots:
             from homeassistant.components.camera import async_get_image
 
             image = await async_get_image(self.hass, camera)
-            from .stills import async_is_stand_in
+            from .stills import async_real_picture
 
-            if await async_is_stand_in(self.hass, camera, image.content):
-                return None  # the same every time, whatever the camera sees
+            content = await async_real_picture(self.hass, camera, image.content)  # a stand-in never changes
             return await self.hass.async_add_executor_job(
-                self.fingerprint_of, image.content, spot["box"], spot.get("points")
+                self.fingerprint_of, content, spot["box"], spot.get("points")
             )
         except Exception as err:  # noqa: BLE001
             _LOGGER.debug("No fingerprint for %s: %s", camera, err)

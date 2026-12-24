@@ -1804,5 +1804,6 @@
  "package": "посылка",
  "retained detector metadata": "Сохранённые метаданные обнаружения",
  "truck": "грузовик",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Эта камера даёт только видео в реальном времени, поэтому нет снимка, на котором можно рисовать или который можно отправить ИИ. Просмотр в реальном времени по-прежнему работает. Для зон камеры выберите камеру, которая даёт снимки, например копию этой камеры через go2rtc."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Эта камера даёт только видео в реальном времени, и сейчас не удалось получить из него снимок. Подождите немного и нажмите «Новый снимок».",
+ "Getting a picture from the live video…": "Получение снимка из видео в реальном времени…"
 }

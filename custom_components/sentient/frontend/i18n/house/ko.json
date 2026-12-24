@@ -2086,5 +2086,5 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "이어지는 질문을 두 번 알아듣지 못하면 Sentient가 그렇게 말하고 듣기를 멈춥니다.",
  "someone from the house coming or going by the front door": "집안 사람이 현관문으로 드나드는 중",
  "{a} had just opened — someone coming or going": "{a}: 방금 열렸습니다 — 누군가 드나드는 중",
- "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "카메라가 실시간 영상만 제공하면(일부 Nest 모델) 이제 카메라 구역에서 알려 주며, 비어 있는 대체 이미지는 AI로 절대 전송되지 않습니다."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "이제 카메라 구역과 카메라 질문이 최신 Nest 모델처럼 실시간 영상만 제공하는 카메라에서도 작동합니다."
 }

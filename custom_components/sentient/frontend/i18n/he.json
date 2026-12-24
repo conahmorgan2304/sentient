@@ -1804,5 +1804,6 @@
  "package": "חבילה",
  "retained detector metadata": "מטא-נתוני זיהוי שנשמרו",
  "truck": "משאית",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "המצלמה הזו מספקת רק וידאו חי, ולכן אין תמונת סטילס לצייר עליה או לשלוח לבינה המלאכותית. התצוגה החיה עדיין פועלת. לאזורי מצלמה, יש לבחור מצלמה שמספקת תמונות סטילס, כמו עותק go2rtc של המצלמה הזו."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "המצלמה הזו מספקת רק וידאו חי, ולא ניתן היה לקחת ממנו תמונה כרגע. יש להמתין רגע ואז להקיש על תמונה חדשה.",
+ "Getting a picture from the live video…": "מתקבלת תמונה מהווידאו החי…"
 }

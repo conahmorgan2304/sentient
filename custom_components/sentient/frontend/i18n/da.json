@@ -1804,5 +1804,6 @@
  "package": "pakke",
  "retained detector metadata": "Gemte detektionsmetadata",
  "truck": "lastbil",
- "This camera only gives live video, so there is no still picture to draw on or send to the AI. Its live view still works. For camera spots, choose a camera that gives still pictures, such as a go2rtc copy of this one.": "Dette kamera giver kun livevideo, så der er intet stillbillede at tegne på eller sende til AI'en. Livevisningen virker stadig. Til kamerasteder skal du vælge et kamera, der giver stillbilleder, f.eks. en go2rtc-kopi af dette."
+ "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Dette kamera giver kun livevideo, og der kunne ikke tages et billede fra den lige nu. Vent et øjeblik, og tryk så på Nyt billede.",
+ "Getting a picture from the live video…": "Henter et billede fra livevideoen…"
 }

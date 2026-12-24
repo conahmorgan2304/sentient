@@ -2086,5 +2086,5 @@
  "When Sentient can't make out a follow-up twice, it says so and stops listening.": "Jika Sentient dua kali tidak memahami lanjutan pertanyaan, ia mengatakannya dan berhenti mendengarkan.",
  "someone from the house coming or going by the front door": "seseorang dari rumah sedang masuk atau keluar lewat pintu depan",
  "{a} had just opened — someone coming or going": "{a} baru saja dibuka — seseorang masuk atau keluar",
- "Camera spots now says when a camera only gives live video (some Nest models), and its blank stand-in picture is never sent to the AI.": "Titik kamera kini memberi tahu saat kamera hanya memberikan video langsung (beberapa model Nest), dan gambar pengganti kosongnya tidak pernah dikirim ke AI."
+ "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Titik kamera dan pertanyaan kamera kini berfungsi dengan kamera yang hanya memberikan video langsung, seperti model Nest yang lebih baru."
 }
