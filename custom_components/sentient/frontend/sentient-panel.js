@@ -2733,7 +2733,7 @@
       const rooms = (result.rooms || []).map((r) => `<div class="r"><b class="wrap">${esc(r.room)}
         <small>${esc(r.baseline)} → ${esc(r.scenario)} ${esc(result.unit)} · ${esc(sentence("forecasts miss by {a}° over 3 hours", r.historical_3h_mean_error))}</small></b></div>`).join("");
       const notes = [result.error, result.record_warning, result.coverage, result.assumptions,
-        result.alternative, ...(result.preflight || []).map((row) => row.note)].filter(Boolean);
+        result.delay_note, result.alternative, ...(result.preflight || []).map((row) => row.note)].filter(Boolean);
       const outcomes = (model.predictions || []).map((row) =>
         `<div class="r"><b class="wrap">${esc(row.room)} · ${hm(row.through)}<small>${esc(row.expected)} ${esc(row.unit)}
         ${row.observed != null ? " → " + esc(row.observed) + " " + esc(row.unit) : " · " + esc(row.status)}</small></b>

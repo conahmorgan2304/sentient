@@ -98,3 +98,51 @@ async def test_saved_baseline_records_later_recorder_evidence(recorder_mock, has
     assert result["status"] == "observed" and result["observed"] == 20.3
     assert result["difference"] == round(20.3 - initial["expected"], 1)
     assert result["observed_at"] == target.isoformat()
+
+
+async def test_delay_suppresses_current_heat_and_keeps_later_schedule_times(hass, hass_ws_client, hass_admin_user, freezer):
+    from pytest_homeassistant_custom_component.common import async_mock_service
+
+    freezer.move_to("2026-12-16T12:00:00Z")
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await _setup(hass, house_model=True, house_scenarios=True)
+    rt = entry.runtime_data
+    living, _ = configure(hass, rt)
+    rt.options["heating_entities"] = [LIVING]
+    thermal_fit = thermal.Room(loss=.2, gain=4, own_gain=0, steady=0, hours=100, error=.45, nothing=2, checks=20)
+    rt.house_model.rooms[living.id] = {"model": thermal_fit.dump()}
+    rt.house_model.zones[LIVING] = {"model": thermal_fit.dump()}
+    thermostat(hass, LIVING, 19, 24, "heating")
+    temperature(hass, TEMP, 19)
+    temperature(hass, "sensor.outdoor_temperature", 9)
+    token = await hass.auth.async_create_refresh_token(hass_admin_user, "http://example.com")
+    ws = await hass_ws_client(hass, hass.auth.async_create_access_token(token))
+    writes = async_mock_service(hass, "climate", "set_temperature")
+
+    async def preview(i, hours, delay):
+        await ws.send_json({"id": i, "type": "sentient/house/scenario", "scenario": "delay_heating",
+                            "hours": hours, "delay_minutes": delay})
+        response = await ws.receive_json()
+        assert response["success"], response
+        return response["result"]
+
+    one = await preview(1, 1, 46)
+    assert one["modelled_delay_minutes"] == 60
+    assert one["heating_hours_baseline"] == 1 and one["heating_hours_scenario"] == 0
+    assert one["rooms"][0]["scenario"] < one["rooms"][0]["baseline"]
+
+    from custom_components.sentient.heating_schedule import CONF_HEATING_SCHEDULE
+
+    rt.options[CONF_HEATING_SCHEDULE] = True
+    local = dt_util.now()
+    off = (local + timedelta(hours=1, minutes=30)).strftime("%H:%M")
+    rt.heat_prog.items.upsert({
+        "name": "Changed setpoint", "heaters": [LIVING], "days": [local.strftime("%a").lower()],
+        "periods": [{"on": local.strftime("%H:%M"), "off": off, "temp": 24}],
+    })
+    scheduled = await preview(2, 2, 60)
+    # It heats for the half hour between the end of the delay and the scheduled
+    # setback. Shifting that transition by an hour would leave it heating longer.
+    assert scheduled["heating_hours_baseline"] == 1.5
+    assert scheduled["heating_hours_scenario"] == .5
+    assert not writes

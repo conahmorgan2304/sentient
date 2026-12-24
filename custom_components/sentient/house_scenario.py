@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import replace
 from datetime import timedelta
+from math import ceil
 from statistics import mean
 
 from homeassistant.helpers import area_registry
@@ -64,7 +65,7 @@ def _rooms(hass, rt, now):
     return usable, missing
 
 
-def _zone_forecasts(hass, rt, model, now, hours, mode, shift, outside):
+def _zone_forecasts(hass, rt, model, now, hours, mode, delay, outside):
     original, changed = [], []
     zones = model.main_heating()
     if not zones or len(zones) > MAX_ZONES:
@@ -74,14 +75,12 @@ def _zone_forecasts(hass, rt, model, now, hours, mode, shift, outside):
         fit = model.zone(zone)
         if here is None or fit is None or _private_area(rt, area_of(hass, zone)):
             return [], []
-        target = what_if.as_set(hass, rt, zone, hours + shift)
+        target = what_if.as_set(hass, rt, zone, hours)
         original.append(thermal.look_ahead(fit, {}, {}, here, outside, target, hours))
-        if mode == "heating_off":
-            def proposed(_hour):
-                return None
-        else:
-            def proposed(hour, target=target):
-                return target(max(0, hour - shift))
+
+        def proposed(hour, target=target):
+            return None if mode == "heating_off" or hour < delay else target(hour)
+
         changed.append(thermal.look_ahead(fit, {}, {}, here, outside, proposed, hours))
     return original, changed
 
@@ -172,9 +171,9 @@ def simulate(hass, rt, request):
     if mode == "open_window" and chosen not in rooms:
         return {"error": "Choose one learned room with a fresh temperature reading."}
     factor = request.get("loss_increase", 50) / 100
-    baseline, scenario = _zone_forecasts(hass, rt, model, now, hours, mode,
-                                         request.get("delay_minutes", 0) / 60 if mode == "delay_heating" else 0,
-                                         lambda _: outdoor)
+    requested_delay = request.get("delay_minutes", 0) if mode == "delay_heating" else 0
+    delay = ceil(requested_delay / (60 * thermal.STEP)) * thermal.STEP
+    baseline, scenario = _zone_forecasts(hass, rt, model, now, hours, mode, delay, lambda _: outdoor)
     if not baseline:
         return {"error": "At least one configured thermostat has no fresh reading or trained model."}
     # HouseModel learns the rooms against the union of the configured main
@@ -195,7 +194,10 @@ def simulate(hass, rt, request):
             "heating_hours_scenario": round(sum(changed) * thermal.STEP, 2),
             "preflight": _preflight(rt, baseline, scenario, hours, now),
             "assumptions": "Outside temperature is held constant. Room heaters and outside influences can change the result. Historical mean error is a three-hour benchmark, with no guaranteed range.",
+            "delay_note": ("Heating pauses for the modelled delay, rounded up to a quarter hour, then follows the existing schedule."
+                           if mode == "delay_heating" else None),
             "extra_heat_loss_percent": factor * 100 if mode == "open_window" else None,
+            "modelled_delay_minutes": round(delay * 60) if mode == "delay_heating" else None,
             "alternative": "Compare a shorter window or less delay to see how the rooms and goals respond.",
             "currency_cost": None}
 
