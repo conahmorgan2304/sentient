@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a} vừa mới mở — có người vào hoặc ra",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Vùng camera và câu hỏi về camera giờ hoạt động với camera chỉ cung cấp video trực tiếp, như các mẫu Nest mới hơn.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Tôi không được phép xem qua camera đó. Để cho phép, hãy mở camera cho Assist trong phần cài đặt Trợ lý giọng nói của Home Assistant.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Hỏi có gì tại một vùng camera, bằng giọng nói hoặc trong ô hỏi, và Sentient sẽ xem qua camera đó."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Hỏi có gì tại một vùng camera, bằng giọng nói hoặc trong ô hỏi, và Sentient sẽ xem qua camera đó.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Lò nướng hoặc thiết bị khác đang nghỉ hoặc chờ hẹn giờ bắt đầu không còn bị báo là đang chạy."
 }

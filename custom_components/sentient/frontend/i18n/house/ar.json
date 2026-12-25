@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a}: فُتح للتو — شخص يدخل أو يخرج",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "تعمل مناطق الكاميرا وأسئلة الكاميرا الآن مع الكاميرات التي تعطي فيديو مباشرًا فقط، مثل طرازات Nest الأحدث.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "لا يُسمح لي بالنظر عبر تلك الكاميرا. للسماح بذلك، أتح الكاميرا لـ Assist في إعدادات المساعدات الصوتية في Home Assistant.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "اسأل عمّا يوجد في إحدى مناطق الكاميرا، صوتيًا أو في مربع السؤال، وسينظر Sentient عبر تلك الكاميرا."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "اسأل عمّا يوجد في إحدى مناطق الكاميرا، صوتيًا أو في مربع السؤال، وسينظر Sentient عبر تلك الكاميرا.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "لم يعد يُبلَّغ عن الفرن أو أي جهاز آخر على أنه يعمل وهو خامل أو بانتظار بدء مؤجَّل."
 }

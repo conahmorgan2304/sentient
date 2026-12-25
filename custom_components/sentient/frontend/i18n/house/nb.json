@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a} var nettopp åpnet — noen kommer eller går",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamerasteder og kameraspørsmål virker nå med kameraer som bare gir direktevideo, som nyere Nest-modeller.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Jeg har ikke lov til å se gjennom det kameraet. Gi tilgang ved å eksponere kameraet for Assist i Home Assistants innstillinger for taleassistenter.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Spør hva som er ved et kamerasted, med stemmen eller i spørrefeltet, så ser Sentient gjennom kameraet."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Spør hva som er ved et kamerasted, med stemmen eller i spørrefeltet, så ser Sentient gjennom kameraet.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "En ovn eller et annet apparat som er inaktivt eller venter på utsatt start, meldes ikke lenger som i gang."
 }

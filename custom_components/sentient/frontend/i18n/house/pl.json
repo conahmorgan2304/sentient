@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a}: właśnie otwarte — ktoś wchodzi lub wychodzi",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Miejsca w kamerze i pytania o kamery działają teraz także z kamerami, które udostępniają tylko obraz na żywo, takimi jak nowsze modele Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Nie mam pozwolenia na podgląd z tej kamery. Aby na to pozwolić, udostępnij kamerę dla Assist w ustawieniach Asystenci głosowi w Home Assistant.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Zapytaj głosem lub w polu pytań, co jest w danym miejscu kamery, a Sentient spojrzy przez tę kamerę."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Zapytaj głosem lub w polu pytań, co jest w danym miejscu kamery, a Sentient spojrzy przez tę kamerę.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Piekarnik lub inne urządzenie, które jest bezczynne albo czeka na opóźniony start, nie jest już zgłaszane jako działające."
 }

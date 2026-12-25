@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.0.6": [
+        "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.",
+    ],
     "2.0.5": [
         "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.",
     ],

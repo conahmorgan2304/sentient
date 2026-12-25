@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a} baru saja dibuka — seseorang masuk atau keluar",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Titik kamera dan pertanyaan kamera kini berfungsi dengan kamera yang hanya memberikan video langsung, seperti model Nest yang lebih baru.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Saya tidak diizinkan melihat lewat kamera itu. Untuk mengizinkannya, buka akses kamera ke Assist di pengaturan Asisten suara Home Assistant.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Tanyakan apa yang ada di titik kamera, lewat suara atau kotak tanya, dan Sentient melihat lewat kamera itu."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Tanyakan apa yang ada di titik kamera, lewat suara atau kotak tanya, dan Sentient melihat lewat kamera itu.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Oven atau peralatan lain yang sedang diam, atau menunggu mulai tertunda, tidak lagi dilaporkan sedang berjalan."
 }

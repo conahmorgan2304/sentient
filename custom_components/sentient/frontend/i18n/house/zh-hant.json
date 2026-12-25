@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a}剛剛打開過 — 有人進出",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "攝影機區域和攝影機提問現在支援只提供即時影像的攝影機,例如較新的 Nest 型號。",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "我沒有權限查看該攝影機。如要允許,請在 Home Assistant 的語音助理設定中將該攝影機公開給 Assist。",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "用語音或在提問框中詢問某個攝影機區域有什麼,Sentient 會透過該攝影機查看。"
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "用語音或在提問框中詢問某個攝影機區域有什麼,Sentient 會透過該攝影機查看。",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "閒置中或等待延後啟動的烤箱及其他電器，不再被回報為運轉中。"
 }
