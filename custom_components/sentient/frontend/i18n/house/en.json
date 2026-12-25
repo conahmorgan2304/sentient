@@ -144,6 +144,7 @@
  "An empty voice session note no longer interrupts a command; usual device checks and confirmations still apply.",
  "An interrupted 'forget' couldn't be finished yet; it will finish at the next restart, and nothing from that period can be saved meanwhile.",
  "An optional setting lets proactive remarks combine related changes from the same device without mixing unrelated news.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.",
  "And a thought from overnight: ",
  "Announcement room exclusions",
  "Announcement volume here (0 = as usual)",

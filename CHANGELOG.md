@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.6
+
+- **Idle appliances.** An oven reporting "Ready To Start" or "No Program" was taken as running, sometimes for days, and its "finished" was never said. Those now count as idle. Thanks to @wattcraft-star (#518).
+- The same goes for the idle, ended and delayed-start states of Home Connect, Miele and SmartThings appliances, such as `inactive`, `no_program`, `program_ended`, `waiting_to_start` and `stop`, written with spaces or underscores. A Miele appliance that is `not_connected` is treated like one that's unavailable.
+- A pause partway through is still part of the same run.
+
 ## 2.0.5
 
 - **Camera spots by voice and in the Ask box.** A plain question about what's at a spot now, such as "Is there a car on the driveway?", "Is anyone at the side gate?" or "Is the drive empty?", is answered by looking through that spot's camera. Before, it could go looking for a sensor and say there wasn't one. In English these are recognised without the conversation agent, so they cost one AI call for the picture. In other languages, and for longer questions, the agent is now told that the spot is a camera view and always has the camera to hand.

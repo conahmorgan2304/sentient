@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a}: oli juuri avattu — joku tulossa tai lähdössä",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamera-alueet ja kamerakysymykset toimivat nyt myös kameroilla, jotka antavat vain livevideota, kuten uudemmilla Nest-malleilla.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "En saa katsoa tuon kameran kautta. Salli se jakamalla kamera Assistille Home Assistantin Ääniavustajat-asetuksissa.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Kysy äänellä tai kysymyskentässä, mitä kamera-alueella on, niin Sentient katsoo sen kameran kautta."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Kysy äänellä tai kysymyskentässä, mitä kamera-alueella on, niin Sentient katsoo sen kameran kautta.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Uunia tai muuta laitetta, joka on lepotilassa tai odottaa ajastettua käynnistystä, ei enää ilmoiteta käynnissä olevaksi."
 }

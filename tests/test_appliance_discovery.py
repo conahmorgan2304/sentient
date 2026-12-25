@@ -217,3 +217,60 @@ async def test_speaker_exclusions_use_current_association_and_state_class(hass):
     assert not is_presence(hass, hass.states.get(entity_id))
     registry.async_remove(player.entity_id)
     assert is_presence(hass, hass.states.get(entity_id))
+
+
+@pytest.mark.parametrize("idle", [
+    "Ready To Start", "No Program", "ready_to_start", "no_program",  # Electrolux (#518)
+    "inactive", "delayedstart",  # Home Connect
+    "not_running", "program_ended", "programmed", "waiting_to_start",  # Miele
+    "stop", "finish",  # SmartThings
+])
+async def test_idle_wording_is_not_a_run_and_ends_one(hass, freezer, idle):
+    entity = "sensor.oven_status"
+    app = Appliances(hass, "idle", {"appliances": [entity]}, lambda: None)
+    hass.states.async_set(entity, "off")
+    await app.async_start()
+    try:
+        hass.states.async_set(entity, idle)
+        assert entity not in app.running
+        hass.states.async_set(entity, "Running")
+        assert entity in app.running
+        freezer.tick(timedelta(minutes=40))
+        hass.states.async_set(entity, idle)
+        assert entity not in app.running
+        assert app.runs[entity] == [40.0]
+    finally:
+        app.async_stop()
+
+
+@pytest.mark.parametrize("gap", ["pause", "not_connected"])
+async def test_a_gap_partway_through_is_the_same_run(hass, freezer, gap):
+    entity = "sensor.oven_status"
+    app = Appliances(hass, "gap", {"appliances": [entity]}, lambda: None)
+    hass.states.async_set(entity, "off")
+    await app.async_start()
+    try:
+        hass.states.async_set(entity, "in_use")
+        freezer.tick(timedelta(minutes=10))
+        hass.states.async_set(entity, gap)
+        assert entity in app.running and entity not in app.runs
+        freezer.tick(timedelta(minutes=10))
+        hass.states.async_set(entity, "in_use")
+        freezer.tick(timedelta(minutes=10))
+        hass.states.async_set(entity, "program_ended")
+        assert app.runs[entity] == [30.0]
+    finally:
+        app.async_stop()
+
+
+async def test_a_restart_clears_a_false_run_without_learning_it(hass, hass_storage):
+    entity = "sensor.oven_status"
+    hass_storage["sentient.old.appliances"] = {"version": 1, "key": "sentient.old.appliances", "data": {
+        "runs": {}, "running": {entity: "2026-12-01T00:00:00+00:00"}, "last": {}, "stuck": {}}}
+    hass.states.async_set(entity, "no_program")
+    app = Appliances(hass, "old", {"appliances": [entity]}, lambda: None)
+    await app.async_start()
+    try:
+        assert not app.running and not app.runs
+    finally:
+        app.async_stop()

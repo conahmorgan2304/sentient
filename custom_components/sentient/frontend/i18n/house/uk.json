@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a}: щойно відчинено — хтось входить або виходить",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Зони камери та запитання про камери тепер працюють і з камерами, що дають лише відео наживо, наприклад із новішими моделями Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Мені не дозволено дивитися через цю камеру. Щоб дозволити, відкрийте камеру для Assist у налаштуваннях голосових помічників Home Assistant.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Запитайте голосом або в полі запитання, що є в зоні камери, і Sentient подивиться через цю камеру."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Запитайте голосом або в полі запитання, що є в зоні камери, і Sentient подивиться через цю камеру.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Духовка чи інший прилад, що простоює або чекає на відкладений старт, більше не вважається таким, що працює."
 }

@@ -43,8 +43,10 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 RESTING = {"off", "idle", "standby", "docked", "stopped", "done", "complete", "completed", "finished", "ready",
-           "ready to start", "no program", "paused", "charging", "charged", "end", "none", "0"}
-IGNORED = {"unavailable", "unknown"}
+           "ready to start", "no program", "paused", "charging", "charged", "end", "none", "0",
+           # how Home Connect, Miele and SmartThings say it isn't working: idle, over, or set to start later
+           "inactive", "not running", "program ended", "programmed", "waiting to start", "delayedstart", "stop", "finish"}
+IGNORED = {"unavailable", "unknown", "not connected"}
 ERROR = {"error", "fault", "stuck", "jammed"}
 MIN_RUN = timedelta(minutes=1)
 POWER_SETTLE = timedelta(minutes=5)  # a long run (a wash) may pause: wait this long before calling it done
@@ -61,6 +63,11 @@ STUCK_EXTRA = timedelta(minutes=20)
 AUTO_NAMES = re.compile(r"wash|dryer|drier|dishwasher|tumble", re.I)
 MEASUREMENT = re.compile(r"\s+(power|energy|consumption|current|plug|outlet|socket|state|status)$", re.I)
 DISCOVERY_ATTRIBUTES = ("friendly_name", "device_class", "unit_of_measurement")
+
+
+def _plain(state: str) -> str:
+    """'No Program' and 'no_program' are the same state: integrations write it either way."""
+    return state.lower().replace("_", " ")
 
 
 def appliance_pattern(extra: Any = None) -> re.Pattern[str]:
@@ -124,7 +131,7 @@ class Appliances:
         # anything that stopped while Home Assistant was off
         for entity_id in list(self.running):
             st = self.hass.states.get(entity_id)
-            if st is not None and st.state not in IGNORED and not self._working(st):
+            if st is not None and _plain(st.state) not in IGNORED and not self._working(st):
                 self.running.pop(entity_id, None)
         self._ready = True
         self._save()
@@ -241,7 +248,7 @@ class Appliances:
         if self._is_power(st):
             watts = self._watts(st)
             return watts is not None and watts > float(self.options.get(CONF_APPLIANCE_WATTS, DEFAULT_APPLIANCE_WATTS))
-        state = st.state.lower()
+        state = _plain(st.state)
         return state not in RESTING and state not in IGNORED and state not in ERROR
 
     def _friendly(self, entity_id: str, name: str) -> str:
@@ -272,7 +279,7 @@ class Appliances:
     def _changed(self, event: Event) -> None:
         new, old = event.data.get("new_state"), event.data.get("old_state")
         self._update_discovery(old, new)
-        if not self._ready or new is None or new.state in IGNORED or new.entity_id not in self._watching():
+        if not self._ready or new is None or _plain(new.state) in IGNORED or new.entity_id not in self._watching():
             return
         entity_id, now = new.entity_id, dt_util.utcnow()
         if new.state.lower() in ERROR and (old is None or old.state.lower() not in ERROR):

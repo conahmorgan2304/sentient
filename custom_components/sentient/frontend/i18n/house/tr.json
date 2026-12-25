@@ -2088,5 +2088,6 @@
  "{a} had just opened — someone coming or going": "{a} az önce açılmıştı — biri giriyor veya çıkıyor",
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Kamera noktaları ve kamera soruları artık yeni Nest modelleri gibi yalnızca canlı video veren kameralarla da çalışıyor.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "O kameradan bakma iznim yok. İzin vermek için Home Assistant'ın Sesli asistanlar ayarlarında kamerayı Assist'e açın.",
- "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Bir kamera noktasında ne olduğunu sesle veya soru kutusunda sorun, Sentient o kameradan bakar."
+ "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Bir kamera noktasında ne olduğunu sesle veya soru kutusunda sorun, Sentient o kameradan bakar.",
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Boşta duran ya da gecikmeli başlatmayı bekleyen bir fırın veya başka bir cihaz artık çalışıyor olarak bildirilmez."
 }
