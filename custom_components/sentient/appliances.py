@@ -43,7 +43,7 @@ from .const import (
 _LOGGER = logging.getLogger(__name__)
 
 RESTING = {"off", "idle", "standby", "docked", "stopped", "done", "complete", "completed", "finished", "ready",
-           "paused", "charging", "charged", "end", "none", "0"}
+           "ready to start", "no program", "paused", "charging", "charged", "end", "none", "0"}
 IGNORED = {"unavailable", "unknown"}
 ERROR = {"error", "fault", "stuck", "jammed"}
 MIN_RUN = timedelta(minutes=1)
