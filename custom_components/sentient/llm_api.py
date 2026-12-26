@@ -1863,8 +1863,11 @@ class CreateAutomationTool(_Tool):
             _propose_automation(rt, llm_context, config)
             from .rehearse import async_rehearse
 
+            read_back = {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn."}
+            if rt.automation_care is not None and rt.automation_care.enabled:
+                return {**read_back, **await rt.automation_care.async_preview(config)}
             tried = await async_rehearse(hass, getattr(rt.brain, "ledger", None), config)
-            return {"read_back": describe_automation(config), "next": "Read this back and save it only after a yes in their next turn.",
+            return {**read_back,
                     **({"rehearsal": tried["says"], "say_rehearsal": "Say this in one short sentence with the read-back."} if tried["ok"]
                        else {"not_rehearsed": tried["why"]})}
         if why := _confirmed_automation(rt, llm_context, config):
@@ -1873,11 +1876,14 @@ class CreateAutomationTool(_Tool):
         saved = await async_save_automation(hass, config)
         if saved.get("saved"):
             rt.timeline.add("mode", f"New automation: {a['alias']}", describe_automation(config))
+            if rt.automation_care is not None:
+                rt.automation_care.made(saved["id"], a["alias"], config)
         return saved
 
 
 def _has_ideas(rt: Any) -> bool:
-    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled or rt.skill_maker.enabled)
+    return getattr(rt, "ideas", None) is not None and (rt.thinker.enabled or rt.self_repair.enabled or rt.skill_maker.enabled
+                                                       or bool(rt.ideas.undoable()))
 
 
 class IdeasTool(_Tool):
@@ -1885,7 +1891,7 @@ class IdeasTool(_Tool):
     name = "sentient_ideas"
     description = (
         "What the house brain would change or repair, worked out by itself from the house's history: for 'any ideas?', "
-        "'what would you improve?', 'is there anything you can fix?', 'put that change back', 'what are you allowed to do by yourself?'. action list gives each one "
+        "'what would you improve?', 'is there anything you can fix?', 'put that change back', 'undo that automation', 'how is the new automation doing?', 'what are you allowed to do by yourself?'. action list gives each one "
         "with its evidence, and what came of earlier ones. To answer one, call with action yes, no or undo and its id: the "
         "first call gives words to read back, and only after the person says yes in their next turn call it again with "
         "confirm true. Nothing is changed until then. Never invent an idea that isn't listed."

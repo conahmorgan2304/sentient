@@ -131,7 +131,12 @@ def candidate(old: dict, patch: dict) -> dict:
     return result
 
 
-async def async_replace(hass: HomeAssistant, item_id: str, before: str, replacement: dict) -> None:
+async def async_remove(hass: HomeAssistant, item_id: str, before: str) -> None:
+    """Take one out of the editor's file, only while it's still exactly as it was made."""
+    await async_replace(hass, item_id, before, None)
+
+
+async def async_replace(hass: HomeAssistant, item_id: str, before: str, replacement: dict | None) -> None:
     path = hass.config.path(AUTOMATION_CONFIG_PATH)
 
     def revision():
@@ -147,7 +152,10 @@ async def async_replace(hass: HomeAssistant, item_id: str, before: str, replacem
         current = _find(rows, item_id)
         if current is None or automation_fingerprint(current) != before:
             raise HomeAssistantError("The automation changed since the preview. Review it and ask again.")
-        rows[rows.index(current)] = {"id": item_id, **replacement}
+        if replacement is None:
+            rows.remove(current)
+        else:
+            rows[rows.index(current)] = {"id": item_id, **replacement}
         yaml = dump(rows)
         if revision() != original:
             raise HomeAssistantError("The automation editor file changed during the edit. Try again.")

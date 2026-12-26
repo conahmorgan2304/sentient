@@ -275,6 +275,7 @@ class SentientRuntime:
     members: Any = None  # people profiles: whose memory is whose, and how sure it is who's asking (members.py)
     tastes: Any = None  # the brightness and temperature people usually choose (tastes.py)
     writeups: Any = None  # faults written up with a suggested change (writeups.py)
+    automation_care: Any = None  # undo, clash check and a look back for automation changes asked for (automation_care.py)
     ideas: Any = None  # what the thinker and self-repair would do, waiting for a yes (ideas.py)
     self_repair: Any = None  # faults with a safe remedy, checked afterwards (self_repair.py)
     thinker: Any = None  # what it does with a quiet house (thinker.py)
@@ -978,6 +979,11 @@ async def async_setup_entry(hass: HomeAssistant, entry: SentientConfigEntry) -> 
     freedom = entry.runtime_data.freedom = Freedom(hass, entry.entry_id, options, get_rt)
     await freedom.async_load()
     ideas.freedom = trust.freedom = freedom
+    from .automation_care import AutomationCare
+
+    entry.runtime_data.automation_care = AutomationCare(hass, options, ideas, get_rt)
+    entry.runtime_data.automation_care.async_start()
+    entry.async_on_unload(entry.runtime_data.automation_care.async_stop)
     from .learned_skills import SkillMaker
 
     skill_maker = entry.runtime_data.skill_maker = SkillMaker(hass, entry.entry_id, options, ideas, shortcuts, get_rt)

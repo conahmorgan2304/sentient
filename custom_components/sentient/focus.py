@@ -133,6 +133,7 @@ TOPICS: dict[str, tuple[re.Pattern, set[str]]] = {
                    r"\b(?:learn|teach)\b|\bskills?\b|\b(?:work|figure) out how\b|\bstop (?:the|that|my|it)\b",
          ["sentient_learn_skill", "sentient_run_routine"]),
         ("ideas", r"\bideas?\b|\ballowed to do\b|\bdo (?:things )?(?:by|on) your ?(?:self|own)\b|\bsuggest|\brepair|\bfix(?:ed|ing)?\b|\bimprove|put (?:it|that|the \w+(?: \w+)?) back|"
+                  r"\bundo (?:it|that|the)\b|automation (?:doing|going|working|been)\b|"
                   r"what would you (?:change|do differently)|(?:worked out|learned|learnt) (?:anything|lately|about us)",
          ["sentient_ideas"]),
         ("quiet", r"quiet|shush|hush|stop (?:telling|saying|talking)|guests?|talk again|shut up",

@@ -154,6 +154,15 @@ class Ideas:
         self._save()
         return {"changed": True, **({"note": result["note"]} if result.get("note") else {})}
 
+    def record(self, kind: str, change: str, data: dict[str, Any], undo: dict[str, Any]) -> None:
+        """Something a person asked for outright and has already been done: kept so it can be put back."""
+        now = dt_util.utcnow().isoformat()
+        self.done.append({"id": f"{kind}:{data.get('automation')}:{now}", "kind": kind, "change": change, "data": data,
+                          "undo": undo, "time": now, "outcome": None, "by_itself": False})
+        self.done = self.done[-KEEP_DONE:]
+        self._note(change, "you asked, and it can be put back")
+        self._save()
+
     def undoable(self) -> list[dict[str, Any]]:
         """Newest first: what can still be put back."""
         return [d for d in reversed(self.done) if d.get("undo") is not None and d["kind"] in self._undo]
