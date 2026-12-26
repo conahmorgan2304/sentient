@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Wróć do pierwszego planu",
  "Copy or paste a layout": "Kopiuj lub wklej plan",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "To cały plan jako tekst. Skopiuj go na zapas albo wklej tu inny i użyj go.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Przeciągaj punkt wzdłuż ścian. Może też przejść na inną ścianę, a drzwi mogą być w szopie lub w ogrodzeniu.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Przeciągaj punkt wzdłuż ścian. Może też przejść na inną ścianę, a drzwi lub furtka mogą być w szopie lub w ogrodzeniu.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Przeciągnij lampę, gniazdko, kamerę, schody lub cokolwiek w ogrodzie.",
  "Add a door": "Dodaj drzwi",
  "Add a window": "Dodaj okno",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Zachowane metadane detektora",
  "truck": "ciężarówka",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ta kamera udostępnia tylko obraz na żywo i nie udało się teraz zrobić z niego zdjęcia. Poczekaj chwilę, a potem dotknij Nowe zdjęcie.",
- "Getting a picture from the live video…": "Pobieranie zdjęcia z obrazu na żywo…"
+ "Getting a picture from the live video…": "Pobieranie zdjęcia z obrazu na żywo…",
+ "Gate": "Furtka",
+ "Choose what the house shows": "Wybierz, co pokazuje dom",
+ "Hidden:": "Ukryte:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Odznacz wszystko, czego nie chcesz w domu 3D. Znika z modelu, jego list i liczników, a dotknięcie pokoju już tego nie przełącza. W Home Assistant i na pulpicie nic się nie zmienia.",
+ "Plugs and devices": "Gniazdka i urządzenia",
+ "Find it by itself": "Znajdź automatycznie",
+ "Found by itself:": "Znaleziono automatycznie:",
+ "Hide it from the house": "Ukryj w domu"
 }

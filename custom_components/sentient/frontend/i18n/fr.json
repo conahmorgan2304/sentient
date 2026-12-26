@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Revenir au premier plan",
  "Copy or paste a layout": "Copier ou coller un plan",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Voici tout le plan sous forme de texte. Copiez-le pour en garder un double, ou collez-en un autre ici et utilisez-le.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Faites glisser un point le long des murs. Il peut aussi passer sur un autre mur, et une porte peut aller sur un abri ou dans la clôture.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Faites glisser un point le long des murs. Il peut aussi passer sur un autre mur, et une porte ou un portillon peut aller sur un abri ou dans la clôture.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Faites glisser une lampe, une prise, une caméra, l’escalier ou tout élément du jardin.",
  "Add a door": "Ajouter une porte",
  "Add a window": "Ajouter une fenêtre",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Métadonnées de détection conservées",
  "truck": "camion",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Cette caméra ne fournit que de la vidéo en direct, et aucune image n'a pu en être tirée pour l'instant. Patientez un instant, puis touchez Nouvelle image.",
- "Getting a picture from the live video…": "Récupération d'une image de la vidéo en direct…"
+ "Getting a picture from the live video…": "Récupération d'une image de la vidéo en direct…",
+ "Gate": "Portillon",
+ "Choose what the house shows": "Choisir ce que la maison montre",
+ "Hidden:": "Masqués :",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Décochez ce que vous ne voulez pas dans la maison 3D. Cela disparaît du modèle, de ses listes et de ses totaux, et toucher une pièce ne l'allume ni ne l'éteint plus. Rien ne change dans Home Assistant ni sur le tableau de bord.",
+ "Plugs and devices": "Prises et appareils",
+ "Find it by itself": "Le trouver tout seul",
+ "Found by itself:": "Trouvé tout seul :",
+ "Hide it from the house": "Le masquer de la maison"
 }

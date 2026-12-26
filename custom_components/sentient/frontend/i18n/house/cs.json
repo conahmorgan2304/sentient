@@ -2089,5 +2089,6 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Místa v obraze a dotazy na kamery nyní fungují i s kamerami, které poskytují jen živé video, například s novějšími modely Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Tou kamerou se nesmím dívat. Povolíte to tak, že kameru zpřístupníte pro Assist v nastavení Hlasoví asistenti v Home Assistantu.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Zeptejte se hlasem nebo v poli pro dotazy, co je na místě v obraze, a Sentient se tou kamerou podívá.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Trouba nebo jiný spotřebič, který je nečinný nebo čeká na odložený start, se už nehlásí jako spuštěný."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Trouba nebo jiný spotřebič, který je nečinný nebo čeká na odložený start, se už nehlásí jako spuštěný.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "Ve 3D domě se teď otevřená okna otevřou, z dveří může být branka, nábytek má detaily a sami vyberete, která zařízení ukazuje."
 }

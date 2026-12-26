@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Înapoi la primul plan",
  "Copy or paste a layout": "Copiază sau lipește un plan",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Acesta este tot planul ca text. Copiază-l ca rezervă sau lipește aici altul și folosește-l.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Trage un punct de-a lungul pereților. Poate trece și pe alt perete, iar o ușă poate sta la o magazie sau în gard.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Trage un punct de-a lungul pereților. Poate trece și pe alt perete, iar o ușă sau o poartă poate sta la o magazie sau în gard.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Trage o lumină, o priză, o cameră, scara sau orice din grădină.",
  "Add a door": "Adaugă o ușă",
  "Add a window": "Adaugă o fereastră",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Metadate de detectare păstrate",
  "truck": "camion",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Această cameră oferă doar video în direct, iar acum nu s-a putut lua o imagine din el. Așteaptă puțin, apoi atinge Imagine nouă.",
- "Getting a picture from the live video…": "Se preia o imagine din videoul în direct…"
+ "Getting a picture from the live video…": "Se preia o imagine din videoul în direct…",
+ "Gate": "Poartă",
+ "Choose what the house shows": "Alege ce arată casa",
+ "Hidden:": "Ascunse:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Debifează ce nu vrei în casa 3D. Dispare din model, din listele și din totalurile lui, iar atingerea unei camere nu îl mai comută. Nimic nu se schimbă în Home Assistant sau pe panou.",
+ "Plugs and devices": "Prize și dispozitive",
+ "Find it by itself": "Găsește-l singur",
+ "Found by itself:": "Găsit singur:",
+ "Hide it from the house": "Ascunde-l din casă"
 }

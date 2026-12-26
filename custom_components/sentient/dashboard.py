@@ -213,6 +213,10 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         for flag in ("door", "inner"):
             if row.get(flag):
                 opening[flag] = 1
+        if opening.get("door") and row.get("gate") is not None:  # said to be a gate, or said not to be one in a fence
+            opening["gate"] = 1 if row["gate"] else 0
+        if row.get("unwired") and not row.get("sensor"):  # told to have no sensor, so the room's own isn't looked for
+            opening["unwired"] = 1
         if row.get("sensor"):
             if not isinstance(row["sensor"], str) or not _SENSOR.match(row["sensor"]):
                 raise wrong
@@ -247,7 +251,13 @@ def clean_plan(plan: dict[str, Any]) -> dict[str, Any]:
         if entity_id.startswith("camera."):  # what it sees: which way, how high it is fixed, how wide and how far
             for key, (low, high) in _SIGHT.items():
                 places[entity_id][key] = number(place.get(key), low, high)
-    return {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
+    kept = {"floors": floors, "rooms": rooms, "openings": openings, "stairs": stairs, "items": items, "places": places}
+    hidden = plan.get("hidden") or []  # lights, devices and cameras left out of the house
+    if not isinstance(hidden, list) or len(hidden) > 400 or not all(isinstance(i, str) and _PLACE.match(i) for i in hidden):
+        raise wrong
+    if hidden:
+        kept["hidden"] = list(dict.fromkeys(hidden))
+    return kept
 
 
 def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | None:
@@ -262,6 +272,8 @@ def _shown_plan(plan: Any, can_read: Callable[[str], bool]) -> dict[str, Any] | 
         if "sensor" in opening and not can_read(opening["sensor"]):
             del opening["sensor"]
     plan["places"] = {entity: place for entity, place in plan["places"].items() if can_read(entity)}
+    if "hidden" in plan:
+        plan["hidden"] = [entity for entity in plan["hidden"] if can_read(entity)]
     return plan
 
 

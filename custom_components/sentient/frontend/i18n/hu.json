@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Vissza az első alaprajzhoz",
  "Copy or paste a layout": "Alaprajz másolása vagy beillesztése",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Ez a teljes alaprajz szövegként. Másold ki tartaléknak, vagy illessz be ide egy másikat, és használd azt.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Húzz egy pontot a falak mentén. Másik falra is átkerülhet, ajtó pedig fészerre vagy a kerítésbe is kerülhet.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Húzz egy pontot a falak mentén. Másik falra is átkerülhet, ajtó vagy kapu pedig fészerre vagy a kerítésbe is kerülhet.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Húzz egy lámpát, konnektort, kamerát, a lépcsőt vagy bármit a kertben.",
  "Add a door": "Ajtó hozzáadása",
  "Add a window": "Ablak hozzáadása",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Megőrzött észlelési metaadatok",
  "truck": "teherautó",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ez a kamera csak élő videót ad, és most nem sikerült képet készíteni belőle. Várj egy kicsit, majd koppints az Új kép gombra.",
- "Getting a picture from the live video…": "Kép készítése az élő videóból…"
+ "Getting a picture from the live video…": "Kép készítése az élő videóból…",
+ "Gate": "Kapu",
+ "Choose what the house shows": "Válaszd ki, mit mutasson a ház",
+ "Hidden:": "Elrejtve:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Vedd ki a pipát annál, amit nem szeretnél a 3D házban. Kikerül a modellből, a listáiból és a számlálásaiból, és a szobára koppintás már nem kapcsolja. A Home Assistantban és az irányítópulton semmi sem változik.",
+ "Plugs and devices": "Konnektorok és eszközök",
+ "Find it by itself": "Keresse meg magától",
+ "Found by itself:": "Magától megtalálva:",
+ "Hide it from the house": "Elrejtés a házból"
 }

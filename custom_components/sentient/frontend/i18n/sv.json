@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Tillbaka till första planen",
  "Copy or paste a layout": "Kopiera eller klistra in en plan",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Det här är hela planen som text. Kopiera den som reserv, eller klistra in en annan här och använd den.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Dra en prick längs väggarna. Den kan också flyttas till en annan vägg, och en dörr kan sitta på ett skjul eller i staketet.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Dra en prick längs väggarna. Den kan också flyttas till en annan vägg, och en dörr eller en grind kan sitta på ett skjul eller i staketet.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Dra en lampa, ett uttag, en kamera, trappan eller något i trädgården.",
  "Add a door": "Lägg till en dörr",
  "Add a window": "Lägg till ett fönster",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Sparade detektionsmetadata",
  "truck": "lastbil",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Den här kameran ger bara livevideo, och det gick inte att ta en bild från den just nu. Vänta en stund och tryck sedan på Ny bild.",
- "Getting a picture from the live video…": "Hämtar en bild från livevideon…"
+ "Getting a picture from the live video…": "Hämtar en bild från livevideon…",
+ "Gate": "Grind",
+ "Choose what the house shows": "Välj vad huset visar",
+ "Hidden:": "Dolda:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Avmarkera det du inte vill ha i 3D-huset. Det tas bort från modellen, dess listor och antal, och ett tryck på ett rum slår inte längre av eller på det. Inget ändras i Home Assistant eller på panelen.",
+ "Plugs and devices": "Uttag och enheter",
+ "Find it by itself": "Hitta den själv",
+ "Found by itself:": "Hittades automatiskt:",
+ "Hide it from the house": "Dölj den i huset"
 }

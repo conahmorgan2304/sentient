@@ -166,5 +166,5 @@ button,input,select,textarea{font:inherit;color:inherit}button{background:none;b
 @media(max-width:400px){#edit .modes button{padding:0 6px;font-size:14px}}
 
 #e-panel>label{display:grid;gap:4px;font-size:14px;color:var(--dim)}#e-panel summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--dim)}#e-panel summary::before{content:"";width:8px;height:8px;margin:0 10px 0 4px;border:solid var(--cy);border-width:0 2px 2px 0;transform:rotate(-45deg)}#e-panel [open]>summary::before{transform:rotate(45deg)}
-#e-panel details[open]{display:grid;gap:10px}#e-panel textarea{width:100%;height:110px;padding:10px;border:0;border-radius:12px;background:#02161b;color:var(--dim);box-shadow:inset 0 0 0 1px var(--edge);font:13px ui-monospace,monospace;resize:vertical;user-select:text}
+#e-panel details[open]{display:grid;gap:10px}#e-panel h3{margin:8px 0 0;font-size:14px;font-weight:500;color:var(--dim)}#e-panel .show .tick{padding:0 4px}#e-panel .show small{margin-left:8px;color:var(--dim);font-size:13px}#e-panel .show .tick:has(input:not(:checked)) span{opacity:.55}#e-panel textarea{width:100%;height:110px;padding:10px;border:0;border-radius:12px;background:#02161b;color:var(--dim);box-shadow:inset 0 0 0 1px var(--edge);font:13px ui-monospace,monospace;resize:vertical;user-select:text}
 `;

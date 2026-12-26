@@ -1636,7 +1636,7 @@
  "Back to the first layout": "最初の間取りに戻す",
  "Copy or paste a layout": "間取りをコピー／貼り付け",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "間取り全体のテキストです。控えとしてコピーするか、別の間取りをここに貼り付けて使えます。",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "点を壁に沿ってドラッグします。別の壁にも移せます。ドアは物置やフェンスにも付けられます。",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "点を壁に沿ってドラッグします。別の壁にも移せます。ドアや門は物置やフェンスにも付けられます。",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "照明、プラグ、カメラ、階段、庭のものをドラッグします。",
  "Add a door": "ドアを追加",
  "Add a window": "窓を追加",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "保存済み検知メタデータ",
  "truck": "トラック",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "このカメラはライブ映像のみで、今は画像を取得できませんでした。少し待ってから「新しい画像」をタップしてください。",
- "Getting a picture from the live video…": "ライブ映像から画像を取得しています…"
+ "Getting a picture from the live video…": "ライブ映像から画像を取得しています…",
+ "Gate": "門",
+ "Choose what the house shows": "家に表示するものを選ぶ",
+ "Hidden:": "非表示:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "3Dの家に不要なもののチェックを外します。モデルとその一覧、数から外れ、部屋をタップしても切り替わらなくなります。Home Assistantやダッシュボードでは何も変わりません。",
+ "Plugs and devices": "コンセントと機器",
+ "Find it by itself": "自動で見つける",
+ "Found by itself:": "自動で見つけました:",
+ "Hide it from the house": "家に表示しない"
 }
