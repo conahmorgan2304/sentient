@@ -5,7 +5,11 @@ hourly forecast is read — a plain Home Assistant call, no AI. If rain is due i
 on the way in the next hour, and the bedroom window's open." Never in quiet hours (it's held like any other
 remark). Off by default.
 
-Each open window or door is mentioned once: again only when it has been shut and opened since, or after half a day.
+It's a warning, so it comes before the rain or not at all: once the weather says it's wet, nothing is said. Something
+open for less than ten minutes is someone going in or out. A gate lets no rain in, so gates only count when chosen.
+26 Dec, live: eight warnings in a day, seven of them after the rain had started and two of them naming the gate.
+
+Each open window or door is mentioned once: again only when it has been opened again hours later, or after half a day.
 What was said is kept over a restart. 21 Dec, live: it was said nine times in one day about the same back door,
 because every Home Assistant restart forgot it and three hours was enough to say it again.
 """
@@ -33,6 +37,13 @@ WET = {"rainy", "pouring", "lightning-rainy", "hail", "snowy-rainy", "snowy"}
 FORECAST_TIMEOUT = 10
 LIKELY = 60  # % chance of rain that counts, when the forecast gives one
 AGAIN_AFTER = timedelta(hours=12)  # the same opening, still open
+OPEN_FOR = timedelta(minutes=10)  # open this long before it counts: a door used to go in and out isn't left open
+SPELL = timedelta(hours=3)  # shut and opened again within this is the same spell of rain, which they've heard about
+# "gate" in the languages Sentient speaks, as it turns up in device names and entity ids
+_GATE = re.compile(r"(?<![a-z])gates?(?![a-z])|gartentor|hoftor|einfahrtstor|pforte|portail|portillon|\bverja|port[oó]n\b|"
+                   r"cancell?[oa]\b|poort\b|\bhek\b|furtka|\bbram[ay]\b|\bbr[aá]n[ak]a?\b|\bbranka|grind(?:en)?\b|"
+                   r"l[åa]gen?\b|hageport|portti\b|\bkapu|kertkapu|poart[aă]|port[aã]o\b|bah[cç]e kap[iı]s[iı]|калитк|ворота|"
+                   r"хвіртк|πύλη|αυλόπορτα|שער|بوابة|गेट|গেট|대문|門扉|ゲート|大门|院门|大門|院門|cổng|ประตูรั้ว|gerbang", re.I)
 SETTLE = timedelta(hours=1)  # another opening soon after: the household has just heard that rain is coming
 
 
@@ -82,15 +93,29 @@ class Rain:
             if self._store is not None:
                 self._store.async_delay_save(lambda: {"said": self.said}, 1)
 
-    def _open(self) -> dict[str, str]:
-        """Open windows and doors, by entity id. One that has been shut is forgotten, so opening it again counts."""
+    def _open(self, least: timedelta = OPEN_FOR) -> dict[str, str]:
+        """Windows and doors left open, by entity id. One shut hours after it was mentioned is forgotten, so opening
+        it again counts."""
+        now = dt_util.utcnow()
         chosen = self.options.get(CONF_RAIN_ENTITIES) or []
         states = [self.hass.states.get(e) for e in chosen] if chosen else [
-            s for s in self.hass.states.async_all("binary_sensor") if s.attributes.get("device_class") in OPEN_CLASSES]
-        shut = {s.entity_id for s in states if s is not None and s.state == "off"}
+            s for s in self.hass.states.async_all("binary_sensor") if s.attributes.get("device_class") in OPEN_CLASSES
+            and not _GATE.search(f"{s.name} {s.entity_id.split('.', 1)[1].replace('_', ' ')}")]
+        shut = {s.entity_id for s in states if s is not None and s.state == "off"
+                and not ((t := dt_util.parse_datetime(self.said.get(s.entity_id, ""))) and timedelta(0) <= now - t < SPELL)}
         if shut & set(self.said):
             self._keep({k: v for k, v in self.said.items() if k not in shut})
-        return {s.entity_id: s.name for s in states if s is not None and s.state == "on"}
+        return {s.entity_id: s.name for s in states
+                if s is not None and s.state == "on" and now - s.last_changed >= least}
+
+    def _weather(self) -> str | None:
+        return self.options.get(CONF_BRIEFING_WEATHER) or next(
+            (s.entity_id for s in self.hass.states.async_all("weather")), None)
+
+    def raining(self) -> bool:
+        """Whether the weather already says it's wet: too late for a warning, and anyone can hear it."""
+        state = self.hass.states.get(self._weather() or "")
+        return state is not None and state.state in WET
 
     def _unsaid(self, opened: dict[str, str], now: datetime) -> dict[str, str]:
         """The ones not mentioned yet, or not for a long time."""
@@ -115,7 +140,7 @@ class Rain:
         from .guard import _named, _words
 
         words = _words(text)
-        named = [e for e, name in self._open().items() if _named(name, words)]
+        named = [e for e, name in self._open(timedelta(0)).items() if _named(name, words)]
         if named:
             self._keep({**self.said, **dict.fromkeys(named, dt_util.utcnow().isoformat())})
             rt.speech.note_subjects("rain", *(f"open:{e}" for e in named))
@@ -129,8 +154,7 @@ class Rain:
             self.hass.async_create_task(self.async_check(), eager_start=False)
 
     async def async_rain_due(self) -> bool:
-        weather_id = self.options.get(CONF_BRIEFING_WEATHER) or next(
-            (s.entity_id for s in self.hass.states.async_all("weather")), None)
+        weather_id = self._weather()
         if not weather_id:
             return False
         try:
@@ -181,6 +205,8 @@ class Rain:
         now = dt_util.utcnow()
         if not force and not self._new(self._open(), now):
             return {"skipped": "already said"}
+        if self.raining():
+            return {"rain": True, "open": opened, "said": False, "skipped": "it's already raining"}
         if not await self.async_rain_due():
             return {"rain": False, "open": opened}
         if (self._stopped or generation != self._generation or self.options is not options

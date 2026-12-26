@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"সব বন্ধ করো\" বললে Sentient-এর নিজের সুইচ আর আপনার ডিভাইসের সেটিং আগের মতোই থাকে।",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "দিনের বেলা কেউ বাড়িতে থাকলে আর অ্যালার্ম বন্ধ থাকলে, সীমানার সতর্কতা পাঠানোর আগে ক্যামেরার ছবি দেখা হয়।",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "টাইমলাইন এখন আরও পেছন পর্যন্ত যায়, আর মন্তব্যগুলো একে অন্যের পুনরাবৃত্তি করে না বা আগে থেকেই চালু কিছু চালাতে বলে না।",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D বাড়ি এখন কাজ করে: টিভিতে টোকা দিন, গেটে কারও আসা আবার দেখুন, প্রতিটি ঘরের খরচ জানুন, আর রোদ আসতে দেখুন। বাড়ি কোন দিকে মুখ করে তা বাড়ির নকশা সম্পাদনায় ঠিক করুন।"
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D বাড়ি এখন কাজ করে: টিভিতে টোকা দিন, গেটে কারও আসা আবার দেখুন, প্রতিটি ঘরের খরচ জানুন, আর রোদ আসতে দেখুন। বাড়ি কোন দিকে মুখ করে তা বাড়ির নকশা সম্পাদনায় ঠিক করুন।",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}-এ গ্যাসের ধোঁয়া জমছে। দশ মিনিট জানালা খোলা রাখলে তা চলে যাবে।",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}-এ অনেক গ্যাসের ধোঁয়া জমেছে। একটা জানালা খুলুন, আর কোথা থেকে আসছে দেখুন।",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}-এ তাজা বাতাস সত্যিই দরকার: কার্বন ডাই অক্সাইড খুব বেশি, {b}। এখনই একটা জানালা খুলুন।",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "কেটলি, হিটিং আর আগামীকালের আবহাওয়ার জন্য আর AI লাগে না, আর বৃষ্টির সতর্কতা, দরজার সামনের ছবি ও ডোরবেলের একই লাইন এখন কম।"
 }

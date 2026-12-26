@@ -22,6 +22,8 @@ YES = re.compile(r"^(?:yes|yeah|yep|yup|yea|aye|sure|ok|okay|alright|all right|p
 # A qualifier such as "yes, but tomorrow" needs clarification, never execution.
 PLAIN_YES = re.compile(r"(?:(?:" + YES.pattern.removeprefix("^").removesuffix(r"\b")
                        + r")(?:\s+|$))+(?:thanks|thank you)?", re.I)
+# With a pause between ("Yeah, no."); run together it's as likely to be a mishearing, so the AI reads that.
+YEAH_NO = re.compile(r"^\s*(?:(?:yeah|yep|well|oh|um|uh|er|ah|right|okay|ok)[,.!…]+\s*)+(?=(?:no|nope|nah)\b(?! (?:problem|worries|bother)))", re.I)
 NEGATED = re.compile(r"\b(?:no|not|don'?t|never|n'?t)\b", re.I)
 MAX_WORDS = 8  # longer replies are more than a yes or a no: the AI reads those
 # "Shall I turn it up to 20?" — "Yeah, stick the heating up": a yes that only repeats the question back
@@ -68,7 +70,8 @@ def classify(text: str, language: str | None = None, asked: str | None = None) -
 
     if local := answer(text, language):
         return local
-    words = re.sub(r"[^\w\s']", " ", (text or "").lower()).split()
+    # 26 Dec, live: "Yeah, no." to an offer waited two seconds for the AI. The last word is the answer.
+    words = re.sub(r"[^\w\s']", " ", YEAH_NO.sub("", text or "").lower()).split()
     if not words:
         return None
     said = " ".join(words)

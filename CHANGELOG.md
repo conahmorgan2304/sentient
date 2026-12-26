@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.3.0
+
+- **Everyday requests without the AI.** Simple commands are understood the way people say them: "Can we turn the kettle on, please? I'd love a brew." Switching something on is done straight away when one of your own offers does exactly that, and "turn the heating up" or "down" works for the one heating thermostat, to the temperature an offer uses or by a degree. "Ask first" labels, the never-touch list, what's shared with voice and guarded control still apply. Today's and tomorrow's weather, "will it rain?" and "what did you say?" are answered from the house too, and "Yeah, no." is a no.
+- **Air boxes that make up their carbon dioxide.** Many report their fumes (VOC) reading plus 400 as carbon dioxide. Sentient now spots that, speaks of fumes and quotes no number. Very bad air gets stronger words, once.
+- **Rain.** Nothing is said once it's already raining, about something open for less than ten minutes, or about a gate you haven't chosen. Going in and out of the same door is one warning.
+- **Remarks** no longer claim "I have kept the purifier running" for something Sentient didn't do.
+- **Doorstep pictures.** No look for a parcel when the front door was opened around the visit, unless a parcel is known to be waiting.
+- **Timeline.** One line for one person coming or going, instead of one each for the door, the gate and the doorbell.
+- **Film lines.** A statement that doesn't sound meant for the house gets one short answer with no question, and the speaker stops listening. It's part of "Ask again when a speaker half hears".
+
 ## 2.2.0
 
 The 3D house comes to life. Each part has its own switch in Settings → System → This page, on with the House view:

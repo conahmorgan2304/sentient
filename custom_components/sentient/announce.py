@@ -173,7 +173,7 @@ class Announcements:
                 # not counted as said: a doorbell press straight after must still get through
                 noted = self._skipped.get(item["id"])
                 if not noted or now - noted >= timedelta(seconds=float(item.get("cooldown_seconds") or 0)):
-                    rt.timeline.add("noticed", f"{item['name']}: not announced", why)
+                    rt.timeline.passing(f"{item['name']}: not announced", why)
                     self._skipped[item["id"]] = now
                 if not item.get("also_entities"):
                     self.items.update(item["id"], last=now.isoformat())

@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "「全部關掉」不會動到 Sentient 自己的開關和裝置的設定。",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "白天有人在家且警報關閉時，會先檢查攝影機畫面，再發送有人進入住家範圍的警示。",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "時間軸可以回溯得更久，提醒也不再互相重複，或建議打開已經開著的東西。",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D 房屋現在真的能用了：點按電視、重播門口的來訪、查看每個房間的花費、看陽光照進來。朝向在「編輯房屋配置圖」中設定。"
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D 房屋現在真的能用了：點按電視、重播門口的來訪、查看每個房間的花費、看陽光照進來。朝向在「編輯房屋配置圖」中設定。",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}裡的揮發氣體正在累積。開窗十分鐘就能散去。",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}裡的揮發氣體很多。請打開窗戶，並查看是什麼造成的。",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}真的需要新鮮空氣：二氧化碳非常高，為 {b}。請現在打開窗戶。",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "熱水壺、暖氣和明天的天氣不再需要 AI，下雨警告、門口照片和重複的門鈴紀錄也變少了。"
 }

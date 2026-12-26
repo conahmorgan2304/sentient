@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "عبارة «أطفئ كل شيء» تترك مفاتيح Sentient نفسه وإعدادات أجهزتك كما كانت.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "نهارًا، عندما يكون أحد في المنزل والإنذار مطفأ، تُفحص صورة الكاميرا قبل إرسال تنبيه عن حدود المنزل.",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "يعود السجل الزمني إلى فترة أبعد، ولم تعد الملاحظات تكرر بعضها أو تقترح شيئًا يعمل بالفعل.",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "المنزل ثلاثي الأبعاد يعمل الآن: انقر التلفاز، أعد عرض زيارة عند البوابة، اطّلع على تكلفة كل غرفة، وشاهد الشمس تدخل. حدّد اتجاهه في تعديل مخطط المنزل."
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "المنزل ثلاثي الأبعاد يعمل الآن: انقر التلفاز، أعد عرض زيارة عند البوابة، اطّلع على تكلفة كل غرفة، وشاهد الشمس تدخل. حدّد اتجاهه في تعديل مخطط المنزل.",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "تتراكم الأبخرة في {a}. عشر دقائق مع نافذة مفتوحة ستزيلها.",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "توجد أبخرة كثيرة في {a}. افتح نافذة وتحقق من مصدرها.",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "يحتاج {a} فعلًا إلى هواء نقي: ثاني أكسيد الكربون مرتفع جدًا عند {b}. يُرجى فتح نافذة الآن.",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "لم تعد الغلاية والتدفئة وطقس الغد بحاجة إلى الذكاء الاصطناعي، وقلّت تحذيرات المطر وصور عتبة الباب وأسطر جرس الباب المكررة."
 }

@@ -2102,5 +2102,9 @@
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "「全部消して」と言っても、Sentient自身のスイッチや機器の設定はそのまま残ります。",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "日中、誰かが家にいて警報がオフのときは、敷地内の通知を送る前にカメラの画像を確認します。",
  "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "タイムラインをより前までさかのぼれるようになり、同じ内容の繰り返しや、すでにオンのものの提案がなくなりました。",
- "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3Dの家が動くようになりました。テレビをタップし、門への訪問を再生し、部屋ごとの電気代を見て、差し込む日光を眺められます。家の向きは「家の間取りを編集」で設定します。"
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3Dの家が動くようになりました。テレビをタップし、門への訪問を再生し、部屋ごとの電気代を見て、差し込む日光を眺められます。家の向きは「家の間取りを編集」で設定します。",
+ "There are fumes building up in the {a}. Ten minutes with a window open would clear them.": "{a}に揮発したガスがたまってきています。10分ほど窓を開けると抜けます。",
+ "There are a lot of fumes in the {a}. Open a window, and check what's causing them.": "{a}に揮発したガスがかなりたまっています。窓を開けて、原因を確認してください。",
+ "The {a} really needs fresh air: carbon dioxide is very high, at {b}. Please open a window now.": "{a}は換気が必要です。二酸化炭素が{b}と非常に高くなっています。今すぐ窓を開けてください。",
+ "The kettle, the heating and tomorrow's weather no longer need the AI, and there are fewer rain warnings, doorstep pictures and repeated doorbell lines.": "ケトル、暖房、明日の天気はAIなしで対応するようになり、雨の警告、玄関先の写真、ドアベルの重複した記録も減りました。"
 }

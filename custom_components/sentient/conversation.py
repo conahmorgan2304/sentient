@@ -263,6 +263,7 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         from homeassistant.components.conversation import chat_log
         from homeassistant.helpers import llm
+        from .conversation_quality import TURN
         from .focus import turn_flags
         from .reliability import action_succeeded, tool_payload
         from .security_voice import camera_history_request, checked_calendar_period, named_history_cameras, named_history_hours
@@ -270,7 +271,9 @@ class BackedUpAgent(conversation.ConversationEntity):
         from .voice_id import private_history
 
         flags = turn_flags.get()
-        history_required = camera_history_request(user_input.text) or bool((flags or {}).get("camera_history_required"))
+        overheard = bool((TURN.get(None) or {}).get("overheard"))  # the television mentioning a camera isn't asking
+        history_required = not overheard and (
+            camera_history_request(user_input.text) or bool((flags or {}).get("camera_history_required")))
         history_results = []
         if flags is not None:
             flags["camera_language"] = self._reply_language(user_input) or user_input.language
@@ -844,6 +847,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                     turn_meta["misheard"] = True
                     result = self._plain_reply(user_input, misheard)
                 else:
+                    if self._overheard(user_input, synthetic, from_assist):
+                        turn_meta["overheard"] = True  # one short answer with no question, then the speaker stops
                     result = await self._process_streaming_aware(user_input)
                 if (profiles.PERSONAL_TURN.get() or {}).get("used") and (people := profiles.active(self.hass)) is not None:
                     whose = profiles.CURRENT.get() or profiles.NOBODY
@@ -855,6 +860,8 @@ class BackedUpAgent(conversation.ConversationEntity):
                 profiles.PERSONAL_TURN.reset(personal_token)
                 if self._guest():
                     rt.control.clear_recovery()
+            if turn_meta.get("overheard") and turn_meta.get("agents"):  # answered by the AI, not a rule that knew it
+                result.continue_conversation = False
             if trace is not None:
                 trace['listen'] = result.continue_conversation
                 trace['outcome'] = ('error_reply' if result.response.response_type == intent.IntentResponseType.ERROR
@@ -897,6 +904,15 @@ class BackedUpAgent(conversation.ConversationEntity):
         from . import phrases
 
         return phrases.label(REPLY, self._reply_language(user_input) or user_input.language)
+
+    def _overheard(self, user_input, synthetic: bool, from_assist: bool) -> bool:
+        """A line a speaker heard that wasn't meant for it, going by plain rules (see mishear.overheard)."""
+        from .mishear import CONF_MISHEAR_GUARD, DEFAULT, overheard
+
+        return bool(not synthetic and self._options().get(CONF_MISHEAR_GUARD, DEFAULT)
+                    and (user_input.satellite_id or user_input.device_id or from_assist)
+                    and overheard(user_input.text or "", user_input.language)
+                    and not self._last_said(user_input) and not self._house_question(user_input))
 
     def _can_mute_power(self, result, meta):
         return (meta.get("quiet_power") and self._options().get(CONF_QUIET_POWER)
@@ -1003,6 +1019,8 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         # an answer about what happened waits until something has been looked up: once spoken it can't be tried again
         unchecked = self._options().get(CONF_SELF_CHECK, SELF_CHECK) and about_the_house(user_input.text)
+        if (TURN.get(None) or {}).get("overheard"):
+            unchecked = False
 
         with StreamWatch(log, self.entity_id, self._pronouncer(user_input), no_security_offers=security,
                          impossible=impossible,
@@ -1448,7 +1466,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     result = self._plain_reply(user_input, "Okay.")
                 return await self._localise_result(result, user_input)
         if not explicit and options.get("instant_answers"):
-            from .instant import DATE, OUTSIDE, TIME, WEATHER, async_answer as instant_answer
+            from .instant import DATE, OUTSIDE, SAID, TIME, WEATHER, async_answer as instant_answer
             from .selftest import ENGLISH_ASK
 
             asked = user_input.text.removesuffix(" " + ENGLISH_ASK) if synthetic else user_input.text
@@ -1460,6 +1478,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                 asked = public[0]  # only canonical public questions, no previous answer, identity or permissions
             if said := await instant_answer(self.hass, self._entry.runtime_data, asked, user_input.context,
                                             user_input.device_id, public_only=cautious or changed_speaker,
+                                            last_reply=self._last_said(user_input) if SAID.match(asked) else "",
                                             language=self._reply_language(user_input) or user_input.language):
                 if sessions is not None and (voice_session := sessions.items.get((user_input.conversation_id, *owner))):
                     async with voice_session.lock:
@@ -2233,6 +2252,10 @@ class BackedUpAgent(conversation.ConversationEntity):
                 if (result.response.response_type == intent.IntentResponseType.ERROR
                         or not spoken_text(result.response).strip()):
                     session.request_evidence = None
+                from .conversation_quality import TURN
+
+                if (meta := TURN.get(None) or {}).get("overheard") and meta.get("agents"):
+                    result.continue_conversation = False
                 session.waiting = result.continue_conversation
                 self._record(user_input, session, result)
                 return result
@@ -2445,8 +2468,10 @@ class BackedUpAgent(conversation.ConversationEntity):
             return result, completed, left
         used = attempt.get("tools_used") or []
         lessons = attempt.get("lessons_broken") or {}
+        from .conversation_quality import TURN
+
         why = (self_check.CORRECTED if lessons else self_check.ASK_FIRST) if left else self_check.falls_short(
-            user_input.text, said, looked=bool(used),
+            user_input.text, said, looked=bool(used) or bool((TURN.get(None) or {}).get("overheard")),
             history_missing=bool(flags.get("camera_history_required") and not flags.get("camera_history_results")))
         if why is None:
             return result, completed, left
@@ -2894,7 +2919,9 @@ class BackedUpAgent(conversation.ConversationEntity):
 
         if not options.get(CONF_LOCAL_COMMANDS, DEFAULT) or self._is_selftest(user_input):
             return None
-        if not (asked := jobs(self.hass, user_input.text, options)):
+        offers = getattr(getattr(self._entry.runtime_data, "offers", None), "items", None)
+        offers = list(getattr(offers, "items", None).values()) if isinstance(getattr(offers, "items", None), dict) else []
+        if not (asked := jobs(self.hass, user_input.text, options, offers)):
             return None
         entity_ids = [job.entity_id for job in asked]
         if options.get(CONF_UNDO) and options.get(CONF_GUARDED) and any(e.startswith("light.") for e in entity_ids):
@@ -2905,7 +2932,7 @@ class BackedUpAgent(conversation.ConversationEntity):
                     user.permissions.check_entity(e, POLICY_READ) for e in entity_ids):
                 return None
         rt = self._entry.runtime_data
-        if self._options() is not options or jobs(self.hass, user_input.text, options) != asked:
+        if self._options() is not options or jobs(self.hass, user_input.text, options, offers) != asked:
             return None
         lang = self._reply_language(user_input) or user_input.language
         outcome = await async_run_jobs(self.hass, rt.control, asked, user_input.context, lang)
