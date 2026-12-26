@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Zurück zum ersten Grundriss",
  "Copy or paste a layout": "Grundriss kopieren oder einfügen",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Das ist der ganze Grundriss als Text. Kopiere ihn als Reserve oder füge hier einen anderen ein und verwende ihn.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Ziehe einen Punkt an den Wänden entlang. Er kann auch an eine andere Wand, und eine Tür kann in einen Schuppen oder in den Zaun.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Ziehe einen Punkt an den Wänden entlang. Er kann auch an eine andere Wand, und eine Tür oder ein Tor kann in einen Schuppen oder in den Zaun.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Ziehe eine Lampe, eine Steckdose, eine Kamera, die Treppe oder etwas im Garten.",
  "Add a door": "Tür hinzufügen",
  "Add a window": "Fenster hinzufügen",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Aufbewahrte Erkennungsmetadaten",
  "truck": "Lkw",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Diese Kamera liefert nur Live-Video, und gerade konnte kein Bild daraus aufgenommen werden. Warte einen Moment und tippe dann auf Neues Bild.",
- "Getting a picture from the live video…": "Bild wird aus dem Live-Video geholt…"
+ "Getting a picture from the live video…": "Bild wird aus dem Live-Video geholt…",
+ "Gate": "Tor",
+ "Choose what the house shows": "Wähle, was das Haus zeigt",
+ "Hidden:": "Ausgeblendet:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Entferne das Häkchen bei allem, was du im 3D-Haus nicht möchtest. Es verschwindet aus dem Modell, seinen Listen und Zählungen, und ein Tippen auf den Raum schaltet es nicht mehr. In Home Assistant und auf dem Dashboard ändert sich nichts.",
+ "Plugs and devices": "Steckdosen und Geräte",
+ "Find it by itself": "Selbst finden",
+ "Found by itself:": "Selbst gefunden:",
+ "Hide it from the house": "Im Haus ausblenden"
 }

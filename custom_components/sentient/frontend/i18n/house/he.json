@@ -2089,5 +2089,6 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "אזורי מצלמה ושאלות על מצלמות פועלים עכשיו גם עם מצלמות שמספקות רק וידאו חי, כמו דגמי Nest חדשים יותר.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "אין לי הרשאה להסתכל דרך המצלמה הזו. כדי לאפשר זאת, יש לחשוף את המצלמה ל-Assist בהגדרות העוזרים הקוליים של Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "אפשר לשאול מה נמצא באזור מצלמה, בקול או בתיבת השאלות, ו-Sentient יסתכל דרך המצלמה הזו.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "תנור או מכשיר אחר שאינו פעיל, או שממתין להתחלה מושהית, כבר לא מדווח כפועל."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "תנור או מכשיר אחר שאינו פעיל, או שממתין להתחלה מושהית, כבר לא מדווח כפועל.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "בבית התלת־ממדי חלונות פתוחים נראים עכשיו פתוחים, דלתות יכולות להיות שערים, הרהיטים מפורטים יותר, ואתם בוחרים אילו מכשירים הוא מציג."
 }

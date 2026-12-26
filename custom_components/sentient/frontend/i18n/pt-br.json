@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Voltar à primeira planta",
  "Copy or paste a layout": "Copiar ou colar uma planta",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Esta é a planta inteira em texto. Copie para guardar uma reserva, ou cole outra aqui e use-a.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Arraste um ponto ao longo das paredes. Ele também pode ir para outra parede, e uma porta pode ficar em um galpão ou na cerca.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Arraste um ponto ao longo das paredes. Ele também pode ir para outra parede, e uma porta ou um portão pode ficar em um galpão ou na cerca.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Arraste uma luz, uma tomada, uma câmera, a escada ou qualquer coisa do jardim.",
  "Add a door": "Adicionar uma porta",
  "Add a window": "Adicionar uma janela",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Metadados de detecção retidos",
  "truck": "caminhão",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Esta câmera só fornece vídeo ao vivo, e não foi possível tirar uma imagem dele agora. Aguarde um momento e toque em Nova imagem.",
- "Getting a picture from the live video…": "Obtendo uma imagem do vídeo ao vivo…"
+ "Getting a picture from the live video…": "Obtendo uma imagem do vídeo ao vivo…",
+ "Gate": "Portão",
+ "Choose what the house shows": "Escolha o que a casa mostra",
+ "Hidden:": "Ocultos:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Desmarque o que você não quer na casa 3D. Isso sai do modelo, das listas e das contagens, e tocar em um cômodo não liga nem desliga mais. Nada muda no Home Assistant nem no painel.",
+ "Plugs and devices": "Tomadas e dispositivos",
+ "Find it by itself": "Encontrar sozinho",
+ "Found by itself:": "Encontrado sozinho:",
+ "Hide it from the house": "Ocultar da casa"
 }

@@ -2089,5 +2089,6 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "Miejsca w kamerze i pytania o kamery działają teraz także z kamerami, które udostępniają tylko obraz na żywo, takimi jak nowsze modele Nest.",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "Nie mam pozwolenia na podgląd z tej kamery. Aby na to pozwolić, udostępnij kamerę dla Assist w ustawieniach Asystenci głosowi w Home Assistant.",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "Zapytaj głosem lub w polu pytań, co jest w danym miejscu kamery, a Sentient spojrzy przez tę kamerę.",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Piekarnik lub inne urządzenie, które jest bezczynne albo czeka na opóźniony start, nie jest już zgłaszane jako działające."
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "Piekarnik lub inne urządzenie, które jest bezczynne albo czeka na opóźniony start, nie jest już zgłaszane jako działające.",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "W domu 3D otwarte okna są teraz otwarte, drzwi mogą być furtką, meble mają szczegóły, a Ty wybierasz, które urządzenia pokazuje."
 }

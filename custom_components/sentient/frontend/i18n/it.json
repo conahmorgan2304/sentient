@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Torna alla prima planimetria",
  "Copy or paste a layout": "Copia o incolla una planimetria",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Questa è l’intera planimetria come testo. Copiala per tenerne una di scorta, oppure incollane un’altra qui e usala.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Trascina un punto lungo le pareti. Può passare anche a un’altra parete, e una porta può stare su un capanno o nella recinzione.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Trascina un punto lungo le pareti. Può passare anche a un’altra parete, e una porta o un cancello può stare su un capanno o nella recinzione.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Trascina una luce, una presa, una telecamera, le scale o qualsiasi cosa in giardino.",
  "Add a door": "Aggiungi una porta",
  "Add a window": "Aggiungi una finestra",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Metadati di rilevamento conservati",
  "truck": "camion",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Questa telecamera fornisce solo video dal vivo e al momento non è stato possibile ricavarne un'immagine. Attendi un attimo, poi tocca Nuova immagine.",
- "Getting a picture from the live video…": "Recupero di un'immagine dal video dal vivo…"
+ "Getting a picture from the live video…": "Recupero di un'immagine dal video dal vivo…",
+ "Gate": "Cancello",
+ "Choose what the house shows": "Scegli cosa mostra la casa",
+ "Hidden:": "Nascosti:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Togli la spunta a ciò che non vuoi nella casa 3D. Viene tolto dal modello, dai suoi elenchi e dai suoi conteggi, e toccando una stanza non si accende né si spegne più. In Home Assistant e sulla dashboard non cambia nulla.",
+ "Plugs and devices": "Prese e dispositivi",
+ "Find it by itself": "Trovalo da solo",
+ "Found by itself:": "Trovato da solo:",
+ "Hide it from the house": "Nascondilo dalla casa"
 }

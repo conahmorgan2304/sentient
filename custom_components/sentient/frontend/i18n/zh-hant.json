@@ -1636,7 +1636,7 @@
  "Back to the first layout": "回到最初的配置圖",
  "Copy or paste a layout": "複製或貼上配置圖",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "這是以文字表示的完整配置圖。可複製作為備份，或在此貼上另一個並使用。",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "沿著牆拖動圓點。也可以移到另一面牆，門還可以裝在棚屋或圍籬上。",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "沿著牆拖動圓點。也可以移到另一面牆，門或大門還可以裝在棚屋或圍籬上。",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "拖動燈、插座、攝影機、樓梯或花園裡的任何東西。",
  "Add a door": "新增門",
  "Add a window": "新增窗",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "保留的偵測中繼資料",
  "truck": "卡車",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "此攝影機只提供即時影像,剛才無法從中擷取圖片。請稍候,然後點按「新圖片」。",
- "Getting a picture from the live video…": "正在從即時影像擷取圖片…"
+ "Getting a picture from the live video…": "正在從即時影像擷取圖片…",
+ "Gate": "大門",
+ "Choose what the house shows": "選擇房屋顯示的內容",
+ "Hidden:": "已隱藏：",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "取消勾選你不想在 3D 房屋中看到的項目。它會從模型、清單和計數中移除，點按房間也不再開關它。Home Assistant 和儀表板上不會有任何變更。",
+ "Plugs and devices": "插座與裝置",
+ "Find it by itself": "自動尋找",
+ "Found by itself:": "自動找到：",
+ "Hide it from the house": "從房屋中隱藏"
 }

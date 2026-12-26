@@ -2089,5 +2089,6 @@
  "Camera spots and camera questions now work with cameras that only give live video, such as newer Nest models.": "摄像头区域和摄像头提问现在支持只提供实时视频的摄像头,例如较新的 Nest 型号。",
  "I'm not allowed to look through that camera. To allow it, expose the camera to Assist in Home Assistant's Voice assistants settings.": "我无权查看该摄像头。如需允许,请在 Home Assistant 的语音助手设置中将该摄像头公开给 Assist。",
  "Ask what's at a camera spot, by voice or in the Ask box, and Sentient looks through that camera.": "用语音或在提问框中询问某个摄像头区域有什么,Sentient 会通过该摄像头查看。",
- "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "闲置中或等待延时启动的烤箱及其他电器，不再被报告为正在运行。"
+ "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.": "闲置中或等待延时启动的烤箱及其他电器，不再被报告为正在运行。",
+ "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.": "在 3D 房屋中，开着的窗现在会显示为打开，门可以设为大门，家具更有细节，并且可以选择显示哪些设备。"
 }

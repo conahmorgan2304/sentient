@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Volver al primer plano",
  "Copy or paste a layout": "Copiar o pegar un plano",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Este es todo el plano en texto. Cópialo para tener una copia, o pega otro aquí y úsalo.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Arrastra un punto a lo largo de las paredes. También puede pasar a otra pared, y una puerta puede ir en un cobertizo o en la valla.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Arrastra un punto a lo largo de las paredes. También puede pasar a otra pared, y una puerta o una verja puede ir en un cobertizo o en la valla.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Arrastra una luz, un enchufe, una cámara, la escalera o cualquier cosa del jardín.",
  "Add a door": "Añadir una puerta",
  "Add a window": "Añadir una ventana",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Metadatos de detección conservados",
  "truck": "camión",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Esta cámara solo ofrece vídeo en directo y ahora mismo no se ha podido sacar una imagen de él. Espera un momento y toca Nueva imagen.",
- "Getting a picture from the live video…": "Obteniendo una imagen del vídeo en directo…"
+ "Getting a picture from the live video…": "Obteniendo una imagen del vídeo en directo…",
+ "Gate": "Verja",
+ "Choose what the house shows": "Elige qué muestra la casa",
+ "Hidden:": "Ocultos:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Desmarca lo que no quieras en la casa 3D. Se quita del modelo, de sus listas y de sus recuentos, y al tocar una habitación ya no se enciende ni se apaga. No cambia nada en Home Assistant ni en el panel.",
+ "Plugs and devices": "Enchufes y dispositivos",
+ "Find it by itself": "Encontrarlo solo",
+ "Found by itself:": "Encontrado solo:",
+ "Hide it from the house": "Ocultarlo de la casa"
 }

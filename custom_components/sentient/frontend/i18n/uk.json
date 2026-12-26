@@ -1636,7 +1636,7 @@
  "Back to the first layout": "Повернутися до першого плану",
  "Copy or paste a layout": "Скопіювати або вставити план",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Це весь план у вигляді тексту. Скопіюйте його про запас або вставте сюди інший і використайте його.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Перетягуйте точку вздовж стін. Її можна перенести й на іншу стіну, а двері — поставити в сарай або в паркан.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Перетягуйте точку вздовж стін. Її можна перенести й на іншу стіну, а двері або хвіртку — поставити в сарай або в паркан.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Перетягніть лампу, розетку, камеру, сходи або щось у саду.",
  "Add a door": "Додати двері",
  "Add a window": "Додати вікно",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Збережені метадані виявлення",
  "truck": "вантажівка",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Ця камера дає лише відео наживо, і зараз не вдалося отримати з нього знімок. Зачекайте трохи й натисніть «Новий знімок».",
- "Getting a picture from the live video…": "Отримання знімка з відео наживо…"
+ "Getting a picture from the live video…": "Отримання знімка з відео наживо…",
+ "Gate": "Хвіртка",
+ "Choose what the house shows": "Виберіть, що показує дім",
+ "Hidden:": "Приховано:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "Зніміть позначку з того, що не потрібне в 3D-домі. Воно зникає з моделі, її списків і лічильників, і натискання на кімнату більше його не перемикає. У Home Assistant і на панелі нічого не змінюється.",
+ "Plugs and devices": "Розетки та пристрої",
+ "Find it by itself": "Знайти автоматично",
+ "Found by itself:": "Знайдено автоматично:",
+ "Hide it from the house": "Приховати з дому"
 }

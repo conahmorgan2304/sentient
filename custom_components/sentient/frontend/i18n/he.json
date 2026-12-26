@@ -1636,7 +1636,7 @@
  "Back to the first layout": "חזרה לתוכנית הראשונה",
  "Copy or paste a layout": "העתקה או הדבקה של תוכנית",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "זו כל התוכנית כטקסט. העתיקו אותה לגיבוי, או הדביקו כאן אחרת והשתמשו בה.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "גררו נקודה לאורך הקירות. היא יכולה לעבור גם לקיר אחר, ואפשר לשים דלת במחסן או בגדר.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "גררו נקודה לאורך הקירות. היא יכולה לעבור גם לקיר אחר, ואפשר לשים דלת או שער במחסן או בגדר.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "גררו תאורה, שקע, מצלמה, את המדרגות או כל דבר בגינה.",
  "Add a door": "הוספת דלת",
  "Add a window": "הוספת חלון",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "מטא-נתוני זיהוי שנשמרו",
  "truck": "משאית",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "המצלמה הזו מספקת רק וידאו חי, ולא ניתן היה לקחת ממנו תמונה כרגע. יש להמתין רגע ואז להקיש על תמונה חדשה.",
- "Getting a picture from the live video…": "מתקבלת תמונה מהווידאו החי…"
+ "Getting a picture from the live video…": "מתקבלת תמונה מהווידאו החי…",
+ "Gate": "שער",
+ "Choose what the house shows": "בחרו מה הבית מציג",
+ "Hidden:": "מוסתרים:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "בטלו את הסימון של כל מה שאינכם רוצים בבית התלת־ממדי. הוא יוצא מהמודל, מהרשימות ומהספירות שלו, ולחיצה על חדר כבר לא מדליקה או מכבה אותו. שום דבר לא משתנה ב-Home Assistant או בלוח הבקרה.",
+ "Plugs and devices": "שקעים ומכשירים",
+ "Find it by itself": "למצוא לבד",
+ "Found by itself:": "נמצא לבד:",
+ "Hide it from the house": "הסתרה מהבית"
 }

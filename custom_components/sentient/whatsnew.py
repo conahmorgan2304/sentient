@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.1.0": [
+        "In the 3D house, open windows now swing open, doors can be gates, the furniture has detail, and you choose which devices it shows.",
+    ],
     "2.0.6": [
         "An oven or other appliance that's idle, or waiting for a delayed start, is no longer reported as running.",
     ],

@@ -169,7 +169,7 @@ test("furniture: every kind can be drawn any way round, and a room is furnished 
   }
   // an unturned piece has its back to the front of the house, and a quarter takes it clockwise
   const back = (turn) => kit.blocksOf({kind:"chair", r:[0, 0, 1, 1], turn}).sort((a, b) => b[4] - a[4])[0];
-  assert.deepEqual([0, 2, 4, 6].map((turn) => { const [a, , b, c, , d] = back(turn); return b === 0 && d < .1 ? "N" : a > .9 ? "E" : b > .9 ? "S" : c < .1 ? "W" : "?"; }), ["N", "E", "S", "W"]);
+  assert.deepEqual([0, 2, 4, 6].map((turn) => { const [a, , b, c, , d] = back(turn); return b < .1 && d < .1 ? "N" : a > .9 ? "E" : b > .9 ? "S" : c < .1 ? "W" : "?"; }), ["N", "E", "S", "W"]);
 
   for (const kind of ["kitchen", "dining", "living", "bedroom", "kids", "bath", "study", "plain"]) for (const r of [[0, 0, 4, 3.4], [0, 0, .7, .7], [-2, 1, 0, 6]]) for (let turn = 0; turn < 4; turn++) {
     const pieces = kit.usual({id:"q", f:1, kind, r, turn});
@@ -255,6 +255,55 @@ async function withPage(size, run) {
     server.close();
   }
 }
+
+test("an open window finds its own sensor, and nothing is guessed", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const pair = (openings, contacts) => {
+    const home = {rooms:[{id:"k", area:"kitchen"}, {id:"d", of:"k"}, {id:"b", area:"bed"}, {id:"y", area:"yard", out:1}], openings:openings.map(([name, room, more]) => ({name, room, side:"N", at:.5, w:1, ...more}))};
+    plans.pairContacts(home, contacts.map(([id, name, area, kind = ""]) => ({id, name, area, door:kind === "door", window:kind === "window"})));
+    return home.openings.map((opening) => opening.sensor || "");
+  };
+  assert.deepEqual(pair([["Bedroom window", "b"], ["Dining window", "d"]], [["s.1", "bed window", "bed"], ["s.2", "Kitchen window", "kitchen"]]), ["s.1", "s.2"], "its own room's, also from the other half of an open-plan room");
+  assert.deepEqual(pair([["Kitchen window", "k"], ["Dining window", "d"]], [["s.1", "Dining window", "kitchen"], ["s.2", "Kitchen window", "kitchen"]]), ["s.2", "s.1"], "two in one room go by name");
+  assert.deepEqual(pair([["Left", "k"], ["Right", "k"]], [["s.1", "Window sensor", "kitchen", "window"]]), ["", ""], "two that would do equally well are left alone");
+  assert.deepEqual(pair([["Kitchen window", "k"]], [["s.1", "Fridge", "kitchen"]]), [""], "a fridge isn't a window");
+  assert.deepEqual(pair([["Kitchen window", "k"]], [["s.1", "Frigo", "kitchen"]]), [""], "nor is something that shares no word with it");
+  assert.deepEqual(pair([["Window", "k"]], [["s.1", "Fenster", "kitchen", "window"]]), ["s.1"], "unless Home Assistant says it is a window");
+  assert.deepEqual(pair([["Window", "b", {unwired:1}], ["Window", "k", {sensor:"s.9"}]], [["s.1", "Window", "bed"], ["s.2", "Window", "kitchen"]]), ["", "s.9"], "told to have none, or given one by hand");
+  assert.deepEqual(pair([["Back door", "k", {door:1}], ["Cupboard", "b", {door:1}]], [["s.1", "Back door", "kitchen", "door"], ["s.2", "Wardrobe", "bed", "door"]]), ["s.1", ""], "a door needs nearly the same name");
+  const home = {rooms:[{id:"k", area:"kitchen"}], openings:[{name:"Window", room:"k", sensor:"s.1", auto:1}]};
+  plans.pairContacts(home, []);
+  assert.deepEqual(home.openings, [{name:"Window", room:"k"}], "worked out again each time");
+});
+
+test("what is hidden isn't in the house, and a gate is a gate where it is picked", async () => {
+  const plans = await import(pathToFileURL(join(root, "sentient-dashboard-house-plan.js")));
+  const hass = makeHome(), stock = plans.inventory(hass, {lights:["light.cucina", "light.salotto"], devices:["switch.kettle"], contacts:["binary_sensor.back"]});
+  const plan = plans.firstPlan(hass, stock), before = structuredClone(plan);
+  const seen = (home) => [...home.lamps, ...home.looseLamps, ...home.things, ...home.looseThings].map((row) => row.id).sort();
+  assert.deepEqual(seen(plans.houseOf(hass, stock, plan)), ["light.cucina", "light.salotto", "switch.kettle"]);
+  assert.deepEqual(seen(plans.houseOf(hass, stock, {...plan, hidden:["switch.kettle", "light.cucina"]})), ["light.salotto"]);
+  assert.deepEqual(plan, before, "the saved layout itself isn't changed");
+  const yard = {out:1}, room = {}, door = {door:1};
+  assert.deepEqual([[door, yard], [door, room], [{...door, gate:1}, room], [{...door, gate:0}, yard], [{gate:1}, room]].map(([opening, host]) => plans.isGate(opening, host)), [true, false, true, false, false]);
+});
+
+test("every piece of furniture has parts of its own, inside its own space", async () => {
+  const kit = await import(pathToFileURL(join(root, "sentient-dashboard-house-furniture.js")));
+  const looks = new Map();
+  for (const [kind, [, w, d]] of Object.entries(kit.FURNITURE)) {
+    const blocks = kit.blocksOf({kind, r:[0, 0, w, d], turn:0});
+    assert(blocks.length >= 3, `${kind} is more than a box`);
+    for (const [a, low, b, c, high, e] of blocks) {
+      assert([a, low, b, c, high, e].every(Number.isFinite), kind);
+      assert(a >= -.08 && b >= -.08 && c <= w + .08 && e <= d + .08 && low >= -.001 && high > low, `${kind} keeps to its place: ${[a, low, b, c, high, e]}`);
+    }
+    assert(blocks.every((block) => kit.STUFF[block[7] || 0]), `${kind} is made of something`);
+    const look = JSON.stringify(blocks.map((block) => [...block].map((v) => Math.round(v * 50))));
+    assert(!looks.has(look), `${kind} looks like ${looks.get(look)}`);
+    looks.set(look, kind);
+  }
+});
 
 test("the opt-in room evidence follows focus and is cleared when access is withdrawn", async () => withPage(
   {width:1280, height:820}, async ({page, open}) => {
@@ -419,6 +468,70 @@ for (const size of [{width:1280, height:800}, {width:390, height:844}]) {
       assert.deepEqual(crossing(await drawn(page)), []);
     }
     assert(Math.abs(widths[1] - widths[0]) < 3, `a garden takes nothing from the rooms: ${widths}`);
+  }));
+  test(`devices are hidden and shown again, a door is made a gate, and an open window is drawn open (${size.width} wide)`, async () => withPage(size, async ({page, open}) => {
+    await open(true);
+    await page.evaluate(() => {
+      const states = {...card._hass.states}, entities = {...card._hass.entities};
+      const stamp = new Date().toISOString();
+      states["binary_sensor.letto"] = {entity_id:"binary_sensor.letto", state:"on", attributes:{friendly_name:"Bedroom window", device_class:"opening"}, last_changed:stamp, last_updated:stamp};
+      entities["binary_sensor.letto"] = {entity_id:"binary_sensor.letto", area_id:"letto"};
+      card.hass = {...card._hass, states, entities};
+    });
+    await page.waitForFunction(() => card._profile.contacts.includes("binary_sensor.letto"));
+    // a layout drawn by hand, whose bedroom window was never told which sensor is its own
+    await page.evaluate(async () => {
+      const m = await import("/sentient_frontend/sentient-dashboard-house-plan.js"), plan = m.firstPlan(card._hass, m.inventory(card._hass, {lights:card._profile.lights, contacts:["binary_sensor.back"]}));
+      plan.openings = plan.openings.filter((o) => o.door || o.room !== plan.rooms.find((room) => room.name === "Bedroom").id);
+      plan.openings.push({id:"mine", name:"Bedroom window", room:plan.rooms.find((room) => room.name === "Bedroom").id, side:"N", at:.5, w:1.2});
+      settings.house = {plan};
+      for (const notify of subscribers) notify();
+    });
+    await page.waitForFunction(() => card._settings.settings.house.plan);
+    await page.evaluate(() => {edit();});
+    const editor = page.locator(".house-editor"), peek = () => page.evaluate(() => document.querySelector(".house-editor").editor.peek());
+    await page.waitForFunction(() => document.querySelector(".house-editor")?.editor);
+    const plan = async () => (await peek()).plan, dots = () => editor.locator("svg .dot").count();
+
+    await editor.locator("[data-mode=things]").click();
+    const all = await dots(), list = editor.locator("details.show");
+    assert.equal(await list.locator("#e-hidden").isVisible(), false);
+    await list.locator("summary").click();
+    assert.equal(await list.locator('[data-show="light.cucina"]').isChecked(), true);
+    await list.locator('[data-show="switch.kettle"]').uncheck();
+    await list.locator('[data-show="light.cucina"]').uncheck();
+    assert.deepEqual([(await plan()).hidden, await dots(), await list.locator("#e-hidden b").textContent()], [["switch.kettle", "light.cucina"], all - 2, "2"]);
+    await list.locator('[data-show="light.cucina"]').check();
+    assert.deepEqual([(await plan()).hidden, await dots()], [["switch.kettle"], all - 1]);
+    await editor.locator("[data-e=undo]").click();
+    assert.deepEqual((await plan()).hidden, ["switch.kettle", "light.cucina"], "it can be undone");
+    await editor.locator("[data-e=redo]").click();
+
+    await editor.locator("[data-mode=doors]").click();
+    await editor.locator("[data-e=door]").click();
+    await editor.locator("[data-s=door]").selectOption("gate");
+    let made = (await plan()).openings.at(-1);
+    assert.deepEqual([made.door, made.gate], [1, 1]);
+    await editor.locator("[data-s=door]").selectOption("window");
+    made = (await plan()).openings.at(-1);
+    assert.deepEqual([made.door || 0, made.gate], [0, undefined]);
+    await editor.locator("[data-s=door]").selectOption("gate");
+    assert.equal((await plan()).openings.at(-1).gate, 1);
+    await editor.locator("[data-mode=doors]").click();
+    await editor.locator("[data-e=window]").click();
+    await editor.locator("[data-s=sensor]").selectOption("none");
+    assert.equal((await plan()).openings.at(-1).unwired, 1);
+    await editor.locator("[data-e=save]").click();
+    await page.waitForFunction(() => window.saved);
+    const kept = await page.evaluate(() => saved.plan);
+    assert.deepEqual(kept.hidden, ["switch.kettle"]);
+    assert(!JSON.stringify(kept).includes('"auto"') && !kept.openings.some((opening) => opening.sensor === "binary_sensor.letto"), "a sensor it found by itself isn't written into the layout");
+
+    await page.locator("[data-house]").click();
+    await page.waitForFunction(() => card._house?.showing && card._house.inspect().baked);
+    const {things, drawnOpen} = await page.evaluate(() => card._house.inspect());
+    assert.equal(things, 0);
+    assert.deepEqual(drawnOpen.sort(), ["door binary_sensor.back", "window binary_sensor.letto"]);
   }));
   test(`gates, shed doors and cameras are put in place, and a garden opens when it is tapped (${size.width} wide)`, async () => withPage(size, async ({page, open}) => {
     await open(true);

@@ -4,7 +4,7 @@
  * along the walls, put the stairs, the lamps and the garden things where they are. Nothing is kept until Save, which sends the
  * layout to Sentient's own settings; every screen showing the house view then draws the new one.
  */
-import { SIGHT, hostOf, houseOf, inFront, inventory, isLow, kindOf, picture, pictureOf, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { SIGHT, hostOf, houseOf, inFront, inventory, isGate, isLow, kindOf, pairContacts, picture, pictureOf, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
 import { FURNITURE, blocksOf, isFurniture, swing, turned, usual } from "./sentient-dashboard-house-furniture.js";
 import { EDITOR_CSS, useFont } from "./sentient-dashboard-house-style.js";
 const KINDS = [
@@ -46,7 +46,7 @@ const copy = (v) => JSON.parse(JSON.stringify(v)),
 const KEEP = {
   floors: ["id", "name"],
   rooms: ["id", "name", "f", "r", "kind", "area", "of", "turn", "hub", "out", "own"],
-  openings: ["id", "name", "room", "side", "at", "w", "door", "inner", "sensor"],
+  openings: ["id", "name", "room", "side", "at", "w", "door", "gate", "inner", "sensor", "unwired"],
   stairs: ["id", "f", "r", "up"],
   items: ["id", "name", "kind", "f", "r", "turn"],
 };
@@ -55,22 +55,26 @@ const planOf = (P) => ({
   ...Object.fromEntries(
     Object.entries(KEEP).map(([part, keys]) => [
       part,
-      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "").map((k) => [k, row[k]]))),
+      P[part].map((row) => Object.fromEntries(keys.filter((k) => row[k] !== undefined && row[k] !== "" && !(k === "sensor" && row.auto)).map((k) => [k, row[k]]))), // a sensor found by itself isn't saved: it is found again
     ]),
   ),
-  places: Object.fromEntries(
-    [...P.lamps, ...P.things, ...P.cameras]
-      .filter((d) => d.set)
-      .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far }) }]),
-  ),
+  ...(P.hidden.length && { hidden: P.hidden }),
+  places: {
+    ...P.stash, // where hidden things stood, for when they are shown again
+    ...Object.fromEntries(
+      [...P.lamps, ...P.things, ...P.cameras]
+        .filter((d) => d.set)
+        .map((d) => [d.id, { room: d.room, p: d.p, ...(d.area && { area: d.area }), ...(isCamera(d) && { aim: d.aim, h: d.h, wide: d.wide, far: d.far }) }]),
+    ),
+  },
 });
 
 /* hass: Home Assistant. stock: the house's things (inventory). saved: the layout kept in Settings, or nothing yet.
    save(plan or null) keeps it; done(changed) is called once the editor has closed. */
 export function editor({ el, root, hass, stock, saved, save, done }) {
   const load = (plan) => {
-      const { floors, rooms, openings, stairs, items, lamps, things, cameras } = houseOf(hass, stock, plan);
-      return { floors, rooms, openings, stairs, items, lamps, things, cameras };
+      const { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, places } = houseOf(hass, stock, plan);
+      return { floors, rooms, openings, stairs, items, lamps, things, cameras, hidden, stash: Object.fromEntries(Object.entries(places).filter(([id]) => hidden.includes(id))) };
     },
     first = JSON.stringify(planOf(load(null)));
   const sensed = (id) => !!P.openings.find((o) => o.id === id)?.sensor,
@@ -92,6 +96,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
     asked = false,
     busy = false,
     kept = "",
+    listed = false,
     fit = true,
     s = 40,
     ox = 0,
@@ -167,6 +172,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
   const settleDoor = (o) => {
     const r = host(o.room);
     if (isLow(r)) o.door = 1;
+    if (!o.door) delete o.gate;
     o.inner = !isLow(r) && o.door && !sensed(o.id) && across(r, o.side, o.at) ? 1 : 0;
   };
   const FLIP = { N: "S", S: "N", E: "W", W: "E" };
@@ -197,6 +203,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
   function commit() {
     const b = before;
     before = null;
+    if (b) pairContacts(P, stock.contacts);
     if (!b || b === JSON.stringify(P)) return;
     undo.push(b);
     if (undo.length > 80) undo.shift();
@@ -535,6 +542,13 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
     for (const o of standing().sort((a, b) => (b.kind === "rug") - (a.kind === "rug"))) {
       let d = "";
       for (const q of blocksOf(o).sort((a, b) => a[4] - b[4])) {
+        if (q.bit && Math.max(q[3] - q[0], q[5] - q[2]) < 0.12) continue; // a handle is a speck from up here
+        if (q.round === 1) {
+          const [x, z] = q.about ? swing([(q[0] + q[3]) / 2, (q[2] + q[5]) / 2], q.about) : [(q[0] + q[3]) / 2, (q[2] + q[5]) / 2],
+            r = ((q[3] - q[0]) / 2) * s;
+          d += `<path d="M${(X(x) - r).toFixed(1)} ${Y(z).toFixed(1)}a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(2 * r).toFixed(1)} 0a${r.toFixed(1)} ${r.toFixed(1)} 0 1 0 ${(-2 * r).toFixed(1)} 0Z"/>`;
+          continue;
+        }
         const c = [
           [q[0], q[2]],
           [q[3], q[2]],
@@ -589,7 +603,12 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
       if (o.door && mode === "doors") {
         const dir = "NW".includes(o.side) ? 1 : -1,
           len = o.w * s * dir;
-        h += `<path d="M${pt(a)}L${pt(a, len)}" class="leaf${c}"/><path d="M${pt(a, len)}Q${pt(b, len)} ${pt(b)}" class="swing${c}"/>`;
+        if (isGate(o, r)) {
+          // bars across the gap, so it can be told from a door
+          let bars = `M${pt(a, -5)}L${pt(a, 5)}M${pt(b, -5)}L${pt(b, 5)}`;
+          for (let i = 1; i < 5; i++) bars += `M${pt(a + ((b - a) * i) / 5, -3)}L${pt(a + ((b - a) * i) / 5, 3)}`;
+          h += `<path d="${bars}M${pt(a)}L${pt(b)}" class="leaf${c}"/>`;
+        } else h += `<path d="M${pt(a)}L${pt(a, len)}" class="leaf${c}"/><path d="M${pt(a, len)}Q${pt(b, len)} ${pt(b)}" class="swing${c}"/>`;
       } else if (!o.door)
         h += `<path d="M${pt(a, -3)}L${pt(b, -3)}M${pt(a, 3)}L${pt(b, 3)}M${pt(a, -3)}L${pt(a, 3)}M${pt(b, -3)}L${pt(b, 3)}" class="pane${c}"/>`;
       if (mode === "doors") {
@@ -644,7 +663,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
   function panel() {
     if (!on) return;
     const o = find(sel),
-      loose = stock.cameras.filter((c) => !P.cameras.some((q) => q.id === c.id)),
+      loose = stock.cameras.filter((c) => !P.hidden.includes(c.id) && !P.cameras.some((q) => q.id === c.id)),
       bad = clashes();
     let h = "";
     if (swap && o) h = `<p>Tap the room to swap it with.</p><div class="row"><button data-e="noswap">Cancel</button></div>`;
@@ -654,20 +673,20 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
           () => `<p>Tap a room, then drag it or the dots on its edges. Outside walls don’t have to line up.</p><div class="row"><button data-e="room">Add a room</button>${P.floors.length < 4 ? '<button data-e="up">Add a floor</button>' : ""}${P.floors.length > 1 ? '<button data-e="down">Remove this floor</button>' : ""}<button data-e="reset">Back to the first layout</button></div><label>Name of this floor<input class="nm" data-floor value="${esc(P.floors[f].name)}" maxlength="60" enterkeyhint="done"></label>
         <details><summary>Copy or paste a layout</summary><p>This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.</p><textarea spellcheck="false" aria-label="Copy or paste a layout">${esc(JSON.stringify(planOf(P)))}</textarea><div class="row"><button data-e="copy">Copy</button><button data-e="paste">Use this layout</button></div></details>`,
         doors: () =>
-          `<p>Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.</p><div class="row"><button data-e="door">Add a door</button><button data-e="window">Add a window</button>${here().some((r) => r.out) ? '<button data-e="gate">Add a gate</button>' : ""}${P.items.some((q) => q.f === f && q.kind === "shed") ? '<button data-e="sheddoor">Add a shed door</button>' : ""}</div>`,
+          `<p>Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.</p><div class="row"><button data-e="door">Add a door</button><button data-e="window">Add a window</button><button data-e="gate">Add a gate</button>${P.items.some((q) => q.f === f && q.kind === "shed") ? '<button data-e="sheddoor">Add a shed door</button>' : ""}</div>`,
         furniture: () =>
           `<p>Tap a piece, then drag it where it goes, or add another.</p><div class="row add">${Object.entries(FURNITURE)
             .map(([k, [n]]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`)
             .join("")}</div>`,
         things: () =>
-          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}`,
+          `<p>Drag a light, a plug, a camera, the stairs or anything in the garden.</p><div class="row">${ADD.map(([k, n]) => `<button data-add="${k}">${picture("plus")}<span>${n}</span></button>`).join("")}</div>${loose.length ? `<p>Put a camera on the house:</p><div class="row">${loose.map((c) => `<button data-watch="${esc(c.id)}">${picture("camera")}${own(c.name)}</button>`).join("")}</div>` : ""}<details class="show" ${listed ? "open" : ""}><summary><span>Choose what the house shows</span><span id="e-hidden" ${P.hidden.length ? "" : "hidden"}> · <span>Hidden:</span> <b data-no-i18n>${P.hidden.length}</b></span></summary><p>Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.</p>${showable()}</details>`,
       }[mode]();
     else if (sel.t === "room") {
       const [a, b, c, d] = o.r,
         mains = P.rooms.filter((r) => !r.of && r !== o && r.f === o.f && !r.out);
       h = `${o.of ? `<p class="big">${own(label(o))}</p>` : named(o.name, "Name")}<div class="nums">${num("w", "Across", c - a)}${num("d", "Front to back", d - b)}${o.of ? "" : `<label>Home Assistant area<select data-s="area"><option value="">None</option>${areas.map(([id, n]) => `<option value="${esc(id)}" ${id === o.area ? "selected" : ""} data-no-i18n>${esc(n)}</option>`).join("")}</select></label>`}<label>Furnished as<select data-s="kind">${KINDS.map(([k, n]) => `<option value="${k}" ${k === o.kind ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Part of<select data-s="of"><option value="">A room of its own</option>${mains.map((r) => `<option value="${esc(r.id)}" ${r.id === o.of ? "selected" : ""} data-no-i18n>${esc(r.name)}</option>`).join("")}</select></label></div><div class="row"><button data-e="swap">Swap with another room</button>${o.own ? '<button data-e="usual">Put the usual furniture back</button>' : o.kind === "none" || o.out ? "" : '<button data-e="turn">Turn the furniture</button>'}${bin("Remove")}</div><label class="tick"><input type="checkbox" data-s="follow" ${follow ? "checked" : ""}><span>The room on the other side of a wall moves with it</span></label>`;
     } else if (sel.t === "door")
-      h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}${isLow(host(o.room)) ? "" : `<label>Type<select data-s="door"><option value="1" ${o.door ? "selected" : ""}>Door</option><option value="" ${o.door ? "" : "selected"}>Window</option></select></label>`}<label>Contact sensor<select data-s="sensor"><option value="">None</option>${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div><p>With a contact sensor, the house shows when it’s open.</p><div class="row">${bin("Remove")}</div>`;
+      h = `${named(o.name, "Name")}<div class="nums">${num("o", "Width", o.w)}<label>Type<select data-s="door">${[["door", "Door", o.door && !isGate(o, host(o.room))], ...(isLow(host(o.room)) ? [] : [["window", "Window", !o.door]]), ["gate", "Gate", isGate(o, host(o.room))]].map(([k, n, now]) => `<option value="${k}" ${now ? "selected" : ""}>${n}</option>`).join("")}</select></label><label>Contact sensor<select data-s="sensor">${o.inner ? '<option value="">None</option>' : `<option value="" ${(!o.sensor && !o.unwired) || o.auto ? "selected" : ""}>Find it by itself</option><option value="none" ${o.unwired ? "selected" : ""}>None</option>`}${stock.contacts.map((c) => `<option value="${esc(c.id)}" ${c.id === o.sensor && !o.auto ? "selected" : ""} data-no-i18n>${esc(c.name)}</option>`).join("")}</select></label></div>${o.auto ? `<p><span>Found by itself:</span> ${own(stock.contacts.find((c) => c.id === o.sensor)?.name)}</p>` : ""}<p>With a contact sensor, the house shows when it’s open.</p><div class="row">${bin("Remove")}</div>`;
     else if (sel.t === "item" && isFurniture(o)) {
       const flat = (o.turn >> 1) % 2;
       h = `<p class="big">${FURNITURE[o.kind][0]}</p><div class="nums">${num(flat ? "d" : "w", "Wide", flat ? o.r[3] - o.r[1] : o.r[2] - o.r[0])}${num(flat ? "w" : "d", "Deep", flat ? o.r[2] - o.r[0] : o.r[3] - o.r[1])}</div><div class="row"><button data-e="twist">Turn it</button><button data-e="twin">Add another</button>${bin("Remove")}</div>`;
@@ -678,7 +697,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
     else if (sel.t === "camera")
       h = `<p class="big">${own(o.name)}</p><p>Drag the camera to where it is fixed. Drag the dot at the end of its view to turn it.</p><div class="nums">${num("h", "Height", o.h)}${num("far", "How far it sees", o.far)}${num("wide", "How wide it sees (°)", o.wide)}</div><div class="row">${bin("Take it off the house")}</div>`;
     else
-      h = `<p class="big">${own(o.name)}</p><p>Drag it to where it really is, in any room on this floor.</p>`;
+      h = `<p class="big">${own(o.name)}</p><p>Drag it to where it really is, in any room on this floor.</p><div class="row"><button data-e="hide">Hide it from the house</button></div>`;
     if (bad.length && !swap)
       h =
         `<p class="warnline"><span>These rooms overlap:</span> ${own(
@@ -692,6 +711,29 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
     for (const b of el.querySelectorAll("[data-mode]")) b.setAttribute("aria-pressed", b.dataset.mode === mode);
     for (const b of el.querySelectorAll("[data-f]")) b.setAttribute("aria-pressed", +b.dataset.f === f);
     tell();
+  }
+  /* every light, device and camera the house can show, by kind and then by name, with a tick for the ones it does */
+  const showable = () =>
+    [
+      ["Lights", stock.lamps],
+      ["Plugs and devices", stock.things.filter((d) => !d.setting || P.hidden.includes(d.id) || P.things.some((q) => q.id === d.id))],
+      ["Cameras", stock.cameras],
+    ]
+      .filter(([, list]) => list.length)
+      .map(
+        ([n, list]) =>
+          `<h3>${n}</h3>${[...list]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .map((d) => `<label class="tick"><input type="checkbox" data-show="${esc(d.id)}" ${P.hidden.includes(d.id) ? "" : "checked"}><span data-no-i18n>${esc(d.name)}${d.area ? `<small>${esc(areas.find((a) => a[0] === d.area)?.[1] || "")}</small>` : ""}</span></label>`)
+            .join("")}`,
+      )
+      .join("");
+  /* hidden or shown again: where it stood is kept either way */
+  function show(id, yes) {
+    const plan = planOf(P);
+    plan.hidden = P.hidden.filter((q) => q !== id);
+    if (!yes) plan.hidden.push(id);
+    P = load(plan);
   }
   const floors = () => {
     q$("#e-floors").innerHTML = P.floors.map((q, i) => `<button type="button" data-f="${i}" data-no-i18n>${esc(q.name)}</button>`).join("");
@@ -1275,13 +1317,22 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
       gate: () => {
         // in the fence furthest from the house, which is where a garden's gate usually is
         const r = here().filter((q) => q.out).sort((a, b) => size(b.r) - size(a.r))[0];
-        added({ name: "Gate", room: r.id, side: inFront(P, r) ? "N" : "S", at: 0.5, w: 1, door: 1 });
+        if (!r) return opening(1, 1);
+        const side = inFront(P, r) ? "N" : "S",
+          far = r.r[2] - r.r[0],
+          clear = (at) => !P.openings.some((o) => o.room === r.id && o.side === side && Math.abs(o.at - at) * far < (o.w + 1) / 2);
+        added({ name: "Gate", room: r.id, side, at: [0.5, 0.3, 0.7, 0.15, 0.85].find(clear) ?? 0.5, w: 1, door: 1, gate: 1 });
       },
       sheddoor: () => {
         const c = centre(),
           r = P.items.filter((q) => q.f === f && q.kind === "shed").sort((a, b) => Math.hypot(middle(a.r)[0] - c[0], middle(a.r)[1] - c[1]) - Math.hypot(middle(b.r)[0] - c[0], middle(b.r)[1] - c[1]))[0];
         added({ name: "Shed door", room: r.id, side: r.r[2] - r.r[0] > r.r[3] - r.r[1] ? "S" : middle(r.r)[0] < 0 ? "E" : "W", at: 0.5, w: 0.8, door: 1 });
       },
+      hide: () =>
+        act(() => {
+          show(o.id, false);
+          sel = null;
+        }),
       bin: () => {
         if (sel.t === "room") return removeRoom(o);
         act(() => {
@@ -1320,11 +1371,11 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
       fit = true;
       sel = { t: "door", id: o.id };
     });
-  const opening = (door) =>
+  const opening = (door, gate) =>
     act(() => {
       const n = nearestWall(centre(), door ? 0.8 : 1.2);
       if (!n) return;
-      const o = { id: "o" + uid(), name: door ? "Door" : "Window", room: n.room, side: n.side, at: n.at, w: door ? 0.8 : 1.2, ...(door && { door }) };
+      const o = { id: "o" + uid(), name: gate ? "Gate" : door ? "Door" : "Window", room: n.room, side: n.side, at: n.at, w: door ? 0.8 : 1.2, ...(door && { door }), ...(gate && { gate }) };
       P.openings.push(o);
       settleDoor(o);
       sel = { t: "door", id: o.id };
@@ -1366,6 +1417,16 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
       panel();
       return draw();
     }
+    if (x.dataset.show) {
+      // the list stays where it is, so several can be ticked one after another
+      mark();
+      show(x.dataset.show, x.checked);
+      commit();
+      const n = q$("#e-hidden");
+      n.hidden = !P.hidden.length;
+      n.lastElementChild.textContent = P.hidden.length;
+      return draw();
+    }
     if (x.dataset.s === "follow") {
       follow = x.checked;
       return;
@@ -1386,13 +1447,19 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
       }
       if (x.dataset.s === "sensor") {
         for (const q of P.openings) if (q.sensor === x.value) delete q.sensor;
-        if (x.value) o.sensor = x.value;
-        else delete o.sensor;
+        delete o.auto;
+        delete o.unwired;
+        delete o.sensor;
+        if (x.value === "none") o.unwired = 1;
+        else if (x.value) o.sensor = x.value;
         settleDoor(o);
         return;
       }
       if (x.dataset.s === "door") {
-        o.door = x.value ? 1 : 0;
+        o.door = x.value === "window" ? 0 : 1;
+        if (x.value === "window") delete o.gate;
+        else o.gate = x.value === "gate" ? 1 : 0;
+        if (!o.gate && !host(o.room).out) delete o.gate; // only a fence needs to be told that it is a door
         settleDoor(o);
       }
       if (x.dataset.s === "of") {
@@ -1436,6 +1503,7 @@ export function editor({ el, root, hass, stock, saved, save, done }) {
   el.onclick = press;
   el.oninput = typed;
   el.onchange = chosen;
+  el.addEventListener("toggle", (e) => e.target.matches?.("details.show") && e.target.isConnected && (listed = e.target.open), true);
   el.onkeydown = (e) => {
     e.stopPropagation();
     if (e.key === "Enter" && e.target.tagName === "INPUT") e.target.blur();

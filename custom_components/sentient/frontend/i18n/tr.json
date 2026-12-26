@@ -1636,7 +1636,7 @@
  "Back to the first layout": "İlk plana dön",
  "Copy or paste a layout": "Plan kopyala veya yapıştır",
  "This is the whole layout as text. Copy it to keep a spare, or paste another one here and use it.": "Bu, planın tamamının metin hali. Yedek için kopyalayın ya da buraya başka birini yapıştırıp kullanın.",
- "Drag a dot along the walls. It can move to another wall too, and a door can go on a shed or in the fence.": "Noktayı duvarlar boyunca sürükleyin. Başka bir duvara da geçebilir; kapı bir kulübeye ya da çite de konabilir.",
+ "Drag a dot along the walls. It can move to another wall too, and a door or a gate can go on a shed or in the fence.": "Noktayı duvarlar boyunca sürükleyin. Başka bir duvara da geçebilir; kapı veya bahçe kapısı bir kulübeye ya da çite de konabilir.",
  "Drag a light, a plug, a camera, the stairs or anything in the garden.": "Bir lambayı, prizi, kamerayı, merdiveni veya bahçedeki herhangi bir şeyi sürükleyin.",
  "Add a door": "Kapı ekle",
  "Add a window": "Pencere ekle",
@@ -1805,5 +1805,13 @@
  "retained detector metadata": "Saklanan algılama üst verileri",
  "truck": "kamyon",
  "This camera only gives live video, and no picture could be taken from it just now. Wait a moment, then tap New picture.": "Bu kamera yalnızca canlı video veriyor ve şu anda ondan bir görüntü alınamadı. Biraz bekleyin, ardından Yeni görüntü'ye dokunun.",
- "Getting a picture from the live video…": "Canlı videodan görüntü alınıyor…"
+ "Getting a picture from the live video…": "Canlı videodan görüntü alınıyor…",
+ "Gate": "Bahçe kapısı",
+ "Choose what the house shows": "Evin ne göstereceğini seçin",
+ "Hidden:": "Gizlenen:",
+ "Untick anything you don’t want in the 3D house. It is taken out of the model, its lists and its counts, and tapping a room no longer switches it. Nothing changes in Home Assistant or on the dashboard.": "3D evde istemediklerinizin işaretini kaldırın. Modelden, listelerinden ve sayılarından çıkarılır; odaya dokunmak artık onu açıp kapatmaz. Home Assistant'ta veya panoda hiçbir şey değişmez.",
+ "Plugs and devices": "Prizler ve cihazlar",
+ "Find it by itself": "Kendisi bulsun",
+ "Found by itself:": "Kendisi buldu:",
+ "Hide it from the house": "Evden gizle"
 }
