@@ -1,5 +1,5 @@
 """Figures the AI is about to say are checked against what it looked up, whether or not the reply starts early."""
-from time import monotonic
+from time import process_time
 from unittest.mock import Mock
 
 import pytest
@@ -92,11 +92,11 @@ def test_a_time_in_the_instructions_is_fair_to_repeat():
 
 def test_a_big_result_is_still_quick():
     checker = fact_check.Checker("What changed?")
-    began = monotonic()
+    began = process_time()  # its own work, not how busy the computer running the tests is
     checker.told({"changes": [{"device": f"Light {i}", "when": "Fri 18 Dec 16:40", "from": "off", "to": "on"} for i in range(1500)]})
     for _ in range(10):
         checker.doubtful("The back door opened three times today, last at 16:40.")
-    assert monotonic() - began < 0.5
+    assert process_time() - began < 0.5
 
 
 async def test_switched_off_nothing_is_changed(reply, assist):  # noqa: F811

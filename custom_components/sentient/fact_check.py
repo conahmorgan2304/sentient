@@ -15,6 +15,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import datetime
+from functools import lru_cache
 import re
 from typing import Any
 
@@ -53,6 +54,7 @@ _NOT_COUNTS = {"hours", "limit", "version", "id", "battery", "surprise", "confid
 _COUNTED = re.compile(r"count|times|number|total|_used$|^all_")
 _BOUNDS = {"from", "to", "period", "record_starts", "hours"}  # what was asked for, not what happened...
 _ITS_OWN = {"from", "to"}  # ...except in one row of a list, or as a figure: when a visit began, what a room warmed from
+_MAY_COUNT = re.compile(r"\d|\b(?:once|twice|hour|midnight|noon|midday|half|quarter)", re.I)  # anything below can only match with one of these
 _SENTENCE = re.compile(r".+?(?:[.!?]+(?=\s|$)|$)\s*", re.S)
 
 
@@ -71,9 +73,12 @@ class Figure:
     said: str
 
 
-def figures(text: str) -> list[Figure]:
+@lru_cache(maxsize=2048)  # a list of changes repeats the same few names and times over and over
+def figures(text: str) -> tuple[Figure, ...]:
     """Every count, time, length of time, temperature and percentage stated in *text*."""
     text = _digits(text)
+    if not _MAY_COUNT.search(text):
+        return ()
     out: list[Figure] = []
 
     def take(pattern: re.Pattern, make) -> None:
@@ -112,7 +117,7 @@ def figures(text: str) -> list[Figure]:
     take(_LENGTH, length)
     take(_TIMES, lambda m: ("count", (float(m[1]) if m[1] else 1.0 if m[2].lower() == "once" else 2.0,)))
     take(_THINGS, lambda m: ("count", (float(m[1]),)))
-    return out
+    return tuple(out)
 
 
 @dataclass(slots=True)
@@ -260,7 +265,7 @@ class Checker:
             return []
         now = now or dt_util.utcnow()
         low = _name(sentence)
-        named = [name for name in self.evidence.about if len(name) > 2 and re.search(rf"\b{re.escape(name)}\b", low)]
+        named = [name for name in self.evidence.about if len(name) > 2 and name in low and re.search(rf"\b{re.escape(name)}\b", low)]
         named = [name for name in named if not any(name != other and name in other for other in named)]
         rough, total = bool(_ROUGH.search(sentence)), bool(_TOTAL.search(sentence))
         out = []
