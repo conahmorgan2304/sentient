@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.2.0
+
+The 3D house comes to life. Each part has its own switch in Settings → System → This page, on with the House view:
+
+- **Furniture that works.** A TV lights up while it's on, the washing machine turns while it runs, and a radiator, a cooker, an electric blanket, a desk and a fountain show it too. Tap one to switch it, where Home Assistant can. The house finds each piece's device by its name and room; choose it yourself, or "None", under Furniture in the layout editor. A TV that Home Assistant can only turn off can be given something that turns it on, such as a plug or a script.
+- **Replay a visit.** Watch lists the last day's door and gate visits. Pick one and the house plays it: the camera that saw someone, the gate swinging open, the door, each at its moment. It comes from Home Assistant's own history, so nothing new is stored.
+- **Camera pictures on the ground.** Watch, and an open garden, lay each camera's latest picture over the ground it covers. It's worked out from the camera's height, direction and width; "How far down it looks" in the layout editor lines it up.
+- **Power.** Rooms glow by the power their devices are using, with the cost an hour at your energy price. The day strip shows earlier hours from Home Assistant's statistics. Readings that count the whole house are left out, and what isn't in a room is shown on its own.
+- **Sunlight.** The sun shines through the windows at its true angle for the time of day and where the house is, past the walls and the furniture, and less when it's cloudy. The house shades its own gardens. Say which way the front faces under Rooms in the layout editor first: a compass on the plan shows where the sun is now, to check it by.
+- Doors, windows and gates swing open and shut instead of jumping.
+
 ## 2.1.1
 
 - **Heating that doesn't answer.** After a thermostat is asked for a temperature, Sentient checks that it reported back. If nothing has come back it asks Home Assistant for a fresh reading, then says it can't see the real setting rather than that the request failed. If the thermostat did answer with another number, it says which. Either way a boost still goes back at its time; before, an unconfirmed boost lost its return.

@@ -15,6 +15,9 @@ from homeassistant.loader import async_get_integration
 from .const import CONF_WHATS_NEW, DOMAIN
 
 NOTES: dict[str, list[str]] = {
+    "2.2.0": [
+        "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.",
+    ],
     "2.1.1": [
         "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.",
         "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.",

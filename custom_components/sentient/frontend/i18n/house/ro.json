@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Dacă termostatul nu răspunde, Sentient spune că nu poate vedea setarea reală și tot reduce la timp încălzirea temporară.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "„Oprește tot” lasă comutatoarele proprii ale Sentient și setările dispozitivelor tale așa cum erau.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Ziua, când cineva e acasă și alarma e oprită, imaginea camerei este verificată înainte de a trimite o alertă de perimetru.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Cronologia merge mai mult în urmă, iar remarcile nu se mai repetă și nu mai sugerează ceva deja pornit."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Cronologia merge mai mult în urmă, iar remarcile nu se mai repetă și nu mai sugerează ceva deja pornit.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "Casa 3D funcționează acum: atinge televizorul, revezi o vizită la poartă, vezi cât costă fiecare cameră și cum intră soarele. Setează spre ce este orientată în Editează planul casei."
 }

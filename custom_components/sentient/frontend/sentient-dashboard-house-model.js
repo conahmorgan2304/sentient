@@ -1,8 +1,8 @@
 /* The house view's model. Turns a plan into a lit scale model. Light is worked out once, when the plan loads: how much of each lamp reaches each
    point, with soft shadows, through doorways and windows. After that a lamp changing is one number, so it costs a tablet nothing. */
 import { T } from "./vendor/three-r170.js";
-import { hostOf, inFront, isGate, isLow, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
-import { EIGHTH, STUFF, blocksOf, isFurniture, swing, usual } from "./sentient-dashboard-house-furniture.js";
+import { FLAT, hostOf, inFront, isGate, isLow, lookDown, sightOf, wallsOf } from "./sentient-dashboard-house-plan.js";
+import { EIGHTH, STUFF, blocksOf, isFurniture, standing, swing, usual } from "./sentient-dashboard-house-furniture.js";
 export const H = 2.4,
   CUT = 1.05,
   SILL = 0.72,
@@ -404,7 +404,7 @@ export function buildFloor(home, f, uni) {
     const [a, y0, b, c, y1, d] = block;
     return !block.bit && y1 - y0 > 0.03 && Math.max(c - a, d - b) > 0.12 && Math.min(c - a, d - b) > 0.02;
   }); // a tap or a handle casts no shadow worth working out
-  const block1 = (ax, ay, az, bx, by, bz, solids = solid) => {
+  const block1 = (ax, ay, az, bx, by, bz, solids = solid, closed = false) => {
     const dx = bx - ax,
       dy = by - ay,
       dz = bz - az;
@@ -420,7 +420,7 @@ export function buildFloor(home, f, uni) {
       if (p < s.a || p > s.b) continue;
       let hole = 0;
       for (const h of s.holes)
-        if (p > h.a && p < h.b && y > h.y0 && y < h.y1) {
+        if (p > h.a && p < h.b && y > h.y0 && y < h.y1 && !(closed && h.door && h.b - h.a < 1.3)) {
           hole = 1;
           break;
         }
@@ -531,6 +531,87 @@ export function buildFloor(home, f, uni) {
     });
   };
 
+  /* the sun: which points it reaches through a window, past the furniture, or in a garden past the house itself. Worked out again
+     when it has moved, a slice at a time like the lamps, and shown once every point is done. */
+  const panes = openings.filter((o) => !o.door && !o.inner && !o.low),
+    whole = home.rooms.filter((q) => !q.out).map((q) => [q.r, (q.f - f) * (H + 0.2), (q.f - f) * (H + 0.2) + H + (q.f === home.floors.length - 1 ? 0.9 : 0.2)]),
+    covers = [...whole, ...items.filter((s) => s.kind === "shed").map((s) => [s.r, 0, 1.1])],
+    // is there a house (or a shed) between this point and the sun?
+    shaded = (x, y, z, [sx, sy, sz]) =>
+      covers.some(([[a, b, c, d], low, high]) => {
+        let t0 = 0.02,
+          t1 = 80;
+        for (const [o, w, lo, hi] of [
+          [x, sx, a, c],
+          [y, sy, low, high],
+          [z, sz, b, d],
+        ]) {
+          if (Math.abs(w) < 1e-6) {
+            if (o < lo || o > hi) return false;
+            continue;
+          }
+          const u = (lo - o) / w,
+            v = (hi - o) / w;
+          t0 = Math.max(t0, Math.min(u, v));
+          t1 = Math.min(t1, Math.max(u, v));
+        }
+        return t0 < t1 - 0.02;
+      }),
+    reach = (x, y, z, way) => {
+      for (const o of panes) {
+        const k = o.ns ? 2 : 0,
+          facing = way[k] * o.out[o.ns ? 1 : 0];
+        if (facing < 0.02) continue;
+        const t = (o.k - (o.ns ? z : x)) / way[k];
+        if (t < 0.01) continue;
+        const m = (o.ns ? x : z) + way[2 - k] * t,
+          h = y + way[1] * t;
+        if (m < o.a || m > o.b || h < SILL || h > 2) continue;
+        // nobody knows which inside doors stand open, so the sun goes no further than the room, or through a wide way without a door
+        if (block1(x, y, z, x + way[0] * t * 0.97, h - way[1] * t * 0.03, z + way[2] * t * 0.97, solid, true)) continue;
+        return shaded(x + way[0] * (t + 0.15), h, z + way[2] * (t + 0.15), way) ? 0 : 1;
+      }
+      return 0;
+    };
+  let shining = null;
+  /* way: the direction to the sun, or null for none. True once it is worked out. */
+  const shine = (way, end) => {
+    if (shining?.way !== way) shining = { way, at: 0, next: new Float32Array(count), lit: new Map() };
+    if (shining.done) return true;
+    const S = shining,
+      faces = way && panes.some((o) => way[o.ns ? 2 : 0] * o.out[o.ns ? 1 : 0] > 0.02);
+    if (way && way[1] > 0.02)
+      for (; S.at < count; S.at++) {
+        if (!(S.at & 127) && performance.now() > end) return false;
+        const i = S.at,
+          out = A[i * 4 + 3] === OUT;
+        if (A[i * 4 + 1] > 4.5 || (!out && !faces)) continue;
+        const [, x, y, z, nx, ny, nz] = tuck(i),
+          c = nx * way[0] + ny * way[1] + nz * way[2];
+        if (c <= 0.01) continue;
+        let n = 0;
+        for (const [e, g] of [
+          [-0.035, -0.02],
+          [0.03, -0.035],
+          [-0.03, 0.035],
+          [0.035, 0.02],
+        ]) {
+          const at = ny > 0.5 ? [x + e, y, z + g] : [x + (nx ? 0 : e), y + g, z + (nx ? e : 0)];
+          n += out ? (shaded(...at, way) ? 0 : 1) : reach(...at, way);
+        }
+        if (!n) continue;
+        S.next[i] = (n / 4) * Math.sqrt(c);
+        // a floor or furniture in the light counts, a bright door frame doesn't
+        if (!out && n > 2 && ny > 0.5) {
+          const q = inside.find((o) => x > o.r[0] && x < o.r[2] && z > o.r[1] && z < o.r[3]);
+          if (q) S.lit.set(q.of || q.id, (S.lit.get(q.of || q.id) || 0) + 1);
+        }
+      }
+    sun.set(S.next);
+    gs.needsUpdate = true;
+    return (S.done = true);
+  };
+
   const geo = new T.BufferGeometry();
   geo.setAttribute("position", new T.Float32BufferAttribute(P, 3));
   geo.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
@@ -538,11 +619,14 @@ export function buildFloor(home, f, uni) {
   const g0 = new T.BufferAttribute(L0, 4),
     g1 = new T.BufferAttribute(L1, 4),
     g2 = new T.BufferAttribute(L2, 4),
-    ga = new T.BufferAttribute(ao, 1);
+    ga = new T.BufferAttribute(ao, 1),
+    sun = new Float32Array(count),
+    gs = new T.BufferAttribute(sun, 1);
   geo.setAttribute("l0", g0);
   geo.setAttribute("l1", g1);
   geo.setAttribute("l2", g2);
   geo.setAttribute("ao", ga);
+  geo.setAttribute("sun", gs);
   geo.setIndex(I);
   const u = {
     ...uni,
@@ -551,17 +635,18 @@ export function buildFloor(home, f, uni) {
     uH: { value: new Float32Array(ROOMS) },
     uDim: { value: 1 },
     uAmb: { value: 1 },
+    uSun: { value: new T.Vector3() },
   };
   // What isn't shown is put out of sight as a whole, never with a discard here: with one in it, a tablet's graphics chip
   // can no longer skip what is hidden behind something else (19 frames a second instead of 60 on one wall tablet).
   const mat = new T.ShaderMaterial({
     uniforms: u,
     vertexShader: `
-    attribute vec4 aA,l0,l1,l2; attribute float ao; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
+    attribute vec4 aA,l0,l1,l2; attribute float ao,sun; uniform vec3 uSun; uniform vec3 uL[${LAMPS}]; uniform vec4 uR[${ROOMS}]; uniform float uH[${ROOMS}];
     varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uOut;
     const vec3 STUFF[${STUFF.length}]=vec3[${STUFF.length}](${STUFF.map((c) => `vec3(${c.map((v) => v.toFixed(3)).join()})`).join()});
     void main(){ vQ=aA.w<.5?1.:aA.w<1.5?uOut:1.-uOut; int i=int(aA.z+.5); vR=uR[i]; vH=uH[i]; vS=aA.x; vK=aA.y; vM=STUFF[int(max(0.,-aA.y)+.5)]; vO=ao; vP=position; vN=normal;
-      vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vQ<.004) gl_Position=vec4(0.,0.,2.,1.); }`,
+      vI=uL[0]*l0.x+uL[1]*l0.y+uL[2]*l0.z+uL[3]*l0.w+uL[4]*l1.x+uL[5]*l1.y+uL[6]*l1.z+uL[7]*l1.w+uL[8]*l2.x+uL[9]*l2.y+uL[10]*l2.z+uL[11]*l2.w+uSun*sun; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); if(vQ<.004) gl_Position=vec4(0.,0.,2.,1.); }`,
     fragmentShader: `varying vec3 vI,vP,vN,vM; varying float vS,vK,vO,vH,vQ; varying vec4 vR; uniform float uDim,uAmb,uT,uRain;
     float h1(vec2 p){ return fract(sin(dot(p,vec2(12.98,78.23)))*43758.5); }
     void main(){ vec3 alb=vM*vS; float amb=1.;
@@ -602,6 +687,8 @@ export function buildFloor(home, f, uni) {
     live,
     count,
     bake,
+    shine,
+    sunny: (id) => Boolean(shining?.done && shining.lit.get(id) > 5),
     done() {
       g0.needsUpdate = g1.needsUpdate = g2.needsUpdate = ga.needsUpdate = true;
     },
@@ -756,18 +843,19 @@ export function shellOf(home, f, uni, F) {
   g.setAttribute("normal", new T.Float32BufferAttribute(N, 3));
   g.setAttribute("aK", new T.Float32BufferAttribute(K, 2));
   g.setIndex(I);
-  const u = { ...uni, uCut: { value: 0 }, uW: { value: Array.from({ length: ROOMS }, () => new T.Vector3()) }, uLine: { value: 0 } };
+  const u = { ...uni, uCut: { value: 0 }, uW: { value: Array.from({ length: ROOMS }, () => new T.Vector3()) }, uLine: { value: 0 }, uSun: { value: new T.Vector3() }, uWay: { value: new T.Vector3(0, -1, 0) } };
   const mesh = new T.Mesh(
     g,
     new T.ShaderMaterial({
       side: T.DoubleSide,
       uniforms: u,
       vertexShader: `attribute vec2 aK; uniform vec3 uW[${ROOMS}]; varying vec3 vP,vN,vW; varying float vK; void main(){ vP=position; vN=normal; vK=aK.x; vW=uW[int(aK.y+.5)]; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-      fragmentShader: `varying vec3 vP,vN,vW; varying float vK; uniform float uCut; void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*smoothstep(0.,2.4,vP.y))*2.1;
+      fragmentShader: `varying vec3 vP,vN,vW; varying float vK; uniform float uCut; uniform vec3 uSun,uWay; void main(){ if(vP.y>uCut) discard; float lit=.62+.38*abs(vN.x)+.25*max(0.,vN.z); vec3 c=vec3(.004,.030,.040)*lit*(1.-.35*smoothstep(0.,2.4,vP.y))*2.1;
       if(vK>.5&&vK<1.5){ float y=(vP.y-.9)/1.15; c=vec3(.004,.05,.062)*(.6+.8*y)+vW*(.62+.5*(1.-y)); }
       else if(vK>1.5&&vK<2.5){ float r=abs(fract(vP.y/.17)-.5); c=vec3(.004,.034,.044)*(vN.z>0.?1.35:.8)*(.72+.5*smoothstep(.5,.4,r)); }
       else if(vK>2.5&&vK<3.5) c=vec3(.006,.058,.070);
       else if(vK>3.5) c=vec3(.003,.024,.032);
+      if(vK<.5||vK>1.5) c+=vec3(.05,.075,.08)*uSun*max(0.,dot(vN,uWay))*(vK>1.5&&vK<2.5?.55+.45*smoothstep(.5,.4,abs(fract(vP.y/.17)-.5)):1.);
       float d=uCut-vP.y; c+=vec3(.35,1.,1.)*(smoothstep(.05,.0,d)+.35*exp(-d*9.)); c=pow(1.-exp(-c*1.5),vec3(.82)); gl_FragColor=vec4(c,1.); }`,
     }),
   );
@@ -984,4 +1072,228 @@ export function sights(home, f, uni, dim) {
   mesh.frustumCulled = false;
   mesh.renderOrder = 2;
   return { mesh, views, colours };
+}
+
+/* a camera's own picture, laid back over the ground it covers. Each point of the ground asks where in the picture it is: a camera
+   h metres up, looking down by `tilt`, sees it there. A very wide one bends its picture evenly, so that is undone the same way. */
+export function pictures(home, F, uni) {
+  return F.sight.views.map(({ camera, x, z, edge }) => {
+    const at = [];
+    for (let k = 1; k < edge.length; k++) at.push(x, 0.035, z, edge[k - 1][0], 0.035, edge[k - 1][1], edge[k][0], 0.035, edge[k][1]);
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(at, 3));
+    const canvas = document.createElement("canvas"),
+      map = new T.CanvasTexture(canvas),
+      turn = (camera.aim * Math.PI) / 180;
+    map.generateMipmaps = false;
+    map.minFilter = map.magFilter = T.LinearFilter;
+    const u = {
+      ...uni,
+      uDim: F.u.uDim,
+      map: { value: map },
+      uEye: { value: new T.Vector3(x, Math.max(0.4, camera.h), z) },
+      uAim: { value: new T.Vector2(Math.sin(turn), -Math.cos(turn)) },
+      uLens: { value: new T.Vector4() },
+      uFar: { value: camera.far },
+      uOn: { value: 0 },
+    };
+    const mesh = new T.Mesh(
+      g,
+      new T.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: T.DoubleSide,
+        blending: T.CustomBlending,
+        blendSrc: T.OneFactor,
+        blendDst: T.OneMinusSrcAlphaFactor,
+        uniforms: u,
+        vertexShader: `varying vec3 vP; varying vec2 vB; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); vB=gl_Position.yw; }`,
+        fragmentShader: `varying vec3 vP; varying vec2 vB; uniform sampler2D map; uniform vec3 uEye; uniform vec2 uAim,uLow; uniform vec4 uLens; uniform float uFar,uOn,uDim;
+        void main(){ vec2 q=vP.xz-uEye.xz; float ahead=dot(q,uAim),side=dot(q,vec2(-uAim.y,uAim.x)),c=cos(uLens.z),s=sin(uLens.z);
+          float f=ahead*c+uEye.y*s,up=ahead*s-uEye.y*c; vec2 n;
+          if(uLens.w>.5) n=vec2(atan(side,f),atan(up,length(vec2(f,side))))/uLens.xy; else n=vec2(side,up)/max(f,.001)/uLens.xy;
+          vec2 e=smoothstep(1.,.88,abs(n)); float a=e.x*e.y*step(.001,f)*(1.-.75*smoothstep(.7,1.,length(q)/uFar))*uOn*uDim*.94*clamp((vB.x/vB.y-uLow.x)/uLow.y,0.,1.);
+          vec3 p=texture2D(map,clamp(n*.5+.5,0.,1.)).rgb; p=mix(vec3(dot(p,vec3(.3,.59,.11))),p,.85)*vec3(.92,1.02,1.04); gl_FragColor=vec4(p*a,a); }`,
+      }),
+    );
+    mesh.frustumCulled = false;
+    mesh.visible = false;
+    mesh.renderOrder = 1;
+    return {
+      camera,
+      mesh,
+      on: u.uOn,
+      /* a new still, no bigger than it needs to be */
+      show(image) {
+        const w = Math.min(640, image.naturalWidth || 640),
+          h = Math.round((w * (image.naturalHeight || 360)) / (image.naturalWidth || 640));
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          map.dispose();
+        }
+        canvas.getContext("2d").drawImage(image, 0, 0, w, h);
+        map.needsUpdate = true;
+        const bent = camera.wide > FLAT ? 1 : 0,
+          half = (camera.wide * Math.PI) / 360,
+          tall = bent ? (half * h) / w : Math.atan((Math.tan(half) * h) / w);
+        const tilt = ((camera.tilt ?? lookDown(camera, h / w)) * Math.PI) / 180;
+        u.uLens.value.set(bent ? half : Math.tan(half), bent ? tall : Math.tan(tall), tilt, bent);
+        this.ready = true;
+      },
+      dispose() {
+        map.dispose();
+      },
+    };
+  });
+}
+
+/* screens that are on: a lit pane with colours drifting over it, for a television or a computer, and the light it throws on the floor
+   in front (a seed under nought). Never what is really playing. */
+export function screens(max, uni, dim) {
+  const g = new T.BufferGeometry(),
+    P = new T.BufferAttribute(new Float32Array(max * 12), 3),
+    U = new T.BufferAttribute(new Float32Array(max * 12), 3),
+    index = [];
+  for (let i = 0; i < max; i++) index.push(i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3);
+  g.setAttribute("position", P);
+  g.setAttribute("aU", U);
+  g.setIndex(index);
+  const mesh = new T.Mesh(
+    g,
+    new T.ShaderMaterial({
+      side: T.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      blending: T.CustomBlending,
+      blendSrc: T.OneFactor,
+      blendDst: T.OneMinusSrcAlphaFactor,
+      uniforms: { ...uni, uDim: dim },
+      vertexShader: `attribute vec3 aU; varying vec3 vU; void main(){ vU=aU; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); gl_Position.z-=.0008*gl_Position.w; }`,
+      fragmentShader: `varying vec3 vU; uniform float uT,uDim; void main(){ vec2 p=vU.xy; float t=uT*.6+abs(vU.z)*7.; vec3 c=.5+.5*cos(vec3(0.,2.1,4.2)+t*.7+p.x*3.+sin(p.y*4.+t)*1.3); c=mix(vec3(.1,.75,.85),c,.45)*(.55+.45*sin(p.x*5.+t*1.7)*sin(p.y*3.-t)); vec2 e=smoothstep(.5,.44,abs(p-.5)); if(vU.z<0.){ vec2 q=vec2((p.x-.5)*2.,p.y); float a=smoothstep(1.,.1,abs(q.x))*smoothstep(1.,.05,q.y)*(.75+.25*sin(t*3.1)*sin(t*1.3)); gl_FragColor=vec4(mix(vec3(.1,.7,.9),c,.3)*a*.85*uDim,0.); } else gl_FragColor=vec4((c*1.1+.12)*e.x*e.y*uDim,1.); }`,
+    }),
+  );
+  mesh.frustumCulled = false;
+  mesh.renderOrder = 2;
+  let n = 0;
+  return {
+    mesh,
+    start() {
+      n = 0;
+    },
+    put(corners, seed) {
+      if (n >= max) return;
+      corners.forEach((p, i) => {
+        P.array.set(p, n * 12 + i * 3);
+        U.array.set([[0, 0], [1, 0], [1, 1], [0, 1]][i].concat(seed), n * 12 + i * 3);
+      });
+      n++;
+    },
+    end() {
+      g.setDrawRange(0, n * 6);
+      P.needsUpdate = U.needsUpdate = true;
+      mesh.visible = n > 0;
+    },
+  };
+}
+
+/* What a piece does while it is working, drawn over it: a lit screen, a turning drum, glowing rings, warm air rising, water. k: how
+   far it has come on (0 to 1), clock: seconds. Returns where its glow is and what colour, or null. */
+export function perform(piece, { lines: L, screen }, k, clock) {
+  const { w, d, at } = standing(piece),
+    p = (x, y, z) => {
+      const [X, Z] = at(x, z);
+      return [X, y, Z];
+    },
+    loop = (x, y, z, r, up, colour, al, wide = 2.4, n = 20, from = 0, to = 1) => {
+      let last;
+      for (let i = 0; i <= n; i++) {
+        const a = (from + ((to - from) * i) / n) * 6.2832,
+          q = up ? p(x + Math.sin(a) * r, y + Math.cos(a) * r, z) : p(x + Math.sin(a) * r, y, z + Math.cos(a) * r);
+        if (last) L.seg(last, q, colour, al, wide);
+        last = q;
+      }
+    };
+  const warm = [1, 0.42, 0.1],
+    seed = (piece.r[0] * 3.7 + piece.r[1]) % 1;
+  if (piece.kind === "tv") {
+    const z = d * 0.42 + 0.056;
+    screen.put([p(w * 0.03 + 0.02, 0.565, z), p(w * 0.97 - 0.02, 0.565, z), p(w * 0.97 - 0.02, 1.14, z), p(w * 0.03 + 0.02, 1.14, z)], seed);
+    L.path([p(w * 0.03, 0.54, z), p(w * 0.97, 0.54, z), p(w * 0.97, 1.16, z), p(w * 0.03, 1.16, z), p(w * 0.03, 0.54, z)], CY, 0.9 * k, 2.4);
+    screen.put([p(w * 0.12, 0.03, d + 0.02), p(w * 0.88, 0.03, d + 0.02), p(w * 1.35, 0.03, d + 1.9), p(-w * 0.35, 0.03, d + 1.9)], -1 - seed);
+    const f = 0.8 + 0.2 * Math.sin(clock * 2.3 + seed * 9) * Math.sin(clock * 1.1);
+    return [p(w / 2, 0.75, d + 0.35), [0.05 * k * f, 0.5 * k * f, 0.62 * k * f], 3.4];
+  }
+  if (piece.kind === "desk") {
+    if (w <= 0.7 || d <= 0.38) return [p(w / 2, 0.8, d / 2), [0, 0.3 * k, 0.4 * k], 1.6];
+    const z = d * 0.33 + 0.038,
+      m = w * 0.44;
+    screen.put([p(m - 0.255, 0.835, z), p(m + 0.255, 0.835, z), p(m + 0.255, 1.125, z), p(m - 0.255, 1.125, z)], seed);
+    return [p(m, 0.9, d + 0.15), [0.03 * k, 0.34 * k, 0.44 * k], 1.9];
+  }
+  if (piece.kind === "washer") {
+    // the drum turns one way for a while and then the other, as they do
+    const r = Math.min(0.165, w * 0.29),
+      z = d + 0.034,
+      spin = Math.sin(clock * 0.35) * 9 + clock * 0.4;
+    loop(w / 2, 0.4, z, r, 1, CY, 0.95 * k, 2.8);
+    for (let i = 0; i < 3; i++) {
+      const from = spin / 6.2832 + i / 3;
+      loop(w / 2, 0.4, z, r * 0.72, 1, ICE, 0.9 * k, 3, 6, from, from + 0.17);
+      const a = (from + 0.05) * 6.2832;
+      L.seg(p(w / 2 + Math.sin(a) * r * 0.2, 0.4 + Math.cos(a) * r * 0.2, z), p(w / 2 + Math.sin(a) * r * 0.62, 0.4 + Math.cos(a) * r * 0.62, z), CY, 0.6 * k, 2);
+    }
+    L.path([p(0, 0.87, 0), p(w, 0.87, 0), p(w, 0.87, d), p(0, 0.87, d), p(0, 0.87, 0)], CY, (0.45 + 0.2 * Math.sin(clock * 4)) * k, 2.2);
+    return [p(w / 2, 0.4, d + 0.2), [0, 0.42 * k, 0.45 * k], 1.7];
+  }
+  if (piece.kind === "cooker") {
+    const f = 0.8 + 0.2 * Math.sin(clock * 1.7);
+    for (const [x, z, r] of [
+      [0.27, 0.3, 0.085],
+      [0.73, 0.3, 0.11],
+      [0.27, 0.72, 0.11],
+      [0.73, 0.72, 0.085],
+    ]) loop(w * x, 0.925, d * z, r * 0.7 * Math.min(1, w / 0.6), 0, HEED, 0.9 * k * f, 2.6, 14);
+    L.path([p(0.09, 0.3, d + 0.01), p(w - 0.09, 0.3, d + 0.01), p(w - 0.09, 0.6, d + 0.01), p(0.09, 0.6, d + 0.01), p(0.09, 0.3, d + 0.01)], warm, 0.8 * k * f, 2.4);
+    return [p(w / 2, 0.8, d * 0.6), [0.5 * k * f, 0.15 * k * f, 0.03 * k], 1.7];
+  }
+  if (piece.kind === "radiator") {
+    const n = Math.max(3, Math.min(9, Math.round(w / 0.18)));
+    for (let i = 0; i < n; i++) {
+      const x = (w * (i + 0.5)) / n,
+        u = (clock * 0.32 + i * 0.37) % 1;
+      let last;
+      for (let j = 0; j <= 6; j++) {
+        const y = 0.72 + u * 0.4 + j * 0.055,
+          q = p(x + Math.sin(j * 1.1 + clock * 1.5 + i) * 0.028, y, d + 0.03);
+        if (last) L.seg(last, q, warm, Math.sin(Math.min(1, u) * Math.PI) * 0.85 * k * (1 - j / 9), 2.2);
+        last = q;
+      }
+    }
+    L.seg(p(0, 0.69, d), p(w, 0.69, d), warm, 0.9 * k, 2.6);
+    return [p(w / 2, 0.5, d + 0.1), [0.42 * k, 0.13 * k, 0.02 * k], 1.8];
+  }
+  if (piece.kind === "bed" || piece.kind === "bunk") {
+    const y = piece.kind === "bed" ? 0.56 : 0.35,
+      f = 0.75 + 0.25 * Math.sin(clock * 1.2);
+    for (const e of [0.08, 0.2]) L.path([p(e, y, d * 0.4 + e), p(w - e, y, d * 0.4 + e), p(w - e, y, d - e), p(e, y, d - e), p(e, y, d * 0.4 + e)], warm, 0.6 * k * f, 2.2);
+    return [p(w / 2, y + 0.1, d * 0.65), [0.42 * k * f, 0.13 * k * f, 0.02 * k], 2.2];
+  }
+  if (piece.kind === "pond") {
+    const r = Math.min(w, d) / 2;
+    for (let i = 0; i < 8; i++) {
+      const a = i * 0.785,
+        u = (clock * 0.8 + i * 0.125) % 1;
+      let last;
+      for (let j = 0; j <= 5; j++) {
+        const v = j / 5,
+          q = p(w / 2 + Math.sin(a) * r * 0.62 * v, 0.5 + v * (1 - v) * 1.7 - v * 0.25, d / 2 + Math.cos(a) * r * 0.62 * v);
+        if (last) L.seg(last, q, [0.4, 0.9, 1], (0.3 + 0.7 * Math.max(0, 1 - Math.abs(v - u) * 3)) * k, 2);
+        last = q;
+      }
+    }
+    loop(w / 2, 0.235, d / 2, r * (0.3 + 0.5 * ((clock * 0.5) % 1)), 0, CY, (1 - ((clock * 0.5) % 1)) * 0.7 * k, 1.8, 20);
+    return [p(w / 2, 0.5, d / 2), [0, 0.3 * k, 0.4 * k], 2];
+  }
+  return null;
 }

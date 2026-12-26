@@ -333,6 +333,13 @@ export const isGate = (opening, host) => Boolean(opening.door && (opening.gate ?
 /* A camera: where it is, how high (h, metres), which way it looks (aim, degrees clockwise from the front of the house), how wide
    (degrees) and how far (metres). Nothing in Home Assistant says so, so only the cameras put on the house by hand are drawn. */
 export const SIGHT = {h:2.4, wide:90, far:5, aim:180};
+/* How far down a camera looks, in degrees, when nobody has said: the far end of its view is then near the top of the picture, as it
+   is when somebody aims one. ratio: its picture's height by its width. A very wide one bends its picture evenly. */
+export const FLAT = 110;
+export function lookDown(camera, ratio = 9 / 16) {
+  const half = camera.wide * Math.PI / 360, tall = camera.wide > FLAT ? half * ratio : Math.atan(Math.tan(half) * ratio);
+  return Math.round(Math.min(90, (Math.atan(camera.h / camera.far) + tall * .72) * 180 / Math.PI));
+}
 
 /* What a camera can see, on the floor: its own place, then along the far edge of its view. Walls stop it, unless it looks over them. */
 export function sightOf(home, camera, walls = wallsOf(home, home.rooms.find((room) => room.id === camera.room).f)) {
@@ -436,6 +443,11 @@ export const PICTURES = {
   light:"M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3zM9.5 19h5",
   warmth:"M10 13.5V5a2 2 0 0 1 4 0v8.5a4 4 0 1 1-4 0zM12 9v8",
   watch:"M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5",
+  power:"M13 3 5 14h6l-1 7 8-11h-6z",
+  tv:"M3 5h18v11H3zM12 16v4M8 20h8",
+  washer:"M5 3h14v18H5zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8M8 6h1M12 6h4",
+  cooker:"M5 3h14v18H5zM5 8h14M8 5.5h.5M12 5.5h.5M16 5.5h.5M8 12h8v5H8z",
+  play:"M7 4.5v15l12-7.5z",
   mind:"M12 4v3M12 17v3M4 12h3M17 12h3M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6M6.3 6.3l2.2 2.2M15.5 15.5l2.2 2.2M17.7 6.3l-2.2 2.2M8.5 15.5l-2.2 2.2",
   hush:"M4 10v4h3l5 4V6l-5 4zM16 9.5l5 5M21 9.5l-5 5",
   guest:"M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5M16 11a2.5 2.5 0 1 0 0-5M17.5 14.2c1.9.6 3 2.3 3 4.8",

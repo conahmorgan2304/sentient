@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Jos termostaatti ei vastaa, Sentient kertoo, ettei näe todellista asetusta, ja laskee tilapäisen lämmityksen silti ajallaan.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Sammuta kaikki\" jättää Sentientin omat kytkimet ja laitteidesi asetukset ennalleen.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "Päivällä, kun joku on kotona ja hälytin on pois päältä, kameran kuva tarkistetaan ennen pihapiirin hälytyksen lähettämistä.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Aikajana ulottuu pidemmälle taaksepäin, eivätkä huomautukset enää toista toisiaan tai ehdota jo päällä olevaa laitetta."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Aikajana ulottuu pidemmälle taaksepäin, eivätkä huomautukset enää toista toisiaan tai ehdota jo päällä olevaa laitetta.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D-talo toimii nyt: napauta televisiota, katso käynti portilla uudelleen, näe mitä kukin huone maksaa ja miten aurinko paistaa sisään. Aseta suunta kohdassa Muokkaa talon pohjaa."
 }

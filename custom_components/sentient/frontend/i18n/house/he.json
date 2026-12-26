@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "אם התרמוסטט לא עונה, Sentient אומר שההגדרה האמיתית לא נראית, ובכל זאת מוריד חימום זמני בזמן.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"כבה הכול\" משאיר את המתגים של Sentient עצמו ואת הגדרות המכשירים שלך כפי שהיו.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "ביום, כשמישהו בבית והאזעקה כבויה, תמונת המצלמה נבדקת לפני שליחת התראה על מישהו בשטח הבית.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "ציר הזמן מגיע רחוק יותר לאחור, וההערות כבר לא חוזרות זו על זו ולא מציעות משהו שכבר פועל."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "ציר הזמן מגיע רחוק יותר לאחור, וההערות כבר לא חוזרות זו על זו ולא מציעות משהו שכבר פועל.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "הבית התלת־ממדי עובד עכשיו: לחצו על הטלוויזיה, הציגו מחדש ביקור בשער, ראו כמה עולה כל חדר ואיך השמש נכנסת. קבעו לאן הוא פונה בעריכת תוכנית הבית."
 }

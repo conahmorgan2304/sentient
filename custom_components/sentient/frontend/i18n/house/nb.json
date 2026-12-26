@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Hvis termostaten ikke svarer, sier Sentient at den ikke kan se den egentlige innstillingen, og skrur likevel ned igjen i tide.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "«Slå av alt» lar Sentients egne brytere og innstillingene på enhetene dine være som de var.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "På dagtid, når noen er hjemme og alarmen er av, sjekkes kamerabildet før det sendes varsel om noen på eiendommen.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Tidslinjen går lenger tilbake, og bemerkninger gjentar ikke lenger hverandre eller foreslår noe som allerede er på."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "Tidslinjen går lenger tilbake, og bemerkninger gjentar ikke lenger hverandre eller foreslår noe som allerede er på.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "3D-huset virker nå: trykk på TV-en, spill av et besøk ved porten, se hva hvert rom koster, og se sola komme inn. Angi hvilken vei det vender i Rediger husplanen."
 }

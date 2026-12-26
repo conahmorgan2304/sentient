@@ -2101,5 +2101,6 @@
  "If the thermostat doesn't answer, Sentient says it can't see the real setting, and still turns a boost back down on time.": "Se o termostato não responder, o Sentient diz que não consegue ver o ajuste real e mesmo assim reduz o aquecimento temporário na hora certa.",
  "\"Turn everything off\" leaves Sentient's own switches and your devices' settings as they were.": "\"Desligue tudo\" deixa os interruptores do próprio Sentient e os ajustes dos seus dispositivos como estavam.",
  "By day, with someone home and the alarm off, the camera picture is checked before a boundary alert is sent.": "De dia, com alguém em casa e o alarme desligado, a imagem da câmera é verificada antes de enviar um alerta de perímetro.",
- "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "A linha do tempo vai mais longe, e os comentários não se repetem mais nem sugerem algo que já está ligado."
+ "The timeline goes back further, and remarks no longer repeat each other or suggest something that's already on.": "A linha do tempo vai mais longe, e os comentários não se repetem mais nem sugerem algo que já está ligado.",
+ "The 3D house now works: tap the TV, replay a visit to the gate, see what each room costs, and watch the sun come in. Set which way it faces in Edit house layout.": "A casa 3D agora funciona: toque na TV, reveja uma visita ao portão, veja quanto custa cada cômodo e o sol entrando. Defina para onde ela está voltada em Editar a planta da casa."
 }
